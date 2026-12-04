@@ -85,7 +85,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		// 未選択へ切替
 		vm.CurrentCondition.Value = null;
-		vm.CurrentConditionSummary.Value.ShouldBe(string.Empty);
+		vm.CurrentConditionSummary.Value.ShouldBeNull();
 	}
 
 	/// <summary>

@@ -39,18 +39,18 @@ public class SortSelectorViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(SortDisplayHelper.GetDirectionDisplayName(this.Direction.Value, stringProvider))
 			.AddTo(this.CompositeDisposable);
 
-		this.CurrentConditionSummary = new BindableReactiveProperty<string>(string.Empty)
+		this.CurrentConditionSummary = new BindableReactiveProperty<string?>(null)
 			.AddTo(this.CompositeDisposable);
 
 		var summarySubscription = new SerialDisposable().AddTo(this.CompositeDisposable);
 		this.CurrentCondition.Subscribe(cond => {
 			if (cond is null) {
 				summarySubscription.Disposable = null;
-				this.CurrentConditionSummary.Value = string.Empty;
+				this.CurrentConditionSummary.Value = null;
 				return;
 			}
 			summarySubscription.Disposable = cond.SummaryText.Subscribe(summary => {
-				this.CurrentConditionSummary.Value = summary;
+				this.CurrentConditionSummary.Value = string.IsNullOrEmpty(summary) ? null : summary;
 			});
 		}).AddTo(this.CompositeDisposable);
 	}
@@ -84,9 +84,9 @@ public class SortSelectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択中ソート条件の概要テキストを取得します。
+	/// 選択中ソート条件の概要テキストを取得します（未選択時は <see langword="null"/>）。
 	/// </summary>
-	public BindableReactiveProperty<string> CurrentConditionSummary {
+	public BindableReactiveProperty<string?> CurrentConditionSummary {
 		get;
 	}
 
