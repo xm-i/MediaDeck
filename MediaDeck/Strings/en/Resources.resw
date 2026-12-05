@@ -134,8 +134,11 @@
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="NavMenu_SyncNotification.ToolTipService.ToolTip" xml:space="preserve">
-    <value>There are unprocessed file changes.</value>
+  <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
+    <value>File Changes ({0})</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
+    <value>Unprocessed file changes: {0}. Click to review.</value>
   </data>
 
   <!-- Settings window -->
@@ -274,11 +277,53 @@
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Repository</value>
   </data>
+  <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Folder Manager</value>
+  </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Include Subdirectories</value>
   </data>
+  <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
+    <value>No folders registered</value>
+  </data>
+  <data name="FolderRepository_EmptyNoFoldersDescription.Text" xml:space="preserve">
+    <value>Add folders to manage in Folder Manager.</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaTitle.Text" xml:space="preserve">
+    <value>No media found</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaDescription.Text" xml:space="preserve">
+    <value>Scan your registered folders in Folder Manager.</value>
+  </data>
+  <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
+    <value>Open Folder Manager</value>
+  </data>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>Include Sub Albums</value>
+  </data>
+  <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>No albums yet</value>
+  </data>
+  <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Create an album to organize your media.</value>
+  </data>
+  <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
+    <value>Create Album</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateAlbum.Text" xml:space="preserve">
+    <value>Create New Album...</value>
+  </data>
+  <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
+    <value>Rename...</value>
+  </data>
+  <data name="AlbumRepository_ContextDeleteAlbum.Text" xml:space="preserve">
+    <value>Delete Album...</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Title" xml:space="preserve">
+    <value>Delete album "{0}"?</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Content" xml:space="preserve">
+    <value>This action cannot be undone. The registered media files themselves will not be deleted.</value>
   </data>
 
   <!-- Sort -->
@@ -358,6 +403,9 @@
   <data name="Details_AddTagsPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Add tags...</value>
   </data>
+  <data name="Details_CopyTagName.Text" xml:space="preserve">
+    <value>Copy Tag Name</value>
+  </data>
   <data name="Details_OpenTagManager.Text" xml:space="preserve">
     <value>Open Tag Manager</value>
   </data>
@@ -426,21 +474,6 @@
   </data>
   <data name="Viewer_ColumnRate.Text" xml:space="preserve">
     <value>Rating</value>
-  </data>
-  <data name="Viewer_ContextAddToAlbum.Text" xml:space="preserve">
-    <value>Add to Album</value>
-  </data>
-  <data name="Viewer_ContextRecreateThumbnail.Text" xml:space="preserve">
-    <value>Recreate Thumbnail</value>
-  </data>
-  <data name="Viewer_ContextUpdateMetadata.Text" xml:space="preserve">
-    <value>Update Metadata</value>
-  </data>
-  <data name="Viewer_ContextRemoveFile.Text" xml:space="preserve">
-    <value>Remove File</value>
-  </data>
-  <data name="Viewer_ContextOpenFolder.Text" xml:space="preserve">
-    <value>Open Folder</value>
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>Load More</value>
@@ -551,6 +584,40 @@
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Travel/2024</value>
   </data>
+  <!-- Rename Album Dialog -->
+  <data name="RenameAlbumDialog.Title" xml:space="preserve">
+    <value>Rename Album</value>
+  </data>
+  <data name="RenameAlbumDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RenameAlbumDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RenameAlbumDialog_NameLabel.Text" xml:space="preserve">
+    <value>Album Name (Required)</value>
+  </data>
+  <data name="RenameAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
+    <value>e.g. Travel</value>
+  </data>
+  <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
+    <value>Album Path (Optional. e.g. Travel/2024)</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Travel/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
+    <value>Please enter an album name.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_UnderSource" xml:space="preserve">
+    <value>Cannot move an album under itself.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
+    <value>An album with the same path already exists.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
+    <value>The target album could not be found.</value>
+  </data>
   <!-- Tab Rename Dialog -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
     <value>Rename Tab</value>
@@ -620,9 +687,6 @@
   </data>
   <data name="Splash_PreparingBackgroundTasks" xml:space="preserve">
     <value>Preparing background tasks...</value>
-  </data>
-  <data name="Splash_StartingMediaEngine" xml:space="preserve">
-    <value>Starting media engine...</value>
   </data>
   <data name="Splash_CleaningUpStates" xml:space="preserve">
     <value>Cleaning up application states...</value>
@@ -1390,12 +1454,6 @@
   </data>
 
   <!-- Viewer Context Menu & Dialogs -->
-  <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>Remove file from MediaDeck database?</value>
-  </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
-    <value>Remove {0} files from MediaDeck database?</value>
-  </data>
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Open with external program</value>
   </data>
@@ -1405,8 +1463,32 @@
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (Default)</value>
   </data>
+  <data name="Viewer_ContextOpenFolder" xml:space="preserve">
+    <value>Open Folder</value>
+  </data>
+  <data name="Viewer_ContextCopyFilePath" xml:space="preserve">
+    <value>Copy File Path</value>
+  </data>
+  <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
+    <value>Add to Album</value>
+  </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
     <value>Create New Album</value>
+  </data>
+  <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
+    <value>Recreate Thumbnail</value>
+  </data>
+  <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
+    <value>Update Metadata</value>
+  </data>
+  <data name="Viewer_ContextRemoveFile" xml:space="preserve">
+    <value>Remove from Database</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
+    <value>Remove file from MediaDeck database?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+    <value>Remove {0} files from MediaDeck database?</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -1464,6 +1546,12 @@
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Monitoring Error</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
+    <value>Failed to apply some file changes to the database. If there are conflicting changes (such as deletions), please apply them together or verify the file state.</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
+    <value>Sync Apply Error</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -1581,5 +1669,259 @@
   </data>
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
     <value>Failed to send feedback. Please check your network connection and try again later.</value>
+  </data>
+  <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
+    <value>Update (v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
+    <value>A new version (v{0}) is available. Click to view details.</value>
+  </data>
+  <data name="UpdateNotificationWindow_Title" xml:space="preserve">
+    <value>Update Available</value>
+  </data>
+  <data name="UpdateNotification_Heading.Text" xml:space="preserve">
+    <value>A new version of MediaDeck is available</value>
+  </data>
+  <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
+    <value>Current: v{0}  →  Latest: v{1}</value>
+  </data>
+  <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
+    <value>Released: {0}</value>
+  </data>
+  <data name="UpdateNotification_ReleaseNotesLabel.Text" xml:space="preserve">
+    <value>Release Notes</value>
+  </data>
+  <data name="UpdateNotification_NoReleaseNotes" xml:space="preserve">
+    <value>No release notes available.</value>
+  </data>
+  <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
+    <value>Open Download Page</value>
+  </data>
+  <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="About_UpdateHeader.Text" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="About_CheckForUpdates.Text" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="About_ViewUpdateDetails.Text" xml:space="preserve">
+    <value>View Update Details</value>
+  </data>
+  <data name="About_UpdateStatus_Initial" xml:space="preserve">
+    <value>Check whether a newer version is available.</value>
+  </data>
+  <data name="About_UpdateStatus_Checking" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
+    <value>You are using the latest version.</value>
+  </data>
+  <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
+    <value>A new version (v{0}) is available.</value>
+  </data>
+  <data name="About_UpdateStatus_Failed" xml:space="preserve">
+    <value>Failed to check for updates. Please check your network connection.</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
+    <value>Configure application update check settings</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
+    <value>Check for updates on startup</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
+    <value>Automatically check for the latest release at startup and notify you in the title bar when a new version is available</value>
+  </data>
+
+  <!-- SortManager / FilterManager UI Redesign -->
+  <data name="Common_AndMoreCount" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="Sort_Direction_Ascending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="Sort_Direction_Descending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="Filter_ClearSelection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Clear all active filters</value>
+  </data>
+  <data name="Filter_EmptyMessage.Text" xml:space="preserve">
+    <value>No filter conditions yet</value>
+  </data>
+  <data name="Filter_CreateFilterButton.Text" xml:space="preserve">
+    <value>Create Filter</value>
+  </data>
+  <data name="SortManager_FooterHint.Text" xml:space="preserve">
+    <value>Click Apply or Save to keep your changes.</value>
+  </data>
+  <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>Sort Condition Settings</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete this sort condition</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>Delete Condition</value>
+  </data>
+  <data name="SortManager_NoSortItemsSummary" xml:space="preserve">
+    <value>No sort items</value>
+  </data>
+  <data name="SortManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>No sort conditions</value>
+  </data>
+  <data name="SortManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>Create reusable sort presets to quickly organize your media.</value>
+  </data>
+  <data name="SortManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>Create New Sort Condition</value>
+  </data>
+  <data name="SortManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>Select a sort condition from the list on the left</value>
+  </data>
+  <data name="SortManager_PriorityHint.Text" xml:space="preserve">
+    <value>Applied in order from top to bottom</value>
+  </data>
+  <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
+    <value>No sort items yet. Add one from the controls above.</value>
+  </data>
+  <data name="SortManager_ToggleItemDirection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Click to toggle ascending/descending</value>
+  </data>
+  <data name="SortManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move priority up</value>
+  </data>
+  <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move priority down</value>
+  </data>
+  <data name="FilterManager_FooterHint.Text" xml:space="preserve">
+    <value>Click Apply or Save to keep your changes.</value>
+  </data>
+  <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>Filter Condition Settings</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete this filter condition</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>Delete Condition</value>
+  </data>
+  <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
+    <value>No rules</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>No filter conditions</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>Combine rules such as tags, ratings, and resolution to narrow down your media.</value>
+  </data>
+  <data name="FilterManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>Create New Filter Condition</value>
+  </data>
+  <data name="FilterManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>Select a filter condition from the list on the left</value>
+  </data>
+  <data name="FilterManager_AndBadge.Text" xml:space="preserve">
+    <value>AND</value>
+  </data>
+  <data name="FilterManager_AndHint.Text" xml:space="preserve">
+    <value>Files must match all rules below</value>
+  </data>
+  <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
+    <value>No filter rules yet. Choose a category above to add one.</value>
+  </data>
+  <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="FilterCreator_FilePath_ShortTitle" xml:space="preserve">
+    <value>File Path</value>
+  </data>
+  <data name="FilterCreator_MediaType_ShortTitle" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="FilterCreator_Rate_ShortTitle" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_ShortTitle" xml:space="preserve">
+    <value>Folder Group</value>
+  </data>
+  <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
+    <value>Exists</value>
+  </data>
+  <data name="FilterCreator_Tag_Description" xml:space="preserve">
+    <value>Filter files that include or exclude the specified tag.</value>
+  </data>
+  <data name="FilterCreator_FilePath_Description" xml:space="preserve">
+    <value>Filter files whose path includes or excludes the specified text.</value>
+  </data>
+  <data name="FilterCreator_MediaType_Description" xml:space="preserve">
+    <value>Filter files by media type (image or video).</value>
+  </data>
+  <data name="FilterCreator_Rate_Description" xml:space="preserve">
+    <value>Filter files by star rating (0 to 5).</value>
+  </data>
+  <data name="FilterCreator_Resolution_Description" xml:space="preserve">
+    <value>Filter files by width and/or height in pixels.</value>
+  </data>
+  <data name="FilterCreator_Location_Description" xml:space="preserve">
+    <value>Filter files by whether they contain location coordinates.</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
+    <value>Filter files by whether they belong to a folder group.</value>
+  </data>
+  <data name="FilterCreator_Exists_Description" xml:space="preserve">
+    <value>Filter files by whether the file exists on disk.</value>
+  </data>
+  <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="FilterCreator_Tag_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Enter tag name (supports aliases)...</value>
+  </data>
+  <data name="FilterCreator_FilePath_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Enter text in file path...</value>
+  </data>
+  <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
+    <value>Unrated (0)</value>
+  </data>
+  <data name="FilterCreator_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.Content" xml:space="preserve">
+    <value>0 (Unrated)</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Set rating to 0 (unrated)</value>
+  </data>
+  <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Width (px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_HeightPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Height (px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Hint.Text" xml:space="preserve">
+    <value>You can also specify only width or only height.</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
+    <value>Presets:</value>
+  </data>
+  <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
+    <value>In Folder Group</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
+    <value>Outside Folder Group</value>
   </data>
 </root>

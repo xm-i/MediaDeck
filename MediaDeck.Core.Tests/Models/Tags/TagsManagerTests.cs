@@ -1,4 +1,3 @@
-using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -14,21 +13,32 @@ namespace MediaDeck.Core.Tests.Models.Tags;
 /// <summary>
 /// <see cref="TagsManager"/> の単体テスト。
 /// </summary>
-public class TagsManagerTests {
-	private IDbContextFactory<MediaDeckDbContext> CreateInMemoryDbFactory(string dbName) {
-		var options = new DbContextOptionsBuilder<MediaDeckDbContext>()
-			.UseInMemoryDatabase(databaseName: dbName)
-			.ConfigureWarnings(x => x.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))
-			.Options;
+/// <summary>
+/// <see cref="TagsManager"/> の単体テスト。
+/// </summary>
+public sealed class TagsManagerTests : IDisposable {
+	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 
-		var factoryMock = new Mock<IDbContextFactory<MediaDeckDbContext>>();
-		factoryMock.Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>()))
-			.ReturnsAsync(() => new MediaDeckDbContext(options));
-
-		return factoryMock.Object;
+	/// <summary>
+	/// テストで使用したデータベースファクトリを解放します。
+	/// </summary>
+	public void Dispose() {
+		foreach (var factory in this._dbFactories) {
+			factory.Dispose();
+		}
 	}
 
-	private async Task SeedDatabaseAsync(IDbContextFactory<MediaDeckDbContext> dbFactory) {
+	/// <summary>
+	/// テスト用の SQLite インメモリデータベースファクトリを生成します。
+	/// </summary>
+	/// <returns>テスト用データベースファクトリ</returns>
+	private SqliteTestDbFactory CreateSqliteDbFactory() {
+		var factory = new SqliteTestDbFactory();
+		this._dbFactories.Add(factory);
+		return factory;
+	}
+
+	private async Task SeedDatabaseAsync(SqliteTestDbFactory dbFactory) {
 		await using var db = await dbFactory.CreateDbContextAsync();
 		db.TagCategories.Add(new TagCategory { TagCategoryId = 1, TagCategoryName = "Category1", Detail = "CatDetail1", Tags = [] });
 		db.TagCategories.Add(new TagCategory { TagCategoryId = 2, TagCategoryName = "Category2", Detail = "CatDetail2", Tags = [] });
@@ -40,8 +50,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task FindTagByNameAsync_ShouldReturnTag_WhenTagExists() {
-		var dbName = nameof(this.FindTagByNameAsync_ShouldReturnTag_WhenTagExists);
-		var dbFactory = this.CreateInMemoryDbFactory(dbName);
+		var dbFactory = this.CreateSqliteDbFactory();
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			db.Tags.Add(new Tag { TagId = 1, TagName = "ExistingTag", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] });
 			await db.SaveChangesAsync();
@@ -55,7 +64,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task FindTagByNameAsync_ShouldReturnNull_WhenTagDoesNotExist() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.FindTagByNameAsync_ShouldReturnNull_WhenTagDoesNotExist));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		var result = await manager.FindTagByNameAsync("NonExistingTag");
 		result.ShouldBeNull();
@@ -63,7 +72,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task CreateTagCategoryAsync_ShouldCreateAndPersistCategoryImmediately() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.CreateTagCategoryAsync_ShouldCreateAndPersistCategoryImmediately));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -84,7 +93,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task UpdateTagCategoryAsync_ShouldUpdateAndPersistCategory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.UpdateTagCategoryAsync_ShouldUpdateAndPersistCategory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -107,7 +116,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task UpdateTagCategoryAsync_ShouldDoNothing_ForNoCategory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.UpdateTagCategoryAsync_ShouldDoNothing_ForNoCategory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -120,7 +129,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task DeleteTagCategoryAsync_ShouldDeleteImmediatelyAndMoveTagsToNoCategory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.DeleteTagCategoryAsync_ShouldDeleteImmediatelyAndMoveTagsToNoCategory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -144,7 +153,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task DeleteTagCategoryAsync_ShouldDoNothing_ForNoCategory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.DeleteTagCategoryAsync_ShouldDoNothing_ForNoCategory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -156,7 +165,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task CreateTagImmediatelyAsync_ShouldCreateTagAndAliases_WhenValidArgumentsProvided() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.CreateTagImmediatelyAsync_ShouldCreateTagAndAliases_WhenValidArgumentsProvided));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -174,14 +183,15 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task CreateTagImmediatelyAsync_ShouldThrowException_WhenAliasesIsNull() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.CreateTagImmediatelyAsync_ShouldThrowException_WhenAliasesIsNull));
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
-		await Should.ThrowAsync<Exception>(() => manager.CreateTagImmediatelyAsync(1, "NewTag", null, "NewDetail", null!));
+		await Should.ThrowAsync<ArgumentNullException>(() => manager.CreateTagImmediatelyAsync(1, "NewTag", null, "NewDetail", null!));
 	}
 
 	[Fact]
 	public async Task UpdateTagAsync_ShouldUpdatePropertiesAliasesAndMoveCategory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.UpdateTagAsync_ShouldUpdatePropertiesAliasesAndMoveCategory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -223,7 +233,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task DeleteTagAsync_ShouldDeleteImmediatelyFromDbAndMemory() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.DeleteTagAsync_ShouldDeleteImmediatelyFromDbAndMemory));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -243,7 +253,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task AddTagAsync_ShouldAddTagToFiles_WhenFilesDoNotHaveTag() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.AddTagAsync_ShouldAddTagToFiles_WhenFilesDoNotHaveTag));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
@@ -262,20 +272,28 @@ public class TagsManagerTests {
 		fileTags.ShouldContain(tagMock.Object);
 	}
 
+	/// <summary>
+	/// タグが null の場合、タグ付けを行わず DB も更新されないことを検証します。
+	/// </summary>
 	[Fact]
 	public async Task AddTagAsync_ShouldDoNothing_WhenTagIsNull() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.AddTagAsync_ShouldDoNothing_WhenTagIsNull));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 
+		var fileTags = new List<ITagModel>();
 		var fileModelMock = new Mock<IMediaItemModel>();
-		fileModelMock.SetupGet(x => x.Tags).Returns([]);
+		fileModelMock.SetupGet(x => x.Tags).Returns(fileTags);
 
 		await manager.AddTagAsync([fileModelMock.Object], null!);
+
+		fileTags.ShouldBeEmpty();
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItemTags.CountAsync()).ShouldBe(0);
 	}
 
 	[Fact]
 	public async Task AddTagAsync_ShouldDoNothing_WhenFilesAlreadyHaveTag() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.AddTagAsync_ShouldDoNothing_WhenFilesAlreadyHaveTag));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
@@ -293,7 +311,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task RemoveTagAsync_ShouldRemoveTagFromFiles_WhenFilesHaveTag() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.RemoveTagAsync_ShouldRemoveTagFromFiles_WhenFilesHaveTag));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
@@ -313,19 +331,28 @@ public class TagsManagerTests {
 		fileTags.ShouldBeEmpty();
 	}
 
+	/// <summary>
+	/// 対象ファイルが指定されたタグを保持していない場合、何も削除されず DB も更新されないことを検証します。
+	/// </summary>
 	[Fact]
 	public async Task RemoveTagAsync_ShouldDoNothing_WhenFilesDoNotHaveTag() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.RemoveTagAsync_ShouldDoNothing_WhenFilesDoNotHaveTag));
+		var dbFactory = this.CreateSqliteDbFactory();
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var fileTags = new List<ITagModel>();
 		var fileModelMock = new Mock<IMediaItemModel>();
 		fileModelMock.SetupGet(x => x.Id).Returns(100);
-		fileModelMock.SetupGet(x => x.Tags).Returns(new List<ITagModel>());
+		fileModelMock.SetupGet(x => x.Tags).Returns(fileTags);
+
 		await manager.RemoveTagAsync([fileModelMock.Object], 99);
+
+		fileTags.ShouldBeEmpty();
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItemTags.CountAsync()).ShouldBe(0);
 	}
 
 	[Fact]
 	public async Task InitializeAsync_ShouldLoadTagsAndCategoriesFromDatabase() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.InitializeAsync_ShouldLoadTagsAndCategoriesFromDatabase));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -333,9 +360,75 @@ public class TagsManagerTests {
 		manager.Tags.Count.ShouldBe(2);
 	}
 
+	/// <summary>
+	/// 初期化時に使用件数の集計・使用回数降順（同件数時はタグID昇順）並び替え・別名読み込み・カテゴリー順序が正しく行われることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeAsync_ShouldAggregateUsageCountsSortTagsAndLoadAliasesWithoutTrackingMediaItemTags() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.TagCategories.AddRange(
+				new TagCategory { TagCategoryId = 2, TagCategoryName = "Cat2", Detail = "", Tags = [] },
+				new TagCategory { TagCategoryId = 1, TagCategoryName = "Cat1", Detail = "", Tags = [] });
+
+			db.Tags.AddRange(
+				new Tag { TagId = 10, TagCategoryId = 1, TagName = "Cat1_Zero", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] },
+				new Tag { TagId = 11, TagCategoryId = 1, TagName = "Cat1_Two_HighId", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [new TagAlias { TagId = 11, TagAliasId = 0, Alias = "Alias11" }] },
+				new Tag { TagId = 12, TagCategoryId = 1, TagName = "Cat1_Three", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [new TagAlias { TagId = 12, TagAliasId = 0, Alias = "Alias12A" }, new TagAlias { TagId = 12, TagAliasId = 1, Alias = "Alias12B" }] },
+				new Tag { TagId = 9, TagCategoryId = 1, TagName = "Cat1_Two_LowId", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] },
+				new Tag { TagId = 20, TagCategoryId = null, TagName = "NoCat_Zero", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] },
+				new Tag { TagId = 21, TagCategoryId = null, TagName = "NoCat_Two", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [new TagAlias { TagId = 21, TagAliasId = 0, Alias = "Alias21" }] },
+				new Tag { TagId = 22, TagCategoryId = null, TagName = "NoCat_One", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] });
+
+			db.MediaItems.AddRange(
+				new MediaItem { MediaType = MediaType.Image, MediaItemId = 1, FilePath = "f1", DirectoryPath = "d", Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaType = MediaType.Image, MediaItemId = 2, FilePath = "f2", DirectoryPath = "d", Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaType = MediaType.Image, MediaItemId = 3, FilePath = "f3", DirectoryPath = "d", Description = "", IsUnderFolderGroup = false });
+
+			db.MediaItemTags.AddRange(
+				new MediaItemTag { MediaItemId = 1, TagId = 12 },
+				new MediaItemTag { MediaItemId = 2, TagId = 12 },
+				new MediaItemTag { MediaItemId = 3, TagId = 12 },
+				new MediaItemTag { MediaItemId = 1, TagId = 11 },
+				new MediaItemTag { MediaItemId = 2, TagId = 11 },
+				new MediaItemTag { MediaItemId = 1, TagId = 9 },
+				new MediaItemTag { MediaItemId = 2, TagId = 9 },
+				new MediaItemTag { MediaItemId = 1, TagId = 21 },
+				new MediaItemTag { MediaItemId = 2, TagId = 21 },
+				new MediaItemTag { MediaItemId = 1, TagId = 22 });
+
+			await db.SaveChangesAsync();
+		}
+
+		using var manager = new TagsManager(dbFactory, new TagModelFactory());
+		await manager.InitializeAsync();
+
+		// カテゴリー順（未分類 → TagCategoryId 昇順）
+		manager.TagCategories.Select(c => c.TagCategoryId).ShouldBe([null, 1, 2]);
+
+		// 未分類カテゴリーの並び順と使用件数
+		manager.NoCategory.Tags.Select(t => t.TagId).ShouldBe([21, 22, 20]);
+		manager.NoCategory.Tags.Select(t => t.UsageCount.Value).ShouldBe([2, 1, 0]);
+
+		// Category1 の並び順（使用回数降順・同件数時は TagId 昇順）と使用件数
+		var cat1 = manager.TagCategories.First(c => c.TagCategoryId == 1);
+		cat1.Tags.Select(t => t.TagId).ShouldBe([12, 9, 11, 10]);
+		cat1.Tags.Select(t => t.UsageCount.Value).ShouldBe([3, 2, 2, 0]);
+
+		// Category2 は空
+		var cat2 = manager.TagCategories.First(c => c.TagCategoryId == 2);
+		cat2.Tags.ShouldBeEmpty();
+
+		// TagAliases（0件・複数件）の確認
+		manager.Tags.First(t => t.TagId == 10).TagAliases.ShouldBeEmpty();
+		manager.Tags.First(t => t.TagId == 11).TagAliases.Select(a => a.Alias).ShouldBe(["Alias11"]);
+		manager.Tags.First(t => t.TagId == 12).TagAliases.Select(a => a.Alias).ShouldBe(["Alias12A", "Alias12B"], ignoreOrder: true);
+		manager.Tags.First(t => t.TagId == 21).TagAliases.Select(a => a.Alias).ShouldBe(["Alias21"]);
+	}
+
 	[Fact]
 	public async Task UpdateTagAsync_ShouldEmitTagChanged() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.UpdateTagAsync_ShouldEmitTagChanged));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		using var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();
@@ -353,7 +446,7 @@ public class TagsManagerTests {
 
 	[Fact]
 	public async Task DeleteTagCategoryAsync_ShouldEmitTagChangedForMovedTags() {
-		var dbFactory = this.CreateInMemoryDbFactory(nameof(this.DeleteTagCategoryAsync_ShouldEmitTagChangedForMovedTags));
+		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
 		using var manager = new TagsManager(dbFactory, new TagModelFactory());
 		await manager.InitializeAsync();

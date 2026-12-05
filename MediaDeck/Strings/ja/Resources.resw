@@ -134,8 +134,11 @@
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定</value>
   </data>
-  <data name="NavMenu_SyncNotification.ToolTipService.ToolTip" xml:space="preserve">
-    <value>未処理のファイル変更があります。</value>
+  <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
+    <value>ファイル変更 ({0}件)</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
+    <value>未処理のファイル変更が {0} 件あります。クリックして確認します。</value>
   </data>
   <data name="NavMenu_Help.Title" xml:space="preserve">
     <value>ヘルプ</value>
@@ -274,11 +277,53 @@
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>リポジトリ</value>
   </data>
+  <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>フォルダ管理</value>
+  </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>サブディレクトリを含める</value>
   </data>
+  <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
+    <value>フォルダが登録されていません</value>
+  </data>
+  <data name="FolderRepository_EmptyNoFoldersDescription.Text" xml:space="preserve">
+    <value>フォルダ管理から管理対象のフォルダを追加してください。</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaTitle.Text" xml:space="preserve">
+    <value>表示できるメディアがありません</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaDescription.Text" xml:space="preserve">
+    <value>フォルダ管理から登録フォルダをスキャンしてください。</value>
+  </data>
+  <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
+    <value>フォルダ管理を開く</value>
+  </data>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>サブアルバムを含める</value>
+  </data>
+  <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>アルバムがありません</value>
+  </data>
+  <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>メディアを整理するためのアルバムを作成できます。</value>
+  </data>
+  <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
+    <value>アルバムを作成</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateAlbum.Text" xml:space="preserve">
+    <value>アルバムを新規作成...</value>
+  </data>
+  <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
+    <value>名前を変更...</value>
+  </data>
+  <data name="AlbumRepository_ContextDeleteAlbum.Text" xml:space="preserve">
+    <value>アルバムを削除...</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Title" xml:space="preserve">
+    <value>アルバム「{0}」を削除しますか？</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Content" xml:space="preserve">
+    <value>この操作は元に戻せません。登録されているメディアファイル自体は削除されません。</value>
   </data>
 
   <!-- 並べ替え -->
@@ -358,6 +403,9 @@
   <data name="Details_AddTagsPlaceholder.PlaceholderText" xml:space="preserve">
     <value>タグを追加...</value>
   </data>
+  <data name="Details_CopyTagName.Text" xml:space="preserve">
+    <value>タグ名をコピー</value>
+  </data>
   <data name="Details_OpenTagManager.Text" xml:space="preserve">
     <value>タグ管理を開く</value>
   </data>
@@ -426,21 +474,6 @@
   </data>
   <data name="Viewer_ColumnRate.Text" xml:space="preserve">
     <value>評価</value>
-  </data>
-  <data name="Viewer_ContextAddToAlbum.Text" xml:space="preserve">
-    <value>アルバムへ追加</value>
-  </data>
-  <data name="Viewer_ContextRecreateThumbnail.Text" xml:space="preserve">
-    <value>サムネイルを再生成</value>
-  </data>
-  <data name="Viewer_ContextUpdateMetadata.Text" xml:space="preserve">
-    <value>メタデータを更新</value>
-  </data>
-  <data name="Viewer_ContextRemoveFile.Text" xml:space="preserve">
-    <value>ファイルを削除</value>
-  </data>
-  <data name="Viewer_ContextOpenFolder.Text" xml:space="preserve">
-    <value>フォルダを開く</value>
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>さらに読み込む</value>
@@ -551,6 +584,40 @@
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
   </data>
+  <!-- アルバム名変更ダイアログ -->
+  <data name="RenameAlbumDialog.Title" xml:space="preserve">
+    <value>アルバム名を変更</value>
+  </data>
+  <data name="RenameAlbumDialog.PrimaryButtonText" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="RenameAlbumDialog.CloseButtonText" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="RenameAlbumDialog_NameLabel.Text" xml:space="preserve">
+    <value>アルバム名（必須）</value>
+  </data>
+  <data name="RenameAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
+    <value>北海道</value>
+  </data>
+  <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
+    <value>アルバムパス（任意。例: 旅行/2024）</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>旅行/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
+    <value>アルバム名を入力してください。</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_UnderSource" xml:space="preserve">
+    <value>変更元アルバムの配下に移動することはできません。</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
+    <value>同じ名前のアルバムが既に存在します。</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
+    <value>対象のアルバムが見つかりませんでした。</value>
+  </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
     <value>タブ名の変更</value>
@@ -620,9 +687,6 @@
   </data>
   <data name="Splash_PreparingBackgroundTasks" xml:space="preserve">
     <value>バックグラウンドタスクを準備しています...</value>
-  </data>
-  <data name="Splash_StartingMediaEngine" xml:space="preserve">
-    <value>メディアエンジンを起動しています...</value>
   </data>
   <data name="Splash_CleaningUpStates" xml:space="preserve">
     <value>アプリケーションの状態をクリーンアップしています...</value>
@@ -1390,12 +1454,6 @@
   </data>
 
   <!-- Viewer Context Menu & Dialogs -->
-  <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>ファイルをMediaDeckデータベースから削除しますか？</value>
-  </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
-    <value>{0}件のファイルをMediaDeckデータベースから削除しますか？</value>
-  </data>
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>外部プログラムで開く</value>
   </data>
@@ -1405,8 +1463,32 @@
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (既定)</value>
   </data>
+  <data name="Viewer_ContextOpenFolder" xml:space="preserve">
+    <value>フォルダを開く</value>
+  </data>
+  <data name="Viewer_ContextCopyFilePath" xml:space="preserve">
+    <value>ファイルパスをコピー</value>
+  </data>
+  <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
+    <value>アルバムへ追加</value>
+  </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
     <value>アルバムを新規作成</value>
+  </data>
+  <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
+    <value>サムネイルを再生成</value>
+  </data>
+  <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
+    <value>メタデータを更新</value>
+  </data>
+  <data name="Viewer_ContextRemoveFile" xml:space="preserve">
+    <value>データベースから削除</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
+    <value>ファイルをMediaDeckデータベースから削除しますか？</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+    <value>{0}件のファイルをMediaDeckデータベースから削除しますか？</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -1464,6 +1546,12 @@
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>監視エラー</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
+    <value>一部のファイル変更をデータベースへ反映できませんでした。競合する変更（削除など）がある場合は一緒に反映するか、状態を確認してください。</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
+    <value>同期反映エラー</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -1581,5 +1669,259 @@
   </data>
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
     <value>フィードバックの送信に失敗しました。ネットワーク接続をご確認のうえ、時間をおいて再度お試しください。</value>
+  </data>
+  <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
+    <value>アップデート (v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
+    <value>新しいバージョン (v{0}) が利用可能です。クリックして詳細を確認します。</value>
+  </data>
+  <data name="UpdateNotificationWindow_Title" xml:space="preserve">
+    <value>新しいバージョンのお知らせ</value>
+  </data>
+  <data name="UpdateNotification_Heading.Text" xml:space="preserve">
+    <value>新しいバージョンの MediaDeck が利用可能です</value>
+  </data>
+  <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
+    <value>現在: v{0}  →  最新: v{1}</value>
+  </data>
+  <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
+    <value>公開日: {0}</value>
+  </data>
+  <data name="UpdateNotification_ReleaseNotesLabel.Text" xml:space="preserve">
+    <value>更新内容</value>
+  </data>
+  <data name="UpdateNotification_NoReleaseNotes" xml:space="preserve">
+    <value>更新内容の記載はありません。</value>
+  </data>
+  <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
+    <value>ダウンロードページを開く</value>
+  </data>
+  <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="About_UpdateHeader.Text" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="About_CheckForUpdates.Text" xml:space="preserve">
+    <value>アップデートを確認</value>
+  </data>
+  <data name="About_ViewUpdateDetails.Text" xml:space="preserve">
+    <value>更新の詳細を見る</value>
+  </data>
+  <data name="About_UpdateStatus_Initial" xml:space="preserve">
+    <value>最新バージョンが公開されているか確認できます。</value>
+  </data>
+  <data name="About_UpdateStatus_Checking" xml:space="preserve">
+    <value>アップデートを確認しています...</value>
+  </data>
+  <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
+    <value>お使いのバージョンは最新です。</value>
+  </data>
+  <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
+    <value>新しいバージョン (v{0}) が利用可能です。</value>
+  </data>
+  <data name="About_UpdateStatus_Failed" xml:space="preserve">
+    <value>アップデートの確認に失敗しました。ネットワーク接続をご確認ください。</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
+    <value>アプリケーションの更新確認に関する設定を行います</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
+    <value>起動時に新しいバージョンを確認する</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
+    <value>アプリ起動時に最新リリースを確認し、新しいバージョンがある場合はタイトルバーでお知らせします</value>
+  </data>
+
+  <!-- SortManager / FilterManager UI刷新追加分 -->
+  <data name="Common_AndMoreCount" xml:space="preserve">
+    <value>他{0}件</value>
+  </data>
+  <data name="Sort_Direction_Ascending" xml:space="preserve">
+    <value>昇順</value>
+  </data>
+  <data name="Sort_Direction_Descending" xml:space="preserve">
+    <value>降順</value>
+  </data>
+  <data name="Filter_ClearSelection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>適用中のフィルターをすべて解除</value>
+  </data>
+  <data name="Filter_EmptyMessage.Text" xml:space="preserve">
+    <value>フィルター条件が登録されていません</value>
+  </data>
+  <data name="Filter_CreateFilterButton.Text" xml:space="preserve">
+    <value>フィルターを作成</value>
+  </data>
+  <data name="SortManager_FooterHint.Text" xml:space="preserve">
+    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+  </data>
+  <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>ソート条件の設定</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このソート条件を削除</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>この条件を削除</value>
+  </data>
+  <data name="SortManager_NoSortItemsSummary" xml:space="preserve">
+    <value>ソート項目が未設定</value>
+  </data>
+  <data name="SortManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>ソート条件がありません</value>
+  </data>
+  <data name="SortManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>よく使う並べ替えの組み合わせを作成して、すばやく切り替えられます。</value>
+  </data>
+  <data name="SortManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>新しいソート条件を作成</value>
+  </data>
+  <data name="SortManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>左の一覧からソート条件を選択してください</value>
+  </data>
+  <data name="SortManager_PriorityHint.Text" xml:space="preserve">
+    <value>上から順に優先して並べ替えます</value>
+  </data>
+  <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
+    <value>ソート項目がまだありません。上の欄から追加してください。</value>
+  </data>
+  <data name="SortManager_ToggleItemDirection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>クリックして昇順/降順を切り替え</value>
+  </data>
+  <data name="SortManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>優先順位を1つ上げる</value>
+  </data>
+  <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>優先順位を1つ下げる</value>
+  </data>
+  <data name="FilterManager_FooterHint.Text" xml:space="preserve">
+    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+  </data>
+  <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>フィルター条件の設定</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフィルター条件を削除</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>この条件を削除</value>
+  </data>
+  <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
+    <value>ルールが未設定</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>フィルター条件がありません</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>タグや評価、解像度などの条件を組み合わせてメディアを絞り込めます。</value>
+  </data>
+  <data name="FilterManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>新しいフィルター条件を作成</value>
+  </data>
+  <data name="FilterManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>左の一覧からフィルター条件を選択してください</value>
+  </data>
+  <data name="FilterManager_AndBadge.Text" xml:space="preserve">
+    <value>AND</value>
+  </data>
+  <data name="FilterManager_AndHint.Text" xml:space="preserve">
+    <value>すべての条件に一致するファイルを表示</value>
+  </data>
+  <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
+    <value>ルールがまだありません。上のカテゴリから条件を追加してください。</value>
+  </data>
+  <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="FilterCreator_FilePath_ShortTitle" xml:space="preserve">
+    <value>ファイルパス</value>
+  </data>
+  <data name="FilterCreator_MediaType_ShortTitle" xml:space="preserve">
+    <value>種別</value>
+  </data>
+  <data name="FilterCreator_Rate_ShortTitle" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
+    <value>解像度</value>
+  </data>
+  <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
+    <value>位置情報</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_ShortTitle" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
+    <value>存在</value>
+  </data>
+  <data name="FilterCreator_Tag_Description" xml:space="preserve">
+    <value>指定したタグが付いている（または付いていない）ファイルで絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_FilePath_Description" xml:space="preserve">
+    <value>ファイルパスやフォルダ名に含まれる文字列で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_MediaType_Description" xml:space="preserve">
+    <value>メディアの種別（画像または動画）で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Rate_Description" xml:space="preserve">
+    <value>星評価（0〜5）の比較条件で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Resolution_Description" xml:space="preserve">
+    <value>画像の幅や高さ（ピクセル）の条件で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Location_Description" xml:space="preserve">
+    <value>GPS などの位置情報（座標）の有無で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
+    <value>登録されたフォルダグループの配下かどうかで絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Exists_Description" xml:space="preserve">
+    <value>実ファイルがディスク上に存在するか（リンク切れ等）で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="FilterCreator_Tag_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>タグ名を入力（読み仮名・別名でも検索可）</value>
+  </data>
+  <data name="FilterCreator_FilePath_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>パスやファイル名の一部を入力</value>
+  </data>
+  <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
+    <value>未評価 (0)</value>
+  </data>
+  <data name="FilterCreator_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.Content" xml:space="preserve">
+    <value>0 (未評価)</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.ToolTipService.ToolTip" xml:space="preserve">
+    <value>評価を 0（未評価）に設定</value>
+  </data>
+  <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>幅 (px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_HeightPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>高さ (px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Hint.Text" xml:space="preserve">
+    <value>幅のみ・高さのみの指定も可能です</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
+    <value>プリセット:</value>
+  </data>
+  <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
+    <value>フォルダグループ配下</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
+    <value>フォルダグループ配下外</value>
   </data>
 </root>

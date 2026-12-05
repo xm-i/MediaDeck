@@ -8,6 +8,7 @@ using MapControl;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Tools;
@@ -26,26 +27,27 @@ using Serilog;
 
 namespace MediaDeck;
 
+/// <summary>
+/// アプリケーションのエントリー動作とDI・ライフサイクルを管理するクラス。
+/// </summary>
 public partial class App {
 	private readonly IConfigStore _configStore;
 	private readonly IStateStore _stateStore;
+	private readonly ILogger<App> _logger;
 	private DispatcherQueue? _dispatcherQueue;
-
+	private IMediaEngineService? _mediaEngineService;
 
 	/// <summary>
-	///     ILoggerFactory for DI外クラスでのログ使用。
+	/// <see cref="App"/> クラスの新しいインスタンスを初期化し、DI・ロガーおよび未処理例外ハンドラを構築する。
 	/// </summary>
-	private static ILoggerFactory LoggerFactory {
-		get {
-			return field ??= Ioc.Default.GetRequiredService<ILoggerFactory>();
-		}
-	}
-
 	public App() {
 		if (!Directory.Exists(FilePathConstants.BaseDirectory)) {
 			Directory.CreateDirectory(FilePathConstants.BaseDirectory);
 		}
 		BuildConfigureServices();
+		this._logger = Ioc.Default.GetRequiredService<ILogger<App>>();
+		this.RegisterUnhandledExceptionHandlers();
+
 		this._configStore = Ioc.Default.GetRequiredService<IConfigStore>();
 		this._stateStore = Ioc.Default.GetRequiredService<IStateStore>();
 
@@ -58,6 +60,7 @@ public partial class App {
 #endif
 		this.InitializeComponent();
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => {
+			this._mediaEngineService?.Shutdown();
 			this._stateStore.Save();
 			this._configStore.Save();
 			this.Vacuum();
@@ -65,11 +68,12 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// Invoked when the application is launched.
+	/// アプリケーション起動時の初期化とメインウィンドウ復元を実行する。
 	/// </summary>
-	/// <param name="args">Details about the launch request and process.</param>
+	/// <param name="args">起動リクエストとプロセスに関する詳細情報。</param>
 	protected override async void OnLaunched(LaunchActivatedEventArgs args) {
 		this._dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+		this._mediaEngineService = Ioc.Default.GetRequiredService<IMediaEngineService>();
 
 		// スプラッシュ画面を表示
 		var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
@@ -84,22 +88,57 @@ public partial class App {
 		// 登録フォルダ数が0件の場合はフォルダ管理画面を自動で開く
 		if (this._configStore.Config.FolderManagerConfig.Folders.Count == 0) {
 			var windowService = Ioc.Default.GetRequiredService<IWindowService>();
-			var mainWindow = windowManager.Windows.FirstOrDefault()?.Window;
+			var mainWindow = windowManager.Windows.Count > 0 ? windowManager.Windows[0].Window : null;
 			windowService.ActivateCentered<FolderManagerWindow>(mainWindow);
 		}
 
-		var logger = LoggerFactory.CreateLogger<App>();
-		AppDomain.CurrentDomain.UnhandledException += (_, e) => {
-			logger.LogError(e.ExceptionObject as Exception, "UnhandledException");
-		};
-		UnhandledException += (_, e) => {
-			logger.LogError(e.Exception, "XAML UnhandledException");
-		};
-		ObservableSystem.RegisterUnhandledExceptionHandler(e => {
-			logger.LogError(e, "R3 UnhandledException");
-		});
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
 		splashScreen.Close();
+
+		// Unpackaged版で起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
+		var appEnvironmentService = Ioc.Default.GetRequiredService<IAppEnvironmentService>();
+		if (appEnvironmentService.IsUnpackaged && this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
+			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
+			_ = CheckForUpdatesOnStartupAsync(appUpdateService, this._logger);
+		}
+	}
+
+	/// <summary>
+	/// アプリケーション全体の未処理例外ハンドラを登録する。
+	/// </summary>
+	private void RegisterUnhandledExceptionHandlers() {
+		AppDomain.CurrentDomain.UnhandledException += (_, e) => {
+			if (e.ExceptionObject is Exception exception) {
+				this._logger.LogError(exception, "UnhandledException (IsTerminating={IsTerminating})", e.IsTerminating);
+			} else {
+				this._logger.LogError("UnhandledException (IsTerminating={IsTerminating}): {ExceptionObject}", e.IsTerminating, e.ExceptionObject);
+			}
+			if (e.IsTerminating) {
+				Log.CloseAndFlush();
+			}
+		};
+		TaskScheduler.UnobservedTaskException += (_, e) => {
+			this._logger.LogError(e.Exception, "TaskScheduler UnobservedTaskException");
+		};
+		this.UnhandledException += (_, e) => {
+			this._logger.LogError(e.Exception, "XAML UnhandledException: {Message}", e.Message);
+		};
+		ObservableSystem.RegisterUnhandledExceptionHandler(e => {
+			this._logger.LogError(e, "R3 UnhandledException");
+		});
+	}
+
+	/// <summary>
+	/// アプリケーション起動時にバックグラウンドで新バージョンの確認を行います。
+	/// </summary>
+	/// <param name="appUpdateService">アプリケーション更新サービス</param>
+	/// <param name="logger">ロガー</param>
+	private static async Task CheckForUpdatesOnStartupAsync(IAppUpdateService appUpdateService, Microsoft.Extensions.Logging.ILogger logger) {
+		try {
+			await appUpdateService.CheckForUpdatesAsync();
+		} catch (Exception ex) {
+			logger.LogWarning(ex, "起動時のアップデート確認中に予期しないエラーが発生しました。");
+		}
 	}
 
 	/// <summary>
@@ -189,26 +228,8 @@ public partial class App {
 
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingDatabase"));
-			var dbPath = FilePathConstants.DatabaseFilePath;
-			if (!File.Exists(dbPath)) {
-				{
-					// 事前に0バイトファイルを作らないとEnsureCreatedAsyncで死ぬ
-					using var __ = File.Create(dbPath);
-				}
-				var dbFactory = Ioc.Default.GetRequiredService<IDbContextFactory<MediaDeckDbContext>>();
-				await using (var db = await dbFactory.CreateDbContextAsync()) {
-					await db.Database.EnsureCreatedAsync();
-
-					var dbVersion = db.DbVersions.AsNoTracking().FirstOrDefault(x => x.Id == 1);
-					if (dbVersion == null) {
-						db.DbVersions.Add(new() {
-							Id = 1,
-							Version = 1,
-						});
-						await db.SaveChangesAsync();
-					}
-				}
-			}
+			var databaseMigrationService = Ioc.Default.GetRequiredService<IDatabaseMigrationService>();
+			await databaseMigrationService.InitializeAsync(FilePathConstants.DatabaseFilePath);
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_LoadingConfig"));
 			Directory.CreateDirectory(this._configStore.Config.PathConfig.TemporaryFolderPath.Value);
@@ -225,19 +246,6 @@ public partial class App {
 			var backgroundTasksModel = Ioc.Default.GetRequiredService<BackgroundTasksModel>();
 			backgroundTasksModel.Start();
 
-			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_StartingMediaEngine"));
-			await Task.Delay(100);
-			this._dispatcherQueue?.TryEnqueue(() => {
-				FlyleafLib.Engine.Start(new FlyleafLib.EngineConfig() {
-#if DEBUG
-					LogOutput = ":debug",
-					LogLevel = FlyleafLib.LogLevel.Debug,
-					FFmpegLogLevel = Flyleaf.FFmpeg.LogLevel.Warning,
-#endif
-					UIRefresh = false,
-					FFmpegPath = this._configStore.Config.PathConfig.FFMpegFolderPath.Value,
-				});
-			});
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_Ready"));
 		});
 	}

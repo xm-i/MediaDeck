@@ -5,6 +5,9 @@
 ## 1. プロジェクトの概要と方針
 - **プロジェクトの目的**: Windows向けのメディア管理アプリケーション（画像、動画、PDF、アーカイブファイルなどを一元管理）。
 - **コミュニケーション**: AIアシスタントとのチャットおよびすべての回答（実装プラン `implementation_plan.md` 等を含む）は**「日本語」**で行うこと。
+- **Git操作の制限 (重要)**: ユーザーからの明示的な指示がない限り、リポジトリの状態や履歴を変更するGit操作（`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git switch`, `git reset`, `git revert`, `git rebase`, `git merge`, `git stash`, ブランチ・タグの作成/削除/変更、および GitKraken MCP 等の Git 関連ツールによる変更操作など）を勝手に行わないこと。
+  - **参照系操作の許可**: `git status`, `git diff`, `git log`, `git show`, `git blame`, 一覧確認のみの `git branch` / `git tag` などの読み取り専用の参照操作（および対応する読み取り専用ツール）は、事前の許可なく実行してよい。
+  - **明示的指示がある場合**: ユーザーが明示的に指示した場合は、指示された範囲のGit操作に限り実行してよい。
 
 ## 2. 技術スタック
 - **言語・フレームワーク**: C#, .NET 11, WinUI 3 (Windows App SDK)
@@ -58,6 +61,7 @@
 - **TabState拡張時の必須更新 (重要)**: `TabStateModel` / `SearchStateModel` / `ViewerStateModel` に新しい状態プロパティを追加した場合、必ず次の2箇所も同時に更新すること。
   - `TabStateModel.ApplyDefaultState`: `AppState.DefaultTabState` から新規 `tabState` へ初期値をコピーする処理を追加する（※新規タブ作成時に `MainWindowViewModel.AddTab` や `WindowManager` から本メソッドが呼ばれます）。
   - `TabViewModel.SubscribeDefaultTabStateSync`: タブ側変更を `AppState.DefaultTabState` へ反映する購読処理を追加する。
+- **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
@@ -69,13 +73,19 @@
   - **Windowクラスの注意点**: WinUI 3の `Window` 要素は `x:Uid` による `Title` プロパティの設定をネイティブにサポートしていない（ビルドエラーの原因となる）。ウィンドウタイトルをローカライズする場合は、コードビハインドで `IStringProvider` を使用して `this.Title` に直接代入すること。
   - ViewModelやビジネスロジック内で文字列が必要な場合は、`IStringProvider` をコンストラクタで注入して使用すること。
   - リソースキーは、機能や領域が判別しやすいプレフィックスを付けること（例: `TagManager_`, `Config_`, `StatusBar_`）。
+- **コード変更後の自己レビューと修正 (重要)**: コードの作成・変更を行った際は、作業を完了する前に必ず変更差分（`git diff` 等）と周辺コードを自己レビューし、問題や改善点が見つかった場合は必要な修正・テスト追加まで実施すること。自己レビューでは以下の観点を確認する。
+  - **正確性・競合・エッジケース**: 要件漏れ、境界値・例外系、並行処理や非同期実行による競合状態（Race Condition）、DB と実状態・UI 状態の不整合リスク、リソース解放漏れ（`Dispose` / `AddTo`）がないか。
+  - **パフォーマンス・安全性**: 不要な全件クエリや過剰なファイル I/O、例外時のロールバックやエラー通知の考慮漏れがないか。
+  - **可読性・保守性・規約準拠**: 責務が肥大化したクラス/メソッドや重複ロジックが残っていないか（単一責務の小さなメソッドや共通ヘルパーへ整理されているか）、日本語コメント・XML ドキュメントコメント・i18n 等の本ファイル内ルールを満たしているか。
+  - **テストの網羅性**: 変更仕様および重要な境界条件・競合シナリオがテストで検証されているか。
 - **作業完了前の検証 (重要)**: 作業を終了する前に、必ず `dotnet build`、`dotnet test`、および `dotnet format` を実行し、ビルドエラー、テスト失敗、フォーマット違反がすべて解消されていることを確認すること。
 
 ## 4. CHANGELOG の管理ルール
 - **対象読者**: CHANGELOG.md はアプリの**一般ユーザー向け**に書くこと。
+- **言語・記載順序**: **英語 → 日本語の順で日英併記**すること。1つのバージョン見出し（`## vX.Y.Z`）配下に、まず `### English` セクション（`#### New Features` / `#### Improvements` / `#### Bug Fixes`）、続けて `### 日本語` セクション（`#### 新機能` / `#### 改善` / `#### 不具合修正`）を記載する（該当カテゴリのみ記載し、両言語で内容を揃える。`.github/workflows/release.yml` のリリースノート抽出のため、バージョン見出し以外では `## v` を使わないこと）。
 - **記載する基準**: 「このアプリを使うユーザーの操作・体験に直接影響する変更か？」を判断軸にする。該当するものだけ記載する。
 - **記載しない基準**: ユーザーから見えない変更（コード品質、開発効率、内部構造の改善など）は記載しない。
-- **文体**: 技術用語・クラス名・メソッド名は使わず、「〜できるようになりました」「〜する問題を修正しました」のように平易な日本語で書く。
+- **文体**: 技術用語・クラス名・メソッド名は使わず、英語・日本語ともに平易な表現で書く（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）。
 - **生成方法**: バージョンアップ時は `git log <前回タグ>..HEAD --oneline --no-merges` でコミットログを取得し、上記の基準で取捨選択・意訳する。
 
 ## 5. バージョンアップ手順

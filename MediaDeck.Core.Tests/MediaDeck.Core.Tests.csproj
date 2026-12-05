@@ -10,7 +10,6 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.1.0" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="Moq" Version="4.21.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -19,7 +18,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MediaDeck.Core\MediaDeck.Core.csproj" />
+    <ProjectReference Include="..\MediaDeck.MediaItemTypes\MediaDeck.MediaItemTypes.csproj" />
     <ProjectReference Include="..\MediaDeck.Store\MediaDeck.Store.csproj" />
+    <ProjectReference Include="..\MediaDeck.ViewModels\MediaDeck.ViewModels.csproj" />
   </ItemGroup>
 
   <ItemGroup>
