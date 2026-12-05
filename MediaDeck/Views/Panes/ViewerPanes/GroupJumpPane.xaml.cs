@@ -93,7 +93,18 @@ public sealed partial class GroupJumpPane {
 			this.GroupListView.SelectedItem = group;
 		}
 		if (scrollIntoView && group is not null && this.ViewModel?.IsGroupJumpPaneOpen.Value == true) {
-			this.GroupListView.ScrollIntoView(group);
+			if (this.GroupListView.ContainerFromItem(group) is FrameworkElement container) {
+				container.StartBringIntoView();
+			} else {
+				this.GroupListView.DispatcherQueue.TryEnqueue(() => {
+					if (this.IsLoaded &&
+						this.ViewModel?.IsGroupJumpPaneOpen.Value == true &&
+						ReferenceEquals(this.ViewModel.MediaContentLibraryViewModel.ActiveGroup.Value, group) &&
+						this.GroupListView.ContainerFromItem(group) is FrameworkElement delayedContainer) {
+						delayedContainer.StartBringIntoView();
+					}
+				});
+			}
 		}
 	}
 

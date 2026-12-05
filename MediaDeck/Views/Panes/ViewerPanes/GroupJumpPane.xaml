@@ -20,7 +20,6 @@
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
 					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
 				</Grid.RowDefinitions>
 
 				<controls:PaneHeaderControl Grid.Row="0"
@@ -35,56 +34,71 @@
 					</Button>
 				</controls:PaneHeaderControl>
 
-				<ListView x:Name="GroupListView"
-					Grid.Row="1"
-					ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.GroupedFiles, Mode=OneWay}"
-					SelectionMode="Single"
-					IsItemClickEnabled="True"
-					ItemClick="GroupListView_ItemClick"
-					ScrollViewer.HorizontalScrollMode="Disabled"
-					ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-					ScrollViewer.VerticalScrollMode="Auto"
-					ScrollViewer.VerticalScrollBarVisibility="Auto" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem" >
-							<Setter Property="MinHeight" Value="30" />
-							<Setter Property="Padding" Value="8,4" />
-							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
-							<Grid ColumnSpacing="6"
-								ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" >
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
-								<TextBlock Grid.Column="0"
-									Text="{x:Bind Title, Mode=OneWay}"
-									FontSize="12"
-									TextTrimming="CharacterEllipsis"
-									MaxLines="1"
-									VerticalAlignment="Center" />
-								<TextBlock Grid.Column="1"
-									Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
-									Style="{StaticResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									VerticalAlignment="Center" />
-							</Grid>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
+				<ScrollViewer Grid.Row="1"
+					HorizontalScrollMode="Disabled"
+					HorizontalScrollBarVisibility="Disabled"
+					VerticalScrollMode="Auto"
+					VerticalScrollBarVisibility="Auto" >
+					<StackPanel>
+						<ListView x:Name="GroupListView"
+							ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.GroupedFiles, Mode=OneWay}"
+							SelectionMode="Single"
+							IsItemClickEnabled="True"
+							ItemClick="GroupListView_ItemClick" >
+							<ListView.Template>
+								<ControlTemplate TargetType="ListView" >
+									<Border
+										Background="{TemplateBinding Background}"
+										BorderBrush="{TemplateBinding BorderBrush}"
+										BorderThickness="{TemplateBinding BorderThickness}"
+										CornerRadius="{TemplateBinding CornerRadius}" >
+										<ItemsPresenter Padding="{TemplateBinding Padding}" />
+									</Border>
+								</ControlTemplate>
+							</ListView.Template>
+							<ListView.ItemsPanel>
+								<ItemsPanelTemplate>
+									<StackPanel />
+								</ItemsPanelTemplate>
+							</ListView.ItemsPanel>
+							<ListView.ItemContainerStyle>
+								<Style TargetType="ListViewItem" >
+									<Setter Property="MinHeight" Value="30" />
+									<Setter Property="Padding" Value="8,4" />
+									<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+								</Style>
+							</ListView.ItemContainerStyle>
+							<ListView.ItemTemplate>
+								<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
+									<Grid ColumnSpacing="6"
+										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" >
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+										</Grid.ColumnDefinitions>
+										<TextBlock Grid.Column="0"
+											Text="{x:Bind Title, Mode=OneWay}"
+											FontSize="12"
+											TextTrimming="CharacterEllipsis"
+											MaxLines="1"
+											VerticalAlignment="Center" />
+										<TextBlock Grid.Column="1"
+											Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center" />
+									</Grid>
+								</DataTemplate>
+							</ListView.ItemTemplate>
+						</ListView>
 
-				<Border Grid.Row="2"
-					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-					BorderThickness="0,1,0,0"
-					Padding="8"
-					Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-					<Button x:Uid="Viewer_LoadMore"
-						Command="{x:Bind ViewModel.MediaContentLibraryViewModel.LoadMoreCommand, Mode=OneWay}"
-						HorizontalAlignment="Stretch" />
-				</Border>
+						<Button x:Uid="Viewer_LoadMore"
+							Margin="8"
+							HorizontalAlignment="Stretch"
+							Command="{x:Bind ViewModel.MediaContentLibraryViewModel.LoadMoreCommand, Mode=OneWay}"
+							Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+					</StackPanel>
+				</ScrollViewer>
 			</Grid>
 		</Border>
 
