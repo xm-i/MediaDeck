@@ -1,3 +1,5 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Objects;
@@ -318,6 +320,83 @@ public class R3ExAndDisposableBaseTests {
 		Should.NotThrow(() => {
 			using var readLock = disposableLock.DisposableEnterReadLock();
 			using var writeLock = disposableLock.DisposableEnterWriteLock();
+		});
+	}
+
+	/// <summary>
+	/// <see cref="MediaDeck.Common.Collections.DisposingNotifyCollectionChangedSynchronizedViewList{TView}"/> の
+	/// <c>CollectionChanged</c> および <c>PropertyChanged</c> イベントの <c>sender</c> がラッパー自身であることを検証します。
+	/// </summary>
+	[Fact]
+	public void ToNotifyCollectionChangedWithDisposal_EventsHaveWrapperAsSender_AndRespectDisposeAndUnsubscribe() {
+		var list = new ObservableList<int>();
+		var view = list.CreateViewWithDisposal(x => new MockDisposableItem(x));
+		var notifyList = view.ToNotifyCollectionChangedWithDisposal();
+
+		var collectionSenders = new List<object?>();
+		var collectionActions = new List<NotifyCollectionChangedAction>();
+		var propertySenders = new List<object?>();
+		var propertyNames = new List<string?>();
+
+		NotifyCollectionChangedEventHandler onCollectionChanged = (sender, e) => {
+			collectionSenders.Add(sender);
+			collectionActions.Add(e.Action);
+		};
+		PropertyChangedEventHandler onPropertyChanged = (sender, e) => {
+			propertySenders.Add(sender);
+			propertyNames.Add(e.PropertyName);
+		};
+
+		notifyList.CollectionChanged += onCollectionChanged;
+		notifyList.PropertyChanged += onPropertyChanged;
+
+		list.Add(1);
+		list.AddRange([2, 3]);
+		list.Remove(2);
+		list.Clear();
+
+		collectionActions.ShouldNotBeEmpty();
+		propertyNames.ShouldContain("Count");
+		collectionSenders.All(s => ReferenceEquals(s, notifyList)).ShouldBeTrue();
+		propertySenders.All(s => ReferenceEquals(s, notifyList)).ShouldBeTrue();
+
+		// 購読解除後は通知されないこと
+		collectionSenders.Clear();
+		collectionActions.Clear();
+		propertySenders.Clear();
+		propertyNames.Clear();
+
+		notifyList.CollectionChanged -= onCollectionChanged;
+		notifyList.PropertyChanged -= onPropertyChanged;
+
+		list.Add(10);
+		collectionActions.ShouldBeEmpty();
+		propertyNames.ShouldBeEmpty();
+
+		// 再登録後は再びラッパー自身を sender として通知されること
+		notifyList.CollectionChanged += onCollectionChanged;
+		notifyList.PropertyChanged += onPropertyChanged;
+
+		list.Add(20);
+		collectionActions.ShouldBe([NotifyCollectionChangedAction.Add]);
+		propertyNames.ShouldContain("Count");
+		collectionSenders.All(s => ReferenceEquals(s, notifyList)).ShouldBeTrue();
+		propertySenders.All(s => ReferenceEquals(s, notifyList)).ShouldBeTrue();
+
+		// Dispose 後はソース変更で通知されず、Dispose 後の購読操作も安全であること
+		notifyList.Dispose();
+		collectionActions.Clear();
+		propertyNames.Clear();
+
+		list.Add(30);
+		collectionActions.ShouldBeEmpty();
+		propertyNames.ShouldBeEmpty();
+
+		Should.NotThrow(() => {
+			notifyList.CollectionChanged += onCollectionChanged;
+			notifyList.PropertyChanged += onPropertyChanged;
+			notifyList.CollectionChanged -= onCollectionChanged;
+			notifyList.PropertyChanged -= onPropertyChanged;
 		});
 	}
 }

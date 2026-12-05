@@ -6,8 +6,12 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
 	mc:Ignorable="d" >
+	<local:ListViewerUserControl.Resources>
+		<CollectionViewSource x:Name="GroupedItemsViewSource" IsSourceGrouped="True" ItemsPath="Items" />
+	</local:ListViewerUserControl.Resources>
 	<Grid>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
@@ -48,7 +52,7 @@
 				</Grid>
 			</ScrollViewer>
 		</Border>
-		<ListView x:Name="List" Grid.Row="1" ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.Files, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}" SelectionMode="Extended" SelectionChanged="List_SelectionChanged" RightTapped="List_RightTapped" ScrollViewer.HorizontalScrollMode="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" >
+		<ListView x:Name="List" Grid.Row="1" SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}" SelectionMode="Extended" SelectionChanged="List_SelectionChanged" RightTapped="List_RightTapped" ScrollViewer.HorizontalScrollMode="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" >
 			<ListView.ItemContainerStyle>
 				<Style TargetType="ListViewItem" >
 					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -60,9 +64,51 @@
 			</ListView.ItemContainerStyle>
 			<ListView.ItemsPanel>
 				<ItemsPanelTemplate>
-					<ItemsStackPanel />
+					<ItemsStackPanel Orientation="Vertical" GroupHeaderPlacement="Top" AreStickyGroupHeadersEnabled="True" />
 				</ItemsPanelTemplate>
 			</ListView.ItemsPanel>
+			<ListView.GroupStyle>
+				<GroupStyle HidesIfEmpty="False" >
+					<GroupStyle.HeaderContainerStyle>
+						<Style TargetType="ListViewHeaderItem" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="VerticalContentAlignment" Value="Center" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="Margin" Value="0" />
+							<Setter Property="MinHeight" Value="36" />
+							<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+						</Style>
+					</GroupStyle.HeaderContainerStyle>
+					<GroupStyle.HeaderTemplate>
+						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
+							<Border HorizontalAlignment="Stretch"
+								Padding="12,8,12,6"
+								Background="{ThemeResource GroupHeaderBackgroundBrush}"
+								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+								BorderThickness="0,0,0,1" >
+								<Grid HorizontalAlignment="Left" ColumnSpacing="8" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0"
+										Text="{x:Bind Title, Mode=OneWay}"
+										Style="{StaticResource BodyStrongTextBlockStyle}"
+										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+										TextTrimming="CharacterEllipsis"
+										MaxLines="1"
+										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+									<TextBlock Grid.Column="1"
+										Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
+										Style="{StaticResource CaptionTextBlockStyle}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										VerticalAlignment="Center" />
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</GroupStyle.HeaderTemplate>
+				</GroupStyle>
+			</ListView.GroupStyle>
 			<ListView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
 					<Grid DoubleTapped="File_DoubleTapped" >

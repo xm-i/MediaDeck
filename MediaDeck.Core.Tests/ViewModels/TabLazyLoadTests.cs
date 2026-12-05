@@ -13,6 +13,7 @@ using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
+using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -327,21 +328,31 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.LeftPaneWidth.Value = 210;
 		tabState2.ActiveRepository.Value = RepositoryType.Album;
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
+		tabState2.SearchState.GroupKey.Value = GroupKey.Folder;
+		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Ascending;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 
 		// ロード直後も初期値で DefaultTabState を上書きしない（Skip(1) による保護）
 		vm.SelectedTab.Value = tab2;
 		tab2.IsLoaded.ShouldBeTrue();
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 
 		// ロード後の変更は DefaultTabState へ同期される
 		tabState2.LeftPaneWidth.Value = 260;
 		tabState2.ActiveRepository.Value = RepositoryType.Album;
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
+		tabState2.SearchState.GroupKey.Value = GroupKey.CreationTime;
+		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Descending;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(260);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.CreationTime);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 	}
 
 	/// <summary>
@@ -661,6 +672,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		ViewerSelectorViewModel viewerSelectorViewModel,
 		FilterSelectorViewModel filterSelectorViewModel,
 		SortSelectorViewModel sortSelectorViewModel,
+		GroupSelectorViewModel groupSelectorViewModel,
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
@@ -670,6 +682,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 			viewerSelectorViewModel,
 			filterSelectorViewModel,
 			sortSelectorViewModel,
+			groupSelectorViewModel,
 			detailSelectorViewModel,
 			repositorySelectorViewModel,
 			statusBarViewModel) {

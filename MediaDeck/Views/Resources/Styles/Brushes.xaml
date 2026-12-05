@@ -41,6 +41,9 @@
 
 			<!-- Window border -->
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FF555555" />
+
+			<!-- Sticky group header background -->
+			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2202020" />
 		</ResourceDictionary>
 
 		<!-- ===== Light Theme Brush Overrides ===== -->
@@ -81,6 +84,9 @@
 
 			<!-- Window border -->
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FFCCCCCC" />
+
+			<!-- Sticky group header background -->
+			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2F3F3F3" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 

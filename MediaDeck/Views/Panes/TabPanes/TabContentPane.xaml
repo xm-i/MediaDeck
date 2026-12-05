@@ -7,6 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:viewerPanes="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:filterPanes="using:MediaDeck.Views.Panes.FilterPanes"
+	xmlns:groupPanes="using:MediaDeck.Views.Panes.GroupPanes"
 	xmlns:sortPanes="using:MediaDeck.Views.Panes.SortPanes"
 	xmlns:detailPanes="using:MediaDeck.Views.Panes.DetailPanes"
 	xmlns:repositoryPanes="using:MediaDeck.Views.Panes.RepositoryPanes"
@@ -26,7 +27,7 @@
 		<Grid.RowDefinitions>
 			<RowDefinition x:Name="RepositoryPaneRow" Height="{x:Bind ViewModel.RepositoryPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinHeight="100" />
 			<RowDefinition Height="Auto" />
-			<RowDefinition x:Name="SortFilterPaneRow" Height="*" MinHeight="220" />
+			<RowDefinition x:Name="SortFilterPaneRow" Height="*" MinHeight="280" />
 		</Grid.RowDefinitions>
 		<repositoryPanes:RepositorySelector Grid.Column="0" Grid.Row="0"
 			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
@@ -38,11 +39,14 @@
 		<Grid Grid.Column="0" Grid.Row="2">
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
+				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" MinHeight="100" />
 			</Grid.RowDefinitions>
 			<sortPanes:SortPane Grid.Row="0"
 				ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
-			<filterPanes:FilterSelector Grid.Row="1"
+			<groupPanes:GroupPane Grid.Row="1"
+				ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
+			<filterPanes:FilterSelector Grid.Row="2"
 				ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 		</Grid>
 		<toolkit:GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"

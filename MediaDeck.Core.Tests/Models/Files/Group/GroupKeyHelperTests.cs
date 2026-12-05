@@ -1,0 +1,167 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Core.Models.Files.Group;
+using Moq;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.Models.Files.Group;
+
+/// <summary>
+/// <see cref="GroupKeyHelper"/> の単体テスト。
+/// </summary>
+public sealed class GroupKeyHelperTests {
+	private readonly IStringProvider _stringProvider = new FormatAwareStubStringProvider();
+
+	[Fact]
+	public void GetGroupDescriptor_CreationTime_ClassifiesAllRelativeBuckets() {
+		// 2026-12-16 (水) を基準日とする (DayOfWeek = 3 -> ThisWeekStart = 12/13, LastWeekStart = 12/06, ThisMonth = 12/01, LastMonth = 11/01)
+		var referenceDate = new DateTime(2026, 12, 16);
+
+		this.AssertDateBucket(new DateTime(2026, 12, 17, 0, 0, 0), referenceDate, "date:future", "Group_Date_Future");
+		this.AssertDateBucket(new DateTime(2026, 12, 16, 23, 59, 59), referenceDate, "date:today", "Group_Date_Today");
+		this.AssertDateBucket(new DateTime(2026, 12, 15, 12, 0, 0), referenceDate, "date:yesterday", "Group_Date_Yesterday");
+		this.AssertDateBucket(new DateTime(2026, 12, 13, 0, 0, 0), referenceDate, "date:thisweek", "Group_Date_ThisWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 6, 0, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 1, 0, 0, 0), referenceDate, "date:thismonth", "Group_Date_ThisMonth");
+		this.AssertDateBucket(new DateTime(2026, 11, 1, 0, 0, 0), referenceDate, "date:lastmonth", "Group_Date_LastMonth");
+		this.AssertDateBucket(new DateTime(2026, 10, 31, 23, 59, 59), referenceDate, "date:2026-10", "Group_Date_YearMonthFormat:2026,10");
+	}
+
+	[Fact]
+	public void GetGroupDescriptor_CreationTime_HandlesMonthBoundaryInsideWeek() {
+		// 2026-05-01 (金) -> ThisWeekStart = 04/26, LastWeekStart = 04/19, ThisMonthStart = 05/01, LastMonthStart = 04/01
+		var referenceDate = new DateTime(2026, 5, 1);
+
+		this.AssertDateBucket(new DateTime(2026, 5, 1, 9, 0, 0), referenceDate, "date:today", "Group_Date_Today");
+		this.AssertDateBucket(new DateTime(2026, 4, 30, 15, 0, 0), referenceDate, "date:yesterday", "Group_Date_Yesterday");
+		this.AssertDateBucket(new DateTime(2026, 4, 27, 10, 0, 0), referenceDate, "date:thisweek", "Group_Date_ThisWeek");
+		this.AssertDateBucket(new DateTime(2026, 4, 20, 10, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 4, 5, 10, 0, 0), referenceDate, "date:lastmonth", "Group_Date_LastMonth");
+		this.AssertDateBucket(new DateTime(2026, 3, 25, 10, 0, 0), referenceDate, "date:2026-03", "Group_Date_YearMonthFormat:2026,3");
+	}
+
+	[Theory]
+	[InlineData(0L, "size:0", "Group_FileSize_Empty")]
+	[InlineData(1L, "size:1", "Group_FileSize_Tiny")]
+	[InlineData(16383L, "size:1", "Group_FileSize_Tiny")]
+	[InlineData(16384L, "size:2", "Group_FileSize_Small")]
+	[InlineData(1048575L, "size:2", "Group_FileSize_Small")]
+	[InlineData(1048576L, "size:3", "Group_FileSize_Medium")]
+	[InlineData(134217727L, "size:3", "Group_FileSize_Medium")]
+	[InlineData(134217728L, "size:4", "Group_FileSize_Large")]
+	[InlineData(1073741823L, "size:4", "Group_FileSize_Large")]
+	[InlineData(1073741824L, "size:5", "Group_FileSize_Huge")]
+	public void GetGroupDescriptor_FileSize_ClassifiesThresholdsCorrectly(long fileSize, string expectedId, string expectedName) {
+		var item = CreateMockItem(fileSize: fileSize);
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.FileSize, DateTime.Today, this._stringProvider);
+		result.Id.ShouldBe(expectedId);
+		result.DisplayName.ShouldBe(expectedName);
+	}
+
+	[Theory]
+	[InlineData(0, 0, "res:0", "Group_Resolution_Unknown")]
+	[InlineData(640, 480, "res:1", "Group_Resolution_SD")]
+	[InlineData(1280, 720, "res:2", "Group_Resolution_HD")]
+	[InlineData(1920, 1080, "res:3", "Group_Resolution_FullHD")]
+	[InlineData(3840, 2160, "res:4", "Group_Resolution_4K")]
+	public void GetGroupDescriptor_Resolution_ClassifiesCorrectly(int width, int height, string expectedId, string expectedName) {
+		var item = CreateMockItem(resolution: width > 0 ? new ComparableSize(width, height) : null);
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Resolution, DateTime.Today, this._stringProvider);
+		result.Id.ShouldBe(expectedId);
+		result.DisplayName.ShouldBe(expectedName);
+	}
+
+	[Fact]
+	public void GetGroupDescriptor_Folder_IsCaseInsensitiveOnIdAndHandlesEmpty() {
+		var item1 = CreateMockItem(filePath: @"C:\Photos\2026\a.jpg", directoryPath: @"C:\Photos\2026");
+		var item2 = CreateMockItem(filePath: @"c:\photos\2026\b.jpg", directoryPath: @"c:\photos\2026");
+		var emptyItem = CreateMockItem(filePath: "orphan.jpg", directoryPath: string.Empty);
+
+		var d1 = GroupKeyHelper.GetGroupDescriptor(item1, GroupKey.Folder, DateTime.Today, this._stringProvider);
+		var d2 = GroupKeyHelper.GetGroupDescriptor(item2, GroupKey.Folder, DateTime.Today, this._stringProvider);
+		var dEmpty = GroupKeyHelper.GetGroupDescriptor(emptyItem, GroupKey.Folder, DateTime.Today, this._stringProvider);
+
+		d1.Id.ShouldBe(d2.Id);
+		d1.DisplayName.ShouldBe(@"C:\Photos\2026");
+		dEmpty.Id.ShouldBe("folder:");
+		dEmpty.DisplayName.ShouldBe("Group_Folder_Unknown");
+	}
+
+	[Fact]
+	public void GetGroupDescriptor_Extension_HandlesCaseMultiDotNoExtensionAndFolderGroup() {
+		var upper = CreateMockItem(filePath: @"C:\a\test.JPG", mediaType: MediaType.Image);
+		var lower = CreateMockItem(filePath: @"C:\a\test2.jpg", mediaType: MediaType.Image);
+		var multiDot = CreateMockItem(filePath: @"C:\a\archive.tar.gz", mediaType: MediaType.Archive);
+		var noExt = CreateMockItem(filePath: @"C:\a\README", mediaType: MediaType.Unknown);
+		var folderGroup = CreateMockItem(filePath: @"C:\a\folder.v1", mediaType: MediaType.FolderGroup);
+
+		var rUpper = GroupKeyHelper.GetGroupDescriptor(upper, GroupKey.Extension, DateTime.Today, this._stringProvider);
+		var rLower = GroupKeyHelper.GetGroupDescriptor(lower, GroupKey.Extension, DateTime.Today, this._stringProvider);
+		var rMulti = GroupKeyHelper.GetGroupDescriptor(multiDot, GroupKey.Extension, DateTime.Today, this._stringProvider);
+		var rNoExt = GroupKeyHelper.GetGroupDescriptor(noExt, GroupKey.Extension, DateTime.Today, this._stringProvider);
+		var rFolder = GroupKeyHelper.GetGroupDescriptor(folderGroup, GroupKey.Extension, DateTime.Today, this._stringProvider);
+
+		rUpper.Id.ShouldBe("ext:.jpg");
+		rUpper.Id.ShouldBe(rLower.Id);
+		rUpper.DisplayName.ShouldBe(".JPG");
+		rMulti.Id.ShouldBe("ext:.gz");
+		rNoExt.Id.ShouldBe("ext:");
+		rNoExt.DisplayName.ShouldBe("Group_Extension_None");
+		rFolder.Id.ShouldBe("ext:");
+		rFolder.DisplayName.ShouldBe("Group_Extension_None");
+	}
+
+	[Fact]
+	public void GetGroupDescriptor_Rate_ClassifiesUnratedAndStars() {
+		var unrated = CreateMockItem(rate: 0);
+		var rated = CreateMockItem(rate: 4);
+
+		var dUnrated = GroupKeyHelper.GetGroupDescriptor(unrated, GroupKey.Rate, DateTime.Today, this._stringProvider);
+		var dRated = GroupKeyHelper.GetGroupDescriptor(rated, GroupKey.Rate, DateTime.Today, this._stringProvider);
+
+		dUnrated.Id.ShouldBe("rate:0");
+		dUnrated.DisplayName.ShouldBe("Group_Rate_Unrated");
+		dRated.Id.ShouldBe("rate:4");
+		dRated.DisplayName.ShouldBe("Group_Rate_Stars:4");
+	}
+
+	private void AssertDateBucket(DateTime creationTime, DateTime referenceDate, string expectedId, string expectedDisplayName) {
+		var item = CreateMockItem(creationTime: creationTime);
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.CreationTime, referenceDate, this._stringProvider);
+		result.Id.ShouldBe(expectedId);
+		result.DisplayName.ShouldBe(expectedDisplayName);
+	}
+
+	private static IMediaItemModel CreateMockItem(
+		string filePath = @"C:\media\file.jpg",
+		string directoryPath = @"C:\media",
+		MediaType mediaType = MediaType.Image,
+		int rate = 0,
+		long fileSize = 100,
+		ComparableSize? resolution = null,
+		DateTime? creationTime = null) {
+		var mock = new Mock<IMediaItemModel>();
+		mock.SetupGet(x => x.FilePath).Returns(filePath);
+		mock.SetupGet(x => x.DirectoryPath).Returns(directoryPath);
+		mock.SetupGet(x => x.MediaType).Returns(mediaType);
+		mock.SetupGet(x => x.Rate).Returns(rate);
+		mock.SetupGet(x => x.FileSize).Returns(fileSize);
+		mock.SetupGet(x => x.Resolution).Returns(resolution);
+		mock.SetupGet(x => x.CreationTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
+		mock.SetupGet(x => x.ModifiedTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
+		mock.SetupGet(x => x.RegisteredTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
+		return mock.Object;
+	}
+
+	private sealed class FormatAwareStubStringProvider : IStringProvider {
+		public string GetString(string key) {
+			return key;
+		}
+
+		public string GetString(string key, params object?[] args) {
+			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+	}
+}

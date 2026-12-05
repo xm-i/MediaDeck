@@ -12,6 +12,11 @@ namespace MediaDeck.Common.Collections;
 public sealed class DisposingNotifyCollectionChangedSynchronizedViewList<TView> : INotifyCollectionChangedSynchronizedViewList<TView> {
 	private readonly NotifyCollectionChangedSynchronizedViewList<TView> _inner;
 	private readonly IDisposable _parentView;
+	private readonly object _eventGate = new();
+	private NotifyCollectionChangedEventHandler? _collectionChanged;
+	private PropertyChangedEventHandler? _propertyChanged;
+	private bool _isInnerCollectionChangedSubscribed;
+	private bool _isInnerPropertyChangedSubscribed;
 	private bool _isDisposed;
 
 	/// <summary>
@@ -86,22 +91,80 @@ public sealed class DisposingNotifyCollectionChangedSynchronizedViewList<TView> 
 	/// <inheritdoc/>
 	public event NotifyCollectionChangedEventHandler? CollectionChanged {
 		add {
-			this._inner.CollectionChanged += value;
+			if (value is null) {
+				return;
+			}
+			var needSubscribe = false;
+			lock (this._eventGate) {
+				if (this._isDisposed) {
+					return;
+				}
+				this._collectionChanged += value;
+				if (!this._isInnerCollectionChangedSubscribed) {
+					this._isInnerCollectionChangedSubscribed = true;
+					needSubscribe = true;
+				}
+			}
+			if (needSubscribe) {
+				this._inner.CollectionChanged += this.OnInnerCollectionChanged;
+			}
 		}
 
 		remove {
-			this._inner.CollectionChanged -= value;
+			if (value is null) {
+				return;
+			}
+			var needUnsubscribe = false;
+			lock (this._eventGate) {
+				this._collectionChanged -= value;
+				if (this._collectionChanged is null && this._isInnerCollectionChangedSubscribed) {
+					this._isInnerCollectionChangedSubscribed = false;
+					needUnsubscribe = true;
+				}
+			}
+			if (needUnsubscribe) {
+				this._inner.CollectionChanged -= this.OnInnerCollectionChanged;
+			}
 		}
 	}
 
 	/// <inheritdoc/>
 	public event PropertyChangedEventHandler? PropertyChanged {
 		add {
-			this._inner.PropertyChanged += value;
+			if (value is null) {
+				return;
+			}
+			var needSubscribe = false;
+			lock (this._eventGate) {
+				if (this._isDisposed) {
+					return;
+				}
+				this._propertyChanged += value;
+				if (!this._isInnerPropertyChangedSubscribed) {
+					this._isInnerPropertyChangedSubscribed = true;
+					needSubscribe = true;
+				}
+			}
+			if (needSubscribe) {
+				this._inner.PropertyChanged += this.OnInnerPropertyChanged;
+			}
 		}
 
 		remove {
-			this._inner.PropertyChanged -= value;
+			if (value is null) {
+				return;
+			}
+			var needUnsubscribe = false;
+			lock (this._eventGate) {
+				this._propertyChanged -= value;
+				if (this._propertyChanged is null && this._isInnerPropertyChangedSubscribed) {
+					this._isInnerPropertyChangedSubscribed = false;
+					needUnsubscribe = true;
+				}
+			}
+			if (needUnsubscribe) {
+				this._inner.PropertyChanged -= this.OnInnerPropertyChanged;
+			}
 		}
 	}
 
@@ -185,12 +248,58 @@ public sealed class DisposingNotifyCollectionChangedSynchronizedViewList<TView> 
 		this._inner.RemoveAt(index);
 	}
 
+	/// <summary>
+	/// 内部リストの <see cref="INotifyCollectionChanged.CollectionChanged"/> イベントを受信し、
+	/// <c>sender</c> を本ラッパーインスタンスに差し替えて購読者へ中継します。
+	/// </summary>
+	private void OnInnerCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+		NotifyCollectionChangedEventHandler? handler;
+		lock (this._eventGate) {
+			if (this._isDisposed) {
+				return;
+			}
+			handler = this._collectionChanged;
+		}
+		handler?.Invoke(this, e);
+	}
+
+	/// <summary>
+	/// 内部リストの <see cref="INotifyPropertyChanged.PropertyChanged"/> イベントを受信し、
+	/// <c>sender</c> を本ラッパーインスタンスに差し替えて購読者へ中継します。
+	/// </summary>
+	private void OnInnerPropertyChanged(object? sender, PropertyChangedEventArgs e) {
+		PropertyChangedEventHandler? handler;
+		lock (this._eventGate) {
+			if (this._isDisposed) {
+				return;
+			}
+			handler = this._propertyChanged;
+		}
+		handler?.Invoke(this, e);
+	}
+
 	/// <inheritdoc/>
 	public void Dispose() {
-		if (this._isDisposed) {
-			return;
+		bool unsubscribeCollectionChanged;
+		bool unsubscribePropertyChanged;
+		lock (this._eventGate) {
+			if (this._isDisposed) {
+				return;
+			}
+			this._isDisposed = true;
+			this._collectionChanged = null;
+			this._propertyChanged = null;
+			unsubscribeCollectionChanged = this._isInnerCollectionChangedSubscribed;
+			unsubscribePropertyChanged = this._isInnerPropertyChangedSubscribed;
+			this._isInnerCollectionChangedSubscribed = false;
+			this._isInnerPropertyChangedSubscribed = false;
 		}
-		this._isDisposed = true;
+		if (unsubscribeCollectionChanged) {
+			this._inner.CollectionChanged -= this.OnInnerCollectionChanged;
+		}
+		if (unsubscribePropertyChanged) {
+			this._inner.PropertyChanged -= this.OnInnerPropertyChanged;
+		}
 		this._inner.Dispose();
 		this._parentView.Dispose();
 	}

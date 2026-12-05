@@ -284,6 +284,7 @@ public class MediaItemTypeServiceTest {
 		public TestFileModel(MediaType mediaType, string filePath, string createdBy) {
 			this.MediaType = mediaType;
 			this.FilePath = filePath;
+			this.DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty;
 			this.CreatedBy = createdBy;
 		}
 
@@ -303,6 +304,11 @@ public class MediaItemTypeServiceTest {
 
 		public string FilePath {
 			get;
+		}
+
+		public string DirectoryPath {
+			get;
+			set;
 		}
 
 		public string CreatedBy {

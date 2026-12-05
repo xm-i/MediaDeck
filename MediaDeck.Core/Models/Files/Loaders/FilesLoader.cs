@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter;
+using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Files.Sort;
 
@@ -25,6 +26,10 @@ public class FilesLoader : DisposableBase {
 		get;
 	}
 
+	protected GroupSelector? GroupSelector {
+		get;
+	}
+
 	/// <summary>
 	/// <see cref="FilesLoader"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -32,11 +37,24 @@ public class FilesLoader : DisposableBase {
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		SortSelector? sortSelector,
 		FilterSelector? filterSetter,
-		IMediaItemTypeService mediaItemTypeService) {
+		IMediaItemTypeService mediaItemTypeService)
+		: this(dbFactory, sortSelector, filterSetter, mediaItemTypeService, null) {
+	}
+
+	/// <summary>
+	/// <see cref="FilesLoader"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public FilesLoader(
+		IDbContextFactory<MediaDeckDbContext> dbFactory,
+		SortSelector? sortSelector,
+		FilterSelector? filterSetter,
+		IMediaItemTypeService mediaItemTypeService,
+		GroupSelector? groupSelector) {
 		this._dbFactory = dbFactory;
 		this.SortSelector = sortSelector;
 		this.FilterSetter = filterSetter;
 		this._mediaItemTypeService = mediaItemTypeService;
+		this.GroupSelector = groupSelector;
 	}
 
 	/// <summary>
@@ -113,7 +131,12 @@ public class FilesLoader : DisposableBase {
 			query = query.Where(this.FilterSetter);
 		}
 
-		if (this.SortSelector != null) {
+		var groupedQuery = this.GroupSelector?.ApplyGroupOrder(query);
+		if (groupedQuery != null) {
+			query = this.SortSelector != null
+				? this.SortSelector.AppendSortConditions(groupedQuery)
+				: groupedQuery;
+		} else if (this.SortSelector != null) {
 			query = this.SortSelector.SetSortConditions(query);
 		}
 		query = this.ApplyIncludes(query);

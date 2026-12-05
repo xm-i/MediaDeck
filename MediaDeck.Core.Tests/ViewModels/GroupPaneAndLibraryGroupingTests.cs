@@ -1,0 +1,400 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using MediaDeck.Common.Collections;
+using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.Group;
+using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+using ObservableCollections;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.ViewModels;
+
+/// <summary>
+/// <see cref="GroupSelectorViewModel"/>、<see cref="MediaContentLibraryViewModel"/> のグルーピング表示、
+/// および <see cref="ResetOnRangeNotifyCollectionChangedList{T}"/> の単体・結合テスト。
+/// </summary>
+public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
+	private readonly SynchronizationContext? _previousSyncContext;
+	private readonly InlineSynchronizationContext _syncContext;
+
+	public GroupPaneAndLibraryGroupingTests() {
+		this._previousSyncContext = SynchronizationContext.Current;
+		this._syncContext = new InlineSynchronizationContext();
+		SynchronizationContext.SetSynchronizationContext(this._syncContext);
+	}
+
+	public void Dispose() {
+		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
+	}
+
+	[Fact]
+	public void ResetOnRangeNotifyCollectionChangedList_TranslatesSingleAndRangeOperationsCorrectly() {
+		var source = new ObservableList<int>();
+		using var view = source.ToNotifyCollectionChangedResetOnRange();
+		var events = new List<NotifyCollectionChangedAction>();
+		view.CollectionChanged += (_, e) => events.Add(e.Action);
+
+		// 単一 Add -> Add
+		source.Add(1);
+		view.ShouldBe([1]);
+		events.ShouldBe([NotifyCollectionChangedAction.Add]);
+
+		// 複数 AddRange -> 単一 Reset
+		events.Clear();
+		source.AddRange([2, 3, 4]);
+		view.ShouldBe([1, 2, 3, 4]);
+		events.ShouldBe([NotifyCollectionChangedAction.Reset]);
+
+		// 空 AddRange -> 通知なし
+		events.Clear();
+		source.AddRange([]);
+		events.ShouldBeEmpty();
+
+		// 単一 Remove -> Remove
+		events.Clear();
+		source.Remove(2);
+		view.ShouldBe([1, 3, 4]);
+		events.ShouldBe([NotifyCollectionChangedAction.Remove]);
+
+		// 複数 RemoveRange -> 単一 Reset
+		events.Clear();
+		source.RemoveRange(0, 2);
+		view.ShouldBe([4]);
+		events.ShouldBe([NotifyCollectionChangedAction.Reset]);
+
+		// Clear -> Reset
+		events.Clear();
+		source.Clear();
+		view.ShouldBeEmpty();
+		events.ShouldBe([NotifyCollectionChangedAction.Reset]);
+
+		// Dispose 後は通知しない
+		events.Clear();
+		view.Dispose();
+		source.Add(99);
+		events.ShouldBeEmpty();
+	}
+
+	[Fact]
+	public async Task MediaContentLibraryViewModel_Grouping_BatchAppendRaisesSingleResetOnGroupItems() {
+		using var env = new TestEnvironment();
+		env.SearchConfig.InitialLoadCount.Value = 2;
+		env.SearchConfig.IncrementalLoadCount.Value = 3;
+
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\SameFolder\a1.jpg", @"C:\SameFolder"),
+			(2, @"C:\SameFolder\a2.jpg", @"C:\SameFolder"),
+			(3, @"C:\SameFolder\a3.jpg", @"C:\SameFolder"),
+			(4, @"C:\SameFolder\a4.jpg", @"C:\SameFolder"),
+			(5, @"C:\SameFolder\a5.jpg", @"C:\SameFolder"),
+		]);
+
+		var itemEvents = new List<NotifyCollectionChangedAction>();
+		env.LibraryVm.GroupedFiles.CollectionChanged += (_, e) => {
+			if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is { Count: > 0 }) {
+				foreach (MediaItemGroupViewModel group in e.NewItems) {
+					group.Items.CollectionChanged += (_, args) => itemEvents.Add(args.Action);
+				}
+			}
+		};
+
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
+		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
+		env.LibraryVm.Reload();
+
+		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+
+		env.LibraryVm.GroupedFiles.Count.ShouldBe(1);
+		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(5);
+		// 1 チャンク目 (2件) はグループ生成時に追加済みのため、2 チャンク目 (3件) の追記のみ 1 回の Reset として通知される
+		itemEvents.ShouldBe([NotifyCollectionChangedAction.Reset]);
+	}
+
+	[Fact]
+	public void GroupSelectorViewModel_SyncsWithModelAndUpdatesStateProperties() {
+		var spMock = new Mock<IServiceProvider>();
+		var tabState = new TabStateModel(spMock.Object, new SearchStateModel(), new ViewerStateModel());
+		using var dispatcher = new SearchConditionNotificationDispatcher();
+		using var model = new GroupSelector(tabState, dispatcher);
+		using var vm = new GroupSelectorViewModel(model, new StubStringProvider());
+
+		vm.GroupOptions.Count.ShouldBe(GroupKeyHelper.AllKeys.Count);
+		vm.CurrentOption.Value.Key.ShouldBe(GroupKey.None);
+		vm.IsGroupingEnabled.Value.ShouldBeFalse();
+		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Descending");
+
+		var folderOption = vm.GroupOptions.First(x => x.Key == GroupKey.Folder);
+		vm.CurrentOption.Value = folderOption;
+		vm.IsGroupingEnabled.Value.ShouldBeTrue();
+		model.CurrentGroupKey.Value.ShouldBe(GroupKey.Folder);
+
+		vm.Direction.Value = ListSortDirection.Ascending;
+		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Ascending");
+		model.Direction.Value.ShouldBe(ListSortDirection.Ascending);
+	}
+
+	[Fact]
+	public async Task MediaContentLibraryViewModel_Grouping_BuildsIncrementalGroupsAndDisposesOldGroupsOnResearch() {
+		using var env = new TestEnvironment();
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
+			(2, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
+			(3, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
+			(4, @"C:\FolderB\b2.jpg", @"C:\FolderB"),
+			(5, @"C:\FolderC\c1.jpg", @"C:\FolderC"),
+		]);
+
+		// 1. グルーピング OFF 時
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 5);
+
+		env.LibraryVm.IsGrouped.Value.ShouldBeFalse();
+		env.LibraryVm.GroupedFiles.ShouldBeEmpty();
+
+		// 2. フォルダでグルーピング ON（昇順：FolderA(2) -> FolderB(2) -> FolderC(1)、バッチ2件ずつ跨ぐ）
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
+		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+
+		env.LibraryVm.GroupedFiles.Count.ShouldBe(3);
+		env.LibraryVm.GroupedFiles[0].Title.ShouldBe(@"C:\FolderA");
+		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
+		env.LibraryVm.GroupedFiles[0].ItemCountText.Value.ShouldBe("(2)");
+		env.LibraryVm.GroupedFiles[0].IsExpanded.Value.ShouldBeTrue();
+		env.LibraryVm.GroupedFiles[1].Title.ShouldBe(@"C:\FolderB");
+		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(2);
+		env.LibraryVm.GroupedFiles[2].Title.ShouldBe(@"C:\FolderC");
+		env.LibraryVm.GroupedFiles[2].ItemCount.Value.ShouldBe(1);
+
+		var oldGroups = env.LibraryVm.GroupedFiles.ToArray();
+
+		// 3. 再検索（降順へ切り替え）：旧グループが破棄され、FolderC -> FolderB -> FolderA に組み直される
+		env.GroupSelector.Direction.Value = ListSortDirection.Descending;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 3 && env.LibraryVm.GroupedFiles[0].Title == @"C:\FolderC");
+
+		foreach (var oldGroup in oldGroups) {
+			oldGroup.DisposeState.ShouldBe(DisposeState.Disposed);
+		}
+		env.LibraryVm.GroupedFiles.Select(g => g.Title).ShouldBe([@"C:\FolderC", @"C:\FolderB", @"C:\FolderA"]);
+
+		// 4. グルーピング OFF へ戻す
+		var activeGroups = env.LibraryVm.GroupedFiles.ToArray();
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+
+		env.LibraryVm.GroupedFiles.ShouldBeEmpty();
+		foreach (var g in activeGroups) {
+			g.DisposeState.ShouldBe(DisposeState.Disposed);
+		}
+	}
+
+	[Fact]
+	public async Task MediaContentLibraryViewModel_LoadMore_UpdatesLoadedCountAndGroupsInBatches() {
+		using var env = new TestEnvironment();
+		env.SearchConfig.MaxLoadCount.Value = 3;
+		env.SearchConfig.InitialLoadCount.Value = 2;
+		env.SearchConfig.IncrementalLoadCount.Value = 2;
+
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
+			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
+			(3, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
+			(4, @"C:\FolderB\b2.jpg", @"C:\FolderB"),
+			(5, @"C:\FolderC\c1.jpg", @"C:\FolderC"),
+			(6, @"C:\FolderC\c2.jpg", @"C:\FolderC"),
+			(7, @"C:\FolderD\d1.jpg", @"C:\FolderD"),
+		]);
+
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
+		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
+
+		// 初回ロード（MaxLoadCount = 3）
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 3 && env.LibraryVm.TotalCount.Value == 7 && env.LibraryVm.CanLoadMore.Value);
+
+		env.LibraryVm.LoadedCount.Value.ShouldBe(3);
+		env.LibraryVm.TotalCount.Value.ShouldBe(7);
+		env.LibraryVm.CanLoadMore.Value.ShouldBeTrue();
+		env.LibraryVm.GroupedFiles.Sum(g => g.ItemCount.Value).ShouldBe(3);
+
+		// LoadedCount の PropertyChanged がアイテム単位ではなくバッチ単位で発火することを記録
+		var loadedCountValues = new List<int>();
+		var loadedCountSenders = new List<object?>();
+		PropertyChangedEventHandler onLoadedCountChanged = (sender, e) => {
+			if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(BindableReactiveProperty<int>.Value)) {
+				loadedCountSenders.Add(sender);
+				loadedCountValues.Add(env.LibraryVm.LoadedCount.Value);
+			}
+		};
+		((INotifyPropertyChanged)env.LibraryVm.LoadedCount).PropertyChanged += onLoadedCountChanged;
+
+		try {
+			// 1回目の LoadMore（skip=3, maxLoadCount=3 -> 2件バッチ + 1件バッチで計6件へ）
+			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+			await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 6 && env.LibraryVm.LoadedCount.Value == 6);
+
+			env.LibraryVm.TotalCount.Value.ShouldBe(7);
+			env.LibraryVm.CanLoadMore.Value.ShouldBeTrue();
+			env.LibraryVm.GroupedFiles.Sum(g => g.ItemCount.Value).ShouldBe(6);
+			loadedCountSenders.ShouldNotBeEmpty();
+			loadedCountSenders.All(s => ReferenceEquals(s, env.LibraryVm.LoadedCount)).ShouldBeTrue();
+			loadedCountValues.ShouldBe([5, 6]);
+
+			// 2回目の LoadMore（skip=6, maxLoadCount=3 -> 残り1件で計7件へ、CanLoadMore が false になる）
+			loadedCountValues.Clear();
+			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+			await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 7 && !env.LibraryVm.CanLoadMore.Value);
+
+			env.LibraryVm.LoadedCount.Value.ShouldBe(7);
+			env.LibraryVm.TotalCount.Value.ShouldBe(7);
+			env.LibraryVm.CanLoadMore.Value.ShouldBeFalse();
+			env.LibraryVm.GroupedFiles.Sum(g => g.ItemCount.Value).ShouldBe(7);
+			loadedCountValues.ShouldBe([7]);
+
+			// グルーピング OFF へ切り替えて Reload すると、初期件数にリセット・再同期される
+			loadedCountValues.Clear();
+			env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
+			env.LibraryVm.Reload();
+			await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 3 && env.LibraryVm.CanLoadMore.Value);
+
+			env.LibraryVm.LoadedCount.Value.ShouldBe(3);
+			env.LibraryVm.TotalCount.Value.ShouldBe(7);
+			loadedCountValues.ShouldContain(0);
+			loadedCountValues.Last().ShouldBe(3);
+		} finally {
+			((INotifyPropertyChanged)env.LibraryVm.LoadedCount).PropertyChanged -= onLoadedCountChanged;
+		}
+	}
+
+	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
+		var sw = System.Diagnostics.Stopwatch.StartNew();
+		while (!condition()) {
+			if (sw.ElapsedMilliseconds > timeoutMs) {
+				throw new TimeoutException("Condition was not met within timeout.");
+			}
+			await Task.Delay(10);
+		}
+	}
+
+	private sealed class TestEnvironment : IDisposable {
+		private readonly SqliteTestDbFactory _dbFactory = new();
+		private readonly StubAppPathProvider _pathProvider = new();
+		private readonly ServiceProvider _rootProvider;
+		private readonly IServiceScope _scope;
+
+		public TestEnvironment() {
+			var services = new ServiceCollection();
+			services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.None));
+
+			global::MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.MediaItemTypes.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.ViewModels.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.Store.DIRegistration.AddGeneratedServices(services);
+
+			services.AddSingleton<IDbContextFactory<MediaDeckDbContext>>(this._dbFactory);
+			services.AddSingleton<IAppPathProvider>(this._pathProvider);
+			services.AddSingleton<IStringProvider, StubStringProvider>();
+
+			var uiDispatcherMock = new Mock<IUiDispatcher>();
+			uiDispatcherMock.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
+			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
+				a();
+				return Task.CompletedTask;
+			});
+			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+			services.AddSingleton(uiDispatcherMock.Object);
+
+			var locationFactoryMock = new Mock<ILocationFactory>();
+			services.AddSingleton(locationFactoryMock.Object);
+
+			var appEnvMock = new Mock<IAppEnvironmentService>();
+			appEnvMock.Setup(x => x.IsUnpackaged).Returns(true);
+			services.AddSingleton(appEnvMock.Object);
+
+			var appUpdateMock = new Mock<IAppUpdateService>();
+			appUpdateMock.Setup(x => x.AvailableUpdate).Returns(new ReactiveProperty<AppUpdateInfo?>(null));
+			services.AddSingleton(appUpdateMock.Object);
+
+			services.AddSingleton(new Mock<IFilePickerService>().Object);
+			services.AddSingleton(new Mock<IClipboardService>().Object);
+			services.AddTransient(_ => new Mock<IPdfDocumentOperator>().Object);
+
+			this._rootProvider = services.BuildServiceProvider();
+			this.SearchConfig = this._rootProvider.GetRequiredService<SearchConfigModel>();
+			this.SearchConfig.InitialLoadCount.Value = 2;
+			this.SearchConfig.IncrementalLoadCount.Value = 2;
+			this.SearchConfig.MaxLoadCount.Value = 100;
+
+			this._scope = this._rootProvider.CreateScope();
+			this.GroupSelector = this._scope.ServiceProvider.GetRequiredService<GroupSelector>();
+			this.LibraryVm = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
+		}
+
+		public SearchConfigModel SearchConfig {
+			get;
+		}
+
+		public GroupSelector GroupSelector {
+			get;
+		}
+
+		public MediaContentLibraryViewModel LibraryVm {
+			get;
+		}
+
+		public async Task SeedMediaItemsAsync(IEnumerable<(long id, string filePath, string dirPath)> items) {
+			await using var db = await this._dbFactory.CreateDbContextAsync();
+			foreach (var (id, filePath, dirPath) in items) {
+				db.MediaItems.Add(new MediaItem {
+					MediaItemId = id,
+					FilePath = filePath,
+					DirectoryPath = dirPath,
+					MediaType = MediaType.Image,
+					Description = "",
+					IsUnderFolderGroup = false,
+				});
+			}
+			await db.SaveChangesAsync();
+		}
+
+		public void Dispose() {
+			this._scope.Dispose();
+			this._rootProvider.Dispose();
+			this._dbFactory.Dispose();
+			this._pathProvider.Cleanup();
+		}
+	}
+
+	private sealed class InlineSynchronizationContext : SynchronizationContext {
+		public override void Post(SendOrPostCallback d, object? state) {
+			d(state);
+		}
+
+		public override void Send(SendOrPostCallback d, object? state) {
+			d(state);
+		}
+	}
+}

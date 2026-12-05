@@ -19,6 +19,9 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// カラム状態の永続化は ViewModel 側 (TabStateModel.ViewerState) で実施する。
 /// </summary>
 public sealed partial class ListViewer {
+	private readonly SerialDisposable _viewModelDisposable = new();
+	private readonly PointerEventHandler _pointerWheelHandler;
+
 	/// <summary>
 	/// ListView テンプレートから取得した ScrollViewer。
 	/// ヘッダーの横スクロール同期に使用する。
@@ -27,21 +30,61 @@ public sealed partial class ListViewer {
 
 	public ListViewer() {
 		this.InitializeComponent();
+		this._pointerWheelHandler = new PointerEventHandler(this.HandleListPointerWheelChanged);
 		this.Loaded += this.OnLoaded;
+		this.Unloaded += this.OnUnloaded;
 	}
 
 	/// <summary>
-	/// 初期ロード時にイベント接続を行う。
+	/// 初期ロード時にイベント接続および ViewModel の購読を行います。
 	/// </summary>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		// Ctrl+ホイールでサムネイルサイズを変更するため、ポインタホイールを捕捉する。
-		this.List.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.HandleListPointerWheelChanged), true);
+		this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
 
 		// ListView 内部の ScrollViewer を取得し、横スクロール同期イベントを登録する。
 		this._bodyScrollViewer = this.List.FindDescendant<ScrollViewer>();
 		if (this._bodyScrollViewer is { } sv) {
 			sv.ViewChanged += this.BodyScrollViewer_ViewChanged;
 		}
+
+		this.SubscribeViewModel(this.ViewModel);
+	}
+
+	/// <summary>
+	/// アンロード時にイベント接続および ViewModel の購読を解除します。
+	/// </summary>
+	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		if (this._bodyScrollViewer is { } sv) {
+			sv.ViewChanged -= this.BodyScrollViewer_ViewChanged;
+			this._bodyScrollViewer = null;
+		}
+		this._viewModelDisposable.Disposable = null;
+	}
+
+	/// <inheritdoc />
+	protected override void OnViewModelChanged(ListViewerViewModel? oldViewModel, ListViewerViewModel? newViewModel) {
+		base.OnViewModelChanged(oldViewModel, newViewModel);
+		if (this.IsLoaded) {
+			this.SubscribeViewModel(newViewModel);
+		}
+	}
+
+	/// <summary>
+	/// ViewModel のグルーピング状態を購読します。
+	/// </summary>
+	/// <param name="viewModel">購読対象の ViewModel。</param>
+	private void SubscribeViewModel(ListViewerViewModel? viewModel) {
+		if (viewModel is null) {
+			this._viewModelDisposable.Disposable = null;
+			this.List.ItemsSource = null;
+			this.GroupedItemsViewSource.Source = null;
+			return;
+		}
+
+		this._viewModelDisposable.Disposable = viewModel.MediaContentLibraryViewModel.IsGrouped
+			.Subscribe(isGrouped => UpdateGroupedItemsSource(this.List, this.GroupedItemsViewSource, viewModel.MediaContentLibraryViewModel, isGrouped));
 	}
 
 	/// <summary>

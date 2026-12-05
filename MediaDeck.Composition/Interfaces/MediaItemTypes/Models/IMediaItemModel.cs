@@ -27,6 +27,14 @@ public interface IMediaItemModel : IDisposable {
 		get;
 	}
 
+	/// <summary>
+	/// ディレクトリパス
+	/// </summary>
+	public string DirectoryPath {
+		get;
+		set;
+	}
+
 	public string? ThumbnailFilePath {
 		get;
 		set;

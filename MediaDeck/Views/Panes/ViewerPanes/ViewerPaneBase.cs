@@ -13,6 +13,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
@@ -432,6 +433,33 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			Log.Error(ex, "ファイルのデータベースからの削除に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// グルーピング有効状態に応じてリストコントロールの <see cref="ItemsControl.ItemsSource"/> をフラット/グループ間で切り替えます。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	/// <param name="groupedViewSource">グループ用 <see cref="CollectionViewSource"/>。</param>
+	/// <param name="libraryViewModel">メディアライブラリ ViewModel。</param>
+	/// <param name="isGrouped">グルーピングが有効な場合は <c>true</c>。</param>
+	protected static void UpdateGroupedItemsSource(
+		ListViewBase listControl,
+		CollectionViewSource groupedViewSource,
+		MediaContentLibraryViewModel libraryViewModel,
+		bool isGrouped) {
+		if (isGrouped) {
+			if (!ReferenceEquals(groupedViewSource.Source, libraryViewModel.GroupedFiles)) {
+				groupedViewSource.Source = libraryViewModel.GroupedFiles;
+			}
+			if (!ReferenceEquals(listControl.ItemsSource, groupedViewSource.View)) {
+				listControl.ItemsSource = groupedViewSource.View;
+			}
+		} else {
+			if (!ReferenceEquals(listControl.ItemsSource, libraryViewModel.Files)) {
+				listControl.ItemsSource = libraryViewModel.Files;
+			}
+			groupedViewSource.Source = null;
 		}
 	}
 

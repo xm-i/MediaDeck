@@ -3,6 +3,7 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
+using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -41,6 +42,13 @@ public class TabContentViewModel : ViewModelBase {
 	/// ソートセレクターViewModelを取得します。
 	/// </summary>
 	public SortSelectorViewModel SortSelectorViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// グルーピングセレクターViewModelを取得します。
+	/// </summary>
+	public GroupSelectorViewModel GroupSelectorViewModel {
 		get;
 	}
 
@@ -93,6 +101,7 @@ public class TabContentViewModel : ViewModelBase {
 	/// <param name="viewerSelectorViewModel">ビューアーセレクターViewModel。</param>
 	/// <param name="filterSelectorViewModel">フィルターセレクターViewModel。</param>
 	/// <param name="sortSelectorViewModel">ソートセレクターViewModel。</param>
+	/// <param name="groupSelectorViewModel">グルーピングセレクターViewModel。</param>
 	/// <param name="detailSelectorViewModel">詳細セレクターViewModel。</param>
 	/// <param name="repositorySelectorViewModel">リポジトリセレクターViewModel。</param>
 	/// <param name="statusBarViewModel">ステータスバーViewModel。</param>
@@ -101,6 +110,7 @@ public class TabContentViewModel : ViewModelBase {
 		ViewerSelectorViewModel viewerSelectorViewModel,
 		FilterSelectorViewModel filterSelectorViewModel,
 		SortSelectorViewModel sortSelectorViewModel,
+		GroupSelectorViewModel groupSelectorViewModel,
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel) {
@@ -113,6 +123,7 @@ public class TabContentViewModel : ViewModelBase {
 		this.ViewerSelectorViewModel = viewerSelectorViewModel;
 		this.FilterSelectorViewModel = filterSelectorViewModel;
 		this.SortSelectorViewModel = sortSelectorViewModel;
+		this.GroupSelectorViewModel = groupSelectorViewModel;
 		this.DetailSelectorViewModel = detailSelectorViewModel;
 		this.RepositorySelectorViewModel = repositorySelectorViewModel;
 		this.StatusBarViewModel = statusBarViewModel.AddTo(this.CompositeDisposable);

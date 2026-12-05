@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
@@ -53,6 +54,7 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	public virtual void Initialize(long id, string filePath) {
 		this._id = id;
 		this._filePath = filePath;
+		this.DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty;
 	}
 
 	private InvalidOperationException CreateNotInitializedException() {
@@ -76,6 +78,14 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 			return this._filePath ?? throw this.CreateNotInitializedException();
 		}
 	}
+
+	/// <summary>
+	/// ディレクトリパス
+	/// </summary>
+	public string DirectoryPath {
+		get;
+		set;
+	} = string.Empty;
 
 	public string? ThumbnailFilePath {
 		get;

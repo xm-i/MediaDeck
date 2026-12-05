@@ -51,6 +51,7 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 
 
 	protected void SetModelProperties(TFileModel fileModel, MediaItem MediaItem) {
+		fileModel.DirectoryPath = MediaItem.DirectoryPath;
 		fileModel.ThumbnailSize = MediaItem.ThumbnailSize;
 		if (MediaItem.ThumbnailFileName != null) {
 			fileModel.ThumbnailFilePath = Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, MediaItem.ThumbnailSize.ToString(), MediaItem.ThumbnailFileName);

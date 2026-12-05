@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.Loaders;
 
 namespace MediaDeck.Core.Models.Files;
@@ -17,15 +19,27 @@ public class MediaContentLibrary : ModelBase {
 	private readonly SearchConfigModel _searchConfig;
 	private readonly SearchConditionManager _searchConditionManager;
 	private readonly IUiDispatcher _uiDispatcher;
+	private readonly GroupSelector? _groupSelector;
 	private readonly SerialDisposable _searchDisposables = new();
 
 	/// <summary>コンストラクタ</summary>
-	public MediaContentLibrary(FilesLoader filesLoader, SearchConfigModel searchConfig, SearchConditionManager searchConditionManager, ISearchConditionNotificationDispatcher dispatcher, IUiDispatcher uiDispatcher) {
+	public MediaContentLibrary(
+		FilesLoader filesLoader,
+		SearchConfigModel searchConfig,
+		SearchConditionManager searchConditionManager,
+		ISearchConditionNotificationDispatcher dispatcher,
+		IUiDispatcher uiDispatcher,
+		GroupSelector? groupSelector = null) {
 		this._filesLoader = filesLoader;
 		this._searchConfig = searchConfig;
 		this._searchConditionManager = searchConditionManager;
 		this._uiDispatcher = uiDispatcher;
+		this._groupSelector = groupSelector;
 		this._searchDisposables.AddTo(this.CompositeDisposable);
+		this.SearchElapsedMilliseconds.AddTo(this.CompositeDisposable);
+		this.CanLoadMore.AddTo(this.CompositeDisposable);
+		this.TotalCount.AddTo(this.CompositeDisposable);
+		this.LoadedGroupState.AddTo(this.CompositeDisposable);
 
 		// Dispatcher の統合ストリームを監視する。
 		// Switch により、新しい検索リクエストが来たら前の検索タスクを自動キャンセルする。
@@ -62,6 +76,9 @@ public class MediaContentLibrary : ModelBase {
 	/// <summary>全件数（上限に達した場合のみ取得）</summary>
 	public ReactiveProperty<int?> TotalCount { get; } = new();
 
+	/// <summary>現在ロード中のリストに適用されているグルーピング状態スナップショット</summary>
+	public ReactiveProperty<LoadedGroupState> LoadedGroupState { get; } = new(new LoadedGroupState(GroupKey.None, DateTime.Today));
+
 	/// <summary>
 	/// 検索を実行する。Switch により呼び出し元のキャンセルトークンが連携されるため、
 	/// 古い検索タスクは自動的にキャンセルされる。
@@ -85,7 +102,10 @@ public class MediaContentLibrary : ModelBase {
 		this.SearchElapsedMilliseconds.Value = null;
 		if (isInitial) {
 			this.TotalCount.Value = null;
-			await this.ClearFilesAsync().ConfigureAwait(false);
+			var groupKey = this._groupSelector?.CurrentGroupKey.Value ?? GroupKey.None;
+			var referenceDate = this._groupSelector?.RefreshReferenceDate() ?? DateTime.Today;
+			var nextGroupState = new LoadedGroupState(groupKey, referenceDate);
+			await this.ClearFilesAsync(nextGroupState).ConfigureAwait(false);
 		}
 		var session = this._searchDisposables.Disposable as CompositeDisposable ?? new CompositeDisposable();
 		if (this._searchDisposables.Disposable != session) {
@@ -147,11 +167,12 @@ public class MediaContentLibrary : ModelBase {
 		}
 	}
 
-	/// <summary>ファイルリストをクリアし、セッションのリソースを破棄する。</summary>
-	private async Task ClearFilesAsync() {
+	/// <summary>ファイルリストをクリアし、セッションのリソースを破棄してグルーピング状態を更新する。</summary>
+	private async Task ClearFilesAsync(LoadedGroupState nextGroupState) {
 		this._searchDisposables.Disposable = new CompositeDisposable();
 		await this._uiDispatcher.RunAsync(() => {
 			this.Files.Clear();
+			this.LoadedGroupState.Value = nextGroupState;
 		}).ConfigureAwait(false);
 	}
 }

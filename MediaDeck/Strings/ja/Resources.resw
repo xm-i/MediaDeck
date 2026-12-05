@@ -1924,4 +1924,125 @@
   <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
     <value>フォルダグループ配下外</value>
   </data>
+  <!-- GroupPane / Grouping -->
+  <data name="Group_Header.Text" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="GroupKey_None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="GroupKey_CreationTime" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="GroupKey_ModifiedTime" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="GroupKey_RegisteredTime" xml:space="preserve">
+    <value>登録日時</value>
+  </data>
+  <data name="GroupKey_Folder" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="GroupKey_MediaType" xml:space="preserve">
+    <value>メディア種別</value>
+  </data>
+  <data name="GroupKey_Rate" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="GroupKey_FileSize" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="GroupKey_Resolution" xml:space="preserve">
+    <value>解像度</value>
+  </data>
+  <data name="GroupKey_Extension" xml:space="preserve">
+    <value>拡張子</value>
+  </data>
+  <data name="Group_Date_Future" xml:space="preserve">
+    <value>未来</value>
+  </data>
+  <data name="Group_Date_Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="Group_Date_Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="Group_Date_ThisWeek" xml:space="preserve">
+    <value>今週</value>
+  </data>
+  <data name="Group_Date_LastWeek" xml:space="preserve">
+    <value>先週</value>
+  </data>
+  <data name="Group_Date_ThisMonth" xml:space="preserve">
+    <value>今月</value>
+  </data>
+  <data name="Group_Date_LastMonth" xml:space="preserve">
+    <value>先月</value>
+  </data>
+  <data name="Group_Date_YearMonthFormat" xml:space="preserve">
+    <value>{0}年{1}月</value>
+  </data>
+  <data name="Group_Folder_Unknown" xml:space="preserve">
+    <value>フォルダなし</value>
+  </data>
+  <data name="Group_MediaType_Image" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Group_MediaType_Video" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="Group_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Group_MediaType_Archive" xml:space="preserve">
+    <value>アーカイブ</value>
+  </data>
+  <data name="Group_MediaType_FolderGroup" xml:space="preserve">
+    <value>フォルダグループ</value>
+  </data>
+  <data name="Group_MediaType_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Group_Rate_Unrated" xml:space="preserve">
+    <value>未評価 (0)</value>
+  </data>
+  <data name="Group_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="Group_FileSize_Empty" xml:space="preserve">
+    <value>空 (0 B)</value>
+  </data>
+  <data name="Group_FileSize_Tiny" xml:space="preserve">
+    <value>極小 (～16 KB)</value>
+  </data>
+  <data name="Group_FileSize_Small" xml:space="preserve">
+    <value>小 (16 KB ～ 1 MB)</value>
+  </data>
+  <data name="Group_FileSize_Medium" xml:space="preserve">
+    <value>中 (1 MB ～ 128 MB)</value>
+  </data>
+  <data name="Group_FileSize_Large" xml:space="preserve">
+    <value>大 (128 MB ～ 1 GB)</value>
+  </data>
+  <data name="Group_FileSize_Huge" xml:space="preserve">
+    <value>特大 (1 GB～)</value>
+  </data>
+  <data name="Group_Resolution_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Group_Resolution_SD" xml:space="preserve">
+    <value>SD (HD 未満)</value>
+  </data>
+  <data name="Group_Resolution_HD" xml:space="preserve">
+    <value>HD (720p～)</value>
+  </data>
+  <data name="Group_Resolution_FullHD" xml:space="preserve">
+    <value>Full HD (1080p～)</value>
+  </data>
+  <data name="Group_Resolution_4K" xml:space="preserve">
+    <value>4K 以上 (2160p～)</value>
+  </data>
+  <data name="Group_Extension_None" xml:space="preserve">
+    <value>拡張子なし</value>
+  </data>
 </root>

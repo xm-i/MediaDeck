@@ -59,8 +59,21 @@ public sealed partial class WrapViewer {
 	/// </summary>
 	/// <param name="viewModel">購読対象のViewModel。</param>
 	private void SubscribeViewModel(WrapViewerViewModel? viewModel) {
-		this._viewModelDisposable.Disposable = viewModel?.ItemSize
-			.Subscribe(_ => this.UpdateItemWidth());
+		if (viewModel is null) {
+			this._viewModelDisposable.Disposable = null;
+			this.List.ItemsSource = null;
+			this.GroupedItemsViewSource.Source = null;
+			return;
+		}
+
+		var disposables = new CompositeDisposable();
+		viewModel.ItemSize
+			.Subscribe(_ => this.UpdateItemWidth())
+			.AddTo(disposables);
+		viewModel.MediaContentLibraryViewModel.IsGrouped
+			.Subscribe(isGrouped => UpdateGroupedItemsSource(this.List, this.GroupedItemsViewSource, viewModel.MediaContentLibraryViewModel, isGrouped))
+			.AddTo(disposables);
+		this._viewModelDisposable.Disposable = disposables;
 	}
 
 	/// <summary>

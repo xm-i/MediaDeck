@@ -34,7 +34,7 @@
 					<TextBlock VerticalAlignment="Center"
 						Style="{StaticResource CaptionTextBlockStyle}" >
 						<Run x:Uid="StatusBar_Count" />
-						<Run Text="{x:Bind FormatCount(ViewModel.MediaContentLibrary.Files.Count, ViewModel.MediaContentLibrary.TotalCount.Value), Mode=OneWay}" />
+						<Run Text="{x:Bind FormatCount(ViewModel.MediaContentLibrary.LoadedCount.Value, ViewModel.MediaContentLibrary.TotalCount.Value), Mode=OneWay}" />
 					</TextBlock>
 					<Button x:Uid="StatusBar_LoadMore"
 						VerticalAlignment="Center"
