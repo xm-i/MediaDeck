@@ -1,3 +1,33 @@
+## v1.1.1
+
+### English
+#### New Features
+- Added update notifications when a new version is available
+- Added support for renaming and deleting albums
+
+#### Improvements
+- Improved performance during startup, search, tag management, and video player initialization for smoother operation
+- Improved the UI and usability of sort selection, sort/filter management, context menus, and file change detection
+- Made tag names copyable
+- Added guidance to open Folder Manager when no media is registered, and the album creation window when no albums exist
+
+#### Bug Fixes
+- Fixed an issue where folder changes were falsely detected on startup, causing unnecessary updates
+
+### 日本語
+#### 新機能
+- 新しいバージョンが公開された際に更新通知を表示する機能を追加しました
+- アルバムの名前変更および削除機能を追加しました
+
+#### 改善
+- 起動時の読み込みや検索処理、タグ管理画面、動画再生機能の初期化などのパフォーマンスを改善し、より軽快に動作するようになりました
+- ソート選択、ソート・フィルター管理画面、コンテキストメニュー、ファイル変更検知のUI・操作性を改善しました
+- タグ名をコピーできるようになりました
+- メディアが登録されていない場合にフォルダ管理画面へ、アルバムが1件もない場合にアルバム作成画面へ誘導するように改善しました
+
+#### 不具合修正
+- 起動時にフォルダ構成の変更が誤判定され、不要な更新処理が行われる問題を修正しました
+
 ## v1.1.0
 ### 新機能
 - アプリ内からフィードバックを送信できる画面を追加しました
