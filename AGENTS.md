@@ -62,6 +62,11 @@
   - `TabStateModel.ApplyDefaultState`: `AppState.DefaultTabState` から新規 `tabState` へ初期値をコピーする処理を追加する（※新規タブ作成時に `MainWindowViewModel.AddTab` や `WindowManager` から本メソッドが呼ばれます）。
   - `TabViewModel.SubscribeDefaultTabStateSync`: タブ側変更を `AppState.DefaultTabState` へ反映する購読処理を追加する。
 - **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
+- **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
+  - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
+  - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`lgpl-shared` の `win64` / `winarm64`）を指定すること。
+  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
