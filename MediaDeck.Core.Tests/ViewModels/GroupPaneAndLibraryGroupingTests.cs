@@ -288,6 +288,96 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		}
 	}
 
+	[Fact]
+	public async Task MediaContentLibraryViewModel_ActiveGroup_ResolvesItemsInO1AndTracksLoadMoreAndClear() {
+		using var env = new TestEnvironment();
+		env.SearchConfig.MaxLoadCount.Value = 4;
+		env.SearchConfig.InitialLoadCount.Value = 2;
+		env.SearchConfig.IncrementalLoadCount.Value = 2;
+
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
+			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
+			(3, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
+			(4, @"C:\FolderB\b2.jpg", @"C:\FolderB"),
+			(5, @"C:\FolderC\c1.jpg", @"C:\FolderC"),
+			(6, @"C:\FolderC\c2.jpg", @"C:\FolderC"),
+		]);
+
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
+		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
+
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 4);
+
+		// 初回ロード時は先頭グループが ActiveGroup に自動設定される
+		var groupA = env.LibraryVm.GroupedFiles[0];
+		var groupB = env.LibraryVm.GroupedFiles[1];
+		env.LibraryVm.ActiveGroup.Value.ShouldBeSameAs(groupA);
+		env.LibraryVm.FindGroupForItem(null).ShouldBeNull();
+		env.LibraryVm.FindGroupForItem(groupB.Items[0]).ShouldBeSameAs(groupB);
+
+		// 同一グループの別アイテムを渡しても ActiveGroup の変更通知が重複発火しないこと
+		var activeGroupChangeCount = 0;
+		((INotifyPropertyChanged)env.LibraryVm.ActiveGroup).PropertyChanged += (_, e) => {
+			if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(BindableReactiveProperty<MediaItemGroupViewModel?>.Value)) {
+				activeGroupChangeCount++;
+			}
+		};
+
+		env.LibraryVm.UpdateActiveGroupForItem(groupA.Items[1]);
+		activeGroupChangeCount.ShouldBe(0);
+		env.LibraryVm.ActiveGroup.Value.ShouldBeSameAs(groupA);
+
+		// 別グループのアイテムを渡すと ActiveGroup が切り替わること
+		env.LibraryVm.UpdateActiveGroupForItem(groupB.Items[0]);
+		activeGroupChangeCount.ShouldBe(1);
+		env.LibraryVm.ActiveGroup.Value.ShouldBeSameAs(groupB);
+
+		// 追加読み込みで新グループが増えても追跡できること
+		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 6 && env.LibraryVm.GroupedFiles.Count == 3);
+
+		var groupC = env.LibraryVm.GroupedFiles[2];
+		env.LibraryVm.UpdateActiveGroupForItem(groupC.Items[0]);
+		env.LibraryVm.ActiveGroup.Value.ShouldBeSameAs(groupC);
+
+		// グルーピング OFF 時は ActiveGroup と FindGroupForItem が null になり、破棄済みグループを参照しないこと
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 4);
+
+		env.LibraryVm.ActiveGroup.Value.ShouldBeNull();
+		groupA.DisposeState.ShouldBe(DisposeState.Disposed);
+		groupB.DisposeState.ShouldBe(DisposeState.Disposed);
+		groupC.DisposeState.ShouldBe(DisposeState.Disposed);
+		env.LibraryVm.FindGroupForItem(env.LibraryVm.Files[0]).ShouldBeNull();
+	}
+
+	[Fact]
+	public void ViewerPaneViewModels_GroupJumpPaneSettings_SyncBidirectionallyWithTabState() {
+		using var env = new TestEnvironment();
+		using var wrapVm = env.GetService<WrapViewerViewModel>();
+		using var listVm = env.GetService<ListViewerViewModel>();
+
+		// 初期値確認
+		wrapVm.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		listVm.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		wrapVm.GroupJumpPaneWidth.Value.ShouldBe(200);
+		listVm.GroupJumpPaneWidth.Value.ShouldBe(200);
+
+		// コマンドでトグルすると TabState.ViewerState および他ビューアー VM にも同期される
+		wrapVm.ToggleGroupJumpPaneCommand.Execute(Unit.Default);
+		wrapVm.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		env.TabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		listVm.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+
+		// 幅変更も双方向に同期される
+		listVm.GroupJumpPaneWidth.Value = 265;
+		env.TabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(265);
+		wrapVm.GroupJumpPaneWidth.Value.ShouldBe(265);
+	}
+
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		while (!condition()) {
@@ -349,11 +439,16 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			this.SearchConfig.MaxLoadCount.Value = 100;
 
 			this._scope = this._rootProvider.CreateScope();
+			this.TabState = this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
 			this.GroupSelector = this._scope.ServiceProvider.GetRequiredService<GroupSelector>();
 			this.LibraryVm = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
 		}
 
 		public SearchConfigModel SearchConfig {
+			get;
+		}
+
+		public TabStateModel TabState {
 			get;
 		}
 
@@ -363,6 +458,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		public MediaContentLibraryViewModel LibraryVm {
 			get;
+		}
+
+		public T GetService<T>() where T : notnull {
+			return this._scope.ServiceProvider.GetRequiredService<T>();
 		}
 
 		public async Task SeedMediaItemsAsync(IEnumerable<(long id, string filePath, string dirPath)> items) {

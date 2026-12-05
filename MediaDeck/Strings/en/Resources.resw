@@ -2045,4 +2045,13 @@
   <data name="Group_Extension_None" xml:space="preserve">
     <value>No Extension</value>
   </data>
+  <data name="GroupJump_Header.Text" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="GroupJump_CollapseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Collapse group list</value>
+  </data>
+  <data name="GroupJump_ExpandButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Expand group list</value>
+  </data>
 </root>

@@ -8,15 +8,22 @@
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<local:ListViewerUserControl.Resources>
 		<CollectionViewSource x:Name="GroupedItemsViewSource" IsSourceGrouped="True" ItemsPath="Items" />
 	</local:ListViewerUserControl.Resources>
-	<Grid>
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="*" />
-		</Grid.RowDefinitions>
+	<Grid x:Name="RootGrid">
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" MinWidth="200" />
+			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition x:Name="GroupJumpColumn" Width="0" />
+		</Grid.ColumnDefinitions>
+		<Grid Grid.Column="0">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="*" />
+			</Grid.RowDefinitions>
 		<Border Grid.Row="0" Background="{ThemeResource SubtleFillColorSecondaryBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" >
 			<ScrollViewer x:Name="HeaderScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" >
 				<Grid Height="32" RightTapped="HeaderGrid_RightTapped" >
@@ -64,7 +71,7 @@
 			</ListView.ItemContainerStyle>
 			<ListView.ItemsPanel>
 				<ItemsPanelTemplate>
-					<ItemsStackPanel Orientation="Vertical" GroupHeaderPlacement="Top" AreStickyGroupHeadersEnabled="True" />
+					<ItemsStackPanel Orientation="Vertical" GroupHeaderPlacement="Top" AreStickyGroupHeadersEnabled="True" Loaded="StackPanel_Loaded" />
 				</ItemsPanelTemplate>
 			</ListView.ItemsPanel>
 			<ListView.GroupStyle>
@@ -143,5 +150,16 @@
 					HorizontalAlignment="Stretch" Margin="8" />
 			</ListView.Footer>
 		</ListView>
+		</Grid>
+		<toolkit:GridSplitter x:Name="GroupJumpSplitter"
+			Grid.Column="1"
+			Width="4"
+			ResizeDirection="Columns"
+			ResizeBehavior="PreviousAndNext"
+			Visibility="Collapsed" />
+		<local:GroupJumpPane x:Name="GroupJumpPane"
+			Grid.Column="2"
+			ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+			Visibility="Collapsed" />
 	</Grid>
 </local:ListViewerUserControl>

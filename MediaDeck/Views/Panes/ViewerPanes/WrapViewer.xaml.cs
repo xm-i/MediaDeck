@@ -1,3 +1,4 @@
+using CommunityToolkit.WinUI;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,11 +13,20 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 public sealed partial class WrapViewer {
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private readonly GroupJumpPaneController _groupJumpController;
 	private ItemsWrapGrid? _wrapGrid;
+	private ScrollViewer? _bodyScrollViewer;
 
 	public WrapViewer() {
 		this.InitializeComponent();
 		this._pointerWheelHandler = new PointerEventHandler(this.HandleListPointerWheelChanged);
+		this._groupJumpController = new GroupJumpPaneController(
+			this.RootGrid,
+			this.GroupJumpColumn,
+			this.GroupJumpSplitter,
+			this.GroupJumpPane,
+			this.List,
+			() => this._wrapGrid?.FirstVisibleIndex ?? -1);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -28,6 +38,8 @@ public sealed partial class WrapViewer {
 	/// <param name="e">イベント引数。</param>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
+		this.TryAttachBodyScrollViewer();
+		this._groupJumpController.Attach();
 		this.SubscribeViewModel(this.ViewModel);
 		this.UpdateItemWidth();
 	}
@@ -39,6 +51,9 @@ public sealed partial class WrapViewer {
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		this.DetachBodyScrollViewer();
+		this._wrapGrid = null;
+		this._groupJumpController.Detach();
 		this._viewModelDisposable.Disposable = null;
 	}
 
@@ -59,6 +74,7 @@ public sealed partial class WrapViewer {
 	/// </summary>
 	/// <param name="viewModel">購読対象のViewModel。</param>
 	private void SubscribeViewModel(WrapViewerViewModel? viewModel) {
+		this._groupJumpController.BindViewModel(viewModel);
 		if (viewModel is null) {
 			this._viewModelDisposable.Disposable = null;
 			this.List.ItemsSource = null;
@@ -83,7 +99,39 @@ public sealed partial class WrapViewer {
 	/// <param name="e">イベント引数。</param>
 	private void WrapGrid_Loaded(object sender, RoutedEventArgs e) {
 		this._wrapGrid = (ItemsWrapGrid)sender;
+		this.TryAttachBodyScrollViewer();
 		this.UpdateItemWidth();
+		this._groupJumpController.EnqueueViewportSync();
+	}
+
+	/// <summary>
+	/// リスト内部の <see cref="ScrollViewer"/> を取得し、スクロール位置監視イベントを接続します。
+	/// </summary>
+	private void TryAttachBodyScrollViewer() {
+		if (this._bodyScrollViewer is not null) {
+			return;
+		}
+		this._bodyScrollViewer = this.List.FindDescendant<ScrollViewer>();
+		if (this._bodyScrollViewer is { } sv) {
+			sv.ViewChanged += this.BodyScrollViewer_ViewChanged;
+		}
+	}
+
+	/// <summary>
+	/// リスト内部の <see cref="ScrollViewer"/> からスクロール位置監視イベントを解除します。
+	/// </summary>
+	private void DetachBodyScrollViewer() {
+		if (this._bodyScrollViewer is { } sv) {
+			sv.ViewChanged -= this.BodyScrollViewer_ViewChanged;
+			this._bodyScrollViewer = null;
+		}
+	}
+
+	/// <summary>
+	/// ビューアーのスクロール位置変更時にグループジャンプパネルの追従ハイライトを更新します。
+	/// </summary>
+	private void BodyScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) {
+		this._groupJumpController.OnViewerScrollChanged();
 	}
 
 	/// <summary>

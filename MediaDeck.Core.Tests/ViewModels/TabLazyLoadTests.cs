@@ -330,10 +330,14 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
 		tabState2.SearchState.GroupKey.Value = GroupKey.Folder;
 		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Ascending;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		tabState2.ViewerState.GroupJumpPaneWidth.Value = 290;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 
 		// ロード直後も初期値で DefaultTabState を上書きしない（Skip(1) による保護）
 		vm.SelectedTab.Value = tab2;
@@ -342,6 +346,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 
 		// ロード後の変更は DefaultTabState へ同期される
 		tabState2.LeftPaneWidth.Value = 260;
@@ -349,10 +355,15 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
 		tabState2.SearchState.GroupKey.Value = GroupKey.CreationTime;
 		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Descending;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = true;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		tabState2.ViewerState.GroupJumpPaneWidth.Value = 275;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(260);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.CreationTime);
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(275);
 	}
 
 	/// <summary>

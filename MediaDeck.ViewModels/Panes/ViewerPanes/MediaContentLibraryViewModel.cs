@@ -54,6 +54,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this.CanLoadMore = mediaContentLibrary.CanLoadMore.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.TotalCount = mediaContentLibrary.TotalCount.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.LoadedCount = new BindableReactiveProperty<int>(this._filesView.Count).AddTo(this.CompositeDisposable);
+		this.ActiveGroup = new BindableReactiveProperty<MediaItemGroupViewModel?>(null).AddTo(this.CompositeDisposable);
 
 		this._currentGroupState = mediaContentLibrary.LoadedGroupState.Value;
 		this.IsGrouped = new BindableReactiveProperty<bool>(this._currentGroupState.GroupKey != GroupKey.None)
@@ -115,6 +116,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	/// グルーピングされたメディアアイテムの一覧を取得します。
 	/// </summary>
 	public ResetOnRangeNotifyCollectionChangedList<MediaItemGroupViewModel> GroupedFiles {
+		get;
+	}
+
+	/// <summary>
+	/// ビューアーの現在先頭に表示されているグループを取得します。
+	/// </summary>
+	public BindableReactiveProperty<MediaItemGroupViewModel?> ActiveGroup {
 		get;
 	}
 
@@ -236,9 +244,38 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定されたアイテムが属するグループを O(1) で特定して返します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	/// <returns>対応するグループ ViewModel。該当しない場合は <c>null</c>。</returns>
+	public MediaItemGroupViewModel? FindGroupForItem(IMediaItemViewModel? item) {
+		if (item is null || this._currentGroupState.GroupKey == GroupKey.None) {
+			return null;
+		}
+		var descriptor = GroupKeyHelper.GetGroupDescriptor(
+			item.FileModel,
+			this._currentGroupState.GroupKey,
+			this._currentGroupState.ReferenceDate,
+			this._stringProvider);
+		return this._groupMap.TryGetValue(descriptor.Id, out var group) ? group : null;
+	}
+
+	/// <summary>
+	/// 指定されたアイテムが属するグループを <see cref="ActiveGroup"/> として設定します。
+	/// </summary>
+	/// <param name="item">ビューアーの先頭等に現在表示されているメディアアイテム。</param>
+	public void UpdateActiveGroupForItem(IMediaItemViewModel? item) {
+		var group = this.FindGroupForItem(item);
+		if (!ReferenceEquals(this.ActiveGroup.Value, group)) {
+			this.ActiveGroup.Value = group;
+		}
+	}
+
+	/// <summary>
 	/// すべてのグループとそれらが保持するリソースを破棄してクリアします。
 	/// </summary>
 	private void ClearGroups() {
+		this.ActiveGroup.Value = null;
 		if (this._groupedFiles.Count == 0 && this._groupMap.Count == 0) {
 			return;
 		}
@@ -326,6 +363,10 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		} else {
 			this._groupedFiles.AddRange(newGroups);
 		}
+
+		if (this.ActiveGroup.Value is null && this._groupedFiles.Count > 0) {
+			this.ActiveGroup.Value = this._groupedFiles[0];
+		}
 	}
 
 	/// <summary>
@@ -354,6 +395,9 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 				if (targetGroup.Items.Count == 0) {
 					this._groupMap.Remove(targetGroup.GroupId);
 					this._groupedFiles.Remove(targetGroup);
+					if (ReferenceEquals(this.ActiveGroup.Value, targetGroup)) {
+						this.ActiveGroup.Value = this._groupedFiles.Count > 0 ? this._groupedFiles[0] : null;
+					}
 					targetGroup.Dispose();
 				}
 				continue;
@@ -366,6 +410,9 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 					if (group.Items.Count == 0) {
 						this._groupMap.Remove(group.GroupId);
 						this._groupedFiles.RemoveAt(i);
+						if (ReferenceEquals(this.ActiveGroup.Value, group)) {
+							this.ActiveGroup.Value = this._groupedFiles.Count > 0 ? this._groupedFiles[0] : null;
+						}
 						group.Dispose();
 					}
 					break;

@@ -103,6 +103,8 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.ViewerState.ActiveViewer.Skip(1).Subscribe(v => defaultViewer.ActiveViewer.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.ViewerState.ShowOverlay.Skip(1).Subscribe(v => defaultViewer.ShowOverlay.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.ViewerState.ShowInfo.Skip(1).Subscribe(v => defaultViewer.ShowInfo.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.ViewerState.IsGroupJumpPaneOpen.Skip(1).Subscribe(v => defaultViewer.IsGroupJumpPaneOpen.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.ViewerState.GroupJumpPaneWidth.Skip(1).Subscribe(v => defaultViewer.GroupJumpPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 
 		// ListViewer 列設定の同期
 		void SyncColumn(ListViewerColumnStateModel col) {

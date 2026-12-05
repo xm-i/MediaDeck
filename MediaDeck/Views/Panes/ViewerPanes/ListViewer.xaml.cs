@@ -21,16 +21,25 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 public sealed partial class ListViewer {
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private readonly GroupJumpPaneController _groupJumpController;
+	private ItemsStackPanel? _itemsStackPanel;
 
 	/// <summary>
 	/// ListView テンプレートから取得した ScrollViewer。
-	/// ヘッダーの横スクロール同期に使用する。
+	/// ヘッダーの横スクロール同期およびグループジャンプ追従に使用する。
 	/// </summary>
 	private ScrollViewer? _bodyScrollViewer;
 
 	public ListViewer() {
 		this.InitializeComponent();
 		this._pointerWheelHandler = new PointerEventHandler(this.HandleListPointerWheelChanged);
+		this._groupJumpController = new GroupJumpPaneController(
+			this.RootGrid,
+			this.GroupJumpColumn,
+			this.GroupJumpSplitter,
+			this.GroupJumpPane,
+			this.List,
+			() => this._itemsStackPanel?.FirstVisibleIndex ?? -1);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -42,12 +51,8 @@ public sealed partial class ListViewer {
 		// Ctrl+ホイールでサムネイルサイズを変更するため、ポインタホイールを捕捉する。
 		this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
 
-		// ListView 内部の ScrollViewer を取得し、横スクロール同期イベントを登録する。
-		this._bodyScrollViewer = this.List.FindDescendant<ScrollViewer>();
-		if (this._bodyScrollViewer is { } sv) {
-			sv.ViewChanged += this.BodyScrollViewer_ViewChanged;
-		}
-
+		this.TryAttachBodyScrollViewer();
+		this._groupJumpController.Attach();
 		this.SubscribeViewModel(this.ViewModel);
 	}
 
@@ -56,10 +61,9 @@ public sealed partial class ListViewer {
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
-		if (this._bodyScrollViewer is { } sv) {
-			sv.ViewChanged -= this.BodyScrollViewer_ViewChanged;
-			this._bodyScrollViewer = null;
-		}
+		this.DetachBodyScrollViewer();
+		this._itemsStackPanel = null;
+		this._groupJumpController.Detach();
 		this._viewModelDisposable.Disposable = null;
 	}
 
@@ -76,6 +80,7 @@ public sealed partial class ListViewer {
 	/// </summary>
 	/// <param name="viewModel">購読対象の ViewModel。</param>
 	private void SubscribeViewModel(ListViewerViewModel? viewModel) {
+		this._groupJumpController.BindViewModel(viewModel);
 		if (viewModel is null) {
 			this._viewModelDisposable.Disposable = null;
 			this.List.ItemsSource = null;
@@ -88,12 +93,45 @@ public sealed partial class ListViewer {
 	}
 
 	/// <summary>
-	/// 本文横スクロール時にヘッダーも同じオフセットへ同期する。
+	/// パネルがロードされた際の処理。パネル参照を保持し、スクロール位置追従を初期化します。
+	/// </summary>
+	private void StackPanel_Loaded(object sender, RoutedEventArgs e) {
+		this._itemsStackPanel = (ItemsStackPanel)sender;
+		this.TryAttachBodyScrollViewer();
+		this._groupJumpController.EnqueueViewportSync();
+	}
+
+	/// <summary>
+	/// リスト内部の <see cref="ScrollViewer"/> を取得し、横スクロール同期およびグループ追従イベントを登録します。
+	/// </summary>
+	private void TryAttachBodyScrollViewer() {
+		if (this._bodyScrollViewer is not null) {
+			return;
+		}
+		this._bodyScrollViewer = this.List.FindDescendant<ScrollViewer>();
+		if (this._bodyScrollViewer is { } sv) {
+			sv.ViewChanged += this.BodyScrollViewer_ViewChanged;
+		}
+	}
+
+	/// <summary>
+	/// リスト内部の <see cref="ScrollViewer"/> からのイベント購読を解除します。
+	/// </summary>
+	private void DetachBodyScrollViewer() {
+		if (this._bodyScrollViewer is { } sv) {
+			sv.ViewChanged -= this.BodyScrollViewer_ViewChanged;
+			this._bodyScrollViewer = null;
+		}
+	}
+
+	/// <summary>
+	/// 本文スクロール時にヘッダーの横オフセット同期およびグループジャンプパネルの追従ハイライトを更新します。
 	/// </summary>
 	private void BodyScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) {
 		if (sender is ScrollViewer sv) {
 			this.HeaderScrollViewer.ChangeView(sv.HorizontalOffset, null, null, true);
 		}
+		this._groupJumpController.OnViewerScrollChanged();
 	}
 
 	/// <summary>

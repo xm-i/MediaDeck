@@ -66,6 +66,16 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this.ShowInfo = tabState.ViewerState.ShowInfo
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.ShowInfo.Value, this.CompositeDisposable)
 			.AddTo(this.CompositeDisposable);
+		this.IsGroupJumpPaneOpen = tabState.ViewerState.IsGroupJumpPaneOpen
+			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.IsGroupJumpPaneOpen.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.GroupJumpPaneWidth = tabState.ViewerState.GroupJumpPaneWidth
+			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.GroupJumpPaneWidth.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.ToggleGroupJumpPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ToggleGroupJumpPaneCommand
+			.Subscribe(_ => this.IsGroupJumpPaneOpen.Value = !this.IsGroupJumpPaneOpen.Value)
+			.AddTo(this.CompositeDisposable);
 		this.IsSelected = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 	}
 
@@ -129,6 +139,27 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// 情報領域表示設定を取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> ShowInfo {
+		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルが開いているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsGroupJumpPaneOpen {
+		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルの幅を取得します。
+	/// </summary>
+	public BindableReactiveProperty<double> GroupJumpPaneWidth {
+		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルの開閉を切り替えるコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ToggleGroupJumpPaneCommand {
 		get;
 	}
 

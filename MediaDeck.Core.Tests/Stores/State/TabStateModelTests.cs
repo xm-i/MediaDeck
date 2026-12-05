@@ -15,6 +15,8 @@ public class TabStateModelTests {
 	public void ViewerStateModel_HasDefaultColumnsOnInitialization() {
 		var viewerState = new ViewerStateModel();
 
+		viewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		viewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 		viewerState.ListColumns.Count.ShouldBe(5);
 		viewerState.ListColumns.Any(x => x.ColumnId == ListViewerColumnIds.FileName).ShouldBeTrue();
 		viewerState.ListColumns.Any(x => x.ColumnId == ListViewerColumnIds.Resolution).ShouldBeTrue();
@@ -44,6 +46,8 @@ public class TabStateModelTests {
 		source.ActiveViewer.Value = ViewerType.List;
 		source.ShowOverlay.Value = false;
 		source.ShowInfo.Value = false;
+		source.IsGroupJumpPaneOpen.Value = false;
+		source.GroupJumpPaneWidth.Value = 260;
 		var fn = source.GetOrCreateColumnState(ListViewerColumnIds.FileName);
 		fn.Width.Value = 550;
 		fn.IsVisible.Value = false;
@@ -55,6 +59,8 @@ public class TabStateModelTests {
 		target.ActiveViewer.Value.ShouldBe(ViewerType.List);
 		target.ShowOverlay.Value.ShouldBeFalse();
 		target.ShowInfo.Value.ShouldBeFalse();
+		target.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		target.GroupJumpPaneWidth.Value.ShouldBe(260);
 
 		var targetFn = target.GetOrCreateColumnState(ListViewerColumnIds.FileName);
 		targetFn.Width.Value.ShouldBe(550);
@@ -93,6 +99,8 @@ public class TabStateModelTests {
 		defaultTab.RightPaneWidth.Value = 380;
 		defaultTab.RepositoryPaneHeight.Value = 400;
 		defaultTab.ViewerState.ItemSize.Value = 220;
+		defaultTab.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		defaultTab.ViewerState.GroupJumpPaneWidth.Value = 280;
 		defaultTab.SearchState.SortDirection.Value = ListSortDirection.Descending;
 		defaultTab.SearchState.GroupKey.Value = GroupKey.Extension;
 		defaultTab.SearchState.GroupDirection.Value = ListSortDirection.Ascending;
@@ -105,6 +113,8 @@ public class TabStateModelTests {
 		newTab.RightPaneWidth.Value.ShouldBe(380);
 		newTab.RepositoryPaneHeight.Value.ShouldBe(400);
 		newTab.ViewerState.ItemSize.Value.ShouldBe(220);
+		newTab.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		newTab.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(280);
 		newTab.SearchState.SortDirection.Value.ShouldBe(ListSortDirection.Descending);
 		newTab.SearchState.GroupKey.Value.ShouldBe(GroupKey.Extension);
 		newTab.SearchState.GroupDirection.Value.ShouldBe(ListSortDirection.Ascending);
@@ -125,6 +135,8 @@ public class TabStateModelTests {
 		original.SearchState.GroupKey.Value = GroupKey.MediaType;
 		original.SearchState.GroupDirection.Value = ListSortDirection.Ascending;
 		original.ViewerState.ItemSize.Value = 180;
+		original.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		original.ViewerState.GroupJumpPaneWidth.Value = 310;
 		var fnCol = original.ViewerState.GetOrCreateColumnState(ListViewerColumnIds.FileName);
 		fnCol.Width.Value = 480;
 		fnCol.IsVisible.Value = false;
@@ -143,6 +155,8 @@ public class TabStateModelTests {
 		restored.SearchState.GroupKey.Value.ShouldBe(GroupKey.MediaType);
 		restored.SearchState.GroupDirection.Value.ShouldBe(ListSortDirection.Ascending);
 		restored.ViewerState.ItemSize.Value.ShouldBe(180);
+		restored.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		restored.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(310);
 		var restoredFn = restored.ViewerState.ListColumns.FirstOrDefault(x => x.ColumnId == ListViewerColumnIds.FileName);
 		restoredFn.ShouldNotBeNull();
 		restoredFn.Width.Value.ShouldBe(480);

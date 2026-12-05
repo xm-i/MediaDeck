@@ -7,12 +7,19 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<local:WrapViewerUserControl.Resources>
 		<CollectionViewSource x:Name="GroupedItemsViewSource" IsSourceGrouped="True" ItemsPath="Items" />
 	</local:WrapViewerUserControl.Resources>
-	<Grid>
+	<Grid x:Name="RootGrid">
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" MinWidth="200" />
+			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition x:Name="GroupJumpColumn" Width="0" />
+		</Grid.ColumnDefinitions>
 		<GridView x:Name="List"
+			Grid.Column="0"
 			SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}"
 			SelectionMode="Extended"
 			SelectionChanged="List_SelectionChanged"
@@ -158,5 +165,15 @@
 					HorizontalAlignment="Stretch" Margin="8" />
 			</GridView.Footer>
 		</GridView>
+		<toolkit:GridSplitter x:Name="GroupJumpSplitter"
+			Grid.Column="1"
+			Width="4"
+			ResizeDirection="Columns"
+			ResizeBehavior="PreviousAndNext"
+			Visibility="Collapsed" />
+		<local:GroupJumpPane x:Name="GroupJumpPane"
+			Grid.Column="2"
+			ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+			Visibility="Collapsed" />
 	</Grid>
 </local:WrapViewerUserControl>
