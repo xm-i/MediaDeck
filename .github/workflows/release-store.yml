@@ -15,10 +15,10 @@ jobs:
         include:
           - runtime: win-x64
             platform: x64
-            ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-07-12-47/ffmpeg-n9.0.2-48-gd4070a14ce-win64-lgpl-shared-9.0.zip
+            ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-win64-lgpl-shared-9.0.zip
           - runtime: win-arm64
             platform: ARM64
-            ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-07-12-47/ffmpeg-n9.0.2-48-gd4070a14ce-winarm64-lgpl-shared-9.0.zip
+            ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-winarm64-lgpl-shared-9.0.zip
 
     steps:
       - name: Checkout code
@@ -38,12 +38,16 @@ jobs:
 
       - name: Download FFmpeg
         run: |
-          curl.exe -L -o ffmpeg.zip "${{ matrix.ffmpeg_url }}"
+          curl.exe -fL -o ffmpeg.zip "${{ matrix.ffmpeg_url }}"
+          if ($LASTEXITCODE -ne 0) {
+            throw "curl.exe failed with exit code $LASTEXITCODE"
+          }
           expand-archive ffmpeg.zip -destinationpath ffmpeg_temp
           $binDir = Get-ChildItem -Path ffmpeg_temp -Filter bin -Recurse | Select-Object -First 1
-          if ($binDir) {
-            Copy-Item -Path "$($binDir.FullName)\*" -Destination "MediaDeck/Assets/" -Force
+          if (-not $binDir) {
+            throw "FFmpeg bin directory not found."
           }
+          Copy-Item -Path "$($binDir.FullName)\*" -Destination "MediaDeck/Assets/" -Force
         shell: pwsh
 
       - name: Restore dependencies
