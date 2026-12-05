@@ -2010,22 +2010,49 @@
     <value>★ {0}</value>
   </data>
   <data name="Group_FileSize_Empty" xml:space="preserve">
-    <value>空 (0 B)</value>
+    <value>0 B</value>
   </data>
-  <data name="Group_FileSize_Tiny" xml:space="preserve">
-    <value>極小 (～16 KB)</value>
+  <data name="Group_FileSize_Under100KB" xml:space="preserve">
+    <value>～100 KB</value>
   </data>
-  <data name="Group_FileSize_Small" xml:space="preserve">
-    <value>小 (16 KB ～ 1 MB)</value>
+  <data name="Group_FileSize_100KBTo1MB" xml:space="preserve">
+    <value>100 KB ～ 1 MB</value>
   </data>
-  <data name="Group_FileSize_Medium" xml:space="preserve">
-    <value>中 (1 MB ～ 128 MB)</value>
+  <data name="Group_FileSize_1MBTo10MB" xml:space="preserve">
+    <value>1 MB ～ 10 MB</value>
   </data>
-  <data name="Group_FileSize_Large" xml:space="preserve">
-    <value>大 (128 MB ～ 1 GB)</value>
+  <data name="Group_FileSize_10MBTo50MB" xml:space="preserve">
+    <value>10 MB ～ 50 MB</value>
   </data>
-  <data name="Group_FileSize_Huge" xml:space="preserve">
-    <value>特大 (1 GB～)</value>
+  <data name="Group_FileSize_50MBTo100MB" xml:space="preserve">
+    <value>50 MB ～ 100 MB</value>
+  </data>
+  <data name="Group_FileSize_100MBTo500MB" xml:space="preserve">
+    <value>100 MB ～ 500 MB</value>
+  </data>
+  <data name="Group_FileSize_500MBTo1GB" xml:space="preserve">
+    <value>500 MB ～ 1 GB</value>
+  </data>
+  <data name="Group_FileSize_1GBTo5GB" xml:space="preserve">
+    <value>1 GB ～ 5 GB</value>
+  </data>
+  <data name="Group_FileSize_5GBTo10GB" xml:space="preserve">
+    <value>5 GB ～ 10 GB</value>
+  </data>
+  <data name="Group_FileSize_10GBTo20GB" xml:space="preserve">
+    <value>10 GB ～ 20 GB</value>
+  </data>
+  <data name="Group_FileSize_20GBTo30GB" xml:space="preserve">
+    <value>20 GB ～ 30 GB</value>
+  </data>
+  <data name="Group_FileSize_30GBTo40GB" xml:space="preserve">
+    <value>30 GB ～ 40 GB</value>
+  </data>
+  <data name="Group_FileSize_40GBTo50GB" xml:space="preserve">
+    <value>40 GB ～ 50 GB</value>
+  </data>
+  <data name="Group_FileSize_50GBPlus" xml:space="preserve">
+    <value>50 GB～</value>
   </data>
   <data name="Group_Resolution_Unknown" xml:space="preserve">
     <value>不明</value>

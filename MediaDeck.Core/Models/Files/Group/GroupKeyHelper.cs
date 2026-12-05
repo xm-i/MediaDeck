@@ -12,10 +12,21 @@ namespace MediaDeck.Core.Models.Files.Group;
 /// グルーピングキーに基づく DB ソート式およびグループ分類・表示名生成を一元管理するヘルパークラス。
 /// </summary>
 public static class GroupKeyHelper {
-	private const long SizeTinyThreshold = 16L * 1024L;
-	private const long SizeSmallThreshold = 1024L * 1024L;
-	private const long SizeMediumThreshold = 128L * 1024L * 1024L;
-	private const long SizeLargeThreshold = 1024L * 1024L * 1024L;
+	private static readonly (long Threshold, string Id, string ResourceKey)[] FileSizeBuckets = [
+		(100L * 1024L, "size:1", "Group_FileSize_Under100KB"),
+		(1024L * 1024L, "size:2", "Group_FileSize_100KBTo1MB"),
+		(10L * 1024L * 1024L, "size:3", "Group_FileSize_1MBTo10MB"),
+		(50L * 1024L * 1024L, "size:4", "Group_FileSize_10MBTo50MB"),
+		(100L * 1024L * 1024L, "size:5", "Group_FileSize_50MBTo100MB"),
+		(500L * 1024L * 1024L, "size:6", "Group_FileSize_100MBTo500MB"),
+		(1024L * 1024L * 1024L, "size:7", "Group_FileSize_500MBTo1GB"),
+		(5L * 1024L * 1024L * 1024L, "size:8", "Group_FileSize_1GBTo5GB"),
+		(10L * 1024L * 1024L * 1024L, "size:9", "Group_FileSize_5GBTo10GB"),
+		(20L * 1024L * 1024L * 1024L, "size:10", "Group_FileSize_10GBTo20GB"),
+		(30L * 1024L * 1024L * 1024L, "size:11", "Group_FileSize_20GBTo30GB"),
+		(40L * 1024L * 1024L * 1024L, "size:12", "Group_FileSize_30GBTo40GB"),
+		(50L * 1024L * 1024L * 1024L, "size:13", "Group_FileSize_40GBTo50GB"),
+	];
 
 	private const long ResolutionSdArea = 640L * 480L;
 	private const long ResolutionHdArea = 1280L * 720L;
@@ -73,20 +84,7 @@ public static class GroupKeyHelper {
 			GroupKey.Folder => ApplyOrder(query, m => m.DirectoryPath, isAscending),
 			GroupKey.MediaType => ApplyOrder(query, m => (int)m.MediaType, isAscending),
 			GroupKey.Rate => ApplyOrder(query, m => m.Rate, isAscending),
-			GroupKey.FileSize => ApplyOrder(
-				query,
-				m => m.FileSize <= 0
-					? 0
-					: m.FileSize < SizeTinyThreshold
-						? 1
-						: m.FileSize < SizeSmallThreshold
-							? 2
-							: m.FileSize < SizeMediumThreshold
-								? 3
-								: m.FileSize < SizeLargeThreshold
-									? 4
-									: 5,
-				isAscending),
+			GroupKey.FileSize => ApplyOrder(query, BuildFileSizeRankExpression(), isAscending),
 			GroupKey.Resolution => ApplyOrder(
 				query,
 				m => (m.Width <= 0 || m.Height <= 0)
@@ -181,6 +179,28 @@ public static class GroupKeyHelper {
 		return isAscending
 			? query.OrderBy(keySelector)
 			: query.OrderByDescending(keySelector);
+	}
+
+	/// <summary>
+	/// ファイルサイズから、SQLite で SQL 変換可能なサイズ帯バケットランク式を構築します。
+	/// </summary>
+	private static Expression<Func<MediaItem, int>> BuildFileSizeRankExpression() {
+		var param = Expression.Parameter(typeof(MediaItem), "m");
+		var fileSizeProp = Expression.Property(param, nameof(MediaItem.FileSize));
+
+		Expression expr = Expression.Constant(FileSizeBuckets.Length + 1);
+		for (var i = FileSizeBuckets.Length - 1; i >= 0; i--) {
+			expr = Expression.Condition(
+				Expression.LessThan(fileSizeProp, Expression.Constant(FileSizeBuckets[i].Threshold)),
+				Expression.Constant(i + 1),
+				expr);
+		}
+		expr = Expression.Condition(
+			Expression.LessThanOrEqual(fileSizeProp, Expression.Constant(0L)),
+			Expression.Constant(0),
+			expr);
+
+		return Expression.Lambda<Func<MediaItem, int>>(expr, param);
 	}
 
 	/// <summary>
@@ -331,19 +351,12 @@ public static class GroupKeyHelper {
 		if (fileSize <= 0) {
 			return new("size:0", stringProvider.GetString("Group_FileSize_Empty"));
 		}
-		if (fileSize < SizeTinyThreshold) {
-			return new("size:1", stringProvider.GetString("Group_FileSize_Tiny"));
+		foreach (var (threshold, id, resourceKey) in FileSizeBuckets) {
+			if (fileSize < threshold) {
+				return new(id, stringProvider.GetString(resourceKey));
+			}
 		}
-		if (fileSize < SizeSmallThreshold) {
-			return new("size:2", stringProvider.GetString("Group_FileSize_Small"));
-		}
-		if (fileSize < SizeMediumThreshold) {
-			return new("size:3", stringProvider.GetString("Group_FileSize_Medium"));
-		}
-		if (fileSize < SizeLargeThreshold) {
-			return new("size:4", stringProvider.GetString("Group_FileSize_Large"));
-		}
-		return new("size:5", stringProvider.GetString("Group_FileSize_Huge"));
+		return new($"size:{FileSizeBuckets.Length + 1}", stringProvider.GetString("Group_FileSize_50GBPlus"));
 	}
 
 	/// <summary>
