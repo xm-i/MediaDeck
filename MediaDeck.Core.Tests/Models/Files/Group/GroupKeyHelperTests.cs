@@ -62,10 +62,13 @@ public sealed class GroupKeyHelperTests {
 
 	[Theory]
 	[InlineData(0, 0, "res:0", "Group_Resolution_Unknown")]
-	[InlineData(640, 480, "res:1", "Group_Resolution_SD")]
-	[InlineData(1280, 720, "res:2", "Group_Resolution_HD")]
-	[InlineData(1920, 1080, "res:3", "Group_Resolution_FullHD")]
-	[InlineData(3840, 2160, "res:4", "Group_Resolution_4K")]
+	[InlineData(320, 240, "res:1", "Group_Resolution_Tiny")]
+	[InlineData(640, 480, "res:2", "Group_Resolution_SD")]
+	[InlineData(1280, 720, "res:3", "Group_Resolution_HD")]
+	[InlineData(1920, 1080, "res:4", "Group_Resolution_FullHD")]
+	[InlineData(2560, 1440, "res:5", "Group_Resolution_WQHD")]
+	[InlineData(3840, 2160, "res:6", "Group_Resolution_4K")]
+	[InlineData(7680, 4320, "res:7", "Group_Resolution_8K")]
 	public void GetGroupDescriptor_Resolution_ClassifiesCorrectly(int width, int height, string expectedId, string expectedName) {
 		var item = CreateMockItem(resolution: width > 0 ? new ComparableSize(width, height) : null);
 		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Resolution, DateTime.Today, this._stringProvider);

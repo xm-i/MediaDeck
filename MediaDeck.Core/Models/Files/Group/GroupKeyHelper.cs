@@ -17,9 +17,12 @@ public static class GroupKeyHelper {
 	private const long SizeMediumThreshold = 128L * 1024L * 1024L;
 	private const long SizeLargeThreshold = 1024L * 1024L * 1024L;
 
+	private const long ResolutionSdArea = 640L * 480L;
 	private const long ResolutionHdArea = 1280L * 720L;
 	private const long ResolutionFullHdArea = 1920L * 1080L;
+	private const long ResolutionWqhdArea = 2560L * 1440L;
 	private const long Resolution4kArea = 3840L * 2160L;
+	private const long Resolution8kArea = 7680L * 4320L;
 
 	private const int RankFuture = 1000001;
 	private const int RankToday = 1000000;
@@ -88,13 +91,19 @@ public static class GroupKeyHelper {
 				query,
 				m => (m.Width <= 0 || m.Height <= 0)
 					? 0
-					: ((long)m.Width * m.Height) < ResolutionHdArea
+					: ((long)m.Width * m.Height) < ResolutionSdArea
 						? 1
-						: ((long)m.Width * m.Height) < ResolutionFullHdArea
+						: ((long)m.Width * m.Height) < ResolutionHdArea
 							? 2
-							: ((long)m.Width * m.Height) < Resolution4kArea
+							: ((long)m.Width * m.Height) < ResolutionFullHdArea
 								? 3
-								: 4,
+								: ((long)m.Width * m.Height) < ResolutionWqhdArea
+									? 4
+									: ((long)m.Width * m.Height) < Resolution4kArea
+										? 5
+										: ((long)m.Width * m.Height) < Resolution8kArea
+											? 6
+											: 7,
 				isAscending),
 			GroupKey.Extension => ApplyOrder(
 				query,
@@ -350,16 +359,25 @@ public static class GroupKeyHelper {
 		}
 
 		var area = (long)width * height;
+		if (area < ResolutionSdArea) {
+			return new("res:1", stringProvider.GetString("Group_Resolution_Tiny"));
+		}
 		if (area < ResolutionHdArea) {
-			return new("res:1", stringProvider.GetString("Group_Resolution_SD"));
+			return new("res:2", stringProvider.GetString("Group_Resolution_SD"));
 		}
 		if (area < ResolutionFullHdArea) {
-			return new("res:2", stringProvider.GetString("Group_Resolution_HD"));
+			return new("res:3", stringProvider.GetString("Group_Resolution_HD"));
+		}
+		if (area < ResolutionWqhdArea) {
+			return new("res:4", stringProvider.GetString("Group_Resolution_FullHD"));
 		}
 		if (area < Resolution4kArea) {
-			return new("res:3", stringProvider.GetString("Group_Resolution_FullHD"));
+			return new("res:5", stringProvider.GetString("Group_Resolution_WQHD"));
 		}
-		return new("res:4", stringProvider.GetString("Group_Resolution_4K"));
+		if (area < Resolution8kArea) {
+			return new("res:6", stringProvider.GetString("Group_Resolution_4K"));
+		}
+		return new("res:7", stringProvider.GetString("Group_Resolution_8K"));
 	}
 
 	/// <summary>

@@ -2030,8 +2030,11 @@
   <data name="Group_Resolution_Unknown" xml:space="preserve">
     <value>Unknown</value>
   </data>
+  <data name="Group_Resolution_Tiny" xml:space="preserve">
+    <value>Tiny (&lt; 480p)</value>
+  </data>
   <data name="Group_Resolution_SD" xml:space="preserve">
-    <value>SD (&lt; 720p)</value>
+    <value>SD (480p+)</value>
   </data>
   <data name="Group_Resolution_HD" xml:space="preserve">
     <value>HD (720p+)</value>
@@ -2039,8 +2042,14 @@
   <data name="Group_Resolution_FullHD" xml:space="preserve">
     <value>Full HD (1080p+)</value>
   </data>
+  <data name="Group_Resolution_WQHD" xml:space="preserve">
+    <value>WQHD (1440p+)</value>
+  </data>
   <data name="Group_Resolution_4K" xml:space="preserve">
-    <value>4K+ (2160p+)</value>
+    <value>4K (2160p+)</value>
+  </data>
+  <data name="Group_Resolution_8K" xml:space="preserve">
+    <value>8K+ (4320p+)</value>
   </data>
   <data name="Group_Extension_None" xml:space="preserve">
     <value>No Extension</value>
