@@ -91,17 +91,18 @@ public class MediaContentLibrary : ModelBase {
 	/// 追加の検索を実行する。
 	/// </summary>
 	public async ValueTask LoadMoreAsync(CancellationToken token) {
-		if (!this.CanLoadMore.Value) {
-			return;
-		}
 		await this.LoadInternalAsync(false, token).ConfigureAwait(false);
 	}
 
 	private async ValueTask LoadInternalAsync(bool isInitial, CancellationToken token) {
 		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		if (!isInitial && !this.CanLoadMore.Value) {
+			return;
+		}
 		this.SearchElapsedMilliseconds.Value = null;
 		if (isInitial) {
 			this.TotalCount.Value = null;
+			this.CanLoadMore.Value = false;
 			var groupKey = this._groupSelector?.CurrentGroupKey.Value ?? GroupKey.None;
 			var referenceDate = this._groupSelector?.RefreshReferenceDate() ?? DateTime.Today;
 			var nextGroupState = new LoadedGroupState(groupKey, referenceDate);

@@ -51,8 +51,7 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 			return;
 		}
 		if (this.FileName.Value is null) {
-			this.CandidateThumbnail.Value = null;
-			this.candidateLargeThumbnail = null;
+			this.SetCandidateThumbnails(null);
 			return;
 		}
 
@@ -71,12 +70,10 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 				}
 				return this._ArchiveMediaItemOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, fileName);
 			});
-			this.CandidateThumbnail.Value = result?.Small;
-			this.candidateLargeThumbnail = result?.Large;
+			this.SetCandidateThumbnails(result?.Small, result?.Large);
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate archive thumbnail for file {FilePath} at entry {EntryName}", this.targetFileViewModel.FilePath, fileName);
-			this.CandidateThumbnail.Value = null;
-			this.candidateLargeThumbnail = null;
+			this.SetCandidateThumbnails(null);
 		}
 	}
 

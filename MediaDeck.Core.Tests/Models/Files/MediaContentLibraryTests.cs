@@ -165,4 +165,75 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		mockFile1.Verify(x => x.Dispose(), Times.Once);
 		mockFile2.Verify(x => x.Dispose(), Times.Never);
 	}
+
+	/// <summary>
+	/// 初回検索で件数読み込み後に <c>GetTotalCountAsync</c> が完了する前のタイミングで <c>LoadMoreAsync</c> が呼ばれても、
+	/// ロック解放後に <c>CanLoadMore</c> を評価して次のバッチを正しく読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LoadMoreAsync_CalledWhileInitialGetTotalCountPending_WaitsForInitialSearchAndLoadsNextBatch() {
+		var mockFile1 = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel>();
+		var mockFile2 = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel>();
+		var mockFile3 = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel>();
+
+		var filesLoaderMock = new Mock<FilesLoader>(
+			MockBehavior.Loose,
+			null!, null!, null!, null!);
+
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? skip, int? _, CancellationToken _) => {
+				return (skip ?? 0) == 0
+					? new[] { mockFile1.Object, mockFile2.Object }.ToAsyncEnumerable()
+					: new[] { mockFile3.Object }.ToAsyncEnumerable();
+			});
+
+		var totalCountEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var totalCountResult = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		filesLoaderMock.Setup(x => x.GetTotalCountAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(async () => {
+				totalCountEntered.TrySetResult();
+				return await totalCountResult.Task.ConfigureAwait(false);
+			});
+
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		var searchConfig = new SearchConfigModel();
+		searchConfig.MaxLoadCount.Value = 2;
+		searchConfig.InitialLoadCount.Value = 2;
+		searchConfig.IncrementalLoadCount.Value = 2;
+
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, searchConfig, this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+
+		// 1. 初回検索を開始し、GetTotalCountAsync で待機状態にする（Files.Count == 2 かつ CanLoadMore == false）
+		searchRequested.OnNext(Unit.Default);
+		await totalCountEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await WaitForConditionAsync(() => sut.Files.Count == 2);
+		sut.CanLoadMore.Value.ShouldBeFalse();
+
+		// 2. GetTotalCountAsync 完了前に LoadMoreAsync を呼び出す（ロック待ちになるはず）
+		var loadMoreTask = sut.LoadMoreAsync(CancellationToken.None).AsTask();
+		await Task.Delay(50);
+		loadMoreTask.IsCompleted.ShouldBeFalse();
+
+		// 3. GetTotalCountAsync を完了させると、LoadMoreAsync が空振りせず 3 件目を読み込むこと
+		totalCountResult.SetResult(3);
+		await loadMoreTask.WaitAsync(TimeSpan.FromSeconds(5));
+
+		sut.Files.Count.ShouldBe(3);
+		sut.TotalCount.Value.ShouldBe(3);
+		sut.CanLoadMore.Value.ShouldBeFalse();
+	}
 }

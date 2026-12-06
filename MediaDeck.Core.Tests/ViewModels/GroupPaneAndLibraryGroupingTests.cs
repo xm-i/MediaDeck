@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Windows.Input;
 using MediaDeck.Common.Collections;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;
@@ -120,7 +121,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 		env.LibraryVm.Reload();
 
-		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 5
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		env.LibraryVm.GroupedFiles.Count.ShouldBe(1);
 		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(5);
@@ -183,7 +187,9 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 1. グルーピング OFF 時
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 5);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 5
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		env.LibraryVm.IsGrouped.Value.ShouldBeFalse();
 		env.LibraryVm.GroupedFiles.ShouldBeEmpty();
@@ -192,7 +198,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 5
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		env.LibraryVm.GroupedFiles.Count.ShouldBe(3);
 		env.LibraryVm.GroupedFiles[0].Title.ShouldBe(@"C:\FolderA");
@@ -209,7 +218,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 3. 再検索（降順へ切り替え）：旧グループが破棄され、FolderC -> FolderB -> FolderA に組み直される
 		env.GroupSelector.Direction.Value = ListSortDirection.Descending;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 3 && env.LibraryVm.GroupedFiles[0].Title == @"C:\FolderC");
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 5
+			&& env.LibraryVm.GroupedFiles.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& env.LibraryVm.GroupedFiles.FirstOrDefault()?.Title == @"C:\FolderC");
 
 		foreach (var oldGroup in oldGroups) {
 			oldGroup.DisposeState.ShouldBe(DisposeState.Disposed);
@@ -220,7 +233,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		var activeGroups = env.LibraryVm.GroupedFiles.ToArray();
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 5);
+		await WaitForConditionAsync(() =>
+			!env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 5
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		env.LibraryVm.GroupedFiles.ShouldBeEmpty();
 		foreach (var g in activeGroups) {
@@ -250,7 +266,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 初回ロード（MaxLoadCount = 3）
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 3 && env.LibraryVm.TotalCount.Value == 7 && env.LibraryVm.CanLoadMore.Value);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.TotalCount.Value == 7
+			&& env.LibraryVm.CanLoadMore.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 
 		env.LibraryVm.LoadedCount.Value.ShouldBe(3);
 		env.LibraryVm.TotalCount.Value.ShouldBe(7);
@@ -271,7 +292,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		try {
 			// 1回目の LoadMore（skip=3, maxLoadCount=3 -> 2件バッチ + 1件バッチで計6件へ）
 			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-			await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 6 && env.LibraryVm.LoadedCount.Value == 6);
+			await WaitForConditionAsync(() =>
+				env.LibraryVm.Files.Count == 6
+				&& env.LibraryVm.LoadedCount.Value == 6
+				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+				&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 
 			env.LibraryVm.TotalCount.Value.ShouldBe(7);
 			env.LibraryVm.CanLoadMore.Value.ShouldBeTrue();
@@ -283,7 +308,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			// 2回目の LoadMore（skip=6, maxLoadCount=3 -> 残り1件で計7件へ、CanLoadMore が false になる）
 			loadedCountValues.Clear();
 			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-			await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 7 && !env.LibraryVm.CanLoadMore.Value);
+			await WaitForConditionAsync(() =>
+				env.LibraryVm.Files.Count == 7
+				&& !env.LibraryVm.CanLoadMore.Value
+				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 			env.LibraryVm.LoadedCount.Value.ShouldBe(7);
 			env.LibraryVm.TotalCount.Value.ShouldBe(7);
@@ -295,7 +323,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			loadedCountValues.Clear();
 			env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 			env.LibraryVm.Reload();
-			await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 3 && env.LibraryVm.CanLoadMore.Value);
+			await WaitForConditionAsync(() =>
+				!env.LibraryVm.IsGrouped.Value
+				&& env.LibraryVm.Files.Count == 3
+				&& env.LibraryVm.CanLoadMore.Value
+				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 			env.LibraryVm.LoadedCount.Value.ShouldBe(3);
 			env.LibraryVm.TotalCount.Value.ShouldBe(7);
@@ -326,7 +358,13 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 4);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 4
+			&& env.LibraryVm.TotalCount.Value == 6
+			&& env.LibraryVm.CanLoadMore.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 
 		// 初回ロード時は先頭グループが ActiveGroup に自動設定される
 		var groupA = env.LibraryVm.GroupedFiles[0];
@@ -354,7 +392,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 追加読み込みで新グループが増えても追跡できること
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() => env.LibraryVm.Files.Count == 6 && env.LibraryVm.GroupedFiles.Count == 3);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 6
+			&& env.LibraryVm.GroupedFiles.Count == 3
+			&& !env.LibraryVm.CanLoadMore.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		var groupC = env.LibraryVm.GroupedFiles[2];
 		env.LibraryVm.UpdateActiveGroupForItem(groupC.Items[0]);
@@ -363,7 +405,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// グルーピング OFF 時は ActiveGroup と FindGroupForItem が null になり、破棄済みグループを参照しないこと
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => !env.LibraryVm.IsGrouped.Value && env.LibraryVm.Files.Count == 4);
+		await WaitForConditionAsync(() =>
+			!env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 4
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
 		env.LibraryVm.ActiveGroup.Value.ShouldBeNull();
 		groupA.DisposeState.ShouldBe(DisposeState.Disposed);

@@ -1,0 +1,492 @@
+using System.IO.Compression;
+using ImageMagick;
+using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Tests.Models.Files.Sort;
+using MediaDeck.MediaItemTypes.Archive.Models;
+using MediaDeck.MediaItemTypes.Archive.ViewModels;
+using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.Image.Models;
+using MediaDeck.MediaItemTypes.Image.ViewModels;
+using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.MediaItemTypes.Pdf.ViewModels;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="PdfMediaItemOperator"/>、<see cref="PdfThumbnailPickerViewModel"/>、<see cref="ArchiveThumbnailPickerViewModel"/>、
+/// および各種 <c>*BulkThumbnailConfigViewModel</c> の単体テスト。
+/// </summary>
+public sealed class PdfAndBulkThumbnailTests : IDisposable {
+	private readonly string _tempDir;
+	private readonly SqliteConnection _connection;
+	private readonly DbContextOptions<MediaDeckDbContext> _dbOptions;
+	private readonly ServiceProvider _serviceProvider;
+	private readonly ConfigModel _config;
+	private readonly Mock<IFilePathService> _filePathService;
+	private readonly Mock<IDbContextFactory<MediaDeckDbContext>> _dbFactory;
+	private readonly Mock<IDatabaseWriteCoordinator> _coordinator;
+	private readonly BaseThumbnailPickerModel _basePickerModel;
+	private readonly SynchronizationContext? _previousSyncContext;
+
+	/// <summary>
+	/// テスト用の一時ディレクトリ・インメモリ SQLite・同期コンテキスト・依存モックを初期化します。
+	/// </summary>
+	public PdfAndBulkThumbnailTests() {
+		this._previousSyncContext = SynchronizationContext.Current;
+		SynchronizationContext.SetSynchronizationContext(new InlineSynchronizationContext());
+
+		this._tempDir = Path.Combine(Path.GetTempPath(), $"MediaDeck_PdfBulkTests_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(this._tempDir);
+
+		this._connection = new SqliteConnection("DataSource=:memory:");
+		this._connection.Open();
+		this._dbOptions = new DbContextOptionsBuilder<MediaDeckDbContext>()
+			.UseSqlite(this._connection)
+			.Options;
+		using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.Database.EnsureCreated();
+		}
+
+		var services = new ServiceCollection();
+		services.AddSingleton<PathConfigModel>();
+		services.AddSingleton<ExecutionConfigModel>();
+		services.AddTransient<ExtensionObjectModel>();
+		services.AddSingleton<ScanConfigModel>();
+		services.AddSingleton<ThumbnailConfigModel>();
+		services.AddSingleton<SearchConfigModel>();
+		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<FolderManagerConfigModel>();
+		services.AddSingleton<SearchDefinitionsConfigModel>();
+		services.AddSingleton<LanguageConfigModel>();
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		services.AddSingleton<ConfigModel>();
+		services.AddTransient<SortObject>(sp => new SortObject(sp));
+		services.AddTransient<SortItemObject>();
+		this._serviceProvider = services.BuildServiceProvider();
+		this._config = this._serviceProvider.GetRequiredService<ConfigModel>();
+
+		this._dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		this._dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+
+		this._filePathService = new Mock<IFilePathService>();
+		this._filePathService
+			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Returns(() => $"{Guid.NewGuid():N}.jpg");
+		this._filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, this._config.ThumbnailConfig.ThumbnailSize.Value.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
+			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, size.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "large", this._config.ThumbnailConfig.LargeThumbnailSize.Value.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
+			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, "large", size.ToString(), rel));
+
+		this._coordinator = new Mock<IDatabaseWriteCoordinator>();
+		this._coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+
+		this._basePickerModel = new BaseThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<BaseThumbnailPickerModel>>().Object,
+			this._filePathService.Object);
+	}
+
+	/// <summary>
+	/// テストで使用したリソースと同期コンテキストを復元・解放します。
+	/// </summary>
+	public void Dispose() {
+		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
+		this._serviceProvider.Dispose();
+		this._connection.Dispose();
+		if (Directory.Exists(this._tempDir)) {
+			Directory.Delete(this._tempDir, recursive: true);
+		}
+	}
+
+	private static byte[] CreateJpegBytes(uint width, uint height) {
+		using var img = new MagickImage(MagickColors.Navy, width, height);
+		img.Format = MagickFormat.Jpeg;
+		return img.ToByteArray();
+	}
+
+	private static string CreateTestZip(string zipPath, params (string EntryName, byte[] Content)[] entries) {
+		using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+		foreach (var (name, content) in entries) {
+			var entry = archive.CreateEntry(name);
+			using var s = entry.Open();
+			s.Write(content);
+		}
+		return zipPath;
+	}
+
+	/// <summary>
+	/// <see cref="PdfMediaItemOperator.RegisterMediaItemAsync"/> と <see cref="PdfMediaItemOperator.UpdateMetadata"/> が
+	/// 大小サムネイル保存・無効化・重複・生成例外・メタデータ更新（FileNotFound 含む）を正しく処理することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task PdfMediaItemOperator_RegisterAndUpdateMetadata_HandlesAllBranches() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+
+		var pdf1 = Path.Combine(this._tempDir, "doc1.pdf");
+		var pdf2 = Path.Combine(this._tempDir, "doc2.pdf");
+		var pdf3 = Path.Combine(this._tempDir, "doc3.pdf");
+		await File.WriteAllBytesAsync(pdf1, [1, 2, 3]);
+		await File.WriteAllBytesAsync(pdf2, [4, 5, 6]);
+		await File.WriteAllBytesAsync(pdf3, [7, 8, 9]);
+
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf1, 300, 1920, 1))
+			.ReturnsAsync(new ThumbnailGenerationResult([1, 2], [3, 4]));
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf2, 300, null, 1))
+			.ReturnsAsync(new ThumbnailGenerationResult([5, 6], null));
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf3, 300, null, 1))
+			.ThrowsAsync(new InvalidOperationException("broken pdf"));
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(It.IsAny<string>()))
+			.ReturnsAsync(new PdfProperties { PageCount = 12, Width = 800, Height = 1200 });
+
+		var hashMock = new Mock<IFileHashUpdatorService>();
+		var op = new PdfMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<PdfMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			hashMock.Object,
+			this._coordinator.Object,
+			pdfDocMock.Object,
+			this._config);
+
+		// 1. Large ON
+		var reg1 = await op.RegisterMediaItemAsync(pdf1);
+		reg1.ShouldNotBeNull();
+		reg1.LargeThumbnailSize.ShouldBe(1920);
+		reg1.ThumbnailFileName.ShouldNotBeNull();
+		File.Exists(this._filePathService.Object.GetThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
+		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
+		hashMock.Verify(x => x.EnqueueHashUpdate(reg1.MediaItemId), Times.Once);
+
+		// 重複登録は null
+		(await op.RegisterMediaItemAsync(pdf1)).ShouldBeNull();
+
+		// 2. Large OFF
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		var reg2 = await op.RegisterMediaItemAsync(pdf2);
+		reg2.ShouldNotBeNull();
+		reg2.LargeThumbnailSize.ShouldBeNull();
+		reg2.ThumbnailFileName.ShouldNotBeNull();
+
+		// 3. CreateThumbnailsAsync 例外時は ThumbnailFileName == null で登録継続
+		var reg3 = await op.RegisterMediaItemAsync(pdf3);
+		reg3.ShouldNotBeNull();
+		reg3.ThumbnailFileName.ShouldBeNull();
+		reg3.LargeThumbnailSize.ShouldBeNull();
+
+		// 4. UpdateMetadata（正常・FileNotFoundException）
+		await op.UpdateMetadata(reg1);
+		reg1.Metadata.ShouldNotBeNull();
+		reg1.Metadata.Entries.Single(e => e.Key == "PageCount").Value.ShouldBe("12");
+
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync("missing.pdf")).ThrowsAsync(new FileNotFoundException());
+		var missingItem = new MediaItem { MediaType = MediaType.Pdf, FilePath = "missing.pdf", DirectoryPath = this._tempDir, Description = "", IsUnderFolderGroup = false };
+		await Should.NotThrowAsync(() => op.UpdateMetadata(missingItem));
+	}
+
+	/// <summary>
+	/// <see cref="PdfBulkThumbnailConfigViewModel"/>、<see cref="ArchiveBulkThumbnailConfigViewModel"/>、
+	/// <see cref="ImageBulkThumbnailConfigViewModel"/> および <see cref="BulkThumbnailConfigViewModelBase"/> の一括生成動作を検証します。
+	/// </summary>
+	[Fact]
+	public async Task BulkThumbnailConfigViewModels_ApplyToAsync_GeneratesAndPersistsExpectedThumbnails() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+
+		var pdfPath = Path.Combine(this._tempDir, "bulk.pdf");
+		var imgPath = Path.Combine(this._tempDir, "bulk.jpg");
+		var zipWithImages = CreateTestZip(
+			Path.Combine(this._tempDir, "imgs.zip"),
+			("readme.txt", [1, 2, 3]),
+			("01.jpg", CreateJpegBytes(1000, 500)),
+			("02.jpg", CreateJpegBytes(1600, 900)));
+		var emptyZip = CreateTestZip(Path.Combine(this._tempDir, "empty.zip"), ("note.txt", [1]));
+		await File.WriteAllBytesAsync(imgPath, CreateJpegBytes(1200, 800));
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 101, MediaType = MediaType.Pdf, DirectoryPath = this._tempDir, FilePath = pdfPath, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 102, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipWithImages, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 103, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = emptyZip, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 104, MediaType = MediaType.Image, DirectoryPath = this._tempDir, FilePath = imgPath, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		// 1. PdfBulkThumbnailConfigViewModel
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 300, 1920, 1))
+			.ReturnsAsync(new ThumbnailGenerationResult([1, 2], [3, 4]));
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 300, null, 2))
+			.ReturnsAsync(new ThumbnailGenerationResult([5, 6], null));
+
+		var pdfModel = new TestFileModel { Id = 101, MediaType = MediaType.Pdf, DirectoryPath = this._tempDir, FilePath = pdfPath, ThumbnailSize = 300 };
+		var pdfTarget = new Mock<IMediaItemViewModel>();
+		pdfTarget.SetupGet(x => x.FileModel).Returns(pdfModel);
+		pdfTarget.SetupGet(x => x.FilePath).Returns(pdfPath);
+
+		using var pdfBulkVm = new PdfBulkThumbnailConfigViewModel(pdfDocMock.Object, this._basePickerModel, this._config);
+		pdfBulkVm.MediaType.ShouldBe(MediaType.Pdf);
+		pdfBulkVm.PageNumber.Value = 0; // 1 にクランプされること
+		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
+		pdfModel.LargeThumbnailSize.ShouldBe(1920);
+		pdfTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		pdfBulkVm.PageNumber.Value = 2;
+		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
+		pdfModel.LargeThumbnailSize.ShouldBeNull();
+
+		using (var cts = new CancellationTokenSource()) {
+			await cts.CancelAsync();
+			await Should.ThrowAsync<OperationCanceledException>(() => pdfBulkVm.ApplyToAsync(pdfTarget.Object, cts.Token));
+		}
+
+		// 2. ArchiveBulkThumbnailConfigViewModel
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+
+		var archiveOp = new ArchiveMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			this._coordinator.Object,
+			this._serviceProvider,
+			this._config);
+
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		var archiveModel = new TestFileModel { Id = 102, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipWithImages, ThumbnailSize = 300 };
+		var archiveTarget = new Mock<IMediaItemViewModel>();
+		archiveTarget.SetupGet(x => x.FileModel).Returns(archiveModel);
+		archiveTarget.SetupGet(x => x.FilePath).Returns(zipWithImages);
+
+		using var archiveBulkVm = new ArchiveBulkThumbnailConfigViewModel(archiveOp, typeService.Object, this._basePickerModel, this._config);
+		archiveBulkVm.MediaType.ShouldBe(MediaType.Archive);
+		archiveBulkVm.EntryIndex.Value = 2;
+		await archiveBulkVm.ApplyToAsync(archiveTarget.Object, CancellationToken.None);
+		archiveModel.LargeThumbnailSize.ShouldBe(1920);
+		archiveTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		await archiveBulkVm.ApplyToAsync(archiveTarget.Object, CancellationToken.None);
+		archiveModel.LargeThumbnailSize.ShouldBeNull();
+
+		// 画像なし ZIP は result == null でスキップ
+		var emptyModel = new TestFileModel { Id = 103, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = emptyZip, ThumbnailSize = 300 };
+		var emptyTarget = new Mock<IMediaItemViewModel>();
+		emptyTarget.SetupGet(x => x.FileModel).Returns(emptyModel);
+		emptyTarget.SetupGet(x => x.FilePath).Returns(emptyZip);
+		await archiveBulkVm.ApplyToAsync(emptyTarget.Object, CancellationToken.None);
+		emptyTarget.Verify(x => x.RefreshThumbnail(), Times.Never);
+
+		// 3. ImageBulkThumbnailConfigViewModel
+		var imageOp = new ImageMediaItemOperator(
+			this._filePathService.Object,
+			this._config,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			this._coordinator.Object,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+
+		var imgModel = new TestFileModel { Id = 104, MediaType = MediaType.Image, DirectoryPath = this._tempDir, FilePath = imgPath, ThumbnailSize = 300 };
+		var imgTarget = new Mock<IMediaItemViewModel>();
+		imgTarget.SetupGet(x => x.FileModel).Returns(imgModel);
+		imgTarget.SetupGet(x => x.FilePath).Returns(imgPath);
+
+		using var imageBulkVm = new ImageBulkThumbnailConfigViewModel(imageOp, this._basePickerModel, this._config);
+		imageBulkVm.MediaType.ShouldBe(MediaType.Image);
+		await imageBulkVm.ApplyToAsync(imgTarget.Object, CancellationToken.None);
+		imgModel.LargeThumbnailSize.ShouldBeNull();
+		imgTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+	}
+
+	/// <summary>
+	/// <see cref="PdfThumbnailPickerViewModel"/> と <see cref="ArchiveThumbnailPickerViewModel"/> の
+	/// 再生成・例外ハンドリング・エントリ一覧ロードを検証します。
+	/// </summary>
+	[Fact]
+	public async Task PdfAndArchiveThumbnailPickerViewModels_RecreateAndHandleErrors() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+
+		var pdfPath = Path.Combine(this._tempDir, "pick.pdf");
+		var zipPath = CreateTestZip(
+			Path.Combine(this._tempDir, "pick.zip"),
+			("skip.txt", [1]),
+			("cover.jpg", CreateJpegBytes(1200, 800)));
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 201, MediaType = MediaType.Pdf, DirectoryPath = this._tempDir, FilePath = pdfPath, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 202, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipPath, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		// 1. PdfThumbnailPickerViewModel
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 300, 1920, 1))
+			.ReturnsAsync(new ThumbnailGenerationResult([1, 2], [3, 4]));
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 300, null, 3))
+			.ReturnsAsync(new ThumbnailGenerationResult([5, 6], null));
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 300, null, 99))
+			.ThrowsAsync(new InvalidOperationException("bad page"));
+
+		var pdfFileModel = new TestFileModel { Id = 201, MediaType = MediaType.Pdf, DirectoryPath = this._tempDir, FilePath = pdfPath, ThumbnailSize = 300 };
+		var pdfItemVm = new Mock<IMediaItemViewModel>();
+		pdfItemVm.SetupGet(x => x.FileModel).Returns(pdfFileModel);
+		pdfItemVm.SetupGet(x => x.FilePath).Returns(pdfPath);
+		pdfItemVm.SetupGet(x => x.MediaType).Returns(MediaType.Pdf);
+
+		using var pdfPicker = new PdfThumbnailPickerViewModel(
+			this._basePickerModel,
+			pdfDocMock.Object,
+			new Mock<ILogger<PdfThumbnailPickerViewModel>>().Object,
+			new Mock<IFilePickerService>().Object,
+			this._config);
+
+		// Load 前は何もしない
+		await pdfPicker.RecreateThumbnailAsync();
+		pdfPicker.CandidateThumbnail.Value.ShouldBeNull();
+
+		await pdfPicker.LoadAsync(pdfItemVm.Object);
+		await pdfPicker.RecreateThumbnailAsync();
+		pdfPicker.CandidateThumbnail.Value.ShouldBe([1, 2]);
+		await pdfPicker.SaveAsync();
+		pdfFileModel.LargeThumbnailSize.ShouldBe(1920);
+
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		pdfPicker.PageNumber.Value = 3;
+		await pdfPicker.RecreateThumbnailAsync();
+		pdfPicker.CandidateThumbnail.Value.ShouldBe([5, 6]);
+
+		// 例外時は CandidateThumbnail がクリアされること
+		pdfPicker.PageNumber.Value = 99;
+		await pdfPicker.RecreateThumbnailAsync();
+		pdfPicker.CandidateThumbnail.Value.ShouldBeNull();
+
+		// 2. ArchiveThumbnailPickerViewModel
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+
+		var archiveOp = new ArchiveMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			this._coordinator.Object,
+			this._serviceProvider,
+			this._config);
+
+		var archiveFileModel = new TestFileModel { Id = 202, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipPath, ThumbnailSize = 300 };
+		var archiveItemVm = new Mock<IMediaItemViewModel>();
+		archiveItemVm.SetupGet(x => x.FileModel).Returns(archiveFileModel);
+		archiveItemVm.SetupGet(x => x.FilePath).Returns(zipPath);
+		archiveItemVm.SetupGet(x => x.MediaType).Returns(MediaType.Archive);
+
+		using var archivePicker = new ArchiveThumbnailPickerViewModel(
+			this._basePickerModel,
+			archiveOp,
+			typeService.Object,
+			new Mock<ILogger<ArchiveThumbnailPickerViewModel>>().Object,
+			new Mock<IFilePickerService>().Object,
+			this._config);
+
+		// Load 前は何もしない
+		await archivePicker.RecreateThumbnailAsync();
+		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		await archivePicker.LoadAsync(archiveItemVm.Object);
+		var entries = (IList<string>)archivePicker.Entries;
+		entries.Count.ShouldBe(1);
+		entries[0].ShouldBe("cover.jpg");
+
+		// SelectedEntry 変更で自動生成
+		var tcs = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var sub = archivePicker.CandidateThumbnail.Skip(1).Where(x => x is not null).Subscribe(b => tcs.TrySetResult(b));
+		archivePicker.SelectedEntry.Value = "cover.jpg";
+		(await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).ShouldNotBeNull();
+		await archivePicker.SaveAsync();
+		archiveFileModel.LargeThumbnailSize.ShouldBe(1920);
+
+		// CreateLargeThumbnail OFF + 存在しないエントリ + FileName null + 破損ファイル
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		await archivePicker.RecreateThumbnailAsync();
+		archivePicker.CandidateThumbnail.Value.ShouldNotBeNull();
+
+		archivePicker.FileName.Value = "missing.jpg";
+		await archivePicker.RecreateThumbnailAsync();
+		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+
+		archivePicker.SelectedEntry.Value = null;
+		await archivePicker.RecreateThumbnailAsync();
+		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+
+		// 破損 ZIP 例外時はログ出力してクリア
+		var brokenZip = Path.Combine(this._tempDir, "broken.zip");
+		await File.WriteAllBytesAsync(brokenZip, [1, 2, 3]);
+		archiveFileModel.FilePath = brokenZip;
+		archivePicker.FileName.Value = "cover.jpg";
+		await archivePicker.RecreateThumbnailAsync();
+		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+	}
+
+	private sealed class InlineSynchronizationContext : SynchronizationContext {
+		public override void Post(SendOrPostCallback d, object? state) {
+			var previous = Current;
+			SetSynchronizationContext(this);
+			try {
+				d(state);
+			} finally {
+				SetSynchronizationContext(previous);
+			}
+		}
+
+		public override void Send(SendOrPostCallback d, object? state) {
+			var previous = Current;
+			SetSynchronizationContext(this);
+			try {
+				d(state);
+			} finally {
+				SetSynchronizationContext(previous);
+			}
+		}
+	}
+}

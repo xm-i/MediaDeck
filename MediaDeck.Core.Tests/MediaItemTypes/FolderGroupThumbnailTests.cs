@@ -1,0 +1,482 @@
+using ImageMagick;
+using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Tests.Models.Files.Sort;
+using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.FolderGroup.Models;
+using MediaDeck.MediaItemTypes.FolderGroup.ViewModels;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="FolderGroupMediaItemOperator"/>、<see cref="FolderGroupThumbnailPickerModel"/>、
+/// <see cref="FolderGroupThumbnailPickerViewModel"/>、および <see cref="FolderGroupBulkThumbnailConfigViewModel"/> の単体テスト。
+/// </summary>
+public sealed class FolderGroupThumbnailTests : IDisposable {
+	private readonly string _tempDir;
+	private readonly SqliteConnection _connection;
+	private readonly DbContextOptions<MediaDeckDbContext> _dbOptions;
+	private readonly ServiceProvider _serviceProvider;
+	private readonly ConfigModel _config;
+	private readonly Mock<IFilePathService> _filePathService;
+	private readonly Mock<IDbContextFactory<MediaDeckDbContext>> _dbFactory;
+	private readonly Mock<IDatabaseWriteCoordinator> _coordinator;
+	private readonly SynchronizationContext? _previousSyncContext;
+
+	/// <summary>
+	/// テスト用の一時ディレクトリ・インメモリ SQLite・同期コンテキスト・依存モックを初期化します。
+	/// </summary>
+	public FolderGroupThumbnailTests() {
+		this._previousSyncContext = SynchronizationContext.Current;
+		SynchronizationContext.SetSynchronizationContext(new InlineSynchronizationContext());
+
+		this._tempDir = Path.Combine(Path.GetTempPath(), $"MediaDeck_FolderGroupTests_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(this._tempDir);
+
+		this._connection = new SqliteConnection("DataSource=:memory:");
+		this._connection.Open();
+		this._dbOptions = new DbContextOptionsBuilder<MediaDeckDbContext>()
+			.UseSqlite(this._connection)
+			.Options;
+		using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.Database.EnsureCreated();
+		}
+
+		var services = new ServiceCollection();
+		services.AddSingleton<PathConfigModel>();
+		services.AddSingleton<ExecutionConfigModel>();
+		services.AddTransient<ExtensionObjectModel>();
+		services.AddSingleton<ScanConfigModel>();
+		services.AddSingleton<ThumbnailConfigModel>();
+		services.AddSingleton<SearchConfigModel>();
+		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<FolderManagerConfigModel>();
+		services.AddSingleton<SearchDefinitionsConfigModel>();
+		services.AddSingleton<LanguageConfigModel>();
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		services.AddSingleton<ConfigModel>();
+		services.AddTransient<SortObject>(sp => new SortObject(sp));
+		services.AddTransient<SortItemObject>();
+		this._serviceProvider = services.BuildServiceProvider();
+		this._config = this._serviceProvider.GetRequiredService<ConfigModel>();
+
+		this._dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		this._dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+
+		this._filePathService = new Mock<IFilePathService>();
+		this._filePathService
+			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Returns(() => $"{Guid.NewGuid():N}.jpg");
+		this._filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.IsPathRooted(rel)
+				? rel
+				: Path.Combine(this._tempDir, this._config.ThumbnailConfig.ThumbnailSize.Value.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
+			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, size.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "large", this._config.ThumbnailConfig.LargeThumbnailSize.Value.ToString(), rel));
+		this._filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
+			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, "large", size.ToString(), rel));
+
+		this._coordinator = new Mock<IDatabaseWriteCoordinator>();
+		this._coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+	}
+
+	/// <summary>
+	/// テストで使用したリソースと同期コンテキストを復元・解放します。
+	/// </summary>
+	public void Dispose() {
+		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
+		this._serviceProvider.Dispose();
+		this._connection.Dispose();
+		if (Directory.Exists(this._tempDir)) {
+			Directory.Delete(this._tempDir, recursive: true);
+		}
+	}
+
+	private static byte[] CreateJpegBytes(uint width, uint height) {
+		using var img = new MagickImage(MagickColors.Teal, width, height);
+		img.Format = MagickFormat.Jpeg;
+		return img.ToByteArray();
+	}
+
+	private FolderGroupMediaItemOperator CreateOperator() {
+		return new FolderGroupMediaItemOperator(
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			this._coordinator.Object,
+			this._filePathService.Object,
+			this._config,
+			new Mock<ILogger<FolderGroupMediaItemOperator>>().Object);
+	}
+
+	private static IMediaItemTypeService CreateMockMediaItemTypeService(Func<MediaItem, string?> largePathResolver) {
+		var service = new Mock<IMediaItemTypeService>();
+		service.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
+			.Returns<IQueryable<MediaItem>>(q => q);
+		service.Setup(x => x.CreateMediaItemModelFromRecord(It.IsAny<MediaItem>()))
+			.Returns<MediaItem>(record => new TestFileModel {
+				Id = record.MediaItemId,
+				MediaType = record.MediaType,
+				DirectoryPath = record.DirectoryPath,
+				FilePath = record.FilePath,
+				ThumbnailSize = record.ThumbnailSize,
+				ThumbnailFilePath = record.ThumbnailFileName,
+				LargeThumbnailSize = record.LargeThumbnailSize,
+				LargeThumbnailFilePath = largePathResolver(record)
+			});
+		service.Setup(x => x.CreateMediaItemViewModel(It.IsAny<IMediaItemModel>()))
+			.Returns<IMediaItemModel>(model => {
+				var vm = new Mock<IMediaItemViewModel>();
+				vm.SetupGet(v => v.FileModel).Returns(model);
+				vm.SetupGet(v => v.FilePath).Returns(model.FilePath);
+				vm.SetupGet(v => v.MediaType).Returns(model.MediaType);
+				return vm.Object;
+			});
+		return service.Object;
+	}
+
+	/// <summary>
+	/// <see cref="FolderGroupMediaItemOperator.RegisterMediaItemAsync"/> が画像・動画代表アイテム・サイズ変更・
+	/// 大サムネイル無効・重複・代表欠損を正しく処理することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FolderGroupMediaItemOperator_RegisterMediaItemAsync_HandlesAllRepresentativeCases() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+
+		var folderImg = Path.Combine(this._tempDir, "GroupImg");
+		var folderVidSame = Path.Combine(this._tempDir, "GroupVidSame");
+		var folderVidDiff = Path.Combine(this._tempDir, "GroupVidDiff");
+		var folderVidMissingLarge = Path.Combine(this._tempDir, "GroupVidMissingLarge");
+		var folderNoLarge = Path.Combine(this._tempDir, "GroupNoLarge");
+		var folderMissingSmall = Path.Combine(this._tempDir, "GroupMissingSmall");
+		var folderEmpty = Path.Combine(this._tempDir, "GroupEmpty");
+		foreach (var dir in new[] { folderImg, folderVidSame, folderVidDiff, folderVidMissingLarge, folderNoLarge, folderMissingSmall, folderEmpty }) {
+			Directory.CreateDirectory(dir);
+		}
+
+		// 代表画像ファイル・サムネイルを配置
+		var repImageFile = Path.Combine(folderImg, "a.jpg");
+		await File.WriteAllBytesAsync(repImageFile, CreateJpegBytes(1200, 800));
+		var repImageThumbRel = @"img\small.jpg";
+		var repImageThumbPath = this._filePathService.Object.GetThumbnailAbsoluteFilePath(repImageThumbRel, 300);
+		Directory.CreateDirectory(Path.GetDirectoryName(repImageThumbPath)!);
+		await File.WriteAllBytesAsync(repImageThumbPath, CreateJpegBytes(300, 200));
+
+		// 代表動画ファイル（サイズ一致 1920）
+		var repVidSameThumbRel = @"vid1\small.jpg";
+		var repVidSameThumbPath = this._filePathService.Object.GetThumbnailAbsoluteFilePath(repVidSameThumbRel, 300);
+		var repVidSameLargePath = this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(repVidSameThumbRel, 1920);
+		Directory.CreateDirectory(Path.GetDirectoryName(repVidSameThumbPath)!);
+		Directory.CreateDirectory(Path.GetDirectoryName(repVidSameLargePath)!);
+		await File.WriteAllBytesAsync(repVidSameThumbPath, CreateJpegBytes(300, 200));
+		await File.WriteAllBytesAsync(repVidSameLargePath, CreateJpegBytes(1920, 1080));
+
+		// 代表動画ファイル（サイズ不一致 1600 -> 1920 リサイズ）
+		var repVidDiffThumbRel = @"vid2\small.jpg";
+		var repVidDiffThumbPath = this._filePathService.Object.GetThumbnailAbsoluteFilePath(repVidDiffThumbRel, 300);
+		var repVidDiffLargePath = this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(repVidDiffThumbRel, 1600);
+		Directory.CreateDirectory(Path.GetDirectoryName(repVidDiffThumbPath)!);
+		Directory.CreateDirectory(Path.GetDirectoryName(repVidDiffLargePath)!);
+		await File.WriteAllBytesAsync(repVidDiffThumbPath, CreateJpegBytes(300, 200));
+		await File.WriteAllBytesAsync(repVidDiffLargePath, CreateJpegBytes(1600, 900));
+
+		// 代表動画（DB 上は大サムネイルありだがファイル欠損）
+		var repVidMissingThumbRel = @"vid3\small.jpg";
+		var repVidMissingThumbPath = this._filePathService.Object.GetThumbnailAbsoluteFilePath(repVidMissingThumbRel, 300);
+		Directory.CreateDirectory(Path.GetDirectoryName(repVidMissingThumbPath)!);
+		await File.WriteAllBytesAsync(repVidMissingThumbPath, CreateJpegBytes(300, 200));
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, DirectoryPath = folderImg, FilePath = repImageFile, ThumbnailFileName = repImageThumbRel, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 2, MediaType = MediaType.Video, DirectoryPath = folderVidSame, FilePath = Path.Combine(folderVidSame, "v1.mp4"), ThumbnailFileName = repVidSameThumbRel, ThumbnailSize = 300, LargeThumbnailSize = 1920, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 3, MediaType = MediaType.Video, DirectoryPath = folderVidDiff, FilePath = Path.Combine(folderVidDiff, "v2.mp4"), ThumbnailFileName = repVidDiffThumbRel, ThumbnailSize = 300, LargeThumbnailSize = 1600, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 4, MediaType = MediaType.Video, DirectoryPath = folderVidMissingLarge, FilePath = Path.Combine(folderVidMissingLarge, "v3.mp4"), ThumbnailFileName = repVidMissingThumbRel, ThumbnailSize = 300, LargeThumbnailSize = 1920, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 5, MediaType = MediaType.Image, DirectoryPath = folderNoLarge, FilePath = repImageFile + "_nolarge", ThumbnailFileName = repImageThumbRel, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 6, MediaType = MediaType.Image, DirectoryPath = folderMissingSmall, FilePath = Path.Combine(folderMissingSmall, "missing.jpg"), ThumbnailFileName = @"none\missing.jpg", ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		var op = this.CreateOperator();
+
+		// 1. 代表画像あり＋Large ON
+		var imgGroup = await op.RegisterMediaItemAsync(folderImg);
+		imgGroup.ShouldNotBeNull();
+		imgGroup.ThumbnailFileName.ShouldNotBeNull();
+		imgGroup.LargeThumbnailSize.ShouldBe(1920);
+		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(imgGroup.ThumbnailFileName!, 1920)).ShouldBeTrue();
+
+		// 重複登録は null
+		(await op.RegisterMediaItemAsync(folderImg)).ShouldBeNull();
+
+		// 配下アイテムの IsUnderFolderGroup が更新されていること
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.MediaItems.SingleAsync(x => x.MediaItemId == 1)).IsUnderFolderGroup.ShouldBeTrue();
+		}
+
+		// 2. 代表動画・Large サイズ一致コピー
+		var vidSameGroup = await op.RegisterMediaItemAsync(folderVidSame);
+		vidSameGroup.ShouldNotBeNull();
+		vidSameGroup.LargeThumbnailSize.ShouldBe(1920);
+		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(vidSameGroup.ThumbnailFileName!, 1920)).ShouldBeTrue();
+
+		// 3. 代表動画・Large サイズ不一致リサイズ
+		var vidDiffGroup = await op.RegisterMediaItemAsync(folderVidDiff);
+		vidDiffGroup.ShouldNotBeNull();
+		vidDiffGroup.LargeThumbnailSize.ShouldBe(1920);
+		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(vidDiffGroup.ThumbnailFileName!, 1920)).ShouldBeTrue();
+
+		// 4. 代表動画・Large ファイル欠損 -> LargeThumbnailSize は null
+		var vidMissingLargeGroup = await op.RegisterMediaItemAsync(folderVidMissingLarge);
+		vidMissingLargeGroup.ShouldNotBeNull();
+		vidMissingLargeGroup.LargeThumbnailSize.ShouldBeNull();
+
+		// 5. CreateLargeThumbnail == false
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		var noLargeGroup = await op.RegisterMediaItemAsync(folderNoLarge);
+		noLargeGroup.ShouldNotBeNull();
+		noLargeGroup.ThumbnailFileName.ShouldNotBeNull();
+		noLargeGroup.LargeThumbnailSize.ShouldBeNull();
+
+		// 6. 小サムネイルコピー元が存在しない場合 -> 例外吸収して ThumbnailFileName == null で登録
+		var missingSmallGroup = await op.RegisterMediaItemAsync(folderMissingSmall);
+		missingSmallGroup.ShouldNotBeNull();
+		missingSmallGroup.ThumbnailFileName.ShouldBeNull();
+
+		// 7. 空フォルダ（代表アイテムなし）
+		var emptyGroup = await op.RegisterMediaItemAsync(folderEmpty);
+		emptyGroup.ShouldNotBeNull();
+		emptyGroup.ThumbnailFileName.ShouldBeNull();
+		emptyGroup.LargeThumbnailSize.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// <see cref="FolderGroupThumbnailPickerModel"/> の読み込み・小サムネイル取得・大サムネイル取得および
+	/// 例外時の安全フォールバックを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FolderGroupThumbnailPickerModel_LoadsItemsAndResolvesThumbnails() {
+		var targetFolder = Path.Combine(this._tempDir, "PickerFolder");
+		Directory.CreateDirectory(targetFolder);
+		var validImg = Path.Combine(targetFolder, "01_img.jpg");
+		var brokenImg = Path.Combine(targetFolder, "02_broken.jpg");
+		var videoThumbSmall = Path.Combine(targetFolder, "thumb_small.jpg");
+		var videoThumbLarge = Path.Combine(targetFolder, "thumb_large.jpg");
+		await File.WriteAllBytesAsync(validImg, CreateJpegBytes(1000, 600));
+		await File.WriteAllBytesAsync(brokenImg, [0x00, 0x01, 0x02]);
+		await File.WriteAllBytesAsync(videoThumbSmall, CreateJpegBytes(300, 200));
+		await File.WriteAllBytesAsync(videoThumbLarge, CreateJpegBytes(1920, 1080));
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 10, MediaType = MediaType.Image, DirectoryPath = targetFolder, FilePath = validImg, ThumbnailFileName = videoThumbSmall, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 11, MediaType = MediaType.Video, DirectoryPath = targetFolder, FilePath = Path.Combine(targetFolder, "03_vid.mp4"), ThumbnailFileName = videoThumbSmall, ThumbnailSize = 300, LargeThumbnailSize = 1920, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 12, MediaType = MediaType.Image, DirectoryPath = Path.Combine(this._tempDir, "Other"), FilePath = Path.Combine(this._tempDir, "Other", "z.jpg"), ThumbnailFileName = null, Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		var typeService = CreateMockMediaItemTypeService(rec => rec.MediaType == MediaType.Video ? videoThumbLarge : null);
+		var model = new FolderGroupThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<FolderGroupThumbnailPickerModel>>().Object,
+			this._filePathService.Object,
+			typeService);
+
+		await model.LoadItemsInFolderAsync(targetFolder);
+		model.Items.Count.ShouldBe(2);
+		model.Items[0].FilePath.ShouldBe(validImg);
+
+		// GetThumbnailBinary
+		model.GetThumbnailBinary(new TestFileModel { ThumbnailFilePath = null }).ShouldBeNull();
+		model.GetThumbnailBinary(new TestFileModel { ThumbnailFilePath = Path.Combine(targetFolder, "none.jpg") }).ShouldBeNull();
+		model.GetThumbnailBinary(new TestFileModel { ThumbnailFilePath = videoThumbSmall }).ShouldNotBeNull();
+
+		// GetLargeThumbnailBinary - 画像存在 / 非存在 / 破損
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Image, FilePath = validImg }, 1920).ShouldNotBeNull();
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Image, FilePath = Path.Combine(targetFolder, "missing.jpg") }, 1920).ShouldBeNull();
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Image, FilePath = brokenImg }, 1920).ShouldBeNull();
+
+		// GetLargeThumbnailBinary - 動画サイズ一致 / 不一致 / 非存在
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Video, FilePath = "v.mp4", LargeThumbnailFilePath = videoThumbLarge, LargeThumbnailSize = 1920 }, 1920).ShouldNotBeNull();
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Video, FilePath = "v.mp4", LargeThumbnailFilePath = videoThumbLarge, LargeThumbnailSize = 1600 }, 1920).ShouldNotBeNull();
+		model.GetLargeThumbnailBinary(new TestFileModel { MediaType = MediaType.Video, FilePath = "v.mp4", LargeThumbnailFilePath = null }, 1920).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// <see cref="FolderGroupThumbnailPickerViewModel"/> と <see cref="FolderGroupBulkThumbnailConfigViewModel"/> の
+	/// サムネイル再生成・保存・スキップ・キャンセル処理を検証します。
+	/// </summary>
+	[Fact]
+	public async Task FolderGroupViewModels_PickerAndBulkConfig_UpdateAndHandleEdgeCases() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+
+		var folderPath = Path.Combine(this._tempDir, "GroupVmFolder");
+		Directory.CreateDirectory(folderPath);
+		var img1 = Path.Combine(folderPath, "01.jpg");
+		var img2 = Path.Combine(folderPath, "02.jpg");
+		var smallThumb = Path.Combine(folderPath, "small.jpg");
+		await File.WriteAllBytesAsync(img1, CreateJpegBytes(1200, 800));
+		await File.WriteAllBytesAsync(img2, CreateJpegBytes(1000, 600));
+		await File.WriteAllBytesAsync(smallThumb, CreateJpegBytes(300, 200));
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 20, MediaType = MediaType.FolderGroup, DirectoryPath = this._tempDir, FilePath = folderPath, ThumbnailFileName = null, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 21, MediaType = MediaType.Image, DirectoryPath = folderPath, FilePath = img1, ThumbnailFileName = smallThumb, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false },
+				new MediaItem { MediaItemId = 22, MediaType = MediaType.Image, DirectoryPath = folderPath, FilePath = img2, ThumbnailFileName = smallThumb, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		var typeService = CreateMockMediaItemTypeService(_ => null);
+		var pickerModel = new FolderGroupThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<FolderGroupThumbnailPickerModel>>().Object,
+			this._filePathService.Object,
+			typeService);
+		var basePickerModel = new BaseThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<BaseThumbnailPickerModel>>().Object,
+			this._filePathService.Object);
+
+		var groupModel = new TestFileModel {
+			Id = 20,
+			MediaType = MediaType.FolderGroup,
+			DirectoryPath = this._tempDir,
+			FilePath = folderPath,
+			ThumbnailSize = 300
+		};
+		var groupVm = new Mock<IMediaItemViewModel>();
+		groupVm.SetupGet(x => x.FileModel).Returns(groupModel);
+		groupVm.SetupGet(x => x.FilePath).Returns(folderPath);
+		groupVm.SetupGet(x => x.MediaType).Returns(MediaType.FolderGroup);
+
+		// 1. FolderGroupThumbnailPickerViewModel
+		using (var pickerVm = new FolderGroupThumbnailPickerViewModel(pickerModel, new Mock<IFilePickerService>().Object, this._config)) {
+			await pickerVm.LoadAsync(groupVm.Object);
+			var items = (IList<IMediaItemViewModel>)pickerVm.Items;
+			items.Count.ShouldBe(2);
+
+			// 未選択時は候補 null
+			await pickerVm.RecreateThumbnailAsync();
+			pickerVm.CandidateThumbnail.Value.ShouldBeNull();
+
+			// SelectedItem 設定で自動再生成が走る
+			var tcs = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
+			using var sub = pickerVm.CandidateThumbnail.Skip(1).Where(x => x is not null).Subscribe(b => tcs.TrySetResult(b));
+			pickerVm.SelectedItem.Value = items[0];
+			(await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).ShouldNotBeNull();
+
+			await pickerVm.SaveAsync();
+			groupModel.LargeThumbnailSize.ShouldBe(1920);
+			groupVm.Verify(x => x.RefreshThumbnail(), Times.Once);
+
+			// CreateLargeThumbnail OFF + SelectedItem = null でクリア
+			this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+			await pickerVm.RecreateThumbnailAsync();
+			await pickerVm.SaveAsync();
+			groupModel.LargeThumbnailSize.ShouldBeNull();
+
+			pickerVm.SelectedItem.Value = null;
+			pickerVm.CandidateThumbnail.Value.ShouldBeNull();
+		}
+
+		// 2. FolderGroupBulkThumbnailConfigViewModel
+		var bulkModel = new FolderGroupThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<FolderGroupThumbnailPickerModel>>().Object,
+			this._filePathService.Object,
+			typeService);
+		using var bulkVm = new FolderGroupBulkThumbnailConfigViewModel(bulkModel, basePickerModel, this._filePathService.Object, this._config);
+		bulkVm.MediaType.ShouldBe(MediaType.FolderGroup);
+
+		// 事前キャンセル
+		using var cts = new CancellationTokenSource();
+		await cts.CancelAsync();
+		await Should.ThrowAsync<OperationCanceledException>(() => bulkVm.ApplyToAsync(groupVm.Object, cts.Token));
+
+		// CreateLargeThumbnail ON で適用
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		bulkVm.ItemIndex.Value = 2;
+		await bulkVm.ApplyToAsync(groupVm.Object, CancellationToken.None);
+		groupModel.LargeThumbnailSize.ShouldBe(1920);
+		groupVm.Verify(x => x.RefreshThumbnail(), Times.Exactly(3));
+
+		// CreateLargeThumbnail OFF で適用
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		await bulkVm.ApplyToAsync(groupVm.Object, CancellationToken.None);
+		groupModel.LargeThumbnailSize.ShouldBeNull();
+
+		// フォルダ内アイテム 0 件時は更新スキップ
+		var emptyVm = new Mock<IMediaItemViewModel>();
+		emptyVm.SetupGet(x => x.FilePath).Returns(Path.Combine(this._tempDir, "NoSuchFolder"));
+		await bulkVm.ApplyToAsync(emptyVm.Object, CancellationToken.None);
+		emptyVm.Verify(x => x.RefreshThumbnail(), Times.Never);
+
+		// 小サムネイルが null の場合は更新スキップ
+		var noThumbFolder = Path.Combine(this._tempDir, "NoThumbFolder");
+		Directory.CreateDirectory(noThumbFolder);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.Add(new MediaItem { MediaItemId = 23, MediaType = MediaType.Image, DirectoryPath = noThumbFolder, FilePath = Path.Combine(noThumbFolder, "x.jpg"), ThumbnailFileName = null, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false });
+			await db.SaveChangesAsync();
+		}
+		var noThumbVm = new Mock<IMediaItemViewModel>();
+		noThumbVm.SetupGet(x => x.FilePath).Returns(noThumbFolder);
+		await bulkVm.ApplyToAsync(noThumbVm.Object, CancellationToken.None);
+		noThumbVm.Verify(x => x.RefreshThumbnail(), Times.Never);
+	}
+
+	private sealed class InlineSynchronizationContext : SynchronizationContext {
+		public override void Post(SendOrPostCallback d, object? state) {
+			var previous = Current;
+			SetSynchronizationContext(this);
+			try {
+				d(state);
+			} finally {
+				SetSynchronizationContext(previous);
+			}
+		}
+
+		public override void Send(SendOrPostCallback d, object? state) {
+			var previous = Current;
+			SetSynchronizationContext(this);
+			try {
+				d(state);
+			} finally {
+				SetSynchronizationContext(previous);
+			}
+		}
+	}
+}

@@ -29,12 +29,10 @@ public class PdfThumbnailPickerViewModel(BaseThumbnailPickerModel thumbnailPicke
 				this._config.ThumbnailConfig.ThumbnailSize.Value,
 				largeSize,
 				this.PageNumber.Value);
-			this.CandidateThumbnail.Value = result.Small;
-			this.candidateLargeThumbnail = result.Large;
+			this.SetCandidateThumbnails(result.Small, result.Large);
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate pdf thumbnail for file {FilePath} at page {PageNumber}", this.targetFileViewModel.FilePath, this.PageNumber.Value);
-			this.CandidateThumbnail.Value = null;
-			this.candidateLargeThumbnail = null;
+			this.SetCandidateThumbnails(null);
 		}
 	}
 }

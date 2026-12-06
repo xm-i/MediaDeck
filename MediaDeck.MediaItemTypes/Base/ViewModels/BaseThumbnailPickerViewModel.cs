@@ -38,10 +38,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 
 	protected IMediaItemViewModel? targetFileViewModel;
 	protected TThumbnailPickerModel thumbnailPickerModel;
-	/// <summary>
-	/// 候補として生成された大きいサムネイルのバイナリデータ。
-	/// </summary>
-	protected byte[]? candidateLargeThumbnail;
+	private byte[]? _candidateLargeThumbnail;
 
 	/// <summary>
 	/// 対象メディアアイテムの種別を取得します。
@@ -110,25 +107,38 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
 			: null;
 		var result = await Task.Run(() => ThumbnailImageUtility.CreateThumbnailsFromBytes(bytes, thumbSize, largeMaxSize));
-		this.CandidateThumbnail.Value = result.Small;
-		this.candidateLargeThumbnail = result.Large;
+		this.SetCandidateThumbnails(result.Small, result.Large);
+	}
+
+	/// <summary>
+	/// 候補サムネイル（小・大）を整合した順序で設定します。
+	/// 購読者へ通知される <see cref="CandidateThumbnail"/> より先に大きいサムネイル候補を更新することで、
+	/// 通知直後の保存処理との競合を防ぎます。
+	/// </summary>
+	/// <param name="small">小さいサムネイルのバイト配列。</param>
+	/// <param name="large">大きいサムネイルのバイト配列。</param>
+	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null) {
+		this._candidateLargeThumbnail = large;
+		this.CandidateThumbnail.Value = small;
 	}
 
 	public virtual async Task SaveAsync() {
 		if (this.targetFileViewModel is null) {
 			return;
 		}
-		if (this.CandidateThumbnail.Value is null) {
+		var smallThumbnail = this.CandidateThumbnail.Value;
+		var largeThumbnail = this._candidateLargeThumbnail;
+		if (smallThumbnail is null) {
 			return;
 		}
-		int? largeSize = this.candidateLargeThumbnail != null
+		int? largeSize = largeThumbnail != null
 			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 			: null;
 		await this.thumbnailPickerModel.UpdateThumbnailAsync(
 			this.targetFileViewModel.FileModel,
-			this.CandidateThumbnail.Value,
+			smallThumbnail,
 			this._config.ThumbnailConfig.ThumbnailSize.Value,
-			this.candidateLargeThumbnail,
+			largeThumbnail,
 			largeSize);
 		this.targetFileViewModel.RefreshThumbnail();
 	}
@@ -136,8 +146,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	public virtual async Task LoadAsync(IMediaItemViewModel fileViewModel) {
 		this.targetFileViewModel = fileViewModel;
 		this.MediaType = fileViewModel.MediaType;
-		this.CandidateThumbnail.Value = null;
-		this.candidateLargeThumbnail = null;
+		this.SetCandidateThumbnails(null);
 		this.OriginalThumbnail.Value = await this.thumbnailPickerModel.LoadThumbnailAsync(fileViewModel.FileModel);
 	}
 }

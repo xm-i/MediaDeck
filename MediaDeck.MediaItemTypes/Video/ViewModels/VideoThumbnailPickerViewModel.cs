@@ -48,12 +48,10 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 				this._config.ThumbnailConfig.ThumbnailSize.Value,
 				largeMaxSize,
 				this.Time.Value);
-			this.CandidateThumbnail.Value = result.Small;
-			this.candidateLargeThumbnail = result.Large;
+			this.SetCandidateThumbnails(result.Small, result.Large);
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate video thumbnail for file {FilePath}", this.targetFileViewModel.FilePath);
-			this.CandidateThumbnail.Value = null;
-			this.candidateLargeThumbnail = null;
+			this.SetCandidateThumbnails(null);
 		}
 	}
 

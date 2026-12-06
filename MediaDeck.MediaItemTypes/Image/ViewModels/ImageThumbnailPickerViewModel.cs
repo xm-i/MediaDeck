@@ -29,8 +29,8 @@ public class ImageThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 		if (this.targetFileViewModel is null) {
 			return;
 		}
-		this.candidateLargeThumbnail = null;
-		this.CandidateThumbnail.Value = await Task.Run(() => this._imageMediaItemOperator.CreateThumbnail(this.targetFileViewModel.FileModel, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value));
+		var small = await Task.Run(() => this._imageMediaItemOperator.CreateThumbnail(this.targetFileViewModel.FileModel, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value));
+		this.SetCandidateThumbnails(small);
 	}
 
 	/// <summary>

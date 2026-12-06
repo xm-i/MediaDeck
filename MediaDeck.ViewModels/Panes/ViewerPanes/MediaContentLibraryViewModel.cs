@@ -60,11 +60,26 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this.IsGrouped = new BindableReactiveProperty<bool>(this._currentGroupState.GroupKey != GroupKey.None)
 			.AddTo(this.CompositeDisposable);
 
-		this.LoadMoreCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		var isLoadingMore = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		var loadingMoreGuard = 0;
+		this.LoadMoreCommand = this.CanLoadMore
+			.CombineLatest(isLoadingMore, (canLoadMore, loading) => canLoadMore && !loading)
+			.ObserveOnCurrentSynchronizationContext()
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
 		this.LoadMoreCommand
+			.Where(_ => Interlocked.Exchange(ref loadingMoreGuard, 1) == 0)
 			.SubscribeAwait(async (_, ct) => {
-				await mediaContentLibrary.LoadMoreAsync(ct).ConfigureAwait(false);
-			}, AwaitOperation.Drop)
+				isLoadingMore.Value = true;
+				try {
+					await mediaContentLibrary.LoadMoreAsync(ct).ConfigureAwait(false);
+				} finally {
+					Volatile.Write(ref loadingMoreGuard, 0);
+					if (!isLoadingMore.IsDisposed) {
+						isLoadingMore.Value = false;
+					}
+				}
+			}, AwaitOperation.Sequential)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFiles = new BindableReactiveProperty<IMediaItemViewModel[]>([]).AddTo(this.CompositeDisposable);
