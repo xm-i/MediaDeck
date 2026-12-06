@@ -34,10 +34,6 @@
 				<TextBlock x:Uid="ThumbnailPicker_Recreate" />
 			</Button>
 			<Button controls:DockPanel.Dock="Right"
-				Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}" >
-				<TextBlock x:Uid="ThumbnailPicker_Browse" />
-			</Button>
-			<Button controls:DockPanel.Dock="Right"
 				Command="{x:Bind ViewModel.SaveCommand}" >
 				<TextBlock x:Uid="ThumbnailPicker_Save" />
 			</Button>
