@@ -71,6 +71,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		services.AddSingleton<ThumbnailConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();

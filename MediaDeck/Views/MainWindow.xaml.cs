@@ -173,8 +173,10 @@ public sealed partial class MainWindow : Window {
 			var openInNewWindowItem = flyout.Items.OfType<MenuFlyoutItem>().FirstOrDefault(x => x.Name == "OpenInNewWindowItem");
 			var moveToWindowSubItem = flyout.Items.OfType<MenuFlyoutSubItem>().FirstOrDefault(x => x.Name == "MoveToWindowSubItem");
 			var renameTabItem = flyout.Items.OfType<MenuFlyoutItem>().FirstOrDefault(x => x.Name == "RenameTabItem");
+			var closeTabItem = flyout.Items.OfType<MenuFlyoutItem>().FirstOrDefault(x => x.Name == "CloseTabItem");
 
 			renameTabItem?.Text = this._stringProvider.GetString("TabViewModel_RenameTab");
+			closeTabItem?.Text = this._stringProvider.GetString("TabViewModel_CloseTab");
 
 			if (otherWindows.Count == 0) {
 				// ウィンドウが1つのみの場合
@@ -229,6 +231,12 @@ public sealed partial class MainWindow : Window {
 	private async void RenameTab_Click(object sender, RoutedEventArgs e) {
 		if (sender is MenuFlyoutItem menuItem && menuItem.DataContext is TabViewModel tabViewModel) {
 			await this.ShowRenameTabDialogAsync(tabViewModel);
+		}
+	}
+
+	private void CloseTab_Click(object sender, RoutedEventArgs e) {
+		if (sender is MenuFlyoutItem menuItem && menuItem.DataContext is TabViewModel tabViewModel) {
+			this._viewModel.CloseTab(tabViewModel);
 		}
 	}
 

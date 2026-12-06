@@ -59,13 +59,15 @@
 			Style="{StaticResource ModernTabViewStyle}">
 			<TabView.TabItemTemplate>
 					<DataTemplate x:DataType="viewmodels:TabViewModel">
-						<TabViewItem KeyDown="TabViewItem_KeyDown" Style="{StaticResource ModernTabViewItemStyle}">
+						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Style="{StaticResource ModernTabViewItemStyle}">
 							<TabViewItem.ContextFlyout>
 								<MenuFlyout Opening="TabContextFlyout_Opening">
 									<MenuFlyoutItem x:Name="RenameTabItem" Click="RenameTab_Click" />
 									<MenuFlyoutSeparator />
 									<MenuFlyoutItem x:Name="OpenInNewWindowItem" Click="OpenInNewWindow_Click" />
 									<MenuFlyoutSubItem x:Name="MoveToWindowSubItem" />
+									<MenuFlyoutSeparator />
+									<MenuFlyoutItem x:Name="CloseTabItem" Click="CloseTab_Click" />
 								</MenuFlyout>
 							</TabViewItem.ContextFlyout>
 						<TabViewItem.Header>

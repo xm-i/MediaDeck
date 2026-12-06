@@ -4,7 +4,7 @@ namespace MediaDeck.Composition.Stores.Config.Model;
 
 [Inject(InjectServiceLifetime.Singleton)]
 [GenerateJsonConfigDto]
-public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanConfigModel, ThumbnailConfigModel thumbnailConfigModel, ExecutionConfigModel executionConfigModel, SearchConfigModel searchConfigModel, FolderManagerConfigModel folderManagerConfigModel, SearchDefinitionsConfigModel searchDefinitionsConfigModel, LanguageConfigModel languageConfigModel, EnvironmentConfigModel environmentConfigModel) {
+public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanConfigModel, ThumbnailConfigModel thumbnailConfigModel, ExecutionConfigModel executionConfigModel, SearchConfigModel searchConfigModel, FolderManagerConfigModel folderManagerConfigModel, SearchDefinitionsConfigModel searchDefinitionsConfigModel, LanguageConfigModel languageConfigModel, EnvironmentConfigModel environmentConfigModel, UiConfigModel uiConfigModel) {
 	/// <summary>
 	/// 設定バージョン
 	/// </summary>
@@ -84,4 +84,12 @@ public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanCo
 		get;
 		set;
 	} = environmentConfigModel;
+
+	/// <summary>
+	/// UI設定（タブ操作など）
+	/// </summary>
+	public UiConfigModel UiConfig {
+		get;
+		set;
+	} = uiConfigModel;
 }

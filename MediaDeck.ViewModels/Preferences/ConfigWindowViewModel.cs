@@ -16,13 +16,15 @@ public class ConfigWindowViewModel : ViewModelBase {
 	/// <param name="searchConfigPageViewModel">検索設定ページのViewModel</param>
 	/// <param name="languageConfigPageViewModel">言語設定ページのViewModel</param>
 	/// <param name="environmentConfigPageViewModel">環境設定ページのViewModel</param>
-	public ConfigWindowViewModel(IConfigStore configStore, ScanConfigPageViewModel scanConfigPageViewModel, ThumbnailConfigPageViewModel thumbnailConfigPageViewModel, ExecutionConfigPageViewModel executionConfigPageViewModel, SearchConfigPageViewModel searchConfigPageViewModel, LanguageConfigPageViewModel languageConfigPageViewModel, EnvironmentConfigPageViewModel environmentConfigPageViewModel) {
+	/// <param name="uiConfigPageViewModel">UI設定ページのViewModel</param>
+	public ConfigWindowViewModel(IConfigStore configStore, ScanConfigPageViewModel scanConfigPageViewModel, ThumbnailConfigPageViewModel thumbnailConfigPageViewModel, ExecutionConfigPageViewModel executionConfigPageViewModel, SearchConfigPageViewModel searchConfigPageViewModel, LanguageConfigPageViewModel languageConfigPageViewModel, EnvironmentConfigPageViewModel environmentConfigPageViewModel, UiConfigPageViewModel uiConfigPageViewModel) {
 		this.ScanConfigPageViewModel = scanConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.ThumbnailConfigPageViewModel = thumbnailConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.ExecutionConfigPageViewModel = executionConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.SearchConfigPageViewModel = searchConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.LanguageConfigPageViewModel = languageConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.EnvironmentConfigPageViewModel = environmentConfigPageViewModel.AddTo(this.CompositeDisposable);
+		this.UiConfigPageViewModel = uiConfigPageViewModel.AddTo(this.CompositeDisposable);
 		this.ConfigPageViewModels = [
 			this.ScanConfigPageViewModel,
 			this.ThumbnailConfigPageViewModel,
@@ -30,6 +32,7 @@ public class ConfigWindowViewModel : ViewModelBase {
 			this.SearchConfigPageViewModel,
 			this.LanguageConfigPageViewModel,
 			this.EnvironmentConfigPageViewModel,
+			this.UiConfigPageViewModel,
 		];
 		this.SelectedPageViewModel = new BindableReactiveProperty<IConfigPageViewModel>(this.ScanConfigPageViewModel).AddTo(this.CompositeDisposable);
 		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -111,6 +114,13 @@ public class ConfigWindowViewModel : ViewModelBase {
 	/// 環境設定ページのViewModel
 	/// </summary>
 	public EnvironmentConfigPageViewModel EnvironmentConfigPageViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// UI設定ページのViewModel
+	/// </summary>
+	public UiConfigPageViewModel UiConfigPageViewModel {
 		get;
 	}
 }

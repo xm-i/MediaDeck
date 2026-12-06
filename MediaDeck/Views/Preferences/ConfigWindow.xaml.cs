@@ -44,6 +44,7 @@ public sealed partial class ConfigWindow : Window {
 				SearchConfigPageViewModel => typeof(SearchConfigPage),
 				LanguageConfigPageViewModel => typeof(LanguageConfigPage),
 				EnvironmentConfigPageViewModel => typeof(EnvironmentConfigPage),
+				UiConfigPageViewModel => typeof(UiConfigPage),
 				_ => null
 			};
 

@@ -1,0 +1,58 @@
+using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Stores.Config.Model;
+
+namespace MediaDeck.ViewModels.Preferences.Config;
+
+/// <summary>
+/// UI設定ページのViewModel
+/// </summary>
+[Inject(InjectServiceLifetime.Transient)]
+public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
+	/// <summary>
+	/// ページ名
+	/// </summary>
+	public string PageName {
+		get;
+	}
+
+	/// <summary>
+	/// ページのアイコン（Segoe Fluent Icons のグリフ文字）
+	/// </summary>
+	public string PageIconGlyph {
+		get;
+	} = "\uE737";
+
+	/// <summary>
+	/// ページの説明
+	/// </summary>
+	public string PageDescription {
+		get;
+	}
+
+	/// <summary>
+	/// タブに閉じるボタンを表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowTabCloseButton {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="UiConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="uiConfig">UI設定モデル</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	public UiConfigPageViewModel(
+		UiConfigModel uiConfig,
+		IStringProvider stringProvider) {
+		this.PageName = stringProvider.GetString("Config_Ui_Name");
+		this.PageDescription = stringProvider.GetString("Config_Ui_Description");
+
+		this.ShowTabCloseButton = new BindableReactiveProperty<bool>(uiConfig.ShowTabCloseButton.Value)
+			.AddTo(this.CompositeDisposable);
+
+		this.ShowTabCloseButton
+			.Subscribe(value => uiConfig.ShowTabCloseButton.Value = value)
+			.AddTo(this.CompositeDisposable);
+	}
+}

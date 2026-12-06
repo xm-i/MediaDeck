@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,7 @@ namespace MediaDeck.ViewModels.Tabs;
 public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	private readonly IServiceProvider _rootServiceProvider;
 	private readonly IStateStore _stateStore;
+	private readonly UiConfigModel _uiConfig;
 	private readonly ILogger<TabScopeFactory> _logger;
 	private readonly ConcurrentDictionary<Guid, TabViewModel> _tabViewModels = new();
 
@@ -24,13 +26,16 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	/// </summary>
 	/// <param name="rootServiceProvider">ルートサービスプロバイダー</param>
 	/// <param name="stateStore">状態ストア</param>
+	/// <param name="uiConfig">UI設定モデル</param>
 	/// <param name="logger">ロガー</param>
 	public TabScopeFactory(
 		IServiceProvider rootServiceProvider,
 		IStateStore stateStore,
+		UiConfigModel uiConfig,
 		ILogger<TabScopeFactory> logger) {
 		this._rootServiceProvider = rootServiceProvider;
 		this._stateStore = stateStore;
+		this._uiConfig = uiConfig;
 		this._logger = logger;
 
 		// RootState.Tabs からタブが削除された際に、対応する ViewModel と DI スコープをリアクティブに破棄する
@@ -75,7 +80,7 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 			return existing;
 		}
 
-		var tabViewModel = new TabViewModel(tabState, this._stateStore, () => this.CreateTabContentViewModel(tabState));
+		var tabViewModel = new TabViewModel(tabState, this._stateStore, () => this.CreateTabContentViewModel(tabState), this._uiConfig);
 		this._tabViewModels[tabState.TabId] = tabViewModel;
 		this._logger.LogInformation("TabViewModelを生成しました（遅延ロード待機）: TabId={TabId}", tabState.TabId);
 

@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 
@@ -36,6 +37,13 @@ public class TabViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// タブに閉じるボタンを表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowTabCloseButton {
+		get;
+	}
+
+	/// <summary>
 	/// タブコンテンツがロード済みであるかどうかを取得します。
 	/// </summary>
 	public bool IsLoaded {
@@ -50,16 +58,20 @@ public class TabViewModel : ViewModelBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="stateStore">アプリケーション状態ストア。</param>
 	/// <param name="contentFactory">タブコンテンツ本体を生成するファクトリデリゲート。</param>
+	/// <param name="uiConfig">UI設定モデル（省略時はデフォルト設定）。</param>
 	public TabViewModel(
 		TabStateModel tabState,
 		IStateStore stateStore,
-		Func<TabContentViewModel> contentFactory) {
+		Func<TabContentViewModel> contentFactory,
+		UiConfigModel? uiConfig = null) {
 		this.TabState = tabState;
 		this._stateStore = stateStore;
 		this._contentFactory = contentFactory;
 
 		this.DisplayName = this.TabState.DisplayName.ToBindableReactiveProperty("New Tab").AddTo(this.CompositeDisposable);
 		this.Content = new BindableReactiveProperty<TabContentViewModel?>(null).AddTo(this.CompositeDisposable);
+		var targetUiConfig = uiConfig ?? new UiConfigModel();
+		this.ShowTabCloseButton = targetUiConfig.ShowTabCloseButton.ToBindableReactiveProperty(true).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
