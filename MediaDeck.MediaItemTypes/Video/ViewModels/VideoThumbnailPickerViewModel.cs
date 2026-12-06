@@ -8,8 +8,19 @@ using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.MediaItemTypes.Video.ViewModels;
 
+/// <summary>
+/// 動画メディアアイテムのサムネイルピッカー ViewModel。
+/// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThumbnailPickerModel> {
+	/// <summary>
+	/// <see cref="VideoThumbnailPickerViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="thumbnailPickerModel">サムネイルピッカーモデル。</param>
+	/// <param name="VideoMediaItemOperator">動画メディアアイテム操作クラス。</param>
+	/// <param name="logger">ロガー。</param>
+	/// <param name="filePickerService">ファイル選択サービス。</param>
+	/// <param name="config">アプリケーション設定モデル。</param>
 	public VideoThumbnailPickerViewModel(
 		BaseThumbnailPickerModel thumbnailPickerModel,
 		VideoMediaItemOperator VideoMediaItemOperator,
@@ -18,6 +29,9 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 		ConfigModel config) : base(thumbnailPickerModel, filePickerService, config) {
 		this._VideoMediaItemOperator = VideoMediaItemOperator;
 		this._logger = logger;
+		this._updateTimeSubject = new Subject<TimeSpan>().AddTo(this.CompositeDisposable);
+		this.Time = new BindableReactiveProperty<TimeSpan>().AddTo(this.CompositeDisposable);
+		this.VideoFilePath = new BindableReactiveProperty<string>().AddTo(this.CompositeDisposable);
 		this._updateTimeSubject.ObserveOnCurrentSynchronizationContext().Subscribe(x => this.Time.Value = x).AddTo(this.CompositeDisposable);
 	}
 
@@ -25,15 +39,21 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 
 	private readonly ILogger<VideoThumbnailPickerViewModel> _logger;
 
-	private readonly Subject<TimeSpan> _updateTimeSubject = new();
+	private readonly Subject<TimeSpan> _updateTimeSubject;
 
+	/// <summary>
+	/// サムネイル抽出時刻を取得します。
+	/// </summary>
 	public BindableReactiveProperty<TimeSpan> Time {
 		get;
-	} = new();
+	}
 
+	/// <summary>
+	/// 再生対象の動画ファイルパスを取得します。
+	/// </summary>
 	public BindableReactiveProperty<string> VideoFilePath {
 		get;
-	} = new();
+	}
 
 	public override async Task RecreateThumbnailAsync() {
 		if (this.targetFileViewModel is null) {

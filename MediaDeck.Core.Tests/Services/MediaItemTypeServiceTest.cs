@@ -513,6 +513,14 @@ public class MediaItemTypeServiceTest {
 			get;
 		} = new((byte[]?)null);
 
+		public BindableReactiveProperty<bool> IsBusy {
+			get;
+		} = new(false);
+
+		public BindableReactiveProperty<bool> IsSaved {
+			get;
+		} = new(false);
+
 		public ReactiveCommand RecreateThumbnailCommand {
 			get;
 		} = new();

@@ -13,15 +13,75 @@
 		Loaded="Window_Loaded" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
-		<ContentControl Grid.Row="1" Content="{x:Bind ViewModel.ThumbnailPickerViewModel.Value, Mode=OneWay}"
-			ContentTemplateSelector="{StaticResource MediaItemThumbnailPickerTplSel}"
-			HorizontalContentAlignment="Stretch"
-			VerticalContentAlignment="Stretch" />
+		<!-- 対象ファイルヘッダーバー -->
+		<Border
+			Grid.Row="1"
+			Padding="20,10,20,12"
+			BorderThickness="0,0,0,1"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Visibility="{x:Bind ViewModel.HasTargetFile.Value, Mode=OneWay}">
+			<Grid ColumnSpacing="12">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+
+				<Border
+					Grid.Column="0"
+					Width="36"
+					Height="36"
+					CornerRadius="6"
+					Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+					BorderThickness="1">
+					<FontIcon
+						Glyph="{x:Bind ViewModel.TargetMediaIconGlyph.Value, Mode=OneWay}"
+						FontSize="16"
+						Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center" />
+				</Border>
+
+				<StackPanel
+					Grid.Column="1"
+					VerticalAlignment="Center"
+					Spacing="2">
+					<TextBlock
+						Text="{x:Bind ViewModel.TargetFileName.Value, Mode=OneWay}"
+						Style="{StaticResource BodyStrongTextBlockStyle}"
+						TextTrimming="CharacterEllipsis" />
+					<TextBlock
+						Text="{x:Bind ViewModel.TargetFilePath.Value, Mode=OneWay}"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						TextTrimming="CharacterEllipsis"
+						ToolTipService.ToolTip="{x:Bind ViewModel.TargetFilePath.Value, Mode=OneWay}" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- メインコンテンツ -->
+		<Grid Grid.Row="2">
+			<ContentControl
+				Content="{x:Bind ViewModel.ThumbnailPickerViewModel.Value, Mode=OneWay}"
+				ContentTemplateSelector="{StaticResource MediaItemThumbnailPickerTplSel}"
+				HorizontalContentAlignment="Stretch"
+				VerticalContentAlignment="Stretch" />
+
+			<ProgressRing
+				Width="36"
+				Height="36"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
+		</Grid>
 	</Grid>
 </Window>

@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
@@ -20,16 +21,21 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		this._config = config;
 		this.OriginalThumbnail = new BindableReactiveProperty<byte[]?>().AddTo(this.CompositeDisposable);
 		this.CandidateThumbnail = new BindableReactiveProperty<byte[]?>().AddTo(this.CompositeDisposable);
-		this.RecreateThumbnailCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.RecreateThumbnailCommand.SubscribeAwait(async (_, ct) => await this.RecreateThumbnailAsync(), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.IsBusy = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsSaved = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.RecreateThumbnailCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
+		this.SaveCommand = this.CandidateThumbnail
+			.CombineLatest(this.IsBusy, (candidate, isBusy) => candidate is { Length: > 0 } && !isBusy)
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.RecreateThumbnailCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.RecreateThumbnailAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 		if (filePickerService is not null) {
-			this.PickThumbnailFromFileCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-			this.PickThumbnailFromFileCommand.SubscribeAwait(async (_, ct) => await this.PickThumbnailFromFileAsync(), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+			this.PickThumbnailFromFileCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
+			this.PickThumbnailFromFileCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.PickThumbnailFromFileAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 		} else {
 			this.PickThumbnailFromFileCommand = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable).ToReactiveCommand().AddTo(this.CompositeDisposable);
 		}
-		this.SaveCommand.SubscribeAwait(async (_, ct) => await this.SaveAsync(), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.SaveCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.SaveAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 		this.thumbnailPickerModel = thumbnailPickerModel;
 	}
 
@@ -38,7 +44,9 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 
 	protected IMediaItemViewModel? targetFileViewModel;
 	protected TThumbnailPickerModel thumbnailPickerModel;
+	private byte[]? _candidateSmallThumbnail;
 	private byte[]? _candidateLargeThumbnail;
+	private int _busyCount;
 
 	/// <summary>
 	/// 対象メディアアイテムの種別を取得します。
@@ -49,16 +57,30 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	} = MediaType.Unknown;
 
 	/// <summary>
-	/// 現在のサムネイル画像バイト配列を取得します。
+	/// 表示用の現在のサムネイル画像バイト配列（大きいサムネイル優先）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<byte[]?> OriginalThumbnail {
 		get;
 	}
 
 	/// <summary>
-	/// 更新候補のサムネイル画像バイト配列を取得します。
+	/// 表示用の更新候補サムネイル画像バイト配列（大きいサムネイル優先）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<byte[]?> CandidateThumbnail {
+		get;
+	}
+
+	/// <summary>
+	/// 処理中かどうかを示すフラグを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsBusy {
+		get;
+	}
+
+	/// <summary>
+	/// 保存が完了したかどうかを示すフラグを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSaved {
 		get;
 	}
 
@@ -111,22 +133,50 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	}
 
 	/// <summary>
+	/// 非同期処理の実行中に <see cref="IsBusy"/> フラグを管理します。
+	/// </summary>
+	/// <param name="action">実行する非同期処理。</param>
+	protected async Task RunBusyAsync(Func<Task> action) {
+		if (Interlocked.Increment(ref this._busyCount) == 1) {
+			this.IsBusy.Value = true;
+		}
+		try {
+			await action();
+		} finally {
+			if (Interlocked.Decrement(ref this._busyCount) == 0) {
+				this.IsBusy.Value = false;
+			}
+		}
+	}
+
+	/// <summary>
 	/// 候補サムネイル（小・大）を整合した順序で設定します。
-	/// 購読者へ通知される <see cref="CandidateThumbnail"/> より先に大きいサムネイル候補を更新することで、
-	/// 通知直後の保存処理との競合を防ぎます。
+	/// 購読者へ通知される <see cref="CandidateThumbnail"/> より先に保存用の小・大サムネイル候補を更新することで、
+	/// 通知直後の保存処理との競合を防ぎます。表示用プロパティには大きいサムネイルを優先設定します。
 	/// </summary>
 	/// <param name="small">小さいサムネイルのバイト配列。</param>
 	/// <param name="large">大きいサムネイルのバイト配列。</param>
 	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null) {
+		this.IsSaved.Value = false;
+		if (small is null) {
+			this._candidateSmallThumbnail = null;
+			this._candidateLargeThumbnail = null;
+			this.CandidateThumbnail.Value = null;
+			return;
+		}
+		this._candidateSmallThumbnail = small;
 		this._candidateLargeThumbnail = large;
-		this.CandidateThumbnail.Value = small;
+		this.CandidateThumbnail.Value = large is { Length: > 0 } ? large : small;
 	}
 
+	/// <summary>
+	/// 候補サムネイルを保存してモデルと UI を更新します。
+	/// </summary>
 	public virtual async Task SaveAsync() {
 		if (this.targetFileViewModel is null) {
 			return;
 		}
-		var smallThumbnail = this.CandidateThumbnail.Value;
+		var smallThumbnail = this._candidateSmallThumbnail;
 		var largeThumbnail = this._candidateLargeThumbnail;
 		if (smallThumbnail is null) {
 			return;
@@ -141,12 +191,19 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 			largeThumbnail,
 			largeSize);
 		this.targetFileViewModel.RefreshThumbnail();
+		this.OriginalThumbnail.Value = largeThumbnail is { Length: > 0 } ? largeThumbnail : smallThumbnail;
+		this.IsSaved.Value = true;
 	}
 
+	/// <summary>
+	/// 対象メディアアイテムのサムネイル情報を読み込みます。
+	/// </summary>
+	/// <param name="fileViewModel">対象メディアアイテムの ViewModel。</param>
 	public virtual async Task LoadAsync(IMediaItemViewModel fileViewModel) {
 		this.targetFileViewModel = fileViewModel;
 		this.MediaType = fileViewModel.MediaType;
 		this.SetCandidateThumbnails(null);
+		this.IsSaved.Value = false;
 		this.OriginalThumbnail.Value = await this.thumbnailPickerModel.LoadThumbnailAsync(fileViewModel.FileModel);
 	}
 }

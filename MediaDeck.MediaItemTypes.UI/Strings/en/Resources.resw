@@ -161,14 +161,65 @@
     <value>Position (%)</value>
   </data>
 
-  <!-- Thumbnail Picker Common Buttons -->
+  <!-- Thumbnail Picker Common & Type-Specific UI -->
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Recreate</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>Browse...</value>
+    <value>Browse Image...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Save</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>Current Thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>New Thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>No current thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>No preview generated yet</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>Video Preview</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>Seek to a frame and click Recreate</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>Images in Archive</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>No images found in archive</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>Image path in archive</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>Items in Folder</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>No items found in folder</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>Automatic thumbnail generation is not supported for this file type. Use "Browse Image..." to select a custom image.</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>items</value>
   </data>
 </root>

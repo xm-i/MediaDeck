@@ -386,6 +386,8 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 		// 1. FolderGroupThumbnailPickerViewModel
 		using (var pickerVm = new FolderGroupThumbnailPickerViewModel(pickerModel, new Mock<IFilePickerService>().Object, this._config)) {
 			await pickerVm.LoadAsync(groupVm.Object);
+			pickerVm.ItemCount.Value.ShouldBe(2);
+			pickerVm.HasItems.Value.ShouldBeTrue();
 			var items = (IList<IMediaItemViewModel>)pickerVm.Items;
 			items.Count.ShouldBe(2);
 

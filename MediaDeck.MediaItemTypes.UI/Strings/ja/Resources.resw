@@ -161,14 +161,65 @@
     <value>位置 (%)</value>
   </data>
 
-  <!-- サムネイルピッカー共通ボタン -->
+  <!-- サムネイルピッカー共通・個別UI -->
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>再生成</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>参照...</value>
+    <value>別の画像を参照...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>保存</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>現在のサムネイル</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>新しいサムネイル</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>現在のサムネイルはありません</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>プレビューはまだ生成されていません</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>動画プレビュー</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>再生位置を選んで「再生成」を押してください</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>ページ番号</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>アーカイブ内の画像</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>アーカイブ内に画像が見つかりません</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>エントリ</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>アーカイブ内の画像パス</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>フォルダ内のアイテム</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>フォルダ内にアイテムが見つかりません</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>このファイル形式は自動生成に対応していません。「別の画像を参照...」から任意の画像を選択してサムネイルを設定できます。</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>件</value>
   </data>
 </root>

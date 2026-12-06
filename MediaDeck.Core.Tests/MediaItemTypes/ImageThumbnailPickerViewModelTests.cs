@@ -239,4 +239,86 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			record.ThumbnailFileName.ShouldNotBeNull();
 		}
 	}
+
+	/// <summary>
+	/// 候補未生成時は <c>SaveCommand</c> が無効化され、生成後の保存で <c>OriginalThumbnail</c> と <c>IsSaved</c> が更新され、
+	/// 新しい候補を設定すると <c>IsSaved</c> がリセットされることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task BaseThumbnailPickerViewModel_SaveCommandAndFeedbackState_UpdatesAsExpected() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+
+		byte[] sourceBytes1;
+		using (var img = new MagickImage(MagickColors.Red, 400, 400)) {
+			img.Format = MagickFormat.Png;
+			sourceBytes1 = img.ToByteArray();
+		}
+		byte[] sourceBytes2;
+		using (var img = new MagickImage(MagickColors.Green, 400, 400)) {
+			img.Format = MagickFormat.Png;
+			sourceBytes2 = img.ToByteArray();
+		}
+
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 21,
+				MediaType = MediaType.Unknown,
+				DirectoryPath = @"C:\files",
+				FilePath = @"C:\files\item21.dat",
+				ThumbnailFileName = null,
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+
+		var fileModel = new TestFileModel {
+			Id = 21,
+			MediaType = MediaType.Unknown,
+			DirectoryPath = @"C:\files",
+			FilePath = @"C:\files\item21.dat",
+			ThumbnailSize = 300
+		};
+
+		var itemViewModel = new Mock<IMediaItemViewModel>();
+		itemViewModel.SetupGet(x => x.FileModel).Returns(fileModel);
+		itemViewModel.SetupGet(x => x.FilePath).Returns(fileModel.FilePath);
+		itemViewModel.SetupGet(x => x.MediaType).Returns(MediaType.Unknown);
+
+		var filePickerService = new Mock<IFilePickerService>();
+		filePickerService.SetupSequence(x => x.PickImageAsync())
+			.ReturnsAsync(sourceBytes1)
+			.ReturnsAsync(sourceBytes2);
+
+		using var vm = new UnknownThumbnailPickerViewModel(this._pickerModel, filePickerService.Object, this._config);
+		await vm.LoadAsync(itemViewModel.Object);
+
+		((ICommand)vm.SaveCommand).CanExecute(null).ShouldBeFalse();
+		vm.IsSaved.Value.ShouldBeFalse();
+
+		var tcs1 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using (vm.IsBusy.Skip(1).Where(x => !x).Subscribe(_ => tcs1.TrySetResult())) {
+			vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
+			await tcs1.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		}
+
+		vm.CandidateThumbnail.Value.ShouldNotBeNull();
+		((ICommand)vm.SaveCommand).CanExecute(null).ShouldBeTrue();
+		vm.IsSaved.Value.ShouldBeFalse();
+
+		await vm.SaveAsync();
+
+		vm.OriginalThumbnail.Value.ShouldBe(vm.CandidateThumbnail.Value);
+		vm.IsSaved.Value.ShouldBeTrue();
+
+		var tcs2 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using (vm.IsBusy.Skip(1).Where(x => !x).Subscribe(_ => tcs2.TrySetResult())) {
+			vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
+			await tcs2.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		}
+
+		vm.IsSaved.Value.ShouldBeFalse();
+	}
 }

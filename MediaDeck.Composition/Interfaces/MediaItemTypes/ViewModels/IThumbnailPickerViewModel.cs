@@ -11,7 +11,24 @@ public interface IThumbnailPickerViewModel {
 		get;
 	}
 
+	/// <summary>
+	/// 更新候補のサムネイル画像バイト配列を取得します。
+	/// </summary>
 	public BindableReactiveProperty<byte[]?> CandidateThumbnail {
+		get;
+	}
+
+	/// <summary>
+	/// 処理中かどうかを示すフラグを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsBusy {
+		get;
+	}
+
+	/// <summary>
+	/// 保存が完了したかどうかを示すフラグを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSaved {
 		get;
 	}
 

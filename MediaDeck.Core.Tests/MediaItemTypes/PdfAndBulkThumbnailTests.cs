@@ -384,11 +384,35 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		await pdfPicker.RecreateThumbnailAsync();
 		pdfPicker.CandidateThumbnail.Value.ShouldBeNull();
 
+		// GetPdfPropertiesAsync が null の場合は安全にフォールバックされること
 		await pdfPicker.LoadAsync(pdfItemVm.Object);
+		pdfPicker.HasPageCount.Value.ShouldBeFalse();
+		pdfPicker.PageCount.Value.ShouldBe(0);
+		pdfPicker.MaxPageNumber.Value.ShouldBe(int.MaxValue);
+
+		// GetPdfPropertiesAsync が有効なページ数を返す場合は設定されること
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdfPath))
+			.ReturnsAsync(new PdfProperties { PageCount = 15, Width = 800, Height = 1200 });
+		await pdfPicker.LoadAsync(pdfItemVm.Object);
+		pdfPicker.HasPageCount.Value.ShouldBeTrue();
+		pdfPicker.PageCount.Value.ShouldBe(15);
+		pdfPicker.MaxPageNumber.Value.ShouldBe(15);
+
+		// GetPdfPropertiesAsync が例外を投げた場合は安全にフォールバックされること
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdfPath))
+			.ThrowsAsync(new InvalidOperationException("failed to read props"));
+		await pdfPicker.LoadAsync(pdfItemVm.Object);
+		pdfPicker.HasPageCount.Value.ShouldBeFalse();
+		pdfPicker.PageCount.Value.ShouldBe(0);
+		pdfPicker.MaxPageNumber.Value.ShouldBe(int.MaxValue);
+
 		await pdfPicker.RecreateThumbnailAsync();
-		pdfPicker.CandidateThumbnail.Value.ShouldBe([1, 2]);
+		pdfPicker.CandidateThumbnail.Value.ShouldBe([3, 4]);
 		await pdfPicker.SaveAsync();
 		pdfFileModel.LargeThumbnailSize.ShouldBe(1920);
+		File.ReadAllBytes(pdfFileModel.ThumbnailFilePath!).ShouldBe([1, 2]);
+		File.ReadAllBytes(pdfFileModel.LargeThumbnailFilePath!).ShouldBe([3, 4]);
+		pdfPicker.OriginalThumbnail.Value.ShouldBe([3, 4]);
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 		pdfPicker.PageNumber.Value = 3;
@@ -434,6 +458,8 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
 		await archivePicker.LoadAsync(archiveItemVm.Object);
+		archivePicker.EntryCount.Value.ShouldBe(1);
+		archivePicker.HasEntries.Value.ShouldBeTrue();
 		var entries = (IList<string>)archivePicker.Entries;
 		entries.Count.ShouldBe(1);
 		entries[0].ShouldBe("cover.jpg");

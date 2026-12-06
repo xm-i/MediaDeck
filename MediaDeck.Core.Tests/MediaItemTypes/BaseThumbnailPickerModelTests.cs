@@ -126,4 +126,50 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 			record.LargeThumbnailSize.ShouldBeNull();
 		}
 	}
+
+	/// <summary>
+	/// <see cref="BaseThumbnailPickerModel.LoadThumbnailAsync"/> が大きいサムネイルを優先して読み込み、
+	/// 未設定または存在しない場合は小さいサムネイルへフォールバックし、両方存在しない場合は <c>null</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LoadThumbnailAsync_PrefersLargeThumbnailAndFallsBackToSmall() {
+		var smallPath = Path.Combine(this._tempDir, "small.jpg");
+		var largePath = Path.Combine(this._tempDir, "large.jpg");
+		var smallBytes = new byte[] { 10, 20, 30 };
+		var largeBytes = new byte[] { 40, 50, 60, 70 };
+		await File.WriteAllBytesAsync(smallPath, smallBytes);
+		await File.WriteAllBytesAsync(largePath, largeBytes);
+
+		// 大小両方存在する場合は大きいサムネイルを返すこと
+		var bothModel = new TestFileModel {
+			Id = 1,
+			ThumbnailFilePath = smallPath,
+			LargeThumbnailFilePath = largePath
+		};
+		(await this._sut.LoadThumbnailAsync(bothModel)).ShouldBe(largeBytes);
+
+		// 大きいサムネイルが未設定の場合は小さいサムネイルを返すこと
+		var smallOnlyModel = new TestFileModel {
+			Id = 2,
+			ThumbnailFilePath = smallPath,
+			LargeThumbnailFilePath = null
+		};
+		(await this._sut.LoadThumbnailAsync(smallOnlyModel)).ShouldBe(smallBytes);
+
+		// 大きいサムネイルのファイルが存在しない場合は小さいサムネイルへフォールバックすること
+		var missingLargeModel = new TestFileModel {
+			Id = 3,
+			ThumbnailFilePath = smallPath,
+			LargeThumbnailFilePath = Path.Combine(this._tempDir, "missing_large.jpg")
+		};
+		(await this._sut.LoadThumbnailAsync(missingLargeModel)).ShouldBe(smallBytes);
+
+		// 両方存在しない場合は null を返すこと
+		var noneModel = new TestFileModel {
+			Id = 4,
+			ThumbnailFilePath = Path.Combine(this._tempDir, "missing_small.jpg"),
+			LargeThumbnailFilePath = Path.Combine(this._tempDir, "missing_large.jpg")
+		};
+		(await this._sut.LoadThumbnailAsync(noneModel)).ShouldBeNull();
+	}
 }

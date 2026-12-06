@@ -63,7 +63,21 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 		await transaction.CommitAsync();
 	}
 
+	/// <summary>
+	/// 現在のサムネイル画像バイト配列を読み込みます。
+	/// 大きいサムネイルが存在する場合はそれを優先し、未作成または読み込み失敗時は小さいサムネイルへフォールバックします。
+	/// </summary>
+	/// <param name="fileModel">対象のメディアアイテムモデル。</param>
+	/// <returns>読み込んだサムネイル画像のバイト配列。存在しないか読み込みに失敗した場合は null。</returns>
 	public async Task<byte[]?> LoadThumbnailAsync(IMediaItemModel fileModel) {
+		if (fileModel.LargeThumbnailFilePath is { } largePath && File.Exists(largePath)) {
+			try {
+				return await File.ReadAllBytesAsync(largePath);
+			} catch (Exception ex) {
+				logger.LogWarning(ex, "Failed to load large thumbnail for file {FileId} at path {ThumbnailPath}", fileModel.Id, largePath);
+			}
+		}
+
 		if (fileModel.ThumbnailFilePath is not { } path) {
 			return null;
 		}
