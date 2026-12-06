@@ -52,25 +52,31 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		}
 		if (this.FileName.Value is null) {
 			this.CandidateThumbnail.Value = null;
+			this.candidateLargeThumbnail = null;
 			return;
 		}
 
 		var filePath = this.targetFileViewModel.FileModel.FilePath;
 		var fileName = this.FileName.Value;
 		var thumbSize = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
+		uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
 
 		try {
-			var thumbnailBytes = await Task.Run(() => {
+			var result = await Task.Run(() => {
 				using var archive = ZipFile.OpenRead(filePath);
 				if (!archive.Entries.Any(x => x.FullName == fileName)) {
-					return null;
+					return (ThumbnailGenerationResult?)null;
 				}
-				return this._ArchiveMediaItemOperator.CreateThumbnail(archive, thumbSize, thumbSize, fileName);
+				return this._ArchiveMediaItemOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, fileName);
 			});
-			this.CandidateThumbnail.Value = thumbnailBytes;
+			this.CandidateThumbnail.Value = result?.Small;
+			this.candidateLargeThumbnail = result?.Large;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate archive thumbnail for file {FilePath} at entry {EntryName}", this.targetFileViewModel.FilePath, fileName);
 			this.CandidateThumbnail.Value = null;
+			this.candidateLargeThumbnail = null;
 		}
 	}
 

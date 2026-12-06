@@ -278,6 +278,39 @@ public sealed class ConfigStoreTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 旧設定JSON（CreateLargeThumbnail / LargeThumbnailSize なし）を読み込んだ際にデフォルト値（true / 1920）が維持され、変更が永続化されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenLargeThumbnailConfigIsMissing_PreservesDefaultsAndPersistsChanges() {
+		var legacyJson = """
+			{
+			  "Version": 1,
+			  "ThumbnailConfig": {
+			    "ThumbnailSize": 300
+			  }
+			}
+			""";
+		File.WriteAllText(this._testConfigFilePath, legacyJson);
+
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using var store = new TestableConfigStore(serviceProvider, pathProvider);
+		store.Config.ThumbnailConfig.ThumbnailSize.Value.ShouldBe(300);
+		store.Config.ThumbnailConfig.CreateLargeThumbnail.Value.ShouldBeTrue();
+		store.Config.ThumbnailConfig.LargeThumbnailSize.Value.ShouldBe(1920);
+
+		store.Config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		store.Config.ThumbnailConfig.LargeThumbnailSize.Value = 1280;
+		store.Save();
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		reloadedStore.Config.ThumbnailConfig.CreateLargeThumbnail.Value.ShouldBeFalse();
+		reloadedStore.Config.ThumbnailConfig.LargeThumbnailSize.Value.ShouldBe(1280);
+	}
+
+	/// <summary>
 	/// <see cref="ConfigStore"/> のシリアライズ/デシリアライズテスト用に最小構成のDIコンテナを構築します。
 	/// </summary>
 	/// <returns>構成済みの <see cref="ServiceCollection"/></returns>

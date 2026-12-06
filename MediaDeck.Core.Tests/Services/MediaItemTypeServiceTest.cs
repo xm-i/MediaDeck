@@ -325,6 +325,16 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public string? LargeThumbnailFilePath {
+			get;
+			set;
+		}
+
+		public int? LargeThumbnailSize {
+			get;
+			set;
+		}
+
 		public bool Exists {
 			get;
 			set;
@@ -429,6 +439,8 @@ public class MediaItemTypeServiceTest {
 			this.FileModel = fileModel;
 			this.FilePath = fileModel.FilePath;
 			this.ThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.ThumbnailFilePath ?? string.Empty);
+			this.LargeThumbnailFilePath = new BindableReactiveProperty<string?>(fileModel.LargeThumbnailFilePath);
+			this.BestThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.LargeThumbnailFilePath ?? fileModel.ThumbnailFilePath ?? string.Empty);
 			this.Exists = fileModel.Exists;
 			this.Properties = fileModel.Properties;
 			this.MediaType = fileModel.MediaType;
@@ -445,6 +457,14 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<string> ThumbnailFilePath {
+			get;
+		}
+
+		public BindableReactiveProperty<string?> LargeThumbnailFilePath {
+			get;
+		}
+
+		public BindableReactiveProperty<string> BestThumbnailFilePath {
 			get;
 		}
 

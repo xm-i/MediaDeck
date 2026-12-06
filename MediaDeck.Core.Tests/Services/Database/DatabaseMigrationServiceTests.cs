@@ -130,7 +130,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
 			var version = await verifyDb.DbVersions.SingleAsync();
-			version.Version.ShouldBe(2);
+			version.Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
 
 			var item = await verifyDb.MediaItems.SingleAsync();
 			item.FilePath.ShouldBe(@"C:\Media\FolderA\sample.jpg");
@@ -139,6 +139,49 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		(await GetIndexSqlAsync(this._connection, "IX_MediaItems_DirectoryPath")).ShouldBe(expectedDirIndexSql);
 		(await GetIndexSqlAsync(this._connection, "IX_MediaItems_PreHash_IsExists")).ShouldBe(expectedPreHashIndexSql);
+	}
+
+	/// <summary>
+	/// バージョン 2 データベース（<c>LargeThumbnailSize</c> カラム未追加）をバージョン 3 へマイグレーションした際、
+	/// 既存データが保持されて <c>LargeThumbnailSize</c> が <c>null</c> になり、
+	/// テーブル定義が <c>EnsureCreatedAsync()</c> と一致し、さらに再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion2_AddsLargeThumbnailSizeColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 2 });
+			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media\FolderA", @"C:\Media\FolderA\sample.mp4", "pre-v2"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "LargeThumbnailSize";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+
+		// 冪等性チェック: 既に LargeThumbnailSize がある状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			var version = await verifyDb.DbVersions.SingleAsync();
+			version.Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+
+			var item = await verifyDb.MediaItems.SingleAsync();
+			item.FilePath.ShouldBe(@"C:\Media\FolderA\sample.mp4");
+			item.LargeThumbnailSize.ShouldBeNull();
+		}
+
+		var actualColumns = await GetMediaItemsColumnsAsync(this._connection);
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
 	}
 
 	/// <summary>
@@ -200,7 +243,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		applyCount.ShouldBe(0);
 		await using var verifyDb = new MediaDeckDbContext(this._options);
-		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
+		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
 	}
 
 	/// <summary>
@@ -478,6 +521,20 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		var result = await cmd.ExecuteScalarAsync();
 		return result is null or DBNull ? null : (string)result;
+	}
+
+	/// <summary>
+	/// <c>PRAGMA table_info("MediaItems")</c> からカラム定義の一覧を取得します。
+	/// </summary>
+	private static async Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+		var columns = new List<string>();
+		await using var cmd = connection.CreateCommand();
+		cmd.CommandText = """PRAGMA table_info("MediaItems");""";
+		await using var reader = await cmd.ExecuteReaderAsync();
+		while (await reader.ReadAsync()) {
+			columns.Add($"{reader["name"]}|{reader["type"]}|{reader["notnull"]}|{reader["dflt_value"]}|{reader["pk"]}");
+		}
+		return columns;
 	}
 
 	/// <summary>

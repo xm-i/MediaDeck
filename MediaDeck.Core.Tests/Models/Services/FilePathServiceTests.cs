@@ -83,4 +83,34 @@ public class FilePathServiceTests {
 		result.ShouldBe(expectedAbsolutePath);
 	}
 
+	[Fact]
+	public void GetLargeThumbnailAbsoluteFilePath_ShouldReturnCombinedPath() {
+		// Arrange
+		var relativePath = @"1a\bcdef0123456789abcdef0123456789.jpg";
+		var size = this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		var expectedBasePath = this._config.PathConfig.ThumbnailFolderPath.Value;
+		var expectedAbsolutePath = Path.Combine(expectedBasePath, "large", size.ToString(), relativePath);
+
+		// Act
+		var result = this._sut.GetLargeThumbnailAbsoluteFilePath(relativePath);
+
+		// Assert
+		result.ShouldBe(expectedAbsolutePath);
+	}
+
+	[Fact]
+	public void GetLargeThumbnailAbsoluteFilePath_WithSpecifiedSize_ShouldReturnCombinedPath() {
+		// Arrange
+		var relativePath = @"1a\bcdef0123456789abcdef0123456789.jpg";
+		var size = 1024;
+		var expectedBasePath = this._config.PathConfig.ThumbnailFolderPath.Value;
+		var expectedAbsolutePath = Path.Combine(expectedBasePath, "large", "1024", relativePath);
+
+		// Act
+		var result = this._sut.GetLargeThumbnailAbsoluteFilePath(relativePath, size);
+
+		// Assert
+		result.ShouldBe(expectedAbsolutePath);
+	}
+
 }

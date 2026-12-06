@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
@@ -121,7 +122,7 @@
 					<Grid DoubleTapped="File_DoubleTapped" >
 						<StackPanel Orientation="Horizontal" >
 							<Border Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" >
-								<Image Margin="4" Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}" Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Stretch="Uniform" />
+								<uiControls:ThumbnailImage Margin="4" MediaItem="{x:Bind}" Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Stretch="Uniform" />
 							</Border>
 							<Border Width="{Binding DataContext.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileNameColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<TextBlock Text="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />

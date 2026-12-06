@@ -1,5 +1,6 @@
 using System.IO;
 
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -55,6 +56,14 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		fileModel.ThumbnailSize = MediaItem.ThumbnailSize;
 		if (MediaItem.ThumbnailFileName != null) {
 			fileModel.ThumbnailFilePath = Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, MediaItem.ThumbnailSize.ToString(), MediaItem.ThumbnailFileName);
+		}
+		fileModel.LargeThumbnailSize = MediaItem.LargeThumbnailSize;
+		if (MediaItem.ThumbnailFileName != null && MediaItem.LargeThumbnailSize is { } largeSize) {
+			fileModel.LargeThumbnailFilePath = Path.Combine(
+				this._config.PathConfig.ThumbnailFolderPath.Value,
+				FilePathConstants.LargeThumbnailFolderName,
+				largeSize.ToString(),
+				MediaItem.ThumbnailFileName);
 		}
 		fileModel.Rate = MediaItem.Rate;
 		fileModel.Description = MediaItem.Description;

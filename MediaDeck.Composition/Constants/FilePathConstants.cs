@@ -17,6 +17,11 @@ public static class FilePathConstants {
 	}
 
 	/// <summary>
+	/// 大きいサムネイルを保存するサブフォルダ名。
+	/// </summary>
+	public const string LargeThumbnailFolderName = "large";
+
+	/// <summary>
 	/// サムネイル生成失敗時に表示する代替画像ファイルパスを取得します。
 	/// </summary>
 	public static string NoThumbnailFilePath {

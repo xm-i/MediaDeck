@@ -41,6 +41,18 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 			base.ThumbnailSize = value;
 		}
 	}
+	public string? LargeThumbnailFilePath {
+		get; set;
+	}
+	public new int? LargeThumbnailSize {
+		get {
+			return base.LargeThumbnailSize;
+		}
+
+		set {
+			base.LargeThumbnailSize = value;
+		}
+	}
 	public bool Exists {
 		get; set;
 	}

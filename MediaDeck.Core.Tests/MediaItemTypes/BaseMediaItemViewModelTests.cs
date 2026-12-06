@@ -1,0 +1,123 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Core.Tests.Models.Files.Sort;
+using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.Base.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="BaseMediaItemViewModel"/> の URI 解決と <see cref="BaseMediaItemViewModel.RefreshThumbnail"/> 動作を検証する単体テスト。
+/// </summary>
+public sealed class BaseMediaItemViewModelTests {
+	private sealed class TestMediaItemViewModel(MediaType mediaType) : BaseMediaItemViewModel(mediaType);
+
+	private sealed class TestMediaItemModel(IMediaItemOperator fileOperator, MediaType mediaType, IMediaItemTypeProvider provider, IServiceProvider sp)
+		: BaseMediaItemModel(fileOperator, mediaType, provider, sp);
+
+	private static ServiceProvider CreateScopedProvider() {
+		var services = new ServiceCollection();
+		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
+		return services.BuildServiceProvider();
+	}
+
+	/// <summary>
+	/// 画像アイテムは存在時に元ファイルの安全にエスケープされた URI を <c>LargeThumbnailFilePath</c> / <c>BestThumbnailFilePath</c> とし、
+	/// 非存在時は <c>LargeThumbnailFilePath</c> が <c>null</c> になることを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_ForImage_ResolvesOriginalFileUriSafely() {
+		using var sp = CreateScopedProvider();
+		var model = new TestFileModel {
+			Id = 1,
+			MediaType = MediaType.Image,
+			FilePath = @"C:\images\photo #1 100%.jpg",
+			ThumbnailFilePath = @"C:\thumbs\300\ab\cdef.jpg",
+			Exists = true
+		};
+
+		using var vm = new TestMediaItemViewModel(MediaType.Image);
+		vm.Initialize(model);
+
+		vm.ThumbnailFilePath.Value.ShouldBe("file:///C:/thumbs/300/ab/cdef.jpg");
+		vm.LargeThumbnailFilePath.Value.ShouldBe("file:///C:/images/photo%20%231%20100%25.jpg");
+		vm.BestThumbnailFilePath.Value.ShouldBe("file:///C:/images/photo%20%231%20100%25.jpg");
+
+		var missingModel = new TestFileModel {
+			Id = 2,
+			MediaType = MediaType.Image,
+			FilePath = @"C:\images\missing.jpg",
+			ThumbnailFilePath = @"C:\thumbs\300\ab\cdef.jpg",
+			Exists = false
+		};
+
+		using var missingVm = new TestMediaItemViewModel(MediaType.Image);
+		missingVm.Initialize(missingModel);
+
+		missingVm.LargeThumbnailFilePath.Value.ShouldBeNull();
+		missingVm.BestThumbnailFilePath.Value.ShouldBe("file:///C:/thumbs/300/ab/cdef.jpg");
+	}
+
+	/// <summary>
+	/// 画像以外のアイテムで <c>RefreshThumbnail</c> を呼ぶと、小・大・最良すべての URI が新しいタイムスタンプ付きで更新され、
+	/// 大きいサムネイル解除時には <c>BestThumbnailFilePath</c> が小サムネイルへ戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void RefreshThumbnail_ForVideo_UpdatesSmallLargeAndBestUris() {
+		using var sp = CreateScopedProvider();
+		var op = new Mock<IMediaItemOperator>().Object;
+		var provider = new Mock<IMediaItemTypeProvider>().Object;
+		var model = new TestMediaItemModel(op, MediaType.Video, provider, sp);
+		model.Initialize(10, @"C:\videos\clip.mp4");
+		model.ThumbnailFilePath = @"C:\thumbs\300\ab\cdef.jpg";
+		model.LargeThumbnailFilePath = @"C:\thumbs\large\1920\ab\cdef.jpg";
+		model.Exists = true;
+
+		using var vm = new TestMediaItemViewModel(MediaType.Video);
+		vm.Initialize(model);
+
+		vm.LargeThumbnailFilePath.Value.ShouldBe("file:///C:/thumbs/large/1920/ab/cdef.jpg");
+		vm.BestThumbnailFilePath.Value.ShouldBe("file:///C:/thumbs/large/1920/ab/cdef.jpg");
+
+		model.LargeThumbnailFilePath = null;
+		vm.RefreshThumbnail();
+
+		vm.ThumbnailFilePath.Value.ShouldStartWith("file:///C:/thumbs/300/ab/cdef.jpg?refresh=");
+		vm.LargeThumbnailFilePath.Value.ShouldBeNull();
+		vm.BestThumbnailFilePath.Value.ShouldBe(vm.ThumbnailFilePath.Value);
+	}
+
+	/// <summary>
+	/// <c>Dispose</c> 後に <c>DisposeState</c> およびサムネイル URI プロパティの <c>IsCompletedOrDisposed</c> が
+	/// 破棄済みとして判定可能になることを検証します。
+	/// </summary>
+	[Fact]
+	public void Dispose_MarksViewModelAndThumbnailPropertiesAsDisposed() {
+		using var sp = CreateScopedProvider();
+		var model = new TestFileModel {
+			Id = 3,
+			MediaType = MediaType.Video,
+			FilePath = @"C:\videos\clip.mp4",
+			ThumbnailFilePath = @"C:\thumbs\300\ab\cdef.jpg",
+			LargeThumbnailFilePath = @"C:\thumbs\large\1920\ab\cdef.jpg",
+			Exists = true
+		};
+
+		var vm = new TestMediaItemViewModel(MediaType.Video);
+		vm.Initialize(model);
+
+		vm.DisposeState.ShouldBe(DisposeState.NotDisposed);
+		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();
+		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();
+
+		vm.Dispose();
+
+		vm.DisposeState.ShouldBe(DisposeState.Disposed);
+		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
+		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
+	}
+}

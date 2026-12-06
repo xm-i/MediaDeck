@@ -1,6 +1,4 @@
-using System.IO;
 using System.Threading.Tasks;
-using ImageMagick;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -26,6 +24,10 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 
 	protected IMediaItemViewModel? targetFileViewModel;
 	protected TThumbnailPickerModel thumbnailPickerModel;
+	/// <summary>
+	/// 候補として生成された大きいサムネイルのバイナリデータ。
+	/// </summary>
+	protected byte[]? candidateLargeThumbnail;
 
 	public MediaType MediaType {
 		get;
@@ -65,16 +67,12 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		}
 
 		var thumbSize = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
-		this.CandidateThumbnail.Value = await Task.Run(() => {
-			using var input = new MemoryStream(bytes);
-			using var output = new MemoryStream();
-			using var image = new MagickImage(input);
-			image.AutoOrient();
-			image.Thumbnail(thumbSize, thumbSize);
-			image.Format = MagickFormat.Jpg;
-			image.Write(output);
-			return output.ToArray();
-		});
+		uint? largeMaxSize = this.MediaType != MediaType.Image && this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		var result = await Task.Run(() => ThumbnailImageUtility.CreateThumbnailsFromBytes(bytes, thumbSize, largeMaxSize));
+		this.CandidateThumbnail.Value = result.Small;
+		this.candidateLargeThumbnail = result.Large;
 	}
 
 	public virtual async Task SaveAsync() {
@@ -84,7 +82,15 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		if (this.CandidateThumbnail.Value is null) {
 			return;
 		}
-		await this.thumbnailPickerModel.UpdateThumbnailAsync(this.targetFileViewModel.FileModel, this.CandidateThumbnail.Value, this._config.ThumbnailConfig.ThumbnailSize.Value);
+		int? largeSize = this.candidateLargeThumbnail != null
+			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		await this.thumbnailPickerModel.UpdateThumbnailAsync(
+			this.targetFileViewModel.FileModel,
+			this.CandidateThumbnail.Value,
+			this._config.ThumbnailConfig.ThumbnailSize.Value,
+			this.candidateLargeThumbnail,
+			largeSize);
 		this.targetFileViewModel.RefreshThumbnail();
 	}
 
@@ -92,6 +98,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		this.targetFileViewModel = fileViewModel;
 		this.MediaType = fileViewModel.MediaType;
 		this.CandidateThumbnail.Value = null;
+		this.candidateLargeThumbnail = null;
 		this.OriginalThumbnail.Value = await this.thumbnailPickerModel.LoadThumbnailAsync(fileViewModel.FileModel);
 	}
 }

@@ -936,10 +936,22 @@
     <value>Configure the quality and size of automatically generated thumbnails.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>Thumbnail Creation Size (px)</value>
+    <value>Small Thumbnail Creation Size (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Specify the size of the long side of the created thumbnails. Changes will apply to future thumbnails.</value>
+    <value>Specify the long side size of small thumbnails used in list and grid views. Changes apply to newly created thumbnails.</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
+    <value>Create Large Thumbnails (Non-Image Media)</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
+    <value>Generate high-resolution large thumbnails for zoomed views and detail previews of videos, PDFs, archives, etc. Images always use the original file.</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
+    <value>Large Thumbnail Creation Size (px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>Specify the maximum long side size of large thumbnails (or render size for PDFs). Changes apply to newly created thumbnails.</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Move tab to new window</value>

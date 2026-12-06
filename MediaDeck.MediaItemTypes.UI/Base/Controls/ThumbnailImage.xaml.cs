@@ -1,0 +1,279 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.Base.Models;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+
+namespace MediaDeck.MediaItemTypes.UI.Base.Controls;
+
+/// <summary>
+/// 表示サイズ（物理ピクセル）に応じて小さいサムネイルと大きいサムネイル（画像は元ファイル）を
+/// 自動的に切り替え、適切なデコード解像度で表示するコントロール。
+/// </summary>
+public sealed partial class ThumbnailImage : UserControl {
+	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
+
+	private readonly SerialDisposable _itemDisposable = new();
+	private DispatcherQueueTimer? _debounceTimer;
+	private XamlRoot? _attachedXamlRoot;
+	private bool _fallbackToSmall;
+	private string? _appliedUri;
+	private int _appliedDecodeWidth;
+	private int _appliedDecodeHeight;
+	private long _loadGeneration;
+	private bool _isLoaded;
+
+	/// <summary>
+	/// 表示対象のメディアアイテム ViewModel の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty MediaItemProperty =
+		DependencyProperty.Register(
+			nameof(MediaItem),
+			typeof(IMediaItemViewModel),
+			typeof(ThumbnailImage),
+			new PropertyMetadata(null, OnMediaItemPropertyChanged));
+
+	/// <summary>
+	/// 画像の拡大縮小モードの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty StretchProperty =
+		DependencyProperty.Register(
+			nameof(Stretch),
+			typeof(Stretch),
+			typeof(ThumbnailImage),
+			new PropertyMetadata(Stretch.Uniform));
+
+	/// <summary>
+	/// 表示対象のメディアアイテム ViewModel を取得または設定します。
+	/// </summary>
+	public IMediaItemViewModel? MediaItem {
+		get {
+			return (IMediaItemViewModel?)this.GetValue(MediaItemProperty);
+		}
+		set {
+			this.SetValue(MediaItemProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// 画像の拡大縮小モードを取得または設定します。
+	/// </summary>
+	public Stretch Stretch {
+		get {
+			return (Stretch)this.GetValue(StretchProperty);
+		}
+		set {
+			this.SetValue(StretchProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// <see cref="ThumbnailImage"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public ThumbnailImage() {
+		this.InitializeComponent();
+		this.Loaded += this.OnLoaded;
+		this.Unloaded += this.OnUnloaded;
+		this.SizeChanged += this.OnSizeChanged;
+	}
+
+	private static void OnMediaItemPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is ThumbnailImage control) {
+			control.OnMediaItemChanged(e.NewValue as IMediaItemViewModel);
+		}
+	}
+
+	private void OnLoaded(object sender, RoutedEventArgs e) {
+		this._isLoaded = true;
+		this.AttachXamlRoot();
+		this.SubscribeMediaItem(this.MediaItem);
+		this.UpdateImage(immediate: true);
+	}
+
+	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		this._isLoaded = false;
+		this.StopDebounceTimer();
+		this._itemDisposable.Disposable = null;
+		this.DetachXamlRoot();
+		this._loadGeneration++;
+	}
+
+	private void OnSizeChanged(object sender, SizeChangedEventArgs e) {
+		if (!this._isLoaded || this.MediaItem is null) {
+			return;
+		}
+		if (this.ActualWidth <= 0 && this.ActualHeight <= 0) {
+			return;
+		}
+		// 初回レイアウト確定時はデバウンスせず即座に表示し、以降のズーム変更のみデバウンスする
+		var immediate = this._appliedUri is null;
+		this.UpdateImage(immediate: immediate);
+	}
+
+	private void OnMediaItemChanged(IMediaItemViewModel? newItem) {
+		this._fallbackToSmall = false;
+		if (newItem is null || IsMediaItemDisposed(newItem)) {
+			this._itemDisposable.Disposable = null;
+			this.ClearImageState();
+			return;
+		}
+
+		if (this._isLoaded) {
+			this.SubscribeMediaItem(newItem);
+			this.UpdateImage(immediate: true);
+		}
+	}
+
+	private void SubscribeMediaItem(IMediaItemViewModel? item) {
+		if (item is null || IsMediaItemDisposed(item)) {
+			this._itemDisposable.Disposable = null;
+			return;
+		}
+
+		var cd = new CompositeDisposable();
+		try {
+			item.ThumbnailFilePath
+				.Skip(1)
+				.Subscribe(_ => this.OnSourceUriChanged())
+				.AddTo(cd);
+			this._itemDisposable.Disposable = cd;
+		} catch (ObjectDisposedException) {
+			cd.Dispose();
+			this._itemDisposable.Disposable = null;
+		}
+	}
+
+	private static bool IsMediaItemDisposed(IMediaItemViewModel item) {
+		return item is IDisposableBase { DisposeState: not DisposeState.NotDisposed }
+			|| item.ThumbnailFilePath.IsCompletedOrDisposed
+			|| item.LargeThumbnailFilePath.IsCompletedOrDisposed;
+	}
+
+	private void ClearImageState() {
+		this.StopDebounceTimer();
+		this._appliedUri = null;
+		this._appliedDecodeWidth = 0;
+		this._appliedDecodeHeight = 0;
+		this._loadGeneration++;
+		this.InnerImage.Source = null;
+	}
+
+	private void OnSourceUriChanged() {
+		this._fallbackToSmall = false;
+		this.UpdateImage(immediate: true, forceReload: true);
+	}
+
+	private void AttachXamlRoot() {
+		this.DetachXamlRoot();
+		this._attachedXamlRoot = this.XamlRoot;
+		this._attachedXamlRoot?.Changed += this.OnXamlRootChanged;
+	}
+
+	private void DetachXamlRoot() {
+		this._attachedXamlRoot?.Changed -= this.OnXamlRootChanged;
+		this._attachedXamlRoot = null;
+	}
+
+	private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) {
+		this.UpdateImage(immediate: false);
+	}
+
+	private void UpdateImage(bool immediate, bool forceReload = false) {
+		if (!this._isLoaded || this.MediaItem is not { } item) {
+			return;
+		}
+		if (IsMediaItemDisposed(item)) {
+			this._itemDisposable.Disposable = null;
+			this.ClearImageState();
+			return;
+		}
+		if (this.ActualWidth <= 0 && this.ActualHeight <= 0) {
+			return;
+		}
+
+		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
+		var displayPx = (int)Math.Ceiling(Math.Max(this.ActualWidth, this.ActualHeight) * scale);
+		var selection = ThumbnailDisplaySelector.Select(
+			item.ThumbnailFilePath.Value,
+			item.LargeThumbnailFilePath.Value,
+			item.FileModel.ThumbnailSize,
+			displayPx,
+			(int?)item.FileModel.Resolution?.Width,
+			(int?)item.FileModel.Resolution?.Height,
+			this._fallbackToSmall,
+			item.FileModel.LargeThumbnailSize);
+
+		if (!forceReload
+			&& selection.Uri == this._appliedUri
+			&& selection.DecodePixelWidth == this._appliedDecodeWidth
+			&& selection.DecodePixelHeight == this._appliedDecodeHeight) {
+			return;
+		}
+
+		if (!immediate) {
+			this.ScheduleDebouncedUpdate();
+			return;
+		}
+
+		this.StopDebounceTimer();
+		this.ApplySelection(selection);
+	}
+
+	private void ScheduleDebouncedUpdate() {
+		if (this._debounceTimer is null) {
+			this._debounceTimer = this.DispatcherQueue.CreateTimer();
+			this._debounceTimer.Interval = ResizeDebounceInterval;
+			this._debounceTimer.IsRepeating = false;
+			this._debounceTimer.Tick += this.OnDebounceTimerTick;
+		}
+		this._debounceTimer.Stop();
+		this._debounceTimer.Start();
+	}
+
+	private void StopDebounceTimer() {
+		this._debounceTimer?.Stop();
+	}
+
+	private void OnDebounceTimerTick(DispatcherQueueTimer sender, object args) {
+		if (!this._isLoaded) {
+			return;
+		}
+		this.UpdateImage(immediate: true);
+	}
+
+	private void ApplySelection(ThumbnailDisplaySelection selection) {
+		if (!Uri.TryCreate(selection.Uri, UriKind.Absolute, out var uri)) {
+			return;
+		}
+
+		var generation = ++this._loadGeneration;
+		var bitmap = new BitmapImage {
+			DecodePixelType = DecodePixelType.Physical
+		};
+		if (selection.DecodePixelWidth > 0) {
+			bitmap.DecodePixelWidth = selection.DecodePixelWidth;
+		}
+		if (selection.DecodePixelHeight > 0) {
+			bitmap.DecodePixelHeight = selection.DecodePixelHeight;
+		}
+		if (selection.IsLarge) {
+			bitmap.ImageFailed += (_, _) => {
+				if (this._loadGeneration != generation || !this._isLoaded) {
+					return;
+				}
+				this._fallbackToSmall = true;
+				this.UpdateImage(immediate: true, forceReload: true);
+			};
+		}
+		bitmap.UriSource = uri;
+
+		this._appliedUri = selection.Uri;
+		this._appliedDecodeWidth = selection.DecodePixelWidth;
+		this._appliedDecodeHeight = selection.DecodePixelHeight;
+		this.InnerImage.Source = bitmap;
+	}
+}

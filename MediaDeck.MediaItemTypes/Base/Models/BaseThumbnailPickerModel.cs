@@ -13,23 +13,50 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory = dbFactory;
 	private readonly IFilePathService _filePathService = filePathService;
 
-	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size) {
-		var thumbRelativePath = fileModel.ThumbnailFilePath != null
-			? Path.GetRelativePath(Path.Combine(this._filePathService.GetThumbnailAbsoluteFilePath(string.Empty, fileModel.ThumbnailSize)), fileModel.ThumbnailFilePath)
-			: this._filePathService.GetThumbnailRelativeFilePath();
+	/// <summary>
+	/// サムネイルファイルと DB レコードを更新します。
+	/// </summary>
+	/// <param name="fileModel">更新対象のメディアアイテムモデル。</param>
+	/// <param name="thumbnail">小さいサムネイルのバイナリデータ。</param>
+	/// <param name="size">小さいサムネイルサイズ。</param>
+	/// <param name="largeThumbnail">大きいサムネイルのバイナリデータ（未生成または不要時は null）。</param>
+	/// <param name="largeSize">大きいサムネイルサイズ（未生成または不要時は null）。</param>
+	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null) {
+		string thumbRelativePath;
+		if (fileModel.ThumbnailFilePath != null) {
+			var smallRoot = this._filePathService.GetThumbnailAbsoluteFilePath(string.Empty, fileModel.ThumbnailSize);
+			var rel = Path.GetRelativePath(smallRoot, fileModel.ThumbnailFilePath);
+			thumbRelativePath = (!Path.IsPathRooted(rel) && !rel.StartsWith("..", StringComparison.Ordinal))
+				? rel
+				: this._filePathService.GetThumbnailRelativeFilePath();
+		} else {
+			thumbRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
+		}
 
 		var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(thumbRelativePath, size);
 		new FileInfo(thumbPath).Directory?.Create();
 		await File.WriteAllBytesAsync(thumbPath, thumbnail);
 
+		string? largeThumbPath = null;
+		int? effectiveLargeSize = null;
+		if (largeThumbnail != null && largeSize is { } ls) {
+			largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(thumbRelativePath, ls);
+			new FileInfo(largeThumbPath).Directory?.Create();
+			await File.WriteAllBytesAsync(largeThumbPath, largeThumbnail);
+			effectiveLargeSize = ls;
+		}
+
 		fileModel.ThumbnailSize = size;
 		fileModel.ThumbnailFilePath = thumbPath;
+		fileModel.LargeThumbnailSize = effectiveLargeSize;
+		fileModel.LargeThumbnailFilePath = largeThumbPath;
 
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		using var transaction = await db.Database.BeginTransactionAsync();
 		var mf = await db.MediaItems.FirstAsync(x => x.MediaItemId == fileModel.Id);
 		mf.ThumbnailFileName = thumbRelativePath;
 		mf.ThumbnailSize = size;
+		mf.LargeThumbnailSize = effectiveLargeSize;
 		db.MediaItems.Update(mf);
 
 		await db.SaveChangesAsync();

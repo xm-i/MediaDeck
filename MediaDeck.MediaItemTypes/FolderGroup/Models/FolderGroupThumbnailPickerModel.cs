@@ -1,6 +1,7 @@
 using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -20,6 +21,7 @@ public class FolderGroupThumbnailPickerModel(
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory = dbFactory;
 	private readonly IFilePathService _filePathService = filePathService;
 	private readonly IMediaItemTypeService _mediaItemTypeService = mediaItemTypeService;
+	private readonly ILogger<FolderGroupThumbnailPickerModel> _logger = logger;
 
 	/// <summary>
 	/// フォルダ内のアイテムリスト
@@ -72,6 +74,31 @@ public class FolderGroupThumbnailPickerModel(
 			return null;
 		}
 		var path = this._filePathService.GetThumbnailAbsoluteFilePath(model.ThumbnailFilePath);
-		return File.ReadAllBytes(path);
+		return File.Exists(path) ? File.ReadAllBytes(path) : null;
+	}
+
+	/// <summary>
+	/// モデルから大きいサムネイルのバイナリデータを取得または生成します。
+	/// 画像アイテムの場合は元画像から上限サイズで生成し、画像以外の場合は保存済みの大きいサムネイルから取得します。
+	/// </summary>
+	/// <param name="model">メディアアイテムモデル</param>
+	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ</param>
+	/// <returns>大きいサムネイルバイナリデータ。利用不可の場合は null。</returns>
+	public byte[]? GetLargeThumbnailBinary(IMediaItemModel model, uint largeMaxSize) {
+		try {
+			if (model.MediaType == MediaType.Image) {
+				return File.Exists(model.FilePath)
+					? ThumbnailImageUtility.CreateLargeThumbnailFromFile(model.FilePath, largeMaxSize)
+					: null;
+			}
+			if (!string.IsNullOrEmpty(model.LargeThumbnailFilePath) && File.Exists(model.LargeThumbnailFilePath)) {
+				return model.LargeThumbnailSize == (int)largeMaxSize
+					? File.ReadAllBytes(model.LargeThumbnailFilePath)
+					: ThumbnailImageUtility.CreateLargeThumbnailFromFile(model.LargeThumbnailFilePath, largeMaxSize);
+			}
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "Failed to get large thumbnail binary for model {FilePath}", model.FilePath);
+		}
+		return null;
 	}
 }

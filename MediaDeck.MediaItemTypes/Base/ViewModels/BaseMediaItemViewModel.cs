@@ -18,11 +18,17 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	public virtual void Initialize(IMediaItemModel fileModel) {
 		this._fileModel = fileModel;
 		this._filePath = fileModel.FilePath;
-		this._thumbnailFilePath = new($"file:///{fileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath}");
+		var smallUri = ToFileUri(fileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath);
+		var largeUri = ResolveLargeThumbnailUri(fileModel, null);
+		this._thumbnailFilePath = new(smallUri);
+		this._largeThumbnailFilePath = new(largeUri);
+		this._bestThumbnailFilePath = new(largeUri ?? smallUri);
 		this._exists = fileModel.Exists;
 		this._properties = fileModel.Properties;
 		this.Location = fileModel.Location;
 		this._thumbnailFilePath.AddTo(this.CompositeDisposable);
+		this._largeThumbnailFilePath.AddTo(this.CompositeDisposable);
+		this._bestThumbnailFilePath.AddTo(this.CompositeDisposable);
 	}
 
 	private InvalidOperationException CreateNotInitializedException() {
@@ -49,6 +55,22 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	public BindableReactiveProperty<string> ThumbnailFilePath {
 		get {
 			return this._thumbnailFilePath ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<string?>? _largeThumbnailFilePath;
+	/// <inheritdoc />
+	public BindableReactiveProperty<string?> LargeThumbnailFilePath {
+		get {
+			return this._largeThumbnailFilePath ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<string>? _bestThumbnailFilePath;
+	/// <inheritdoc />
+	public BindableReactiveProperty<string> BestThumbnailFilePath {
+		get {
+			return this._bestThumbnailFilePath ?? throw this.CreateNotInitializedException();
 		}
 	}
 
@@ -89,6 +111,43 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 
 	public void RefreshThumbnail() {
 		this._thumbnailRefreshTicks = DateTime.Now.Ticks;
-		this.ThumbnailFilePath.Value = $"file:///{this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath}?refresh={this._thumbnailRefreshTicks}";
+		var smallUri = ToFileUri(this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath, this._thumbnailRefreshTicks);
+		var largeUri = ResolveLargeThumbnailUri(this.FileModel, this._thumbnailRefreshTicks);
+		this.LargeThumbnailFilePath.Value = largeUri;
+		this.ThumbnailFilePath.Value = smallUri;
+		this.BestThumbnailFilePath.Value = largeUri ?? smallUri;
+	}
+
+	/// <summary>
+	/// メディアアイテムモデルから拡大表示用サムネイルの URI を解決します。
+	/// 画像の場合は元ファイルを、それ以外の場合は大きいサムネイルファイルを返します。
+	/// </summary>
+	/// <param name="fileModel">メディアアイテムモデル。</param>
+	/// <param name="refreshTicks">キャッシュバスター用タイムスタンプ。</param>
+	/// <returns>利用可能な URI。存在しない場合は null。</returns>
+	private static string? ResolveLargeThumbnailUri(IMediaItemModel fileModel, long? refreshTicks) {
+		if (fileModel.MediaType == MediaType.Image) {
+			return fileModel.Exists && !string.IsNullOrEmpty(fileModel.FilePath)
+				? ToFileUri(fileModel.FilePath, refreshTicks)
+				: null;
+		}
+		return !string.IsNullOrEmpty(fileModel.LargeThumbnailFilePath)
+			? ToFileUri(fileModel.LargeThumbnailFilePath, refreshTicks)
+			: null;
+	}
+
+	/// <summary>
+	/// ファイルパスを安全な <c>file://</c> URI 文字列に変換します。
+	/// </summary>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <param name="refreshTicks">キャッシュバスター用タイムスタンプ。</param>
+	/// <returns>URI 文字列。</returns>
+	private static string ToFileUri(string filePath, long? refreshTicks = null) {
+		var baseUri = Uri.TryCreate(filePath, UriKind.Absolute, out var uri) && uri.IsFile
+			? uri.AbsoluteUri
+			: $"file:///{filePath}";
+		return refreshTicks is { } ticks
+			? $"{baseUri}?refresh={ticks}"
+			: baseUri;
 	}
 }

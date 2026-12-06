@@ -58,16 +58,27 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		}
 
 		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
 		try {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-			var image = await this._pdfDocumentOperator.CreateThumbnailAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, 1);
+			int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+				: null;
+			var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, 1);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, image);
+			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
+			if (thumbnails.Large != null && largeSize is { } ls) {
+				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
+				new FileInfo(largeThumbPath).Directory?.Create();
+				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large);
+				largeThumbSize = ls;
+			}
 			thumbRelativePath = candidateRelativePath;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create pdf thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;
+			largeThumbSize = null;
 		}
 
 		var pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(filePath);
@@ -92,6 +103,7 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 			Width = (int)pdfDocument.Width,
 			Height = (int)pdfDocument.Height,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
+			LargeThumbnailSize = largeThumbSize,
 			Metadata = new() { Entries = [new() { Key = "PageCount", Value = pdfDocument.PageCount.ToString() }] }
 		};
 

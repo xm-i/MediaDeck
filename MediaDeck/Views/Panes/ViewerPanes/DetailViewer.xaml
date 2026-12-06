@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	mc:Ignorable="d" >
 	<Grid>
 		<Grid.RowDefinitions>
@@ -63,8 +64,8 @@
 							Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 							CornerRadius="4"
 							Background="{ThemeResource ControlFillColorDefaultBrush}">
-							<Image
-								Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
+							<uiControls:ThumbnailImage
+								MediaItem="{x:Bind}"
 								Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 								Stretch="Uniform" />

@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
@@ -82,7 +83,7 @@
 			</GridView.GroupStyle>
 			<GridView.Resources>
 				<DataTemplate x:Key="NoOverlayThumbnailTpl" x:DataType="vmIf:IMediaItemViewModel" >
-					<Image Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}" Stretch="Uniform" />
+					<uiControls:ThumbnailImage MediaItem="{x:Bind}" Stretch="Uniform" />
 				</DataTemplate>
 			</GridView.Resources>
 			<GridView.ItemTemplate>

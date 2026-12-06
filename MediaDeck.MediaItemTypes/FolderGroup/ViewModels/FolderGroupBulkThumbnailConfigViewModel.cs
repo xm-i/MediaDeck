@@ -51,8 +51,17 @@ public class FolderGroupBulkThumbnailConfigViewModel : ViewModelBase, IBulkThumb
 		if (bytes is null) {
 			return;
 		}
+		var largeBytes = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? this._model.GetLargeThumbnailBinary(representative.FileModel, (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value)
+			: null;
+		int? largeSize = largeBytes != null ? this._config.ThumbnailConfig.LargeThumbnailSize.Value : null;
 		cancellationToken.ThrowIfCancellationRequested();
-		await this._baseThumbnailPickerModel.UpdateThumbnailAsync(target.FileModel, bytes, this._config.ThumbnailConfig.ThumbnailSize.Value);
+		await this._baseThumbnailPickerModel.UpdateThumbnailAsync(
+			target.FileModel,
+			bytes,
+			this._config.ThumbnailConfig.ThumbnailSize.Value,
+			largeBytes,
+			largeSize);
 		target.RefreshThumbnail();
 	}
 }

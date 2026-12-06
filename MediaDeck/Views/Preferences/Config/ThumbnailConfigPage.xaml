@@ -9,9 +9,9 @@
 
 	<Grid MaxWidth="800" Margin="36,24,36,36">
 		<ScrollViewer VerticalScrollBarVisibility="Auto">
-			<StackPanel Spacing="4">
+			<StackPanel Spacing="12">
 
-			<StackPanel Spacing="4" Margin="0,0,0,16" >
+			<StackPanel Spacing="4" Margin="0,0,0,4" >
 				<TextBlock x:Uid="ThumbnailConfigPage_Header"
 					Style="{StaticResource BodyStrongTextBlockStyle}"
 					Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -20,12 +20,43 @@
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			</StackPanel>
 
-			<!-- サムネイル作成サイズ -->
-			<StackPanel Spacing="8" Margin="0,0,0,16">
-				<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSize" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSizeDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.ThumbnailSize.Value, Mode=TwoWay}" Minimum="64" Maximum="2048" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
-			</StackPanel>
+			<!-- 小さいサムネイル作成サイズ -->
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+						<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />
+						<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSizeDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+					</StackPanel>
+					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.ThumbnailSize.Value, Mode=TwoWay}" Minimum="64" Maximum="2048" SpinButtonPlacementMode="Compact" Width="160" />
+				</Grid>
+			</Border>
+
+			<!-- 大きいサムネイル作成有無 -->
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+						<TextBlock x:Uid="ThumbnailConfigPage_CreateLargeThumbnail" Style="{StaticResource BodyTextBlockStyle}" />
+						<TextBlock x:Uid="ThumbnailConfigPage_CreateLargeThumbnailDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+					</StackPanel>
+					<ToggleSwitch Grid.Column="1"
+						VerticalAlignment="Center"
+						MinWidth="0"
+						OnContent=""
+						OffContent=""
+						IsOn="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=TwoWay}" />
+				</Grid>
+			</Border>
+
+			<!-- 大きいサムネイル作成サイズ -->
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+						<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />
+						<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSizeDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+					</StackPanel>
+					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.LargeThumbnailSize.Value, Mode=TwoWay}" Minimum="512" Maximum="8192" SpinButtonPlacementMode="Compact" Width="160" IsEnabled="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=OneWay}" />
+				</Grid>
+			</Border>
 
 			</StackPanel>
 		</ScrollViewer>

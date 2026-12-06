@@ -62,6 +62,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 
 		var currentSize = this._config.ThumbnailConfig.ThumbnailSize.Value;
 		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
 		if (firstItem != null && firstItem.ThumbnailFileName != null) {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
@@ -69,9 +70,14 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 				new FileInfo(thumbPath).Directory?.Create();
 				File.Copy(this._filePathService.GetThumbnailAbsoluteFilePath(firstItem.ThumbnailFileName, firstItem.ThumbnailSize), thumbPath, true);
 				thumbRelativePath = candidateRelativePath;
+
+				if (this._config.ThumbnailConfig.CreateLargeThumbnail.Value) {
+					largeThumbSize = this.TryCreateLargeThumbnailFromRepresentative(firstItem, candidateRelativePath);
+				}
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to copy thumbnail for folder group {FilePath}", filePath);
 				thumbRelativePath = null;
+				largeThumbSize = null;
 			}
 		}
 
@@ -93,7 +99,8 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 			RegisteredTime = DateTime.Now,
 			IsExists = directoryInfo.Exists,
 			IsUnderFolderGroup = false,
-			ThumbnailSize = currentSize
+			ThumbnailSize = currentSize,
+			LargeThumbnailSize = largeThumbSize
 		};
 
 		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
@@ -116,5 +123,40 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 
 			return mediaItem;
 		});
+	}
+
+	/// <summary>
+	/// 代表アイテムからフォルダグループ用の大きいサムネイルの作成またはコピーを試みます。
+	/// 作成できない場合は登録自体は失敗させず null を返します。
+	/// </summary>
+	private int? TryCreateLargeThumbnailFromRepresentative(MediaItem representative, string candidateRelativePath) {
+		var largeSize = this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		var destPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath, largeSize);
+		try {
+			if (representative.MediaType == MediaType.Image && File.Exists(representative.FilePath)) {
+				var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(representative.FilePath, (uint)largeSize);
+				new FileInfo(destPath).Directory?.Create();
+				File.WriteAllBytes(destPath, bytes);
+				return largeSize;
+			}
+
+			if (representative.ThumbnailFileName != null && representative.LargeThumbnailSize is { } srcLargeSize) {
+				var srcPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(representative.ThumbnailFileName, srcLargeSize);
+				if (!File.Exists(srcPath)) {
+					return null;
+				}
+				new FileInfo(destPath).Directory?.Create();
+				if (srcLargeSize == largeSize) {
+					File.Copy(srcPath, destPath, true);
+				} else {
+					var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(srcPath, (uint)largeSize);
+					File.WriteAllBytes(destPath, bytes);
+				}
+				return largeSize;
+			}
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "Failed to create large thumbnail for folder group from {RepresentativePath}", representative.FilePath);
+		}
+		return null;
 	}
 }

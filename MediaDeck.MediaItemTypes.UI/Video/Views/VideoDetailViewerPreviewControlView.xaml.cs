@@ -39,8 +39,8 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			return;
 		}
 
-		if (!string.IsNullOrEmpty(newViewModel.ThumbnailFilePath.Value)) {
-			this.PlayerControl.ThumbnailSource = new BitmapImage(new Uri(newViewModel.ThumbnailFilePath.Value));
+		if (!string.IsNullOrEmpty(newViewModel.BestThumbnailFilePath.Value)) {
+			this.PlayerControl.ThumbnailSource = new BitmapImage(new Uri(newViewModel.BestThumbnailFilePath.Value));
 		} else {
 			this.PlayerControl.ThumbnailSource = null;
 		}

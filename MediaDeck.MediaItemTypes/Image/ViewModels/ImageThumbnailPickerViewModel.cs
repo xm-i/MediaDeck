@@ -14,6 +14,7 @@ public class ImageThumbnailPickerViewModel(BaseThumbnailPickerModel thumbnailPic
 		if (this.targetFileViewModel is null) {
 			return;
 		}
+		this.candidateLargeThumbnail = null;
 		this.CandidateThumbnail.Value = await Task.Run(() => this._ImageMediaItemOperator.CreateThumbnail(this.targetFileViewModel.FileModel, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value));
 	}
 }

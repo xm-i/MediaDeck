@@ -40,10 +40,20 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 			return;
 		}
 		try {
-			this.CandidateThumbnail.Value = await this._VideoMediaItemOperator.CreateThumbnailAsync(this.targetFileViewModel.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, this.Time.Value);
+			int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+				: null;
+			var result = await this._VideoMediaItemOperator.CreateThumbnailsAsync(
+				this.targetFileViewModel.FileModel,
+				this._config.ThumbnailConfig.ThumbnailSize.Value,
+				largeMaxSize,
+				this.Time.Value);
+			this.CandidateThumbnail.Value = result.Small;
+			this.candidateLargeThumbnail = result.Large;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate video thumbnail for file {FilePath}", this.targetFileViewModel.FilePath);
 			this.CandidateThumbnail.Value = null;
+			this.candidateLargeThumbnail = null;
 		}
 	}
 

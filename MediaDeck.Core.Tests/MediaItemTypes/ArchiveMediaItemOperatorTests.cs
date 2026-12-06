@@ -10,6 +10,7 @@ using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.MediaItemTypes.Archive.Models;
+using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	private readonly SqliteConnection _connection;
 	private readonly DbContextOptions<MediaDeckDbContext> _dbOptions;
 	private readonly ServiceProvider _serviceProvider;
+	private readonly ConfigModel _config;
 	private readonly ArchiveMediaItemOperator _sut;
 
 	/// <summary>
@@ -63,7 +65,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		services.AddTransient<SortItemObject>();
 		this._serviceProvider = services.BuildServiceProvider();
 
-		var config = this._serviceProvider.GetRequiredService<ConfigModel>();
+		this._config = this._serviceProvider.GetRequiredService<ConfigModel>();
 
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
@@ -72,6 +74,9 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
 			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", rel));
+		filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", "large", rel));
 
 		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
 		dbFactory
@@ -104,7 +109,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 			hashService.Object,
 			coordinator.Object,
 			mockServiceProvider.Object,
-			config);
+			this._config);
 	}
 
 	/// <summary>
@@ -118,9 +123,9 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		}
 	}
 
-	private string CreateSampleZip(string fileName) {
+	private string CreateSampleZip(string fileName, uint width = 1, uint height = 1) {
 		var zipPath = Path.Combine(this._tempDir, fileName);
-		using var image = new MagickImage(MagickColors.Red, 1, 1) { Format = MagickFormat.Jpg };
+		using var image = new MagickImage(MagickColors.Red, width, height) { Format = MagickFormat.Jpg };
 		var imageBytes = image.ToByteArray();
 
 		using var fs = File.Create(zipPath);
@@ -188,5 +193,152 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		};
 
 		await Should.NotThrowAsync(() => this._sut.UpdateMetadata(mediaItem));
+	}
+
+	/// <summary>
+	/// <c>CreateLargeThumbnail = true</c> の場合、小さいサムネイルと上限サイズの大きいサムネイルが両方生成・保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenCreateLargeThumbnailEnabled_CreatesSmallAndLargeThumbnails() {
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1000;
+		var zipPath = this.CreateSampleZip("large_enabled.zip", 1600, 800);
+
+		var registered = await this._sut.RegisterMediaItemAsync(zipPath);
+
+		registered.ShouldNotBeNull();
+		registered.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		registered.LargeThumbnailSize.ShouldBe(1000);
+
+		var smallPath = Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName!);
+		var largePath = Path.Combine(this._tempDir, "thumbs", "large", registered.ThumbnailFileName!);
+		File.Exists(smallPath).ShouldBeTrue();
+		File.Exists(largePath).ShouldBeTrue();
+
+		using var largeInfo = new MagickImage(largePath);
+		largeInfo.Width.ShouldBe(1000u);
+		largeInfo.Height.ShouldBe(500u);
+	}
+
+	/// <summary>
+	/// <c>CreateLargeThumbnail = false</c> の場合、大きいサムネイルは生成されず <c>LargeThumbnailSize</c> が <c>null</c> のままであることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenCreateLargeThumbnailDisabled_DoesNotCreateLargeThumbnail() {
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+		var zipPath = this.CreateSampleZip("large_disabled.zip", 1600, 800);
+
+		var registered = await this._sut.RegisterMediaItemAsync(zipPath);
+
+		registered.ShouldNotBeNull();
+		registered.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		registered.LargeThumbnailSize.ShouldBeNull();
+
+		var smallPath = Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName!);
+		var largePath = Path.Combine(this._tempDir, "thumbs", "large", registered.ThumbnailFileName!);
+		File.Exists(smallPath).ShouldBeTrue();
+		File.Exists(largePath).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 元画像が <c>LargeThumbnailSize</c> より小さい場合、大きいサムネイルがアップスケールされず元サイズ以下で保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenSourceSmallerThanLargeSize_DoesNotUpscaleLargeThumbnail() {
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
+		var zipPath = this.CreateSampleZip("small_source.zip", 500, 400);
+
+		var registered = await this._sut.RegisterMediaItemAsync(zipPath);
+
+		registered.ShouldNotBeNull();
+		registered.LargeThumbnailSize.ShouldBe(1920);
+		var largePath = Path.Combine(this._tempDir, "thumbs", "large", registered.ThumbnailFileName!);
+		File.Exists(largePath).ShouldBeTrue();
+
+		using var largeInfo = new MagickImage(largePath);
+		largeInfo.Width.ShouldBe(500u);
+		largeInfo.Height.ShouldBe(400u);
+	}
+
+	/// <summary>
+	/// シーク不可なストリーム（<c>ZipArchiveEntry.Open()</c> 相当）を渡しても <see cref="NotSupportedException"/> を送出せず
+	/// 小さいサムネイルと大きいサムネイルを生成できることを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnailsFromStream_WithNonSeekableStream_ShouldNotThrowNotSupportedException() {
+		using var sourceImage = new MagickImage(MagickColors.Green, 800, 600) { Format = MagickFormat.Jpg };
+		using var nonSeekable = new NonSeekableMemoryStream(sourceImage.ToByteArray());
+
+		var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, 300, 600);
+
+		result.Small.ShouldNotBeEmpty();
+		result.Large.ShouldNotBeNull();
+		result.Large!.ShouldNotBeEmpty();
+	}
+
+	private sealed class NonSeekableMemoryStream(byte[] data) : Stream {
+		private readonly MemoryStream _inner = new(data);
+
+		public override bool CanRead {
+			get {
+				return true;
+			}
+		}
+
+		public override bool CanSeek {
+			get {
+				return false;
+			}
+		}
+
+		public override bool CanWrite {
+			get {
+				return false;
+			}
+		}
+
+		public override long Length {
+			get {
+				throw new NotSupportedException();
+			}
+		}
+
+		public override long Position {
+			get {
+				throw new NotSupportedException();
+			}
+
+			set {
+				throw new NotSupportedException();
+			}
+		}
+
+		public override void Flush() {
+			throw new NotSupportedException();
+		}
+
+		public override int Read(byte[] buffer, int offset, int count) {
+			return this._inner.Read(buffer, offset, count);
+		}
+
+		public override long Seek(long offset, SeekOrigin origin) {
+			throw new NotSupportedException();
+		}
+
+		public override void SetLength(long value) {
+			throw new NotSupportedException();
+		}
+
+		public override void Write(byte[] buffer, int offset, int count) {
+			throw new NotSupportedException();
+		}
+
+		protected override void Dispose(bool disposing) {
+			if (disposing) {
+				this._inner.Dispose();
+			}
+			base.Dispose(disposing);
+		}
 	}
 }

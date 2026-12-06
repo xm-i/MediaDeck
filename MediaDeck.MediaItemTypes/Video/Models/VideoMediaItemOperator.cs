@@ -69,19 +69,36 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 		var metadata = await FFProbe.AnalyseAsync(filePath);
 
 		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
 		try {
 			if (metadata.PrimaryVideoStream is not { } videoStream) {
 				throw new Exception("PrimaryVideoStream is null");
 			}
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-			var image = await this.CreateThumbnailAsync(filePath, videoStream.Width.GetValueOrDefault(), videoStream.Height.GetValueOrDefault(), this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, metadata.Duration / 5);
+			int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+				: null;
+			var thumbnails = await this.CreateThumbnailsAsync(
+				filePath,
+				videoStream.Width.GetValueOrDefault(),
+				videoStream.Height.GetValueOrDefault(),
+				this._config.ThumbnailConfig.ThumbnailSize.Value,
+				largeMaxSize,
+				metadata.Duration / 5);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, image);
+			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
+			if (thumbnails.Large != null && largeMaxSize is { } ls) {
+				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
+				new FileInfo(largeThumbPath).Directory?.Create();
+				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large);
+				largeThumbSize = ls;
+			}
 			thumbRelativePath = candidateRelativePath;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create video thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;
+			largeThumbSize = null;
 		}
 
 		var fileInfo = new FileInfo(filePath);
@@ -109,6 +126,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 			Width = metadata.PrimaryVideoStream?.Width ?? 0,
 			Height = metadata.PrimaryVideoStream?.Height ?? 0,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
+			LargeThumbnailSize = largeThumbSize,
 			VideoFile = new() {
 				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
 				Rotation = metadata.PrimaryVideoStream?.Rotation
@@ -353,6 +371,82 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 				File.Delete(temporaryThumbPath);
 			}
 		}
+	}
+
+	/// <summary>
+	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回のフレーム抽出で非同期に作成します。
+	/// </summary>
+	/// <param name="fileModel">動画ファイル。</param>
+	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
+	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
+	/// <param name="time">抽出時間位置。</param>
+	/// <param name="cancellationToken">キャンセレーショントークン。</param>
+	/// <returns>生成結果。</returns>
+	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
+		if (largeMaxSize is null) {
+			var smallBytes = await this.CreateThumbnailAsync(fileModel, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
+			return new(smallBytes, null);
+		}
+		var metadata = await FFProbe.AnalyseAsync(fileModel.FilePath, cancellationToken: cancellationToken).ConfigureAwait(false);
+		if (metadata.PrimaryVideoStream is not { } videoStream) {
+			throw new InvalidOperationException("PrimaryVideoStream is null");
+		}
+		return await this.CreateThumbnailsAsync(
+			fileModel.FilePath,
+			videoStream.Width.GetValueOrDefault(),
+			videoStream.Height.GetValueOrDefault(),
+			smallSize,
+			largeMaxSize,
+			time,
+			cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回のフレーム抽出で非同期に作成します。
+	/// </summary>
+	/// <param name="filePath">動画ファイルパス。</param>
+	/// <param name="originalWidth">元動画幅。</param>
+	/// <param name="originalHeight">元動画高さ。</param>
+	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
+	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
+	/// <param name="time">抽出時間位置。</param>
+	/// <param name="cancellationToken">キャンセレーショントークン。</param>
+	/// <returns>生成結果。</returns>
+	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, int originalWidth, int originalHeight, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
+		if (largeMaxSize is not { } maxSize) {
+			var smallBytes = await this.CreateThumbnailAsync(filePath, originalWidth, originalHeight, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
+			return new(smallBytes, null);
+		}
+
+		var captureSize = CalculateLargeCaptureSize(originalWidth, originalHeight, maxSize);
+		var uuid = Guid.NewGuid();
+		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
+		Directory.CreateDirectory(this._config.PathConfig.TemporaryFolderPath.Value);
+		try {
+			await FFMpeg.Snapshot(filePath, temporaryThumbPath, captureSize, time).ProcessAsynchronously(cancellationToken: cancellationToken).ConfigureAwait(false);
+			var rawBytes = await File.ReadAllBytesAsync(temporaryThumbPath, cancellationToken).ConfigureAwait(false);
+			return ThumbnailImageUtility.CreateThumbnailsFromBytes(rawBytes, (uint)smallSize, (uint)maxSize);
+		} finally {
+			if (File.Exists(temporaryThumbPath)) {
+				File.Delete(temporaryThumbPath);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 大きいサムネイル抽出時の FFmpeg キャプチャサイズを算出します（元動画より大きくしない）。
+	/// </summary>
+	private static Size? CalculateLargeCaptureSize(int originalWidth, int originalHeight, int maxSize) {
+		if (originalWidth <= 0 || originalHeight <= 0) {
+			return new Size(maxSize, -1);
+		}
+		if (Math.Max(originalWidth, originalHeight) <= maxSize) {
+			return null;
+		}
+		if ((double)originalWidth / maxSize > (double)originalHeight / maxSize) {
+			return new Size(maxSize, -1);
+		}
+		return new Size(-1, maxSize);
 	}
 
 	/// <summary>

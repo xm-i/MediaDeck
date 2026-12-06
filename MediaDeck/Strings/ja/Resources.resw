@@ -936,10 +936,22 @@
     <value>自動生成されるサムネイルの品質とサイズを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>サムネイル作成サイズ (px)</value>
+    <value>小さいサムネイル作成サイズ (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>作成されるサムネイルの長辺のサイズを指定します。変更は今後作成されるサムネイルに適用されます。</value>
+    <value>一覧表示などで使用される小さいサムネイルの長辺サイズを指定します。変更は今後作成されるサムネイルに適用されます。</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
+    <value>大きいサムネイルを作成する（画像以外）</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
+    <value>動画・PDF・アーカイブ等の拡大表示や詳細プレビュー用に高解像度の大きいサムネイルを生成します。画像は常に元ファイルが使用されます。</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
+    <value>大きいサムネイル作成サイズ (px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>作成される大きいサムネイルの長辺上限サイズ（PDFの場合は生成サイズ）を指定します。変更は今後作成されるサムネイルに適用されます。</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>タブを新しいウィンドウに移動</value>

@@ -56,9 +56,12 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 		get;
 	} = new(20);
 
-	protected override async Task<byte[]?> GenerateThumbnailAsync(IMediaItemViewModel target) {
+	protected override async Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target) {
 		var time = await this.ResolveTimeAsync(target.FilePath).ConfigureAwait(false);
-		return await this._videoOperator.CreateThumbnailAsync(target.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, time).ConfigureAwait(false);
+		int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		return await this._videoOperator.CreateThumbnailsAsync(target.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, time).ConfigureAwait(false);
 	}
 
 	private async Task<TimeSpan> ResolveTimeAsync(string filePath) {

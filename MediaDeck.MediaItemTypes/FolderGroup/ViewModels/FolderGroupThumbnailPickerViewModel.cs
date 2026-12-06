@@ -21,6 +21,7 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 				await this.RecreateThumbnailAsync();
 			} else {
 				this.CandidateThumbnail.Value = null;
+				this.candidateLargeThumbnail = null;
 			}
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 	}
@@ -46,10 +47,17 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 	public override async Task RecreateThumbnailAsync() {
 		if (this.SelectedItem.Value == null) {
 			this.CandidateThumbnail.Value = null;
+			this.candidateLargeThumbnail = null;
 			return;
 		}
 
 		var fileModel = this.SelectedItem.Value.FileModel;
-		this.CandidateThumbnail.Value = await Task.Run(() => this.thumbnailPickerModel.GetThumbnailBinary(fileModel));
+		var createLarge = this._config.ThumbnailConfig.CreateLargeThumbnail.Value;
+		var largeMaxSize = (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		var (smallBytes, largeBytes) = await Task.Run(() => (
+			this.thumbnailPickerModel.GetThumbnailBinary(fileModel),
+			createLarge ? this.thumbnailPickerModel.GetLargeThumbnailBinary(fileModel, largeMaxSize) : null));
+		this.CandidateThumbnail.Value = smallBytes;
+		this.candidateLargeThumbnail = largeBytes;
 	}
 }

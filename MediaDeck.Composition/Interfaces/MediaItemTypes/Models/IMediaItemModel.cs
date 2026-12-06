@@ -45,6 +45,22 @@ public interface IMediaItemModel : IDisposable {
 		set;
 	}
 
+	/// <summary>
+	/// 大きいサムネイルファイルパス
+	/// </summary>
+	public string? LargeThumbnailFilePath {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 大きいサムネイル作成サイズ（未作成の場合は null）
+	/// </summary>
+	public int? LargeThumbnailSize {
+		get;
+		set;
+	}
+
 	public bool Exists {
 		get;
 		set;

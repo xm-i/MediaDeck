@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Stores.Config.Model;
 
 namespace MediaDeck.Core.Services;
@@ -24,6 +25,16 @@ public class FilePathService : IFilePathService {
 	/// <inheritdoc/>
 	public string GetThumbnailAbsoluteFilePath(string thumbRelativePath, int size) {
 		return Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, size.ToString(), thumbRelativePath);
+	}
+
+	/// <inheritdoc/>
+	public string GetLargeThumbnailAbsoluteFilePath(string thumbRelativePath) {
+		return this.GetLargeThumbnailAbsoluteFilePath(thumbRelativePath, this._config.ThumbnailConfig.LargeThumbnailSize.Value);
+	}
+
+	/// <inheritdoc/>
+	public string GetLargeThumbnailAbsoluteFilePath(string thumbRelativePath, int size) {
+		return Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, FilePathConstants.LargeThumbnailFolderName, size.ToString(), thumbRelativePath);
 	}
 
 }

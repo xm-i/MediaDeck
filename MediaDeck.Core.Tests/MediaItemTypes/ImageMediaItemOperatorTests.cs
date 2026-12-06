@@ -144,4 +144,19 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			(await db.Positions.CountAsync()).ShouldBe(1);
 		}
 	}
+
+	/// <summary>
+	/// <c>CreateLargeThumbnail = true</c> の場合でも画像アイテムは大きいサムネイルを作成せず <c>LargeThumbnailSize</c> が <c>null</c> であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_EvenWhenCreateLargeThumbnailEnabled_ShouldNotSetLargeThumbnailSize() {
+		var config = this._serviceProvider.GetRequiredService<ConfigModel>();
+		config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		var imgPath = this.CreateJpegWithGps("no_large_for_image.jpg");
+
+		var item = await this._sut.RegisterMediaItemAsync(imgPath);
+
+		item.ShouldNotBeNull();
+		item.LargeThumbnailSize.ShouldBeNull();
+	}
 }
