@@ -274,7 +274,7 @@ public sealed class FilesLoaderTests : IDisposable {
 
 		var sortSelector = new SortSelector(tabState, searchDefs, dispatcherMock.Object);
 		var filterSelector = new FilterSelector(tabState, searchDefs, dispatcherMock.Object);
-		var groupSelector = new GroupSelector(tabState, dispatcherMock.Object);
+		var groupSelector = new GroupSelector(tabState, searchDefs, dispatcherMock.Object);
 		if (referenceDate.HasValue) {
 			groupSelector.RefreshReferenceDate(referenceDate.Value);
 		}

@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
@@ -13,6 +14,7 @@ namespace MediaDeck.ViewModels.Filters;
 [Inject(InjectServiceLifetime.Transient)]
 public class FilterManagerViewModel : ViewModelBase {
 	private readonly FilterManager _filterManager;
+	private readonly ISynchronizedView<FilteringConditionEditor, FilteringConditionEditorViewModel> _filteringConditionsView;
 
 	/// <summary>
 	/// <see cref="FilterManagerViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -30,9 +32,19 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.ApplyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.SelectFilterCreatorCommand = new ReactiveCommand<IFilterCreatorViewModel>().AddTo(this.CompositeDisposable);
 
-		this.FilteringConditions = filterManager.FilteringConditions
-			.CreateViewWithDisposal(x => new FilteringConditionEditorViewModel(x, stringProvider))
-			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
+		this._filteringConditionsView = filterManager.FilteringConditions
+			.CreateViewWithDisposal(x => new FilteringConditionEditorViewModel(x, stringProvider, this.MoveConditionUp, this.MoveConditionDown))
+			.AddTo(this.CompositeDisposable);
+
+		this.FilteringConditions = this._filteringConditionsView
+			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
+			.AddTo(this.CompositeDisposable);
+		this.FilteringConditions.CollectionChanged += this.OnFilteringConditionsCollectionChanged;
+
+		this._filterManager.FilteringConditions.ObserveChanged()
+			.Subscribe(_ => {
+				this.UpdateConditionPositions();
+			})
 			.AddTo(this.CompositeDisposable);
 
 		this.ConditionCount = filterManager.FilteringConditions
@@ -106,8 +118,14 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.SelectFilterCreatorCommand.Subscribe(this.SelectFilterCreator).AddTo(this.CompositeDisposable);
 
 		this.SelectFilterCreator(this.TagFilterCreator);
+		this.UpdateConditionPositions();
 		this.CurrentCondition.Value = this.FilteringConditions.FirstOrDefault();
 	}
+
+	/// <summary>
+	/// フィルター条件一覧のコレクション変更通知を View へ先立って伝えるためのイベント。
+	/// </summary>
+	public event Action<NotifyCollectionChangedAction>? BeforeFilteringConditionsChanged;
 
 	/// <summary>
 	/// カレント条件を取得します。
@@ -314,9 +332,80 @@ public class FilterManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定した位置のフィルター条件を新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveCondition(int oldIndex, int newIndex) {
+		if (oldIndex == newIndex ||
+			oldIndex < 0 || oldIndex >= this._filterManager.FilteringConditions.Count ||
+			newIndex < 0 || newIndex >= this._filterManager.FilteringConditions.Count) {
+			return;
+		}
+		var previousCurrent = this.CurrentCondition.Value;
+		this._filterManager.MoveCondition(oldIndex, newIndex);
+		if (!ReferenceEquals(this.CurrentCondition.Value, previousCurrent)) {
+			this.CurrentCondition.Value = previousCurrent;
+		}
+	}
+
+	/// <summary>
+	/// 指定したフィルター条件を1つ上へ移動します。
+	/// </summary>
+	/// <param name="condition">移動対象のフィルター条件 ViewModel。</param>
+	public void MoveConditionUp(FilteringConditionEditorViewModel condition) {
+		var index = this.FindConditionIndex(condition.Model);
+		if (index > 0) {
+			this.MoveCondition(index, index - 1);
+		}
+	}
+
+	/// <summary>
+	/// 指定したフィルター条件を1つ下へ移動します。
+	/// </summary>
+	/// <param name="condition">移動対象のフィルター条件 ViewModel。</param>
+	public void MoveConditionDown(FilteringConditionEditorViewModel condition) {
+		var index = this.FindConditionIndex(condition.Model);
+		if (index >= 0 && index < this._filterManager.FilteringConditions.Count - 1) {
+			this.MoveCondition(index, index + 1);
+		}
+	}
+
+	/// <summary>
 	/// 変更を永続化します。
 	/// </summary>
 	public void Save() {
 		this._filterManager.Save();
+	}
+
+	/// <inheritdoc />
+	protected override void Dispose(bool disposing) {
+		if (disposing) {
+			this.FilteringConditions.CollectionChanged -= this.OnFilteringConditionsCollectionChanged;
+		}
+		base.Dispose(disposing);
+	}
+
+	private void OnFilteringConditionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+		this.BeforeFilteringConditionsChanged?.Invoke(e.Action);
+	}
+
+	private int FindConditionIndex(FilteringConditionEditor model) {
+		for (var i = 0; i < this._filterManager.FilteringConditions.Count; i++) {
+			if (ReferenceEquals(this._filterManager.FilteringConditions[i], model)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private void UpdateConditionPositions() {
+		var totalCount = this._filterManager.FilteringConditions.Count;
+		var fallbackIndex = 0;
+		foreach (var vm in this._filteringConditionsView) {
+			var actualIndex = this.FindConditionIndex(vm.Model);
+			vm.UpdatePosition(actualIndex >= 0 ? actualIndex : fallbackIndex, totalCount);
+			fallbackIndex++;
+		}
 	}
 }

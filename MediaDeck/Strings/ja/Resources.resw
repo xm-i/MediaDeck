@@ -1798,6 +1798,12 @@
   <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
     <value>優先順位を1つ下げる</value>
   </data>
+  <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
+  </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
     <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
   </data>
@@ -1833,6 +1839,12 @@
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
     <value>ルールがまだありません。上のカテゴリから条件を追加してください。</value>
+  </data>
+  <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
   </data>
   <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
     <value>タグ</value>
@@ -1927,6 +1939,9 @@
   <!-- GroupPane / Grouping -->
   <data name="Group_Header.Text" xml:space="preserve">
     <value>グループ化</value>
+  </data>
+  <data name="Group_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>グループ化設定</value>
   </data>
   <data name="GroupKey_None" xml:space="preserve">
     <value>なし</value>
@@ -2089,5 +2104,30 @@
   </data>
   <data name="GroupJump_ExpandButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>グループ一覧を開く</value>
+  </data>
+  <!-- GroupManager -->
+  <data name="GroupManager_WindowTitle" xml:space="preserve">
+    <value>グループ化管理</value>
+  </data>
+  <data name="GroupManager_ListTitle.Text" xml:space="preserve">
+    <value>グループ化項目の表示順</value>
+  </data>
+  <data name="GroupManager_ListHint.Text" xml:space="preserve">
+    <value>プルダウンに表示される順番をドラッグまたは上下ボタンで変更できます</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を初期状態に戻す</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton_Text.Text" xml:space="preserve">
+    <value>初期順に戻す</value>
+  </data>
+  <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
+  </data>
+  <data name="GroupManager_FooterHint.Text" xml:space="preserve">
+    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
   </data>
 </root>

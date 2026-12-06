@@ -141,6 +141,60 @@ public sealed class SortManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ソート条件の上下移動・同一内容条件の参照ベース移動・境界制御および選択維持を検証します。
+	/// </summary>
+	[Fact]
+	public void MoveSortConditions_ReordersByReferencePreservesSelectionAndUpdatesBounds() {
+		using var env = new TestEnvironment();
+		env.SearchDefinitions.SortConditions.Clear();
+		using var vm = env.CreateViewModel();
+		var conditions = (IList<SortConditionEditorViewModel>)vm.SortConditions;
+
+		// 同一内容（空・名称未設定）の条件を3つ作成しても参照同一性で正しく移動できること
+		vm.Add();
+		vm.Add();
+		vm.Add();
+		var first = conditions[0];
+		var second = conditions[1];
+		var third = conditions[2];
+
+		first.CanMoveUp.Value.ShouldBeFalse();
+		first.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveUp.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeTrue();
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeFalse();
+
+		((ICommand)first.MoveUpCommand).CanExecute(null).ShouldBeFalse();
+		((ICommand)third.MoveDownCommand).CanExecute(null).ShouldBeFalse();
+
+		// 末尾の条件を選択したまま上へ移動
+		vm.CurrentCondition.Value = third;
+		((ICommand)third.MoveUpCommand).Execute(null);
+		conditions.ShouldBe([first, third, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeFalse();
+
+		// 先頭を下へ移動
+		((ICommand)first.MoveDownCommand).Execute(null);
+		conditions.ShouldBe([third, first, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeFalse();
+
+		// 直接 MoveCondition で元順へ移動
+		vm.MoveCondition(0, 2);
+		conditions.ShouldBe([first, second, third]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+
+		// 削除後に末尾となった項目の CanMoveDown が false に更新されること
+		vm.Remove(third);
+		conditions.ShouldBe([first, second]);
+		second.CanMoveDown.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// デフォルト以外のキーと方向でソート項目を追加した際、生成されたエディタ項目に最初から正しい値が設定されることを検証します。
 	/// </summary>
 	[Fact]

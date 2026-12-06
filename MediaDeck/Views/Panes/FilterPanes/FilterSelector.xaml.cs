@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.FilterPanes;
@@ -33,10 +34,33 @@ public sealed partial class FilterSelector {
 			return;
 		}
 		vm.UIReadyCommand.Execute(Unit.Default);
+		vm.BeforeFilteringConditionsChanged += this.OnBeforeFilteringConditionsChanged;
+		vm.FilteringConditions.CollectionChanged += this.OnFilteringConditionsCollectionChanged;
+		Disposable.Create(() => {
+			vm.BeforeFilteringConditionsChanged -= this.OnBeforeFilteringConditionsChanged;
+			vm.FilteringConditions.CollectionChanged -= this.OnFilteringConditionsCollectionChanged;
+		}).AddTo(this._vmSubscriptions);
 		this.SyncListSelectionFromViewModel(vm.SelectedConditions.Value);
 		vm.SelectedConditions
 			.Subscribe(this.SyncListSelectionFromViewModel)
 			.AddTo(this._vmSubscriptions);
+	}
+
+	private void OnBeforeFilteringConditionsChanged(NotifyCollectionChangedAction action) {
+		this._isSyncingSelection = true;
+	}
+
+	private void OnFilteringConditionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+		try {
+			this.SyncListSelectionFromViewModel(this.ViewModel?.SelectedConditions.Value);
+		} finally {
+			this._isSyncingSelection = false;
+		}
+		this.DispatcherQueue?.TryEnqueue(() => {
+			if (this.ViewModel is not null) {
+				this.SyncListSelectionFromViewModel(this.ViewModel.SelectedConditions.Value);
+			}
+		});
 	}
 
 	private void SyncListSelectionFromViewModel(FilteringConditionViewModel[]? selected) {
@@ -45,7 +69,9 @@ public sealed partial class FilterSelector {
 		try {
 			this.FilteringConditionListBox.SelectedItems.Clear();
 			foreach (var item in selectedArray) {
-				this.FilteringConditionListBox.SelectedItems.Add(item);
+				if (this.ViewModel?.FilteringConditions.Contains(item) == true) {
+					this.FilteringConditionListBox.SelectedItems.Add(item);
+				}
 			}
 		} finally {
 			this._isSyncingSelection = false;

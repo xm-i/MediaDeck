@@ -99,6 +99,67 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// フィルター条件の上下移動・直接移動・境界制御・追加削除後の再計算および選択維持を検証します。
+	/// </summary>
+	[Fact]
+	public void MoveConditions_UpdatesPositionsBoundaryStatesAndPreservesSelection() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var conditions = (IList<FilteringConditionEditorViewModel>)vm.FilteringConditions;
+
+		vm.Add();
+		conditions[0].DisplayName.Value = "Filter A";
+		conditions[0].CanMoveUp.Value.ShouldBeFalse();
+		conditions[0].CanMoveDown.Value.ShouldBeFalse();
+
+		vm.Add();
+		conditions[1].DisplayName.Value = "Filter B";
+		vm.Add();
+		conditions[2].DisplayName.Value = "Filter C";
+
+		var first = conditions[0];
+		var second = conditions[1];
+		var third = conditions[2];
+
+		first.CanMoveUp.Value.ShouldBeFalse();
+		first.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveUp.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeTrue();
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeFalse();
+
+		((ICommand)first.MoveUpCommand).CanExecute(null).ShouldBeFalse();
+		((ICommand)third.MoveDownCommand).CanExecute(null).ShouldBeFalse();
+
+		// 選択中の Filter C を上へ移動 -> 選択維持されたまま [A, C, B]
+		vm.CurrentCondition.Value = third;
+		((ICommand)third.MoveUpCommand).Execute(null);
+		conditions.ShouldBe([first, third, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveUp.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeFalse();
+
+		// 先頭を下へ移動 -> [C, A, B]
+		((ICommand)first.MoveDownCommand).Execute(null);
+		conditions.ShouldBe([third, first, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeFalse();
+		third.CanMoveDown.Value.ShouldBeTrue();
+
+		// 直接 MoveCondition で末尾へ移動 -> [A, B, C]
+		vm.MoveCondition(0, 2);
+		conditions.ShouldBe([first, second, third]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+
+		// 末尾削除で Filter B の CanMoveDown が false へ再計算される
+		vm.Remove(third);
+		conditions.ShouldBe([first, second]);
+		second.CanMoveDown.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// カテゴリチップ切替時に <see cref="IFilterCreatorViewModel.IsSelected"/> と選択種別が排他的に同期されることを検証します。
 	/// </summary>
 	[Fact]

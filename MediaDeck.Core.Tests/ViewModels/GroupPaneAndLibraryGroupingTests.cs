@@ -131,17 +131,21 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	[Fact]
 	public void GroupSelectorViewModel_SyncsWithModelAndUpdatesStateProperties() {
 		var spMock = new Mock<IServiceProvider>();
+		spMock.Setup(x => x.GetService(typeof(MediaDeck.Composition.Stores.State.Model.Objects.SortObject)))
+			.Returns(() => new MediaDeck.Composition.Stores.State.Model.Objects.SortObject(spMock.Object));
+		var searchDefinitions = new SearchDefinitionsConfigModel(spMock.Object, new StubStringProvider());
 		var tabState = new TabStateModel(spMock.Object, new SearchStateModel(), new ViewerStateModel());
 		using var dispatcher = new SearchConditionNotificationDispatcher();
-		using var model = new GroupSelector(tabState, dispatcher);
+		using var model = new GroupSelector(tabState, searchDefinitions, dispatcher);
 		using var vm = new GroupSelectorViewModel(model, new StubStringProvider());
 
-		vm.GroupOptions.Count.ShouldBe(GroupKeyHelper.AllKeys.Count);
+		var groupOptions = (IList<GroupOptionViewModel>)vm.GroupOptions;
+		groupOptions.Count.ShouldBe(GroupKeyHelper.AllKeys.Count);
 		vm.CurrentOption.Value.Key.ShouldBe(GroupKey.None);
 		vm.IsGroupingEnabled.Value.ShouldBeFalse();
 		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Descending");
 
-		var folderOption = vm.GroupOptions.First(x => x.Key == GroupKey.Folder);
+		var folderOption = groupOptions.First(x => x.Key == GroupKey.Folder);
 		vm.CurrentOption.Value = folderOption;
 		vm.IsGroupingEnabled.Value.ShouldBeTrue();
 		model.CurrentGroupKey.Value.ShouldBe(GroupKey.Folder);
@@ -149,6 +153,20 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		vm.Direction.Value = ListSortDirection.Ascending;
 		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Ascending");
 		model.Direction.Value.ShouldBe(ListSortDirection.Ascending);
+
+		// SearchDefinitions 側で並び順変更・リセットすると GroupOptions に反映され、CurrentOption が維持されること
+		var expectedFolderIndexBefore = groupOptions.IndexOf(folderOption);
+		expectedFolderIndexBefore.ShouldBeGreaterThan(0);
+
+		searchDefinitions.MoveGroupKey(expectedFolderIndexBefore, 1);
+		groupOptions[1].Key.ShouldBe(GroupKey.Folder);
+		vm.CurrentOption.Value.ShouldBeSameAs(folderOption);
+		model.CurrentGroupKey.Value.ShouldBe(GroupKey.Folder);
+
+		searchDefinitions.ResetGroupKeyOrder();
+		groupOptions.Select(x => x.Key).ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder);
+		vm.CurrentOption.Value.ShouldBeSameAs(folderOption);
+		model.CurrentGroupKey.Value.ShouldBe(GroupKey.Folder);
 	}
 
 	[Fact]

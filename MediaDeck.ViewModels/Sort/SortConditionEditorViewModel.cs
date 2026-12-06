@@ -23,11 +23,15 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <param name="candidateSortKeys">共有するソートキー選択候補一覧（省略時は新規生成）。</param>
 	/// <param name="directionOptions">共有するソート方向選択候補一覧（省略時は新規生成）。</param>
+	/// <param name="moveUp">上へ移動コールバック。</param>
+	/// <param name="moveDown">下へ移動コールバック。</param>
 	public SortConditionEditorViewModel(
 		SortObject model,
 		IStringProvider stringProvider,
 		IReadOnlyList<SortKeyOption>? candidateSortKeys = null,
-		IReadOnlyList<SortDirectionOption>? directionOptions = null) {
+		IReadOnlyList<SortDirectionOption>? directionOptions = null,
+		Action<SortConditionEditorViewModel>? moveUp = null,
+		Action<SortConditionEditorViewModel>? moveDown = null) {
 		this.Model = model;
 		this._stringProvider = stringProvider;
 
@@ -75,6 +79,18 @@ public class SortConditionEditorViewModel : ViewModelBase {
 		this.HasSortItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsEmpty = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.SummaryText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.CanMoveUp = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.CanMoveDown = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+
+		this.MoveUpCommand = this.CanMoveUp.ToReactiveCommand().AddTo(this.CompositeDisposable);
+		this.MoveUpCommand.Subscribe(_ => {
+			moveUp?.Invoke(this);
+		}).AddTo(this.CompositeDisposable);
+
+		this.MoveDownCommand = this.CanMoveDown.ToReactiveCommand().AddTo(this.CompositeDisposable);
+		this.MoveDownCommand.Subscribe(_ => {
+			moveDown?.Invoke(this);
+		}).AddTo(this.CompositeDisposable);
 
 		this.AddSortItemCommand = this.SelectedSortKey
 			.Select(x => x is not null)
@@ -210,6 +226,44 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// </summary>
 	public ReactiveCommand<SortItemObject> RemoveSortItemCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 上へ移動可能かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> CanMoveUp {
+		get;
+	}
+
+	/// <summary>
+	/// 下へ移動可能かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> CanMoveDown {
+		get;
+	}
+
+	/// <summary>
+	/// 表示順を1つ上へ移動するコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand MoveUpCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 表示順を1つ下へ移動するコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand MoveDownCommand {
+		get;
+	}
+
+	/// <summary>
+	/// リスト内のインデックスと総数に基づいて移動可能状態を更新します。
+	/// </summary>
+	/// <param name="index">0始まりの現在のインデックス。</param>
+	/// <param name="totalCount">総項目数。</param>
+	public void UpdatePosition(int index, int totalCount) {
+		this.CanMoveUp.Value = index > 0;
+		this.CanMoveDown.Value = index >= 0 && index < totalCount - 1;
 	}
 
 	/// <summary>

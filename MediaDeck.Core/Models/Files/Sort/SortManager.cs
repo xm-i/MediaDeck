@@ -47,4 +47,13 @@ public class SortManager : ModelBase {
 	public void RemoveCondition(SortObject sortObject) {
 		this._searchDefinitions.RemoveSortCondition(sortObject);
 	}
+
+	/// <summary>
+	/// 指定した位置のソート条件を新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveCondition(int oldIndex, int newIndex) {
+		this._searchDefinitions.MoveSortCondition(oldIndex, newIndex);
+	}
 }

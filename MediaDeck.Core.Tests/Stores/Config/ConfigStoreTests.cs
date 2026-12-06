@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -212,6 +213,68 @@ public sealed class ConfigStoreTests : IDisposable {
 
 		// Assert: false が永続化されている
 		reloadedStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 旧設定JSON（GroupKeyOrder なし）の読み込み時に既定順が復元され、変更した表示順が保存・再読み込みで永続化されることを確認します。
+	/// </summary>
+	[Fact]
+	public void LoadAndSave_GroupKeyOrder_PreservesDefaultAndPersistsCustomOrder() {
+		var legacyJson = """
+			{
+			  "Version": 1,
+			  "SearchDefinitions": {}
+			}
+			""";
+		File.WriteAllText(this._testConfigFilePath, legacyJson);
+
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using var store = new TestableConfigStore(serviceProvider, pathProvider);
+		store.Config.SearchDefinitions.GroupKeyOrder.ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder);
+
+		// カスタム順へ変更して保存
+		var folderIndex = store.Config.SearchDefinitions.GroupKeyOrder.IndexOf(GroupKey.Folder);
+		store.Config.SearchDefinitions.MoveGroupKey(folderIndex, 0);
+		var expectedOrder = store.Config.SearchDefinitions.GroupKeyOrder.ToArray();
+		store.Save();
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		reloadedStore.Config.SearchDefinitions.GroupKeyOrder.ShouldBe(expectedOrder);
+	}
+
+	/// <summary>
+	/// 重複・未定義値・欠損キーを含む GroupKeyOrder を読み込んだ際に、既存順序を保ちつつ正規化されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenGroupKeyOrderHasDuplicatesUnknownsAndMissingKeys_NormalizesOrder() {
+		var partialJson = """
+			{
+			  "Version": 1,
+			  "SearchDefinitions": {
+			    "GroupKeyOrder": [ 9, 4, 9, 999, 6 ]
+			  }
+			}
+			""";
+		File.WriteAllText(this._testConfigFilePath, partialJson);
+
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using var store = new TestableConfigStore(serviceProvider, pathProvider);
+		var order = store.Config.SearchDefinitions.GroupKeyOrder;
+
+		order.Count.ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder.Count);
+		order[0].ShouldBe(GroupKey.Extension);
+		order[1].ShouldBe(GroupKey.Folder);
+		order[2].ShouldBe(GroupKey.Rate);
+		order.Distinct().Count().ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder.Count);
+		foreach (var key in SearchDefinitionsConfigModel.DefaultGroupKeyOrder) {
+			order.ShouldContain(key);
+		}
 	}
 
 	/// <summary>

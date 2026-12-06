@@ -86,6 +86,36 @@ public class FilterManagerTests {
 	}
 
 	/// <summary>
+	/// <see cref="FilterManager.MoveCondition"/> がマネージャーと設定定義の両方の並び順を同期して変更することを確認します。
+	/// </summary>
+	[Fact]
+	public void MoveCondition_ReordersBothManagerAndSearchDefinitions() {
+		// Arrange
+		var filterManager = new FilterManager(this._mockConfigStore.Object, this._searchDefinitions);
+		filterManager.AddCondition();
+		filterManager.AddCondition();
+		filterManager.AddCondition();
+		var first = filterManager.FilteringConditions[0];
+		var second = filterManager.FilteringConditions[1];
+		var third = filterManager.FilteringConditions[2];
+
+		// Act
+		filterManager.MoveCondition(2, 0);
+
+		// Assert
+		Assert.Equal([third, first, second], filterManager.FilteringConditions);
+		Assert.Equal(
+			[third.FilterObject, first.FilterObject, second.FilterObject],
+			this._searchDefinitions.FilteringConditions);
+
+		// 範囲外・同一インデックスでは変化しない
+		filterManager.MoveCondition(-1, 0);
+		filterManager.MoveCondition(0, 5);
+		filterManager.MoveCondition(1, 1);
+		Assert.Equal([third, first, second], filterManager.FilteringConditions);
+	}
+
+	/// <summary>
 	/// <see cref="FilterManager.Save"/> メソッドが <see cref="IConfigStore.Save"/> を呼び出すことを確認します。
 	/// </summary>
 	[Fact]

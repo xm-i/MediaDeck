@@ -80,6 +80,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 					var loaded = JsonSerializer.Deserialize<ConfigModelForJson>(json, this.JsonSerializerOptions);
 					if (loaded != null) {
 						this.Config = ConfigModelForJson.CreateModel(loaded, scope.ServiceProvider);
+						this.Config.SearchDefinitions.EnsureNormalizedGroupKeyOrder();
 						this._logger.LogInformation("アプリケーション設定の読み込みに成功しました");
 						return;
 					}

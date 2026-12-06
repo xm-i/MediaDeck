@@ -2,6 +2,7 @@ using System.ComponentModel;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
 
@@ -18,8 +19,11 @@ public class GroupSelector : ModelBase {
 	/// <see cref="GroupSelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tabState">タブ状態モデル。</param>
+	/// <param name="searchDefinitions">検索定義設定モデル。</param>
 	/// <param name="dispatcher">検索条件変更通知ディスパッチャー。</param>
-	public GroupSelector(TabStateModel tabState, ISearchConditionNotificationDispatcher dispatcher) {
+	public GroupSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher) {
+		searchDefinitions.EnsureNormalizedGroupKeyOrder();
+		this.GroupKeyOrder = searchDefinitions.GroupKeyOrder;
 		this.CurrentGroupKey = tabState.SearchState.GroupKey;
 		this.Direction = tabState.SearchState.GroupDirection;
 		this._onGroupConditionChanged.AddTo(this.CompositeDisposable);
@@ -41,6 +45,13 @@ public class GroupSelector : ModelBase {
 				}
 			})
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// グループ化キーの表示順リストを取得します。
+	/// </summary>
+	public ObservableList<GroupKey> GroupKeyOrder {
+		get;
 	}
 
 	/// <summary>

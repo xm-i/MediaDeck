@@ -1798,6 +1798,12 @@
   <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
     <value>Move priority down</value>
   </data>
+  <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
+  </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
     <value>Click Apply or Save to keep your changes.</value>
   </data>
@@ -1833,6 +1839,12 @@
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
     <value>No filter rules yet. Choose a category above to add one.</value>
+  </data>
+  <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
   </data>
   <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
     <value>Tag</value>
@@ -1927,6 +1939,9 @@
   <!-- GroupPane / Grouping -->
   <data name="Group_Header.Text" xml:space="preserve">
     <value>Group By</value>
+  </data>
+  <data name="Group_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Group Settings</value>
   </data>
   <data name="GroupKey_None" xml:space="preserve">
     <value>None</value>
@@ -2089,5 +2104,30 @@
   </data>
   <data name="GroupJump_ExpandButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Expand group list</value>
+  </data>
+  <!-- GroupManager -->
+  <data name="GroupManager_WindowTitle" xml:space="preserve">
+    <value>Group Manager</value>
+  </data>
+  <data name="GroupManager_ListTitle.Text" xml:space="preserve">
+    <value>Group By Display Order</value>
+  </data>
+  <data name="GroupManager_ListHint.Text" xml:space="preserve">
+    <value>Drag items or use the up/down buttons to change the dropdown order.</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reset display order to default</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton_Text.Text" xml:space="preserve">
+    <value>Reset Order</value>
+  </data>
+  <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="GroupManager_FooterHint.Text" xml:space="preserve">
+    <value>Click Apply or Save to keep your changes.</value>
   </data>
 </root>

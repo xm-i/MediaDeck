@@ -19,18 +19,27 @@ public class GroupSelectorViewModel : ViewModelBase {
 	/// <param name="model">グルーピングセレクターモデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	public GroupSelectorViewModel(GroupSelector model, IStringProvider stringProvider) {
-		this.GroupOptions = GroupKeyHelper.AllKeys
-			.Select(key => new GroupOptionViewModel(
+		var optionMap = GroupKeyHelper.AllKeys.ToDictionary(
+			key => key,
+			key => new GroupOptionViewModel(
 				key,
 				GroupKeyHelper.GetKeyDisplayName(key, stringProvider),
-				GroupKeyHelper.GetKeyIconGlyph(key)))
-			.ToArray();
+				GroupKeyHelper.GetKeyIconGlyph(key)));
 
-		var defaultOption = this.GroupOptions.First(x => x.Key == GroupKey.None);
-		var initialOption = this.GroupOptions.FirstOrDefault(x => x.Key == model.CurrentGroupKey.Value) ?? defaultOption;
+		this.GroupOptions = model.GroupKeyOrder
+			.CreateView(key => optionMap.TryGetValue(key, out var option)
+				? option
+				: new GroupOptionViewModel(
+					key,
+					GroupKeyHelper.GetKeyDisplayName(key, stringProvider),
+					GroupKeyHelper.GetKeyIconGlyph(key)))
+			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
+			.AddTo(this.CompositeDisposable);
+
+		var initialOption = this.FindOption(model.CurrentGroupKey.Value);
 
 		this.CurrentOption = model.CurrentGroupKey.ToTwoWayBindableReactiveProperty(
-			key => this.GroupOptions.FirstOrDefault(o => o.Key == key) ?? defaultOption,
+			this.FindOption,
 			option => option?.Key ?? GroupKey.None,
 			initialOption,
 			this.CompositeDisposable);
@@ -53,7 +62,7 @@ public class GroupSelectorViewModel : ViewModelBase {
 	/// <summary>
 	/// 選択可能なグルーピングキーの一覧を取得します。
 	/// </summary>
-	public IReadOnlyList<GroupOptionViewModel> GroupOptions {
+	public INotifyCollectionChangedSynchronizedViewList<GroupOptionViewModel> GroupOptions {
 		get;
 	}
 
@@ -83,5 +92,11 @@ public class GroupSelectorViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<string> DirectionDisplayName {
 		get;
+	}
+
+	private GroupOptionViewModel FindOption(GroupKey key) {
+		return this.GroupOptions.FirstOrDefault(o => o.Key == key)
+			?? this.GroupOptions.FirstOrDefault(o => o.Key == GroupKey.None)
+			?? this.GroupOptions.First();
 	}
 }

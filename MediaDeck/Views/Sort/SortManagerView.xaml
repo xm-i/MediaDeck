@@ -74,34 +74,79 @@
 				</Border>
 
 				<!-- 条件リスト -->
-				<ListView Grid.Row="1"
-					SelectionMode="Single"
-					Padding="6"
-					Background="Transparent"
-					ItemsSource="{x:Bind ViewModel.SortConditions, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.CurrentCondition.Value, Mode=TwoWay}" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem"
-							BasedOn="{StaticResource DefaultListViewItemStyle}" >
-							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-							<Setter Property="Margin" Value="0,2" />
-							<Setter Property="Padding" Value="12,8" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="sortVm:SortConditionEditorViewModel" >
-							<StackPanel Spacing="2" >
-								<TextBlock Text="{x:Bind DisplayName.Value, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled, Mode=OneWay}"
-									FontWeight="SemiBold"
-									TextTrimming="CharacterEllipsis" />
-								<TextBlock Text="{x:Bind SummaryText.Value, Mode=OneWay}"
-									Style="{StaticResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextTrimming="CharacterEllipsis" />
-							</StackPanel>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
+				<Grid Grid.Row="1" >
+					<ListView x:Name="ConditionListView"
+						SelectionMode="Single"
+						Padding="6"
+						Background="Transparent"
+						ItemsSource="{x:Bind ViewModel.SortConditions, Mode=OneWay}"
+						SelectedItem="{x:Bind ViewModel.CurrentCondition.Value, Mode=OneWay}"
+						SelectionChanged="ConditionListView_SelectionChanged" >
+						<ListView.ItemContainerStyle>
+							<Style TargetType="ListViewItem"
+								BasedOn="{StaticResource DefaultListViewItemStyle}" >
+								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+								<Setter Property="Margin" Value="0,2" />
+								<Setter Property="Padding" Value="10,8,6,8" />
+							</Style>
+						</ListView.ItemContainerStyle>
+						<ListView.ItemTemplate>
+							<DataTemplate x:DataType="sortVm:SortConditionEditorViewModel" >
+								<Grid ColumnSpacing="4" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<StackPanel Grid.Column="0"
+										Spacing="2"
+										VerticalAlignment="Center" >
+										<TextBlock Text="{x:Bind DisplayName.Value, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled, Mode=OneWay}"
+											FontWeight="SemiBold"
+											TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{x:Bind SummaryText.Value, Mode=OneWay}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											TextTrimming="CharacterEllipsis" />
+									</StackPanel>
+									<StackPanel Grid.Column="1"
+										Orientation="Horizontal"
+										Spacing="2"
+										VerticalAlignment="Center" >
+										<Button Command="{x:Bind MoveUpCommand}"
+											Padding="5,4"
+											Background="Transparent"
+											BorderThickness="0"
+											x:Uid="SortManager_MoveConditionUp" >
+											<FontIcon Glyph="&#xE70E;"
+												FontSize="11" />
+										</Button>
+										<Button Command="{x:Bind MoveDownCommand}"
+											Padding="5,4"
+											Background="Transparent"
+											BorderThickness="0"
+											x:Uid="SortManager_MoveConditionDown" >
+											<FontIcon Glyph="&#xE70D;"
+												FontSize="11" />
+										</Button>
+									</StackPanel>
+								</Grid>
+							</DataTemplate>
+						</ListView.ItemTemplate>
+					</ListView>
+					<Border x:Name="ReorderInsertIndicator"
+						Height="2"
+						CornerRadius="1"
+						Margin="8,0"
+						VerticalAlignment="Top"
+						HorizontalAlignment="Stretch"
+						Background="{ThemeResource AccentFillColorDefaultBrush}"
+						IsHitTestVisible="False"
+						Visibility="Collapsed" >
+						<Border.RenderTransform>
+							<TranslateTransform x:Name="ReorderInsertIndicatorTransform" />
+						</Border.RenderTransform>
+					</Border>
+				</Grid>
 			</Grid>
 		</Border>
 

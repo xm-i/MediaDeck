@@ -4,6 +4,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Files.Group;
@@ -48,18 +49,7 @@ public static class GroupKeyHelper {
 	/// </summary>
 	public static IReadOnlyList<GroupKey> AllKeys {
 		get;
-	} = [
-		GroupKey.None,
-		GroupKey.CreationTime,
-		GroupKey.ModifiedTime,
-		GroupKey.RegisteredTime,
-		GroupKey.Folder,
-		GroupKey.MediaType,
-		GroupKey.Rate,
-		GroupKey.FileSize,
-		GroupKey.Resolution,
-		GroupKey.Extension,
-	];
+	} = SearchDefinitionsConfigModel.DefaultGroupKeyOrder;
 
 	/// <summary>
 	/// 指定されたグルーピングキーと方向に対応する第 1 優先の <see cref="IOrderedQueryable{T}"/> をクエリへ適用します。

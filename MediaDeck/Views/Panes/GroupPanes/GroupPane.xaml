@@ -18,7 +18,14 @@
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
 			x:Uid="Group_Header"
-			Glyph="&#xF168;" />
+			Glyph="&#xF168;">
+			<Button
+				x:Uid="Group_Settings"
+				Click="OpenGroupSettingsWindowButton_Click" >
+				<FontIcon Glyph="&#xE713;"
+					FontSize="14" />
+			</Button>
+		</controls:PaneHeaderControl>
 
 		<!-- Content -->
 		<Grid Grid.Row="1"

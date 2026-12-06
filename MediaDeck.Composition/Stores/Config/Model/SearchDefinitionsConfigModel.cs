@@ -16,6 +16,24 @@ public class SearchDefinitionsConfigModel {
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
+	/// グルーピングキーの既定表示順を取得します。
+	/// </summary>
+	public static IReadOnlyList<GroupKey> DefaultGroupKeyOrder {
+		get;
+	} = [
+		GroupKey.None,
+		GroupKey.CreationTime,
+		GroupKey.ModifiedTime,
+		GroupKey.RegisteredTime,
+		GroupKey.Folder,
+		GroupKey.MediaType,
+		GroupKey.Rate,
+		GroupKey.FileSize,
+		GroupKey.Resolution,
+		GroupKey.Extension,
+	];
+
+	/// <summary>
 	/// フィルター条件リスト
 	/// </summary>
 	public ObservableList<FilterObject> FilteringConditions {
@@ -28,6 +46,13 @@ public class SearchDefinitionsConfigModel {
 	public ObservableList<SortObject> SortConditions {
 		get;
 	}
+
+	/// <summary>
+	/// グループ化キーの表示順リスト
+	/// </summary>
+	public ObservableList<GroupKey> GroupKeyOrder {
+		get;
+	} = [.. DefaultGroupKeyOrder];
 
 	public SearchDefinitionsConfigModel(IServiceProvider serviceProvider, IStringProvider stringProvider) {
 		this._serviceProvider = serviceProvider;
@@ -90,5 +115,91 @@ public class SearchDefinitionsConfigModel {
 	/// <param name="filterObject">削除対象のフィルター条件オブジェクト。</param>
 	public void RemoveFilteringCondition(FilterObject filterObject) {
 		this.FilteringConditions.Remove(filterObject);
+	}
+
+	/// <summary>
+	/// 指定した位置のフィルター条件を新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveFilteringCondition(int oldIndex, int newIndex) {
+		if (oldIndex == newIndex ||
+			oldIndex < 0 || oldIndex >= this.FilteringConditions.Count ||
+			newIndex < 0 || newIndex >= this.FilteringConditions.Count) {
+			return;
+		}
+		this.FilteringConditions.Move(oldIndex, newIndex);
+	}
+
+	/// <summary>
+	/// 指定した位置のソート条件を新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveSortCondition(int oldIndex, int newIndex) {
+		if (oldIndex == newIndex ||
+			oldIndex < 0 || oldIndex >= this.SortConditions.Count ||
+			newIndex < 0 || newIndex >= this.SortConditions.Count) {
+			return;
+		}
+		this.SortConditions.Move(oldIndex, newIndex);
+	}
+
+	/// <summary>
+	/// 指定した位置のグルーピングキーを新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveGroupKey(int oldIndex, int newIndex) {
+		if (oldIndex == newIndex ||
+			oldIndex < 0 || oldIndex >= this.GroupKeyOrder.Count ||
+			newIndex < 0 || newIndex >= this.GroupKeyOrder.Count) {
+			return;
+		}
+		this.GroupKeyOrder.Move(oldIndex, newIndex);
+	}
+
+	/// <summary>
+	/// グルーピングキーの表示順リストから重複・未定義値を除外し、不足しているキーを末尾へ補完します。
+	/// </summary>
+	public void EnsureNormalizedGroupKeyOrder() {
+		var normalized = new List<GroupKey>(DefaultGroupKeyOrder.Count);
+		var seen = new HashSet<GroupKey>();
+
+		foreach (var key in this.GroupKeyOrder) {
+			if (System.Enum.IsDefined(key) && seen.Add(key)) {
+				normalized.Add(key);
+			}
+		}
+
+		foreach (var defaultKey in DefaultGroupKeyOrder) {
+			if (seen.Add(defaultKey)) {
+				normalized.Add(defaultKey);
+			}
+		}
+
+		if (this.GroupKeyOrder.SequenceEqual(normalized)) {
+			return;
+		}
+
+		this.GroupKeyOrder.Clear();
+		foreach (var key in normalized) {
+			this.GroupKeyOrder.Add(key);
+		}
+	}
+
+	/// <summary>
+	/// グルーピングキーの表示順を既定の順序へ戻します。
+	/// </summary>
+	public void ResetGroupKeyOrder() {
+		this.EnsureNormalizedGroupKeyOrder();
+
+		for (var targetIndex = 0; targetIndex < DefaultGroupKeyOrder.Count; targetIndex++) {
+			var expectedKey = DefaultGroupKeyOrder[targetIndex];
+			var currentIndex = this.GroupKeyOrder.IndexOf(expectedKey);
+			if (currentIndex >= 0 && currentIndex != targetIndex) {
+				this.GroupKeyOrder.Move(currentIndex, targetIndex);
+			}
+		}
 	}
 }
