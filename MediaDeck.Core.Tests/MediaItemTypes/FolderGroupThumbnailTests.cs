@@ -396,10 +396,18 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 			pickerVm.CandidateThumbnail.Value.ShouldBeNull();
 
 			// SelectedItem 設定で自動再生成が走る
-			var tcs = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
-			using var sub = pickerVm.CandidateThumbnail.Skip(1).Where(x => x is not null).Subscribe(b => tcs.TrySetResult(b));
+			var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var seenBusy = false;
+			using var sub = pickerVm.IsBusy.Skip(1).Subscribe(busy => {
+				if (busy) {
+					seenBusy = true;
+				} else if (seenBusy) {
+					tcs.TrySetResult();
+				}
+			});
 			pickerVm.SelectedItem.Value = items[0];
-			(await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).ShouldNotBeNull();
+			await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			pickerVm.CandidateThumbnail.Value.ShouldNotBeNull();
 
 			await pickerVm.SaveAsync();
 			groupModel.LargeThumbnailSize.ShouldBe(1920);

@@ -1567,6 +1567,9 @@
   <data name="BulkThumbnail_Status_Failed" xml:space="preserve">
     <value>失敗</value>
   </data>
+  <data name="BulkThumbnail_Status_Skipped" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
 
   <!-- Splash Screen -->
   <data name="Splash_Starting" xml:space="preserve">

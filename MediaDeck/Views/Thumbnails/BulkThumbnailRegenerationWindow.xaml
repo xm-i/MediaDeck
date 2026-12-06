@@ -7,6 +7,7 @@
 	xmlns:local="using:MediaDeck.Views.Thumbnails"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:vm="using:MediaDeck.ViewModels.Thumbnails"
+	xmlns:mediaVm="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
 		<DesktopAcrylicBackdrop/>
@@ -39,9 +40,9 @@
 			</Grid.RowDefinitions>
 			<StackPanel Grid.Row="0" Spacing="4" >
 				<TextBlock FontWeight="SemiBold" x:Uid="BulkThumbnailRegeneration_TargetFiles" />
-				<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
+				<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" >
 					<Run x:Uid="BulkThumbnailRegeneration_MediaTypePrefix" />
-					<Run Text="{x:Bind ViewModel.TargetMediaType.Value, Mode=OneWay}" />
+					<Run Text="{x:Bind ViewModel.TargetMediaTypesSummary.Value, Mode=OneWay}" />
 				</TextBlock>
 				<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
 					<Run x:Uid="BulkThumbnailRegeneration_CountPrefix" />
@@ -58,11 +59,17 @@
 								<ColumnDefinition Width="*" />
 								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
-							<TextBlock Grid.Column="0"
-								Text="{x:Bind FilePath}"
-								TextTrimming="CharacterEllipsis"
-								ToolTipService.ToolTip="{x:Bind FilePath}" />
-							<TextBlock Grid.Column="1" Margin="8,0,0,0"
+							<StackPanel Grid.Column="0" Spacing="2" >
+								<TextBlock
+									Text="{x:Bind FilePath}"
+									TextTrimming="CharacterEllipsis"
+									ToolTipService.ToolTip="{x:Bind FilePath}" />
+								<TextBlock
+									Text="{x:Bind MediaType}"
+									FontSize="11"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							</StackPanel>
+							<TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
 								Text="{x:Bind StatusText.Value, Mode=OneWay}" />
 						</Grid>
 					</DataTemplate>
@@ -72,11 +79,27 @@
 
 		<!-- 右ペイン: メディアタイプ毎の設定 -->
 		<Border Grid.Column="1" Grid.Row="0" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" >
-			<ContentControl
-				HorizontalContentAlignment="Stretch"
-				VerticalContentAlignment="Stretch"
-				Content="{x:Bind ViewModel.ConfigViewModel.Value, Mode=OneWay}"
-				ContentTemplateSelector="{StaticResource BulkThumbnailConfigTplSel}" />
+			<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" >
+				<ItemsControl Padding="12"
+					IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
+					ItemsSource="{x:Bind ViewModel.ConfigViewModels}" >
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="mediaVm:IBulkThumbnailConfigViewModel" >
+							<Border Margin="0,0,0,12"
+								Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+								BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+								BorderThickness="1"
+								CornerRadius="6" >
+								<ContentControl
+									HorizontalContentAlignment="Stretch"
+									VerticalContentAlignment="Stretch"
+									Content="{x:Bind}"
+									ContentTemplateSelector="{StaticResource BulkThumbnailConfigTplSel}" />
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</ScrollViewer>
 		</Border>
 
 		<!-- 下部: 進捗バー & 操作ボタン -->

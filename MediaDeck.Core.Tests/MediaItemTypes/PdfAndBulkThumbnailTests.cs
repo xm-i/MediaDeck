@@ -465,10 +465,18 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		entries[0].ShouldBe("cover.jpg");
 
 		// SelectedEntry 変更で自動生成
-		var tcs = new TaskCompletionSource<byte[]?>(TaskCreationOptions.RunContinuationsAsynchronously);
-		using var sub = archivePicker.CandidateThumbnail.Skip(1).Where(x => x is not null).Subscribe(b => tcs.TrySetResult(b));
+		var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var seenBusy = false;
+		using var sub = archivePicker.IsBusy.Skip(1).Subscribe(busy => {
+			if (busy) {
+				seenBusy = true;
+			} else if (seenBusy) {
+				tcs.TrySetResult();
+			}
+		});
 		archivePicker.SelectedEntry.Value = "cover.jpg";
-		(await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5))).ShouldNotBeNull();
+		await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		archivePicker.CandidateThumbnail.Value.ShouldNotBeNull();
 		await archivePicker.SaveAsync();
 		archiveFileModel.LargeThumbnailSize.ShouldBe(1920);
 

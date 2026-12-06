@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
@@ -15,7 +16,9 @@ public enum BulkRegenerationStatus {
 	/// <summary>完了</summary>
 	Completed,
 	/// <summary>失敗</summary>
-	Failed
+	Failed,
+	/// <summary>スキップ</summary>
+	Skipped
 }
 
 /// <summary>
@@ -41,24 +44,48 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 	}
 
+	/// <summary>
+	/// 対象メディアアイテム ViewModel。
+	/// </summary>
 	public IMediaItemViewModel Target {
 		get;
 	}
 
+	/// <summary>
+	/// 対象ファイルのパス。
+	/// </summary>
 	public string FilePath {
 		get {
 			return this.Target.FilePath;
 		}
 	}
 
+	/// <summary>
+	/// 対象アイテムのメディアタイプ。
+	/// </summary>
+	public MediaType MediaType {
+		get {
+			return this.Target.MediaType;
+		}
+	}
+
+	/// <summary>
+	/// 処理状態。
+	/// </summary>
 	public BindableReactiveProperty<BulkRegenerationStatus> Status {
 		get;
 	}
 
+	/// <summary>
+	/// 処理状態の表示テキスト。
+	/// </summary>
 	public BindableReactiveProperty<string> StatusText {
 		get;
 	}
 
+	/// <summary>
+	/// エラー発生時のメッセージ。
+	/// </summary>
 	public BindableReactiveProperty<string?> ErrorMessage {
 		get;
 	}
@@ -69,6 +96,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 			BulkRegenerationStatus.Processing => this._stringProvider.GetString("BulkThumbnail_Status_Processing"),
 			BulkRegenerationStatus.Completed => this._stringProvider.GetString("BulkThumbnail_Status_Completed"),
 			BulkRegenerationStatus.Failed => this._stringProvider.GetString("BulkThumbnail_Status_Failed"),
+			BulkRegenerationStatus.Skipped => this._stringProvider.GetString("BulkThumbnail_Status_Skipped"),
 			_ => this._stringProvider.GetString("BulkThumbnail_Status_Pending")
 		};
 	}

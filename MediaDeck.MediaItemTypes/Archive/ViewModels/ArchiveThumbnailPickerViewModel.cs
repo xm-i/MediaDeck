@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -45,9 +46,9 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 				this.FileName.Value = null;
 			} else {
 				this.FileName.Value = x;
-				await this.RunBusyAsync(this.RecreateThumbnailAsync);
+				await this.RunBusyAsync(() => this.RecreateThumbnailCoreAsync(x, ct));
 			}
-		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		}, AwaitOperation.Switch).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -85,17 +86,31 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		get;
 	}
 
+	/// <inheritdoc />
 	public override async Task RecreateThumbnailAsync() {
 		if (this.targetFileViewModel is null) {
 			return;
 		}
-		if (this.FileName.Value is null) {
+		if (this.FileName.Value is not { } fileName) {
 			this.SetCandidateThumbnails(null);
 			return;
 		}
 
+		await this.RecreateThumbnailCoreAsync(fileName, CancellationToken.None);
+	}
+
+	/// <summary>
+	/// 指定されたアーカイブ内エントリからサムネイル候補を生成します。
+	/// 処理完了時にキャンセルまたは選択変更が発生していた場合は結果を破棄します。
+	/// </summary>
+	/// <param name="fileName">アーカイブ内の画像エントリ名。</param>
+	/// <param name="cancellationToken">キャンセル用トークン。</param>
+	private async Task RecreateThumbnailCoreAsync(string fileName, CancellationToken cancellationToken) {
+		if (this.targetFileViewModel is null || cancellationToken.IsCancellationRequested) {
+			return;
+		}
+
 		var filePath = this.targetFileViewModel.FileModel.FilePath;
-		var fileName = this.FileName.Value;
 		var thumbSize = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
 		uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
@@ -108,11 +123,18 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 					return (ThumbnailGenerationResult?)null;
 				}
 				return this._ArchiveMediaItemOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, fileName);
-			});
+			}, cancellationToken);
+			if (cancellationToken.IsCancellationRequested || !string.Equals(this.FileName.Value, fileName, StringComparison.Ordinal)) {
+				return;
+			}
 			this.SetCandidateThumbnails(result?.Small, result?.Large);
+		} catch (OperationCanceledException) {
+			return;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate archive thumbnail for file {FilePath} at entry {EntryName}", this.targetFileViewModel.FilePath, fileName);
-			this.SetCandidateThumbnails(null);
+			if (!cancellationToken.IsCancellationRequested && string.Equals(this.FileName.Value, fileName, StringComparison.Ordinal)) {
+				this.SetCandidateThumbnails(null);
+			}
 		}
 	}
 

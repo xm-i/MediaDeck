@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -27,11 +28,11 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 
 		this.SelectedItem.SubscribeAwait(async (x, ct) => {
 			if (x != null) {
-				await this.RunBusyAsync(this.RecreateThumbnailAsync);
+				await this.RunBusyAsync(() => this.RecreateThumbnailCoreAsync(x, ct));
 			} else {
 				this.SetCandidateThumbnails(null);
 			}
-		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		}, AwaitOperation.Switch).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -70,18 +71,40 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 		this.HasItems.Value = this.thumbnailPickerModel.Items.Count > 0;
 	}
 
+	/// <inheritdoc />
 	public override async Task RecreateThumbnailAsync() {
-		if (this.SelectedItem.Value == null) {
+		if (this.SelectedItem.Value is not { } selectedItem) {
 			this.SetCandidateThumbnails(null);
 			return;
 		}
 
-		var fileModel = this.SelectedItem.Value.FileModel;
+		await this.RecreateThumbnailCoreAsync(selectedItem, CancellationToken.None);
+	}
+
+	/// <summary>
+	/// 指定された選択アイテムからサムネイル候補を生成します。
+	/// 処理完了時にキャンセルまたは選択変更が発生していた場合は結果を破棄します。
+	/// </summary>
+	/// <param name="selectedItem">選択されたアイテム。</param>
+	/// <param name="cancellationToken">キャンセル用トークン。</param>
+	private async Task RecreateThumbnailCoreAsync(IMediaItemViewModel selectedItem, CancellationToken cancellationToken) {
+		if (cancellationToken.IsCancellationRequested) {
+			return;
+		}
+
+		var fileModel = selectedItem.FileModel;
 		var createLarge = this._config.ThumbnailConfig.CreateLargeThumbnail.Value;
 		var largeMaxSize = (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value;
-		var (smallBytes, largeBytes) = await Task.Run(() => (
-			this.thumbnailPickerModel.GetThumbnailBinary(fileModel),
-			createLarge ? this.thumbnailPickerModel.GetLargeThumbnailBinary(fileModel, largeMaxSize) : null));
-		this.SetCandidateThumbnails(smallBytes, largeBytes);
+		try {
+			var (smallBytes, largeBytes) = await Task.Run(() => (
+				this.thumbnailPickerModel.GetThumbnailBinary(fileModel),
+				createLarge ? this.thumbnailPickerModel.GetLargeThumbnailBinary(fileModel, largeMaxSize) : null), cancellationToken);
+			if (cancellationToken.IsCancellationRequested || !ReferenceEquals(this.SelectedItem.Value, selectedItem)) {
+				return;
+			}
+			this.SetCandidateThumbnails(smallBytes, largeBytes);
+		} catch (OperationCanceledException) {
+			return;
+		}
 	}
 }
