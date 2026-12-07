@@ -8,21 +8,96 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<StackPanel Padding="12" Spacing="12" >
-		<TextBlock x:Uid="VideoBulkThumbnailConfig_Title" FontWeight="SemiBold" />
-		<TextBlock x:Uid="VideoBulkThumbnailConfig_Description" TextWrapping="Wrap" />
-		<ComboBox x:Uid="VideoBulkThumbnailConfig_Mode"
-			SelectedIndex="{x:Bind ModeIndex, Mode=TwoWay}" >
-			<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModeSeconds" />
-			<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModePercentage" />
-		</ComboBox>
-		<NumberBox x:Uid="VideoBulkThumbnailConfig_Seconds"
-			Minimum="0" SpinButtonPlacementMode="Inline"
-			Visibility="{x:Bind SecondsVisibility, Mode=OneWay}"
-			Value="{x:Bind ViewModel.Seconds.Value, Mode=TwoWay}" />
-		<NumberBox x:Uid="VideoBulkThumbnailConfig_Percentage"
-			Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"
-			Visibility="{x:Bind PercentageVisibility, Mode=OneWay}"
-			Value="{x:Bind ViewModel.Percentage.Value, Mode=TwoWay}" />
+	<StackPanel Padding="16,12,16,14" Spacing="12" >
+		<TextBlock
+			x:Uid="VideoBulkThumbnailConfig_Description"
+			Style="{StaticResource CaptionTextBlockStyle}"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+			TextWrapping="Wrap" />
+
+		<Grid ColumnSpacing="16" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock
+				Grid.Column="0"
+				x:Uid="VideoBulkThumbnailConfig_ModeLabel"
+				Style="{StaticResource BodyTextBlockStyle}"
+				VerticalAlignment="Center" />
+			<ComboBox
+				Grid.Column="1"
+				Width="220"
+				SelectedIndex="{x:Bind ModeIndex, Mode=TwoWay}" >
+				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModeSeconds" />
+				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModePercentage" />
+			</ComboBox>
+		</Grid>
+
+		<Grid
+			ColumnSpacing="16"
+			Visibility="{x:Bind SecondsVisibility, Mode=OneWay}" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock
+				Grid.Column="0"
+				x:Uid="VideoBulkThumbnailConfig_SecondsLabel"
+				Style="{StaticResource BodyTextBlockStyle}"
+				VerticalAlignment="Center" />
+			<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
+				<NumberBox
+					Width="160"
+					Minimum="0"
+					SmallChange="1"
+					LargeChange="10"
+					SpinButtonPlacementMode="Compact"
+					Value="{x:Bind ViewModel.Seconds.Value, Mode=TwoWay}"
+					ValueChanged="NumericBox_ValueChanged" />
+				<TextBlock
+					x:Uid="VideoBulkThumbnailConfig_SecondsUnit"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+			</StackPanel>
+		</Grid>
+
+		<Grid
+			ColumnSpacing="16"
+			Visibility="{x:Bind PercentageVisibility, Mode=OneWay}" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock
+				Grid.Column="0"
+				x:Uid="VideoBulkThumbnailConfig_PercentageLabel"
+				Style="{StaticResource BodyTextBlockStyle}"
+				VerticalAlignment="Center" />
+			<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" >
+				<Slider
+					Width="140"
+					Minimum="0"
+					Maximum="100"
+					StepFrequency="1"
+					VerticalAlignment="Center"
+					Value="{x:Bind ViewModel.Percentage.Value, Mode=TwoWay}" />
+				<NumberBox
+					Width="130"
+					Minimum="0"
+					Maximum="100"
+					SmallChange="5"
+					LargeChange="10"
+					SpinButtonPlacementMode="Compact"
+					Value="{x:Bind ViewModel.Percentage.Value, Mode=TwoWay}"
+					ValueChanged="NumericBox_ValueChanged" />
+				<TextBlock
+					Text="%"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+			</StackPanel>
+		</Grid>
 	</StackPanel>
 </local:VideoBulkThumbnailConfigViewUserControl>

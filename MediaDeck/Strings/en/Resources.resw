@@ -1403,8 +1403,47 @@
   <data name="ThumbnailPicker_WindowTitle" xml:space="preserve">
     <value>Thumbnail Picker</value>
   </data>
+  <data name="BulkThumbnailRegeneration_HeaderTitle.Text" xml:space="preserve">
+    <value>Bulk Thumbnail Regeneration</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
+    <value>Review settings for each media type and regenerate thumbnails in bulk</value>
+  </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>Target Files</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
+    <value>Settings by Media Type</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
+    <value>Settings cannot be changed while running</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
+    <value>Ready to run</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
+    <value>Regenerating thumbnails...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
+    <value>Regeneration completed</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
+    <value>Completed with some errors</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
+    <value>Regeneration canceled</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Succeeded</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Skipped</value>
   </data>
   <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
     <value>Media type: </value>
@@ -1413,7 +1452,7 @@
     <value>Count: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
-    <value>Execute</value>
+    <value>Regenerate</value>
   </data>
   <data name="BulkThumbnailRegeneration_Cancel.Text" xml:space="preserve">
     <value>Cancel</value>

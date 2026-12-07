@@ -28,14 +28,14 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 			.CombineLatest(this.IsBusy, (candidate, isBusy) => candidate is { Length: > 0 } && !isBusy)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
-		this.RecreateThumbnailCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.RecreateThumbnailAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.RecreateThumbnailCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.RecreateThumbnailAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 		if (filePickerService is not null) {
 			this.PickThumbnailFromFileCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
-			this.PickThumbnailFromFileCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.PickThumbnailFromFileAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+			this.PickThumbnailFromFileCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.PickThumbnailFromFileAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 		} else {
 			this.PickThumbnailFromFileCommand = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable).ToReactiveCommand().AddTo(this.CompositeDisposable);
 		}
-		this.SaveCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.SaveAsync), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.SaveCommand.SubscribeAwait(async (_, ct) => await this.RunBusyAsync(this.SaveAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 		this.thumbnailPickerModel = thumbnailPickerModel;
 	}
 

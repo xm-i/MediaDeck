@@ -107,6 +107,12 @@
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>エントリ番号 (1 始まり)</value>
   </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>エントリ番号</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>アーカイブ内画像の 1 始まり番号</value>
+  </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
     <value>フォルダグループ (FolderGroup)</value>
@@ -116,6 +122,15 @@
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
     <value>アイテム番号 (1 始まり)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>アイテム番号</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>フォルダ内アイテムの 1 始まり番号</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>フォルダグループは他のメディアアイテムの更新後に自動で最後に処理されます。</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -134,9 +149,15 @@
   <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
     <value>ページ番号 (1 始まり)</value>
   </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>ページ番号</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>1 始まりで指定します</value>
+  </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
-    <value>未対応のメディアタイプです。</value>
+    <value>未対応のメディアタイプのため、一括再生成時は自動的にスキップされます。</value>
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -148,6 +169,9 @@
   <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
     <value>抽出方法</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>抽出方法</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
     <value>開始からの秒数指定</value>
   </data>
@@ -157,8 +181,17 @@
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>位置 (秒)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>秒</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
     <value>位置 (%)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
   </data>
 
   <!-- サムネイルピッカー共通・個別UI -->

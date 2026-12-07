@@ -33,6 +33,9 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 	public VideoBulkThumbnailConfigViewModel(VideoMediaItemOperator videoOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
 		: base(MediaType.Video, thumbnailPickerModel, config) {
 		this._videoOperator = videoOperator;
+		this.Mode.AddTo(this.CompositeDisposable);
+		this.Seconds.AddTo(this.CompositeDisposable);
+		this.Percentage.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -66,10 +69,12 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 
 	private async Task<TimeSpan> ResolveTimeAsync(string filePath) {
 		if (this.Mode.Value == VideoBulkThumbnailMode.Seconds) {
-			return TimeSpan.FromSeconds(Math.Max(0, this.Seconds.Value));
+			var seconds = double.IsFinite(this.Seconds.Value) ? Math.Max(0, this.Seconds.Value) : 0;
+			return TimeSpan.FromSeconds(seconds);
 		}
 		var metadata = await FFProbe.AnalyseAsync(filePath).ConfigureAwait(false);
-		var pct = Math.Clamp(this.Percentage.Value, 0, 100) / 100.0;
+		var pctValue = double.IsFinite(this.Percentage.Value) ? Math.Clamp(this.Percentage.Value, 0, 100) : 0;
+		var pct = pctValue / 100.0;
 		return TimeSpan.FromSeconds(metadata.Duration.TotalSeconds * pct);
 	}
 }

@@ -7,9 +7,31 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<StackPanel Padding="12" Spacing="8" >
-		<TextBlock x:Uid="ImageBulkThumbnailConfig_Title" FontWeight="SemiBold" />
-		<TextBlock x:Uid="ImageBulkThumbnailConfig_Description"
-			TextWrapping="Wrap" />
-	</StackPanel>
+	<Grid Padding="16,12,16,14" >
+		<Border
+			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+			CornerRadius="6"
+			Padding="12,10" >
+			<Grid ColumnSpacing="10" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<FontIcon
+					Grid.Column="0"
+					Glyph="&#xE946;"
+					FontSize="15"
+					Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+					VerticalAlignment="Top"
+					Margin="0,2,0,0" />
+				<TextBlock
+					Grid.Column="1"
+					x:Uid="ImageBulkThumbnailConfig_Description"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap"
+					VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+	</Grid>
 </local:ImageBulkThumbnailConfigViewUserControl>

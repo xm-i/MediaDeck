@@ -35,6 +35,10 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	public BulkThumbnailItemViewModel(IMediaItemViewModel target, IStringProvider stringProvider) {
 		this.Target = target;
 		this._stringProvider = stringProvider;
+		this.DisplayName = BulkThumbnailMediaTypeHelper.ExtractDisplayName(target.FilePath);
+		this.DirectoryPath = BulkThumbnailMediaTypeHelper.ExtractDirectoryPath(target.FilePath);
+		this.MediaIconGlyph = BulkThumbnailMediaTypeHelper.GetIconGlyph(target.MediaType);
+		this.MediaTypeDisplayName = BulkThumbnailMediaTypeHelper.GetDisplayName(target.MediaType, stringProvider);
 		this.Status = new BindableReactiveProperty<BulkRegenerationStatus>(BulkRegenerationStatus.Pending).AddTo(this.CompositeDisposable);
 		this.StatusText = new BindableReactiveProperty<string>(this.GetStatusDisplayText(BulkRegenerationStatus.Pending)).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
@@ -61,12 +65,40 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 表示用のファイル名またはフォルダ名。
+	/// </summary>
+	public string DisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// 親ディレクトリのパス。
+	/// </summary>
+	public string DirectoryPath {
+		get;
+	}
+
+	/// <summary>
 	/// 対象アイテムのメディアタイプ。
 	/// </summary>
 	public MediaType MediaType {
 		get {
 			return this.Target.MediaType;
 		}
+	}
+
+	/// <summary>
+	/// メディアタイプに対応するアイコングリフ。
+	/// </summary>
+	public string MediaIconGlyph {
+		get;
+	}
+
+	/// <summary>
+	/// ローカライズ済みのメディアタイプ表示名。
+	/// </summary>
+	public string MediaTypeDisplayName {
+		get;
 	}
 
 	/// <summary>

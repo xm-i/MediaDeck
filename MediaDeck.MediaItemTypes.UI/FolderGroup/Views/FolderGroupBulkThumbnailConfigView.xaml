@@ -7,12 +7,62 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<StackPanel Padding="12" Spacing="12" >
-		<TextBlock x:Uid="FolderGroupBulkThumbnailConfig_Title" FontWeight="SemiBold" />
-		<TextBlock x:Uid="FolderGroupBulkThumbnailConfig_Description"
+	<StackPanel Padding="16,12,16,14" Spacing="12" >
+		<TextBlock
+			x:Uid="FolderGroupBulkThumbnailConfig_Description"
+			Style="{StaticResource CaptionTextBlockStyle}"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 			TextWrapping="Wrap" />
-		<NumberBox x:Uid="FolderGroupBulkThumbnailConfig_ItemIndex"
-			Minimum="1" SpinButtonPlacementMode="Inline"
-			Value="{x:Bind ViewModel.ItemIndex.Value, Mode=TwoWay}" />
+
+		<Grid ColumnSpacing="16" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
+				<TextBlock
+					x:Uid="FolderGroupBulkThumbnailConfig_ItemIndexLabel"
+					Style="{StaticResource BodyTextBlockStyle}" />
+				<TextBlock
+					x:Uid="FolderGroupBulkThumbnailConfig_ItemIndexHint"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap" />
+			</StackPanel>
+			<NumberBox
+				Grid.Column="1"
+				Width="160"
+				Minimum="1"
+				SmallChange="1"
+				SpinButtonPlacementMode="Compact"
+				VerticalAlignment="Center"
+				Value="{x:Bind ViewModel.ItemIndex.Value, Mode=TwoWay}" />
+		</Grid>
+
+		<Border
+			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+			CornerRadius="6"
+			Padding="10,8" >
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<FontIcon
+					Grid.Column="0"
+					Glyph="&#xE946;"
+					FontSize="14"
+					Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+					VerticalAlignment="Top"
+					Margin="0,2,0,0" />
+				<TextBlock
+					Grid.Column="1"
+					x:Uid="FolderGroupBulkThumbnailConfig_OrderHint"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap"
+					VerticalAlignment="Center" />
+			</Grid>
+		</Border>
 	</StackPanel>
 </local:FolderGroupBulkThumbnailConfigViewUserControl>

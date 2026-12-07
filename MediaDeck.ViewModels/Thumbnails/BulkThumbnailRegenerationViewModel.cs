@@ -7,6 +7,22 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 namespace MediaDeck.ViewModels.Thumbnails;
 
 /// <summary>
+/// 一括サムネイル再生成全体の実行状態。
+/// </summary>
+public enum BulkRegenerationRunState {
+	/// <summary>実行準備完了</summary>
+	Ready,
+	/// <summary>実行中</summary>
+	Running,
+	/// <summary>すべて完了</summary>
+	Completed,
+	/// <summary>一部失敗を含めて完了</summary>
+	CompletedWithErrors,
+	/// <summary>キャンセルにより中断</summary>
+	Canceled
+}
+
+/// <summary>
 /// 複数アイテムに対する一括サムネイル再生成ウィンドウの ViewModel。
 /// 選択アイテム群に含まれる各メディアタイプに対応する <see cref="IBulkThumbnailConfigViewModel"/> を生成し、
 /// それぞれの設定に基づいて順次再生成を行う。
@@ -19,6 +35,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 
 	private readonly ObservableList<BulkThumbnailItemViewModel> _items = [];
 	private readonly ObservableList<IBulkThumbnailConfigViewModel> _configViewModels = [];
+	private readonly ObservableList<BulkThumbnailConfigSectionViewModel> _configSections = [];
 	private readonly Dictionary<MediaType, IBulkThumbnailConfigViewModel> _configViewModelMap = [];
 
 	/// <summary>
@@ -32,6 +49,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 
 		this.Items = this._items.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		this.ConfigViewModels = this._configViewModels.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
+		this.ConfigSections = this._configSections.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		this.TargetMediaTypesSummary = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.IsRunning = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsNotRunning = this.IsRunning
@@ -40,11 +58,45 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.CompletedCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.TotalCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this.SucceededCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this.FailedCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this.SkippedCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this.HasSucceededItems = this.SucceededCount
+			.Select(count => count > 0)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.HasFailedItems = this.FailedCount
+			.Select(count => count > 0)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.HasSkippedItems = this.SkippedCount
+			.Select(count => count > 0)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.ProgressMaximum = this.TotalCount
+			.Select(total => Math.Max(1, total))
+			.ToBindableReactiveProperty(1)
+			.AddTo(this.CompositeDisposable);
+		this.ProgressPercentageText = this.CompletedCount
+			.CombineLatest(this.TotalCount, (completed, total) => total > 0 ? $"{(int)Math.Round(completed * 100.0 / total)}%" : "0%")
+			.ToBindableReactiveProperty("0%")
+			.AddTo(this.CompositeDisposable);
+		this.RunState = new BindableReactiveProperty<BulkRegenerationRunState>(BulkRegenerationRunState.Ready).AddTo(this.CompositeDisposable);
+		this.RunStatusText = this.RunState
+			.Select(this.GetRunStatusDisplayText)
+			.ToBindableReactiveProperty(this.GetRunStatusDisplayText(BulkRegenerationRunState.Ready))
+			.AddTo(this.CompositeDisposable);
+		this.CurrentProcessingItem = new BindableReactiveProperty<BulkThumbnailItemViewModel?>().AddTo(this.CompositeDisposable);
+		this.TargetCountText = this.TotalCount
+			.Select(count => this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", count))
+			.ToBindableReactiveProperty(this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", 0))
+			.AddTo(this.CompositeDisposable);
 
 		this.ExecuteCommand = this.IsNotRunning
+			.CombineLatest(this.TotalCount, (notRunning, total) => notRunning && total > 0)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
-		this.ExecuteCommand.SubscribeAwait(async (_, ct) => await this.ExecuteAsync(), AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.ExecuteCommand.SubscribeAwait(async (_, ct) => await this.ExecuteAsync(), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 
 		this.CancelCommand = this.IsRunning.ToReactiveCommand().AddTo(this.CompositeDisposable);
 		this.CancelCommand.Subscribe(_ => this.Cancel()).AddTo(this.CompositeDisposable);
@@ -68,6 +120,13 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// 選択アイテムに含まれるメディアタイプ毎の設定 ViewModel 一覧 (右側ペイン用)。
 	/// </summary>
 	public INotifyCollectionChangedSynchronizedViewList<IBulkThumbnailConfigViewModel> ConfigViewModels {
+		get;
+	}
+
+	/// <summary>
+	/// 選択アイテムに含まれるメディアタイプ毎の設定セクション一覧 (ヘッダーチップおよび設定カード表示用)。
+	/// </summary>
+	public INotifyCollectionChangedSynchronizedViewList<BulkThumbnailConfigSectionViewModel> ConfigSections {
 		get;
 	}
 
@@ -100,6 +159,90 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 再生成に成功した件数。
+	/// </summary>
+	public BindableReactiveProperty<int> SucceededCount {
+		get;
+	}
+
+	/// <summary>
+	/// 再生成に失敗した件数。
+	/// </summary>
+	public BindableReactiveProperty<int> FailedCount {
+		get;
+	}
+
+	/// <summary>
+	/// スキップされた件数。
+	/// </summary>
+	public BindableReactiveProperty<int> SkippedCount {
+		get;
+	}
+
+	/// <summary>
+	/// 成功したアイテムが 1 件以上あるかどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasSucceededItems {
+		get;
+	}
+
+	/// <summary>
+	/// 失敗したアイテムが 1 件以上あるかどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasFailedItems {
+		get;
+	}
+
+	/// <summary>
+	/// スキップされたアイテムが 1 件以上あるかどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasSkippedItems {
+		get;
+	}
+
+	/// <summary>
+	/// プログレスバーの最大値 (0 除算や 0 範囲を回避するため最小 1)。
+	/// </summary>
+	public BindableReactiveProperty<int> ProgressMaximum {
+		get;
+	}
+
+	/// <summary>
+	/// 進捗率の表示文字列 (例: "50%")。
+	/// </summary>
+	public BindableReactiveProperty<string> ProgressPercentageText {
+		get;
+	}
+
+	/// <summary>
+	/// 全体の実行状態。
+	/// </summary>
+	public BindableReactiveProperty<BulkRegenerationRunState> RunState {
+		get;
+	}
+
+	/// <summary>
+	/// 全体の実行状態表示テキスト。
+	/// </summary>
+	public BindableReactiveProperty<string> RunStatusText {
+		get;
+	}
+
+	/// <summary>
+	/// 現在処理中のアイテム。未実行または完了時は <see langword="null"/>。
+	/// </summary>
+	public BindableReactiveProperty<BulkThumbnailItemViewModel?> CurrentProcessingItem {
+		get;
+	}
+
+	/// <summary>
+	/// フォーマット済みの対象総件数文字列。
+	/// </summary>
+	public BindableReactiveProperty<string> TargetCountText {
+		get;
+	}
+
+	/// <summary>
 	/// 一括再生成実行コマンド。
 	/// </summary>
 	public ReactiveCommand ExecuteCommand {
@@ -125,6 +268,11 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.TargetMediaTypesSummary.Value = string.Empty;
 		this.CompletedCount.Value = 0;
 		this.TotalCount.Value = 0;
+		this.SucceededCount.Value = 0;
+		this.FailedCount.Value = 0;
+		this.SkippedCount.Value = 0;
+		this.RunState.Value = BulkRegenerationRunState.Ready;
+		this.CurrentProcessingItem.Value = null;
 		if (selectedItems.Count == 0) {
 			return;
 		}
@@ -141,6 +289,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			var config = this._mediaItemTypeService.CreateBulkThumbnailConfigViewModel(group.Key);
 			this._configViewModelMap[group.Key] = config;
 			this._configViewModels.Add(config);
+			this._configSections.Add(new BulkThumbnailConfigSectionViewModel(group.Key, group.Count(), config, this._stringProvider));
 		}
 	}
 
@@ -149,6 +298,8 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			existing.Dispose();
 		}
 		this._items.Clear();
+
+		this._configSections.Clear();
 
 		foreach (var config in this._configViewModels) {
 			(config as IDisposable)?.Dispose();
@@ -168,6 +319,13 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 
 		this.IsRunning.Value = true;
 		this.CompletedCount.Value = 0;
+		this.SucceededCount.Value = 0;
+		this.FailedCount.Value = 0;
+		this.SkippedCount.Value = 0;
+		this.RunState.Value = BulkRegenerationRunState.Running;
+		this.CurrentProcessingItem.Value = null;
+
+		var wasCanceled = false;
 
 		try {
 			foreach (var item in this._items) {
@@ -183,26 +341,47 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 					token.ThrowIfCancellationRequested();
 					if (item.MediaType == MediaType.Unknown || !this._configViewModelMap.TryGetValue(item.MediaType, out var config)) {
 						item.Status.Value = BulkRegenerationStatus.Skipped;
+						this.SkippedCount.Value++;
 						this.CompletedCount.Value++;
 						continue;
 					}
 
+					this.CurrentProcessingItem.Value = item;
 					item.Status.Value = BulkRegenerationStatus.Processing;
 					await config.ApplyToAsync(item.Target, token);
 					item.Status.Value = BulkRegenerationStatus.Completed;
+					this.SucceededCount.Value++;
 					this.CompletedCount.Value++;
 				} catch (OperationCanceledException) {
 					item.Status.Value = BulkRegenerationStatus.Pending;
+					wasCanceled = true;
 					break;
 				} catch (Exception ex) {
 					item.Status.Value = BulkRegenerationStatus.Failed;
 					item.ErrorMessage.Value = ex.Message;
+					this.FailedCount.Value++;
 					this.CompletedCount.Value++;
 				}
 			}
 		} finally {
+			this.CurrentProcessingItem.Value = null;
 			this.IsRunning.Value = false;
+			this.RunState.Value = wasCanceled
+				? BulkRegenerationRunState.Canceled
+				: (this.FailedCount.Value > 0 ? BulkRegenerationRunState.CompletedWithErrors : BulkRegenerationRunState.Completed);
 		}
+	}
+
+	private string GetRunStatusDisplayText(BulkRegenerationRunState state) {
+		var key = state switch {
+			BulkRegenerationRunState.Ready => "BulkThumbnailRegeneration_RunStatus_Ready",
+			BulkRegenerationRunState.Running => "BulkThumbnailRegeneration_RunStatus_Running",
+			BulkRegenerationRunState.Completed => "BulkThumbnailRegeneration_RunStatus_Completed",
+			BulkRegenerationRunState.CompletedWithErrors => "BulkThumbnailRegeneration_RunStatus_CompletedWithErrors",
+			BulkRegenerationRunState.Canceled => "BulkThumbnailRegeneration_RunStatus_Canceled",
+			_ => "BulkThumbnailRegeneration_RunStatus_Ready"
+		};
+		return this._stringProvider.GetString(key);
 	}
 
 	private void Cancel() {

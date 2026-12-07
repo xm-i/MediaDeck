@@ -285,6 +285,181 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		createdConfigs[2].IsDisposed.ShouldBeTrue();
 	}
 
+	/// <summary>
+	/// <see cref="BulkThumbnailRegenerationViewModel.ConfigSections"/> がメディアタイプ昇順で
+	/// 件数・アイコングリフ・表示名・設定 ViewModel を保持することを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_MultipleMediaTypes_PopulatesConfigSectionsWithExpectedMetadata() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+
+		vm.Initialize([]);
+		vm.TotalCount.Value.ShouldBe(0);
+		vm.ProgressMaximum.Value.ShouldBe(1);
+		vm.ProgressPercentageText.Value.ShouldBe("0%");
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
+		((ICommand)vm.ExecuteCommand).CanExecute(null).ShouldBeFalse();
+		((IList<BulkThumbnailConfigSectionViewModel>)vm.ConfigSections).ShouldBeEmpty();
+
+		vm.Initialize([
+			CreateMediaItem(Path.Combine("media", "doc.pdf"), MediaType.Pdf),
+			CreateMediaItem(Path.Combine("media", "pic1.jpg"), MediaType.Image),
+			CreateMediaItem(Path.Combine("media", "clip.mp4"), MediaType.Video),
+			CreateMediaItem(Path.Combine("media", "pic2.png"), MediaType.Image),
+			CreateMediaItem(Path.Combine("media", "folder") + Path.DirectorySeparatorChar, MediaType.FolderGroup)
+		]);
+
+		vm.TotalCount.Value.ShouldBe(5);
+		vm.ProgressMaximum.Value.ShouldBe(5);
+		((ICommand)vm.ExecuteCommand).CanExecute(null).ShouldBeTrue();
+
+		var sections = (IList<BulkThumbnailConfigSectionViewModel>)vm.ConfigSections;
+		sections.Count.ShouldBe(4);
+		sections.Select(s => s.MediaType).ShouldBe([MediaType.Image, MediaType.Video, MediaType.Pdf, MediaType.FolderGroup]);
+		sections.Select(s => s.ItemCount).ShouldBe([2, 1, 1, 1]);
+		sections.Select(s => s.MediaIconGlyph).ShouldBe(["\uE91B", "\uE714", "\uEA90", "\uE8B7"]);
+		sections.Select(s => s.MediaTypeDisplayName).ShouldBe([
+			"Group_MediaType_Image",
+			"Group_MediaType_Video",
+			"Group_MediaType_Pdf",
+			"Group_MediaType_FolderGroup"
+		]);
+		sections.ShouldAllBe(s => s.Config.MediaType == s.MediaType);
+	}
+
+	/// <summary>
+	/// <see cref="BulkThumbnailItemViewModel"/> がファイルパスおよび末尾区切り付きフォルダパスから
+	/// 表示名・親ディレクトリ・アイコングリフ・メディア種別名を正しく解決することを検証します。
+	/// </summary>
+	[Fact]
+	public void BulkThumbnailItemViewModel_ResolvesDisplayMetadata() {
+		var stringProvider = new StubStringProvider();
+		var fileDir = Path.Combine("photos", "2026");
+		var filePath = Path.Combine(fileDir, "sample.jpg");
+
+		using var fileItem = new BulkThumbnailItemViewModel(
+			CreateMediaItem(filePath, MediaType.Image),
+			stringProvider);
+		fileItem.DisplayName.ShouldBe("sample.jpg");
+		fileItem.DirectoryPath.ShouldBe(fileDir);
+		fileItem.MediaIconGlyph.ShouldBe("\uE91B");
+		fileItem.MediaTypeDisplayName.ShouldBe("Group_MediaType_Image");
+
+		var folderParent = Path.Combine("albums", "2026");
+		var folderPath = Path.Combine(folderParent, "vacation") + Path.DirectorySeparatorChar;
+		using var folderItem = new BulkThumbnailItemViewModel(
+			CreateMediaItem(folderPath, MediaType.FolderGroup),
+			stringProvider);
+		folderItem.DisplayName.ShouldBe("vacation");
+		folderItem.DirectoryPath.ShouldBe(folderParent);
+		folderItem.MediaIconGlyph.ShouldBe("\uE8B7");
+		folderItem.MediaTypeDisplayName.ShouldBe("Group_MediaType_FolderGroup");
+	}
+
+	/// <summary>
+	/// 成功・スキップ・失敗が混在する実行と再実行時に、集計カウンター・進捗率・<see cref="BulkRegenerationRunState"/>・
+	/// <see cref="BulkThumbnailRegenerationViewModel.CurrentProcessingItem"/> が正しく遷移・リセットされることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteCommand_MixedResultsAndRerun_UpdatesAndResetsCountersAndRunState() {
+		var shouldFail = true;
+		BulkThumbnailItemViewModel? observedProcessingItem = null;
+		BulkRegenerationRunState observedStateDuringRun = BulkRegenerationRunState.Ready;
+		bool canExecuteDuringRun = true;
+
+		using var vm = new BulkThumbnailRegenerationViewModel(
+			CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
+				mt,
+				(target, _) => {
+					if (target.FilePath == "bad.jpg" && shouldFail) {
+						throw new InvalidOperationException("decode error");
+					}
+					return Task.CompletedTask;
+				})).Object,
+			new StubStringProvider());
+
+		vm.Initialize([
+			CreateMediaItem("ok.jpg", MediaType.Image),
+			CreateMediaItem("bad.jpg", MediaType.Image),
+			CreateMediaItem("unknown.bin", MediaType.Unknown)
+		]);
+
+		using var processingSub = vm.CurrentProcessingItem.Subscribe(item => {
+			if (item is not null) {
+				observedProcessingItem ??= item;
+				observedStateDuringRun = vm.RunState.Value;
+				canExecuteDuringRun = ((ICommand)vm.ExecuteCommand).CanExecute(null);
+			}
+		});
+
+		await ExecuteAndWaitAsync(vm);
+
+		observedProcessingItem.ShouldNotBeNull();
+		observedStateDuringRun.ShouldBe(BulkRegenerationRunState.Running);
+		canExecuteDuringRun.ShouldBeFalse();
+
+		vm.CurrentProcessingItem.Value.ShouldBeNull();
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.CompletedWithErrors);
+		vm.RunStatusText.Value.ShouldBe("BulkThumbnailRegeneration_RunStatus_CompletedWithErrors");
+		vm.SucceededCount.Value.ShouldBe(1);
+		vm.FailedCount.Value.ShouldBe(1);
+		vm.SkippedCount.Value.ShouldBe(1);
+		vm.HasSucceededItems.Value.ShouldBeTrue();
+		vm.HasFailedItems.Value.ShouldBeTrue();
+		vm.HasSkippedItems.Value.ShouldBeTrue();
+		vm.CompletedCount.Value.ShouldBe(3);
+		vm.ProgressPercentageText.Value.ShouldBe("100%");
+		((ICommand)vm.ExecuteCommand).CanExecute(null).ShouldBeTrue();
+
+		// 失敗原因を解消して再実行すると、エラーとカウンターがリセットされ Completed になること
+		shouldFail = false;
+		await ExecuteAndWaitAsync(vm);
+
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		vm.RunStatusText.Value.ShouldBe("BulkThumbnailRegeneration_RunStatus_Completed");
+		vm.SucceededCount.Value.ShouldBe(2);
+		vm.FailedCount.Value.ShouldBe(0);
+		vm.SkippedCount.Value.ShouldBe(1);
+		vm.HasSucceededItems.Value.ShouldBeTrue();
+		vm.HasFailedItems.Value.ShouldBeFalse();
+		vm.HasSkippedItems.Value.ShouldBeTrue();
+		vm.CompletedCount.Value.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 実行中にキャンセルした際、<see cref="BulkRegenerationRunState.Canceled"/> とキャンセル表示になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CancelCommand_WhileRunning_SetsRunStateToCanceled() {
+		var startedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
+			mt,
+			async (_, ct) => {
+				startedTcs.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			}));
+
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.Initialize([CreateMediaItem("video.mp4", MediaType.Video)]);
+
+		var finishedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var sub = vm.IsRunning.Skip(1).Where(r => !r).Subscribe(_ => finishedTcs.TrySetResult());
+
+		((ICommand)vm.ExecuteCommand).Execute(null);
+		await startedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		((ICommand)vm.CancelCommand).Execute(null);
+		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		vm.CurrentProcessingItem.Value.ShouldBeNull();
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Canceled);
+		vm.RunStatusText.Value.ShouldBe("BulkThumbnailRegeneration_RunStatus_Canceled");
+		vm.SucceededCount.Value.ShouldBe(0);
+		vm.FailedCount.Value.ShouldBe(0);
+		vm.SkippedCount.Value.ShouldBe(0);
+	}
+
 	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);

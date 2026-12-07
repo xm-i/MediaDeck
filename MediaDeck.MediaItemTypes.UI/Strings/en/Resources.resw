@@ -107,6 +107,12 @@
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>Entry number (1-based)</value>
   </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>Entry number</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>1-based index of image entries</value>
+  </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
     <value>Folder Group</value>
@@ -116,6 +122,15 @@
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
     <value>Item number (1-based)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>Item number</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>1-based index of items in folder</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>Folder groups are automatically processed last after other media items are updated.</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -134,9 +149,15 @@
   <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
     <value>Page number (1-based)</value>
   </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>Page number</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>1-based page index</value>
+  </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
-    <value>Unsupported media type.</value>
+    <value>Unsupported media type. These items will be automatically skipped during regeneration.</value>
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -148,6 +169,9 @@
   <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
     <value>Extraction Method</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Extraction method</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
     <value>Specify seconds from start</value>
   </data>
@@ -157,8 +181,17 @@
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>Position (seconds)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>sec</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
     <value>Position (%)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>Position</value>
   </data>
 
   <!-- Thumbnail Picker Common & Type-Specific UI -->

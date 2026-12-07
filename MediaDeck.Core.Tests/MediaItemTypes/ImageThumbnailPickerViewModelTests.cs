@@ -179,12 +179,15 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			sourceBytes = img.ToByteArray();
 		}
 
+		var filesDir = Path.Combine(this._tempDir, "files");
+		var archivePath = Path.Combine(filesDir, "archive.dat");
+
 		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
 			setupDb.MediaItems.Add(new MediaItem {
 				MediaItemId = 20,
 				MediaType = MediaType.Unknown,
-				DirectoryPath = @"C:\files",
-				FilePath = @"C:\files\archive.dat",
+				DirectoryPath = filesDir,
+				FilePath = archivePath,
 				ThumbnailFileName = null,
 				ThumbnailSize = 300,
 				Description = string.Empty,
@@ -196,8 +199,8 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		var fileModel = new TestFileModel {
 			Id = 20,
 			MediaType = MediaType.Unknown,
-			DirectoryPath = @"C:\files",
-			FilePath = @"C:\files\archive.dat",
+			DirectoryPath = filesDir,
+			FilePath = archivePath,
 			ThumbnailSize = 300
 		};
 
@@ -260,12 +263,15 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			sourceBytes2 = img.ToByteArray();
 		}
 
+		var filesDir = Path.Combine(this._tempDir, "files");
+		var itemPath = Path.Combine(filesDir, "item21.dat");
+
 		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
 			setupDb.MediaItems.Add(new MediaItem {
 				MediaItemId = 21,
 				MediaType = MediaType.Unknown,
-				DirectoryPath = @"C:\files",
-				FilePath = @"C:\files\item21.dat",
+				DirectoryPath = filesDir,
+				FilePath = itemPath,
 				ThumbnailFileName = null,
 				ThumbnailSize = 300,
 				Description = string.Empty,
@@ -277,8 +283,8 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		var fileModel = new TestFileModel {
 			Id = 21,
 			MediaType = MediaType.Unknown,
-			DirectoryPath = @"C:\files",
-			FilePath = @"C:\files\item21.dat",
+			DirectoryPath = filesDir,
+			FilePath = itemPath,
 			ThumbnailSize = 300
 		};
 
@@ -298,11 +304,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		((ICommand)vm.SaveCommand).CanExecute(null).ShouldBeFalse();
 		vm.IsSaved.Value.ShouldBeFalse();
 
-		var tcs1 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		using (vm.IsBusy.Skip(1).Where(x => !x).Subscribe(_ => tcs1.TrySetResult())) {
-			vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
-			await tcs1.Task.WaitAsync(TimeSpan.FromSeconds(10));
-		}
+		await PickAndWaitUntilNotBusyAsync(vm);
 
 		vm.CandidateThumbnail.Value.ShouldNotBeNull();
 		((ICommand)vm.SaveCommand).CanExecute(null).ShouldBeTrue();
@@ -313,12 +315,22 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		vm.OriginalThumbnail.Value.ShouldBe(vm.CandidateThumbnail.Value);
 		vm.IsSaved.Value.ShouldBeTrue();
 
-		var tcs2 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		using (vm.IsBusy.Skip(1).Where(x => !x).Subscribe(_ => tcs2.TrySetResult())) {
-			vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
-			await tcs2.Task.WaitAsync(TimeSpan.FromSeconds(10));
-		}
+		await PickAndWaitUntilNotBusyAsync(vm);
 
 		vm.IsSaved.Value.ShouldBeFalse();
+	}
+
+	private static async Task PickAndWaitUntilNotBusyAsync(UnknownThumbnailPickerViewModel vm) {
+		var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var seenBusy = false;
+		using var subscription = vm.IsBusy.Skip(1).Subscribe(busy => {
+			if (busy) {
+				seenBusy = true;
+			} else if (seenBusy) {
+				tcs.TrySetResult();
+			}
+		});
+		vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
+		await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
 	}
 }

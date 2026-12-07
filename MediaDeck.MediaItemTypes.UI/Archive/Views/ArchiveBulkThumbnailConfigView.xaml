@@ -7,12 +7,36 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<StackPanel Padding="12" Spacing="12" >
-		<TextBlock x:Uid="ArchiveBulkThumbnailConfig_Title" FontWeight="SemiBold" />
-		<TextBlock x:Uid="ArchiveBulkThumbnailConfig_Description"
+	<StackPanel Padding="16,12,16,14" Spacing="12" >
+		<TextBlock
+			x:Uid="ArchiveBulkThumbnailConfig_Description"
+			Style="{StaticResource CaptionTextBlockStyle}"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 			TextWrapping="Wrap" />
-		<NumberBox x:Uid="ArchiveBulkThumbnailConfig_EntryIndex"
-			Minimum="1" SpinButtonPlacementMode="Inline"
-			Value="{x:Bind ViewModel.EntryIndex.Value, Mode=TwoWay}" />
+
+		<Grid ColumnSpacing="16" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
+				<TextBlock
+					x:Uid="ArchiveBulkThumbnailConfig_EntryIndexLabel"
+					Style="{StaticResource BodyTextBlockStyle}" />
+				<TextBlock
+					x:Uid="ArchiveBulkThumbnailConfig_EntryIndexHint"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap" />
+			</StackPanel>
+			<NumberBox
+				Grid.Column="1"
+				Width="160"
+				Minimum="1"
+				SmallChange="1"
+				SpinButtonPlacementMode="Compact"
+				VerticalAlignment="Center"
+				Value="{x:Bind ViewModel.EntryIndex.Value, Mode=TwoWay}" />
+		</Grid>
 	</StackPanel>
 </local:ArchiveBulkThumbnailConfigViewUserControl>

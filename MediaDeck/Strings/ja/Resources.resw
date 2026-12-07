@@ -1403,8 +1403,47 @@
   <data name="ThumbnailPicker_WindowTitle" xml:space="preserve">
     <value>サムネイル選択</value>
   </data>
+  <data name="BulkThumbnailRegeneration_HeaderTitle.Text" xml:space="preserve">
+    <value>一括サムネイル再生成</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
+    <value>メディア種別ごとの設定を確認してサムネイルを一括再生成します</value>
+  </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>対象ファイル</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
+    <value>メディア種別ごとの設定</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
+    <value>実行中は設定を変更できません</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
+    <value>実行準備完了</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
+    <value>サムネイルを再生成しています...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
+    <value>すべての再生成が完了しました</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
+    <value>完了しました（一部失敗あり）</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
+    <value>処理を中断しました</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>スキップ</value>
   </data>
   <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
     <value>メディアタイプ: </value>
@@ -1413,7 +1452,7 @@
     <value>件数: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
-    <value>実行</value>
+    <value>一括再生成</value>
   </data>
   <data name="BulkThumbnailRegeneration_Cancel.Text" xml:space="preserve">
     <value>中断</value>

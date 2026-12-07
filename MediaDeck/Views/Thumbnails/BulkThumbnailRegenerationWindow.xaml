@@ -7,7 +7,7 @@
 	xmlns:local="using:MediaDeck.Views.Thumbnails"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:vm="using:MediaDeck.ViewModels.Thumbnails"
-	xmlns:mediaVm="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
 		<DesktopAcrylicBackdrop/>
@@ -16,120 +16,584 @@
 		Loaded="Window_Loaded" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
-		<Grid Grid.Row="1" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="320" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-			<Grid.RowDefinitions>
-				<RowDefinition Height="*" />
-				<RowDefinition Height="Auto" />
-			</Grid.RowDefinitions>
+		<!-- サマリーヘッダーバー -->
+		<Border
+			Grid.Row="1"
+			Padding="20,10,20,12"
+			BorderThickness="0,0,0,1"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+			<Grid ColumnSpacing="16" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
 
-		<!-- 左ペイン: 対象アイテム一覧 -->
-		<Grid Grid.Column="0" Grid.Row="0" Padding="8" >
-			<Grid.RowDefinitions>
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="*" />
-			</Grid.RowDefinitions>
-			<StackPanel Grid.Row="0" Spacing="4" >
-				<TextBlock FontWeight="SemiBold" x:Uid="BulkThumbnailRegeneration_TargetFiles" />
-				<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" >
-					<Run x:Uid="BulkThumbnailRegeneration_MediaTypePrefix" />
-					<Run Text="{x:Bind ViewModel.TargetMediaTypesSummary.Value, Mode=OneWay}" />
-				</TextBlock>
-				<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
-					<Run x:Uid="BulkThumbnailRegeneration_CountPrefix" />
-					<Run Text="{x:Bind ViewModel.TotalCount.Value, Mode=OneWay}" />
-				</TextBlock>
-			</StackPanel>
-			<ListView Grid.Row="1"
-				ItemsSource="{x:Bind ViewModel.Items}"
-				SelectionMode="None" >
-				<ListView.ItemTemplate>
-					<DataTemplate x:DataType="vm:BulkThumbnailItemViewModel" >
-						<Grid Padding="4" >
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" />
-							</Grid.ColumnDefinitions>
-							<StackPanel Grid.Column="0" Spacing="2" >
+				<Grid Grid.Column="0" ColumnSpacing="12" VerticalAlignment="Center" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="*" />
+					</Grid.ColumnDefinitions>
+
+					<Border
+						Grid.Column="0"
+						Width="36"
+						Height="36"
+						CornerRadius="6"
+						Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+						BorderThickness="1" >
+						<FontIcon
+							Glyph="&#xE72C;"
+							FontSize="16"
+							Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center" />
+					</Border>
+
+					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<TextBlock
+								x:Uid="BulkThumbnailRegeneration_HeaderTitle"
+								Style="{StaticResource BodyStrongTextBlockStyle}"
+								VerticalAlignment="Center" />
+							<Border
+								CornerRadius="10"
+								Padding="8,2"
+								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+								VerticalAlignment="Center" >
 								<TextBlock
-									Text="{x:Bind FilePath}"
-									TextTrimming="CharacterEllipsis"
-									ToolTipService.ToolTip="{x:Bind FilePath}" />
-								<TextBlock
-									Text="{x:Bind MediaType}"
-									FontSize="11"
+									Text="{x:Bind ViewModel.TargetCountText.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-							</StackPanel>
-							<TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
-								Text="{x:Bind StatusText.Value, Mode=OneWay}" />
-						</Grid>
-					</DataTemplate>
-				</ListView.ItemTemplate>
-			</ListView>
-		</Grid>
+							</Border>
+						</StackPanel>
+						<TextBlock
+							x:Uid="BulkThumbnailRegeneration_HeaderDescription"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							TextTrimming="CharacterEllipsis" />
+					</StackPanel>
+				</Grid>
 
-		<!-- 右ペイン: メディアタイプ毎の設定 -->
-		<Border Grid.Column="1" Grid.Row="0" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" >
-			<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" >
-				<ItemsControl Padding="12"
-					IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
-					ItemsSource="{x:Bind ViewModel.ConfigViewModels}" >
+				<!-- メディアタイプ内訳チップ -->
+				<ItemsControl
+					Grid.Column="1"
+					VerticalAlignment="Center"
+					MaxWidth="520"
+					ItemsSource="{x:Bind ViewModel.ConfigSections}" >
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<toolkit:WrapPanel HorizontalSpacing="6" VerticalSpacing="6" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
 					<ItemsControl.ItemTemplate>
-						<DataTemplate x:DataType="mediaVm:IBulkThumbnailConfigViewModel" >
-							<Border Margin="0,0,0,12"
+						<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >
+							<Border
+								CornerRadius="12"
+								Padding="10,4"
 								Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 								BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-								BorderThickness="1"
-								CornerRadius="6" >
-								<ContentControl
-									HorizontalContentAlignment="Stretch"
-									VerticalContentAlignment="Stretch"
-									Content="{x:Bind}"
-									ContentTemplateSelector="{StaticResource BulkThumbnailConfigTplSel}" />
+								BorderThickness="1" >
+								<StackPanel Orientation="Horizontal" Spacing="6" >
+									<FontIcon
+										Glyph="{x:Bind MediaIconGlyph}"
+										FontSize="12"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										VerticalAlignment="Center" />
+									<TextBlock
+										Text="{x:Bind MediaTypeDisplayName}"
+										Style="{StaticResource CaptionTextBlockStyle}"
+										VerticalAlignment="Center" />
+									<TextBlock
+										Text="{x:Bind ItemCount}"
+										Style="{StaticResource CaptionTextBlockStyle}"
+										FontWeight="SemiBold"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										VerticalAlignment="Center" />
+								</StackPanel>
 							</Border>
 						</DataTemplate>
 					</ItemsControl.ItemTemplate>
 				</ItemsControl>
-			</ScrollViewer>
+			</Grid>
 		</Border>
 
-		<!-- 下部: 進捗バー & 操作ボタン -->
-		<Grid Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Padding="8" >
+		<!-- メイン 2 ペイン領域 -->
+		<Grid Grid.Row="2" Margin="20,16" >
 			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="380" MinWidth="260" />
 				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" MinWidth="360" />
 			</Grid.ColumnDefinitions>
-			<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-				<ProgressBar
-					Minimum="0"
-					Maximum="{x:Bind ViewModel.TotalCount.Value, Mode=OneWay}"
-					Value="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}"
-					IsIndeterminate="False" />
-				<TextBlock>
-					<Run Text="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}" />
-					<Run Text=" / " />
-					<Run Text="{x:Bind ViewModel.TotalCount.Value, Mode=OneWay}" />
-				</TextBlock>
-			</StackPanel>
-			<Button Grid.Column="1" Margin="8,0,0,0"
-				Command="{x:Bind ViewModel.ExecuteCommand}" >
-				<TextBlock x:Uid="BulkThumbnailRegeneration_Execute" />
-			</Button>
-			<Button Grid.Column="2" Margin="8,0,0,0"
-				Command="{x:Bind ViewModel.CancelCommand}" >
-				<TextBlock x:Uid="BulkThumbnailRegeneration_Cancel" />
-			</Button>
+
+			<!-- 左ペイン: 対象アイテム一覧カード -->
+			<Border
+				Grid.Column="0"
+				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+				BorderThickness="1"
+				CornerRadius="8"
+				Padding="12" >
+				<Grid RowSpacing="8" >
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+
+					<Grid Grid.Row="0" ColumnSpacing="8" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" >
+							<FontIcon Glyph="&#xE8FD;" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							<TextBlock
+								x:Uid="BulkThumbnailRegeneration_TargetFiles"
+								Style="{StaticResource BodyStrongTextBlockStyle}"
+								TextTrimming="CharacterEllipsis" />
+						</StackPanel>
+						<TextBlock
+							Grid.Column="1"
+							Text="{x:Bind ViewModel.TargetCountText.Value, Mode=OneWay}"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							VerticalAlignment="Center" />
+					</Grid>
+
+					<ListView
+						x:Name="TargetItemsListView"
+						Grid.Row="1"
+						ItemsSource="{x:Bind ViewModel.Items}"
+						SelectionMode="None" >
+						<ListView.ItemContainerStyle>
+							<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
+								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+								<Setter Property="Padding" Value="4,2" />
+							</Style>
+						</ListView.ItemContainerStyle>
+						<ListView.ItemTemplate>
+							<DataTemplate x:DataType="vm:BulkThumbnailItemViewModel" >
+								<Grid ColumnSpacing="10" Padding="4,6" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+
+									<Border
+										Grid.Column="0"
+										Width="44"
+										Height="44"
+										CornerRadius="4"
+										Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+										BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+										BorderThickness="1"
+										VerticalAlignment="Center" >
+										<Image
+											Source="{x:Bind Target.ThumbnailFilePath.Value, Mode=OneWay}"
+											Stretch="UniformToFill" />
+									</Border>
+
+									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" >
+										<TextBlock
+											Text="{x:Bind DisplayName}"
+											Style="{StaticResource BodyTextBlockStyle}"
+											TextTrimming="CharacterEllipsis"
+											ToolTipService.ToolTip="{x:Bind FilePath}" />
+										<StackPanel Orientation="Horizontal" Spacing="6" >
+											<FontIcon
+												Glyph="{x:Bind MediaIconGlyph}"
+												FontSize="11"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind MediaTypeDisplayName}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind DirectoryPath}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+												TextTrimming="CharacterEllipsis"
+												VerticalAlignment="Center"
+												ToolTipService.ToolTip="{x:Bind DirectoryPath}"
+												Visibility="{x:Bind local:BulkThumbnailUiHelper.StringNotEmptyToVisibility(DirectoryPath)}" />
+										</StackPanel>
+										<TextBlock
+											Text="{x:Bind ErrorMessage.Value, Mode=OneWay}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+											TextTrimming="CharacterEllipsis"
+											ToolTipService.ToolTip="{x:Bind ErrorMessage.Value, Mode=OneWay}"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.StringNotEmptyToVisibility(ErrorMessage.Value), Mode=OneWay}" />
+									</StackPanel>
+
+									<!-- 状態インジケーター -->
+									<Grid Grid.Column="2" Margin="4,0,0,0" VerticalAlignment="Center" >
+										<StackPanel
+											Orientation="Horizontal"
+											Spacing="4"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.PendingToVisibility(Status.Value), Mode=OneWay}" >
+											<FontIcon
+												Glyph="&#xE823;"
+												FontSize="12"
+												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind StatusText.Value, Mode=OneWay}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
+
+										<StackPanel
+											Orientation="Horizontal"
+											Spacing="6"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.ProcessingToVisibility(Status.Value), Mode=OneWay}" >
+											<ProgressRing
+												Width="14"
+												Height="14"
+												IsActive="{x:Bind local:BulkThumbnailUiHelper.IsProcessing(Status.Value), Mode=OneWay}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind StatusText.Value, Mode=OneWay}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
+
+										<StackPanel
+											Orientation="Horizontal"
+											Spacing="4"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.CompletedToVisibility(Status.Value), Mode=OneWay}" >
+											<FontIcon
+												Glyph="&#xE73E;"
+												FontSize="12"
+												Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind StatusText.Value, Mode=OneWay}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
+
+										<StackPanel
+											Orientation="Horizontal"
+											Spacing="4"
+											ToolTipService.ToolTip="{x:Bind ErrorMessage.Value, Mode=OneWay}"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.FailedToVisibility(Status.Value), Mode=OneWay}" >
+											<FontIcon
+												Glyph="&#xEA39;"
+												FontSize="12"
+												Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind StatusText.Value, Mode=OneWay}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
+
+										<StackPanel
+											Orientation="Horizontal"
+											Spacing="4"
+											Visibility="{x:Bind local:BulkThumbnailUiHelper.SkippedToVisibility(Status.Value), Mode=OneWay}" >
+											<FontIcon
+												Glyph="&#xE893;"
+												FontSize="12"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												VerticalAlignment="Center" />
+											<TextBlock
+												Text="{x:Bind StatusText.Value, Mode=OneWay}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
+									</Grid>
+								</Grid>
+							</DataTemplate>
+						</ListView.ItemTemplate>
+					</ListView>
+				</Grid>
+			</Border>
+
+			<!-- 区切り -->
+			<toolkit:GridSplitter
+				Grid.Column="1"
+				Width="12"
+				HorizontalAlignment="Center"
+				Background="Transparent"
+				ResizeBehavior="BasedOnAlignment" />
+
+			<!-- 右ペイン: メディアタイプ毎の設定パネル -->
+			<Grid Grid.Column="2" RowSpacing="10" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+
+				<Grid Grid.Row="0" ColumnSpacing="12" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" >
+						<FontIcon Glyph="&#xE713;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<TextBlock
+							x:Uid="BulkThumbnailRegeneration_SettingsHeader"
+							Style="{StaticResource BodyStrongTextBlockStyle}" />
+					</StackPanel>
+					<StackPanel
+						Grid.Column="1"
+						Orientation="Horizontal"
+						Spacing="6"
+						VerticalAlignment="Center"
+						Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.IsRunning.Value), Mode=OneWay}" >
+						<FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<TextBlock
+							x:Uid="BulkThumbnailRegeneration_SettingsLockedHint"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</StackPanel>
+				</Grid>
+
+				<ScrollViewer
+					Grid.Row="1"
+					VerticalScrollBarVisibility="Auto"
+					HorizontalScrollBarVisibility="Disabled" >
+					<ItemsControl
+						IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
+						ItemsSource="{x:Bind ViewModel.ConfigSections}" >
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >
+								<Border
+									Margin="0,0,0,12"
+									Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+									BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+									BorderThickness="1"
+									CornerRadius="8" >
+									<Grid>
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+
+										<Border
+											Grid.Row="0"
+											Padding="16,12"
+											BorderThickness="0,0,0,1"
+											BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+											<Grid ColumnSpacing="12" >
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="*" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+
+												<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" >
+													<Border
+														Width="32"
+														Height="32"
+														CornerRadius="6"
+														Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+														<FontIcon
+															Glyph="{x:Bind MediaIconGlyph}"
+															FontSize="15"
+															Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+															HorizontalAlignment="Center"
+															VerticalAlignment="Center" />
+													</Border>
+													<TextBlock
+														Text="{x:Bind MediaTypeDisplayName}"
+														Style="{StaticResource BodyStrongTextBlockStyle}"
+														VerticalAlignment="Center" />
+												</StackPanel>
+
+												<Border
+													Grid.Column="1"
+													CornerRadius="10"
+													Padding="8,2"
+													Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+													VerticalAlignment="Center" >
+													<TextBlock
+														Text="{x:Bind ItemCountText}"
+														Style="{StaticResource CaptionTextBlockStyle}"
+														Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+												</Border>
+											</Grid>
+										</Border>
+
+										<ContentControl
+											Grid.Row="1"
+											HorizontalContentAlignment="Stretch"
+											VerticalContentAlignment="Stretch"
+											Content="{x:Bind Config}"
+											ContentTemplateSelector="{StaticResource BulkThumbnailConfigTplSel}" />
+									</Grid>
+								</Border>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</ScrollViewer>
+			</Grid>
 		</Grid>
-	</Grid>
+
+		<!-- 下部フッター: 進捗バー & 操作ボタン -->
+		<Border
+			Grid.Row="3"
+			Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+			BorderThickness="0,1,0,0"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Padding="20,12" >
+			<Grid ColumnSpacing="20" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<!-- 進捗エリア -->
+				<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="6" >
+					<Grid ColumnSpacing="12" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+
+						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
+							<FontIcon
+								Glyph="&#xE946;"
+								FontSize="14"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateReadyToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
+							<ProgressRing
+								Width="14"
+								Height="14"
+								IsActive="{x:Bind ViewModel.IsRunning.Value, Mode=OneWay}"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateRunningToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
+							<FontIcon
+								Glyph="&#xE73E;"
+								FontSize="14"
+								Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateCompletedToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
+							<FontIcon
+								Glyph="&#xE7BA;"
+								FontSize="14"
+								Foreground="{ThemeResource SystemFillColorCautionBrush}"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateErrorToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
+							<FontIcon
+								Glyph="&#xE711;"
+								FontSize="14"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateCanceledToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
+							<TextBlock
+								Text="{x:Bind ViewModel.RunStatusText.Value, Mode=OneWay}"
+								Style="{StaticResource BodyTextBlockStyle}"
+								VerticalAlignment="Center" />
+						</StackPanel>
+
+						<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" >
+							<StackPanel
+								Orientation="Horizontal"
+								Spacing="4"
+								x:Uid="BulkThumbnailRegeneration_SucceededTooltip"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasSucceededItems.Value), Mode=OneWay}" >
+								<FontIcon
+									Glyph="&#xE73E;"
+									FontSize="12"
+									Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+									VerticalAlignment="Center" />
+								<TextBlock
+									Text="{x:Bind ViewModel.SucceededCount.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+									VerticalAlignment="Center" />
+							</StackPanel>
+
+							<StackPanel
+								Orientation="Horizontal"
+								Spacing="4"
+								x:Uid="BulkThumbnailRegeneration_FailedTooltip"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasFailedItems.Value), Mode=OneWay}" >
+								<FontIcon
+									Glyph="&#xEA39;"
+									FontSize="12"
+									Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+									VerticalAlignment="Center" />
+								<TextBlock
+									Text="{x:Bind ViewModel.FailedCount.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+									VerticalAlignment="Center" />
+							</StackPanel>
+
+							<StackPanel
+								Orientation="Horizontal"
+								Spacing="4"
+								x:Uid="BulkThumbnailRegeneration_SkippedTooltip"
+								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasSkippedItems.Value), Mode=OneWay}" >
+								<FontIcon
+									Glyph="&#xE893;"
+									FontSize="12"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
+								<TextBlock
+									Text="{x:Bind ViewModel.SkippedCount.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
+							</StackPanel>
+
+							<TextBlock
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								VerticalAlignment="Center" >
+								<Run Text="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}" />
+								<Run Text=" / " />
+								<Run Text="{x:Bind ViewModel.TotalCount.Value, Mode=OneWay}" />
+								<Run Text=" (" />
+								<Run Text="{x:Bind ViewModel.ProgressPercentageText.Value, Mode=OneWay}" />
+								<Run Text=")" />
+							</TextBlock>
+						</StackPanel>
+					</Grid>
+
+					<ProgressBar
+						Minimum="0"
+						Maximum="{x:Bind ViewModel.ProgressMaximum.Value, Mode=OneWay}"
+						Value="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}"
+						IsIndeterminate="False" />
+				</StackPanel>
+
+				<!-- 操作ボタン -->
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
+					<Button
+						MinWidth="96"
+						Command="{x:Bind ViewModel.CancelCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="6" >
+							<FontIcon Glyph="&#xE711;" FontSize="13" />
+							<TextBlock x:Uid="BulkThumbnailRegeneration_Cancel" />
+						</StackPanel>
+					</Button>
+					<Button
+						Style="{ThemeResource AccentButtonStyle}"
+						MinWidth="124"
+						Command="{x:Bind ViewModel.ExecuteCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="6" >
+							<FontIcon Glyph="&#xE72C;" FontSize="14" />
+							<TextBlock x:Uid="BulkThumbnailRegeneration_Execute" />
+						</StackPanel>
+					</Button>
+				</StackPanel>
+			</Grid>
+		</Border>
 	</Grid>
 </Window>
