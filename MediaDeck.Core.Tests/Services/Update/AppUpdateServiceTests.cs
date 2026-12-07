@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Services.Update;
 using Microsoft.Extensions.Logging.Abstractions;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Services.Update;
@@ -309,6 +310,233 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// Velopack自動更新環境でパッケージ更新があり、GitHub API補完も成功した場合に両方の情報が統合された更新情報が返されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WithAutoUpdateInstallerAndGitHubMetadata_ReturnsMergedUpdateInfo() {
+		// Arrange
+		var publishedAt = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+		using var handler = CreateJsonResponseHandler("""
+			{
+			  "tag_name": "v1.3.0",
+			  "name": "MediaDeck v1.3.0",
+			  "html_url": "https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0",
+			  "body": "GitHub release notes",
+			  "published_at": "2026-12-01T09:00:00Z",
+			  "draft": false,
+			  "prerelease": false
+			}
+			""");
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = new Version(1, 3, 0, 0),
+				VersionText = "1.3.0",
+				ReleaseNotes = "Velopack notes"
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		service.IsAutoUpdateSupported.ShouldBeTrue();
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.TagName.ShouldBe("v1.3.0");
+		result.UpdateInfo.VersionText.ShouldBe("1.3.0");
+		result.UpdateInfo.CurrentVersionText.ShouldBe("1.1.1");
+		result.UpdateInfo.ReleaseName.ShouldBe("MediaDeck v1.3.0");
+		result.UpdateInfo.ReleaseNotes.ShouldBe("Velopack notes");
+		result.UpdateInfo.HtmlUrl.ShouldBe("https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0");
+		result.UpdateInfo.PublishedAt.ShouldBe(publishedAt);
+	}
+
+	/// <summary>
+	/// Velopack自動更新環境でパッケージ更新がある場合、GitHub APIがエラーを返してもパッケージ情報へフォールバックして成功することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WithAutoUpdateInstallerWhenGitHubApiFails_FallsBackToPackageInfo() {
+		// Arrange
+		using var handler = new StubHttpMessageHandler((_, _) => {
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+		});
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = new Version(1, 4, 0, 0),
+				VersionText = "1.4.0",
+				ReleaseNotes = "Embedded markdown notes"
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.TagName.ShouldBe("v1.4.0");
+		result.UpdateInfo.ReleaseName.ShouldBe("Release v1.4.0");
+		result.UpdateInfo.ReleaseNotes.ShouldBe("Embedded markdown notes");
+		result.UpdateInfo.HtmlUrl.ShouldBe("https://github.com/xm-i/MediaDeck/releases/tag/v1.4.0");
+		result.UpdateInfo.PublishedAt.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// Velopack自動更新環境でパッケージ更新がない場合、GitHub APIを呼び出さずに <see cref="UpdateCheckStatus.UpToDate"/> を返すことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WithAutoUpdateInstallerWhenNoUpdate_DoesNotCallGitHubApiAndReturnsUpToDate() {
+		// Arrange
+		var apiCalled = false;
+		using var handler = new StubHttpMessageHandler((_, _) => {
+			apiCalled = true;
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+		});
+		var installer = new StubUpdatePackageInstaller(isAutoUpdateInstalled: true, checkResult: null);
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		apiCalled.ShouldBeFalse();
+		result.Status.ShouldBe(UpdateCheckStatus.UpToDate);
+		service.AvailableUpdate.CurrentValue.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// <see cref="AppUpdateService.DownloadAndApplyUpdateAsync"/> が進捗と状態を正しく遷移させ、適用と再起動を1回実行することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhenSucceeded_ReportsProgressAndAppliesUpdate() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var states = new List<AppUpdateInstallState>();
+		var progresses = new List<int>();
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			downloadAction: (progress, _) => {
+				progress?.Invoke(0);
+				progress?.Invoke(50);
+				progress?.Invoke(100);
+				return Task.CompletedTask;
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+		using var stateSub = service.InstallState.Subscribe(s => states.Add(s));
+		using var progressSub = service.DownloadProgress.Subscribe(p => progresses.Add(p));
+
+		// Act
+		var result = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
+		installer.ApplyCallCount.ShouldBe(1);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		service.DownloadProgress.CurrentValue.ShouldBe(100);
+		states.ShouldContain(AppUpdateInstallState.Downloading);
+		states.ShouldContain(AppUpdateInstallState.Applying);
+		progresses.ShouldContain(50);
+		progresses.ShouldContain(100);
+	}
+
+	/// <summary>
+	/// ダウンロード中に <see cref="AppUpdateService.CancelInstall"/> を呼ぶと <see cref="UpdateInstallStatus.Canceled"/> を返し、状態と進捗が初期化されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhenCanceledViaCancelInstall_ResetsStateAndReturnsCanceled() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			downloadAction: async (progress, ct) => {
+				progress?.Invoke(35);
+				downloadStarted.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var task = service.DownloadAndApplyUpdateAsync();
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		service.CancelInstall();
+		var result = await task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// Assert
+		result.Status.ShouldBe(UpdateInstallStatus.Canceled);
+		installer.ApplyCallCount.ShouldBe(0);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Idle);
+		service.DownloadProgress.CurrentValue.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// ダウンロード例外発生時に <see cref="UpdateInstallStatus.Failed"/> となり、その後再実行できることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhenDownloadFails_SetsFailedStateAndAllowsRetry() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var shouldFail = true;
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			downloadAction: (progress, _) => {
+				if (shouldFail) {
+					throw new HttpRequestException("Download failed");
+				}
+				progress?.Invoke(100);
+				return Task.CompletedTask;
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act 1: Failure
+		var failedResult = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert 1
+		failedResult.Status.ShouldBe(UpdateInstallStatus.Failed);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Failed);
+		installer.ApplyCallCount.ShouldBe(0);
+
+		// Act 2: Retry succeeds
+		shouldFail = false;
+		var retryResult = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert 2
+		retryResult.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		installer.ApplyCallCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 自動更新非対応環境（インストーラー未導入またはPackaged版）では <see cref="UpdateInstallStatus.NotSupported"/> を返すことを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(true, false)]
+	[InlineData(false, true)]
+	public async Task DownloadAndApplyUpdateAsync_WhenNotSupported_ReturnsNotSupported(bool isUnpackaged, bool isAutoUpdateInstalled) {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var installer = new StubUpdatePackageInstaller(isAutoUpdateInstalled: isAutoUpdateInstalled);
+		var env = new StubAppEnvironmentService(isUnpackaged, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert
+		service.IsAutoUpdateSupported.ShouldBeFalse();
+		result.Status.ShouldBe(UpdateInstallStatus.NotSupported);
+		installer.ApplyCallCount.ShouldBe(0);
+	}
+
+	/// <summary>
 	/// JSON文字列をHTTP 200で返すスタブハンドラーを生成します。
 	/// </summary>
 	/// <param name="json">レスポンスJSON</param>
@@ -363,6 +591,57 @@ public class AppUpdateServiceTests {
 		/// <inheritdoc />
 		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
 			return this._handler(request, cancellationToken);
+		}
+	}
+
+	/// <summary>
+	/// 単体テスト用の <see cref="IUpdatePackageInstaller"/> スタブ
+	/// </summary>
+	private sealed class StubUpdatePackageInstaller : IUpdatePackageInstaller {
+		private readonly UpdatePackageInfo? _checkResult;
+		private readonly Func<Action<int>?, CancellationToken, Task> _downloadAction;
+
+		/// <summary>
+		/// <see cref="StubUpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
+		/// </summary>
+		/// <param name="isAutoUpdateInstalled">自動更新環境として振る舞うかどうか</param>
+		/// <param name="checkResult">確認時に返す更新パッケージ情報</param>
+		/// <param name="downloadAction">ダウンロード時の処理デリゲート</param>
+		public StubUpdatePackageInstaller(
+			bool isAutoUpdateInstalled,
+			UpdatePackageInfo? checkResult = null,
+			Func<Action<int>?, CancellationToken, Task>? downloadAction = null) {
+			this.IsAutoUpdateInstalled = isAutoUpdateInstalled;
+			this._checkResult = checkResult;
+			this._downloadAction = downloadAction ?? ((_, _) => Task.CompletedTask);
+		}
+
+		/// <summary>
+		/// <see cref="ApplyUpdatesAndRestart"/> が呼び出された回数
+		/// </summary>
+		public int ApplyCallCount {
+			get;
+			private set;
+		}
+
+		/// <inheritdoc />
+		public bool IsAutoUpdateInstalled {
+			get;
+		}
+
+		/// <inheritdoc />
+		public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
+			return Task.FromResult(this._checkResult);
+		}
+
+		/// <inheritdoc />
+		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+			return this._downloadAction(progress, cancellationToken);
+		}
+
+		/// <inheritdoc />
+		public void ApplyUpdatesAndRestart() {
+			this.ApplyCallCount++;
 		}
 	}
 }

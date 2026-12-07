@@ -21,28 +21,30 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	public const string FallbackReleasesPageUrl = "https://github.com/xm-i/MediaDeck/releases";
 
 	private readonly IAppEnvironmentService _appEnvironmentService;
+	private readonly IUpdatePackageInstaller _updatePackageInstaller;
 	private readonly ILogger<AppUpdateService> _logger;
 	private readonly HttpClient _httpClient;
 	private readonly string _endpointUrl;
 	private readonly SemaphoreSlim _checkLock;
+	private readonly SemaphoreSlim _installLock;
+	private readonly Lock _ctsSync = new();
 	private readonly ReactiveProperty<AppUpdateInfo?> _availableUpdate;
 	private readonly ReactiveProperty<bool> _isChecking;
+	private readonly ReactiveProperty<AppUpdateInstallState> _installState;
+	private readonly ReactiveProperty<int> _downloadProgress;
+	private CancellationTokenSource? _activeInstallCts;
 
 	/// <summary>
 	/// <see cref="AppUpdateService"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="appEnvironmentService">アプリケーション環境サービス</param>
+	/// <param name="updatePackageInstaller">更新パッケージインストーラー</param>
 	/// <param name="logger">ロガー</param>
-	public AppUpdateService(IAppEnvironmentService appEnvironmentService, ILogger<AppUpdateService> logger) {
-		this._appEnvironmentService = appEnvironmentService;
-		this._logger = logger;
-		this._endpointUrl = DefaultLatestReleaseApiUrl;
-		this._httpClient = CreateHttpClient(appEnvironmentService.CurrentVersion, null).AddTo(this.CompositeDisposable);
-		this._checkLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
-		this._availableUpdate = new ReactiveProperty<AppUpdateInfo?>(null).AddTo(this.CompositeDisposable);
-		this._isChecking = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
-		this.AvailableUpdate = this._availableUpdate.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
-		this.IsChecking = this._isChecking.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+	public AppUpdateService(
+		IAppEnvironmentService appEnvironmentService,
+		IUpdatePackageInstaller updatePackageInstaller,
+		ILogger<AppUpdateService> logger)
+		: this(appEnvironmentService, updatePackageInstaller, logger, DefaultLatestReleaseApiUrl, null) {
 	}
 
 	/// <summary>
@@ -52,20 +54,45 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <param name="logger">ロガー</param>
 	/// <param name="httpMessageHandler">HTTPメッセージハンドラー</param>
 	/// <param name="endpointUrl">最新リリースAPIのURL</param>
+	/// <param name="updatePackageInstaller">差し替え用の更新パッケージインストーラー（省略時は非対応スタブ）</param>
 	internal AppUpdateService(
 		IAppEnvironmentService appEnvironmentService,
 		ILogger<AppUpdateService> logger,
 		HttpMessageHandler httpMessageHandler,
-		string endpointUrl = DefaultLatestReleaseApiUrl) {
+		string endpointUrl = DefaultLatestReleaseApiUrl,
+		IUpdatePackageInstaller? updatePackageInstaller = null)
+		: this(appEnvironmentService, updatePackageInstaller ?? NoOpUpdatePackageInstaller.Instance, logger, endpointUrl, httpMessageHandler) {
+	}
+
+	/// <summary>
+	/// 共通のコンストラクタ初期化を行います。
+	/// </summary>
+	/// <param name="appEnvironmentService">アプリケーション環境サービス</param>
+	/// <param name="updatePackageInstaller">更新パッケージインストーラー</param>
+	/// <param name="logger">ロガー</param>
+	/// <param name="endpointUrl">最新リリースAPIのURL</param>
+	/// <param name="httpMessageHandler">HTTPメッセージハンドラー</param>
+	private AppUpdateService(
+		IAppEnvironmentService appEnvironmentService,
+		IUpdatePackageInstaller updatePackageInstaller,
+		ILogger<AppUpdateService> logger,
+		string endpointUrl,
+		HttpMessageHandler? httpMessageHandler) {
 		this._appEnvironmentService = appEnvironmentService;
+		this._updatePackageInstaller = updatePackageInstaller;
 		this._logger = logger;
 		this._endpointUrl = endpointUrl;
 		this._httpClient = CreateHttpClient(appEnvironmentService.CurrentVersion, httpMessageHandler).AddTo(this.CompositeDisposable);
 		this._checkLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
+		this._installLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
 		this._availableUpdate = new ReactiveProperty<AppUpdateInfo?>(null).AddTo(this.CompositeDisposable);
 		this._isChecking = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this._installState = new ReactiveProperty<AppUpdateInstallState>(AppUpdateInstallState.Idle).AddTo(this.CompositeDisposable);
+		this._downloadProgress = new ReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.AvailableUpdate = this._availableUpdate.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsChecking = this._isChecking.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+		this.InstallState = this._installState.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+		this.DownloadProgress = this._downloadProgress.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -75,6 +102,23 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 	/// <inheritdoc />
 	public ReadOnlyReactiveProperty<bool> IsChecking {
+		get;
+	}
+
+	/// <inheritdoc />
+	public bool IsAutoUpdateSupported {
+		get {
+			return this._appEnvironmentService.IsUnpackaged && this._updatePackageInstaller.IsAutoUpdateInstalled;
+		}
+	}
+
+	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<AppUpdateInstallState> InstallState {
+		get;
+	}
+
+	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<int> DownloadProgress {
 		get;
 	}
 
@@ -99,53 +143,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 			this._isChecking.Value = true;
 
-			using var request = new HttpRequestMessage(HttpMethod.Get, this._endpointUrl);
-			request.Headers.Accept.ParseAdd("application/vnd.github+json");
-
-			using var response = await this._httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
-			if (!response.IsSuccessStatusCode) {
-				this._logger.LogWarning("アップデート確認に失敗しました。StatusCode: {StatusCode}", response.StatusCode);
-				return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			if (this.IsAutoUpdateSupported) {
+				return await this.CheckForUpdatesWithInstallerAsync(cancellationToken).ConfigureAwait(false);
 			}
 
-			var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-			var release = JsonSerializer.Deserialize(json, GitHubReleaseJsonSerializerContext.Default.GitHubReleaseResponse);
-			if ((release == null) || release.Draft || release.Prerelease) {
-				this._logger.LogWarning("有効なリリース情報を取得できませんでした。");
-				return new UpdateCheckResult(UpdateCheckStatus.Failed);
-			}
-
-			if (!TryParseVersion(release.TagName, out var latestVersion) || (latestVersion == null)) {
-				this._logger.LogWarning("リリースのタグ名をバージョンとして解析できませんでした。TagName: {TagName}", release.TagName);
-				return new UpdateCheckResult(UpdateCheckStatus.Failed);
-			}
-
-			var normalizedCurrent = NormalizeVersion(this._appEnvironmentService.CurrentVersion);
-			var normalizedLatest = NormalizeVersion(latestVersion);
-
-			if (normalizedLatest > normalizedCurrent) {
-				var tagName = release.TagName!.Trim();
-				var releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
-				var updateInfo = new AppUpdateInfo {
-					TagName = tagName,
-					VersionText = FormatVersion(normalizedLatest),
-					CurrentVersionText = FormatVersion(normalizedCurrent),
-					ReleaseName = releaseName,
-					ReleaseNotes = release.Body?.Trim() ?? string.Empty,
-					HtmlUrl = ResolveSafeHtmlUrl(release.HtmlUrl),
-					PublishedAt = release.PublishedAt
-				};
-
-				if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
-					this._availableUpdate.Value = updateInfo;
-				}
-				return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
-			}
-
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
-				this._availableUpdate.Value = null;
-			}
-			return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
+			return await this.CheckForUpdatesWithGitHubApiAsync(cancellationToken).ConfigureAwait(false);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			throw;
 		} catch (ObjectDisposedException) {
@@ -165,6 +167,263 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				}
 			}
 		}
+	}
+
+	/// <inheritdoc />
+	public async Task<UpdateInstallResult> DownloadAndApplyUpdateAsync(CancellationToken cancellationToken = default) {
+		if (!this.IsAutoUpdateSupported) {
+			return new UpdateInstallResult(UpdateInstallStatus.NotSupported);
+		}
+
+		if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+			return new UpdateInstallResult(UpdateInstallStatus.Failed);
+		}
+
+		if (!await this._installLock.WaitAsync(0, cancellationToken).ConfigureAwait(false)) {
+			return new UpdateInstallResult(UpdateInstallStatus.Failed);
+		}
+
+		using var installCts = new CancellationTokenSource();
+		lock (this._ctsSync) {
+			this._activeInstallCts = installCts;
+		}
+
+		try {
+			using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, installCts.Token);
+
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._downloadProgress.Value = 0;
+				this._installState.Value = AppUpdateInstallState.Downloading;
+			}
+
+			await this._updatePackageInstaller.DownloadUpdatesAsync(
+				progress => {
+					if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+						this._downloadProgress.Value = Math.Clamp(progress, 0, 100);
+					}
+				},
+				linkedCts.Token).ConfigureAwait(false);
+
+			linkedCts.Token.ThrowIfCancellationRequested();
+
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._downloadProgress.Value = 100;
+				this._installState.Value = AppUpdateInstallState.Applying;
+			}
+
+			this._updatePackageInstaller.ApplyUpdatesAndRestart();
+			return new UpdateInstallResult(UpdateInstallStatus.AppliedAndRestarting);
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._downloadProgress.Value = 0;
+				this._installState.Value = AppUpdateInstallState.Idle;
+			}
+			throw;
+		} catch (OperationCanceledException) {
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._downloadProgress.Value = 0;
+				this._installState.Value = AppUpdateInstallState.Idle;
+			}
+			return new UpdateInstallResult(UpdateInstallStatus.Canceled);
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "アップデートのダウンロードまたは適用に失敗しました。");
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._installState.Value = AppUpdateInstallState.Failed;
+			}
+			return new UpdateInstallResult(UpdateInstallStatus.Failed);
+		} finally {
+			lock (this._ctsSync) {
+				if (ReferenceEquals(this._activeInstallCts, installCts)) {
+					this._activeInstallCts = null;
+				}
+			}
+
+			try {
+				this._installLock.Release();
+			} catch (ObjectDisposedException) {
+				// 破棄済みの場合の解放は無視する
+			}
+		}
+	}
+
+	/// <inheritdoc />
+	public void CancelInstall() {
+		lock (this._ctsSync) {
+			try {
+				this._activeInstallCts?.Cancel();
+			} catch (ObjectDisposedException) {
+				// 既に破棄されている場合は無視する
+			}
+		}
+	}
+
+	/// <summary>
+	/// Velopack 等のパッケージインストーラー経由で更新を確認し、GitHub Releases API からメタデータを補完します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新確認の結果</returns>
+	private async Task<UpdateCheckResult> CheckForUpdatesWithInstallerAsync(CancellationToken cancellationToken) {
+		var packageInfo = await this._updatePackageInstaller.CheckForUpdatesAsync(cancellationToken).ConfigureAwait(false);
+		if (packageInfo == null) {
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._availableUpdate.Value = null;
+			}
+			return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
+		}
+
+		var normalizedCurrent = NormalizeVersion(this._appEnvironmentService.CurrentVersion);
+		var normalizedLatest = NormalizeVersion(packageInfo.Version);
+		if (normalizedLatest <= normalizedCurrent) {
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._availableUpdate.Value = null;
+			}
+			return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
+		}
+
+		var fallbackTagName = $"v{packageInfo.VersionText}";
+		var release = await this.TryFetchMatchingGitHubReleaseAsync(normalizedLatest, cancellationToken).ConfigureAwait(false);
+
+		var tagName = (release != null) && !string.IsNullOrWhiteSpace(release.TagName)
+			? release.TagName.Trim()
+			: fallbackTagName;
+		var releaseName = (release != null) && !string.IsNullOrWhiteSpace(release.Name)
+			? release.Name.Trim()
+			: $"Release {tagName}";
+		var releaseNotes = !string.IsNullOrWhiteSpace(packageInfo.ReleaseNotes)
+			? packageInfo.ReleaseNotes.Trim()
+			: release?.Body?.Trim() ?? string.Empty;
+		var htmlUrl = release != null
+			? ResolveSafeHtmlUrl(release.HtmlUrl)
+			: $"{FallbackReleasesPageUrl}/tag/{tagName}";
+
+		var updateInfo = new AppUpdateInfo {
+			TagName = tagName,
+			VersionText = FormatVersion(normalizedLatest),
+			CurrentVersionText = FormatVersion(normalizedCurrent),
+			ReleaseName = releaseName,
+			ReleaseNotes = releaseNotes,
+			HtmlUrl = htmlUrl,
+			PublishedAt = release?.PublishedAt
+		};
+
+		if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			this._availableUpdate.Value = updateInfo;
+		}
+		return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
+	}
+
+	/// <summary>
+	/// GitHub Releases API のみを使用して更新を確認します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新確認の結果</returns>
+	private async Task<UpdateCheckResult> CheckForUpdatesWithGitHubApiAsync(CancellationToken cancellationToken) {
+		var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
+		if (release == null) {
+			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+		}
+
+		if (!TryParseVersion(release.TagName, out var latestVersion) || (latestVersion == null)) {
+			this._logger.LogWarning("リリースのタグ名をバージョンとして解析できませんでした。TagName: {TagName}", release.TagName);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+		}
+
+		var normalizedCurrent = NormalizeVersion(this._appEnvironmentService.CurrentVersion);
+		var normalizedLatest = NormalizeVersion(latestVersion);
+
+		if (normalizedLatest > normalizedCurrent) {
+			var tagName = release.TagName!.Trim();
+			var releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
+			var updateInfo = new AppUpdateInfo {
+				TagName = tagName,
+				VersionText = FormatVersion(normalizedLatest),
+				CurrentVersionText = FormatVersion(normalizedCurrent),
+				ReleaseName = releaseName,
+				ReleaseNotes = release.Body?.Trim() ?? string.Empty,
+				HtmlUrl = ResolveSafeHtmlUrl(release.HtmlUrl),
+				PublishedAt = release.PublishedAt
+			};
+
+			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				this._availableUpdate.Value = updateInfo;
+			}
+			return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
+		}
+
+		if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			this._availableUpdate.Value = null;
+		}
+		return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
+	}
+
+	/// <summary>
+	/// GitHub Releases API から最新リリース情報を取得します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>有効な最新リリース情報（取得失敗または対象外の場合は <c>null</c>）</returns>
+	private async Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(CancellationToken cancellationToken) {
+		using var request = new HttpRequestMessage(HttpMethod.Get, this._endpointUrl);
+		request.Headers.Accept.ParseAdd("application/vnd.github+json");
+
+		using var response = await this._httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+		if (!response.IsSuccessStatusCode) {
+			this._logger.LogWarning("アップデート確認に失敗しました。StatusCode: {StatusCode}", response.StatusCode);
+			return null;
+		}
+
+		var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+		var release = JsonSerializer.Deserialize(json, GitHubReleaseJsonSerializerContext.Default.GitHubReleaseResponse);
+		if ((release == null) || release.Draft || release.Prerelease) {
+			this._logger.LogWarning("有効なリリース情報を取得できませんでした。");
+			return null;
+		}
+
+		return release;
+	}
+
+	/// <summary>
+	/// 指定バージョンと一致する GitHub リリース情報をベストエフォートで取得します。
+	/// </summary>
+	/// <param name="expectedVersion">期待する正規化済みバージョン</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>一致するリリース情報（取得できない場合は <c>null</c>）</returns>
+	private async Task<GitHubReleaseResponse?> TryFetchMatchingGitHubReleaseAsync(Version expectedVersion, CancellationToken cancellationToken) {
+		try {
+			var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
+			if (release == null) {
+				return null;
+			}
+
+			if (!TryParseVersion(release.TagName, out var ghVersion) || (ghVersion == null)) {
+				return null;
+			}
+
+			return NormalizeVersion(ghVersion) == expectedVersion ? release : null;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
+		} catch (Exception ex) {
+			this._logger.LogDebug(ex, "GitHub Releases からのメタデータ補完に失敗したため、パッケージ情報へフォールバックします。");
+			return null;
+		}
+	}
+
+	/// <inheritdoc />
+	protected override void Dispose(bool disposing) {
+		if (disposing) {
+			lock (this._ctsSync) {
+				if (this._activeInstallCts != null) {
+					try {
+						this._activeInstallCts.Cancel();
+					} catch (ObjectDisposedException) {
+						// 既に破棄されている場合は無視する
+					}
+					this._activeInstallCts.Dispose();
+					this._activeInstallCts = null;
+				}
+			}
+		}
+
+		base.Dispose(disposing);
 	}
 
 	/// <summary>
@@ -252,5 +511,39 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		var versionText = FormatVersion(currentVersion);
 		client.DefaultRequestHeaders.UserAgent.ParseAdd($"MediaDeck/{versionText} (+https://github.com/xm-i/MediaDeck)");
 		return client;
+	}
+
+	/// <summary>
+	/// テストおよび非対応環境用の <see cref="IUpdatePackageInstaller"/> ダミー実装
+	/// </summary>
+	private sealed class NoOpUpdatePackageInstaller : IUpdatePackageInstaller {
+		/// <summary>
+		/// 共有シングルトンインスタンスを取得します。
+		/// </summary>
+		public static NoOpUpdatePackageInstaller Instance {
+			get;
+		} = new();
+
+		/// <inheritdoc />
+		public bool IsAutoUpdateInstalled {
+			get {
+				return false;
+			}
+		}
+
+		/// <inheritdoc />
+		public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
+			return Task.FromResult<UpdatePackageInfo?>(null);
+		}
+
+		/// <inheritdoc />
+		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+			throw new NotSupportedException();
+		}
+
+		/// <inheritdoc />
+		public void ApplyUpdatesAndRestart() {
+			throw new NotSupportedException();
+		}
 	}
 }

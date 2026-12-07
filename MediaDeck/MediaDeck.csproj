@@ -31,6 +31,10 @@
     <DefineConstants>$(DefineConstants);UNPACKAGED</DefineConstants>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(Packaged)' != 'true'">
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="CommunityToolkit.WinUI.Behaviors" />

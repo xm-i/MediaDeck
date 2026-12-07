@@ -1799,6 +1799,24 @@
   <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
     <value>ダウンロードページを開く</value>
   </data>
+  <data name="UpdateNotification_ManualDownloadSubButton.Text" xml:space="preserve">
+    <value>ダウンロードページを開く</value>
+  </data>
+  <data name="UpdateNotification_UpdateAndRestartButton.Text" xml:space="preserve">
+    <value>更新して再起動</value>
+  </data>
+  <data name="UpdateNotification_CancelButton.Content" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="UpdateNotification_Status_DownloadingFormat" xml:space="preserve">
+    <value>アップデートをダウンロードしています... ({0}%)</value>
+  </data>
+  <data name="UpdateNotification_Status_Applying" xml:space="preserve">
+    <value>アップデートを適用して再起動しています...</value>
+  </data>
+  <data name="UpdateNotification_Status_Failed" xml:space="preserve">
+    <value>アップデートの適用に失敗しました。ネットワーク接続をご確認いただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
   </data>

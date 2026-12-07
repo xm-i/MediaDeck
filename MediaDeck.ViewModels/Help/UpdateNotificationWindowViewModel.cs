@@ -13,6 +13,7 @@ namespace MediaDeck.ViewModels.Help;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class UpdateNotificationWindowViewModel : ViewModelBase {
+	private readonly IAppUpdateService _appUpdateService;
 	private readonly IStringProvider _stringProvider;
 	private string _releaseUrl = AppUpdateService.FallbackReleasesPageUrl;
 
@@ -26,7 +27,11 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		IAppUpdateService appUpdateService,
 		IAppEnvironmentService appEnvironmentService,
 		IStringProvider stringProvider) {
+		this._appUpdateService = appUpdateService;
 		this._stringProvider = stringProvider;
+
+		this.CanAutoUpdate = appUpdateService.IsAutoUpdateSupported;
+		this.IsManualDownloadPrimary = !this.CanAutoUpdate;
 
 		var fallbackCurrentVersion = AppUpdateService.FormatVersion(appEnvironmentService.CurrentVersion);
 		this.VersionTransitionText = new BindableReactiveProperty<string>(fallbackCurrentVersion).AddTo(this.CompositeDisposable);
@@ -35,6 +40,17 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		this.PublishedAtText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.HasPublishedAt = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.ReleaseNotes = new BindableReactiveProperty<string>(stringProvider.GetString("UpdateNotification_NoReleaseNotes")).AddTo(this.CompositeDisposable);
+		this.IsInstalling = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsNotInstalling = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
+		this.IsDownloading = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsApplyingUpdate = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.DownloadProgress = new BindableReactiveProperty<double>(0).AddTo(this.CompositeDisposable);
+		this.InstallStatusText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.HasErrorMessage = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasStatusSection = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.ErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+
+		this.ApplyInstallState(appUpdateService.InstallState.CurrentValue, appUpdateService.DownloadProgress.CurrentValue);
 
 		this.OpenReleasePageCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.OpenReleasePageCommand
@@ -44,6 +60,23 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		this.CloseCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.CloseCommand
 			.Subscribe(_ => this.Close())
+			.AddTo(this.CompositeDisposable);
+
+		this.UpdateAndRestartCommand = this.IsNotInstalling
+			.Select(notInstalling => this.CanAutoUpdate && notInstalling)
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.UpdateAndRestartCommand
+			.SubscribeAwait(async (_, ct) => {
+				await this._appUpdateService.DownloadAndApplyUpdateAsync(ct);
+			}, AwaitOperation.Sequential)
+			.AddTo(this.CompositeDisposable);
+
+		this.CancelUpdateCommand = this.IsDownloading
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.CancelUpdateCommand
+			.Subscribe(_ => this._appUpdateService.CancelInstall())
 			.AddTo(this.CompositeDisposable);
 
 		this.ApplyUpdateInfo(appUpdateService.AvailableUpdate.CurrentValue);
@@ -56,6 +89,32 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		updateObservable
 			.Subscribe(this.ApplyUpdateInfo)
 			.AddTo(this.CompositeDisposable);
+
+		var installStatusObservable = Observable.CombineLatest(
+			appUpdateService.InstallState.AsObservable(),
+			appUpdateService.DownloadProgress.AsObservable(),
+			(state, progress) => (state, progress));
+		if (SynchronizationContext.Current != null) {
+			installStatusObservable = installStatusObservable.ObserveOnCurrentSynchronizationContext();
+		}
+
+		installStatusObservable
+			.Subscribe(x => this.ApplyInstallState(x.state, x.progress))
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// アプリ内での自動更新（ダウンロード・適用・再起動）が利用可能かどうかを取得します。
+	/// </summary>
+	public bool CanAutoUpdate {
+		get;
+	}
+
+	/// <summary>
+	/// 手動ダウンロードボタンをプライマリアクションとして表示するかどうかを取得します。
+	/// </summary>
+	public bool IsManualDownloadPrimary {
+		get;
 	}
 
 	/// <summary>
@@ -101,6 +160,69 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 更新ダウンロードまたは適用を実行中かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsInstalling {
+		get;
+	}
+
+	/// <summary>
+	/// 更新ダウンロードまたは適用を実行中ではないかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsNotInstalling {
+		get;
+	}
+
+	/// <summary>
+	/// 更新パッケージをダウンロード中かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsDownloading {
+		get;
+	}
+
+	/// <summary>
+	/// 更新を適用して再起動中かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsApplyingUpdate {
+		get;
+	}
+
+	/// <summary>
+	/// ダウンロード進捗率（0〜100）
+	/// </summary>
+	public BindableReactiveProperty<double> DownloadProgress {
+		get;
+	}
+
+	/// <summary>
+	/// インストール状態の表示テキスト
+	/// </summary>
+	public BindableReactiveProperty<string> InstallStatusText {
+		get;
+	}
+
+	/// <summary>
+	/// エラーメッセージを表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasErrorMessage {
+		get;
+	}
+
+	/// <summary>
+	/// 進捗またはエラー表示セクションを表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasStatusSection {
+		get;
+	}
+
+	/// <summary>
+	/// エラーメッセージ本文
+	/// </summary>
+	public BindableReactiveProperty<string> ErrorMessage {
+		get;
+	}
+
+	/// <summary>
 	/// リリースページをブラウザで開くコマンド
 	/// </summary>
 	public ReactiveCommand OpenReleasePageCommand {
@@ -112,6 +234,71 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	/// </summary>
 	public ReactiveCommand CloseCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 更新をダウンロードして再起動するコマンド
+	/// </summary>
+	public ReactiveCommand UpdateAndRestartCommand {
+		get;
+	}
+
+	/// <summary>
+	/// ダウンロード中の更新をキャンセルするコマンド
+	/// </summary>
+	public ReactiveCommand CancelUpdateCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 更新インストールの進行状態をViewModelのプロパティへ反映します。
+	/// </summary>
+	/// <param name="state">更新インストール状態</param>
+	/// <param name="progress">ダウンロード進捗率（0〜100）</param>
+	private void ApplyInstallState(AppUpdateInstallState state, int progress) {
+		this.DownloadProgress.Value = progress;
+
+		switch (state) {
+			case AppUpdateInstallState.Downloading:
+				this.IsInstalling.Value = true;
+				this.IsNotInstalling.Value = false;
+				this.IsDownloading.Value = true;
+				this.IsApplyingUpdate.Value = false;
+				this.HasErrorMessage.Value = false;
+				this.ErrorMessage.Value = string.Empty;
+				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_DownloadingFormat", progress);
+				break;
+			case AppUpdateInstallState.Applying:
+				this.IsInstalling.Value = true;
+				this.IsNotInstalling.Value = false;
+				this.IsDownloading.Value = false;
+				this.IsApplyingUpdate.Value = true;
+				this.HasErrorMessage.Value = false;
+				this.ErrorMessage.Value = string.Empty;
+				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_Applying");
+				break;
+			case AppUpdateInstallState.Failed:
+				this.IsInstalling.Value = false;
+				this.IsNotInstalling.Value = true;
+				this.IsDownloading.Value = false;
+				this.IsApplyingUpdate.Value = false;
+				this.HasErrorMessage.Value = true;
+				this.ErrorMessage.Value = this._stringProvider.GetString("UpdateNotification_Status_Failed");
+				this.InstallStatusText.Value = string.Empty;
+				break;
+			case AppUpdateInstallState.Idle:
+			default:
+				this.IsInstalling.Value = false;
+				this.IsNotInstalling.Value = true;
+				this.IsDownloading.Value = false;
+				this.IsApplyingUpdate.Value = false;
+				this.HasErrorMessage.Value = false;
+				this.ErrorMessage.Value = string.Empty;
+				this.InstallStatusText.Value = string.Empty;
+				break;
+		}
+
+		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value;
 	}
 
 	/// <summary>

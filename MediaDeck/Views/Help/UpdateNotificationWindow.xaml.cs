@@ -32,7 +32,7 @@ public sealed partial class UpdateNotificationWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(540, 560));
+		this.AppWindow.Resize(new(560, 600));
 
 		this.ViewModel.RequestClose.Subscribe(_ => {
 			this.Close();

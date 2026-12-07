@@ -92,3 +92,93 @@ public enum UpdateCheckStatus {
 /// <param name="Status">確認結果ステータス</param>
 /// <param name="UpdateInfo">利用可能な更新情報（更新がある場合のみ）</param>
 public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null);
+
+/// <summary>
+/// パッケージャー（Velopack等）から取得した利用可能な更新パッケージ情報
+/// </summary>
+public record UpdatePackageInfo {
+	/// <summary>
+	/// 更新先のバージョン
+	/// </summary>
+	public required Version Version {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// 表示用のバージョン文字列（例: 1.2.0）
+	/// </summary>
+	public required string VersionText {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// パッケージに埋め込まれたリリースノート本文
+	/// </summary>
+	public required string ReleaseNotes {
+		get;
+		init;
+	}
+}
+
+/// <summary>
+/// アプリケーション更新インストールの進行状態
+/// </summary>
+public enum AppUpdateInstallState {
+	/// <summary>
+	/// 待機中
+	/// </summary>
+	Idle,
+
+	/// <summary>
+	/// 更新パッケージをダウンロード中
+	/// </summary>
+	Downloading,
+
+	/// <summary>
+	/// 更新を適用して再起動中
+	/// </summary>
+	Applying,
+
+	/// <summary>
+	/// ダウンロードまたは適用に失敗
+	/// </summary>
+	Failed,
+}
+
+/// <summary>
+/// 更新ダウンロードおよび適用の実行結果ステータス
+/// </summary>
+public enum UpdateInstallStatus {
+	/// <summary>
+	/// 適用を開始し再起動処理へ移行
+	/// </summary>
+	AppliedAndRestarting,
+
+	/// <summary>
+	/// ユーザーまたはキャンセルトークンにより中断
+	/// </summary>
+	Canceled,
+
+	/// <summary>
+	/// 適用可能な更新が存在しない
+	/// </summary>
+	NotAvailable,
+
+	/// <summary>
+	/// 現在の実行形態では自動更新非対応
+	/// </summary>
+	NotSupported,
+
+	/// <summary>
+	/// エラーにより失敗
+	/// </summary>
+	Failed,
+}
+
+/// <summary>
+/// 更新ダウンロードおよび適用の実行結果
+/// </summary>
+/// <param name="Status">実行結果ステータス</param>
+public record UpdateInstallResult(UpdateInstallStatus Status);

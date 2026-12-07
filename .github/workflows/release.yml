@@ -52,14 +52,82 @@ jobs:
       - name: Publish
         run: dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }} -o publish/
 
-      - name: ZIP
-        run: Compress-Archive -Path publish/* -DestinationPath MediaDeck-${{ github.ref_name }}-${{ matrix.runtime }}.zip
+      - name: Generate release notes from CHANGELOG
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $lines = Get-Content -Path CHANGELOG.md -Encoding UTF8
+          $collecting = $false
+          $collected = [System.Collections.Generic.List[string]]::new()
+          foreach ($line in $lines) {
+            if (-not $collecting) {
+              if ($line -match "^##\s+$([regex]::Escape($tag))(\s|$)") {
+                $collecting = $true
+              }
+              continue
+            }
+            if ($line -match '^##\s+v') {
+              break
+            }
+            $collected.Add($line)
+          }
+          $note = ($collected -join "`n").Trim()
+          if ([string]::IsNullOrWhiteSpace($note)) {
+            Write-Host "No changelog entry found for $tag, using default note."
+            $note = "Release $tag"
+          }
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'RELEASE_NOTE.md'), $note, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Install Velopack CLI
+        run: dotnet tool install -g vpk --version 1.2.161
+
+      - name: Pack with Velopack (Portable only)
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v', 'V')
+          New-Item -Path Releases -ItemType Directory -Force | Out-Null
+
+          vpk download github `
+            --skip-updates `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --token "${{ secrets.GITHUB_TOKEN }}" `
+            --channel "${{ matrix.runtime }}" `
+            --outputDir Releases
+          if ($LASTEXITCODE -ne 0) {
+            throw "vpk download github failed with exit code $LASTEXITCODE"
+          }
+
+          $oldPackages = @(Get-ChildItem -Path Releases -Filter *.nupkg -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
+
+          vpk pack `
+            --skip-updates `
+            --yes `
+            --packId MediaDeck `
+            --packTitle "MediaDeck" `
+            --packVersion $version `
+            --packDir publish `
+            --mainExe MediaDeck.exe `
+            --icon MediaDeck/Assets/icon.ico `
+            --channel "${{ matrix.runtime }}" `
+            --runtime "${{ matrix.runtime }}" `
+            --releaseNotes RELEASE_NOTE.md `
+            --outputDir Releases `
+            --noInst
+          if ($LASTEXITCODE -ne 0) {
+            throw "vpk pack failed with exit code $LASTEXITCODE"
+          }
+
+          foreach ($oldPkg in $oldPackages) {
+            if (Test-Path $oldPkg) {
+              Remove-Item -Path $oldPkg -Force
+            }
+          }
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MediaDeck-${{ matrix.runtime }}
-          path: MediaDeck-${{ github.ref_name }}-${{ matrix.runtime }}.zip
+          path: Releases/*
 
   release:
     permissions:
@@ -67,33 +135,43 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          dotnet-version: '11.0.x'
+
+      - name: Install Velopack CLI
+        run: dotnet tool install -g vpk --version 1.2.161
 
       - name: Download Artifacts
         uses: actions/download-artifact@v4
         with:
           path: ./artifacts
-          
-      - name: Generate release notes from CHANGELOG
-        id: changelog
-        run: |
-          TAG=${GITHUB_REF_NAME}
-          awk "/## ${TAG}/{flag=1;next}/## v/{flag=0}flag" CHANGELOG.md > RELEASE_NOTE.md
-          if [ ! -s RELEASE_NOTE.md ]; then
-            echo "No changelog entry found for ${TAG}, using default note."
-            echo "Release ${TAG}" > RELEASE_NOTE.md
-          fi
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
-          body_path: RELEASE_NOTE.md
-          draft: false
-          prerelease: false
-          files: ./artifacts/**/*.zip
+      - name: Publish Velopack Release to GitHub
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          "$HOME/.dotnet/tools/vpk" "[win]" upload github \
+            --skip-updates \
+            --yes \
+            --repoUrl "https://github.com/${GITHUB_REPOSITORY}" \
+            --token "${GITHUB_TOKEN}" \
+            --tag "${GITHUB_REF_NAME}" \
+            --releaseName "Release ${GITHUB_REF_NAME}" \
+            --channel win-x64 \
+            --outputDir ./artifacts/MediaDeck-win-x64 \
+            --merge
+
+          "$HOME/.dotnet/tools/vpk" "[win]" upload github \
+            --skip-updates \
+            --yes \
+            --repoUrl "https://github.com/${GITHUB_REPOSITORY}" \
+            --token "${GITHUB_TOKEN}" \
+            --tag "${GITHUB_REF_NAME}" \
+            --releaseName "Release ${GITHUB_REF_NAME}" \
+            --channel win-arm64 \
+            --outputDir ./artifacts/MediaDeck-win-arm64 \
+            --merge \
+            --publish

@@ -12,13 +12,30 @@ namespace MediaDeck;
 /// </summary>
 public static partial class Program {
 	/// <summary>
+	/// 更新適用後の再起動時に引き継ぐため、Velopack 等のフック引数を除外した起動引数を取得します。
+	/// </summary>
+	public static string[] StartupArguments {
+		get;
+		private set;
+	} = [];
+
+	/// <summary>
 	/// WinUI 3 プロセスの実行要件を確認します。
 	/// </summary>
 	[LibraryImport("Microsoft.ui.xaml.dll")]
 	private static partial void XamlCheckProcessRequirements();
 
+	/// <summary>
+	/// アプリケーションのメインエントリーポイントです。
+	/// </summary>
+	/// <param name="args">コマンドライン引数。</param>
 	[STAThread]
 	public static void Main(string[] args) {
+#if UNPACKAGED
+		Velopack.VelopackApp.Build().SetArgs(args).Run();
+#endif
+		StartupArguments = RuntimeArgumentsParser.FilterRestartArguments(args);
+
 		var runtimePathOptions = RuntimeArgumentsParser.Parse(args);
 		if (runtimePathOptions.BaseDirectory != null) {
 			FilePathConstants.OverrideBaseDirectory(runtimePathOptions.BaseDirectory);

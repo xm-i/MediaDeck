@@ -21,9 +21,42 @@ public interface IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 現在の実行環境でアプリ内からの自動更新（ダウンロード・適用・再起動）に対応しているかどうか
+	/// </summary>
+	public bool IsAutoUpdateSupported {
+		get;
+	}
+
+	/// <summary>
+	/// 更新インストールの進行状態
+	/// </summary>
+	public ReadOnlyReactiveProperty<AppUpdateInstallState> InstallState {
+		get;
+	}
+
+	/// <summary>
+	/// 更新パッケージのダウンロード進捗率（0〜100）
+	/// </summary>
+	public ReadOnlyReactiveProperty<int> DownloadProgress {
+		get;
+	}
+
+	/// <summary>
 	/// 最新バージョンの確認を実行します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>更新確認の結果</returns>
 	public Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// 更新パッケージをダウンロードし、適用および再起動を実行します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>ダウンロードおよび適用の実行結果</returns>
+	public Task<UpdateInstallResult> DownloadAndApplyUpdateAsync(CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// 実行中の更新ダウンロードをキャンセルします。
+	/// </summary>
+	public void CancelInstall();
 }

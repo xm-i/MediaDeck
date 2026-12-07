@@ -90,4 +90,39 @@ public sealed class RuntimeArgumentsParserTests {
 			(["--", Path.GetTempPath()]),
 		};
 	}
+
+	/// <summary>
+	/// Velopack や Squirrel のフック引数およびその値トークンが除外され、ユーザー指定引数が順序通り保持されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterRestartArguments_RemovesUpdaterHookArgsAndPreservesUserArgs() {
+		var baseDir = Path.Combine(Path.GetTempPath(), "mediadeck-base");
+		string[] args = [
+			"--veloapp-updated",
+			"1.2.0",
+			"--base",
+			baseDir,
+			"--squirrel-firstrun",
+			"--veloapp-install",
+			"1.0.0",
+			"/custom:value",
+			"--veloapp-obsolete"
+		];
+
+		var filtered = RuntimeArgumentsParser.FilterRestartArguments(args);
+
+		filtered.ShouldBe(["--base", baseDir, "/custom:value"]);
+	}
+
+	/// <summary>
+	/// 空配列やフック引数を含まない引数配列がそのまま返されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterRestartArguments_WithEmptyOrUserOnlyArgs_ReturnsExpectedArgs() {
+		RuntimeArgumentsParser.FilterRestartArguments([]).ShouldBeEmpty();
+
+		var dataDir = Path.Combine(Path.GetTempPath(), "mediadeck-data");
+		string[] userArgs = [$"--base={dataDir}", "/flag:true"];
+		RuntimeArgumentsParser.FilterRestartArguments(userArgs).ShouldBe(userArgs);
+	}
 }

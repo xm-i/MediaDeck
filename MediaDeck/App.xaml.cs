@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using FFMpegCore;
@@ -36,6 +37,7 @@ public partial class App {
 	private readonly ILogger<App> _logger;
 	private DispatcherQueue? _dispatcherQueue;
 	private IMediaEngineService? _mediaEngineService;
+	private int _isShutdownCleanupCompleted;
 
 	/// <summary>
 	/// <see cref="App"/> クラスの新しいインスタンスを初期化し、DI・ロガーおよび未処理例外ハンドラを構築する。
@@ -60,10 +62,8 @@ public partial class App {
 #endif
 		this.InitializeComponent();
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => {
-			this._mediaEngineService?.Shutdown();
-			this._stateStore.Save();
-			this._configStore.Save();
-			this.Vacuum();
+			this.PerformShutdownCleanup();
+			Log.CloseAndFlush();
 		};
 	}
 
@@ -149,6 +149,54 @@ public partial class App {
 		this._dispatcherQueue?.TryEnqueue(() => {
 			this._stateStore.RootState.Windows.Add(Ioc.Default.GetRequiredService<WindowStateModel>());
 		});
+	}
+
+	/// <summary>
+	/// 更新適用後にプロセスを安全に終了するため、必要な状態保存とリソース解放を完了してからアプリケーションを終了します。
+	/// </summary>
+	public void ShutdownForUpdate() {
+		if (this._dispatcherQueue != null && !this._dispatcherQueue.HasThreadAccess) {
+			this._dispatcherQueue.TryEnqueue(this.ShutdownForUpdate);
+			return;
+		}
+
+		this.PerformShutdownCleanup();
+		this.Exit();
+	}
+
+	/// <summary>
+	/// プロセス終了時にメディアエンジン停止・状態保存・設定保存・DB最適化・接続プール解放を冪等に実行します。
+	/// </summary>
+	private void PerformShutdownCleanup() {
+		if (Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1) != 0) {
+			return;
+		}
+
+		try {
+			this._mediaEngineService?.Shutdown();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "メディアエンジンのシャットダウン中にエラーが発生しました。");
+		}
+
+		try {
+			this._stateStore.Save();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "状態の保存中にエラーが発生しました。");
+		}
+
+		try {
+			this._configStore.Save();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "設定の保存中にエラーが発生しました。");
+		}
+
+		this.Vacuum();
+
+		try {
+			SqliteConnection.ClearAllPools();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "SQLite接続プールのクリア中にエラーが発生しました。");
+		}
 	}
 
 	/// <summary>
