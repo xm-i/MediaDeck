@@ -8,6 +8,7 @@
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
 	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
+	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
@@ -145,10 +146,8 @@
 				</DataTemplate>
 			</ListView.ItemTemplate>
 			<ListView.Footer>
-				<Button x:Uid="Viewer_LoadMore"
-					Command="{x:Bind ViewModel.MediaContentLibraryViewModel.LoadMoreCommand}"
-					Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-					HorizontalAlignment="Stretch" Margin="8" />
+				<controls:LoadMoreControl HorizontalAlignment="Stretch"
+					ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}" />
 			</ListView.Footer>
 		</ListView>
 		</Grid>

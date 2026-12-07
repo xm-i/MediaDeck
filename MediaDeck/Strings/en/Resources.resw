@@ -459,6 +459,12 @@
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Load More</value>
   </data>
+  <data name="StatusBar_LoadMoreText.Text" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="StatusBar_LoadingMoreText.Text" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
   <!-- Viewer -->
   <data name="Viewer_ColumnFileName.Text" xml:space="preserve">
     <value>File Name</value>
@@ -477,6 +483,27 @@
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>Load More</value>
+  </data>
+  <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
+    <value>Load More</value>
+  </data>
+  <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryWithRemainingFormat" xml:space="preserve">
+    <value>Showing {0} of {1} ({2} remaining)</value>
+  </data>
+  <data name="Viewer_RemainingCountFormat" xml:space="preserve">
+    <value>{0} remaining</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipPartialFormat" xml:space="preserve">
+    <value>Load {0} more of {1} remaining</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipAllFormat" xml:space="preserve">
+    <value>Load {0} remaining</value>
   </data>
   <!-- Media Types -->
   <data name="Archive_FilesCountFormat" xml:space="preserve">

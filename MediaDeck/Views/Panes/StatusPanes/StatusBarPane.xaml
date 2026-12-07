@@ -36,16 +36,47 @@
 						<Run x:Uid="StatusBar_Count" />
 						<Run Text="{x:Bind FormatCount(ViewModel.MediaContentLibrary.LoadedCount.Value, ViewModel.MediaContentLibrary.TotalCount.Value), Mode=OneWay}" />
 					</TextBlock>
-					<Button x:Uid="StatusBar_LoadMore"
+					<Button ToolTipService.ToolTip="{x:Bind ViewModel.MediaContentLibrary.LoadMoreToolTip.Value, Mode=OneWay}"
 						VerticalAlignment="Center"
-						Padding="4"
-						Background="Transparent"
-						BorderThickness="0"
+						Height="24"
+						Padding="8,0"
+						CornerRadius="12"
+						Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+						BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+						BorderThickness="1"
 						Command="{x:Bind ViewModel.MediaContentLibrary.LoadMoreCommand, Mode=OneWay}"
-						Visibility="{x:Bind ViewModel.MediaContentLibrary.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<FontIcon Glyph="&#xE896;"
-							FontSize="14"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						Visibility="{x:Bind ViewModel.MediaContentLibrary.ShowLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<Grid>
+							<StackPanel Orientation="Horizontal"
+								Spacing="5"
+								VerticalAlignment="Center"
+								Visibility="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+								<FontIcon Glyph="&#xE70D;"
+									FontSize="10"
+									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+									VerticalAlignment="Center" />
+								<TextBlock x:Uid="StatusBar_LoadMoreText"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									VerticalAlignment="Center" />
+								<TextBlock Text="{x:Bind ViewModel.MediaContentLibrary.NextLoadCountText.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center"
+									Visibility="{x:Bind ViewModel.MediaContentLibrary.NextLoadCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+							</StackPanel>
+							<StackPanel Orientation="Horizontal"
+								Spacing="5"
+								VerticalAlignment="Center"
+								Visibility="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<ProgressRing Width="12"
+									Height="12"
+									IsActive="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay}" />
+								<TextBlock x:Uid="StatusBar_LoadingMoreText"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
+							</StackPanel>
+						</Grid>
 					</Button>
 					<TextBlock VerticalAlignment="Center"
 						Style="{StaticResource CaptionTextBlockStyle}"

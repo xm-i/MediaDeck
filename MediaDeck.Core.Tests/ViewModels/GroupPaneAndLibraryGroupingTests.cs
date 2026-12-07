@@ -441,6 +441,101 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		wrapVm.GroupJumpPaneWidth.Value.ShouldBe(265);
 	}
 
+	/// <summary>
+	/// <see cref="MediaContentLibraryViewModel"/> の Load More 関連状態プロパティ
+	/// （<c>IsLoadingMore</c> / <c>ShowLoadMore</c> / <c>RemainingCount</c> / <c>RemainingCountText</c> /
+	/// <c>NextLoadCount</c> / <c>NextLoadCountText</c> / <c>LoadMoreSummaryText</c> / <c>LoadMoreToolTip</c>）が
+	/// 初期状態・初回ロード後・設定変更時・追加読み込み後に正しく遷移することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MediaContentLibraryViewModel_LoadMoreStateProperties_TrackProgressAndRemainingCount() {
+		using var env = new TestEnvironment();
+		env.SearchConfig.MaxLoadCount.Value = 3;
+		env.SearchConfig.InitialLoadCount.Value = 2;
+		env.SearchConfig.IncrementalLoadCount.Value = 2;
+
+		// 初期状態
+		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+		env.LibraryVm.ShowLoadMore.Value.ShouldBeFalse();
+		env.LibraryVm.RemainingCount.Value.ShouldBe(0);
+		env.LibraryVm.RemainingCountText.Value.ShouldBe(string.Empty);
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(0);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe(string.Empty);
+		env.LibraryVm.LoadMoreSummaryText.Value.ShouldBe(string.Empty);
+		env.LibraryVm.LoadMoreToolTip.Value.ShouldBe("StatusBar_LoadMore.ToolTipService.ToolTip");
+
+		var folderA = Path.Combine("media", "FolderA");
+		var folderB = Path.Combine("media", "FolderB");
+		var folderC = Path.Combine("media", "FolderC");
+		var folderD = Path.Combine("media", "FolderD");
+		await env.SeedMediaItemsAsync([
+			(1, Path.Combine(folderA, "a1.jpg"), folderA),
+			(2, Path.Combine(folderA, "a2.jpg"), folderA),
+			(3, Path.Combine(folderB, "b1.jpg"), folderB),
+			(4, Path.Combine(folderB, "b2.jpg"), folderB),
+			(5, Path.Combine(folderC, "c1.jpg"), folderC),
+			(6, Path.Combine(folderC, "c2.jpg"), folderC),
+			(7, Path.Combine(folderD, "d1.jpg"), folderD),
+		]);
+
+		// 初回ロード後（3/7件、MaxLoadCount = 3）
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.TotalCount.Value == 7
+			&& env.LibraryVm.CanLoadMore.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
+
+		env.LibraryVm.ShowLoadMore.Value.ShouldBeTrue();
+		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+		env.LibraryVm.RemainingCount.Value.ShouldBe(4);
+		env.LibraryVm.RemainingCountText.Value.ShouldNotBeNullOrEmpty();
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(3);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+3");
+		env.LibraryVm.LoadMoreSummaryText.Value.ShouldNotBeNullOrEmpty();
+		env.LibraryVm.LoadMoreToolTip.Value.ShouldNotBeNullOrEmpty();
+		env.LibraryVm.LoadMoreToolTip.Value.ShouldBe("Viewer_LoadMoreToolTipPartialFormat");
+
+		// SearchConfig.MaxLoadCount の変更に追従することを確認し、元に戻す
+		env.SearchConfig.MaxLoadCount.Value = 2;
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(2);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+2");
+		env.SearchConfig.MaxLoadCount.Value = 3;
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(3);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+3");
+
+		// 1回目の LoadMore 後（6/7件、MaxLoadCount = 3）
+		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 6
+			&& env.LibraryVm.LoadedCount.Value == 6
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
+
+		env.LibraryVm.RemainingCount.Value.ShouldBe(1);
+		env.LibraryVm.RemainingCountText.Value.ShouldNotBeNullOrEmpty();
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(1);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+1");
+		env.LibraryVm.LoadMoreToolTip.Value.ShouldBe("Viewer_LoadMoreToolTipAllFormat");
+		env.LibraryVm.ShowLoadMore.Value.ShouldBeTrue();
+		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+
+		// 2回目の LoadMore 後（7/7件）
+		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 7
+			&& !env.LibraryVm.CanLoadMore.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+
+		env.LibraryVm.RemainingCount.Value.ShouldBe(0);
+		env.LibraryVm.RemainingCountText.Value.ShouldBe(string.Empty);
+		env.LibraryVm.NextLoadCount.Value.ShouldBe(0);
+		env.LibraryVm.NextLoadCountText.Value.ShouldBe(string.Empty);
+		env.LibraryVm.ShowLoadMore.Value.ShouldBeFalse();
+		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+	}
+
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		while (!condition()) {

@@ -92,11 +92,9 @@
 							</ListView.ItemTemplate>
 						</ListView>
 
-						<Button x:Uid="Viewer_LoadMore"
-							Margin="8"
-							HorizontalAlignment="Stretch"
-							Command="{x:Bind ViewModel.MediaContentLibraryViewModel.LoadMoreCommand, Mode=OneWay}"
-							Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+						<controls:LoadMoreControl
+							ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}"
+							IsCompact="True" />
 					</StackPanel>
 				</ScrollViewer>
 			</Grid>

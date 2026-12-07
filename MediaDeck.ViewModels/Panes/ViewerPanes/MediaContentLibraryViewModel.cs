@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Repositories;
@@ -34,6 +35,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		IMediaItemTypeService MediaItemTypeService,
 		AlbumRepository albumRepository,
 		BackgroundTasksModel backgroundTasksModel,
+		SearchConfigModel searchConfig,
 		IStringProvider stringProvider) {
 		this._albumRepository = albumRepository;
 		this._backgroundTasksModel = backgroundTasksModel;
@@ -61,6 +63,53 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 
 		var isLoadingMore = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsLoadingMore = isLoadingMore.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.ShowLoadMore = this.CanLoadMore
+			.CombineLatest(this.IsLoadingMore, (canLoadMore, loading) => canLoadMore || loading)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.RemainingCount = this.LoadedCount
+			.CombineLatest(this.TotalCount, (loaded, total) => total.HasValue ? Math.Max(0, total.Value - loaded) : 0)
+			.ToBindableReactiveProperty(0)
+			.AddTo(this.CompositeDisposable);
+		this.RemainingCountText = this.RemainingCount
+			.Select(remaining => remaining > 0 ? this._stringProvider.GetString("Viewer_RemainingCountFormat", $"{remaining:#,0}") : string.Empty)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.NextLoadCount = this.RemainingCount
+			.CombineLatest(searchConfig.MaxLoadCount, (remaining, maxLoadCount) => Math.Min(remaining, Math.Max(0, maxLoadCount)))
+			.ObserveOnCurrentSynchronizationContext()
+			.ToBindableReactiveProperty(0)
+			.AddTo(this.CompositeDisposable);
+		this.NextLoadCountText = this.NextLoadCount
+			.Select(nextLoad => nextLoad > 0 ? $"+{nextLoad:#,0}" : string.Empty)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.LoadMoreSummaryText = this.LoadedCount
+			.CombineLatest(this.TotalCount, (loaded, total) => {
+				if (!total.HasValue || total.Value <= 0) {
+					return string.Empty;
+				}
+				var remaining = Math.Max(0, total.Value - loaded);
+				return remaining > 0
+					? this._stringProvider.GetString("Viewer_LoadMoreSummaryWithRemainingFormat", $"{loaded:#,0}", $"{total.Value:#,0}", $"{remaining:#,0}")
+					: this._stringProvider.GetString("Viewer_LoadMoreSummaryFormat", $"{loaded:#,0}", $"{total.Value:#,0}");
+			})
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		var defaultToolTip = this._stringProvider.GetString("StatusBar_LoadMore.ToolTipService.ToolTip");
+		this.LoadMoreToolTip = this.NextLoadCount
+			.CombineLatest(this.RemainingCount, (nextLoad, remaining) => {
+				if (nextLoad > 0 && remaining > 0) {
+					return nextLoad < remaining
+						? this._stringProvider.GetString("Viewer_LoadMoreToolTipPartialFormat", $"{nextLoad:#,0}", $"{remaining:#,0}")
+						: this._stringProvider.GetString("Viewer_LoadMoreToolTipAllFormat", $"{nextLoad:#,0}");
+				}
+				return defaultToolTip;
+			})
+			.ToBindableReactiveProperty(defaultToolTip)
+			.AddTo(this.CompositeDisposable);
+
 		var loadingMoreGuard = 0;
 		this.LoadMoreCommand = this.CanLoadMore
 			.CombineLatest(isLoadingMore, (canLoadMore, loading) => canLoadMore && !loading)
@@ -106,6 +155,62 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	public BindableReactiveProperty<bool> CanLoadMore {
+		get;
+	}
+
+	/// <summary>
+	/// 追加読み込み処理が現在実行中であるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsLoadingMore {
+		get;
+	}
+
+	/// <summary>
+	/// Load More UI を表示するかどうか（追加読み込み可能または読み込み中）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowLoadMore {
+		get;
+	}
+
+	/// <summary>
+	/// 未読み込みの残り件数を取得します。
+	/// </summary>
+	public BindableReactiveProperty<int> RemainingCount {
+		get;
+	}
+
+	/// <summary>
+	/// 未読み込みの残り件数を表す表示用テキスト（例: "残り 120 件"）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> RemainingCountText {
+		get;
+	}
+
+	/// <summary>
+	/// 次回の追加読み込みで読み込まれる件数を取得します。
+	/// </summary>
+	public BindableReactiveProperty<int> NextLoadCount {
+		get;
+	}
+
+	/// <summary>
+	/// 次回の追加読み込み件数を表す表示用テキスト（例: "+50,000"）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> NextLoadCountText {
+		get;
+	}
+
+	/// <summary>
+	/// 現在の読み込み進捗サマリーテキストを取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> LoadMoreSummaryText {
+		get;
+	}
+
+	/// <summary>
+	/// Load More ボタンのツールチップテキストを取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> LoadMoreToolTip {
 		get;
 	}
 
