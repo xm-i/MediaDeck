@@ -3,6 +3,8 @@ using System.Windows.Input;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Core.Tests.Models.Files.Sort;
+using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.ViewModels.Thumbnails;
 
 using Moq;
@@ -460,6 +462,54 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.SkippedCount.Value.ShouldBe(0);
 	}
 
+	/// <summary>
+	/// 再検索等によって元の <see cref="BaseMediaItemViewModel"/> が処理前に <see cref="IDisposable.Dispose"/> されても、
+	/// <see cref="ObjectDisposedException"/> を発生させず完了し、プレビュー用サムネイル URI が更新されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteCommand_WhenTargetIsDisposedDuringRun_CompletesWithoutObjectDisposedExceptionAndUpdatesPreview() {
+		var oldThumb = Path.Combine(Path.GetTempPath(), "thumbs", "300", "old.jpg");
+		var newThumb = Path.Combine(Path.GetTempPath(), "thumbs", "300", "new.jpg");
+		var filePath = Path.Combine(Path.GetTempPath(), "videos", "clip.mp4");
+
+		var fileModel = new TestFileModel {
+			Id = 99,
+			MediaType = MediaType.Video,
+			FilePath = filePath,
+			ThumbnailFilePath = oldThumb,
+			Exists = true
+		};
+
+		var targetVm = new TestTargetMediaItemViewModel(MediaType.Video);
+		targetVm.Initialize(fileModel);
+
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
+			mt,
+			(target, _) => {
+				target.FileModel.ThumbnailFilePath = newThumb;
+				target.RefreshThumbnail();
+				return Task.CompletedTask;
+			}));
+
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.Initialize([targetVm]);
+
+		var item = ((IList<BulkThumbnailItemViewModel>)vm.Items).Single();
+		item.ThumbnailFilePath.Value.ShouldNotBeNullOrEmpty();
+
+		// 別の検索により元の ViewModel が破棄された状況を模擬する
+		targetVm.Dispose();
+
+		await ExecuteAndWaitAsync(vm);
+
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		vm.SucceededCount.Value.ShouldBe(1);
+		vm.FailedCount.Value.ShouldBe(0);
+		item.Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
+		item.ErrorMessage.Value.ShouldBeNull();
+		item.ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
+	}
+
 	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
@@ -488,6 +538,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		((ICommand)vm.ExecuteCommand).Execute(null);
 		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
 	}
+
+	private sealed class TestTargetMediaItemViewModel(MediaType mediaType) : BaseMediaItemViewModel(mediaType);
 
 	private sealed class TestBulkThumbnailConfigViewModel : IBulkThumbnailConfigViewModel, IDisposable {
 		private readonly Func<IMediaItemViewModel, CancellationToken, Task>? _applyFunc;

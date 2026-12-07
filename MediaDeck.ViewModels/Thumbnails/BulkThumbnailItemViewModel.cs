@@ -39,6 +39,10 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 		this.DirectoryPath = BulkThumbnailMediaTypeHelper.ExtractDirectoryPath(target.FilePath);
 		this.MediaIconGlyph = BulkThumbnailMediaTypeHelper.GetIconGlyph(target.MediaType);
 		this.MediaTypeDisplayName = BulkThumbnailMediaTypeHelper.GetDisplayName(target.MediaType, stringProvider);
+		var initialThumbnail = target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp
+			? thumbProp.Value
+			: string.Empty;
+		this.ThumbnailFilePath = new BindableReactiveProperty<string>(initialThumbnail).AddTo(this.CompositeDisposable);
 		this.Status = new BindableReactiveProperty<BulkRegenerationStatus>(BulkRegenerationStatus.Pending).AddTo(this.CompositeDisposable);
 		this.StatusText = new BindableReactiveProperty<string>(this.GetStatusDisplayText(BulkRegenerationStatus.Pending)).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
@@ -102,6 +106,14 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 一括再生成ウィンドウでのプレビュー表示用サムネイル URI。
+	/// 元の <see cref="Target"/> が再検索などで破棄された後も安全に表示・更新できるよう独立して保持する。
+	/// </summary>
+	public BindableReactiveProperty<string> ThumbnailFilePath {
+		get;
+	}
+
+	/// <summary>
 	/// 処理状態。
 	/// </summary>
 	public BindableReactiveProperty<BulkRegenerationStatus> Status {
@@ -120,6 +132,30 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<string?> ErrorMessage {
 		get;
+	}
+
+	/// <summary>
+	/// プレビュー表示用のサムネイル URI を最新の状態へ更新します。
+	/// <see cref="Target"/> が破棄済みであっても安全に更新します。
+	/// </summary>
+	public void RefreshPreviewThumbnail() {
+		if (this.ThumbnailFilePath.IsCompletedOrDisposed) {
+			return;
+		}
+		if (this.Target.FileModel?.ThumbnailFilePath is { Length: > 0 } rawPath) {
+			this.ThumbnailFilePath.Value = ToFileUri(rawPath, DateTime.Now.Ticks);
+			return;
+		}
+		if (this.Target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp) {
+			this.ThumbnailFilePath.Value = thumbProp.Value;
+		}
+	}
+
+	private static string ToFileUri(string filePath, long refreshTicks) {
+		var baseUri = Uri.TryCreate(filePath, UriKind.Absolute, out var uri) && uri.IsFile
+			? uri.AbsoluteUri
+			: $"file:///{filePath}";
+		return $"{baseUri}?refresh={refreshTicks}";
 	}
 
 	private string GetStatusDisplayText(BulkRegenerationStatus status) {

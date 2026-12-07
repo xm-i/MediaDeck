@@ -110,12 +110,23 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	}
 
 	public void RefreshThumbnail() {
-		this._thumbnailRefreshTicks = DateTime.Now.Ticks;
-		var smallUri = ToFileUri(this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath, this._thumbnailRefreshTicks);
-		var largeUri = ResolveLargeThumbnailUri(this.FileModel, this._thumbnailRefreshTicks);
-		this.LargeThumbnailFilePath.Value = largeUri;
-		this.ThumbnailFilePath.Value = smallUri;
-		this.BestThumbnailFilePath.Value = largeUri ?? smallUri;
+		using (this.DisposeLock.DisposableEnterReadLock()) {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			this._thumbnailRefreshTicks = DateTime.Now.Ticks;
+			var smallUri = ToFileUri(this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath, this._thumbnailRefreshTicks);
+			var largeUri = ResolveLargeThumbnailUri(this.FileModel, this._thumbnailRefreshTicks);
+			if (!this.LargeThumbnailFilePath.IsCompletedOrDisposed) {
+				this.LargeThumbnailFilePath.Value = largeUri;
+			}
+			if (!this.ThumbnailFilePath.IsCompletedOrDisposed) {
+				this.ThumbnailFilePath.Value = smallUri;
+			}
+			if (!this.BestThumbnailFilePath.IsCompletedOrDisposed) {
+				this.BestThumbnailFilePath.Value = largeUri ?? smallUri;
+			}
+		}
 	}
 
 	/// <summary>

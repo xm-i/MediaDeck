@@ -198,7 +198,7 @@
 										BorderThickness="1"
 										VerticalAlignment="Center" >
 										<Image
-											Source="{x:Bind Target.ThumbnailFilePath.Value, Mode=OneWay}"
+											Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
 											Stretch="UniformToFill" />
 									</Border>
 

@@ -349,6 +349,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 					this.CurrentProcessingItem.Value = item;
 					item.Status.Value = BulkRegenerationStatus.Processing;
 					await config.ApplyToAsync(item.Target, token);
+					item.RefreshPreviewThumbnail();
 					item.Status.Value = BulkRegenerationStatus.Completed;
 					this.SucceededCount.Value++;
 					this.CompletedCount.Value++;

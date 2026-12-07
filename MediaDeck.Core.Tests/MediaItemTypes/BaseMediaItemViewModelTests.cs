@@ -120,4 +120,27 @@ public sealed class BaseMediaItemViewModelTests {
 		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
 		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
 	}
+
+	/// <summary>
+	/// <c>Dispose</c> 後に <see cref="BaseMediaItemViewModel.RefreshThumbnail"/> を呼び出しても
+	/// <see cref="ObjectDisposedException"/> をスローしないことを検証します。
+	/// </summary>
+	[Fact]
+	public void RefreshThumbnail_AfterDispose_DoesNotThrow() {
+		var model = new TestFileModel {
+			Id = 4,
+			MediaType = MediaType.Video,
+			FilePath = Path.Combine(Path.GetTempPath(), "videos", "clip.mp4"),
+			ThumbnailFilePath = Path.Combine(Path.GetTempPath(), "thumbs", "300", "old.jpg"),
+			LargeThumbnailFilePath = Path.Combine(Path.GetTempPath(), "thumbs", "large", "1920", "old.jpg"),
+			Exists = true
+		};
+
+		var vm = new TestMediaItemViewModel(MediaType.Video);
+		vm.Initialize(model);
+		vm.Dispose();
+
+		model.ThumbnailFilePath = Path.Combine(Path.GetTempPath(), "thumbs", "300", "new.jpg");
+		Should.NotThrow(() => vm.RefreshThumbnail());
+	}
 }
