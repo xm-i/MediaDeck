@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Constants;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -17,4 +18,46 @@ public class AppStateModel(DefaultTabStateModel defaultTabState) {
 		get;
 		set;
 	} = defaultTabState;
+
+	/// <summary>
+	/// 動画プレイヤーの配置コンテキストごとの音量制御状態リスト
+	/// </summary>
+	public ObservableList<VideoPlayerAudioStateModel> VideoPlayerAudioStates {
+		get;
+	} = CreateDefaultVideoPlayerAudioStates();
+
+	/// <summary>
+	/// 指定した配置コンテキスト ID に対応する音量制御状態を取得します。存在しない場合は作成して追加します。
+	/// </summary>
+	/// <param name="contextId">配置コンテキスト ID</param>
+	/// <param name="defaultVolume">新規作成時のデフォルト音量</param>
+	/// <param name="defaultMuted">新規作成時のデフォルトミュート状態</param>
+	/// <returns>音量制御状態モデル</returns>
+	public VideoPlayerAudioStateModel GetOrCreateVideoPlayerAudioState(
+		string contextId,
+		int defaultVolume = VideoPlayerAudioStateModel.DefaultVolume,
+		bool defaultMuted = false) {
+		ArgumentException.ThrowIfNullOrWhiteSpace(contextId);
+
+		var state = this.VideoPlayerAudioStates.FirstOrDefault(x => x.ContextId == contextId);
+		if (state is null) {
+			state = new VideoPlayerAudioStateModel(contextId, defaultVolume, defaultMuted);
+			this.VideoPlayerAudioStates.Add(state);
+		} else {
+			state.Volume.Value = VideoPlayerAudioStateModel.NormalizeVolume(state.Volume.Value);
+		}
+
+		return state;
+	}
+
+	/// <summary>
+	/// 既定の動画プレイヤー音量制御状態リストを生成します。
+	/// </summary>
+	/// <returns>既定の状態リスト</returns>
+	private static ObservableList<VideoPlayerAudioStateModel> CreateDefaultVideoPlayerAudioStates() {
+		return [
+			new(VideoPlayerContextIds.DetailViewer),
+			new(VideoPlayerContextIds.ThumbnailPicker),
+		];
+	}
 }

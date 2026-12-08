@@ -34,6 +34,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(AlbumSearchConditionForJson))]
 [JsonSerializable(typeof(ListViewerColumnStateModelForJson))]
 [JsonSerializable(typeof(DefaultTabStateModelForJson))]
+[JsonSerializable(typeof(VideoPlayerAudioStateModelForJson))]
 public partial class StateJsonSerializerContext : JsonSerializerContext {
 	static StateJsonSerializerContext() {
 	}

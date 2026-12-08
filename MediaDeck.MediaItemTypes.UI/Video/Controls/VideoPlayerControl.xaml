@@ -64,7 +64,7 @@
 				</Grid>
 
 				<StackPanel Grid.Column="2" Orientation="Horizontal">
-					<Slider x:Name="sliderVolume" IsTabStop="False" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}" Maximum="100" Value="{x:Bind Player.Audio.Volume, Mode=TwoWay, FallbackValue=100}" Width="100" />
+					<Slider x:Name="sliderVolume" IsTabStop="False" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
 				</StackPanel>
 			</Grid>
 		</Grid>
