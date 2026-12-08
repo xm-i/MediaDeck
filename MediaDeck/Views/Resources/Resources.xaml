@@ -31,6 +31,8 @@
 	<converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter" />
 	<converters:FileSizeConverter x:Key="FileSizeConverter" />
 	<converters:TagListConverter x:Key="TagListConverter" />
+	<converters:TagColorIndexToStyleConverter x:Key="TagColorIndexToStyleConverter" />
+	<converters:TagColorIndexToDotStyleConverter x:Key="TagColorIndexToDotStyleConverter" />
 	<converters:FileChangeFilterToDisplayNameConverter x:Key="FileChangeFilterToDisplayNameConverter" />
 	<converters:FileChangeTypeToDisplayNameConverter x:Key="FileChangeTypeToDisplayNameConverter" />
 	<converters:PinStateToBrushConverter x:Key="PinStateToBrushConverter" />

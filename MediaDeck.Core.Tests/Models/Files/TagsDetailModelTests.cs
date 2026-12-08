@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
 using Moq;
 using ObservableCollections;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files;
@@ -106,5 +107,77 @@ public sealed class TagsDetailModelTests : IDisposable {
 
 		fileTags.ShouldBeEmpty();
 		sut.Tags.Count.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// Refresh が対象ファイル数を設定し、カテゴリ順・付与数・全体使用数・タグ名・ID の順でソートすることを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_SetsTargetFileCountAndSortsDeterministically() {
+		var cat2 = CreateCategoryMock(2, "場所");
+		var cat1 = CreateCategoryMock(1, "人物");
+		var catNone = CreateCategoryMock(null, "未設定");
+
+		var tagUnassigned = CreateTagMock(10, "z_unassigned", catNone.Object, usageCount: 100);
+		var tagCat2 = CreateTagMock(20, "海", cat2.Object, usageCount: 50);
+		var tagCat1Partial = CreateTagMock(30, "佐藤", cat1.Object, usageCount: 200);
+		var tagCat1CommonLowUsage = CreateTagMock(40, "田中", cat1.Object, usageCount: 5);
+		var tagCat1CommonHighUsage = CreateTagMock(50, "伊藤", cat1.Object, usageCount: 10);
+
+		var file1 = new Mock<IMediaItemModel>();
+		file1.SetupGet(x => x.Tags).Returns([tagUnassigned.Object, tagCat2.Object, tagCat1Partial.Object, tagCat1CommonLowUsage.Object, tagCat1CommonHighUsage.Object]);
+
+		var file2 = new Mock<IMediaItemModel>();
+		file2.SetupGet(x => x.Tags).Returns([tagUnassigned.Object, tagCat2.Object, tagCat1CommonLowUsage.Object, tagCat1CommonHighUsage.Object]);
+
+		this._sut.Refresh([file1.Object, file2.Object]);
+
+		this._sut.TargetFileCount.ShouldBe(2);
+		this._sut.Tags.Select(x => x.Value.TagId).ToArray().ShouldBe([50, 40, 30, 20, 10]);
+	}
+
+	/// <summary>
+	/// TagsManager.TagChanged 発火時に、表示中ファイルに含まれるタグの場合のみ再計算と Refreshed 通知が行われることを検証します。
+	/// </summary>
+	[Fact]
+	public void TagChanged_RefreshesAndRaisesRefreshed_OnlyWhenCurrentFilesContainTag() {
+		var tagChanged = new Subject<ITagModel>();
+		this._tagsManagerMock.Setup(x => x.TagChanged).Returns(tagChanged);
+		using var sut = new TagsDetailModel(this._tagsManagerMock.Object);
+
+		var refreshCount = 0;
+		using var sub = sut.Refreshed.Subscribe(_ => refreshCount++);
+
+		var cat = CreateCategoryMock(1, "カテゴリ");
+		var tagInFile = CreateTagMock(1, "風景", cat.Object, usageCount: 10);
+		var unrelatedTag = CreateTagMock(2, "無関係", cat.Object, usageCount: 5);
+
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.SetupGet(x => x.Tags).Returns([tagInFile.Object]);
+
+		sut.Refresh([fileMock.Object]);
+		refreshCount.ShouldBe(1);
+
+		tagChanged.OnNext(unrelatedTag.Object);
+		refreshCount.ShouldBe(1);
+
+		tagChanged.OnNext(tagInFile.Object);
+		refreshCount.ShouldBe(2);
+	}
+
+	private static Mock<ITagCategoryModel> CreateCategoryMock(int? categoryId, string name) {
+		var mock = new Mock<ITagCategoryModel>();
+		mock.SetupGet(x => x.TagCategoryId).Returns(categoryId);
+		mock.SetupGet(x => x.TagCategoryName).Returns(name);
+		return mock;
+	}
+
+	private static Mock<ITagModel> CreateTagMock(int tagId, string name, ITagCategoryModel category, int usageCount) {
+		var mock = new Mock<ITagModel>();
+		mock.SetupGet(x => x.TagId).Returns(tagId);
+		mock.SetupGet(x => x.TagName).Returns(name);
+		mock.SetupGet(x => x.TagCategory).Returns(category);
+		mock.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(usageCount));
+		return mock;
 	}
 }

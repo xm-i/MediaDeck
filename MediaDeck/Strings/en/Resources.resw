@@ -415,6 +415,21 @@
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Add tags...</value>
   </data>
+  <data name="Details_NoTags.Text" xml:space="preserve">
+    <value>No tags assigned</value>
+  </data>
+  <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
+    <value>Category: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
+    <value>Selected: {0} / {1} items</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+    <value>Total usage: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_Hint" xml:space="preserve">
+    <value>Double-click to search / Right-click for menu</value>
+  </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Creation Time</value>
   </data>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+
+	<!-- ===== Tag Detail Chip Base Style ===== -->
+	<Style x:Key="TagChipBaseStyle" TargetType="Button">
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="Padding" Value="10,3,10,3" />
+		<Setter Property="MinWidth" Value="0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="UseSystemFocusVisuals" Value="True" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Border x:Name="RootBorder"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}" >
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource TagChipHoverOverlayBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource TagChipPressedOverlayBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="RootBorder.Opacity" Value="0.5" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<Grid>
+							<Border x:Name="StateOverlay"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								IsHitTestVisible="False"
+								Background="Transparent" />
+							<ContentPresenter x:Name="ContentPresenter"
+								Content="{TemplateBinding Content}"
+								ContentTemplate="{TemplateBinding ContentTemplate}"
+								ContentTransitions="{TemplateBinding ContentTransitions}"
+								Margin="{TemplateBinding Padding}"
+								HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+								VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+						</Grid>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!-- ===== Tag Chip Color Variants (0: Unassigned, 1-6: Category Colors) ===== -->
+	<Style x:Key="TagChipStyle0" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground0}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder0}" />
+	</Style>
+	<Style x:Key="TagChipStyle1" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground1}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder1}" />
+	</Style>
+	<Style x:Key="TagChipStyle2" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground2}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder2}" />
+	</Style>
+	<Style x:Key="TagChipStyle3" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground3}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder3}" />
+	</Style>
+	<Style x:Key="TagChipStyle4" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground4}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder4}" />
+	</Style>
+	<Style x:Key="TagChipStyle5" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground5}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder5}" />
+	</Style>
+	<Style x:Key="TagChipStyle6" TargetType="Button" BasedOn="{StaticResource TagChipBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground6}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder6}" />
+	</Style>
+
+	<!-- ===== Category Dot Color Variants ===== -->
+	<Style x:Key="TagCategoryDotStyle0" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent0}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle1" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent1}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle2" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent2}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle3" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent3}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle4" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent4}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle5" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent5}" />
+	</Style>
+	<Style x:Key="TagCategoryDotStyle6" TargetType="Ellipse">
+		<Setter Property="Fill" Value="{ThemeResource TagChipAccent6}" />
+	</Style>
+
+</ResourceDictionary>

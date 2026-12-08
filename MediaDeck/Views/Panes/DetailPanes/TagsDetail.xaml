@@ -6,22 +6,31 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
-	xmlns:files="using:MediaDeck.Core.Models.Files"
+	xmlns:detailpanesVm="using:MediaDeck.ViewModels.Panes.DetailPanes"
 	xmlns:tags="using:MediaDeck.ViewModels.Tags"
-	xmlns:primitives="using:MediaDeck.Core.Primitives"
 	mc:Ignorable="d" >
 
 	<StackPanel x:Name="ControlRoot"
-		Spacing="8" >
+		Spacing="10" >
 		<!-- Header -->
 		<StackPanel Orientation="Horizontal"
-			Spacing="8" >
+			Spacing="6" >
 			<FontIcon Glyph="&#xE8EC;"
-				FontSize="14" />
+				FontSize="14"
+				VerticalAlignment="Center" />
 			<TextBlock x:Uid="Details_Tags"
 				Style="{ThemeResource CaptionTextBlockStyle}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				VerticalAlignment="Center" />
+			<Border CornerRadius="8"
+				Padding="6,1"
+				Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+				VerticalAlignment="Center"
+				Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<TextBlock Text="{x:Bind ViewModel.TotalTagCount.Value, Mode=OneWay}"
+					FontSize="11"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</Border>
 		</StackPanel>
 
 		<!-- Add Tag Input -->
@@ -61,82 +70,123 @@
 				Command="{x:Bind ViewModel.AddTagCommand}" />
 		</Grid>
 
-		<!-- Tag List -->
-		<ListBox x:Name="TagListBox"
-			ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}"
-			Background="Transparent"
-			BorderThickness="0"
-			Padding="0"
-			MinHeight="40"
-			ScrollViewer.VerticalScrollMode="Auto" >
-			<ListBox.ItemContainerStyle>
-				<Style TargetType="ListBoxItem" >
-					<Setter Property="Padding"
-						Value="0" />
-					<Setter Property="Margin"
-						Value="0,0,4,4" />
-					<Setter Property="Background"
-						Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-					<Setter Property="CornerRadius"
-						Value="4" />
-					<Setter Property="HorizontalContentAlignment"
-						Value="Stretch" />
-					<Setter Property="VerticalContentAlignment"
-						Value="Stretch" />
-				</Style>
-			</ListBox.ItemContainerStyle>
-			<ListBox.ItemTemplate>
-				<DataTemplate>
-					<Grid Padding="8,4"
-						Background="Transparent"
-						DoubleTapped="TagGrid_DoubleTapped"
-						ContextRequested="TagGrid_ContextRequested" >
-						<StackPanel Orientation="Horizontal"
-							Spacing="4"
-							VerticalAlignment="Center" >
-							<TextBlock Text="{Binding Value.TagName.Value}" />
-							<TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
-								<Run Text="(" />
-								<Run Text="{Binding Count}" />
-								<Run Text=" / " />
-								<Run Text="{Binding Value.UsageCount.Value, Mode=OneWay}" />
-								<Run Text=")" />
-							</TextBlock>
-						</StackPanel>
-						<FlyoutBase.AttachedFlyout>
-							<MenuFlyout>
-								<MenuFlyoutItem x:Uid="Details_CopyTagName"
-									Command="{Binding DataContext.CopyTagNameCommand, ElementName=ControlRoot}"
-									CommandParameter="{Binding }" >
-									<MenuFlyoutItem.Icon>
-										<FontIcon Glyph="&#xE8C8;" />
-									</MenuFlyoutItem.Icon>
-								</MenuFlyoutItem>
-								<MenuFlyoutItem x:Uid="Details_OpenTagManager"
-									Command="{Binding DataContext.OpenTagManagerCommand, ElementName=ControlRoot}"
-									CommandParameter="{Binding }" >
-									<MenuFlyoutItem.Icon>
-										<FontIcon Glyph="&#xE713;" />
-									</MenuFlyoutItem.Icon>
-								</MenuFlyoutItem>
-								<MenuFlyoutSeparator />
-								<MenuFlyoutItem x:Uid="Details_DeleteTag"
-									Command="{Binding DataContext.RemoveTagCommand, ElementName=ControlRoot}"
-									CommandParameter="{Binding }" >
-									<MenuFlyoutItem.Icon>
-										<FontIcon Glyph="&#xE74D;" />
-									</MenuFlyoutItem.Icon>
-								</MenuFlyoutItem>
-							</MenuFlyout>
-						</FlyoutBase.AttachedFlyout>
-					</Grid>
-				</DataTemplate>
-			</ListBox.ItemTemplate>
-			<ListBox.ItemsPanel>
+		<!-- Tag Groups -->
+		<ItemsControl ItemsSource="{x:Bind ViewModel.TagGroups, Mode=OneWay}"
+			Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<ItemsControl.ItemsPanel>
 				<ItemsPanelTemplate>
-					<controls:WrapPanel Orientation="Horizontal" />
+					<StackPanel Spacing="12" />
 				</ItemsPanelTemplate>
-			</ListBox.ItemsPanel>
-		</ListBox>
+			</ItemsControl.ItemsPanel>
+			<ItemsControl.ItemTemplate>
+				<DataTemplate x:DataType="detailpanesVm:TagDetailGroupViewModel" >
+					<StackPanel Spacing="6" >
+						<!-- Category Header -->
+						<StackPanel Orientation="Horizontal"
+							Spacing="6" >
+							<Ellipse Width="8"
+								Height="8"
+								VerticalAlignment="Center"
+								Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToDotStyleConverter}}" />
+							<TextBlock Text="{x:Bind CategoryName.Value, Mode=OneWay}"
+								FontSize="11.5"
+								FontWeight="SemiBold"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								VerticalAlignment="Center"
+								TextTrimming="CharacterEllipsis" />
+							<TextBlock Text="{x:Bind TagCount, Mode=OneWay}"
+								FontSize="11"
+								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+								VerticalAlignment="Center" />
+						</StackPanel>
+
+						<!-- Category Tag Chips -->
+						<ItemsControl ItemsSource="{x:Bind Items, Mode=OneWay}" >
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<controls:WrapPanel Orientation="Horizontal"
+										HorizontalSpacing="6"
+										VerticalSpacing="6" />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="detailpanesVm:TagDetailItemViewModel" >
+									<Button Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToStyleConverter}}"
+										Opacity="{x:Bind ChipOpacity, Mode=OneWay}"
+										IsDoubleTapEnabled="True"
+										DoubleTapped="TagChip_DoubleTapped"
+										ContextRequested="TagChip_ContextRequested"
+										ToolTipService.ToolTip="{x:Bind ToolTipText.Value, Mode=OneWay}" >
+										<StackPanel Orientation="Horizontal"
+											Spacing="5"
+											VerticalAlignment="Center" >
+											<TextBlock Text="{x:Bind Tag.TagName.Value, Mode=OneWay}"
+												FontSize="12"
+												VerticalAlignment="Center"
+												MaxWidth="180"
+												TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{x:Bind Tag.UsageCount.Value, Mode=OneWay}"
+												FontSize="10.5"
+												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+												VerticalAlignment="Center" />
+											<Border CornerRadius="8"
+												Padding="5,0"
+												Background="{ThemeResource TagChipPartialBadgeBackground}"
+												VerticalAlignment="Center"
+												Visibility="{x:Bind IsPartial, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+												<TextBlock Text="{x:Bind PartialCountText, Mode=OneWay}"
+													FontSize="10"
+													FontWeight="SemiBold"
+													Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
+											</Border>
+										</StackPanel>
+										<FlyoutBase.AttachedFlyout>
+											<MenuFlyout>
+												<MenuFlyoutItem x:Uid="Details_CopyTagName"
+													Tag="{x:Bind}"
+													Click="CopyTagNameMenuItem_Click" >
+													<MenuFlyoutItem.Icon>
+														<FontIcon Glyph="&#xE8C8;" />
+													</MenuFlyoutItem.Icon>
+												</MenuFlyoutItem>
+												<MenuFlyoutItem x:Uid="Details_OpenTagManager"
+													Tag="{x:Bind}"
+													Click="OpenTagManagerMenuItem_Click" >
+													<MenuFlyoutItem.Icon>
+														<FontIcon Glyph="&#xE713;" />
+													</MenuFlyoutItem.Icon>
+												</MenuFlyoutItem>
+												<MenuFlyoutSeparator />
+												<MenuFlyoutItem x:Uid="Details_DeleteTag"
+													Tag="{x:Bind}"
+													Click="RemoveTagMenuItem_Click" >
+													<MenuFlyoutItem.Icon>
+														<FontIcon Glyph="&#xE74D;" />
+													</MenuFlyoutItem.Icon>
+												</MenuFlyoutItem>
+											</MenuFlyout>
+										</FlyoutBase.AttachedFlyout>
+									</Button>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+
+		<!-- Empty State -->
+		<Border Padding="12,14"
+			CornerRadius="8"
+			Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			BorderThickness="1"
+			Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+			<TextBlock x:Uid="Details_NoTags"
+				HorizontalAlignment="Center"
+				TextAlignment="Center"
+				Style="{ThemeResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+		</Border>
 	</StackPanel>
 </local:TagsDetailUserControl>

@@ -415,6 +415,21 @@
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>タグを追加...</value>
   </data>
+  <data name="Details_NoTags.Text" xml:space="preserve">
+    <value>タグが設定されていません</value>
+  </data>
+  <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
+    <value>カテゴリ: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
+    <value>選択中: {0} / {1} 件</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+    <value>全体使用数: {0} 件</value>
+  </data>
+  <data name="Details_TagToolTip_Hint" xml:space="preserve">
+    <value>ダブルクリックで検索 / 右クリックでメニュー</value>
+  </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>作成日時</value>
   </data>

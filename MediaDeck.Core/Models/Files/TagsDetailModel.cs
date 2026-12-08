@@ -13,6 +13,7 @@ public class TagsDetailModel : ModelBase {
 	private readonly SerialDisposable _propertyChangedSubscription = new();
 	private readonly ITagsManager _tagsManager;
 	private readonly ObservableList<ValueCountPair<ITagModel>> _tags = [];
+	private readonly Subject<Unit> _refreshed;
 	private IMediaItemModel[] _currentFiles = [];
 
 	/// <summary>
@@ -22,6 +23,23 @@ public class TagsDetailModel : ModelBase {
 		get {
 			return this._tags;
 		}
+	}
+
+	/// <summary>
+	/// タグ一覧の再計算完了通知ストリーム
+	/// </summary>
+	public Observable<Unit> Refreshed {
+		get {
+			return this._refreshed.AsObservable();
+		}
+	}
+
+	/// <summary>
+	/// 現在選択中の対象ファイル総数
+	/// </summary>
+	public int TargetFileCount {
+		get;
+		private set;
 	}
 
 	/// <summary>
@@ -57,6 +75,7 @@ public class TagsDetailModel : ModelBase {
 	/// <param name="tagsManager">タグマネージャー</param>
 	public TagsDetailModel(ITagsManager tagsManager) {
 		this._tagsManager = tagsManager;
+		this._refreshed = new Subject<Unit>().AddTo(this.CompositeDisposable);
 		this._propertyChangedSubscription.AddTo(this.CompositeDisposable);
 
 		this._tagsManager.Tags.ObserveRemove()
@@ -73,6 +92,16 @@ public class TagsDetailModel : ModelBase {
 				}
 			})
 			.AddTo(this.CompositeDisposable);
+
+		if (this._tagsManager.TagChanged is { } tagChanged) {
+			tagChanged
+				.Subscribe(changedTag => {
+					if (this._currentFiles.Any(file => file.Tags.Any(t => t.TagId == changedTag.TagId))) {
+						this.Refresh(this._currentFiles);
+					}
+				})
+				.AddTo(this.CompositeDisposable);
+		}
 	}
 
 	/// <summary>
@@ -81,12 +110,19 @@ public class TagsDetailModel : ModelBase {
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
 		this._currentFiles = files;
+		this.TargetFileCount = files.Length;
 		this._tags.Clear();
 		if (files.Length > 0) {
 			this._tags.AddRange(files
 				.SelectMany(x => x.Tags)
 				.GroupBy(x => x.TagId)
-				.Select(x => new ValueCountPair<ITagModel>(x.First(), x.Count())));
+				.Select(x => new ValueCountPair<ITagModel>(x.First(), x.Count()))
+				.OrderBy(x => x.Value.TagCategory?.TagCategoryId is null ? 1 : 0)
+				.ThenBy(x => x.Value.TagCategory?.TagCategoryId ?? int.MaxValue)
+				.ThenByDescending(x => x.Count)
+				.ThenByDescending(x => x.Value.UsageCount?.Value ?? 0)
+				.ThenBy(x => x.Value.TagName ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(x => x.Value.TagId));
 		}
 
 		this._propertyChangedSubscription.Disposable =
@@ -97,6 +133,8 @@ public class TagsDetailModel : ModelBase {
 				.Subscribe(_ => {
 					this.Refresh(files);
 				});
+
+		this._refreshed.OnNext(Unit.Default);
 	}
 
 	/// <summary>
