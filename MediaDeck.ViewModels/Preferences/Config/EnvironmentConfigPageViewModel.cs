@@ -66,7 +66,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	}
 
 	/// <summary>
-	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版のみ true）
+	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版およびStore版ともに true）
 	/// </summary>
 	public bool IsUpdateCheckSupported {
 		get;
@@ -89,8 +89,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	public EnvironmentConfigPageViewModel(
 		EnvironmentConfigModel environmentConfig,
 		IStringProvider stringProvider,
-		IAppPathProvider appPathProvider,
-		IAppEnvironmentService appEnvironmentService) {
+		IAppPathProvider appPathProvider) {
 		this.PageName = stringProvider.GetString("Config_Environment_Name");
 		this.PageDescription = stringProvider.GetString("Config_Environment_Description");
 
@@ -117,7 +116,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 
 		this.SelectedSystemBackdrop = new BindableReactiveProperty<SystemBackdropOption>(initialSystemBackdrop).AddTo(this.CompositeDisposable);
 		this.AppDataDirectoryPath = appPathProvider.BaseDirectory;
-		this.IsUpdateCheckSupported = appEnvironmentService.IsUnpackaged;
+		this.IsUpdateCheckSupported = true;
 		this.CheckForUpdatesOnStartup = new BindableReactiveProperty<bool>(environmentConfig.CheckForUpdatesOnStartup.Value)
 			.AddTo(this.CompositeDisposable);
 

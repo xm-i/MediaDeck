@@ -515,11 +515,11 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
-	/// 自動更新非対応環境（インストーラー未導入またはPackaged版）では <see cref="UpdateInstallStatus.NotSupported"/> を返すことを確認します。
+	/// 自動更新非対応環境（インストーラー未導入のUnpackaged版または開発用Packaged版）では <see cref="UpdateInstallStatus.NotSupported"/> を返すことを確認します。
 	/// </summary>
 	[Theory]
 	[InlineData(true, false)]
-	[InlineData(false, true)]
+	[InlineData(false, false)]
 	public async Task DownloadAndApplyUpdateAsync_WhenNotSupported_ReturnsNotSupported(bool isUnpackaged, bool isAutoUpdateInstalled) {
 		// Arrange
 		using var handler = CreateJsonResponseHandler("{}");
@@ -534,6 +534,139 @@ public class AppUpdateServiceTests {
 		service.IsAutoUpdateSupported.ShouldBeFalse();
 		result.Status.ShouldBe(UpdateInstallStatus.NotSupported);
 		installer.ApplyCallCount.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// Store版で更新が見つかり、GitHub APIから新しいリリース情報が補完できた場合、バージョン・ノート・Store URIが設定されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_OnStoreWithNewerGitHubRelease_MergesMetadataAndUsesStoreUri() {
+		// Arrange
+		var publishedAt = new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
+		using var handler = CreateJsonResponseHandler("""
+			{
+			  "tag_name": "v1.3.0",
+			  "name": "Release v1.3.0",
+			  "html_url": "https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0",
+			  "body": "Store release notes from GitHub",
+			  "published_at": "2026-12-02T12:00:00Z",
+			  "draft": false,
+			  "prerelease": false
+			}
+			""");
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = null,
+				VersionText = null,
+				ReleaseNotes = string.Empty,
+				CustomDownloadPageUrl = AppUpdateService.MicrosoftStoreProductUri
+			});
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		service.IsAutoUpdateSupported.ShouldBeTrue();
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.TagName.ShouldBe("v1.3.0");
+		result.UpdateInfo.VersionText.ShouldBe("1.3.0");
+		result.UpdateInfo.CurrentVersionText.ShouldBe("1.1.1");
+		result.UpdateInfo.ReleaseName.ShouldBe("Release v1.3.0");
+		result.UpdateInfo.ReleaseNotes.ShouldBe("Store release notes from GitHub");
+		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
+		result.UpdateInfo.PublishedAt.ShouldBe(publishedAt);
+	}
+
+	/// <summary>
+	/// Store版で更新が見つかった場合、GitHub APIがエラーまたは同一バージョンを返してもフォールバックして <see cref="UpdateCheckStatus.UpdateAvailable"/> を返すことを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(HttpStatusCode.Forbidden, "{}")]
+	[InlineData(HttpStatusCode.OK, """{"tag_name":"v1.1.1","name":"Same","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/v1.1.1","body":"same","draft":false,"prerelease":false}""")]
+	public async Task CheckForUpdatesAsync_OnStoreWhenGitHubFallbackNeeded_ReturnsUnknownVersionUpdateAvailable(HttpStatusCode statusCode, string body) {
+		// Arrange
+		using var handler = new StubHttpMessageHandler((_, _) => {
+			return Task.FromResult(new HttpResponseMessage(statusCode) {
+				Content = new StringContent(body, Encoding.UTF8, "application/json")
+			});
+		});
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = null,
+				VersionText = null,
+				ReleaseNotes = string.Empty,
+				CustomDownloadPageUrl = AppUpdateService.MicrosoftStoreProductUri
+			});
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.VersionText.ShouldBe(string.Empty);
+		result.UpdateInfo.CurrentVersionText.ShouldBe("1.1.1");
+		result.UpdateInfo.TagName.ShouldBe(string.Empty);
+		result.UpdateInfo.ReleaseName.ShouldBe(string.Empty);
+		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
+	}
+
+	/// <summary>
+	/// Store版で更新がない場合、GitHub APIを呼び出さずに <see cref="UpdateCheckStatus.UpToDate"/> を返すことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_OnStoreWhenNoUpdate_DoesNotCallGitHubApiAndReturnsUpToDate() {
+		// Arrange
+		var apiCalled = false;
+		using var handler = new StubHttpMessageHandler((_, _) => {
+			apiCalled = true;
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+		});
+		var installer = new StubUpdatePackageInstaller(isAutoUpdateInstalled: true, checkResult: null);
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		apiCalled.ShouldBeFalse();
+		result.Status.ShouldBe(UpdateCheckStatus.UpToDate);
+		service.AvailableUpdate.CurrentValue.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// Store版の更新適用中にユーザーキャンセル（<see cref="OperationCanceledException"/>）が発生した場合、<see cref="UpdateInstallStatus.Canceled"/> を返し状態と進捗をリセットすることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_OnStoreWhenApplyIsCanceledByUser_ResetsStateAndReturnsCanceled() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			downloadAction: (progress, _) => {
+				progress?.Invoke(100);
+				return Task.CompletedTask;
+			},
+			applyAction: _ => throw new OperationCanceledException("Store dialog canceled by user"));
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateInstallStatus.Canceled);
+		installer.ApplyCallCount.ShouldBe(1);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Idle);
+		service.DownloadProgress.CurrentValue.ShouldBe(0);
 	}
 
 	/// <summary>
@@ -600,6 +733,7 @@ public class AppUpdateServiceTests {
 	private sealed class StubUpdatePackageInstaller : IUpdatePackageInstaller {
 		private readonly UpdatePackageInfo? _checkResult;
 		private readonly Func<Action<int>?, CancellationToken, Task> _downloadAction;
+		private readonly Func<CancellationToken, Task> _applyAction;
 
 		/// <summary>
 		/// <see cref="StubUpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
@@ -607,17 +741,20 @@ public class AppUpdateServiceTests {
 		/// <param name="isAutoUpdateInstalled">自動更新環境として振る舞うかどうか</param>
 		/// <param name="checkResult">確認時に返す更新パッケージ情報</param>
 		/// <param name="downloadAction">ダウンロード時の処理デリゲート</param>
+		/// <param name="applyAction">適用時の処理デリゲート</param>
 		public StubUpdatePackageInstaller(
 			bool isAutoUpdateInstalled,
 			UpdatePackageInfo? checkResult = null,
-			Func<Action<int>?, CancellationToken, Task>? downloadAction = null) {
+			Func<Action<int>?, CancellationToken, Task>? downloadAction = null,
+			Func<CancellationToken, Task>? applyAction = null) {
 			this.IsAutoUpdateInstalled = isAutoUpdateInstalled;
 			this._checkResult = checkResult;
 			this._downloadAction = downloadAction ?? ((_, _) => Task.CompletedTask);
+			this._applyAction = applyAction ?? (_ => Task.CompletedTask);
 		}
 
 		/// <summary>
-		/// <see cref="ApplyUpdatesAndRestart"/> が呼び出された回数
+		/// <see cref="ApplyUpdatesAndRestartAsync"/> が呼び出された回数
 		/// </summary>
 		public int ApplyCallCount {
 			get;
@@ -640,8 +777,9 @@ public class AppUpdateServiceTests {
 		}
 
 		/// <inheritdoc />
-		public void ApplyUpdatesAndRestart() {
+		public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
 			this.ApplyCallCount++;
+			return this._applyAction(cancellationToken);
 		}
 	}
 }

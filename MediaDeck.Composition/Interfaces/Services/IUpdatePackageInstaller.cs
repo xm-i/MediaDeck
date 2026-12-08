@@ -28,7 +28,8 @@ public interface IUpdatePackageInstaller {
 	public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// ダウンロード済みの更新パッケージをプロセス終了後に適用して再起動するようスケジュールし、アプリケーションを終了します。
+	/// ダウンロード済みの更新パッケージの適用および再起動を実行します。
 	/// </summary>
-	public void ApplyUpdatesAndRestart();
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default);
 }

@@ -7,15 +7,26 @@ using MediaDeck.Composition.Objects;
 using Microsoft.Extensions.Logging;
 using Velopack;
 using Velopack.Sources;
+#else
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using MediaDeck.Composition.Startup;
+using MediaDeck.Views.Help;
+using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Windows.ApplicationModel;
+using Windows.Services.Store;
+using WinRT.Interop;
 #endif
 
 namespace MediaDeck.Services;
 
 /// <summary>
-/// Velopack を使用して更新パッケージの確認・ダウンロード・適用を行うサービス
+/// Velopack（Unpackaged版）または Microsoft Store（Packaged版）を使用して更新パッケージの確認・ダウンロード・適用を行うサービス
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IUpdatePackageInstaller))]
-public class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
+public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 #if UNPACKAGED
 	private const string RepositoryUrl = "https://github.com/xm-i/MediaDeck";
 
@@ -105,10 +116,12 @@ public class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 	}
 
 	/// <inheritdoc />
-	public void ApplyUpdatesAndRestart() {
+	public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
 		if (this._updateManager is not { IsInstalled: true }) {
 			throw new InvalidOperationException("Auto-update is not installed.");
 		}
+
+		cancellationToken.ThrowIfCancellationRequested();
 
 		UpdateInfo? targetUpdate;
 		lock (this._updateLock) {
@@ -125,34 +138,258 @@ public class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 		if (Microsoft.UI.Xaml.Application.Current is App app) {
 			app.ShutdownForUpdate();
 		}
+
+		return Task.CompletedTask;
 	}
 #else
+	internal const string StoreProductPageUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
+
+	private const uint RestartNoCrash = 0x00000001;
+	private const uint RestartNoHang = 0x00000002;
+
+	private readonly IWindowService _windowService;
+	private readonly WindowManager _windowManager;
+	private readonly ILogger<UpdatePackageInstaller> _logger;
+	private readonly Lock _updateLock = new();
+	private readonly bool _isStoreSignedPackage;
+	private IReadOnlyList<StorePackageUpdate>? _pendingStoreUpdates;
+
+	[LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+	private static partial int RegisterApplicationRestart(string? pwzCommandLine, uint dwFlags);
+
+	[LibraryImport("kernel32.dll")]
+	private static partial int UnregisterApplicationRestart();
+
+	[LibraryImport("user32.dll")]
+	private static partial nint GetActiveWindow();
+
 	/// <summary>
 	/// <see cref="UpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public UpdatePackageInstaller() {
+	/// <param name="windowService">ウィンドウサービス</param>
+	/// <param name="windowManager">ウィンドウマネージャー</param>
+	/// <param name="logger">ロガー</param>
+	public UpdatePackageInstaller(
+		IWindowService windowService,
+		WindowManager windowManager,
+		ILogger<UpdatePackageInstaller> logger) {
+		this._windowService = windowService;
+		this._windowManager = windowManager;
+		this._logger = logger;
+		this._isStoreSignedPackage = CheckIsStoreSignedPackage();
 	}
 
 	/// <inheritdoc />
 	public bool IsAutoUpdateInstalled {
 		get {
-			return false;
+			return this._isStoreSignedPackage;
 		}
 	}
 
 	/// <inheritdoc />
-	public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
-		return Task.FromResult<UpdatePackageInfo?>(null);
+	public async Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
+		if (!this._isStoreSignedPackage) {
+			return null;
+		}
+
+		cancellationToken.ThrowIfCancellationRequested();
+		var storeContext = StoreContext.GetDefault();
+		var updates = await storeContext.GetAppAndOptionalStorePackageUpdatesAsync().AsTask(cancellationToken).ConfigureAwait(false);
+		cancellationToken.ThrowIfCancellationRequested();
+
+		lock (this._updateLock) {
+			this._pendingStoreUpdates = updates;
+		}
+
+		if ((updates == null) || (updates.Count == 0)) {
+			return null;
+		}
+
+		return new UpdatePackageInfo {
+			Version = null,
+			VersionText = null,
+			ReleaseNotes = string.Empty,
+			CustomDownloadPageUrl = StoreProductPageUri
+		};
 	}
 
 	/// <inheritdoc />
-	public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
-		throw new NotSupportedException("Auto-update via Velopack is not supported in packaged builds.");
+	public async Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+		if (!this._isStoreSignedPackage) {
+			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
+		}
+
+		var storeContext = StoreContext.GetDefault();
+		IReadOnlyList<StorePackageUpdate>? updates;
+		lock (this._updateLock) {
+			updates = this._pendingStoreUpdates;
+		}
+
+		if ((updates == null) || (updates.Count == 0)) {
+			cancellationToken.ThrowIfCancellationRequested();
+			updates = await storeContext.GetAppAndOptionalStorePackageUpdatesAsync().AsTask(cancellationToken).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+
+			lock (this._updateLock) {
+				this._pendingStoreUpdates = updates;
+			}
+		}
+
+		if ((updates == null) || (updates.Count == 0)) {
+			throw new InvalidOperationException("No pending Store updates to download.");
+		}
+
+		if (storeContext.CanSilentlyDownloadStorePackageUpdates) {
+			var silentOperation = storeContext.TrySilentDownloadStorePackageUpdatesAsync(updates);
+			silentOperation.Progress = (_, status) => ReportStoreProgress(progress, status);
+			var silentResult = await silentOperation.AsTask(cancellationToken).ConfigureAwait(false);
+
+			if (silentResult.OverallState == StorePackageUpdateState.Completed) {
+				progress?.Invoke(100);
+				return;
+			}
+
+			if (silentResult.OverallState == StorePackageUpdateState.Canceled) {
+				throw new OperationCanceledException("Store package update download was canceled.", cancellationToken);
+			}
+
+			this._logger.LogInformation(
+				"サイレントダウンロードが完了しなかったため対話型ダウンロードへフォールバックします。State: {OverallState}",
+				silentResult.OverallState);
+		}
+
+		var result = await this.RunOnUIThreadAsync(async () => {
+			var hwnd = this.ResolveOwnerWindowHandle();
+			if (hwnd != nint.Zero) {
+				InitializeWithWindow.Initialize(storeContext, hwnd);
+			}
+
+			var operation = storeContext.RequestDownloadStorePackageUpdatesAsync(updates);
+			operation.Progress = (_, status) => ReportStoreProgress(progress, status);
+			return await operation.AsTask(cancellationToken);
+		}).ConfigureAwait(false);
+
+		EnsureStoreOperationCompleted(result, "download", cancellationToken);
+		progress?.Invoke(100);
 	}
 
 	/// <inheritdoc />
-	public void ApplyUpdatesAndRestart() {
-		throw new NotSupportedException("Auto-update via Velopack is not supported in packaged builds.");
+	public async Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+		if (!this._isStoreSignedPackage) {
+			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
+		}
+
+		IReadOnlyList<StorePackageUpdate>? updates;
+		lock (this._updateLock) {
+			updates = this._pendingStoreUpdates;
+		}
+
+		if ((updates == null) || (updates.Count == 0)) {
+			throw new InvalidOperationException("No pending Store updates to apply.");
+		}
+
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (Application.Current is App app) {
+			app.SaveStateForPendingExit();
+		}
+
+		var restartCommandLine = RuntimeArgumentsParser.FormatRestartCommandLine(Program.StartupArguments);
+		_ = RegisterApplicationRestart(restartCommandLine, RestartNoCrash | RestartNoHang);
+
+		try {
+			var storeContext = StoreContext.GetDefault();
+			if (storeContext.CanSilentlyDownloadStorePackageUpdates) {
+				var silentResult = await storeContext.TrySilentDownloadAndInstallStorePackageUpdatesAsync(updates).AsTask(cancellationToken).ConfigureAwait(false);
+				if (silentResult.OverallState == StorePackageUpdateState.Completed) {
+					return;
+				}
+
+				if (silentResult.OverallState == StorePackageUpdateState.Canceled) {
+					throw new OperationCanceledException("Store package update install was canceled.", cancellationToken);
+				}
+
+				this._logger.LogInformation(
+					"サイレントインストールが完了しなかったため対話型インストールへフォールバックします。State: {OverallState}",
+					silentResult.OverallState);
+			}
+
+			var result = await this.RunOnUIThreadAsync(async () => {
+				var hwnd = this.ResolveOwnerWindowHandle();
+				if (hwnd != nint.Zero) {
+					InitializeWithWindow.Initialize(storeContext, hwnd);
+				}
+
+				return await storeContext.RequestDownloadAndInstallStorePackageUpdatesAsync(updates).AsTask(cancellationToken);
+			}).ConfigureAwait(false);
+
+			EnsureStoreOperationCompleted(result, "install", cancellationToken);
+		} catch {
+			_ = UnregisterApplicationRestart();
+			throw;
+		}
+	}
+
+	private static bool CheckIsStoreSignedPackage() {
+		try {
+			return Package.Current.SignatureKind == PackageSignatureKind.Store;
+		} catch {
+			return false;
+		}
+	}
+
+	private static void ReportStoreProgress(Action<int>? progress, StorePackageUpdateStatus status) {
+		progress?.Invoke(Math.Clamp((int)Math.Round(status.TotalDownloadProgress * 100d), 0, 100));
+	}
+
+	private static void EnsureStoreOperationCompleted(StorePackageUpdateResult result, string phase, CancellationToken cancellationToken) {
+		if (result.OverallState == StorePackageUpdateState.Completed) {
+			return;
+		}
+
+		if (result.OverallState == StorePackageUpdateState.Canceled) {
+			throw new OperationCanceledException($"Store package update {phase} was canceled.", cancellationToken);
+		}
+
+		throw new InvalidOperationException($"Store package update {phase} failed with state: {result.OverallState}");
+	}
+
+	private Window? ResolveOwnerWindow() {
+		return ((Window?)this._windowService.GetOpenSubWindow<UpdateNotificationWindow>())
+			?? this._windowService.GetOpenSubWindow<AboutWindow>()
+			?? this._windowManager.Windows.FirstOrDefault(w => w.Window != null)?.Window;
+	}
+
+	private nint ResolveOwnerWindowHandle() {
+		var window = this.ResolveOwnerWindow();
+		return window != null ? WindowNative.GetWindowHandle(window) : GetActiveWindow();
+	}
+
+	private DispatcherQueue? ResolveDispatcherQueue() {
+		var window = this.ResolveOwnerWindow();
+		return window?.DispatcherQueue ?? (Application.Current as App)?.DispatcherQueue;
+	}
+
+	private async Task<T> RunOnUIThreadAsync<T>(Func<Task<T>> action) {
+		var dispatcher = this.ResolveDispatcherQueue();
+		if ((dispatcher == null) || dispatcher.HasThreadAccess) {
+			return await action();
+		}
+
+		var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+		if (!dispatcher.TryEnqueue(async () => {
+			try {
+				tcs.TrySetResult(await action());
+			} catch (OperationCanceledException oce) {
+				tcs.TrySetCanceled(oce.CancellationToken);
+			} catch (Exception ex) {
+				tcs.TrySetException(ex);
+			}
+		})) {
+			throw new InvalidOperationException("Failed to enqueue Store update operation onto UI thread.");
+		}
+
+		return await tcs.Task.ConfigureAwait(false);
 	}
 #endif
 }

@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace MediaDeck.Composition.Startup;
 
 /// <summary>
@@ -62,6 +64,63 @@ public static class RuntimeArgumentsParser {
 		}
 
 		return [.. filtered];
+	}
+
+	/// <summary>
+	/// Win32 の <c>RegisterApplicationRestart</c> 等へ渡すため、起動引数配列を Windows 標準のコマンドライン文字列へ整形します。
+	/// </summary>
+	/// <param name="args">起動引数の配列。</param>
+	/// <returns>整形されたコマンドライン文字列。引数が空の場合は <c>null</c>。</returns>
+	public static string? FormatRestartCommandLine(string[] args) {
+		if (args.Length == 0) {
+			return null;
+		}
+
+		var builder = new StringBuilder();
+		for (var i = 0; i < args.Length; i++) {
+			if (i > 0) {
+				builder.Append(' ');
+			}
+
+			AppendEscapedCommandLineArgument(builder, args[i]);
+		}
+
+		return builder.ToString();
+	}
+
+	private static void AppendEscapedCommandLineArgument(StringBuilder builder, string arg) {
+		if (arg.Length == 0) {
+			builder.Append("\"\"");
+			return;
+		}
+
+		if (!arg.Any(c => char.IsWhiteSpace(c) || (c == '"'))) {
+			builder.Append(arg);
+			return;
+		}
+
+		builder.Append('"');
+		var backslashCount = 0;
+		foreach (var ch in arg) {
+			if (ch == '\\') {
+				backslashCount++;
+			} else if (ch == '"') {
+				builder.Append('\\', (backslashCount * 2) + 1);
+				builder.Append('"');
+				backslashCount = 0;
+			} else {
+				if (backslashCount > 0) {
+					builder.Append('\\', backslashCount);
+					backslashCount = 0;
+				}
+				builder.Append(ch);
+			}
+		}
+
+		if (backslashCount > 0) {
+			builder.Append('\\', backslashCount * 2);
+		}
+		builder.Append('"');
 	}
 
 	private static bool IsUpdaterHookArgument(string? arg) {

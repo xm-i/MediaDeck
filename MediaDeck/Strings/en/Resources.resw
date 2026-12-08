@@ -1772,8 +1772,14 @@
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
     <value>Failed to send feedback. Please check your network connection and try again later.</value>
   </data>
+  <data name="NavMenu_UpdateAvailable" xml:space="preserve">
+    <value>Update</value>
+  </data>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>Update (v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
+    <value>A new version is available. Click to view details.</value>
   </data>
   <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
     <value>A new version (v{0}) is available. Click to view details.</value>
@@ -1786,6 +1792,9 @@
   </data>
   <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
     <value>Current: v{0}  →  Latest: v{1}</value>
+  </data>
+  <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
+    <value>Current: v{0}  →  Latest version available</value>
   </data>
   <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
     <value>Released: {0}</value>
@@ -1838,8 +1847,14 @@
   <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
     <value>You are using the latest version.</value>
   </data>
+  <data name="About_UpdateStatus_Available" xml:space="preserve">
+    <value>A new version is available.</value>
+  </data>
   <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
     <value>A new version (v{0}) is available.</value>
+  </data>
+  <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
+    <value>Update check is not available in the current environment (e.g., development build).</value>
   </data>
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>Failed to check for updates. Please check your network connection.</value>

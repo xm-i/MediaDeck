@@ -120,8 +120,13 @@ public class NavigationMenuViewModel : ViewModelBase {
 	private void ApplyAvailableUpdate(Composition.Objects.AppUpdateInfo? updateInfo) {
 		if (updateInfo != null) {
 			this.HasAvailableUpdate.Value = true;
-			this.UpdateNotificationLabel.Value = this._stringProvider.GetString("NavMenu_UpdateAvailableFormat", updateInfo.VersionText);
-			this.UpdateNotificationToolTip.Value = this._stringProvider.GetString("NavMenu_UpdateNotification_ToolTipFormat", updateInfo.VersionText);
+			if (string.IsNullOrWhiteSpace(updateInfo.VersionText)) {
+				this.UpdateNotificationLabel.Value = this._stringProvider.GetString("NavMenu_UpdateAvailable");
+				this.UpdateNotificationToolTip.Value = this._stringProvider.GetString("NavMenu_UpdateNotification_ToolTip");
+			} else {
+				this.UpdateNotificationLabel.Value = this._stringProvider.GetString("NavMenu_UpdateAvailableFormat", updateInfo.VersionText);
+				this.UpdateNotificationToolTip.Value = this._stringProvider.GetString("NavMenu_UpdateNotification_ToolTipFormat", updateInfo.VersionText);
+			}
 		} else {
 			this.HasAvailableUpdate.Value = false;
 			this.UpdateNotificationLabel.Value = string.Empty;

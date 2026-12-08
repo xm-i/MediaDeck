@@ -40,6 +40,15 @@ public partial class App {
 	private int _isShutdownCleanupCompleted;
 
 	/// <summary>
+	/// メインUIスレッドの <see cref="Microsoft.UI.Dispatching.DispatcherQueue"/> を取得します。
+	/// </summary>
+	public DispatcherQueue? DispatcherQueue {
+		get {
+			return this._dispatcherQueue;
+		}
+	}
+
+	/// <summary>
 	/// <see cref="App"/> クラスの新しいインスタンスを初期化し、DI・ロガーおよび未処理例外ハンドラを構築する。
 	/// </summary>
 	public App() {
@@ -95,9 +104,8 @@ public partial class App {
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
 		splashScreen.Close();
 
-		// Unpackaged版で起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
-		var appEnvironmentService = Ioc.Default.GetRequiredService<IAppEnvironmentService>();
-		if (appEnvironmentService.IsUnpackaged && this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
+		// 起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
+		if (this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
 			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
 			_ = CheckForUpdatesOnStartupAsync(appUpdateService, this._logger);
 		}
@@ -165,6 +173,15 @@ public partial class App {
 	}
 
 	/// <summary>
+	/// Microsoft Store パッケージ更新など OS 側でプロセスが終了される可能性のある操作の直前に、
+	/// アプリケーションの稼働状態を壊さずに現在の状態・設定の保存と SQLite 接続プールの解放を実行します。
+	/// </summary>
+	public void SaveStateForPendingExit() {
+		this.TrySaveStores("更新適用前");
+		this.TryClearSqlitePools("更新適用前");
+	}
+
+	/// <summary>
 	/// プロセス終了時にメディアエンジン停止・状態保存・設定保存・DB最適化・接続プール解放を冪等に実行します。
 	/// </summary>
 	private void PerformShutdownCleanup() {
@@ -178,24 +195,30 @@ public partial class App {
 			this._logger.LogError(ex, "メディアエンジンのシャットダウン中にエラーが発生しました。");
 		}
 
+		this.TrySaveStores("終了時");
+		this.Vacuum();
+		this.TryClearSqlitePools("終了時");
+	}
+
+	private void TrySaveStores(string phase) {
 		try {
 			this._stateStore.Save();
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "状態の保存中にエラーが発生しました。");
+			this._logger.LogError(ex, "{Phase}の状態保存中にエラーが発生しました。", phase);
 		}
 
 		try {
 			this._configStore.Save();
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "設定の保存中にエラーが発生しました。");
+			this._logger.LogError(ex, "{Phase}の設定保存中にエラーが発生しました。", phase);
 		}
+	}
 
-		this.Vacuum();
-
+	private void TryClearSqlitePools(string phase) {
 		try {
 			SqliteConnection.ClearAllPools();
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "SQLite接続プールのクリア中にエラーが発生しました。");
+			this._logger.LogError(ex, "{Phase}のSQLite接続プールクリア中にエラーが発生しました。", phase);
 		}
 	}
 

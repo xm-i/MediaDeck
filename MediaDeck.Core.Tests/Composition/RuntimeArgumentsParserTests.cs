@@ -125,4 +125,31 @@ public sealed class RuntimeArgumentsParserTests {
 		string[] userArgs = [$"--base={dataDir}", "/flag:true"];
 		RuntimeArgumentsParser.FilterRestartArguments(userArgs).ShouldBe(userArgs);
 	}
+
+	/// <summary>
+	/// 空配列を渡した場合に <see cref="RuntimeArgumentsParser.FormatRestartCommandLine"/> が <c>null</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatRestartCommandLine_WithEmptyArgs_ReturnsNull() {
+		RuntimeArgumentsParser.FormatRestartCommandLine([]).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 空白や引用符を含む引数や末尾バックスラッシュが Windows 標準コマンドライン規則で正しくエスケープ・結合されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatRestartCommandLine_FormatsAndEscapesArgumentsCorrectly() {
+		var spacedPath = Path.Combine("dir with spaces", "sub") + @"\";
+		string[] args = [
+			"--base",
+			spacedPath,
+			@"say ""hi""",
+			"",
+			"/flag:true"
+		];
+
+		var commandLine = RuntimeArgumentsParser.FormatRestartCommandLine(args);
+
+		commandLine.ShouldBe($"--base \"{spacedPath}\\\" \"say \\\"hi\\\"\" \"\" /flag:true");
+	}
 }

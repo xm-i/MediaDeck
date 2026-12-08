@@ -34,7 +34,7 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.Description = stringProvider.GetString("About_Description");
 		this.Copyright = stringProvider.GetString("About_Copyright");
 		this.AppDataDirectoryPath = appPathProvider.BaseDirectory;
-		this.IsUpdateCheckSupported = appEnvironmentService.IsUnpackaged;
+		this.IsUpdateCheckSupported = true;
 
 		this.OpenAppDataDirectoryCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.OpenAppDataDirectoryCommand
@@ -121,7 +121,7 @@ public class AboutWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版のみ true）
+	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版およびStore版ともに true）
 	/// </summary>
 	public bool IsUpdateCheckSupported {
 		get;
@@ -183,9 +183,13 @@ public class AboutWindowViewModel : ViewModelBase {
 
 		this.UpdateStatusMessage.Value = result.Status switch {
 			UpdateCheckStatus.UpdateAvailable when result.UpdateInfo != null =>
-				this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", result.UpdateInfo.VersionText),
+				string.IsNullOrWhiteSpace(result.UpdateInfo.VersionText)
+					? this._stringProvider.GetString("About_UpdateStatus_Available")
+					: this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", result.UpdateInfo.VersionText),
 			UpdateCheckStatus.UpToDate =>
 				this._stringProvider.GetString("About_UpdateStatus_UpToDate"),
+			UpdateCheckStatus.NotSupported =>
+				this._stringProvider.GetString("About_UpdateStatus_NotSupported"),
 			UpdateCheckStatus.Failed =>
 				this._stringProvider.GetString("About_UpdateStatus_Failed"),
 			_ => string.Empty
@@ -199,7 +203,9 @@ public class AboutWindowViewModel : ViewModelBase {
 	private void ApplyAvailableUpdate(AppUpdateInfo? updateInfo) {
 		if (updateInfo != null) {
 			this.HasAvailableUpdate.Value = true;
-			this.UpdateStatusMessage.Value = this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", updateInfo.VersionText);
+			this.UpdateStatusMessage.Value = string.IsNullOrWhiteSpace(updateInfo.VersionText)
+				? this._stringProvider.GetString("About_UpdateStatus_Available")
+				: this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", updateInfo.VersionText);
 		} else {
 			this.HasAvailableUpdate.Value = false;
 		}

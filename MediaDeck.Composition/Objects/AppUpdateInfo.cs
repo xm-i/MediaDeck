@@ -94,21 +94,21 @@ public enum UpdateCheckStatus {
 public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null);
 
 /// <summary>
-/// パッケージャー（Velopack等）から取得した利用可能な更新パッケージ情報
+/// パッケージャー（Velopack / Microsoft Store 等）から取得した利用可能な更新パッケージ情報
 /// </summary>
 public record UpdatePackageInfo {
 	/// <summary>
-	/// 更新先のバージョン
+	/// 更新先のバージョン（Microsoft Store 等で事前取得できない場合は <c>null</c>）
 	/// </summary>
-	public required Version Version {
+	public Version? Version {
 		get;
 		init;
 	}
 
 	/// <summary>
-	/// 表示用のバージョン文字列（例: 1.2.0）
+	/// 表示用のバージョン文字列（例: 1.2.0。事前取得できない場合は <c>null</c>）
 	/// </summary>
-	public required string VersionText {
+	public string? VersionText {
 		get;
 		init;
 	}
@@ -116,7 +116,15 @@ public record UpdatePackageInfo {
 	/// <summary>
 	/// パッケージに埋め込まれたリリースノート本文
 	/// </summary>
-	public required string ReleaseNotes {
+	public string ReleaseNotes {
+		get;
+		init;
+	} = string.Empty;
+
+	/// <summary>
+	/// 手動確認・フォールバック用のカスタムページURL（Microsoft Store 製品ページURI等。未指定時は GitHub Releases URL を使用）
+	/// </summary>
+	public string? CustomDownloadPageUrl {
 		get;
 		init;
 	}

@@ -138,6 +138,80 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 更新先バージョン文字列が空（Store版でバージョン未確定時）の場合に未知バージョン用の移行表示キーが使用されることを確認します。
+	/// </summary>
+	[Fact]
+	public void ApplyUpdateInfo_WhenVersionTextIsEmpty_UsesUnknownLatestTransitionFormat() {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: true, disposables);
+		harness.AvailableUpdate.Value = new AppUpdateInfo {
+			TagName = string.Empty,
+			VersionText = string.Empty,
+			CurrentVersionText = "1.1.1",
+			ReleaseName = string.Empty,
+			ReleaseNotes = string.Empty,
+			HtmlUrl = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4",
+			PublishedAt = null
+		};
+
+		// Act
+		var vm = harness.CreateViewModel().AddTo(disposables);
+
+		// Assert
+		vm.VersionTransitionText.Value.ShouldBe("UpdateNotification_VersionTransitionUnknownLatestFormat");
+		vm.HasReleaseName.Value.ShouldBeFalse();
+		vm.HasPublishedAt.Value.ShouldBeFalse();
+		vm.ReleaseNotes.Value.ShouldBe("UpdateNotification_NoReleaseNotes");
+	}
+
+	/// <summary>
+	/// <see cref="AboutWindowViewModel"/> で <see cref="UpdateCheckStatus.NotSupported"/> およびバージョン未確定の更新情報が適切なリソースキーで表示されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task AboutWindowViewModel_DisplaysNotSupportedAndUnknownVersionUpdateMessages() {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: false, disposables);
+		var pathProvider = new StubAppPathProvider();
+		try {
+			var checkCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			harness.AppUpdateMock
+				.Setup(x => x.CheckForUpdatesAsync(It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => {
+					checkCompleted.TrySetResult();
+					return new UpdateCheckResult(UpdateCheckStatus.NotSupported);
+				});
+
+			var aboutVm = new AboutWindowViewModel(
+				new StubStringProvider(),
+				pathProvider,
+				harness.AppEnvMock.Object,
+				harness.AppUpdateMock.Object).AddTo(disposables);
+
+			// Assert initial & NotSupported
+			aboutVm.IsUpdateCheckSupported.ShouldBeTrue();
+			aboutVm.CheckForUpdatesCommand.Execute(Unit.Default);
+			await checkCompleted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			aboutVm.UpdateStatusMessage.Value.ShouldBe("About_UpdateStatus_NotSupported");
+
+			// Act & Assert empty VersionText update
+			harness.AvailableUpdate.Value = new AppUpdateInfo {
+				TagName = string.Empty,
+				VersionText = string.Empty,
+				CurrentVersionText = "1.1.1",
+				ReleaseName = string.Empty,
+				ReleaseNotes = string.Empty,
+				HtmlUrl = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4"
+			};
+			aboutVm.HasAvailableUpdate.Value.ShouldBeTrue();
+			aboutVm.UpdateStatusMessage.Value.ShouldBe("About_UpdateStatus_Available");
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
 	/// テスト用のサービスモック群を束ねるハーネス
 	/// </summary>
 	private sealed class UpdateServiceTestHarness {

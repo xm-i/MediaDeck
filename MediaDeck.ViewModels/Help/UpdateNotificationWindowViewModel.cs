@@ -311,10 +311,12 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		}
 
 		this._releaseUrl = updateInfo.HtmlUrl;
-		this.VersionTransitionText.Value = this._stringProvider.GetString(
-			"UpdateNotification_VersionTransitionFormat",
-			updateInfo.CurrentVersionText,
-			updateInfo.VersionText);
+		this.VersionTransitionText.Value = string.IsNullOrWhiteSpace(updateInfo.VersionText)
+			? this._stringProvider.GetString("UpdateNotification_VersionTransitionUnknownLatestFormat", updateInfo.CurrentVersionText)
+			: this._stringProvider.GetString(
+				"UpdateNotification_VersionTransitionFormat",
+				updateInfo.CurrentVersionText,
+				updateInfo.VersionText);
 		this.ReleaseName.Value = updateInfo.ReleaseName;
 		this.HasReleaseName.Value = !string.IsNullOrWhiteSpace(updateInfo.ReleaseName);
 
