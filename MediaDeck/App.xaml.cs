@@ -235,6 +235,9 @@ public partial class App {
 		}
 	}
 
+	/// <summary>
+	/// Serilog ロガーおよび DI コンテナのサービス構成を構築します。
+	/// </summary>
 	private static void BuildConfigureServices() {
 		// Serilog設定
 		string[] logFields = [
@@ -251,8 +254,10 @@ public partial class App {
 #if DEBUG
 			.MinimumLevel.Verbose()
 			.MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Information)
+			.MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", Serilog.Events.LogEventLevel.Debug)
 #else
 			.MinimumLevel.Information()
+			.MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning)
 #endif
 			.WriteTo.Debug(outputTemplate: string.Join("｜", logFields))
 			.WriteTo.File(Path.Combine(FilePathConstants.BaseDirectory, "log", ".log"),
@@ -262,6 +267,11 @@ public partial class App {
 
 		var serviceCollection = new ServiceCollection();
 		serviceCollection.AddLogging(loggingBuilder => {
+#if DEBUG
+			loggingBuilder.SetMinimumLevel(LogLevel.Trace);
+#else
+			loggingBuilder.SetMinimumLevel(LogLevel.Information);
+#endif
 			loggingBuilder.AddSerilog(dispose: true);
 		});
 

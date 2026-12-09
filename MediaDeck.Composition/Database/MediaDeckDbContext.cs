@@ -6,6 +6,7 @@ using MediaDeck.Composition.Tables;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Composition.Database;
 
@@ -260,11 +261,25 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		base.ConfigureConventions(configurationBuilder);
 	}
 
+	/// <inheritdoc />
 	protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
 		base.OnConfiguring(optionsBuilder);
 		optionsBuilder.AddInterceptors(CustomFunctionsInterceptor);
 
-		//		optionsBuilder.LogTo(x => Debug.WriteLine(x), LogLevel.Information,DbContextLoggerOptions.SingleLine);
+		optionsBuilder.ConfigureWarnings(warnings => {
+			// SQL 実行ログは Debug レベルへ格下げし、Release ビルドでは出力されないようにする。
+			// Debug ビルドで Database.Command の Debug ログを有効化した際に冗長なコマンド準備/リーダー解放ログが混ざらないよう、
+			// 同カテゴリの詳細イベントは Trace レベルへ格下げする。
+			warnings.Log(
+				(RelationalEventId.CommandExecuted, LogLevel.Debug),
+				(RelationalEventId.CommandCanceled, LogLevel.Debug),
+				(RelationalEventId.CommandCreating, LogLevel.Trace),
+				(RelationalEventId.CommandCreated, LogLevel.Trace),
+				(RelationalEventId.CommandInitialized, LogLevel.Trace),
+				(RelationalEventId.CommandExecuting, LogLevel.Trace),
+				(RelationalEventId.DataReaderClosing, LogLevel.Trace),
+				(RelationalEventId.DataReaderDisposing, LogLevel.Trace));
+		});
 	}
 
 	/// <summary>
