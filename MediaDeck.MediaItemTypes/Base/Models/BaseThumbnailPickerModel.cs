@@ -8,10 +8,18 @@ using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.MediaItemTypes.Base.Models;
 
+/// <summary>
+/// サムネイルの読み込みと差し替え（ファイル保存と DB 更新）を行うモデルです。
+/// </summary>
+/// <param name="dbFactory">データベースコンテキストファクトリー</param>
+/// <param name="logger">ロガー</param>
+/// <param name="filePathService">ファイルパスサービス</param>
+/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 [Inject(InjectServiceLifetime.Transient)]
-public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<BaseThumbnailPickerModel> logger, IFilePathService filePathService) {
+public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<BaseThumbnailPickerModel> logger, IFilePathService filePathService, IDatabaseWriteCoordinator databaseWriteCoordinator) {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory = dbFactory;
 	private readonly IFilePathService _filePathService = filePathService;
+	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator = databaseWriteCoordinator;
 
 	/// <summary>
 	/// サムネイルファイルと DB レコードを更新します。
@@ -51,16 +59,18 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 		fileModel.LargeThumbnailSize = effectiveLargeSize;
 		fileModel.LargeThumbnailFilePath = largeThumbPath;
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		using var transaction = await db.Database.BeginTransactionAsync();
-		var mf = await db.MediaItems.FirstAsync(x => x.MediaItemId == fileModel.Id);
-		mf.ThumbnailFileName = thumbRelativePath;
-		mf.ThumbnailSize = size;
-		mf.LargeThumbnailSize = effectiveLargeSize;
-		db.MediaItems.Update(mf);
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			var mf = await db.MediaItems.FirstAsync(x => x.MediaItemId == fileModel.Id, ct);
+			mf.ThumbnailFileName = thumbRelativePath;
+			mf.ThumbnailSize = size;
+			mf.LargeThumbnailSize = effectiveLargeSize;
+			db.MediaItems.Update(mf);
 
-		await db.SaveChangesAsync();
-		await transaction.CommitAsync();
+			await db.SaveChangesAsync(ct);
+			await transaction.CommitAsync(ct);
+		});
 	}
 
 	/// <summary>

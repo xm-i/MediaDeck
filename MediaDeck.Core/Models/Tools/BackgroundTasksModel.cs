@@ -15,11 +15,11 @@ public class BackgroundTasksModel : ModelBase {
 	private readonly IFileHashUpdatorService _updateFileHashBackgroundService;
 	private readonly MediaItemMetadataUpdatorService _metadataUpdator;
 	private readonly IStringProvider _stringProvider;
-	private CancellationTokenSource _fileStatusUpdaterCts = new();
-	private CancellationTokenSource _metadataUpdatorCts = new();
 
 	/// <summary>
-	/// バックグラウンド実行キュー
+	/// 再実行ボタンから呼ばれる「DB から対象を読み込んで各ワーカーへ投入する」処理を、スレッドプールで 1 つずつ実行するキュー。
+	/// 各レーンの処理本体は各ワーカーが実行するため、ここで実行するのは投入までの短い処理のみ。
+	/// 全件読み込みが同時に何本も走らないよう直列にしている。
 	/// </summary>
 	public Subject<Func<Task>> Actions {
 		get;
@@ -47,21 +47,11 @@ public class BackgroundTasksModel : ModelBase {
 		this._stringProvider = stringProvider;
 
 		this.TaskItems = [
-			new BackgroundTaskStatusItemModel(
+			// 再実行は実行中のものをキャンセルしてからやり直す
+			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_UpdateFileStatus"),
-				this._fileStatusUpdater.CompletedCount,
-				this._fileStatusUpdater.TargetCount,
-				() => {
-					this._fileStatusUpdaterCts.Cancel();
-					this._fileStatusUpdaterCts.Dispose();
-					this._fileStatusUpdaterCts = new();
-					this.Actions.OnNext(() => this._fileStatusUpdater.UpdateFileInfo(this._fileStatusUpdaterCts.Token));
-				},
-				() => {
-					this._fileStatusUpdaterCts.Cancel();
-					this._fileStatusUpdater.TargetCount.Value = 0;
-					this._fileStatusUpdater.CompletedCount.Value = 0;
-				}),
+				this._fileStatusUpdater,
+				this._fileStatusUpdater.Restart),
 			// ファイル登録は再実行の対象（何を登録し直すか）が無いため、再実行ボタンは出さない
 			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_RegisterFiles"),
@@ -74,21 +64,10 @@ public class BackgroundTasksModel : ModelBase {
 				this._stringProvider.GetString("BackgroundTask_UpdateFullHash"),
 				this._updateFileHashBackgroundService.FullHashWorker,
 				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken.None))),
-			new BackgroundTaskStatusItemModel(
+			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_UpdateMetadata"),
-				this._metadataUpdator.CompletedCount,
-				this._metadataUpdator.TargetCount,
-				() => {
-					this._metadataUpdatorCts.Cancel();
-					this._metadataUpdatorCts.Dispose();
-					this._metadataUpdatorCts = new();
-					this.Actions.OnNext(() => this._metadataUpdator.UpdateMetadataAsync(this._metadataUpdatorCts.Token));
-				},
-				() => {
-					this._metadataUpdatorCts.Cancel();
-					this._metadataUpdator.TargetCount.Value = 0;
-					this._metadataUpdator.CompletedCount.Value = 0;
-				}),
+				this._metadataUpdator.Worker,
+				() => this.Actions.OnNext(() => this._metadataUpdator.EnqueueAllAsync(CancellationToken.None))),
 		];
 
 		this.Actions.Synchronize()
@@ -98,13 +77,10 @@ public class BackgroundTasksModel : ModelBase {
 	}
 
 	/// <summary>
-	/// バックグラウンドタスクを開始する。
+	/// バックグラウンドタスクを開始する（起動時のファイル状態更新）。
 	/// </summary>
 	public void Start() {
-		this._fileStatusUpdaterCts.Cancel();
-		this._fileStatusUpdaterCts.Dispose();
-		this._fileStatusUpdaterCts = new();
-		this.Actions.OnNext(() => this._fileStatusUpdater.UpdateFileInfo(this._fileStatusUpdaterCts.Token));
+		this._fileStatusUpdater.Start();
 	}
 
 	/// <summary>
@@ -112,24 +88,6 @@ public class BackgroundTasksModel : ModelBase {
 	/// </summary>
 	/// <param name="ids">更新対象のメディアアイテムID</param>
 	public void EnqueueMetadataUpdate(IEnumerable<long> ids) {
-		if (this._metadataUpdatorCts.IsCancellationRequested) {
-			this._metadataUpdatorCts.Dispose();
-			this._metadataUpdatorCts = new();
-		}
-		this.Actions.OnNext(() => this._metadataUpdator.UpdateMetadataAsync(ids, this._metadataUpdatorCts.Token));
-	}
-
-	/// <summary>
-	/// リソースを解放する。
-	/// </summary>
-	/// <param name="disposing">マネージドリソースを解放するかどうか</param>
-	protected override void Dispose(bool disposing) {
-		if (disposing) {
-			this._fileStatusUpdaterCts.Cancel();
-			this._fileStatusUpdaterCts.Dispose();
-			this._metadataUpdatorCts.Cancel();
-			this._metadataUpdatorCts.Dispose();
-		}
-		base.Dispose(disposing);
+		this._metadataUpdator.Enqueue(ids);
 	}
 }

@@ -5,6 +5,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -48,7 +49,7 @@ public sealed class FilesManagerTests : IDisposable {
 		this._notifications = new List<AppNotification>();
 		this._notificationSubscription = this._notificationDispatcher.Notify.Subscribe(n => this._notifications.Add(n));
 
-		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher);
+		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator());
 	}
 
 	/// <summary>

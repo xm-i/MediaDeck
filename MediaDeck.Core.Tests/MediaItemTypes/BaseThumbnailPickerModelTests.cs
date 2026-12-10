@@ -2,6 +2,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Data.Sqlite;
@@ -54,7 +55,7 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, "large", size.ToString(), rel));
 
 		var logger = new Mock<ILogger<BaseThumbnailPickerModel>>();
-		this._sut = new BaseThumbnailPickerModel(dbFactory.Object, logger.Object, filePathService.Object);
+		this._sut = new BaseThumbnailPickerModel(dbFactory.Object, logger.Object, filePathService.Object, new DatabaseWriteCoordinator());
 	}
 
 	/// <summary>

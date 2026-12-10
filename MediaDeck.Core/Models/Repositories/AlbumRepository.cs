@@ -22,6 +22,7 @@ public class AlbumRepository : RepositoryBase {
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly TabStateModel _tabState;
 	private readonly IUiDispatcher _uiDispatcher;
+	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly AsyncLock _asyncLock = new();
 	private ValueCountPair<string>[] _currentAlbumStatusList = [];
 
@@ -32,12 +33,15 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャ。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="uiDispatcher">UI スレッドディスパッチャー。</param>
+	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス。</param>
 	public AlbumRepository(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		TabStateModel tabState,
-		IUiDispatcher uiDispatcher) {
+		IUiDispatcher uiDispatcher,
+		IDatabaseWriteCoordinator databaseWriteCoordinator) {
 		this._dbFactory = dbFactory;
+		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
 		this._uiDispatcher = uiDispatcher;
@@ -198,14 +202,20 @@ public class AlbumRepository : RepositoryBase {
 	/// <returns>取得または作成された <see cref="Album"/>。</returns>
 	public async Task<Album> GetOrCreateAsync(string path) {
 		path = NormalizePath(path);
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var existing = await db.Albums.FirstOrDefaultAsync(a => a.Path == path);
-		if (existing != null) {
-			return existing;
+		var (album, created) = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var existing = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (existing != null) {
+				return (existing, false);
+			}
+			var newAlbum = new Album { Path = path };
+			db.Albums.Add(newAlbum);
+			await db.SaveChangesAsync(ct);
+			return (newAlbum, true);
+		});
+		if (!created) {
+			return album;
 		}
-		var album = new Album { Path = path };
-		db.Albums.Add(album);
-		await db.SaveChangesAsync();
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
 		return album;
@@ -219,26 +229,30 @@ public class AlbumRepository : RepositoryBase {
 	public async Task<bool> DeleteAlbumAsync(string path) {
 		path = NormalizePath(path);
 		var prefix = $"{path}{AlbumObject.Separator}";
-		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var deleted = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 
-		if (await db.Albums.AnyAsync(a => a.Path.StartsWith(prefix))) {
-			await this.Load();
-			return false;
-		}
+			if (await db.Albums.AnyAsync(a => a.Path.StartsWith(prefix), ct)) {
+				return false;
+			}
 
-		var album = await db.Albums
-			.Include(a => a.MediaItemAlbums)
-			.FirstOrDefaultAsync(a => a.Path == path);
-		if (album == null) {
-			await this.Load();
-			return false;
-		}
+			var album = await db.Albums
+				.Include(a => a.MediaItemAlbums)
+				.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (album == null) {
+				return false;
+			}
 
-		db.Albums.Remove(album);
-		await db.SaveChangesAsync();
+			db.Albums.Remove(album);
+			await db.SaveChangesAsync(ct);
+			return true;
+		});
+
 		await this.Load();
-		AlbumNotifications.AlbumUpdated.OnNext(this);
-		return true;
+		if (deleted) {
+			AlbumNotifications.AlbumUpdated.OnNext(this);
+		}
+		return deleted;
 	}
 
 	/// <summary>
@@ -260,8 +274,30 @@ public class AlbumRepository : RepositoryBase {
 			return AlbumRenameResult.InvalidDestinationUnderSource;
 		}
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var allAlbums = await db.Albums.ToListAsync();
+		var result = await this._databaseWriteCoordinator.ExecuteAsync(
+			ct => this.RenameAlbumCoreAsync(oldPath, newPath, oldPrefix, ct));
+
+		// 見つからなかった場合も、他画面での変更を反映するため再読み込みする（重複などの検証エラー時は再読み込みしない）
+		if (result is AlbumRenameResult.Success or AlbumRenameResult.NotFound) {
+			await this.Load();
+		}
+		if (result == AlbumRenameResult.Success) {
+			AlbumNotifications.AlbumUpdated.OnNext(this);
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// アルバムのリネームを検証して DB に保存します。書き込みロック内で呼び出します。
+	/// </summary>
+	/// <param name="oldPath">正規化済みの変更前アルバムパス。</param>
+	/// <param name="newPath">正規化済みの変更後アルバムパス。</param>
+	/// <param name="oldPrefix">変更前アルバムのサブアルバムを判定するためのプレフィックス。</param>
+	/// <param name="ct">キャンセルトークン。</param>
+	/// <returns>リネーム処理の結果。</returns>
+	private async Task<AlbumRenameResult> RenameAlbumCoreAsync(string oldPath, string newPath, string oldPrefix, CancellationToken ct) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+		var allAlbums = await db.Albums.ToListAsync(ct);
 
 		var targets = allAlbums
 			.Where(a => string.Equals(a.Path, oldPath, StringComparison.OrdinalIgnoreCase)
@@ -269,7 +305,6 @@ public class AlbumRepository : RepositoryBase {
 			.ToList();
 
 		if (targets.Count == 0) {
-			await this.Load();
 			return AlbumRenameResult.NotFound;
 		}
 
@@ -314,9 +349,7 @@ public class AlbumRepository : RepositoryBase {
 			album.Path = updatedPath;
 		}
 
-		await db.SaveChangesAsync();
-		await this.Load();
-		AlbumNotifications.AlbumUpdated.OnNext(this);
+		await db.SaveChangesAsync(ct);
 		return AlbumRenameResult.Success;
 	}
 
@@ -328,28 +361,30 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="mediaItemIds">追加するメディアアイテム ID 一覧。</param>
 	public async Task AddItemsAsync(string albumPath, IEnumerable<long> mediaItemIds) {
 		var path = NormalizePath(albumPath);
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path);
-		if (album == null) {
-			album = new Album { Path = path };
-			db.Albums.Add(album);
-			await db.SaveChangesAsync();
-		}
-		album.LastAccessedTime = DateTime.UtcNow;
-
 		var ids = mediaItemIds.Distinct().ToArray();
-		var existingPairs = await db.MediaItemAlbums
-			.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
-			.Select(mia => mia.MediaItemId)
-			.ToListAsync();
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (album == null) {
+				album = new Album { Path = path };
+				db.Albums.Add(album);
+				await db.SaveChangesAsync(ct);
+			}
+			album.LastAccessedTime = DateTime.UtcNow;
 
-		foreach (var id in ids.Except(existingPairs)) {
-			db.MediaItemAlbums.Add(new MediaItemAlbum {
-				AlbumId = album.AlbumId,
-				MediaItemId = id,
-			});
-		}
-		await db.SaveChangesAsync();
+			var existingPairs = await db.MediaItemAlbums
+				.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
+				.Select(mia => mia.MediaItemId)
+				.ToListAsync(ct);
+
+			foreach (var id in ids.Except(existingPairs)) {
+				db.MediaItemAlbums.Add(new MediaItemAlbum {
+					AlbumId = album.AlbumId,
+					MediaItemId = id,
+				});
+			}
+			await db.SaveChangesAsync(ct);
+		});
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
 	}

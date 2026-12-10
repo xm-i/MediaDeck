@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Tags;
+using MediaDeck.Core.Services.Database;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using R3;
@@ -55,7 +56,7 @@ public sealed class TagsManagerTests : IDisposable {
 			db.Tags.Add(new Tag { TagId = 1, TagName = "ExistingTag", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] });
 			await db.SaveChangesAsync();
 		}
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 		var result = await manager.FindTagByNameAsync("ExistingTag");
 		result.ShouldNotBeNull();
@@ -65,7 +66,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task FindTagByNameAsync_ShouldReturnNull_WhenTagDoesNotExist() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		var result = await manager.FindTagByNameAsync("NonExistingTag");
 		result.ShouldBeNull();
 	}
@@ -74,7 +75,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task CreateTagCategoryAsync_ShouldCreateAndPersistCategoryImmediately() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var created = await manager.CreateTagCategoryAsync("NewCat", "NewCatDetail");
@@ -95,7 +96,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task UpdateTagCategoryAsync_ShouldUpdateAndPersistCategory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);
@@ -118,7 +119,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task UpdateTagCategoryAsync_ShouldDoNothing_ForNoCategory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var originalName = manager.NoCategory.TagCategoryName;
@@ -131,7 +132,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task DeleteTagCategoryAsync_ShouldDeleteImmediatelyAndMoveTagsToNoCategory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);
@@ -155,7 +156,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task DeleteTagCategoryAsync_ShouldDoNothing_ForNoCategory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		await manager.DeleteTagCategoryAsync(manager.NoCategory);
@@ -167,7 +168,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task CreateTagImmediatelyAsync_ShouldCreateTagAndAliases_WhenValidArgumentsProvided() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var aliases = new List<ITagAliasModel> {
@@ -185,7 +186,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task CreateTagImmediatelyAsync_ShouldThrowException_WhenAliasesIsNull() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await Should.ThrowAsync<ArgumentNullException>(() => manager.CreateTagImmediatelyAsync(1, "NewTag", null, "NewDetail", null!));
 	}
 
@@ -193,7 +194,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task UpdateTagAsync_ShouldUpdatePropertiesAliasesAndMoveCategory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);
@@ -235,7 +236,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task DeleteTagAsync_ShouldDeleteImmediatelyFromDbAndMemory() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);
@@ -254,7 +255,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task AddTagAsync_ShouldAddTagToFiles_WhenFilesDoNotHaveTag() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
 		tagMock.SetupGet(x => x.TagCategory).Returns(new Mock<ITagCategoryModel>().Object);
@@ -278,7 +279,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task AddTagAsync_ShouldDoNothing_WhenTagIsNull() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 
 		var fileTags = new List<ITagModel>();
 		var fileModelMock = new Mock<IMediaItemModel>();
@@ -294,7 +295,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task AddTagAsync_ShouldDoNothing_WhenFilesAlreadyHaveTag() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
 		tagMock.SetupGet(x => x.TagCategory).Returns(new Mock<ITagCategoryModel>().Object);
@@ -312,7 +313,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task RemoveTagAsync_ShouldRemoveTagFromFiles_WhenFilesHaveTag() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagId).Returns(99);
 		tagMock.SetupGet(x => x.TagCategory).Returns(new Mock<ITagCategoryModel>().Object);
@@ -337,7 +338,7 @@ public sealed class TagsManagerTests : IDisposable {
 	[Fact]
 	public async Task RemoveTagAsync_ShouldDoNothing_WhenFilesDoNotHaveTag() {
 		var dbFactory = this.CreateSqliteDbFactory();
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		var fileTags = new List<ITagModel>();
 		var fileModelMock = new Mock<IMediaItemModel>();
 		fileModelMock.SetupGet(x => x.Id).Returns(100);
@@ -354,7 +355,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task InitializeAsync_ShouldLoadTagsAndCategoriesFromDatabase() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		var manager = new TagsManager(dbFactory, new TagModelFactory());
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 		manager.TagCategories.Count.ShouldBe(3); // +1 Virtual Category for No Category tags
 		manager.Tags.Count.ShouldBe(2);
@@ -400,7 +401,7 @@ public sealed class TagsManagerTests : IDisposable {
 			await db.SaveChangesAsync();
 		}
 
-		using var manager = new TagsManager(dbFactory, new TagModelFactory());
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		// カテゴリー順（未分類 → TagCategoryId 昇順）
@@ -430,7 +431,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task UpdateTagAsync_ShouldEmitTagChanged() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		using var manager = new TagsManager(dbFactory, new TagModelFactory());
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var tag1 = manager.Tags.First(x => x.TagId == 1);
@@ -448,7 +449,7 @@ public sealed class TagsManagerTests : IDisposable {
 	public async Task DeleteTagCategoryAsync_ShouldEmitTagChangedForMovedTags() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);
-		using var manager = new TagsManager(dbFactory, new TagModelFactory());
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
 		await manager.InitializeAsync();
 
 		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);

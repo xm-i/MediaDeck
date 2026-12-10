@@ -36,11 +36,45 @@
 
 | 表示順 | 項目 | 元 | 再実行 |
 | --- | --- | --- | --- |
-| 1 | ファイル状態を更新 | `FileStatusUpdatorService`（ステップ 3 で移行） | あり |
+| 1 | ファイル状態を更新 | `FileStatusUpdatorService`（自身が `IBackgroundWorker`） | あり（実行中のものをキャンセルしてやり直す） |
 | 2 | ファイルを登録 | `FileRegistrar.Worker` | なし |
 | 3 | ファイルハッシュを更新 | `IFileHashUpdatorService.PreHashWorker` | あり（PreHash 未計算の全件を投入） |
 | 4 | フルハッシュを更新 | `IFileHashUpdatorService.FullHashWorker` | あり（PreHash 重複を検出して投入） |
-| 5 | メタデータを更新 | `MediaItemMetadataUpdatorService`（ステップ 3 で移行） | あり |
+| 5 | メタデータを更新 | `MediaItemMetadataUpdatorService.Worker` | あり（全件を投入） |
+
+## レーン一覧
+
+| レーン | ワーカー | 項目 | 並行数 | 重複排除 |
+| --- | --- | --- | --- | --- |
+| ファイル登録 | `FileRegistrar.Worker` | ファイルパス | 1 | あり（大文字小文字を区別しない） |
+| PreHash | `FileHashUpdatorService.PreHashWorker` | MediaItemId | 1 | あり |
+| FullHash | `FileHashUpdatorService.FullHashWorker` | MediaItemId | 1 | あり |
+| メタデータ更新 | `MediaItemMetadataUpdatorService.Worker` | MediaItemId | 1 | あり |
+| ファイル状態更新 | `FileStatusUpdatorService` 内部の `BackgroundWorker<Unit>` | 全件走査ジョブ 1 件 | 1 | あり（実行待ちの開始は 1 回にまとまる） |
+
+レーン同士は独立して並行に動く。DB への書き込みは `IDatabaseWriteCoordinator` がアプリ全体で 1 本ずつに直列化する。
+
+### ファイル状態更新の設計
+
+ファイル状態の確認は「DB の全件を読み、ファイルの状態と比べ、差分を 100 件ずつ書き込み、最後にハッシュ更新へ投入する」1 つのジョブで、項目ごとのキューには向かない。
+そこで、ジョブ 1 件だけを扱う `BackgroundWorker<Unit>`（重複排除あり）でキュー・キャンセル・エラーログを共通化し、件数はジョブ内でファイル単位に数える。
+`FileStatusUpdatorService` 自身が `IBackgroundWorker` を実装し、件数はファイル単位、`Cancel()` / `IsIdle` は内部ワーカーに委譲するので、ステータスバーには他のレーンと同じ `FromWorker` で表示できる。
+
+- `Start()`：ジョブを投入（実行待ちがあれば 1 回にまとまる）。起動時に `BackgroundTasksModel.Start()` から呼ぶ。
+- `Restart()`：実行中・実行待ちをキャンセルしてから投入（再実行ボタン）。
+- `Cancel()`：キャンセルして件数を 0 に戻す。
+
+### DB 書き込みの直列化
+
+SQLite への書き込みはすべて `IDatabaseWriteCoordinator.ExecuteAsync` の中で行う。ファイル読み取りやメタデータ抽出など時間のかかる処理はロックの外で行い、ロック内は DB 操作だけにする。
+ロックは再入できないため、`ExecuteAsync` の中から別の `ExecuteAsync` を呼ばないこと。メモリ上のモデル（タグの付け外しなど）の更新は、ロックを抜けて DB への反映が確定してから行う。
+
+例外：`DatabaseMigrationService`（起動時、他の処理が始まる前に実行されるため対象外）。
+
+### BackgroundTasksModel.Actions
+
+再実行ボタンから呼ばれる「DB から対象を読み込んで各ワーカーへ投入する」処理（PreHash 全件・FullHash 重複チェック・メタデータ全件）だけを 1 つずつ実行するキュー。
+処理本体は各ワーカーが実行する。全件読み込みが同時に何本も走らないよう直列にしている。
 
 ## 移行状況
 
@@ -48,7 +82,7 @@
 | --- | --- | --- |
 | 1 | 基盤作成、`FileRegistrar` と PreHash / FullHash キューを置き換え | 実装済み |
 | 2 | すべてのワーカーを `BackgroundTasksModel` 経由でステータスバーに表示 | 実装済み |
-| 3 | ファイル状態更新・メタデータ更新を基盤へ移行、DB 書き込みを `DatabaseWriteCoordinator` に統一 | 未着手 |
+| 3 | ファイル状態更新・メタデータ更新を基盤へ移行、DB 書き込みを `DatabaseWriteCoordinator` に統一 | 実装済み |
 | 4 | 優先度・並行数の調整 | 未着手 |
 
 ### ステップ 1 での挙動の変化
@@ -65,3 +99,12 @@
 - 「ファイルを登録」のキャンセルボタンで、登録待ちのファイルを破棄できる（処理中の 1 件にはキャンセルを通知する）。破棄したファイルの分、フォルダーの残り件数・走査中表示も更新される。
 - 「ファイルを登録」には再実行ボタンを表示しない。
 - `IFileHashUpdatorService` の件数プロパティ（`TargetCount` / `CompletedCount` / `FullHashTargetCount` / `FullHashCompletedCount`）はインターフェースから外し、代わりに `PreHashWorker` / `FullHashWorker` を公開した（実装クラスには件数のショートカットを残している）。
+
+### ステップ 3 での挙動の変化
+
+- メタデータ更新は共通ワーカーで 1 件ずつ実行する。処理待ちの同じアイテムを重複して投入しても 1 回にまとまる。キャンセルで処理待ちを破棄し、件数を 0 に戻す。再実行は全件を投入する（従来は実行中のものを止めてから全件をやり直していた）。
+- メタデータ抽出（ファイル読み取り）は書き込みロックの外で行い、保存だけを `IDatabaseWriteCoordinator` で直列化する。
+- ファイル状態更新とメタデータ更新は、従来は 1 本のキューで交互に待ち合っていたが、別々のレーンとして並行に動く（DB 書き込みは直列化されるため競合しない）。
+- ファイル状態更新の開始が実行待ちの間に重なった場合は 1 回にまとまる。
+- 次の書き込みも `IDatabaseWriteCoordinator` 経由にした：サムネイルの差し替え・一括再生成（`BaseThumbnailPickerModel`）、ファイルの削除（`FilesManager`）、アルバムの作成・削除・名前変更・アイテム追加（`AlbumRepository`）、タグ・タグカテゴリーの作成・更新・削除とタグの付け外し（`TagsManager`）。
+- タグの付け外しでは、メモリ上のタグ表示の更新を DB への反映が確定した後に行うようにした（従来はコミット前に更新していた）。

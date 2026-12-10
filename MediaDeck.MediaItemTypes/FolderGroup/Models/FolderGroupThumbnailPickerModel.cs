@@ -11,13 +11,22 @@ using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.MediaItemTypes.FolderGroup.Models;
 
+/// <summary>
+/// フォルダーグループ用のサムネイル選択モデルです。フォルダー内のアイテムからサムネイルを選べます。
+/// </summary>
+/// <param name="dbFactory">データベースコンテキストファクトリー</param>
+/// <param name="logger">ロガー</param>
+/// <param name="filePathService">ファイルパスサービス</param>
+/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
+/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 [Inject(InjectServiceLifetime.Transient)]
 public class FolderGroupThumbnailPickerModel(
 	IDbContextFactory<MediaDeckDbContext> dbFactory,
 	ILogger<FolderGroupThumbnailPickerModel> logger,
 	IFilePathService filePathService,
-	IMediaItemTypeService mediaItemTypeService)
-	: BaseThumbnailPickerModel(dbFactory, logger, filePathService) {
+	IMediaItemTypeService mediaItemTypeService,
+	IDatabaseWriteCoordinator databaseWriteCoordinator)
+	: BaseThumbnailPickerModel(dbFactory, logger, filePathService, databaseWriteCoordinator) {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory = dbFactory;
 	private readonly IFilePathService _filePathService = filePathService;
 	private readonly IMediaItemTypeService _mediaItemTypeService = mediaItemTypeService;

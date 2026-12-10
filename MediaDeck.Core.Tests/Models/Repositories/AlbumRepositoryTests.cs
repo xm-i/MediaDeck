@@ -8,6 +8,7 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
+using MediaDeck.Core.Services.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -53,7 +54,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
 			tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
 		}
-		return new AlbumRepository(dbFactory, dispatcherMock.Object, tabState, uiDispatcher ?? new RecordingUiDispatcher());
+		return new AlbumRepository(dbFactory, dispatcherMock.Object, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator());
 	}
 
 	private static TabStateModel CreateTabState() {

@@ -9,6 +9,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image.Models;
@@ -91,7 +92,8 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		this._pickerModel = new BaseThumbnailPickerModel(
 			dbFactory.Object,
 			new Mock<ILogger<BaseThumbnailPickerModel>>().Object,
-			filePathService.Object);
+			filePathService.Object,
+			new DatabaseWriteCoordinator());
 
 		var coordinator = new Mock<IDatabaseWriteCoordinator>();
 		coordinator

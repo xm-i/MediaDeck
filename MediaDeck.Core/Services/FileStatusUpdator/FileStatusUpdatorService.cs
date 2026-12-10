@@ -2,14 +2,34 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Core.Services.BackgroundWorkers;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MediaDeck.Core.Services.FileStatusUpdator;
 
 /// <summary>
 /// ファイルシステム上の状態をデータベースのメディアアイテム情報へ反映するサービスです。
 /// </summary>
-[Inject(InjectServiceLifetime.Transient)]
-public class FileStatusUpdatorService : ServiceBase {
+/// <remarks>
+/// <para>
+/// ファイル状態の確認は「全件を走査する 1 つのジョブ」のため、項目ごとのキューではなく、
+/// ジョブ 1 件だけを扱う <see cref="BackgroundWorker{TItem}"/>（同時実行数 1、処理待ちの重複排除あり）で実行します。
+/// 実行待ちの間に何度開始しても 1 回にまとまります。
+/// </para>
+/// <para>
+/// ワーカー自体の件数はジョブ単位（0/1）になるため、ステータスバーにはファイル単位の進捗を表示できるよう、
+/// このクラスが <see cref="IBackgroundWorker"/> を実装し、件数はファイル単位、キュー・キャンセルは内部ワーカーに委譲します。
+/// </para>
+/// </remarks>
+[Inject(InjectServiceLifetime.Singleton)]
+public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
+	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
+	private readonly IFileHashUpdatorService _fileHashUpdatorService;
+	private readonly IMediaItemTypeService _mediaItemTypeService;
+	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly BackgroundWorker<Unit> _worker;
+
 	/// <summary>
 	/// FileStatusUpdatorServiceクラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -17,11 +37,13 @@ public class FileStatusUpdatorService : ServiceBase {
 	/// <param name="fileHashUpdatorService">ファイルハッシュ更新サービス</param>
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
+	/// <param name="logger">ロガー（省略可）</param>
 	public FileStatusUpdatorService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdatorService fileHashUpdatorService,
 		IMediaItemTypeService mediaItemTypeService,
-		IDatabaseWriteCoordinator databaseWriteCoordinator) {
+		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		ILogger<FileStatusUpdatorService>? logger = null) {
 		this._dbFactory = dbFactory;
 		this._fileHashUpdatorService = fileHashUpdatorService;
 		this._mediaItemTypeService = mediaItemTypeService;
@@ -29,12 +51,21 @@ public class FileStatusUpdatorService : ServiceBase {
 
 		this.TargetCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 		this.CompletedCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
+		this._worker = new BackgroundWorker<Unit>(
+			"FileStatusUpdate",
+			(ILogger?)logger ?? NullLogger.Instance,
+			(_, ct) => this.UpdateFileInfo(ct),
+			new BackgroundWorkerOptions<Unit> {
+				DeduplicatePendingItems = true,
+			}).AddTo(this.CompositeDisposable);
 	}
 
-	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
-	private readonly IFileHashUpdatorService _fileHashUpdatorService;
-	private readonly IMediaItemTypeService _mediaItemTypeService;
-	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	/// <inheritdoc />
+	public string Name {
+		get {
+			return this._worker.Name;
+		}
+	}
 
 	/// <summary>
 	/// 更新対象の総数です。
@@ -51,10 +82,74 @@ public class FileStatusUpdatorService : ServiceBase {
 	}
 
 	/// <summary>
+	/// 未処理（実行待ち＋実行中）のジョブ数です。
+	/// </summary>
+	public int OutstandingCount {
+		get {
+			return this._worker.OutstandingCount;
+		}
+	}
+
+	/// <summary>
+	/// 実行待ち・実行中のジョブが無いかどうか
+	/// </summary>
+	public bool IsIdle {
+		get {
+			return this._worker.IsIdle;
+		}
+	}
+
+	/// <summary>
+	/// ファイル状態の更新を開始します。実行待ちのジョブがある場合は 1 回にまとめます。
+	/// </summary>
+	public void Start() {
+		this._worker.Enqueue(Unit.Default);
+	}
+
+	/// <summary>
+	/// 実行中・実行待ちのファイル状態更新をキャンセルしてから、改めて開始します。
+	/// </summary>
+	public void Restart() {
+		this.Cancel();
+		this.Start();
+	}
+
+	/// <summary>
+	/// 実行中・実行待ちのファイル状態更新をキャンセルし、件数表示を 0 に戻します。
+	/// </summary>
+	public void Cancel() {
+		this._worker.Cancel();
+		this.ResetCounts();
+	}
+
+	/// <summary>
+	/// 件数表示を 0 に戻します。
+	/// </summary>
+	private void ResetCounts() {
+		this.TargetCount.Value = 0;
+		this.CompletedCount.Value = 0;
+	}
+
+	/// <summary>
 	/// ファイルシステム上の状態を確認し、必要なデータベース更新とハッシュ更新キューへの追加を行います。
 	/// </summary>
 	/// <param name="ct">キャンセルトークン</param>
 	public async Task UpdateFileInfo(CancellationToken ct = default) {
+		try {
+			await this.UpdateFileInfoCoreAsync(ct);
+		} finally {
+			// キャンセル時は、読み込み直後に設定した件数が残って「実行中」表示のままにならないよう 0 に戻す
+			if (ct.IsCancellationRequested) {
+				this.ResetCounts();
+			}
+		}
+	}
+
+	/// <summary>
+	/// ファイル状態の確認とデータベース更新、ハッシュ更新キューへの追加の本体です。
+	/// </summary>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task UpdateFileInfoCoreAsync(CancellationToken ct) {
 		// 1. 全アイテムの情報を一気にメモリに読み込む
 		List<MediaItemBasicInfo> items;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct)) {

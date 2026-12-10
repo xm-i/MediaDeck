@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Models.Tags;
 public class TagsManager : ModelBase, ITagsManager {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly ITagModelFactory _tagModelFactory;
+	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly Subject<ITagModel> _tagChanged;
 	private bool _isInitialized;
 
@@ -24,9 +25,11 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// </summary>
 	/// <param name="dbFactory">DBコンテキストファクトリ</param>
 	/// <param name="tagModelFactory">タグモデルファクトリ</param>
-	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory) {
+	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
+	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory, IDatabaseWriteCoordinator databaseWriteCoordinator) {
 		this._dbFactory = dbFactory;
 		this._tagModelFactory = tagModelFactory;
+		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
 	}
 
@@ -65,14 +68,16 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	/// <inheritdoc />
 	public async Task<ITagCategoryModel> CreateTagCategoryAsync(string name = "", string detail = "") {
-		await using var db = await this._dbFactory.CreateDbContextAsync();
 		var entity = new TagCategory {
 			TagCategoryName = name,
 			Detail = detail,
 			Tags = []
 		};
-		await db.TagCategories.AddAsync(entity);
-		await db.SaveChangesAsync();
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await db.TagCategories.AddAsync(entity, ct);
+			await db.SaveChangesAsync(ct);
+		});
 
 		var model = this._tagModelFactory.CreateCategory(entity);
 		this._tagCategories.Add(model);
@@ -85,13 +90,16 @@ public class TagsManager : ModelBase, ITagsManager {
 			return;
 		}
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var entity = await db.TagCategories.FirstOrDefaultAsync(x => x.TagCategoryId == categoryModel.TagCategoryId);
-		if (entity != null) {
-			entity.TagCategoryName = name;
-			entity.Detail = detail;
-			await db.SaveChangesAsync();
-		}
+		var categoryId = categoryModel.TagCategoryId;
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var entity = await db.TagCategories.FirstOrDefaultAsync(x => x.TagCategoryId == categoryId, ct);
+			if (entity != null) {
+				entity.TagCategoryName = name;
+				entity.Detail = detail;
+				await db.SaveChangesAsync(ct);
+			}
+		});
 
 		categoryModel.TagCategoryName = name;
 		categoryModel.Detail = detail;
@@ -106,21 +114,23 @@ public class TagsManager : ModelBase, ITagsManager {
 
 		if (categoryModel.TagCategoryId != null) {
 			var categoryId = categoryModel.TagCategoryId.Value;
-			await using var db = await this._dbFactory.CreateDbContextAsync();
-			using var transaction = await db.Database.BeginTransactionAsync();
+			await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+				await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+				await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-			var tagsInCategory = await db.Tags.Where(x => x.TagCategoryId == categoryId).ToArrayAsync();
-			foreach (var tagEntity in tagsInCategory) {
-				tagEntity.TagCategoryId = null;
-			}
+				var tagsInCategory = await db.Tags.Where(x => x.TagCategoryId == categoryId).ToArrayAsync(ct);
+				foreach (var tagEntity in tagsInCategory) {
+					tagEntity.TagCategoryId = null;
+				}
 
-			var entity = await db.TagCategories.FirstOrDefaultAsync(x => x.TagCategoryId == categoryId);
-			if (entity != null) {
-				db.TagCategories.Remove(entity);
-			}
+				var entity = await db.TagCategories.FirstOrDefaultAsync(x => x.TagCategoryId == categoryId, ct);
+				if (entity != null) {
+					db.TagCategories.Remove(entity);
+				}
 
-			await db.SaveChangesAsync();
-			await transaction.CommitAsync();
+				await db.SaveChangesAsync(ct);
+				await transaction.CommitAsync(ct);
+			});
 		}
 
 		this._tagCategories.Remove(categoryModel);
@@ -139,8 +149,6 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	/// <inheritdoc />
 	public async Task<ITagModel?> CreateTagImmediatelyAsync(int? tagCategoryId, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases) {
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		using var transaction = await db.Database.BeginTransactionAsync();
 		var tag = new Tag {
 			TagCategoryId = tagCategoryId,
 			TagName = tagName,
@@ -150,23 +158,28 @@ public class TagsManager : ModelBase, ITagsManager {
 			MediaItemTags = [],
 			TagCategory = null
 		};
-		await db.AddAsync(tag);
-		await db.SaveChangesAsync();
-		await db.Entry(tag).Reference(x => x.TagCategory).LoadAsync();
+		var aliasSources = aliases.ToArray();
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			await db.AddAsync(tag, ct);
+			await db.SaveChangesAsync(ct);
+			await db.Entry(tag).Reference(x => x.TagCategory).LoadAsync(ct);
 
-		var aliasList = aliases.Select((x, i) => new TagAlias {
-			TagId = tag.TagId,
-			TagAliasId = i,
-			Alias = x.Alias,
-			Ruby = string.IsNullOrEmpty(x.Ruby) ? null : x.Ruby
-		}).ToArray();
+			var aliasList = aliasSources.Select((x, i) => new TagAlias {
+				TagId = tag.TagId,
+				TagAliasId = i,
+				Alias = x.Alias,
+				Ruby = string.IsNullOrEmpty(x.Ruby) ? null : x.Ruby
+			}).ToArray();
 
-		if (aliasList.Length > 0) {
-			await db.TagAliases.AddRangeAsync(aliasList);
-			await db.SaveChangesAsync();
-		}
+			if (aliasList.Length > 0) {
+				await db.TagAliases.AddRangeAsync(aliasList, ct);
+				await db.SaveChangesAsync(ct);
+			}
 
-		await transaction.CommitAsync();
+			await transaction.CommitAsync(ct);
+		});
 
 		var categoryModel = this._tagCategories.FirstOrDefault(x => x.TagCategoryId == tagCategoryId)
 			?? this._tagCategories.First(x => x.TagCategoryId == null);
@@ -188,23 +201,26 @@ public class TagsManager : ModelBase, ITagsManager {
 			Ruby = string.IsNullOrEmpty(x.Ruby) ? null : x.Ruby
 		}).ToArray();
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		using var transaction = await db.Database.BeginTransactionAsync();
-		var tagEntity = await db.Tags.Include(x => x.TagAliases).FirstOrDefaultAsync(x => x.TagId == tagModel.TagId);
-		if (tagEntity != null) {
-			tagEntity.TagCategoryId = targetCategoryId;
-			tagEntity.TagName = tagName;
-			tagEntity.Ruby = normalizedRuby;
-			tagEntity.Detail = detail;
+		var tagId = tagModel.TagId;
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			var tagEntity = await db.Tags.Include(x => x.TagAliases).FirstOrDefaultAsync(x => x.TagId == tagId, ct);
+			if (tagEntity != null) {
+				tagEntity.TagCategoryId = targetCategoryId;
+				tagEntity.TagName = tagName;
+				tagEntity.Ruby = normalizedRuby;
+				tagEntity.Detail = detail;
 
-			db.TagAliases.RemoveRange(tagEntity.TagAliases);
-			if (aliasEntities.Length > 0) {
-				await db.TagAliases.AddRangeAsync(aliasEntities);
+				db.TagAliases.RemoveRange(tagEntity.TagAliases);
+				if (aliasEntities.Length > 0) {
+					await db.TagAliases.AddRangeAsync(aliasEntities, ct);
+				}
+
+				await db.SaveChangesAsync(ct);
 			}
-
-			await db.SaveChangesAsync();
-		}
-		await transaction.CommitAsync();
+			await transaction.CommitAsync(ct);
+		});
 
 		tagModel.TagName = tagName;
 		tagModel.Ruby = normalizedRuby;
@@ -224,12 +240,15 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	/// <inheritdoc />
 	public async Task DeleteTagAsync(ITagModel tagModel) {
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var entities = await db.Tags.Where(x => x.TagId == tagModel.TagId).ToArrayAsync();
-		if (entities.Length > 0) {
-			db.Tags.RemoveRange(entities);
-			await db.SaveChangesAsync();
-		}
+		var tagId = tagModel.TagId;
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var entities = await db.Tags.Where(x => x.TagId == tagId).ToArrayAsync(ct);
+			if (entities.Length > 0) {
+				db.Tags.RemoveRange(entities);
+				await db.SaveChangesAsync(ct);
+			}
+		});
 
 		this._tags.Remove(tagModel);
 		foreach (var categoryModel in this._tagCategories) {
@@ -249,15 +268,20 @@ public class TagsManager : ModelBase, ITagsManager {
 			return;
 		}
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		using var transaction = await db.Database.BeginTransactionAsync();
-		await db.MediaItemTags.AddRangeAsync(target.Select(x => new MediaItemTag { MediaItemId = x.Id, TagId = tag.TagId }));
-		await db.SaveChangesAsync();
+		var relations = target.Select(x => new MediaItemTag { MediaItemId = x.Id, TagId = tag.TagId }).ToArray();
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			await db.MediaItemTags.AddRangeAsync(relations, ct);
+			await db.SaveChangesAsync(ct);
+			await transaction.CommitAsync(ct);
+		});
+
+		// メモリ上のモデルは DB への反映が確定してから更新する
 		foreach (var file in target) {
 			file.Tags.Add(tag);
 		}
 		tag.UsageCount.Value += target.Length;
-		await transaction.CommitAsync();
 	}
 
 	/// <inheritdoc />
@@ -267,28 +291,35 @@ public class TagsManager : ModelBase, ITagsManager {
 			return;
 		}
 
-		var ids = target.Select(x => x.Id);
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		using var transaction = await db.Database.BeginTransactionAsync();
-		var rel =
-			await
-				db
-					.MediaItemTags
-					.Where(x => ids.Contains(x.MediaItemId) && x.Tag.TagId == tagId)
-					.ToArrayAsync();
-		if (rel.Length > 0) {
+		var ids = target.Select(x => x.Id).ToArray();
+		var removedIds = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			var rel =
+				await
+					db
+						.MediaItemTags
+						.Where(x => ids.Contains(x.MediaItemId) && x.Tag.TagId == tagId)
+						.ToArrayAsync(ct);
+			if (rel.Length == 0) {
+				return Array.Empty<long>();
+			}
 			db.MediaItemTags.RemoveRange(rel);
-			await db.SaveChangesAsync();
+			await db.SaveChangesAsync(ct);
+			await transaction.CommitAsync(ct);
+			return rel.Select(x => x.MediaItemId).ToArray();
+		});
 
-			var removedIds = rel.Select(x => x.MediaItemId).ToHashSet();
+		if (removedIds.Length > 0) {
+			// メモリ上のモデルは DB への反映が確定してから更新する
+			var removedIdSet = removedIds.ToHashSet();
 			foreach (var file in target) {
-				if (removedIds.Contains(file.Id)) {
+				if (removedIdSet.Contains(file.Id)) {
 					file.Tags.RemoveAll(x => x.TagId == tagId);
 				}
 			}
 			var tag = this._tags.FirstOrDefault(x => x.TagId == tagId);
-			tag?.UsageCount.Value -= rel.Length;
-			await transaction.CommitAsync();
+			tag?.UsageCount.Value -= removedIds.Length;
 		}
 	}
 

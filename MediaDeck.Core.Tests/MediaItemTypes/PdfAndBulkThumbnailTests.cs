@@ -10,6 +10,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.MediaItemTypes.Archive.ViewModels;
@@ -112,7 +113,8 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		this._basePickerModel = new BaseThumbnailPickerModel(
 			this._dbFactory.Object,
 			new Mock<ILogger<BaseThumbnailPickerModel>>().Object,
-			this._filePathService.Object);
+			this._filePathService.Object,
+			new DatabaseWriteCoordinator());
 	}
 
 	/// <summary>

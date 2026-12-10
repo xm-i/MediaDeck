@@ -678,4 +678,121 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(13L), Times.Once);
 		isExistsWhenEnqueued.ShouldBeTrue();
 	}
+
+	/// <summary>
+	/// 条件が満たされるまで待機します。
+	/// </summary>
+	/// <param name="condition">待機条件</param>
+	private static async Task WaitUntilAsync(Func<bool> condition) {
+		var timeout = DateTime.UtcNow.AddSeconds(5);
+		while (!condition() && DateTime.UtcNow < timeout) {
+			await Task.Delay(10);
+		}
+		condition().ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="FileStatusUpdatorService.Start"/> でバックグラウンドのジョブが実行されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Start_RunsUpdateInBackground() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var callCount = 0;
+		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => {
+				Interlocked.Increment(ref callCount);
+				return Task.CompletedTask;
+			});
+		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+
+		service.Start();
+
+		await WaitUntilAsync(() => Volatile.Read(ref callCount) == 1 && service.IsIdle);
+	}
+
+	/// <summary>
+	/// 実行中に何度開始しても、実行待ちのジョブは 1 件にまとまることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Start_WhileRunning_CoalescesPendingRuns() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var firstRunning = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var callCount = 0;
+		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => {
+				if (Interlocked.Increment(ref callCount) == 1) {
+					firstRunning.TrySetResult();
+					return release.Task;
+				}
+				return Task.CompletedTask;
+			});
+		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+
+		service.Start();
+		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		service.Start();
+		service.Start();
+		service.Start();
+		service.OutstandingCount.ShouldBe(2);
+
+		release.SetResult();
+		await WaitUntilAsync(() => service.IsIdle);
+
+		Volatile.Read(ref callCount).ShouldBe(2);
+	}
+
+	/// <summary>
+	/// <see cref="FileStatusUpdatorService.Restart"/> で実行中のジョブがキャンセルされ、改めて実行されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Restart_CancelsRunningJobAndRunsAgain() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var firstRunning = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var firstCancelled = false;
+		var callCount = 0;
+		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+			.Returns(async (CancellationToken ct) => {
+				if (Interlocked.Increment(ref callCount) == 1) {
+					firstRunning.TrySetResult();
+					try {
+						await Task.Delay(Timeout.Infinite, ct);
+					} catch (OperationCanceledException) {
+						firstCancelled = true;
+						throw;
+					}
+				}
+			});
+		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+
+		service.Start();
+		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		service.Restart();
+
+		await WaitUntilAsync(() => Volatile.Read(ref callCount) == 2 && service.IsIdle);
+		firstCancelled.ShouldBeTrue();
+		service.TargetCount.Value.ShouldBe(0);
+		service.CompletedCount.Value.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// <see cref="FileStatusUpdatorService.Cancel"/> で件数表示が 0 に戻ることを確認します。
+	/// </summary>
+	[Fact]
+	public void Cancel_ResetsCounts() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		using var service = new FileStatusUpdatorService(dbFactory, new Mock<IFileHashUpdatorService>().Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+		service.TargetCount.Value = 5;
+		service.CompletedCount.Value = 2;
+
+		service.Cancel();
+
+		service.TargetCount.Value.ShouldBe(0);
+		service.CompletedCount.Value.ShouldBe(0);
+		service.IsIdle.ShouldBeTrue();
+	}
 }
