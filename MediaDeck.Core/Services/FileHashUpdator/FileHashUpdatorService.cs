@@ -2,7 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services.BackgroundWorkers;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Core.Services.FileHashUpdator;
@@ -16,55 +16,66 @@ namespace MediaDeck.Core.Services.FileHashUpdator;
 public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
-	private readonly ILogger<FileHashUpdatorService> _logger;
-	private CancellationTokenSource _hashUpdateCts = new();
-	private CancellationTokenSource _fullHashUpdateCts = new();
+	private readonly BackgroundWorker<long> _preHashWorker;
+	private readonly BackgroundWorker<long> _fullHashWorker;
 
 	/// <summary>
-	/// PreHash更新待ちのメディアアイテムIDを保持するキュー
+	/// PreHash更新ワーカー
 	/// </summary>
-	public ObservableQueue<long> HashUpdateQueue {
-		get;
-	} = [];
+	public IBackgroundWorker PreHashWorker {
+		get {
+			return this._preHashWorker;
+		}
+	}
+
+	/// <summary>
+	/// FullHash更新ワーカー
+	/// </summary>
+	public IBackgroundWorker FullHashWorker {
+		get {
+			return this._fullHashWorker;
+		}
+	}
 
 	/// <summary>
 	/// PreHash更新の対象となるファイルの総数
 	/// </summary>
 	public ReactiveProperty<long> TargetCount {
-		get;
-	} = new();
+		get {
+			return this._preHashWorker.TargetCount;
+		}
+	}
 
 	/// <summary>
 	/// PreHash更新が完了したファイルの数
 	/// </summary>
 	public ReactiveProperty<long> CompletedCount {
-		get;
-	} = new();
-
-	/// <summary>
-	/// FullHash更新待ちのメディアアイテムIDを保持するキュー
-	/// </summary>
-	public ObservableQueue<long> FullHashUpdateQueue {
-		get;
-	} = [];
+		get {
+			return this._preHashWorker.CompletedCount;
+		}
+	}
 
 	/// <summary>
 	/// FullHash更新の対象となるファイルの総数
 	/// </summary>
 	public ReactiveProperty<long> FullHashTargetCount {
-		get;
-	} = new();
+		get {
+			return this._fullHashWorker.TargetCount;
+		}
+	}
 
 	/// <summary>
 	/// FullHash更新が完了したファイルの数
 	/// </summary>
 	public ReactiveProperty<long> FullHashCompletedCount {
-		get;
-	} = new();
+		get {
+			return this._fullHashWorker.CompletedCount;
+		}
+	}
 
 	/// <summary>
-	/// UpdateFileHashBackgroundServiceクラスの新しいインスタンスを初期化する。
-	/// キューの監視とハッシュ更新処理のサブスクリプションを設定する。
+	/// FileHashUpdatorServiceクラスの新しいインスタンスを初期化する。
+	/// PreHash / FullHash それぞれのワーカー（同時実行数 1）を生成する。
 	/// </summary>
 	/// <param name="dbFactory">データベースコンテキストファクトリー</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
@@ -72,30 +83,21 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	public FileHashUpdatorService(IDbContextFactory<MediaDeckDbContext> dbFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, ILogger<FileHashUpdatorService> logger) {
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
-		this._logger = logger;
-		this.HashUpdateQueue
-			.ObserveAdd(CancellationToken.None)
-			.ThrottleFirst(TimeSpan.FromSeconds(0.1))
-			.ObserveOnThreadPool()
-			.SubscribeAwait(async (x, ct) => {
-				using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, this._hashUpdateCts.Token);
-				await this.UpdateHashAsync(linked.Token).ConfigureAwait(false);
-			},
-				AwaitOperation.Sequential,
-				false)
-			.AddTo(this.CompositeDisposable);
-
-		this.FullHashUpdateQueue
-			.ObserveAdd(CancellationToken.None)
-			.ThrottleFirst(TimeSpan.FromSeconds(0.1))
-			.ObserveOnThreadPool()
-			.SubscribeAwait(async (x, ct) => {
-				using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, this._fullHashUpdateCts.Token);
-				await this.UpdateFullHashAsync(linked.Token).ConfigureAwait(false);
-			},
-				AwaitOperation.Sequential,
-				false)
-			.AddTo(this.CompositeDisposable);
+		this._preHashWorker = new BackgroundWorker<long>(
+			"PreHash",
+			logger,
+			this.UpdatePreHashAsync,
+			new BackgroundWorkerOptions<long> {
+				DeduplicatePendingItems = true,
+				OnIdleAsync = this.OnPreHashQueueDrainedAsync,
+			}).AddTo(this.CompositeDisposable);
+		this._fullHashWorker = new BackgroundWorker<long>(
+			"FullHash",
+			logger,
+			this.UpdateFullHashAsync,
+			new BackgroundWorkerOptions<long> {
+				DeduplicatePendingItems = true,
+			}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -103,8 +105,7 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	/// </summary>
 	/// <param name="MediaItemId">メディアアイテムID</param>
 	public void EnqueueHashUpdate(long MediaItemId) {
-		this.HashUpdateQueue.Enqueue(MediaItemId);
-		this.TargetCount.Value++;
+		this._preHashWorker.Enqueue(MediaItemId);
 	}
 
 	/// <summary>
@@ -112,17 +113,24 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	/// </summary>
 	/// <param name="MediaItemIds">メディアアイテムIDのコレクション</param>
 	public void EnqueueHashUpdateRange(IEnumerable<long> MediaItemIds) {
-		var ids = MediaItemIds.ToList();
-		this.HashUpdateQueue.EnqueueRange(ids);
-		this.TargetCount.Value += ids.Count;
+		this._preHashWorker.EnqueueRange(MediaItemIds);
+	}
+
+	/// <summary>
+	/// 複数のメディアアイテムのFullHash更新をキューに一括追加する
+	/// </summary>
+	/// <param name="mediaItemIds">メディアアイテムIDのコレクション</param>
+	internal void EnqueueFullHashUpdateRange(IEnumerable<long> mediaItemIds) {
+		this._fullHashWorker.EnqueueRange(mediaItemIds);
 	}
 
 	/// <summary>
 	/// PreHash更新キューが空の場合に、重複PreHashのチェックとFullHash管理を実行する
 	/// </summary>
 	public async Task CheckAndEnqueueFullHashUpdatesAsync(CancellationToken ct = default) {
-		// PreHash更新がない場合でも、重複PreHashのFullHashチェックを行う
-		if (this.HashUpdateQueue.Count == 0) {
+		// PreHash更新が処理中・処理待ちでない場合のみ、重複PreHashのFullHashチェックを行う
+		// （処理中の場合は PreHash キューが空になった時点で同じチェックが行われる）
+		if (this._preHashWorker.IsIdle) {
 			await this.EnqueueDuplicatePreHashForFullHashAsync(ct).ConfigureAwait(false);
 		}
 	}
@@ -145,46 +153,44 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	}
 
 	/// <summary>
-	/// キューに追加されたメディアアイテムのPreHashを順次更新する。
-	/// 全ての更新完了後、重複PreHashのチェックとFullHash管理を実行する。
+	/// 1 件のメディアアイテムのPreHashを更新する。
+	/// 例外はワーカー側でログ出力される。
 	/// </summary>
-	private async Task UpdateHashAsync(CancellationToken ct) {
-		while (this.HashUpdateQueue.TryDequeue(out var MediaItemId)) {
-			if (ct.IsCancellationRequested) {
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task UpdatePreHashAsync(long mediaItemId, CancellationToken ct) {
+		ct.ThrowIfCancellationRequested();
+		string? filePath;
+		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
+			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
+			if (mediaItem == null || !mediaItem.IsExists || mediaItem.MediaType == MediaType.FolderGroup) {
 				return;
 			}
-			try {
-				string? filePath;
-				await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-					var MediaItem = await db.MediaItems.FindAsync([MediaItemId], cancellationToken: ct).ConfigureAwait(false);
-					if (MediaItem == null || !MediaItem.IsExists || MediaItem.MediaType == MediaType.FolderGroup) {
-						continue;
-					}
-					filePath = MediaItem.FilePath;
-				}
-
-				var hash = FileHashUtility.ComputeFileHash(filePath);
-
-				await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
-					await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
-					await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
-						var MediaItem = await db.MediaItems.FindAsync([MediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
-						if (MediaItem != null) {
-							MediaItem.PreHash = hash;
-							MediaItem.PreHashUpdatedTime = DateTime.Now;
-							await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
-							await transaction.CommitAsync(writeCt).ConfigureAwait(false);
-						}
-					}
-				}, ct).ConfigureAwait(false);
-			} catch (Exception e) {
-				this._logger.LogError(e, "Error while updating PreHash for MediaItemId {MediaItemId}", MediaItemId);
-			} finally {
-				this.CompletedCount.Value++;
-			}
+			filePath = mediaItem.FilePath;
 		}
 
-		// PreHashキューが空になったら、重複PreHashを持つレコードのFullHashを生成し、重複がなくなったレコードのFullHashをクリア。
+		var hash = FileHashUtility.ComputeFileHash(filePath);
+
+		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
+			await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
+			await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
+				var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
+				if (mediaItem != null) {
+					mediaItem.PreHash = hash;
+					mediaItem.PreHashUpdatedTime = DateTime.Now;
+					await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
+					await transaction.CommitAsync(writeCt).ConfigureAwait(false);
+				}
+			}
+		}, ct).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// PreHashキューが空になった時点で、重複PreHashを持つレコードのFullHash生成を予約し、
+	/// 重複がなくなったレコードのFullHashをクリアする。
+	/// </summary>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task OnPreHashQueueDrainedAsync(CancellationToken ct) {
 		await this.ClearFullHashForNonDuplicatePreHashAsync(ct).ConfigureAwait(false);
 		await this.EnqueueDuplicatePreHashForFullHashAsync(ct).ConfigureAwait(false);
 	}
@@ -231,8 +237,7 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 		}
 
 		if (duplicateIds.Count > 0) {
-			this.FullHashUpdateQueue.EnqueueRange(duplicateIds);
-			this.FullHashTargetCount.Value += duplicateIds.Count;
+			this.EnqueueFullHashUpdateRange(duplicateIds);
 		}
 	}
 
@@ -264,81 +269,50 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 	}
 
 	/// <summary>
-	/// キューに追加されたメディアアイテムのFullHashを順次更新する。
+	/// 1 件のメディアアイテムのFullHashを更新する。
 	/// ファイル全体をスキャンして完全なハッシュ値を計算し、データベースに保存する。
+	/// 例外はワーカー側でログ出力される。
 	/// </summary>
-	private async Task UpdateFullHashAsync(CancellationToken ct) {
-		while (this.FullHashUpdateQueue.TryDequeue(out var MediaItemId)) {
-			if (ct.IsCancellationRequested) {
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task UpdateFullHashAsync(long mediaItemId, CancellationToken ct) {
+		ct.ThrowIfCancellationRequested();
+		string? filePath;
+		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
+			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
+			if (mediaItem == null || !mediaItem.IsExists) {
 				return;
 			}
-			try {
-				string? filePath;
-				await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-					var MediaItem = await db.MediaItems.FindAsync([MediaItemId], cancellationToken: ct).ConfigureAwait(false);
-					if (MediaItem == null || !MediaItem.IsExists) {
-						continue;
-					}
-					filePath = MediaItem.FilePath;
-				}
-
-				var fullHash = FileHashUtility.ComputeFullFileHash(filePath);
-
-				await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
-					await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
-					await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
-						var MediaItem = await db.MediaItems.FindAsync([MediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
-						if (MediaItem != null) {
-							MediaItem.FullHash = fullHash;
-							MediaItem.FullHashUpdatedTime = DateTime.Now;
-							await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
-							await transaction.CommitAsync(writeCt).ConfigureAwait(false);
-						}
-					}
-				}, ct).ConfigureAwait(false);
-			} catch (Exception e) {
-				this._logger.LogError(e, "Error while updating FullHash for MediaItemId {MediaItemId}", MediaItemId);
-			} finally {
-				this.FullHashCompletedCount.Value++;
-			}
+			filePath = mediaItem.FilePath;
 		}
+
+		var fullHash = FileHashUtility.ComputeFullFileHash(filePath);
+
+		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
+			await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
+			await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
+				var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
+				if (mediaItem != null) {
+					mediaItem.FullHash = fullHash;
+					mediaItem.FullHashUpdatedTime = DateTime.Now;
+					await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
+					await transaction.CommitAsync(writeCt).ConfigureAwait(false);
+				}
+			}
+		}, ct).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// PreHash更新をキャンセルし、キューをクリアする。
 	/// </summary>
 	public void CancelUpdate() {
-		this._hashUpdateCts.Cancel();
-		this._hashUpdateCts.Dispose();
-		this._hashUpdateCts = new();
-		this.HashUpdateQueue.Clear();
-		this.TargetCount.Value = 0;
-		this.CompletedCount.Value = 0;
+		this._preHashWorker.Cancel();
 	}
 
 	/// <summary>
 	/// FullHash更新をキャンセルし、キューをクリアする。
 	/// </summary>
 	public void CancelFullHashUpdate() {
-		this._fullHashUpdateCts.Cancel();
-		this._fullHashUpdateCts.Dispose();
-		this._fullHashUpdateCts = new();
-		this.FullHashUpdateQueue.Clear();
-		this.FullHashTargetCount.Value = 0;
-		this.FullHashCompletedCount.Value = 0;
-	}
-
-	/// <summary>
-	/// リソースを解放する。
-	/// </summary>
-	/// <param name="disposing">マネージドリソースを解放するかどうか</param>
-	protected override void Dispose(bool disposing) {
-		if (disposing) {
-			this._hashUpdateCts.Cancel();
-			this._hashUpdateCts.Dispose();
-			this._fullHashUpdateCts.Cancel();
-			this._fullHashUpdateCts.Dispose();
-		}
-		base.Dispose(disposing);
+		this._fullHashWorker.Cancel();
 	}
 }

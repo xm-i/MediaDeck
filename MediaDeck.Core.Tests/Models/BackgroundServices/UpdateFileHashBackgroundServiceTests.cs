@@ -181,28 +181,45 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// PreHash更新キューが空ではない場合、重複PreHashのFullHashチェックが呼び出されないことを確認する。
+	/// PreHash更新が処理中の場合、重複PreHashのFullHashチェックがスキップされ、
+	/// PreHash キューが空になった時点で改めて FullHash 更新が予約されることを確認する。
 	/// </summary>
 	[Fact]
 	public async Task CheckAndEnqueueFullHashUpdatesAsync_WhenHashUpdateQueueIsNotEmpty_ShouldNotEnqueueFullHash() {
 		// Arrange
-		var dbFactoryMock = this.CreateDbFactoryMock();
+		using (var context = new MediaDeckDbContext(this._options)) {
+			// 同じPreHashを持つレコードを2つ作成（ファイルは存在しないためFullHash計算は失敗するが、件数のみ確認する）
+			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, FilePath = "dummy1.jpg", DirectoryPath = "dir", IsExists = true, PreHash = "samehash", Description = string.Empty, IsUnderFolderGroup = false });
+			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, FilePath = "dummy2.jpg", DirectoryPath = "dir", IsExists = true, PreHash = "samehash", Description = string.Empty, IsUnderFolderGroup = false });
+			await context.SaveChangesAsync();
+		}
+
+		// 最初の DbContext 生成（= PreHash ワーカーの処理）をゲートで止め、PreHash 更新が処理中の状態を作る
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var callCount = 0;
+		var dbFactoryMock = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactoryMock.Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(async () => {
+				if (Interlocked.Increment(ref callCount) == 1) {
+					await gate.Task;
+				}
+				return new MediaDeckDbContext(this._options);
+			});
 		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
-		// データベースが空の状態でも、キューに何かあればスキップされるはず
 		using var service = this.CreateService(dbFactoryMock.Object, loggerMock.Object);
 
-		// キューに要素を追加し、バックグラウンド処理が走らないように工夫（存在しないIDなどでもキューには残るはずだが即終わる可能性がある）
-		// ここでは大量に積むことで空にならない瞬間を狙うか、あるいは内部状態を直接いじる
-		service.HashUpdateQueue.Enqueue(999L);
-		service.TargetCount.Value++;
+		service.EnqueueHashUpdate(999L);
 
 		// Act
 		await service.CheckAndEnqueueFullHashUpdatesAsync();
 
-		// Assert
-		// キューが処理されて空になる前に CheckAndEnqueueFullHashUpdatesAsync が走れば成功だが、
-		// レースコンディションを避けるため、FullHashTargetCount が増えていないことを確認
+		// Assert: 処理中のためスキップされる
 		service.FullHashTargetCount.Value.ShouldBe(0);
+
+		// PreHash 処理を進めると、キューが空になった時点で FullHash 更新が予約される
+		gate.SetResult();
+		await this.WaitUntilAsync(service.FullHashTargetCount, 2L);
+		service.FullHashTargetCount.Value.ShouldBe(2);
 	}
 
 	/// <summary>
@@ -328,8 +345,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
-		service.FullHashUpdateQueue.Enqueue(MediaItemId);
-		service.FullHashTargetCount.Value++;
+		service.EnqueueFullHashUpdateRange([MediaItemId]);
 		await this.WaitUntilAsync(service.FullHashCompletedCount, 1L);
 
 		// Assert

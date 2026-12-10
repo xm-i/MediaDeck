@@ -49,22 +49,46 @@ public class FileRegistrarTests {
 	}
 
 	[Fact]
-	public void RegistrationQueue_InitiallyEmpty() {
-		this._sut.RegistrationQueue.Count.ShouldBe(0);
+	public void Worker_InitiallyIdle() {
+		this._sut.Worker.IsIdle.ShouldBeTrue();
+		this._sut.Worker.TargetCount.Value.ShouldBe(0);
 	}
 
 	[Fact]
-	public void Enqueue_AddsItemToQueue() {
+	public async Task Enqueue_AddsItemToQueueAndProcesses() {
 		this._sut.Enqueue("file1.png");
-		this._sut.RegistrationQueue.Count.ShouldBe(1);
-		this._sut.TryDequeue(out var dequeued).ShouldBeTrue();
-		dequeued.ShouldBe("file1.png");
+		this._sut.Worker.TargetCount.Value.ShouldBe(1);
+		await WaitUntilIdleAsync(this._sut);
+		this._sut.Worker.CompletedCount.Value.ShouldBe(1);
 	}
 
 	[Fact]
-	public void EnqueueRange_AddsItemsToQueue() {
+	public async Task EnqueueRange_AddsItemsToQueue() {
 		this._sut.EnqueueRange(["file1.png", "file2.png"]);
-		this._sut.RegistrationQueue.Count.ShouldBe(2);
+		this._sut.Worker.TargetCount.Value.ShouldBe(2);
+		await WaitUntilIdleAsync(this._sut);
+		this._sut.Worker.CompletedCount.Value.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 大文字小文字だけが異なる同一パスは、処理待ちの間は重複として 1 件にまとめられることを確認します。
+	/// </summary>
+	[Fact]
+	public void EnqueueRange_DuplicatePathIgnoringCase_IsDeduplicated() {
+		this._sut.EnqueueRange(["C:\\dir\\file1.png", "c:\\DIR\\FILE1.PNG", "C:\\dir\\file2.png"]);
+		this._sut.Worker.TargetCount.Value.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 登録ワーカーが処理を終えるまで待機します。
+	/// </summary>
+	/// <param name="sut">対象の FileRegistrar</param>
+	private static async Task WaitUntilIdleAsync(FileRegistrar sut) {
+		var timeout = DateTime.UtcNow.AddSeconds(5);
+		while (!sut.Worker.IsIdle && DateTime.UtcNow < timeout) {
+			await Task.Delay(10);
+		}
+		sut.Worker.IsIdle.ShouldBeTrue();
 	}
 
 	[Fact]

@@ -13,14 +13,6 @@ public interface IFileHashUpdatorService : IServiceBase {
 		get;
 	}
 
-	public ObservableQueue<long> FullHashUpdateQueue {
-		get;
-	}
-
-	public ObservableQueue<long> HashUpdateQueue {
-		get;
-	}
-
 	public ReactiveProperty<long> TargetCount {
 		get;
 	}
