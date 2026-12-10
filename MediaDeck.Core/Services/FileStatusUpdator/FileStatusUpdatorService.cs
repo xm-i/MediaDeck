@@ -29,6 +29,7 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly BackgroundWorker<Unit> _worker;
+	private readonly BackgroundWorkPriorityGate? _priorityGate;
 
 	/// <summary>
 	/// FileStatusUpdatorServiceクラスの新しいインスタンスを初期化します。
@@ -38,13 +39,16 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー（省略可）</param>
+	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	public FileStatusUpdatorService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdatorService fileHashUpdatorService,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		ILogger<FileStatusUpdatorService>? logger = null) {
+		ILogger<FileStatusUpdatorService>? logger = null,
+		BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
+		this._priorityGate = priorityGate;
 		this._fileHashUpdatorService = fileHashUpdatorService;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
@@ -56,6 +60,8 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 			(ILogger?)logger ?? NullLogger.Instance,
 			(_, ct) => this.UpdateFileInfo(ct),
 			new BackgroundWorkerOptions<Unit> {
+				Priority = BackgroundLaneSettings.FileStatusPriority,
+				PriorityGate = priorityGate,
 				DeduplicatePendingItems = true,
 			}).AddTo(this.CompositeDisposable);
 	}
@@ -176,9 +182,13 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 		var hashUpdateIds = new List<long>();
 
 		// 2. 状態チェックフェーズ (DBアクセスなし、ディスクI/Oのみ)
+		var checkedCount = 0;
 		foreach (var item in items) {
 			if (ct.IsCancellationRequested) {
 				return;
+			}
+			if (checkedCount++ % BackgroundLaneSettings.FileStatusPriorityCheckInterval == 0) {
+				await this.WaitForHighPriorityIdleAsync(ct);
 			}
 
 			var mediaItemTypeProvider = this._mediaItemTypeService.GetMediaItemTypeProvider(item.MediaType);
@@ -209,6 +219,7 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 				if (ct.IsCancellationRequested) {
 					return;
 				}
+				await this.WaitForHighPriorityIdleAsync(ct);
 
 				await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
 					await using var db = await this._dbFactory.CreateDbContextAsync(writeCt);
@@ -229,6 +240,15 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 
 		// PreHash更新がなかった場合もFullHashのチェックを行う
 		await this._fileHashUpdatorService.CheckAndEnqueueFullHashUpdatesAsync(ct);
+	}
+
+	/// <summary>
+	/// 高優先度の処理（ファイル登録・メタデータ更新など）が動いている間は待機します。
+	/// 全件走査は 1 つの長いジョブのため、ワーカーの項目単位の待機に加えて、走査の途中でも譲ります。
+	/// </summary>
+	/// <param name="ct">キャンセルトークン</param>
+	private Task WaitForHighPriorityIdleAsync(CancellationToken ct) {
+		return this._priorityGate?.WaitForHighPriorityIdleAsync(ct) ?? Task.CompletedTask;
 	}
 
 	/// <summary>

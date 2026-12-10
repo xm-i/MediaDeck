@@ -40,11 +40,13 @@ public class MediaItemMetadataUpdatorService : ServiceBase {
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー（省略可）</param>
+	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	public MediaItemMetadataUpdatorService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		ILogger<MediaItemMetadataUpdatorService>? logger = null) {
+		ILogger<MediaItemMetadataUpdatorService>? logger = null,
+		BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
@@ -56,6 +58,9 @@ public class MediaItemMetadataUpdatorService : ServiceBase {
 			(ILogger?)logger ?? NullLogger.Instance,
 			this.UpdateMetadataItemAsync,
 			new BackgroundWorkerOptions<long> {
+				MaxConcurrency = BackgroundLaneSettings.MetadataConcurrency,
+				Priority = BackgroundLaneSettings.MetadataPriority,
+				PriorityGate = priorityGate,
 				DeduplicatePendingItems = true,
 			}).AddTo(this.CompositeDisposable);
 	}

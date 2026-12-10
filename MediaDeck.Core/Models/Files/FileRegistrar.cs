@@ -50,7 +50,8 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="config">設定モデル</param>
 	/// <param name="logger">ロガー</param>
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
-	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService) {
+	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
+	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null) {
 		this.Config = config;
 		this._logger = logger;
 		this._mediaItemTypeService = mediaItemTypeService;
@@ -60,6 +61,10 @@ public class FileRegistrar : ServiceBase {
 			logger,
 			this.RegisterFileAsync,
 			new BackgroundWorkerOptions<string> {
+				// フォルダーグループを配下ファイルの後に登録するため、投入順を保つ並行数 1 が前提
+				MaxConcurrency = BackgroundLaneSettings.RegistrationConcurrency,
+				Priority = BackgroundLaneSettings.RegistrationPriority,
+				PriorityGate = priorityGate,
 				// Windows のパスは大文字小文字を区別しないため、同一パスの多重登録を防ぐ
 				DeduplicatePendingItems = true,
 				ItemComparer = StringComparer.OrdinalIgnoreCase,

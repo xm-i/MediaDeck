@@ -22,6 +22,7 @@ namespace MediaDeck.Core.Services.BackgroundWorkers;
 /// <item>処理待ち項目の重複排除（<see cref="BackgroundWorkerOptions{TItem}.DeduplicatePendingItems"/>）</item>
 /// <item>統一された件数管理（未処理が 0 の状態から新たに投入されると件数を 0 から数え直す）</item>
 /// <item>統一されたキャンセル（<see cref="Cancel"/>）とエラーログ出力</item>
+/// <item>レーン間の優先度制御（<see cref="BackgroundWorkerOptions{TItem}.Priority"/> / <see cref="BackgroundWorkPriorityGate"/>）</item>
 /// </list>
 /// </para>
 /// </remarks>
@@ -38,6 +39,7 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 	private long _generation;
 	private int _outstanding;
 	private bool _isDisposed;
+	private bool _holdsHighPriority;
 
 	/// <inheritdoc />
 	public string Name {
@@ -133,6 +135,7 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 					// 未処理が無い状態からの投入は新しいバッチとして件数を数え直す
 					this.TargetCount.Value = 0;
 					this.CompletedCount.Value = 0;
+					this.UpdateHighPriorityState(busy: true);
 				}
 				this._outstanding++;
 				accepted++;
@@ -164,6 +167,7 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 			this._outstanding = 0;
 			this.TargetCount.Value = 0;
 			this.CompletedCount.Value = 0;
+			this.UpdateHighPriorityState(busy: false);
 		}
 
 		// トークンのコールバックがロック内で走らないよう、ロック外でキャンセルする
@@ -215,6 +219,10 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 		}
 
 		try {
+			if (this._options.Priority == BackgroundWorkPriority.Low && this._options.PriorityGate is { } gate) {
+				// 高優先度の処理が動いている間は次の項目に進まない
+				await gate.WaitForHighPriorityIdleAsync(token).ConfigureAwait(false);
+			}
 			await this._processAsync(work.Item, token).ConfigureAwait(false);
 		} catch (OperationCanceledException) when (token.IsCancellationRequested) {
 			// キャンセルによる中断
@@ -233,6 +241,9 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 			this.CompletedCount.Value++;
 			this._outstanding--;
 			becameIdle = this._outstanding == 0;
+			if (becameIdle) {
+				this.UpdateHighPriorityState(busy: false);
+			}
 		}
 
 		if (becameIdle && this._options.OnIdleAsync is { } onIdleAsync && !token.IsCancellationRequested) {
@@ -243,6 +254,25 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Error while running idle callback. Worker={WorkerName}", this.Name);
 			}
+		}
+	}
+
+	/// <summary>
+	/// 高優先度ワーカーの場合に、未処理の有無を優先度の関所へ通知します。<see cref="_stateLock"/> 内で呼び出します。
+	/// </summary>
+	/// <param name="busy">未処理があるかどうか</param>
+	private void UpdateHighPriorityState(bool busy) {
+		if (this._options.Priority != BackgroundWorkPriority.High || this._options.PriorityGate is not { } gate) {
+			return;
+		}
+		if (busy == this._holdsHighPriority) {
+			return;
+		}
+		this._holdsHighPriority = busy;
+		if (busy) {
+			gate.EnterHighPriority();
+		} else {
+			gate.ExitHighPriority();
 		}
 	}
 
@@ -273,6 +303,8 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 				}
 				this._isDisposed = true;
 				this._channel.Writer.TryComplete();
+				// 破棄後も低優先度のワーカーを待たせ続けないよう、関所を解放する
+				this.UpdateHighPriorityState(busy: false);
 			}
 			// _isDisposed 設定後は Cancel による _generationCts の差し替えが起きないため、ロック外で破棄してよい
 			this._disposeCts.Cancel();

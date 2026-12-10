@@ -75,12 +75,13 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 
 	/// <summary>
 	/// FileHashUpdatorServiceクラスの新しいインスタンスを初期化する。
-	/// PreHash / FullHash それぞれのワーカー（同時実行数 1）を生成する。
+	/// PreHash / FullHash それぞれのワーカー（並行数・優先度は <see cref="BackgroundLaneSettings"/>）を生成する。
 	/// </summary>
 	/// <param name="dbFactory">データベースコンテキストファクトリー</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー</param>
-	public FileHashUpdatorService(IDbContextFactory<MediaDeckDbContext> dbFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, ILogger<FileHashUpdatorService> logger) {
+	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
+	public FileHashUpdatorService(IDbContextFactory<MediaDeckDbContext> dbFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, ILogger<FileHashUpdatorService> logger, BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._preHashWorker = new BackgroundWorker<long>(
@@ -88,6 +89,9 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 			logger,
 			this.UpdatePreHashAsync,
 			new BackgroundWorkerOptions<long> {
+				MaxConcurrency = BackgroundLaneSettings.PreHashConcurrency,
+				Priority = BackgroundLaneSettings.PreHashPriority,
+				PriorityGate = priorityGate,
 				DeduplicatePendingItems = true,
 				OnIdleAsync = this.OnPreHashQueueDrainedAsync,
 			}).AddTo(this.CompositeDisposable);
@@ -96,6 +100,9 @@ public class FileHashUpdatorService : ServiceBase, IFileHashUpdatorService {
 			logger,
 			this.UpdateFullHashAsync,
 			new BackgroundWorkerOptions<long> {
+				MaxConcurrency = BackgroundLaneSettings.FullHashConcurrency,
+				Priority = BackgroundLaneSettings.FullHashPriority,
+				PriorityGate = priorityGate,
 				DeduplicatePendingItems = true,
 			}).AddTo(this.CompositeDisposable);
 	}

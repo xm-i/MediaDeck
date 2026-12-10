@@ -41,6 +41,22 @@ public sealed class BackgroundWorkerOptions<TItem> where TItem : notnull {
 	}
 
 	/// <summary>
+	/// 優先度。<see cref="PriorityGate"/> が指定されている場合のみ有効です。
+	/// </summary>
+	public BackgroundWorkPriority Priority {
+		get;
+		init;
+	} = BackgroundWorkPriority.Normal;
+
+	/// <summary>
+	/// 優先度制御に使用する関所。<see langword="null"/> の場合は優先度制御を行いません。
+	/// </summary>
+	public BackgroundWorkPriorityGate? PriorityGate {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 未処理の項目が無くなったとき（キャンセル時を除く）に呼ばれるコールバック。
 	/// 後続レーンへの投入など、バッチ単位の後処理に使用します。
 	/// </summary>

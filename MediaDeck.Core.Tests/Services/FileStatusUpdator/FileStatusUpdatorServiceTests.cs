@@ -3,6 +3,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services.BackgroundWorkers;
 using MediaDeck.Core.Services.FileStatusUpdator;
 
 using Microsoft.Data.Sqlite;
@@ -794,5 +795,32 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		service.TargetCount.Value.ShouldBe(0);
 		service.CompletedCount.Value.ShouldBe(0);
 		service.IsIdle.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 高優先度の処理が動いている間はファイル状態更新が進まず、終わると再開することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Start_WhileHighPriorityBusy_WaitsUntilIdle() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var callCount = 0;
+		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => {
+				Interlocked.Increment(ref callCount);
+				return Task.CompletedTask;
+			});
+		using var gate = new BackgroundWorkPriorityGate();
+		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator(), priorityGate: gate);
+		gate.EnterHighPriority();
+
+		service.Start();
+		await Task.Delay(200);
+		Volatile.Read(ref callCount).ShouldBe(0);
+		service.IsIdle.ShouldBeFalse();
+
+		gate.ExitHighPriority();
+
+		await WaitUntilAsync(() => Volatile.Read(ref callCount) == 1 && service.IsIdle);
 	}
 }

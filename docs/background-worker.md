@@ -44,15 +44,37 @@
 
 ## レーン一覧
 
-| レーン | ワーカー | 項目 | 並行数 | 重複排除 |
-| --- | --- | --- | --- | --- |
-| ファイル登録 | `FileRegistrar.Worker` | ファイルパス | 1 | あり（大文字小文字を区別しない） |
-| PreHash | `FileHashUpdatorService.PreHashWorker` | MediaItemId | 1 | あり |
-| FullHash | `FileHashUpdatorService.FullHashWorker` | MediaItemId | 1 | あり |
-| メタデータ更新 | `MediaItemMetadataUpdatorService.Worker` | MediaItemId | 1 | あり |
-| ファイル状態更新 | `FileStatusUpdatorService` 内部の `BackgroundWorker<Unit>` | 全件走査ジョブ 1 件 | 1 | あり（実行待ちの開始は 1 回にまとまる） |
+並行数と優先度は `BackgroundLaneSettings`（`MediaDeck.Core/Services/BackgroundWorkers/`）に集約している。
+
+| レーン | ワーカー | 項目 | 並行数 | 優先度 | 重複排除 |
+| --- | --- | --- | --- | --- | --- |
+| ファイル登録 | `FileRegistrar.Worker` | ファイルパス | 1 | 高 | あり（大文字小文字を区別しない） |
+| メタデータ更新 | `MediaItemMetadataUpdatorService.Worker` | MediaItemId | 1 | 高 | あり |
+| PreHash | `FileHashUpdatorService.PreHashWorker` | MediaItemId | 1 | 低 | あり |
+| FullHash | `FileHashUpdatorService.FullHashWorker` | MediaItemId | 1 | 低 | あり |
+| ファイル状態更新 | `FileStatusUpdatorService` 内部の `BackgroundWorker<Unit>` | 全件走査ジョブ 1 件 | 1 | 低 | あり（実行待ちの開始は 1 回にまとまる） |
 
 レーン同士は独立して並行に動く。DB への書き込みは `IDatabaseWriteCoordinator` がアプリ全体で 1 本ずつに直列化する。
+
+### 優先度制御
+
+`BackgroundWorkPriorityGate`（シングルトン）で、高優先度のレーンが動いている間は低優先度のレーンを待たせる。
+
+- 高優先度のワーカーは、未処理が 0 → 1 以上になったときに関所に入り、0 に戻ったとき（処理完了・キャンセル・破棄）に出る。
+- 低優先度のワーカーは、各項目を処理する前に「高優先度の処理が無くなるまで」待つ。処理中の項目は中断しない。
+- ファイル状態更新は 1 つの長いジョブなので、ジョブ開始時に加えて、走査 100 件ごとと DB 書き込み（100 件単位）の前にも待つ。
+- 待機中もキャンセルは効く。関所の待機は書き込みロックの外で行うため、ロックを持ったまま待つことはない。
+- トレードオフ：登録が途切れなく続く間（大量のフォルダー追加など）は、ハッシュ計算と起動時の走査が止まる。登録が終われば自動で再開する。
+- `Normal`（既定）のワーカーは関所に参加しない。各サービスのコンストラクタで関所を省略した場合（単体テストなど）も優先度制御なしで動く。
+
+DB 書き込みの直列化（`IDatabaseWriteCoordinator`）には優先度を付けていない。低優先度レーンがロックを持つ時間は 1 件（ファイル状態更新は 100 件）分の書き込みだけで短く、画面操作の書き込みが待たされても一瞬で済むため。
+
+### 並行数を 1 のままにした理由
+
+- ファイル登録：フォルダーグループは配下のファイルが登録された後に処理する必要があり、投入順に 1 件ずつ処理することでそれを保証している。また、サムネイル生成（Magick.NET / FFmpeg）はメモリ使用量が大きい。
+- メタデータ更新：メディア種別ごとのオペレーターを 1 組だけ作って使い回しており、同時に呼ばれる前提になっていない。
+- PreHash：1 件あたりの読み取りは小さく、1 件ごとの DB 書き込み（直列化されている）が律速になるため、並行にしても速くならない。HDD では読み取り位置の行き来でかえって遅くなる。
+- FullHash：ファイル全体を読むため、並行にするとディスクを占有して他の処理（登録時のサムネイル生成など）を遅くする。
 
 ### ファイル状態更新の設計
 
@@ -83,7 +105,7 @@ SQLite への書き込みはすべて `IDatabaseWriteCoordinator.ExecuteAsync` �
 | 1 | 基盤作成、`FileRegistrar` と PreHash / FullHash キューを置き換え | 実装済み |
 | 2 | すべてのワーカーを `BackgroundTasksModel` 経由でステータスバーに表示 | 実装済み |
 | 3 | ファイル状態更新・メタデータ更新を基盤へ移行、DB 書き込みを `DatabaseWriteCoordinator` に統一 | 実装済み |
-| 4 | 優先度・並行数の調整 | 未着手 |
+| 4 | 優先度・並行数の調整 | 実装済み |
 
 ### ステップ 1 での挙動の変化
 
@@ -108,3 +130,8 @@ SQLite への書き込みはすべて `IDatabaseWriteCoordinator.ExecuteAsync` �
 - ファイル状態更新の開始が実行待ちの間に重なった場合は 1 回にまとまる。
 - 次の書き込みも `IDatabaseWriteCoordinator` 経由にした：サムネイルの差し替え・一括再生成（`BaseThumbnailPickerModel`）、ファイルの削除（`FilesManager`）、アルバムの作成・削除・名前変更・アイテム追加（`AlbumRepository`）、タグ・タグカテゴリーの作成・更新・削除とタグの付け外し（`TagsManager`）。
 - タグの付け外しでは、メモリ上のタグ表示の更新を DB への反映が確定した後に行うようにした（従来はコミット前に更新していた）。
+
+### ステップ 4 での挙動の変化
+
+- ファイル登録・メタデータ更新が動いている間は、PreHash / FullHash の計算と起動時のファイル状態更新が一時停止し、登録などが終わると再開する（処理中の 1 件は最後まで処理する）。
+- 並行数はすべて 1 のまま（理由は上記）。
