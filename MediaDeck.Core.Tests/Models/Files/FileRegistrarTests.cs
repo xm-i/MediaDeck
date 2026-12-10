@@ -1,10 +1,7 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
-using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files;
-
-using Microsoft.Extensions.DependencyInjection;
 
 using Moq;
 
@@ -17,25 +14,7 @@ public class FileRegistrarTests {
 	private readonly ConfigModel _config;
 
 	public FileRegistrarTests() {
-		var services = new ServiceCollection();
-		services.AddSingleton<PathConfigModel>();
-		services.AddSingleton<ExecutionConfigModel>();
-		services.AddTransient<ExtensionObjectModel>();
-		services.AddSingleton<ScanConfigModel>();
-		services.AddSingleton<ThumbnailConfigModel>();
-		services.AddSingleton<SearchConfigModel>();
-		services.AddSingleton<EnvironmentConfigModel>();
-		services.AddSingleton<UiConfigModel>();
-		services.AddSingleton<FolderManagerConfigModel>();
-		services.AddSingleton<SearchDefinitionsConfigModel>();
-		services.AddSingleton<LanguageConfigModel>();
-		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
-		services.AddSingleton<ConfigModel>();
-		services.AddTransient<SortObject>(sp => new SortObject(sp));
-		services.AddTransient<SortItemObject>();
-		var provider = services.BuildServiceProvider();
-
-		this._config = provider.GetRequiredService<ConfigModel>();
+		this._config = TestConfigModelFactory.Create();
 		var logger = new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>();
 		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
 		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);

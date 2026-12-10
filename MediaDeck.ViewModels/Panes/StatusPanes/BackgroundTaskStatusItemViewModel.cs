@@ -43,11 +43,18 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 			.Select(x => x ? "Running" : "Idle")
 			.ToBindableReactiveProperty("Idle")
 			.AddTo(this.CompositeDisposable);
-		this.ReRunCommand = this.IsRunning
-			.Select(x => !x)
+		// 再実行処理が無いタスクは、再実行ボタンを常に非表示・無効にする
+		var reRun = model.ReRun;
+		this.CanReRun = this.IsRunning
+			.Select(x => !x && reRun != null)
+			.ToBindableReactiveProperty(reRun != null)
+			.AddTo(this.CompositeDisposable);
+		this.ReRunCommand = this.CanReRun
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
-		this.ReRunCommand.Subscribe(_ => model.ReRun()).AddTo(this.CompositeDisposable);
+		if (reRun != null) {
+			this.ReRunCommand.Subscribe(_ => reRun()).AddTo(this.CompositeDisposable);
+		}
 		this.CancelCommand = this.IsRunning
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
@@ -95,6 +102,13 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 	/// 実行状態の表示テキスト
 	/// </summary>
 	public BindableReactiveProperty<string> StatusText {
+		get;
+	}
+
+	/// <summary>
+	/// 再実行できるかどうか（再実行処理があり、かつ実行中でない）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanReRun {
 		get;
 	}
 

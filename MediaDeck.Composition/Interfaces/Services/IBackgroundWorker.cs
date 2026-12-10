@@ -1,4 +1,4 @@
-namespace MediaDeck.Core.Services.BackgroundWorkers;
+namespace MediaDeck.Composition.Interfaces.Services;
 
 /// <summary>
 /// 型に依存しないバックグラウンドワーカーの共通インターフェースです。

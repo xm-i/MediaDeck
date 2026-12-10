@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.FileStatusUpdator;
 using MediaDeck.Core.Services.MediaItemMetadataUpdator;
 
@@ -36,7 +37,10 @@ public class BackgroundTasksModel : ModelBase {
 	/// </summary>
 	/// <param name="fileStatusUpdater">ファイル状態更新サービス</param>
 	/// <param name="updateFileHashBackgroundService">ファイルハッシュ更新サービス</param>
-	public BackgroundTasksModel(FileStatusUpdatorService fileStatusUpdater, IFileHashUpdatorService updateFileHashBackgroundService, MediaItemMetadataUpdatorService metadataUpdator, IStringProvider stringProvider) {
+	/// <param name="metadataUpdator">メタデータ更新サービス</param>
+	/// <param name="fileRegistrar">ファイル登録サービス</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー</param>
+	public BackgroundTasksModel(FileStatusUpdatorService fileStatusUpdater, IFileHashUpdatorService updateFileHashBackgroundService, MediaItemMetadataUpdatorService metadataUpdator, FileRegistrar fileRegistrar, IStringProvider stringProvider) {
 		this._fileStatusUpdater = fileStatusUpdater;
 		this._updateFileHashBackgroundService = updateFileHashBackgroundService;
 		this._metadataUpdator = metadataUpdator;
@@ -58,18 +62,18 @@ public class BackgroundTasksModel : ModelBase {
 					this._fileStatusUpdater.TargetCount.Value = 0;
 					this._fileStatusUpdater.CompletedCount.Value = 0;
 				}),
-			new BackgroundTaskStatusItemModel(
+			// ファイル登録は再実行の対象（何を登録し直すか）が無いため、再実行ボタンは出さない
+			BackgroundTaskStatusItemModel.FromWorker(
+				this._stringProvider.GetString("BackgroundTask_RegisterFiles"),
+				fileRegistrar.Worker),
+			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_UpdateFileHash"),
-				this._updateFileHashBackgroundService.CompletedCount,
-				this._updateFileHashBackgroundService.TargetCount,
-				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.EnqueueAllHashUpdatesAsync(CancellationToken.None)),
-				() => this._updateFileHashBackgroundService.CancelUpdate()),
-			new BackgroundTaskStatusItemModel(
+				this._updateFileHashBackgroundService.PreHashWorker,
+				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.EnqueueAllHashUpdatesAsync(CancellationToken.None))),
+			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_UpdateFullHash"),
-				this._updateFileHashBackgroundService.FullHashCompletedCount,
-				this._updateFileHashBackgroundService.FullHashTargetCount,
-				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken.None)),
-				() => this._updateFileHashBackgroundService.CancelFullHashUpdate()),
+				this._updateFileHashBackgroundService.FullHashWorker,
+				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken.None))),
 			new BackgroundTaskStatusItemModel(
 				this._stringProvider.GetString("BackgroundTask_UpdateMetadata"),
 				this._metadataUpdator.CompletedCount,

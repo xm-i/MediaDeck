@@ -1502,6 +1502,9 @@
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>ファイル状態を更新</value>
   </data>
+  <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
+    <value>ファイルを登録</value>
+  </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>ファイルハッシュを更新</value>
   </data>

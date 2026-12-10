@@ -1502,6 +1502,9 @@
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>Update file status</value>
   </data>
+  <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
+    <value>Register files</value>
+  </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>Update file hash</value>
   </data>

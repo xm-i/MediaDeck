@@ -78,7 +78,7 @@
 										<Button MinWidth="0"
 											Padding="8,4"
 											Command="{x:Bind ReRunCommand, Mode=OneWay}"
-											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+											Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 											x:Uid="Common_ReRun">
 											<FontIcon Glyph="&#xE72C;"
 												FontSize="12" />
