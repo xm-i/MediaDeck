@@ -150,6 +150,52 @@ public sealed class FilesLoaderTests : IDisposable {
 		}
 		items.Count.ShouldBe(2);
 	}
+
+	[Fact]
+	public async Task GetMaxMediaItemIdAsync_EmptyDb_ReturnsNull() {
+		var (loader, _) = this.CreateSut();
+		(await loader.GetMaxMediaItemIdAsync()).ShouldBeNull();
+	}
+
+	[Fact]
+	public async Task GetMaxMediaItemIdAsync_WithItems_ReturnsMaxId() {
+		var (loader, dbFactory) = this.CreateSut();
+		await SeedItems(dbFactory, 4);
+		(await loader.GetMaxMediaItemIdAsync()).ShouldBe(4);
+	}
+
+	/// <summary>
+	/// 検索開始時点の ID 上限を指定すると、その後に登録されたファイルは件数にも結果にも含まれず、
+	/// 追加読み込みの OFFSET がずれないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetFilesStreamAsync_WithMaxMediaItemId_IgnoresItemsRegisteredAfterSnapshot() {
+		var (loader, dbFactory) = this.CreateSut();
+		await SeedItems(dbFactory, 4);
+		var snapshot = await loader.GetMaxMediaItemIdAsync();
+		var firstPage = await loader.GetFilesStreamAsync([], skip: 0, take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
+
+		// 1 ページ目を読み込んだ後に、並び順で先頭に来るファイルが登録される
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem {
+				MediaItemId = 5,
+				FilePath = "/files/a-new.jpg",
+				DirectoryPath = "/files",
+				MediaType = MediaType.Image,
+				Description = "",
+				IsUnderFolderGroup = false,
+				ThumbnailFileName = "",
+				FileSize = 1,
+			});
+			await db.SaveChangesAsync();
+		}
+
+		var secondPage = await loader.GetFilesStreamAsync([], skip: 2, take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
+
+		firstPage.Concat(secondPage).Order().ToArray().ShouldBe(new long[] { 1, 2, 3, 4 });
+		(await loader.GetTotalCountAsync([], snapshot)).ShouldBe(4);
+		(await loader.GetTotalCountAsync([])).ShouldBe(5);
+	}
 	/// <summary>
 	/// ランダムソート設定のテスト対象 <see cref="FilesLoader"/> とデータベースファクトリを生成します。
 	/// </summary>

@@ -96,12 +96,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>削除</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>はい</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>いいえ</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
@@ -2368,5 +2362,29 @@
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>クリップボードにコピーできませんでした。他のアプリがクリップボードを使用している可能性があります。もう一度お試しください。</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>重複ファイルを検出できませんでした</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>検出中にエラーが発生しました。詳しくはログを確認してください。</value>
+  </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルの大きさ</value>
   </data>
 </root>

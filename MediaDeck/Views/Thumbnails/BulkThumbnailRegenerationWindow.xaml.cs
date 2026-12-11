@@ -24,7 +24,7 @@ public sealed partial class BulkThumbnailRegenerationWindow : Microsoft.UI.Xaml.
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1120, 720));
+		WindowSizeHelper.SetInitialSize(this, 1120, 720);
 
 		this.ViewModel.CurrentProcessingItem
 			.Where(item => item is not null)

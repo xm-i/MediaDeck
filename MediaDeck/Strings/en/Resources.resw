@@ -96,12 +96,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>No</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -2368,5 +2362,29 @@
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>Could not copy to the clipboard. Another app may be using it. Please try again.</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>Duplicate detection failed</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>An error occurred during detection. See the log for details.</value>
+  </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Smaller thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Smaller thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Larger thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Larger thumbnails</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Thumbnail size</value>
   </data>
 </root>

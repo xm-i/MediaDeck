@@ -4,17 +4,17 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
-using MediaDeck.Core.Services.MediaItemMetadataUpdator;
+using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Shouldly;
 
-namespace MediaDeck.Core.Tests.Services.MediaItemMetadataUpdator;
+namespace MediaDeck.Core.Tests.Services.MediaItemMetadataUpdater;
 
 /// <summary>
-/// <see cref="MediaItemMetadataUpdatorService"/> のユニットテスト。
+/// <see cref="MediaItemMetadataUpdaterService"/> のユニットテスト。
 /// </summary>
-public sealed class MediaItemMetadataUpdatorServiceTests : IDisposable {
+public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 	private readonly List<IDisposable> _disposables = [];
 
@@ -64,7 +64,7 @@ public sealed class MediaItemMetadataUpdatorServiceTests : IDisposable {
 	/// <param name="operatorMock">オペレーターのモック</param>
 	/// <param name="coordinator">書き込み直列化サービス（省略時は実装を使用）</param>
 	/// <returns>テスト対象のサービス</returns>
-	private MediaItemMetadataUpdatorService CreateService(SqliteTestDbFactory dbFactory, Mock<IMediaItemOperator> operatorMock, IDatabaseWriteCoordinator? coordinator = null) {
+	private MediaItemMetadataUpdaterService CreateService(SqliteTestDbFactory dbFactory, Mock<IMediaItemOperator> operatorMock, IDatabaseWriteCoordinator? coordinator = null) {
 		var typeServiceMock = new Mock<IMediaItemTypeService>();
 		typeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
 		typeServiceMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns((IQueryable<MediaItem> q) => q);
@@ -74,7 +74,7 @@ public sealed class MediaItemMetadataUpdatorServiceTests : IDisposable {
 			this._disposables.Add(realCoordinator);
 			coordinator = realCoordinator;
 		}
-		var service = new MediaItemMetadataUpdatorService(dbFactory, typeServiceMock.Object, coordinator);
+		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator);
 		this._disposables.Add(service);
 		return service;
 	}
@@ -83,7 +83,7 @@ public sealed class MediaItemMetadataUpdatorServiceTests : IDisposable {
 	/// ワーカーの未処理が無くなるまで待機します。
 	/// </summary>
 	/// <param name="service">対象のサービス</param>
-	private static async Task WaitUntilIdleAsync(MediaItemMetadataUpdatorService service) {
+	private static async Task WaitUntilIdleAsync(MediaItemMetadataUpdaterService service) {
 		var timeout = DateTime.UtcNow.AddSeconds(5);
 		while (!service.Worker.IsIdle && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);

@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -23,7 +21,13 @@ namespace MediaDeck.Core.Models.Files;
 [Inject(InjectServiceLifetime.Singleton)]
 public class FileRegistrar : ServiceBase {
 	private readonly IMediaItemOperator[] _fileOperators;
-	private readonly ConcurrentDictionary<string, FolderModel> _fileToFolderMap = new(StringComparer.OrdinalIgnoreCase);
+	/// <summary>
+	/// 登録待ちのファイルと、そのファイルを残件数に数えているフォルダー。
+	/// 入れ子の登録フォルダーでは同じファイルを親と子の両方が数えるが、登録キューでは 1 件にまとめられるため、
+	/// 1 回の登録完了で両方の残件数を減らせるようにフォルダーを複数保持する。<see cref="_fileToFolderLock"/> で保護する。
+	/// </summary>
+	private readonly Dictionary<string, HashSet<FolderModel>> _fileToFolderMap = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Lock _fileToFolderLock = new();
 	private readonly ILogger<FileRegistrar> _logger;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly BackgroundWorker<string> _worker;
@@ -131,8 +135,14 @@ public class FileRegistrar : ServiceBase {
 				return;
 			}
 
-			foreach (var file in files) {
-				this._fileToFolderMap[file] = folder;
+			lock (this._fileToFolderLock) {
+				foreach (var file in files) {
+					if (!this._fileToFolderMap.TryGetValue(file, out var folders)) {
+						folders = [];
+						this._fileToFolderMap[file] = folders;
+					}
+					folders.Add(folder);
+				}
 			}
 
 			this.EnqueueRange(files);
@@ -173,7 +183,13 @@ public class FileRegistrar : ServiceBase {
 	/// </summary>
 	/// <param name="filePath">処理が終わったファイルパス</param>
 	private void OnRegistrationFinished(string filePath) {
-		if (this._fileToFolderMap.TryRemove(filePath, out var folder)) {
+		HashSet<FolderModel>? folders;
+		lock (this._fileToFolderLock) {
+			if (!this._fileToFolderMap.Remove(filePath, out folders)) {
+				return;
+			}
+		}
+		foreach (var folder in folders) {
 			folder.RemainingCount.Value--;
 			if (folder.RemainingCount.Value <= 0) {
 				folder.IsScanning.Value = false;

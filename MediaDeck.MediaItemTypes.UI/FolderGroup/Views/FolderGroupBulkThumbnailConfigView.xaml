@@ -36,7 +36,7 @@
 				SmallChange="1"
 				SpinButtonPlacementMode="Compact"
 				VerticalAlignment="Center"
-				Value="{x:Bind ViewModel.ItemIndex.Value, Mode=TwoWay}" />
+				Value="{x:Bind ViewModel.ItemIndex.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" />
 		</Grid>
 
 		<Border

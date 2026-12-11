@@ -57,6 +57,10 @@
       <BuildType Solution="Debug-Unpackaged|*" Project="Debug" />
       <BuildType Solution="Release-Unpackaged|*" Project="Debug" />
     </Project>
+    <Project Path="lib/MediaDeck.Analyzers.Tests/MediaDeck.Analyzers.Tests.csproj">
+      <BuildType Solution="Debug-Unpackaged|*" Project="Debug" />
+      <BuildType Solution="Release-Unpackaged|*" Project="Debug" />
+    </Project>
   </Folder>
   <Project Path="MediaDeck.Common/MediaDeck.Common.csproj" Id="a4fa147f-96da-4dbf-b176-c855c0796a93">
     <BuildType Solution="Debug-Unpackaged|*" Project="Debug" />

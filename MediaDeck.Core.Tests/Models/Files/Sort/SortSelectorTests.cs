@@ -34,10 +34,10 @@ public class SortSelectorTests {
 	}
 
 	/// <summary>
-	/// カレントソート条件が null の場合、元の配列をそのまま返すことを確認します。
+	/// カレントソート条件が null の場合、並び替えを行わず null を返すことを確認します。
 	/// </summary>
 	[Fact]
-	public void SetSortConditions_ReturnsOriginalArray_WhenCurrentSortConditionIsNull() {
+	public void SetSortConditions_ReturnsNull_WhenCurrentSortConditionIsNull() {
 		// Arrange
 		var selector = new SortSelector(this._tabState, this._searchDefinitions, new SearchConditionNotificationDispatcher());
 		var files = new[] { new TestFileModel { Id = 1 }, new TestFileModel { Id = 2 } };
@@ -46,7 +46,7 @@ public class SortSelectorTests {
 		var result = selector.SetSortConditions(files.AsQueryable());
 
 		// Assert
-		Assert.Equal(files, result);
+		Assert.Null(result);
 	}
 
 	/// <summary>
@@ -66,7 +66,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
 
 		// Assert: デフォルトソート（FilePath昇順）が適用されること
 		Assert.Equal("A", result[0].FilePath);
@@ -96,7 +96,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
 
 		// Assert
 		Assert.Equal("A", result[0].FilePath);
@@ -127,7 +127,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
 
 		// Assert
 		Assert.Equal("C", result[0].FilePath);
@@ -163,7 +163,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
 
 		// Assert
 		// Rate=5 が最優先。その中で FilePath が A -> B の順

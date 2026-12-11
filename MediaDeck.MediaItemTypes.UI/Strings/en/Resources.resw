@@ -258,4 +258,16 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Play / Pause</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Play / Pause</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Playback position</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volume</value>
+  </data>
 </root>

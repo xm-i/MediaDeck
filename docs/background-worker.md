@@ -23,7 +23,7 @@
 | バッチ後処理 | `OnIdleAsync`：未処理が 0 になったとき（キャンセル時を除く）に呼ばれる |
 
 型に依存しない操作は `IBackgroundWorker`（`Name` / 件数 / `IsIdle` / `Cancel()`）で扱える。
-`IBackgroundWorker` は `MediaDeck.Composition/Interfaces/Services/` に置き、Core 以外（`IFileHashUpdatorService` など Composition のインターフェース）からも公開できるようにしている。
+`IBackgroundWorker` は `MediaDeck.Composition/Interfaces/Services/` に置き、Core 以外（`IFileHashUpdaterService` など Composition のインターフェース）からも公開できるようにしている。
 
 ## ステータスバー表示
 
@@ -36,11 +36,11 @@
 
 | 表示順 | 項目 | 元 | 再実行 |
 | --- | --- | --- | --- |
-| 1 | ファイル状態を更新 | `FileStatusUpdatorService`（自身が `IBackgroundWorker`） | あり（実行中のものをキャンセルしてやり直す） |
+| 1 | ファイル状態を更新 | `FileStatusUpdaterService`（自身が `IBackgroundWorker`） | あり（実行中のものをキャンセルしてやり直す） |
 | 2 | ファイルを登録 | `FileRegistrar.Worker` | なし |
-| 3 | ファイルハッシュを更新 | `IFileHashUpdatorService.PreHashWorker` | あり（PreHash 未計算の全件を投入） |
-| 4 | フルハッシュを更新 | `IFileHashUpdatorService.FullHashWorker` | あり（PreHash 重複を検出して投入） |
-| 5 | メタデータを更新 | `MediaItemMetadataUpdatorService.Worker` | あり（全件を投入） |
+| 3 | ファイルハッシュを更新 | `IFileHashUpdaterService.PreHashWorker` | あり（PreHash 未計算の全件を投入） |
+| 4 | フルハッシュを更新 | `IFileHashUpdaterService.FullHashWorker` | あり（PreHash 重複を検出して投入） |
+| 5 | メタデータを更新 | `MediaItemMetadataUpdaterService.Worker` | あり（全件を投入） |
 
 ## レーン一覧
 
@@ -49,10 +49,10 @@
 | レーン | ワーカー | 項目 | 並行数 | 優先度 | 重複排除 |
 | --- | --- | --- | --- | --- | --- |
 | ファイル登録 | `FileRegistrar.Worker` | ファイルパス | 1 | 高 | あり（大文字小文字を区別しない） |
-| メタデータ更新 | `MediaItemMetadataUpdatorService.Worker` | MediaItemId | 1 | 高 | あり |
-| PreHash | `FileHashUpdatorService.PreHashWorker` | MediaItemId | 1 | 低 | あり |
-| FullHash | `FileHashUpdatorService.FullHashWorker` | MediaItemId | 1 | 低 | あり |
-| ファイル状態更新 | `FileStatusUpdatorService` 内部の `BackgroundWorker<Unit>` | 全件走査ジョブ 1 件 | 1 | 低 | あり（実行待ちの開始は 1 回にまとまる） |
+| メタデータ更新 | `MediaItemMetadataUpdaterService.Worker` | MediaItemId | 1 | 高 | あり |
+| PreHash | `FileHashUpdaterService.PreHashWorker` | MediaItemId | 1 | 低 | あり |
+| FullHash | `FileHashUpdaterService.FullHashWorker` | MediaItemId | 1 | 低 | あり |
+| ファイル状態更新 | `FileStatusUpdaterService` 内部の `BackgroundWorker<Unit>` | 全件走査ジョブ 1 件 | 1 | 低 | あり（実行待ちの開始は 1 回にまとまる） |
 
 レーン同士は独立して並行に動く。DB への書き込みは `IDatabaseWriteCoordinator` がアプリ全体で 1 本ずつに直列化する。
 
@@ -80,7 +80,7 @@ DB 書き込みの直列化（`IDatabaseWriteCoordinator`）には優先度を�
 
 ファイル状態の確認は「DB の全件を読み、ファイルの状態と比べ、差分を 100 件ずつ書き込み、最後にハッシュ更新へ投入する」1 つのジョブで、項目ごとのキューには向かない。
 そこで、ジョブ 1 件だけを扱う `BackgroundWorker<Unit>`（重複排除あり）でキュー・キャンセル・エラーログを共通化し、件数はジョブ内でファイル単位に数える。
-`FileStatusUpdatorService` 自身が `IBackgroundWorker` を実装し、件数はファイル単位、`Cancel()` / `IsIdle` は内部ワーカーに委譲するので、ステータスバーには他のレーンと同じ `FromWorker` で表示できる。
+`FileStatusUpdaterService` 自身が `IBackgroundWorker` を実装し、件数はファイル単位、`Cancel()` / `IsIdle` は内部ワーカーに委譲するので、ステータスバーには他のレーンと同じ `FromWorker` で表示できる。
 
 - `Start()`：ジョブを投入（実行待ちがあれば 1 回にまとまる）。起動時に `BackgroundTasksModel.Start()` から呼ぶ。
 - `Restart()`：実行中・実行待ちをキャンセルしてから投入（再実行ボタン）。
@@ -113,14 +113,14 @@ SQLite への書き込みはすべて `IDatabaseWriteCoordinator.ExecuteAsync` �
 - PreHash / FullHash：処理待ちの同一 ID の重複投入は無視する。
 - PreHash / FullHash の件数は、キューが空になった後の新しい投入で 0 から数え直す（従来は加算のみ）。
 - `CheckAndEnqueueFullHashUpdatesAsync` は「PreHash が処理待ち・処理中でない」場合のみ実行する（従来は処理待ちキューが空かどうかのみで判定）。処理中の場合は PreHash キューが空になった時点で同じチェックが行われる。
-- `IFileHashUpdatorService.HashUpdateQueue` / `FullHashUpdateQueue` と `FileRegistrar.RegistrationQueue` / `TryDequeue` は削除した。
+- `IFileHashUpdaterService.HashUpdateQueue` / `FullHashUpdateQueue` と `FileRegistrar.RegistrationQueue` / `TryDequeue` は削除した。
 
 ### ステップ 2 での挙動の変化
 
 - ステータスバーのバックグラウンドタスク一覧に「ファイルを登録」が追加された。フォルダー走査やファイル監視で登録待ちになったファイルの件数が表示される。
 - 「ファイルを登録」のキャンセルボタンで、登録待ちのファイルを破棄できる（処理中の 1 件にはキャンセルを通知する）。破棄したファイルの分、フォルダーの残り件数・走査中表示も更新される。
 - 「ファイルを登録」には再実行ボタンを表示しない。
-- `IFileHashUpdatorService` の件数プロパティ（`TargetCount` / `CompletedCount` / `FullHashTargetCount` / `FullHashCompletedCount`）はインターフェースから外し、代わりに `PreHashWorker` / `FullHashWorker` を公開した（実装クラスには件数のショートカットを残している）。
+- `IFileHashUpdaterService` の件数プロパティ（`TargetCount` / `CompletedCount` / `FullHashTargetCount` / `FullHashCompletedCount`）はインターフェースから外し、代わりに `PreHashWorker` / `FullHashWorker` を公開した（実装クラスには件数のショートカットを残している）。
 
 ### ステップ 3 での挙動の変化
 

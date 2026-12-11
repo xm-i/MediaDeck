@@ -224,6 +224,30 @@ public sealed class SortManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 追加済みのキーは再度追加できず（コマンドも実行不可になり）、項目を削除すると再び追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void AddSortItem_SameKeyTwice_IsIgnoredUntilRemoved() {
+		using var env = new TestEnvironment();
+		env.SearchDefinitions.SortConditions.Clear();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		condition.SelectedSortKey.Value = condition.CandidateSortKeys.First(x => x.Key == SortItemKey.Rate);
+
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)condition.AddSortItemCommand).Execute(null);
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeFalse();
+
+		((ICommand)condition.AddSortItemCommand).Execute(null);
+		condition.AddSortItemByKeyCommand.Execute(SortItemKey.Rate);
+		condition.SortItemCount.Value.ShouldBe(1);
+
+		condition.Model.RemoveSortItemObject(condition.Model.SortItemObjects[0]);
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// ソート項目の上下移動、境界制御、インライン方向反転、削除で優先順位と状態が正しく更新されることを検証します。
 	/// </summary>
 	[Fact]

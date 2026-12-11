@@ -16,6 +16,7 @@
 	<converters:FilePathToFileNameConverter x:Key="FilePathToFileNameConverter" />
 	<uiConverters:FilePathToExtensionConverter x:Key="FilePathToExtensionConverter" />
 	<uiConverters:DurationToStringConverter x:Key="DurationToStringConverter" />
+	<uiConverters:NumberBoxIntConverter x:Key="NumberBoxIntConverter" />
 
 	<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
 	<converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />

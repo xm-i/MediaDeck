@@ -129,7 +129,7 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 	private FolderGroupMediaItemOperator CreateOperator() {
 		return new FolderGroupMediaItemOperator(
 			this._dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			this._coordinator.Object,
 			this._filePathService.Object,
 			this._config,

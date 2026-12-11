@@ -7,7 +7,7 @@ using MediaDeck.Core.Services.BackgroundWorkers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace MediaDeck.Core.Services.MediaItemMetadataUpdator;
+namespace MediaDeck.Core.Services.MediaItemMetadataUpdater;
 
 /// <summary>
 /// メディアアイテムのメタデータを更新するサービス。
@@ -17,7 +17,7 @@ namespace MediaDeck.Core.Services.MediaItemMetadataUpdator;
 /// ファイルの読み取りとメタデータ抽出は書き込みロックの外で行い、DB への保存のみ <see cref="IDatabaseWriteCoordinator"/> で直列化する。
 /// </remarks>
 [Inject(InjectServiceLifetime.Singleton)]
-public class MediaItemMetadataUpdatorService : ServiceBase {
+public class MediaItemMetadataUpdaterService : ServiceBase {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
@@ -41,11 +41,11 @@ public class MediaItemMetadataUpdatorService : ServiceBase {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
-	public MediaItemMetadataUpdatorService(
+	public MediaItemMetadataUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		ILogger<MediaItemMetadataUpdatorService>? logger = null,
+		ILogger<MediaItemMetadataUpdaterService>? logger = null,
 		BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
 		this._mediaItemTypeService = mediaItemTypeService;

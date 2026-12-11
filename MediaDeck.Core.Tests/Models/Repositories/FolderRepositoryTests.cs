@@ -371,11 +371,6 @@ public sealed class FolderRepositoryTests : IDisposable {
 		private int _runAsyncActionCount;
 
 		/// <inheritdoc />
-		public void Run(Action action) {
-			action();
-		}
-
-		/// <inheritdoc />
 		public Task RunAsync(Action action) {
 			Interlocked.Increment(ref this._runAsyncActionCount);
 			action();

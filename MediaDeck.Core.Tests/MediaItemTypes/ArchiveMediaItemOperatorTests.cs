@@ -83,7 +83,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
 
-		var hashService = new Mock<IFileHashUpdatorService>();
+		var hashService = new Mock<IFileHashUpdaterService>();
 
 		var coordinator = new Mock<IDatabaseWriteCoordinator>();
 		coordinator

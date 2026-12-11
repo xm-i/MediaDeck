@@ -214,17 +214,23 @@
 
 		<!-- ステータスバー -->
 		<StackPanel Grid.Row="2"
-			Orientation="Horizontal"
-			Spacing="16"
+			Spacing="8"
 			Margin="0,16,0,0" >
-			<TextBlock>
-				<Run x:Uid="Duplicate_GroupCountLabel" />
-				<Run Text="{x:Bind ViewModel.DuplicateGroupCount.Value, Mode=OneWay}" />
-			</TextBlock>
-			<TextBlock>
-				<Run x:Uid="Duplicate_TotalFileCountLabel" />
-				<Run Text="{x:Bind ViewModel.DuplicateFileCount.Value, Mode=OneWay}" />
-			</TextBlock>
+			<InfoBar x:Uid="Duplicate_ErrorInfoBar"
+				Severity="Error"
+				IsClosable="False"
+				IsOpen="{x:Bind ViewModel.HasError.Value, Mode=OneWay}" />
+			<StackPanel Orientation="Horizontal"
+				Spacing="16" >
+				<TextBlock>
+					<Run x:Uid="Duplicate_GroupCountLabel" />
+					<Run Text="{x:Bind ViewModel.DuplicateGroupCount.Value, Mode=OneWay}" />
+				</TextBlock>
+				<TextBlock>
+					<Run x:Uid="Duplicate_TotalFileCountLabel" />
+					<Run Text="{x:Bind ViewModel.DuplicateFileCount.Value, Mode=OneWay}" />
+				</TextBlock>
+			</StackPanel>
 		</StackPanel>
 	</Grid>
 </local:DuplicateDetectorContentUserControl>

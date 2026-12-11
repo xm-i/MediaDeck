@@ -27,7 +27,7 @@ public sealed partial class GroupManagerWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(520, 620));
+		WindowSizeHelper.SetInitialSize(this, 520, 620);
 		this.ViewModel.RequestClose.Subscribe(_ => {
 			this.Close();
 		}).AddTo(this._disposable);

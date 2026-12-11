@@ -338,6 +338,42 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		}
 	}
 
+	/// <summary>
+	/// 評価の変更などでグループ分けに使う値が変わったアイテムが、並び順どおりの位置の新しいグループへ移り、
+	/// 空になったグループが取り除かれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MediaContentLibraryViewModel_Grouping_MovesItemWhenGroupValueChanges() {
+		using var env = new TestEnvironment();
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
+			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
+		]);
+
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Rate;
+		env.GroupSelector.Direction.Value = ListSortDirection.Descending;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.Files.Count == 2
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& env.LibraryVm.GroupedFiles.Count == 1);
+
+		var item = env.LibraryVm.GroupedFiles[0].Items[0];
+		await item.FileModel.UpdateRateAsync(3);
+		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 2);
+
+		// 降順のため、評価 3 のグループは評価なしのグループより前に入る
+		env.LibraryVm.GroupedFiles.Select(g => g.GroupId).ToArray().ShouldBe(new[] { "rate:3", "rate:0" });
+		env.LibraryVm.GroupedFiles[0].Items.ToArray().ShouldBe(new[] { item });
+		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(1);
+
+		await item.FileModel.UpdateRateAsync(0);
+		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 1);
+		env.LibraryVm.GroupedFiles[0].GroupId.ShouldBe("rate:0");
+		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
+	}
+
 	[Fact]
 	public async Task MediaContentLibraryViewModel_ActiveGroup_ResolvesItemsInO1AndTracksLoadMoreAndClear() {
 		using var env = new TestEnvironment();
@@ -567,7 +603,6 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			services.AddSingleton<IStringProvider, StubStringProvider>();
 
 			var uiDispatcherMock = new Mock<IUiDispatcher>();
-			uiDispatcherMock.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
 				a();
 				return Task.CompletedTask;

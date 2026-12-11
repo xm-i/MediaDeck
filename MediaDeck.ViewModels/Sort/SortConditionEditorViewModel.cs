@@ -92,15 +92,18 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			moveDown?.Invoke(this);
 		}).AddTo(this.CompositeDisposable);
 
+		// 同じキーを 2 回以上並べても 2 つ目以降はソート結果に影響しないため、使用済みのキーは追加できないようにする
 		this.AddSortItemCommand = this.SelectedSortKey
-			.Select(x => x is not null)
+			.CombineLatest(
+				this.Model.SortItemObjects.ObserveChanged().Select(_ => Unit.Default).Prepend(Unit.Default),
+				(key, _) => key is not null && !this.ContainsSortKey(key.Key))
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.AddSortItemCommand.Subscribe(_ => {
 			if (this.SelectedSortKey.Value is not { } selectedKey) {
 				return;
 			}
-			this.Model.AddSortItemObject(selectedKey.Key, this.Direction.Value);
+			this.AddSortItemIfNotExists(selectedKey.Key);
 		}).AddTo(this.CompositeDisposable);
 
 		this.AddSortItemByKeyCommand = new ReactiveCommand<SortItemKey?>().AddTo(this.CompositeDisposable);
@@ -108,7 +111,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			if (x is not { } sortItemKey) {
 				return;
 			}
-			this.Model.AddSortItemObject(sortItemKey, this.Direction.Value);
+			this.AddSortItemIfNotExists(sortItemKey);
 		}).AddTo(this.CompositeDisposable);
 
 		this.RemoveSortItemCommand = new ReactiveCommand<SortItemObject>().AddTo(this.CompositeDisposable);
@@ -355,6 +358,26 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			}
 		}
 		return this.Model.SortItemObjects.IndexOf(item);
+	}
+
+	/// <summary>
+	/// 指定したキーのソート項目がすでにあるかどうかを判定します。
+	/// </summary>
+	/// <param name="sortItemKey">ソートキー</param>
+	/// <returns>すでにある場合は <c>true</c></returns>
+	private bool ContainsSortKey(SortItemKey sortItemKey) {
+		return this.Model.SortItemObjects.Any(x => x.SortItemKey == sortItemKey);
+	}
+
+	/// <summary>
+	/// 指定したキーのソート項目がまだなければ、現在の方向で追加します。
+	/// </summary>
+	/// <param name="sortItemKey">ソートキー</param>
+	private void AddSortItemIfNotExists(SortItemKey sortItemKey) {
+		if (this.ContainsSortKey(sortItemKey)) {
+			return;
+		}
+		this.Model.AddSortItemObject(sortItemKey, this.Direction.Value);
 	}
 
 	private void UpdateSortItemStates() {

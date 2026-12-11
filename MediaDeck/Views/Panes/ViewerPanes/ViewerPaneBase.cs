@@ -463,10 +463,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				XamlRoot = this.XamlRoot,
 				Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
 				Title = message,
-				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Yes"),
-				SecondaryButtonText = this._stringProvider.GetString("DialogButton_No"),
+				Content = this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
+				// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
+				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Delete"),
 				CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
-				DefaultButton = ContentDialogButton.Primary,
+				DefaultButton = ContentDialogButton.Close,
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);

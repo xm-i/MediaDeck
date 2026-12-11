@@ -45,8 +45,7 @@
 				Text="{x:Bind ViewModel.Text.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 				TextMemberPath="TagName"
 				TextChanged="AutoSuggestBox_TextChanged"
-				QuerySubmitted="AutoSuggestBox_QuerySubmitted"
-				PreviewKeyDown="AutoSuggestBox_PreviewKeyDown" >
+				QuerySubmitted="AutoSuggestBox_QuerySubmitted" >
 				<AutoSuggestBox.ItemTemplate>
 					<DataTemplate x:DataType="tags:TagViewModel" >
 						<StackPanel Spacing="2"

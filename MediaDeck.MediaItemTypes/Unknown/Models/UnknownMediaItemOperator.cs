@@ -20,7 +20,7 @@ public partial class UnknownMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="databaseWriteCoordinator">データベース書き込みコーディネーター</param>
 	public UnknownMediaItemOperator(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Unknown) { }
 

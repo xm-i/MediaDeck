@@ -116,10 +116,10 @@ public class SortSelector : ModelBase {
 	/// IQueryable用ソート条件適用
 	/// </summary>
 	/// <param name="query">ソート対象のクエリ</param>
-	/// <returns>ソート適用後クエリ</returns>
-	public IQueryable<MediaItem> SetSortConditions(IQueryable<MediaItem> query) {
+	/// <returns>ソート適用後クエリ。適用するソート条件がない場合は null</returns>
+	public IOrderedQueryable<MediaItem>? SetSortConditions(IQueryable<MediaItem> query) {
 		if (this.ResolveActiveSortCondition() is not { } cond) {
-			return query;
+			return null;
 		}
 		var reverse = this.Direction.Value == ListSortDirection.Descending;
 		IOrderedQueryable<MediaItem>? sortedQuery = null;
@@ -131,7 +131,7 @@ public class SortSelector : ModelBase {
 
 			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);
 		}
-		return sortedQuery ?? query;
+		return sortedQuery;
 	}
 
 	/// <summary>
@@ -139,7 +139,7 @@ public class SortSelector : ModelBase {
 	/// </summary>
 	/// <param name="orderedQuery">第 1 ソート適用済みのクエリ。</param>
 	/// <returns>ソート条件連結後クエリ。</returns>
-	public IQueryable<MediaItem> AppendSortConditions(IOrderedQueryable<MediaItem> orderedQuery) {
+	public IOrderedQueryable<MediaItem> AppendSortConditions(IOrderedQueryable<MediaItem> orderedQuery) {
 		if (this.ResolveActiveSortCondition() is not { } cond) {
 			return orderedQuery;
 		}

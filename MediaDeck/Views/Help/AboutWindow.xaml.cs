@@ -37,7 +37,7 @@ public sealed partial class AboutWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(500, 740));
+		WindowSizeHelper.SetInitialSize(this, 500, 740);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}

@@ -128,6 +128,51 @@ public class FileRegistrarTests {
 		}
 	}
 
+	/// <summary>
+	/// 入れ子の登録フォルダー（親と子）を続けてスキャンしたとき、子の配下のファイルが登録キューで 1 件にまとめられても、
+	/// 親と子の両方の残件数が 0 になりスキャン中の表示が解除されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ScanFolderAsync_NestedFolders_BothFinishScanning() {
+		var parentDir = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
+		var childDir = Path.Combine(parentDir, "child");
+		Directory.CreateDirectory(childDir);
+		File.WriteAllText(Path.Combine(parentDir, "a.png"), "dummy");
+		File.WriteAllText(Path.Combine(childDir, "b.png"), "dummy");
+
+		// 両方のスキャンが終わるまで登録処理を止め、子の配下のファイルが登録待ちのうちに子をスキャンさせる
+		using var gate = new ManualResetEventSlim(false);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
+		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns(true);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(() => {
+			gate.Wait(TimeSpan.FromSeconds(5));
+			throw new InvalidOperationException("登録処理はこのテストの対象外");
+		});
+
+		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		try {
+			var parent = new FolderModel { FolderPath = parentDir };
+			var child = new FolderModel { FolderPath = childDir };
+			await sut.ScanFolderAsync(parent);
+			await sut.ScanFolderAsync(child);
+			gate.Set();
+
+			var timeout = DateTime.UtcNow.AddSeconds(5);
+			while ((parent.IsScanning.Value || child.IsScanning.Value) && DateTime.UtcNow < timeout) {
+				await Task.Delay(50);
+			}
+
+			parent.IsScanning.Value.ShouldBeFalse();
+			parent.RemainingCount.Value.ShouldBe(0);
+			child.IsScanning.Value.ShouldBeFalse();
+			child.RemainingCount.Value.ShouldBe(0);
+		} finally {
+			sut.Dispose();
+			Directory.Delete(parentDir, true);
+		}
+	}
+
 	[Fact]
 	public void Dispose_DoesNotThrow() {
 		Should.NotThrow(() => this._sut.Dispose());
