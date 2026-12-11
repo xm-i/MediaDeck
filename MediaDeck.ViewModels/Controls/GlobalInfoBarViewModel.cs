@@ -74,20 +74,33 @@ public class GlobalInfoBarViewModel : ViewModelBase {
 		}
 
 		notifyObservable
-			.Where(appNotification => {
-				// ブロードキャスト通知なら表示
-				if (appNotification.TargetWindowId == null) {
-					return true;
-				}
-
-				// 自身の Window への通知なら表示
-				return this._windowId != null && appNotification.TargetWindowId == this._windowId;
-			})
+			.Where(this.IsTargetedToThisWindow)
 			.Subscribe(appNotification => {
 				var infoBarNotification = InfoBarNotification.FromAppNotification(appNotification);
 				this.EnqueueNotification(infoBarNotification);
 			})
 			.AddTo(this.CompositeDisposable);
+
+		// 設定・状態ファイルの破損通知など、ウィンドウができる前に発行された通知を表示する。
+		// 取りこぼしを防ぐため、購読を開始した後に取り出す（最初に作られたウィンドウだけが受け取る）
+		foreach (var pending in dispatcher.TakePendingNotifications().Where(this.IsTargetedToThisWindow)) {
+			this.EnqueueNotification(InfoBarNotification.FromAppNotification(pending));
+		}
+	}
+
+	/// <summary>
+	/// 通知がこのウィンドウで表示すべきものかどうかを判定します。
+	/// </summary>
+	/// <param name="appNotification">判定する通知</param>
+	/// <returns>ブロードキャスト通知、または自身のウィンドウ宛ての通知であれば <c>true</c>。</returns>
+	private bool IsTargetedToThisWindow(AppNotification appNotification) {
+		// ブロードキャスト通知なら表示
+		if (appNotification.TargetWindowId == null) {
+			return true;
+		}
+
+		// 自身の Window への通知なら表示
+		return this._windowId != null && appNotification.TargetWindowId == this._windowId;
 	}
 
 	/// <summary>
