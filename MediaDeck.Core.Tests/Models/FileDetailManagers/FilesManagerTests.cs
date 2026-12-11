@@ -49,7 +49,7 @@ public sealed class FilesManagerTests : IDisposable {
 		this._notifications = new List<AppNotification>();
 		this._notificationSubscription = this._notificationDispatcher.Notify.Subscribe(n => this._notifications.Add(n));
 
-		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator());
+		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider());
 	}
 
 	/// <summary>
@@ -91,7 +91,7 @@ public sealed class FilesManagerTests : IDisposable {
 		}
 
 		this._notifications.Count.ShouldBe(1);
-		this._notifications[0].Message.ShouldBe("2 files removed from MediaDeck database");
+		this._notifications[0].Message.ShouldBe("FilesManager_RemovedMultiple");
 	}
 
 	/// <summary>
@@ -120,7 +120,7 @@ public sealed class FilesManagerTests : IDisposable {
 		}
 
 		this._notifications.Count.ShouldBe(1);
-		this._notifications[0].Message.ShouldBe("File removed from MediaDeck database");
+		this._notifications[0].Message.ShouldBe("FilesManager_RemovedSingle");
 	}
 
 	/// <summary>

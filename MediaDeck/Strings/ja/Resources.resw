@@ -2327,4 +2327,25 @@
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
     <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
   </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>タブ {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>ファイル全体のハッシュ</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>先頭 1MB のハッシュ（高速）</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>ファイルをデータベースから削除しました</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} 件のファイルをデータベースから削除しました</value>
+  </data>
 </root>

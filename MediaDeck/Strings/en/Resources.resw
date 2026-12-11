@@ -2327,4 +2327,25 @@
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
     <value>Click Apply or Save to keep your changes.</value>
   </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>Tab {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>Full File Hash</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>First 1 MB Hash (Fast)</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>File removed from the database</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} files removed from the database</value>
+  </data>
 </root>

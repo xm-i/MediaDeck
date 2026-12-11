@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Tools;
 
 namespace MediaDeck.ViewModels.Panes.StatusPanes;
@@ -14,11 +15,14 @@ public class BackgroundTasksViewModel : ViewModelBase {
 	/// バックグラウンドタスク表示ViewModelを初期化する。
 	/// </summary>
 	/// <param name="model">モデル</param>
-	public BackgroundTasksViewModel(BackgroundTasksModel model) {
+	/// <param name="stringProvider">文字列リソース</param>
+	public BackgroundTasksViewModel(BackgroundTasksModel model, IStringProvider stringProvider) {
 		this._model = model;
+		var runningText = stringProvider.GetString("BackgroundTask_StatusRunning");
+		var idleText = stringProvider.GetString("BackgroundTask_StatusIdle");
 
 		this.TaskItems = this._model.TaskItems
-			.Select(x => new BackgroundTaskStatusItemViewModel(x).AddTo(this.CompositeDisposable))
+			.Select(x => new BackgroundTaskStatusItemViewModel(x, stringProvider).AddTo(this.CompositeDisposable))
 			.ToList();
 
 		var runningStatusChanged = Observable.Merge(this.TaskItems.Select(x => x.IsRunning.Select(_ => Unit.Default)));
@@ -35,8 +39,8 @@ public class BackgroundTasksViewModel : ViewModelBase {
 			.ToBindableReactiveProperty()
 			.AddTo(this.CompositeDisposable);
 		this.SummaryText = this.ActiveTaskCount
-			.Select(count => count > 0 ? $"Running" : "Idle")
-			.ToBindableReactiveProperty("Idle")
+			.Select(count => count > 0 ? runningText : idleText)
+			.ToBindableReactiveProperty(idleText)
 			.AddTo(this.CompositeDisposable);
 	}
 

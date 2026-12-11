@@ -24,7 +24,7 @@
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xED41;"
                     FontSize="10" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                <TextBlock Text="Folder"
+                <TextBlock x:Uid="FolderGroup_Badge"
                     FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </StackPanel>
         </Border>
