@@ -116,6 +116,52 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	///     データの変化でツリーを再構築しても、利用者が展開していたフォルダの展開状態が引き継がれることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WhenTreeIsRebuilt_PreservesExpandedFolders() {
+		var sep = Path.DirectorySeparatorChar;
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItem(1, $"C:{sep}Photos{sep}2024"));
+			db.MediaItems.Add(CreateMediaItem(2, $"C:{sep}Photos{sep}2025"));
+			await db.SaveChangesAsync();
+		}
+
+		using var sut = CreateSut(dbFactory);
+		await sut.Load();
+		var photos = sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos");
+		photos.IsExpanded = true;
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItem(3, $"C:{sep}Videos"));
+			await db.SaveChangesAsync();
+		}
+		await sut.Load();
+
+		var rebuiltPhotos = sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos");
+		rebuiltPhotos.ShouldNotBeSameAs(photos);
+		rebuiltPhotos.IsExpanded.ShouldBeTrue();
+		sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Videos").IsExpanded.ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     テスト用のメディアアイテムを作成します。
+	/// </summary>
+	private static MediaItem CreateMediaItem(long id, string directoryPath) {
+		return new MediaItem {
+			MediaItemId = id,
+			FilePath = Path.Combine(directoryPath, $"file{id}.jpg"),
+			DirectoryPath = directoryPath,
+			MediaType = MediaType.Image,
+			Description = "",
+			IsUnderFolderGroup = false,
+			ThumbnailFileName = "",
+			FileSize = 100,
+		};
+	}
+
+	/// <summary>
 	///     同一データでLoadを2回呼ぶとキャッシュされ、UIディスパッチャーも再呼び出しされないことを確認します。
 	/// </summary>
 	[Fact]
