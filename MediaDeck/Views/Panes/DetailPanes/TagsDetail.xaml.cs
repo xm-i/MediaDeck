@@ -9,7 +9,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Windows.System;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
 
@@ -75,21 +74,23 @@ public sealed partial class TagsDetail {
 		}
 	}
 
-	private void AutoSuggestBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (e.Key == VirtualKey.Enter) {
-			this.ViewModel?.AddTagCommand.Execute(Unit.Default);
-		}
-	}
-
 	private void AutoSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
 		if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) {
 			this.ViewModel?.RefreshFilteredTagCandidatesCommand.Execute(Unit.Default);
 		}
 	}
 
+	/// <summary>
+	/// Enter キーまたは検索ボタンでタグを追加します。候補を選んでいればそのタグを、選んでいなければ入力した名前のタグを追加します。
+	/// 以前は PreviewKeyDown でも入力名での追加を実行していたため、候補を選んで Enter を押すと 2 つのコマンドが両方実行されていた。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">イベント引数。</param>
 	private void AutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
 		if (args.ChosenSuggestion is TagViewModel tagViewModel) {
 			this.ViewModel?.AddSpecificTagCommand.Execute(tagViewModel);
+		} else {
+			this.ViewModel?.AddTagCommand.Execute(Unit.Default);
 		}
 	}
 
