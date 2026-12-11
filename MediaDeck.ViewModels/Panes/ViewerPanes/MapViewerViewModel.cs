@@ -122,30 +122,60 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		}
 
 		var list = new List<MapPinViewModel>();
+		// 同じ大きさのピン同士は、左上の座標の差が縦横ともピンの大きさ未満のときだけ重なるため、
+		// ピンの大きさのマス目で分けて隣接するマスのピンだけを調べる（全ピンとの比較による O(n²) を避ける）
+		var cellSize = Math.Max(1, pinSize);
+		var grid = new Dictionary<(int X, int Y), List<MapPinViewModel>>();
 
 		foreach (var item in this.MediaContentLibraryViewModel.Files) {
 			if (item.Location is not { } location) {
 				continue;
 			}
 
-			// 範囲外チェック
-			if (
-				nw.Latitude < location.Latitude ||
-				se.Latitude > location.Latitude ||
-				nw.Longitude > location.Longitude ||
-				se.Longitude < location.Longitude
-			) {
+			// 範囲外チェック（経度は日付変更線をまたぐ表示範囲に対応する）
+			if (nw.Latitude < location.Latitude || se.Latitude > location.Latitude) {
+				continue;
+			}
+			if (!MapViewport.TryGetVisibleLongitude(location.Longitude, nw.Longitude, se.Longitude, out var visibleLongitude)) {
 				continue;
 			}
 
-			var viewPoint = locationToPoint(location);
+			var viewLocation = visibleLongitude == location.Longitude
+				? location
+				: this._locationFactory.Create(location.Latitude, visibleLongitude, location.Altitude);
+			var viewPoint = locationToPoint(viewLocation);
 			var rect = new Rectangle(viewPoint, new System.Drawing.Size(pinSize, pinSize));
+			var cell = (X: (int)Math.Floor((double)viewPoint.X / cellSize), Y: (int)Math.Floor((double)viewPoint.Y / cellSize));
 
-			var cores = list.Where(x => rect.IntersectsWith(x.CoreRectangle)).ToList();
-			if (cores.Count == 0) {
-				list.Add(new MapPinViewModel(item, rect));
+			MapPinViewModel? target = null;
+			var targetDistance = double.MaxValue;
+			for (var dx = -1; dx <= 1; dx++) {
+				for (var dy = -1; dy <= 1; dy++) {
+					if (!grid.TryGetValue((cell.X + dx, cell.Y + dy), out var pins)) {
+						continue;
+					}
+					foreach (var pin in pins) {
+						if (!rect.IntersectsWith(pin.CoreRectangle)) {
+							continue;
+						}
+						var distance = rect.DistanceTo(pin.CoreRectangle);
+						if (distance < targetDistance) {
+							target = pin;
+							targetDistance = distance;
+						}
+					}
+				}
+			}
+
+			if (target is null) {
+				var pin = new MapPinViewModel(item, rect);
+				list.Add(pin);
+				if (!grid.TryGetValue(cell, out var cellPins)) {
+					cellPins = [];
+					grid[cell] = cellPins;
+				}
+				cellPins.Add(pin);
 			} else {
-				var target = cores.OrderBy(x => rect.DistanceTo(x.CoreRectangle)).First();
 				target.AddItem(item);
 			}
 		}
