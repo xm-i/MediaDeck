@@ -1625,6 +1625,12 @@
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>ファイルを開く際にエラーが発生しました。</value>
   </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>操作を完了できませんでした。詳しくはログを確認してください。</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>ファイルをMediaDeckデータベースから削除しますか？</value>
   </data>

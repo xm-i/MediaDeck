@@ -1,8 +1,5 @@
 using System.IO;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.DependencyInjection;
-using MediaDeck.Composition.Interfaces;
-using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using Serilog;
 
@@ -24,27 +21,14 @@ public static class FileExecutionHelper {
 			await execute();
 		} catch (FileNotFoundException ex) {
 			Log.Warning(ex, "実行対象のファイルが見つかりません: {FilePath}", ex.FileName);
-			Notify(stringProvider => AppNotification.Warning(
+			UiActionHelper.Notify(stringProvider => AppNotification.Warning(
 				stringProvider.GetString("Viewer_ExecuteError_FileNotFound", ex.FileName ?? string.Empty),
 				stringProvider.GetString("Viewer_ExecuteError_Title")));
 		} catch (Exception ex) {
 			Log.Error(ex, "ファイルの実行に失敗しました。");
-			Notify(stringProvider => AppNotification.Error(
+			UiActionHelper.Notify(stringProvider => AppNotification.Error(
 				stringProvider.GetString("Viewer_ExecuteError_Failed"),
 				stringProvider.GetString("Viewer_ExecuteError_Title")));
-		}
-	}
-
-	/// <summary>
-	/// 通知を送信します。通知自体の失敗はログ出力のみとします。
-	/// </summary>
-	/// <param name="createNotification">文字列プロバイダーから通知を生成する関数。</param>
-	private static void Notify(Func<IStringProvider, AppNotification> createNotification) {
-		try {
-			var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
-			Ioc.Default.GetRequiredService<IAppNotificationService>().Notify(createNotification(stringProvider));
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイル実行エラーの通知に失敗しました。");
 		}
 	}
 }
