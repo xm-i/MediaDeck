@@ -37,7 +37,7 @@
 						Minimum="1"
 						Maximum="{x:Bind ViewModel.MaxPageNumber.Value, Mode=OneWay}"
 						SpinButtonPlacementMode="Inline"
-						Value="{x:Bind ViewModel.PageNumber.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+						Value="{x:Bind ViewModel.PageNumber.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" />
 					<StackPanel
 						Orientation="Horizontal"
 						Spacing="4"

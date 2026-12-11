@@ -36,7 +36,7 @@
 				SmallChange="1"
 				SpinButtonPlacementMode="Compact"
 				VerticalAlignment="Center"
-				Value="{x:Bind ViewModel.EntryIndex.Value, Mode=TwoWay}" />
+				Value="{x:Bind ViewModel.EntryIndex.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" />
 		</Grid>
 	</StackPanel>
 </local:ArchiveBulkThumbnailConfigViewUserControl>

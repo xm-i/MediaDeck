@@ -27,7 +27,7 @@
 						<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />
 						<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSizeDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 					</StackPanel>
-					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.ThumbnailSize.Value, Mode=TwoWay}" Minimum="64" Maximum="2048" SpinButtonPlacementMode="Compact" Width="160" />
+					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.ThumbnailSize.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=64}" Minimum="64" Maximum="2048" SpinButtonPlacementMode="Compact" Width="160" />
 				</Grid>
 			</Border>
 
@@ -54,7 +54,7 @@
 						<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />
 						<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSizeDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 					</StackPanel>
-					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.LargeThumbnailSize.Value, Mode=TwoWay}" Minimum="512" Maximum="8192" SpinButtonPlacementMode="Compact" Width="160" IsEnabled="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=OneWay}" />
+					<NumberBox Grid.Column="1" VerticalAlignment="Center" Value="{x:Bind ViewModel.LargeThumbnailSize.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=512}" Minimum="512" Maximum="8192" SpinButtonPlacementMode="Compact" Width="160" IsEnabled="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=OneWay}" />
 				</Grid>
 			</Border>
 
