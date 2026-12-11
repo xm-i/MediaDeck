@@ -212,6 +212,42 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// メタデータの解析に対応していない形式（TIFF）でも、サイズを ImageMagick で取得して登録できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenMetadataUnsupported_ShouldRegisterWithImageSize() {
+		var path = Path.Combine(this._tempDir, "unsupported.tif");
+		using (var image = new MagickImage(MagickColors.Purple, 50, 40)) {
+			image.Write(path, MagickFormat.Tiff);
+		}
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe(50);
+		item.Height.ShouldBe(40);
+		item.Metadata.ShouldBeNull();
+		item.Latitude.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 幅が 65535 を超える画像でもメタデータの幅が正しく取得されることを検証します（16 ビット整数での取得による例外の回帰テスト）。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenWidthExceedsUInt16_ShouldKeepActualWidth() {
+		const uint width = 70000;
+		var path = Path.Combine(this._tempDir, "wide.png");
+		File.WriteAllBytes(path, CreateBlackPng(width, 1));
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe((int)width);
+		item.Height.ShouldBe(1);
+		item.Metadata.ShouldNotBeNull();
+	}
+
+	/// <summary>
 	/// ImageMagick を使わずに、指定サイズの黒い RGB の PNG を組み立てます。
 	/// </summary>
 	private static byte[] CreateBlackPng(uint width, uint height) {

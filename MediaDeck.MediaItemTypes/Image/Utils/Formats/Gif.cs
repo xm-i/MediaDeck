@@ -19,8 +19,8 @@ public class Gif : ImageBase {
 	public Gif(Stream stream) : base(stream) {
 		this._reader = GifMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is GifHeaderDirectory);
-		this.Width = d.GetUInt16(GifHeaderDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(GifHeaderDirectory.TagImageHeight);
+		this.Width = d.GetInt32(GifHeaderDirectory.TagImageWidth);
+		this.Height = d.GetInt32(GifHeaderDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

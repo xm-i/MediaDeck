@@ -17,8 +17,8 @@ public class Netpbm : ImageBase {
 	/// <param name="stream">画像ファイルストリーム</param>
 	public Netpbm(Stream stream) : base(stream) {
 		var d = NetpbmMetadataReader.ReadMetadata(stream);
-		this.Width = d.GetUInt16(NetpbmHeaderDirectory.TagWidth);
-		this.Height = d.GetUInt16(NetpbmHeaderDirectory.TagHeight);
+		this.Width = d.GetInt32(NetpbmHeaderDirectory.TagWidth);
+		this.Height = d.GetInt32(NetpbmHeaderDirectory.TagHeight);
 	}
 
 	public override MediaMetadata CreateMetadata() {
