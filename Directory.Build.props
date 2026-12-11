@@ -8,6 +8,8 @@
     <Version>1.1.1</Version>
     <AssemblyVersion>1.1.1.0</AssemblyVersion>
     <FileVersion>1.1.1.0</FileVersion>
+    <!-- 破棄漏れ検出（独自アナライザー MD0001）は見逃すとメモリリークにつながるため、警告ではなくエラーにする -->
+    <WarningsAsErrors>$(WarningsAsErrors);MD0001</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup Condition="'$(ProjectName)' != 'MediaDeck.Analyzers' AND !$(ProjectName.EndsWith('.Tests'))">
     <ProjectReference Include="$(MSBuildThisFileDirectory)lib\MediaDeck.Analyzers\MediaDeck.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
