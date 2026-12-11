@@ -15,6 +15,7 @@ using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
 using MediaDeck.Views.FolderManager;
@@ -348,6 +349,9 @@ public partial class App {
 			GlobalFFOptions.Configure(options => {
 				options.BinaryFolder = Path.Combine(this._configStore.Config.PathConfig.FFMpegFolderPath.Value);
 			});
+
+			// 巨大な画像 1 枚でメモリやディスクを使い切らないよう、ImageMagick のリソース上限を設定する
+			ImageMagickResourceLimiter.Apply();
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingTags"));
 			var tagsManager = Ioc.Default.GetRequiredService<ITagsManager>();

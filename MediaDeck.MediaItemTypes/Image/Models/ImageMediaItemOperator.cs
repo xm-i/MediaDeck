@@ -58,17 +58,14 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			}
 		}
 
-		using var fileMs = new MemoryStream();
-		using (var fileFs = File.OpenRead(filePath)) {
-			await fileFs.CopyToAsync(fileMs);
-			fileMs.Position = 0;
-		}
+		// ファイル全体をメモリへ複製せず、シーク可能な FileStream をサムネイル生成とメタデータ取得で共有する
+		using var fileStream = File.OpenRead(filePath);
 
 		string? thumbRelativePath = null;
 		try {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-			var image = this.CreateThumbnail(fileMs, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
+			var image = this.CreateThumbnail(fileStream, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
 			new FileInfo(thumbPath).Directory?.Create();
 			await File.WriteAllBytesAsync(thumbPath, image);
 			thumbRelativePath = candidateRelativePath;
@@ -81,8 +78,8 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		var directoryPath = Path.GetDirectoryName(filePath)!;
 
 		// metadata
-		fileMs.Position = 0;
-		using var meta = ImageMetadataFactory.Create(fileMs);
+		fileStream.Position = 0;
+		using var meta = ImageMetadataFactory.Create(fileStream);
 
 		double? latitude = null;
 		double? longitude = null;
@@ -148,9 +145,6 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	public override async Task UpdateMetadata(MediaItem mediaItem) {
-
-		using var fileMs = new MemoryStream();
-
 		try {
 			using (var fileFs = File.OpenRead(mediaItem.FilePath)) {
 				using var meta = ImageMetadataFactory.Create(fileFs);
