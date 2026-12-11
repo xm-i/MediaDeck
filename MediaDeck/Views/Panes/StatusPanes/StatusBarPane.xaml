@@ -130,7 +130,8 @@
 				VerticalAlignment="Center"
 				Spacing="12" >
 				<!-- アイコン: 小 -->
-				<Button Command="{x:Bind ViewModel.ZoomOutCommand, Mode=OneWay}"
+				<Button x:Uid="StatusBar_ZoomOut"
+					Command="{x:Bind ViewModel.ZoomOutCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
@@ -141,6 +142,7 @@
 				</Button>
 
 				<Slider x:Name="ItemSizeSlider"
+					x:Uid="StatusBar_ItemSize"
 					TickFrequency="50"
 					TickPlacement="None"
 					StepFrequency="10"
@@ -152,7 +154,8 @@
 					Value="{x:Bind ViewModel.ItemSize.Value, Mode=TwoWay}" />
 
 				<!-- アイコン: 大 -->
-				<Button Command="{x:Bind ViewModel.ZoomInCommand, Mode=OneWay}"
+				<Button x:Uid="StatusBar_ZoomIn"
+					Command="{x:Bind ViewModel.ZoomInCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"

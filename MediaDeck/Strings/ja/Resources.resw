@@ -2372,4 +2372,19 @@
   <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
     <value>検出中にエラーが発生しました。詳しくはログを確認してください。</value>
   </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルの大きさ</value>
+  </data>
 </root>

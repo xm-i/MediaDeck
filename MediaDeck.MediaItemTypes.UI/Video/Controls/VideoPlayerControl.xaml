@@ -37,7 +37,7 @@
 				</Grid.ColumnDefinitions>
 
 				<StackPanel Orientation="Horizontal">
-					<Button x:Name="btnPlayback" IsTabStop="False" Command="{x:Bind Player.Commands.TogglePlayPause, Mode=OneWay, FallbackValue={x:Null}}" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}" />
+					<Button x:Name="btnPlayback" x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Command="{x:Bind Player.Commands.TogglePlayPause, Mode=OneWay, FallbackValue={x:Null}}" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}" />
 				</StackPanel>
 
 				<Grid Margin="8,0,8,0" Grid.Column="1">
@@ -47,7 +47,8 @@
 					</Grid.ColumnDefinitions>
 
 					<Slider x:Name="sliderProgress"
-						IsTabStop="False" Grid.Column="0" Margin="10,0,10,0"
+						x:Uid="VideoPlayer_Seek"
+						AllowFocusOnInteraction="False" Grid.Column="0" Margin="10,0,10,0"
 						VerticalAlignment="Center"
 						IsThumbToolTipEnabled="False"
 						IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}"
@@ -64,7 +65,7 @@
 				</Grid>
 
 				<StackPanel Grid.Column="2" Orientation="Horizontal">
-					<Slider x:Name="sliderVolume" IsTabStop="False" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
+					<Slider x:Name="sliderVolume" x:Uid="VideoPlayer_Volume" AllowFocusOnInteraction="False" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
 				</StackPanel>
 			</Grid>
 		</Grid>
