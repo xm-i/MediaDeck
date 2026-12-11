@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -5,6 +6,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Extensions.Logging;
 
@@ -83,7 +85,14 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 			largeThumbSize = null;
 		}
 
-		var pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(filePath);
+		// パスワード付きや破損した PDF はプロパティを読めないが、登録自体を失敗させると
+		// スキャンのたびに登録を再試行し続けるため、サイズとページ数なしで登録する
+		PdfProperties? pdfDocument = null;
+		try {
+			pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(filePath);
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			this._logger.LogWarning(ex, "Failed to read pdf properties for file {FilePath}", filePath);
+		}
 		var fileInfo = new FileInfo(filePath);
 		var directoryPath = Path.GetDirectoryName(filePath)!;
 
@@ -102,11 +111,11 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 			RegisteredTime = DateTime.Now,
 			IsExists = fileInfo.Exists,
 			IsUnderFolderGroup = false,
-			Width = (int)pdfDocument.Width,
-			Height = (int)pdfDocument.Height,
+			Width = (int)(pdfDocument?.Width ?? 0),
+			Height = (int)(pdfDocument?.Height ?? 0),
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
 			LargeThumbnailSize = largeThumbSize,
-			Metadata = new() { Entries = [new() { Key = "PageCount", Value = pdfDocument.PageCount.ToString() }] }
+			Metadata = pdfDocument == null ? null : CreateMetadata(pdfDocument)
 		};
 
 		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
@@ -136,12 +145,23 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 	public override async Task UpdateMetadata(MediaItem mediaItem) {
 		try {
 			var pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(mediaItem.FilePath);
-
-			mediaItem.Metadata = new() {
-				Entries = [new() { Key = "PageCount", Value = pdfDocument.PageCount.ToString() }]
-			};
+			mediaItem.Metadata = CreateMetadata(pdfDocument);
 		} catch (FileNotFoundException) {
 			// TODO: notify
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			// パスワード付きや破損した PDF は読めないため、既存のメタデータを残す
+			this._logger.LogWarning(ex, "Failed to update pdf metadata for file {FilePath}", mediaItem.FilePath);
 		}
+	}
+
+	/// <summary>
+	/// PDF プロパティからメタデータを作成します。
+	/// </summary>
+	/// <param name="pdfDocument">PDF プロパティ</param>
+	/// <returns>メタデータ</returns>
+	private static MediaMetadata CreateMetadata(PdfProperties pdfDocument) {
+		return new() {
+			Entries = [new() { Key = "PageCount", Value = pdfDocument.PageCount.ToString(CultureInfo.InvariantCulture) }]
+		};
 	}
 }
