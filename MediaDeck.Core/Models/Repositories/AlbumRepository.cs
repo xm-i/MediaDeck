@@ -10,6 +10,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Stores.State;
 
 namespace MediaDeck.Core.Models.Repositories;
 
@@ -23,6 +24,7 @@ public class AlbumRepository : RepositoryBase {
 	private readonly TabStateModel _tabState;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IStateStore _stateStore;
 	private readonly AsyncLock _asyncLock = new();
 	private ValueCountPair<string>[] _currentAlbumStatusList = [];
 
@@ -34,13 +36,16 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="uiDispatcher">UI スレッドディスパッチャー。</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス。</param>
+	/// <param name="stateStore">全タブの状態を保持する状態ストア。</param>
 	public AlbumRepository(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		TabStateModel tabState,
 		IUiDispatcher uiDispatcher,
-		IDatabaseWriteCoordinator databaseWriteCoordinator) {
+		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		IStateStore stateStore) {
 		this._dbFactory = dbFactory;
+		this._stateStore = stateStore;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
@@ -65,6 +70,10 @@ public class AlbumRepository : RepositoryBase {
 				} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
 				}
 			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+		AlbumNotifications
+			.AlbumPathChanged
+			.Subscribe(this.ApplyAlbumPathChangeToSearchConditions)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -250,6 +259,7 @@ public class AlbumRepository : RepositoryBase {
 
 		await this.Load();
 		if (deleted) {
+			await this.PublishAlbumPathChangeAsync(new AlbumPathChange(path, null));
 			AlbumNotifications.AlbumUpdated.OnNext(this);
 		}
 		return deleted;
@@ -282,6 +292,7 @@ public class AlbumRepository : RepositoryBase {
 			await this.Load();
 		}
 		if (result == AlbumRenameResult.Success) {
+			await this.PublishAlbumPathChangeAsync(new AlbumPathChange(oldPath, newPath));
 			AlbumNotifications.AlbumUpdated.OnNext(this);
 		}
 		return result;
@@ -411,6 +422,33 @@ public class AlbumRepository : RepositoryBase {
 	}
 
 	/// <summary>
+	/// アルバムのパス変更を UI スレッドで通知し、開いていないタブを含む全タブの検索条件に反映します。
+	/// 変更前のパスのまま検索条件が残ると、該当ファイルが 0 件になったり、存在しないアルバムが条件に表示され続けたりするため。
+	/// </summary>
+	/// <param name="change">アルバムパスの変更内容。</param>
+	private Task PublishAlbumPathChangeAsync(AlbumPathChange change) {
+		return this._uiDispatcher.RunAsync(() => {
+			// 読み込み済みのタブは、各タブの AlbumRepository が検索条件を書き換えて再検索する
+			AlbumNotifications.AlbumPathChanged.OnNext(change);
+			// まだ読み込まれていないタブは、保存されているタブ状態を直接書き換える（読み込み済みのタブは書き換え済みのため変化しない）
+			foreach (var tab in this._stateStore.RootState.Tabs) {
+				AlbumSearchCondition.ApplyAlbumPathChange(tab.SearchState.SearchCondition, change.OldPath, change.NewPath);
+			}
+		});
+	}
+
+	/// <summary>
+	/// このタブの検索条件が変更されたアルバムを指している場合に、検索条件を書き換えて再検索を依頼します。
+	/// </summary>
+	/// <param name="change">アルバムパスの変更内容。</param>
+	private void ApplyAlbumPathChangeToSearchConditions(AlbumPathChange change) {
+		if (!this._tabState.SearchState.SearchCondition.OfType<AlbumSearchCondition>().Any(x => x.IsSelfOrDescendantOf(change.OldPath))) {
+			return;
+		}
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
+	}
+
+	/// <summary>
 	/// タブ状態に保存されたアルバム検索条件に従ってツリーの展開状態を復元します。
 	/// </summary>
 	/// <param name="rootAlbum">展開状態を復元するルートアルバム。</param>
@@ -423,7 +461,7 @@ public class AlbumRepository : RepositoryBase {
 		while (true) {
 			var previousParent = parent;
 			foreach (var child in parent.ChildAlbums) {
-				if (condition.AlbumPath.StartsWith(child.AlbumPath)) {
+				if (condition.IsSelfOrDescendantOf(child.AlbumPath)) {
 					child.IsExpanded = true;
 					parent = child;
 					break;

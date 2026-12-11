@@ -6,9 +6,11 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Stores.State;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -46,15 +48,22 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	private static AlbumRepository CreateSut(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IUiDispatcher? uiDispatcher = null,
-		TabStateModel? tabState = null) {
-		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
-		dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
-		if (tabState == null) {
-			var services = new ServiceCollection();
-			MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
-			tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
+		TabStateModel? tabState = null,
+		ISearchConditionNotificationDispatcher? dispatcher = null,
+		params TabStateModel[] allTabs) {
+		if (dispatcher == null) {
+			var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+			dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+			dispatcher = dispatcherMock.Object;
 		}
-		return new AlbumRepository(dbFactory, dispatcherMock.Object, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator());
+		tabState ??= CreateTabState();
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		var rootState = services.BuildServiceProvider().GetRequiredService<RootStateModel>();
+		rootState.Tabs.AddRange(allTabs);
+		var stateStore = new Mock<IStateStore>();
+		stateStore.Setup(x => x.RootState).Returns(rootState);
+		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object);
 	}
 
 	private static TabStateModel CreateTabState() {
@@ -455,6 +464,94 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		uiDispatcher.RunAsyncActionCount.ShouldBe(1);
 		sut.RootAlbum.Value.ShouldNotBeNull();
 		sut.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// アルバムをリネームすると、開いているタブ・読み込まれていないタブの両方で、
+	/// そのアルバムと配下を指す検索条件が新しいパスに置き換わり、名前の前方が一致するだけのアルバムの条件は変わらないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_UpdatesSearchConditionsOfAllTabs() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trip/Day1", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		// 開いているタブ: SearchConditionManager の代わりに、UpdateRequest をこのリストに適用する
+		var openTab = CreateTabState();
+		openTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip/Day1", IncludeSubAlbums = true });
+		var openTabConditions = new ObservableList<ISearchCondition>(openTab.SearchState.SearchCondition);
+		using var dispatcher = new SearchConditionNotificationDispatcher();
+		using var updateSubscription = dispatcher.UpdateRequest.Subscribe(x => x(openTabConditions));
+
+		var unloadedTab = CreateTabState();
+		unloadedTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });
+		var otherTab = CreateTabState();
+		otherTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips" });
+
+		using var sut = CreateSut(dbFactory, tabState: openTab, dispatcher: dispatcher, allTabs: [openTab, unloadedTab, otherTab]);
+
+		var result = await sut.RenameAlbumAsync("Trip", "Journey");
+
+		result.ShouldBe(AlbumRenameResult.Success);
+		var openCondition = openTabConditions.OfType<AlbumSearchCondition>().ShouldHaveSingleItem();
+		openCondition.AlbumPath.ShouldBe("Journey/Day1");
+		openCondition.IncludeSubAlbums.ShouldBeTrue();
+		unloadedTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Journey");
+		otherTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Trips");
+	}
+
+	/// <summary>
+	/// アルバムを削除すると、そのアルバムを指す検索条件が全タブから取り除かれることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DeleteAlbumAsync_RemovesSearchConditionsOfDeletedAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		var tab = CreateTabState();
+		tab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });
+		var otherTab = CreateTabState();
+		otherTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips" });
+
+		using var sut = CreateSut(dbFactory, allTabs: [tab, otherTab]);
+
+		(await sut.DeleteAlbumAsync("Trip")).ShouldBeTrue();
+
+		tab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldBeEmpty();
+		otherTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Trips");
+	}
+
+	/// <summary>
+	/// ツリーの展開状態の復元で、名前の前方が一致するだけのアルバム（"Trip" と "Trips"）を取り違えないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WithAlbumSearchCondition_DoesNotExpandAlbumThatOnlySharesPrefix() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trip/A", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips/B", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		var tabState = CreateTabState();
+		tabState.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips/B" });
+
+		using var sut = CreateSut(dbFactory, tabState: tabState);
+		await sut.Load();
+
+		var root = sut.RootAlbum.Value;
+		root.ChildAlbums.First(x => x.AlbumName == "Trip").IsExpanded.ShouldBeFalse();
+		root.ChildAlbums.First(x => x.AlbumName == "Trips").IsExpanded.ShouldBeTrue();
 	}
 
 	/// <summary>

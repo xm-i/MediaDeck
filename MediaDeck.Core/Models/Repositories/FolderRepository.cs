@@ -9,6 +9,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Repositories;
 
@@ -253,7 +254,8 @@ public class FolderRepository : RepositoryBase {
 		while (true) {
 			var previousParent = parent;
 			foreach (var child in parent.ChildFolders) {
-				if (condition.FolderPath.StartsWith(child.FolderPath)) {
+				// 区切り文字まで含めて比較しないと、"C:\Photos" の条件で "C:\Photo" フォルダまで展開されてしまう
+				if (FileChangePathUtility.IsSelfOrDescendant(condition.FolderPath, child.FolderPath)) {
 					child.IsExpanded = true;
 					parent = child;
 					break;
