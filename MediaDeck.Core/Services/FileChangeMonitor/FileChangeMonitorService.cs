@@ -24,6 +24,7 @@ public class FileChangeMonitorService : ModelBase {
 	private readonly FileRegistrar _fileRegistrar;
 	private readonly FileSystemWatcherManager _watcherManager;
 	private readonly IStringProvider _stringProvider;
+	private readonly IFilePathService _filePathService;
 
 	/// <summary>
 	/// 未処理の変更リストを管理するトラッカー
@@ -42,7 +43,9 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="fileRegistrar">ファイル登録クラス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public FileChangeMonitorService(IDbContextFactory<MediaDeckDbContext> dbFactory, FileChangeTracker tracker, ILogger<FileChangeMonitorService> logger, AppNotificationDispatcher appNotificationDispatcher, FileRegistrar fileRegistrar, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider) {
+	/// <param name="filePathService">ファイルパスサービス（DB から削除したアイテムのサムネイル削除に使用）</param>
+	public FileChangeMonitorService(IDbContextFactory<MediaDeckDbContext> dbFactory, FileChangeTracker tracker, ILogger<FileChangeMonitorService> logger, AppNotificationDispatcher appNotificationDispatcher, FileRegistrar fileRegistrar, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService) {
+		this._filePathService = filePathService;
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._logger = logger;
@@ -113,9 +116,15 @@ public class FileChangeMonitorService : ModelBase {
 
 			var updatedPathsById = new Dictionary<long, string>();
 			var deletedIds = new HashSet<long>();
+			var deletedItems = new List<MediaItem>();
 
 			if (dbUpdateItems.Length > 0) {
-				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds).ConfigureAwait(false);
+				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems).ConfigureAwait(false);
+			}
+
+			// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
+			foreach (var item in deletedItems) {
+				this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
 			}
 
 			this.EnqueueAddedItems(targetItems);
@@ -140,12 +149,15 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="deleteFromDb">強制的に削除するかどうか</param>
 	/// <param name="updatedPathsById">更新されたアイテムIDと新パスの格納先辞書</param>
 	/// <param name="deletedIds">削除されたアイテムIDの格納先集合</param>
+	/// <param name="deletedItems">削除されたアイテムの格納先リスト（コミット後のサムネイル削除に使用）</param>
 	private async Task ApplyDatabaseUpdatesAsync(
 		FileChangeItem[] dbUpdateItems,
 		bool deleteFromDb,
 		Dictionary<long, string> updatedPathsById,
-		HashSet<long> deletedIds) {
+		HashSet<long> deletedIds,
+		List<MediaItem> deletedItems) {
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			deletedItems.Clear();
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 
@@ -181,6 +193,7 @@ public class FileChangeMonitorService : ModelBase {
 				ct).ConfigureAwait(false);
 
 			await transaction.CommitAsync(ct).ConfigureAwait(false);
+			deletedItems.AddRange(entitiesById.Values.Where(x => deletedIds.Contains(x.MediaItemId)));
 		}).ConfigureAwait(false);
 	}
 

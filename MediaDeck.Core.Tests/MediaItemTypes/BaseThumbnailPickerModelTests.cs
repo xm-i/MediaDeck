@@ -115,11 +115,18 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 		}
 
 		// 大きいサムネイルなしで再更新するとクリアされること
+		var oldSmallPath = fileModel.ThumbnailFilePath!;
+		var oldLargePath = fileModel.LargeThumbnailFilePath!;
 		await this._sut.UpdateThumbnailAsync(fileModel, new byte[] { 8, 9 }, 400);
 
 		fileModel.ThumbnailSize.ShouldBe(400);
 		fileModel.LargeThumbnailSize.ShouldBeNull();
 		fileModel.LargeThumbnailFilePath.ShouldBeNull();
+
+		// サイズ変更と大きいサムネイルの無効化で参照されなくなった古いファイルは削除されること
+		File.Exists(fileModel.ThumbnailFilePath!).ShouldBeTrue();
+		File.Exists(oldSmallPath).ShouldBeFalse();
+		File.Exists(oldLargePath).ShouldBeFalse();
 
 		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
 			var record = await db.MediaItems.SingleAsync(x => x.MediaItemId == 10);

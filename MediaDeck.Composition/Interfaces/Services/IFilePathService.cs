@@ -37,4 +37,12 @@ public interface IFilePathService {
 	/// <returns>大きいサムネイル絶対ファイルパス</returns>
 	public string GetLargeThumbnailAbsoluteFilePath(string thumbRelativePath, int size);
 
+	/// <summary>
+	/// サムネイル（小さいサムネイルと、あれば大きいサムネイル）のファイルを削除します。
+	/// ファイルが存在しない場合や削除できない場合は、例外を送出せずに無視します。
+	/// </summary>
+	/// <param name="thumbRelativePath">サムネイル相対ファイルパス（null または空の場合は何もしない）</param>
+	/// <param name="size">小さいサムネイルサイズ</param>
+	/// <param name="largeSize">大きいサムネイルサイズ（大きいサムネイルがない場合は null）</param>
+	public void DeleteThumbnailFiles(string? thumbRelativePath, int size, int? largeSize);
 }

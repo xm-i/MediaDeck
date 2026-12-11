@@ -4,6 +4,7 @@ using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Services;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 using Shouldly;
 
@@ -35,7 +36,7 @@ public class FilePathServiceTests {
 		var provider = services.BuildServiceProvider();
 
 		this._config = provider.GetRequiredService<ConfigModel>();
-		this._sut = new FilePathService(this._config);
+		this._sut = new FilePathService(this._config, NullLogger<FilePathService>.Instance);
 	}
 
 	[Fact]
@@ -113,4 +114,43 @@ public class FilePathServiceTests {
 		result.ShouldBe(expectedAbsolutePath);
 	}
 
+	/// <summary>
+	/// 小さいサムネイルと大きいサムネイルのファイルが削除され、他のサイズのファイルは残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void DeleteThumbnailFiles_DeletesSmallAndLargeThumbnails() {
+		var root = Path.Combine(Path.GetTempPath(), "FilePathServiceTests_" + Guid.NewGuid().ToString("N"));
+		try {
+			this._config.PathConfig.ThumbnailFolderPath.Value = root;
+			var relativePath = this._sut.GetThumbnailRelativeFilePath();
+			var small = this._sut.GetThumbnailAbsoluteFilePath(relativePath, 300);
+			var large = this._sut.GetLargeThumbnailAbsoluteFilePath(relativePath, 1920);
+			var otherSize = this._sut.GetThumbnailAbsoluteFilePath(relativePath, 200);
+			foreach (var path in new[] { small, large, otherSize }) {
+				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+				File.WriteAllBytes(path, [1]);
+			}
+
+			this._sut.DeleteThumbnailFiles(relativePath, 300, 1920);
+
+			File.Exists(small).ShouldBeFalse();
+			File.Exists(large).ShouldBeFalse();
+			File.Exists(otherSize).ShouldBeTrue();
+		} finally {
+			if (Directory.Exists(root)) {
+				Directory.Delete(root, true);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 相対パスがない場合や、ファイルが存在しない場合に例外を送出しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void DeleteThumbnailFiles_MissingFiles_DoesNotThrow() {
+		this._config.PathConfig.ThumbnailFolderPath.Value = Path.Combine(Path.GetTempPath(), "FilePathServiceTests_" + Guid.NewGuid().ToString("N"));
+
+		Should.NotThrow(() => this._sut.DeleteThumbnailFiles(null, 300, 1920));
+		Should.NotThrow(() => this._sut.DeleteThumbnailFiles(this._sut.GetThumbnailRelativeFilePath(), 300, 1920));
+	}
 }

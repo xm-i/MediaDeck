@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
@@ -21,6 +22,7 @@ public sealed class FilesManagerTests : IDisposable {
 	private readonly SqliteConnection _connection;
 	private readonly Mock<IDbContextFactory<MediaDeckDbContext>> _dbFactoryMock;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
+	private readonly Mock<IFilePathService> _filePathServiceMock = new();
 	private readonly FilesManager _filesManager;
 	private readonly List<AppNotification> _notifications;
 	private readonly IDisposable? _notificationSubscription;
@@ -49,7 +51,7 @@ public sealed class FilesManagerTests : IDisposable {
 		this._notifications = new List<AppNotification>();
 		this._notificationSubscription = this._notificationDispatcher.Notify.Subscribe(n => this._notifications.Add(n));
 
-		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider());
+		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), this._filePathServiceMock.Object);
 	}
 
 	/// <summary>
@@ -121,6 +123,29 @@ public sealed class FilesManagerTests : IDisposable {
 
 		this._notifications.Count.ShouldBe(1);
 		this._notifications[0].Message.ShouldBe("FilesManager_RemovedSingle");
+	}
+
+	/// <summary>
+	/// 正常系：DB から削除したアイテムのサムネイルファイルのみを削除することを検証する
+	/// </summary>
+	[Fact]
+	public async Task RemoveFilesAsync_DeletesThumbnailFilesOfRemovedItems() {
+		// Arrange
+		await using (var context = await this._dbFactoryMock.Object.CreateDbContextAsync()) {
+			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, MediaItemId = 1, FilePath = "path1.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ThumbnailFileName = @"ab\one.jpg", ThumbnailSize = 300, LargeThumbnailSize = 1920 });
+			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, MediaItemId = 2, FilePath = "path2.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ThumbnailFileName = @"cd\two.jpg", ThumbnailSize = 300 });
+			await context.SaveChangesAsync();
+		}
+
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.Setup(m => m.Id).Returns(1);
+
+		// Act
+		await this._filesManager.RemoveFilesAsync([fileMock.Object]);
+
+		// Assert
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"ab\one.jpg", 300, 1920), Times.Once);
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"cd\two.jpg", It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 
 	/// <summary>
