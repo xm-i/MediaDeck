@@ -34,7 +34,7 @@ public sealed partial class ConfigWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1000, 700));
+		WindowSizeHelper.SetInitialSize(this, 1000, 700);
 
 		this.ViewModel.SelectedPageViewModel.Subscribe(vm => {
 			var view = vm switch {

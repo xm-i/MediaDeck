@@ -27,7 +27,7 @@ public sealed partial class SortManagerWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1040, 720));
+		WindowSizeHelper.SetInitialSize(this, 1040, 720);
 		this.ViewModel.RequestClose.Subscribe(_ => {
 			this.Close();
 		}).AddTo(this._disposable);

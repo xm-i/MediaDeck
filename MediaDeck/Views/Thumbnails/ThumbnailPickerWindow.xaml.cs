@@ -24,7 +24,7 @@ public sealed partial class ThumbnailPickerWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1080, 720));
+		WindowSizeHelper.SetInitialSize(this, 1080, 720);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}

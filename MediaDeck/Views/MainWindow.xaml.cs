@@ -59,6 +59,8 @@ public sealed partial class MainWindow : Window {
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 		this.AppWindow.Closing += this.AppWindow_Closing;
+		// 3 ペインとタブが操作できなくなる大きさまで縮められないようにする
+		WindowSizeHelper.SetMinimumSize(this, 800, 500);
 
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 	}
