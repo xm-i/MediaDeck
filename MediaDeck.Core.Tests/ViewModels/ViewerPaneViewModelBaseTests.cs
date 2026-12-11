@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -167,6 +168,25 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		vm.CopyFilePaths([blankItem]);
 
 		env.ClipboardMock.Verify(x => x.SetText(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 検索条件を外すと、その条件の ViewModel が一覧から消えて破棄されることを検証します。
+	/// </summary>
+	[Fact]
+	public void SearchConditionManager_DisposesViewModelOfRemovedCondition() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var manager = vm.SearchConditionManagerViewModel;
+
+		manager.AddWordCondition("cat");
+		var conditionVm = manager.SearchConditions.ShouldHaveSingleItem();
+		conditionVm.DisposeState.ShouldBe(DisposeState.NotDisposed);
+
+		manager.RemoveCondition(conditionVm);
+
+		manager.SearchConditions.ShouldBeEmpty();
+		conditionVm.DisposeState.ShouldBe(DisposeState.Disposed);
 	}
 
 	private static IMediaItemViewModel CreateMediaItem(string filePath) {

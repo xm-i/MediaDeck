@@ -16,6 +16,9 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class SearchConditionManagerViewModel : ViewModelBase {
+	/// <summary>適用中の検索条件ごとに生成した ViewModel（条件が外されたら破棄する）</summary>
+	private readonly List<SearchConditionViewModel> _conditionViewModels = [];
+
 	/// <summary>
 	/// <see cref="SearchConditionManagerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -29,10 +32,21 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this.SearchConditions =
 			mediaContentLibrary
 				.SearchConditions
-				.ToWritableNotifyCollectionChanged(x => new SearchConditionViewModel(x).AddTo(this.CompositeDisposable),
+				.ToWritableNotifyCollectionChanged(this.CreateConditionViewModel,
 					(SearchConditionViewModel scvm, ISearchCondition sc, ref bool setValue) => scvm.SearchCondition,
 					SynchronizationContextCollectionEventDispatcher.Current)
 				.AddTo(this.CompositeDisposable);
+
+		// 検索条件が外されたら、その ViewModel を破棄する（以前は CompositeDisposable に積み続け、タブを閉じるまで残っていた）
+		mediaContentLibrary.SearchConditions.ObserveChanged()
+			.Subscribe(_ => this.DisposeRemovedConditionViewModels(mediaContentLibrary.SearchConditions))
+			.AddTo(this.CompositeDisposable);
+		Disposable.Create(() => {
+			foreach (var vm in this._conditionViewModels) {
+				vm.Dispose();
+			}
+			this._conditionViewModels.Clear();
+		}).AddTo(this.CompositeDisposable);
 
 		this.SearchConditionCandidates = mediaContentLibrary.SearchConditionCandidates
 			.CreateViewWithDisposal(x => new SearchConditionViewModel(x))
@@ -77,6 +91,32 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <summary>検索条件通知ディスパッチャを取得します。</summary>
 	public ISearchConditionNotificationDispatcher SearchConditionNotificationDispatcher {
 		get;
+	}
+
+	/// <summary>
+	/// 適用中の検索条件の ViewModel を生成し、破棄の対象として記録します。
+	/// </summary>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>生成した ViewModel。</returns>
+	private SearchConditionViewModel CreateConditionViewModel(ISearchCondition condition) {
+		var vm = new SearchConditionViewModel(condition);
+		this._conditionViewModels.Add(vm);
+		return vm;
+	}
+
+	/// <summary>
+	/// 適用中の検索条件から外された条件の ViewModel を破棄します。
+	/// </summary>
+	/// <param name="current">現在の検索条件一覧。</param>
+	private void DisposeRemovedConditionViewModels(IEnumerable<ISearchCondition> current) {
+		var remaining = current.ToHashSet<ISearchCondition>(ReferenceEqualityComparer.Instance);
+		for (var i = this._conditionViewModels.Count - 1; i >= 0; i--) {
+			var vm = this._conditionViewModels[i];
+			if (!remaining.Contains(vm.SearchCondition)) {
+				this._conditionViewModels.RemoveAt(i);
+				vm.Dispose();
+			}
+		}
 	}
 
 	/// <summary>
