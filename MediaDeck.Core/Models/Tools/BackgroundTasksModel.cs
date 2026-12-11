@@ -1,8 +1,8 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Files;
-using MediaDeck.Core.Services.FileStatusUpdator;
-using MediaDeck.Core.Services.MediaItemMetadataUpdator;
+using MediaDeck.Core.Services.FileStatusUpdater;
+using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 
 namespace MediaDeck.Core.Models.Tools;
 
@@ -11,9 +11,9 @@ namespace MediaDeck.Core.Models.Tools;
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton)]
 public class BackgroundTasksModel : ModelBase {
-	private readonly FileStatusUpdatorService _fileStatusUpdater;
-	private readonly IFileHashUpdatorService _updateFileHashBackgroundService;
-	private readonly MediaItemMetadataUpdatorService _metadataUpdator;
+	private readonly FileStatusUpdaterService _fileStatusUpdater;
+	private readonly IFileHashUpdaterService _updateFileHashBackgroundService;
+	private readonly MediaItemMetadataUpdaterService _metadataUpdater;
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
@@ -37,13 +37,13 @@ public class BackgroundTasksModel : ModelBase {
 	/// </summary>
 	/// <param name="fileStatusUpdater">ファイル状態更新サービス</param>
 	/// <param name="updateFileHashBackgroundService">ファイルハッシュ更新サービス</param>
-	/// <param name="metadataUpdator">メタデータ更新サービス</param>
+	/// <param name="metadataUpdater">メタデータ更新サービス</param>
 	/// <param name="fileRegistrar">ファイル登録サービス</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
-	public BackgroundTasksModel(FileStatusUpdatorService fileStatusUpdater, IFileHashUpdatorService updateFileHashBackgroundService, MediaItemMetadataUpdatorService metadataUpdator, FileRegistrar fileRegistrar, IStringProvider stringProvider) {
+	public BackgroundTasksModel(FileStatusUpdaterService fileStatusUpdater, IFileHashUpdaterService updateFileHashBackgroundService, MediaItemMetadataUpdaterService metadataUpdater, FileRegistrar fileRegistrar, IStringProvider stringProvider) {
 		this._fileStatusUpdater = fileStatusUpdater;
 		this._updateFileHashBackgroundService = updateFileHashBackgroundService;
-		this._metadataUpdator = metadataUpdator;
+		this._metadataUpdater = metadataUpdater;
 		this._stringProvider = stringProvider;
 
 		this.TaskItems = [
@@ -66,8 +66,8 @@ public class BackgroundTasksModel : ModelBase {
 				() => this.Actions.OnNext(() => this._updateFileHashBackgroundService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken.None))),
 			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_UpdateMetadata"),
-				this._metadataUpdator.Worker,
-				() => this.Actions.OnNext(() => this._metadataUpdator.EnqueueAllAsync(CancellationToken.None))),
+				this._metadataUpdater.Worker,
+				() => this.Actions.OnNext(() => this._metadataUpdater.EnqueueAllAsync(CancellationToken.None))),
 		];
 
 		this.Actions.Synchronize()
@@ -88,6 +88,6 @@ public class BackgroundTasksModel : ModelBase {
 	/// </summary>
 	/// <param name="ids">更新対象のメディアアイテムID</param>
 	public void EnqueueMetadataUpdate(IEnumerable<long> ids) {
-		this._metadataUpdator.Enqueue(ids);
+		this._metadataUpdater.Enqueue(ids);
 	}
 }

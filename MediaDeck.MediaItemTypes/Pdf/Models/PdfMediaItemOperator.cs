@@ -36,7 +36,7 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		IFilePathService filePathService,
 		ILogger<PdfMediaItemOperator> logger,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IPdfDocumentOperator pdfDocumentOperator,
 		ConfigModel config)

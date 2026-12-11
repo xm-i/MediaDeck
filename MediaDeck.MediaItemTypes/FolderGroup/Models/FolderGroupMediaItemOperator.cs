@@ -30,7 +30,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="logger">ロガー</param>
 	public FolderGroupMediaItemOperator(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IFilePathService filePathService,
 		ConfigModel config,

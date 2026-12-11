@@ -501,7 +501,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		var folderPlan = await ExplainQueryPlanAsync(this._connection, folderGroupQuery);
 		folderPlan.ShouldContain("COVERING INDEX IX_MediaItems_DirectoryPath");
 
-		// 2. FileHashUpdatorService.CreateDuplicatePreHashesQuery 相当のクエリ
+		// 2. FileHashUpdaterService.CreateDuplicatePreHashesQuery 相当のクエリ
 		var duplicatePreHashesQuery = db.MediaItems
 			.Where(m => m.IsExists && m.PreHash != null)
 			.GroupBy(m => m.PreHash)

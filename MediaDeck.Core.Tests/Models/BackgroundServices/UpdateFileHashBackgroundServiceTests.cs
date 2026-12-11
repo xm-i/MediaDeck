@@ -6,7 +6,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
-using MediaDeck.Core.Services.FileHashUpdator;
+using MediaDeck.Core.Services.FileHashUpdater;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -87,18 +87,18 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// テスト用のFileHashUpdatorServiceを生成します。
+	/// テスト用のFileHashUpdaterServiceを生成します。
 	/// </summary>
 	/// <param name="dbFactory">データベースコンテキストファクトリー</param>
 	/// <param name="logger">ロガー</param>
 	/// <returns>テスト対象サービス</returns>
-	private FileHashUpdatorService CreateService(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<FileHashUpdatorService> logger) {
+	private FileHashUpdaterService CreateService(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<FileHashUpdaterService> logger) {
 		var databaseWriteCoordinatorMock = new Mock<IDatabaseWriteCoordinator>();
 		databaseWriteCoordinatorMock
 			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
 			.Returns<Func<CancellationToken, Task>, CancellationToken>((operation, ct) => operation(ct));
 
-		return new FileHashUpdatorService(dbFactory, databaseWriteCoordinatorMock.Object, logger);
+		return new FileHashUpdaterService(dbFactory, databaseWriteCoordinatorMock.Object, logger);
 	}
 
 	private async Task WaitUntilAsync<T>(ReactiveProperty<T> property, T expectedValue, int timeoutMs = 5000) {
@@ -118,7 +118,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	public async Task EnqueueHashUpdate_ShouldIncrementTargetCountAndComplete() {
 		// Arrange
 		var dbFactoryMock = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(dbFactoryMock.Object, loggerMock.Object);
 
 		// Act
@@ -140,7 +140,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	public async Task EnqueueHashUpdateRange_ShouldIncrementTargetCountAndComplete() {
 		// Arrange
 		var dbFactoryMock = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(dbFactoryMock.Object, loggerMock.Object);
 		var ids = new List<long> { 1L, 2L, 3L };
 
@@ -169,7 +169,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var dbFactoryMock = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(dbFactoryMock.Object, loggerMock.Object);
 
 		// Act
@@ -205,7 +205,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 				}
 				return new MediaDeckDbContext(this._options);
 			});
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(dbFactoryMock.Object, loggerMock.Object);
 
 		service.EnqueueHashUpdate(999L);
@@ -240,7 +240,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -272,7 +272,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -303,7 +303,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -341,7 +341,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -376,10 +376,10 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
-		var method = typeof(FileHashUpdatorService).GetMethod("EnqueueFullHashUpdatesForDuplicatePreHashAsync", BindingFlags.NonPublic | BindingFlags.Instance);
+		var method = typeof(FileHashUpdaterService).GetMethod("EnqueueFullHashUpdatesForDuplicatePreHashAsync", BindingFlags.NonPublic | BindingFlags.Instance);
 		method.ShouldNotBeNull();
 
 		// Act
@@ -457,7 +457,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -533,7 +533,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -577,7 +577,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -638,7 +638,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock();
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act
@@ -702,7 +702,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		}
 
 		var mockFactory = this.CreateDbFactoryMock(interceptedOptions);
-		var loggerMock = new Mock<ILogger<FileHashUpdatorService>>();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
 		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
 
 		// Act & Assert A: ClearFullHashForNonDuplicatePreHashAsync

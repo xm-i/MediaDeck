@@ -79,7 +79,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
 
-		var hashService = new Mock<IFileHashUpdatorService>();
+		var hashService = new Mock<IFileHashUpdaterService>();
 
 		var coordinator = new Mock<IDatabaseWriteCoordinator>();
 		coordinator
@@ -320,7 +320,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			filePathService,
 			this._serviceProvider.GetRequiredService<ConfigModel>(),
 			dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			coordinator,
 			new Mock<ILogger<ImageMediaItemOperator>>().Object);
 	}

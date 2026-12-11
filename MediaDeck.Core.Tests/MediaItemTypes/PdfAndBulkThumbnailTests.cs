@@ -173,7 +173,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(It.IsAny<string>()))
 			.ReturnsAsync(new PdfProperties { PageCount = 12, Width = 800, Height = 1200 });
 
-		var hashMock = new Mock<IFileHashUpdatorService>();
+		var hashMock = new Mock<IFileHashUpdaterService>();
 		var op = new PdfMediaItemOperator(
 			this._filePathService.Object,
 			new Mock<ILogger<PdfMediaItemOperator>>().Object,
@@ -240,7 +240,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			this._filePathService.Object,
 			new Mock<ILogger<PdfMediaItemOperator>>().Object,
 			this._dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			this._coordinator.Object,
 			pdfDocMock.Object,
 			this._config);
@@ -327,7 +327,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			this._filePathService.Object,
 			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
 			this._dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			this._coordinator.Object,
 			this._serviceProvider,
 			this._config);
@@ -362,7 +362,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			this._filePathService.Object,
 			this._config,
 			this._dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			this._coordinator.Object,
 			new Mock<ILogger<ImageMediaItemOperator>>().Object);
 
@@ -479,7 +479,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			this._filePathService.Object,
 			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
 			this._dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			this._coordinator.Object,
 			this._serviceProvider,
 			this._config);

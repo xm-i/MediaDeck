@@ -3,7 +3,7 @@ namespace MediaDeck.Composition.Interfaces.Services;
 /// <summary>
 /// メディアアイテムのハッシュ値（PreHash / FullHash）を更新するサービスのインターフェースです。
 /// </summary>
-public interface IFileHashUpdatorService : IServiceBase {
+public interface IFileHashUpdaterService : IServiceBase {
 	/// <summary>
 	/// PreHash（部分ハッシュ）計算ワーカー。件数表示とキャンセルに使用します。
 	/// </summary>

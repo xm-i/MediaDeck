@@ -3,8 +3,8 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Tools;
-using MediaDeck.Core.Services.FileStatusUpdator;
-using MediaDeck.Core.Services.MediaItemMetadataUpdator;
+using MediaDeck.Core.Services.FileStatusUpdater;
+using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 using Microsoft.Extensions.Logging;
 using Moq;
 using R3;
@@ -47,15 +47,15 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	/// </summary>
 	private sealed record SutContext(
 		BackgroundTasksModel Sut,
-		Mock<IFileHashUpdatorService> HashService,
+		Mock<IFileHashUpdaterService> HashService,
 		Mock<IBackgroundWorker> PreHashWorker,
 		Mock<IBackgroundWorker> FullHashWorker,
 		FileRegistrar FileRegistrar,
-		FileStatusUpdatorService FileStatusUpdator,
-		MediaItemMetadataUpdatorService MetadataUpdator,
+		FileStatusUpdaterService FileStatusUpdater,
+		MediaItemMetadataUpdaterService MetadataUpdater,
 		CompositeDisposable Disposables);
 
-	private static (BackgroundTasksModel Sut, Mock<IFileHashUpdatorService> HashService, CompositeDisposable Disposables) CreateSutWithMock() {
+	private static (BackgroundTasksModel Sut, Mock<IFileHashUpdaterService> HashService, CompositeDisposable Disposables) CreateSutWithMock() {
 		var context = CreateSutContext();
 		return (context.Sut, context.HashService, context.Disposables);
 	}
@@ -69,7 +69,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		var dbFactory = new Mock<Microsoft.EntityFrameworkCore.IDbContextFactory<MediaDeck.Composition.Database.MediaDeckDbContext>>();
 		var preHashWorker = CreateWorkerMock(disposables);
 		var fullHashWorker = CreateWorkerMock(disposables);
-		var hashService = new Mock<IFileHashUpdatorService>();
+		var hashService = new Mock<IFileHashUpdaterService>();
 		hashService.Setup(x => x.PreHashWorker).Returns(preHashWorker.Object);
 		hashService.Setup(x => x.FullHashWorker).Returns(fullHashWorker.Object);
 
@@ -83,15 +83,15 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		stringProvider.Setup(x => x.GetString("BackgroundTask_UpdateFullHash")).Returns("Update full hash");
 		stringProvider.Setup(x => x.GetString("BackgroundTask_UpdateMetadata")).Returns("Update metadata");
 
-		var fileStatusUpdator = new FileStatusUpdatorService(dbFactory.Object, hashService.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
-		var metadataUpdator = new MediaItemMetadataUpdatorService(dbFactory.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
+		var fileStatusUpdater = new FileStatusUpdaterService(dbFactory.Object, hashService.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
+		var metadataUpdater = new MediaItemMetadataUpdaterService(dbFactory.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
 		var fileRegistrar = new FileRegistrar(
 			TestConfigModelFactory.Create(),
 			new Mock<ILogger<FileRegistrar>>().Object,
 			mediaItemTypeService.Object).AddTo(disposables);
 
-		var sut = new BackgroundTasksModel(fileStatusUpdator, hashService.Object, metadataUpdator, fileRegistrar, stringProvider.Object);
-		return new SutContext(sut, hashService, preHashWorker, fullHashWorker, fileRegistrar, fileStatusUpdator, metadataUpdator, disposables);
+		var sut = new BackgroundTasksModel(fileStatusUpdater, hashService.Object, metadataUpdater, fileRegistrar, stringProvider.Object);
+		return new SutContext(sut, hashService, preHashWorker, fullHashWorker, fileRegistrar, fileStatusUpdater, metadataUpdater, disposables);
 	}
 
 	/// <summary>
@@ -209,7 +209,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// ハッシュ更新タスクの ReRun 実行時に <see cref="IFileHashUpdatorService.EnqueueAllHashUpdatesAsync(CancellationToken)"/> が
+	/// ハッシュ更新タスクの ReRun 実行時に <see cref="IFileHashUpdaterService.EnqueueAllHashUpdatesAsync(CancellationToken)"/> が
 	/// <see cref="CancellationToken.None"/> で呼び出されることを検証します。
 	/// </summary>
 	[Fact]
@@ -234,7 +234,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// フルハッシュ更新タスクの ReRun 実行時に <see cref="IFileHashUpdatorService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken)"/> が
+	/// フルハッシュ更新タスクの ReRun 実行時に <see cref="IFileHashUpdaterService.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken)"/> が
 	/// <see cref="CancellationToken.None"/> で呼び出されることを検証します。
 	/// </summary>
 	[Fact]
@@ -266,10 +266,10 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		var context = CreateSutContext();
 		using (context.Disposables)
 		using (context.Sut) {
-			context.Sut.TaskItems[FileStatusIndex].TargetCount.ShouldBeSameAs(context.FileStatusUpdator.TargetCount);
-			context.Sut.TaskItems[FileStatusIndex].CompletedCount.ShouldBeSameAs(context.FileStatusUpdator.CompletedCount);
-			context.Sut.TaskItems[MetadataIndex].TargetCount.ShouldBeSameAs(context.MetadataUpdator.Worker.TargetCount);
-			context.Sut.TaskItems[MetadataIndex].CompletedCount.ShouldBeSameAs(context.MetadataUpdator.Worker.CompletedCount);
+			context.Sut.TaskItems[FileStatusIndex].TargetCount.ShouldBeSameAs(context.FileStatusUpdater.TargetCount);
+			context.Sut.TaskItems[FileStatusIndex].CompletedCount.ShouldBeSameAs(context.FileStatusUpdater.CompletedCount);
+			context.Sut.TaskItems[MetadataIndex].TargetCount.ShouldBeSameAs(context.MetadataUpdater.Worker.TargetCount);
+			context.Sut.TaskItems[MetadataIndex].CompletedCount.ShouldBeSameAs(context.MetadataUpdater.Worker.CompletedCount);
 			context.Sut.TaskItems[FileStatusIndex].ReRun.ShouldNotBeNull();
 			context.Sut.TaskItems[MetadataIndex].ReRun.ShouldNotBeNull();
 		}
@@ -283,13 +283,13 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		var context = CreateSutContext();
 		using (context.Disposables)
 		using (context.Sut) {
-			context.FileStatusUpdator.TargetCount.Value = 10;
-			context.FileStatusUpdator.CompletedCount.Value = 3;
+			context.FileStatusUpdater.TargetCount.Value = 10;
+			context.FileStatusUpdater.CompletedCount.Value = 3;
 
 			context.Sut.TaskItems[FileStatusIndex].Cancel!();
 
-			context.FileStatusUpdator.TargetCount.Value.ShouldBe(0);
-			context.FileStatusUpdator.CompletedCount.Value.ShouldBe(0);
+			context.FileStatusUpdater.TargetCount.Value.ShouldBe(0);
+			context.FileStatusUpdater.CompletedCount.Value.ShouldBe(0);
 		}
 	}
 }

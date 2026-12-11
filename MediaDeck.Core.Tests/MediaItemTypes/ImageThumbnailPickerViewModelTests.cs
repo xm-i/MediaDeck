@@ -104,7 +104,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			filePathService.Object,
 			this._config,
 			dbFactory.Object,
-			new Mock<IFileHashUpdatorService>().Object,
+			new Mock<IFileHashUpdaterService>().Object,
 			coordinator.Object,
 			new Mock<ILogger<ImageMediaItemOperator>>().Object);
 	}

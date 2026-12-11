@@ -43,7 +43,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 		IFilePathService filePathService,
 		ILogger<ArchiveMediaItemOperator> logger,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IServiceProvider serviceProvider,
 		ConfigModel config)

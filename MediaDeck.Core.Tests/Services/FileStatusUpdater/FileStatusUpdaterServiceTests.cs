@@ -4,7 +4,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.BackgroundWorkers;
-using MediaDeck.Core.Services.FileStatusUpdator;
+using MediaDeck.Core.Services.FileStatusUpdater;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -13,14 +13,14 @@ using Moq;
 
 using Shouldly;
 
-namespace MediaDeck.Core.Tests.Services.FileStatusUpdator;
+namespace MediaDeck.Core.Tests.Services.FileStatusUpdater;
 
 /// <summary>
-/// <see cref="FileStatusUpdatorService"/> のユニットテスト。
+/// <see cref="FileStatusUpdaterService"/> のユニットテスト。
 /// 責務: データベース上のメディアアイテム情報を物理ファイルの状態（存在有無、ファイルサイズ、更新日時など）と同期させ、
 /// 変更が検知された場合はハッシュ値（PreHash/FullHash）の再計算をキューに登録すること。
 /// </summary>
-public sealed class FileStatusUpdatorServiceTests : IDisposable {
+public sealed class FileStatusUpdaterServiceTests : IDisposable {
 	private SqliteConnection? _connection;
 
 	private IDbContextFactory<MediaDeckDbContext> CreateInMemoryDbFactory() {
@@ -71,7 +71,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FileNotModified_ShouldNotQueueHashUpdate() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -105,14 +105,14 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
-		hashUpdatorMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+		hashUpdaterMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			var item = await db.MediaItems.FindAsync(1L);
@@ -125,7 +125,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FileModified_ShouldQueueHashUpdateAndUpdateDb() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -160,14 +160,14 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(2L), Times.Once);
-		hashUpdatorMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(2L), Times.Once);
+		hashUpdaterMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			var item = await db.MediaItems.FindAsync(2L);
@@ -181,7 +181,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FileDeleted_ShouldUpdateIsExistsToFalse() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -215,14 +215,14 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
-		hashUpdatorMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+		hashUpdaterMock.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			var item = await db.MediaItems.FindAsync(3L);
@@ -237,7 +237,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FolderGroupUnchangedWithNullPreHash_ShouldNotUpdateDbOrQueueHash() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 		var databaseWriteCoordinatorMock = CreateDatabaseWriteCoordinatorMock();
@@ -272,14 +272,14 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.FolderGroup)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
 		databaseWriteCoordinatorMock.Verify(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()), Times.Never);
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
 	}
 
 	/// <summary>
@@ -289,7 +289,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_PreHashNullWithUnchangedAttributes_ShouldQueueHashWithoutDbUpdate() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 		var databaseWriteCoordinatorMock = CreateDatabaseWriteCoordinatorMock();
@@ -324,14 +324,14 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
 		databaseWriteCoordinatorMock.Verify(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()), Times.Never);
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(5L), Times.Once);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(5L), Times.Once);
 	}
 
 	/// <summary>
@@ -341,7 +341,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_LastAccessTimeOnlyChanged_ShouldUpdateDbWithoutHashUpdate() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -376,13 +376,13 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		));
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			var item = await db.MediaItems.FindAsync(6L);
@@ -397,7 +397,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FileRenamedDuringScan_ShouldNotOverwriteRenamedItemToMissing() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -439,7 +439,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		});
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
@@ -459,7 +459,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_FileRenamedDuringScan_ShouldNotOverwriteRenamedItemMetadata() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -503,7 +503,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		});
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
@@ -523,7 +523,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_MultipleFilesDeletedWithConcurrentRename_ShouldBulkUpdateOnlyUnchangedMissingItems() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 		var databaseWriteCoordinatorMock = CreateDatabaseWriteCoordinatorMock();
@@ -600,7 +600,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		});
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, databaseWriteCoordinatorMock.Object);
 
 		// Act
 		await service.UpdateFileInfo();
@@ -627,7 +627,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	public async Task UpdateFileInfo_MissingFileReappears_ShouldUpdateDbBeforeEnqueuingHashUpdate() {
 		// Arrange
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
 		var providerMock = new Mock<IMediaItemTypeProvider>();
 
@@ -662,7 +662,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
 
 		var isExistsWhenEnqueued = false;
-		hashUpdatorMock
+		hashUpdaterMock
 			.Setup(x => x.EnqueueHashUpdate(13L))
 			.Callback(() => {
 				using var checkDb = dbFactory.CreateDbContextAsync().GetAwaiter().GetResult();
@@ -670,13 +670,13 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 				isExistsWhenEnqueued = item?.IsExists == true;
 			});
 
-		var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+		var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
 
 		// Act
 		await service.UpdateFileInfo();
 
 		// Assert
-		hashUpdatorMock.Verify(x => x.EnqueueHashUpdate(13L), Times.Once);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(13L), Times.Once);
 		isExistsWhenEnqueued.ShouldBeTrue();
 	}
 
@@ -693,19 +693,19 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="FileStatusUpdatorService.Start"/> でバックグラウンドのジョブが実行されることを確認します。
+	/// <see cref="FileStatusUpdaterService.Start"/> でバックグラウンドのジョブが実行されることを確認します。
 	/// </summary>
 	[Fact]
 	public async Task Start_RunsUpdateInBackground() {
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var callCount = 0;
-		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+		hashUpdaterMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				Interlocked.Increment(ref callCount);
 				return Task.CompletedTask;
 			});
-		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 
 		service.Start();
 
@@ -718,11 +718,11 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	[Fact]
 	public async Task Start_WhileRunning_CoalescesPendingRuns() {
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var firstRunning = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var callCount = 0;
-		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+		hashUpdaterMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				if (Interlocked.Increment(ref callCount) == 1) {
 					firstRunning.TrySetResult();
@@ -730,7 +730,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 				}
 				return Task.CompletedTask;
 			});
-		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 
 		service.Start();
 		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -746,16 +746,16 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="FileStatusUpdatorService.Restart"/> で実行中のジョブがキャンセルされ、改めて実行されることを確認します。
+	/// <see cref="FileStatusUpdaterService.Restart"/> で実行中のジョブがキャンセルされ、改めて実行されることを確認します。
 	/// </summary>
 	[Fact]
 	public async Task Restart_CancelsRunningJobAndRunsAgain() {
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var firstRunning = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var firstCancelled = false;
 		var callCount = 0;
-		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+		hashUpdaterMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
 			.Returns(async (CancellationToken ct) => {
 				if (Interlocked.Increment(ref callCount) == 1) {
 					firstRunning.TrySetResult();
@@ -767,7 +767,7 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 					}
 				}
 			});
-		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 
 		service.Start();
 		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -781,12 +781,12 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="FileStatusUpdatorService.Cancel"/> で件数表示が 0 に戻ることを確認します。
+	/// <see cref="FileStatusUpdaterService.Cancel"/> で件数表示が 0 に戻ることを確認します。
 	/// </summary>
 	[Fact]
 	public void Cancel_ResetsCounts() {
 		var dbFactory = this.CreateInMemoryDbFactory();
-		using var service = new FileStatusUpdatorService(dbFactory, new Mock<IFileHashUpdatorService>().Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
+		using var service = new FileStatusUpdaterService(dbFactory, new Mock<IFileHashUpdaterService>().Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 		service.TargetCount.Value = 5;
 		service.CompletedCount.Value = 2;
 
@@ -803,15 +803,15 @@ public sealed class FileStatusUpdatorServiceTests : IDisposable {
 	[Fact]
 	public async Task Start_WhileHighPriorityBusy_WaitsUntilIdle() {
 		var dbFactory = this.CreateInMemoryDbFactory();
-		var hashUpdatorMock = new Mock<IFileHashUpdatorService>();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
 		var callCount = 0;
-		hashUpdatorMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
+		hashUpdaterMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				Interlocked.Increment(ref callCount);
 				return Task.CompletedTask;
 			});
 		using var gate = new BackgroundWorkPriorityGate();
-		using var service = new FileStatusUpdatorService(dbFactory, hashUpdatorMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator(), priorityGate: gate);
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator(), priorityGate: gate);
 		gate.EnterHighPriority();
 
 		service.Start();

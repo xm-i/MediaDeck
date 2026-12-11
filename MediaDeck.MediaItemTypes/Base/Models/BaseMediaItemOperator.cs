@@ -13,7 +13,7 @@ namespace MediaDeck.MediaItemTypes.Base.Models;
 /// </summary>
 public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	protected readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
-	protected readonly IFileHashUpdatorService _updateFileHashBackgroundService;
+	protected readonly IFileHashUpdaterService _updateFileHashBackgroundService;
 	protected readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 
 	/// <summary>
@@ -25,7 +25,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	/// <param name="targetMediaType">対象メディア種別</param>
 	protected BaseMediaItemOperator(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		MediaType targetMediaType) {
 		this._dbFactory = dbFactory;

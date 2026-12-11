@@ -15,10 +15,10 @@
 | --- | --- | --- | --- | --- |
 | ファイル登録 | `FileRegistrar` | フォルダースキャン / ファイル変更の「反映」 | 登録キュー（`RegistrationQueue`） | ×（フォルダー単位の残件数のみ） |
 | サムネイル作成（登録時） | 各 `*MediaItemOperator.RegisterMediaItemAsync` | ファイル登録の一部として実行 | 登録キューと同じ | × |
-| ファイル状態更新 | `FileStatusUpdatorService` | アプリ起動時 / 手動再実行 | `BackgroundTasksModel.Actions` | ○ |
-| メタデータ更新 | `MediaItemMetadataUpdatorService` | 右クリックメニュー等から ID 指定 / 手動再実行（全件） | `BackgroundTasksModel.Actions` | ○ |
-| PreHash（部分ハッシュ）作成 | `FileHashUpdatorService` | 登録完了時 / ファイル状態更新 / 手動再実行（全件） | PreHash キュー（`HashUpdateQueue`） | ○ |
-| FullHash（完全ハッシュ）作成 | `FileHashUpdatorService` | PreHash キュー消化後 / ファイル状態更新 / 手動再実行 | FullHash キュー（`FullHashUpdateQueue`） | ○ |
+| ファイル状態更新 | `FileStatusUpdaterService` | アプリ起動時 / 手動再実行 | `BackgroundTasksModel.Actions` | ○ |
+| メタデータ更新 | `MediaItemMetadataUpdaterService` | 右クリックメニュー等から ID 指定 / 手動再実行（全件） | `BackgroundTasksModel.Actions` | ○ |
+| PreHash（部分ハッシュ）作成 | `FileHashUpdaterService` | 登録完了時 / ファイル状態更新 / 手動再実行（全件） | PreHash キュー（`HashUpdateQueue`） | ○ |
+| FullHash（完全ハッシュ）作成 | `FileHashUpdaterService` | PreHash キュー消化後 / ファイル状態更新 / 手動再実行 | FullHash キュー（`FullHashUpdateQueue`） | ○ |
 | ファイル変更監視・差分計算 | `FileChangeMonitorService` / `FileChangeTracker` / `FileChangeReconciler` | `FileSystemWatcher` のイベント | デバウンス + `SemaphoreSlim(1,1)` | ×（未処理変更一覧に表示） |
 | サムネイル一括再生成 | `BulkThumbnailRegenerationViewModel` | ユーザー操作（一括再生成ダイアログ） | ダイアログ内で逐次 | ×（ダイアログ内に進捗表示） |
 
@@ -36,8 +36,8 @@ flowchart TD
     end
 
     subgraph BTM[BackgroundTasksModel.Actions<br/>直列実行]
-        FSU[FileStatusUpdatorService<br/>UpdateFileInfo]
-        MU[MediaItemMetadataUpdatorService<br/>UpdateMetadataAsync]
+        FSU[FileStatusUpdaterService<br/>UpdateFileInfo]
+        MU[MediaItemMetadataUpdaterService<br/>UpdateMetadataAsync]
     end
 
     subgraph Reg[FileRegistrar<br/>RegistrationQueue]
@@ -45,7 +45,7 @@ flowchart TD
         OP[IMediaItemOperator<br/>RegisterMediaItemAsync<br/>＋サムネイル作成]
     end
 
-    subgraph Hash[FileHashUpdatorService]
+    subgraph Hash[FileHashUpdaterService]
         PH[PreHash キュー<br/>UpdateHashAsync]
         FH[FullHash キュー<br/>UpdateFullHashAsync]
     end
@@ -83,8 +83,8 @@ flowchart TD
 - タスクは **レーン（直列化単位）ごとに 1 本ずつ** 実行されます。レーン同士は並行に動きます。
   - `BackgroundTasksModel.Actions`（ファイル状態更新・メタデータ更新）
   - `FileRegistrar.RegistrationQueue`（ファイル登録＋サムネイル作成）
-  - `FileHashUpdatorService.HashUpdateQueue`（PreHash）
-  - `FileHashUpdatorService.FullHashUpdateQueue`（FullHash）
+  - `FileHashUpdaterService.HashUpdateQueue`（PreHash）
+  - `FileHashUpdaterService.FullHashUpdateQueue`（FullHash）
   - `FileChangeTracker`（差分計算。`_processLock` で 1 本に制限）
 - 各キュー型レーンは R3 の共通パターンで実装されています。
 
@@ -117,7 +117,7 @@ flowchart TD
 | 項目 | ReRun の動作 | Cancel の動作 |
 | --- | --- | --- |
 | ファイル状態更新 (`BackgroundTask_UpdateFileStatus`) | 既存 CTS をキャンセルして新しい CTS を作り、`UpdateFileInfo` を `Actions` に投入 | CTS をキャンセルし、件数を 0 にリセット |
-| PreHash 更新 (`BackgroundTask_UpdateFileHash`) | `EnqueueAllHashUpdatesAsync`（存在する全アイテムを PreHash キューへ）を `Actions` に投入 | `FileHashUpdatorService.CancelUpdate()`：CTS 差し替え＋キュークリア＋件数リセット |
+| PreHash 更新 (`BackgroundTask_UpdateFileHash`) | `EnqueueAllHashUpdatesAsync`（存在する全アイテムを PreHash キューへ）を `Actions` に投入 | `FileHashUpdaterService.CancelUpdate()`：CTS 差し替え＋キュークリア＋件数リセット |
 | FullHash 更新 (`BackgroundTask_UpdateFullHash`) | `CheckAndEnqueueFullHashUpdatesAsync` を `Actions` に投入 | `CancelFullHashUpdate()`：同上 |
 | メタデータ更新 (`BackgroundTask_UpdateMetadata`) | CTS を差し替え、全アイテム対象の `UpdateMetadataAsync` を `Actions` に投入 | CTS をキャンセルし、件数を 0 にリセット |
 
@@ -174,7 +174,7 @@ flowchart TD
    - ロック内で **再度重複チェック**（並行登録との競合対策）
    - `IsUnderFolderGroup` を計算、位置情報があれば `Positions` を追加
    - `MediaItems` に追加・コミット
-5. 登録成功時に **`IFileHashUpdatorService.EnqueueHashUpdate(id)` で PreHash 作成を予約**
+5. 登録成功時に **`IFileHashUpdaterService.EnqueueHashUpdate(id)` で PreHash 作成を予約**
 
 メディア種別ごとの差分：
 
@@ -201,9 +201,9 @@ flowchart TD
 
 ## 4. ファイル状態更新 / メタデータ更新
 
-### 4.1 ファイル状態更新（`FileStatusUpdatorService.UpdateFileInfo`）
+### 4.1 ファイル状態更新（`FileStatusUpdaterService.UpdateFileInfo`）
 
-`MediaDeck.Core/Services/FileStatusUpdator/FileStatusUpdatorService.cs`
+`MediaDeck.Core/Services/FileStatusUpdater/FileStatusUpdaterService.cs`
 
 **目的**：DB に記録されているファイルの存在有無・サイズ・各種日時を、実ファイルの状態に合わせる。あわせてハッシュ再計算が必要なアイテムを洗い出す。
 
@@ -224,9 +224,9 @@ flowchart TD
 
 **キャンセル**：各フェーズでトークンを確認し、キャンセル時はその時点で終了します（それまでにコミットしたチャンクは残ります）。
 
-### 4.2 メタデータ更新（`MediaItemMetadataUpdatorService`）
+### 4.2 メタデータ更新（`MediaItemMetadataUpdaterService`）
 
-`MediaDeck.Core/Services/MediaItemMetadataUpdator/MediaItemMetadataUpdatorService.cs`（Singleton）
+`MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs`（Singleton）
 
 **目的**：Exif・動画情報など、登録時に取得したメタデータを再取得して DB を更新する。
 
@@ -249,7 +249,7 @@ flowchart TD
 
 ## 5. ハッシュ作成（PreHash / FullHash）
 
-`MediaDeck.Core/Services/FileHashUpdator/FileHashUpdatorService.cs`（Singleton、`IFileHashUpdatorService`）
+`MediaDeck.Core/Services/FileHashUpdater/FileHashUpdaterService.cs`（Singleton、`IFileHashUpdaterService`）
 ハッシュ計算：`MediaDeck.Common/Utilities/FileHashUtility.cs`
 
 ### 5.1 2 種類のハッシュ
@@ -266,7 +266,7 @@ flowchart TD
 | 呼び出し元 | 内容 |
 | --- | --- |
 | 各 Operator の登録成功時 | `EnqueueHashUpdate(id)`（FolderGroup 以外） |
-| `FileStatusUpdatorService` | 更新日時が PreHash 計算時より新しいものを `EnqueueHashUpdate`、最後に `CheckAndEnqueueFullHashUpdatesAsync` |
+| `FileStatusUpdaterService` | 更新日時が PreHash 計算時より新しいものを `EnqueueHashUpdate`、最後に `CheckAndEnqueueFullHashUpdatesAsync` |
 | ステータスバー再実行（PreHash） | `EnqueueAllHashUpdatesAsync`：存在する全アイテム（FolderGroup 除く） |
 | ステータスバー再実行（FullHash） | `CheckAndEnqueueFullHashUpdatesAsync` |
 
@@ -406,7 +406,7 @@ sequenceDiagram
 コードを読んだうえで気になった点です。いずれも現時点で不具合として確認したものではありません。
 
 1. **`DatabaseWriteCoordinator` を経由しない書き込みがある**
-   - `MediaItemMetadataUpdatorService` の `SaveChangesAsync`
+   - `MediaItemMetadataUpdaterService` の `SaveChangesAsync`
    - `BaseThumbnailPickerModel.UpdateThumbnailAsync`（サムネイル差し替え・一括再生成）
    - 他レーンの書き込みと重なると SQLite の `database is locked` が起きる可能性があります。
 2. **`ThrottleFirst(0.1秒)` による起動漏れの可能性**
@@ -431,9 +431,9 @@ sequenceDiagram
 | 種別ごとの登録・サムネイル・メタデータ | `MediaDeck.MediaItemTypes/{Image,Video,Pdf,Archive,FolderGroup,Unknown}/Models/*MediaItemOperator.cs`、`MediaDeck.MediaItemTypes/Base/Models/BaseMediaItemOperator.cs` |
 | サムネイル生成ユーティリティ | `MediaDeck.MediaItemTypes/Base/Models/ThumbnailImageUtility.cs` |
 | サムネイル差し替え・一括再生成 | `MediaDeck.MediaItemTypes/Base/Models/BaseThumbnailPickerModel.cs`、`MediaDeck.MediaItemTypes/Base/ViewModels/BulkThumbnailConfigViewModelBase.cs`、`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs` |
-| ファイル状態更新 | `MediaDeck.Core/Services/FileStatusUpdator/FileStatusUpdatorService.cs` |
-| メタデータ更新 | `MediaDeck.Core/Services/MediaItemMetadataUpdator/MediaItemMetadataUpdatorService.cs` |
-| ハッシュ | `MediaDeck.Core/Services/FileHashUpdator/FileHashUpdatorService.cs`、`MediaDeck.Common/Utilities/FileHashUtility.cs` |
+| ファイル状態更新 | `MediaDeck.Core/Services/FileStatusUpdater/FileStatusUpdaterService.cs` |
+| メタデータ更新 | `MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs` |
+| ハッシュ | `MediaDeck.Core/Services/FileHashUpdater/FileHashUpdaterService.cs`、`MediaDeck.Common/Utilities/FileHashUtility.cs` |
 | ファイル変更監視 | `MediaDeck.Core/Services/FileChangeMonitor/*` |
 | DB 書き込み直列化 | `MediaDeck.Core/Services/Database/DatabaseWriteCoordinator.cs` |
 | 通知 | `MediaDeck.Core/Models/NotificationDispatcher/FileNotifications.cs` |

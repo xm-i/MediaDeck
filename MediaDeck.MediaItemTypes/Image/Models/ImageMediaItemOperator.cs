@@ -36,7 +36,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		IFilePathService filePathService,
 		ConfigModel config,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		ILogger<ImageMediaItemOperator> logger)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Image) {

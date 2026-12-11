@@ -6,7 +6,7 @@ using MediaDeck.Core.Services.BackgroundWorkers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace MediaDeck.Core.Services.FileStatusUpdator;
+namespace MediaDeck.Core.Services.FileStatusUpdater;
 
 /// <summary>
 /// ファイルシステム上の状態をデータベースのメディアアイテム情報へ反映するサービスです。
@@ -23,33 +23,33 @@ namespace MediaDeck.Core.Services.FileStatusUpdator;
 /// </para>
 /// </remarks>
 [Inject(InjectServiceLifetime.Singleton)]
-public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
+public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
-	private readonly IFileHashUpdatorService _fileHashUpdatorService;
+	private readonly IFileHashUpdaterService _fileHashUpdaterService;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly BackgroundWorker<Unit> _worker;
 	private readonly BackgroundWorkPriorityGate? _priorityGate;
 
 	/// <summary>
-	/// FileStatusUpdatorServiceクラスの新しいインスタンスを初期化します。
+	/// FileStatusUpdaterServiceクラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="dbFactory">データベースコンテキストファクトリー</param>
-	/// <param name="fileHashUpdatorService">ファイルハッシュ更新サービス</param>
+	/// <param name="fileHashUpdaterService">ファイルハッシュ更新サービス</param>
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
-	public FileStatusUpdatorService(
+	public FileStatusUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService fileHashUpdatorService,
+		IFileHashUpdaterService fileHashUpdaterService,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		ILogger<FileStatusUpdatorService>? logger = null,
+		ILogger<FileStatusUpdaterService>? logger = null,
 		BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
 		this._priorityGate = priorityGate;
-		this._fileHashUpdatorService = fileHashUpdatorService;
+		this._fileHashUpdaterService = fileHashUpdaterService;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 
@@ -235,11 +235,11 @@ public class FileStatusUpdatorService : ServiceBase, IBackgroundWorker {
 		}
 
 		foreach (var mediaItemId in hashUpdateIds) {
-			this._fileHashUpdatorService.EnqueueHashUpdate(mediaItemId);
+			this._fileHashUpdaterService.EnqueueHashUpdate(mediaItemId);
 		}
 
 		// PreHash更新がなかった場合もFullHashのチェックを行う
-		await this._fileHashUpdatorService.CheckAndEnqueueFullHashUpdatesAsync(ct);
+		await this._fileHashUpdaterService.CheckAndEnqueueFullHashUpdatesAsync(ct);
 	}
 
 	/// <summary>

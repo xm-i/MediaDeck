@@ -52,7 +52,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		ILogger<VideoMediaItemOperator> logger,
 		ConfigModel config,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Video) {
 		this._config = config;
