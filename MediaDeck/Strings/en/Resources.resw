@@ -1613,6 +1613,9 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Remove from Database</value>
   </data>
+  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Cannot Open File</value>
   </data>
@@ -1622,6 +1625,12 @@
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>An error occurred while opening the file.</value>
   </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>The operation could not be completed. See the log for details.</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>Remove file from MediaDeck database?</value>
   </data>
@@ -1630,6 +1639,20 @@
   </data>
 
   <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>Folder Already Added</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>This folder is already registered.
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>Some Folders Could Not Be Scanned</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>The following folders could not be scanned. Check that the drive is connected and the folder exists.
+{0}</value>
+  </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>Are you sure you want to remove this folder? This action cannot be undone.</value>
   </data>
@@ -2309,5 +2332,26 @@
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
     <value>Click Apply or Save to keep your changes.</value>
+  </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>Tab {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>Full File Hash</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>First 1 MB Hash (Fast)</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>File removed from the database</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} files removed from the database</value>
   </data>
 </root>

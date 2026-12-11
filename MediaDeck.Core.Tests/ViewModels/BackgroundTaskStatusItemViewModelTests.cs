@@ -17,7 +17,7 @@ public class BackgroundTaskStatusItemViewModelTests {
 		using var completed = new ReactiveProperty<long>(0);
 		using var target = new ReactiveProperty<long>(0);
 		using var model = new BackgroundTaskStatusItemModel("タスク", completed, target, null, () => { });
-		using var vm = new BackgroundTaskStatusItemViewModel(model);
+		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
 
 		vm.IsRunning.Value.ShouldBeFalse();
 		vm.CanReRun.Value.ShouldBeFalse();
@@ -33,7 +33,7 @@ public class BackgroundTaskStatusItemViewModelTests {
 		using var target = new ReactiveProperty<long>(0);
 		var reRunCalled = false;
 		using var model = new BackgroundTaskStatusItemModel("タスク", completed, target, () => reRunCalled = true);
-		using var vm = new BackgroundTaskStatusItemViewModel(model);
+		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
 
 		vm.CanReRun.Value.ShouldBeTrue();
 		vm.ReRunCommand.CanExecute().ShouldBeTrue();

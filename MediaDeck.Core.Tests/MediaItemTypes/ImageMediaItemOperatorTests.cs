@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
 using ImageMagick;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -7,6 +9,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -158,5 +161,150 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 
 		item.ShouldNotBeNull();
 		item.LargeThumbnailSize.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 登録処理がファイル全体をメモリへ複製せずにサムネイル・メタデータを取得し、終了後にファイルのハンドルを解放していることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_ShouldCreateThumbnailAndMetadataAndReleaseFile() {
+		var path = Path.Combine(this._tempDir, "plain.png");
+		using (var image = new MagickImage(MagickColors.Orange, 300, 200)) {
+			image.Write(path, MagickFormat.Png);
+		}
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.ThumbnailFileName.ShouldNotBeNull();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", item.ThumbnailFileName)).ShouldBeTrue();
+		item.Width.ShouldBe(300);
+		item.Height.ShouldBe(200);
+
+		// ハンドルが残っていれば削除に失敗する
+		File.Delete(path);
+		File.Exists(path).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// リソース上限を適用すると、幅が上限を超える画像のサムネイル生成が例外で打ち切られることを検証します。
+	/// 登録処理ではこの例外を捕捉し、サムネイルなしで登録を続ける。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnail_WhenImageExceedsResourceLimit_ShouldThrow() {
+		ImageMagickResourceLimiter.Apply();
+		using var stream = new MemoryStream(CreateBlackPng(ImageMagickResourceLimiter.MaxImageDimension + 1, 1));
+
+		Should.Throw<MagickException>(() => this._sut.CreateThumbnail(stream, 100, 100));
+	}
+
+	/// <summary>
+	/// リソース上限を適用しても、上限以内の画像はサムネイルを生成できることを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnail_WhenImageWithinResourceLimit_ShouldSucceed() {
+		ImageMagickResourceLimiter.Apply();
+		using var stream = new MemoryStream(CreateBlackPng(2000, 1));
+
+		var bytes = this._sut.CreateThumbnail(stream, 100, 100);
+
+		bytes.ShouldNotBeEmpty();
+	}
+
+	/// <summary>
+	/// メタデータの解析に対応していない形式（TIFF）でも、サイズを ImageMagick で取得して登録できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenMetadataUnsupported_ShouldRegisterWithImageSize() {
+		var path = Path.Combine(this._tempDir, "unsupported.tif");
+		using (var image = new MagickImage(MagickColors.Purple, 50, 40)) {
+			image.Write(path, MagickFormat.Tiff);
+		}
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe(50);
+		item.Height.ShouldBe(40);
+		item.Metadata.ShouldBeNull();
+		item.Latitude.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 幅が 65535 を超える画像でもメタデータの幅が正しく取得されることを検証します（16 ビット整数での取得による例外の回帰テスト）。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenWidthExceedsUInt16_ShouldKeepActualWidth() {
+		const uint width = 70000;
+		var path = Path.Combine(this._tempDir, "wide.png");
+		File.WriteAllBytes(path, CreateBlackPng(width, 1));
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe((int)width);
+		item.Height.ShouldBe(1);
+		item.Metadata.ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// ImageMagick を使わずに、指定サイズの黒い RGB の PNG を組み立てます。
+	/// </summary>
+	private static byte[] CreateBlackPng(uint width, uint height) {
+		using var output = new MemoryStream();
+		output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+		var header = new byte[13];
+		BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(0, 4), width);
+		BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(4, 4), height);
+		header[8] = 8; // ビット深度
+		header[9] = 2; // RGB
+		WritePngChunk(output, "IHDR", header);
+
+		using (var compressed = new MemoryStream()) {
+			using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, leaveOpen: true)) {
+				// 各行はフィルター種別 (0) と RGB 3 バイト × 幅
+				var row = new byte[1 + (width * 3)];
+				for (var y = 0; y < height; y++) {
+					zlib.Write(row);
+				}
+			}
+			WritePngChunk(output, "IDAT", compressed.ToArray());
+		}
+
+		WritePngChunk(output, "IEND", []);
+		return output.ToArray();
+	}
+
+	/// <summary>
+	/// PNG のチャンク（長さ・種別・データ・CRC）を書き込みます。
+	/// </summary>
+	private static void WritePngChunk(Stream output, string type, byte[] data) {
+		var lengthBytes = new byte[4];
+		BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, (uint)data.Length);
+		output.Write(lengthBytes);
+
+		var typeAndData = new byte[4 + data.Length];
+		System.Text.Encoding.ASCII.GetBytes(type, typeAndData);
+		data.CopyTo(typeAndData, 4);
+		output.Write(typeAndData);
+
+		var crcBytes = new byte[4];
+		BinaryPrimitives.WriteUInt32BigEndian(crcBytes, Crc32(typeAndData));
+		output.Write(crcBytes);
+	}
+
+	/// <summary>
+	/// PNG で使う CRC-32 を計算します。
+	/// </summary>
+	private static uint Crc32(byte[] bytes) {
+		var crc = 0xFFFFFFFFu;
+		foreach (var b in bytes) {
+			crc ^= b;
+			for (var k = 0; k < 8; k++) {
+				crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+			}
+		}
+		return ~crc;
 	}
 }

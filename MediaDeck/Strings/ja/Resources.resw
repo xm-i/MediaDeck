@@ -1613,6 +1613,9 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>データベースから削除</value>
   </data>
+  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>ファイルを開けません</value>
   </data>
@@ -1622,6 +1625,12 @@
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>ファイルを開く際にエラーが発生しました。</value>
   </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>操作を完了できませんでした。詳しくはログを確認してください。</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>ファイルをMediaDeckデータベースから削除しますか？</value>
   </data>
@@ -1630,6 +1639,20 @@
   </data>
 
   <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>フォルダーは登録済みです</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>次のフォルダーはすでに登録されています。
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>スキャンできなかったフォルダーがあります</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>次のフォルダーをスキャンできませんでした。ドライブが接続されているか、フォルダーが存在するかを確認してください。
+{0}</value>
+  </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>このフォルダを削除しますか？この操作は元に戻せません。</value>
   </data>
@@ -2309,5 +2332,26 @@
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
     <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+  </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>タブ {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>ファイル全体のハッシュ</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>先頭 1MB のハッシュ（高速）</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>ファイルをデータベースから削除しました</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} 件のファイルをデータベースから削除しました</value>
   </data>
 </root>

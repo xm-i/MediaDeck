@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
@@ -19,6 +20,7 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	private readonly IStateStore _stateStore;
 	private readonly UiConfigModel _uiConfig;
 	private readonly ILogger<TabScopeFactory> _logger;
+	private readonly IStringProvider _stringProvider;
 	private readonly ConcurrentDictionary<Guid, TabViewModel> _tabViewModels = new();
 
 	/// <summary>
@@ -28,11 +30,14 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	/// <param name="stateStore">状態ストア</param>
 	/// <param name="uiConfig">UI設定モデル</param>
 	/// <param name="logger">ロガー</param>
+	/// <param name="stringProvider">文字列リソース</param>
 	public TabScopeFactory(
 		IServiceProvider rootServiceProvider,
 		IStateStore stateStore,
 		UiConfigModel uiConfig,
-		ILogger<TabScopeFactory> logger) {
+		ILogger<TabScopeFactory> logger,
+		IStringProvider stringProvider) {
+		this._stringProvider = stringProvider;
 		this._rootServiceProvider = rootServiceProvider;
 		this._stateStore = stateStore;
 		this._uiConfig = uiConfig;
@@ -52,7 +57,7 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 
 			if (string.IsNullOrWhiteSpace(displayName)) {
 				for (var num = 1; true; num++) {
-					var candidateName = $"Tab {num}";
+					var candidateName = this._stringProvider.GetString("Tab_DefaultNameFormat", num);
 					if (this._stateStore.RootState.Tabs.All(t => t.DisplayName.Value != candidateName)) {
 						tabState.DisplayName.Value = candidateName;
 						break;

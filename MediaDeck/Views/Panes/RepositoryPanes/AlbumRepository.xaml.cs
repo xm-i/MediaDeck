@@ -35,18 +35,18 @@ public sealed partial class AlbumRepository {
 	}
 
 	private async void CreateAlbum_Click(object sender, RoutedEventArgs e) {
-		await this.CreateAlbumAsync();
+		await UiActionHelper.RunSafelyAsync(this.CreateAlbumAsync, "アルバムの作成");
 	}
 
 	private async void RenameAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: AlbumObject album }) {
-			await this.RenameAlbumAsync(album);
+			await UiActionHelper.RunSafelyAsync(() => this.RenameAlbumAsync(album), "アルバム名の変更");
 		}
 	}
 
 	private async void DeleteAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: AlbumObject album }) {
-			await this.ConfirmAndDeleteAlbumAsync(album);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteAlbumAsync(album), "アルバムの削除");
 		}
 	}
 

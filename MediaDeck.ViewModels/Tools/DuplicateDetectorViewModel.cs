@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Core.Primitives;
@@ -76,10 +77,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// </summary>
 	public IEnumerable<DisplayObject<bool>> HashTypeList {
 		get;
-	} = [
-		new DisplayObject<bool>("FullHash", true),
-		new DisplayObject<bool>("PreHash (First 1MB)", false)
-	];
+	}
 
 	/// <summary>
 	/// 選択中ハッシュタイプ
@@ -95,8 +93,18 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		get;
 	} = new();
 
-	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService) {
+	/// <summary>
+	/// <see cref="DuplicateDetectorViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="detector">重複ファイル検出サービス</param>
+	/// <param name="MediaItemTypeService">メディア種別サービス</param>
+	/// <param name="stringProvider">文字列リソース</param>
+	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider) {
 		this._detector = detector;
+		this.HashTypeList = [
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Full"), true),
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), false)
+		];
 		this._MediaItemTypeService = MediaItemTypeService;
 
 		this.DuplicateGroups = this._detector.DuplicateGroups.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);

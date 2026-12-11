@@ -56,7 +56,13 @@
 			SelectionChanged="MainTabView_SelectionChanged"
 			TabWidthMode="SizeToContent"
 			TabItemsSource="{x:Bind _viewModel.Tabs}"
+			KeyboardAcceleratorPlacementMode="Hidden"
 			Style="{StaticResource ModernTabViewStyle}">
+			<!-- Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+F4 は TabView が標準で処理する -->
+			<TabView.KeyboardAccelerators>
+				<KeyboardAccelerator Modifiers="Control" Key="T" Invoked="NewTabAccelerator_Invoked" />
+				<KeyboardAccelerator Modifiers="Control" Key="W" Invoked="CloseTabAccelerator_Invoked" />
+			</TabView.KeyboardAccelerators>
 			<TabView.TabItemTemplate>
 					<DataTemplate x:DataType="viewmodels:TabViewModel">
 						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Style="{StaticResource ModernTabViewItemStyle}">

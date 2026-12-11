@@ -36,7 +36,10 @@ public sealed partial class TagCategoryEditDialog : ContentDialog {
 	private async void ContentDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) {
 		var deferral = args.GetDeferral();
 		try {
-			if (!await this.ViewModel.SaveAsync()) {
+			var saved = false;
+			// 失敗時はダイアログを開いたままにして、再試行またはキャンセルできるようにする
+			await UiActionHelper.RunSafelyAsync(async () => saved = await this.ViewModel.SaveAsync(), "タグカテゴリの保存");
+			if (!saved) {
 				args.Cancel = true;
 			}
 		} finally {

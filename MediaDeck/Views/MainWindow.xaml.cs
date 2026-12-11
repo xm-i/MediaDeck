@@ -78,25 +78,27 @@ public sealed partial class MainWindow : Window {
 
 		// 非同期ダイアログで確認するため、一旦クローズをキャンセル
 		args.Cancel = true;
+		// 確認ダイアログの表示に失敗した場合はウィンドウを開いたままにし、利用者に通知する
+		await UiActionHelper.RunSafelyAsync(async () => {
+			var dialog = Ioc.Default.GetRequiredService<CloseWindowDialog>();
+			dialog.XamlRoot = this.Content.XamlRoot;
+			dialog.Initialize(((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count, otherWindows);
 
-		var dialog = Ioc.Default.GetRequiredService<CloseWindowDialog>();
-		dialog.XamlRoot = this.Content.XamlRoot;
-		dialog.Initialize(((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count, otherWindows);
+			var result = await dialog.ShowAsync();
 
-		var result = await dialog.ShowAsync();
-
-		if (result == ContentDialogResult.Primary) {
-			// 別のウィンドウに移動（マージ）
-			var targetWindowId = dialog.SelectedTargetWindowId ?? otherWindows[0].WindowId;
-			this._viewModel.MoveAllTabsToWindow(targetWindowId);
-			this._isClosingConfirmed = true;
-			this.Close();
-		} else if (result == ContentDialogResult.Secondary) {
-			// 移動せず閉じる（タブを破棄）
-			this._isClosingConfirmed = true;
-			this.Close();
-		}
-		// Cancel の場合は何もしない（ウィンドウは開いたまま維持）
+			if (result == ContentDialogResult.Primary) {
+				// 別のウィンドウに移動（マージ）
+				var targetWindowId = dialog.SelectedTargetWindowId ?? otherWindows[0].WindowId;
+				this._viewModel.MoveAllTabsToWindow(targetWindowId);
+				this._isClosingConfirmed = true;
+				this.Close();
+			} else if (result == ContentDialogResult.Secondary) {
+				// 移動せず閉じる（タブを破棄）
+				this._isClosingConfirmed = true;
+				this.Close();
+			}
+			// Cancel の場合は何もしない（ウィンドウは開いたまま維持）
+		}, "ウィンドウを閉じる確認");
 	}
 
 	private void MainTabView_TabCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs args) {
@@ -113,22 +115,46 @@ public sealed partial class MainWindow : Window {
 		}
 	}
 
+	/// <summary>
+	/// Ctrl+T: 新しいタブを開きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void NewTabAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args) {
+		this._viewModel.AddTabCommand.Execute(Unit.Default);
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// Ctrl+W: 選択中のタブを閉じます（タブの閉じるボタンと同じ動作）。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void CloseTabAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args) {
+		if (this._viewModel.SelectedTab.Value is { } tab) {
+			this._viewModel.CloseTab(tab);
+			args.Handled = true;
+		}
+	}
+
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 	}
 
 	private async void TabHeader_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e) {
 		if (sender is FrameworkElement fe && fe.DataContext is TabViewModel tabViewModel) {
-			await this.ShowRenameTabDialogAsync(tabViewModel);
+			// await の後では既定処理を止められないため、先に処理済みにする
 			e.Handled = true;
+			await UiActionHelper.RunSafelyAsync(() => this.ShowRenameTabDialogAsync(tabViewModel), "タブ名の変更");
 		}
 	}
 
 	private async void TabViewItem_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) {
 		if (e.Key == Windows.System.VirtualKey.F2) {
 			if (sender is FrameworkElement fe && fe.DataContext is TabViewModel tabViewModel) {
-				await this.ShowRenameTabDialogAsync(tabViewModel);
+				// await の後では既定処理を止められないため、先に処理済みにする
 				e.Handled = true;
+				await UiActionHelper.RunSafelyAsync(() => this.ShowRenameTabDialogAsync(tabViewModel), "タブ名の変更");
 			}
 		}
 	}
@@ -230,7 +256,7 @@ public sealed partial class MainWindow : Window {
 
 	private async void RenameTab_Click(object sender, RoutedEventArgs e) {
 		if (sender is MenuFlyoutItem menuItem && menuItem.DataContext is TabViewModel tabViewModel) {
-			await this.ShowRenameTabDialogAsync(tabViewModel);
+			await UiActionHelper.RunSafelyAsync(() => this.ShowRenameTabDialogAsync(tabViewModel), "タブ名の変更");
 		}
 	}
 

@@ -76,6 +76,36 @@ public sealed class FeedbackServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ログ中のユーザープロファイルのパスと Users 配下のユーザー名が伏せられることを確認します。
+	/// </summary>
+	[Fact]
+	public void MaskUserInformation_MasksUserProfileAndUserNames() {
+		var text = string.Join("\n", [
+			@"Failed to scan folder: C:\Users\Taro\Pictures\2026",
+			@"Config: c:\users\taro\AppData\Roaming\MediaDeck\MediaDeck.config",
+			@"Other: D:\Users\Hanako\Videos\a.mp4",
+			"No path here",
+		]);
+
+		var masked = FeedbackService.MaskUserInformation(text, @"C:\Users\Taro\");
+
+		masked.ShouldNotContain("Taro", Case.Insensitive);
+		masked.ShouldNotContain("Hanako");
+		masked.ShouldContain(@"%USERPROFILE%\Pictures\2026");
+		masked.ShouldContain(@"D:\Users\***\Videos\a.mp4");
+		masked.ShouldContain("No path here");
+	}
+
+	/// <summary>
+	/// ユーザープロファイルが空でも Users 配下のユーザー名は伏せられ、空文字列はそのまま返ることを確認します。
+	/// </summary>
+	[Fact]
+	public void MaskUserInformation_WithoutProfile_MasksUsersFolderOnly() {
+		FeedbackService.MaskUserInformation("/Users/someone/file.txt", null).ShouldBe("/Users/***/file.txt");
+		FeedbackService.MaskUserInformation(string.Empty, "C:\\Users\\x").ShouldBe(string.Empty);
+	}
+
+	/// <summary>
 	/// <see cref="FeedbackService.GetRecentLogsAsync"/> がログディレクトリ未存在時に空文字列を返すことを確認します。
 	/// </summary>
 	[Fact]

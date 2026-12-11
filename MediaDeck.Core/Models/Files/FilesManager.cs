@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -14,6 +15,7 @@ public class FilesManager {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
 	/// FilesManagerクラスの新しいインスタンスを初期化
@@ -21,7 +23,9 @@ public class FilesManager {
 	/// <param name="dbFactory">データベースコンテキストファクトリー</param>
 	/// <param name="notificationDispatcher">通知ディスパッチャー</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
-	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator) {
+	/// <param name="stringProvider">文字列リソース</param>
+	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider) {
+		this._stringProvider = stringProvider;
 		this._dbFactory = dbFactory;
 		this._notificationDispatcher = notificationDispatcher;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
@@ -65,7 +69,9 @@ public class FilesManager {
 			return;
 		}
 
-		var message = removedCount == 1 ? "File removed from MediaDeck database" : $"{removedCount} files removed from MediaDeck database";
+		var message = removedCount == 1
+			? this._stringProvider.GetString("FilesManager_RemovedSingle")
+			: this._stringProvider.GetString("FilesManager_RemovedMultiple", removedCount);
 		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
 	}
 }

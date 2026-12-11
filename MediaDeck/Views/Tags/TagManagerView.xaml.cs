@@ -44,11 +44,11 @@ public sealed partial class TagManagerView {
 		}
 
 		vm.AddTagCategoryRequested.SubscribeAwait(async (_, ct) => {
-			await this.ShowAddTagCategoryDialogAsync();
+			await UiActionHelper.RunSafelyAsync(this.ShowAddTagCategoryDialogAsync, "タグカテゴリの追加");
 		}, AwaitOperation.Drop).AddTo(this._vmSubscriptions);
 
 		vm.EditTagCategoryRequested.SubscribeAwait(async (category, ct) => {
-			await this.ShowEditTagCategoryDialogAsync(category);
+			await UiActionHelper.RunSafelyAsync(() => this.ShowEditTagCategoryDialogAsync(category), "タグカテゴリの編集");
 		}, AwaitOperation.Drop).AddTo(this._vmSubscriptions);
 	}
 
@@ -137,15 +137,22 @@ public sealed partial class TagManagerView {
 
 	private async void DeleteTagCategoryMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: TagCategoryViewModel category }) {
-			await this.ConfirmAndDeleteTagCategoryAsync(category);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteTagCategoryAsync(category), "タグカテゴリの削除");
 		}
 	}
 
 	private async void DeleteTagCategoryButton_Click(object sender, RoutedEventArgs e) {
-		await this.ConfirmAndDeleteTagCategoryAsync(this.ViewModel?.SelectedTagCategory.Value);
+		await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteTagCategoryAsync(this.ViewModel?.SelectedTagCategory.Value), "タグカテゴリの削除");
 	}
 
 	private async void TagDetailView_DeleteTagRequested(object? sender, EventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.ConfirmAndDeleteSelectedTagAsync, "タグの削除");
+	}
+
+	/// <summary>
+	/// 削除確認ダイアログを表示し、承認された場合は選択中のタグを削除します。
+	/// </summary>
+	private async Task ConfirmAndDeleteSelectedTagAsync() {
 		var xamlRoot = this.XamlRoot ?? this.Content?.XamlRoot;
 		if (xamlRoot == null || this.ViewModel?.SelectedTagCategory.Value?.SelectedTag.Value == null || this._isDialogOpen) {
 			return;

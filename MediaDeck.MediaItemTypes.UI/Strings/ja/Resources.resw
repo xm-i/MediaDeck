@@ -255,4 +255,7 @@
   <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
     <value>件</value>
   </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
 </root>

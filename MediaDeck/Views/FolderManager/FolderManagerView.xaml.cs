@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
@@ -27,6 +28,17 @@ public sealed partial class FolderManagerView {
 	}
 
 	private async void AddFolderButton_Click(object sender, RoutedEventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.PickAndAddFolderAsync, "フォルダーの追加");
+	}
+
+	private async void RemoveFolderButton_Click(object sender, RoutedEventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.ConfirmAndRemoveFolderAsync, "フォルダーの登録解除");
+	}
+
+	/// <summary>
+	/// フォルダー選択ダイアログを表示し、選択されたフォルダーを管理対象に追加します。
+	/// </summary>
+	private async Task PickAndAddFolderAsync() {
 		if (this.ViewModel is null) {
 			return;
 		}
@@ -38,7 +50,10 @@ public sealed partial class FolderManagerView {
 		this.ViewModel.AddFolderCommand.Execute(folderPath);
 	}
 
-	private async void RemoveFolderButton_Click(object sender, RoutedEventArgs e) {
+	/// <summary>
+	/// 削除確認ダイアログを表示し、承認された場合は選択中のフォルダーを管理対象から外します。
+	/// </summary>
+	private async Task ConfirmAndRemoveFolderAsync() {
 		if (this.ViewModel?.SelectedFolder.Value is not FolderViewModel target) {
 			return;
 		}
@@ -49,7 +64,8 @@ public sealed partial class FolderManagerView {
 			Title = stringProvider.GetString("FolderManager_DeleteConfirmation_Title"),
 			PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
 			CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
-			DefaultButton = ContentDialogButton.Primary
+			// 登録の解除は取り消せないため、Enter で誤って実行しないよう既定はキャンセルにする
+			DefaultButton = ContentDialogButton.Close
 		};
 		using var disposable = new CompositeDisposable();
 		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
