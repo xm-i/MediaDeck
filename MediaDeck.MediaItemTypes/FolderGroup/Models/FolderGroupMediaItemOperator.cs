@@ -105,26 +105,11 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 			LargeThumbnailSize = largeThumbSize
 		};
 
-		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mediaItem.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
-			await db.MediaItems.AddAsync(mediaItem, ct);
-			await db.SaveChangesAsync(ct);
-
+		// フォルダグループはハッシュを持たないため、ハッシュ計算は予約しない
+		return await this.InsertMediaItemAsync(mediaItem, this._filePathService, afterSave: async (db, ct) => {
 			await db.MediaItems.Where(x => x.DirectoryPath == filePath || x.DirectoryPath.StartsWith(filePath + Path.DirectorySeparatorChar))
 				.ExecuteUpdateAsync(x => x.SetProperty(p => p.IsUnderFolderGroup, true), ct);
-
-			await transaction.CommitAsync(ct);
-
-			return mediaItem;
-		});
+		}, enqueueHashUpdate: false);
 	}
 
 	/// <summary>

@@ -250,6 +250,81 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	/// <summary>
 	/// ImageMagick を使わずに、指定サイズの黒い RGB の PNG を組み立てます。
 	/// </summary>
+	/// <summary>
+	/// 事前確認の後に同じパスが並行して登録された場合、null を返し、作成したサムネイルを削除することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenRegisteredConcurrently_ShouldDeleteCreatedThumbnail() {
+		var imagePath = this.CreateJpegWithGps("concurrent.jpg");
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns(async (Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => {
+				// 書き込みの直前に別の登録処理が同じパスを登録した状況を再現する
+				await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+					db.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, FilePath = imagePath, DirectoryPath = this._tempDir, Description = string.Empty, IsUnderFolderGroup = false });
+					await db.SaveChangesAsync(ct);
+				}
+				return await op(ct);
+			});
+		var sut = this.CreateOperator(filePathService.Object, coordinator.Object);
+
+		var result = await sut.RegisterMediaItemAsync(imagePath);
+
+		result.ShouldBeNull();
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.Is<string?>(rel => rel != null), It.IsAny<int>(), It.IsAny<int?>()), Times.Once);
+	}
+
+	/// <summary>
+	/// DB への追加に失敗した場合、例外を送出し、作成したサムネイルを削除することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenInsertFails_ShouldDeleteCreatedThumbnailAndThrow() {
+		var imagePath = this.CreateJpegWithGps("insert-failure.jpg");
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("database is locked"));
+		var sut = this.CreateOperator(filePathService.Object, coordinator.Object);
+
+		await Should.ThrowAsync<InvalidOperationException>(() => sut.RegisterMediaItemAsync(imagePath));
+
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.Is<string?>(rel => rel != null), It.IsAny<int>(), It.IsAny<int?>()), Times.Once);
+	}
+
+	/// <summary>
+	/// 一時ディレクトリにサムネイルを作成するファイルパスサービスのモックを作成します。
+	/// </summary>
+	private Mock<IFilePathService> CreateFilePathServiceMock() {
+		var filePathService = new Mock<IFilePathService>();
+		filePathService
+			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Returns(() => $"{Guid.NewGuid():N}.jpg");
+		filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", rel));
+		return filePathService;
+	}
+
+	/// <summary>
+	/// 指定したファイルパスサービスと書き込みコーディネーターでテスト対象を作成します。
+	/// </summary>
+	private ImageMediaItemOperator CreateOperator(IFilePathService filePathService, IDatabaseWriteCoordinator coordinator) {
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		return new ImageMediaItemOperator(
+			filePathService,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			coordinator,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+	}
+
 	private static byte[] CreateBlackPng(uint width, uint height) {
 		using var output = new MemoryStream();
 		output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);

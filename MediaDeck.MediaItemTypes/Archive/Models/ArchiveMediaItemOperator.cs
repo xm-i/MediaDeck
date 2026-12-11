@@ -61,11 +61,8 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
 	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
-			if (isExists) {
-				return null;
-			}
+		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
+			return null;
 		}
 
 		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read);
@@ -135,28 +132,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			}
 		}
 
-		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mf.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
-			await db.MediaItems.AddAsync(mf, ct);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-
-			return mf;
-		});
-
-		if (registeredItem != null) {
-			this._updateFileHashBackgroundService.EnqueueHashUpdate(registeredItem.MediaItemId);
-		}
-
-		return registeredItem;
+		return await this.InsertMediaItemAsync(mf, this._filePathService);
 	}
 
 	/// <summary>
