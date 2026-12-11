@@ -1,47 +1,151 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Stores.Config;
 
 namespace MediaDeck.Core.Models.FolderManager;
 
+/// <summary>
+/// 登録フォルダーの追加・削除・スキャンを管理するモデル。
+/// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class FolderManagerModel : ModelBase {
 	private readonly FileRegistrar _fileRegistrar;
 	private readonly FolderManagerConfigModel _folderManagerConfig;
 	private readonly IConfigStore _configStore;
+	private readonly AppNotificationDispatcher _notificationDispatcher;
+	private readonly IStringProvider _stringProvider;
 
-	public FolderManagerModel(FileRegistrar fileRegistrar, FolderManagerConfigModel folderManagerConfig, IConfigStore configStore) {
+	/// <summary>
+	/// <see cref="FolderManagerModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="fileRegistrar">ファイル登録処理</param>
+	/// <param name="folderManagerConfig">フォルダー管理の設定</param>
+	/// <param name="configStore">設定ストア</param>
+	/// <param name="notificationDispatcher">通知ディスパッチャー</param>
+	/// <param name="stringProvider">文字列リソース</param>
+	public FolderManagerModel(
+		FileRegistrar fileRegistrar,
+		FolderManagerConfigModel folderManagerConfig,
+		IConfigStore configStore,
+		AppNotificationDispatcher notificationDispatcher,
+		IStringProvider stringProvider) {
 		this._fileRegistrar = fileRegistrar;
 		this._folderManagerConfig = folderManagerConfig;
 		this.Folders = this._folderManagerConfig.Folders;
 		this._configStore = configStore;
+		this._notificationDispatcher = notificationDispatcher;
+		this._stringProvider = stringProvider;
 	}
 
+	/// <summary>
+	/// 登録フォルダーの一覧
+	/// </summary>
 	public ObservableList<FolderModel> Folders {
 		get;
 	} = [];
 
-	public void AddFolder(string folderPath) {
+	/// <summary>
+	/// フォルダーを追加します。同じフォルダーが登録済みの場合は追加せず、警告を通知します。
+	/// </summary>
+	/// <remarks>
+	/// 入れ子のフォルダーは、親と子で「サブフォルダーをグループ化」の設定を変える使い方があるため許可する。
+	/// </remarks>
+	/// <param name="folderPath">追加するフォルダーのパス</param>
+	/// <returns>追加した場合は true</returns>
+	public bool AddFolder(string folderPath) {
+		var normalized = NormalizePath(folderPath);
+		if (this._folderManagerConfig.Folders.Any(x => string.Equals(NormalizePath(x.FolderPath), normalized, StringComparison.OrdinalIgnoreCase))) {
+			this._notificationDispatcher.Notify.OnNext(AppNotification.Warning(
+				this._stringProvider.GetString("FolderManager_AlreadyAdded_Message", folderPath),
+				this._stringProvider.GetString("FolderManager_AlreadyAdded_Title")));
+			return false;
+		}
+
 		this._folderManagerConfig.Folders.Add(new FolderModel() { FolderPath = folderPath });
 		this._configStore.Save();
+		return true;
 	}
 
+	/// <summary>
+	/// フォルダーを登録から外します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
 	public void RemoveFolder(FolderModel folder) {
 		this._folderManagerConfig.Folders.Remove(folder);
 		this._configStore.Save();
 	}
 
+	/// <summary>
+	/// すべての登録フォルダーをスキャンします。
+	/// 一部のフォルダーが失敗しても（ドライブ未接続など）残りのフォルダーは続けてスキャンし、失敗したフォルダーをまとめて通知します。
+	/// </summary>
+	/// <returns>タスク</returns>
 	public async Task Scan() {
+		var failedFolders = new List<string>();
 		foreach (var folder in this.Folders.ToArray()) {
-			await this._fileRegistrar.ScanFolderAsync(folder);
+			if (!await this.TryScanFolderAsync(folder)) {
+				failedFolders.Add(folder.FolderPath);
+			}
 		}
 		this._configStore.Save();
+		this.NotifyScanFailed(failedFolders);
 	}
 
+	/// <summary>
+	/// 指定したフォルダーをスキャンします。失敗した場合は通知します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <returns>タスク</returns>
 	public async Task ScanFolder(FolderModel folder) {
-		await this._fileRegistrar.ScanFolderAsync(folder);
+		var succeeded = await this.TryScanFolderAsync(folder);
 		this._configStore.Save();
+		if (!succeeded) {
+			this.NotifyScanFailed([folder.FolderPath]);
+		}
+	}
+
+	/// <summary>
+	/// フォルダーをスキャンし、例外を失敗として返します（例外の内容は <see cref="FileRegistrar"/> がログに記録する）。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <returns>成功した場合は true</returns>
+	private async Task<bool> TryScanFolderAsync(FolderModel folder) {
+		try {
+			await this._fileRegistrar.ScanFolderAsync(folder);
+			return true;
+		} catch (Exception) {
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// スキャンに失敗したフォルダーを通知します。失敗がなければ何もしません。
+	/// </summary>
+	/// <param name="failedFolders">失敗したフォルダーのパス</param>
+	private void NotifyScanFailed(IReadOnlyCollection<string> failedFolders) {
+		if (failedFolders.Count == 0) {
+			return;
+		}
+		this._notificationDispatcher.Notify.OnNext(AppNotification.Error(
+			this._stringProvider.GetString("FolderManager_ScanFailed_Message", string.Join(Environment.NewLine, failedFolders)),
+			this._stringProvider.GetString("FolderManager_ScanFailed_Title")));
+	}
+
+	/// <summary>
+	/// 比較用にパスを正規化します（絶対パス化と末尾の区切り文字の除去）。
+	/// </summary>
+	/// <param name="path">パス</param>
+	/// <returns>正規化したパス。正規化できない場合は元のパス</returns>
+	private static string NormalizePath(string path) {
+		try {
+			return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+		} catch (Exception) {
+			return path;
+		}
 	}
 }

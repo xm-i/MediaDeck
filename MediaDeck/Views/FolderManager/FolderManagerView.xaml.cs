@@ -49,7 +49,8 @@ public sealed partial class FolderManagerView {
 			Title = stringProvider.GetString("FolderManager_DeleteConfirmation_Title"),
 			PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
 			CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
-			DefaultButton = ContentDialogButton.Primary
+			// 登録の解除は取り消せないため、Enter で誤って実行しないよう既定はキャンセルにする
+			DefaultButton = ContentDialogButton.Close
 		};
 		using var disposable = new CompositeDisposable();
 		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);

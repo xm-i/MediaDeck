@@ -1633,6 +1633,20 @@
   </data>
 
   <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>フォルダーは登録済みです</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>次のフォルダーはすでに登録されています。
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>スキャンできなかったフォルダーがあります</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>次のフォルダーをスキャンできませんでした。ドライブが接続されているか、フォルダーが存在するかを確認してください。
+{0}</value>
+  </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>このフォルダを削除しますか？この操作は元に戻せません。</value>
   </data>
