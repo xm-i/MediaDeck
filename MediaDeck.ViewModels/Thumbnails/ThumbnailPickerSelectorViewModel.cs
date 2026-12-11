@@ -22,6 +22,11 @@ public class ThumbnailPickerSelectorViewModel : ViewModelBase {
 		this.TargetFileName = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.TargetFilePath = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.TargetMediaIconGlyph = new BindableReactiveProperty<string>("\uE8A5").AddTo(this.CompositeDisposable);
+		this.HasThumbnailError = this.ThumbnailPickerViewModel
+			.Select(vm => vm is null ? Observable.Return(false) : vm.HasError.AsObservable())
+			.Switch()
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 
 		this.FileViewModel.SubscribeAwait(async (x, ct) => {
 			var previousVm = this.ThumbnailPickerViewModel.Value;
@@ -87,6 +92,13 @@ public class ThumbnailPickerSelectorViewModel : ViewModelBase {
 	/// 対象ファイルが設定されているかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> HasTargetFile {
+		get;
+	}
+
+	/// <summary>
+	/// 表示中のサムネイルピッカーで、直前のサムネイルの作成または保存に失敗したかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasThumbnailError {
 		get;
 	}
 

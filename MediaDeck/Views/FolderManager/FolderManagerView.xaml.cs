@@ -70,7 +70,7 @@ public sealed partial class FolderManagerView {
 		using var disposable = new CompositeDisposable();
 		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
 
-		var result = await dialog.ShowAsync();
+		var result = await ContentDialogGuard.ShowAsync(dialog);
 
 		if (result != ContentDialogResult.Primary) {
 			return;

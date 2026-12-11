@@ -196,6 +196,43 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 唯一のウィンドウで最後のタブを閉じた際、空のウィンドウにならないよう新しいタブが開かれて選択されることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabOfOnlyWindow_OpensNewTab() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var windowState = env.CreateWindowState([tabState1], tabState1.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldContain(windowState);
+		var newTab = vm.Tabs.ShouldHaveSingleItem();
+		newTab.TabState.TabId.ShouldNotBe(tabState1.TabId);
+		vm.SelectedTab.Value.ShouldBe(newTab);
+		env.StateStore.RootState.Tabs.ShouldNotContain(tabState1);
+	}
+
+	/// <summary>
+	/// 他にウィンドウがある状態で最後のタブを閉じた際、タブを追加せずにウィンドウが閉じられることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabWithOtherWindow_ClosesWindow() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		env.CreateWindowState([tabState2], tabState2.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState1);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldNotContain(windowState1);
+		vm.Tabs.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 未ロードの非アクティブタブを閉じた際、ロードが一度も発生せず例外なく破棄されることを検証します。
 	/// </summary>
 	[Fact]
@@ -280,6 +317,42 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tab2InWindow2.IsLoaded.ShouldBeTrue();
 		env.GetTracker(tabState2.TabId).FactoryCallCount.ShouldBe(1);
 		env.GetTracker(tabState2.TabId).ReloadCallCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// ロード済みタブのすべての状態（表示名を除く、検索・ビューアーの状態を含む）の変更が、
+	/// <see cref="AppStateModel.DefaultTabState"/> へ同期されることを検証します。
+	/// 状態を追加したのに TabViewModel.SubscribeDefaultTabStateSync の更新を忘れると失敗します。
+	/// </summary>
+	[Fact]
+	public void DefaultTabStateSync_SyncsEveryReactivePropertyAfterLoad() {
+		using var env = new TestEnvironment();
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		var tabState = env.CreateTabState("Sync Tab");
+		var tabViewModel = env.TabScopeFactory.GetOrCreateTabViewModel(tabState);
+		tabViewModel.EnsureLoaded();
+		tabViewModel.IsLoaded.ShouldBeTrue();
+
+		var targets = new List<(string Name, object Source, object Default, System.Reflection.PropertyInfo Property)>();
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(TabStateModel), nameof(TabStateModel.DisplayName))) {
+			targets.Add((property.Name, tabState, defaultTabState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(SearchStateModel))) {
+			targets.Add(($"SearchState.{property.Name}", tabState.SearchState, defaultTabState.SearchState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(ViewerStateModel))) {
+			targets.Add(($"ViewerState.{property.Name}", tabState.ViewerState, defaultTabState.ViewerState, property));
+		}
+
+		foreach (var (name, source, defaultState, property) in targets) {
+			var value = ReactiveStateReflection.CreateDifferentValue(property, ReactiveStateReflection.GetValue(source, property));
+			ReactiveStateReflection.SetValue(source, property, value);
+
+			var defaultProperty = defaultState.GetType().GetProperty(property.Name);
+			defaultProperty.ShouldNotBeNull($"{name} に対応する既定タブの状態がありません");
+			ReactiveStateReflection.ValueEquals(value, ReactiveStateReflection.GetValue(defaultState, defaultProperty))
+				.ShouldBeTrue($"{name} の変更が既定タブの状態へ同期されていません");
+		}
 	}
 
 	/// <summary>

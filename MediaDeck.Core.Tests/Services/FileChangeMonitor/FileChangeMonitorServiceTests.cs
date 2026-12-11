@@ -39,6 +39,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 	private readonly AppNotificationDispatcher _appNotifDispatcher;
 	private readonly FileRegistrar _fileRegistrar;
 	private readonly FileChangeTracker _tracker;
+	private readonly Mock<IFilePathService> _filePathServiceMock = new();
 	private readonly FileChangeMonitorService _sut;
 	private readonly List<string> _registeredPaths = [];
 	private readonly string _tempRoot;
@@ -106,7 +107,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		this._fileRegistrar = new FileRegistrar(this._config, new Mock<ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
 		this._stringProvider = this._serviceProvider.GetRequiredService<IStringProvider>();
-		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider);
+		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider, this._filePathServiceMock.Object);
 	}
 
 	/// <inheritdoc />
@@ -319,6 +320,52 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			child.ShouldNotBeNull();
 			child.IsUnderFolderGroup.ShouldBeFalse();
 		}
+	}
+
+	/// <summary>
+	/// 削除の反映で DB から削除したアイテムのサムネイルファイルを削除し、移動したアイテムのサムネイルは残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyChangesAsync_Deleted_DeletesThumbnailFilesOfRemovedItemsOnly() {
+		var deletedFile = Path.Combine(this._tempRoot, "deleted.jpg");
+		var movedOld = Path.Combine(this._tempRoot, "old.jpg");
+		var movedNew = Path.Combine(this._tempRoot, "new.jpg");
+
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 20,
+					MediaType = MediaType.Image,
+					FilePath = deletedFile,
+					DirectoryPath = this._tempRoot,
+					Description = string.Empty,
+					IsUnderFolderGroup = false,
+					ThumbnailFileName = "deleted-thumb.jpg",
+					ThumbnailSize = 300,
+					LargeThumbnailSize = 1920,
+				},
+				new MediaItem {
+					MediaItemId = 21,
+					MediaType = MediaType.Image,
+					FilePath = movedOld,
+					DirectoryPath = this._tempRoot,
+					Description = string.Empty,
+					IsUnderFolderGroup = false,
+					ThumbnailFileName = "moved-thumb.jpg",
+					ThumbnailSize = 300,
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var delete = new FileChangeItem { MediaItemId = 20, ChangeType = FileChangeType.Deleted, OldPath = deletedFile };
+		var move = new FileChangeItem { MediaItemId = 21, ChangeType = FileChangeType.Renamed, OldPath = movedOld, NewPath = movedNew };
+		this._tracker.UnprocessedChanges.Add(delete);
+		this._tracker.UnprocessedChanges.Add(move);
+
+		await this._sut.ApplyChangesAsync([delete, move], false);
+
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles("deleted-thumb.jpg", 300, 1920), Times.Once);
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles("moved-thumb.jpg", It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 
 	[Fact]
@@ -645,7 +692,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._appNotifDispatcher,
 			this._fileRegistrar,
 			delayedCoord.Object,
-			this._stringProvider);
+			this._stringProvider,
+			this._filePathServiceMock.Object);
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();
@@ -760,7 +808,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._appNotifDispatcher,
 			this._fileRegistrar,
 			delayedCoord.Object,
-			this._stringProvider);
+			this._stringProvider,
+			this._filePathServiceMock.Object);
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();

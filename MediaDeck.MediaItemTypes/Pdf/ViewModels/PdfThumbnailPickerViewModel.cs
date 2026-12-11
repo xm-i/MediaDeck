@@ -108,6 +108,7 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate pdf thumbnail for file {FilePath} at page {PageNumber}", this.targetFileViewModel.FilePath, this.PageNumber.Value);
 			this.SetCandidateThumbnails(null);
+			this.HasError.Value = true;
 		}
 	}
 }

@@ -68,11 +68,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>登録されたメディアアイテム</returns>
 	/// <exception cref="TimeoutException">ffprobe が <see cref="ProbeTimeout"/> 以内に応答しなかった場合。</exception>
 	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync(cancellationToken)) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath, cancellationToken);
-			if (isExists) {
-				return null;
-			}
+		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
+			return null;
 		}
 
 		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken);
@@ -148,16 +145,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			}
 		};
 
-		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mf.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
+		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
 			if (location?.Latitude != null && location?.Longitude != null) {
 				var lat = location.Value.Latitude;
 				var lon = location.Value.Longitude;
@@ -165,19 +153,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 					await db.Positions.AddAsync(new Position { Latitude = lat, Longitude = lon }, ct);
 				}
 			}
-
-			await db.MediaItems.AddAsync(mf, ct);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-
-			return mf;
 		});
-
-		if (registeredItem != null) {
-			this._updateFileHashBackgroundService.EnqueueHashUpdate(registeredItem.MediaItemId);
-		}
-
-		return registeredItem;
 	}
 
 	/// <summary>

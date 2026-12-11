@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window {
 			dialog.XamlRoot = this.Content.XamlRoot;
 			dialog.Initialize(((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count, otherWindows);
 
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 
 			if (result == ContentDialogResult.Primary) {
 				// 別のウィンドウに移動（マージ）
@@ -164,7 +164,7 @@ public sealed partial class MainWindow : Window {
 		dialog.XamlRoot = this.Content.XamlRoot;
 		dialog.Initialize(tabViewModel.TabState.DisplayName.Value);
 
-		var result = await dialog.ShowAsync();
+		var result = await ContentDialogGuard.ShowAsync(dialog);
 		if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(dialog.ResultText)) {
 			tabViewModel.TabState.DisplayName.Value = dialog.ResultText;
 		}

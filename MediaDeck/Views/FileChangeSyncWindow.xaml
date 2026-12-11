@@ -104,7 +104,7 @@
 									Width="60" />
 								<TextBlock Text="{x:Bind NewPath}"
 									TextWrapping="Wrap"
-									Foreground="Gray"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									FontSize="12" />
 							</StackPanel>
 						</StackPanel>

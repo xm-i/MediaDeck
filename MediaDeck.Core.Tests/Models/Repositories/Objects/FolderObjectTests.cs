@@ -93,6 +93,51 @@ public class FolderObjectTests {
 	}
 
 	/// <summary>
+	///     分岐を含む多数のフォルダで、各フォルダが直近の祖先の下に 1 回だけ配置され、件数が合計されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Constructor_ManyBranchingDirectories_BuildsExpectedHierarchy() {
+		// Arrange: C:\Root\A{i}\B{j}（A{i} と C:\Root は分岐ノードとして件数 0）
+		var dirs = new List<ValueCountPair<string>> {
+			new("", 0),
+			new($"C:{Sep}Root", 0)
+		};
+		for (var i = 0; i < 50; i++) {
+			dirs.Add(new($"C:{Sep}Root{Sep}A{i}", 0));
+			for (var j = 0; j < 20; j++) {
+				dirs.Add(new($"C:{Sep}Root{Sep}A{i}{Sep}B{j}", 1));
+			}
+		}
+
+		// Act
+		var root = new FolderObject(null, "", [.. dirs]);
+
+		// Assert
+		root.FileCount.ShouldBe(1000);
+		var rootFolder = root.ChildFolders.ShouldHaveSingleItem();
+		rootFolder.FolderPath.ShouldBe($"C:{Sep}Root");
+		rootFolder.ChildFolders.Length.ShouldBe(50);
+		rootFolder.ChildFolders.ShouldAllBe(x => x.ChildFolders.Length == 20 && x.FileCount == 20 && x.Parent == rootFolder);
+		rootFolder.ChildFolders[3].ChildFolders[7].FolderName.ShouldBe("B7");
+	}
+
+	/// <summary>
+	///     名前の先頭が同じでも別フォルダ（C:\Photos と C:\Photos2）は親子にならないことを確認します。
+	/// </summary>
+	[Fact]
+	public void Constructor_SiblingWithSamePrefix_IsNotTreatedAsChild() {
+		var dirs = new[] {
+			new ValueCountPair<string>($"C:{Sep}Photos", 1),
+			new ValueCountPair<string>($"C:{Sep}Photos2", 2)
+		};
+
+		var root = new FolderObject(null, "", dirs);
+
+		root.ChildFolders.Select(x => x.FolderPath).ShouldBe([$"C:{Sep}Photos", $"C:{Sep}Photos2"]);
+		root.ChildFolders.ShouldAllBe(x => x.ChildFolders.Length == 0);
+	}
+
+	/// <summary>
 	///     IsExpandedのデフォルト値がfalseであることを確認します。
 	/// </summary>
 	[Fact]

@@ -322,6 +322,40 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		vm.IsSaved.Value.ShouldBeFalse();
 	}
 
+	/// <summary>
+	/// 別画像の読み込みに失敗すると <see cref="IThumbnailPickerViewModel.HasError"/> が立ち、
+	/// 次の操作が成功すると解除されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task BaseThumbnailPickerViewModel_WhenOperationFails_SetsHasErrorUntilNextSuccess() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+
+		byte[] sourceBytes;
+		using (var img = new MagickImage(MagickColors.Red, 400, 400)) {
+			img.Format = MagickFormat.Png;
+			sourceBytes = img.ToByteArray();
+		}
+
+		var filePickerService = new Mock<IFilePickerService>();
+		filePickerService.SetupSequence(x => x.PickImageAsync())
+			.ThrowsAsync(new IOException("file is locked"))
+			.ReturnsAsync(sourceBytes);
+
+		using var vm = new UnknownThumbnailPickerViewModel(this._pickerModel, filePickerService.Object, this._config);
+		vm.HasError.Value.ShouldBeFalse();
+
+		await PickAndWaitUntilNotBusyAsync(vm);
+
+		vm.HasError.Value.ShouldBeTrue();
+		vm.CandidateThumbnail.Value.ShouldBeNull();
+
+		await PickAndWaitUntilNotBusyAsync(vm);
+
+		vm.HasError.Value.ShouldBeFalse();
+		vm.CandidateThumbnail.Value.ShouldNotBeNull();
+	}
+
 	private static async Task PickAndWaitUntilNotBusyAsync(UnknownThumbnailPickerViewModel vm) {
 		var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var seenBusy = false;

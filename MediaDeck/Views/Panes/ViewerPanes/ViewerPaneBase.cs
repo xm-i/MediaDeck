@@ -400,7 +400,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var dialog = Ioc.Default.GetRequiredService<NewAlbumDialog>();
 			dialog.XamlRoot = this.XamlRoot;
 			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
 				return;
 			}
@@ -471,7 +471,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
 
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result == ContentDialogResult.Primary) {
 				await this.ViewModel.DeleteFilesAndReloadAsync(targetFiles);
 			}

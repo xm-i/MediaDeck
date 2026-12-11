@@ -4,6 +4,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -50,6 +51,18 @@ public static class ThemeHelper {
 
 	private static void UpdateTitleBarColors(Window window, ElementTheme theme) {
 		var titleBar = window.AppWindow.TitleBar;
+		if (new AccessibilitySettings().HighContrast) {
+			// ハイコントラストでは固定色を設定すると背景と同化してボタンが見えなくなるため、システムの配色に任せる
+			titleBar.ButtonForegroundColor = null;
+			titleBar.ButtonHoverForegroundColor = null;
+			titleBar.ButtonPressedForegroundColor = null;
+			titleBar.ButtonInactiveForegroundColor = null;
+			titleBar.ButtonHoverBackgroundColor = null;
+			titleBar.ButtonPressedBackgroundColor = null;
+			titleBar.ButtonBackgroundColor = null;
+			titleBar.ButtonInactiveBackgroundColor = null;
+			return;
+		}
 		var actualTheme = theme;
 		if (actualTheme == ElementTheme.Default) {
 			actualTheme = Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;

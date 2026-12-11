@@ -33,6 +33,11 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
 	private CancellationTokenSource? _cts;
 
+	/// <summary>
+	/// 対象の世代。<see cref="Initialize"/> や破棄のたびに進め、実行中の古い処理が新しい状態を書き換えないようにする。
+	/// </summary>
+	private int _generation;
+
 	private readonly ObservableList<BulkThumbnailItemViewModel> _items = [];
 	private readonly ObservableList<IBulkThumbnailConfigViewModel> _configViewModels = [];
 	private readonly ObservableList<BulkThumbnailConfigSectionViewModel> _configSections = [];
@@ -261,10 +266,15 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="selectedItems">右クリック時の選択アイテム群。</param>
 	public void Initialize(IReadOnlyList<IMediaItemViewModel> selectedItems) {
+		this._generation++;
 		if (this.IsRunning.Value) {
+			// 実行中の処理はキャンセルし、使用中のアイテムと設定はその処理の終了時に破棄させる
 			this.Cancel();
+			this.DetachItemsAndConfigs();
+			this.IsRunning.Value = false;
+		} else {
+			this.ClearItemsAndConfigs();
 		}
-		this.ClearItemsAndConfigs();
 		this.TargetMediaTypesSummary.Value = string.Empty;
 		this.CompletedCount.Value = 0;
 		this.TotalCount.Value = 0;
@@ -283,7 +293,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.TotalCount.Value = this._items.Count;
 
 		var groups = selectedItems.GroupBy(x => x.MediaType).OrderBy(g => g.Key).ToList();
-		this.TargetMediaTypesSummary.Value = string.Join(", ", groups.Select(g => $"{g.Key} ({g.Count()})"));
+		this.TargetMediaTypesSummary.Value = string.Join(", ", groups.Select(g => $"{BulkThumbnailMediaTypeHelper.GetDisplayName(g.Key, this._stringProvider)} ({g.Count()})"));
 
 		foreach (var group in groups) {
 			var config = this._mediaItemTypeService.CreateBulkThumbnailConfigViewModel(group.Key);
@@ -294,18 +304,36 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	}
 
 	private void ClearItemsAndConfigs() {
-		foreach (var existing in this._items) {
-			existing.Dispose();
-		}
+		var (items, configs) = this.DetachItemsAndConfigs();
+		DisposeItemsAndConfigs(items, configs);
+	}
+
+	/// <summary>
+	/// アイテムと設定を一覧から外します。破棄は行いません。
+	/// </summary>
+	/// <returns>外したアイテムと設定。</returns>
+	private (List<BulkThumbnailItemViewModel> Items, List<IBulkThumbnailConfigViewModel> Configs) DetachItemsAndConfigs() {
+		var items = this._items.ToList();
+		var configs = this._configViewModels.ToList();
 		this._items.Clear();
-
 		this._configSections.Clear();
-
-		foreach (var config in this._configViewModels) {
-			(config as IDisposable)?.Dispose();
-		}
 		this._configViewModels.Clear();
 		this._configViewModelMap.Clear();
+		return (items, configs);
+	}
+
+	/// <summary>
+	/// アイテムと設定を破棄します。
+	/// </summary>
+	/// <param name="items">破棄するアイテム。</param>
+	/// <param name="configs">破棄する設定。</param>
+	private static void DisposeItemsAndConfigs(IEnumerable<BulkThumbnailItemViewModel> items, IEnumerable<IBulkThumbnailConfigViewModel> configs) {
+		foreach (var item in items) {
+			item.Dispose();
+		}
+		foreach (var config in configs) {
+			(config as IDisposable)?.Dispose();
+		}
 	}
 
 	private async Task ExecuteAsync() {
@@ -316,6 +344,10 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this._cts?.Dispose();
 		this._cts = new CancellationTokenSource();
 		var token = this._cts.Token;
+		var generation = this._generation;
+		var runItems = this._items.ToList();
+		var runConfigs = this._configViewModels.ToList();
+		var runConfigMap = new Dictionary<MediaType, IBulkThumbnailConfigViewModel>(this._configViewModelMap);
 
 		this.IsRunning.Value = true;
 		this.CompletedCount.Value = 0;
@@ -328,18 +360,23 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		var wasCanceled = false;
 
 		try {
-			foreach (var item in this._items) {
+			foreach (var item in runItems) {
 				item.Status.Value = BulkRegenerationStatus.Pending;
 				item.ErrorMessage.Value = null;
 			}
 
 			// FolderGroup はフォルダ内アイテムのサムネイルを参照するため、子アイテム更新後に最後へ処理する
-			var orderedItems = this._items.OrderBy(x => x.MediaType == MediaType.FolderGroup ? 1 : 0).ToList();
+			var orderedItems = runItems.OrderBy(x => x.MediaType == MediaType.FolderGroup ? 1 : 0).ToList();
 
 			foreach (var item in orderedItems) {
+				// 実行中に別の対象で初期化された場合、古いアイテムの処理は打ち切る
+				if (generation != this._generation) {
+					wasCanceled = true;
+					break;
+				}
 				try {
 					token.ThrowIfCancellationRequested();
-					if (item.MediaType == MediaType.Unknown || !this._configViewModelMap.TryGetValue(item.MediaType, out var config)) {
+					if (item.MediaType == MediaType.Unknown || !runConfigMap.TryGetValue(item.MediaType, out var config)) {
 						item.Status.Value = BulkRegenerationStatus.Skipped;
 						this.SkippedCount.Value++;
 						this.CompletedCount.Value++;
@@ -349,6 +386,11 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 					this.CurrentProcessingItem.Value = item;
 					item.Status.Value = BulkRegenerationStatus.Processing;
 					await config.ApplyToAsync(item.Target, token);
+					if (generation != this._generation) {
+						// 処理中に初期化・破棄された場合は、新しい状態の件数を書き換えない
+						wasCanceled = true;
+						break;
+					}
 					item.RefreshPreviewThumbnail();
 					item.Status.Value = BulkRegenerationStatus.Completed;
 					this.SucceededCount.Value++;
@@ -358,6 +400,10 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 					wasCanceled = true;
 					break;
 				} catch (Exception ex) {
+					if (generation != this._generation) {
+						wasCanceled = true;
+						break;
+					}
 					item.Status.Value = BulkRegenerationStatus.Failed;
 					item.ErrorMessage.Value = ex.Message;
 					this.FailedCount.Value++;
@@ -365,11 +411,16 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 				}
 			}
 		} finally {
-			this.CurrentProcessingItem.Value = null;
-			this.IsRunning.Value = false;
-			this.RunState.Value = wasCanceled
-				? BulkRegenerationRunState.Canceled
-				: (this.FailedCount.Value > 0 ? BulkRegenerationRunState.CompletedWithErrors : BulkRegenerationRunState.Completed);
+			if (generation == this._generation) {
+				this.CurrentProcessingItem.Value = null;
+				this.IsRunning.Value = false;
+				this.RunState.Value = wasCanceled
+					? BulkRegenerationRunState.Canceled
+					: (this.FailedCount.Value > 0 ? BulkRegenerationRunState.CompletedWithErrors : BulkRegenerationRunState.Completed);
+			} else {
+				// 実行中に初期化・破棄された場合、この処理で使っていたアイテムと設定は一覧から外れているため、ここで破棄する
+				DisposeItemsAndConfigs(runItems, runConfigs);
+			}
 		}
 	}
 
@@ -392,10 +443,17 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing) {
 		if (disposing) {
+			this._generation++;
+			var wasRunning = this.IsRunning.Value;
 			this._cts?.Cancel();
-			this._cts?.Dispose();
-			this._cts = null;
-			this.ClearItemsAndConfigs();
+			if (wasRunning) {
+				// 実行中の処理が終了時に破棄するため、ここでは一覧から外すだけにする
+				this.DetachItemsAndConfigs();
+			} else {
+				this._cts?.Dispose();
+				this._cts = null;
+				this.ClearItemsAndConfigs();
+			}
 		}
 		base.Dispose(disposing);
 	}

@@ -517,6 +517,10 @@ public class MediaItemTypeServiceTest {
 			get;
 		} = new(false);
 
+		public BindableReactiveProperty<bool> HasError {
+			get;
+		} = new(false);
+
 		public BindableReactiveProperty<bool> IsSaved {
 			get;
 		} = new(false);

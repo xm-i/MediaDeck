@@ -11,14 +11,15 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
-using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Tools;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
 using MediaDeck.Views.FolderManager;
+using MediaDeck.Views.Helpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -160,7 +161,13 @@ public partial class App {
 			this._logger.LogError(e.Exception, "XAML UnhandledException: {Message}", e.Message);
 		};
 		ObservableSystem.RegisterUnhandledExceptionHandler(e => {
+			if (e is OperationCanceledException) {
+				this._logger.LogDebug(e, "R3 UnhandledException (canceled)");
+				return;
+			}
 			this._logger.LogError(e, "R3 UnhandledException");
+			// コマンドの購読内などで漏れた例外はログにしか残らず、利用者には操作が無反応に見えるため通知する
+			UiActionHelper.NotifyUnexpectedError();
 		});
 	}
 
@@ -178,12 +185,24 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// 他プロセスからのリダイレクトアクティベーションを処理する。
+	/// 他プロセスからのリダイレクトアクティベーション（2 回目の起動）を処理し、既定のタブを持つ新しいウィンドウを開く。
 	/// バックグラウンドスレッドから呼ばれるため、UIスレッドにディスパッチする。
+	/// 起動処理中（ウィンドウの復元前）に受け取った場合は、起動処理で開かれるウィンドウがあるため何もしない。
 	/// </summary>
+	/// <param name="args">リダイレクトされたアクティベーション引数。</param>
 	public void HandleRedirectedActivation(AppActivationArguments args) {
 		this._dispatcherQueue?.TryEnqueue(() => {
-			this._stateStore.RootState.Windows.Add(Ioc.Default.GetRequiredService<WindowStateModel>());
+			try {
+				var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
+				if (this._isStartupFailed || windowManager.WindowCount == 0) {
+					this._logger.LogInformation("起動処理中のため、2 回目の起動要求を無視しました。Kind={Kind}", args.Kind);
+					return;
+				}
+				windowManager.CreateAndShowWindow();
+			} catch (Exception ex) {
+				// ディスパッチャー上の例外はプロセスを終了させるため、ここで捕捉する
+				this._logger.LogError(ex, "2 回目の起動要求によるウィンドウの作成に失敗しました。");
+			}
 		});
 	}
 
@@ -226,7 +245,7 @@ public partial class App {
 		this.TrySaveStores("終了時");
 		// 起動に失敗した場合は DB が未対応バージョンやマイグレーション途中の可能性があるため、最適化で触らない
 		if (!this._isStartupFailed) {
-			this.Vacuum();
+			this.OptimizeDatabase();
 		}
 		this.TryClearSqlitePools("終了時");
 	}
@@ -254,15 +273,15 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// データベースの最適化（VACUUM）を実行する。
+	/// データベースの最適化を実行する。毎回の VACUUM は DB が大きいと終了を遅くするため、空きページが多いときだけ行う。
 	/// </summary>
-	private void Vacuum() {
+	private void OptimizeDatabase() {
 		try {
 			var dbFactory = Ioc.Default.GetRequiredService<IDbContextFactory<MediaDeckDbContext>>();
 			using var db = dbFactory.CreateDbContext();
-			db.Database.ExecuteSqlRaw("VACUUM");
+			DatabaseMaintenance.OptimizeOnShutdown(db, this._logger);
 		} catch (Exception ex) {
-			Log.Error(ex, "データベースの最適化（VACUUM）中にエラーが発生しました。");
+			Log.Error(ex, "データベースの最適化中にエラーが発生しました。");
 		}
 	}
 

@@ -10,6 +10,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Archive.Models;
@@ -218,6 +219,47 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 	}
 
 	/// <summary>
+	/// パスワード付きや破損でプロパティを読めない PDF も、サイズとメタデータなしで登録され、
+	/// メタデータ更新でも例外を送出せず既存のメタデータを残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task PdfMediaItemOperator_UnreadableProperties_RegistersWithoutMetadata() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+
+		var pdf = Path.Combine(this._tempDir, "locked.pdf");
+		await File.WriteAllBytesAsync(pdf, [1, 2, 3]);
+
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf, 300, null, 1))
+			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdf))
+			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+
+		var op = new PdfMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<PdfMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdatorService>().Object,
+			this._coordinator.Object,
+			pdfDocMock.Object,
+			this._config);
+
+		var registered = await op.RegisterMediaItemAsync(pdf);
+
+		registered.ShouldNotBeNull();
+		registered.ThumbnailFileName.ShouldBeNull();
+		registered.Width.ShouldBe(0);
+		registered.Height.ShouldBe(0);
+		registered.Metadata.ShouldBeNull();
+
+		var existingMetadata = new MediaMetadata { Entries = [new() { Key = "PageCount", Value = "3" }] };
+		registered.Metadata = existingMetadata;
+		await Should.NotThrowAsync(() => op.UpdateMetadata(registered));
+		registered.Metadata.ShouldBeSameAs(existingMetadata);
+	}
+
+	/// <summary>
 	/// <see cref="PdfBulkThumbnailConfigViewModel"/>、<see cref="ArchiveBulkThumbnailConfigViewModel"/>、
 	/// <see cref="ImageBulkThumbnailConfigViewModel"/> および <see cref="BulkThumbnailConfigViewModelBase"/> の一括生成動作を検証します。
 	/// </summary>
@@ -422,9 +464,11 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		pdfPicker.CandidateThumbnail.Value.ShouldBe([5, 6]);
 
 		// 例外時は CandidateThumbnail がクリアされること
+		pdfPicker.HasError.Value.ShouldBeFalse();
 		pdfPicker.PageNumber.Value = 99;
 		await pdfPicker.RecreateThumbnailAsync();
 		pdfPicker.CandidateThumbnail.Value.ShouldBeNull();
+		pdfPicker.HasError.Value.ShouldBeTrue();
 
 		// 2. ArchiveThumbnailPickerViewModel
 		var typeService = new Mock<IMediaItemTypeService>();
@@ -502,6 +546,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		archivePicker.FileName.Value = "cover.jpg";
 		await archivePicker.RecreateThumbnailAsync();
 		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+		archivePicker.HasError.Value.ShouldBeTrue();
 	}
 
 	private sealed class InlineSynchronizationContext : SynchronizationContext {

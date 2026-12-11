@@ -56,8 +56,9 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 		try {
 			return await File.ReadAllBytesAsync(file.Path);
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to read picked image at {Path}", file.Path);
-			return null;
+			// null を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
+			this._logger.LogWarning(ex, "Failed to read picked image at {Path}", file.Path);
+			throw;
 		}
 	}
 
@@ -78,8 +79,9 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 			var folder = await picker.PickSingleFolderAsync();
 			return folder?.Path;
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to pick folder");
-			return null;
+			// null を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
+			this._logger.LogWarning(ex, "Failed to pick folder");
+			throw;
 		}
 	}
 }

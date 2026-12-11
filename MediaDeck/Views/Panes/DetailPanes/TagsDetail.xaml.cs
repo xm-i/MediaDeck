@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Tags;
+using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Tags;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -66,7 +67,7 @@ public sealed partial class TagsDetail {
 		var defaultCategory = dialog.ViewModel.TagCategories.FirstOrDefault();
 		dialog.ViewModel.SelectedCategory.Value = context.SelectedCategory ?? defaultCategory;
 
-		var result = await dialog.ShowAsync();
+		var result = await ContentDialogGuard.ShowAsync(dialog);
 		// ダイアログは作成完了を待ってから閉じるため、ここでは作成済みのタグを参照できる
 		if (result == ContentDialogResult.Primary && dialog.CreatedTag is { } createdTag && this.ViewModel is { } viewModel) {
 			// タグ作成済み。ViewModel に紐付けのみ依頼

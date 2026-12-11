@@ -94,6 +94,14 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 		}
 
 		await this.MigrateCoreAsync(databaseFilePath, cancellationToken).ConfigureAwait(false);
+
+		// 書き込み中の読み取りがブロックされないよう WAL にする（DB ファイルに保存されるため以降の接続にも適用される）
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var journalMode = DatabaseMaintenance.EnableWriteAheadLog(db);
+		if (!string.Equals(journalMode, "wal", StringComparison.OrdinalIgnoreCase)) {
+			// ネットワークドライブなど WAL を使えない場所では従来のジャーナルのまま動作する
+			this._logger.LogWarning("データベースのジャーナルモードを WAL にできませんでした (JournalMode={JournalMode})。", journalMode);
+		}
 	}
 
 	/// <inheritdoc />

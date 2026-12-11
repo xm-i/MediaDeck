@@ -24,6 +24,13 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IAppPathProvider _pathProvider;
 	private readonly IStringProvider? _stringProvider;
+
+	/// <summary>
+	/// 保存処理の排他用ロック。UI スレッドとバックグラウンド処理から同時に保存されても、
+	/// 直列に「スナップショット作成 → 書き込み」を行い、古い内容で上書きされたり置き換えが衝突したりしないようにする。
+	/// </summary>
+	private readonly Lock _saveLock = new();
+
 	public IServiceProvider ScopedService {
 		get;
 	}
@@ -104,12 +111,14 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	/// </summary>
 	public void Save() {
 		try {
-			Directory.CreateDirectory(Path.GetDirectoryName(this.ConfigFilePath)!);
+			lock (this._saveLock) {
+				Directory.CreateDirectory(Path.GetDirectoryName(this.ConfigFilePath)!);
 
-			var jsonDto = ConfigModelForJson.CreateJson(this.Config);
-			var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
-			// 書き込み途中で終了しても既存の設定ファイルが壊れないよう、一時ファイル経由で置き換える
-			SafeFileUtility.WriteAllTextAtomic(this.ConfigFilePath, json);
+				var jsonDto = ConfigModelForJson.CreateJson(this.Config);
+				var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
+				// 書き込み途中で終了しても既存の設定ファイルが壊れないよう、一時ファイル経由で置き換える
+				SafeFileUtility.WriteAllTextAtomic(this.ConfigFilePath, json);
+			}
 			this._logger.LogInformation("アプリケーション設定を保存しました: {FilePath}", this.ConfigFilePath);
 		} catch (Exception e) {
 			this._logger.LogError(e, "アプリケーション設定ファイルの保存に失敗しました: {FilePath}", this.ConfigFilePath);

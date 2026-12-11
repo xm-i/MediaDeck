@@ -60,6 +60,7 @@ public sealed partial class NewTagDialog {
 	/// <param name="args">イベント引数。</param>
 	private async void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) {
 		var deferral = args.GetDeferral();
+		this.ErrorInfoBar.IsOpen = false;
 		try {
 			this.CreatedTag = await this.ViewModel.CreateTagAsync();
 			if (this.CreatedTag == null) {
@@ -68,6 +69,7 @@ public sealed partial class NewTagDialog {
 		} catch (Exception ex) {
 			// async void のため例外を外へ漏らさず、ダイアログを開いたままにして再試行またはキャンセルできるようにする
 			this._logger.LogError(ex, "新規タグの作成に失敗しました。");
+			this.ErrorInfoBar.IsOpen = true;
 			args.Cancel = true;
 		} finally {
 			deferral.Complete();

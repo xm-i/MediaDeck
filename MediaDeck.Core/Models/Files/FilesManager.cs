@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Files;
 
@@ -16,6 +17,7 @@ public class FilesManager {
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStringProvider _stringProvider;
+	private readonly IFilePathService _filePathService;
 
 	/// <summary>
 	/// FilesManagerクラスの新しいインスタンスを初期化
@@ -24,20 +26,22 @@ public class FilesManager {
 	/// <param name="notificationDispatcher">通知ディスパッチャー</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="stringProvider">文字列リソース</param>
-	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider) {
+	/// <param name="filePathService">ファイルパスサービス（サムネイルファイルの削除に使用）</param>
+	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService) {
 		this._stringProvider = stringProvider;
+		this._filePathService = filePathService;
 		this._dbFactory = dbFactory;
 		this._notificationDispatcher = notificationDispatcher;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 	}
 
 	/// <summary>
-	/// 指定されたファイルをデータベースから削除し、完了通知を発行
+	/// 指定されたファイルをデータベースから削除し、そのサムネイルファイルも削除して、完了通知を発行
 	/// </summary>
 	/// <param name="fileModels">削除するファイルモデルのコレクション</param>
 	public async Task RemoveFilesAsync(IEnumerable<IMediaItemModel> fileModels) {
 		var ids = fileModels.Select(x => x.Id).ToArray();
-		var removedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var removedItems = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
 			var deleteQuery = db
@@ -46,7 +50,7 @@ public class FilesManager {
 			var targetFiles = await deleteQuery.ToListAsync(ct);
 
 			if (targetFiles.Count == 0) {
-				return 0;
+				return targetFiles;
 			}
 
 			await deleteQuery.ExecuteDeleteAsync(ct);
@@ -54,20 +58,32 @@ public class FilesManager {
 			var folderGroups = targetFiles.Where(x => x.MediaType == MediaType.FolderGroup).Select(fg => fg.FilePath).ToArray();
 			if (folderGroups.Length > 0) {
 				var targets = await db.MediaItems.Where(x => folderGroups.Any(fg => fg == x.DirectoryPath || x.DirectoryPath.StartsWith(fg + Path.DirectorySeparatorChar))).ToArrayAsync(ct);
+				// 配下アイテムごとに DB へ問い合わせると N+1 になるため、残っているフォルダグループを一度だけ読み込んで判定する。
+				// 判定対象もフォルダグループに限定する（以前は全アイテムのパスと比較していた）
+				var remainingFolderGroups = await db.MediaItems
+					.Where(x => x.MediaType == MediaType.FolderGroup)
+					.Select(x => x.FilePath)
+					.ToListAsync(ct);
 				foreach (var target in targets) {
-					target.IsUnderFolderGroup = await db.MediaItems.AnyAsync(fg => target.DirectoryPath == fg.FilePath || target.DirectoryPath.StartsWith(fg.FilePath + Path.DirectorySeparatorChar), ct);
+					target.IsUnderFolderGroup = remainingFolderGroups.Any(fg => FileChangePathUtility.IsSelfOrDescendant(target.DirectoryPath, fg));
 				}
-				db.UpdateRange(targets);
 			}
 
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
-			return targetFiles.Count;
+			return targetFiles;
 		});
 
-		if (removedCount == 0) {
+		if (removedItems.Count == 0) {
 			return;
 		}
+
+		// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
+		foreach (var item in removedItems) {
+			this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
+		}
+
+		var removedCount = removedItems.Count;
 
 		var message = removedCount == 1
 			? this._stringProvider.GetString("FilesManager_RemovedSingle")

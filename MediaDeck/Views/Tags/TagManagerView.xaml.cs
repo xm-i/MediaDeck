@@ -64,7 +64,7 @@ public sealed partial class TagManagerView {
 			dialog.XamlRoot = xamlRoot;
 			dialog.ViewModel.InitializeForCreate();
 
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary && dialog.ViewModel.ResultCategory != null) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary && dialog.ViewModel.ResultCategory != null) {
 				this.ViewModel?.SelectTagCategory(dialog.ViewModel.ResultCategory);
 			}
 		} finally {
@@ -84,7 +84,7 @@ public sealed partial class TagManagerView {
 			dialog.XamlRoot = xamlRoot;
 			dialog.ViewModel.InitializeForEdit(target.Model);
 
-			await dialog.ShowAsync();
+			await ContentDialogGuard.ShowAsync(dialog);
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -109,7 +109,7 @@ public sealed partial class TagManagerView {
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary) {
 				this.ViewModel.DeleteTagCategoryCommand.Execute(target);
 			}
 		} finally {
@@ -171,7 +171,7 @@ public sealed partial class TagManagerView {
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary) {
 				this.ViewModel.DeleteTagCommand.Execute(R3.Unit.Default);
 			}
 		} finally {

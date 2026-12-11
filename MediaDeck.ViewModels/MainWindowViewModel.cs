@@ -166,9 +166,16 @@ public class MainWindowViewModel : ViewModelBase {
 			this.SelectedTab.Value = this.Tabs.LastOrDefault();
 		}
 
-		// 最後のタブを閉じたらウィンドウを閉じる。他にウィンドウがあればこのウィンドウを閉じる
-		if (((ICollection<TabViewModel>)this.Tabs).Count == 0 && this._rootState.Windows.Count > 1) {
+		if (((ICollection<TabViewModel>)this.Tabs).Count > 0) {
+			return;
+		}
+
+		// 最後のタブを閉じた場合、他にウィンドウがあればこのウィンドウを閉じる。
+		// 唯一のウィンドウの場合は、何も操作できない空のウィンドウにならないよう新しいタブを開く
+		if (this._rootState.Windows.Count > 1) {
 			this._rootState.Windows.Remove(this._windowState);
+		} else {
+			this.AddTab();
 		}
 	}
 

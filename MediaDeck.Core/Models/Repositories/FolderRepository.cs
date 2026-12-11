@@ -137,6 +137,8 @@ public class FolderRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
+			// 再構築のたびに利用者が開いたフォルダが閉じないよう、現在の展開状態を引き継ぐ
+			CopyExpandedState(this.RootFolder.Value, newRoot);
 			this.Restore(newRoot);
 			this._currentDirectoryStatusList = loadResult.StatusList;
 			this.RootFolder.Value = newRoot;
@@ -152,6 +154,7 @@ public class FolderRepository : RepositoryBase {
 	/// <returns>構築されたルートフォルダオブジェクト。</returns>
 	private static FolderObject BuildFolderTree(List<ValueCountPair<string>> list, CancellationToken cancellationToken) {
 		var all = list.Select(x => (x.Value, x.Count, Split: x.Value.Split(Path.DirectorySeparatorChar))).ToArray();
+		var existingPaths = new HashSet<string>(list.Select(x => x.Value), StringComparer.Ordinal);
 		var maxPathDepth = all.Length == 0 ? 0 : all.Max(x => x.Split.Length);
 
 		// ルート追加
@@ -170,7 +173,7 @@ public class FolderRepository : RepositoryBase {
 					joined: string.Join(Path.DirectorySeparatorChar, x.Split[0..depth]), // 対象の深さまでのパス
 					joinedPlus: string.Join(Path.DirectorySeparatorChar, x.Split[0..(depth + 1)]) // 対象の深さ+1までのパス
 				))
-				.Where(x => !all.Any(y => y.Value == x.joined)) // 対象のパスがすでに含まれていたら除外
+				.Where(x => !existingPaths.Contains(x.joined)) // 対象のパスがすでに含まれていたら除外
 				.GroupBy(x => x.joined) // 対象の深さまでのパスでグループ化
 				.Where(x => x.DistinctBy(x => x.joinedPlus).Count() >= 2) // 対象の深さから、2つ以上のフォルダに分岐している
 				.Select(x => new ValueCountPair<string>(x.Key, 0)));
@@ -202,6 +205,39 @@ public class FolderRepository : RepositoryBase {
 		}
 		IEnumerable<FolderObject> func(FolderObject fo) => fo.ChildFolders.SelectMany(x => func(x)).Concat([fo]).OrderBy(x => x.FolderPath);
 		return func(root);
+	}
+
+	/// <summary>
+	/// 旧ツリーで展開されていたフォルダと同じパスのフォルダを、新ツリーでも展開状態にします。
+	/// </summary>
+	/// <param name="oldRoot">旧ツリーのルート（未ロードの場合は <c>null</c>）。</param>
+	/// <param name="newRoot">新ツリーのルート。</param>
+	private static void CopyExpandedState(FolderObject? oldRoot, FolderObject newRoot) {
+		if (oldRoot == null) {
+			return;
+		}
+		var expandedPaths = new HashSet<string>(StringComparer.Ordinal);
+		var stack = new Stack<FolderObject>([oldRoot]);
+		while (stack.TryPop(out var folder)) {
+			if (folder.IsExpanded) {
+				expandedPaths.Add(folder.FolderPath);
+			}
+			foreach (var child in folder.ChildFolders) {
+				stack.Push(child);
+			}
+		}
+		if (expandedPaths.Count == 0) {
+			return;
+		}
+		stack.Push(newRoot);
+		while (stack.TryPop(out var folder)) {
+			if (expandedPaths.Contains(folder.FolderPath)) {
+				folder.IsExpanded = true;
+			}
+			foreach (var child in folder.ChildFolders) {
+				stack.Push(child);
+			}
+		}
 	}
 
 	/// <summary>

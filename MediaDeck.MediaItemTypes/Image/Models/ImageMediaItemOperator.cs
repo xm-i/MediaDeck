@@ -52,11 +52,8 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
 	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
-			if (isExists) {
-				return null;
-			}
+		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
+			return null;
 		}
 
 		// ファイル全体をメモリへ複製せず、シーク可能な FileStream をサムネイル生成とメタデータ取得で共有する
@@ -105,34 +102,13 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			Metadata = metadata.Metadata
 		};
 
-		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mf.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
+		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
 			if (metadata.Gps is { } gps) {
 				if (await db.Positions.FindAsync([gps.Latitude, gps.Longitude], ct) is null) {
 					await db.Positions.AddAsync(new Position { Latitude = gps.Latitude, Longitude = gps.Longitude }, ct);
 				}
 			}
-
-			await db.MediaItems.AddAsync(mf, ct);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-
-			return mf;
 		});
-
-		if (registeredItem != null) {
-			this._updateFileHashBackgroundService.EnqueueHashUpdate(registeredItem.MediaItemId);
-		}
-
-		return registeredItem;
 	}
 
 	/// <summary>

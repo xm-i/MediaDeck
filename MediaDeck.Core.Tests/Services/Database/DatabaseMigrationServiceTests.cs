@@ -73,6 +73,11 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		await connection.OpenAsync();
 		(await GetIndexSqlAsync(connection, "IX_MediaItems_DirectoryPath")).ShouldNotBeNullOrWhiteSpace();
 		(await GetIndexSqlAsync(connection, "IX_MediaItems_PreHash_IsExists")).ShouldNotBeNullOrWhiteSpace();
+
+		// 書き込み中の読み取りがブロックされないよう、ジャーナルモードが WAL になっていること
+		await using var journalModeCommand = connection.CreateCommand();
+		journalModeCommand.CommandText = "PRAGMA journal_mode;";
+		((string?)await journalModeCommand.ExecuteScalarAsync()).ShouldBe("wal");
 	}
 
 	/// <summary>

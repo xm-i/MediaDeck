@@ -30,6 +30,8 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 	/// <param name="largeThumbnail">大きいサムネイルのバイナリデータ（未生成または不要時は null）。</param>
 	/// <param name="largeSize">大きいサムネイルサイズ（未生成または不要時は null）。</param>
 	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null) {
+		var oldThumbPath = fileModel.ThumbnailFilePath;
+		var oldLargeThumbPath = fileModel.LargeThumbnailFilePath;
 		string thumbRelativePath;
 		if (fileModel.ThumbnailFilePath != null) {
 			var smallRoot = this._filePathService.GetThumbnailAbsoluteFilePath(string.Empty, fileModel.ThumbnailSize);
@@ -71,6 +73,26 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
 		});
+
+		// サイズの変更や大きいサムネイルの無効化で参照されなくなった古いファイルを削除する
+		this.DeleteIfReplaced(oldThumbPath, thumbPath);
+		this.DeleteIfReplaced(oldLargeThumbPath, largeThumbPath);
+	}
+
+	/// <summary>
+	/// 古いサムネイルファイルが新しいファイルと異なる場合に削除します。削除できない場合は警告ログを出力して続行します。
+	/// </summary>
+	/// <param name="oldPath">更新前のサムネイルファイルパス。</param>
+	/// <param name="newPath">更新後のサムネイルファイルパス（なくなった場合は null）。</param>
+	private void DeleteIfReplaced(string? oldPath, string? newPath) {
+		if (oldPath == null || (newPath != null && string.Equals(Path.GetFullPath(oldPath), Path.GetFullPath(newPath), StringComparison.OrdinalIgnoreCase))) {
+			return;
+		}
+		try {
+			File.Delete(oldPath);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			logger.LogWarning(ex, "Failed to delete old thumbnail file {ThumbnailPath}", oldPath);
+		}
 	}
 
 	/// <summary>
