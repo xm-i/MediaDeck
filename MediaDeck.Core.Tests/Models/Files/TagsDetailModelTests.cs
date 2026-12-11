@@ -180,4 +180,64 @@ public sealed class TagsDetailModelTests : IDisposable {
 		mock.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(usageCount));
 		return mock;
 	}
+
+	/// <summary>
+	/// タグ追加の完了を待つ間に選択が変わった場合、完了後のタグ一覧が古い選択ではなく現在の選択のものになることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddTagAsync_WhenSelectionChangesDuringAdd_ShowsCurrentSelection() {
+		var oldTag = new Mock<ITagModel>();
+		oldTag.SetupGet(x => x.TagId).Returns(1);
+		var newTag = new Mock<ITagModel>();
+		newTag.SetupGet(x => x.TagId).Returns(2);
+		var oldFile = new Mock<IMediaItemModel>();
+		oldFile.SetupGet(x => x.Tags).Returns([oldTag.Object]);
+		var newFile1 = new Mock<IMediaItemModel>();
+		newFile1.SetupGet(x => x.Tags).Returns([newTag.Object]);
+		var newFile2 = new Mock<IMediaItemModel>();
+		newFile2.SetupGet(x => x.Tags).Returns([newTag.Object]);
+
+		var addCompletion = new TaskCompletionSource();
+		this._tagsManagerMock
+			.Setup(x => x.AddTagAsync(It.IsAny<IMediaItemModel[]>(), It.IsAny<ITagModel>()))
+			.Returns(addCompletion.Task);
+
+		this._sut.Refresh([oldFile.Object]);
+		var addTask = this._sut.AddTagAsync([oldFile.Object], oldTag.Object);
+		this._sut.Refresh([newFile1.Object, newFile2.Object]);
+		addCompletion.SetResult();
+		await addTask;
+
+		this._sut.TargetFileCount.ShouldBe(2);
+		this._sut.Tags.ShouldHaveSingleItem().Value.TagId.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// タグ削除の完了を待つ間に選択が変わった場合も、完了後のタグ一覧が現在の選択のものになることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemoveTagAsync_WhenSelectionChangesDuringRemove_ShowsCurrentSelection() {
+		var oldTag = new Mock<ITagModel>();
+		oldTag.SetupGet(x => x.TagId).Returns(1);
+		var newTag = new Mock<ITagModel>();
+		newTag.SetupGet(x => x.TagId).Returns(2);
+		var oldFile = new Mock<IMediaItemModel>();
+		oldFile.SetupGet(x => x.Tags).Returns([oldTag.Object]);
+		var newFile = new Mock<IMediaItemModel>();
+		newFile.SetupGet(x => x.Tags).Returns([newTag.Object]);
+
+		var removeCompletion = new TaskCompletionSource();
+		this._tagsManagerMock
+			.Setup(x => x.RemoveTagAsync(It.IsAny<IMediaItemModel[]>(), It.IsAny<int>()))
+			.Returns(removeCompletion.Task);
+
+		this._sut.Refresh([oldFile.Object]);
+		var removeTask = this._sut.RemoveTagAsync([oldFile.Object], 1);
+		this._sut.Refresh([newFile.Object]);
+		removeCompletion.SetResult();
+		await removeTask;
+
+		this._sut.TargetFileCount.ShouldBe(1);
+		this._sut.Tags.ShouldHaveSingleItem().Value.TagId.ShouldBe(2);
+	}
 }

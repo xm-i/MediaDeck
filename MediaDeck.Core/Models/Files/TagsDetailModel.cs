@@ -138,23 +138,25 @@ public class TagsDetailModel : ModelBase {
 	}
 
 	/// <summary>
-	/// ファイル群にタグを追加します。
+	/// ファイル群にタグを追加し、現在の選択のタグ一覧を再計算します。
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	/// <param name="tag">追加するタグ</param>
 	public async Task AddTagAsync(IMediaItemModel[] files, ITagModel tag) {
 		await this._tagsManager.AddTagAsync(files, tag);
-		this.Refresh(files);
+		// 待機中に選択が変わっていても、表示は操作対象ではなく現在の選択に合わせる
+		this.Refresh(this._currentFiles);
 	}
 
 	/// <summary>
-	/// ファイル群からタグを削除します。
+	/// ファイル群からタグを削除し、現在の選択のタグ一覧を再計算します。
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	/// <param name="tagId">削除するタグID</param>
 	public async Task RemoveTagAsync(IMediaItemModel[] files, int tagId) {
 		await this._tagsManager.RemoveTagAsync(files, tagId);
-		this.Refresh(files);
+		// 待機中に選択が変わっていても、表示は操作対象ではなく現在の選択に合わせる
+		this.Refresh(this._currentFiles);
 	}
 
 	/// <summary>
