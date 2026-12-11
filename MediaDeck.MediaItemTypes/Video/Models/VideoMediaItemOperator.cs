@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using FFMpegCore;
@@ -14,6 +13,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.Video.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.MediaItemTypes.Video.Models;
@@ -22,7 +22,7 @@ namespace MediaDeck.MediaItemTypes.Video.Models;
 /// 動画メディアアイテムの操作クラス
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
-public partial class VideoMediaItemOperator : BaseMediaItemOperator {
+public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <summary>
 	/// ffprobe による動画解析のタイムアウト時間。
 	/// 壊れたファイルやネットワーク上のファイルで ffprobe が応答しなくなっても、登録処理全体が止まらないようにします。
@@ -37,11 +37,6 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	private readonly ConfigModel _config;
 	private readonly IFilePathService _filePathService;
 	private readonly ILogger<VideoMediaItemOperator> _logger;
-
-	private static readonly string[] locationTagNames = [
-		"TAG:location",
-		"TAG:com.apple.quicktime.location.ISO6709"
-	];
 
 	/// <summary>
 	/// コンストラクタ
@@ -285,7 +280,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 
 		// 技術的な情報を追加（タグに存在しない場合のみ）
 		AddEntryIfNotNull(entries, "Format", mediaAnalysis.Format.FormatName);
-		AddEntryIfNotNull(entries, "Duration", mediaAnalysis.Duration.ToString(@"hh\:mm\:ss\.fff"));
+		AddEntryIfNotNull(entries, "Duration", VideoMetadataFormatter.FormatDuration(mediaAnalysis.Duration));
 		AddEntryIfNotNull(entries, "BitRate", $"{mediaAnalysis.Format.BitRate / 1000} kbps");
 
 		if (mediaAnalysis.PrimaryVideoStream is { } video) {
@@ -366,7 +361,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="time">時間指定</param>
 	/// <returns>作成されたサムネイルファイル名</returns>
 	public byte[] CreateThumbnail(string filePath, int originalWidth, int originalHeight, int width, int height, TimeSpan time) {
-		if (originalWidth / width > originalHeight / height) {
+		if (VideoMetadataFormatter.IsWidthConstrained(originalWidth, originalHeight, width, height)) {
 			height = -1;
 		} else {
 			width = -1;
@@ -374,11 +369,15 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 
 		var uuid = Guid.NewGuid();
 		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
-		FFMpeg.Snapshot(filePath, temporaryThumbPath, new Size(width, height), time).ProcessSynchronously();
-
-		var binary = File.ReadAllBytes(temporaryThumbPath);
-		File.Delete(temporaryThumbPath);
-		return binary;
+		try {
+			FFMpeg.Snapshot(filePath, temporaryThumbPath, new Size(width, height), time).ProcessSynchronously();
+			return File.ReadAllBytes(temporaryThumbPath);
+		} finally {
+			// 抽出や読み込みに失敗しても一時ファイルを残さない
+			if (File.Exists(temporaryThumbPath)) {
+				File.Delete(temporaryThumbPath);
+			}
+		}
 	}
 
 	/// <summary>
@@ -410,7 +409,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="cancellationToken">キャンセレーショントークン</param>
 	/// <returns>作成されたサムネイルバイナリ</returns>
 	public async Task<byte[]> CreateThumbnailAsync(string filePath, int originalWidth, int originalHeight, int width, int height, TimeSpan time, CancellationToken cancellationToken = default) {
-		if (originalWidth / width > originalHeight / height) {
+		if (VideoMetadataFormatter.IsWidthConstrained(originalWidth, originalHeight, width, height)) {
 			height = -1;
 		} else {
 			width = -1;
@@ -511,28 +510,6 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="mediaAnalysis">解析結果</param>
 	/// <returns>位置情報</returns>
 	private static (double Latitude, double Longitude, double? Altitude)? GetLocation(IMediaAnalysis mediaAnalysis) {
-		var locationTag = mediaAnalysis.PrimaryVideoStream?.Tags?.FirstOrDefault(x => locationTagNames.Contains(x.Key)).Value
-			?? mediaAnalysis.Format.Tags?.FirstOrDefault(x => locationTagNames.Contains(x.Key)).Value;
-
-		if (locationTag is null) {
-			return null;
-		}
-
-		var match = LocationRegex().Match(locationTag);
-		if (!match.Success) {
-			return null;
-		}
-		var lat = match.Result("${lat}");
-		var lon = match.Result("${lon}");
-		var alt = match.Result("${alt}");
-
-		if (alt != "") {
-			return new(double.Parse(lat), double.Parse(lon), double.Parse(alt));
-		} else {
-			return new(double.Parse(lat), double.Parse(lon), null);
-		}
+		return VideoMetadataFormatter.FindLocation(mediaAnalysis.PrimaryVideoStream?.Tags, mediaAnalysis.Format.Tags);
 	}
-
-	[GeneratedRegex(@"^(?<lat>[\+-]\d+\.\d+?)(?<lon>[\+-]\d+\.\d+?)(?<alt>[\+-]\d+\.\d+?)?/$")]
-	private static partial Regex LocationRegex();
 }
