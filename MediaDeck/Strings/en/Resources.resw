@@ -2366,4 +2366,10 @@
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>
   </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>Duplicate detection failed</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>An error occurred during detection. See the log for details.</value>
+  </data>
 </root>

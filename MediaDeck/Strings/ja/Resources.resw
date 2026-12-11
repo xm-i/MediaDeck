@@ -2366,4 +2366,10 @@
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
   </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>重複ファイルを検出できませんでした</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>検出中にエラーが発生しました。詳しくはログを確認してください。</value>
+  </data>
 </root>

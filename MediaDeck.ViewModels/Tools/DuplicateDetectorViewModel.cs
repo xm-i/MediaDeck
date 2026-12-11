@@ -59,6 +59,13 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 直近の検出が失敗したかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasError {
+		get;
+	}
+
+	/// <summary>
 	/// 重複グループ数
 	/// </summary>
 	public BindableReactiveProperty<int> DuplicateGroupCount {
@@ -111,6 +118,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 
 		this.IsDetecting = this._detector.IsDetecting.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsCompleted = this._detector.IsCompleted.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.HasError = this._detector.HasError.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DuplicateGroupCount = this._detector.DuplicateGroupCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DuplicateFileCount = this._detector.DuplicateFileCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 
