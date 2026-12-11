@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Files;
 
@@ -57,10 +58,15 @@ public class FilesManager {
 			var folderGroups = targetFiles.Where(x => x.MediaType == MediaType.FolderGroup).Select(fg => fg.FilePath).ToArray();
 			if (folderGroups.Length > 0) {
 				var targets = await db.MediaItems.Where(x => folderGroups.Any(fg => fg == x.DirectoryPath || x.DirectoryPath.StartsWith(fg + Path.DirectorySeparatorChar))).ToArrayAsync(ct);
+				// 配下アイテムごとに DB へ問い合わせると N+1 になるため、残っているフォルダグループを一度だけ読み込んで判定する。
+				// 判定対象もフォルダグループに限定する（以前は全アイテムのパスと比較していた）
+				var remainingFolderGroups = await db.MediaItems
+					.Where(x => x.MediaType == MediaType.FolderGroup)
+					.Select(x => x.FilePath)
+					.ToListAsync(ct);
 				foreach (var target in targets) {
-					target.IsUnderFolderGroup = await db.MediaItems.AnyAsync(fg => target.DirectoryPath == fg.FilePath || target.DirectoryPath.StartsWith(fg.FilePath + Path.DirectorySeparatorChar), ct);
+					target.IsUnderFolderGroup = remainingFolderGroups.Any(fg => FileChangePathUtility.IsSelfOrDescendant(target.DirectoryPath, fg));
 				}
-				db.UpdateRange(targets);
 			}
 
 			await db.SaveChangesAsync(ct);
