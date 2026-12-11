@@ -8,6 +8,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Dialogs;
 
+using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -81,7 +82,7 @@ public sealed partial class SearchConditionManagerView {
 			var dialog = Ioc.Default.GetRequiredService<PropertyComparisonDialog>();
 			dialog.XamlRoot = this.XamlRoot;
 			dialog.Initialize(descriptor);
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result != ContentDialogResult.Primary) {
 				this.ViewModel?.RemoveCondition(stub);
 				return;
