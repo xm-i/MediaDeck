@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Collections;
@@ -27,6 +28,16 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	private readonly ISynchronizedView<IMediaItemModel, IMediaItemViewModel> _filesView;
 	private readonly ObservableList<MediaItemGroupViewModel> _groupedFiles = [];
 	private readonly Dictionary<string, MediaItemGroupViewModel> _groupMap = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, GroupSortKey> _groupSortKeys = new(StringComparer.Ordinal);
+
+	/// <summary>各アイテムが現在属しているグループ</summary>
+	private readonly Dictionary<IMediaItemViewModel, MediaItemGroupViewModel> _itemGroups = new(ReferenceEqualityComparer.Instance);
+
+	/// <summary>グループ分けに使う値の変更を検知するための、各アイテムの変更通知の購読</summary>
+	private readonly Dictionary<IMediaItemViewModel, IDisposable> _itemChangeSubscriptions = new(ReferenceEqualityComparer.Instance);
+
+	/// <summary>グループの再判定が必要になったアイテムの通知（UI スレッドでまとめて処理する）</summary>
+	private readonly Subject<IMediaItemViewModel> _regroupRequests = new();
 	private LoadedGroupState _currentGroupState;
 
 	public MediaContentLibraryViewModel(
@@ -135,6 +146,12 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 		this.Files.CollectionChanged += this.OnFilesCollectionChanged;
 		this._filesView.ViewChanged += this.OnFilesViewChanged;
+
+		this._regroupRequests.AddTo(this.CompositeDisposable);
+		this._regroupRequests
+			.ObserveOnCurrentSynchronizationContext()
+			.Subscribe(this.RegroupItem)
+			.AddTo(this.CompositeDisposable);
 
 		mediaContentLibrary.LoadedGroupState
 			.Subscribe(state => {
@@ -401,7 +418,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		}
 		var groupsToDispose = this._groupedFiles.ToArray();
 		this._groupMap.Clear();
+		this._groupSortKeys.Clear();
 		this._groupedFiles.Clear();
+		this._itemGroups.Clear();
+		foreach (var subscription in this._itemChangeSubscriptions.Values) {
+			subscription.Dispose();
+		}
+		this._itemChangeSubscriptions.Clear();
 		foreach (var group in groupsToDispose) {
 			group.Dispose();
 		}
@@ -442,6 +465,9 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 				return;
 			}
 			currentGroup.AddItems(currentChunk);
+			foreach (var chunkItem in currentChunk) {
+				this.TrackItem(chunkItem, currentGroup);
+			}
 			currentChunk.Clear();
 		}
 
@@ -462,6 +488,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			if (!this._groupMap.TryGetValue(descriptor.Id, out var targetGroup)) {
 				var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName);
 				this._groupMap.Add(descriptor.Id, createdGroup);
+				this._groupSortKeys[descriptor.Id] = GroupKeyHelper.GetGroupSortKey(item.FileModel, groupKey, referenceDate);
 				newGroups.Add(createdGroup);
 				targetGroup = createdGroup;
 			}
@@ -476,12 +503,14 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			return;
 		}
 
-		if (newGroups.Count <= BatchGroupResetThreshold) {
-			foreach (var group in newGroups) {
-				this._groupedFiles.Add(group);
-			}
-		} else {
+		// 通常は DB がグループ順に返すため末尾に追加するだけでよいが、
+		// 並び順の途中に入るグループ（追加読み込みで後から現れたものなど）は、到着順ではなくグループの順序の位置に入れる
+		if (newGroups.Count > BatchGroupResetThreshold && this.CanAppendInOrder(newGroups)) {
 			this._groupedFiles.AddRange(newGroups);
+		} else {
+			foreach (var group in newGroups) {
+				this.InsertGroupInOrder(group);
+			}
 		}
 
 		if (this.ActiveGroup.Value is null && this._groupedFiles.Count > 0) {
@@ -501,8 +530,11 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		var referenceDate = this._currentGroupState.ReferenceDate;
 
 		foreach (var item in items) {
-			MediaItemGroupViewModel? targetGroup = null;
-			if (groupKey != GroupKey.None) {
+			// 属しているグループは記録から引く（グループ分けに使う値が変わっていても正しいグループから外せる）
+			this._itemGroups.TryGetValue(item, out var targetGroup);
+			this.UntrackItem(item);
+
+			if (targetGroup is null && groupKey != GroupKey.None) {
 				var descriptor = GroupKeyHelper.GetGroupDescriptor(
 					item.FileModel,
 					groupKey,
@@ -512,33 +544,129 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			}
 
 			if (targetGroup is not null && targetGroup.RemoveItem(item)) {
-				if (targetGroup.Items.Count == 0) {
-					this._groupMap.Remove(targetGroup.GroupId);
-					this._groupedFiles.Remove(targetGroup);
-					if (ReferenceEquals(this.ActiveGroup.Value, targetGroup)) {
-						this.ActiveGroup.Value = this._groupedFiles.Count > 0 ? this._groupedFiles[0] : null;
-					}
-					targetGroup.Dispose();
-				}
+				this.RemoveGroupIfEmpty(targetGroup);
 				continue;
 			}
 
-			// グループキー不一致時などのフォールバック探索
+			// フォールバック探索
 			for (var i = this._groupedFiles.Count - 1; i >= 0; i--) {
 				var group = this._groupedFiles[i];
 				if (group.RemoveItem(item)) {
-					if (group.Items.Count == 0) {
-						this._groupMap.Remove(group.GroupId);
-						this._groupedFiles.RemoveAt(i);
-						if (ReferenceEquals(this.ActiveGroup.Value, group)) {
-							this.ActiveGroup.Value = this._groupedFiles.Count > 0 ? this._groupedFiles[0] : null;
-						}
-						group.Dispose();
-					}
+					this.RemoveGroupIfEmpty(group);
 					break;
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// アイテムが属するグループを記録し、グループ分けに使う値の変更を監視します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	/// <param name="group">属するグループ。</param>
+	private void TrackItem(IMediaItemViewModel item, MediaItemGroupViewModel group) {
+		this._itemGroups[item] = group;
+		if (!this._itemChangeSubscriptions.ContainsKey(item) && item.FileModel?.Changed is { } changed) {
+			this._itemChangeSubscriptions.Add(item, changed.Subscribe(_ => this._regroupRequests.OnNext(item)));
+		}
+	}
+
+	/// <summary>
+	/// アイテムの所属グループの記録と、変更の監視を解除します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	private void UntrackItem(IMediaItemViewModel item) {
+		this._itemGroups.Remove(item);
+		if (this._itemChangeSubscriptions.Remove(item, out var subscription)) {
+			subscription.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// 評価の変更などでグループ分けに使う値が変わったアイテムを、新しいグループへ移します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	private void RegroupItem(IMediaItemViewModel item) {
+		var groupKey = this._currentGroupState.GroupKey;
+		if (groupKey == GroupKey.None || !this._itemGroups.TryGetValue(item, out var currentGroup)) {
+			return;
+		}
+
+		var referenceDate = this._currentGroupState.ReferenceDate;
+		var descriptor = GroupKeyHelper.GetGroupDescriptor(item.FileModel, groupKey, referenceDate, this._stringProvider);
+		if (string.Equals(currentGroup.GroupId, descriptor.Id, StringComparison.Ordinal)) {
+			return;
+		}
+
+		if (!this._groupMap.TryGetValue(descriptor.Id, out var targetGroup)) {
+			var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName);
+			this._groupMap.Add(descriptor.Id, createdGroup);
+			this._groupSortKeys[descriptor.Id] = GroupKeyHelper.GetGroupSortKey(item.FileModel, groupKey, referenceDate);
+			this.InsertGroupInOrder(createdGroup);
+			targetGroup = createdGroup;
+		}
+
+		currentGroup.RemoveItem(item);
+		targetGroup.AddItems([item]);
+		this._itemGroups[item] = targetGroup;
+		this.RemoveGroupIfEmpty(currentGroup);
+	}
+
+	/// <summary>
+	/// グループが空になっていれば、一覧から取り除いて破棄します。
+	/// </summary>
+	/// <param name="group">対象のグループ。</param>
+	private void RemoveGroupIfEmpty(MediaItemGroupViewModel group) {
+		if (group.Items.Count > 0) {
+			return;
+		}
+		this._groupMap.Remove(group.GroupId);
+		this._groupSortKeys.Remove(group.GroupId);
+		this._groupedFiles.Remove(group);
+		if (ReferenceEquals(this.ActiveGroup.Value, group)) {
+			this.ActiveGroup.Value = this._groupedFiles.Count > 0 ? this._groupedFiles[0] : null;
+		}
+		group.Dispose();
+	}
+
+	/// <summary>
+	/// グループの並び順（昇順・降順）に従って 2 つのグループを比較します。
+	/// </summary>
+	private int CompareGroups(MediaItemGroupViewModel x, MediaItemGroupViewModel y) {
+		var result = this._groupSortKeys.GetValueOrDefault(x.GroupId).CompareTo(this._groupSortKeys.GetValueOrDefault(y.GroupId));
+		return this._currentGroupState.Direction == ListSortDirection.Descending ? -result : result;
+	}
+
+	/// <summary>
+	/// グループを、並び順に従った位置に挿入します（同じ順位のグループの後ろに入れる）。
+	/// </summary>
+	/// <param name="group">挿入するグループ。</param>
+	private void InsertGroupInOrder(MediaItemGroupViewModel group) {
+		var index = this._groupedFiles.Count;
+		while (index > 0 && this.CompareGroups(group, this._groupedFiles[index - 1]) < 0) {
+			index--;
+		}
+		if (index == this._groupedFiles.Count) {
+			this._groupedFiles.Add(group);
+		} else {
+			this._groupedFiles.Insert(index, group);
+		}
+	}
+
+	/// <summary>
+	/// 新しいグループ群が、並び順を崩さずに末尾へまとめて追加できるかを判定します。
+	/// </summary>
+	/// <param name="newGroups">追加するグループ群。</param>
+	/// <returns>末尾へまとめて追加できる場合は <c>true</c>。</returns>
+	private bool CanAppendInOrder(List<MediaItemGroupViewModel> newGroups) {
+		var previous = this._groupedFiles.Count > 0 ? this._groupedFiles[^1] : null;
+		foreach (var group in newGroups) {
+			if (previous is not null && this.CompareGroups(group, previous) < 0) {
+				return false;
+			}
+			previous = group;
+		}
+		return true;
 	}
 
 	/// <inheritdoc />

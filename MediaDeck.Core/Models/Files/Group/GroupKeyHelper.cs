@@ -129,6 +129,92 @@ public static class GroupKeyHelper {
 	}
 
 	/// <summary>
+	/// メディアアイテムが属するグループの並び順のキーを取得します。
+	/// DB でのグループ順（<see cref="ApplyGroupOrder"/>）と同じ規則で算出します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	/// <param name="groupKey">グルーピングキー。</param>
+	/// <param name="referenceDate">相対日付バケットの基準日。</param>
+	/// <returns>グループの並び順のキー。</returns>
+	public static GroupSortKey GetGroupSortKey(IMediaItemModel item, GroupKey groupKey, DateTime referenceDate) {
+		return groupKey switch {
+			GroupKey.CreationTime => new(GetDateRank(item.CreationTime, referenceDate), string.Empty),
+			GroupKey.ModifiedTime => new(GetDateRank(item.ModifiedTime, referenceDate), string.Empty),
+			GroupKey.RegisteredTime => new(GetDateRank(item.RegisteredTime, referenceDate), string.Empty),
+			GroupKey.Folder => new(0, item.DirectoryPath),
+			GroupKey.MediaType => new((int)item.MediaType, string.Empty),
+			GroupKey.Rate => new(item.Rate, string.Empty),
+			GroupKey.FileSize => new(GetFileSizeRank(item.FileSize), string.Empty),
+			GroupKey.Resolution => new(GetResolutionRank(item.Resolution), string.Empty),
+			GroupKey.Extension => new(0, MediaDeckDbContext.GetFileExtension(item.FilePath, item.MediaType)),
+			_ => new(0, string.Empty),
+		};
+	}
+
+	/// <summary>
+	/// 日時の日付バケットランクを取得します（<see cref="BuildDateRankExpression"/> と同じ規則）。
+	/// </summary>
+	private static int GetDateRank(DateTime dateTime, DateTime referenceDate) {
+		var (tomorrow, today, yesterday, thisWeekStart, lastWeekStart, thisMonthStart, lastMonthStart) = GetDateBoundaries(referenceDate);
+		if (dateTime >= tomorrow) {
+			return RankFuture;
+		}
+		if (dateTime >= today) {
+			return RankToday;
+		}
+		if (dateTime >= yesterday) {
+			return RankYesterday;
+		}
+		if (dateTime >= thisWeekStart) {
+			return RankThisWeek;
+		}
+		if (dateTime >= lastWeekStart) {
+			return RankLastWeek;
+		}
+		if (dateTime >= thisMonthStart) {
+			return RankThisMonth;
+		}
+		if (dateTime >= lastMonthStart) {
+			return RankLastMonth;
+		}
+		return (dateTime.Year * 100) + dateTime.Month;
+	}
+
+	/// <summary>
+	/// ファイルサイズのサイズ帯ランクを取得します（<see cref="BuildFileSizeRankExpression"/> と同じ規則）。
+	/// </summary>
+	private static int GetFileSizeRank(long fileSize) {
+		if (fileSize <= 0) {
+			return 0;
+		}
+		for (var i = 0; i < FileSizeBuckets.Length; i++) {
+			if (fileSize < FileSizeBuckets[i].Threshold) {
+				return i + 1;
+			}
+		}
+		return FileSizeBuckets.Length + 1;
+	}
+
+	/// <summary>
+	/// 解像度の解像度帯ランクを取得します（<see cref="ApplyGroupOrder"/> の解像度の式と同じ規則）。
+	/// </summary>
+	private static int GetResolutionRank(Composition.Objects.ComparableSize? resolution) {
+		var width = resolution is { } r1 ? (int)r1.Width : 0;
+		var height = resolution is { } r2 ? (int)r2.Height : 0;
+		if (width <= 0 || height <= 0) {
+			return 0;
+		}
+		var area = (long)width * height;
+		return area < ResolutionSdArea ? 1
+			: area < ResolutionHdArea ? 2
+			: area < ResolutionFullHdArea ? 3
+			: area < ResolutionWqhdArea ? 4
+			: area < Resolution4kArea ? 5
+			: area < Resolution8kArea ? 6
+			: 7;
+	}
+
+	/// <summary>
 	/// 指定されたグルーピングキーに対応する多言語表示名を取得します。
 	/// </summary>
 	/// <param name="key">グルーピングキー。</param>

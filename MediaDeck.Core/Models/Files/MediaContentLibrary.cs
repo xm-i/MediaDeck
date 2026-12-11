@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
@@ -114,7 +115,8 @@ public class MediaContentLibrary : ModelBase {
 			this.CanLoadMore.Value = false;
 			var groupKey = this._groupSelector?.CurrentGroupKey.Value ?? GroupKey.None;
 			var referenceDate = this._groupSelector?.RefreshReferenceDate() ?? DateTime.Today;
-			var nextGroupState = new LoadedGroupState(groupKey, referenceDate);
+			var direction = this._groupSelector?.Direction.Value ?? ListSortDirection.Ascending;
+			var nextGroupState = new LoadedGroupState(groupKey, referenceDate, direction);
 			await this.ClearFilesAsync(nextGroupState).ConfigureAwait(false);
 		}
 		var session = this._searchDisposables.Disposable as CompositeDisposable ?? new CompositeDisposable();
