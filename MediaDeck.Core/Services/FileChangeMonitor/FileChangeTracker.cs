@@ -15,6 +15,11 @@ public class FileChangeTracker : ServiceBase {
 	private const int MaxFileReadRetryCount = 5;
 	private const int MaxDbGenerationRetryCount = 3;
 
+	/// <summary>
+	/// 想定外の例外で差分計算に失敗した場合の再試行待機時間の上限です。
+	/// </summary>
+	private static readonly TimeSpan MaxFailureRetryDelay = TimeSpan.FromMinutes(1);
+
 	private readonly ILogger<FileChangeTracker> _logger;
 	private readonly FileChangeReconciler _reconciler;
 	private readonly Lock _lock = new();
@@ -32,6 +37,7 @@ public class FileChangeTracker : ServiceBase {
 	private long _dbMutationGeneration;
 	private bool _isReconciling;
 	private bool _isDisposed;
+	private int _consecutiveFailureCount;
 
 	/// <summary>
 	/// 未処理の変更リスト（差分確定済みのアイテムのみ保持）
@@ -502,7 +508,18 @@ public class FileChangeTracker : ServiceBase {
 			currentReconcileGeneration = batch.ReconcileGeneration;
 			enteredReconciling = true;
 
-			var committed = await this.ExecuteReconcileWithRetriesAsync(batch, token).ConfigureAwait(false);
+			bool committed;
+			try {
+				committed = await this.ExecuteReconcileWithRetriesAsync(batch, token).ConfigureAwait(false);
+			} catch (Exception ex) when (!IsDisposeCancellation(ex, token)) {
+				// 想定外の例外（DB エラー等）でも切り出したトリガーを失わないよう、未処理キューへ戻して間隔を空けて再試行する
+				var retryDelay = this.NextFailureRetryDelay();
+				this._logger.LogError(ex, "Unexpected error while reconciling file changes. Restoring {Count} dirty paths and retrying in {Delay}", batch.DirtyPaths.Count, retryDelay);
+				this.RestoreFailedBatch(batch.DirtyPaths, batch.RenameHistory, retryDelay);
+				return;
+			}
+
+			Interlocked.Exchange(ref this._consecutiveFailureCount, 0);
 			if (!committed) {
 				this.RestoreFailedBatch(batch.DirtyPaths, batch.RenameHistory);
 			}
@@ -522,6 +539,30 @@ public class FileChangeTracker : ServiceBase {
 				// Dispose との競合は無視
 			}
 		}
+	}
+
+	/// <summary>
+	/// 例外が破棄に伴うキャンセルによるものかどうかを判定します。
+	/// </summary>
+	/// <param name="ex">判定する例外</param>
+	/// <param name="disposeToken">破棄連動キャンセルトークン</param>
+	/// <returns>破棄に伴うキャンセルの場合は true</returns>
+	private static bool IsDisposeCancellation(Exception ex, CancellationToken disposeToken) {
+		return ex is ObjectDisposedException
+			|| (ex is OperationCanceledException && disposeToken.IsCancellationRequested);
+	}
+
+	/// <summary>
+	/// 想定外の例外が連続した回数に応じて、次の再試行までの待機時間を指数的に延ばして返します。
+	/// 失敗し続ける場合でもログや DB アクセスが短時間に集中しないようにするためのものです。
+	/// </summary>
+	/// <returns>次の再試行までの待機時間</returns>
+	private TimeSpan NextFailureRetryDelay() {
+		var failureCount = Interlocked.Increment(ref this._consecutiveFailureCount);
+		var baseDelay = this.StabilityDelay > TimeSpan.Zero ? this.StabilityDelay : TimeSpan.FromMilliseconds(200);
+		var multiplier = Math.Pow(2, Math.Min(failureCount - 1, 10));
+		var delay = TimeSpan.FromMilliseconds(baseDelay.TotalMilliseconds * multiplier);
+		return delay < MaxFailureRetryDelay ? delay : MaxFailureRetryDelay;
 	}
 
 	/// <summary>
@@ -704,7 +745,8 @@ public class FileChangeTracker : ServiceBase {
 	/// </summary>
 	/// <param name="dirtyPaths">戻すダーティパス集合</param>
 	/// <param name="renameHistory">戻すリネーム履歴</param>
-	private void RestoreFailedBatch(HashSet<string> dirtyPaths, List<RenameOperation> renameHistory) {
+	/// <param name="delay">再実行までの待機時間。省略時は安定待機時間（未設定なら 200ms）</param>
+	private void RestoreFailedBatch(HashSet<string> dirtyPaths, List<RenameOperation> renameHistory, TimeSpan? delay = null) {
 		TimeSpan retryDelay;
 		CancellationToken retryToken;
 		lock (this._lock) {
@@ -715,7 +757,7 @@ public class FileChangeTracker : ServiceBase {
 				this._dirtyPaths.Add(p);
 			}
 			this._renameHistory.InsertRange(0, renameHistory);
-			retryDelay = this.StabilityDelay > TimeSpan.Zero ? this.StabilityDelay : TimeSpan.FromMilliseconds(200);
+			retryDelay = delay ?? (this.StabilityDelay > TimeSpan.Zero ? this.StabilityDelay : TimeSpan.FromMilliseconds(200));
 			retryToken = this.ResetDebounceTokenLocked();
 		}
 		this.LaunchDebouncedReconcile(retryDelay, retryToken);
