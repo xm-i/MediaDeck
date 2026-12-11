@@ -6,6 +6,7 @@ using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Store.Config;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Stores.Config;
@@ -337,6 +338,33 @@ public sealed class ConfigStoreTests : IDisposable {
 		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
 		reloadedStore.Config.ThumbnailConfig.CreateLargeThumbnail.Value.ShouldBeFalse();
 		reloadedStore.Config.ThumbnailConfig.LargeThumbnailSize.Value.ShouldBe(1280);
+	}
+
+	/// <summary>
+	/// 複数のスレッドから同時に保存しても、保存エラーにならず、読み込める設定ファイルが残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Save_ConcurrentCalls_DoNotFailAndKeepValidFile() {
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+		var notifications = new List<MediaDeck.Composition.Objects.AppNotification>();
+		using var subscription = serviceProvider.GetRequiredService<AppNotificationDispatcher>().Notify.Subscribe(notification => {
+			lock (notifications) {
+				notifications.Add(notification);
+			}
+		});
+		using var store = new TestableConfigStore(serviceProvider, pathProvider);
+
+		await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => {
+			store.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value = i % 2 == 0;
+			store.Save();
+		})));
+
+		notifications.ShouldBeEmpty();
+		Directory.GetFiles(this._tempDirectory, "*.tmp").ShouldBeEmpty();
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		reloadedStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value.ShouldBe(store.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value);
 	}
 
 	/// <summary>

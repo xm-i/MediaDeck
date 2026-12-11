@@ -26,6 +26,11 @@ public class StateStore : DisposableBase, IStateStore {
 	private readonly IAppPathProvider _pathProvider;
 	private readonly IStringProvider? _stringProvider;
 
+	/// <summary>
+	/// 保存処理の排他用ロック。複数のスレッドから同時に保存されても、直列に「スナップショット作成 → 書き込み」を行う。
+	/// </summary>
+	private readonly Lock _saveLock = new();
+
 	public IServiceProvider ScopedService {
 		get;
 	}
@@ -121,13 +126,15 @@ public class StateStore : DisposableBase, IStateStore {
 	/// </summary>
 	public void Save() {
 		try {
-			Directory.CreateDirectory(Path.GetDirectoryName(this.StateFilePath)!);
+			lock (this._saveLock) {
+				Directory.CreateDirectory(Path.GetDirectoryName(this.StateFilePath)!);
 
-			var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
-			var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
-			this._logger.LogDebug("状態設定JSONを生成しました。Length: {Length}", json.Length);
-			// 書き込み途中で終了しても既存の状態ファイルが壊れないよう、一時ファイル経由で置き換える
-			SafeFileUtility.WriteAllTextAtomic(this.StateFilePath, json);
+				var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
+				var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
+				this._logger.LogDebug("状態設定JSONを生成しました。Length: {Length}", json.Length);
+				// 書き込み途中で終了しても既存の状態ファイルが壊れないよう、一時ファイル経由で置き換える
+				SafeFileUtility.WriteAllTextAtomic(this.StateFilePath, json);
+			}
 			this._logger.LogInformation("状態設定を保存しました: {FilePath}", this.StateFilePath);
 		} catch (IOException ie) {
 			this._logger.LogError(ie, "状態設定ファイルの保存に失敗しました: {FilePath}", this.StateFilePath);

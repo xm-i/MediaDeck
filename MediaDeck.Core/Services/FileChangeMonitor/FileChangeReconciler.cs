@@ -951,39 +951,32 @@ internal sealed class FileChangeReconciler {
 
 	/// <summary>
 	/// 対象拡張子およびグループ化ルート設定の現在値をスナップショットとして取得します。
-	/// UI スレッドからの設定変更と競合した場合は再取得を試みます。
 	/// </summary>
 	/// <returns>取得した設定スナップショット</returns>
 	private ConfigSnapshot CaptureConfigSnapshot() {
-		const int maxRetryCount = 5;
-		for (var attempt = 0; ; attempt++) {
-			try {
-				var targetExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-				foreach (var ext in this._config.ScanConfig.TargetExtensions) {
-					var mediaType = ext.MediaType.Value;
-					var extValue = ext.Extension.Value;
-					if (mediaType is not (MediaType.Unknown or MediaType.FolderGroup)
-						&& !string.IsNullOrWhiteSpace(extValue)) {
-						targetExtensions.Add(extValue);
-					}
-				}
-
-				var groupingRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-				foreach (var folder in this._config.FolderManagerConfig.Folders) {
-					if (folder.IsGroupingRoot) {
-						var norm = FileChangePathUtility.NormalizePath(folder.FolderPath);
-						if (!string.IsNullOrEmpty(norm)) {
-							groupingRoots.Add(norm);
-						}
-					}
-				}
-
-				return new ConfigSnapshot(targetExtensions, groupingRoots);
-			} catch (Exception ex) when (attempt < maxRetryCount - 1
-				&& ex is InvalidOperationException or ArgumentOutOfRangeException or NullReferenceException) {
-				Thread.Yield();
+		// ObservableList の列挙は内部ロック（SyncRoot）で変更と排他されるため、UI スレッドで設定が変更されても
+		// 列挙中に例外にはならない。以前のように例外を捕捉して再試行する必要はない
+		var targetExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var ext in this._config.ScanConfig.TargetExtensions) {
+			var mediaType = ext.MediaType.Value;
+			var extValue = ext.Extension.Value;
+			if (mediaType is not (MediaType.Unknown or MediaType.FolderGroup)
+				&& !string.IsNullOrWhiteSpace(extValue)) {
+				targetExtensions.Add(extValue);
 			}
 		}
+
+		var groupingRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var folder in this._config.FolderManagerConfig.Folders) {
+			if (folder.IsGroupingRoot) {
+				var norm = FileChangePathUtility.NormalizePath(folder.FolderPath);
+				if (!string.IsNullOrEmpty(norm)) {
+					groupingRoots.Add(norm);
+				}
+			}
+		}
+
+		return new ConfigSnapshot(targetExtensions, groupingRoots);
 	}
 
 	/// <summary>
