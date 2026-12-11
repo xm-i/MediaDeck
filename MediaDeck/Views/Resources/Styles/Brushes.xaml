@@ -148,6 +148,58 @@
 			<!-- Sticky group header background -->
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2F3F3F3" />
 		</ResourceDictionary>
+
+		<!-- ===== High Contrast Brush Overrides ===== -->
+		<!-- 半透明の白や固定色はハイコントラスト（特に白背景のテーマ）で見えなくなるため、システムのハイコントラスト色に置き換える -->
+		<ResourceDictionary x:Key="HighContrast">
+			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TabViewBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MenuBarBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MenuBarItemBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="CardBackgroundPointerOverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="ChipBackground1" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ChipBackground2" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ChipBackground3" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ChipBackground4" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ChipForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBackground0" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground1" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground2" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground3" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground4" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground5" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBackground6" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipBorder0" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder1" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder2" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder3" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder4" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder5" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipBorder6" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent0" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent1" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent2" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent3" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent4" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent5" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipAccent6" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TagChipHoverOverlayBrush" Color="Transparent" />
+			<SolidColorBrush x:Key="TagChipPressedOverlayBrush" Color="Transparent" />
+			<SolidColorBrush x:Key="TagChipPartialBadgeBackground" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TagChipPartialBadgeForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="TitleBarForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
+			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
 </ResourceDictionary>
