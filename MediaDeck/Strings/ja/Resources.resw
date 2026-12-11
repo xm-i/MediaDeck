@@ -2354,4 +2354,19 @@
   <data name="FilesManager_RemovedMultiple" xml:space="preserve">
     <value>{0} 件のファイルをデータベースから削除しました</value>
   </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
+    <value>サムネイルを作成できませんでした</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Message" xml:space="preserve">
+    <value>サムネイルの作成または保存に失敗しました。詳しくはログを確認してください。</value>
+  </data>
+  <data name="NewTagDialog_ErrorInfoBar.Message" xml:space="preserve">
+    <value>タグを作成できませんでした。詳しくはログを確認してください。</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Title" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
+    <value>クリップボードにコピーできませんでした。他のアプリがクリップボードを使用している可能性があります。もう一度お試しください。</value>
+  </data>
 </root>

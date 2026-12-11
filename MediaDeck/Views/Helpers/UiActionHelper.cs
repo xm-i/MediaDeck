@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces;
@@ -12,6 +13,16 @@ namespace MediaDeck.Views.Helpers;
 /// WinUI では async void の中で漏れた例外がプロセスを終了させるため、ここで捕捉してログ出力と利用者への通知を行う。
 /// </summary>
 public static class UiActionHelper {
+	/// <summary>
+	/// 予期しない例外の通知を続けて出さない間隔（ミリ秒）。
+	/// </summary>
+	private const long UnexpectedErrorNotifyIntervalMilliseconds = 10_000;
+
+	/// <summary>
+	/// 予期しない例外を最後に通知した時刻（<see cref="Environment.TickCount64"/>）。未通知の場合は 0。
+	/// </summary>
+	private static long _lastUnexpectedErrorNotifiedAt;
+
 	/// <summary>
 	/// 指定された UI 操作を実行し、失敗した場合はログ出力と利用者への通知を行います。例外は送出しません。
 	/// </summary>
@@ -32,6 +43,25 @@ public static class UiActionHelper {
 				stringProvider.GetString("UiAction_Error_Title")));
 			return false;
 		}
+	}
+
+	/// <summary>
+	/// どこでも捕捉されなかった例外（R3 の購読内の例外など）を利用者に通知します。
+	/// 同じ原因で例外が続けて発生したときに通知が溢れないよう、一定時間に 1 回までとします。任意のスレッドから呼び出せます。
+	/// </summary>
+	public static void NotifyUnexpectedError() {
+		var now = Environment.TickCount64;
+		var last = Interlocked.Read(ref _lastUnexpectedErrorNotifiedAt);
+		if (last != 0 && now - last < UnexpectedErrorNotifyIntervalMilliseconds) {
+			return;
+		}
+		if (Interlocked.CompareExchange(ref _lastUnexpectedErrorNotifiedAt, now, last) != last) {
+			// 他のスレッドが同時に通知した
+			return;
+		}
+		Notify(stringProvider => AppNotification.Error(
+			stringProvider.GetString("UiAction_Error_Message"),
+			stringProvider.GetString("UiAction_Error_Title")));
 	}
 
 	/// <summary>

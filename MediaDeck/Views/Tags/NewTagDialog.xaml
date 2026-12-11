@@ -36,6 +36,11 @@
 				</ComboBox.ItemTemplate>
 			</ComboBox>
 		</StackPanel>
+		<InfoBar x:Name="ErrorInfoBar"
+			x:Uid="NewTagDialog_ErrorInfoBar"
+			Severity="Error"
+			IsClosable="False"
+			IsOpen="False" />
 		<StackPanel Spacing="6" >
 			<TextBlock x:Uid="NewTagDialog_DescriptionLabel"
 				FontWeight="SemiBold" />

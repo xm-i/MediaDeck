@@ -72,6 +72,7 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to recreate video thumbnail for file {FilePath}", this.targetFileViewModel.FilePath);
 			this.SetCandidateThumbnails(null);
+			this.HasError.Value = true;
 		}
 	}
 

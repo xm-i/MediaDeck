@@ -23,6 +23,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		this.CandidateThumbnail = new BindableReactiveProperty<byte[]?>().AddTo(this.CompositeDisposable);
 		this.IsBusy = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsSaved = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.RecreateThumbnailCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
 		this.SaveCommand = this.CandidateThumbnail
 			.CombineLatest(this.IsBusy, (candidate, isBusy) => candidate is { Length: > 0 } && !isBusy)
@@ -85,6 +86,14 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	}
 
 	/// <summary>
+	/// 直前のサムネイルの作成または保存に失敗したかどうかを示すフラグを取得します。
+	/// 失敗をログにしか残さないと、利用者には候補が消えただけに見えるため、画面に表示するために使用します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasError {
+		get;
+	}
+
+	/// <summary>
 	/// サムネイル再生成コマンドを取得します。
 	/// </summary>
 	public ReactiveCommand RecreateThumbnailCommand {
@@ -134,14 +143,19 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 
 	/// <summary>
 	/// 非同期処理の実行中に <see cref="IsBusy"/> フラグを管理します。
+	/// 開始時に <see cref="HasError"/> を解除し、処理が例外で終わった場合は <see cref="HasError"/> を設定して例外を再送出します。
 	/// </summary>
 	/// <param name="action">実行する非同期処理。</param>
 	protected async Task RunBusyAsync(Func<Task> action) {
 		if (Interlocked.Increment(ref this._busyCount) == 1) {
 			this.IsBusy.Value = true;
 		}
+		this.HasError.Value = false;
 		try {
 			await action();
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			this.HasError.Value = true;
+			throw;
 		} finally {
 			if (Interlocked.Decrement(ref this._busyCount) == 0) {
 				this.IsBusy.Value = false;
@@ -204,6 +218,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		this.MediaType = fileViewModel.MediaType;
 		this.SetCandidateThumbnails(null);
 		this.IsSaved.Value = false;
+		this.HasError.Value = false;
 		this.OriginalThumbnail.Value = await this.thumbnailPickerModel.LoadThumbnailAsync(fileViewModel.FileModel);
 	}
 }

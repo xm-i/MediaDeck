@@ -19,6 +19,7 @@ using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
 using MediaDeck.Views.FolderManager;
+using MediaDeck.Views.Helpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -160,7 +161,13 @@ public partial class App {
 			this._logger.LogError(e.Exception, "XAML UnhandledException: {Message}", e.Message);
 		};
 		ObservableSystem.RegisterUnhandledExceptionHandler(e => {
+			if (e is OperationCanceledException) {
+				this._logger.LogDebug(e, "R3 UnhandledException (canceled)");
+				return;
+			}
 			this._logger.LogError(e, "R3 UnhandledException");
+			// コマンドの購読内などで漏れた例外はログにしか残らず、利用者には操作が無反応に見えるため通知する
+			UiActionHelper.NotifyUnexpectedError();
 		});
 	}
 

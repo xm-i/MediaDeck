@@ -32,6 +32,13 @@ public interface IThumbnailPickerViewModel {
 		get;
 	}
 
+	/// <summary>
+	/// 直前のサムネイルの作成または保存に失敗したかどうかを示すフラグを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasError {
+		get;
+	}
+
 	public ReactiveCommand RecreateThumbnailCommand {
 		get;
 	}

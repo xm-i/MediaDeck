@@ -464,9 +464,11 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		pdfPicker.CandidateThumbnail.Value.ShouldBe([5, 6]);
 
 		// 例外時は CandidateThumbnail がクリアされること
+		pdfPicker.HasError.Value.ShouldBeFalse();
 		pdfPicker.PageNumber.Value = 99;
 		await pdfPicker.RecreateThumbnailAsync();
 		pdfPicker.CandidateThumbnail.Value.ShouldBeNull();
+		pdfPicker.HasError.Value.ShouldBeTrue();
 
 		// 2. ArchiveThumbnailPickerViewModel
 		var typeService = new Mock<IMediaItemTypeService>();
@@ -544,6 +546,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		archivePicker.FileName.Value = "cover.jpg";
 		await archivePicker.RecreateThumbnailAsync();
 		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
+		archivePicker.HasError.Value.ShouldBeTrue();
 	}
 
 	private sealed class InlineSynchronizationContext : SynchronizationContext {

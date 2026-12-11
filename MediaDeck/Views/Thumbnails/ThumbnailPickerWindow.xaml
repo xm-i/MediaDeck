@@ -14,6 +14,7 @@
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 
@@ -67,8 +68,17 @@
 			</Grid>
 		</Border>
 
+		<!-- サムネイルの作成・保存の失敗 -->
+		<InfoBar
+			x:Uid="ThumbnailPicker_ErrorInfoBar"
+			Grid.Row="2"
+			Margin="20,8,20,0"
+			Severity="Error"
+			IsClosable="False"
+			IsOpen="{x:Bind ViewModel.HasThumbnailError.Value, Mode=OneWay}" />
+
 		<!-- メインコンテンツ -->
-		<Grid Grid.Row="2">
+		<Grid Grid.Row="3">
 			<ContentControl
 				Content="{x:Bind ViewModel.ThumbnailPickerViewModel.Value, Mode=OneWay}"
 				ContentTemplateSelector="{StaticResource MediaItemThumbnailPickerTplSel}"

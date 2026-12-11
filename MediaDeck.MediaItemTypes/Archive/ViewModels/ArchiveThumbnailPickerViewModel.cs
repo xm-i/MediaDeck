@@ -134,6 +134,7 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 			this._logger.LogError(ex, "Failed to recreate archive thumbnail for file {FilePath} at entry {EntryName}", this.targetFileViewModel.FilePath, fileName);
 			if (!cancellationToken.IsCancellationRequested && string.Equals(this.FileName.Value, fileName, StringComparison.Ordinal)) {
 				this.SetCandidateThumbnails(null);
+				this.HasError.Value = true;
 			}
 		}
 	}
