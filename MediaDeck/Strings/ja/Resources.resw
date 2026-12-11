@@ -96,12 +96,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>削除</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>はい</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>いいえ</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
@@ -2368,5 +2362,8 @@
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>クリップボードにコピーできませんでした。他のアプリがクリップボードを使用している可能性があります。もう一度お試しください。</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
   </data>
 </root>

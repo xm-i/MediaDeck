@@ -96,12 +96,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>No</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -2368,5 +2362,8 @@
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>Could not copy to the clipboard. Another app may be using it. Please try again.</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>
   </data>
 </root>
