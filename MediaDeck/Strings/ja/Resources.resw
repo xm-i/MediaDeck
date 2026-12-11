@@ -736,6 +736,18 @@
   <data name="Splash_Ready" xml:space="preserve">
     <value>準備完了...</value>
   </data>
+  <data name="App_StartupError_Title" xml:space="preserve">
+    <value>MediaDeck を起動できませんでした</value>
+  </data>
+  <data name="App_StartupError_Message" xml:space="preserve">
+    <value>起動中にエラーが発生したため、アプリケーションを終了します: {0}</value>
+  </data>
+  <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
+    <value>データベースはより新しいバージョンの MediaDeck で更新されているため、このバージョンでは開けません（データベースのバージョン: {0}、対応バージョン: {1}）。MediaDeck を最新版に更新してください。</value>
+  </data>
+  <data name="App_StartupError_LogHint" xml:space="preserve">
+    <value>詳細はログフォルダを確認してください: {0}</value>
+  </data>
   <!-- 重複ファイル検索 -->
   <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
     <value>重複ファイル検出</value>

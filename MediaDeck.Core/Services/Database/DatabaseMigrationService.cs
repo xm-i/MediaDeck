@@ -93,11 +93,22 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 			using var _ = File.Create(databaseFilePath);
 		}
 
-		await this.MigrateAsync(cancellationToken).ConfigureAwait(false);
+		await this.MigrateCoreAsync(databaseFilePath, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task MigrateAsync(CancellationToken cancellationToken = default) {
+	public Task MigrateAsync(CancellationToken cancellationToken = default) {
+		return this.MigrateCoreAsync(null, cancellationToken);
+	}
+
+	/// <summary>
+	/// 未適用のマイグレーションを実行します。
+	/// <paramref name="backupSourceFilePath"/> が指定されている場合は、マイグレーション適用前にその DB のバックアップを作成します。
+	/// </summary>
+	/// <param name="backupSourceFilePath">バックアップ対象の DB ファイルパス。<c>null</c> の場合はバックアップしません。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <exception cref="DatabaseVersionTooNewException">DB のバージョンがこのアプリの対応バージョンより新しい場合。</exception>
+	private async Task MigrateCoreAsync(string? backupSourceFilePath, CancellationToken cancellationToken) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
 		var created = await db.Database.EnsureCreatedAsync(cancellationToken).ConfigureAwait(false);
@@ -113,11 +124,12 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 		var currentVersion = dbVersion?.Version ?? DatabaseMigrationRegistry.InitialVersion;
 
 		if (currentVersion > this._latestVersion) {
-			this._logger.LogWarning(
-				"データベースのバージョン ({CurrentVersion}) がこのアプリケーションの対応バージョン ({LatestVersion}) より新しいため、マイグレーションをスキップします。",
+			// 新しいアプリで更新された DB を古いアプリのまま使い続けると、未知のスキーマに対する書き込みでデータを壊す恐れがあるため処理を止める
+			this._logger.LogError(
+				"データベースのバージョン ({CurrentVersion}) がこのアプリケーションの対応バージョン ({LatestVersion}) より新しいため、データ保護のため処理を中止します。",
 				currentVersion,
 				this._latestVersion);
-			return;
+			throw new DatabaseVersionTooNewException(currentVersion, this._latestVersion);
 		}
 
 		if (currentVersion == this._latestVersion) {
@@ -130,6 +142,10 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 		var pendingMigrations = this._migrations
 			.Where(m => m.TargetVersion > currentVersion && m.TargetVersion <= this._latestVersion)
 			.ToArray();
+
+		if (pendingMigrations.Length > 0 && backupSourceFilePath != null) {
+			await this.BackupDatabaseAsync(db, backupSourceFilePath, currentVersion, cancellationToken).ConfigureAwait(false);
+		}
 
 		foreach (var migration in pendingMigrations) {
 			this._logger.LogInformation(
@@ -164,6 +180,40 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 			"データベースマイグレーションが完了しました ({FromVersion} -> {ToVersion})。",
 			currentVersion,
 			this._latestVersion);
+	}
+
+	/// <summary>
+	/// マイグレーション適用前の DB を同じフォルダにバックアップします。
+	/// 接続中でも整合性のとれたコピーを得るため、ファイルコピーではなく SQLite の <c>VACUUM INTO</c> を使用します。
+	/// バックアップに失敗した場合は、復旧手段のないままスキーマを書き換えないよう例外をそのまま送出します。
+	/// </summary>
+	/// <param name="db">データベースコンテキスト。</param>
+	/// <param name="databaseFilePath">バックアップ対象の DB ファイルパス。</param>
+	/// <param name="currentVersion">マイグレーション前の DB バージョン。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	private async Task BackupDatabaseAsync(MediaDeckDbContext db, string databaseFilePath, int currentVersion, CancellationToken cancellationToken) {
+		var backupPath = CreateBackupFilePath(databaseFilePath, currentVersion, DateTime.Now);
+		this._logger.LogInformation(
+			"マイグレーション前にデータベースをバックアップします (Version={Version}): {BackupPath}",
+			currentVersion,
+			backupPath);
+		await db.Database.ExecuteSqlRawAsync("VACUUM INTO {0}", [backupPath], cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// マイグレーション前バックアップのファイルパスを生成します。既存ファイルと重複する場合は連番を付与します。
+	/// </summary>
+	/// <param name="databaseFilePath">バックアップ対象の DB ファイルパス。</param>
+	/// <param name="currentVersion">マイグレーション前の DB バージョン。</param>
+	/// <param name="timestamp">ファイル名に含める日時。</param>
+	/// <returns>まだ存在しないバックアップファイルのフルパス。</returns>
+	internal static string CreateBackupFilePath(string databaseFilePath, int currentVersion, DateTime timestamp) {
+		var basePath = $"{Path.GetFullPath(databaseFilePath)}.bak-v{currentVersion}-{timestamp:yyyyMMdd-HHmmss}";
+		var candidate = basePath;
+		for (var i = 1; File.Exists(candidate); i++) {
+			candidate = $"{basePath}-{i}";
+		}
+		return candidate;
 	}
 
 	/// <summary>

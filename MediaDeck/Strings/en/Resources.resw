@@ -736,6 +736,18 @@
   <data name="Splash_Ready" xml:space="preserve">
     <value>Ready...</value>
   </data>
+  <data name="App_StartupError_Title" xml:space="preserve">
+    <value>MediaDeck could not start</value>
+  </data>
+  <data name="App_StartupError_Message" xml:space="preserve">
+    <value>An error occurred during startup, so the application will close: {0}</value>
+  </data>
+  <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
+    <value>The database was updated by a newer version of MediaDeck and cannot be opened by this version (database version: {0}, supported version: {1}). Please update MediaDeck to the latest version.</value>
+  </data>
+  <data name="App_StartupError_LogHint" xml:space="preserve">
+    <value>See the log folder for details: {0}</value>
+  </data>
   <!-- Duplicate File Finder -->
   <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
     <value>Duplicate File Detector</value>

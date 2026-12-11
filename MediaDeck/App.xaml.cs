@@ -38,6 +38,7 @@ public partial class App {
 	private DispatcherQueue? _dispatcherQueue;
 	private IMediaEngineService? _mediaEngineService;
 	private int _isShutdownCleanupCompleted;
+	private bool _isStartupFailed;
 
 	/// <summary>
 	/// メインUIスレッドの <see cref="Microsoft.UI.Dispatching.DispatcherQueue"/> を取得します。
@@ -89,16 +90,22 @@ public partial class App {
 		var splashScreen = new Views.SplashScreenWindow(this._configStore, stringProvider);
 		splashScreen.Activate();
 
-		await this.InitializeAsync(splashScreen.ViewModel);
+		// async void のため、ここで例外を捕捉しないとプロセスがクラッシュしてユーザーには原因が分からない
+		try {
+			await this.InitializeAsync(splashScreen.ViewModel);
 
-		var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
-		windowManager.RestoreWindows();
+			var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
+			windowManager.RestoreWindows();
 
-		// 登録フォルダ数が0件の場合はフォルダ管理画面を自動で開く
-		if (this._configStore.Config.FolderManagerConfig.Folders.Count == 0) {
-			var windowService = Ioc.Default.GetRequiredService<IWindowService>();
-			var mainWindow = windowManager.Windows.Count > 0 ? windowManager.Windows[0].Window : null;
-			windowService.ActivateCentered<FolderManagerWindow>(mainWindow);
+			// 登録フォルダ数が0件の場合はフォルダ管理画面を自動で開く
+			if (this._configStore.Config.FolderManagerConfig.Folders.Count == 0) {
+				var windowService = Ioc.Default.GetRequiredService<IWindowService>();
+				var mainWindow = windowManager.Windows.Count > 0 ? windowManager.Windows[0].Window : null;
+				windowService.ActivateCentered<FolderManagerWindow>(mainWindow);
+			}
+		} catch (Exception ex) {
+			this.HandleStartupFailure(ex, stringProvider, splashScreen);
+			return;
 		}
 
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
@@ -109,6 +116,26 @@ public partial class App {
 			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
 			_ = CheckForUpdatesOnStartupAsync(appUpdateService, this._logger);
 		}
+	}
+
+	/// <summary>
+	/// 起動処理の失敗をログに記録してユーザーに通知し、アプリケーションを終了する。
+	/// </summary>
+	/// <param name="exception">起動処理で発生した例外。</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
+	/// <param name="splashScreen">表示中のスプラッシュ画面。</param>
+	private void HandleStartupFailure(Exception exception, IStringProvider stringProvider, Views.SplashScreenWindow splashScreen) {
+		this._isStartupFailed = true;
+		this._logger.LogCritical(exception, "起動時の初期化に失敗したため、アプリケーションを終了します。");
+
+		StartupErrorReporter.Show(exception, stringProvider, splashScreen);
+
+		try {
+			splashScreen.Close();
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "起動失敗時のスプラッシュ画面のクローズに失敗しました。");
+		}
+		this.Exit();
 	}
 
 	/// <summary>
@@ -196,7 +223,10 @@ public partial class App {
 		}
 
 		this.TrySaveStores("終了時");
-		this.Vacuum();
+		// 起動に失敗した場合は DB が未対応バージョンやマイグレーション途中の可能性があるため、最適化で触らない
+		if (!this._isStartupFailed) {
+			this.Vacuum();
+		}
 		this.TryClearSqlitePools("終了時");
 	}
 
