@@ -1,0 +1,34 @@
+name: Build (Windows)
+
+# Core.Tests（ubuntu）では WinUI のアプリ本体がビルドされないため、
+# XAML・画面側の変更のビルドエラーとアナライザー MD0001 の違反をここで検出する。
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  build:
+    # 同じリポジトリのブランチは push で実行されるため、pull_request ではフォークからの PR だけを対象にする
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # Velopack などは構成（Unpackaged）によって参照が変わるため、ビルドと同じ構成で復元する
+      - name: Restore dependencies
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Debug-Unpackaged -p:Platform=x64
+
+      - name: Build
+        run: dotnet build MediaDeck/MediaDeck.csproj -c Debug-Unpackaged -p:Platform=x64 --no-restore -warnaserror:MD0001

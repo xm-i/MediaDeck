@@ -3,9 +3,12 @@ name: Test
 on:
   push:
     branches: ['**']
+  pull_request:
 
 jobs:
   test:
+    # 同じリポジトリのブランチは push で実行されるため、pull_request ではフォークからの PR だけを対象にする
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     permissions:
       contents: read
     runs-on: ubuntu-latest

@@ -1,9 +1,13 @@
 name: Lint and Format
 
-on: [push]
+on:
+  push:
+  pull_request:
 
 jobs:
   check-format:
+    # 同じリポジトリのブランチは push で実行されるため、pull_request ではフォークからの PR だけを対象にする
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     permissions:
       contents: read
     runs-on: ubuntu-latest
