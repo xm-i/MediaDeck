@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.ViewModels.Tools;
+using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 
 namespace MediaDeck.Views.Tools;
@@ -17,7 +18,7 @@ public sealed partial class DuplicateDetectorContent : DuplicateDetectorContentU
 
 	private async void OnOpenFileClick(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { DataContext: IMediaItemViewModel fileViewModel }) {
-			await fileViewModel.ExecuteFileAsync();
+			await FileExecutionHelper.ExecuteSafelyAsync(fileViewModel.ExecuteFileAsync);
 		}
 	}
 

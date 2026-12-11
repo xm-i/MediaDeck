@@ -1601,6 +1601,15 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>データベースから削除</value>
   </data>
+  <data name="Viewer_ExecuteError_Title" xml:space="preserve">
+    <value>ファイルを開けません</value>
+  </data>
+  <data name="Viewer_ExecuteError_FileNotFound" xml:space="preserve">
+    <value>ファイルが見つかりません（移動または削除された可能性があります）: {0}</value>
+  </data>
+  <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
+    <value>ファイルを開く際にエラーが発生しました。</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>ファイルをMediaDeckデータベースから削除しますか？</value>
   </data>
