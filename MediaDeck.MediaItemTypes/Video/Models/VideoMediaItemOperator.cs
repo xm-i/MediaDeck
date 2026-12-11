@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FFMpegCore;
 using FFMpegCore.Exceptions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -22,6 +23,17 @@ namespace MediaDeck.MediaItemTypes.Video.Models;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public partial class VideoMediaItemOperator : BaseMediaItemOperator {
+	/// <summary>
+	/// ffprobe による動画解析のタイムアウト時間。
+	/// 壊れたファイルやネットワーク上のファイルで ffprobe が応答しなくなっても、登録処理全体が止まらないようにします。
+	/// </summary>
+	public static readonly TimeSpan ProbeTimeout = TimeSpan.FromMinutes(1);
+
+	/// <summary>
+	/// ffmpeg によるサムネイル用フレーム抽出のタイムアウト時間。
+	/// </summary>
+	public static readonly TimeSpan SnapshotTimeout = TimeSpan.FromMinutes(2);
+
 	private readonly ConfigModel _config;
 	private readonly IFilePathService _filePathService;
 	private readonly ILogger<VideoMediaItemOperator> _logger;
@@ -57,16 +69,18 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
-	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
+	/// <exception cref="TimeoutException">ffprobe が <see cref="ProbeTimeout"/> 以内に応答しなかった場合。</exception>
+	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
+		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync(cancellationToken)) {
+			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath, cancellationToken);
 			if (isExists) {
 				return null;
 			}
 		}
 
-		var metadata = await FFProbe.AnalyseAsync(filePath);
+		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken);
 
 		string? thumbRelativePath = null;
 		int? largeThumbSize = null;
@@ -85,7 +99,8 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 				videoStream.Height.GetValueOrDefault(),
 				this._config.ThumbnailConfig.ThumbnailSize.Value,
 				largeMaxSize,
-				metadata.Duration / 5);
+				metadata.Duration / 5,
+				cancellationToken);
 			new FileInfo(thumbPath).Directory?.Create();
 			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
 			if (thumbnails.Large != null && largeMaxSize is { } ls) {
@@ -95,6 +110,8 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 				largeThumbSize = ls;
 			}
 			thumbRelativePath = candidateRelativePath;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create video thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;
@@ -168,9 +185,13 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 		return registeredItem;
 	}
 
+	/// <summary>
+	/// 動画ファイルを再解析してメタデータを更新します。解析に失敗またはタイムアウトした場合はログ出力のみ行います。
+	/// </summary>
+	/// <param name="mediaItem">更新対象のメディアアイテム</param>
 	public override async Task UpdateMetadata(MediaItem mediaItem) {
 		try {
-			var metadata = await FFProbe.AnalyseAsync(mediaItem.FilePath);
+			var metadata = await AnalyseWithTimeoutAsync(mediaItem.FilePath, CancellationToken.None);
 			mediaItem.Metadata = new() {
 				Entries = this.CreateEntries(metadata)
 			};
@@ -180,9 +201,44 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
 				Rotation = metadata.PrimaryVideoStream?.Rotation
 			};
-		} catch (FFMpegException ex) {
+		} catch (Exception ex) when (ex is FFMpegException or TimeoutException) {
 			this._logger.LogError(ex, "Failed to analyze video metadata for file {FilePath}", mediaItem.FilePath);
 		}
+	}
+
+	/// <summary>
+	/// <see cref="ProbeTimeout"/> を上限として ffprobe で動画を解析します。
+	/// </summary>
+	/// <param name="filePath">動画ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>解析結果</returns>
+	/// <exception cref="TimeoutException">ffprobe が時間内に応答しなかった場合。</exception>
+	private static Task<IMediaAnalysis> AnalyseWithTimeoutAsync(string filePath, CancellationToken cancellationToken) {
+		return TimeoutUtility.RunAsync(
+			token => FFProbe.AnalyseAsync(filePath, cancellationToken: token),
+			ProbeTimeout,
+			$"ffprobe ({filePath})",
+			cancellationToken);
+	}
+
+	/// <summary>
+	/// <see cref="SnapshotTimeout"/> を上限として ffmpeg で指定位置のフレームを画像として抽出します。
+	/// <c>FFMpeg.Snapshot(string, ...)</c> は内部で同期的に ffprobe を実行しタイムアウトできないため、
+	/// 先にタイムアウト付きで解析した結果を渡すオーバーロードを使用します。
+	/// </summary>
+	/// <param name="filePath">動画ファイルパス</param>
+	/// <param name="outputPath">出力画像パス</param>
+	/// <param name="size">出力サイズ</param>
+	/// <param name="time">抽出位置</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <exception cref="TimeoutException">ffprobe または ffmpeg が時間内に完了しなかった場合。</exception>
+	private static async Task SnapshotWithTimeoutAsync(string filePath, string outputPath, Size? size, TimeSpan time, CancellationToken cancellationToken) {
+		var source = await AnalyseWithTimeoutAsync(filePath, cancellationToken).ConfigureAwait(false);
+		await TimeoutUtility.RunAsync(
+			token => FFMpeg.Snapshot(source, outputPath, size, time).ProcessAsynchronously(cancellationToken: token),
+			SnapshotTimeout,
+			$"ffmpeg snapshot ({filePath})",
+			cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -335,7 +391,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="cancellationToken">キャンセレーショントークン</param>
 	/// <returns>作成されたサムネイルバイナリ</returns>
 	public async Task<byte[]> CreateThumbnailAsync(IMediaItemModel fileModel, int width, int height, TimeSpan time, CancellationToken cancellationToken = default) {
-		var metadata = await FFProbe.AnalyseAsync(fileModel.FilePath, cancellationToken: cancellationToken).ConfigureAwait(false);
+		var metadata = await AnalyseWithTimeoutAsync(fileModel.FilePath, cancellationToken).ConfigureAwait(false);
 		if (metadata.PrimaryVideoStream is not { } videoStream) {
 			throw new InvalidOperationException("PrimaryVideoStream is null");
 		}
@@ -363,7 +419,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 		var uuid = Guid.NewGuid();
 		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
 		try {
-			await FFMpeg.Snapshot(filePath, temporaryThumbPath, new Size(width, height), time).ProcessAsynchronously(cancellationToken: cancellationToken).ConfigureAwait(false);
+			await SnapshotWithTimeoutAsync(filePath, temporaryThumbPath, new Size(width, height), time, cancellationToken).ConfigureAwait(false);
 			var binary = await File.ReadAllBytesAsync(temporaryThumbPath, cancellationToken).ConfigureAwait(false);
 			return binary;
 		} finally {
@@ -387,7 +443,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 			var smallBytes = await this.CreateThumbnailAsync(fileModel, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
 			return new(smallBytes, null);
 		}
-		var metadata = await FFProbe.AnalyseAsync(fileModel.FilePath, cancellationToken: cancellationToken).ConfigureAwait(false);
+		var metadata = await AnalyseWithTimeoutAsync(fileModel.FilePath, cancellationToken).ConfigureAwait(false);
 		if (metadata.PrimaryVideoStream is not { } videoStream) {
 			throw new InvalidOperationException("PrimaryVideoStream is null");
 		}
@@ -423,7 +479,7 @@ public partial class VideoMediaItemOperator : BaseMediaItemOperator {
 		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
 		Directory.CreateDirectory(this._config.PathConfig.TemporaryFolderPath.Value);
 		try {
-			await FFMpeg.Snapshot(filePath, temporaryThumbPath, captureSize, time).ProcessAsynchronously(cancellationToken: cancellationToken).ConfigureAwait(false);
+			await SnapshotWithTimeoutAsync(filePath, temporaryThumbPath, captureSize, time, cancellationToken).ConfigureAwait(false);
 			var rawBytes = await File.ReadAllBytesAsync(temporaryThumbPath, cancellationToken).ConfigureAwait(false);
 			return ThumbnailImageUtility.CreateThumbnailsFromBytes(rawBytes, (uint)smallSize, (uint)maxSize);
 		} finally {

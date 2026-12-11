@@ -161,7 +161,8 @@ public class FileRegistrar : ServiceBase {
 		}
 
 		var fileOperator = this._fileOperators.First(x => x.TargetMediaType == mediaItemFactory.MediaType);
-		var mf = await fileOperator.RegisterMediaItemAsync(filePath).ConfigureAwait(false);
+		// 応答しない外部プロセス（ffprobe など）で登録レーンが止まらないよう、停止要求を各オペレーターへ伝える
+		var mf = await fileOperator.RegisterMediaItemAsync(filePath, ct).ConfigureAwait(false);
 		if (mf is { } mf2) {
 			FileNotifications.FileRegistered.OnNext(mf2);
 		}

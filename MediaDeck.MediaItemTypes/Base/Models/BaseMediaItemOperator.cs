@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -110,5 +111,6 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 		return await dbContext.MediaItems.AnyAsync(x => directoryPath == x.FilePath || directoryPath.StartsWith(x.FilePath + Path.DirectorySeparatorChar));
 	}
 
-	public abstract Task<MediaItem?> RegisterMediaItemAsync(string filePath);
+	/// <inheritdoc />
+	public abstract Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default);
 }
