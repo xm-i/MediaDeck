@@ -10,7 +10,7 @@
 	mc:Ignorable="d" >
 	<Grid Margin="8,4">
 
-		<controls:TokenizingTextBox
+		<controls:TokenizingTextBox x:Name="SearchBox"
 			ItemsSource="{x:Bind ViewModel.SearchConditions,Mode=OneWay}"
 			SuggestedItemsSource="{x:Bind ViewModel.FilteredSearchConditionCandidates,Mode=OneWay}"
 			TextChanged="TokenizingTextBox_TextChanged"
@@ -20,6 +20,10 @@
 			VerticalAlignment="Stretch"
 			QuerySubmitted="TokenizingTextBox_QuerySubmitted"
 			x:Uid="Search_AddTokens">
+			<!-- Ctrl+F で検索欄にフォーカスする（ホバー時のツールチップにもショートカットを表示） -->
+			<controls:TokenizingTextBox.KeyboardAccelerators>
+				<KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearchAccelerator_Invoked" />
+			</controls:TokenizingTextBox.KeyboardAccelerators>
 			<controls:TokenizingTextBox.QueryIcon>
 				<SymbolIconSource Symbol="Find"/>
 			</controls:TokenizingTextBox.QueryIcon>

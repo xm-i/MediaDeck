@@ -84,6 +84,50 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除）を登録します。
+	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	protected void RegisterListKeyboardShortcuts(ListViewBase listControl) {
+		listControl.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
+	}
+
+	/// <summary>
+	/// リストコントロールのキー入力ハンドラ。
+	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、Delete で選択中のファイルを DB から削除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void List_KeyDown(object sender, KeyRoutedEventArgs e) {
+		// キーの押しっぱなしによる連続実行と、ヘッダー等アイテム以外にフォーカスがある場合は対象外
+		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
+			return;
+		}
+		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete) || IsModifierKeyDown()) {
+			return;
+		}
+		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
+			return;
+		}
+
+		e.Handled = true;
+		if (e.Key == VirtualKey.Enter) {
+			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
+		} else {
+			await this.ConfirmAndRemoveFilesAsync(selectedFile);
+		}
+	}
+
+	/// <summary>
+	/// Ctrl・Shift・Alt のいずれかが押されているかどうかを判定します。
+	/// </summary>
+	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
+	private static bool IsModifierKeyDown() {
+		return new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu }
+			.Any(key => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down));
+	}
+
+	/// <summary>
 	/// ファイルアイテムの右タップハンドラ。共通コンテキストメニューを構築して表示します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
@@ -215,10 +259,13 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddDeleteSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
-		menuFlyout.Items.Add(CreateMenuItem(
+		var removeItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRemoveFile"),
 			RemoveFileIconGlyph,
-			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile)));
+			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile));
+		// 一覧で Delete キーでも同じ操作ができることを表示する
+		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
+		menuFlyout.Items.Add(removeItem);
 	}
 
 	/// <summary>

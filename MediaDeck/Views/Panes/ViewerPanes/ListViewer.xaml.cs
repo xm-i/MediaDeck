@@ -32,6 +32,7 @@ public sealed partial class ListViewer {
 
 	public ListViewer() {
 		this.InitializeComponent();
+		this.RegisterListKeyboardShortcuts(this.List);
 		this._pointerWheelHandler = new PointerEventHandler(this.HandleListPointerWheelChanged);
 		this._groupJumpController = new GroupJumpPaneController(
 			this.RootGrid,

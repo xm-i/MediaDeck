@@ -113,6 +113,28 @@ public sealed partial class MainWindow : Window {
 		}
 	}
 
+	/// <summary>
+	/// Ctrl+T: 新しいタブを開きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void NewTabAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args) {
+		this._viewModel.AddTabCommand.Execute(Unit.Default);
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// Ctrl+W: 選択中のタブを閉じます（タブの閉じるボタンと同じ動作）。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void CloseTabAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args) {
+		if (this._viewModel.SelectedTab.Value is { } tab) {
+			this._viewModel.CloseTab(tab);
+			args.Handled = true;
+		}
+	}
+
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 	}

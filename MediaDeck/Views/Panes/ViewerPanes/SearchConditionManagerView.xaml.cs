@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Controls;
 
 using MediaDeck.Composition.Interfaces.Files;
@@ -7,7 +8,9 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Dialogs;
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Serilog;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
@@ -21,6 +24,19 @@ public sealed partial class SearchConditionManagerView {
 	/// </summary>
 	public SearchConditionManagerView() {
 		this.InitializeComponent();
+	}
+
+	/// <summary>
+	/// Ctrl+F: 検索欄の入力用テキストボックスにフォーカスします。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void FocusSearchAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		// TokenizingTextBox は末尾の項目が新しい条件を入力するテキストボックスになっている
+		var inputBox = this.SearchBox.FindDescendants().OfType<TextBox>().LastOrDefault();
+		if (inputBox?.Focus(FocusState.Keyboard) == true) {
+			args.Handled = true;
+		}
 	}
 
 	private void TokenizingTextBox_TokenItemAdding(TokenizingTextBox sender, TokenItemAddingEventArgs args) {
