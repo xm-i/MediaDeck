@@ -147,8 +147,10 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			mediaItem.Metadata = new() {
 				Entries = [new() { Key = "PageCount", Value = archiveFile.Entries.Count(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToString() }]
 			};
-		} catch (FileNotFoundException) {
-			// TODO: notify
+		} catch (FileNotFoundException ex) {
+			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
+			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
+			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
 		}
 	}
 

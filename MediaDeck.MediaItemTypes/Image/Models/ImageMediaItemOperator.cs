@@ -153,8 +153,10 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 				using var meta = ImageMetadataFactory.Create(fileFs);
 				mediaItem.Metadata = meta.CreateMetadata();
 			}
-		} catch (FileNotFoundException) {
-			// TODO: notify
+		} catch (FileNotFoundException ex) {
+			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
+			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
+			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
 		}
 	}
 

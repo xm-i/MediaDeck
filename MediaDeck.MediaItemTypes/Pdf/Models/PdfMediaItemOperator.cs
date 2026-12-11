@@ -122,8 +122,10 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		try {
 			var pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(mediaItem.FilePath);
 			mediaItem.Metadata = CreateMetadata(pdfDocument);
-		} catch (FileNotFoundException) {
-			// TODO: notify
+		} catch (FileNotFoundException ex) {
+			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
+			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
+			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
 		} catch (Exception ex) when (ex is not OperationCanceledException) {
 			// パスワード付きや破損した PDF は読めないため、既存のメタデータを残す
 			this._logger.LogWarning(ex, "Failed to update pdf metadata for file {FilePath}", mediaItem.FilePath);
