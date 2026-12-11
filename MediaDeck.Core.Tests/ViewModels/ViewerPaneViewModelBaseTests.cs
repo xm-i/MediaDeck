@@ -216,7 +216,6 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 			services.AddSingleton<IStringProvider, StubStringProvider>();
 
 			var uiDispatcherMock = new Mock<IUiDispatcher>();
-			uiDispatcherMock.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
 				a();
 				return Task.CompletedTask;

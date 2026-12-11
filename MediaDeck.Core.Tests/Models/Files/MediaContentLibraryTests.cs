@@ -51,7 +51,6 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		tagsManager.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<MediaDeck.Composition.Interfaces.Tags.ITagModel>());
 
 		var uiDispatcher = new Mock<IUiDispatcher>();
-		uiDispatcher.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
 			a();
 			return Task.CompletedTask;
@@ -144,7 +143,6 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
 
 		var uiDispatcher = new Mock<IUiDispatcher>();
-		uiDispatcher.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
 
@@ -206,7 +204,6 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
 
 		var uiDispatcher = new Mock<IUiDispatcher>();
-		uiDispatcher.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
 

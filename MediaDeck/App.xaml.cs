@@ -11,6 +11,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.Config;
@@ -341,6 +342,10 @@ public partial class App {
 			ServiceLifetime.Transient);
 
 		Ioc.Default.ConfigureServices(serviceCollection.BuildServiceProvider());
+
+		// UiDispatcher は生成したスレッドを UI スレッドとして扱うため、バックグラウンドの初期化処理で
+		// 初めて解決されないよう、UI スレッド上のここで生成しておく
+		Ioc.Default.GetRequiredService<IUiDispatcher>();
 	}
 
 	private async Task InitializeAsync(SplashScreenViewModel? splashViewModel = null) {
