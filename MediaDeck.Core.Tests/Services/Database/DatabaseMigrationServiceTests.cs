@@ -227,8 +227,8 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		var applyCount = 0;
 		var trackingMigration = new DelegateMigration(
-			2,
-			"Tracking v2",
+			DatabaseMigrationRegistry.LatestVersion,
+			"Tracking latest",
 			(_, _) => {
 				applyCount++;
 				return Task.CompletedTask;
@@ -238,7 +238,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 			CreateDbFactoryMock(this._options).Object,
 			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
 			[trackingMigration],
-			2);
+			DatabaseMigrationRegistry.LatestVersion);
 		await customService.MigrateAsync();
 
 		applyCount.ShouldBe(0);
@@ -247,10 +247,11 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// DB バージョンがアプリ側の最新バージョンより大きい場合はマイグレーションをスキップし、警告ログを出力することを検証します。
+	/// DB バージョンがアプリ側の最新バージョンより大きい場合は <see cref="DatabaseVersionTooNewException"/> をスローし、
+	/// マイグレーションを実行せず DB バージョンも変更しないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task MigrateAsync_WhenDatabaseVersionIsNewer_SkipsMigrationAndLogsWarning() {
+	public async Task MigrateAsync_WhenDatabaseVersionIsNewer_ThrowsAndLeavesDatabaseUntouched() {
 		await using (var setupDb = new MediaDeckDbContext(this._options)) {
 			await setupDb.Database.EnsureCreatedAsync();
 			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 99 });
@@ -271,13 +272,85 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
 			[step],
 			2);
-		await service.MigrateAsync();
+		var exception = await Should.ThrowAsync<DatabaseVersionTooNewException>(async () => await service.MigrateAsync());
 
+		exception.DatabaseVersion.ShouldBe(99);
+		exception.SupportedVersion.ShouldBe(2);
 		executed.ShouldBeFalse();
-		this._logs.ShouldContain(x => x.Level == LogLevel.Warning);
+		this._logs.ShouldContain(x => x.Level == LogLevel.Error);
 
 		await using var verifyDb = new MediaDeckDbContext(this._options);
 		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(99);
+	}
+
+	/// <summary>
+	/// ファイル DB を古いバージョンからマイグレーションする場合、適用前の内容を保持したバックアップが同じフォルダに作成されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeAsync_WhenMigrationIsPending_CreatesBackupBeforeMigrating() {
+		var dbPath = Path.Combine(this._tempDir, "backup-target.db");
+		var fileOptions = CreateFileDbOptions(dbPath);
+		await using (var setupDb = new MediaDeckDbContext(fileOptions)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 2 });
+			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media", @"C:\Media\before.jpg"));
+			await setupDb.SaveChangesAsync();
+		}
+
+		var step = new DelegateMigration(
+			3,
+			"Delete all media items",
+			(db, token) => db.Database.ExecuteSqlRawAsync("DELETE FROM MediaItems;", token));
+		using var service = new DatabaseMigrationService(
+			CreateDbFactoryMock(fileOptions).Object,
+			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
+			[step],
+			3);
+
+		await service.InitializeAsync(dbPath);
+
+		var backups = Directory.GetFiles(this._tempDir, "backup-target.db.bak-v2-*");
+		backups.Length.ShouldBe(1);
+
+		await using (var backupDb = new MediaDeckDbContext(CreateFileDbOptions(backups[0]))) {
+			(await backupDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
+			(await backupDb.MediaItems.SingleAsync()).FilePath.ShouldBe(@"C:\Media\before.jpg");
+		}
+
+		await using var migratedDb = new MediaDeckDbContext(fileOptions);
+		(await migratedDb.DbVersions.SingleAsync()).Version.ShouldBe(3);
+		(await migratedDb.MediaItems.CountAsync()).ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 未適用のマイグレーションがない場合はバックアップを作成しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeAsync_WhenNoMigrationIsPending_DoesNotCreateBackup() {
+		var dbPath = Path.Combine(this._tempDir, "latest.db");
+		var fileOptions = CreateFileDbOptions(dbPath);
+		using var service = this.CreateService(CreateDbFactoryMock(fileOptions).Object);
+
+		await service.InitializeAsync(dbPath);
+		await service.InitializeAsync(dbPath);
+
+		Directory.GetFiles(this._tempDir, "latest.db.bak-*").ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 同名のバックアップファイルが既に存在する場合、連番付きの別名が生成されることを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateBackupFilePath_WhenFileExists_AppendsSuffix() {
+		var dbPath = Path.Combine(this._tempDir, "suffix.db");
+		var timestamp = new DateTime(2026, 1, 2, 3, 4, 5);
+
+		var first = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
+		first.ShouldBe($"{dbPath}.bak-v1-20260102-030405");
+		File.WriteAllText(first, "existing");
+
+		var second = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
+		second.ShouldBe($"{dbPath}.bak-v1-20260102-030405-1");
 	}
 
 	/// <summary>

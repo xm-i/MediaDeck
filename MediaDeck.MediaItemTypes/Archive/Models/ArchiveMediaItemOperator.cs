@@ -1,5 +1,6 @@
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -57,8 +58,9 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
-	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
+	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
 			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
 			if (isExists) {

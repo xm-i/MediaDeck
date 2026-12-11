@@ -568,7 +568,7 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
-		public Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
+		public Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 			return Task.FromResult<MediaItem?>(null);
 		}
 

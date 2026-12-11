@@ -75,13 +75,17 @@ public static class ShellUtility {
 	}
 
 	/// <summary>
-	/// 現在のフォアグラウンドウィンドウと同じモニターでファイルを開きます
+	/// 現在のフォアグラウンドウィンドウと同じモニターでファイルを開きます。
+	/// 開けなかった場合（ファイルが存在しない、関連付けがない、利用者がキャンセルした等）は、
+	/// シェル自身がエラー表示を行ったうえで <c>false</c> を返します。例外は送出しません。
 	/// </summary>
 	/// <param name="filePath">開く対象のファイルパス</param>
 	/// <param name="arguments">プログラムに渡す引数。nullの場合はファイル単体として開きます</param>
-	public static void ShellExecute(string filePath, string? arguments = null) {
-		if (string.IsNullOrEmpty(filePath))
-			return;
+	/// <returns>起動に成功した場合は <c>true</c>。</returns>
+	public static bool ShellExecute(string filePath, string? arguments = null) {
+		if (string.IsNullOrEmpty(filePath)) {
+			return false;
+		}
 
 		var hwnd = GetForegroundWindow();
 
@@ -94,18 +98,8 @@ public static class ShellUtility {
 			nShow = SW_SHOWNORMAL
 		};
 
-		if (!ShellExecuteExW(ref info)) {
-			// フォールバック: セキュアなProcess.Startを使用
-			var psi = new ProcessStartInfo {
-				FileName = filePath,
-				UseShellExecute = false
-			};
-
-			if (arguments != null) {
-				psi.Arguments = arguments;
-			}
-
-			using var p = Process.Start(psi);
-		}
+		// 以前は失敗時に UseShellExecute=false の Process.Start へフォールバックしていたが、
+		// 実行ファイル以外（画像・動画など）は開けずに Win32Exception となり、アプリが終了する原因になっていた。
+		return ShellExecuteExW(ref info);
 	}
 }

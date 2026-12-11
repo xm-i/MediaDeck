@@ -8,7 +8,13 @@ public interface IMediaItemOperator {
 		get;
 	}
 
-	public Task<MediaItem?> RegisterMediaItemAsync(string filePath);
+	/// <summary>
+	/// ファイルをメディアアイテムとして DB に登録します。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン。登録処理の停止時に、外部プロセスの解析なども中断するために使用します。</param>
+	/// <returns>登録されたメディアアイテム。既に登録済みなどで登録しなかった場合は <c>null</c>。</returns>
+	public Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default);
 
 	public Task<MediaItem?> UpdateRateAsync(long MediaItemId, int rate);
 

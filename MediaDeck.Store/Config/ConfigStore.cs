@@ -4,6 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 using AutoDiAttributes;
 using GenJsonConfig;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -86,10 +87,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 					}
 				} catch (Exception e) {
 					this._logger.LogError(e, "アプリケーション設定ファイルのJSON解析に失敗しました: {FilePath}", this.ConfigFilePath);
-					var message = this._stringProvider?.GetString("ConfigStore_LoadError_Corrupted") ?? "アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。";
-					var title = this._stringProvider?.GetString("ConfigStore_LoadError_Title") ?? "設定読み込みエラー";
-					this._notificationDispatcher.Notify.OnNext(
-						AppNotification.Error(message, title, 0));
+					this.NotifyCorrupted(this.TryBackupCorruptedFile());
 				}
 			}
 		} catch (Exception ex) {
@@ -110,7 +108,8 @@ public class ConfigStore : DisposableBase, IConfigStore {
 
 			var jsonDto = ConfigModelForJson.CreateJson(this.Config);
 			var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
-			File.WriteAllText(this.ConfigFilePath, json);
+			// 書き込み途中で終了しても既存の設定ファイルが壊れないよう、一時ファイル経由で置き換える
+			SafeFileUtility.WriteAllTextAtomic(this.ConfigFilePath, json);
 			this._logger.LogInformation("アプリケーション設定を保存しました: {FilePath}", this.ConfigFilePath);
 		} catch (Exception e) {
 			this._logger.LogError(e, "アプリケーション設定ファイルの保存に失敗しました: {FilePath}", this.ConfigFilePath);
@@ -119,5 +118,36 @@ public class ConfigStore : DisposableBase, IConfigStore {
 			this._notificationDispatcher.Notify.OnNext(
 				AppNotification.Error(message, title));
 		}
+	}
+
+	/// <summary>
+	/// 読み込めなかった設定ファイルを退避します。
+	/// 既定値で起動した後の保存で元の内容が失われないようにするためのものです。
+	/// </summary>
+	/// <returns>退避先のパス。退避できなかった場合は <c>null</c>。</returns>
+	private string? TryBackupCorruptedFile() {
+		try {
+			var backupPath = SafeFileUtility.BackupCorruptedFile(this.ConfigFilePath, DateTime.Now);
+			if (backupPath != null) {
+				this._logger.LogWarning("破損したアプリケーション設定ファイルを退避しました: {BackupPath}", backupPath);
+			}
+			return backupPath;
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "破損したアプリケーション設定ファイルの退避に失敗しました: {FilePath}", this.ConfigFilePath);
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// 設定ファイルが破損していたことを利用者に通知します。退避できた場合は退避先も伝えます。
+	/// </summary>
+	/// <param name="backupPath">退避先のパス。退避できなかった場合は <c>null</c>。</param>
+	private void NotifyCorrupted(string? backupPath) {
+		var message = backupPath != null
+			? this._stringProvider?.GetString("ConfigStore_LoadError_CorruptedWithBackup", backupPath) ?? $"アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {backupPath} に退避しました。"
+			: this._stringProvider?.GetString("ConfigStore_LoadError_Corrupted") ?? "アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。";
+		var title = this._stringProvider?.GetString("ConfigStore_LoadError_Title") ?? "設定読み込みエラー";
+		this._notificationDispatcher.Notify.OnNext(
+			AppNotification.Error(message, title, 0));
 	}
 }

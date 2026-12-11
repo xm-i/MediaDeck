@@ -67,9 +67,10 @@ public sealed partial class TagsDetail {
 		dialog.ViewModel.SelectedCategory.Value = context.SelectedCategory ?? defaultCategory;
 
 		var result = await dialog.ShowAsync();
-		if (result == ContentDialogResult.Primary && dialog.ViewModel.CreatedTag.Value is { }) {
+		// ダイアログは作成完了を待ってから閉じるため、ここでは作成済みのタグを参照できる
+		if (result == ContentDialogResult.Primary && dialog.CreatedTag is { } createdTag && this.ViewModel is { } viewModel) {
 			// タグ作成済み。ViewModel に紐付けのみ依頼
-			await this.ViewModel.OnNewTagCreated(dialog.ViewModel.CreatedTag.Value);
+			await viewModel.OnNewTagCreated(createdTag);
 		}
 	}
 

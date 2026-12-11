@@ -80,7 +80,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (grid.DataContext is not IMediaItemViewModel fileViewModel) {
 			return;
 		}
-		await fileViewModel.ExecuteFileAsync();
+		await FileExecutionHelper.ExecuteSafelyAsync(fileViewModel.ExecuteFileAsync);
 	}
 
 	/// <summary>
@@ -303,12 +303,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-			await this.ViewModel.ExecuteFilesAsync(program, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "外部プログラムによるファイル実行に失敗しました。");
-		}
+		var viewModel = this.ViewModel;
+		await FileExecutionHelper.ExecuteSafelyAsync(() => {
+			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
+			return viewModel.ExecuteFilesAsync(program, targetFiles);
+		});
 	}
 
 	/// <summary>

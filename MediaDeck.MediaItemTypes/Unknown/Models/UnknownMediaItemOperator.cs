@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -23,7 +24,7 @@ public partial class UnknownMediaItemOperator : BaseMediaItemOperator {
 		IDatabaseWriteCoordinator databaseWriteCoordinator)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Unknown) { }
 
-	public override Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
+	public override Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 		throw new NotSupportedException("Unknown file type cannot be registered.");
 	}
 }

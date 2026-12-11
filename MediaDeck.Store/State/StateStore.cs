@@ -4,6 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 
 using AutoDiAttributes;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -83,10 +84,7 @@ public class StateStore : DisposableBase, IStateStore {
 					}
 				} catch (JsonException je) {
 					this._logger.LogError(je, "状態設定ファイルのJSON解析に失敗しました: {FilePath}", this.StateFilePath);
-					var message = this._stringProvider?.GetString("StateStore_LoadError_Corrupted") ?? "状態設定ファイルが破損しています。デフォルト設定を使用します。";
-					var title = this._stringProvider?.GetString("StateStore_LoadError_Title") ?? "設定読み込みエラー";
-					this._notificationDispatcher.Notify.OnNext(
-						AppNotification.Error(message, title, 0));
+					this.NotifyCorrupted(this.TryBackupCorruptedFile());
 				} catch (IOException ie) {
 					this._logger.LogError(ie, "状態設定ファイルの読み込みに失敗しました: {FilePath}", this.StateFilePath);
 					var message = this._stringProvider?.GetString("StateStore_LoadError_CannotRead") ?? "状態設定ファイルを読み込めません。デフォルト設定を使用します。";
@@ -95,6 +93,8 @@ public class StateStore : DisposableBase, IStateStore {
 						AppNotification.Error(message, title, 0));
 				} catch (Exception ex) {
 					this._logger.LogError(ex, "状態設定の読み込み処理中に予期しないエラーが発生しました: {FilePath}", this.StateFilePath);
+					// 内容に起因する失敗の可能性があるため、既定値で上書きされる前に退避しておく
+					this.TryBackupCorruptedFile();
 					var message = this._stringProvider?.GetString("StateStore_LoadError_Unexpected") ?? "状態設定の読み込み中にエラーが発生しました。デフォルト設定を使用します。";
 					var title = this._stringProvider?.GetString("StateStore_LoadError_Title") ?? "設定読み込みエラー";
 					this._notificationDispatcher.Notify.OnNext(
@@ -126,7 +126,8 @@ public class StateStore : DisposableBase, IStateStore {
 			var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
 			var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
 			this._logger.LogDebug("状態設定JSONを生成しました。Length: {Length}", json.Length);
-			File.WriteAllText(this.StateFilePath, json);
+			// 書き込み途中で終了しても既存の状態ファイルが壊れないよう、一時ファイル経由で置き換える
+			SafeFileUtility.WriteAllTextAtomic(this.StateFilePath, json);
 			this._logger.LogInformation("状態設定を保存しました: {FilePath}", this.StateFilePath);
 		} catch (IOException ie) {
 			this._logger.LogError(ie, "状態設定ファイルの保存に失敗しました: {FilePath}", this.StateFilePath);
@@ -147,5 +148,36 @@ public class StateStore : DisposableBase, IStateStore {
 			this._notificationDispatcher.Notify.OnNext(
 				AppNotification.Error(message, title));
 		}
+	}
+
+	/// <summary>
+	/// 読み込めなかった状態ファイルを退避します。
+	/// 既定値で起動した後の保存で元の内容が失われないようにするためのものです。
+	/// </summary>
+	/// <returns>退避先のパス。退避できなかった場合は <c>null</c>。</returns>
+	private string? TryBackupCorruptedFile() {
+		try {
+			var backupPath = SafeFileUtility.BackupCorruptedFile(this.StateFilePath, DateTime.Now);
+			if (backupPath != null) {
+				this._logger.LogWarning("破損した状態ファイルを退避しました: {BackupPath}", backupPath);
+			}
+			return backupPath;
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "破損した状態ファイルの退避に失敗しました: {FilePath}", this.StateFilePath);
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// 状態ファイルが破損していたことを利用者に通知します。退避できた場合は退避先も伝えます。
+	/// </summary>
+	/// <param name="backupPath">退避先のパス。退避できなかった場合は <c>null</c>。</param>
+	private void NotifyCorrupted(string? backupPath) {
+		var message = backupPath != null
+			? this._stringProvider?.GetString("StateStore_LoadError_CorruptedWithBackup", backupPath) ?? $"状態設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {backupPath} に退避しました。"
+			: this._stringProvider?.GetString("StateStore_LoadError_Corrupted") ?? "状態設定ファイルが破損しています。デフォルト設定を使用します。";
+		var title = this._stringProvider?.GetString("StateStore_LoadError_Title") ?? "設定読み込みエラー";
+		this._notificationDispatcher.Notify.OnNext(
+			AppNotification.Error(message, title, 0));
 	}
 }
