@@ -12,6 +12,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Tools;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -237,7 +238,7 @@ public partial class App {
 		this.TrySaveStores("終了時");
 		// 起動に失敗した場合は DB が未対応バージョンやマイグレーション途中の可能性があるため、最適化で触らない
 		if (!this._isStartupFailed) {
-			this.Vacuum();
+			this.OptimizeDatabase();
 		}
 		this.TryClearSqlitePools("終了時");
 	}
@@ -265,15 +266,15 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// データベースの最適化（VACUUM）を実行する。
+	/// データベースの最適化を実行する。毎回の VACUUM は DB が大きいと終了を遅くするため、空きページが多いときだけ行う。
 	/// </summary>
-	private void Vacuum() {
+	private void OptimizeDatabase() {
 		try {
 			var dbFactory = Ioc.Default.GetRequiredService<IDbContextFactory<MediaDeckDbContext>>();
 			using var db = dbFactory.CreateDbContext();
-			db.Database.ExecuteSqlRaw("VACUUM");
+			DatabaseMaintenance.OptimizeOnShutdown(db, this._logger);
 		} catch (Exception ex) {
-			Log.Error(ex, "データベースの最適化（VACUUM）中にエラーが発生しました。");
+			Log.Error(ex, "データベースの最適化中にエラーが発生しました。");
 		}
 	}
 
