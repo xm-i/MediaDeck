@@ -10,7 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
-using Microsoft.Windows.AppLifecycle;
 using ObservableCollections;
 using WinRT.Interop;
 
@@ -94,17 +93,18 @@ public class WindowManager : DisposableBase {
 	}
 
 	/// <summary>
-	/// 新しいウィンドウ状態をリストに追加する。
+	/// 既定のタブを 1 つ持つ新しいウィンドウ状態をリストに追加する。
 	/// これにより、リアクティブにウィンドウが開かれる。
+	/// タブのないウィンドウは何も操作できない空のウィンドウになるため、必ずタブを 1 つ追加する。
 	/// </summary>
-	public void CreateAndShowWindow(AppActivationArguments? args = null, Guid? windowId = null) {
-		if (windowId.HasValue && this._stateStore.RootState.Windows.Any(x => x.WindowId == windowId.Value)) {
-			// 既に存在する場合は何もしない（またはアクティブにするなどの処理）
-			return;
-		}
-
+	public void CreateAndShowWindow() {
 		var newState = this._rootProvider.GetRequiredService<WindowStateModel>();
-		newState.WindowId = windowId ?? Guid.NewGuid();
+		newState.WindowId = Guid.NewGuid();
+
+		var tabState = this._tabScopeFactory.CreateTabState();
+		newState.TabIds.Add(tabState.TabId);
+		newState.SelectedTabId.Value = tabState.TabId;
+
 		this._stateStore.RootState.Windows.Add(newState);
 	}
 
@@ -158,7 +158,7 @@ public class WindowManager : DisposableBase {
 		if (rootState.Windows.Count == 1 && rootState.Windows[0].TabIds.Count == 0) {
 			var windowState = rootState.Windows[0];
 
-			var tabState = this._tabScopeFactory.CreateTabState("Tab 1");
+			var tabState = this._tabScopeFactory.CreateTabState();
 
 			windowState.TabIds.Add(tabState.TabId);
 			windowState.SelectedTabId.Value = tabState.TabId;

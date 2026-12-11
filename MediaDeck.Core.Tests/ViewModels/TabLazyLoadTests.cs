@@ -196,6 +196,43 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 唯一のウィンドウで最後のタブを閉じた際、空のウィンドウにならないよう新しいタブが開かれて選択されることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabOfOnlyWindow_OpensNewTab() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var windowState = env.CreateWindowState([tabState1], tabState1.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldContain(windowState);
+		var newTab = vm.Tabs.ShouldHaveSingleItem();
+		newTab.TabState.TabId.ShouldNotBe(tabState1.TabId);
+		vm.SelectedTab.Value.ShouldBe(newTab);
+		env.StateStore.RootState.Tabs.ShouldNotContain(tabState1);
+	}
+
+	/// <summary>
+	/// 他にウィンドウがある状態で最後のタブを閉じた際、タブを追加せずにウィンドウが閉じられることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabWithOtherWindow_ClosesWindow() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		env.CreateWindowState([tabState2], tabState2.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState1);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldNotContain(windowState1);
+		vm.Tabs.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 未ロードの非アクティブタブを閉じた際、ロードが一度も発生せず例外なく破棄されることを検証します。
 	/// </summary>
 	[Fact]

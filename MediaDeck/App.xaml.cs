@@ -11,7 +11,6 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
-using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
@@ -178,12 +177,24 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// 他プロセスからのリダイレクトアクティベーションを処理する。
+	/// 他プロセスからのリダイレクトアクティベーション（2 回目の起動）を処理し、既定のタブを持つ新しいウィンドウを開く。
 	/// バックグラウンドスレッドから呼ばれるため、UIスレッドにディスパッチする。
+	/// 起動処理中（ウィンドウの復元前）に受け取った場合は、起動処理で開かれるウィンドウがあるため何もしない。
 	/// </summary>
+	/// <param name="args">リダイレクトされたアクティベーション引数。</param>
 	public void HandleRedirectedActivation(AppActivationArguments args) {
 		this._dispatcherQueue?.TryEnqueue(() => {
-			this._stateStore.RootState.Windows.Add(Ioc.Default.GetRequiredService<WindowStateModel>());
+			try {
+				var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
+				if (this._isStartupFailed || windowManager.WindowCount == 0) {
+					this._logger.LogInformation("起動処理中のため、2 回目の起動要求を無視しました。Kind={Kind}", args.Kind);
+					return;
+				}
+				windowManager.CreateAndShowWindow();
+			} catch (Exception ex) {
+				// ディスパッチャー上の例外はプロセスを終了させるため、ここで捕捉する
+				this._logger.LogError(ex, "2 回目の起動要求によるウィンドウの作成に失敗しました。");
+			}
 		});
 	}
 
