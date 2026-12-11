@@ -33,7 +33,7 @@
 - **画像**: JPEG, PNG, GIF, BMP, TIFF, HEIF, PSD, RAW (RAF), ICO, PCX, Netpbm 等
 - **動画**: MP4, MKV, AVI, MOV 等 (FFMpegがサポートする形式)
 - **PDF**: Windows.Data.Pdf を利用した高速な表示とサムネイル生成
-- **アーカイブ**: ZIP, 7z, RAR 等
+- **アーカイブ**: ZIP（中の画像をサムネイルに使用。7z・RAR には未対応）
 
 ## はじめかた
 
