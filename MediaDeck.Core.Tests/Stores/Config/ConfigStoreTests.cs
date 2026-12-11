@@ -72,6 +72,35 @@ public sealed class ConfigStoreTests : IDisposable {
 		store.Config.ShouldBeSameAs(mockConfig); // Should fallback to DI
 	}
 
+	/// <summary>
+	/// 設定ファイルが破損している場合、既定値で起動する前に元のファイルが退避され、内容が保たれることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenConfigIsCorrupted_BacksUpOriginalFile() {
+		// Arrange
+		const string corruptedJson = "{ invalid json }";
+		File.WriteAllText(this._testConfigFilePath, corruptedJson);
+
+		var services = new ServiceCollection();
+		var mockConfig = (ConfigModel)RuntimeHelpers.GetUninitializedObject(typeof(ConfigModel));
+		services.AddSingleton(mockConfig);
+		services.AddLogging();
+		services.AddSingleton<AppNotificationDispatcher>();
+		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
+		var mockPathProvider = new Mock<IAppPathProvider>();
+		mockPathProvider.Setup(x => x.ConfigFilePath).Returns(() => TestableConfigStore.TestPath);
+		services.AddSingleton(mockPathProvider.Object);
+		var serviceProvider = services.BuildServiceProvider();
+
+		// Act
+		_ = new TestableConfigStore(serviceProvider, mockPathProvider.Object);
+
+		// Assert
+		var backups = Directory.GetFiles(this._tempDirectory, "MediaDeck.config.corrupted-*");
+		backups.Length.ShouldBe(1);
+		File.ReadAllText(backups[0]).ShouldBe(corruptedJson);
+	}
+
 	[Fact]
 	public void Load_WhenAlreadyLoaded_DoesNotReplaceConfigInstance() {
 		// Arrange

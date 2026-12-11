@@ -1678,6 +1678,9 @@
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
     <value>アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。</value>
   </data>
+  <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {0} に退避しました。</value>
+  </data>
   <data name="ConfigStore_LoadError_Title" xml:space="preserve">
     <value>設定読み込みエラー</value>
   </data>
@@ -1691,6 +1694,9 @@
   <!-- StateStore Notifications -->
   <data name="StateStore_LoadError_Corrupted" xml:space="preserve">
     <value>状態設定ファイルが破損しています。デフォルト設定を使用します。</value>
+  </data>
+  <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>状態設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {0} に退避しました。</value>
   </data>
   <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
     <value>状態設定ファイルを読み込めません。デフォルト設定を使用します。</value>
