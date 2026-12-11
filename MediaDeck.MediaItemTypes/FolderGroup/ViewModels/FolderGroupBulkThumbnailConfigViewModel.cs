@@ -47,14 +47,20 @@ public class FolderGroupBulkThumbnailConfigViewModel : ViewModelBase, IBulkThumb
 		}
 		var index = Math.Clamp(this.ItemIndex.Value - 1, 0, this._model.Items.Count - 1);
 		var representative = this._model.Items[index];
-		var bytes = this._model.GetThumbnailBinary(representative.FileModel);
+		var createLarge = this._config.ThumbnailConfig.CreateLargeThumbnail.Value;
+		var largeMaxSize = (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		// サムネイルの読み込みと大きいサムネイルの生成（ImageMagick）は重いため、UI スレッドを止めないようバックグラウンドで行う
+		var (bytes, largeBytes) = await Task.Run(() => {
+			var small = this._model.GetThumbnailBinary(representative.FileModel);
+			var large = small != null && createLarge
+				? this._model.GetLargeThumbnailBinary(representative.FileModel, largeMaxSize)
+				: null;
+			return (small, large);
+		}, cancellationToken);
 		if (bytes is null) {
 			return;
 		}
-		var largeBytes = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
-			? this._model.GetLargeThumbnailBinary(representative.FileModel, (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value)
-			: null;
-		int? largeSize = largeBytes != null ? this._config.ThumbnailConfig.LargeThumbnailSize.Value : null;
+		int? largeSize = largeBytes != null ? (int)largeMaxSize : null;
 		cancellationToken.ThrowIfCancellationRequested();
 		await this._baseThumbnailPickerModel.UpdateThumbnailAsync(
 			target.FileModel,

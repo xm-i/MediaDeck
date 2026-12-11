@@ -65,7 +65,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 		vm.TotalCount.Value.ShouldBe(4);
 		vm.CompletedCount.Value.ShouldBe(0);
-		vm.TargetMediaTypesSummary.Value.ShouldBe("Image (2), Video (1), Pdf (1)");
+		// メディア種別は enum 名ではなくローカライズ済みの表示名で表示する
+		vm.TargetMediaTypesSummary.Value.ShouldBe("Group_MediaType_Image (2), Group_MediaType_Video (1), Group_MediaType_Pdf (1)");
 
 		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
 		itemList.Count.ShouldBe(4);
@@ -248,6 +249,65 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
 		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
 		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+	}
+
+	/// <summary>
+	/// 実行中に別の対象で <see cref="BulkThumbnailRegenerationViewModel.Initialize"/> した場合、
+	/// 古い処理が新しい状態（件数・実行状態）を書き換えず、古い設定 ViewModel は処理の終了後に破棄されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Initialize_WhileRunning_DoesNotCorruptNewStateAndDisposesOldConfigsAfterRun() {
+		var startedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var createdConfigs = new List<TestBulkThumbnailConfigViewModel>();
+		var typeService = CreateTypeServiceMock(mt => {
+			var cfg = new TestBulkThumbnailConfigViewModel(mt, async (target, ct) => {
+				if (target.FilePath == "old.jpg") {
+					startedTcs.TrySetResult();
+					// キャンセルに応じず完了する設定を想定する
+					await releaseTcs.Task;
+				}
+			});
+			createdConfigs.Add(cfg);
+			return cfg;
+		});
+
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.Initialize([CreateMediaItem("old.jpg", MediaType.Image)]);
+		((ICommand)vm.ExecuteCommand).Execute(null);
+		await startedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		vm.Initialize([CreateMediaItem("new.mp4", MediaType.Video)]);
+
+		vm.IsRunning.Value.ShouldBeFalse();
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
+		createdConfigs[0].IsDisposed.ShouldBeFalse();
+
+		releaseTcs.SetResult();
+		await WaitUntilAsync(() => createdConfigs[0].IsDisposed);
+
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
+		vm.IsRunning.Value.ShouldBeFalse();
+		vm.TotalCount.Value.ShouldBe(1);
+		vm.CompletedCount.Value.ShouldBe(0);
+		vm.SucceededCount.Value.ShouldBe(0);
+		createdConfigs[1].IsDisposed.ShouldBeFalse();
+		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
+		itemList.Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+	}
+
+	/// <summary>
+	/// 条件が満たされるまで待機します。
+	/// </summary>
+	/// <param name="condition">待機する条件。</param>
+	private static async Task WaitUntilAsync(Func<bool> condition) {
+		var deadline = DateTime.UtcNow.AddSeconds(5);
+		while (!condition()) {
+			if (DateTime.UtcNow > deadline) {
+				throw new TimeoutException("条件が満たされませんでした。");
+			}
+			await Task.Delay(10);
+		}
 	}
 
 	/// <summary>
