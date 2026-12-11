@@ -120,6 +120,51 @@ public class TabStateModelTests {
 		newTab.SearchState.GroupDirection.Value.ShouldBe(ListSortDirection.Ascending);
 	}
 
+	/// <summary>
+	/// タブの状態（表示名を除く）と既定タブの状態が同じプロパティを持つことを検証します。
+	/// TabStateModel に状態を追加したのに DefaultTabStateModel への追加を忘れると失敗します。
+	/// </summary>
+	[Fact]
+	public void DefaultTabStateModel_HasSameReactivePropertiesAsTabStateModel() {
+		var tabProperties = ReactiveStateReflection.GetReactiveProperties(typeof(TabStateModel), nameof(TabStateModel.DisplayName)).Select(p => p.Name);
+		var defaultProperties = ReactiveStateReflection.GetReactiveProperties(typeof(DefaultTabStateModel)).Select(p => p.Name);
+
+		defaultProperties.ShouldBe(tabProperties);
+	}
+
+	/// <summary>
+	/// <see cref="TabStateModel.ApplyDefaultState"/> が、既定タブのすべての状態（検索・ビューアーの状態を含む）を新しいタブへコピーすることを検証します。
+	/// 状態を追加したのに ApplyDefaultState / CopyFrom の更新を忘れると失敗します。
+	/// </summary>
+	[Fact]
+	public void TabStateModel_ApplyDefaultState_CopiesEveryReactiveProperty() {
+		var defaultTab = new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel());
+		var targets = new List<(string Name, object Source, Func<TabStateModel, object> GetTarget, System.Reflection.PropertyInfo Property)>();
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(DefaultTabStateModel))) {
+			targets.Add(($"{property.Name}", defaultTab, tab => tab, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(SearchStateModel))) {
+			targets.Add(($"SearchState.{property.Name}", defaultTab.SearchState, tab => tab.SearchState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(ViewerStateModel))) {
+			targets.Add(($"ViewerState.{property.Name}", defaultTab.ViewerState, tab => tab.ViewerState, property));
+		}
+
+		foreach (var (_, source, _, property) in targets) {
+			ReactiveStateReflection.SetValue(source, property, ReactiveStateReflection.CreateDifferentValue(property, ReactiveStateReflection.GetValue(source, property)));
+		}
+
+		var newTab = new TabStateModel(new Mock<IServiceProvider>().Object, new SearchStateModel(), new ViewerStateModel());
+		newTab.ApplyDefaultState(defaultTab);
+
+		foreach (var (name, source, getTarget, property) in targets) {
+			var targetProperty = getTarget(newTab).GetType().GetProperty(property.Name)!;
+			var expected = ReactiveStateReflection.GetValue(source, property);
+			var actual = ReactiveStateReflection.GetValue(getTarget(newTab), targetProperty);
+			ReactiveStateReflection.ValueEquals(expected, actual).ShouldBeTrue($"{name} が ApplyDefaultState でコピーされていません");
+		}
+	}
+
 	[Fact]
 	public void DefaultTabStateModel_JsonRoundTrip_PreservesAllSettingsAndColumns() {
 		var services = new ServiceCollection();

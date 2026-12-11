@@ -320,6 +320,42 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ロード済みタブのすべての状態（表示名を除く、検索・ビューアーの状態を含む）の変更が、
+	/// <see cref="AppStateModel.DefaultTabState"/> へ同期されることを検証します。
+	/// 状態を追加したのに TabViewModel.SubscribeDefaultTabStateSync の更新を忘れると失敗します。
+	/// </summary>
+	[Fact]
+	public void DefaultTabStateSync_SyncsEveryReactivePropertyAfterLoad() {
+		using var env = new TestEnvironment();
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		var tabState = env.CreateTabState("Sync Tab");
+		var tabViewModel = env.TabScopeFactory.GetOrCreateTabViewModel(tabState);
+		tabViewModel.EnsureLoaded();
+		tabViewModel.IsLoaded.ShouldBeTrue();
+
+		var targets = new List<(string Name, object Source, object Default, System.Reflection.PropertyInfo Property)>();
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(TabStateModel), nameof(TabStateModel.DisplayName))) {
+			targets.Add((property.Name, tabState, defaultTabState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(SearchStateModel))) {
+			targets.Add(($"SearchState.{property.Name}", tabState.SearchState, defaultTabState.SearchState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(ViewerStateModel))) {
+			targets.Add(($"ViewerState.{property.Name}", tabState.ViewerState, defaultTabState.ViewerState, property));
+		}
+
+		foreach (var (name, source, defaultState, property) in targets) {
+			var value = ReactiveStateReflection.CreateDifferentValue(property, ReactiveStateReflection.GetValue(source, property));
+			ReactiveStateReflection.SetValue(source, property, value);
+
+			var defaultProperty = defaultState.GetType().GetProperty(property.Name);
+			defaultProperty.ShouldNotBeNull($"{name} に対応する既定タブの状態がありません");
+			ReactiveStateReflection.ValueEquals(value, ReactiveStateReflection.GetValue(defaultState, defaultProperty))
+				.ShouldBeTrue($"{name} の変更が既定タブの状態へ同期されていません");
+		}
+	}
+
+	/// <summary>
 	/// 破棄済みの <see cref="TabViewModel"/> に対して <see cref="TabViewModel.EnsureLoaded"/> を呼んでも例外が発生せずロードも実行されないことを検証します。
 	/// </summary>
 	[Fact]
