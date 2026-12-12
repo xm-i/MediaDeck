@@ -8,7 +8,8 @@
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:stateModel="using:MediaDeck.Composition.Stores.State.Model"
 	mc:Ignorable="d" >
-	<Grid>
+	<!-- サムネイルの色が背景（Mica / Acrylic に透ける壁紙の色）に影響されないよう、ビューア領域は無彩色の単色にする -->
+	<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
