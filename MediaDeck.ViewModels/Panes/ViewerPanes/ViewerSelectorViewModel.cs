@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.ViewModels.Panes.FilterPanes;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -10,12 +11,18 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		TabStateModel tabState,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
+		FilterSelectorViewModel filterSelectorViewModel,
 		WrapViewerViewModel wrapViewerViewModel,
 		ListViewerViewModel listViewerViewModel,
 		DetailViewerViewModel detailViewerViewModel,
 		MapViewerViewModel mapViewerViewModel) {
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.FilterSelectorViewModel = filterSelectorViewModel;
+		this.IsEmptyResult = mediaContentLibraryViewModel.TotalCount
+			.Select(total => total == 0)
+			.ToBindableReactiveProperty(mediaContentLibraryViewModel.TotalCount.Value == 0)
+			.AddTo(this.CompositeDisposable);
 		this.ViewerPaneViewModels = [
 			wrapViewerViewModel,
 			listViewerViewModel,
@@ -53,6 +60,20 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	}
 
 	public SearchConditionManagerViewModel SearchConditionManagerViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// フィルターセレクターの ViewModel を取得します（検索結果が 0 件のときにフィルターを解除するために使う）。
+	/// </summary>
+	public FilterSelectorViewModel FilterSelectorViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// 検索が完了し、結果が 0 件であるかどうかを取得します（検索中は false）。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsEmptyResult {
 		get;
 	}
 

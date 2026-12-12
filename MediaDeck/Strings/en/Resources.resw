@@ -169,12 +169,6 @@
   <data name="ConfigWindow_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="ConfigWindow_Save.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="ConfigWindow_Apply.Text" xml:space="preserve">
-    <value>Apply</value>
-  </data>
 
   <!-- Settings page: Scan -->
   <data name="ScanConfigPage_Name" xml:space="preserve">
@@ -382,9 +376,6 @@
   <data name="Details_DescriptionInput.PlaceholderText" xml:space="preserve">
     <value>Add a description...</value>
   </data>
-  <data name="Details_UpdateDescription.Content" xml:space="preserve">
-    <value>Update</value>
-  </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>Tags</value>
   </data>
@@ -441,12 +432,6 @@
     <value>Add search tokens...</value>
   </data>
   <!-- Status bar -->
-  <data name="StatusBar_Count.Text" xml:space="preserve">
-    <value>Items: </value>
-  </data>
-  <data name="StatusBar_SearchTime.Text" xml:space="preserve">
-    <value> | Search time: </value>
-  </data>
   <data name="StatusBar_Overlay.Text" xml:space="preserve">
     <value>Overlay</value>
   </data>
@@ -455,9 +440,6 @@
   </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Background tasks</value>
-  </data>
-  <data name="StatusBar_Milliseconds.Text" xml:space="preserve">
-    <value> ms</value>
   </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Load More</value>
@@ -2410,5 +2392,29 @@
   </data>
   <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
     <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
+  </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>No items to show</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>No items match the current search conditions or filters. Removing some of them may show more items.</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+    <value>{0} / {1} items</value>
+  </data>
+  <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
+    <value>Search time: {0} ms</value>
+  </data>
+  <data name="Details_DescriptionAutoSave.Text" xml:space="preserve">
+    <value>Saved automatically when you leave the field</value>
   </data>
 </root>

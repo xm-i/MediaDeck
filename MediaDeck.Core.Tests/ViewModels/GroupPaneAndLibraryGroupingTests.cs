@@ -17,7 +17,9 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.StatusPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -571,6 +573,103 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.NextLoadCountText.Value.ShouldBe(string.Empty);
 		env.LibraryVm.ShowLoadMore.Value.ShouldBeFalse();
 		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ViewerSelectorViewModel.IsEmptyResult"/> が、検索前は <see langword="false"/>、
+	/// 検索完了時に 0 件なら <see langword="true"/>、1 件以上なら <see langword="false"/> になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ViewerSelectorViewModel_IsEmptyResult_TrueOnlyWhenSearchCompletedWithNoResults() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+
+		// 検索前（総数が未確定）は空とみなさない
+		viewerSelector.IsEmptyResult.Value.ShouldBeFalse();
+
+		// 0 件で検索完了
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 0
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		viewerSelector.IsEmptyResult.Value.ShouldBeTrue();
+
+		// 1 件以上で検索完了
+		var folderA = Path.Combine("media", "FolderA");
+		await env.SeedMediaItemsAsync([(1, Path.Combine(folderA, "a1.jpg"), folderA)]);
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 1
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		viewerSelector.IsEmptyResult.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ViewerSelectorViewModel"/> が、空状態からフィルターを解除できるよう
+	/// 同じタブスコープの <see cref="FilterSelectorViewModel"/> を公開していることを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewerSelectorViewModel_ExposesFilterSelectorOfSameTabScope() {
+		using var env = new TestEnvironment();
+
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+
+		viewerSelector.FilterSelectorViewModel.ShouldBeSameAs(env.GetService<FilterSelectorViewModel>());
+		viewerSelector.MediaContentLibraryViewModel.ShouldBeSameAs(env.LibraryVm);
+	}
+
+	/// <summary>
+	/// 単語の検索条件を追加すると <see cref="SearchConditionManagerViewModel.HasRemovableConditions"/> が
+	/// <see langword="true"/> になり、<see cref="SearchConditionManagerViewModel.ClearConditionsCommand"/> で外せることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_ClearConditionsCommand_RemovesWordConditions() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+
+		manager.HasRemovableConditions.Value.ShouldBeFalse();
+
+		manager.AddWordCondition("cat");
+		await WaitForConditionAsync(() => manager.HasRemovableConditions.Value);
+
+		manager.ClearConditionsCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() => !manager.HasRemovableConditions.Value);
+	}
+
+	/// <summary>
+	/// ステータスバーの件数表示が、読み込み途中は「読み込み済み / 総数」、全件読み込み後は総数だけになり、
+	/// 検索時間がツールチップに出ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task StatusBarViewModel_ItemCountText_ShowsPartialCountOnlyWhileLoading() {
+		using var env = new TestEnvironment();
+		env.SearchConfig.MaxLoadCount.Value = 1;
+		env.SearchConfig.InitialLoadCount.Value = 1;
+		env.SearchConfig.IncrementalLoadCount.Value = 1;
+		var statusBar = env.GetService<StatusBarViewModel>();
+
+		statusBar.ItemCountToolTip.Value.ShouldBeNull();
+
+		var folderA = Path.Combine("media", "FolderA");
+		await env.SeedMediaItemsAsync([
+			(1, Path.Combine(folderA, "a1.jpg"), folderA),
+			(2, Path.Combine(folderA, "a2.jpg"), folderA),
+		]);
+
+		// 1/2 件読み込み済み
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.LoadedCount.Value == 1
+			&& env.LibraryVm.TotalCount.Value == 2
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_PartialItemCountFormat");
+		statusBar.ItemCountToolTip.Value.ShouldBe("StatusBar_SearchTimeFormat");
+
+		// 2/2 件読み込み済み
+		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() => env.LibraryVm.LoadedCount.Value == 2 && !env.LibraryVm.CanLoadMore.Value);
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {

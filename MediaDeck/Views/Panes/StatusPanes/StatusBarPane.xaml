@@ -32,10 +32,9 @@
 					VerticalAlignment="Center"
 					Spacing="8" >
 					<TextBlock VerticalAlignment="Center"
-						Style="{StaticResource CaptionTextBlockStyle}" >
-						<Run x:Uid="StatusBar_Count" />
-						<Run Text="{x:Bind FormatCount(ViewModel.MediaContentLibrary.LoadedCount.Value, ViewModel.MediaContentLibrary.TotalCount.Value), Mode=OneWay}" />
-					</TextBlock>
+						Style="{StaticResource CaptionTextBlockStyle}"
+						Text="{x:Bind ViewModel.ItemCountText.Value, Mode=OneWay}"
+						ToolTipService.ToolTip="{x:Bind ViewModel.ItemCountToolTip.Value, Mode=OneWay}" />
 					<Button ToolTipService.ToolTip="{x:Bind ViewModel.MediaContentLibrary.LoadMoreToolTip.Value, Mode=OneWay}"
 						VerticalAlignment="Center"
 						Height="24"
@@ -78,13 +77,6 @@
 							</StackPanel>
 						</Grid>
 					</Button>
-					<TextBlock VerticalAlignment="Center"
-						Style="{StaticResource CaptionTextBlockStyle}"
-						Visibility="{x:Bind ViewModel.MediaContentLibrary.SearchElapsedMilliseconds.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
-						<Run x:Uid="StatusBar_SearchTime" />
-						<Run Text="{x:Bind ViewModel.MediaContentLibrary.SearchElapsedMilliseconds.Value, Mode=OneWay}" />
-						<Run x:Uid="StatusBar_Milliseconds" />
-					</TextBlock>
 				</StackPanel>
 			</StackPanel>
 

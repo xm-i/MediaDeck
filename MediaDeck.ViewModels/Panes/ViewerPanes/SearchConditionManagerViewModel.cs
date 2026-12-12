@@ -59,6 +59,21 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this.RefreshCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RefreshCommand.Subscribe(_ => this.Reload()).AddTo(this.CompositeDisposable);
 
+		var conditions = mediaContentLibrary.SearchConditions;
+		this.HasRemovableConditions = conditions.ObserveChanged()
+			.Select(_ => HasRemovableCondition(conditions))
+			.ObserveOnCurrentSynchronizationContext()
+			.ToBindableReactiveProperty(HasRemovableCondition(conditions))
+			.AddTo(this.CompositeDisposable);
+		this.ClearConditionsCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ClearConditionsCommand
+			.Subscribe(_ => {
+				foreach (var condition in conditions.Where(IsRemovableCondition).ToArray()) {
+					this.RemoveCondition(condition);
+				}
+			})
+			.AddTo(this.CompositeDisposable);
+
 		tagsManager.TagChanged?
 			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(tag => {
@@ -234,5 +249,38 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	public ReactiveCommand RefreshCommand {
 		get;
+	}
+
+	/// <summary>
+	/// フォルダ・アルバムの選択以外の検索条件（単語・タグ・プロパティなど）が適用されているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasRemovableConditions {
+		get;
+	}
+
+	/// <summary>
+	/// フォルダ・アルバムの選択を残して、それ以外の検索条件をすべて外すコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ClearConditionsCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 一括クリアの対象となる検索条件かどうかを判定します。
+	/// </summary>
+	/// <remarks>フォルダ・アルバムの選択は左ペインで行うものなので、クリアの対象外とする。</remarks>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>クリアの対象であれば true。</returns>
+	private static bool IsRemovableCondition(ISearchCondition condition) {
+		return condition is not IRepositorySearchCondition;
+	}
+
+	/// <summary>
+	/// 一括クリアの対象となる検索条件が含まれているかどうかを判定します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <returns>対象が 1 件以上あれば true。</returns>
+	private static bool HasRemovableCondition(IEnumerable<ISearchCondition> conditions) {
+		return conditions.Any(IsRemovableCondition);
 	}
 }
