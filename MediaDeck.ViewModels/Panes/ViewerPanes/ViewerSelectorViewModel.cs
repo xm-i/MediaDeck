@@ -1,21 +1,35 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.ViewModels.Panes.FilterPanes;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
 [Inject(InjectServiceLifetime.Scoped)]
 public class ViewerSelectorViewModel : ViewModelBase {
+	/// <summary>
+	/// <see cref="ViewerSelectorViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="tabState">タブ状態モデル。</param>
+	/// <param name="mediaContentLibraryViewModel">メディアライブラリViewModel。</param>
+	/// <param name="searchConditionManagerViewModel">検索条件管理ViewModel。</param>
+	/// <param name="filterSelectorViewModel">フィルターセレクターViewModel。</param>
+	/// <param name="wrapViewerViewModel">サムネイル表示ViewModel。</param>
+	/// <param name="listViewerViewModel">リスト表示ViewModel。</param>
+	/// <param name="detailViewerViewModel">詳細表示ViewModel。</param>
+	/// <param name="mapViewerViewModel">地図表示ViewModel。</param>
 	public ViewerSelectorViewModel(
 		TabStateModel tabState,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
+		FilterSelectorViewModel filterSelectorViewModel,
 		WrapViewerViewModel wrapViewerViewModel,
 		ListViewerViewModel listViewerViewModel,
 		DetailViewerViewModel detailViewerViewModel,
 		MapViewerViewModel mapViewerViewModel) {
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.FilterSelectorViewModel = filterSelectorViewModel;
 		this.ViewerPaneViewModels = [
 			wrapViewerViewModel,
 			listViewerViewModel,
@@ -53,6 +67,13 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	}
 
 	public SearchConditionManagerViewModel SearchConditionManagerViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// フィルターセレクターViewModelを取得します。検索結果が空のときに、適用中のフィルターを解除するために使用します。
+	/// </summary>
+	public FilterSelectorViewModel FilterSelectorViewModel {
 		get;
 	}
 

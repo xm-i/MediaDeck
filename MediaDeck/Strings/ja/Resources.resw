@@ -493,6 +493,15 @@
   <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
     <value>読み込み中...</value>
   </data>
+  <data name="Viewer_EmptyTitle.Text" xml:space="preserve">
+    <value>条件に一致する項目はありません</value>
+  </data>
+  <data name="Viewer_EmptyHint.Text" xml:space="preserve">
+    <value>検索条件やフィルターを変更してみてください。</value>
+  </data>
+  <data name="Viewer_EmptyClearFilters.Content" xml:space="preserve">
+    <value>フィルターを解除</value>
+  </data>
   <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
     <value>{0} / {1} 件を表示中</value>
   </data>

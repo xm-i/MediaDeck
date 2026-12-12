@@ -17,6 +17,7 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
@@ -579,6 +580,48 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
 		// 全件読み込み済みになったら件数のみの表示に戻る
 		env.LibraryVm.CountText.Value.ShouldBe("StatusBar_CountFormat");
+	}
+
+	/// <summary>
+	/// <see cref="MediaContentLibraryViewModel.IsEmpty"/> が、検索前・検索中は <see langword="false"/>、
+	/// 検索完了時に 0 件なら <see langword="true"/>、1 件以上なら <see langword="false"/> になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MediaContentLibraryViewModel_IsEmpty_TrueOnlyWhenSearchCompletedWithNoResults() {
+		using var env = new TestEnvironment();
+
+		// 検索前（全件数が未確定）は空とみなさない
+		env.LibraryVm.IsEmpty.Value.ShouldBeFalse();
+
+		// 0 件で検索完了
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 0
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.IsEmpty.Value.ShouldBeTrue();
+
+		// 1 件以上で検索完了
+		var folderA = Path.Combine("media", "FolderA");
+		await env.SeedMediaItemsAsync([(1, Path.Combine(folderA, "a1.jpg"), folderA)]);
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 1
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.IsEmpty.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ViewerSelectorViewModel"/> が、空状態からフィルターを解除できるよう
+	/// 同じタブスコープの <see cref="FilterSelectorViewModel"/> を公開していることを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewerSelectorViewModel_ExposesFilterSelectorOfSameTabScope() {
+		using var env = new TestEnvironment();
+
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+
+		viewerSelector.FilterSelectorViewModel.ShouldBeSameAs(env.GetService<FilterSelectorViewModel>());
+		viewerSelector.MediaContentLibraryViewModel.ShouldBeSameAs(env.LibraryVm);
 	}
 
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {

@@ -30,5 +30,39 @@
 				<local:MapViewer ViewModel="{x:Bind ViewModel.MapViewerViewModel,Mode=OneWay}" />
 			</controls:Case>
 		</controls:SwitchPresenter>
+
+		<!-- 検索結果が0件のときの空状態表示 -->
+		<StackPanel Grid.Row="1"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			MaxWidth="360"
+			Spacing="8"
+			Padding="24"
+			CornerRadius="8"
+			Background="{ThemeResource LayerFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1"
+			Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<FontIcon Glyph="&#xE721;"
+				FontSize="{StaticResource IconSizeHero}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+				HorizontalAlignment="Center" />
+			<TextBlock x:Uid="Viewer_EmptyTitle"
+				HorizontalAlignment="Center"
+				TextAlignment="Center"
+				TextWrapping="Wrap"
+				Style="{ThemeResource BodyStrongTextBlockStyle}" />
+			<TextBlock x:Uid="Viewer_EmptyHint"
+				HorizontalAlignment="Center"
+				TextAlignment="Center"
+				TextWrapping="Wrap"
+				Style="{ThemeResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<Button x:Uid="Viewer_EmptyClearFilters"
+				HorizontalAlignment="Center"
+				Margin="0,8,0,0"
+				Command="{x:Bind ViewModel.FilterSelectorViewModel.ClearSelectionCommand, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.FilterSelectorViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		</StackPanel>
 	</Grid>
 </local:ViewerSelectorUserControl>

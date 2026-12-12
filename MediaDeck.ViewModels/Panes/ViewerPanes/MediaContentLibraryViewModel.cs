@@ -108,6 +108,10 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			})
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
+		this.IsEmpty = this.LoadedCount
+			.CombineLatest(this.TotalCount, IsEmptyResult)
+			.ToBindableReactiveProperty(IsEmptyResult(this.LoadedCount.Value, this.TotalCount.Value))
+			.AddTo(this.CompositeDisposable);
 		this.CountText = this.LoadedCount
 			.CombineLatest(this.TotalCount, this.FormatCountText)
 			.ToBindableReactiveProperty(this.FormatCountText(this.LoadedCount.Value, this.TotalCount.Value))
@@ -304,6 +308,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 検索が完了し、条件に一致する項目が 1 件もないかどうかを取得します。検索中は <see langword="false"/> です。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsEmpty {
+		get;
+	}
+
+	/// <summary>
 	/// ステータスバーに表示する件数テキスト（例: "14,061 件"、一部のみ読み込み済みの場合は "1,000 / 14,061 件"）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<string> CountText {
@@ -354,6 +365,16 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			return;
 		}
 		this._backgroundTasksModel.EnqueueMetadataUpdate(ids);
+	}
+
+	/// <summary>
+	/// 検索結果が空であるかどうかを判定します。全件数が確定（検索完了）していて 0 件の場合のみ空とみなします。
+	/// </summary>
+	/// <param name="loaded">読み込み済み件数。</param>
+	/// <param name="total">全件数（検索中は <see langword="null"/>）。</param>
+	/// <returns>検索結果が空の場合は <see langword="true"/>。</returns>
+	private static bool IsEmptyResult(int loaded, int? total) {
+		return total == 0 && loaded == 0;
 	}
 
 	/// <summary>

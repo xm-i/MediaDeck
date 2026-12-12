@@ -493,6 +493,15 @@
   <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
     <value>Loading...</value>
   </data>
+  <data name="Viewer_EmptyTitle.Text" xml:space="preserve">
+    <value>No items match the current conditions</value>
+  </data>
+  <data name="Viewer_EmptyHint.Text" xml:space="preserve">
+    <value>Try changing the search conditions or filters.</value>
+  </data>
+  <data name="Viewer_EmptyClearFilters.Content" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
   <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
     <value>Showing {0} of {1}</value>
   </data>
