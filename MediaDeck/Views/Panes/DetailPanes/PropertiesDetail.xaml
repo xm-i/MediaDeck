@@ -17,6 +17,7 @@
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			<RatingControl Value="{x:Bind ViewModel.Rate.Value, Mode=OneWay}"
 				IsClearEnabled="True"
+				Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
 				ValueChanged="RatingControl_ValueChanged"/>
 		</StackPanel>
 

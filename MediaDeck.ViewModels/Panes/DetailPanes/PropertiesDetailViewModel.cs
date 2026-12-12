@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
@@ -58,6 +59,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 評価コントロールに表示するキャプション（複数選択時は平均値。未評価の場合は空文字列）
+	/// </summary>
+	public BindableReactiveProperty<string> RateCaption {
+		get;
+	}
+
+	/// <summary>
 	/// 説明文
 	/// </summary>
 	public BindableReactiveProperty<string> Description {
@@ -105,6 +113,10 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.Properties = model.Properties.ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
 		this.Rate = model.Rate.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.RateCaption = this.Rate
+			.Select(RateDisplayUtility.ToCaptionText)
+			.ToBindableReactiveProperty(RateDisplayUtility.ToCaptionText(this.Rate.Value))
+			.AddTo(this.CompositeDisposable);
 		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.UsageCount = model.UsageCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);

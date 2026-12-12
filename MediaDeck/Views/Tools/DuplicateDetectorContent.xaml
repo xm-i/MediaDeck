@@ -178,7 +178,7 @@
 									VerticalAlignment="Center"
 									HorizontalAlignment="Center" />
 								<TextBlock Grid.Column="4"
-									Text="{x:Bind FileModel.Rate}"
+									Text="{x:Bind FileModel.Rate, Converter={StaticResource RateToStarsConverter}}"
 									VerticalAlignment="Center"
 									HorizontalAlignment="Center" />
 								<TextBlock Grid.Column="5"
