@@ -1933,6 +1933,12 @@
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>Failed to check for updates. Please check your network connection.</value>
   </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>Too many update checks were sent to GitHub. Please try again later.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>Failed to check for updates. Please try again later.</value>
+  </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>Updates</value>
   </data>

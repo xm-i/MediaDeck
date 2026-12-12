@@ -21,6 +21,13 @@ public interface IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 現在の実行環境で更新の確認に対応しているかどうか（サイドロードした MSIX などは非対応）
+	/// </summary>
+	public bool IsUpdateCheckSupported {
+		get;
+	}
+
+	/// <summary>
 	/// 現在の実行環境でアプリ内からの自動更新（ダウンロード・適用・再起動）に対応しているかどうか
 	/// </summary>
 	public bool IsAutoUpdateSupported {

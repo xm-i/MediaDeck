@@ -101,7 +101,8 @@ public enum UpdateCheckStatus {
 /// </summary>
 /// <param name="Status">確認結果ステータス</param>
 /// <param name="UpdateInfo">利用可能な更新情報（更新がある場合のみ）</param>
-public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null);
+/// <param name="FailureReason">失敗した理由（<see cref="UpdateCheckStatus.Failed"/> の場合のみ）</param>
+public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null, AppUpdateFailureReason FailureReason = AppUpdateFailureReason.None);
 
 /// <summary>
 /// パッケージャー（Velopack / Microsoft Store 等）から取得した利用可能な更新パッケージ情報
@@ -183,6 +184,11 @@ public enum AppUpdateFailureReason {
 	/// ネットワークに接続できない、または通信に失敗した
 	/// </summary>
 	Network,
+
+	/// <summary>
+	/// GitHub API の利用回数の上限に達した
+	/// </summary>
+	RateLimited,
 
 	/// <summary>
 	/// アプリの配置先に書き込めない

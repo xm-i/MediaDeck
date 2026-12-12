@@ -235,6 +235,7 @@ public class AppUpdateServiceTests {
 
 		// Assert
 		errorResult.Status.ShouldBe(UpdateCheckStatus.Failed);
+		errorResult.FailureReason.ShouldBe(AppUpdateFailureReason.Unknown);
 		errorService.IsChecking.CurrentValue.ShouldBeFalse();
 
 		// Arrange: HttpRequestException
@@ -248,6 +249,7 @@ public class AppUpdateServiceTests {
 
 		// Assert
 		throwingResult.Status.ShouldBe(UpdateCheckStatus.Failed);
+		throwingResult.FailureReason.ShouldBe(AppUpdateFailureReason.Network);
 		throwingService.IsChecking.CurrentValue.ShouldBeFalse();
 
 		// Arrange: Invalid JSON
@@ -672,6 +674,9 @@ public class AppUpdateServiceTests {
 	public void ClassifyFailure_ReturnsReasonForException() {
 		AppUpdateService.ClassifyFailure(new HttpRequestException("network")).ShouldBe(AppUpdateFailureReason.Network);
 		AppUpdateService.ClassifyFailure(new InvalidOperationException("wrapped", new HttpRequestException("network"))).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.Forbidden)).ShouldBe(AppUpdateFailureReason.RateLimited);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.TooManyRequests)).ShouldBe(AppUpdateFailureReason.RateLimited);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("server", null, HttpStatusCode.InternalServerError)).ShouldBe(AppUpdateFailureReason.Unknown);
 		AppUpdateService.ClassifyFailure(new UnauthorizedAccessException("denied")).ShouldBe(AppUpdateFailureReason.InstallLocationNotWritable);
 		AppUpdateService.ClassifyFailure(new IOException("disk full", unchecked((int)0x80070070))).ShouldBe(AppUpdateFailureReason.DiskFull);
 		AppUpdateService.ClassifyFailure(new IOException("other")).ShouldBe(AppUpdateFailureReason.Unknown);

@@ -114,6 +114,13 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <inheritdoc />
+	public bool IsUpdateCheckSupported {
+		get {
+			return this._appEnvironmentService.IsUnpackaged || this._updatePackageInstaller.IsAutoUpdateInstalled;
+		}
+	}
+
+	/// <inheritdoc />
 	public bool IsAutoUpdateSupported {
 		get {
 			return this._updatePackageInstaller.IsAutoUpdateInstalled;
@@ -146,7 +153,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 	/// <inheritdoc />
 	public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
-		if (!this._appEnvironmentService.IsUnpackaged && !this._updatePackageInstaller.IsAutoUpdateInstalled) {
+		if (!this.IsUpdateCheckSupported) {
 			return new UpdateCheckResult(UpdateCheckStatus.NotSupported);
 		}
 
@@ -184,7 +191,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "アップデート確認中にエラーが発生しました。");
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: ClassifyFailure(ex));
 		} finally {
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._isChecking.Value = false;
@@ -407,12 +414,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	private async Task<UpdateCheckResult> CheckForUpdatesWithGitHubApiAsync(CancellationToken cancellationToken) {
 		var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
 		if (release == null) {
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: AppUpdateFailureReason.Unknown);
 		}
 
 		if (!TryParseVersion(release.TagName, out var latestVersion) || (latestVersion == null)) {
 			this._logger.LogWarning("リリースのタグ名をバージョンとして解析できませんでした。TagName: {TagName}", release.TagName);
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: AppUpdateFailureReason.Unknown);
 		}
 
 		var normalizedCurrent = NormalizeVersion(this._appEnvironmentService.CurrentVersion);
@@ -464,8 +471,8 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 		using var response = await this._httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
 		if (!response.IsSuccessStatusCode) {
-			this._logger.LogWarning("アップデート確認に失敗しました。StatusCode: {StatusCode}", response.StatusCode);
-			return null;
+			// 呼び出し元で失敗の理由（利用回数の上限など）を判定できるよう、ステータスコード付きの例外にする
+			throw new HttpRequestException($"GitHub Releases API returned {(int)response.StatusCode}.", null, response.StatusCode);
 		}
 
 		var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -607,6 +614,10 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 					return AppUpdateFailureReason.InstallLocationNotWritable;
 				case IOException io when (io.HResult == errorDiskFull) || (io.HResult == errorHandleDiskFull):
 					return AppUpdateFailureReason.DiskFull;
+				case HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests }:
+					return AppUpdateFailureReason.RateLimited;
+				case HttpRequestException { StatusCode: not null }:
+					return AppUpdateFailureReason.Unknown;
 				case HttpRequestException:
 				case System.Net.Sockets.SocketException:
 				case TimeoutException:

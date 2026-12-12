@@ -337,6 +337,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 
 			this.AppUpdateMock = new Mock<IAppUpdateService>();
 			this.AppUpdateMock.SetupGet(x => x.IsAutoUpdateSupported).Returns(isAutoUpdateSupported);
+			this.AppUpdateMock.SetupGet(x => x.IsUpdateCheckSupported).Returns(true);
 			this.AppUpdateMock.SetupGet(x => x.AvailableUpdate).Returns(this.AvailableUpdate);
 			this.AppUpdateMock.SetupGet(x => x.IsChecking).Returns(this.IsChecking);
 			this.AppUpdateMock.SetupGet(x => x.InstallState).Returns(this.InstallState);
