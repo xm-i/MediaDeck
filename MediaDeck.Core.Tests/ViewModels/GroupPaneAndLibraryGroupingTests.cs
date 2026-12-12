@@ -364,7 +364,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 2);
 
 		// 降順のため、評価 3 のグループは評価なしのグループより前に入る
-		env.LibraryVm.GroupedFiles.Select(g => g.GroupId).ToArray().ShouldBe(new[] { "rate:3", "rate:0" });
+		env.LibraryVm.GroupedFiles.Select(g => g.GroupId).ToArray().ShouldBe(["rate:3", "rate:0"]);
 		env.LibraryVm.GroupedFiles[0].Items.ToArray().ShouldBe(new[] { item });
 		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(1);
 

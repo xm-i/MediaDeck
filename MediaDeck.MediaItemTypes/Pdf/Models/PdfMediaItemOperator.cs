@@ -68,14 +68,16 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 				: null;
 			var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, 1);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
+			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
 			if (thumbnails.Large != null && largeSize is { } ls) {
 				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 				new FileInfo(largeThumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large);
+				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 				largeThumbSize = ls;
 			}
 			thumbRelativePath = candidateRelativePath;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create pdf thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;
