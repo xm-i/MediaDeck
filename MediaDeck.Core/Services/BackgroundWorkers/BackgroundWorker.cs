@@ -1,5 +1,3 @@
-using System.Threading.Channels;
-
 using MediaDeck.Common.Base;
 
 using Microsoft.Extensions.Logging;
@@ -7,19 +5,20 @@ using Microsoft.Extensions.Logging;
 namespace MediaDeck.Core.Services.BackgroundWorkers;
 
 /// <summary>
-/// 投入された項目を <see cref="Channel{T}"/> 経由でバックグラウンド処理する共通ワーカーです。
+/// 投入された項目を優先度付きのキューでバックグラウンド処理する共通ワーカーです。
 /// </summary>
 /// <remarks>
 /// <para>
 /// 各バックグラウンド処理（ファイル登録・PreHash・FullHash など）が個別に実装していた
 /// 「キュー＋R3 の ThrottleFirst による起動＋ドレインループ」を置き換えるための共通基盤です。
-/// Channel の読み取り待ちで起動するため、投入タイミングによって項目が処理されずに残ることはありません。
+/// 投入 1 件ごとにセマフォを解放し、処理ループはその待機で起動するため、投入タイミングによって項目が処理されずに残ることはありません。
 /// </para>
 /// <para>
 /// 提供する機能：
 /// <list type="bullet">
 /// <item>レーンごとの同時実行数（<see cref="BackgroundWorkerOptions{TItem}.MaxConcurrency"/>）</item>
-/// <item>処理待ち項目の重複排除（<see cref="BackgroundWorkerOptions{TItem}.DeduplicatePendingItems"/>）</item>
+/// <item>項目ごとの優先度（<see cref="BackgroundItemPriority"/>。同じ優先度の中では投入順）</item>
+/// <item>処理待ち項目の重複排除（<see cref="BackgroundWorkerOptions{TItem}.DeduplicatePendingItems"/>）と、重複投入時の優先度の引き上げ</item>
 /// <item>統一された件数管理（未処理が 0 の状態から新たに投入されると件数を 0 から数え直す）</item>
 /// <item>統一されたキャンセル（<see cref="Cancel"/>）とエラーログ出力</item>
 /// <item>レーン間の優先度制御（<see cref="BackgroundWorkerOptions{TItem}.Priority"/> / <see cref="BackgroundWorkPriorityGate"/>）</item>
@@ -28,15 +27,30 @@ namespace MediaDeck.Core.Services.BackgroundWorkers;
 /// </remarks>
 /// <typeparam name="TItem">処理対象項目の型</typeparam>
 public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker where TItem : notnull {
-	private readonly Channel<WorkItem> _channel;
+	/// <summary>
+	/// 処理待ちのキュー。優先度が同じ場合は通し番号（投入順）で並べる。<see cref="_stateLock"/> で保護する。
+	/// </summary>
+	/// <remarks>
+	/// 重複投入で優先度を引き上げた項目は、古いエントリーをキューに残したまま新しいエントリーを追加する。
+	/// 古いエントリーは取り出したときに <see cref="_pendingItems"/> の通し番号と一致しないため読み飛ばす。
+	/// </remarks>
+	private readonly PriorityQueue<WorkItem, (BackgroundItemPriority Priority, long Sequence)> _queue = new();
+	/// <summary>
+	/// キューに追加したエントリー数だけ解放するセマフォ。処理ループはこれを待って起動する。
+	/// </summary>
+	private readonly SemaphoreSlim _available = new(0);
 	private readonly Func<TItem, CancellationToken, Task> _processAsync;
 	private readonly BackgroundWorkerOptions<TItem> _options;
 	private readonly ILogger _logger;
-	private readonly HashSet<TItem>? _pendingItems;
+	/// <summary>
+	/// 重複排除が有効な場合の、処理待ち項目と現在有効なエントリーの対応。<see cref="_stateLock"/> で保護する。
+	/// </summary>
+	private readonly Dictionary<TItem, PendingEntry>? _pendingItems;
 	private readonly Lock _stateLock = new();
 	private readonly CancellationTokenSource _disposeCts = new();
 	private CancellationTokenSource _generationCts = new();
 	private long _generation;
+	private long _nextSequence;
 	private int _outstanding;
 	private bool _isDisposed;
 	private bool _holdsHighPriority;
@@ -89,16 +103,11 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 		ArgumentOutOfRangeException.ThrowIfLessThan(this._options.MaxConcurrency, 1);
 
 		if (this._options.DeduplicatePendingItems) {
-			this._pendingItems = new HashSet<TItem>(this._options.ItemComparer ?? EqualityComparer<TItem>.Default);
+			this._pendingItems = new Dictionary<TItem, PendingEntry>(this._options.ItemComparer ?? EqualityComparer<TItem>.Default);
 		}
 
 		this.TargetCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 		this.CompletedCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
-
-		this._channel = Channel.CreateUnbounded<WorkItem>(new UnboundedChannelOptions {
-			SingleReader = this._options.MaxConcurrency == 1,
-			SingleWriter = false,
-		});
 
 		var disposeToken = this._disposeCts.Token;
 		for (var i = 0; i < this._options.MaxConcurrency; i++) {
@@ -110,26 +119,45 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 	/// 項目を 1 件投入します。
 	/// </summary>
 	/// <param name="item">投入する項目</param>
-	/// <returns>受け付けた場合は true、重複または破棄済みで受け付けなかった場合は false</returns>
-	public bool Enqueue(TItem item) {
-		return this.EnqueueRange([item]) == 1;
+	/// <param name="priority">項目の優先度</param>
+	/// <returns>新たに受け付けた場合は true、重複（優先度の引き上げのみ行った場合を含む）または破棄済みで受け付けなかった場合は false</returns>
+	public bool Enqueue(TItem item, BackgroundItemPriority priority = BackgroundItemPriority.Normal) {
+		return this.EnqueueRange([item], priority) == 1;
 	}
 
 	/// <summary>
-	/// 複数の項目を投入順を保って一括投入します。
+	/// 複数の項目を、同じ優先度で投入順を保って一括投入します。
 	/// </summary>
+	/// <remarks>
+	/// 重複排除が有効で、同じ項目がより低い優先度で処理待ちになっている場合は、その項目の優先度を引き上げます
+	/// （件数には数えません）。引き上げた項目は、指定した優先度の中では今回の投入順の位置に並びます。
+	/// </remarks>
 	/// <param name="items">投入する項目</param>
-	/// <returns>受け付けた件数</returns>
-	public int EnqueueRange(IEnumerable<TItem> items) {
+	/// <param name="priority">項目の優先度</param>
+	/// <returns>新たに受け付けた件数</returns>
+	public int EnqueueRange(IEnumerable<TItem> items, BackgroundItemPriority priority = BackgroundItemPriority.Normal) {
 		ArgumentNullException.ThrowIfNull(items);
 		var accepted = 0;
+		var pushed = 0;
 		lock (this._stateLock) {
 			if (this._isDisposed) {
 				return 0;
 			}
 			foreach (var item in items) {
-				if (this._pendingItems != null && !this._pendingItems.Add(item)) {
-					continue;
+				var sequence = this._nextSequence++;
+				if (this._pendingItems != null) {
+					if (this._pendingItems.TryGetValue(item, out var pending)) {
+						if (priority >= pending.Priority) {
+							// 同じかより高い優先度で処理待ちになっているため無視する
+							continue;
+						}
+						// 優先度を引き上げる。古いエントリーはキューに残り、取り出し時に読み飛ばされる
+						this._pendingItems[item] = new PendingEntry(priority, sequence);
+						this._queue.Enqueue(new WorkItem(item, this._generation, sequence), (priority, sequence));
+						pushed++;
+						continue;
+					}
+					this._pendingItems[item] = new PendingEntry(priority, sequence);
 				}
 				if (this._outstanding == 0) {
 					// 未処理が無い状態からの投入は新しいバッチとして件数を数え直す
@@ -139,11 +167,15 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 				}
 				this._outstanding++;
 				accepted++;
-				// 上限なしの Channel のため TryWrite は完了済みでない限り必ず成功する
-				this._channel.Writer.TryWrite(new WorkItem(item, this._generation));
+				this._queue.Enqueue(new WorkItem(item, this._generation, sequence), (priority, sequence));
+				pushed++;
 			}
 			if (accepted > 0) {
 				this.TargetCount.Value += accepted;
+			}
+			if (pushed > 0) {
+				// 破棄（セマフォの破棄）と競合しないようロック内で解放する。待機側の継続は非同期で走るためロック内で処理されることはない
+				this._available.Release(pushed);
 			}
 		}
 		return accepted;
@@ -160,8 +192,11 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 			this._generation++;
 			oldCts = this._generationCts;
 			this._generationCts = new CancellationTokenSource();
-			while (this._channel.Reader.TryRead(out var work)) {
-				dropped.Add(work.Item);
+			// 処理順に後始末コールバックを呼べるよう、優先度順に取り出す
+			while (this._queue.TryDequeue(out var work, out _)) {
+				if (this.IsCurrentEntry(work)) {
+					dropped.Add(work.Item);
+				}
 			}
 			this._pendingItems?.Clear();
 			this._outstanding = 0;
@@ -180,44 +215,71 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 	}
 
 	/// <summary>
-	/// Channel から項目を取り出して処理し続けるループです。
+	/// キューから項目を取り出して処理し続けるループです。
 	/// </summary>
 	/// <param name="disposeToken">破棄時にキャンセルされるトークン</param>
 	private async Task RunLoopAsync(CancellationToken disposeToken) {
-		var reader = this._channel.Reader;
 		try {
-			while (await reader.WaitToReadAsync(disposeToken).ConfigureAwait(false)) {
-				while (reader.TryRead(out var work)) {
-					await this.ProcessWorkItemAsync(work).ConfigureAwait(false);
+			while (true) {
+				// キャンセルでキューを空にした後はセマフォの解放数がキューの件数より多くなるため、取り出せないこともある
+				await this._available.WaitAsync(disposeToken).ConfigureAwait(false);
+				if (this.TryTakeNext(out var work, out var token)) {
+					await this.ProcessWorkItemAsync(work, token).ConfigureAwait(false);
 				}
 			}
 		} catch (OperationCanceledException) {
 			// 破棄による終了
+		} catch (ObjectDisposedException) when (disposeToken.IsCancellationRequested) {
+			// 破棄による終了（キャンセル確認とセマフォの待機の間に破棄された場合）
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Background worker loop terminated unexpectedly. Worker={WorkerName}", this.Name);
 		}
 	}
 
 	/// <summary>
+	/// キューから最も優先度の高い項目を 1 件取り出し、処理待ちから処理中に移します。
+	/// </summary>
+	/// <param name="work">取り出した項目</param>
+	/// <param name="token">取り出した項目の処理に使うキャンセルトークン</param>
+	/// <returns>処理すべき項目を取り出せた場合は true。キューが空か、取り出したのが優先度引き上げ前の古いエントリーだった場合は false</returns>
+	private bool TryTakeNext(out WorkItem work, out CancellationToken token) {
+		lock (this._stateLock) {
+			token = default;
+			if (this._isDisposed) {
+				work = default;
+				return false;
+			}
+			if (!this._queue.TryDequeue(out work, out _)) {
+				return false;
+			}
+			if (!this.IsCurrentEntry(work)) {
+				// 優先度を引き上げた項目の古いエントリー。新しいエントリーの方で処理する
+				return false;
+			}
+			this._pendingItems?.Remove(work.Item);
+			token = this._generationCts.Token;
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// キューのエントリーが、その項目の現在有効なエントリーかどうかを返します。<see cref="_stateLock"/> 内で呼び出します。
+	/// </summary>
+	/// <param name="work">キューのエントリー</param>
+	/// <returns>有効なエントリーの場合は true</returns>
+	private bool IsCurrentEntry(WorkItem work) {
+		if (this._pendingItems == null) {
+			return true;
+		}
+		return this._pendingItems.TryGetValue(work.Item, out var pending) && pending.Sequence == work.Sequence;
+	}
+
+	/// <summary>
 	/// 取り出した 1 項目を処理し、件数更新・後始末・アイドル時処理を行います。
 	/// </summary>
 	/// <param name="work">取り出した項目</param>
-	private async Task ProcessWorkItemAsync(WorkItem work) {
-		CancellationToken token = default;
-		bool isStale;
-		lock (this._stateLock) {
-			// キャンセル前に投入された項目は処理しない（件数は Cancel でリセット済み）
-			isStale = this._isDisposed || work.Generation != this._generation;
-			if (!isStale) {
-				this._pendingItems?.Remove(work.Item);
-				token = this._generationCts.Token;
-			}
-		}
-		if (isStale) {
-			this.InvokeOnItemFinished(work.Item);
-			return;
-		}
-
+	/// <param name="token">処理に使うキャンセルトークン</param>
+	private async Task ProcessWorkItemAsync(WorkItem work, CancellationToken token) {
 		try {
 			if (this._options.Priority == BackgroundWorkPriority.Low && this._options.PriorityGate is { } gate) {
 				// 高優先度の処理が動いている間は次の項目に進まない
@@ -302,23 +364,34 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 					return;
 				}
 				this._isDisposed = true;
-				this._channel.Writer.TryComplete();
+				this._queue.Clear();
+				this._pendingItems?.Clear();
 				// 破棄後も低優先度のワーカーを待たせ続けないよう、関所を解放する
 				this.UpdateHighPriorityState(busy: false);
 			}
 			// _isDisposed 設定後は Cancel による _generationCts の差し替えが起きないため、ロック外で破棄してよい
+			// セマフォの待機は _disposeCts のキャンセルで同期的に外れるため、その後にセマフォを破棄してよい
 			this._disposeCts.Cancel();
 			this._generationCts.Cancel();
 			this._disposeCts.Dispose();
 			this._generationCts.Dispose();
+			this._available.Dispose();
 		}
 		base.Dispose(disposing);
 	}
 
 	/// <summary>
-	/// 投入された項目と、投入時点のキャンセル世代の組です。
+	/// キューのエントリーです。
 	/// </summary>
 	/// <param name="Item">処理対象項目</param>
 	/// <param name="Generation">投入時点のキャンセル世代</param>
-	private readonly record struct WorkItem(TItem Item, long Generation);
+	/// <param name="Sequence">投入時の通し番号（同じ優先度の中での並び順、および重複排除時の有効なエントリーの識別に使う）</param>
+	private readonly record struct WorkItem(TItem Item, long Generation, long Sequence);
+
+	/// <summary>
+	/// 重複排除が有効な場合の、処理待ち項目の現在の優先度と有効なエントリーの通し番号です。
+	/// </summary>
+	/// <param name="Priority">現在の優先度</param>
+	/// <param name="Sequence">現在有効なエントリーの通し番号</param>
+	private readonly record struct PendingEntry(BackgroundItemPriority Priority, long Sequence);
 }

@@ -15,8 +15,8 @@ namespace MediaDeck.Core.Models.Files;
 /// メディアファイルの登録キューおよびフォルダー走査を管理するサービスです。
 /// </summary>
 /// <remarks>
-/// 登録処理は <see cref="BackgroundWorker{TItem}"/>（同時実行数 1）で投入順に実行します。
-/// フォルダーグループは配下ファイルの登録後に処理する必要があるため、投入順（ファイル → ディレクトリ）を保つことが前提です。
+/// 登録処理は <see cref="BackgroundWorker{TItem}"/>（同時実行数 1）で、優先度順・同じ優先度の中では投入順に実行します。
+/// フォルダーグループは配下ファイルの登録後に処理する必要があるため、同じ優先度で投入順（ファイル → ディレクトリ）を保つことが前提です。
 /// </remarks>
 [Inject(InjectServiceLifetime.Singleton)]
 public class FileRegistrar : ServiceBase {
@@ -80,16 +80,21 @@ public class FileRegistrar : ServiceBase {
 	/// ファイルパスを登録キューに追加します。
 	/// </summary>
 	/// <param name="filePath">追加するファイルパス</param>
-	public void Enqueue(string filePath) {
-		this._worker.Enqueue(filePath);
+	/// <param name="priority">登録の優先度</param>
+	public void Enqueue(string filePath, BackgroundItemPriority priority = BackgroundItemPriority.Normal) {
+		this._worker.Enqueue(filePath, priority);
 	}
 
 	/// <summary>
 	/// 複数のファイルパスを、順序を保ったまま一括で登録キューに追加します。
 	/// </summary>
+	/// <remarks>
+	/// 同じ優先度の中では投入順に登録します。フォルダーグループは配下のファイルより後に渡してください。
+	/// </remarks>
 	/// <param name="filePaths">追加するファイルパス一覧</param>
-	public void EnqueueRange(IEnumerable<string> filePaths) {
-		this._worker.EnqueueRange(filePaths);
+	/// <param name="priority">登録の優先度</param>
+	public void EnqueueRange(IEnumerable<string> filePaths, BackgroundItemPriority priority = BackgroundItemPriority.Normal) {
+		this._worker.EnqueueRange(filePaths, priority);
 	}
 
 	/// <summary>
@@ -145,7 +150,8 @@ public class FileRegistrar : ServiceBase {
 				}
 			}
 
-			this.EnqueueRange(files);
+			// 一括スキャンは件数が多いため、ファイル変更の反映など後から来た登録を先に処理できるよう低い優先度で投入する
+			this.EnqueueRange(files, BackgroundLaneSettings.ScanRegistrationItemPriority);
 			enqueued = true;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to scan folder: {FolderPath}", folder.FolderPath);

@@ -6,7 +6,7 @@ namespace MediaDeck.Core.Services.BackgroundWorkers;
 /// <typeparam name="TItem">処理対象項目の型</typeparam>
 public sealed class BackgroundWorkerOptions<TItem> where TItem : notnull {
 	/// <summary>
-	/// 同時に処理する最大件数。既定値は 1（投入順に 1 件ずつ処理）です。
+	/// 同時に処理する最大件数。既定値は 1（優先度順、同じ優先度の中では投入順に 1 件ずつ処理）です。
 	/// 2 以上にすると処理順序は保証されません。
 	/// </summary>
 	public int MaxConcurrency {

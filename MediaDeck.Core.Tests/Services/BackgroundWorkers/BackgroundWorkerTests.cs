@@ -282,6 +282,137 @@ public sealed class BackgroundWorkerTests {
 	}
 
 	/// <summary>
+	/// 優先度の高い項目が、先に投入された優先度の低い項目より先に処理されることを確認する。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_HigherPriority_IsProcessedFirst() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var processed = new ConcurrentQueue<int>();
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			if (item == 0) {
+				started.TrySetResult();
+				await gate.Task;
+			}
+			processed.Enqueue(item);
+		});
+
+		// 0 の処理中に、優先度の異なる項目を投入する
+		worker.Enqueue(0);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.EnqueueRange([1, 2], BackgroundItemPriority.Bulk).ShouldBe(2);
+		worker.EnqueueRange([3, 4]).ShouldBe(2);
+		worker.EnqueueRange([5, 6], BackgroundItemPriority.Interactive).ShouldBe(2);
+
+		gate.SetResult();
+		await WaitUntilAsync(() => worker.IsIdle);
+
+		// 優先度の高い順、同じ優先度の中では投入順
+		processed.ToArray().ShouldBe([0, 5, 6, 3, 4, 1, 2]);
+		worker.TargetCount.Value.ShouldBe(7);
+		worker.CompletedCount.Value.ShouldBe(7);
+	}
+
+	/// <summary>
+	/// 重複排除が有効な場合、処理待ちの項目をより高い優先度で投入すると、件数を増やさずに優先度だけが引き上げられることを確認する。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_DuplicateWithHigherPriority_RaisesPriority() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var processed = new ConcurrentQueue<int>();
+		var finished = new ConcurrentQueue<int>();
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			if (item == 0) {
+				started.TrySetResult();
+				await gate.Task;
+			}
+			processed.Enqueue(item);
+		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
+
+		worker.Enqueue(0);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.EnqueueRange([1, 2, 3], BackgroundItemPriority.Bulk).ShouldBe(3);
+
+		// 引き上げは新たな受け付けではないため false を返し、件数も増えない
+		worker.Enqueue(3, BackgroundItemPriority.Interactive).ShouldBeFalse();
+		worker.TargetCount.Value.ShouldBe(4);
+
+		gate.SetResult();
+		await WaitUntilAsync(() => worker.IsIdle);
+
+		processed.ToArray().ShouldBe([0, 3, 1, 2]);
+		finished.ToArray().ShouldBe([0, 3, 1, 2]);
+		worker.CompletedCount.Value.ShouldBe(4);
+	}
+
+	/// <summary>
+	/// 重複排除が有効な場合、処理待ちの項目を同じか低い優先度で投入しても、優先度は下がらないことを確認する。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_DuplicateWithLowerPriority_KeepsPriority() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var processed = new ConcurrentQueue<int>();
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			if (item == 0) {
+				started.TrySetResult();
+				await gate.Task;
+			}
+			processed.Enqueue(item);
+		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true });
+
+		worker.Enqueue(0);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.Enqueue(1).ShouldBeTrue();
+		worker.Enqueue(2, BackgroundItemPriority.Interactive).ShouldBeTrue();
+		worker.Enqueue(2, BackgroundItemPriority.Bulk).ShouldBeFalse();
+		worker.Enqueue(2, BackgroundItemPriority.Interactive).ShouldBeFalse();
+
+		gate.SetResult();
+		await WaitUntilAsync(() => worker.IsIdle);
+
+		processed.ToArray().ShouldBe([0, 2, 1]);
+		worker.CompletedCount.Value.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 優先度を引き上げた項目をキャンセルで破棄しても、後始末コールバックは 1 回だけ呼ばれることを確認する。
+	/// </summary>
+	[Fact]
+	public async Task Cancel_AfterPriorityRaised_CallsOnItemFinishedOnce() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var finished = new ConcurrentQueue<int>();
+		var processed = new ConcurrentQueue<int>();
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			if (item == 0) {
+				started.TrySetResult();
+				await Task.Delay(Timeout.Infinite, ct);
+			}
+			processed.Enqueue(item);
+		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
+
+		worker.Enqueue(0);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.EnqueueRange([1, 2], BackgroundItemPriority.Bulk);
+		worker.Enqueue(2, BackgroundItemPriority.Interactive);
+
+		worker.Cancel();
+		await WaitUntilAsync(() => finished.Count == 3);
+		await Task.Delay(50);
+
+		finished.Count.ShouldBe(3);
+		finished.Count(x => x == 2).ShouldBe(1);
+		processed.ShouldBeEmpty();
+		worker.IsIdle.ShouldBeTrue();
+
+		// キャンセル後に同じ項目を投入しても処理される
+		worker.Enqueue(2).ShouldBeTrue();
+		await WaitUntilAsync(() => worker.IsIdle);
+		processed.ToArray().ShouldBe([2]);
+	}
+
+	/// <summary>
 	/// 条件が満たされるまで待機する。
 	/// </summary>
 	/// <param name="condition">待機条件</param>

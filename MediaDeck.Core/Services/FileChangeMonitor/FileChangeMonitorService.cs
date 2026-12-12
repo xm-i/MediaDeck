@@ -6,6 +6,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.BackgroundWorkers;
 
 using Microsoft.Extensions.Logging;
 
@@ -549,6 +550,7 @@ public class FileChangeMonitorService : ModelBase {
 
 	/// <summary>
 	/// 新規追加されたアイテムをファイル登録キューへ一括投入します。フォルダグループ登録前に配下ファイルを優先します。
+	/// ユーザーが反映した変更のため、フォルダースキャンで処理待ちのファイルより先に登録します。
 	/// </summary>
 	/// <param name="targetItems">反映対象のアイテム一覧</param>
 	private void EnqueueAddedItems(FileChangeItem[] targetItems) {
@@ -559,7 +561,7 @@ public class FileChangeMonitorService : ModelBase {
 			.Select(static x => x.NewPath)
 			.ToList();
 		if (addedPaths.Count > 0) {
-			this._fileRegistrar.EnqueueRange(addedPaths);
+			this._fileRegistrar.EnqueueRange(addedPaths, BackgroundLaneSettings.AppliedChangeRegistrationItemPriority);
 		}
 	}
 
