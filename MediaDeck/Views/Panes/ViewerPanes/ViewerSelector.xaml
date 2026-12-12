@@ -14,7 +14,7 @@
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
-		<local:SearchConditionManagerView Grid.Row="0" ViewModel="{x:Bind ViewModel.SearchConditionManagerViewModel, Mode=OneWay}" />
+		<!-- 検索欄はツールバーと同じ行に置くため TabContentPane 側に配置している -->
 		<controls:SwitchPresenter Grid.Row="1"
 			TargetType="stateModel:ViewerType"
 			Value="{x:Bind ViewModel.SelectedViewerPane.Value.ViewerType, Mode=OneWay}" >

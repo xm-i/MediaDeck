@@ -38,6 +38,27 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 並べ替えを結果上部のツールバーに表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowSortInToolbar {
+		get;
+	}
+
+	/// <summary>
+	/// グループを結果上部のツールバーに表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowGroupInToolbar {
+		get;
+	}
+
+	/// <summary>
+	/// フィルターを結果上部のツールバーに表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowFilterInToolbar {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="UiConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="uiConfig">UI設定モデル</param>
@@ -53,6 +74,22 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 
 		this.ShowTabCloseButton
 			.Subscribe(value => uiConfig.ShowTabCloseButton.Value = value)
+			.AddTo(this.CompositeDisposable);
+
+		this.ShowSortInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowSortInToolbar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowSortInToolbar
+			.Subscribe(value => uiConfig.ShowSortInToolbar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowGroupInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowGroupInToolbar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowGroupInToolbar
+			.Subscribe(value => uiConfig.ShowGroupInToolbar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowFilterInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowFilterInToolbar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowFilterInToolbar
+			.Subscribe(value => uiConfig.ShowFilterInToolbar.Value = value)
 			.AddTo(this.CompositeDisposable);
 	}
 }

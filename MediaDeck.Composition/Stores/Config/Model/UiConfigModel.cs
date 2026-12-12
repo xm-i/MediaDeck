@@ -14,4 +14,25 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> ShowTabCloseButton {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 並べ替えを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// </summary>
+	public ReactiveProperty<bool> ShowSortInToolbar {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// グループを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// </summary>
+	public ReactiveProperty<bool> ShowGroupInToolbar {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// フィルターを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// </summary>
+	public ReactiveProperty<bool> ShowFilterInToolbar {
+		get;
+	} = new(true);
 }

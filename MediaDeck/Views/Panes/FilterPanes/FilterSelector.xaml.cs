@@ -9,11 +9,45 @@ using Microsoft.UI.Xaml.Controls;
 namespace MediaDeck.Views.Panes.FilterPanes;
 
 public sealed partial class FilterSelector {
+	/// <summary>
+	/// ツールバー向けのコンパクト表示にするかどうかの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty IsCompactProperty =
+		DependencyProperty.Register(
+			nameof(IsCompact),
+			typeof(bool),
+			typeof(FilterSelector),
+			new PropertyMetadata(false, OnIsCompactChanged));
+
+	/// <summary>
+	/// フライアウト内に置いたときの一覧の幅。
+	/// </summary>
+	private const double CompactListWidth = 280;
+
+	/// <summary>
+	/// フライアウト内に置いたときの一覧の最大の高さ。
+	/// </summary>
+	private const double CompactListMaxHeight = 420;
+
 	private bool _isSyncingSelection;
 	private readonly CompositeDisposable _vmSubscriptions = new();
 
+	/// <summary>
+	/// ツールバー向けのコンパクト表示（ボタンから一覧を開き、適用中をチップで表示）にするかどうかを取得または設定します。
+	/// </summary>
+	public bool IsCompact {
+		get {
+			return (bool)this.GetValue(IsCompactProperty);
+		}
+
+		set {
+			this.SetValue(IsCompactProperty, value);
+		}
+	}
+
 	public FilterSelector() {
 		this.InitializeComponent();
+		this.ApplyListPlacement();
 		this.Loaded += this.FilterSelector_Loaded;
 		this.Unloaded += (_, _) => {
 			this._vmSubscriptions.Clear();
@@ -90,6 +124,59 @@ public sealed partial class FilterSelector {
 		}
 		var selected = listView.SelectedItems.OfType<FilteringConditionViewModel>().ToArray();
 		this.ViewModel.ChangeFilteringConditionSelectionCommand.Execute(selected);
+	}
+
+	private static void OnIsCompactChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is FilterSelector control) {
+			control.ApplyListPlacement();
+			control.RaisePropertyChanged(nameof(control.IsCompact));
+		}
+	}
+
+	/// <summary>
+	/// 表示モードに合わせて、フィルター一覧を左ペインの面またはフライアウトのどちらかに置きます。
+	/// </summary>
+	private void ApplyListPlacement() {
+		if (this.IsCompact) {
+			if (ReferenceEquals(this.StandardListHost.Child, this.FilterListContent)) {
+				this.StandardListHost.Child = null;
+			}
+			this.FilterListContent.Width = CompactListWidth;
+			this.FilterListContent.MaxHeight = CompactListMaxHeight;
+			this.CompactFilterFlyout.Content = this.FilterListContent;
+		} else {
+			if (ReferenceEquals(this.CompactFilterFlyout.Content, this.FilterListContent)) {
+				this.CompactFilterFlyout.Content = null;
+			}
+			this.FilterListContent.Width = double.NaN;
+			this.FilterListContent.MaxHeight = double.PositiveInfinity;
+			this.StandardListHost.Child = this.FilterListContent;
+		}
+	}
+
+	/// <summary>
+	/// フライアウトを開いたときに、一覧の選択状態を ViewModel に合わせます。
+	/// </summary>
+	private void CompactFilterFlyout_Opened(object sender, object e) {
+		this.SyncListSelectionFromViewModel(this.ViewModel?.SelectedConditions.Value);
+	}
+
+	/// <summary>
+	/// 左ペイン表示（コンパクトでない）のときだけ表示する要素の表示状態を返します。
+	/// </summary>
+	/// <param name="isCompact">コンパクト表示かどうか。</param>
+	/// <returns>表示状態。</returns>
+	private Visibility ToStandardVisibility(bool isCompact) {
+		return isCompact ? Visibility.Collapsed : Visibility.Visible;
+	}
+
+	/// <summary>
+	/// コンパクト表示のときだけ表示する要素の表示状態を返します。
+	/// </summary>
+	/// <param name="isCompact">コンパクト表示かどうか。</param>
+	/// <returns>表示状態。</returns>
+	private Visibility ToCompactVisibility(bool isCompact) {
+		return isCompact ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	private void OpenFilterSettingsWindowButton_Click(object sender, RoutedEventArgs e) {
