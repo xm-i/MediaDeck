@@ -30,6 +30,11 @@ namespace MediaDeck.Services;
 [Inject(InjectServiceLifetime.Singleton, typeof(IUpdatePackageInstaller))]
 public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 #if UNPACKAGED
+	/// <summary>
+	/// Velopack による更新確認の待ち時間の上限
+	/// </summary>
+	private static readonly TimeSpan VelopackCheckTimeout = TimeSpan.FromSeconds(30);
+
 	private readonly ILogger<UpdatePackageInstaller> _logger;
 	private readonly Lock _updateLock = new();
 	private readonly UpdateManager? _updateManager;
@@ -63,9 +68,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			return null;
 		}
 
-		cancellationToken.ThrowIfCancellationRequested();
-		var updateInfo = await this._updateManager.CheckForUpdatesAsync().ConfigureAwait(false);
-		cancellationToken.ThrowIfCancellationRequested();
+		var updateInfo = await CheckWithVelopackAsync(this._updateManager, cancellationToken).ConfigureAwait(false);
 
 		lock (this._updateLock) {
 			this._latestUpdateInfo = updateInfo;
@@ -118,9 +121,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		if (targetUpdate == null) {
-			cancellationToken.ThrowIfCancellationRequested();
-			targetUpdate = await this._updateManager.CheckForUpdatesAsync().ConfigureAwait(false);
-			cancellationToken.ThrowIfCancellationRequested();
+			targetUpdate = await CheckWithVelopackAsync(this._updateManager, cancellationToken).ConfigureAwait(false);
 
 			lock (this._updateLock) {
 				this._latestUpdateInfo = targetUpdate;
@@ -161,6 +162,17 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// Velopack で更新を確認します。Velopack の確認はキャンセルトークンを受け取らないため、待ち時間の上限とキャンセルをここで掛ける。
+	/// </summary>
+	/// <param name="updateManager">Velopack の更新マネージャー</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新がある場合はその情報、ない場合は <c>null</c></returns>
+	/// <exception cref="TimeoutException">待ち時間の上限を超えた場合</exception>
+	private static Task<UpdateInfo?> CheckWithVelopackAsync(UpdateManager updateManager, CancellationToken cancellationToken) {
+		return updateManager.CheckForUpdatesAsync().WaitAsync(VelopackCheckTimeout, cancellationToken);
 	}
 
 	/// <summary>
