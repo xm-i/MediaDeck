@@ -80,6 +80,7 @@
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<TextBlock x:Uid="Sort_CompactLabel"
 					VerticalAlignment="Center"
+					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<TextBlock Text="{x:Bind ViewModel.CurrentCondition.Value.DisplayName.Value, Mode=OneWay, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled}"
 					VerticalAlignment="Center"
