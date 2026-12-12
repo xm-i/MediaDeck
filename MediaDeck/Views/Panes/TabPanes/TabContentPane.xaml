@@ -12,7 +12,6 @@
 	xmlns:detailPanes="using:MediaDeck.Views.Panes.DetailPanes"
 	xmlns:repositoryPanes="using:MediaDeck.Views.Panes.RepositoryPanes"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
-	xmlns:filtersVm="using:MediaDeck.ViewModels.Panes.FilterPanes"
 	mc:Ignorable="d" >
 
 	<Grid x:Name="RootGrid"

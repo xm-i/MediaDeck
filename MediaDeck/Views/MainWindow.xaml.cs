@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
@@ -17,6 +18,11 @@ public sealed partial class MainWindow : Window {
 	private readonly MainWindowViewModel _viewModel;
 	private readonly CompositeDisposable _disposable = new();
 	private readonly IStringProvider _stringProvider;
+
+	/// <summary>
+	/// ポインターが乗っているタブ（左隣の区切り線を隠すために使う）。
+	/// </summary>
+	private TabViewItem? _hoveredTabItem;
 	private bool _isClosingConfirmed = false;
 
 	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider) {
@@ -114,6 +120,66 @@ public sealed partial class MainWindow : Window {
 			if (this._viewModel.SelectedTab.Value != tabViewModel) {
 				this._viewModel.SelectedTab.Value = tabViewModel;
 			}
+		}
+		this.QueueUpdateTabSeparators();
+	}
+
+	private void MainTabView_TabItemsChanged(TabView sender, Windows.Foundation.Collections.IVectorChangedEventArgs args) {
+		this.QueueUpdateTabSeparators();
+	}
+
+	private void TabViewItem_Loaded(object sender, RoutedEventArgs e) {
+		this.QueueUpdateTabSeparators();
+	}
+
+	private void TabViewItem_PointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) {
+		this._hoveredTabItem = sender as TabViewItem;
+		this.UpdateTabSeparators();
+	}
+
+	private void TabViewItem_PointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) {
+		if (ReferenceEquals(this._hoveredTabItem, sender)) {
+			this._hoveredTabItem = null;
+		}
+		this.UpdateTabSeparators();
+	}
+
+	/// <summary>
+	/// 選択状態の反映を待ってから、タブ間の区切り線の表示を更新します。
+	/// </summary>
+	private void QueueUpdateTabSeparators() {
+		this.DispatcherQueue.TryEnqueue(this.UpdateTabSeparators);
+	}
+
+	/// <summary>
+	/// 選択中・ホバー中のタブの左隣にあるタブの区切り線を隠します（タブ自身の区切り線はスタイル側で隠す）。
+	/// </summary>
+	private void UpdateTabSeparators() {
+		var count = ((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count;
+		TabViewItem? previous = null;
+		for (var i = 0; i < count; i++) {
+			if (this.MainTabView.ContainerFromIndex(i) is not TabViewItem item) {
+				previous = null;
+				continue;
+			}
+			if (previous is not null) {
+				SetTabSeparatorVisible(previous, !item.IsSelected && !ReferenceEquals(item, this._hoveredTabItem));
+			}
+			previous = item;
+		}
+		if (previous is not null) {
+			SetTabSeparatorVisible(previous, true);
+		}
+	}
+
+	/// <summary>
+	/// タブのテンプレート内の区切り線の表示状態を設定します。
+	/// </summary>
+	/// <param name="item">対象のタブ。</param>
+	/// <param name="visible">表示する場合は <c>true</c>。</param>
+	private static void SetTabSeparatorVisible(TabViewItem item, bool visible) {
+		if (item.FindDescendant("Separator") is { } separator) {
+			separator.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 		}
 	}
 
