@@ -7,7 +7,6 @@ using MediaDeck.Views.Preferences;
 using MediaDeck.Views.Tags;
 using MediaDeck.Views.Tools;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views;
 
@@ -36,17 +35,22 @@ public sealed partial class NavigationMenu {
 			.AddTo(this.ViewModel.CompositeDisposable);
 	}
 
-	private void MenuFlyoutItem_Click(object sender, RoutedEventArgs e) {
-		if (sender is not MenuFlyoutItem selectedItem) {
+	/// <summary>
+	/// メニュー項目やボタンの Tag に応じて、対応する画面を開きます。
+	/// </summary>
+	/// <param name="sender">クリックされたメニュー項目またはボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void NavigationItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is not FrameworkElement { Tag: string tag }) {
 			return;
 		}
 
-		if (selectedItem.Tag?.ToString() == "Exit") {
+		if (tag == "Exit") {
 			Application.Current.Exit();
 			return;
 		}
 
-		switch (selectedItem.Tag?.ToString()) {
+		switch (tag) {
 			case "TagManager":
 				this._windowService.ActivateCentered<TagManagerWindow>(this);
 				break;

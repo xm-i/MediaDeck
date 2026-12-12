@@ -17,37 +17,12 @@
 	<Grid Loaded="Window_Loaded"
 		Background="Transparent" >
 		<Grid.RowDefinitions>
-			<RowDefinition Height="48" />
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<!-- カスタムタイトルバー -->
-		<Grid x:Name="AppTitleBar" Grid.Row="0"
-			Background="{ThemeResource TitleBarBackgroundBrush}"
-			Padding="0,0,188,0"
-			VerticalAlignment="Stretch" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-			<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-				<Image Source="/Assets/Square44x44Logo.scale-200.png"
-					Width="16" Height="16"
-					Margin="16,0,8,0" />
-			</StackPanel>
-
-			<!-- ナビゲーションメニュー（全タブ共通） -->
-			<local:NavigationMenu Grid.Column="1"
-				x:Name="NavigationMenuControl"
-				Margin="12,0,0,0"
-				HorizontalAlignment="Left"
-				VerticalAlignment="Center"
-				ViewModel="{x:Bind _viewModel.NavigationMenuViewModel}"/>
-		</Grid>
-
-		<!-- TabView -->
-		<TabView Grid.Row="1"
+		<!-- TabView（タブ行をタイトルバーとして使う） -->
+		<TabView Grid.Row="0"
 			x:Name="MainTabView"
 			VerticalAlignment="Stretch"
 			IsAddTabButtonVisible="True"
@@ -85,22 +60,49 @@
 					</TabViewItem>
 				</DataTemplate>
 			</TabView.TabItemTemplate>
+			<!-- タブの左: アプリアイコン（左側のシステム領域の幅も確保する） -->
+			<TabView.TabStripHeader>
+				<Grid x:Name="TitleBarLeftInset" >
+					<Image Source="/Assets/Square44x44Logo.scale-200.png"
+						Width="16" Height="16"
+						Margin="12,0,8,0"
+						VerticalAlignment="Center" />
+				</Grid>
+			</TabView.TabStripHeader>
+			<!-- タブの右: ドラッグ領域・通知・メニュー・キャプションボタン用の余白 -->
 			<TabView.TabStripFooter>
-				<localControls:GlobalInfoBar
-					ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
-					VerticalAlignment="Center"
-					HorizontalAlignment="Right"
-					Margin="0,0,8,0" />
+				<Grid>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition x:Name="TitleBarRightInsetColumn" Width="138" />
+					</Grid.ColumnDefinitions>
+					<!-- ウィンドウを移動するためのドラッグ領域 -->
+					<Grid x:Name="AppTitleBar"
+						Grid.Column="0"
+						MinWidth="48"
+						Background="Transparent" />
+					<localControls:GlobalInfoBar Grid.Column="1"
+						ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
+						VerticalAlignment="Center"
+						Margin="0,0,8,0" />
+					<!-- ナビゲーションメニュー（全タブ共通） -->
+					<local:NavigationMenu Grid.Column="2"
+						x:Name="NavigationMenuControl"
+						VerticalAlignment="Center"
+						ViewModel="{x:Bind _viewModel.NavigationMenuViewModel}" />
+				</Grid>
 			</TabView.TabStripFooter>
 		</TabView>
 
 		<!-- ステータスバー -->
-		<statusPanes:StatusBarPane Grid.Row="2"
+		<statusPanes:StatusBarPane Grid.Row="1"
 			ViewModel="{x:Bind _viewModel.SelectedTab.Value.Content.Value.StatusBarViewModel, Mode=OneWay}" />
 
 		<!-- ウィンドウのボーダー (活性状態に応じて色が変わる) -->
 		<Border x:Name="RootBorder"
-				Grid.RowSpan="3"
+				Grid.RowSpan="2"
 				BorderThickness="1"
 				BorderBrush="{ThemeResource WindowBorderDeactivatedBrush}"
 				IsHitTestVisible="False" />

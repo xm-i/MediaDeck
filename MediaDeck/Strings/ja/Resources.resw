@@ -98,17 +98,11 @@
   </data>
 
   <!-- ナビゲーションメニュー -->
-  <data name="NavMenu_File.Title" xml:space="preserve">
-    <value>ファイル</value>
-  </data>
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>終了</value>
   </data>
   <data name="NavMenu_View.Title" xml:space="preserve">
     <value>表示</value>
-  </data>
-  <data name="NavMenu_Tools.Title" xml:space="preserve">
-    <value>ツール</value>
   </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>タグ管理</value>
@@ -127,9 +121,6 @@
   </data>
   <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
     <value>未処理のファイル変更が {0} 件あります。クリックして確認します。</value>
-  </data>
-  <data name="NavMenu_Help.Title" xml:space="preserve">
-    <value>ヘルプ</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>MediaDeck について</value>
@@ -2455,5 +2446,17 @@
   </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>地図</value>
+  </data>
+  <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>メニュー</value>
+  </data>
+  <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>メニュー</value>
+  </data>
+  <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
+    <value>ヘルプ</value>
+  </data>
+  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
+    <value>メニュー</value>
   </data>
 </root>
