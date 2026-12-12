@@ -10,12 +10,11 @@
 	mc:Ignorable="d" >
 
 	<StackPanel Spacing="12" >
-		<!-- 見出し: ファイル名と評価 -->
+		<!-- 見出し: ファイル名と評価（ファイル名は省略せず、長い場合は折り返して全体を表示する） -->
 		<StackPanel Spacing="4" >
 			<TextBlock Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
 				Style="{ThemeResource BodyStrongTextBlockStyle}"
-				TextTrimming="CharacterEllipsis"
-				MaxLines="1"
+				TextWrapping="Wrap"
 				IsTextSelectionEnabled="True"
 				ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}" />
 			<RatingControl x:Uid="Details_RatingControl"
