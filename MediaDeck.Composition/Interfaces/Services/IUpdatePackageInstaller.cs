@@ -21,6 +21,12 @@ public interface IUpdatePackageInstaller {
 	public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default);
 
 	/// <summary>
+	/// 今回の起動時点での、前回の更新の結果（適用して再起動したか、適用されずに残っているか）を取得します。
+	/// </summary>
+	/// <returns>前回の更新の結果</returns>
+	public UpdateLaunchStatus GetLaunchStatus();
+
+	/// <summary>
 	/// 直近で確認された更新パッケージをダウンロードします。
 	/// </summary>
 	/// <param name="progress">0〜100 の進捗率を受け取るコールバック</param>

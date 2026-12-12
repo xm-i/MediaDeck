@@ -35,6 +35,13 @@ public interface IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 直近の更新のダウンロードまたは適用に失敗した理由（失敗していない場合は <see cref="AppUpdateFailureReason.None"/>）
+	/// </summary>
+	public ReadOnlyReactiveProperty<AppUpdateFailureReason> FailureReason {
+		get;
+	}
+
+	/// <summary>
 	/// 更新パッケージのダウンロード進捗率（0〜100）
 	/// </summary>
 	public ReadOnlyReactiveProperty<int> DownloadProgress {

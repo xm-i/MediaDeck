@@ -161,6 +161,43 @@ public enum AppUpdateInstallState {
 }
 
 /// <summary>
+/// 更新のダウンロードまたは適用に失敗した理由
+/// </summary>
+public enum AppUpdateFailureReason {
+	/// <summary>
+	/// 失敗していない
+	/// </summary>
+	None,
+
+	/// <summary>
+	/// ネットワークに接続できない、または通信に失敗した
+	/// </summary>
+	Network,
+
+	/// <summary>
+	/// アプリの配置先に書き込めない
+	/// </summary>
+	InstallLocationNotWritable,
+
+	/// <summary>
+	/// ディスクの空き容量が足りない
+	/// </summary>
+	DiskFull,
+
+	/// <summary>
+	/// その他の理由
+	/// </summary>
+	Unknown,
+}
+
+/// <summary>
+/// 今回の起動時点での、前回の更新の結果
+/// </summary>
+/// <param name="AppliedVersionText">更新を適用して再起動した場合は適用したバージョン（例: 1.2.0）、それ以外は <c>null</c></param>
+/// <param name="UnappliedVersionText">ダウンロードしたのに適用されていない更新がある場合はそのバージョン、それ以外は <c>null</c></param>
+public record UpdateLaunchStatus(string? AppliedVersionText, string? UnappliedVersionText);
+
+/// <summary>
 /// 更新ダウンロードおよび適用の実行結果ステータス
 /// </summary>
 public enum UpdateInstallStatus {

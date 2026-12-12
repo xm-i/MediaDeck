@@ -542,6 +542,7 @@ public class AppUpdateServiceTests {
 		// Assert 1
 		failedResult.Status.ShouldBe(UpdateInstallStatus.Failed);
 		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Failed);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.Network);
 		installer.ApplyCallCount.ShouldBe(0);
 
 		// Act 2: Retry succeeds
@@ -550,6 +551,7 @@ public class AppUpdateServiceTests {
 
 		// Assert 2
 		retryResult.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.None);
 		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.RestartPending);
 		installer.ApplyCallCount.ShouldBe(1);
 	}
@@ -661,6 +663,19 @@ public class AppUpdateServiceTests {
 		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
 		string[] expectedUrls = [TestApiUrl, "https://example.test/repos/xm-i/MediaDeck/releases/tags/v1.2.0"];
 		requestedUrls.ShouldBe(expectedUrls);
+	}
+
+	/// <summary>
+	/// 失敗の原因となった例外から、利用者に伝える失敗の理由を判定できることを確認します。
+	/// </summary>
+	[Fact]
+	public void ClassifyFailure_ReturnsReasonForException() {
+		AppUpdateService.ClassifyFailure(new HttpRequestException("network")).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new InvalidOperationException("wrapped", new HttpRequestException("network"))).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new UnauthorizedAccessException("denied")).ShouldBe(AppUpdateFailureReason.InstallLocationNotWritable);
+		AppUpdateService.ClassifyFailure(new IOException("disk full", unchecked((int)0x80070070))).ShouldBe(AppUpdateFailureReason.DiskFull);
+		AppUpdateService.ClassifyFailure(new IOException("other")).ShouldBe(AppUpdateFailureReason.Unknown);
+		AppUpdateService.ClassifyFailure(new InvalidOperationException("other")).ShouldBe(AppUpdateFailureReason.Unknown);
 	}
 
 	/// <summary>
@@ -880,6 +895,11 @@ public class AppUpdateServiceTests {
 		public DownloadedUpdate? LastDownloadedUpdate {
 			get;
 			private set;
+		}
+
+		/// <inheritdoc />
+		public UpdateLaunchStatus GetLaunchStatus() {
+			return new UpdateLaunchStatus(null, null);
 		}
 
 		/// <inheritdoc />

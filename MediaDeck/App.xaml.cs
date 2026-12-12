@@ -12,6 +12,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.Config;
@@ -114,6 +115,8 @@ public partial class App {
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
 		splashScreen.Close();
 
+		this.ReportPreviousUpdateResult();
+
 		// 起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
 		if (this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
 			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
@@ -170,6 +173,27 @@ public partial class App {
 			// コマンドの購読内などで漏れた例外はログにしか残らず、利用者には操作が無反応に見えるため通知する
 			UiActionHelper.NotifyUnexpectedError();
 		});
+	}
+
+	/// <summary>
+	/// 前回の更新の結果（適用して再起動した、または適用できずに残っている）を利用者に通知します。
+	/// 更新プログラムはアプリの終了後に動くため、その成否はここでしか伝えられない。
+	/// </summary>
+	private void ReportPreviousUpdateResult() {
+		try {
+			var status = Ioc.Default.GetRequiredService<IUpdatePackageInstaller>().GetLaunchStatus();
+			if (status.AppliedVersionText is { } appliedVersion) {
+				UiActionHelper.Notify(stringProvider => AppNotification.Success(
+					stringProvider.GetString("UpdateResult_AppliedFormat", appliedVersion)));
+			} else if (status.UnappliedVersionText is { } unappliedVersion) {
+				this._logger.LogWarning("前回の更新が適用されていません。Version: {Version}", unappliedVersion);
+				UiActionHelper.Notify(stringProvider => AppNotification.Warning(
+					stringProvider.GetString("UpdateResult_NotAppliedFormat", unappliedVersion),
+					autoCloseMs: 0));
+			}
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "前回の更新結果の確認に失敗しました。");
+		}
 	}
 
 	/// <summary>

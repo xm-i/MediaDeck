@@ -167,6 +167,29 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 失敗したときに、失敗の理由に応じたエラーメッセージを表示することを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(AppUpdateFailureReason.Network, "UpdateNotification_Status_FailedNetwork")]
+	[InlineData(AppUpdateFailureReason.InstallLocationNotWritable, "UpdateNotification_Status_FailedNotWritable")]
+	[InlineData(AppUpdateFailureReason.DiskFull, "UpdateNotification_Status_FailedDiskFull")]
+	[InlineData(AppUpdateFailureReason.Unknown, "UpdateNotification_Status_Failed")]
+	public void ApplyInstallState_WhenFailed_ShowsMessageForFailureReason(AppUpdateFailureReason reason, string expectedKey) {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: true, disposables);
+		var vm = harness.CreateViewModel().AddTo(disposables);
+
+		// Act
+		harness.FailureReason.Value = reason;
+		harness.InstallState.Value = AppUpdateInstallState.Failed;
+
+		// Assert
+		vm.HasErrorMessage.Value.ShouldBeTrue();
+		vm.ErrorMessage.Value.ShouldBe(expectedKey);
+	}
+
+	/// <summary>
 	/// 適用を終えて再起動待ちになると、閉じるボタンと再起動を促す表示が出て、更新を再び開始できないことを確認します。
 	/// </summary>
 	[Fact]
@@ -280,6 +303,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 			this.IsChecking = new ReactiveProperty<bool>(false).AddTo(disposables);
 			this.InstallState = new ReactiveProperty<AppUpdateInstallState>(AppUpdateInstallState.Idle).AddTo(disposables);
 			this.DownloadProgress = new ReactiveProperty<int>(0).AddTo(disposables);
+			this.FailureReason = new ReactiveProperty<AppUpdateFailureReason>(AppUpdateFailureReason.None).AddTo(disposables);
 
 			this.AppUpdateMock = new Mock<IAppUpdateService>();
 			this.AppUpdateMock.SetupGet(x => x.IsAutoUpdateSupported).Returns(isAutoUpdateSupported);
@@ -287,6 +311,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 			this.AppUpdateMock.SetupGet(x => x.IsChecking).Returns(this.IsChecking);
 			this.AppUpdateMock.SetupGet(x => x.InstallState).Returns(this.InstallState);
 			this.AppUpdateMock.SetupGet(x => x.DownloadProgress).Returns(this.DownloadProgress);
+			this.AppUpdateMock.SetupGet(x => x.FailureReason).Returns(this.FailureReason);
 
 			this.AppEnvMock = new Mock<IAppEnvironmentService>();
 			this.AppEnvMock.SetupGet(x => x.IsUnpackaged).Returns(true);
@@ -318,6 +343,13 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 		/// ダウンロード進捗率のリアクティブプロパティ
 		/// </summary>
 		public ReactiveProperty<int> DownloadProgress {
+			get;
+		}
+
+		/// <summary>
+		/// 失敗理由のリアクティブプロパティ
+		/// </summary>
+		public ReactiveProperty<AppUpdateFailureReason> FailureReason {
 			get;
 		}
 

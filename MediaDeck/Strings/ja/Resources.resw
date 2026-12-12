@@ -1865,10 +1865,25 @@
     <value>アップデートを適用して再起動しています...</value>
   </data>
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
-    <value>アップデートの適用に失敗しました。ネットワーク接続をご確認いただくか、ダウンロードページから手動で更新してください。</value>
+    <value>アップデートの適用に失敗しました。時間をおいて再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
   </data>
   <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
     <value>アップデートを適用しました。MediaDeck を再起動すると更新が完了します。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>アップデートをダウンロードできませんでした。ネットワーク接続をご確認のうえ再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>MediaDeck のフォルダーに書き込めないため、アップデートを適用できません。書き込みできるフォルダーへ移すか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>ディスクの空き容量が足りないため、アップデートを適用できません。空き容量を増やしてから再度お試しください。</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck を v{0} に更新しました。</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>前回のアップデート（v{0}）を適用できませんでした。更新通知からもう一度お試しいただくか、ダウンロードページから手動で更新してください。</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>

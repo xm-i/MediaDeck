@@ -37,6 +37,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	private readonly ReactiveProperty<bool> _isChecking;
 	private readonly ReactiveProperty<AppUpdateInstallState> _installState;
 	private readonly ReactiveProperty<int> _downloadProgress;
+	private readonly ReactiveProperty<AppUpdateFailureReason> _failureReason;
 	private CancellationTokenSource? _activeInstallCts;
 
 	/// <summary>
@@ -94,10 +95,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		this._isChecking = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this._installState = new ReactiveProperty<AppUpdateInstallState>(AppUpdateInstallState.Idle).AddTo(this.CompositeDisposable);
 		this._downloadProgress = new ReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this._failureReason = new ReactiveProperty<AppUpdateFailureReason>(AppUpdateFailureReason.None).AddTo(this.CompositeDisposable);
 		this.AvailableUpdate = this._availableUpdate.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsChecking = this._isChecking.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.InstallState = this._installState.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DownloadProgress = this._downloadProgress.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+		this.FailureReason = this._failureReason.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -124,6 +127,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 	/// <inheritdoc />
 	public ReadOnlyReactiveProperty<int> DownloadProgress {
+		get;
+	}
+
+	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<AppUpdateFailureReason> FailureReason {
 		get;
 	}
 
@@ -220,6 +228,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
+				this._failureReason.Value = AppUpdateFailureReason.None;
 				this._installState.Value = AppUpdateInstallState.Downloading;
 			}
 
@@ -260,6 +269,8 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "アップデートのダウンロードまたは適用に失敗しました。");
 			if (this.DisposeState == DisposeState.NotDisposed) {
+				// 理由を先に設定し、状態の変化を受けた画面が理由に応じた文言を出せるようにする
+				this._failureReason.Value = ClassifyFailure(ex);
 				this._installState.Value = AppUpdateInstallState.Failed;
 			}
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
@@ -582,6 +593,31 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 更新のダウンロードまたは適用で発生した例外から、利用者に伝える失敗の理由を判定します。
+	/// </summary>
+	/// <param name="exception">発生した例外</param>
+	/// <returns>失敗の理由</returns>
+	internal static AppUpdateFailureReason ClassifyFailure(Exception exception) {
+		const int errorDiskFull = unchecked((int)0x80070070);
+		const int errorHandleDiskFull = unchecked((int)0x80070027);
+
+		for (var current = exception; current != null; current = current.InnerException) {
+			switch (current) {
+				case UnauthorizedAccessException:
+					return AppUpdateFailureReason.InstallLocationNotWritable;
+				case IOException io when (io.HResult == errorDiskFull) || (io.HResult == errorHandleDiskFull):
+					return AppUpdateFailureReason.DiskFull;
+				case HttpRequestException:
+				case System.Net.Sockets.SocketException:
+				case TimeoutException:
+					return AppUpdateFailureReason.Network;
+			}
+		}
+
+		return AppUpdateFailureReason.Unknown;
+	}
+
+	/// <summary>
 	/// リリースのタグが指定バージョンを表しているかどうかを判定します。
 	/// </summary>
 	/// <param name="release">判定するリリース情報</param>
@@ -704,6 +740,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		/// <inheritdoc />
 		public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
 			return Task.FromResult<UpdatePackageInfo?>(null);
+		}
+
+		/// <inheritdoc />
+		public UpdateLaunchStatus GetLaunchStatus() {
+			return new UpdateLaunchStatus(null, null);
 		}
 
 		/// <inheritdoc />

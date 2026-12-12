@@ -309,7 +309,7 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				this.IsDownloading.Value = false;
 				this.IsApplyingUpdate.Value = false;
 				this.HasErrorMessage.Value = true;
-				this.ErrorMessage.Value = this._stringProvider.GetString("UpdateNotification_Status_Failed");
+				this.ErrorMessage.Value = this._stringProvider.GetString(GetFailureMessageKey(this._appUpdateService.FailureReason.CurrentValue));
 				this.InstallStatusText.Value = string.Empty;
 				break;
 			case AppUpdateInstallState.Idle:
@@ -327,6 +327,20 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		this.IsRestartPending.Value = state == AppUpdateInstallState.RestartPending;
 		this.CanStartUpdate.Value = this.CanAutoUpdate && this.IsNotInstalling.Value && !this.IsRestartPending.Value;
 		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value || this.IsRestartPending.Value;
+	}
+
+	/// <summary>
+	/// 失敗の理由に応じたエラーメッセージのリソースキーを取得します。
+	/// </summary>
+	/// <param name="reason">失敗の理由</param>
+	/// <returns>エラーメッセージのリソースキー</returns>
+	private static string GetFailureMessageKey(AppUpdateFailureReason reason) {
+		return reason switch {
+			AppUpdateFailureReason.Network => "UpdateNotification_Status_FailedNetwork",
+			AppUpdateFailureReason.InstallLocationNotWritable => "UpdateNotification_Status_FailedNotWritable",
+			AppUpdateFailureReason.DiskFull => "UpdateNotification_Status_FailedDiskFull",
+			_ => "UpdateNotification_Status_Failed",
+		};
 	}
 
 	/// <summary>

@@ -89,6 +89,22 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	}
 
 	/// <inheritdoc />
+	public UpdateLaunchStatus GetLaunchStatus() {
+		if (Program.UpdatedToVersionText != null) {
+			return new UpdateLaunchStatus(Program.UpdatedToVersionText, null);
+		}
+
+		try {
+			// 更新を適用して再起動していないのに適用待ちの更新が残っている場合は、前回の更新プログラムが失敗している
+			var pending = this._updateManager is { IsInstalled: true } ? this._updateManager.UpdatePendingRestart : null;
+			return new UpdateLaunchStatus(null, pending?.Version.ToString());
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "適用待ちの更新の確認に失敗しました。");
+			return new UpdateLaunchStatus(null, null);
+		}
+	}
+
+	/// <inheritdoc />
 	public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 		if (this._updateManager is not { IsInstalled: true }) {
 			throw new InvalidOperationException("Auto-update is not installed.");
@@ -270,6 +286,12 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			this._logger.LogDebug(ex, "Store の更新パッケージからバージョンを取得できませんでした。");
 			return null;
 		}
+	}
+
+	/// <inheritdoc />
+	public UpdateLaunchStatus GetLaunchStatus() {
+		// Store 版の更新は OS が適用するため、アプリ側では前回の結果を扱わない
+		return new UpdateLaunchStatus(null, null);
 	}
 
 	/// <inheritdoc />
