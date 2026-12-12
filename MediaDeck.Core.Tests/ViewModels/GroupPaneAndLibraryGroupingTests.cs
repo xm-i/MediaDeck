@@ -314,7 +314,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			await WaitForConditionAsync(() =>
 				env.LibraryVm.Files.Count == 7
 				&& !env.LibraryVm.CanLoadMore.Value
-				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+				&& !env.LibraryVm.IsLoadingMore.Value);
 
 			env.LibraryVm.LoadedCount.Value.ShouldBe(7);
 			env.LibraryVm.TotalCount.Value.ShouldBe(7);
@@ -435,7 +436,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			env.LibraryVm.Files.Count == 6
 			&& env.LibraryVm.GroupedFiles.Count == 3
 			&& !env.LibraryVm.CanLoadMore.Value
-			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& !env.LibraryVm.IsLoadingMore.Value);
 
 		var groupC = env.LibraryVm.GroupedFiles[2];
 		env.LibraryVm.UpdateActiveGroupForItem(groupC.Items[0]);
@@ -550,6 +552,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			env.LibraryVm.Files.Count == 6
 			&& env.LibraryVm.LoadedCount.Value == 6
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& !env.LibraryVm.IsLoadingMore.Value
 			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 
 		env.LibraryVm.RemainingCount.Value.ShouldBe(1);
@@ -561,11 +564,15 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
 
 		// 2回目の LoadMore 後（7/7件）
+		// IsLoadingMore は LoadMoreAsync から戻った後に false へ戻るため、Files / CanLoadMore / SearchElapsedMilliseconds が
+		// 揃った時点ではまだ読み込み中のことがある。ShowLoadMore は CanLoadMore と IsLoadingMore から導出されるので、
+		// これが false になるまで待てば両方の入力が確定している。
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
 		await WaitForConditionAsync(() =>
 			env.LibraryVm.Files.Count == 7
 			&& !env.LibraryVm.CanLoadMore.Value
-			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& !env.LibraryVm.ShowLoadMore.Value);
 
 		env.LibraryVm.RemainingCount.Value.ShouldBe(0);
 		env.LibraryVm.RemainingCountText.Value.ShouldBe(string.Empty);
@@ -668,7 +675,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 2/2 件読み込み済み
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() => env.LibraryVm.LoadedCount.Value == 2 && !env.LibraryVm.CanLoadMore.Value);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.LoadedCount.Value == 2
+			&& !env.LibraryVm.CanLoadMore.Value
+			&& !env.LibraryVm.IsLoadingMore.Value);
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
