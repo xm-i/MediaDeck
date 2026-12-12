@@ -7,7 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d">
 	<Grid
-		Padding="12,10"
+		Padding="12,12"
 		Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 		BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 		BorderThickness="0,0,0,1">

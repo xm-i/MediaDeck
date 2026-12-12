@@ -69,7 +69,7 @@
 			Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
 			Style="{StaticResource AccentButtonStyle}" >
 			<StackPanel Orientation="Horizontal"
-				Spacing="6" >
+				Spacing="8" >
 				<FontIcon Glyph="&#xE710;"
 					FontSize="{StaticResource IconSizeXSmall}" />
 				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />

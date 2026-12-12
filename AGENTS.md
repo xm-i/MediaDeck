@@ -73,6 +73,7 @@
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
 - **コーディングスタイル**: プロジェクトルートの `.editorconfig` に定義されているルールを遵守すること。コードを記述・修正する際は必ずこれらのルールに従うこと。
 - **x:Bind を優先すること**: XAML のデータバインディングでは `{Binding}` ではなく `{x:Bind}` を使用すること。型安全性とパフォーマンスの観点から `{x:Bind}` を優先し、`{Binding}` への安易な変更は禁止する。
+- **サイズと余白の統一**: XAML の `FontSize` に数値を直接書かず、`Views/Resources/Styles/Sizes.xaml` のトークン（文字は `CaptionFontSize` / `BodyFontSize` などの Fluent 書体ランプ、アイコンは `IconSizeXSmall` 〜 `IconSizeHero`）を `StaticResource` で参照すること。文字サイズは 12 未満にしない。`Margin` / `Padding` / `Spacing` / `RowSpacing` / `ColumnSpacing` は 4px 刻みの値を使い、細かい調整にだけ 0 / 1 / 2 を使ってよい。
 - **国際化 (i18n) の遵守 (重要)**:
   - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ず `Strings/ja/Resources.resw` および `Strings/en/Resources.resw` に定義すること。
   - XAML要素のローカライズには `x:Uid` を使用すること。リソースキーは `Uid名.プロパティ名` （例: `MyButton.Content`, `MyControl.ToolTipService.ToolTip`）の形式で定義する。

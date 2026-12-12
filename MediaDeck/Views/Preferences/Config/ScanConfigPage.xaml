@@ -32,7 +32,7 @@
 							BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 							BorderThickness="1"
 							CornerRadius="4"
-							Padding="16,10,12,10"
+							Padding="16,12,12,12"
 							Margin="0,0,0,2" >
 							<Grid ColumnDefinitions="Auto,Auto,*,Auto" >
 								<!-- メディアタイプアイコン -->
@@ -63,7 +63,7 @@
 									VerticalAlignment="Center"
 									Command="{x:Bind RemoveCommand}"
 									Style="{StaticResource SubtleButtonStyle}"
-									Padding="6"
+									Padding="8"
 									BorderThickness="0" >
 									<FontIcon Glyph="&#xE74D;"
 										FontSize="{StaticResource IconSizeSmall}"

@@ -50,10 +50,10 @@
 						<Button Grid.Column="1"
 							VerticalAlignment="Center"
 							Command="{x:Bind ViewModel.ResetOrderCommand, Mode=OneWay}"
-							Padding="10,5"
+							Padding="12,4"
 							x:Uid="GroupManager_ResetOrderButton" >
 							<StackPanel Orientation="Horizontal"
-								Spacing="6" >
+								Spacing="8" >
 								<FontIcon Glyph="&#xE777;"
 									FontSize="{StaticResource IconSizeXSmall}" />
 								<TextBlock x:Uid="GroupManager_ResetOrderButton_Text"
@@ -74,7 +74,7 @@
 							<Style TargetType="ListViewItem"
 								BasedOn="{StaticResource DefaultListViewItemStyle}" >
 								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-								<Setter Property="Margin" Value="0,3" />
+								<Setter Property="Margin" Value="0,4" />
 								<Setter Property="Padding" Value="0" />
 							</Style>
 						</ListView.ItemContainerStyle>
@@ -85,7 +85,7 @@
 									BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 									BorderThickness="1"
 									CornerRadius="6" >
-									<Grid ColumnSpacing="10" >
+									<Grid ColumnSpacing="12" >
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" />
 											<ColumnDefinition Width="Auto" />
@@ -136,13 +136,13 @@
 											Spacing="4"
 											VerticalAlignment="Center" >
 											<Button Command="{x:Bind MoveUpCommand}"
-												Padding="7,5"
+												Padding="8,4"
 												x:Uid="GroupManager_MoveUp" >
 												<FontIcon Glyph="&#xE70E;"
 													FontSize="{StaticResource IconSizeXSmall}" />
 											</Button>
 											<Button Command="{x:Bind MoveDownCommand}"
-												Padding="7,5"
+												Padding="8,4"
 												x:Uid="GroupManager_MoveDown" >
 												<FontIcon Glyph="&#xE70D;"
 													FontSize="{StaticResource IconSizeXSmall}" />
@@ -156,7 +156,7 @@
 					<Border x:Name="ReorderInsertIndicator"
 						Height="2"
 						CornerRadius="1"
-						Margin="10,0"
+						Margin="12,0"
 						VerticalAlignment="Top"
 						HorizontalAlignment="Stretch"
 						Background="{ThemeResource AccentFillColorDefaultBrush}"

@@ -28,7 +28,7 @@
 			IsSaved="{x:Bind ViewModel.IsSaved.Value, Mode=OneWay}">
 			<baseControls:ThumbnailPickerFooter.LeftContent>
 				<Button Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
-					<StackPanel Orientation="Horizontal" Spacing="6">
+					<StackPanel Orientation="Horizontal" Spacing="8">
 						<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="ThumbnailPicker_Recreate" />
 					</StackPanel>

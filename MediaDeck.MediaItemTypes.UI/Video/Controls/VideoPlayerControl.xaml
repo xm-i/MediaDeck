@@ -48,7 +48,7 @@
 
 					<Slider x:Name="sliderProgress"
 						x:Uid="VideoPlayer_Seek"
-						AllowFocusOnInteraction="False" Grid.Column="0" Margin="10,0,10,0"
+						AllowFocusOnInteraction="False" Grid.Column="0" Margin="12,0,12,0"
 						VerticalAlignment="Center"
 						IsThumbToolTipEnabled="False"
 						IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}"

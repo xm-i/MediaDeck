@@ -60,7 +60,7 @@
 						</TreeViewItem.ContextFlyout>
 						<StackPanel Orientation="Horizontal" >
 							<FontIcon Glyph="&#xE8FD;" />
-							<TextBlock Margin="0,0,10,0" />
+							<TextBlock Margin="0,0,12,0" />
 							<TextBlock>
 								<Run Text="{x:Bind AlbumName}" />
 								<Run Text=" (" />
@@ -100,7 +100,7 @@
 					Margin="0,4,0,0"
 					Click="CreateAlbum_Click" >
 					<StackPanel Orientation="Horizontal"
-						Spacing="6" >
+						Spacing="8" >
 						<FontIcon Glyph="&#xE710;"
 							FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="AlbumRepository_CreateAlbum" />

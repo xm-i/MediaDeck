@@ -21,8 +21,8 @@
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1"
 			CornerRadius="6"
-			Padding="12,10">
-			<StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+			Padding="12,12">
+			<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 				<FontIcon
 					Glyph="&#xE946;"
 					FontSize="{StaticResource IconSizeSmall}"
@@ -52,7 +52,7 @@
 			IsSaved="{x:Bind ViewModel.IsSaved.Value, Mode=OneWay}">
 			<baseControls:ThumbnailPickerFooter.LeftContent>
 				<Button Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
-					<StackPanel Orientation="Horizontal" Spacing="6">
+					<StackPanel Orientation="Horizontal" Spacing="8">
 						<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="ThumbnailPicker_Browse" />
 					</StackPanel>

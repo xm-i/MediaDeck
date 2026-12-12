@@ -11,7 +11,7 @@
     <Grid>
         <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}" Stretch="Uniform" />
         <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
-            CornerRadius="0,0,0,4" Padding="5,2"
+            CornerRadius="0,0,0,4" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Top" >
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xEA90;"
@@ -21,7 +21,7 @@
             </StackPanel>
         </Border>
         <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
-            CornerRadius="4,0,0,0" Padding="5,2"
+            CornerRadius="4,0,0,0" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Bottom" >
             <TextBlock Text="{x:Bind CastedViewModel.FileCountText, Mode=OneWay}"
                 FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />

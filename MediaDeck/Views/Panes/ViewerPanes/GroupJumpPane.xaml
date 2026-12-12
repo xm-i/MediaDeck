@@ -70,7 +70,7 @@
 							</ListView.ItemContainerStyle>
 							<ListView.ItemTemplate>
 								<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
-									<Grid ColumnSpacing="6"
+									<Grid ColumnSpacing="8"
 										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" >
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="*" />
@@ -110,7 +110,7 @@
 				Width="28"
 				Height="32"
 				Padding="0"
-				Margin="2,6,2,0"
+				Margin="2,8,2,0"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Top"
 				Background="Transparent"

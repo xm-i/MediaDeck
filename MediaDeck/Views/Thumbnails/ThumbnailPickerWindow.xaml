@@ -24,7 +24,7 @@
 		<!-- 対象ファイルヘッダーバー -->
 		<Border
 			Grid.Row="1"
-			Padding="20,10,20,12"
+			Padding="20,12,20,12"
 			BorderThickness="0,0,0,1"
 			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 			Visibility="{x:Bind ViewModel.HasTargetFile.Value, Mode=OneWay}">

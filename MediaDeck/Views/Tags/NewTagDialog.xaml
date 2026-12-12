@@ -12,7 +12,7 @@
 	MinWidth="400" >
 	<StackPanel Spacing="16"
 		Padding="16" >
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_TagNameLabel"
 				FontWeight="SemiBold" />
 			<TextBox Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -23,13 +23,13 @@
 				Style="{StaticResource CaptionTextBlockStyle}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 		</StackPanel>
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_RubyLabel"
 				FontWeight="SemiBold" />
 			<TextBox Text="{x:Bind ViewModel.Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 				x:Uid="NewTagDialog_RubyInput" />
 		</StackPanel>
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_CategoryLabel"
 				FontWeight="SemiBold" />
 			<ComboBox HorizontalAlignment="Stretch"
@@ -47,7 +47,7 @@
 			Severity="Error"
 			IsClosable="False"
 			IsOpen="False" />
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_DescriptionLabel"
 				FontWeight="SemiBold" />
 			<TextBox Text="{x:Bind ViewModel.Detail.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

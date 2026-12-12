@@ -99,7 +99,7 @@
 					Command="{x:Bind ViewModel.AddTagCategoryCommand}"
 					x:Uid="TagManager_AddTagCategory" >
 					<StackPanel Orientation="Horizontal"
-						Spacing="6" >
+						Spacing="8" >
 						<FontIcon Glyph="&#xF8AA;"
 							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="Common_Add" />
@@ -108,7 +108,7 @@
 
 				<StackPanel Grid.Column="2"
 					Orientation="Horizontal"
-					Spacing="6" >
+					Spacing="8" >
 					<Button Command="{x:Bind ViewModel.EditTagCategoryCommand}"
 						CommandParameter="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=OneWay}"
 						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
@@ -194,7 +194,7 @@
 				<Button Command="{x:Bind ViewModel.AddTagCommand}"
 					x:Uid="TagManager_AddTag" >
 					<StackPanel Orientation="Horizontal"
-						Spacing="6" >
+						Spacing="8" >
 						<FontIcon Glyph="&#xF8AA;"
 							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="Common_Add" />

@@ -30,7 +30,7 @@
 				<StackPanel
 					x:Name="SavedIndicator"
 					Orientation="Horizontal"
-					Spacing="6"
+					Spacing="8"
 					VerticalAlignment="Center"
 					Visibility="Collapsed">
 					<FontIcon
@@ -47,7 +47,7 @@
 					Style="{ThemeResource AccentButtonStyle}"
 					MinWidth="104"
 					Command="{x:Bind SaveCommand, Mode=OneWay}">
-					<StackPanel Orientation="Horizontal" Spacing="6">
+					<StackPanel Orientation="Horizontal" Spacing="8">
 						<FontIcon Glyph="&#xE74E;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="ThumbnailPicker_Save" />
 					</StackPanel>
