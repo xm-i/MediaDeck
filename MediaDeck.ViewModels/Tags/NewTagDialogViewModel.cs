@@ -22,6 +22,14 @@ public class NewTagDialogViewModel : ViewModelBase {
 		this.Result = new BindableReactiveProperty<DialogResult>(DialogResult.None).AddTo(this.CompositeDisposable);
 		this.CreatedTag = new BindableReactiveProperty<ITagModel?>().AddTo(this.CompositeDisposable);
 		this.CancelCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.CanCreate = this.TagName
+			.Select(x => !string.IsNullOrWhiteSpace(x))
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsDuplicateName = this.TagName
+			.Select(x => tagsManager.ValidateTagName(x) == TagNameValidationResult.Duplicate)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 
 		this.TagCategories = tagsManager.TagCategories.ToArray();
 		var defaultCategory = this.TagCategories.FirstOrDefault();
@@ -44,6 +52,20 @@ public class NewTagDialogViewModel : ViewModelBase {
 	/// ふりがな
 	/// </summary>
 	public BindableReactiveProperty<string> Ruby {
+		get;
+	}
+
+	/// <summary>
+	/// タグ名が入力されていて作成できるかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> CanCreate {
+		get;
+	}
+
+	/// <summary>
+	/// 入力したタグ名と同じ名前のタグが既にあるかどうか。この場合は新規作成せずに既存のタグを使う
+	/// </summary>
+	public BindableReactiveProperty<bool> IsDuplicateName {
 		get;
 	}
 

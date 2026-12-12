@@ -170,6 +170,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => new { x.PreHash, x.IsExists });
 
+		modelBuilder.Entity<Tag>()
+			.HasIndex(x => x.TagName)
+			.IsUnique();
+
 		// Relation
 		modelBuilder.Entity<ImageFile>()
 			.HasOne(i => i.MediaItem)

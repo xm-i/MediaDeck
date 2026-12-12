@@ -66,18 +66,35 @@ public interface ITagsManager {
 	public Task<ITagModel?> FindTagByNameAsync(string tagName);
 
 	/// <summary>
-	/// タグを即座に作成し、データベースに保存する
+	/// タグ名が使用できるかを検証する。前後の空白は無視し、<paramref name="self"/> 以外のタグと同じ名前（大文字と小文字は区別する）を重複とみなす。
+	/// </summary>
+	/// <param name="tagName">検証するタグ名</param>
+	/// <param name="self">名前を変更しようとしているタグ。新規作成時は null</param>
+	/// <returns>検証結果</returns>
+	public TagNameValidationResult ValidateTagName(string? tagName, ITagModel? self = null);
+
+	/// <summary>
+	/// 既存のタグと重複しないタグ名を生成する。<paramref name="baseName"/> が使用済みの場合は「名前 (2)」のように番号を付ける
+	/// </summary>
+	/// <param name="baseName">元にする名前</param>
+	/// <returns>重複しないタグ名</returns>
+	public string CreateUniqueTagName(string baseName);
+
+	/// <summary>
+	/// タグを即座に作成し、データベースに保存する。
+	/// タグ名は前後の空白を除いて保存し、空の場合は作成しない。同じ名前のタグが既にある場合は新規作成せずに既存のタグを返す
 	/// </summary>
 	/// <param name="tagCategoryId">カテゴリーID</param>
 	/// <param name="tagName">タグ名</param>
 	/// <param name="ruby">読み</param>
 	/// <param name="detail">詳細</param>
 	/// <param name="aliases">別名リスト</param>
-	/// <returns>作成されたタグ</returns>
+	/// <returns>作成されたタグ、または同じ名前の既存タグ。タグ名が空の場合は null</returns>
 	public Task<ITagModel?> CreateTagImmediatelyAsync(int? tagCategoryId, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases);
 
 	/// <summary>
-	/// タグの内容を更新し、データベースに保存する
+	/// タグの内容を更新し、データベースに保存する。
+	/// タグ名が空、または他のタグと重複する場合は名前だけを変更せず、それ以外の項目を保存する
 	/// </summary>
 	/// <param name="tagModel">更新対象のタグモデル</param>
 	/// <param name="targetCategory">所属先のカテゴリーモデル</param>
@@ -85,8 +102,8 @@ public interface ITagsManager {
 	/// <param name="ruby">読み</param>
 	/// <param name="detail">詳細</param>
 	/// <param name="aliases">別名リスト</param>
-	/// <returns>タスク</returns>
-	public Task UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases);
+	/// <returns>タグ名の検証結果。<see cref="TagNameValidationResult.Valid"/> 以外の場合、名前は変更されていない</returns>
+	public Task<TagNameValidationResult> UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases);
 
 	/// <summary>
 	/// タグをシステムから完全に削除する

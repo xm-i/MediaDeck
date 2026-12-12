@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Tags;
 
 namespace MediaDeck.ViewModels.Tags;
@@ -14,7 +15,8 @@ public class TagManagerViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="tagsManager">タグマネージャー</param>
 	/// <param name="tagModelFactory">タグモデルファクトリー</param>
-	public TagManagerViewModel(ITagsManager tagsManager, ITagModelFactory tagModelFactory) {
+	/// <param name="stringProvider">新しいタグの仮の名前を取得するための文字列プロバイダー</param>
+	public TagManagerViewModel(ITagsManager tagsManager, ITagModelFactory tagModelFactory, IStringProvider stringProvider) {
 		this.SelectedTagCategory = new BindableReactiveProperty<TagCategoryViewModel?>().AddTo(this.CompositeDisposable);
 		this.CanEditSelectedCategory = this.SelectedTagCategory
 			.Select(x => x is { IsEditable: true })
@@ -60,9 +62,10 @@ public class TagManagerViewModel : ViewModelBase {
 
 		this.AddTagCommand.SubscribeAwait(async (_, ct) => {
 			var targetCategory = this.SelectedTagCategory.Value?.Model ?? tagsManager.NoCategory;
+			// タグ名は一意である必要があるため、空ではなく重複しない仮の名前で作成する
 			var createdTag = await tagsManager.CreateTagImmediatelyAsync(
 				targetCategory.TagCategoryId,
-				string.Empty,
+				tagsManager.CreateUniqueTagName(stringProvider.GetString("TagManager_NewTagName")),
 				null,
 				string.Empty,
 				[]);

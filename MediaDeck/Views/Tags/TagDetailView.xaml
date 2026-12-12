@@ -33,6 +33,16 @@
 				<TextBox
 					Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					x:Uid="TagManager_TagNameInput" />
+				<TextBlock x:Uid="TagManager_TagNameEmptyError"
+					Visibility="{x:Bind ViewModel.IsTagNameEmpty.Value, Mode=OneWay}"
+					TextWrapping="Wrap"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+				<TextBlock x:Uid="TagManager_TagNameDuplicateError"
+					Visibility="{x:Bind ViewModel.IsTagNameDuplicate.Value, Mode=OneWay}"
+					TextWrapping="Wrap"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 
 				<TextBlock x:Uid="TagManager_Ruby"
 					FontWeight="SemiBold"

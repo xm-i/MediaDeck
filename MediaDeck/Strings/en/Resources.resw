@@ -2387,4 +2387,16 @@
   <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Thumbnail size</value>
   </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>The tag name is empty, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>Another tag already has this name, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
+  </data>
 </root>

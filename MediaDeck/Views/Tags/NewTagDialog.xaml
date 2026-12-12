@@ -8,6 +8,7 @@
 	mc:Ignorable="d"
 	x:Uid="NewTagDialog"
 	DefaultButton="Primary"
+	IsPrimaryButtonEnabled="{x:Bind ViewModel.CanCreate.Value, Mode=OneWay}"
 	MinWidth="400" >
 	<StackPanel Spacing="16"
 		Padding="16" >
@@ -16,6 +17,11 @@
 				FontWeight="SemiBold" />
 			<TextBox Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 				x:Uid="NewTagDialog_TagNameInput" />
+			<TextBlock x:Uid="NewTagDialog_DuplicateHint"
+				Visibility="{x:Bind ViewModel.IsDuplicateName.Value, Mode=OneWay}"
+				TextWrapping="Wrap"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 		</StackPanel>
 		<StackPanel Spacing="6" >
 			<TextBlock x:Uid="NewTagDialog_RubyLabel"
