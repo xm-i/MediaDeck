@@ -80,28 +80,35 @@
 				</StackPanel>
 			</StackPanel>
 
-			<StackPanel Grid.Column="2"
-				Orientation="Horizontal"
+			<!-- 表示オプション: ビューアによって使えない場合も位置を変えず、無効化する -->
+			<DropDownButton Grid.Column="2"
+				x:Uid="StatusBar_DisplayOptions"
 				VerticalAlignment="Center"
-				Spacing="8"
-				Visibility="{x:Bind ViewModel.CanToggleOverlayAndInfo.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-				<ToggleButton MinWidth="96"
-					Height="30"
-					IsChecked="{x:Bind ViewModel.ShowOverlay.Value, Mode=TwoWay}" >
-					<StackPanel Orientation="Horizontal" Spacing="8" >
-						<FontIcon Glyph="&#xE71E;" FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="StatusBar_Overlay" VerticalAlignment="Center" />
-					</StackPanel>
-				</ToggleButton>
-				<ToggleButton MinWidth="80"
-					Height="30"
-					IsChecked="{x:Bind ViewModel.ShowInfo.Value, Mode=TwoWay}" >
-					<StackPanel Orientation="Horizontal" Spacing="8" >
-						<FontIcon Glyph="&#xE946;" FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="StatusBar_Info" VerticalAlignment="Center" />
-					</StackPanel>
-				</ToggleButton>
-			</StackPanel>
+				Padding="8,4"
+				IsEnabled="{x:Bind ViewModel.CanToggleOverlayAndInfo.Value, Mode=OneWay}" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE890;" FontSize="{StaticResource IconSizeSmall}" />
+					<TextBlock x:Uid="StatusBar_DisplayOptionsLabel"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<DropDownButton.Flyout>
+					<MenuFlyout Placement="TopEdgeAlignedRight" >
+						<ToggleMenuFlyoutItem x:Uid="StatusBar_OverlayMenuItem"
+							IsChecked="{x:Bind ViewModel.ShowOverlay.Value, Mode=TwoWay}" >
+							<ToggleMenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE71E;" />
+							</ToggleMenuFlyoutItem.Icon>
+						</ToggleMenuFlyoutItem>
+						<ToggleMenuFlyoutItem x:Uid="StatusBar_InfoMenuItem"
+							IsChecked="{x:Bind ViewModel.ShowInfo.Value, Mode=TwoWay}" >
+							<ToggleMenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE946;" />
+							</ToggleMenuFlyoutItem.Icon>
+						</ToggleMenuFlyoutItem>
+					</MenuFlyout>
+				</DropDownButton.Flyout>
+			</DropDownButton>
 
 			<controls:Segmented x:Name="ViewerModeSegmented"
 				Grid.Column="3"
@@ -112,7 +119,9 @@
 				<controls:Segmented.ItemTemplate>
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
-								FontSize="{StaticResource IconSizeSmall}" />
+								FontSize="{StaticResource IconSizeSmall}"
+								ToolTipService.ToolTip="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
+								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>
 			</controls:Segmented>
@@ -121,15 +130,15 @@
 				Orientation="Horizontal"
 				VerticalAlignment="Center"
 				Spacing="12" >
-				<!-- アイコン: 小 -->
+				<!-- 縮小（虫眼鏡マイナス） -->
 				<Button x:Uid="StatusBar_ZoomOut"
 					Command="{x:Bind ViewModel.ZoomOutCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
 					VerticalAlignment="Center" >
-					<FontIcon Glyph="&#xE799;"
-						FontSize="{StaticResource IconSizeXSmall}"
+					<FontIcon Glyph="&#xE71F;"
+						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 
@@ -145,15 +154,15 @@
 					Margin="0,0,0,0"
 					Value="{x:Bind ViewModel.ItemSize.Value, Mode=TwoWay}" />
 
-				<!-- アイコン: 大 -->
+				<!-- 拡大（虫眼鏡プラス） -->
 				<Button x:Uid="StatusBar_ZoomIn"
 					Command="{x:Bind ViewModel.ZoomInCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
 					VerticalAlignment="Center" >
-					<FontIcon Glyph="&#xE799;"
-						FontSize="{StaticResource IconSizeMedium}"
+					<FontIcon Glyph="&#xE8A3;"
+						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 			</StackPanel>

@@ -432,12 +432,6 @@
     <value>検索条件を追加...</value>
   </data>
   <!-- ステータスバー -->
-  <data name="StatusBar_Overlay.Text" xml:space="preserve">
-    <value>オーバーレイ</value>
-  </data>
-  <data name="StatusBar_Info.Text" xml:space="preserve">
-    <value>詳細</value>
-  </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>バックグラウンドタスク</value>
   </data>
@@ -2434,5 +2428,32 @@
   </data>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>評価</value>
+  </data>
+  <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルに重ねる情報</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>表示オプション</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
+    <value>オーバーレイ</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
+    <value>詳細情報</value>
+  </data>
+  <data name="ViewerType_Wrap" xml:space="preserve">
+    <value>グリッド</value>
+  </data>
+  <data name="ViewerType_List" xml:space="preserve">
+    <value>リスト</value>
+  </data>
+  <data name="ViewerType_Detail" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="ViewerType_Map" xml:space="preserve">
+    <value>地図</value>
   </data>
 </root>
