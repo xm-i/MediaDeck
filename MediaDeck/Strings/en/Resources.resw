@@ -98,17 +98,11 @@
   </data>
 
   <!-- Navigation menu -->
-  <data name="NavMenu_File.Title" xml:space="preserve">
-    <value>File</value>
-  </data>
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>Exit</value>
   </data>
   <data name="NavMenu_View.Title" xml:space="preserve">
     <value>View</value>
-  </data>
-  <data name="NavMenu_Tools.Title" xml:space="preserve">
-    <value>Tools</value>
   </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Tag Manager</value>
@@ -130,9 +124,6 @@
   </data>
 
   <!-- Settings window -->
-  <data name="NavMenu_Help.Title" xml:space="preserve">
-    <value>Help</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>About</value>
   </data>
@@ -2455,5 +2446,17 @@
   </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Map</value>
+  </data>
+  <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
+    <value>Menu</value>
   </data>
 </root>

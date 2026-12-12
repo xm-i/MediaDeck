@@ -32,7 +32,7 @@ public sealed partial class MainWindow : Window {
 		// グローバル通知バーの購読をウィンドウクローズ時に確実に破棄する
 		viewModel.GlobalInfoBarViewModel.AddTo(this._disposable);
 
-		// カスタムタイトルバーの設定
+		// カスタムタイトルバーの設定（タブ行の空き部分をドラッグ領域にする）
 		this.ExtendsContentIntoTitleBar = true;
 		this.SetTitleBar(this.AppTitleBar);
 
@@ -141,6 +141,28 @@ public sealed partial class MainWindow : Window {
 
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
+
+		// タブ行をタイトルバーとして使うため、キャプションボタン等のシステム領域の幅を確保する（DPI 変更時も追従）
+		this.UpdateTitleBarInsets();
+		if (this.Content.XamlRoot is { } xamlRoot) {
+			xamlRoot.Changed += (_, _) => this.UpdateTitleBarInsets();
+		}
+	}
+
+	/// <summary>
+	/// タイトルバーの左右にあるシステム領域（キャプションボタンなど）の幅を、タブ行の余白に反映します。
+	/// 幅が取得できない場合は XAML の既定値のままにします。
+	/// </summary>
+	private void UpdateTitleBarInsets() {
+		var scale = this.Content.XamlRoot?.RasterizationScale ?? 1.0;
+		if (scale <= 0) {
+			return;
+		}
+		var titleBar = this.AppWindow.TitleBar;
+		if (titleBar.RightInset > 0) {
+			this.TitleBarRightInsetColumn.Width = new GridLength(titleBar.RightInset / scale);
+		}
+		this.TitleBarLeftInset.Padding = new Thickness(titleBar.LeftInset / scale, 0, 0, 0);
 	}
 
 	private async void TabHeader_DoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e) {

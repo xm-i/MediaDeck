@@ -9,8 +9,6 @@
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
 			<SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="MenuBarBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="MenuBarItemBackground" Color="Transparent" />
 
 			<!-- Subtle surface for cards -->
 			<SolidColorBrush x:Key="CardBackgroundBrush" Color="#1CFFFFFF" />
@@ -75,8 +73,6 @@
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
 			<SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="MenuBarBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="MenuBarItemBackground" Color="Transparent" />
 
 			<!-- Subtle surface for cards -->
 			<SolidColorBrush x:Key="CardBackgroundBrush" Color="#F5FFFFFF" />
@@ -141,8 +137,6 @@
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TabViewBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="MenuBarBackground" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="MenuBarItemBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CardBackgroundPointerOverBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
