@@ -81,6 +81,7 @@
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<TextBlock x:Uid="Group_CompactLabel"
 					VerticalAlignment="Center"
+					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<TextBlock Text="{x:Bind ViewModel.CurrentOption.Value.DisplayName, Mode=OneWay}"
 					VerticalAlignment="Center"
