@@ -127,7 +127,7 @@ public class FolderManagerModel : ModelBase {
 	/// スキャンに失敗したフォルダーを通知します。失敗がなければ何もしません。
 	/// </summary>
 	/// <param name="failedFolders">失敗したフォルダーのパス</param>
-	private void NotifyScanFailed(IReadOnlyCollection<string> failedFolders) {
+	private void NotifyScanFailed(List<string> failedFolders) {
 		if (failedFolders.Count == 0) {
 			return;
 		}
