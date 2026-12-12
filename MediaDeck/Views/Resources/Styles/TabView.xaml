@@ -7,7 +7,7 @@
     <Style x:Key="ModernTabViewItemStyle" TargetType="TabViewItem">
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="MinHeight" Value="34" />
-        <Setter Property="Padding" Value="14,0,10,0" />
+        <Setter Property="Padding" Value="16,0,12,0" />
         <Setter Property="Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -48,7 +48,7 @@
                                         x:Uid="TabView_CloseButton"
                                         Content="&#xE711;"
                                         FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                        FontSize="10"
+                                        FontSize="12"
                                         Width="24" Height="24"
                                         Background="Transparent"
                                         BorderThickness="0"

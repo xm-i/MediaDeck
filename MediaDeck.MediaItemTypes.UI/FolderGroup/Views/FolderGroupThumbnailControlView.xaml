@@ -19,13 +19,13 @@
                 Stretch="Uniform" />
         </Border>
         <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
-            CornerRadius="0,0,0,4" Padding="5,2"
+            CornerRadius="0,0,0,4" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Top" >
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xED41;"
-                    FontSize="10" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <TextBlock x:Uid="FolderGroup_Badge"
-                    FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </StackPanel>
         </Border>
     </Grid>

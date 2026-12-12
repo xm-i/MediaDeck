@@ -61,14 +61,14 @@
 					<StackPanel Orientation="Horizontal" Spacing="8" >
 						<Button Command="{x:Bind ViewModel.PickScreenshotCommand}" >
 							<StackPanel Orientation="Horizontal" Spacing="8" >
-								<FontIcon Glyph="&#xEB9F;" FontSize="14" />
+								<FontIcon Glyph="&#xEB9F;" FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="Feedback_PickScreenshotButton" />
 							</StackPanel>
 						</Button>
 						<Button Command="{x:Bind ViewModel.ClearScreenshotCommand}"
 							Visibility="{x:Bind ViewModel.HasScreenshot.Value, Mode=OneWay}" >
 							<StackPanel Orientation="Horizontal" Spacing="8" >
-								<FontIcon Glyph="&#xE74D;" FontSize="14" />
+								<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="Feedback_ClearScreenshotButton" />
 							</StackPanel>
 						</Button>
@@ -96,7 +96,7 @@
 						AcceptsReturn="True"
 						TextWrapping="Wrap"
 						FontFamily="Consolas, 'Courier New', monospace"
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						MaxHeight="180"
 						ScrollViewer.VerticalScrollBarVisibility="Auto"
 						Text="{x:Bind ViewModel.EnvironmentInfo, Mode=OneWay}" />
@@ -112,7 +112,7 @@
 						<Button Command="{x:Bind ViewModel.RefreshLogsCommand}"
 							HorizontalAlignment="Right" >
 							<StackPanel Orientation="Horizontal" Spacing="8" >
-								<FontIcon Glyph="&#xE72C;" FontSize="14" />
+								<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="Feedback_RefreshLogsButton" />
 							</StackPanel>
 						</Button>
@@ -120,7 +120,7 @@
 							AcceptsReturn="True"
 							TextWrapping="NoWrap"
 							FontFamily="Consolas, 'Courier New', monospace"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							MaxHeight="200"
 							ScrollViewer.HorizontalScrollBarVisibility="Auto"
 							ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -165,7 +165,7 @@
 						Command="{x:Bind ViewModel.SubmitCommand}"
 						MinWidth="120" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >
-							<FontIcon Glyph="&#xE724;" FontSize="14" />
+							<FontIcon Glyph="&#xE724;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="Feedback_SubmitButton" />
 						</StackPanel>
 					</Button>

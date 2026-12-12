@@ -30,7 +30,7 @@
 						Background="Transparent"
 						BorderThickness="0"
 						Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-						<FontIcon Glyph="&#xE76C;" FontSize="12" />
+						<FontIcon Glyph="&#xE76C;" FontSize="{StaticResource IconSizeXSmall}" />
 					</Button>
 				</controls:PaneHeaderControl>
 
@@ -70,7 +70,7 @@
 							</ListView.ItemContainerStyle>
 							<ListView.ItemTemplate>
 								<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
-									<Grid ColumnSpacing="6"
+									<Grid ColumnSpacing="8"
 										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" >
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="*" />
@@ -78,7 +78,7 @@
 										</Grid.ColumnDefinitions>
 										<TextBlock Grid.Column="0"
 											Text="{x:Bind Title, Mode=OneWay}"
-											FontSize="12"
+											FontSize="{StaticResource CaptionFontSize}"
 											TextTrimming="CharacterEllipsis"
 											MaxLines="1"
 											VerticalAlignment="Center" />
@@ -110,13 +110,13 @@
 				Width="28"
 				Height="32"
 				Padding="0"
-				Margin="2,6,2,0"
+				Margin="2,8,2,0"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Top"
 				Background="Transparent"
 				BorderThickness="0"
 				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-				<FontIcon Glyph="&#xE76B;" FontSize="12" />
+				<FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeXSmall}" />
 			</Button>
 		</Border>
 	</Grid>

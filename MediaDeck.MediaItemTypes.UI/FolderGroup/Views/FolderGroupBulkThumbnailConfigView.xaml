@@ -7,7 +7,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<StackPanel Padding="16,12,16,14" Spacing="12" >
+	<StackPanel Padding="16,12,16,16" Spacing="12" >
 		<TextBlock
 			x:Uid="FolderGroupBulkThumbnailConfig_Description"
 			Style="{StaticResource CaptionTextBlockStyle}"
@@ -42,7 +42,7 @@
 		<Border
 			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 			CornerRadius="6"
-			Padding="10,8" >
+			Padding="12,8" >
 			<Grid ColumnSpacing="8" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto" />
@@ -51,7 +51,7 @@
 				<FontIcon
 					Grid.Column="0"
 					Glyph="&#xE946;"
-					FontSize="14"
+					FontSize="{StaticResource IconSizeSmall}"
 					Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 					VerticalAlignment="Top"
 					Margin="0,2,0,0" />

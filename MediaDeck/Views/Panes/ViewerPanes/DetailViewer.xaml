@@ -74,7 +74,7 @@
 							<Grid Background="{ThemeResource SystemControlBackgroundBaseMediumBrush}"
 								  Opacity="0.8"
 								  Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}">
-								<FontIcon Glyph="&#xE783;" FontSize="24" Foreground="{ThemeResource SystemControlForegroundChromeWhiteBrush}" />
+								<FontIcon Glyph="&#xE783;" FontSize="{StaticResource IconSizeLarge}" Foreground="{ThemeResource SystemControlForegroundChromeWhiteBrush}" />
 							</Grid>
 						</Grid>
 					</DataTemplate>

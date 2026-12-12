@@ -21,13 +21,13 @@
 				Height="1"
 				Background="{ThemeResource DividerStrokeColorDefaultBrush}"
 				Opacity="0.7"
-				Margin="0,0,0,18" />
+				Margin="0,0,0,20" />
 
 			<StackPanel Grid.Row="1"
 				HorizontalAlignment="Center"
-				Spacing="10">
+				Spacing="12">
 				<!-- 進捗情報エリア -->
-				<StackPanel Spacing="6"
+				<StackPanel Spacing="8"
 					HorizontalAlignment="Center"
 					Visibility="{x:Bind HasSummaryText(ViewModel.LoadMoreSummaryText.Value), Mode=OneWay}">
 					<TextBlock Text="{x:Bind ViewModel.LoadMoreSummaryText.Value, Mode=OneWay}"
@@ -58,14 +58,14 @@
 							HorizontalAlignment="Center"
 							Visibility="{x:Bind ViewModel.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}">
 							<FontIcon Glyph="&#xE70D;"
-								FontSize="12"
+								FontSize="{StaticResource IconSizeXSmall}"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 								VerticalAlignment="Center" />
 							<TextBlock x:Uid="Viewer_LoadMoreText"
 								FontWeight="SemiBold"
 								VerticalAlignment="Center" />
 							<Border CornerRadius="10"
-								Padding="7,1,7,2"
+								Padding="8,1,8,2"
 								VerticalAlignment="Center"
 								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 								Visibility="{x:Bind ViewModel.NextLoadCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}">
@@ -95,7 +95,7 @@
 		</Grid>
 
 		<!-- コンパクトモード（GroupJumpPane サイドパネル用） -->
-		<Grid Padding="8,6,8,10"
+		<Grid Padding="8,8,8,12"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}">
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
@@ -107,14 +107,14 @@
 				Height="1"
 				Background="{ThemeResource DividerStrokeColorDefaultBrush}"
 				Opacity="0.7"
-				Margin="0,0,0,6" />
+				Margin="0,0,0,8" />
 
 			<TextBlock Grid.Row="1"
 				Text="{x:Bind ViewModel.RemainingCountText.Value, Mode=OneWay}"
 				Style="{StaticResource CaptionTextBlockStyle}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				HorizontalAlignment="Center"
-				Margin="0,0,0,6"
+				Margin="0,0,0,8"
 				Visibility="{x:Bind ViewModel.RemainingCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
 
 			<Button Grid.Row="2"
@@ -122,10 +122,10 @@
 				ToolTipService.ToolTip="{x:Bind ViewModel.LoadMoreToolTip.Value, Mode=OneWay}"
 				HorizontalAlignment="Stretch"
 				Height="32"
-				Padding="10,0"
+				Padding="12,0"
 				CornerRadius="6">
 				<Grid>
-					<Grid ColumnSpacing="6"
+					<Grid ColumnSpacing="8"
 						HorizontalAlignment="Center"
 						Visibility="{x:Bind ViewModel.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}">
 						<Grid.ColumnDefinitions>
@@ -135,31 +135,31 @@
 						</Grid.ColumnDefinitions>
 						<FontIcon Grid.Column="0"
 							Glyph="&#xE70D;"
-							FontSize="11"
+							FontSize="{StaticResource IconSizeXSmall}"
 							Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 							VerticalAlignment="Center" />
 						<TextBlock Grid.Column="1"
 							x:Uid="Viewer_LoadMoreText"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							FontWeight="SemiBold"
 							TextTrimming="CharacterEllipsis"
 							MaxLines="1"
 							VerticalAlignment="Center" />
 						<Border Grid.Column="2"
 							CornerRadius="8"
-							Padding="5,1"
+							Padding="4,1"
 							VerticalAlignment="Center"
 							Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 							Visibility="{x:Bind ViewModel.NextLoadCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}">
 							<TextBlock Text="{x:Bind ViewModel.NextLoadCountText.Value, Mode=OneWay}"
-								FontSize="10"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						</Border>
 					</Grid>
 
 					<StackPanel Orientation="Horizontal"
-						Spacing="6"
+						Spacing="8"
 						HorizontalAlignment="Center"
 						VerticalAlignment="Center"
 						Visibility="{x:Bind ViewModel.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -167,7 +167,7 @@
 							Height="12"
 							IsActive="{x:Bind IsCompactLoading(ViewModel.IsLoadingMore.Value, IsCompact), Mode=OneWay}" />
 						<TextBlock x:Uid="Viewer_LoadingMoreText"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							FontWeight="SemiBold"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							TextTrimming="CharacterEllipsis"

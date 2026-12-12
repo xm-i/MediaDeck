@@ -91,7 +91,7 @@
 					<GroupStyle.HeaderTemplate>
 						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
 							<Border HorizontalAlignment="Stretch"
-								Padding="12,8,12,6"
+								Padding="12,8,12,8"
 								Background="{ThemeResource GroupHeaderBackgroundBrush}"
 								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 								BorderThickness="0,0,0,1" >

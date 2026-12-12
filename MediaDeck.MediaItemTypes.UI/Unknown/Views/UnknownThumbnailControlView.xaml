@@ -11,13 +11,13 @@
     <Grid>
         <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}" Stretch="Uniform" />
         <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
-            CornerRadius="0,0,0,4" Padding="5,2"
+            CornerRadius="0,0,0,4" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Top" >
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xE7C3;"
-                    FontSize="10" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
-                    FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </StackPanel>
         </Border>
     </Grid>

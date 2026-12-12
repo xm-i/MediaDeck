@@ -36,8 +36,8 @@
 				<ListView.ItemTemplate>
 					<DataTemplate x:DataType="vm:LicenseInfo">
 						<StackPanel Padding="12,8">
-							<TextBlock Text="{x:Bind LibraryName}" FontSize="14" FontWeight="SemiBold"/>
-							<TextBlock Text="{x:Bind LicenseName}" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+							<TextBlock Text="{x:Bind LibraryName}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"/>
+							<TextBlock Text="{x:Bind LicenseName}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
 						</StackPanel>
 					</DataTemplate>
 				</ListView.ItemTemplate>
@@ -52,16 +52,16 @@
 				</Grid.RowDefinitions>
 
 				<StackPanel Grid.Row="0" Spacing="4">
-					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LibraryName, Mode=OneWay}" FontSize="24" FontWeight="Bold"/>
-					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseName, Mode=OneWay}" FontSize="14" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-					<HyperlinkButton Content="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" NavigateUri="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" Padding="0" FontSize="12"/>
+					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LibraryName, Mode=OneWay}" FontSize="{StaticResource SubtitleFontSize}" FontWeight="Bold"/>
+					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseName, Mode=OneWay}" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+					<HyperlinkButton Content="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" NavigateUri="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" Padding="0" FontSize="{StaticResource CaptionFontSize}"/>
 				</StackPanel>
 
 				<ScrollViewer Grid.Row="2" Padding="12" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="4">
 					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseText, Mode=OneWay}"
 						TextWrapping="Wrap"
 						FontFamily="Consolas, 'Courier New', monospace"
-						FontSize="13"/>
+						FontSize="{StaticResource BodyFontSize}"/>
 				</ScrollViewer>
 			</Grid>
 		</Grid>

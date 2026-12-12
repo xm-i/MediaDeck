@@ -38,7 +38,7 @@
 			<TextBlock Text="{x:Bind ViewModel.AppDataDirectoryPath, Mode=OneWay}" TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			<Button Command="{x:Bind ViewModel.OpenAppDataDirectoryCommand}" HorizontalAlignment="Left">
 			  <StackPanel Orientation="Horizontal" Spacing="8">
-				<FontIcon Glyph="&#xE838;" FontSize="14" />
+				<FontIcon Glyph="&#xE838;" FontSize="{StaticResource IconSizeSmall}" />
 				<TextBlock x:Uid="EnvironmentConfigPage_OpenAppDataDirectory" FontWeight="SemiBold" />
 			  </StackPanel>
 			</Button>

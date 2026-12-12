@@ -11,24 +11,24 @@
 	mc:Ignorable="d" >
 
 	<StackPanel x:Name="ControlRoot"
-		Spacing="10" >
+		Spacing="12" >
 		<!-- Header -->
 		<StackPanel Orientation="Horizontal"
-			Spacing="6" >
+			Spacing="8" >
 			<FontIcon Glyph="&#xE8EC;"
-				FontSize="14"
+				FontSize="{StaticResource IconSizeSmall}"
 				VerticalAlignment="Center" />
 			<TextBlock x:Uid="Details_Tags"
 				Style="{ThemeResource CaptionTextBlockStyle}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				VerticalAlignment="Center" />
 			<Border CornerRadius="8"
-				Padding="6,1"
+				Padding="8,1"
 				Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 				VerticalAlignment="Center"
 				Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<TextBlock Text="{x:Bind ViewModel.TotalTagCount.Value, Mode=OneWay}"
-					FontSize="11"
+					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			</Border>
 		</StackPanel>
@@ -79,22 +79,22 @@
 			</ItemsControl.ItemsPanel>
 			<ItemsControl.ItemTemplate>
 				<DataTemplate x:DataType="detailpanesVm:TagDetailGroupViewModel" >
-					<StackPanel Spacing="6" >
+					<StackPanel Spacing="8" >
 						<!-- Category Header -->
 						<StackPanel Orientation="Horizontal"
-							Spacing="6" >
+							Spacing="8" >
 							<Ellipse Width="8"
 								Height="8"
 								VerticalAlignment="Center"
 								Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToDotStyleConverter}}" />
 							<TextBlock Text="{x:Bind CategoryName.Value, Mode=OneWay}"
-								FontSize="11.5"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								VerticalAlignment="Center"
 								TextTrimming="CharacterEllipsis" />
 							<TextBlock Text="{x:Bind TagCount, Mode=OneWay}"
-								FontSize="11"
+								FontSize="{StaticResource CaptionFontSize}"
 								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 								VerticalAlignment="Center" />
 						</StackPanel>
@@ -117,24 +117,24 @@
 										ContextRequested="TagChip_ContextRequested"
 										ToolTipService.ToolTip="{x:Bind ToolTipText.Value, Mode=OneWay}" >
 										<StackPanel Orientation="Horizontal"
-											Spacing="5"
+											Spacing="4"
 											VerticalAlignment="Center" >
 											<TextBlock Text="{x:Bind Tag.TagName.Value, Mode=OneWay}"
-												FontSize="12"
+												FontSize="{StaticResource CaptionFontSize}"
 												VerticalAlignment="Center"
 												MaxWidth="180"
 												TextTrimming="CharacterEllipsis" />
 											<TextBlock Text="{x:Bind Tag.UsageCount.Value, Mode=OneWay}"
-												FontSize="10.5"
+												FontSize="{StaticResource CaptionFontSize}"
 												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 												VerticalAlignment="Center" />
 											<Border CornerRadius="8"
-												Padding="5,0"
+												Padding="4,0"
 												Background="{ThemeResource TagChipPartialBadgeBackground}"
 												VerticalAlignment="Center"
 												Visibility="{x:Bind IsPartial, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 												<TextBlock Text="{x:Bind PartialCountText, Mode=OneWay}"
-													FontSize="10"
+													FontSize="{StaticResource CaptionFontSize}"
 													FontWeight="SemiBold"
 													Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
 											</Border>
@@ -175,7 +175,7 @@
 		</ItemsControl>
 
 		<!-- Empty State -->
-		<Border Padding="12,14"
+		<Border Padding="12,16"
 			CornerRadius="8"
 			Background="{ThemeResource SubtleFillColorTertiaryBrush}"
 			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"

@@ -14,7 +14,7 @@
 	MinWidth="400" >
 	<StackPanel Spacing="16"
 		Margin="0,8,0,0" >
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="TagCategoryEditDialog_NameLabel"
 				FontWeight="SemiBold" />
 			<TextBox x:Name="CategoryNameTextBox"
@@ -22,7 +22,7 @@
 				x:Uid="TagCategoryEditDialog_NameInput"
 				Loaded="CategoryNameTextBox_Loaded" />
 		</StackPanel>
-		<StackPanel Spacing="6" >
+		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="TagCategoryEditDialog_DetailLabel"
 				FontWeight="SemiBold" />
 			<TextBox

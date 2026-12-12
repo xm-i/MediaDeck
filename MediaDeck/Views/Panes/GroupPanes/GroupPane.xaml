@@ -23,7 +23,7 @@
 				x:Uid="Group_Settings"
 				Click="OpenGroupSettingsWindowButton_Click" >
 				<FontIcon Glyph="&#xE713;"
-					FontSize="14" />
+					FontSize="{StaticResource IconSizeSmall}" />
 			</Button>
 		</controls:PaneHeaderControl>
 
@@ -44,7 +44,7 @@
 				<ComboBox.ItemTemplate>
 					<DataTemplate x:DataType="grouppanesVm:GroupOptionViewModel" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >
-							<FontIcon Glyph="{x:Bind IconGlyph}" FontSize="14" />
+							<FontIcon Glyph="{x:Bind IconGlyph}" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock Text="{x:Bind DisplayName}" TextTrimming="CharacterEllipsis" />
 						</StackPanel>
 					</DataTemplate>
@@ -52,7 +52,7 @@
 			</ComboBox>
 			<ToggleButton Grid.Column="1"
 				x:Name="DirectionToggleButton"
-				Margin="6,0,0,0"
+				Margin="8,0,0,0"
 				IsEnabled="{x:Bind ViewModel.IsGroupingEnabled.Value, Mode=OneWay}"
 				ToolTipService.ToolTip="{x:Bind ViewModel.DirectionDisplayName.Value, Mode=OneWay}"
 				IsChecked="{x:Bind ViewModel.Direction.Value, Mode=OneWay, Converter={StaticResource ListSortDirectionToBooleanConverter}}"
@@ -60,7 +60,7 @@
 				Unchecked="DirectionToggleButton_Unchecked" >
 				<FontIcon
 					Glyph="{x:Bind ViewModel.Direction.Value, Mode=OneWay, Converter={StaticResource ListSortDirectionToIconGlyphConverter}}"
-					FontSize="14" />
+					FontSize="{StaticResource IconSizeSmall}" />
 			</ToggleButton>
 		</Grid>
 	</Grid>

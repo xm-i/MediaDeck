@@ -55,7 +55,7 @@
 					<GroupStyle.HeaderTemplate>
 						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
 							<Border HorizontalAlignment="Stretch"
-								Padding="12,8,12,6"
+								Padding="12,8,12,8"
 								Background="{ThemeResource GroupHeaderBackgroundBrush}"
 								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 								BorderThickness="0,0,0,1" >
@@ -136,7 +136,7 @@
 							Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
 						<!-- 情報表示エリア -->
-						<Grid Grid.Row="2" Padding="8,6,8,8"
+						<Grid Grid.Row="2" Padding="8,8,8,8"
 							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<Grid.RowDefinitions>
 								<RowDefinition Height="Auto" />
@@ -146,14 +146,14 @@
 							<!-- タイトル -->
 							<TextBlock Grid.Row="0"
 								Text="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}"
-								FontWeight="SemiBold" FontSize="12"
+								FontWeight="SemiBold" FontSize="{StaticResource CaptionFontSize}"
 								TextTrimming="CharacterEllipsis" MaxLines="1"
 								ToolTipService.ToolTip="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}" />
 
 							<!-- メタデータ行 -->
-							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,0" >
+							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,2,0,0" >
 								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
-									FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
 							</StackPanel>
 						</Grid>

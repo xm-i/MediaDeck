@@ -7,12 +7,12 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid Padding="16,12,16,14" >
+	<Grid Padding="16,12,16,16" >
 		<Border
 			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 			CornerRadius="6"
-			Padding="12,10" >
-			<Grid ColumnSpacing="10" >
+			Padding="12,12" >
+			<Grid ColumnSpacing="12" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
@@ -20,7 +20,7 @@
 				<FontIcon
 					Grid.Column="0"
 					Glyph="&#xE946;"
-					FontSize="15"
+					FontSize="{StaticResource IconSizeSmall}"
 					Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 					VerticalAlignment="Top"
 					Margin="0,2,0,0" />

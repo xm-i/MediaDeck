@@ -14,7 +14,7 @@
 				   TextWrapping="WrapWholeWords" />
 
 		<StackPanel x:Name="TargetWindowPanel"
-					Spacing="6"
+					Spacing="8"
 					Visibility="Collapsed">
 			<TextBlock x:Uid="CloseWindowDialog_TargetWindowHeader" />
 			<ComboBox x:Name="TargetWindowComboBox"

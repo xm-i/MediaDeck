@@ -130,7 +130,7 @@
 										Spacing="12"
 										VerticalAlignment="Center" >
 										<FontIcon Glyph="&#xE756;"
-											FontSize="16"
+											FontSize="{StaticResource IconSizeSmall}"
 											Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 											VerticalAlignment="Center" />
 										<TextBlock Text="{x:Bind MediaType}" />
@@ -143,10 +143,10 @@
 										Command="{x:Bind RemoveCommand}"
 										Style="{StaticResource SubtleButtonStyle}"
 										x:Uid="Execution_RemoveProgram"
-										Padding="6"
+										Padding="8"
 										BorderThickness="0" >
 										<FontIcon Glyph="&#xE74D;"
-											FontSize="14"
+											FontSize="{StaticResource IconSizeSmall}"
 											Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 									</Button>
 
@@ -184,7 +184,7 @@
 				<StackPanel Orientation="Horizontal"
 					Spacing="8" >
 					<FontIcon Glyph="&#xE710;"
-						FontSize="14" />
+						FontSize="{StaticResource IconSizeSmall}" />
 					<TextBlock x:Uid="Execution_AddProgramButton"
 						FontWeight="SemiBold" />
 				</StackPanel>

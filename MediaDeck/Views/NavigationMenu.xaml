@@ -74,19 +74,19 @@
 			<Button
 				x:Name="UpdateNotificationButton"
 				VerticalAlignment="Center"
-				Padding="10,4"
+				Padding="12,4"
 				Click="UpdateNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.UpdateNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasAvailableUpdate.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 				Style="{ThemeResource AccentButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
-					Spacing="6"
+					Spacing="8"
 					VerticalAlignment="Center" >
 					<FontIcon FontFamily="Segoe Fluent Icons"
 						Glyph="&#xE896;"
-						FontSize="14" />
+						FontSize="{StaticResource IconSizeSmall}" />
 					<TextBlock Text="{x:Bind ViewModel.UpdateNotificationLabel.Value, Mode=OneWay}"
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						VerticalAlignment="Center" />
 				</StackPanel>
@@ -95,24 +95,24 @@
 			<Button
 				x:Name="SyncNotificationButton"
 				VerticalAlignment="Center"
-				Padding="10,4"
+				Padding="12,4"
 				Click="SyncNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.SyncNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasUnprocessedChanges.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 				Style="{ThemeResource AccentButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
-					Spacing="6"
+					Spacing="8"
 					VerticalAlignment="Center" >
 					<FontIcon FontFamily="Segoe Fluent Icons"
 						Glyph="&#xE89A;"
-						FontSize="14"
+						FontSize="{StaticResource IconSizeSmall}"
 						RenderTransformOrigin="0.5,0.5" >
 						<FontIcon.RenderTransform>
 							<ScaleTransform x:Name="NotificationIconTransform" />
 						</FontIcon.RenderTransform>
 					</FontIcon>
 					<TextBlock Text="{x:Bind ViewModel.SyncNotificationLabel.Value, Mode=OneWay}"
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						VerticalAlignment="Center" />
 				</StackPanel>
