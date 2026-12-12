@@ -1867,6 +1867,9 @@
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
     <value>Failed to install the update. Please check your network connection or update manually from the download page.</value>
   </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>The update has been installed. Restart MediaDeck to finish updating.</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
   </data>

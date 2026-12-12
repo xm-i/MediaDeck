@@ -167,6 +167,30 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 適用を終えて再起動待ちになると、閉じるボタンと再起動を促す表示が出て、更新を再び開始できないことを確認します。
+	/// </summary>
+	[Fact]
+	public void ApplyInstallState_WhenRestartPending_ShowsRestartMessageAndAllowsClose() {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: true, disposables);
+		var vm = harness.CreateViewModel().AddTo(disposables);
+
+		// Act
+		harness.InstallState.Value = AppUpdateInstallState.Applying;
+		harness.InstallState.Value = AppUpdateInstallState.RestartPending;
+
+		// Assert
+		vm.IsRestartPending.Value.ShouldBeTrue();
+		vm.IsNotInstalling.Value.ShouldBeTrue();
+		vm.IsApplyingUpdate.Value.ShouldBeFalse();
+		vm.HasStatusSection.Value.ShouldBeTrue();
+		vm.InstallStatusText.Value.ShouldBe("UpdateNotification_Status_RestartPending");
+		vm.UpdateAndRestartCommand.CanExecute().ShouldBeFalse();
+		vm.CancelUpdateCommand.CanExecute().ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 更新先バージョン文字列が空（Store版でバージョン未確定時）の場合に未知バージョン用の移行表示キーが使用されることを確認します。
 	/// </summary>
 	[Fact]

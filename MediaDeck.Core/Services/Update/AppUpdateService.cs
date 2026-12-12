@@ -128,11 +128,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
-	/// 更新のダウンロードまたは適用を実行中かどうかを取得します。
+	/// 更新のダウンロード・適用を実行中、または適用を終えて再起動待ちかどうかを取得します。
 	/// </summary>
 	private bool IsInstalling {
 		get {
-			return this._installState.Value is AppUpdateInstallState.Downloading or AppUpdateInstallState.Applying;
+			return this._installState.Value is AppUpdateInstallState.Downloading or AppUpdateInstallState.Applying or AppUpdateInstallState.RestartPending;
 		}
 	}
 
@@ -201,6 +201,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
 		}
 
+		// 適用済みで再起動を待っている間は、同じ更新を再びダウンロード・適用しない
+		if (this._installState.Value == AppUpdateInstallState.RestartPending) {
+			return new UpdateInstallResult(UpdateInstallStatus.NotAvailable);
+		}
+
 		if (!await this._installLock.WaitAsync(0, cancellationToken).ConfigureAwait(false)) {
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
 		}
@@ -234,6 +239,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			}
 
 			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(downloadedUpdate, linkedCts.Token).ConfigureAwait(false);
+
+			// 通常はこのあとプロセスが終了するが、終了しなかった場合に「適用中」のまま操作できなくならないよう再起動待ちへ移す
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this._installState.Value = AppUpdateInstallState.RestartPending;
+			}
 			return new UpdateInstallResult(UpdateInstallStatus.AppliedAndRestarting);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			if (this.DisposeState == DisposeState.NotDisposed) {

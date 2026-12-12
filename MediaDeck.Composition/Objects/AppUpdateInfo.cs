@@ -150,6 +150,11 @@ public enum AppUpdateInstallState {
 	Applying,
 
 	/// <summary>
+	/// 更新の適用を終え、プロセスの再起動を待っている（自動で終了しなかった場合は利用者に再起動を促す）
+	/// </summary>
+	RestartPending,
+
+	/// <summary>
 	/// ダウンロードまたは適用に失敗
 	/// </summary>
 	Failed,

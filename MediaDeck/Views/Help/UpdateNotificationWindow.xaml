@@ -103,6 +103,12 @@
 					Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.HasErrorMessage.Value, Mode=OneWay}" />
 
+				<InfoBar IsOpen="{x:Bind ViewModel.IsRestartPending.Value, Mode=OneWay}"
+					Severity="Success"
+					IsClosable="False"
+					Message="{x:Bind ViewModel.InstallStatusText.Value, Mode=OneWay}"
+					Visibility="{x:Bind ViewModel.IsRestartPending.Value, Mode=OneWay}" />
+
 				<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"

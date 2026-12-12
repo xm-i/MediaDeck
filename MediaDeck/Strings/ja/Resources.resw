@@ -1867,6 +1867,9 @@
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
     <value>アップデートの適用に失敗しました。ネットワーク接続をご確認いただくか、ダウンロードページから手動で更新してください。</value>
   </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>アップデートを適用しました。MediaDeck を再起動すると更新が完了します。</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
   </data>

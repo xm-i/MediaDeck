@@ -438,12 +438,17 @@ public class AppUpdateServiceTests {
 		result.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
 		installer.ApplyCallCount.ShouldBe(1);
 		installer.AppliedUpdate.ShouldBeSameAs(installer.LastDownloadedUpdate);
-		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.RestartPending);
 		service.DownloadProgress.CurrentValue.ShouldBe(100);
 		states.ShouldContain(AppUpdateInstallState.Downloading);
 		states.ShouldContain(AppUpdateInstallState.Applying);
 		progresses.ShouldContain(50);
 		progresses.ShouldContain(100);
+
+		// 再起動待ちの間は同じ更新を再びダウンロード・適用しない
+		var secondResult = await service.DownloadAndApplyUpdateAsync();
+		secondResult.Status.ShouldBe(UpdateInstallStatus.NotAvailable);
+		installer.ApplyCallCount.ShouldBe(1);
 	}
 
 	/// <summary>
@@ -545,7 +550,7 @@ public class AppUpdateServiceTests {
 
 		// Assert 2
 		retryResult.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
-		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.RestartPending);
 		installer.ApplyCallCount.ShouldBe(1);
 	}
 

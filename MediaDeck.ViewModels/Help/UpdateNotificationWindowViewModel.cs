@@ -49,6 +49,8 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		this.HasErrorMessage = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasStatusSection = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.IsRestartPending = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.CanStartUpdate = new BindableReactiveProperty<bool>(this.CanAutoUpdate).AddTo(this.CompositeDisposable);
 
 		this.ApplyInstallState(appUpdateService.InstallState.CurrentValue, appUpdateService.DownloadProgress.CurrentValue);
 
@@ -62,8 +64,7 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 			.Subscribe(_ => this.Close())
 			.AddTo(this.CompositeDisposable);
 
-		this.UpdateAndRestartCommand = this.IsNotInstalling
-			.Select(notInstalling => this.CanAutoUpdate && notInstalling)
+		this.UpdateAndRestartCommand = this.CanStartUpdate
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.UpdateAndRestartCommand
@@ -225,6 +226,20 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 更新の適用を終えて再起動を待っているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsRestartPending {
+		get;
+	}
+
+	/// <summary>
+	/// 更新を開始できるかどうか（自動更新に対応し、実行中でも再起動待ちでもない）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanStartUpdate {
+		get;
+	}
+
+	/// <summary>
 	/// リリースページをブラウザで開くコマンド
 	/// </summary>
 	public ReactiveCommand OpenReleasePageCommand {
@@ -279,6 +294,15 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				this.ErrorMessage.Value = string.Empty;
 				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_Applying");
 				break;
+			case AppUpdateInstallState.RestartPending:
+				this.IsInstalling.Value = false;
+				this.IsNotInstalling.Value = true;
+				this.IsDownloading.Value = false;
+				this.IsApplyingUpdate.Value = false;
+				this.HasErrorMessage.Value = false;
+				this.ErrorMessage.Value = string.Empty;
+				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_RestartPending");
+				break;
 			case AppUpdateInstallState.Failed:
 				this.IsInstalling.Value = false;
 				this.IsNotInstalling.Value = true;
@@ -300,7 +324,9 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				break;
 		}
 
-		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value;
+		this.IsRestartPending.Value = state == AppUpdateInstallState.RestartPending;
+		this.CanStartUpdate.Value = this.CanAutoUpdate && this.IsNotInstalling.Value && !this.IsRestartPending.Value;
+		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value || this.IsRestartPending.Value;
 	}
 
 	/// <summary>

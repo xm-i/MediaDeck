@@ -335,9 +335,10 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			}).ConfigureAwait(false);
 
 			EnsureStoreOperationCompleted(result, "install", cancellationToken);
-		} catch {
+		} finally {
+			// OS がインストール中にプロセスを終了した場合はここに来ない。ここに来たのは失敗したか、終了されずに完了したときなので、
+			// 以後の別の理由による終了で再起動されないよう登録を解除する
 			_ = UnregisterApplicationRestart();
-			throw;
 		}
 	}
 
