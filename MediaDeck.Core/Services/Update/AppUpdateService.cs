@@ -330,81 +330,79 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			// 新しいかどうかはインストーラー（Velopack / Store）が自身の管理するバージョンで判定済みのため、ここでは比べ直さない。
 			// アプリのアセンブリバージョンと比べると、プレリリース表記の丸めなどで正しい更新を「最新」と誤判定しうる。
 			var normalizedLatest = NormalizeVersion(packageInfo.Version);
-
-			var fallbackTagName = !string.IsNullOrWhiteSpace(packageInfo.VersionText)
-				? $"v{packageInfo.VersionText}"
-				: $"v{FormatVersion(normalizedLatest)}";
 			var release = await this.TryFetchMatchingGitHubReleaseAsync(normalizedLatest, cancellationToken).ConfigureAwait(false);
 
 			var tagName = (release != null) && !string.IsNullOrWhiteSpace(release.TagName)
 				? release.TagName.Trim()
-				: fallbackTagName;
-			var releaseName = (release != null) && !string.IsNullOrWhiteSpace(release.Name)
-				? release.Name.Trim()
-				: $"Release {tagName}";
-			var releaseNotes = !string.IsNullOrWhiteSpace(packageInfo.ReleaseNotes)
-				? packageInfo.ReleaseNotes.Trim()
-				: release?.Body?.Trim() ?? string.Empty;
-			var htmlUrl = !string.IsNullOrWhiteSpace(packageInfo.CustomDownloadPageUrl)
-				? ResolveSafeDownloadUrl(packageInfo.CustomDownloadPageUrl)
-				: release != null
-					? ResolveSafeHtmlUrl(release.HtmlUrl)
-					: $"{FallbackReleasesPageUrl}/tag/{tagName}";
-
-			updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = FormatVersion(normalizedLatest),
-				CurrentVersionText = currentVersionText,
-				ReleaseName = releaseName,
-				ReleaseNotes = releaseNotes,
-				HtmlUrl = htmlUrl,
-				PublishedAt = release?.PublishedAt
-			};
+				: !string.IsNullOrWhiteSpace(packageInfo.VersionText)
+					? $"v{packageInfo.VersionText}"
+					: $"v{FormatVersion(normalizedLatest)}";
+			updateInfo = CreateUpdateInfo(
+				release,
+				tagName,
+				FormatVersion(normalizedLatest),
+				currentVersionText,
+				$"Release {tagName}",
+				packageInfo,
+				$"{FallbackReleasesPageUrl}/tag/{tagName}");
 		} else {
 			var (release, normalizedLatest) = await this.TryFetchNewerGitHubReleaseAsync(normalizedCurrent, cancellationToken).ConfigureAwait(false);
-			string tagName;
-			string versionText;
-			string releaseName;
-			string releaseNotes;
-			DateTimeOffset? publishedAt;
-
 			if ((release != null) && (normalizedLatest != null)) {
-				tagName = release.TagName!.Trim();
-				versionText = FormatVersion(normalizedLatest);
-				releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
-				releaseNotes = !string.IsNullOrWhiteSpace(packageInfo.ReleaseNotes)
-					? packageInfo.ReleaseNotes.Trim()
-					: release.Body?.Trim() ?? string.Empty;
-				publishedAt = release.PublishedAt;
+				var tagName = release.TagName!.Trim();
+				updateInfo = CreateUpdateInfo(release, tagName, FormatVersion(normalizedLatest), currentVersionText, tagName, packageInfo, FallbackReleasesPageUrl);
 			} else {
-				tagName = string.Empty;
-				versionText = string.Empty;
-				releaseName = string.Empty;
-				releaseNotes = packageInfo.ReleaseNotes?.Trim() ?? string.Empty;
-				publishedAt = null;
+				updateInfo = CreateUpdateInfo(null, string.Empty, string.Empty, currentVersionText, string.Empty, packageInfo, FallbackReleasesPageUrl);
 			}
-
-			var htmlUrl = !string.IsNullOrWhiteSpace(packageInfo.CustomDownloadPageUrl)
-				? ResolveSafeDownloadUrl(packageInfo.CustomDownloadPageUrl)
-				: release != null
-					? ResolveSafeHtmlUrl(release.HtmlUrl)
-					: FallbackReleasesPageUrl;
-
-			updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = versionText,
-				CurrentVersionText = currentVersionText,
-				ReleaseName = releaseName,
-				ReleaseNotes = releaseNotes,
-				HtmlUrl = htmlUrl,
-				PublishedAt = publishedAt
-			};
 		}
 
 		if (this.DisposeState == DisposeState.NotDisposed) {
 			this._availableUpdate.Value = updateInfo;
 		}
 		return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
+	}
+
+	/// <summary>
+	/// 更新情報を組み立てます。インストーラーが渡した情報（リリースノート・ダウンロードページ）を優先し、足りない部分を GitHub のリリースで補う。
+	/// </summary>
+	/// <param name="release">補完に使う GitHub のリリース（取得できなかった場合は <c>null</c>）</param>
+	/// <param name="tagName">タグ名</param>
+	/// <param name="versionText">更新先バージョンの表示用文字列</param>
+	/// <param name="currentVersionText">現在バージョンの表示用文字列</param>
+	/// <param name="fallbackReleaseName">リリース名が取得できない場合に使う名前</param>
+	/// <param name="packageInfo">インストーラーから取得した更新パッケージ情報（GitHub API のみで確認した場合は <c>null</c>）</param>
+	/// <param name="fallbackHtmlUrl">リリースもダウンロードページも無い場合に開くページの URL</param>
+	/// <returns>更新情報</returns>
+	private static AppUpdateInfo CreateUpdateInfo(
+		GitHubReleaseResponse? release,
+		string tagName,
+		string versionText,
+		string currentVersionText,
+		string fallbackReleaseName,
+		UpdatePackageInfo? packageInfo,
+		string fallbackHtmlUrl) {
+		var releaseName = (release != null) && !string.IsNullOrWhiteSpace(release.Name)
+			? release.Name.Trim()
+			: fallbackReleaseName;
+		var packageNotes = packageInfo?.ReleaseNotes;
+		var releaseNotes = !string.IsNullOrWhiteSpace(packageNotes)
+			? packageNotes.Trim()
+			: release?.Body?.Trim() ?? string.Empty;
+		var customDownloadPageUrl = packageInfo?.CustomDownloadPageUrl;
+		var htmlUrl = !string.IsNullOrWhiteSpace(customDownloadPageUrl)
+			? ResolveSafeDownloadUrl(customDownloadPageUrl)
+			: release != null
+				? ResolveSafeHtmlUrl(release.HtmlUrl)
+				: fallbackHtmlUrl;
+
+		return new AppUpdateInfo {
+			TagName = tagName,
+			VersionText = versionText,
+			CurrentVersionText = currentVersionText,
+			ReleaseName = releaseName,
+			ReleaseNotes = releaseNotes,
+			HtmlUrl = htmlUrl,
+			PublishedAt = release?.PublishedAt
+		};
 	}
 
 	/// <summary>
@@ -428,16 +426,14 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 		if (normalizedLatest > normalizedCurrent) {
 			var tagName = release.TagName!.Trim();
-			var releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
-			var updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = FormatVersion(normalizedLatest),
-				CurrentVersionText = FormatVersion(normalizedCurrent),
-				ReleaseName = releaseName,
-				ReleaseNotes = release.Body?.Trim() ?? string.Empty,
-				HtmlUrl = ResolveSafeHtmlUrl(release.HtmlUrl),
-				PublishedAt = release.PublishedAt
-			};
+			var updateInfo = CreateUpdateInfo(
+				release,
+				tagName,
+				FormatVersion(normalizedLatest),
+				FormatVersion(normalizedCurrent),
+				tagName,
+				null,
+				FallbackReleasesPageUrl);
 
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._availableUpdate.Value = updateInfo;
