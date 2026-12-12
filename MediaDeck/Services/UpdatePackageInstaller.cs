@@ -4,6 +4,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 #if UNPACKAGED
+using System.IO;
 using Microsoft.Extensions.Logging;
 using Velopack;
 using Velopack.Sources;
@@ -93,6 +94,9 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			throw new InvalidOperationException("Auto-update is not installed.");
 		}
 
+		// 書き込めない場所（Program Files など）に置かれていると、アプリを終了したあとで更新プログラムが失敗するため、先に確かめる
+		EnsureInstallLocationWritable();
+
 		UpdateInfo? targetUpdate;
 		lock (this._updateLock) {
 			targetUpdate = this._latestUpdateInfo;
@@ -142,6 +146,23 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// アプリの配置先（Velopack のルートフォルダー）に書き込めることを確認します。
+	/// </summary>
+	/// <exception cref="UnauthorizedAccessException">配置先に書き込めない場合</exception>
+	private static void EnsureInstallLocationWritable() {
+		// Velopack は {ルート}\current にアプリを置き、更新時にルート直下でフォルダーを入れ替える
+		var currentDirectory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+		var rootDirectory = Path.GetDirectoryName(currentDirectory) ?? currentDirectory;
+		var probePath = Path.Combine(rootDirectory, $".write-test-{Guid.NewGuid():N}.tmp");
+		try {
+			using (File.Create(probePath, 1, FileOptions.DeleteOnClose)) {
+			}
+		} catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
+			throw new UnauthorizedAccessException($"The install location is not writable: {rootDirectory}", ex);
+		}
 	}
 
 	/// <summary>
