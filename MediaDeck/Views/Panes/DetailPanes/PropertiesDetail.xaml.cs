@@ -20,6 +20,22 @@ public sealed partial class PropertiesDetail {
 
 		vm.UpdateRateCommand.Execute(sender.Value);
 	}
+
+	/// <summary>
+	/// 説明文の入力欄にフォーカスが入ったときに、編集の開始を記録します。
+	/// </summary>
+	private void DescriptionTextBox_GotFocus(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) {
+		this.ViewModel?.BeginDescriptionEdit();
+	}
+
+	/// <summary>
+	/// 説明文の入力欄からフォーカスが外れたとき（または入力欄が破棄されるとき）に、内容を自動で保存します。
+	/// </summary>
+	private void DescriptionTextBox_LostFocus(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) {
+		if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox) {
+			this.ViewModel?.CommitDescriptionEdit(textBox.Text);
+		}
+	}
 }
 
 /// <summary>

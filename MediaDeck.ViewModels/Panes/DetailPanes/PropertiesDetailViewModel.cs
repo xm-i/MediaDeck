@@ -14,6 +14,16 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private readonly PropertiesDetailModel _model;
 
 	/// <summary>
+	/// 説明文の編集を始めたときの対象ファイル（編集中に選択が変わっても、編集を始めたファイルに保存するため）
+	/// </summary>
+	private IMediaItemModel? _descriptionEditTarget;
+
+	/// <summary>
+	/// 説明文の編集を始めたときの内容（変更がなければ保存しないため）
+	/// </summary>
+	private string _descriptionAtEditStart = string.Empty;
+
+	/// <summary>
 	/// 対象ファイル群
 	/// </summary>
 	public BindableReactiveProperty<IMediaItemModel[]?> TargetFiles {
@@ -76,9 +86,9 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
-	/// 説明文更新コマンド
+	/// 説明文更新コマンド（対象ファイルと新しい説明文を受け取る）
 	/// </summary>
-	public ReactiveCommand UpdateDescriptionCommand {
+	public ReactiveCommand<(IMediaItemModel File, string Description)> UpdateDescriptionCommand {
 		get;
 	} = new();
 
@@ -111,11 +121,30 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			await model.UpdateRateAsync(this.TargetFileModels, (int)x);
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 
-		this.UpdateDescriptionCommand.SubscribeAwait(async (_, ct) => {
-			if (this.TargetFileModels.Length == 0) {
-				return;
-			}
-			await model.UpdateDescriptionAsync(this.TargetFileModels.First(), this.Description.Value);
-		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this.UpdateDescriptionCommand.SubscribeAwait(async (x, ct) => {
+			await model.UpdateDescriptionAsync(x.File, x.Description);
+		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 説明文の編集を開始します。編集対象のファイルと、開始時点の内容を記録します。
+	/// </summary>
+	public void BeginDescriptionEdit() {
+		this._descriptionEditTarget = this.TargetFileModels.FirstOrDefault();
+		this._descriptionAtEditStart = this.Description.Value ?? string.Empty;
+	}
+
+	/// <summary>
+	/// 説明文の編集を確定します。内容が変わっていれば、編集を始めたときのファイルに保存します。
+	/// </summary>
+	/// <param name="text">入力欄の現在の内容</param>
+	public void CommitDescriptionEdit(string text) {
+		var target = this._descriptionEditTarget;
+		this._descriptionEditTarget = null;
+		if (target is null || text == this._descriptionAtEditStart) {
+			return;
+		}
+		this._descriptionAtEditStart = text;
+		this.UpdateDescriptionCommand.Execute((target, text));
 	}
 }

@@ -139,10 +139,14 @@
 				Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay}"
 				AcceptsReturn="True"
 				MinHeight="80"
-				TextWrapping="Wrap" />
-			<Button x:Uid="Details_UpdateDescription"
-				Command="{x:Bind ViewModel.UpdateDescriptionCommand}"
-				HorizontalAlignment="Right" />
+				TextWrapping="Wrap"
+				GotFocus="DescriptionTextBox_GotFocus"
+				LostFocus="DescriptionTextBox_LostFocus"
+				Unloaded="DescriptionTextBox_LostFocus" />
+			<!-- 保存ボタンは置かず、入力欄からフォーカスが外れたときに自動で保存する -->
+			<TextBlock x:Uid="Details_DescriptionAutoSave"
+				Style="{ThemeResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 		</StackPanel>
 	</StackPanel>
 </local:PropertiesDetailUserControl>

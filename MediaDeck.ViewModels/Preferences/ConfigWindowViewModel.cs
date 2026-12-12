@@ -7,6 +7,11 @@ namespace MediaDeck.ViewModels.Preferences;
 [Inject(InjectServiceLifetime.Transient)]
 public class ConfigWindowViewModel : ViewModelBase {
 	/// <summary>
+	/// 設定ストア
+	/// </summary>
+	private readonly IConfigStore _configStore;
+
+	/// <summary>
 	/// <see cref="ConfigWindowViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="configStore">設定ストア</param>
@@ -35,16 +40,15 @@ public class ConfigWindowViewModel : ViewModelBase {
 			this.UiConfigPageViewModel,
 		];
 		this.SelectedPageViewModel = new BindableReactiveProperty<IConfigPageViewModel>(this.ScanConfigPageViewModel).AddTo(this.CompositeDisposable);
-		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.SaveCommand.Subscribe(_ => {
-			configStore.Save();
-			this.Close();
-		}).AddTo(this.CompositeDisposable);
+		this._configStore = configStore;
+	}
 
-		this.ApplyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ApplyCommand.Subscribe(_ => {
-			configStore.Save();
-		}).AddTo(this.CompositeDisposable);
+	/// <summary>
+	/// 設定をファイルに保存します。
+	/// </summary>
+	/// <remarks>各ページの変更は編集した時点で反映されるため、ウィンドウを閉じるときに呼び出して保存する。</remarks>
+	public void Save() {
+		this._configStore.Save();
 	}
 
 	/// <summary>
@@ -58,20 +62,6 @@ public class ConfigWindowViewModel : ViewModelBase {
 	/// 選択中の設定ページViewModel
 	/// </summary>
 	public BindableReactiveProperty<IConfigPageViewModel> SelectedPageViewModel {
-		get;
-	}
-
-	/// <summary>
-	/// 保存してウィンドウを閉じるコマンド
-	/// </summary>
-	public ReactiveCommand SaveCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 設定を保存して適用するコマンド
-	/// </summary>
-	public ReactiveCommand ApplyCommand {
 		get;
 	}
 

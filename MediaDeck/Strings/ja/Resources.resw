@@ -169,12 +169,6 @@
   <data name="ConfigWindow_Title" xml:space="preserve">
     <value>設定</value>
   </data>
-  <data name="ConfigWindow_Save.Text" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="ConfigWindow_Apply.Text" xml:space="preserve">
-    <value>適用</value>
-  </data>
 
   <!-- 設定ページ: スキャン -->
   <data name="ScanConfigPage_Name" xml:space="preserve">
@@ -381,9 +375,6 @@
   </data>
   <data name="Details_DescriptionInput.PlaceholderText" xml:space="preserve">
     <value>説明を追加...</value>
-  </data>
-  <data name="Details_UpdateDescription.Content" xml:space="preserve">
-    <value>更新</value>
   </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>タグ</value>
@@ -2422,5 +2413,8 @@
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>検索時間: {0} ms</value>
+  </data>
+  <data name="Details_DescriptionAutoSave.Text" xml:space="preserve">
+    <value>入力欄から離れると自動で保存されます</value>
   </data>
 </root>
