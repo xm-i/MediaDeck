@@ -29,7 +29,8 @@
 			AddTabButtonCommand="{x:Bind _viewModel.AddTabCommand}"
 			TabCloseRequested="MainTabView_TabCloseRequested"
 			SelectionChanged="MainTabView_SelectionChanged"
-			TabWidthMode="SizeToContent"
+			TabItemsChanged="MainTabView_TabItemsChanged"
+			TabWidthMode="Equal"
 			TabItemsSource="{x:Bind _viewModel.Tabs}"
 			KeyboardAcceleratorPlacementMode="Hidden"
 			Style="{StaticResource ModernTabViewStyle}">
@@ -40,7 +41,7 @@
 			</TabView.KeyboardAccelerators>
 			<TabView.TabItemTemplate>
 					<DataTemplate x:DataType="viewmodels:TabViewModel">
-						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Style="{StaticResource ModernTabViewItemStyle}">
+						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Loaded="TabViewItem_Loaded" PointerEntered="TabViewItem_PointerEntered" PointerExited="TabViewItem_PointerExited" Style="{StaticResource ModernTabViewItemStyle}">
 							<TabViewItem.ContextFlyout>
 								<MenuFlyout Opening="TabContextFlyout_Opening">
 									<MenuFlyoutItem x:Name="RenameTabItem" Click="RenameTab_Click" />
@@ -53,10 +54,15 @@
 							</TabViewItem.ContextFlyout>
 						<TabViewItem.Header>
 							<Grid Background="Transparent" DoubleTapped="TabHeader_DoubleTapped">
-								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}" />
+								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}"
+									TextTrimming="CharacterEllipsis"
+									ToolTipService.ToolTip="{x:Bind DisplayName.Value, Mode=OneWay}" />
 							</Grid>
 						</TabViewItem.Header>
-						<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる -->
+						<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
+							<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						</Grid>
 					</TabViewItem>
 				</DataTemplate>
 			</TabView.TabItemTemplate>

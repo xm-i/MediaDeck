@@ -7,7 +7,8 @@
 		<ResourceDictionary x:Key="Default">
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
+			<!-- タブ行は中身より暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
+			<SolidColorBrush x:Key="TabViewBackground" Color="#60000000" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
 
 			<!-- Subtle surface for cards -->
@@ -49,9 +50,6 @@
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
 
-			<!-- Tab item border -->
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FF333333" />
-
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0202020" />
 
@@ -71,7 +69,8 @@
 		<ResourceDictionary x:Key="Light">
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-			<SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
+			<!-- タブ行は中身より少し暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
+			<SolidColorBrush x:Key="TabViewBackground" Color="#14000000" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
 
 			<!-- Subtle surface for cards -->
@@ -112,9 +111,6 @@
 
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
-
-			<!-- Tab item border -->
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FFE0E0E0" />
 
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0808080" />
@@ -166,7 +162,6 @@
 			<SolidColorBrush x:Key="TagChipPartialBadgeBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TagChipPartialBadgeForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
