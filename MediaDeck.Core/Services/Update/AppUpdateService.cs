@@ -308,13 +308,9 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		AppUpdateInfo updateInfo;
 
 		if (packageInfo.Version != null) {
+			// 新しいかどうかはインストーラー（Velopack / Store）が自身の管理するバージョンで判定済みのため、ここでは比べ直さない。
+			// アプリのアセンブリバージョンと比べると、プレリリース表記の丸めなどで正しい更新を「最新」と誤判定しうる。
 			var normalizedLatest = NormalizeVersion(packageInfo.Version);
-			if (normalizedLatest <= normalizedCurrent) {
-				if (this.DisposeState == DisposeState.NotDisposed) {
-					this._availableUpdate.Value = null;
-				}
-				return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
-			}
 
 			var fallbackTagName = !string.IsNullOrWhiteSpace(packageInfo.VersionText)
 				? $"v{packageInfo.VersionText}"

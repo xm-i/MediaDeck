@@ -27,6 +27,22 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Verify release tag matches app version
+        shell: pwsh
+        run: |
+          # 更新確認はアプリのバージョンとリリースのバージョンを比べるため、タグと Directory.Build.props がずれたまま配布しない。
+          # プレリリース表記（-beta など）は通常リリースとして全利用者に配られてしまうため受け付けない。
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') {
+            throw "Release tags must be vX.Y.Z (prerelease tags are not supported): $tag"
+          }
+          $version = $Matches[1]
+          [xml]$props = Get-Content -Path Directory.Build.props -Encoding UTF8
+          $propsVersion = @($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if ($propsVersion -ne $version) {
+            throw "Directory.Build.props Version ($propsVersion) does not match the tag ($tag)."
+          }
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
