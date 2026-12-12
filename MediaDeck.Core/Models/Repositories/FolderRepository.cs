@@ -46,7 +46,8 @@ public class FolderRepository : RepositoryBase {
 		this.RootFolder = new ReactiveProperty<FolderObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
 			.FileRegistered
-			.ThrottleLast(TimeSpan.FromSeconds(10))
+			// スキャン中は登録のたびに通知されるため、集計クエリが連続しないよう間引く
+			.ThrottleLast(TimeSpan.FromSeconds(1))
 			.SubscribeAwait(async (_, ct) => {
 				try {
 					await this.Load(ct).ConfigureAwait(false);
