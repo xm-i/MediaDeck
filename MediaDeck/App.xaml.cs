@@ -12,8 +12,11 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Startup;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -114,11 +117,10 @@ public partial class App {
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
 		splashScreen.Close();
 
-		// 起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
-		if (this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
-			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
-			_ = CheckForUpdatesOnStartupAsync(appUpdateService, this._logger);
-		}
+		this.ReportPreviousUpdateResult();
+
+		// 新しいバージョンの自動確認（起動時と起動中の一定間隔、設定で無効化できる）を開始する
+		Ioc.Default.GetRequiredService<AppUpdateCheckScheduler>().Start();
 	}
 
 	/// <summary>
@@ -173,15 +175,23 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// アプリケーション起動時にバックグラウンドで新バージョンの確認を行います。
+	/// 前回の更新の結果（適用して再起動した、または適用できずに残っている）を利用者に通知します。
+	/// 更新プログラムはアプリの終了後に動くため、その成否はここでしか伝えられない。
 	/// </summary>
-	/// <param name="appUpdateService">アプリケーション更新サービス</param>
-	/// <param name="logger">ロガー</param>
-	private static async Task CheckForUpdatesOnStartupAsync(IAppUpdateService appUpdateService, Microsoft.Extensions.Logging.ILogger logger) {
+	private void ReportPreviousUpdateResult() {
 		try {
-			await appUpdateService.CheckForUpdatesAsync();
+			var status = Ioc.Default.GetRequiredService<IUpdatePackageInstaller>().GetLaunchStatus();
+			if (status.AppliedVersionText is { } appliedVersion) {
+				UiActionHelper.Notify(stringProvider => AppNotification.Success(
+					stringProvider.GetString("UpdateResult_AppliedFormat", appliedVersion)));
+			} else if (status.UnappliedVersionText is { } unappliedVersion) {
+				this._logger.LogWarning("前回の更新が適用されていません。Version: {Version}", unappliedVersion);
+				UiActionHelper.Notify(stringProvider => AppNotification.Warning(
+					stringProvider.GetString("UpdateResult_NotAppliedFormat", unappliedVersion),
+					autoCloseMs: 0));
+			}
 		} catch (Exception ex) {
-			logger.LogWarning(ex, "起動時のアップデート確認中に予期しないエラーが発生しました。");
+			this._logger.LogWarning(ex, "前回の更新結果の確認に失敗しました。");
 		}
 	}
 
@@ -208,16 +218,23 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// 更新適用後にプロセスを安全に終了するため、必要な状態保存とリソース解放を完了してからアプリケーションを終了します。
+	/// 更新を適用するためにアプリケーションを終了します。
+	/// 更新プログラムはプロセスの終了を一定時間（Velopack は 60 秒）しか待たないため、
+	/// 時間のかかる DB の最適化（VACUUM）を省いた終了処理を先に済ませてから更新プログラムを起動し、直後に終了します。
 	/// </summary>
-	public void ShutdownForUpdate() {
+	/// <param name="launchUpdater">プロセス終了を待って更新を適用する更新プログラムを起動する処理</param>
+	public void ShutdownForUpdate(Action launchUpdater) {
 		if (this._dispatcherQueue != null && !this._dispatcherQueue.HasThreadAccess) {
-			this._dispatcherQueue.TryEnqueue(this.ShutdownForUpdate);
+			this._dispatcherQueue.TryEnqueue(() => this.ShutdownForUpdate(launchUpdater));
 			return;
 		}
 
-		this.PerformShutdownCleanup();
-		this.Exit();
+		// 起動に失敗しても終了処理は済んでおり稼働を続けられないため、記録したうえでそのまま終了する
+		UpdateShutdownSequence.Run(
+			() => this.PerformShutdownCleanup(optimizeDatabase: false),
+			launchUpdater,
+			this.Exit,
+			ex => this._logger.LogError(ex, "更新プログラムの起動に失敗しました。"));
 	}
 
 	/// <summary>
@@ -232,7 +249,8 @@ public partial class App {
 	/// <summary>
 	/// プロセス終了時にメディアエンジン停止・状態保存・設定保存・DB最適化・接続プール解放を冪等に実行します。
 	/// </summary>
-	private void PerformShutdownCleanup() {
+	/// <param name="optimizeDatabase">DB の最適化を行うかどうか。更新適用のための終了では時間がかかるため <c>false</c> を指定する。</param>
+	private void PerformShutdownCleanup(bool optimizeDatabase = true) {
 		if (Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1) != 0) {
 			return;
 		}
@@ -245,7 +263,7 @@ public partial class App {
 
 		this.TrySaveStores("終了時");
 		// 起動に失敗した場合は DB が未対応バージョンやマイグレーション途中の可能性があるため、最適化で触らない
-		if (!this._isStartupFailed) {
+		if (optimizeDatabase && !this._isStartupFailed) {
 			this.OptimizeDatabase();
 		}
 		this.TryClearSqlitePools("終了時");
@@ -357,7 +375,7 @@ public partial class App {
 			// OpenStreetMapのタイルサーバーにアクセスする際のUser-Agentを設定
 			var version = Assembly.GetEntryAssembly()?.GetName().Version;
 			var versionString = version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "1.0.0";
-			ImageLoader.HttpClient.DefaultRequestHeaders.Add("User-Agent", $"MediaDeck/{versionString} (+https://github.com/xm-i/MediaDeck)");
+			ImageLoader.HttpClient.DefaultRequestHeaders.Add("User-Agent", AppLinkConstants.CreateUserAgent(versionString));
 
 			// 画像メタデータ取得にSJISが必要
 			Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);

@@ -16,31 +16,58 @@ jobs:
           - runtime: win-x64
             platform: x64
             ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-win64-lgpl-shared-9.0.zip
+            ffmpeg_sha256: e907b01fa4783913151237e37df2a10fa97d99a1598a021bf59d4ae62ffed4c0
           - runtime: win-arm64
             platform: ARM64
             ffmpeg_url: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-winarm64-lgpl-shared-9.0.zip
+            ffmpeg_sha256: 68664c6af3dc41384f983d5f6d33eb8cc7540eaced8c8d02fb0dd34ffbcdbbf6
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Verify release tag matches app version
+        shell: pwsh
+        run: |
+          # 更新確認はアプリのバージョンとリリースのバージョンを比べるため、タグと Directory.Build.props がずれたまま配布しない。
+          # プレリリース表記（-beta など）は通常リリースとして全利用者に配られてしまうため受け付けない。
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') {
+            throw "Release tags must be vX.Y.Z (prerelease tags are not supported): $tag"
+          }
+          $version = $Matches[1]
+          [xml]$props = Get-Content -Path Directory.Build.props -Encoding UTF8
+          $propsVersion = @($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if ($propsVersion -ne $version) {
+            throw "Directory.Build.props Version ($propsVersion) does not match the tag ($tag)."
+          }
+          [xml]$manifest = Get-Content -Path MediaDeck/Package.appxmanifest -Encoding UTF8
+          if ($manifest.Package.Identity.Version -ne "$version.0") {
+            throw "Package.appxmanifest Identity Version ($($manifest.Package.Identity.Version)) does not match the tag ($tag)."
+          }
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: '11.0.x'
 
       # mspdbcmf.exe はシンボルパッケージ生成に必要。MSVC C++ ビルドツールに含まれる。
       - name: Install MSVC C++ Build Tools
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: Download FFmpeg
         run: |
           curl.exe -fL -o ffmpeg.zip "${{ matrix.ffmpeg_url }}"
           if ($LASTEXITCODE -ne 0) {
             throw "curl.exe failed with exit code $LASTEXITCODE"
+          }
+          # 取得したものが固定した版と同じかを確かめる（同梱物はそのまま自動更新で全利用者に届くため）
+          $actualHash = (Get-FileHash -Path ffmpeg.zip -Algorithm SHA256).Hash
+          if ($actualHash -ne "${{ matrix.ffmpeg_sha256 }}") {
+            throw "FFmpeg SHA256 mismatch. Expected ${{ matrix.ffmpeg_sha256 }}, got $actualHash"
           }
           expand-archive ffmpeg.zip -destinationpath ffmpeg_temp
           $binDir = Get-ChildItem -Path ffmpeg_temp -Filter bin -Recurse | Select-Object -First 1
@@ -66,7 +93,7 @@ jobs:
         shell: pwsh
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: MediaDeck-Store-${{ matrix.runtime }}
           path: ./artifacts-store/

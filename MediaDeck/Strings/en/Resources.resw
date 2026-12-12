@@ -1865,10 +1865,43 @@
     <value>Applying update and restarting...</value>
   </data>
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
-    <value>Failed to install the update. Please check your network connection or update manually from the download page.</value>
+    <value>Failed to install the update. Please try again later, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>The update has been installed. Restart MediaDeck to finish updating.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>Failed to download the update. Please check your network connection and try again, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>The update cannot be installed because MediaDeck's folder is not writable. Move MediaDeck to a folder you can write to, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>The update cannot be installed because there is not enough free disk space. Free up some space and try again.</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck has been updated to v{0}.</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>The previous update (v{0}) could not be installed. Please try again from the update notification, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} is available. Use the update button in the title bar to update.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>A new version of MediaDeck is available. Use the update button in the title bar to update.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Don't notify me about this version again. You can still update from About.</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>Updates</value>
@@ -1900,6 +1933,12 @@
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>Failed to check for updates. Please check your network connection.</value>
   </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>Too many update checks were sent to GitHub. Please try again later.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>Failed to check for updates. Please try again later.</value>
+  </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>Updates</value>
   </data>
@@ -1907,10 +1946,10 @@
     <value>Configure application update check settings</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>Check for updates on startup</value>
+    <value>Check for updates automatically</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Automatically check for the latest release at startup and notify you in the title bar when a new version is available</value>
+    <value>Check for the latest release at startup and every 6 hours while running, and let you know with a notification and a button in the title bar when a new version is available. Checking connects to GitHub (and the Microsoft Store for the Store version) and sends the app version.</value>
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->

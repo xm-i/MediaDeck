@@ -20,6 +20,14 @@ public static partial class Program {
 	} = [];
 
 	/// <summary>
+	/// Velopack が更新を適用してアプリを再起動した場合に、適用したバージョン（例: 1.2.0）を取得します。それ以外の起動では <c>null</c>。
+	/// </summary>
+	public static string? UpdatedToVersionText {
+		get;
+		private set;
+	}
+
+	/// <summary>
 	/// WinUI 3 プロセスの実行要件を確認します。
 	/// </summary>
 	[LibraryImport("Microsoft.ui.xaml.dll")]
@@ -32,7 +40,10 @@ public static partial class Program {
 	[STAThread]
 	public static void Main(string[] args) {
 #if UNPACKAGED
-		Velopack.VelopackApp.Build().SetArgs(args).Run();
+		Velopack.VelopackApp.Build()
+			.OnRestarted(version => UpdatedToVersionText = version.ToString())
+			.SetArgs(args)
+			.Run();
 #endif
 		StartupArguments = RuntimeArgumentsParser.FilterRestartArguments(args);
 

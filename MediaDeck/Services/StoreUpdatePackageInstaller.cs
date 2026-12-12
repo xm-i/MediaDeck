@@ -1,155 +1,32 @@
+#if !UNPACKAGED
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
-#if UNPACKAGED
-using Microsoft.Extensions.Logging;
-using Velopack;
-using Velopack.Sources;
-#else
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using MediaDeck.Composition.Startup;
-using MediaDeck.Views.Help;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Windows.ApplicationModel;
 using Windows.Services.Store;
 using WinRT.Interop;
-#endif
 
 namespace MediaDeck.Services;
 
 /// <summary>
-/// Velopack（Unpackaged版）または Microsoft Store（Packaged版）を使用して更新パッケージの確認・ダウンロード・適用を行うサービス
+/// Microsoft Store を使用して、Packaged 版の更新パッケージの確認・ダウンロード・適用を行うサービス
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IUpdatePackageInstaller))]
-public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
-#if UNPACKAGED
-	private const string RepositoryUrl = "https://github.com/xm-i/MediaDeck";
-
-	private readonly ILogger<UpdatePackageInstaller> _logger;
-	private readonly Lock _updateLock = new();
-	private readonly UpdateManager? _updateManager;
-	private UpdateInfo? _latestUpdateInfo;
-
-	/// <summary>
-	/// <see cref="UpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
-	/// </summary>
-	/// <param name="logger">ロガー</param>
-	public UpdatePackageInstaller(ILogger<UpdatePackageInstaller> logger) {
-		this._logger = logger;
-		try {
-			var source = new GithubSource(RepositoryUrl, null, false);
-			this._updateManager = new UpdateManager(source);
-		} catch (Exception ex) {
-			this._logger.LogWarning(ex, "Velopack UpdateManager の初期化に失敗しました。");
-			this._updateManager = null;
-		}
-	}
-
-	/// <inheritdoc />
-	public bool IsAutoUpdateInstalled {
-		get {
-			return this._updateManager is { IsInstalled: true };
-		}
-	}
-
-	/// <inheritdoc />
-	public async Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
-		if (this._updateManager is not { IsInstalled: true }) {
-			return null;
-		}
-
-		cancellationToken.ThrowIfCancellationRequested();
-		var updateInfo = await this._updateManager.CheckForUpdatesAsync().ConfigureAwait(false);
-		cancellationToken.ThrowIfCancellationRequested();
-
-		lock (this._updateLock) {
-			this._latestUpdateInfo = updateInfo;
-		}
-
-		if (updateInfo == null) {
-			return null;
-		}
-
-		var semVer = updateInfo.TargetFullRelease.Version;
-		var version = new Version(semVer.Major, semVer.Minor, semVer.Patch, 0);
-		var versionText = $"{semVer.Major}.{semVer.Minor}.{semVer.Patch}";
-		var notes = updateInfo.TargetFullRelease.NotesMarkdown ?? string.Empty;
-
-		return new UpdatePackageInfo {
-			Version = version,
-			VersionText = versionText,
-			ReleaseNotes = notes
-		};
-	}
-
-	/// <inheritdoc />
-	public async Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
-		if (this._updateManager is not { IsInstalled: true }) {
-			throw new InvalidOperationException("Auto-update is not installed.");
-		}
-
-		UpdateInfo? targetUpdate;
-		lock (this._updateLock) {
-			targetUpdate = this._latestUpdateInfo;
-		}
-
-		if (targetUpdate == null) {
-			cancellationToken.ThrowIfCancellationRequested();
-			targetUpdate = await this._updateManager.CheckForUpdatesAsync().ConfigureAwait(false);
-			cancellationToken.ThrowIfCancellationRequested();
-
-			lock (this._updateLock) {
-				this._latestUpdateInfo = targetUpdate;
-			}
-		}
-
-		if (targetUpdate == null) {
-			throw new InvalidOperationException("No pending update to download.");
-		}
-
-		await this._updateManager.DownloadUpdatesAsync(targetUpdate, progress, cancellationToken).ConfigureAwait(false);
-	}
-
-	/// <inheritdoc />
-	public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
-		if (this._updateManager is not { IsInstalled: true }) {
-			throw new InvalidOperationException("Auto-update is not installed.");
-		}
-
-		cancellationToken.ThrowIfCancellationRequested();
-
-		UpdateInfo? targetUpdate;
-		lock (this._updateLock) {
-			targetUpdate = this._latestUpdateInfo;
-		}
-
-		if (targetUpdate == null) {
-			throw new InvalidOperationException("No pending update to apply.");
-		}
-
-		var restartArgs = Program.StartupArguments.Length > 0 ? Program.StartupArguments : null;
-		this._updateManager.WaitExitThenApplyUpdates(targetUpdate.TargetFullRelease, silent: false, restart: true, restartArgs: restartArgs);
-
-		if (Microsoft.UI.Xaml.Application.Current is App app) {
-			app.ShutdownForUpdate();
-		}
-
-		return Task.CompletedTask;
-	}
-#else
-	internal const string StoreProductPageUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
-
+public partial class StoreUpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 	private const uint RestartNoCrash = 0x00000001;
 	private const uint RestartNoHang = 0x00000002;
 
-	private readonly IWindowService _windowService;
 	private readonly WindowManager _windowManager;
-	private readonly ILogger<UpdatePackageInstaller> _logger;
+	private readonly ILogger<StoreUpdatePackageInstaller> _logger;
 	private readonly Lock _updateLock = new();
 	private readonly bool _isStoreSignedPackage;
 	private IReadOnlyList<StorePackageUpdate>? _pendingStoreUpdates;
@@ -164,16 +41,13 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	private static partial nint GetActiveWindow();
 
 	/// <summary>
-	/// <see cref="UpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
+	/// <see cref="StoreUpdatePackageInstaller"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	/// <param name="windowService">ウィンドウサービス</param>
 	/// <param name="windowManager">ウィンドウマネージャー</param>
 	/// <param name="logger">ロガー</param>
-	public UpdatePackageInstaller(
-		IWindowService windowService,
+	public StoreUpdatePackageInstaller(
 		WindowManager windowManager,
-		ILogger<UpdatePackageInstaller> logger) {
-		this._windowService = windowService;
+		ILogger<StoreUpdatePackageInstaller> logger) {
 		this._windowManager = windowManager;
 		this._logger = logger;
 		this._isStoreSignedPackage = CheckIsStoreSignedPackage();
@@ -205,16 +79,45 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			return null;
 		}
 
+		// 表示するバージョンやリリースノートを、実際にインストールされる版に合わせるため、アプリ本体の更新パッケージの版を取り出す
+		var appVersion = this.FindAppPackageVersion(updates);
 		return new UpdatePackageInfo {
-			Version = null,
-			VersionText = null,
+			Version = appVersion,
+			VersionText = appVersion != null ? $"{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}" : null,
 			ReleaseNotes = string.Empty,
-			CustomDownloadPageUrl = StoreProductPageUri
+			CustomDownloadPageUrl = AppLinkConstants.MicrosoftStoreProductUri
 		};
 	}
 
+	/// <summary>
+	/// 更新パッケージの一覧から、このアプリ本体の更新パッケージのバージョンを取得します。
+	/// </summary>
+	/// <param name="updates">Store から取得した更新パッケージの一覧</param>
+	/// <returns>アプリ本体の更新パッケージのバージョン。一覧に含まれない（オプションパッケージだけの更新など）場合は <c>null</c></returns>
+	private Version? FindAppPackageVersion(IReadOnlyList<StorePackageUpdate> updates) {
+		try {
+			var familyName = Package.Current.Id.FamilyName;
+			var appUpdate = updates.FirstOrDefault(u => string.Equals(u.Package.Id.FamilyName, familyName, StringComparison.OrdinalIgnoreCase));
+			if (appUpdate == null) {
+				return null;
+			}
+
+			var version = appUpdate.Package.Id.Version;
+			return new Version(version.Major, version.Minor, version.Build, version.Revision);
+		} catch (Exception ex) {
+			this._logger.LogDebug(ex, "Store の更新パッケージからバージョンを取得できませんでした。");
+			return null;
+		}
+	}
+
 	/// <inheritdoc />
-	public async Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+	public UpdateLaunchStatus GetLaunchStatus() {
+		// Store 版の更新は OS が適用するため、アプリ側では前回の結果を扱わない
+		return new UpdateLaunchStatus(null, null);
+	}
+
+	/// <inheritdoc />
+	public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 		if (!this._isStoreSignedPackage) {
 			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
 		}
@@ -246,7 +149,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 			if (silentResult.OverallState == StorePackageUpdateState.Completed) {
 				progress?.Invoke(100);
-				return;
+				return new StoreDownloadedUpdate(updates);
 			}
 
 			if (silentResult.OverallState == StorePackageUpdateState.Canceled) {
@@ -271,21 +174,17 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 		EnsureStoreOperationCompleted(result, "download", cancellationToken);
 		progress?.Invoke(100);
+		return new StoreDownloadedUpdate(updates);
 	}
 
 	/// <inheritdoc />
-	public async Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+	public async Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 		if (!this._isStoreSignedPackage) {
 			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
 		}
 
-		IReadOnlyList<StorePackageUpdate>? updates;
-		lock (this._updateLock) {
-			updates = this._pendingStoreUpdates;
-		}
-
-		if ((updates == null) || (updates.Count == 0)) {
-			throw new InvalidOperationException("No pending Store updates to apply.");
+		if (downloadedUpdate is not StoreDownloadedUpdate { Updates: var updates }) {
+			throw new ArgumentException("The downloaded update was not created by this installer.", nameof(downloadedUpdate));
 		}
 
 		cancellationToken.ThrowIfCancellationRequested();
@@ -324,9 +223,10 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			}).ConfigureAwait(false);
 
 			EnsureStoreOperationCompleted(result, "install", cancellationToken);
-		} catch {
+		} finally {
+			// OS がインストール中にプロセスを終了した場合はここに来ない。ここに来たのは失敗したか、終了されずに完了したときなので、
+			// 以後の別の理由による終了で再起動されないよう登録を解除する
 			_ = UnregisterApplicationRestart();
-			throw;
 		}
 	}
 
@@ -354,24 +254,30 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		throw new InvalidOperationException($"Store package update {phase} failed with state: {result.OverallState}");
 	}
 
-	private Window? ResolveOwnerWindow() {
-		return ((Window?)this._windowService.GetOpenSubWindow<UpdateNotificationWindow>())
-			?? this._windowService.GetOpenSubWindow<AboutWindow>()
-			?? this._windowManager.Windows.FirstOrDefault(w => w.Window != null)?.Window;
-	}
-
+	/// <summary>
+	/// Store のダイアログの親にするウィンドウのハンドルを取得します。UI スレッドで呼び出す。
+	/// </summary>
+	/// <returns>更新を始めた画面（このスレッドのアクティブウィンドウ）。無い場合はメインウィンドウ</returns>
 	private nint ResolveOwnerWindowHandle() {
-		var window = this.ResolveOwnerWindow();
-		return window != null ? WindowNative.GetWindowHandle(window) : GetActiveWindow();
+		var activeWindow = GetActiveWindow();
+		if (activeWindow != nint.Zero) {
+			return activeWindow;
+		}
+
+		var mainWindow = this._windowManager.Windows.FirstOrDefault(w => w.Window != null)?.Window;
+		return mainWindow != null ? WindowNative.GetWindowHandle(mainWindow) : nint.Zero;
 	}
 
-	private DispatcherQueue? ResolveDispatcherQueue() {
-		var window = this.ResolveOwnerWindow();
-		return window?.DispatcherQueue ?? (Application.Current as App)?.DispatcherQueue;
+	/// <summary>
+	/// Store のダイアログを表示する UI スレッドのディスパッチャーを取得します。
+	/// </summary>
+	/// <returns>UI スレッドのディスパッチャー。取得できない場合は <c>null</c></returns>
+	private static DispatcherQueue? ResolveDispatcherQueue() {
+		return (Application.Current as App)?.DispatcherQueue;
 	}
 
 	private async Task<T> RunOnUIThreadAsync<T>(Func<Task<T>> action) {
-		var dispatcher = this.ResolveDispatcherQueue();
+		var dispatcher = ResolveDispatcherQueue();
 		if ((dispatcher == null) || dispatcher.HasThreadAccess) {
 			return await action();
 		}
@@ -391,5 +297,18 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 		return await tcs.Task.ConfigureAwait(false);
 	}
-#endif
+
+	/// <summary>
+	/// Microsoft Store でダウンロードした更新を表すハンドル
+	/// </summary>
+	/// <param name="updates">ダウンロードした更新パッケージの一覧</param>
+	private sealed class StoreDownloadedUpdate(IReadOnlyList<StorePackageUpdate> updates) : DownloadedUpdate {
+		/// <summary>
+		/// ダウンロードした更新パッケージの一覧を取得します。
+		/// </summary>
+		public IReadOnlyList<StorePackageUpdate> Updates {
+			get;
+		} = updates;
+	}
 }
+#endif

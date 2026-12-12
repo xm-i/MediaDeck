@@ -4,6 +4,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Services.Update;
 
 namespace MediaDeck.ViewModels.Help;
@@ -15,20 +16,25 @@ namespace MediaDeck.ViewModels.Help;
 public class UpdateNotificationWindowViewModel : ViewModelBase {
 	private readonly IAppUpdateService _appUpdateService;
 	private readonly IStringProvider _stringProvider;
+	private readonly EnvironmentConfigModel _environmentConfig;
 	private string _releaseUrl = AppUpdateService.FallbackReleasesPageUrl;
+	private string _versionText = string.Empty;
 
 	/// <summary>
 	/// <see cref="UpdateNotificationWindowViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="appUpdateService">アプリケーション更新サービス</param>
 	/// <param name="appEnvironmentService">アプリケーション環境サービス</param>
+	/// <param name="environmentConfig">環境設定（スキップしたバージョンの保存に使う）</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	public UpdateNotificationWindowViewModel(
 		IAppUpdateService appUpdateService,
 		IAppEnvironmentService appEnvironmentService,
+		EnvironmentConfigModel environmentConfig,
 		IStringProvider stringProvider) {
 		this._appUpdateService = appUpdateService;
 		this._stringProvider = stringProvider;
+		this._environmentConfig = environmentConfig;
 
 		this.CanAutoUpdate = appUpdateService.IsAutoUpdateSupported;
 		this.IsManualDownloadPrimary = !this.CanAutoUpdate;
@@ -49,6 +55,9 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		this.HasErrorMessage = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasStatusSection = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.IsRestartPending = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.CanStartUpdate = new BindableReactiveProperty<bool>(this.CanAutoUpdate).AddTo(this.CompositeDisposable);
+		this.HasVersionText = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 
 		this.ApplyInstallState(appUpdateService.InstallState.CurrentValue, appUpdateService.DownloadProgress.CurrentValue);
 
@@ -62,14 +71,26 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 			.Subscribe(_ => this.Close())
 			.AddTo(this.CompositeDisposable);
 
-		this.UpdateAndRestartCommand = this.IsNotInstalling
-			.Select(notInstalling => this.CanAutoUpdate && notInstalling)
+		this.UpdateAndRestartCommand = this.CanStartUpdate
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.UpdateAndRestartCommand
 			.SubscribeAwait(async (_, ct) => {
-				await this._appUpdateService.DownloadAndApplyUpdateAsync(ct);
-			}, AwaitOperation.Sequential)
+				// ウィンドウを閉じても更新は続ける（中断は「キャンセル」ボタンだけで行う）。
+				// 閉じたあとはナビゲーションの更新通知ボタンから開き直して進捗を確認できる。
+				await this._appUpdateService.DownloadAndApplyUpdateAsync(CancellationToken.None).WaitAsync(ct);
+			}, AwaitOperation.Drop)
+			.AddTo(this.CompositeDisposable);
+
+		this.SkipVersionCommand = this.HasVersionText
+			.CombineLatest(this.IsNotInstalling, (hasVersion, notInstalling) => hasVersion && notInstalling)
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.SkipVersionCommand
+			.Subscribe(_ => {
+				this._environmentConfig.SkippedUpdateVersion.Value = this._versionText;
+				this.Close();
+			})
 			.AddTo(this.CompositeDisposable);
 
 		this.CancelUpdateCommand = this.IsDownloading
@@ -223,6 +244,20 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 更新の適用を終えて再起動を待っているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsRestartPending {
+		get;
+	}
+
+	/// <summary>
+	/// 更新を開始できるかどうか（自動更新に対応し、実行中でも再起動待ちでもない）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanStartUpdate {
+		get;
+	}
+
+	/// <summary>
 	/// リリースページをブラウザで開くコマンド
 	/// </summary>
 	public ReactiveCommand OpenReleasePageCommand {
@@ -240,6 +275,20 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	/// 更新をダウンロードして再起動するコマンド
 	/// </summary>
 	public ReactiveCommand UpdateAndRestartCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 更新先のバージョンが分かっているかどうか（スキップはバージョンが分かるときだけできる）
+	/// </summary>
+	public BindableReactiveProperty<bool> HasVersionText {
+		get;
+	}
+
+	/// <summary>
+	/// このバージョンをスキップし、自動の通知とタイトルバーのボタンを出さないようにしてウィンドウを閉じるコマンド
+	/// </summary>
+	public ReactiveCommand SkipVersionCommand {
 		get;
 	}
 
@@ -277,13 +326,22 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				this.ErrorMessage.Value = string.Empty;
 				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_Applying");
 				break;
+			case AppUpdateInstallState.RestartPending:
+				this.IsInstalling.Value = false;
+				this.IsNotInstalling.Value = true;
+				this.IsDownloading.Value = false;
+				this.IsApplyingUpdate.Value = false;
+				this.HasErrorMessage.Value = false;
+				this.ErrorMessage.Value = string.Empty;
+				this.InstallStatusText.Value = this._stringProvider.GetString("UpdateNotification_Status_RestartPending");
+				break;
 			case AppUpdateInstallState.Failed:
 				this.IsInstalling.Value = false;
 				this.IsNotInstalling.Value = true;
 				this.IsDownloading.Value = false;
 				this.IsApplyingUpdate.Value = false;
 				this.HasErrorMessage.Value = true;
-				this.ErrorMessage.Value = this._stringProvider.GetString("UpdateNotification_Status_Failed");
+				this.ErrorMessage.Value = this._stringProvider.GetString(GetFailureMessageKey(this._appUpdateService.FailureReason.CurrentValue));
 				this.InstallStatusText.Value = string.Empty;
 				break;
 			case AppUpdateInstallState.Idle:
@@ -298,7 +356,23 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				break;
 		}
 
-		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value;
+		this.IsRestartPending.Value = state == AppUpdateInstallState.RestartPending;
+		this.CanStartUpdate.Value = this.CanAutoUpdate && this.IsNotInstalling.Value && !this.IsRestartPending.Value;
+		this.HasStatusSection.Value = this.IsInstalling.Value || this.HasErrorMessage.Value || this.IsRestartPending.Value;
+	}
+
+	/// <summary>
+	/// 失敗の理由に応じたエラーメッセージのリソースキーを取得します。
+	/// </summary>
+	/// <param name="reason">失敗の理由</param>
+	/// <returns>エラーメッセージのリソースキー</returns>
+	private static string GetFailureMessageKey(AppUpdateFailureReason reason) {
+		return reason switch {
+			AppUpdateFailureReason.Network => "UpdateNotification_Status_FailedNetwork",
+			AppUpdateFailureReason.InstallLocationNotWritable => "UpdateNotification_Status_FailedNotWritable",
+			AppUpdateFailureReason.DiskFull => "UpdateNotification_Status_FailedDiskFull",
+			_ => "UpdateNotification_Status_Failed",
+		};
 	}
 
 	/// <summary>
@@ -311,6 +385,8 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 		}
 
 		this._releaseUrl = updateInfo.HtmlUrl;
+		this._versionText = updateInfo.VersionText;
+		this.HasVersionText.Value = !string.IsNullOrWhiteSpace(updateInfo.VersionText);
 		this.VersionTransitionText.Value = string.IsNullOrWhiteSpace(updateInfo.VersionText)
 			? this._stringProvider.GetString("UpdateNotification_VersionTransitionUnknownLatestFormat", updateInfo.CurrentVersionText)
 			: this._stringProvider.GetString(
@@ -331,6 +407,6 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 
 		this.ReleaseNotes.Value = string.IsNullOrWhiteSpace(updateInfo.ReleaseNotes)
 			? this._stringProvider.GetString("UpdateNotification_NoReleaseNotes")
-			: updateInfo.ReleaseNotes;
+			: ReleaseNotesFormatter.ToDisplayText(updateInfo.ReleaseNotes);
 	}
 }

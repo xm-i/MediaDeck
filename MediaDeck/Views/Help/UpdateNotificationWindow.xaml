@@ -103,6 +103,12 @@
 					Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.HasErrorMessage.Value, Mode=OneWay}" />
 
+				<InfoBar IsOpen="{x:Bind ViewModel.IsRestartPending.Value, Mode=OneWay}"
+					Severity="Success"
+					IsClosable="False"
+					Message="{x:Bind ViewModel.InstallStatusText.Value, Mode=OneWay}"
+					Visibility="{x:Bind ViewModel.IsRestartPending.Value, Mode=OneWay}" />
+
 				<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"
@@ -128,14 +134,18 @@
 			BorderThickness="0,1,0,0"
 			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
 			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" >
-				<Button Grid.Column="0"
-					Command="{x:Bind ViewModel.OpenReleasePageCommand}"
-					Visibility="{x:Bind ViewModel.CanAutoUpdate, Mode=OneTime}" >
-					<StackPanel Orientation="Horizontal" Spacing="8" >
-						<FontIcon Glyph="&#xE8A7;" FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="UpdateNotification_ManualDownloadSubButton" />
-					</StackPanel>
-				</Button>
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" >
+					<Button Command="{x:Bind ViewModel.OpenReleasePageCommand}"
+						Visibility="{x:Bind ViewModel.CanAutoUpdate, Mode=OneTime}" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xE8A7;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="UpdateNotification_ManualDownloadSubButton" />
+						</StackPanel>
+					</Button>
+					<Button x:Uid="UpdateNotification_SkipVersionButton"
+						Command="{x:Bind ViewModel.SkipVersionCommand}"
+						Visibility="{x:Bind ViewModel.HasVersionText.Value, Mode=OneWay}" />
+				</StackPanel>
 
 				<StackPanel Grid.Column="1"
 					Orientation="Horizontal"

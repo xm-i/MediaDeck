@@ -1865,10 +1865,43 @@
     <value>アップデートを適用して再起動しています...</value>
   </data>
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
-    <value>アップデートの適用に失敗しました。ネットワーク接続をご確認いただくか、ダウンロードページから手動で更新してください。</value>
+    <value>アップデートの適用に失敗しました。時間をおいて再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>アップデートを適用しました。MediaDeck を再起動すると更新が完了します。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>アップデートをダウンロードできませんでした。ネットワーク接続をご確認のうえ再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>MediaDeck のフォルダーに書き込めないため、アップデートを適用できません。書き込みできるフォルダーへ移すか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>ディスクの空き容量が足りないため、アップデートを適用できません。空き容量を増やしてから再度お試しください。</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck を v{0} に更新しました。</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>前回のアップデート（v{0}）を適用できませんでした。更新通知からもう一度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>アップデートがあります</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} を利用できます。タイトルバーの更新ボタンから更新できます。</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>MediaDeck の新しいバージョンを利用できます。タイトルバーの更新ボタンから更新できます。</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>このバージョンをスキップ</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このバージョンの通知を出さないようにします。バージョン情報の画面からは更新できます。</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>アップデート</value>
@@ -1900,6 +1933,12 @@
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>アップデートの確認に失敗しました。ネットワーク接続をご確認ください。</value>
   </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>GitHub への問い合わせが多すぎるため、アップデートを確認できませんでした。しばらくしてから再度お試しください。</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>アップデートの確認に失敗しました。しばらくしてから再度お試しください。</value>
+  </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>アップデート</value>
   </data>
@@ -1907,10 +1946,10 @@
     <value>アプリケーションの更新確認に関する設定を行います</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>起動時に新しいバージョンを確認する</value>
+    <value>新しいバージョンを自動で確認する</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>アプリ起動時に最新リリースを確認し、新しいバージョンがある場合はタイトルバーでお知らせします</value>
+    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします。確認では GitHub（Store 版は Microsoft Store も）に接続し、アプリのバージョンを送信します。</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->

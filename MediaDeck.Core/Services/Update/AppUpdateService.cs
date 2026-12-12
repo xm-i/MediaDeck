@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Objects;
 using Microsoft.Extensions.Logging;
 
@@ -13,17 +14,17 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <summary>
 	/// GitHub 最新リリース取得APIのデフォルトURL
 	/// </summary>
-	public const string DefaultLatestReleaseApiUrl = "https://api.github.com/repos/xm-i/MediaDeck/releases/latest";
+	public const string DefaultLatestReleaseApiUrl = AppLinkConstants.LatestReleaseApiUrl;
 
 	/// <summary>
 	/// リリース一覧ページのフォールバックURL
 	/// </summary>
-	public const string FallbackReleasesPageUrl = "https://github.com/xm-i/MediaDeck/releases";
+	public const string FallbackReleasesPageUrl = AppLinkConstants.ReleasesPageUrl;
 
 	/// <summary>
 	/// Microsoft Store 製品ページのURI
 	/// </summary>
-	public const string MicrosoftStoreProductUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
+	public const string MicrosoftStoreProductUri = AppLinkConstants.MicrosoftStoreProductUri;
 
 	private readonly IAppEnvironmentService _appEnvironmentService;
 	private readonly IUpdatePackageInstaller _updatePackageInstaller;
@@ -37,6 +38,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	private readonly ReactiveProperty<bool> _isChecking;
 	private readonly ReactiveProperty<AppUpdateInstallState> _installState;
 	private readonly ReactiveProperty<int> _downloadProgress;
+	private readonly ReactiveProperty<AppUpdateFailureReason> _failureReason;
 	private CancellationTokenSource? _activeInstallCts;
 
 	/// <summary>
@@ -94,10 +96,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		this._isChecking = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this._installState = new ReactiveProperty<AppUpdateInstallState>(AppUpdateInstallState.Idle).AddTo(this.CompositeDisposable);
 		this._downloadProgress = new ReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
+		this._failureReason = new ReactiveProperty<AppUpdateFailureReason>(AppUpdateFailureReason.None).AddTo(this.CompositeDisposable);
 		this.AvailableUpdate = this._availableUpdate.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsChecking = this._isChecking.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.InstallState = this._installState.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DownloadProgress = this._downloadProgress.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+		this.FailureReason = this._failureReason.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -108,6 +112,13 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <inheritdoc />
 	public ReadOnlyReactiveProperty<bool> IsChecking {
 		get;
+	}
+
+	/// <inheritdoc />
+	public bool IsUpdateCheckSupported {
+		get {
+			return this._appEnvironmentService.IsUnpackaged || this._updatePackageInstaller.IsAutoUpdateInstalled;
+		}
 	}
 
 	/// <inheritdoc />
@@ -128,13 +139,35 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<AppUpdateFailureReason> FailureReason {
+		get;
+	}
+
+	/// <summary>
+	/// 更新のダウンロード・適用を実行中、または適用を終えて再起動待ちかどうかを取得します。
+	/// </summary>
+	private bool IsInstalling {
+		get {
+			return this._installState.Value is AppUpdateInstallState.Downloading or AppUpdateInstallState.Applying or AppUpdateInstallState.RestartPending;
+		}
+	}
+
+	/// <inheritdoc />
 	public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
-		if (!this._appEnvironmentService.IsUnpackaged && !this._updatePackageInstaller.IsAutoUpdateInstalled) {
+		if (!this.IsUpdateCheckSupported) {
 			return new UpdateCheckResult(UpdateCheckStatus.NotSupported);
 		}
 
 		if (this.DisposeState != DisposeState.NotDisposed) {
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+		}
+
+		// ダウンロード・適用中に確認し直すと対象の更新が入れ替わりうるため、確認せず現在の結果を返す
+		if (this.IsInstalling) {
+			var current = this._availableUpdate.Value;
+			return current != null
+				? new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, current)
+				: new UpdateCheckResult(UpdateCheckStatus.UpToDate);
 		}
 
 		var lockAcquired = false;
@@ -159,7 +192,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "アップデート確認中にエラーが発生しました。");
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: ClassifyFailure(ex));
 		} finally {
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._isChecking.Value = false;
@@ -184,8 +217,14 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
 		}
 
+		// 適用済みで再起動を待っている間は、同じ更新を再びダウンロード・適用しない
+		if (this._installState.Value == AppUpdateInstallState.RestartPending) {
+			return new UpdateInstallResult(UpdateInstallStatus.NotAvailable);
+		}
+
 		if (!await this._installLock.WaitAsync(0, cancellationToken).ConfigureAwait(false)) {
-			return new UpdateInstallResult(UpdateInstallStatus.Failed);
+			// 失敗ではないため状態は変えない。進行中の更新の状態は InstallState で表示されている
+			return new UpdateInstallResult(UpdateInstallStatus.AlreadyInProgress);
 		}
 
 		using var installCts = new CancellationTokenSource();
@@ -198,10 +237,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
+				this._failureReason.Value = AppUpdateFailureReason.None;
 				this._installState.Value = AppUpdateInstallState.Downloading;
 			}
 
-			await this._updatePackageInstaller.DownloadUpdatesAsync(
+			var downloadedUpdate = await this._updatePackageInstaller.DownloadUpdatesAsync(
 				progress => {
 					if (this.DisposeState == DisposeState.NotDisposed) {
 						this._downloadProgress.Value = Math.Clamp(progress, 0, 100);
@@ -216,7 +256,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				this._installState.Value = AppUpdateInstallState.Applying;
 			}
 
-			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(linkedCts.Token).ConfigureAwait(false);
+			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(downloadedUpdate, linkedCts.Token).ConfigureAwait(false);
+
+			// 通常はこのあとプロセスが終了するが、終了しなかった場合に「適用中」のまま操作できなくならないよう再起動待ちへ移す
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this._installState.Value = AppUpdateInstallState.RestartPending;
+			}
 			return new UpdateInstallResult(UpdateInstallStatus.AppliedAndRestarting);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			if (this.DisposeState == DisposeState.NotDisposed) {
@@ -233,6 +278,8 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "アップデートのダウンロードまたは適用に失敗しました。");
 			if (this.DisposeState == DisposeState.NotDisposed) {
+				// 理由を先に設定し、状態の変化を受けた画面が理由に応じた文言を出せるようにする
+				this._failureReason.Value = ClassifyFailure(ex);
 				this._installState.Value = AppUpdateInstallState.Failed;
 			}
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
@@ -281,88 +328,82 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		AppUpdateInfo updateInfo;
 
 		if (packageInfo.Version != null) {
+			// 新しいかどうかはインストーラー（Velopack / Store）が自身の管理するバージョンで判定済みのため、ここでは比べ直さない。
+			// アプリのアセンブリバージョンと比べると、プレリリース表記の丸めなどで正しい更新を「最新」と誤判定しうる。
 			var normalizedLatest = NormalizeVersion(packageInfo.Version);
-			if (normalizedLatest <= normalizedCurrent) {
-				if (this.DisposeState == DisposeState.NotDisposed) {
-					this._availableUpdate.Value = null;
-				}
-				return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
-			}
-
-			var fallbackTagName = !string.IsNullOrWhiteSpace(packageInfo.VersionText)
-				? $"v{packageInfo.VersionText}"
-				: $"v{FormatVersion(normalizedLatest)}";
 			var release = await this.TryFetchMatchingGitHubReleaseAsync(normalizedLatest, cancellationToken).ConfigureAwait(false);
 
 			var tagName = (release != null) && !string.IsNullOrWhiteSpace(release.TagName)
 				? release.TagName.Trim()
-				: fallbackTagName;
-			var releaseName = (release != null) && !string.IsNullOrWhiteSpace(release.Name)
-				? release.Name.Trim()
-				: $"Release {tagName}";
-			var releaseNotes = !string.IsNullOrWhiteSpace(packageInfo.ReleaseNotes)
-				? packageInfo.ReleaseNotes.Trim()
-				: release?.Body?.Trim() ?? string.Empty;
-			var htmlUrl = !string.IsNullOrWhiteSpace(packageInfo.CustomDownloadPageUrl)
-				? ResolveSafeDownloadUrl(packageInfo.CustomDownloadPageUrl)
-				: release != null
-					? ResolveSafeHtmlUrl(release.HtmlUrl)
-					: $"{FallbackReleasesPageUrl}/tag/{tagName}";
-
-			updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = FormatVersion(normalizedLatest),
-				CurrentVersionText = currentVersionText,
-				ReleaseName = releaseName,
-				ReleaseNotes = releaseNotes,
-				HtmlUrl = htmlUrl,
-				PublishedAt = release?.PublishedAt
-			};
+				: !string.IsNullOrWhiteSpace(packageInfo.VersionText)
+					? $"v{packageInfo.VersionText}"
+					: $"v{FormatVersion(normalizedLatest)}";
+			updateInfo = CreateUpdateInfo(
+				release,
+				tagName,
+				FormatVersion(normalizedLatest),
+				currentVersionText,
+				$"Release {tagName}",
+				packageInfo,
+				$"{FallbackReleasesPageUrl}/tag/{tagName}");
 		} else {
 			var (release, normalizedLatest) = await this.TryFetchNewerGitHubReleaseAsync(normalizedCurrent, cancellationToken).ConfigureAwait(false);
-			string tagName;
-			string versionText;
-			string releaseName;
-			string releaseNotes;
-			DateTimeOffset? publishedAt;
-
 			if ((release != null) && (normalizedLatest != null)) {
-				tagName = release.TagName!.Trim();
-				versionText = FormatVersion(normalizedLatest);
-				releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
-				releaseNotes = !string.IsNullOrWhiteSpace(packageInfo.ReleaseNotes)
-					? packageInfo.ReleaseNotes.Trim()
-					: release.Body?.Trim() ?? string.Empty;
-				publishedAt = release.PublishedAt;
+				var tagName = release.TagName!.Trim();
+				updateInfo = CreateUpdateInfo(release, tagName, FormatVersion(normalizedLatest), currentVersionText, tagName, packageInfo, FallbackReleasesPageUrl);
 			} else {
-				tagName = string.Empty;
-				versionText = string.Empty;
-				releaseName = string.Empty;
-				releaseNotes = packageInfo.ReleaseNotes?.Trim() ?? string.Empty;
-				publishedAt = null;
+				updateInfo = CreateUpdateInfo(null, string.Empty, string.Empty, currentVersionText, string.Empty, packageInfo, FallbackReleasesPageUrl);
 			}
-
-			var htmlUrl = !string.IsNullOrWhiteSpace(packageInfo.CustomDownloadPageUrl)
-				? ResolveSafeDownloadUrl(packageInfo.CustomDownloadPageUrl)
-				: release != null
-					? ResolveSafeHtmlUrl(release.HtmlUrl)
-					: FallbackReleasesPageUrl;
-
-			updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = versionText,
-				CurrentVersionText = currentVersionText,
-				ReleaseName = releaseName,
-				ReleaseNotes = releaseNotes,
-				HtmlUrl = htmlUrl,
-				PublishedAt = publishedAt
-			};
 		}
 
 		if (this.DisposeState == DisposeState.NotDisposed) {
 			this._availableUpdate.Value = updateInfo;
 		}
 		return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
+	}
+
+	/// <summary>
+	/// 更新情報を組み立てます。インストーラーが渡した情報（リリースノート・ダウンロードページ）を優先し、足りない部分を GitHub のリリースで補う。
+	/// </summary>
+	/// <param name="release">補完に使う GitHub のリリース（取得できなかった場合は <c>null</c>）</param>
+	/// <param name="tagName">タグ名</param>
+	/// <param name="versionText">更新先バージョンの表示用文字列</param>
+	/// <param name="currentVersionText">現在バージョンの表示用文字列</param>
+	/// <param name="fallbackReleaseName">リリース名が取得できない場合に使う名前</param>
+	/// <param name="packageInfo">インストーラーから取得した更新パッケージ情報（GitHub API のみで確認した場合は <c>null</c>）</param>
+	/// <param name="fallbackHtmlUrl">リリースもダウンロードページも無い場合に開くページの URL</param>
+	/// <returns>更新情報</returns>
+	private static AppUpdateInfo CreateUpdateInfo(
+		GitHubReleaseResponse? release,
+		string tagName,
+		string versionText,
+		string currentVersionText,
+		string fallbackReleaseName,
+		UpdatePackageInfo? packageInfo,
+		string fallbackHtmlUrl) {
+		var releaseName = (release != null) && !string.IsNullOrWhiteSpace(release.Name)
+			? release.Name.Trim()
+			: fallbackReleaseName;
+		var packageNotes = packageInfo?.ReleaseNotes;
+		var releaseNotes = !string.IsNullOrWhiteSpace(packageNotes)
+			? packageNotes.Trim()
+			: release?.Body?.Trim() ?? string.Empty;
+		var customDownloadPageUrl = packageInfo?.CustomDownloadPageUrl;
+		var htmlUrl = !string.IsNullOrWhiteSpace(customDownloadPageUrl)
+			? ResolveSafeDownloadUrl(customDownloadPageUrl)
+			: release != null
+				? ResolveSafeHtmlUrl(release.HtmlUrl)
+				: fallbackHtmlUrl;
+
+		return new AppUpdateInfo {
+			TagName = tagName,
+			VersionText = versionText,
+			CurrentVersionText = currentVersionText,
+			ReleaseName = releaseName,
+			ReleaseNotes = releaseNotes,
+			HtmlUrl = htmlUrl,
+			PublishedAt = release?.PublishedAt
+		};
 	}
 
 	/// <summary>
@@ -373,12 +414,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	private async Task<UpdateCheckResult> CheckForUpdatesWithGitHubApiAsync(CancellationToken cancellationToken) {
 		var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
 		if (release == null) {
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: AppUpdateFailureReason.Unknown);
 		}
 
 		if (!TryParseVersion(release.TagName, out var latestVersion) || (latestVersion == null)) {
 			this._logger.LogWarning("リリースのタグ名をバージョンとして解析できませんでした。TagName: {TagName}", release.TagName);
-			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+			return new UpdateCheckResult(UpdateCheckStatus.Failed, FailureReason: AppUpdateFailureReason.Unknown);
 		}
 
 		var normalizedCurrent = NormalizeVersion(this._appEnvironmentService.CurrentVersion);
@@ -386,16 +427,14 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 		if (normalizedLatest > normalizedCurrent) {
 			var tagName = release.TagName!.Trim();
-			var releaseName = string.IsNullOrWhiteSpace(release.Name) ? tagName : release.Name.Trim();
-			var updateInfo = new AppUpdateInfo {
-				TagName = tagName,
-				VersionText = FormatVersion(normalizedLatest),
-				CurrentVersionText = FormatVersion(normalizedCurrent),
-				ReleaseName = releaseName,
-				ReleaseNotes = release.Body?.Trim() ?? string.Empty,
-				HtmlUrl = ResolveSafeHtmlUrl(release.HtmlUrl),
-				PublishedAt = release.PublishedAt
-			};
+			var updateInfo = CreateUpdateInfo(
+				release,
+				tagName,
+				FormatVersion(normalizedLatest),
+				FormatVersion(normalizedCurrent),
+				tagName,
+				null,
+				FallbackReleasesPageUrl);
 
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._availableUpdate.Value = updateInfo;
@@ -414,14 +453,24 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>有効な最新リリース情報（取得失敗または対象外の場合は <c>null</c>）</returns>
-	private async Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(CancellationToken cancellationToken) {
-		using var request = new HttpRequestMessage(HttpMethod.Get, this._endpointUrl);
+	private Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(CancellationToken cancellationToken) {
+		return this.FetchGitHubReleaseAsync(this._endpointUrl, cancellationToken);
+	}
+
+	/// <summary>
+	/// GitHub Releases API の指定URLからリリース情報を取得します。
+	/// </summary>
+	/// <param name="url">リリース情報を取得するAPIのURL</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>有効なリリース情報（取得失敗または対象外の場合は <c>null</c>）</returns>
+	private async Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(string url, CancellationToken cancellationToken) {
+		using var request = new HttpRequestMessage(HttpMethod.Get, url);
 		request.Headers.Accept.ParseAdd("application/vnd.github+json");
 
 		using var response = await this._httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
 		if (!response.IsSuccessStatusCode) {
-			this._logger.LogWarning("アップデート確認に失敗しました。StatusCode: {StatusCode}", response.StatusCode);
-			return null;
+			// 呼び出し元で失敗の理由（利用回数の上限など）を判定できるよう、ステータスコード付きの例外にする
+			throw new HttpRequestException($"GitHub Releases API returned {(int)response.StatusCode}.", null, response.StatusCode);
 		}
 
 		var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -442,16 +491,19 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <returns>一致するリリース情報（取得できない場合は <c>null</c>）</returns>
 	private async Task<GitHubReleaseResponse?> TryFetchMatchingGitHubReleaseAsync(Version expectedVersion, CancellationToken cancellationToken) {
 		try {
-			var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
-			if (release == null) {
+			var latest = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
+			if (IsReleaseOfVersion(latest, expectedVersion)) {
+				return latest;
+			}
+
+			// 最新リリースと一致しない（Store の審査待ちで最新より古い版が配信される場合など）ときは、その版のタグのリリースを取得する
+			var tagUrl = BuildTagReleaseApiUrl(this._endpointUrl, $"v{FormatVersion(expectedVersion)}");
+			if (tagUrl == null) {
 				return null;
 			}
 
-			if (!TryParseVersion(release.TagName, out var ghVersion) || (ghVersion == null)) {
-				return null;
-			}
-
-			return NormalizeVersion(ghVersion) == expectedVersion ? release : null;
+			var tagged = await this.FetchGitHubReleaseAsync(tagUrl, cancellationToken).ConfigureAwait(false);
+			return IsReleaseOfVersion(tagged, expectedVersion) ? tagged : null;
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			throw;
 		} catch (Exception ex) {
@@ -546,6 +598,63 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 更新のダウンロードまたは適用で発生した例外から、利用者に伝える失敗の理由を判定します。
+	/// </summary>
+	/// <param name="exception">発生した例外</param>
+	/// <returns>失敗の理由</returns>
+	internal static AppUpdateFailureReason ClassifyFailure(Exception exception) {
+		const int errorDiskFull = unchecked((int)0x80070070);
+		const int errorHandleDiskFull = unchecked((int)0x80070027);
+
+		for (var current = exception; current != null; current = current.InnerException) {
+			switch (current) {
+				case UnauthorizedAccessException:
+					return AppUpdateFailureReason.InstallLocationNotWritable;
+				case IOException io when (io.HResult == errorDiskFull) || (io.HResult == errorHandleDiskFull):
+					return AppUpdateFailureReason.DiskFull;
+				case HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests }:
+					return AppUpdateFailureReason.RateLimited;
+				case HttpRequestException { StatusCode: not null }:
+					return AppUpdateFailureReason.Unknown;
+				case HttpRequestException:
+				case System.Net.Sockets.SocketException:
+				case TimeoutException:
+					return AppUpdateFailureReason.Network;
+			}
+		}
+
+		return AppUpdateFailureReason.Unknown;
+	}
+
+	/// <summary>
+	/// リリースのタグが指定バージョンを表しているかどうかを判定します。
+	/// </summary>
+	/// <param name="release">判定するリリース情報</param>
+	/// <param name="expectedVersion">期待する正規化済みバージョン</param>
+	/// <returns>タグが指定バージョンを表している場合は <c>true</c></returns>
+	private static bool IsReleaseOfVersion(GitHubReleaseResponse? release, Version expectedVersion) {
+		return (release != null)
+			&& TryParseVersion(release.TagName, out var version)
+			&& (version != null)
+			&& (NormalizeVersion(version) == expectedVersion);
+	}
+
+	/// <summary>
+	/// 最新リリース取得APIのURL（<c>.../releases/latest</c>）から、指定タグのリリース取得APIのURL（<c>.../releases/tags/{tag}</c>）を組み立てます。
+	/// </summary>
+	/// <param name="latestReleaseApiUrl">最新リリース取得APIのURL</param>
+	/// <param name="tagName">タグ名</param>
+	/// <returns>指定タグのリリース取得APIのURL。最新リリース取得APIの形式でない場合は <c>null</c></returns>
+	internal static string? BuildTagReleaseApiUrl(string latestReleaseApiUrl, string tagName) {
+		const string latestSuffix = "/releases/latest";
+		if (!latestReleaseApiUrl.EndsWith(latestSuffix, StringComparison.Ordinal)) {
+			return null;
+		}
+
+		return $"{latestReleaseApiUrl[..^"latest".Length]}tags/{Uri.EscapeDataString(tagName)}";
+	}
+
+	/// <summary>
 	/// <see cref="Version"/> の未指定フィールド（-1）を 0 に正規化します。
 	/// </summary>
 	/// <param name="version">正規化前のバージョン</param>
@@ -569,15 +678,29 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
-	/// リリースURLが安全なHTTPSスキームであるか検証し、無効な場合はフォールバックURLを返します。
+	/// リリースURLがこのリポジトリのリリースページ（HTTPS）であるか検証し、それ以外の場合はフォールバックURLを返します。
 	/// </summary>
 	/// <param name="htmlUrl">検証対象のURL文字列</param>
 	/// <returns>安全なリリースページURL</returns>
 	internal static string ResolveSafeHtmlUrl(string? htmlUrl) {
-		if (Uri.TryCreate(htmlUrl, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps)) {
+		if (Uri.TryCreate(htmlUrl, UriKind.Absolute, out var uri)
+			&& (uri.Scheme == Uri.UriSchemeHttps)
+			&& IsUnderReleasesPage(uri)) {
 			return uri.ToString();
 		}
 		return FallbackReleasesPageUrl;
+	}
+
+	/// <summary>
+	/// URL がこのリポジトリのリリースページ配下かどうかを判定します。
+	/// </summary>
+	/// <param name="uri">判定する URL</param>
+	/// <returns>リリースページ配下の場合は <c>true</c></returns>
+	private static bool IsUnderReleasesPage(Uri uri) {
+		var releasesPage = new Uri(FallbackReleasesPageUrl);
+		return string.Equals(uri.Host, releasesPage.Host, StringComparison.OrdinalIgnoreCase)
+			&& (string.Equals(uri.AbsolutePath, releasesPage.AbsolutePath, StringComparison.OrdinalIgnoreCase)
+				|| uri.AbsolutePath.StartsWith(releasesPage.AbsolutePath + "/", StringComparison.OrdinalIgnoreCase));
 	}
 
 	/// <summary>
@@ -615,7 +738,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		client.Timeout = TimeSpan.FromSeconds(15);
 
 		var versionText = FormatVersion(currentVersion);
-		client.DefaultRequestHeaders.UserAgent.ParseAdd($"MediaDeck/{versionText} (+https://github.com/xm-i/MediaDeck)");
+		client.DefaultRequestHeaders.UserAgent.ParseAdd(AppLinkConstants.CreateUserAgent(versionText));
 		return client;
 	}
 
@@ -643,12 +766,17 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		}
 
 		/// <inheritdoc />
-		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+		public UpdateLaunchStatus GetLaunchStatus() {
+			return new UpdateLaunchStatus(null, null);
+		}
+
+		/// <inheritdoc />
+		public Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 			throw new NotSupportedException();
 		}
 
 		/// <inheritdoc />
-		public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+		public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 			throw new NotSupportedException();
 		}
 	}

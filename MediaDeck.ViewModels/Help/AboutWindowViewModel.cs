@@ -34,7 +34,7 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.Description = stringProvider.GetString("About_Description");
 		this.Copyright = stringProvider.GetString("About_Copyright");
 		this.AppDataDirectoryPath = appPathProvider.BaseDirectory;
-		this.IsUpdateCheckSupported = true;
+		this.IsUpdateCheckSupported = appUpdateService.IsUpdateCheckSupported;
 
 		this.OpenAppDataDirectoryCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.OpenAppDataDirectoryCommand
@@ -191,8 +191,21 @@ public class AboutWindowViewModel : ViewModelBase {
 			UpdateCheckStatus.NotSupported =>
 				this._stringProvider.GetString("About_UpdateStatus_NotSupported"),
 			UpdateCheckStatus.Failed =>
-				this._stringProvider.GetString("About_UpdateStatus_Failed"),
+				this._stringProvider.GetString(GetCheckFailureMessageKey(result.FailureReason)),
 			_ => string.Empty
+		};
+	}
+
+	/// <summary>
+	/// 確認に失敗した理由に応じたメッセージのリソースキーを取得します。
+	/// </summary>
+	/// <param name="reason">失敗した理由</param>
+	/// <returns>メッセージのリソースキー</returns>
+	private static string GetCheckFailureMessageKey(AppUpdateFailureReason reason) {
+		return reason switch {
+			AppUpdateFailureReason.RateLimited => "About_UpdateStatus_FailedRateLimited",
+			AppUpdateFailureReason.Network => "About_UpdateStatus_Failed",
+			_ => "About_UpdateStatus_FailedUnknown",
 		};
 	}
 

@@ -66,7 +66,7 @@
 - **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
   - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`lgpl-shared` の `win64` / `winarm64`）を指定すること。
-  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
   - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
@@ -117,4 +117,8 @@
    - 手順2のコミットログをセクション4のルールに従って整理し、新バージョンのエントリを先頭に追加する
 
 5. **ビルドして確認する**
+
+6. **タグを push したあと、ドラフトのリリースを確認して公開する**
+   - `.github/workflows/release.yml` は GitHub のリリースをドラフト（下書き）で作る。公開するまで既存の利用者には自動更新が届かない。
+   - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産とリリースノートを確認してから、手動で Publish する。
 もし「定型的なビルド手順」「特定のテストの実行手順」「新規機能追加時の雛形作成手順」などをAIに自動で行わせたい場合は、プロジェクトルートに `.agents/workflows/` というディレクトリを作成し、その中に手順を書いたマークダウンファイル（例：`build_step.md`）を配置することができます。

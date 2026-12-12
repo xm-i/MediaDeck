@@ -235,6 +235,7 @@ public class AppUpdateServiceTests {
 
 		// Assert
 		errorResult.Status.ShouldBe(UpdateCheckStatus.Failed);
+		errorResult.FailureReason.ShouldBe(AppUpdateFailureReason.Unknown);
 		errorService.IsChecking.CurrentValue.ShouldBeFalse();
 
 		// Arrange: HttpRequestException
@@ -248,6 +249,7 @@ public class AppUpdateServiceTests {
 
 		// Assert
 		throwingResult.Status.ShouldBe(UpdateCheckStatus.Failed);
+		throwingResult.FailureReason.ShouldBe(AppUpdateFailureReason.Network);
 		throwingService.IsChecking.CurrentValue.ShouldBeFalse();
 
 		// Arrange: Invalid JSON
@@ -437,12 +439,18 @@ public class AppUpdateServiceTests {
 		// Assert
 		result.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
 		installer.ApplyCallCount.ShouldBe(1);
-		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		installer.AppliedUpdate.ShouldBeSameAs(installer.LastDownloadedUpdate);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.RestartPending);
 		service.DownloadProgress.CurrentValue.ShouldBe(100);
 		states.ShouldContain(AppUpdateInstallState.Downloading);
 		states.ShouldContain(AppUpdateInstallState.Applying);
 		progresses.ShouldContain(50);
 		progresses.ShouldContain(100);
+
+		// 再起動待ちの間は同じ更新を再びダウンロード・適用しない
+		var secondResult = await service.DownloadAndApplyUpdateAsync();
+		secondResult.Status.ShouldBe(UpdateInstallStatus.NotAvailable);
+		installer.ApplyCallCount.ShouldBe(1);
 	}
 
 	/// <summary>
@@ -477,6 +485,73 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// ダウンロード中に更新確認を呼んでも、インストーラーへ確認し直さず現在の結果を返すことを確認します。
+	/// 確認し直すと、ダウンロード中の更新と適用する更新が入れ替わるおそれがあるためです。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WhileDownloading_DoesNotRecheckInstaller() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo { Version = new Version(1, 2, 0, 0), VersionText = "1.2.0" },
+			downloadAction: async (_, ct) => {
+				downloadStarted.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+		await service.CheckForUpdatesAsync();
+		var installTask = service.DownloadAndApplyUpdateAsync();
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		installer.CheckCallCount.ShouldBe(1);
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldBe(service.AvailableUpdate.CurrentValue);
+
+		service.CancelInstall();
+		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
+	}
+
+	/// <summary>
+	/// 更新の進行中にもう一度呼ぶと、失敗にはせず <see cref="UpdateInstallStatus.AlreadyInProgress"/> を返し、進行中の状態を保つことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhileInstalling_ReturnsAlreadyInProgressWithoutFailing() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo { Version = new Version(1, 2, 0, 0), VersionText = "1.2.0" },
+			downloadAction: async (_, ct) => {
+				downloadStarted.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+		await service.CheckForUpdatesAsync();
+		var installTask = service.DownloadAndApplyUpdateAsync();
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// Act
+		var result = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateInstallStatus.AlreadyInProgress);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Downloading);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.None);
+
+		service.CancelInstall();
+		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
+	}
+
+	/// <summary>
 	/// ダウンロード例外発生時に <see cref="UpdateInstallStatus.Failed"/> となり、その後再実行できることを確認します。
 	/// </summary>
 	[Fact]
@@ -502,6 +577,7 @@ public class AppUpdateServiceTests {
 		// Assert 1
 		failedResult.Status.ShouldBe(UpdateInstallStatus.Failed);
 		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Failed);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.Network);
 		installer.ApplyCallCount.ShouldBe(0);
 
 		// Act 2: Retry succeeds
@@ -510,7 +586,8 @@ public class AppUpdateServiceTests {
 
 		// Assert 2
 		retryResult.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
-		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.None);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.RestartPending);
 		installer.ApplyCallCount.ShouldBe(1);
 	}
 
@@ -579,6 +656,90 @@ public class AppUpdateServiceTests {
 		result.UpdateInfo.ReleaseNotes.ShouldBe("Store release notes from GitHub");
 		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
 		result.UpdateInfo.PublishedAt.ShouldBe(publishedAt);
+	}
+
+	/// <summary>
+	/// Store版でインストールされる版が GitHub の最新リリースより古い場合（審査待ちなど）、
+	/// 最新リリースではなくその版のタグのリリース情報を表示に使うことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_OnStoreWhenStoreVersionIsOlderThanLatestGitHubRelease_UsesReleaseOfStoreVersion() {
+		// Arrange
+		var requestedUrls = new List<string>();
+		using var handler = new StubHttpMessageHandler((request, _) => {
+			var url = request.RequestUri!.ToString();
+			requestedUrls.Add(url);
+			var tag = url.EndsWith("/tags/v1.2.0", StringComparison.Ordinal) ? "v1.2.0" : "v1.3.0";
+			var json = $$"""{"tag_name":"{{tag}}","name":"Release {{tag}}","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/{{tag}}","body":"notes {{tag}}","draft":false,"prerelease":false}""";
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+				Content = new StringContent(json, Encoding.UTF8, "application/json")
+			});
+		});
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = new Version(1, 2, 0, 0),
+				VersionText = "1.2.0",
+				ReleaseNotes = string.Empty,
+				CustomDownloadPageUrl = AppUpdateService.MicrosoftStoreProductUri
+			});
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.VersionText.ShouldBe("1.2.0");
+		result.UpdateInfo.TagName.ShouldBe("v1.2.0");
+		result.UpdateInfo.ReleaseNotes.ShouldBe("notes v1.2.0");
+		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
+		string[] expectedUrls = [TestApiUrl, "https://example.test/repos/xm-i/MediaDeck/releases/tags/v1.2.0"];
+		requestedUrls.ShouldBe(expectedUrls);
+	}
+
+	/// <summary>
+	/// リリースページの URL は、このリポジトリのリリースページ配下の HTTPS だけを受け付けることを確認します。
+	/// </summary>
+	/// <param name="htmlUrl">検証する URL</param>
+	/// <param name="expected">期待する URL</param>
+	[Theory]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases/tag/v1.2.0", "https://github.com/xm-i/MediaDeck/releases/tag/v1.2.0")]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases", "https://github.com/xm-i/MediaDeck/releases")]
+	[InlineData("https://evil.example.com/xm-i/MediaDeck/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("https://github.com/someone/else/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases-evil", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("http://github.com/xm-i/MediaDeck/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	public void ResolveSafeHtmlUrl_AcceptsOnlyReleasesPageOfThisRepository(string htmlUrl, string expected) {
+		AppUpdateService.ResolveSafeHtmlUrl(htmlUrl).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 失敗の原因となった例外から、利用者に伝える失敗の理由を判定できることを確認します。
+	/// </summary>
+	[Fact]
+	public void ClassifyFailure_ReturnsReasonForException() {
+		AppUpdateService.ClassifyFailure(new HttpRequestException("network")).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new InvalidOperationException("wrapped", new HttpRequestException("network"))).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.Forbidden)).ShouldBe(AppUpdateFailureReason.RateLimited);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.TooManyRequests)).ShouldBe(AppUpdateFailureReason.RateLimited);
+		AppUpdateService.ClassifyFailure(new HttpRequestException("server", null, HttpStatusCode.InternalServerError)).ShouldBe(AppUpdateFailureReason.Unknown);
+		AppUpdateService.ClassifyFailure(new UnauthorizedAccessException("denied")).ShouldBe(AppUpdateFailureReason.InstallLocationNotWritable);
+		AppUpdateService.ClassifyFailure(new IOException("disk full", unchecked((int)0x80070070))).ShouldBe(AppUpdateFailureReason.DiskFull);
+		AppUpdateService.ClassifyFailure(new IOException("other")).ShouldBe(AppUpdateFailureReason.Unknown);
+		AppUpdateService.ClassifyFailure(new InvalidOperationException("other")).ShouldBe(AppUpdateFailureReason.Unknown);
+	}
+
+	/// <summary>
+	/// 最新リリース取得APIのURLから指定タグのリリース取得APIのURLを組み立てられること、形式が違う場合は <c>null</c> を返すことを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData("https://api.github.com/repos/xm-i/MediaDeck/releases/latest", "v1.2.0", "https://api.github.com/repos/xm-i/MediaDeck/releases/tags/v1.2.0")]
+	[InlineData("https://example.test/other", "v1.2.0", null)]
+	public void BuildTagReleaseApiUrl_BuildsTagUrlFromLatestUrl(string latestUrl, string tagName, string? expected) {
+		AppUpdateService.BuildTagReleaseApiUrl(latestUrl, tagName).ShouldBe(expected);
 	}
 
 	/// <summary>
@@ -766,20 +927,59 @@ public class AppUpdateServiceTests {
 			get;
 		}
 
+		/// <summary>
+		/// <see cref="CheckForUpdatesAsync"/> が呼び出された回数
+		/// </summary>
+		public int CheckCallCount {
+			get;
+			private set;
+		}
+
+		/// <summary>
+		/// 最後に <see cref="ApplyUpdatesAndRestartAsync"/> へ渡された更新パッケージ
+		/// </summary>
+		public DownloadedUpdate? AppliedUpdate {
+			get;
+			private set;
+		}
+
+		/// <summary>
+		/// 最後に <see cref="DownloadUpdatesAsync"/> が返した更新パッケージ
+		/// </summary>
+		public DownloadedUpdate? LastDownloadedUpdate {
+			get;
+			private set;
+		}
+
+		/// <inheritdoc />
+		public UpdateLaunchStatus GetLaunchStatus() {
+			return new UpdateLaunchStatus(null, null);
+		}
+
 		/// <inheritdoc />
 		public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
+			this.CheckCallCount++;
 			return Task.FromResult(this._checkResult);
 		}
 
 		/// <inheritdoc />
-		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
-			return this._downloadAction(progress, cancellationToken);
+		public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+			await this._downloadAction(progress, cancellationToken);
+			this.LastDownloadedUpdate = new StubDownloadedUpdate();
+			return this.LastDownloadedUpdate;
 		}
 
 		/// <inheritdoc />
-		public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+		public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 			this.ApplyCallCount++;
+			this.AppliedUpdate = downloadedUpdate;
 			return this._applyAction(cancellationToken);
 		}
+	}
+
+	/// <summary>
+	/// 単体テスト用の <see cref="DownloadedUpdate"/> スタブ
+	/// </summary>
+	private sealed class StubDownloadedUpdate : DownloadedUpdate {
 	}
 }

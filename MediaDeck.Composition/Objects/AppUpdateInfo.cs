@@ -59,6 +59,16 @@ public record AppUpdateInfo {
 		get;
 		init;
 	}
+
+	/// <summary>
+	/// この更新が、利用者がスキップしたバージョンのものかどうかを判定します。
+	/// </summary>
+	/// <param name="skippedVersion">スキップしたバージョン（未設定は空文字）</param>
+	/// <returns>スキップしたバージョンの場合は <c>true</c></returns>
+	public bool IsSkippedVersion(string? skippedVersion) {
+		return !string.IsNullOrWhiteSpace(this.VersionText)
+			&& string.Equals(this.VersionText, skippedVersion, StringComparison.Ordinal);
+	}
 }
 
 /// <summary>
@@ -91,7 +101,8 @@ public enum UpdateCheckStatus {
 /// </summary>
 /// <param name="Status">確認結果ステータス</param>
 /// <param name="UpdateInfo">利用可能な更新情報（更新がある場合のみ）</param>
-public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null);
+/// <param name="FailureReason">失敗した理由（<see cref="UpdateCheckStatus.Failed"/> の場合のみ）</param>
+public record UpdateCheckResult(UpdateCheckStatus Status, AppUpdateInfo? UpdateInfo = null, AppUpdateFailureReason FailureReason = AppUpdateFailureReason.None);
 
 /// <summary>
 /// パッケージャー（Velopack / Microsoft Store 等）から取得した利用可能な更新パッケージ情報
@@ -150,10 +161,57 @@ public enum AppUpdateInstallState {
 	Applying,
 
 	/// <summary>
+	/// 更新の適用を終え、プロセスの再起動を待っている（自動で終了しなかった場合は利用者に再起動を促す）
+	/// </summary>
+	RestartPending,
+
+	/// <summary>
 	/// ダウンロードまたは適用に失敗
 	/// </summary>
 	Failed,
 }
+
+/// <summary>
+/// 更新のダウンロードまたは適用に失敗した理由
+/// </summary>
+public enum AppUpdateFailureReason {
+	/// <summary>
+	/// 失敗していない
+	/// </summary>
+	None,
+
+	/// <summary>
+	/// ネットワークに接続できない、または通信に失敗した
+	/// </summary>
+	Network,
+
+	/// <summary>
+	/// GitHub API の利用回数の上限に達した
+	/// </summary>
+	RateLimited,
+
+	/// <summary>
+	/// アプリの配置先に書き込めない
+	/// </summary>
+	InstallLocationNotWritable,
+
+	/// <summary>
+	/// ディスクの空き容量が足りない
+	/// </summary>
+	DiskFull,
+
+	/// <summary>
+	/// その他の理由
+	/// </summary>
+	Unknown,
+}
+
+/// <summary>
+/// 今回の起動時点での、前回の更新の結果
+/// </summary>
+/// <param name="AppliedVersionText">更新を適用して再起動した場合は適用したバージョン（例: 1.2.0）、それ以外は <c>null</c></param>
+/// <param name="UnappliedVersionText">ダウンロードしたのに適用されていない更新がある場合はそのバージョン、それ以外は <c>null</c></param>
+public record UpdateLaunchStatus(string? AppliedVersionText, string? UnappliedVersionText);
 
 /// <summary>
 /// 更新ダウンロードおよび適用の実行結果ステータス
@@ -173,6 +231,11 @@ public enum UpdateInstallStatus {
 	/// 適用可能な更新が存在しない
 	/// </summary>
 	NotAvailable,
+
+	/// <summary>
+	/// 別の更新のダウンロードまたは適用が進行中のため、開始しなかった
+	/// </summary>
+	AlreadyInProgress,
 
 	/// <summary>
 	/// 現在の実行形態では自動更新非対応
