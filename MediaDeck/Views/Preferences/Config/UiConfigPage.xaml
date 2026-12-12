@@ -29,6 +29,53 @@
                           IsOn="{x:Bind ViewModel.ShowTabCloseButton.Value, Mode=TwoWay}" />
           </Grid>
         </Border>
+
+        <StackPanel Spacing="4" Margin="0,24,0,16">
+          <TextBlock x:Uid="UiConfigPage_ToolbarSectionHeader" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+          <TextBlock x:Uid="UiConfigPage_ToolbarSectionDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Uid="UiConfigPage_ShowSortInToolbarLabel" Style="{StaticResource BodyTextBlockStyle}" />
+              <TextBlock x:Uid="UiConfigPage_ShowSortInToolbarDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          VerticalAlignment="Center"
+                          MinWidth="0"
+                          OnContent=""
+                          OffContent=""
+                          IsOn="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Uid="UiConfigPage_ShowGroupInToolbarLabel" Style="{StaticResource BodyTextBlockStyle}" />
+              <TextBlock x:Uid="UiConfigPage_ShowGroupInToolbarDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          VerticalAlignment="Center"
+                          MinWidth="0"
+                          OnContent=""
+                          OffContent=""
+                          IsOn="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Uid="UiConfigPage_ShowFilterInToolbarLabel" Style="{StaticResource BodyTextBlockStyle}" />
+              <TextBlock x:Uid="UiConfigPage_ShowFilterInToolbarDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1"
+                          VerticalAlignment="Center"
+                          MinWidth="0"
+                          OnContent=""
+                          OffContent=""
+                          IsOn="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=TwoWay}" />
+          </Grid>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </Grid>

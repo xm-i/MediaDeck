@@ -2459,4 +2459,52 @@
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
+  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
+    <value>Toolbar</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
+    <value>Items turned on appear in the toolbar above the results; items turned off appear in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
+    <value>Show sort in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, it appears in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
+    <value>Show grouping in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, it appears in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
+    <value>Show filters in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, they appear in the left pane. In the toolbar, open the list from the button and active filters are shown as chips.</value>
+  </data>
+  <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Choose filters</value>
+  </data>
+  <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Sort_CompactLabel.Text" xml:space="preserve">
+    <value>Sort:</value>
+  </data>
+  <data name="Group_CompactLabel.Text" xml:space="preserve">
+    <value>Group:</value>
+  </data>
+  <data name="Sort_OpenSettingsMenu" xml:space="preserve">
+    <value>Sort settings...</value>
+  </data>
+  <data name="Group_OpenSettingsMenu" xml:space="preserve">
+    <value>Group settings...</value>
+  </data>
+  <data name="Filter_OpenSettingsMenu.Text" xml:space="preserve">
+    <value>Filter settings...</value>
+  </data>
+  <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
 </root>

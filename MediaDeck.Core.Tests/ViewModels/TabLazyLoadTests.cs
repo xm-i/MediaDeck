@@ -7,6 +7,7 @@ using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
@@ -759,6 +760,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
+		UiConfigModel uiConfig,
 		TabLoadTracker tracker)
 		: TabContentViewModel(
 			tabState,
@@ -768,7 +770,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 			groupSelectorViewModel,
 			detailSelectorViewModel,
 			repositorySelectorViewModel,
-			statusBarViewModel) {
+			statusBarViewModel,
+			uiConfig) {
 		/// <inheritdoc />
 		public override void Reload() {
 			tracker.ReloadCallCount++;

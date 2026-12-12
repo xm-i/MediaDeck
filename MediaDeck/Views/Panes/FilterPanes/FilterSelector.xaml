@@ -17,6 +17,7 @@
 
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
+			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}"
 			x:Uid="Filter_Header"
 			Glyph="&#xE71C;">
 			<StackPanel Orientation="Horizontal"
@@ -48,12 +49,56 @@
 			</StackPanel>
 		</controls:PaneHeaderControl>
 
-		<!-- Content -->
-		<Border Grid.Row="1"
+		<!-- ツールバー向けのコンパクト表示: ボタンから一覧を開く（適用中のフィルターのチップはツールバーの下の行に表示） -->
+		<StackPanel Grid.Row="0"
+			Orientation="Horizontal"
+			Spacing="4"
+			VerticalAlignment="Center"
+			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >
+			<DropDownButton x:Uid="Filter_CompactButton"
+				MinHeight="32"
+				Padding="12,4" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE71C;"
+						FontSize="{StaticResource IconSizeSmall}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					<TextBlock x:Uid="Filter_CompactButtonLabel"
+						VerticalAlignment="Center"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					<Border Padding="8,1"
+						CornerRadius="10"
+						Background="{ThemeResource AccentFillColorDefaultBrush}"
+						VerticalAlignment="Center"
+						Visibility="{x:Bind ViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<TextBlock Text="{x:Bind ViewModel.SelectedCount.Value, Mode=OneWay}"
+							FontSize="{StaticResource CaptionFontSize}"
+							FontWeight="SemiBold"
+							Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+					</Border>
+				</StackPanel>
+				<DropDownButton.Flyout>
+					<Flyout x:Name="CompactFilterFlyout"
+						Placement="BottomEdgeAlignedLeft"
+						Opened="CompactFilterFlyout_Opened" />
+				</DropDownButton.Flyout>
+			</DropDownButton>
+
+
+		</StackPanel>
+
+		<!-- Content（コンパクト表示ではフライアウトの中に移す） -->
+		<Border x:Name="StandardListHost"
+			Grid.Row="1"
+			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}"
 			Background="{ThemeResource LayerFillColorDefaultBrush}" >
-			<Grid>
+			<Grid x:Name="FilterListContent" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="*" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
 				<!-- 空状態 -->
-				<StackPanel HorizontalAlignment="Center"
+				<StackPanel Grid.Row="0"
+					HorizontalAlignment="Center"
 					VerticalAlignment="Center"
 					Spacing="8"
 					Padding="12"
@@ -83,6 +128,7 @@
 
 				<!-- 条件一覧 -->
 				<ListView x:Name="FilteringConditionListBox"
+					Grid.Row="0"
 					Padding="8"
 					SelectionMode="Multiple"
 					Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
@@ -139,6 +185,33 @@
 						</DataTemplate>
 					</ListView.ItemTemplate>
 				</ListView>
+
+				<!-- フライアウト内の下部操作（コンパクト表示のときだけ） -->
+				<Grid Grid.Row="1"
+					Padding="8"
+					ColumnSpacing="8"
+					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+					BorderThickness="0,1,0,0"
+					Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Button Grid.Column="0"
+						Style="{StaticResource SubtleButtonStyle}"
+						Click="OpenFilterSettingsWindowButton_Click" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xE713;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="Filter_OpenSettingsMenu" />
+						</StackPanel>
+					</Button>
+					<Button Grid.Column="1"
+						Style="{StaticResource SubtleButtonStyle}"
+						Command="{x:Bind ViewModel.ClearSelectionCommand, Mode=OneWay}"
+						Visibility="{x:Bind ViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<TextBlock x:Uid="Filter_ClearAllCompact" />
+					</Button>
+				</Grid>
 			</Grid>
 		</Border>
 	</Grid>
