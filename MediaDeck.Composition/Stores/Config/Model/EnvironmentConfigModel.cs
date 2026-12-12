@@ -21,6 +21,13 @@ public class EnvironmentConfigModel {
 	} = new(AppSystemBackdrop.Mica);
 
 	/// <summary>
+	/// アプリケーションのアクセント色設定
+	/// </summary>
+	public ReactiveProperty<AppAccentColor> AccentColor {
+		get;
+	} = new(AppAccentColor.System);
+
+	/// <summary>
 	/// 起動時に新しいバージョンを自動確認するかどうか（Unpackaged版のみ有効）
 	/// </summary>
 	public ReactiveProperty<bool> CheckForUpdatesOnStartup {

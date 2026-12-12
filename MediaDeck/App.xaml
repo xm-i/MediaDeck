@@ -10,7 +10,14 @@
 				<ResourceDictionary Source="ms-appx:///Views/Resources/Resources.xaml" />
 				<!-- Other merged dictionaries here -->
 			</ResourceDictionary.MergedDictionaries>
-			<!-- Other app resources here -->
+			<!-- アクセント色 (SystemAccentColor 系) の上書き先。中身は設定に応じて AccentColorHelper が実行時に書き込む。
+			     Light / HighContrast の空辞書は、未定義だと Default にフォールバックしてしまうのを防ぐためのもの。
+			     XamlControlsResources のブラシ (AccentFillColorDefaultBrush 等) から参照されるよう App.xaml 直下に置く。 -->
+			<ResourceDictionary.ThemeDictionaries>
+				<ResourceDictionary x:Key="Default" />
+				<ResourceDictionary x:Key="Light" />
+				<ResourceDictionary x:Key="HighContrast" />
+			</ResourceDictionary.ThemeDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>
 </Application>
