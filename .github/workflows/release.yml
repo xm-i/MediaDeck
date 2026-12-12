@@ -171,7 +171,9 @@ jobs:
         with:
           path: ./artifacts
 
-      - name: Publish Velopack Release to GitHub
+      # リリースはドラフト（下書き）のまま作る。公開すると既存の利用者へすぐ自動更新が届くため、
+      # GitHub のリリース画面で資産とリリースノートを確認してから手動で Publish する。
+      - name: Upload Velopack Release to GitHub as draft
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -196,5 +198,4 @@ jobs:
             --releaseName "Release ${GITHUB_REF_NAME}" \
             --channel win-arm64 \
             --outputDir ./artifacts/MediaDeck-win-arm64 \
-            --merge \
-            --publish
+            --merge
