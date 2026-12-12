@@ -76,7 +76,7 @@
 					<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 						BorderThickness="1"
-						CornerRadius="4"
+						CornerRadius="{StaticResource ControlCornerRadius}"
 						Padding="8"
 						HorizontalAlignment="Left"
 						Visibility="{x:Bind ViewModel.HasScreenshot.Value, Mode=OneWay}" >

@@ -34,7 +34,7 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="8"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="12">
 				<Grid RowSpacing="8">
 					<Grid.RowDefinitions>
@@ -82,7 +82,7 @@
 											Grid.Column="0"
 											Width="44"
 											Height="44"
-											CornerRadius="4"
+											CornerRadius="{StaticResource ControlCornerRadius}"
 											Background="{ThemeResource SubtleFillColorSecondaryBrush}">
 											<Image
 												Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"

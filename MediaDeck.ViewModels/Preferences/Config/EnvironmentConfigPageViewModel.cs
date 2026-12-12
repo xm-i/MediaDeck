@@ -21,7 +21,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	/// </summary>
 	public string PageIconGlyph {
 		get;
-	} = "\uF4C4";
+	} = "\uE770"; // System icon
 
 	/// <summary>
 	/// ページの説明

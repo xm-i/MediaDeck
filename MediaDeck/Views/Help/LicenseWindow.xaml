@@ -57,7 +57,7 @@
 					<HyperlinkButton Content="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" NavigateUri="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" Padding="0" FontSize="{StaticResource CaptionFontSize}"/>
 				</StackPanel>
 
-				<ScrollViewer Grid.Row="2" Padding="12" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="4">
+				<ScrollViewer Grid.Row="2" Padding="12" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}">
 					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseText, Mode=OneWay}"
 						TextWrapping="Wrap"
 						FontFamily="Consolas, 'Courier New', monospace"

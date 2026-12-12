@@ -22,7 +22,7 @@
 				Style="{ThemeResource CaptionTextBlockStyle}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				VerticalAlignment="Center" />
-			<Border CornerRadius="8"
+			<Border CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="8,1"
 				Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 				VerticalAlignment="Center"
@@ -128,7 +128,7 @@
 												FontSize="{StaticResource CaptionFontSize}"
 												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 												VerticalAlignment="Center" />
-											<Border CornerRadius="8"
+											<Border CornerRadius="{StaticResource OverlayCornerRadius}"
 												Padding="4,0"
 												Background="{ThemeResource TagChipPartialBadgeBackground}"
 												VerticalAlignment="Center"
@@ -176,7 +176,7 @@
 
 		<!-- Empty State -->
 		<Border Padding="12,16"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource SubtleFillColorTertiaryBrush}"
 			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 			BorderThickness="1"

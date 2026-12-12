@@ -15,7 +15,7 @@
         <TextBlock x:Uid="LanguageConfigPage_SectionHeader" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
         <TextBlock x:Uid="LanguageConfigPage_SectionDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
       </StackPanel>
-      <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+      <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
         <Grid ColumnDefinitions="Auto,*">
           <TextBlock x:Uid="LanguageConfigPage_LanguageLabel" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
           <ComboBox x:Name="LanguageComboBox"

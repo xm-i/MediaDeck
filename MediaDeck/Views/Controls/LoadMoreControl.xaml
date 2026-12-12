@@ -123,7 +123,7 @@
 				HorizontalAlignment="Stretch"
 				Height="32"
 				Padding="12,0"
-				CornerRadius="6">
+				CornerRadius="{StaticResource ControlCornerRadius}">
 				<Grid>
 					<Grid ColumnSpacing="8"
 						HorizontalAlignment="Center"
@@ -146,7 +146,7 @@
 							MaxLines="1"
 							VerticalAlignment="Center" />
 						<Border Grid.Column="2"
-							CornerRadius="8"
+							CornerRadius="{StaticResource OverlayCornerRadius}"
 							Padding="4,1"
 							VerticalAlignment="Center"
 							Background="{ThemeResource SubtleFillColorSecondaryBrush}"

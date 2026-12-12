@@ -9,7 +9,7 @@
 	mc:Ignorable="d" >
 
 	<Grid Padding="16,12" >
-		<Border CornerRadius="8"
+		<Border CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource LayerFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -84,7 +84,7 @@
 									Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 									BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 									BorderThickness="1"
-									CornerRadius="6" >
+									CornerRadius="{StaticResource OverlayCornerRadius}" >
 									<Grid ColumnSpacing="12" >
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" />

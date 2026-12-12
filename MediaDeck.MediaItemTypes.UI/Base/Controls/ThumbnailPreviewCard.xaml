@@ -12,7 +12,7 @@
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Padding="12">
 			<Grid RowSpacing="8">
 				<Grid.RowDefinitions>
@@ -29,7 +29,7 @@
 					Background="{ThemeResource LayerFillColorAltBrush}"
 					BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 					BorderThickness="1"
-					CornerRadius="6"
+					CornerRadius="{StaticResource OverlayCornerRadius}"
 					Padding="8">
 					<Grid>
 						<Image
@@ -57,7 +57,7 @@
 						<Grid
 							x:Name="BusyOverlay"
 							Background="{ThemeResource SmokeFillColorDefaultBrush}"
-							CornerRadius="6"
+							CornerRadius="{StaticResource OverlayCornerRadius}"
 							Visibility="Collapsed">
 							<ProgressRing
 								x:Name="BusyRing"
@@ -75,7 +75,7 @@
 			x:Name="AccentHighlightBorder"
 			BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
 			BorderThickness="1.5"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			IsHitTestVisible="False"
 			Visibility="Collapsed" />
 	</Grid>

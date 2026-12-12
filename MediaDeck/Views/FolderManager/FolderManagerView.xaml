@@ -34,7 +34,7 @@
 			<Border Grid.Row="2"
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="8"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Background="{ThemeResource LayerFillColorDefaultBrush}" >
 				<ListBox ItemsSource="{x:Bind ViewModel.Folders}"
 					SelectedItem="{x:Bind ViewModel.SelectedFolder.Value, Mode=TwoWay}"
@@ -128,7 +128,7 @@
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 			BorderThickness="1"
-			CornerRadius="8" >
+			CornerRadius="{StaticResource OverlayCornerRadius}" >
 			<Grid>
 				<!-- 何も選択されておらず、登録フォルダが0件の場合（追加を促す） -->
 				<StackPanel HorizontalAlignment="Center"
@@ -196,7 +196,7 @@
 							Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 							BorderThickness="1"
-							CornerRadius="8" >
+							CornerRadius="{StaticResource OverlayCornerRadius}" >
 							<StackPanel Spacing="12" >
 								<Grid>
 									<TextBlock x:Uid="FolderManager_ScanStatus"

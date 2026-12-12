@@ -16,7 +16,7 @@
 		<TextBlock x:Uid="EnvironmentConfigPage_SectionHeader" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 		<TextBlock x:Uid="EnvironmentConfigPage_SectionDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 	  </StackPanel>
-	  <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+	  <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
 		<Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="12">
 		  <TextBlock x:Uid="EnvironmentConfigPage_ThemeLabel" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
 		  <ComboBox Grid.Row="0"
@@ -38,7 +38,7 @@
 				<StackPanel Orientation="Horizontal" Spacing="8">
 				  <Border Width="16"
 						  Height="16"
-						  CornerRadius="4"
+						  CornerRadius="{StaticResource ControlCornerRadius}"
 						  VerticalAlignment="Center"
 						  Background="{x:Bind helpers:AccentColorHelper.GetPreviewBrush(AccentColor)}" />
 				  <TextBlock Text="{x:Bind DisplayName}" VerticalAlignment="Center" />
@@ -75,7 +75,7 @@
 		  <TextBlock x:Uid="EnvironmentConfigPage_UpdateSectionHeader" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 		  <TextBlock x:Uid="EnvironmentConfigPage_UpdateSectionDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 		</StackPanel>
-		<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+		<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
 		  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
 			<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
 			  <TextBlock x:Uid="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel" Style="{StaticResource BodyTextBlockStyle}" />

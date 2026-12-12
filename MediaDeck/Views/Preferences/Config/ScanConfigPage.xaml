@@ -31,7 +31,7 @@
 						<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 							BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 							BorderThickness="1"
-							CornerRadius="4"
+							CornerRadius="{StaticResource ControlCornerRadius}"
 							Padding="16,12,12,12"
 							Margin="0,0,0,2" >
 							<Grid ColumnDefinitions="Auto,Auto,*,Auto" >
@@ -67,7 +67,7 @@
 									BorderThickness="0" >
 									<FontIcon Glyph="&#xE74D;"
 										FontSize="{StaticResource IconSizeSmall}"
-										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 								</Button>
 							</Grid>
 						</Border>
@@ -83,7 +83,7 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="4"
+				CornerRadius="{StaticResource ControlCornerRadius}"
 				HorizontalContentAlignment="Center" >
 				<StackPanel Orientation="Horizontal"
 					Spacing="8" >

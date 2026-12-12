@@ -46,7 +46,7 @@
 						Grid.Column="0"
 						Width="36"
 						Height="36"
-						CornerRadius="6"
+						CornerRadius="{StaticResource ControlCornerRadius}"
 						Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 						BorderThickness="1" >
@@ -140,7 +140,7 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="8"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="12" >
 				<Grid RowSpacing="8" >
 					<Grid.RowDefinitions>
@@ -192,7 +192,7 @@
 										Grid.Column="0"
 										Width="44"
 										Height="44"
-										CornerRadius="4"
+										CornerRadius="{StaticResource ControlCornerRadius}"
 										Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 										BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 										BorderThickness="1"
@@ -381,7 +381,7 @@
 									Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 									BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 									BorderThickness="1"
-									CornerRadius="8" >
+									CornerRadius="{StaticResource OverlayCornerRadius}" >
 									<Grid>
 										<Grid.RowDefinitions>
 											<RowDefinition Height="Auto" />
@@ -403,7 +403,7 @@
 													<Border
 														Width="32"
 														Height="32"
-														CornerRadius="6"
+														CornerRadius="{StaticResource ControlCornerRadius}"
 														Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
 														<FontIcon
 															Glyph="{x:Bind MediaIconGlyph}"

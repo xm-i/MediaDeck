@@ -18,7 +18,7 @@
 
 		<!-- 左ペイン: ソート条件一覧 -->
 		<Border Grid.Column="0"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource LayerFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -159,7 +159,7 @@
 
 		<!-- 右ペイン: ソート条件編集エリア -->
 		<Border Grid.Column="2"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -266,7 +266,7 @@
 						Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 						BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 						BorderThickness="1"
-						CornerRadius="8" >
+						CornerRadius="{StaticResource OverlayCornerRadius}" >
 						<StackPanel Spacing="12" >
 							<TextBlock x:Uid="SortManager_AddSortItemLabel"
 								FontWeight="SemiBold" />
@@ -373,7 +373,7 @@
 							Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 							BorderThickness="1"
-							CornerRadius="8"
+							CornerRadius="{StaticResource OverlayCornerRadius}"
 							Visibility="{x:Bind ViewModel.CurrentCondition.Value.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<StackPanel HorizontalAlignment="Center"
 								VerticalAlignment="Center"
@@ -403,7 +403,7 @@
 											Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 											BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 											BorderThickness="1"
-											CornerRadius="6" >
+											CornerRadius="{StaticResource OverlayCornerRadius}" >
 											<Grid ColumnSpacing="12" >
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="Auto" />

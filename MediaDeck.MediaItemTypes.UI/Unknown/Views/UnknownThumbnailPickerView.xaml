@@ -20,7 +20,7 @@
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1"
-			CornerRadius="6"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Padding="12,12">
 			<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 				<FontIcon

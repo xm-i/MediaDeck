@@ -33,13 +33,13 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="6"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="16" >
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" >
 					<Border Grid.Column="0"
 						Width="44"
 						Height="44"
-						CornerRadius="8"
+						CornerRadius="{StaticResource OverlayCornerRadius}"
 						Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 						BorderThickness="1"
@@ -85,7 +85,7 @@
 					Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"
-					CornerRadius="6" >
+					CornerRadius="{StaticResource OverlayCornerRadius}" >
 					<ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16" >
 						<TextBlock Text="{x:Bind ViewModel.ReleaseNotes.Value, Mode=OneWay}"
 							TextWrapping="Wrap"
@@ -106,7 +106,7 @@
 				<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"
-					CornerRadius="6"
+					CornerRadius="{StaticResource OverlayCornerRadius}"
 					Padding="16,12"
 					Visibility="{x:Bind ViewModel.IsInstalling.Value, Mode=OneWay}" >
 					<StackPanel Spacing="8" >

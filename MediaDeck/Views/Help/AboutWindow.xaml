@@ -35,7 +35,7 @@
 					Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"
-					CornerRadius="4"
+					CornerRadius="{StaticResource ControlCornerRadius}"
 					Padding="16,12"
 					Margin="0,8,0,0"
 					HorizontalAlignment="Stretch">
@@ -71,7 +71,7 @@
 					</StackPanel>
 				</Border>
 
-				<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12" Margin="0,8,0,0" HorizontalAlignment="Stretch">
+				<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12" Margin="0,8,0,0" HorizontalAlignment="Stretch">
 					<StackPanel Spacing="8">
 						<TextBlock x:Uid="About_DataManagementHeader" Style="{StaticResource BodyStrongTextBlockStyle}"/>
 						<TextBlock Text="{x:Bind ViewModel.AppDataDirectoryPath, Mode=OneWay}" TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>

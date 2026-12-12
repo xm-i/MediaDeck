@@ -29,7 +29,7 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="8"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="12">
 				<Grid RowSpacing="8">
 					<Grid.RowDefinitions>
@@ -61,7 +61,7 @@
 					<Border
 						Grid.Row="1"
 						Background="#FF000000"
-						CornerRadius="6">
+						CornerRadius="{StaticResource OverlayCornerRadius}">
 						<vControls:VideoPlayerControl x:Name="PlayerControl" />
 					</Border>
 				</Grid>

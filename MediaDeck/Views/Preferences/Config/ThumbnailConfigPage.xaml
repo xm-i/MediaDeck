@@ -21,7 +21,7 @@
 			</StackPanel>
 
 			<!-- 小さいサムネイル作成サイズ -->
-			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
 					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
 						<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />
@@ -32,7 +32,7 @@
 			</Border>
 
 			<!-- 大きいサムネイル作成有無 -->
-			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
 					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
 						<TextBlock x:Uid="ThumbnailConfigPage_CreateLargeThumbnail" Style="{StaticResource BodyTextBlockStyle}" />
@@ -48,7 +48,7 @@
 			</Border>
 
 			<!-- 大きいサムネイル作成サイズ -->
-			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="16,12">
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
 					<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
 						<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSize" Style="{StaticResource BodyTextBlockStyle}" />

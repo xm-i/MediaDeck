@@ -43,6 +43,7 @@
 	<converters:LocationConverter x:Key="LocationConverter" />
 	<converters:DoubleToGridLengthConverter x:Key="DoubleToGridLengthConverter" />
 	<converters:CountToFormattedStringConverter x:Key="CountToFormattedStringConverter" />
+	<converters:NumberToGroupedStringConverter x:Key="NumberToGroupedStringConverter" />
 	<converters:FilterItemToDisplayNameConverter x:Key="FilterItemToDisplayNameConverter" />
 	<converters:StringNullOrEmptyToDefaultConverter x:Key="StringNullOrEmptyToDefaultConverter" />
 

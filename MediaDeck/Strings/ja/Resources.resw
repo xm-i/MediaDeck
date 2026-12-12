@@ -2417,4 +2417,7 @@
   <data name="Details_DescriptionAutoSave.Text" xml:space="preserve">
     <value>入力欄から離れると自動で保存されます</value>
   </data>
+  <data name="MissingFile_Label.Text" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
 </root>
