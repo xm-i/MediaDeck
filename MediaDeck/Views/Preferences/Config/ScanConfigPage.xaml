@@ -67,7 +67,7 @@
 									BorderThickness="0" >
 									<FontIcon Glyph="&#xE74D;"
 										FontSize="{StaticResource IconSizeSmall}"
-										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 								</Button>
 							</Grid>
 						</Border>
