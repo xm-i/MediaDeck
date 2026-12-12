@@ -1897,6 +1897,12 @@
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Don't notify me about this version again. You can still update from About.</value>
+  </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>Updates</value>
   </data>

@@ -82,6 +82,10 @@ public class AppUpdateCheckScheduler : ServiceBase {
 			return;
 		}
 
+		if (updateInfo.IsSkippedVersion(this._configStore.Config.EnvironmentConfig.SkippedUpdateVersion.Value)) {
+			return;
+		}
+
 		var versionKey = string.IsNullOrWhiteSpace(updateInfo.VersionText) ? updateInfo.TagName : updateInfo.VersionText;
 		if (string.Equals(this._lastNotifiedVersion, versionKey, StringComparison.Ordinal)) {
 			return;

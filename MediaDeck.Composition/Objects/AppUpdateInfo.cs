@@ -59,6 +59,16 @@ public record AppUpdateInfo {
 		get;
 		init;
 	}
+
+	/// <summary>
+	/// この更新が、利用者がスキップしたバージョンのものかどうかを判定します。
+	/// </summary>
+	/// <param name="skippedVersion">スキップしたバージョン（未設定は空文字）</param>
+	/// <returns>スキップしたバージョンの場合は <c>true</c></returns>
+	public bool IsSkippedVersion(string? skippedVersion) {
+		return !string.IsNullOrWhiteSpace(this.VersionText)
+			&& string.Equals(this.VersionText, skippedVersion, StringComparison.Ordinal);
+	}
 }
 
 /// <summary>

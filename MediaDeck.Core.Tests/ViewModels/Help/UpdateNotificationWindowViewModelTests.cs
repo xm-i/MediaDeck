@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.ViewModels.Help;
 using Moq;
 using R3;
@@ -190,6 +191,35 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 「このバージョンをスキップ」でスキップしたバージョンを設定に保存し、ウィンドウを閉じることを確認します。
+	/// </summary>
+	[Fact]
+	public void SkipVersionCommand_SavesSkippedVersionAndCloses() {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: true, disposables);
+		harness.AvailableUpdate.Value = new AppUpdateInfo {
+			TagName = "v1.2.0",
+			VersionText = "1.2.0",
+			CurrentVersionText = "1.1.1",
+			ReleaseName = "Release v1.2.0",
+			ReleaseNotes = string.Empty,
+			HtmlUrl = "https://github.com/xm-i/MediaDeck/releases/tag/v1.2.0"
+		};
+		var vm = harness.CreateViewModel().AddTo(disposables);
+		var closeRequested = false;
+		vm.RequestClose.Subscribe(_ => closeRequested = true).AddTo(disposables);
+
+		// Act
+		vm.SkipVersionCommand.CanExecute().ShouldBeTrue();
+		vm.SkipVersionCommand.Execute(Unit.Default);
+
+		// Assert
+		harness.EnvironmentConfig.SkippedUpdateVersion.Value.ShouldBe("1.2.0");
+		closeRequested.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 適用を終えて再起動待ちになると、閉じるボタンと再起動を促す表示が出て、更新を再び開始できないことを確認します。
 	/// </summary>
 	[Fact]
@@ -347,6 +377,13 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 		}
 
 		/// <summary>
+		/// 環境設定
+		/// </summary>
+		public EnvironmentConfigModel EnvironmentConfig {
+			get;
+		} = new();
+
+		/// <summary>
 		/// 失敗理由のリアクティブプロパティ
 		/// </summary>
 		public ReactiveProperty<AppUpdateFailureReason> FailureReason {
@@ -375,6 +412,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 			return new UpdateNotificationWindowViewModel(
 				this.AppUpdateMock.Object,
 				this.AppEnvMock.Object,
+				this.EnvironmentConfig,
 				this._stringProvider);
 		}
 	}

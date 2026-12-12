@@ -1897,6 +1897,12 @@
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
   </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>このバージョンをスキップ</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このバージョンの通知を出さないようにします。バージョン情報の画面からは更新できます。</value>
+  </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>アップデート</value>
   </data>

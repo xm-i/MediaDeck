@@ -33,4 +33,11 @@ public class EnvironmentConfigModel {
 	public ReactiveProperty<bool> CheckForUpdatesOnStartup {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 利用者が「このバージョンをスキップ」したバージョン（例: 1.2.0）。自動の通知とタイトルバーのボタンを出さない。未設定は空文字
+	/// </summary>
+	public ReactiveProperty<string> SkippedUpdateVersion {
+		get;
+	} = new(string.Empty);
 }

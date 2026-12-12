@@ -42,6 +42,25 @@ public class AppUpdateCheckSchedulerTests {
 	}
 
 	/// <summary>
+	/// スキップしたバージョンは通知しないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckOnceAsync_WhenVersionIsSkipped_DoesNotNotify() {
+		// Arrange
+		var sut = CreateSut();
+		using var scheduler = sut.Scheduler;
+		sut.Config.EnvironmentConfig.SkippedUpdateVersion.Value = "1.2.0";
+		sut.UpdateMock.Setup(x => x.CheckForUpdatesAsync(It.IsAny<CancellationToken>()))
+			.ReturnsAsync(new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, CreateUpdateInfo("1.2.0")));
+
+		// Act
+		await scheduler.CheckOnceAsync(CancellationToken.None);
+
+		// Assert
+		sut.Notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 最新の場合や確認に失敗した場合は通知しないことを確認します。
 	/// </summary>
 	/// <param name="status">確認結果のステータス</param>
