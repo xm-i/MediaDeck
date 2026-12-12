@@ -21,6 +21,13 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
+		<!-- ウィンドウを移動するためのドラッグ領域（タブ行の全幅。高さとタブなど操作できる部分の除外はコードビハインドで設定する） -->
+		<Grid x:Name="AppTitleBar"
+			Grid.Row="0"
+			VerticalAlignment="Top"
+			Height="42"
+			Background="Transparent" />
+
 		<!-- TabView（タブ行をタイトルバーとして使う） -->
 		<TabView Grid.Row="0"
 			x:Name="MainTabView"
@@ -75,21 +82,20 @@
 						VerticalAlignment="Center" />
 				</Grid>
 			</TabView.TabStripHeader>
-			<!-- タブの右: ドラッグ領域・通知・メニュー・キャプションボタン用の余白 -->
+			<!-- タブの右: ドラッグ用の空き・通知・メニュー・キャプションボタン用の余白 -->
 			<TabView.TabStripFooter>
-				<Grid>
+				<Grid x:Name="TabStripFooterRoot">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition x:Name="TitleBarRightInsetColumn" Width="138" />
 					</Grid.ColumnDefinitions>
-					<!-- ウィンドウを移動するためのドラッグ領域 -->
-					<Grid x:Name="AppTitleBar"
-						Grid.Column="0"
-						MinWidth="48"
-						Background="Transparent" />
+					<!-- ドラッグ用の空き（最低限の幅を確保する） -->
+					<Grid Grid.Column="0"
+						MinWidth="48" />
 					<localControls:GlobalInfoBar Grid.Column="1"
+						x:Name="GlobalInfoBarControl"
 						ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
 						VerticalAlignment="Center"
 						Margin="0,0,8,0" />
