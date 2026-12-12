@@ -58,10 +58,7 @@ public sealed partial class ConfigWindow : Window {
 		}).AddTo(this._disposable);
 
 		// 変更は編集した時点で反映されるため、保存ボタンは置かずにウィンドウを閉じるときに設定ファイルへ保存する
-		this.Closed += (s, e) => {
-			this.ViewModel.Save();
-			this._disposable.Dispose();
-		};
+		WindowCloseHelper.SaveAndDisposeOnClosed(this, this.ViewModel.Save, this._disposable);
 	}
 
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
