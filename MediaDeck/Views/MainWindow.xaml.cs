@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
@@ -7,14 +8,23 @@ using MediaDeck.Services;
 using MediaDeck.ViewModels;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
+using Windows.Graphics;
 
 namespace MediaDeck.Views;
 
 [Inject(InjectServiceLifetime.Transient)]
 public sealed partial class MainWindow : Window {
+	/// <summary>
+	/// タブの上に残すドラッグ用の余白の高さ（DIP）。タブ本体の位置が取得できない場合にだけ使う。
+	/// タブのテンプレート（ModernTabViewItemStyle の LayoutRoot の上マージン）と合わせる。
+	/// </summary>
+	private const double TabStripTopDragHeight = 6;
+
 	private readonly MainWindowViewModel _viewModel;
 	private readonly CompositeDisposable _disposable = new();
 	private readonly IStringProvider _stringProvider;
@@ -23,6 +33,16 @@ public sealed partial class MainWindow : Window {
 	/// ポインターが乗っているタブ（左隣の区切り線を隠すために使う）。
 	/// </summary>
 	private TabViewItem? _hoveredTabItem;
+
+	/// <summary>
+	/// TabView のテンプレート内のタブ一覧（ドラッグ領域から除外するために使う）。
+	/// </summary>
+	private FrameworkElement? _tabListView;
+
+	/// <summary>
+	/// TabView のテンプレート内のタブ追加ボタン（ドラッグ領域から除外するために使う）。
+	/// </summary>
+	private FrameworkElement? _addTabButton;
 	private bool _isClosingConfirmed = false;
 
 	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider) {
@@ -38,7 +58,7 @@ public sealed partial class MainWindow : Window {
 		// グローバル通知バーの購読をウィンドウクローズ時に確実に破棄する
 		viewModel.GlobalInfoBarViewModel.AddTo(this._disposable);
 
-		// カスタムタイトルバーの設定（タブ行の空き部分をドラッグ領域にする）
+		// カスタムタイトルバーの設定（タブ行の全幅をドラッグ領域にし、タブやボタンなど操作できる部分は Window_Loaded 以降で除外する）
 		this.ExtendsContentIntoTitleBar = true;
 		this.SetTitleBar(this.AppTitleBar);
 
@@ -130,6 +150,7 @@ public sealed partial class MainWindow : Window {
 
 	private void TabViewItem_Loaded(object sender, RoutedEventArgs e) {
 		this.QueueUpdateTabSeparators();
+		this.DispatcherQueue.TryEnqueue(this.UpdateDragRegion);
 	}
 
 	private void TabViewItem_PointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) {
@@ -210,9 +231,96 @@ public sealed partial class MainWindow : Window {
 
 		// タブ行をタイトルバーとして使うため、キャプションボタン等のシステム領域の幅を確保する（DPI 変更時も追従）
 		this.UpdateTitleBarInsets();
+		this.InitializeDragRegion();
 		if (this.Content.XamlRoot is { } xamlRoot) {
-			xamlRoot.Changed += (_, _) => this.UpdateTitleBarInsets();
+			xamlRoot.Changed += (_, _) => {
+				this.UpdateTitleBarInsets();
+				this.UpdateDragRegion();
+			};
 		}
+	}
+
+	/// <summary>
+	/// タブ行のドラッグ領域の更新に必要な要素を取得し、配置が変わるたびに更新されるようにします。
+	/// </summary>
+	private void InitializeDragRegion() {
+		this._tabListView = this.MainTabView.FindDescendant("TabListView") as FrameworkElement;
+		this._addTabButton = this.MainTabView.FindDescendant("AddButton") as FrameworkElement;
+		// タブの増減やウィンドウのサイズ変更で位置が変わる要素は、いずれかの大きさも必ず変わる
+		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		foreach (var element in elements) {
+			element?.SizeChanged += (_, _) => this.UpdateDragRegion();
+		}
+		this.UpdateDragRegion();
+	}
+
+	/// <summary>
+	/// タブ行のドラッグ領域を更新します。
+	/// タブ行の全幅（<see cref="AppTitleBar"/>）をドラッグ領域とし、タブ・タブ追加ボタン・通知・メニューの部分だけ操作できるようにします。
+	/// タブより上の余白はタブの上でもドラッグできるよう、操作できる部分から外します。
+	/// </summary>
+	private void UpdateDragRegion() {
+		if (this.Content.XamlRoot is not { } xamlRoot) {
+			return;
+		}
+		var scale = xamlRoot.RasterizationScale;
+		if (scale <= 0) {
+			return;
+		}
+
+		// ドラッグ領域の高さをタブ行の高さに合わせる
+		var stripBottom = Math.Max(GetWindowBounds(this._tabListView)?.Bottom ?? 0, GetWindowBounds(this.TabStripFooterRoot)?.Bottom ?? 0);
+		if (stripBottom > 0 && Math.Abs(this.AppTitleBar.Height - stripBottom) > 0.5) {
+			this.AppTitleBar.Height = stripBottom;
+		}
+
+		// タブ本体より上の余白はドラッグできるよう、操作できる部分の上端をタブ本体の上端にそろえる
+		var tabTop = this.GetTabBodyTop();
+		FrameworkElement?[] interactiveElements = [this._tabListView, this._addTabButton, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		var passthroughRects = new List<RectInt32>();
+		foreach (var element in interactiveElements) {
+			if (GetWindowBounds(element) is not { } bounds) {
+				continue;
+			}
+			var top = Math.Max(bounds.Top, tabTop);
+			if (bounds.Bottom <= top) {
+				continue;
+			}
+			passthroughRects.Add(new RectInt32(
+				(int)Math.Round(bounds.Left * scale),
+				(int)Math.Round(top * scale),
+				(int)Math.Round(bounds.Width * scale),
+				(int)Math.Round((bounds.Bottom - top) * scale)));
+		}
+		InputNonClientPointerSource.GetForWindowId(this.AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, [.. passthroughRects]);
+	}
+
+	/// <summary>
+	/// タブ本体（タブのテンプレートの TabContainer）のウィンドウ内での上端（DIP）を取得します。
+	/// </summary>
+	/// <returns>タブ本体の上端。タブがまだ表示されていない場合は、タブ一覧の上端に既定の余白を足した値。</returns>
+	private double GetTabBodyTop() {
+		var count = ((IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count;
+		for (var i = 0; i < count; i++) {
+			if (this.MainTabView.ContainerFromIndex(i) is TabViewItem item
+				&& item.FindDescendant("TabContainer") is FrameworkElement tabBody
+				&& GetWindowBounds(tabBody) is { } bounds) {
+				return bounds.Top;
+			}
+		}
+		return (GetWindowBounds(this._tabListView)?.Top ?? 0) + TabStripTopDragHeight;
+	}
+
+	/// <summary>
+	/// 要素のウィンドウ内での範囲（DIP）を取得します。
+	/// </summary>
+	/// <param name="element">対象の要素。</param>
+	/// <returns>要素の範囲。表示されていない場合は <c>null</c>。</returns>
+	private static Rect? GetWindowBounds(FrameworkElement? element) {
+		if (element is null || element.Visibility != Visibility.Visible || element.ActualWidth <= 0 || element.ActualHeight <= 0) {
+			return null;
+		}
+		return element.TransformToVisual(null).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
 	}
 
 	/// <summary>
