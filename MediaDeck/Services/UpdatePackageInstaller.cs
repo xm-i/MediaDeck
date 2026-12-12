@@ -133,10 +133,16 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		var restartArgs = Program.StartupArguments.Length > 0 ? Program.StartupArguments : null;
-		this._updateManager.WaitExitThenApplyUpdates(targetUpdate.TargetFullRelease, silent: false, restart: true, restartArgs: restartArgs);
+		var updateManager = this._updateManager;
+		void LaunchUpdater() {
+			updateManager.WaitExitThenApplyUpdates(targetUpdate.TargetFullRelease, silent: false, restart: true, restartArgs: restartArgs);
+		}
 
 		if (Microsoft.UI.Xaml.Application.Current is App app) {
-			app.ShutdownForUpdate();
+			// 更新プログラムは終了を 60 秒しか待たないため、終了処理を済ませてから起動してもらう
+			app.ShutdownForUpdate(LaunchUpdater);
+		} else {
+			LaunchUpdater();
 		}
 
 		return Task.CompletedTask;
