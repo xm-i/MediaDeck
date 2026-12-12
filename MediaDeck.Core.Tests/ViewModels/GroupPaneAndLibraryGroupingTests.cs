@@ -481,7 +481,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// <summary>
 	/// <see cref="MediaContentLibraryViewModel"/> の Load More 関連状態プロパティ
 	/// （<c>IsLoadingMore</c> / <c>ShowLoadMore</c> / <c>RemainingCount</c> / <c>RemainingCountText</c> /
-	/// <c>NextLoadCount</c> / <c>NextLoadCountText</c> / <c>LoadMoreSummaryText</c> / <c>LoadMoreToolTip</c>）が
+	/// <c>NextLoadCount</c> / <c>NextLoadCountText</c> / <c>LoadMoreSummaryText</c> / <c>LoadMoreToolTip</c> /
+	/// <c>CountText</c> / <c>SearchTimeToolTip</c>）が
 	/// 初期状態・初回ロード後・設定変更時・追加読み込み後に正しく遷移することを検証します。
 	/// </summary>
 	[Fact]
@@ -500,6 +501,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.NextLoadCountText.Value.ShouldBe(string.Empty);
 		env.LibraryVm.LoadMoreSummaryText.Value.ShouldBe(string.Empty);
 		env.LibraryVm.LoadMoreToolTip.Value.ShouldBe("StatusBar_LoadMore.ToolTipService.ToolTip");
+		env.LibraryVm.CountText.Value.ShouldBe("StatusBar_CountFormat");
+		env.LibraryVm.SearchTimeToolTip.Value.ShouldBeNull();
 
 		var folderA = Path.Combine("media", "FolderA");
 		var folderB = Path.Combine("media", "FolderB");
@@ -533,6 +536,9 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.LoadMoreSummaryText.Value.ShouldNotBeNullOrEmpty();
 		env.LibraryVm.LoadMoreToolTip.Value.ShouldNotBeNullOrEmpty();
 		env.LibraryVm.LoadMoreToolTip.Value.ShouldBe("Viewer_LoadMoreToolTipPartialFormat");
+		// 一部のみ読み込み済みの場合は「読み込み済み / 全件」を表示し、検索時間はツールチップに出す
+		env.LibraryVm.CountText.Value.ShouldBe("StatusBar_CountPartialFormat");
+		env.LibraryVm.SearchTimeToolTip.Value.ShouldBe("StatusBar_SearchTimeFormat");
 
 		// SearchConfig.MaxLoadCount の変更に追従することを確認し、元に戻す
 		env.SearchConfig.MaxLoadCount.Value = 2;
@@ -571,6 +577,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.NextLoadCountText.Value.ShouldBe(string.Empty);
 		env.LibraryVm.ShowLoadMore.Value.ShouldBeFalse();
 		env.LibraryVm.IsLoadingMore.Value.ShouldBeFalse();
+		// 全件読み込み済みになったら件数のみの表示に戻る
+		env.LibraryVm.CountText.Value.ShouldBe("StatusBar_CountFormat");
 	}
 
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {

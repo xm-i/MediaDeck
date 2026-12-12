@@ -108,6 +108,14 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			})
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
+		this.CountText = this.LoadedCount
+			.CombineLatest(this.TotalCount, this.FormatCountText)
+			.ToBindableReactiveProperty(this.FormatCountText(this.LoadedCount.Value, this.TotalCount.Value))
+			.AddTo(this.CompositeDisposable);
+		this.SearchTimeToolTip = this.SearchElapsedMilliseconds
+			.Select(this.FormatSearchTimeToolTip)
+			.ToBindableReactiveProperty(this.FormatSearchTimeToolTip(this.SearchElapsedMilliseconds.Value))
+			.AddTo(this.CompositeDisposable);
 		var defaultToolTip = this._stringProvider.GetString("StatusBar_LoadMore.ToolTipService.ToolTip");
 		this.LoadMoreToolTip = this.NextLoadCount
 			.CombineLatest(this.RemainingCount, (nextLoad, remaining) => {
@@ -295,6 +303,20 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		get;
 	}
 
+	/// <summary>
+	/// ステータスバーに表示する件数テキスト（例: "14,061 件"、一部のみ読み込み済みの場合は "1,000 / 14,061 件"）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> CountText {
+		get;
+	}
+
+	/// <summary>
+	/// 件数表示のツールチップに表示する検索時間テキスト（例: "検索時間: 120 ms"）を取得します。検索中は <see langword="null"/> です。
+	/// </summary>
+	public BindableReactiveProperty<string?> SearchTimeToolTip {
+		get;
+	}
+
 	public ISearchConditionNotificationDispatcher SearchConditionNotificationDispatcher {
 		get {
 			return this.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher;
@@ -332,6 +354,29 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			return;
 		}
 		this._backgroundTasksModel.EnqueueMetadataUpdate(ids);
+	}
+
+	/// <summary>
+	/// ステータスバー用の件数テキストを生成します。全件数が確定していて読み込み済み件数と異なる場合のみ、両方を表示します。
+	/// </summary>
+	/// <param name="loaded">読み込み済み件数。</param>
+	/// <param name="total">全件数（検索中は <see langword="null"/>）。</param>
+	/// <returns>件数テキスト。</returns>
+	private string FormatCountText(int loaded, int? total) {
+		return total is { } t && t != loaded
+			? this._stringProvider.GetString("StatusBar_CountPartialFormat", $"{loaded:#,0}", $"{t:#,0}")
+			: this._stringProvider.GetString("StatusBar_CountFormat", $"{loaded:#,0}");
+	}
+
+	/// <summary>
+	/// 検索時間のツールチップテキストを生成します。
+	/// </summary>
+	/// <param name="elapsedMilliseconds">検索にかかった時間（ミリ秒）。検索中は <see langword="null"/>。</param>
+	/// <returns>ツールチップテキスト。検索中は <see langword="null"/>。</returns>
+	private string? FormatSearchTimeToolTip(long? elapsedMilliseconds) {
+		return elapsedMilliseconds is { } ms
+			? this._stringProvider.GetString("StatusBar_SearchTimeFormat", $"{ms:#,0}")
+			: null;
 	}
 
 	/// <summary>
