@@ -681,15 +681,29 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
-	/// リリースURLが安全なHTTPSスキームであるか検証し、無効な場合はフォールバックURLを返します。
+	/// リリースURLがこのリポジトリのリリースページ（HTTPS）であるか検証し、それ以外の場合はフォールバックURLを返します。
 	/// </summary>
 	/// <param name="htmlUrl">検証対象のURL文字列</param>
 	/// <returns>安全なリリースページURL</returns>
 	internal static string ResolveSafeHtmlUrl(string? htmlUrl) {
-		if (Uri.TryCreate(htmlUrl, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps)) {
+		if (Uri.TryCreate(htmlUrl, UriKind.Absolute, out var uri)
+			&& (uri.Scheme == Uri.UriSchemeHttps)
+			&& IsUnderReleasesPage(uri)) {
 			return uri.ToString();
 		}
 		return FallbackReleasesPageUrl;
+	}
+
+	/// <summary>
+	/// URL がこのリポジトリのリリースページ配下かどうかを判定します。
+	/// </summary>
+	/// <param name="uri">判定する URL</param>
+	/// <returns>リリースページ配下の場合は <c>true</c></returns>
+	private static bool IsUnderReleasesPage(Uri uri) {
+		var releasesPage = new Uri(FallbackReleasesPageUrl);
+		return string.Equals(uri.Host, releasesPage.Host, StringComparison.OrdinalIgnoreCase)
+			&& (string.Equals(uri.AbsolutePath, releasesPage.AbsolutePath, StringComparison.OrdinalIgnoreCase)
+				|| uri.AbsolutePath.StartsWith(releasesPage.AbsolutePath + "/", StringComparison.OrdinalIgnoreCase));
 	}
 
 	/// <summary>

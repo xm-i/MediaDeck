@@ -668,6 +668,22 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// リリースページの URL は、このリポジトリのリリースページ配下の HTTPS だけを受け付けることを確認します。
+	/// </summary>
+	/// <param name="htmlUrl">検証する URL</param>
+	/// <param name="expected">期待する URL</param>
+	[Theory]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases/tag/v1.2.0", "https://github.com/xm-i/MediaDeck/releases/tag/v1.2.0")]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases", "https://github.com/xm-i/MediaDeck/releases")]
+	[InlineData("https://evil.example.com/xm-i/MediaDeck/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("https://github.com/someone/else/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("https://github.com/xm-i/MediaDeck/releases-evil", AppUpdateService.FallbackReleasesPageUrl)]
+	[InlineData("http://github.com/xm-i/MediaDeck/releases/tag/v1.2.0", AppUpdateService.FallbackReleasesPageUrl)]
+	public void ResolveSafeHtmlUrl_AcceptsOnlyReleasesPageOfThisRepository(string htmlUrl, string expected) {
+		AppUpdateService.ResolveSafeHtmlUrl(htmlUrl).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 失敗の原因となった例外から、利用者に伝える失敗の理由を判定できることを確認します。
 	/// </summary>
 	[Fact]
