@@ -76,7 +76,7 @@ public sealed class BackgroundWorkerTests {
 		gate.SetResult();
 		await WaitUntilAsync(() => worker.IsIdle);
 
-		processed.ShouldBe(new[] { 1, 2 });
+		processed.ToArray().ShouldBe([1, 2]);
 		worker.TargetCount.Value.ShouldBe(2);
 	}
 
@@ -101,7 +101,7 @@ public sealed class BackgroundWorkerTests {
 		gate.SetResult();
 		await WaitUntilAsync(() => worker.IsIdle);
 
-		processed.ShouldBe(new[] { 1, 1 });
+		processed.ToArray().ShouldBe([1, 1]);
 	}
 
 	/// <summary>
@@ -121,7 +121,7 @@ public sealed class BackgroundWorkerTests {
 		worker.EnqueueRange([1, 2, 3]);
 		await WaitUntilAsync(() => worker.IsIdle);
 
-		processed.ShouldBe(new[] { 1, 3 });
+		processed.ToArray().ShouldBe([1, 3]);
 		worker.CompletedCount.Value.ShouldBe(3);
 		this._loggerMock.Verify(
 			x => x.Log(
@@ -149,7 +149,7 @@ public sealed class BackgroundWorkerTests {
 		worker.EnqueueRange([1, 2, 3]);
 		await WaitUntilAsync(() => worker.IsIdle);
 
-		finished.ShouldBe(new[] { 1, 2, 3 });
+		finished.ToArray().ShouldBe([1, 2, 3]);
 	}
 
 	/// <summary>
@@ -220,7 +220,7 @@ public sealed class BackgroundWorkerTests {
 		// キャンセル後も新しい項目は処理できる
 		worker.Enqueue(4);
 		await WaitUntilAsync(() => worker.IsIdle);
-		processed.ShouldBe(new[] { 4 });
+		processed.ToArray().ShouldBe([4]);
 		worker.TargetCount.Value.ShouldBe(1);
 		worker.CompletedCount.Value.ShouldBe(1);
 	}
