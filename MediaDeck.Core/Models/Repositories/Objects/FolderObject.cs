@@ -1,8 +1,13 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.Core.Models.Repositories.Objects;
 
-public partial class FolderObject {
+public partial class FolderObject : IExpandableTreeNode {
+	private bool _isExpanded;
+	private long _fileCount;
+
 	public string FolderPath {
 		get;
 		set;
@@ -13,9 +18,11 @@ public partial class FolderObject {
 		set;
 	}
 
-	public FolderObject[] ChildFolders {
+	/// <summary>
+	/// 子ノードを取得します。ツリーを再読み込みしても TreeView が作り直されないよう、<see cref="MergeFrom"/> で差分更新します。
+	/// </summary>
+	public ObservableCollection<FolderObject> ChildFolders {
 		get;
-		set;
 	}
 
 	public string FolderName {
@@ -23,15 +30,54 @@ public partial class FolderObject {
 		set;
 	}
 
+	/// <summary>
+	/// 配下を含むファイル数を取得または設定します。
+	/// </summary>
 	public long FileCount {
-		get;
-		set;
+		get {
+			return this._fileCount;
+		}
+		set {
+			if (this._fileCount == value) {
+				return;
+			}
+			this._fileCount = value;
+			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FileCount)));
+		}
 	}
 
+	/// <summary>
+	/// ツリー上で展開されているかどうかを取得または設定します。
+	/// </summary>
 	public bool IsExpanded {
-		get;
-		set;
-	} = false;
+		get {
+			return this._isExpanded;
+		}
+		set {
+			if (this._isExpanded == value) {
+				return;
+			}
+			this._isExpanded = value;
+			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsExpanded)));
+		}
+	}
+
+	/// <inheritdoc />
+	public event PropertyChangedEventHandler? PropertyChanged;
+
+	/// <inheritdoc />
+	string IExpandableTreeNode.NodePath {
+		get {
+			return this.FolderPath;
+		}
+	}
+
+	/// <inheritdoc />
+	IEnumerable<IExpandableTreeNode> IExpandableTreeNode.ChildNodes {
+		get {
+			return this.ChildFolders;
+		}
+	}
 
 	public FolderObject(FolderObject? parent, string currentPath, ValueCountPair<string>[] directories) {
 		this.Parent = parent;
@@ -101,5 +147,38 @@ public partial class FolderObject {
 	private static string GetParentPath(string path) {
 		var index = path.LastIndexOf(Path.DirectorySeparatorChar);
 		return index < 0 ? string.Empty : path[..index];
+	}
+
+	/// <summary>
+	/// 別に構築したツリーの内容を、このノードとその配下へ差分で反映します。
+	/// 同じパスのノードは使い続けるため、TreeView の展開状態・選択状態・スクロール位置が保たれます。
+	/// </summary>
+	/// <param name="source">最新の内容で構築したノード（このノードと同じパス）。</param>
+	public void MergeFrom(FolderObject source) {
+		this.FileCount = source.FileCount;
+		var existing = this.ChildFolders.ToDictionary(x => x.FolderPath, StringComparer.Ordinal);
+		for (var i = 0; i < source.ChildFolders.Count; i++) {
+			var sourceChild = source.ChildFolders[i];
+			FolderObject target;
+			if (existing.TryGetValue(sourceChild.FolderPath, out var current)) {
+				current.MergeFrom(sourceChild);
+				target = current;
+			} else {
+				sourceChild.Parent = this;
+				target = sourceChild;
+			}
+			var index = this.ChildFolders.IndexOf(target);
+			if (index == i) {
+				continue;
+			}
+			if (index >= 0) {
+				this.ChildFolders.Move(index, i);
+			} else {
+				this.ChildFolders.Insert(i, target);
+			}
+		}
+		while (this.ChildFolders.Count > source.ChildFolders.Count) {
+			this.ChildFolders.RemoveAt(this.ChildFolders.Count - 1);
+		}
 	}
 }

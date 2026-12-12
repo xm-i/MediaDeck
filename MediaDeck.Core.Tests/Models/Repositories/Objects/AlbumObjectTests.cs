@@ -39,7 +39,7 @@ public class AlbumObjectTests {
 		var root = new AlbumObject(null, "", albums);
 
 		// Assert
-		root.ChildAlbums.Length.ShouldBe(1);
+		root.ChildAlbums.Count.ShouldBe(1);
 		root.ChildAlbums[0].AlbumPath.ShouldBe("Vacation");
 		root.ChildAlbums[0].AlbumName.ShouldBe("Vacation");
 	}
@@ -60,10 +60,10 @@ public class AlbumObjectTests {
 		var root = new AlbumObject(null, "", albums);
 
 		// Assert
-		root.ChildAlbums.Length.ShouldBe(1);
+		root.ChildAlbums.Count.ShouldBe(1);
 		var travel = root.ChildAlbums[0];
 		travel.AlbumPath.ShouldBe("Travel");
-		travel.ChildAlbums.Length.ShouldBe(1);
+		travel.ChildAlbums.Count.ShouldBe(1);
 		travel.ChildAlbums[0].AlbumPath.ShouldBe("Travel/Japan");
 		travel.ChildAlbums[0].AlbumName.ShouldBe("Japan");
 	}
@@ -104,5 +104,24 @@ public class AlbumObjectTests {
 
 		// Assert
 		album.IsExpanded.ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     MergeFrom で子アルバムが増えると、削除可否の変化が通知されることを確認します。
+	/// </summary>
+	[Fact]
+	public void MergeFrom_ChildAdded_NotifiesCanDelete() {
+		var root = new AlbumObject(null, "", [new ValueCountPair<string>("A", 1)]);
+		var a = root.ChildAlbums.ShouldHaveSingleItem();
+		a.CanDelete.ShouldBeTrue();
+		var changedProperties = new List<string?>();
+		a.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+		root.MergeFrom(new AlbumObject(null, "", [new ValueCountPair<string>("A", 1), new ValueCountPair<string>("A/B", 1)]));
+
+		root.ChildAlbums.ShouldHaveSingleItem().ShouldBeSameAs(a);
+		a.CanDelete.ShouldBeFalse();
+		changedProperties.ShouldContain(nameof(AlbumObject.CanDelete));
+		a.ChildAlbums.ShouldHaveSingleItem().Parent.ShouldBeSameAs(a);
 	}
 }

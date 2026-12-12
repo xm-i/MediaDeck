@@ -23,6 +23,7 @@ public class FolderRepository : RepositoryBase {
 	private readonly TabStateModel _tabState;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly AsyncLock _asyncLock = new();
+	private readonly TreeExpansionTracker _expansionTracker;
 	private ValueCountPair<string>[] _currentDirectoryStatusList = [];
 
 	/// <summary>
@@ -41,10 +42,12 @@ public class FolderRepository : RepositoryBase {
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
 		this._uiDispatcher = uiDispatcher;
+		this._expansionTracker = new TreeExpansionTracker(tabState.ExpandedFolderPaths, StringComparer.Ordinal);
 		this.RootFolder = new ReactiveProperty<FolderObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
 			.FileRegistered
-			.ThrottleLast(TimeSpan.FromSeconds(10))
+			// スキャン中は登録のたびに通知されるため、集計クエリが連続しないよう間引く
+			.ThrottleLast(TimeSpan.FromSeconds(1))
 			.SubscribeAwait(async (_, ct) => {
 				try {
 					await this.Load(ct).ConfigureAwait(false);
@@ -138,11 +141,22 @@ public class FolderRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			// 再構築のたびに利用者が開いたフォルダが閉じないよう、現在の展開状態を引き継ぐ
-			CopyExpandedState(this.RootFolder.Value, newRoot);
-			this.Restore(newRoot);
 			this._currentDirectoryStatusList = loadResult.StatusList;
-			this.RootFolder.Value = newRoot;
+			var currentRoot = this.RootFolder.Value;
+			if (currentRoot is not { ChildFolders.Count: > 0 }) {
+				// 初回表示では、タブ状態に保存された展開状態と、検索条件のフォルダまでの展開を反映する
+				this._expansionTracker.Apply(newRoot);
+				this.Restore(newRoot);
+				this._expansionTracker.Track(newRoot);
+				this.RootFolder.Value = newRoot;
+				return;
+			}
+			// 2 回目以降はツリーを差し替えず差分で反映する。差し替えると TreeView が作り直され、開いていたフォルダが閉じてしまうため
+			currentRoot.MergeFrom(newRoot);
+			this._expansionTracker.Apply(currentRoot);
+			this._expansionTracker.Track(currentRoot);
+			// 同じインスタンスのままでは通知されないため、件数の変化などを購読側へ明示的に知らせる
+			this.RootFolder.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
 	}
@@ -206,39 +220,6 @@ public class FolderRepository : RepositoryBase {
 		}
 		IEnumerable<FolderObject> func(FolderObject fo) => fo.ChildFolders.SelectMany(x => func(x)).Concat([fo]).OrderBy(x => x.FolderPath);
 		return func(root);
-	}
-
-	/// <summary>
-	/// 旧ツリーで展開されていたフォルダと同じパスのフォルダを、新ツリーでも展開状態にします。
-	/// </summary>
-	/// <param name="oldRoot">旧ツリーのルート（未ロードの場合は <c>null</c>）。</param>
-	/// <param name="newRoot">新ツリーのルート。</param>
-	private static void CopyExpandedState(FolderObject? oldRoot, FolderObject newRoot) {
-		if (oldRoot == null) {
-			return;
-		}
-		var expandedPaths = new HashSet<string>(StringComparer.Ordinal);
-		var stack = new Stack<FolderObject>([oldRoot]);
-		while (stack.TryPop(out var folder)) {
-			if (folder.IsExpanded) {
-				expandedPaths.Add(folder.FolderPath);
-			}
-			foreach (var child in folder.ChildFolders) {
-				stack.Push(child);
-			}
-		}
-		if (expandedPaths.Count == 0) {
-			return;
-		}
-		stack.Push(newRoot);
-		while (stack.TryPop(out var folder)) {
-			if (expandedPaths.Contains(folder.FolderPath)) {
-				folder.IsExpanded = true;
-			}
-			foreach (var child in folder.ChildFolders) {
-				stack.Push(child);
-			}
-		}
 	}
 
 	/// <summary>
