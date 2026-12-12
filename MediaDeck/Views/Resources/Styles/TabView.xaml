@@ -3,12 +3,14 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- TabViewのタブアイテム用モダンスタイル -->
+    <!-- TabViewのタブアイテム用モダンスタイル。
+         非選択タブは背景・枠なしで文字を薄くし、選択タブだけ面・枠・アクセントラインで区別する。
+         閉じるボタンは選択タブでは常に表示し、非選択タブではホバー時に表示する。 -->
     <Style x:Key="ModernTabViewItemStyle" TargetType="TabViewItem">
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="MinHeight" Value="34" />
         <Setter Property="Padding" Value="16,0,12,0" />
-        <Setter Property="Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
 
         <Setter Property="Template">
@@ -18,7 +20,7 @@
 
                         <Border x:Name="TabContainer"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{ThemeResource TabItemLightGrayBorderBrush}"
+                                BorderBrush="Transparent"
                                 BorderThickness="1,1,1,0"
                                 CornerRadius="{TemplateBinding CornerRadius}"
                                 Padding="2,0">
@@ -60,13 +62,14 @@
                             </Grid>
                         </Border>
 
-                        <!-- 選択タブ下部のアクセントライン -->
+                        <!-- 選択タブ下部のアクセントライン（タブ幅いっぱい） -->
                         <Border x:Name="AccentLine"
                                 VerticalAlignment="Bottom"
-                                HorizontalAlignment="Center"
-                                Height="2"
-                                Width="0"
-                                CornerRadius="1"
+                                HorizontalAlignment="Stretch"
+                                Margin="12,0,12,0"
+                                Height="3"
+                                Opacity="0"
+                                CornerRadius="1.5"
                                 Background="{ThemeResource AccentFillColorDefaultBrush}" />
 
                         <VisualStateManager.VisualStateGroups>
@@ -76,6 +79,7 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="TabContainer.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                                         <Setter Target="CloseButton.Opacity" Value="0.7" />
                                     </VisualState.Setters>
                                 </VisualState>
@@ -90,15 +94,19 @@
                                 <VisualState x:Name="Selected">
                                     <VisualState.Setters>
                                         <Setter Target="TabContainer.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-                                        <Setter Target="AccentLine.Width" Value="32" />
-                                        <Setter Target="CloseButton.Opacity" Value="0.8" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource TabItemLightGrayBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                                        <Setter Target="AccentLine.Opacity" Value="1" />
+                                        <Setter Target="CloseButton.Opacity" Value="1" />
                                     </VisualState.Setters>
                                 </VisualState>
 
                                 <VisualState x:Name="PointerOverSelected">
                                     <VisualState.Setters>
                                         <Setter Target="TabContainer.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-                                        <Setter Target="AccentLine.Width" Value="32" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource TabItemLightGrayBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                                        <Setter Target="AccentLine.Opacity" Value="1" />
                                         <Setter Target="CloseButton.Opacity" Value="1" />
                                     </VisualState.Setters>
                                 </VisualState>
@@ -106,7 +114,9 @@
                                 <VisualState x:Name="PressedSelected">
                                     <VisualState.Setters>
                                         <Setter Target="TabContainer.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-                                        <Setter Target="AccentLine.Width" Value="24" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource TabItemLightGrayBorderBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                                        <Setter Target="AccentLine.Opacity" Value="0.8" />
                                         <Setter Target="CloseButton.Opacity" Value="1" />
                                     </VisualState.Setters>
                                 </VisualState>
