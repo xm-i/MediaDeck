@@ -42,6 +42,15 @@ public class TagViewModel : ViewModelBase {
 		this.TagCategory = new BindableReactiveProperty<TagCategoryViewModel?>(parent).AddTo(this.CompositeDisposable);
 		this.RepresentativeText = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
 		this.UsageCount = tag.UsageCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.TagNameValidation = new BindableReactiveProperty<TagNameValidationResult>(TagNameValidationResult.Valid).AddTo(this.CompositeDisposable);
+		this.IsTagNameEmpty = this.TagNameValidation
+			.Select(x => x == TagNameValidationResult.Empty)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsTagNameDuplicate = this.TagNameValidation
+			.Select(x => x == TagNameValidationResult.Duplicate)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 		this.AddTagAliasCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RemoveTagAliasCommand = new ReactiveCommand<TagAliasViewModel>().AddTo(this.CompositeDisposable);
 		this._saveTrigger = new Subject<Unit>().AddTo(this.CompositeDisposable);
@@ -56,6 +65,11 @@ public class TagViewModel : ViewModelBase {
 
 		// 親カテゴリが存在する（TagManager で編集対象となっている）場合のみ自動保存を有効化
 		if (parent != null) {
+			// 入力中の名前が空や重複になっていないかを、保存を待たずに表示する
+			this.TagName
+				.Subscribe(x => this.TagNameValidation.Value = tagsManager.ValidateTagName(x, tag))
+				.AddTo(this.CompositeDisposable);
+
 			this.TagName.Skip(1)
 				.ToUnit()
 				.Merge(this.Ruby.Skip(1).ToUnit())
@@ -164,6 +178,27 @@ public class TagViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 入力中のタグ名の検証結果を取得します。空や重複の名前は保存されず、元の名前のままになります。
+	/// </summary>
+	public BindableReactiveProperty<TagNameValidationResult> TagNameValidation {
+		get;
+	}
+
+	/// <summary>
+	/// 入力中のタグ名が空かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsTagNameEmpty {
+		get;
+	}
+
+	/// <summary>
+	/// 入力中のタグ名が他のタグと重複しているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsTagNameDuplicate {
+		get;
+	}
+
+	/// <summary>
 	/// テキスト等の変更に対するデバウンス保存を要求します。
 	/// </summary>
 	public void RequestSave() {
@@ -177,7 +212,9 @@ public class TagViewModel : ViewModelBase {
 	private void SyncFromModel() {
 		this._isSyncingFromModel = true;
 		try {
-			if (this.TagName.Value != this.Model.TagName) {
+			// 保存時に前後の空白を除くため、入力途中の空白を消さないよう前後の空白を除いて比較する。
+			// また、空や重複で保存されなかった入力は、元の名前で上書きせずに残して検証結果を表示し続ける
+			if (this.TagNameValidation.Value == TagNameValidationResult.Valid && this.TagName.Value.Trim() != this.Model.TagName) {
 				this.TagName.Value = this.Model.TagName;
 			}
 			var ruby = this.Model.Ruby ?? string.Empty;

@@ -190,6 +190,77 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
+	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
+	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion3_MergesDuplicateTagsAndAddsUniqueTagNameIndex() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedIndexSql = await GetIndexSqlAsync(referenceConnection, "IX_Tags_TagName");
+		expectedIndexSql.ShouldNotBeNullOrWhiteSpace();
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 3 });
+			setupDb.MediaItems.Add(CreateMediaItem(10, @"C:\Media", @"C:\Media\a.jpg"));
+			setupDb.MediaItems.Add(CreateMediaItem(11, @"C:\Media", @"C:\Media\b.jpg"));
+			setupDb.MediaItems.Add(CreateMediaItem(12, @"C:\Media", @"C:\Media\c.jpg"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""DROP INDEX "IX_Tags_TagName";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "TagCategories" ("TagCategoryId", "TagCategoryName", "Detail") VALUES (1, 'Animal', '');
+				INSERT INTO "Tags" ("TagId", "TagCategoryId", "TagName", "Ruby", "Detail") VALUES
+					(1, NULL, '猫', NULL, ''),
+					(2, 1, '猫　', 'ねこ', 'detail2'),
+					(3, NULL, ' 猫', 'x', 'detail3'),
+					(4, NULL, '', NULL, ''),
+					(5, NULL, '犬', NULL, '');
+				INSERT INTO "MediaItemTags" ("MediaItemId", "TagId") VALUES (10, 1), (10, 2), (11, 2), (12, 3), (12, 5);
+				INSERT INTO "TagAliases" ("TagId", "TagAliasId", "Alias", "Ruby") VALUES
+					(1, 0, 'cat', NULL),
+					(2, 0, 'cat', NULL),
+					(2, 1, 'neko', 'ねこ'),
+					(3, 0, 'neko', NULL),
+					(3, 1, 'kitty', NULL);
+				""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		// 冪等性チェック: 統合済み・インデックス作成済みの状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+
+			var tags = await verifyDb.Tags.AsNoTracking().OrderBy(x => x.TagId).ToListAsync();
+			tags.Select(x => (x.TagId, x.TagName)).ShouldBe([(1, "猫"), (4, "#4"), (5, "犬")]);
+			var cat = tags[0];
+			cat.Ruby.ShouldBe("ねこ");
+			cat.Detail.ShouldBe("detail2");
+			cat.TagCategoryId.ShouldBe(1);
+
+			var relations = await verifyDb.MediaItemTags.AsNoTracking()
+				.OrderBy(x => x.MediaItemId).ThenBy(x => x.TagId)
+				.Select(x => new { x.MediaItemId, x.TagId })
+				.ToListAsync();
+			relations.Select(x => (x.MediaItemId, x.TagId)).ShouldBe([(10L, 1), (11L, 1), (12L, 1), (12L, 5)]);
+
+			var aliases = await verifyDb.TagAliases.AsNoTracking().Where(x => x.TagId == 1).OrderBy(x => x.TagAliasId).ToListAsync();
+			aliases.Select(x => (x.TagAliasId, x.Alias)).ShouldBe([(0, "cat"), (1, "neko"), (2, "kitty")]);
+		}
+
+		(await GetIndexSqlAsync(this._connection, "IX_Tags_TagName")).ShouldBe(expectedIndexSql);
+	}
+
+	/// <summary>
 	/// <c>DbVersions</c> テーブルのレコード（<c>Id = 1</c>）が欠落している既存データベースでも
 	/// マイグレーションが適用され、バージョンレコードが登録されることを検証します。
 	/// </summary>

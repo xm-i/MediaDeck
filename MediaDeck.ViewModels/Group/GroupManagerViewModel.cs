@@ -23,8 +23,6 @@ public class GroupManagerViewModel : ViewModelBase {
 		this._groupManager = groupManager;
 
 		this.ResetOrderCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ApplyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 
 		this._groupItemsView = this._groupManager.GroupKeyOrder
 			.CreateViewWithDisposal(key => new GroupItemOrderViewModel(key, stringProvider, this.MoveItemUp, this.MoveItemDown))
@@ -44,15 +42,6 @@ public class GroupManagerViewModel : ViewModelBase {
 			this.ResetOrder();
 		}).AddTo(this.CompositeDisposable);
 
-		this.ApplyCommand.Subscribe(_ => {
-			this.Save();
-		}).AddTo(this.CompositeDisposable);
-
-		this.SaveCommand.Subscribe(_ => {
-			this.Save();
-			this.Close();
-		}).AddTo(this.CompositeDisposable);
-
 		this.UpdateItemPositions();
 	}
 
@@ -67,20 +56,6 @@ public class GroupManagerViewModel : ViewModelBase {
 	/// 表示順を既定の順序へ戻すコマンドを取得します。
 	/// </summary>
 	public ReactiveCommand ResetOrderCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 変更を保存して適用するコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand ApplyCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 変更を保存して画面を閉じるコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SaveCommand {
 		get;
 	}
 

@@ -63,12 +63,6 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Save.Text" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="Common_Apply.Text" xml:space="preserve">
-    <value>適用</value>
-  </data>
   <data name="Common_Cancel.Text" xml:space="preserve">
     <value>キャンセル</value>
   </data>
@@ -1954,7 +1948,7 @@
     <value>フィルターを作成</value>
   </data>
   <data name="SortManager_FooterHint.Text" xml:space="preserve">
-    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>ソート条件の設定</value>
@@ -2002,7 +1996,7 @@
     <value>表示順を1つ下へ移動</value>
   </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
-    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>フィルター条件の設定</value>
@@ -2325,7 +2319,7 @@
     <value>表示順を1つ下へ移動</value>
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
-    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>実行中</value>
@@ -2386,5 +2380,17 @@
   </data>
   <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>サムネイルの大きさ</value>
+  </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>タグ名が空のため、名前は保存されていません</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>同じ名前のタグがあるため、名前は保存されていません</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>新しいタグ</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>同じ名前のタグがあるため、新しく作らずに既存のタグを付けます</value>
   </data>
 </root>

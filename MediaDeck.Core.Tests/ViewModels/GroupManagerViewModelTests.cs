@@ -10,8 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Moq;
 
-using R3;
-
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels;
@@ -88,10 +86,10 @@ public sealed class GroupManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 初期順リセット、適用、および保存コマンドの動作を検証します。
+	/// 初期順リセットと保存の動作を検証します。
 	/// </summary>
 	[Fact]
-	public void ResetOrderApplyAndSave_WorkCorrectly() {
+	public void ResetOrderAndSave_WorkCorrectly() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
 
@@ -103,18 +101,9 @@ public sealed class GroupManagerViewModelTests : IDisposable {
 		vm.GroupItems.Select(x => x.Key).ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder);
 		env.SearchDefinitions.GroupKeyOrder.ShouldBe(SearchDefinitionsConfigModel.DefaultGroupKeyOrder);
 
-		// Apply は保存を呼び出すがウィンドウを閉じない
-		var closeCount = 0;
-		using var closeSub = vm.RequestClose.Subscribe(_ => closeCount++);
-
-		((ICommand)vm.ApplyCommand).Execute(null);
+		// 変更は即時に反映され、ウィンドウを閉じるときに Save で設定ファイルへ保存される
+		vm.Save();
 		env.ConfigStoreMock.Verify(x => x.Save(), Times.Once);
-		closeCount.ShouldBe(0);
-
-		// Save は保存を呼び出してウィンドウを閉じる
-		((ICommand)vm.SaveCommand).Execute(null);
-		env.ConfigStoreMock.Verify(x => x.Save(), Times.Exactly(2));
-		closeCount.ShouldBe(1);
 	}
 
 	private sealed class TestEnvironment : IDisposable {

@@ -62,8 +62,45 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	/// <inheritdoc />
 	public async Task<ITagModel?> FindTagByNameAsync(string tagName) {
-		var tag = this._tags.FirstOrDefault(x => x.TagName == tagName);
+		var normalizedName = NormalizeTagName(tagName);
+		var tag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
 		return await Task.FromResult(tag);
+	}
+
+	/// <inheritdoc />
+	public TagNameValidationResult ValidateTagName(string? tagName, ITagModel? self = null) {
+		var normalizedName = NormalizeTagName(tagName);
+		if (normalizedName.Length == 0) {
+			return TagNameValidationResult.Empty;
+		}
+
+		var duplicated = this._tags.Any(x => !ReferenceEquals(x, self) && x.TagName == normalizedName);
+		return duplicated ? TagNameValidationResult.Duplicate : TagNameValidationResult.Valid;
+	}
+
+	/// <inheritdoc />
+	public string CreateUniqueTagName(string baseName) {
+		var normalizedName = NormalizeTagName(baseName);
+		var usedNames = this._tags.Select(x => x.TagName).ToHashSet(StringComparer.Ordinal);
+		if (normalizedName.Length > 0 && !usedNames.Contains(normalizedName)) {
+			return normalizedName;
+		}
+
+		for (var number = 2; ; number++) {
+			var candidate = normalizedName.Length > 0 ? $"{normalizedName} ({number})" : $"({number})";
+			if (!usedNames.Contains(candidate)) {
+				return candidate;
+			}
+		}
+	}
+
+	/// <summary>
+	/// 比較と保存に使うため、タグ名の前後の空白を取り除きます。
+	/// </summary>
+	/// <param name="tagName">タグ名</param>
+	/// <returns>前後の空白を除いたタグ名</returns>
+	private static string NormalizeTagName(string? tagName) {
+		return tagName?.Trim() ?? string.Empty;
 	}
 
 	/// <inheritdoc />
@@ -149,9 +186,21 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	/// <inheritdoc />
 	public async Task<ITagModel?> CreateTagImmediatelyAsync(int? tagCategoryId, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases) {
+		ArgumentNullException.ThrowIfNull(aliases);
+		var normalizedName = NormalizeTagName(tagName);
+		if (normalizedName.Length == 0) {
+			return null;
+		}
+
+		// 同じ名前のタグは作らず、既存のタグを使う（DB にも一意制約がある）
+		var existingTag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
+		if (existingTag != null) {
+			return existingTag;
+		}
+
 		var tag = new Tag {
 			TagCategoryId = tagCategoryId,
-			TagName = tagName,
+			TagName = normalizedName,
 			Ruby = string.IsNullOrEmpty(ruby) ? null : ruby,
 			Detail = detail,
 			TagAliases = [],
@@ -190,7 +239,10 @@ public class TagsManager : ModelBase, ITagsManager {
 	}
 
 	/// <inheritdoc />
-	public async Task UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases) {
+	public async Task<TagNameValidationResult> UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases) {
+		// 空や重複した名前は保存せず、元の名前のまま他の項目だけを保存する
+		var nameValidation = this.ValidateTagName(tagName, tagModel);
+		var resolvedName = nameValidation == TagNameValidationResult.Valid ? NormalizeTagName(tagName) : tagModel.TagName;
 		var resolvedCategory = this._tagCategories.Contains(targetCategory) ? targetCategory : this.NoCategory;
 		var targetCategoryId = resolvedCategory.TagCategoryId;
 		var normalizedRuby = string.IsNullOrEmpty(ruby) ? null : ruby;
@@ -208,7 +260,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			var tagEntity = await db.Tags.Include(x => x.TagAliases).FirstOrDefaultAsync(x => x.TagId == tagId, ct);
 			if (tagEntity != null) {
 				tagEntity.TagCategoryId = targetCategoryId;
-				tagEntity.TagName = tagName;
+				tagEntity.TagName = resolvedName;
 				tagEntity.Ruby = normalizedRuby;
 				tagEntity.Detail = detail;
 
@@ -222,7 +274,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			await transaction.CommitAsync(ct);
 		});
 
-		tagModel.TagName = tagName;
+		tagModel.TagName = resolvedName;
 		tagModel.Ruby = normalizedRuby;
 		tagModel.Detail = detail;
 		tagModel.TagCategoryId = targetCategoryId;
@@ -236,6 +288,7 @@ public class TagsManager : ModelBase, ITagsManager {
 
 		tagModel.NotifyChanged();
 		this._tagChanged.OnNext(tagModel);
+		return nameValidation;
 	}
 
 	/// <inheritdoc />

@@ -428,6 +428,70 @@ public sealed class TagsManagerTests : IDisposable {
 	}
 
 	[Fact]
+	public async Task CreateTagImmediatelyAsync_TrimsNameAndReturnsExistingTag_WhenNameIsDuplicated() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+
+		var duplicated = await manager.CreateTagImmediatelyAsync(null, " Tag1　", null, "", []);
+		var empty = await manager.CreateTagImmediatelyAsync(null, "  ", null, "", []);
+		var created = await manager.CreateTagImmediatelyAsync(null, "  Tag3 ", null, "", []);
+
+		duplicated.ShouldBeSameAs(tag1);
+		empty.ShouldBeNull();
+		created.ShouldNotBeNull();
+		created.TagName.ShouldBe("Tag3");
+		manager.Tags.Count.ShouldBe(3);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Tags.Select(x => x.TagName).OrderBy(x => x).ToListAsync()).ShouldBe(["Tag1", "Tag2", "Tag3"]);
+	}
+
+	[Fact]
+	public async Task UpdateTagAsync_KeepsNameButSavesOtherFields_WhenNameIsEmptyOrDuplicated() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+		var cat1 = manager.TagCategories.First(x => x.TagCategoryId == 1);
+
+		var duplicated = await manager.UpdateTagAsync(tag1, cat1, "Tag2", null, "Changed", []);
+		var empty = await manager.UpdateTagAsync(tag1, cat1, " ", null, "Changed2", []);
+		var renamed = await manager.UpdateTagAsync(tag1, cat1, " Tag1 ", null, "Changed3", []);
+
+		duplicated.ShouldBe(TagNameValidationResult.Duplicate);
+		empty.ShouldBe(TagNameValidationResult.Empty);
+		renamed.ShouldBe(TagNameValidationResult.Valid);
+		tag1.TagName.ShouldBe("Tag1");
+		tag1.Detail.ShouldBe("Changed3");
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var dbTag = await db.Tags.FirstAsync(x => x.TagId == 1);
+		dbTag.TagName.ShouldBe("Tag1");
+		dbTag.Detail.ShouldBe("Changed3");
+	}
+
+	[Fact]
+	public async Task ValidateTagNameAndCreateUniqueTagName_ConsiderOtherTagsOnly() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+
+		manager.ValidateTagName("Tag2", tag1).ShouldBe(TagNameValidationResult.Duplicate);
+		manager.ValidateTagName(" Tag1 ", tag1).ShouldBe(TagNameValidationResult.Valid);
+		manager.ValidateTagName("Tag1").ShouldBe(TagNameValidationResult.Duplicate);
+		manager.ValidateTagName("　").ShouldBe(TagNameValidationResult.Empty);
+
+		manager.CreateUniqueTagName("NewTag").ShouldBe("NewTag");
+		manager.CreateUniqueTagName("Tag1").ShouldBe("Tag1 (2)");
+		await manager.CreateTagImmediatelyAsync(null, "Tag1 (2)", null, "", []);
+		manager.CreateUniqueTagName("Tag1").ShouldBe("Tag1 (3)");
+	}
+
+	[Fact]
 	public async Task UpdateTagAsync_ShouldEmitTagChanged() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		await this.SeedDatabaseAsync(dbFactory);

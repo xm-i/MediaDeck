@@ -63,12 +63,6 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Save.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="Common_Apply.Text" xml:space="preserve">
-    <value>Apply</value>
-  </data>
   <data name="Common_Cancel.Text" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -1954,7 +1948,7 @@
     <value>Create Filter</value>
   </data>
   <data name="SortManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Sort Condition Settings</value>
@@ -2002,7 +1996,7 @@
     <value>Move down</value>
   </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Filter Condition Settings</value>
@@ -2325,7 +2319,7 @@
     <value>Move down</value>
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>Running</value>
@@ -2386,5 +2380,17 @@
   </data>
   <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Thumbnail size</value>
+  </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>The tag name is empty, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>Another tag already has this name, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
   </data>
 </root>
