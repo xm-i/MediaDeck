@@ -18,6 +18,18 @@ public static class BackgroundLaneSettings {
 	public const BackgroundWorkPriority RegistrationPriority = BackgroundWorkPriority.High;
 
 	/// <summary>
+	/// フォルダースキャンで見つかったファイルを登録するときの項目の優先度。
+	/// 件数が多く時間がかかるため、ファイル変更の反映などで後から投入された登録を先に処理できるよう低くする。
+	/// </summary>
+	public const BackgroundItemPriority ScanRegistrationItemPriority = BackgroundItemPriority.Bulk;
+
+	/// <summary>
+	/// ファイル変更の反映（ユーザー操作）で追加されたファイルを登録するときの項目の優先度。
+	/// スキャン中でもすぐ登録されるよう最優先とする。
+	/// </summary>
+	public const BackgroundItemPriority AppliedChangeRegistrationItemPriority = BackgroundItemPriority.Interactive;
+
+	/// <summary>
 	/// メタデータ更新の並行数。メディア種別ごとのオペレーターを共有して使うため 1 とする。
 	/// </summary>
 	public const int MetadataConcurrency = 1;
