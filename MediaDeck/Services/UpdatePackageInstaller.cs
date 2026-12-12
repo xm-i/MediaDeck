@@ -220,12 +220,35 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			return null;
 		}
 
+		// 表示するバージョンやリリースノートを、実際にインストールされる版に合わせるため、アプリ本体の更新パッケージの版を取り出す
+		var appVersion = this.FindAppPackageVersion(updates);
 		return new UpdatePackageInfo {
-			Version = null,
-			VersionText = null,
+			Version = appVersion,
+			VersionText = appVersion != null ? $"{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}" : null,
 			ReleaseNotes = string.Empty,
 			CustomDownloadPageUrl = StoreProductPageUri
 		};
+	}
+
+	/// <summary>
+	/// 更新パッケージの一覧から、このアプリ本体の更新パッケージのバージョンを取得します。
+	/// </summary>
+	/// <param name="updates">Store から取得した更新パッケージの一覧</param>
+	/// <returns>アプリ本体の更新パッケージのバージョン。一覧に含まれない（オプションパッケージだけの更新など）場合は <c>null</c></returns>
+	private Version? FindAppPackageVersion(IReadOnlyList<StorePackageUpdate> updates) {
+		try {
+			var familyName = Package.Current.Id.FamilyName;
+			var appUpdate = updates.FirstOrDefault(u => string.Equals(u.Package.Id.FamilyName, familyName, StringComparison.OrdinalIgnoreCase));
+			if (appUpdate == null) {
+				return null;
+			}
+
+			var version = appUpdate.Package.Id.Version;
+			return new Version(version.Major, version.Minor, version.Build, version.Revision);
+		} catch (Exception ex) {
+			this._logger.LogDebug(ex, "Store の更新パッケージからバージョンを取得できませんでした。");
+			return null;
+		}
 	}
 
 	/// <inheritdoc />

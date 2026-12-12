@@ -441,8 +441,18 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>有効な最新リリース情報（取得失敗または対象外の場合は <c>null</c>）</returns>
-	private async Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(CancellationToken cancellationToken) {
-		using var request = new HttpRequestMessage(HttpMethod.Get, this._endpointUrl);
+	private Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(CancellationToken cancellationToken) {
+		return this.FetchGitHubReleaseAsync(this._endpointUrl, cancellationToken);
+	}
+
+	/// <summary>
+	/// GitHub Releases API の指定URLからリリース情報を取得します。
+	/// </summary>
+	/// <param name="url">リリース情報を取得するAPIのURL</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>有効なリリース情報（取得失敗または対象外の場合は <c>null</c>）</returns>
+	private async Task<GitHubReleaseResponse?> FetchGitHubReleaseAsync(string url, CancellationToken cancellationToken) {
+		using var request = new HttpRequestMessage(HttpMethod.Get, url);
 		request.Headers.Accept.ParseAdd("application/vnd.github+json");
 
 		using var response = await this._httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
@@ -469,16 +479,19 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <returns>一致するリリース情報（取得できない場合は <c>null</c>）</returns>
 	private async Task<GitHubReleaseResponse?> TryFetchMatchingGitHubReleaseAsync(Version expectedVersion, CancellationToken cancellationToken) {
 		try {
-			var release = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
-			if (release == null) {
+			var latest = await this.FetchGitHubReleaseAsync(cancellationToken).ConfigureAwait(false);
+			if (IsReleaseOfVersion(latest, expectedVersion)) {
+				return latest;
+			}
+
+			// 最新リリースと一致しない（Store の審査待ちで最新より古い版が配信される場合など）ときは、その版のタグのリリースを取得する
+			var tagUrl = BuildTagReleaseApiUrl(this._endpointUrl, $"v{FormatVersion(expectedVersion)}");
+			if (tagUrl == null) {
 				return null;
 			}
 
-			if (!TryParseVersion(release.TagName, out var ghVersion) || (ghVersion == null)) {
-				return null;
-			}
-
-			return NormalizeVersion(ghVersion) == expectedVersion ? release : null;
+			var tagged = await this.FetchGitHubReleaseAsync(tagUrl, cancellationToken).ConfigureAwait(false);
+			return IsReleaseOfVersion(tagged, expectedVersion) ? tagged : null;
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			throw;
 		} catch (Exception ex) {
@@ -570,6 +583,34 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 		version = NormalizeVersion(parsed);
 		return true;
+	}
+
+	/// <summary>
+	/// リリースのタグが指定バージョンを表しているかどうかを判定します。
+	/// </summary>
+	/// <param name="release">判定するリリース情報</param>
+	/// <param name="expectedVersion">期待する正規化済みバージョン</param>
+	/// <returns>タグが指定バージョンを表している場合は <c>true</c></returns>
+	private static bool IsReleaseOfVersion(GitHubReleaseResponse? release, Version expectedVersion) {
+		return (release != null)
+			&& TryParseVersion(release.TagName, out var version)
+			&& (version != null)
+			&& (NormalizeVersion(version) == expectedVersion);
+	}
+
+	/// <summary>
+	/// 最新リリース取得APIのURL（<c>.../releases/latest</c>）から、指定タグのリリース取得APIのURL（<c>.../releases/tags/{tag}</c>）を組み立てます。
+	/// </summary>
+	/// <param name="latestReleaseApiUrl">最新リリース取得APIのURL</param>
+	/// <param name="tagName">タグ名</param>
+	/// <returns>指定タグのリリース取得APIのURL。最新リリース取得APIの形式でない場合は <c>null</c></returns>
+	internal static string? BuildTagReleaseApiUrl(string latestReleaseApiUrl, string tagName) {
+		const string latestSuffix = "/releases/latest";
+		if (!latestReleaseApiUrl.EndsWith(latestSuffix, StringComparison.Ordinal)) {
+			return null;
+		}
+
+		return $"{latestReleaseApiUrl[..^"latest".Length]}tags/{Uri.EscapeDataString(tagName)}";
 	}
 
 	/// <summary>

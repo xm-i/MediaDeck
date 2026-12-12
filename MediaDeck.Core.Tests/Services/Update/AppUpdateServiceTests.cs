@@ -622,6 +622,58 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// Store版でインストールされる版が GitHub の最新リリースより古い場合（審査待ちなど）、
+	/// 最新リリースではなくその版のタグのリリース情報を表示に使うことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_OnStoreWhenStoreVersionIsOlderThanLatestGitHubRelease_UsesReleaseOfStoreVersion() {
+		// Arrange
+		var requestedUrls = new List<string>();
+		using var handler = new StubHttpMessageHandler((request, _) => {
+			var url = request.RequestUri!.ToString();
+			requestedUrls.Add(url);
+			var tag = url.EndsWith("/tags/v1.2.0", StringComparison.Ordinal) ? "v1.2.0" : "v1.3.0";
+			var json = $$"""{"tag_name":"{{tag}}","name":"Release {{tag}}","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/{{tag}}","body":"notes {{tag}}","draft":false,"prerelease":false}""";
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+				Content = new StringContent(json, Encoding.UTF8, "application/json")
+			});
+		});
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo {
+				Version = new Version(1, 2, 0, 0),
+				VersionText = "1.2.0",
+				ReleaseNotes = string.Empty,
+				CustomDownloadPageUrl = AppUpdateService.MicrosoftStoreProductUri
+			});
+		var env = new StubAppEnvironmentService(false, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.VersionText.ShouldBe("1.2.0");
+		result.UpdateInfo.TagName.ShouldBe("v1.2.0");
+		result.UpdateInfo.ReleaseNotes.ShouldBe("notes v1.2.0");
+		result.UpdateInfo.HtmlUrl.ShouldBe(AppUpdateService.MicrosoftStoreProductUri);
+		string[] expectedUrls = [TestApiUrl, "https://example.test/repos/xm-i/MediaDeck/releases/tags/v1.2.0"];
+		requestedUrls.ShouldBe(expectedUrls);
+	}
+
+	/// <summary>
+	/// 最新リリース取得APIのURLから指定タグのリリース取得APIのURLを組み立てられること、形式が違う場合は <c>null</c> を返すことを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData("https://api.github.com/repos/xm-i/MediaDeck/releases/latest", "v1.2.0", "https://api.github.com/repos/xm-i/MediaDeck/releases/tags/v1.2.0")]
+	[InlineData("https://example.test/other", "v1.2.0", null)]
+	public void BuildTagReleaseApiUrl_BuildsTagUrlFromLatestUrl(string latestUrl, string tagName, string? expected) {
+		AppUpdateService.BuildTagReleaseApiUrl(latestUrl, tagName).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// Store版で更新が見つかった場合、GitHub APIがエラーまたは同一バージョンを返してもフォールバックして <see cref="UpdateCheckStatus.UpdateAvailable"/> を返すことを確認します。
 	/// </summary>
 	[Theory]
