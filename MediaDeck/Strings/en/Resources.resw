@@ -1376,7 +1376,7 @@
     <value>Tag \"{0}\" not included</value>
   </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
-    <value>Unassigned</value>
+    <value>No category</value>
   </data>
   <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
     <value>Tags with no category assigned</value>
@@ -2419,5 +2419,20 @@
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
+  </data>
+  <data name="Details_SectionFile.Text" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Details_SectionProperties.Text" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rating</value>
   </data>
 </root>

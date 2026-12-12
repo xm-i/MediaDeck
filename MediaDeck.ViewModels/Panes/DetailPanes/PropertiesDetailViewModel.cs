@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Primitives;
@@ -101,14 +102,23 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
+	/// 代表ファイルのパスをクリップボードにコピーするコマンド
+	/// </summary>
+	public ReactiveCommand CopyFilePathCommand {
+		get;
+	} = new();
+
+	/// <summary>
 	/// <see cref="PropertiesDetailViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">プロパティ詳細モデル</param>
-	public PropertiesDetailViewModel(PropertiesDetailModel model) {
+	/// <param name="clipboardService">クリップボード操作サービス</param>
+	public PropertiesDetailViewModel(PropertiesDetailModel model, IClipboardService clipboardService) {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.UpdateRateCommand.AddTo(this.CompositeDisposable);
 		this.UpdateDescriptionCommand.AddTo(this.CompositeDisposable);
+		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.Properties = model.Properties.ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
@@ -120,6 +130,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.UsageCount = model.UsageCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+
+		this.CopyFilePathCommand.Subscribe(_ => {
+			var path = this.RepresentativeFilePath.Value;
+			if (!string.IsNullOrEmpty(path)) {
+				clipboardService.SetText(path);
+			}
+		}).AddTo(this.CompositeDisposable);
 
 		this.TargetFiles
 			.Where(x => x != null)

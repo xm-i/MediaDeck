@@ -1376,7 +1376,7 @@
     <value>タグに「{0}」を含まない</value>
   </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
-    <value>未設定</value>
+    <value>カテゴリなし</value>
   </data>
   <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
     <value>カテゴリーが設定されていないタグ</value>
@@ -2419,5 +2419,20 @@
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>見つかりません</value>
+  </data>
+  <data name="Details_SectionFile.Text" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Details_SectionProperties.Text" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>パスをコピー</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>パスをコピー</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>評価</value>
   </data>
 </root>
