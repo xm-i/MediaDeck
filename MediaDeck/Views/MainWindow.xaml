@@ -29,10 +29,15 @@
 			AddTabButtonCommand="{x:Bind _viewModel.AddTabCommand}"
 			TabCloseRequested="MainTabView_TabCloseRequested"
 			SelectionChanged="MainTabView_SelectionChanged"
-			TabWidthMode="SizeToContent"
+			TabWidthMode="Equal"
 			TabItemsSource="{x:Bind _viewModel.Tabs}"
 			KeyboardAcceleratorPlacementMode="Hidden"
 			Style="{StaticResource ModernTabViewStyle}">
+			<!-- タブ幅はそろえ（Equal）、長い名前は省略する -->
+			<TabView.Resources>
+				<x:Double x:Key="TabViewItemMinWidth">100</x:Double>
+				<x:Double x:Key="TabViewItemMaxWidth">200</x:Double>
+			</TabView.Resources>
 			<!-- Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+F4 は TabView が標準で処理する -->
 			<TabView.KeyboardAccelerators>
 				<KeyboardAccelerator Modifiers="Control" Key="T" Invoked="NewTabAccelerator_Invoked" />
@@ -53,10 +58,15 @@
 							</TabViewItem.ContextFlyout>
 						<TabViewItem.Header>
 							<Grid Background="Transparent" DoubleTapped="TabHeader_DoubleTapped">
-								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}" />
+								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}"
+									TextTrimming="CharacterEllipsis"
+									ToolTipService.ToolTip="{x:Bind DisplayName.Value, Mode=OneWay}" />
 							</Grid>
 						</TabViewItem.Header>
-						<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる -->
+						<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
+							<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						</Grid>
 					</TabViewItem>
 				</DataTemplate>
 			</TabView.TabItemTemplate>
