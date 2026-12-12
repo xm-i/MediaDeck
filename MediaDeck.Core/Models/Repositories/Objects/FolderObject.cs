@@ -2,7 +2,9 @@ using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.Core.Models.Repositories.Objects;
 
-public partial class FolderObject {
+public partial class FolderObject : IExpandableTreeNode {
+	private bool _isExpanded;
+
 	public string FolderPath {
 		get;
 		set;
@@ -28,10 +30,38 @@ public partial class FolderObject {
 		set;
 	}
 
+	/// <summary>
+	/// ツリー上で展開されているかどうかを取得または設定します。
+	/// </summary>
 	public bool IsExpanded {
-		get;
-		set;
-	} = false;
+		get {
+			return this._isExpanded;
+		}
+		set {
+			if (this._isExpanded == value) {
+				return;
+			}
+			this._isExpanded = value;
+			this.IsExpandedChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	/// <inheritdoc />
+	public event EventHandler? IsExpandedChanged;
+
+	/// <inheritdoc />
+	string IExpandableTreeNode.NodePath {
+		get {
+			return this.FolderPath;
+		}
+	}
+
+	/// <inheritdoc />
+	IEnumerable<IExpandableTreeNode> IExpandableTreeNode.ChildNodes {
+		get {
+			return this.ChildFolders;
+		}
+	}
 
 	public FolderObject(FolderObject? parent, string currentPath, ValueCountPair<string>[] directories) {
 		this.Parent = parent;

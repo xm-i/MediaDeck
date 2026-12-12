@@ -23,6 +23,7 @@ public class FolderRepository : RepositoryBase {
 	private readonly TabStateModel _tabState;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly AsyncLock _asyncLock = new();
+	private readonly TreeExpansionTracker _expansionTracker;
 	private ValueCountPair<string>[] _currentDirectoryStatusList = [];
 
 	/// <summary>
@@ -41,6 +42,7 @@ public class FolderRepository : RepositoryBase {
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
 		this._uiDispatcher = uiDispatcher;
+		this._expansionTracker = new TreeExpansionTracker(tabState.ExpandedFolderPaths, StringComparer.Ordinal);
 		this.RootFolder = new ReactiveProperty<FolderObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
 			.FileRegistered
@@ -138,9 +140,10 @@ public class FolderRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			// 再構築のたびに利用者が開いたフォルダが閉じないよう、現在の展開状態を引き継ぐ
-			CopyExpandedState(this.RootFolder.Value, newRoot);
+			// 再構築や再起動で利用者が開いたフォルダが閉じないよう、タブ状態に保存された展開状態を引き継ぐ
+			this._expansionTracker.Apply(newRoot);
 			this.Restore(newRoot);
+			this._expansionTracker.Track(newRoot);
 			this._currentDirectoryStatusList = loadResult.StatusList;
 			this.RootFolder.Value = newRoot;
 		}).ConfigureAwait(false);
@@ -206,39 +209,6 @@ public class FolderRepository : RepositoryBase {
 		}
 		IEnumerable<FolderObject> func(FolderObject fo) => fo.ChildFolders.SelectMany(x => func(x)).Concat([fo]).OrderBy(x => x.FolderPath);
 		return func(root);
-	}
-
-	/// <summary>
-	/// 旧ツリーで展開されていたフォルダと同じパスのフォルダを、新ツリーでも展開状態にします。
-	/// </summary>
-	/// <param name="oldRoot">旧ツリーのルート（未ロードの場合は <c>null</c>）。</param>
-	/// <param name="newRoot">新ツリーのルート。</param>
-	private static void CopyExpandedState(FolderObject? oldRoot, FolderObject newRoot) {
-		if (oldRoot == null) {
-			return;
-		}
-		var expandedPaths = new HashSet<string>(StringComparer.Ordinal);
-		var stack = new Stack<FolderObject>([oldRoot]);
-		while (stack.TryPop(out var folder)) {
-			if (folder.IsExpanded) {
-				expandedPaths.Add(folder.FolderPath);
-			}
-			foreach (var child in folder.ChildFolders) {
-				stack.Push(child);
-			}
-		}
-		if (expandedPaths.Count == 0) {
-			return;
-		}
-		stack.Push(newRoot);
-		while (stack.TryPop(out var folder)) {
-			if (expandedPaths.Contains(folder.FolderPath)) {
-				folder.IsExpanded = true;
-			}
-			foreach (var child in folder.ChildFolders) {
-				stack.Push(child);
-			}
-		}
 	}
 
 	/// <summary>

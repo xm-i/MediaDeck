@@ -22,6 +22,7 @@ public class AlbumRepository : RepositoryBase {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly TabStateModel _tabState;
+	private readonly TreeExpansionTracker _expansionTracker;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStateStore _stateStore;
@@ -49,6 +50,7 @@ public class AlbumRepository : RepositoryBase {
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
+		this._expansionTracker = new TreeExpansionTracker(tabState.ExpandedAlbumPaths, StringComparer.OrdinalIgnoreCase);
 		this._uiDispatcher = uiDispatcher;
 		this.RootAlbum = new ReactiveProperty<AlbumObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
@@ -153,7 +155,10 @@ public class AlbumRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
+			// 再構築や再起動で利用者が開いたアルバムが閉じないよう、タブ状態に保存された展開状態を引き継ぐ
+			this._expansionTracker.Apply(newRoot);
 			this.Restore(newRoot);
+			this._expansionTracker.Track(newRoot);
 			this._currentAlbumStatusList = loadResult.StatusList;
 			this.RootAlbum.Value = newRoot;
 		}).ConfigureAwait(false);
@@ -287,6 +292,10 @@ public class AlbumRepository : RepositoryBase {
 		var result = await this._databaseWriteCoordinator.ExecuteAsync(
 			ct => this.RenameAlbumCoreAsync(oldPath, newPath, oldPrefix, ct));
 
+		if (result == AlbumRenameResult.Success) {
+			// 再読み込みで旧パスの展開状態が取り除かれる前に、新しいパスへ書き換えておく
+			await this.ApplyAlbumPathChangeToExpandedPathsAsync(new AlbumPathChange(oldPath, newPath));
+		}
 		// 見つからなかった場合も、他画面での変更を反映するため再読み込みする（重複などの検証エラー時は再読み込みしない）
 		if (result is AlbumRenameResult.Success or AlbumRenameResult.NotFound) {
 			await this.Load();
@@ -433,6 +442,18 @@ public class AlbumRepository : RepositoryBase {
 			// まだ読み込まれていないタブは、保存されているタブ状態を直接書き換える（読み込み済みのタブは書き換え済みのため変化しない）
 			foreach (var tab in this._stateStore.RootState.Tabs) {
 				AlbumSearchCondition.ApplyAlbumPathChange(tab.SearchState.SearchCondition, change.OldPath, change.NewPath);
+			}
+		});
+	}
+
+	/// <summary>
+	/// アルバムのパス変更を、開いていないタブを含む全タブの展開状態に UI スレッドで反映します。
+	/// </summary>
+	/// <param name="change">アルバムパスの変更内容。</param>
+	private Task ApplyAlbumPathChangeToExpandedPathsAsync(AlbumPathChange change) {
+		return this._uiDispatcher.RunAsync(() => {
+			foreach (var tab in this._stateStore.RootState.Tabs.Append(this._tabState).Distinct()) {
+				TreeExpansionTracker.ApplyPathChange(tab.ExpandedAlbumPaths, change.OldPath, change.NewPath, AlbumObject.Separator, StringComparison.OrdinalIgnoreCase);
 			}
 		});
 	}

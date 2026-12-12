@@ -146,6 +146,33 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	///     タブ状態に保存された展開状態が、新しく作られたリポジトリ（再起動後）のツリーに復元されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WithSavedExpandedPaths_RestoresExpandedFolders() {
+		var sep = Path.DirectorySeparatorChar;
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItem(1, $"C:{sep}Photos{sep}2024"));
+			db.MediaItems.Add(CreateMediaItem(2, $"C:{sep}Photos{sep}2025"));
+			db.MediaItems.Add(CreateMediaItem(3, $"C:{sep}Videos"));
+			await db.SaveChangesAsync();
+		}
+		var tabState = CreateTabState();
+		using (var first = CreateSut(dbFactory, tabState: tabState)) {
+			await first.Load();
+			first.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos").IsExpanded = true;
+		}
+		tabState.ExpandedFolderPaths.ShouldBe([$"C:{sep}Photos"]);
+
+		using var sut = CreateSut(dbFactory, tabState: tabState);
+		await sut.Load();
+
+		sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos").IsExpanded.ShouldBeTrue();
+		sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Videos").IsExpanded.ShouldBeFalse();
+	}
+
+	/// <summary>
 	///     テスト用のメディアアイテムを作成します。
 	/// </summary>
 	private static MediaItem CreateMediaItem(long id, string directoryPath) {

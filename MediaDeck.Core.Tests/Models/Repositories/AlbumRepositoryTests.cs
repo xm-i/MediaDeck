@@ -354,6 +354,48 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// アルバムを追加してツリーを再構築しても、展開していたアルバムの展開状態が引き継がれることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WhenTreeIsRebuilt_PreservesExpandedAlbums() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var tabState = CreateTabState();
+		using var sut = CreateSut(dbFactory, tabState: tabState);
+		await sut.GetOrCreateAsync("Parent/Child1");
+		await sut.GetOrCreateAsync("Parent/Child2");
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Parent").IsExpanded = true;
+
+		await sut.GetOrCreateAsync("Other");
+
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Parent").IsExpanded.ShouldBeTrue();
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Other").IsExpanded.ShouldBeFalse();
+		tabState.ExpandedAlbumPaths.ShouldBe(["Parent"]);
+	}
+
+	/// <summary>
+	/// RenameAlbumAsync で展開していたアルバムをリネームすると、展開状態が新しいパスに引き継がれることを確認します。
+	/// 開いていないタブの展開状態も書き換えられることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_ExpandedAlbum_KeepsExpandedStateWithNewPath() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var tabState = CreateTabState();
+		var otherTab = CreateTabState();
+		otherTab.ExpandedAlbumPaths.Add("Old");
+		using var sut = CreateSut(dbFactory, tabState: tabState, allTabs: [tabState, otherTab]);
+		await sut.GetOrCreateAsync("Old/Child1");
+		await sut.GetOrCreateAsync("Old/Child2");
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Old").IsExpanded = true;
+
+		var result = await sut.RenameAlbumAsync("Old", "New");
+
+		result.ShouldBe(AlbumRenameResult.Success);
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "New").IsExpanded.ShouldBeTrue();
+		tabState.ExpandedAlbumPaths.ShouldBe(["New"]);
+		otherTab.ExpandedAlbumPaths.ShouldBe(["New"]);
+	}
+
+	/// <summary>
 	/// RenameAlbumAsync で親ノードをリネームすると配下の全サブアルバムのプレフィックスも一括更新されることを確認します。
 	/// </summary>
 	[Fact]
