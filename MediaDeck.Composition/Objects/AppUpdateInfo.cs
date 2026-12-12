@@ -233,6 +233,11 @@ public enum UpdateInstallStatus {
 	NotAvailable,
 
 	/// <summary>
+	/// 別の更新のダウンロードまたは適用が進行中のため、開始しなかった
+	/// </summary>
+	AlreadyInProgress,
+
+	/// <summary>
 	/// 現在の実行形態では自動更新非対応
 	/// </summary>
 	NotSupported,

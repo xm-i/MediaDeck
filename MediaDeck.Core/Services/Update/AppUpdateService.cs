@@ -223,7 +223,8 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		}
 
 		if (!await this._installLock.WaitAsync(0, cancellationToken).ConfigureAwait(false)) {
-			return new UpdateInstallResult(UpdateInstallStatus.Failed);
+			// 失敗ではないため状態は変えない。進行中の更新の状態は InstallState で表示されている
+			return new UpdateInstallResult(UpdateInstallStatus.AlreadyInProgress);
 		}
 
 		using var installCts = new CancellationTokenSource();

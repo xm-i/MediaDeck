@@ -519,6 +519,39 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// 更新の進行中にもう一度呼ぶと、失敗にはせず <see cref="UpdateInstallStatus.AlreadyInProgress"/> を返し、進行中の状態を保つことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhileInstalling_ReturnsAlreadyInProgressWithoutFailing() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo { Version = new Version(1, 2, 0, 0), VersionText = "1.2.0" },
+			downloadAction: async (_, ct) => {
+				downloadStarted.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+		await service.CheckForUpdatesAsync();
+		var installTask = service.DownloadAndApplyUpdateAsync();
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// Act
+		var result = await service.DownloadAndApplyUpdateAsync();
+
+		// Assert
+		result.Status.ShouldBe(UpdateInstallStatus.AlreadyInProgress);
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Downloading);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.None);
+
+		service.CancelInstall();
+		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
+	}
+
+	/// <summary>
 	/// ダウンロード例外発生時に <see cref="UpdateInstallStatus.Failed"/> となり、その後再実行できることを確認します。
 	/// </summary>
 	[Fact]

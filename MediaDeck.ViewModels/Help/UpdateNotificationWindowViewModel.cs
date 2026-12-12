@@ -79,7 +79,7 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 				// ウィンドウを閉じても更新は続ける（中断は「キャンセル」ボタンだけで行う）。
 				// 閉じたあとはナビゲーションの更新通知ボタンから開き直して進捗を確認できる。
 				await this._appUpdateService.DownloadAndApplyUpdateAsync(CancellationToken.None).WaitAsync(ct);
-			}, AwaitOperation.Sequential)
+			}, AwaitOperation.Drop)
 			.AddTo(this.CompositeDisposable);
 
 		this.SkipVersionCommand = this.HasVersionText
