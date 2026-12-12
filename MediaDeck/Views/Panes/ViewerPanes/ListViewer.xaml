@@ -30,7 +30,7 @@
 			<ScrollViewer x:Name="HeaderScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" >
 				<Grid Height="32" RightTapped="HeaderGrid_RightTapped" >
 					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="{x:Bind ViewModel.ItemSize.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.ItemSize.Value, Mode=OneWay}" />
+						<ColumnDefinition Width="{x:Bind ViewModel.RowHeight.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.RowHeight.Value, Mode=OneWay}" />
 						<ColumnDefinition Width="{x:Bind ViewModel.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.FileNameColumn.EffectiveMinWidth.Value, Mode=OneWay}" />
 						<ColumnDefinition Width="{x:Bind ViewModel.ResolutionColumn.EffectiveWidth.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.ResolutionColumn.EffectiveMinWidth.Value, Mode=OneWay}" />
 						<ColumnDefinition Width="{x:Bind ViewModel.FileSizeColumn.EffectiveWidth.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.FileSizeColumn.EffectiveMinWidth.Value, Mode=OneWay}" />
@@ -65,7 +65,7 @@
 			<ListView.ItemContainerStyle>
 				<Style TargetType="ListViewItem" >
 					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-					<Setter Property="VerticalContentAlignment" Value="Top" />
+					<Setter Property="VerticalContentAlignment" Value="Stretch" />
 					<Setter Property="Padding" Value="0" />
 					<Setter Property="Margin" Value="0" />
 					<Setter Property="MinHeight" Value="0" />
@@ -120,10 +120,10 @@
 			</ListView.GroupStyle>
 			<ListView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
-					<Grid DoubleTapped="File_DoubleTapped" >
+					<Grid DoubleTapped="File_DoubleTapped" Height="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" >
 						<StackPanel Orientation="Horizontal" >
-							<Border Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" >
-								<uiControls:ThumbnailImage Margin="4" MediaItem="{x:Bind}" Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Stretch="Uniform" />
+							<Border Width="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" Padding="4" >
+								<uiControls:ThumbnailImage MediaItem="{x:Bind}" Stretch="Uniform" />
 							</Border>
 							<Border Width="{Binding DataContext.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileNameColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}" ToolTipService.ToolTip="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
