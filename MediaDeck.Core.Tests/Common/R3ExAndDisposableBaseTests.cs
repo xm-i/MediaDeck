@@ -2,7 +2,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
-using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Primitives;
 using ObservableCollections;
@@ -82,9 +81,9 @@ public class R3ExAndDisposableBaseTests {
 		model.Dispose();
 
 		// Dispose済み状態であることを検証
-		model.DisposeState.ShouldBe(MediaDeck.Composition.Enum.DisposeState.Disposed);
-		propertiesModel.DisposeState.ShouldBe(MediaDeck.Composition.Enum.DisposeState.Disposed);
-		tagsModel.DisposeState.ShouldBe(MediaDeck.Composition.Enum.DisposeState.Disposed);
+		model.DisposeState.ShouldBe(DisposeState.Disposed);
+		propertiesModel.DisposeState.ShouldBe(DisposeState.Disposed);
+		tagsModel.DisposeState.ShouldBe(DisposeState.Disposed);
 	}
 
 	private sealed class MockDisposableItem(int id) : IDisposable {

@@ -1,4 +1,4 @@
-namespace MediaDeck.Composition.Enum;
+namespace MediaDeck.Common.Base;
 
 /// <summary>
 /// Dispose状態

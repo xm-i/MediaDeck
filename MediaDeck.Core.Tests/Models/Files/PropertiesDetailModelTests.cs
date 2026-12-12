@@ -1,5 +1,5 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
-using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Files;
 using Moq;
 using R3;

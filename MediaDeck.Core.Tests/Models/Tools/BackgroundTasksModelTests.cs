@@ -1,4 +1,4 @@
-using MediaDeck.Composition.Enum;
+using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;

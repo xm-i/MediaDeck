@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace MediaDeck.Composition.Objects;
+namespace MediaDeck.Common.Objects;
 
 /// <summary>
 /// 属性リスト

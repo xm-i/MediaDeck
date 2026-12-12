@@ -177,7 +177,7 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.UpdateStatusMessage.Value = this._stringProvider.GetString("About_UpdateStatus_Checking");
 
 		var result = await this._appUpdateService.CheckForUpdatesAsync(cancellationToken);
-		if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
 			return;
 		}
 

@@ -1,4 +1,4 @@
-namespace MediaDeck.Composition.Objects;
+namespace MediaDeck.Common.Base;
 
 /// <summary>
 /// リソースへのアクセス管理に使用するロックを表し、複数のスレッドによる読み取りや排他アクセスでの書き込みを実現します。
