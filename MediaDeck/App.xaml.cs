@@ -13,6 +13,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Startup;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.Update;
@@ -228,14 +229,12 @@ public partial class App {
 			return;
 		}
 
-		this.PerformShutdownCleanup(optimizeDatabase: false);
-		try {
-			launchUpdater();
-		} catch (Exception ex) {
-			// 終了処理は済んでおり稼働を続けられないため、記録したうえでそのまま終了する
-			this._logger.LogError(ex, "更新プログラムの起動に失敗しました。");
-		}
-		this.Exit();
+		// 起動に失敗しても終了処理は済んでおり稼働を続けられないため、記録したうえでそのまま終了する
+		UpdateShutdownSequence.Run(
+			() => this.PerformShutdownCleanup(optimizeDatabase: false),
+			launchUpdater,
+			this.Exit,
+			ex => this._logger.LogError(ex, "更新プログラムの起動に失敗しました。"));
 	}
 
 	/// <summary>

@@ -1,11 +1,11 @@
 #if UNPACKAGED
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Startup;
 using Microsoft.Extensions.Logging;
 using Velopack;
 using Velopack.Sources;
@@ -100,7 +100,7 @@ public class VelopackUpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		// 書き込めない場所（Program Files など）に置かれていると、アプリを終了したあとで更新プログラムが失敗するため、先に確かめる
-		EnsureInstallLocationWritable();
+		VelopackInstallLocation.EnsureWritable(AppContext.BaseDirectory);
 
 		UpdateInfo? targetUpdate;
 		lock (this._updateLock) {
@@ -135,7 +135,7 @@ public class VelopackUpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		var restartArgs = Program.StartupArguments.Length > 0 ? Program.StartupArguments : null;
+		var restartArgs = UpdateShutdownSequence.GetRestartArguments(Program.StartupArguments);
 		var updateManager = this._updateManager;
 		void LaunchUpdater() {
 			updateManager.WaitExitThenApplyUpdates(targetUpdate.TargetFullRelease, silent: false, restart: true, restartArgs: restartArgs);
@@ -160,23 +160,6 @@ public class VelopackUpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	/// <exception cref="TimeoutException">待ち時間の上限を超えた場合</exception>
 	private static Task<UpdateInfo?> CheckWithVelopackAsync(UpdateManager updateManager, CancellationToken cancellationToken) {
 		return updateManager.CheckForUpdatesAsync().WaitAsync(VelopackCheckTimeout, cancellationToken);
-	}
-
-	/// <summary>
-	/// アプリの配置先（Velopack のルートフォルダー）に書き込めることを確認します。
-	/// </summary>
-	/// <exception cref="UnauthorizedAccessException">配置先に書き込めない場合</exception>
-	private static void EnsureInstallLocationWritable() {
-		// Velopack は {ルート}\current にアプリを置き、更新時にルート直下でフォルダーを入れ替える
-		var currentDirectory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-		var rootDirectory = Path.GetDirectoryName(currentDirectory) ?? currentDirectory;
-		var probePath = Path.Combine(rootDirectory, $".write-test-{Guid.NewGuid():N}.tmp");
-		try {
-			using (File.Create(probePath, 1, FileOptions.DeleteOnClose)) {
-			}
-		} catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
-			throw new UnauthorizedAccessException($"The install location is not writable: {rootDirectory}", ex);
-		}
 	}
 
 	/// <summary>
