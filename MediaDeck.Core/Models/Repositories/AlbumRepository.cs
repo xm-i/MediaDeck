@@ -304,7 +304,7 @@ public class AlbumRepository : RepositoryBase {
 
 		if (result == AlbumRenameResult.Success) {
 			// 再読み込みで旧パスの展開状態が取り除かれる前に、新しいパスへ書き換えておく
-			await this.ApplyAlbumPathChangeToExpandedPathsAsync(new AlbumPathChange(oldPath, newPath));
+			await this.ApplyAlbumPathChangeToExpandedPathsAsync(oldPath, newPath);
 		}
 		// 見つからなかった場合も、他画面での変更を反映するため再読み込みする（重複などの検証エラー時は再読み込みしない）
 		if (result is AlbumRenameResult.Success or AlbumRenameResult.NotFound) {
@@ -459,11 +459,12 @@ public class AlbumRepository : RepositoryBase {
 	/// <summary>
 	/// アルバムのパス変更を、開いていないタブを含む全タブの展開状態に UI スレッドで反映します。
 	/// </summary>
-	/// <param name="change">アルバムパスの変更内容。</param>
-	private Task ApplyAlbumPathChangeToExpandedPathsAsync(AlbumPathChange change) {
+	/// <param name="oldPath">変更前のアルバムパス。</param>
+	/// <param name="newPath">変更後のアルバムパス。</param>
+	private Task ApplyAlbumPathChangeToExpandedPathsAsync(string oldPath, string newPath) {
 		return this._uiDispatcher.RunAsync(() => {
 			foreach (var tab in this._stateStore.RootState.Tabs.Append(this._tabState).Distinct()) {
-				TreeExpansionTracker.ApplyPathChange(tab.ExpandedAlbumPaths, change.OldPath, change.NewPath, AlbumObject.Separator, StringComparison.OrdinalIgnoreCase);
+				TreeExpansionTracker.ApplyPathChange(tab.ExpandedAlbumPaths, oldPath, newPath, AlbumObject.Separator, StringComparison.OrdinalIgnoreCase);
 			}
 		});
 	}
