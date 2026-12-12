@@ -140,12 +140,22 @@ public class FolderRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			// 再構築や再起動で利用者が開いたフォルダが閉じないよう、タブ状態に保存された展開状態を引き継ぐ
-			this._expansionTracker.Apply(newRoot);
-			this.Restore(newRoot);
-			this._expansionTracker.Track(newRoot);
 			this._currentDirectoryStatusList = loadResult.StatusList;
-			this.RootFolder.Value = newRoot;
+			var currentRoot = this.RootFolder.Value;
+			if (currentRoot is not { ChildFolders.Count: > 0 }) {
+				// 初回表示では、タブ状態に保存された展開状態と、検索条件のフォルダまでの展開を反映する
+				this._expansionTracker.Apply(newRoot);
+				this.Restore(newRoot);
+				this._expansionTracker.Track(newRoot);
+				this.RootFolder.Value = newRoot;
+				return;
+			}
+			// 2 回目以降はツリーを差し替えず差分で反映する。差し替えると TreeView が作り直され、開いていたフォルダが閉じてしまうため
+			currentRoot.MergeFrom(newRoot);
+			this._expansionTracker.Apply(currentRoot);
+			this._expansionTracker.Track(currentRoot);
+			// 同じインスタンスのままでは通知されないため、件数の変化などを購読側へ明示的に知らせる
+			this.RootFolder.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
 	}

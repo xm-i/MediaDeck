@@ -116,7 +116,8 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
-	///     データの変化でツリーを再構築しても、利用者が展開していたフォルダの展開状態が引き継がれることを確認します。
+	///     データの変化でツリーを再構築しても、ノードを作り直さず差分で反映し、展開状態が保たれることを確認します。
+	///     ノードやルートを作り直すと TreeView が作り直され、開いていたフォルダが閉じてしまうため。
 	/// </summary>
 	[Fact]
 	public async Task Load_WhenTreeIsRebuilt_PreservesExpandedFolders() {
@@ -130,8 +131,11 @@ public sealed class FolderRepositoryTests : IDisposable {
 
 		using var sut = CreateSut(dbFactory);
 		await sut.Load();
+		var root = sut.RootFolder.Value;
 		var photos = sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos");
 		photos.IsExpanded = true;
+		var notifiedCount = 0;
+		using var subscription = sut.RootFolder.Skip(1).Subscribe(_ => notifiedCount++);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			db.MediaItems.Add(CreateMediaItem(3, $"C:{sep}Videos"));
@@ -140,8 +144,10 @@ public sealed class FolderRepositoryTests : IDisposable {
 		await sut.Load();
 
 		var rebuiltPhotos = sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Photos");
-		rebuiltPhotos.ShouldNotBeSameAs(photos);
+		sut.RootFolder.Value.ShouldBeSameAs(root);
+		rebuiltPhotos.ShouldBeSameAs(photos);
 		rebuiltPhotos.IsExpanded.ShouldBeTrue();
+		notifiedCount.ShouldBe(1);
 		sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Videos").IsExpanded.ShouldBeFalse();
 	}
 
@@ -253,7 +259,7 @@ public sealed class FolderRepositoryTests : IDisposable {
 		trackingFactory.DbQueryThreadIds.ShouldAllBe(id => id != callerThreadId.Value);
 		uiDispatcher.RunAsyncActionCount.ShouldBe(1);
 		sut.RootFolder.Value.ShouldNotBeNull();
-		sut.RootFolder.Value.ChildFolders.Length.ShouldBe(1);
+		sut.RootFolder.Value.ChildFolders.Count.ShouldBe(1);
 	}
 
 	/// <summary>
@@ -361,9 +367,9 @@ public sealed class FolderRepositoryTests : IDisposable {
 		await Task.WhenAll(firstLoadTask, secondLoadTask);
 
 		sut.RootFolder.Value.ShouldNotBeNull();
-		sut.RootFolder.Value.ChildFolders.Length.ShouldBe(1);
+		sut.RootFolder.Value.ChildFolders.Count.ShouldBe(1);
 		sut.RootFolder.Value.ChildFolders[0].FolderPath.ShouldBe("C:");
-		sut.RootFolder.Value.ChildFolders[0].ChildFolders.Length.ShouldBe(2);
+		sut.RootFolder.Value.ChildFolders[0].ChildFolders.Count.ShouldBe(2);
 	}
 
 	/// <summary>

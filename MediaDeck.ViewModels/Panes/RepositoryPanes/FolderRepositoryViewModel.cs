@@ -20,9 +20,9 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 		this.RootFolder = folderRepository.RootFolder.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
 
 		this.IsEmpty = folderRepository.RootFolder
-			.Select(root => root is { ChildFolders.Length: 0 })
+			.Select(root => root is { ChildFolders.Count: 0 })
 			.ObserveOnCurrentSynchronizationContext()
-			.ToBindableReactiveProperty(folderRepository.RootFolder.Value is { ChildFolders.Length: 0 })
+			.ToBindableReactiveProperty(folderRepository.RootFolder.Value is { ChildFolders.Count: 0 })
 			.AddTo(this.CompositeDisposable);
 
 		this.HasRegisteredFolders = folderManagerConfig.Folders

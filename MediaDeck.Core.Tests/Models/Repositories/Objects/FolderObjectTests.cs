@@ -39,7 +39,7 @@ public class FolderObjectTests {
 		var root = new FolderObject(null, "", dirs);
 
 		// Assert
-		root.ChildFolders.Length.ShouldBe(1);
+		root.ChildFolders.Count.ShouldBe(1);
 		root.ChildFolders[0].FolderPath.ShouldBe(path);
 		root.ChildFolders[0].FolderName.ShouldBe(path);
 		root.FileCount.ShouldBe(10);
@@ -63,10 +63,10 @@ public class FolderObjectTests {
 		var root = new FolderObject(null, "", dirs);
 
 		// Assert
-		root.ChildFolders.Length.ShouldBe(1);
+		root.ChildFolders.Count.ShouldBe(1);
 		var parent = root.ChildFolders[0];
 		parent.FolderPath.ShouldBe(parentPath);
-		parent.ChildFolders.Length.ShouldBe(1);
+		parent.ChildFolders.Count.ShouldBe(1);
 		parent.ChildFolders[0].FolderPath.ShouldBe(childPath);
 	}
 
@@ -116,8 +116,8 @@ public class FolderObjectTests {
 		root.FileCount.ShouldBe(1000);
 		var rootFolder = root.ChildFolders.ShouldHaveSingleItem();
 		rootFolder.FolderPath.ShouldBe($"C:{Sep}Root");
-		rootFolder.ChildFolders.Length.ShouldBe(50);
-		rootFolder.ChildFolders.ShouldAllBe(x => x.ChildFolders.Length == 20 && x.FileCount == 20 && x.Parent == rootFolder);
+		rootFolder.ChildFolders.Count.ShouldBe(50);
+		rootFolder.ChildFolders.ShouldAllBe(x => x.ChildFolders.Count == 20 && x.FileCount == 20 && x.Parent == rootFolder);
 		rootFolder.ChildFolders[3].ChildFolders[7].FolderName.ShouldBe("B7");
 	}
 
@@ -134,7 +134,7 @@ public class FolderObjectTests {
 		var root = new FolderObject(null, "", dirs);
 
 		root.ChildFolders.Select(x => x.FolderPath).ShouldBe([$"C:{Sep}Photos", $"C:{Sep}Photos2"]);
-		root.ChildFolders.ShouldAllBe(x => x.ChildFolders.Length == 0);
+		root.ChildFolders.ShouldAllBe(x => x.ChildFolders.Count == 0);
 	}
 
 	/// <summary>
@@ -147,5 +147,75 @@ public class FolderObjectTests {
 
 		// Assert
 		folder.IsExpanded.ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     MergeFrom で同じパスのノードは使い続け、追加・削除・件数の変化が反映されることを確認します。
+	/// </summary>
+	[Fact]
+	public void MergeFrom_KeepsExistingNodesAndAppliesChanges() {
+		var root = new FolderObject(null, "", [new($"C:{Sep}A", 1), new($"C:{Sep}B", 1), new($"C:{Sep}C", 1)]);
+		var a = root.ChildFolders.Single(x => x.FolderPath == $"C:{Sep}A");
+		var c = root.ChildFolders.Single(x => x.FolderPath == $"C:{Sep}C");
+		var changedProperties = new List<string?>();
+		c.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+		var source = new FolderObject(null, "", [new($"C:{Sep}A", 1), new($"C:{Sep}AA", 2), new($"C:{Sep}C", 5)]);
+		root.MergeFrom(source);
+
+		root.ChildFolders.Select(x => x.FolderPath).ShouldBe([$"C:{Sep}A", $"C:{Sep}AA", $"C:{Sep}C"]);
+		root.ChildFolders[0].ShouldBeSameAs(a);
+		root.ChildFolders[2].ShouldBeSameAs(c);
+		root.ChildFolders[1].Parent.ShouldBeSameAs(root);
+		c.FileCount.ShouldBe(5);
+		changedProperties.ShouldContain(nameof(FolderObject.FileCount));
+		root.FileCount.ShouldBe(8);
+	}
+
+	/// <summary>
+	///     MergeFrom で分岐用の中間ノードが新たに必要になった場合、子ノードがその配下へ移ることを確認します。
+	/// </summary>
+	[Fact]
+	public void MergeFrom_WhenIntermediateNodeAppears_MovesChildUnderIt() {
+		var root = new FolderObject(null, "", [new($"C:{Sep}P{Sep}X", 1)]);
+		root.ChildFolders.Select(x => x.FolderPath).ShouldBe([$"C:{Sep}P{Sep}X"]);
+
+		var source = new FolderObject(null, "", [new($"C:{Sep}P", 0), new($"C:{Sep}P{Sep}X", 1), new($"C:{Sep}P{Sep}Y", 1)]);
+		root.MergeFrom(source);
+
+		var p = root.ChildFolders.ShouldHaveSingleItem();
+		p.FolderPath.ShouldBe($"C:{Sep}P");
+		p.Parent.ShouldBeSameAs(root);
+		p.ChildFolders.Select(x => x.FolderName).ShouldBe(["X", "Y"]);
+	}
+
+	/// <summary>
+	///     MergeFrom で子ノードの並び順が変わった場合、元の順序に並べ替えられることを確認します。
+	/// </summary>
+	[Fact]
+	public void MergeFrom_ReordersChildren() {
+		var root = new FolderObject(null, "", [new($"C:{Sep}B", 1), new($"C:{Sep}C", 1)]);
+		var b = root.ChildFolders[0];
+
+		var source = new FolderObject(null, "", [new($"C:{Sep}A", 1), new($"C:{Sep}C", 1), new($"C:{Sep}D", 1)]);
+		root.MergeFrom(source);
+
+		root.ChildFolders.Select(x => x.FolderPath).ShouldBe([$"C:{Sep}A", $"C:{Sep}C", $"C:{Sep}D"]);
+		root.ChildFolders.ShouldNotContain(b);
+	}
+
+	/// <summary>
+	///     IsExpanded を変更すると PropertyChanged で通知されることを確認します。
+	/// </summary>
+	[Fact]
+	public void IsExpanded_Changed_RaisesPropertyChanged() {
+		var folder = new FolderObject(null, "", []);
+		var changedProperties = new List<string?>();
+		folder.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
+
+		folder.IsExpanded = true;
+		folder.IsExpanded = true;
+
+		changedProperties.ShouldBe([nameof(FolderObject.IsExpanded)]);
 	}
 }

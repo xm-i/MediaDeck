@@ -155,12 +155,22 @@ public class AlbumRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			// 再構築や再起動で利用者が開いたアルバムが閉じないよう、タブ状態に保存された展開状態を引き継ぐ
-			this._expansionTracker.Apply(newRoot);
-			this.Restore(newRoot);
-			this._expansionTracker.Track(newRoot);
 			this._currentAlbumStatusList = loadResult.StatusList;
-			this.RootAlbum.Value = newRoot;
+			var currentRoot = this.RootAlbum.Value;
+			if (currentRoot is not { ChildAlbums.Count: > 0 }) {
+				// 初回表示では、タブ状態に保存された展開状態と、検索条件のアルバムまでの展開を反映する
+				this._expansionTracker.Apply(newRoot);
+				this.Restore(newRoot);
+				this._expansionTracker.Track(newRoot);
+				this.RootAlbum.Value = newRoot;
+				return;
+			}
+			// 2 回目以降はツリーを差し替えず差分で反映する。差し替えると TreeView が作り直され、開いていたアルバムが閉じてしまうため
+			currentRoot.MergeFrom(newRoot);
+			this._expansionTracker.Apply(currentRoot);
+			this._expansionTracker.Track(currentRoot);
+			// 同じインスタンスのままでは通知されないため、件数の変化などを購読側へ明示的に知らせる
+			this.RootAlbum.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
 	}

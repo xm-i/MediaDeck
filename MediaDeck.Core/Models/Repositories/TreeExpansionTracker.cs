@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using MediaDeck.Core.Models.Repositories.Objects;
 
 namespace MediaDeck.Core.Models.Repositories;
@@ -9,7 +10,7 @@ namespace MediaDeck.Core.Models.Repositories;
 /// <param name="expandedPaths">展開しているノードのパス一覧（タブ状態として永続化される）。</param>
 /// <param name="comparer">パスの比較方法。</param>
 public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, StringComparer comparer) {
-	private IExpandableTreeNode? _trackedRoot;
+	private readonly HashSet<IExpandableTreeNode> _trackedNodes = [];
 
 	/// <summary>
 	/// 保存されているパス一覧に従って、新しいツリーの各ノードの展開状態を設定します。
@@ -23,18 +24,17 @@ public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, S
 	}
 
 	/// <summary>
-	/// 指定したツリーの展開状態の追跡を開始します。それまで追跡していたツリーの追跡は終了します。
+	/// 指定したツリーの展開状態の追跡を開始します。それまで追跡していたノードの追跡は終了します。
+	/// ツリーを差分更新した後も、追加・削除されたノードを反映するため呼び出します。
 	/// 追跡開始時に、ツリーに存在しないパスを一覧から取り除き、ツリーの展開状態と一覧を一致させます。
 	/// </summary>
 	/// <param name="root">追跡するツリーのルート。</param>
 	public void Track(IExpandableTreeNode root) {
-		if (this._trackedRoot != null) {
-			// 差し替え後に旧ツリーのノードが変化しても、一覧に反映しない
-			foreach (var node in EnumerateDescendants(this._trackedRoot)) {
-				node.IsExpandedChanged -= this.OnIsExpandedChanged;
-			}
+		// ツリーから外れたノードが変化しても、一覧に反映しない
+		foreach (var node in this._trackedNodes) {
+			node.PropertyChanged -= this.OnNodePropertyChanged;
 		}
-		this._trackedRoot = root;
+		this._trackedNodes.Clear();
 
 		var nodes = EnumerateDescendants(root).ToArray();
 		var current = nodes.Where(x => x.IsExpanded).Select(x => x.NodePath).Order(StringComparer.Ordinal).ToArray();
@@ -43,7 +43,8 @@ public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, S
 			expandedPaths.AddRange(current);
 		}
 		foreach (var node in nodes) {
-			node.IsExpandedChanged += this.OnIsExpandedChanged;
+			node.PropertyChanged += this.OnNodePropertyChanged;
+			this._trackedNodes.Add(node);
 		}
 	}
 
@@ -67,10 +68,10 @@ public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, S
 	/// <summary>
 	/// ノードの展開状態の変化をパス一覧に反映します。
 	/// </summary>
-	/// <param name="sender">展開状態が変化したノード。</param>
+	/// <param name="sender">プロパティが変化したノード。</param>
 	/// <param name="e">イベント引数。</param>
-	private void OnIsExpandedChanged(object? sender, EventArgs e) {
-		if (sender is not IExpandableTreeNode node) {
+	private void OnNodePropertyChanged(object? sender, PropertyChangedEventArgs e) {
+		if (e.PropertyName != nameof(IExpandableTreeNode.IsExpanded) || sender is not IExpandableTreeNode node) {
 			return;
 		}
 		var index = -1;

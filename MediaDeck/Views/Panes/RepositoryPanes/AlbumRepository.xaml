@@ -51,7 +51,7 @@
 								<MenuFlyoutItem x:Uid="AlbumRepository_ContextDeleteAlbum"
 									Tag="{x:Bind}"
 									Click="DeleteAlbumMenuItem_Click"
-									IsEnabled="{x:Bind CanDelete}" >
+									IsEnabled="{x:Bind CanDelete, Mode=OneWay}" >
 									<MenuFlyoutItem.Icon>
 										<FontIcon Glyph="&#xE74D;" />
 									</MenuFlyoutItem.Icon>
@@ -64,7 +64,7 @@
 							<TextBlock>
 								<Run Text="{x:Bind AlbumName}" />
 								<Run Text=" (" />
-								<Run Text="{x:Bind FileCount}" />
+								<Run Text="{x:Bind FileCount, Mode=OneWay}" />
 								<Run Text=")" />
 							</TextBlock>
 						</StackPanel>
