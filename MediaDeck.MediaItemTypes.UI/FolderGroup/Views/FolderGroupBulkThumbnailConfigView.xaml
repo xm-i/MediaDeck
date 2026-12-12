@@ -51,7 +51,7 @@
 				<FontIcon
 					Grid.Column="0"
 					Glyph="&#xE946;"
-					FontSize="14"
+					FontSize="{StaticResource IconSizeSmall}"
 					Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 					VerticalAlignment="Top"
 					Margin="0,2,0,0" />

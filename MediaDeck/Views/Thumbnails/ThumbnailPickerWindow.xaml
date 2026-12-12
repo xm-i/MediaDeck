@@ -44,7 +44,7 @@
 					BorderThickness="1">
 					<FontIcon
 						Glyph="{x:Bind ViewModel.TargetMediaIconGlyph.Value, Mode=OneWay}"
-						FontSize="16"
+						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorPrimaryBrush}"
 						HorizontalAlignment="Center"
 						VerticalAlignment="Center" />

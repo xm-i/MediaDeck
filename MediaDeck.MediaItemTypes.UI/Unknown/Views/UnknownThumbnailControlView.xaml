@@ -15,9 +15,9 @@
             HorizontalAlignment="Right" VerticalAlignment="Top" >
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xE7C3;"
-                    FontSize="10" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
-                    FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                    FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </StackPanel>
         </Border>
     </Grid>

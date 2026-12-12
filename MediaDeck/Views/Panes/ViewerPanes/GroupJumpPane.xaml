@@ -30,7 +30,7 @@
 						Background="Transparent"
 						BorderThickness="0"
 						Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-						<FontIcon Glyph="&#xE76C;" FontSize="12" />
+						<FontIcon Glyph="&#xE76C;" FontSize="{StaticResource IconSizeXSmall}" />
 					</Button>
 				</controls:PaneHeaderControl>
 
@@ -78,7 +78,7 @@
 										</Grid.ColumnDefinitions>
 										<TextBlock Grid.Column="0"
 											Text="{x:Bind Title, Mode=OneWay}"
-											FontSize="12"
+											FontSize="{StaticResource CaptionFontSize}"
 											TextTrimming="CharacterEllipsis"
 											MaxLines="1"
 											VerticalAlignment="Center" />
@@ -116,7 +116,7 @@
 				Background="Transparent"
 				BorderThickness="0"
 				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-				<FontIcon Glyph="&#xE76B;" FontSize="12" />
+				<FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeXSmall}" />
 			</Button>
 		</Border>
 	</Grid>

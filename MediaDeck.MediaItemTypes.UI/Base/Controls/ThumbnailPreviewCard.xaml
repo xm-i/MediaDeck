@@ -47,7 +47,7 @@
 							MaxWidth="220">
 							<FontIcon
 								Glyph="{x:Bind EmptyIconGlyph, Mode=OneWay}"
-								FontSize="28"
+								FontSize="{StaticResource IconSizeXLarge}"
 								Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 							<ContentPresenter
 								Content="{x:Bind EmptyContent, Mode=OneWay}"

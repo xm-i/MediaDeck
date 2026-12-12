@@ -21,7 +21,7 @@
 			Orientation="Horizontal"
 			Spacing="8"
 			VerticalAlignment="Center">
-			<FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="16" />
+			<FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="{StaticResource IconSizeSmall}" />
 			<TextBlock x:Name="TitleTextBlock"
 				Style="{ThemeResource BodyStrongTextBlockStyle}"
 				VerticalAlignment="Center" />

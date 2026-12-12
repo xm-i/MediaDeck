@@ -28,7 +28,7 @@
 					VerticalAlignment="Center"
 					Visibility="{x:Bind ViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<TextBlock Text="{x:Bind ViewModel.SelectedCount.Value, Mode=OneWay}"
-						FontSize="11"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
 				</Border>
@@ -37,13 +37,13 @@
 					Command="{x:Bind ViewModel.ClearSelectionCommand, Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE711;"
-						FontSize="14" />
+						FontSize="{StaticResource IconSizeSmall}" />
 				</Button>
 				<Button
 					x:Uid="Filter_Settings"
 					Click="OpenFilterSettingsWindowButton_Click" >
 					<FontIcon Glyph="&#xE713;"
-						FontSize="14" />
+						FontSize="{StaticResource IconSizeSmall}" />
 				</Button>
 			</StackPanel>
 		</controls:PaneHeaderControl>
@@ -59,7 +59,7 @@
 					Padding="12"
 					Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE71C;"
-						FontSize="24"
+						FontSize="{StaticResource IconSizeLarge}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="Filter_EmptyMessage"
@@ -74,9 +74,9 @@
 						<StackPanel Orientation="Horizontal"
 							Spacing="6" >
 							<FontIcon Glyph="&#xE710;"
-								FontSize="12" />
+								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="Filter_CreateFilterButton"
-								FontSize="12" />
+								FontSize="{StaticResource CaptionFontSize}" />
 						</StackPanel>
 					</Button>
 				</StackPanel>

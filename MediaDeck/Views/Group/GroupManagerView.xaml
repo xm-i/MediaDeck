@@ -36,7 +36,7 @@
 								Spacing="8"
 								VerticalAlignment="Center" >
 								<FontIcon Glyph="&#xF168;"
-									FontSize="15"
+									FontSize="{StaticResource IconSizeSmall}"
 									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 								<TextBlock x:Uid="GroupManager_ListTitle"
 									Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -55,9 +55,9 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="6" >
 								<FontIcon Glyph="&#xE777;"
-									FontSize="12" />
+									FontSize="{StaticResource IconSizeXSmall}" />
 								<TextBlock x:Uid="GroupManager_ResetOrderButton_Text"
-									FontSize="12" />
+									FontSize="{StaticResource CaptionFontSize}" />
 							</StackPanel>
 						</Button>
 					</Grid>
@@ -97,7 +97,7 @@
 										<!-- ドラッググリップ -->
 										<FontIcon Grid.Column="0"
 											Glyph="&#xE76F;"
-											FontSize="14"
+											FontSize="{StaticResource IconSizeSmall}"
 											Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 											VerticalAlignment="Center" />
 
@@ -111,7 +111,7 @@
 											<TextBlock Text="{x:Bind OrderNumber.Value, Mode=OneWay}"
 												HorizontalAlignment="Center"
 												VerticalAlignment="Center"
-												FontSize="12"
+												FontSize="{StaticResource CaptionFontSize}"
 												FontWeight="SemiBold"
 												Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
 										</Border>
@@ -119,7 +119,7 @@
 										<!-- キーアイコン -->
 										<FontIcon Grid.Column="2"
 											Glyph="{x:Bind IconGlyph}"
-											FontSize="16"
+											FontSize="{StaticResource IconSizeSmall}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 											VerticalAlignment="Center" />
 
@@ -139,13 +139,13 @@
 												Padding="7,5"
 												x:Uid="GroupManager_MoveUp" >
 												<FontIcon Glyph="&#xE70E;"
-													FontSize="12" />
+													FontSize="{StaticResource IconSizeXSmall}" />
 											</Button>
 											<Button Command="{x:Bind MoveDownCommand}"
 												Padding="7,5"
 												x:Uid="GroupManager_MoveDown" >
 												<FontIcon Glyph="&#xE70D;"
-													FontSize="12" />
+													FontSize="{StaticResource IconSizeXSmall}" />
 											</Button>
 										</StackPanel>
 									</Grid>

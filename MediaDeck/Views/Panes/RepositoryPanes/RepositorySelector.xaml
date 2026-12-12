@@ -24,7 +24,7 @@
 				x:Uid="Repository_FolderManager"
 				Click="OpenFolderManagerButton_Click" >
 				<FontIcon Glyph="&#xE713;"
-					FontSize="14" />
+					FontSize="{StaticResource IconSizeSmall}" />
 			</Button>
 		</vControls:PaneHeaderControl>
 

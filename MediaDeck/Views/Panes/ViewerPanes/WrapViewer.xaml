@@ -146,14 +146,14 @@
 							<!-- タイトル -->
 							<TextBlock Grid.Row="0"
 								Text="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}"
-								FontWeight="SemiBold" FontSize="12"
+								FontWeight="SemiBold" FontSize="{StaticResource CaptionFontSize}"
 								TextTrimming="CharacterEllipsis" MaxLines="1"
 								ToolTipService.ToolTip="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}" />
 
 							<!-- メタデータ行 -->
 							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,0" >
 								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
-									FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
 							</StackPanel>
 						</Grid>

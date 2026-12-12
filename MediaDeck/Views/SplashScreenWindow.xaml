@@ -37,7 +37,7 @@
 						<TextBlock x:Name="StatusTextBlock"
 							Text="{x:Bind ViewModel.StatusMessage.Value, Mode=OneWay}"
 							HorizontalAlignment="Center" 
-							FontSize="14"
+							FontSize="{StaticResource BodyFontSize}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 					</StackPanel>
 				</StackPanel>
@@ -49,11 +49,11 @@
 					Orientation="Horizontal"
 					Spacing="4">
 					<TextBlock Text="MediaDeck" 
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 					<TextBlock Text="{x:Bind ViewModel.AppVersion}" 
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 				</StackPanel>
 			</Grid>

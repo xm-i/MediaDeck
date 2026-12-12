@@ -26,7 +26,7 @@
 			QuerySubmitted="AutoSuggestBox_QuerySubmitted" >
 			<AutoSuggestBox.QueryIcon>
 				<FontIcon Glyph="&#xE8EC;"
-					FontSize="13" />
+					FontSize="{StaticResource IconSizeXSmall}" />
 			</AutoSuggestBox.QueryIcon>
 			<AutoSuggestBox.ItemTemplate>
 				<DataTemplate x:DataType="creators:TagSuggestionItem" >
@@ -71,7 +71,7 @@
 			<StackPanel Orientation="Horizontal"
 				Spacing="6" >
 				<FontIcon Glyph="&#xE710;"
-					FontSize="12" />
+					FontSize="{StaticResource IconSizeXSmall}" />
 				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
 			</StackPanel>
 		</Button>

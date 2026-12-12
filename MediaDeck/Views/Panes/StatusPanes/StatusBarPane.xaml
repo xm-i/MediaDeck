@@ -52,7 +52,7 @@
 								VerticalAlignment="Center"
 								Visibility="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 								<FontIcon Glyph="&#xE70D;"
-									FontSize="10"
+									FontSize="{StaticResource IconSizeXSmall}"
 									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 									VerticalAlignment="Center" />
 								<TextBlock x:Uid="StatusBar_LoadMoreText"
@@ -97,7 +97,7 @@
 					Height="30"
 					IsChecked="{x:Bind ViewModel.ShowOverlay.Value, Mode=TwoWay}" >
 					<StackPanel Orientation="Horizontal" Spacing="6" >
-						<FontIcon Glyph="&#xE71E;" FontSize="14" />
+						<FontIcon Glyph="&#xE71E;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="StatusBar_Overlay" VerticalAlignment="Center" />
 					</StackPanel>
 				</ToggleButton>
@@ -105,7 +105,7 @@
 					Height="30"
 					IsChecked="{x:Bind ViewModel.ShowInfo.Value, Mode=TwoWay}" >
 					<StackPanel Orientation="Horizontal" Spacing="6" >
-						<FontIcon Glyph="&#xE946;" FontSize="14" />
+						<FontIcon Glyph="&#xE946;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="StatusBar_Info" VerticalAlignment="Center" />
 					</StackPanel>
 				</ToggleButton>
@@ -120,7 +120,7 @@
 				<controls:Segmented.ItemTemplate>
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
-								FontSize="14" />
+								FontSize="{StaticResource IconSizeSmall}" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>
 			</controls:Segmented>
@@ -137,7 +137,7 @@
 					BorderThickness="0"
 					VerticalAlignment="Center" >
 					<FontIcon Glyph="&#xE799;"
-						FontSize="12"
+						FontSize="{StaticResource IconSizeXSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 
@@ -161,7 +161,7 @@
 					BorderThickness="0"
 					VerticalAlignment="Center" >
 					<FontIcon Glyph="&#xE799;"
-						FontSize="20"
+						FontSize="{StaticResource IconSizeMedium}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 			</StackPanel>

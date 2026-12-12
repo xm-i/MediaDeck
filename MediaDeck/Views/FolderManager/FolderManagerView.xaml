@@ -29,7 +29,7 @@
 			<TextBlock Grid.Row="0"
 				x:Uid="FolderManager_RegisteredFolders"
 				FontWeight="SemiBold"
-				FontSize="14" />
+				FontSize="{StaticResource BodyFontSize}" />
 
 			<Border Grid.Row="2"
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
@@ -55,7 +55,7 @@
 								<FontIcon Grid.Row="0"
 									Grid.RowSpan="2"
 									Glyph="&#xED41;"
-									FontSize="18"
+									FontSize="{StaticResource IconSizeSmall}"
 									Margin="0,0,12,0"
 									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 									VerticalAlignment="Center" />
@@ -72,7 +72,7 @@
 										Value="{x:Bind ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
 										Maximum="{x:Bind TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
 										Height="2" />
-									<TextBlock FontSize="10"
+									<TextBlock FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										Margin="0,2,0,0" >
 										<Run Text="{x:Bind ProcessedCount.Value, Mode=OneWay}" />
@@ -99,7 +99,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="8" >
 						<FontIcon Glyph="&#xE710;"
-							FontSize="14" />
+							FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="Common_Add" />
 					</StackPanel>
 				</Button>
@@ -109,7 +109,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="8" >
 						<FontIcon Glyph="&#xE721;"
-							FontSize="14" />
+							FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="FolderManager_ScanAll" />
 					</StackPanel>
 				</Button>
@@ -136,7 +136,7 @@
 					Spacing="16"
 					Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE8B7;"
-						FontSize="48"
+						FontSize="{StaticResource IconSizeHero}"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FolderManager_EmptyFoldersMessage"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -148,7 +148,7 @@
 					Spacing="16"
 					Visibility="{x:Bind ViewModel.ShowSelectFolderMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE8B7;"
-						FontSize="48"
+						FontSize="{StaticResource IconSizeHero}"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FolderManager_SelectFolderMessage"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -169,11 +169,11 @@
 					<StackPanel Grid.Row="0"
 						Spacing="8" >
 						<TextBlock x:Uid="FolderManager_FolderSettings"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							FontWeight="SemiBold"
 							Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 						<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.FolderPath, Mode=OneWay}"
-							FontSize="24"
+							FontSize="{StaticResource SubtitleFontSize}"
 							FontWeight="Bold"
 							TextWrapping="Wrap" />
 					</StackPanel>
@@ -205,7 +205,7 @@
 									<StackPanel Orientation="Horizontal"
 										HorizontalAlignment="Right" >
 										<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay}"
-											FontSize="20"
+											FontSize="{StaticResource SubtitleFontSize}"
 											FontWeight="SemiBold" />
 										<TextBlock Text=" / "
 											VerticalAlignment="Bottom"
@@ -216,7 +216,7 @@
 										<TextBlock x:Uid="FolderManager_ItemCountSuffix"
 											VerticalAlignment="Bottom"
 											Margin="4,0,0,2"
-											FontSize="12"
+											FontSize="{StaticResource CaptionFontSize}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 									</StackPanel>
 								</Grid>
@@ -224,7 +224,7 @@
 									Value="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
 									Maximum="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
 									Height="4" />
-								<TextBlock FontSize="12"
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									Visibility="{x:Bind ViewModel.SelectedFolder.Value.IsScanning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 									<Run x:Uid="FolderManager_Scanning" />
@@ -241,7 +241,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE74D;"
-									FontSize="14" />
+									FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="FolderManager_RemoveFolder" />
 							</StackPanel>
 						</Button>
@@ -253,7 +253,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE8B7;"
-									FontSize="14" />
+									FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="FolderManager_ScanThisFolder" />
 							</StackPanel>
 						</Button>

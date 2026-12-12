@@ -20,7 +20,7 @@
 				<FontIcon
 					Grid.Column="0"
 					Glyph="&#xE7BA;"
-					FontSize="15"
+					FontSize="{StaticResource IconSizeSmall}"
 					Foreground="{ThemeResource SystemFillColorCautionBrush}"
 					VerticalAlignment="Top"
 					Margin="0,2,0,0" />

@@ -23,7 +23,7 @@
 				x:Uid="Sort_Settings"
 				Click="OpenSortSettingsWindowButton_Click" >
 				<FontIcon Glyph="&#xE713;"
-					FontSize="14" />
+					FontSize="{StaticResource IconSizeSmall}" />
 			</Button>
 		</controls:PaneHeaderControl>
 
@@ -59,7 +59,7 @@
 				Unchecked="DirectionToggleButton_Unchecked" >
 				<FontIcon
 					Glyph="{x:Bind ViewModel.Direction.Value, Mode=OneWay, Converter={StaticResource ListSortDirectionToIconGlyphConverter}}"
-					FontSize="14" />
+					FontSize="{StaticResource IconSizeSmall}" />
 			</ToggleButton>
 		</Grid>
 	</Grid>

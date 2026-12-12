@@ -87,12 +87,12 @@
 								Visibility="{Binding OldPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
 								<TextBlock x:Uid="FileChangeSync_OldPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									FontSize="12"
+									FontSize="{StaticResource CaptionFontSize}"
 									Width="60" />
 								<TextBlock Text="{x:Bind OldPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									FontSize="12" />
+									FontSize="{StaticResource CaptionFontSize}" />
 							</StackPanel>
 
 							<StackPanel Orientation="Horizontal"
@@ -100,12 +100,12 @@
 								Visibility="{Binding NewPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
 								<TextBlock x:Uid="FileChangeSync_NewPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									FontSize="12"
+									FontSize="{StaticResource CaptionFontSize}"
 									Width="60" />
 								<TextBlock Text="{x:Bind NewPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									FontSize="12" />
+									FontSize="{StaticResource CaptionFontSize}" />
 							</StackPanel>
 						</StackPanel>
 						<StackPanel Grid.Column="1"

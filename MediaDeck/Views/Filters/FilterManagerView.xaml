@@ -45,7 +45,7 @@
 							Spacing="8"
 							VerticalAlignment="Center" >
 							<FontIcon Glyph="&#xE71C;"
-								FontSize="15"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 							<TextBlock x:Uid="FilterManager_FilteringConditionsTitle"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -68,7 +68,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="6" >
 								<FontIcon Glyph="&#xE710;"
-									FontSize="12" />
+									FontSize="{StaticResource IconSizeXSmall}" />
 								<TextBlock x:Uid="FilterManager_AddConditionButton_Text" />
 							</StackPanel>
 						</Button>
@@ -120,7 +120,7 @@
 											BorderThickness="0"
 											x:Uid="FilterManager_MoveConditionUp" >
 											<FontIcon Glyph="&#xE70E;"
-												FontSize="11" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button Command="{x:Bind MoveDownCommand}"
 											Padding="5,4"
@@ -128,7 +128,7 @@
 											BorderThickness="0"
 											x:Uid="FilterManager_MoveConditionDown" >
 											<FontIcon Glyph="&#xE70D;"
-												FontSize="11" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 									</StackPanel>
 								</Grid>
@@ -173,7 +173,7 @@
 					MaxWidth="360"
 					Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE71C;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FilterManager_EmptyConditionsTitle"
@@ -192,7 +192,7 @@
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
 							<FontIcon Glyph="&#xE710;"
-								FontSize="13" />
+								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="FilterManager_CreateFirstCondition" />
 						</StackPanel>
 					</Button>
@@ -204,7 +204,7 @@
 					Spacing="14"
 					Visibility="{x:Bind ViewModel.ShowSelectConditionMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE71C;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FilterManager_SelectConditionMessage"
@@ -231,7 +231,7 @@
 							</Grid.ColumnDefinitions>
 							<TextBlock Grid.Column="0"
 								x:Uid="FilterManager_ConditionSettingsHeader"
-								FontSize="12"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								VerticalAlignment="Center"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -244,10 +244,10 @@
 								<StackPanel Orientation="Horizontal"
 									Spacing="6" >
 									<FontIcon Glyph="&#xE74D;"
-										FontSize="13"
+										FontSize="{StaticResource IconSizeXSmall}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 									<TextBlock x:Uid="FilterManager_DeleteConditionButton_Text"
-										FontSize="12"
+										FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 								</StackPanel>
 							</Button>
@@ -291,10 +291,10 @@
 											<StackPanel Orientation="Horizontal"
 												Spacing="6" >
 												<FontIcon Glyph="{x:Bind IconGlyph}"
-													FontSize="13"
+													FontSize="{StaticResource IconSizeXSmall}"
 													VerticalAlignment="Center" />
 												<TextBlock Text="{x:Bind ShortTitle}"
-													FontSize="12"
+													FontSize="{StaticResource CaptionFontSize}"
 													VerticalAlignment="Center" />
 											</StackPanel>
 										</ToggleButton>
@@ -382,7 +382,7 @@
 									CornerRadius="4"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
 									<TextBlock x:Uid="FilterManager_AndBadge"
-										FontSize="11"
+										FontSize="{StaticResource CaptionFontSize}"
 										FontWeight="SemiBold"
 										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 								</Border>
@@ -405,7 +405,7 @@
 								VerticalAlignment="Center"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE71C;"
-									FontSize="28"
+									FontSize="{StaticResource IconSizeXLarge}"
 									HorizontalAlignment="Center"
 									Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 								<TextBlock x:Uid="FilterManager_EmptyFilterItemsMessage"
@@ -440,7 +440,7 @@
 
 												<FontIcon Grid.Column="0"
 													Glyph="{x:Bind CategoryIconGlyph}"
-													FontSize="15"
+													FontSize="{StaticResource IconSizeSmall}"
 													Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 													VerticalAlignment="Center" />
 
@@ -450,7 +450,7 @@
 													Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 													VerticalAlignment="Center" >
 													<TextBlock Text="{x:Bind CategoryName}"
-														FontSize="11"
+														FontSize="{StaticResource CaptionFontSize}"
 														FontWeight="SemiBold"
 														Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 												</Border>
@@ -465,7 +465,7 @@
 													Padding="7,5"
 													x:Uid="FilterManager_RemoveFilterItemButton" >
 													<FontIcon Glyph="&#xE74D;"
-														FontSize="13"
+														FontSize="{StaticResource IconSizeXSmall}"
 														Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 												</Button>
 											</Grid>

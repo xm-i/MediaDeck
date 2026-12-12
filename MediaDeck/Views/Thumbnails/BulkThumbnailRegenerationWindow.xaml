@@ -52,7 +52,7 @@
 						BorderThickness="1" >
 						<FontIcon
 							Glyph="&#xE72C;"
-							FontSize="16"
+							FontSize="{StaticResource IconSizeSmall}"
 							Foreground="{ThemeResource TextFillColorPrimaryBrush}"
 							HorizontalAlignment="Center"
 							VerticalAlignment="Center" />
@@ -105,7 +105,7 @@
 								<StackPanel Orientation="Horizontal" Spacing="6" >
 									<FontIcon
 										Glyph="{x:Bind MediaIconGlyph}"
-										FontSize="12"
+										FontSize="{StaticResource IconSizeXSmall}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										VerticalAlignment="Center" />
 									<TextBlock
@@ -154,7 +154,7 @@
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" >
-							<FontIcon Glyph="&#xE8FD;" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							<FontIcon Glyph="&#xE8FD;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 							<TextBlock
 								x:Uid="BulkThumbnailRegeneration_TargetFiles"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -211,7 +211,7 @@
 										<StackPanel Orientation="Horizontal" Spacing="6" >
 											<FontIcon
 												Glyph="{x:Bind MediaIconGlyph}"
-												FontSize="11"
+												FontSize="{StaticResource IconSizeXSmall}"
 												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 												VerticalAlignment="Center" />
 											<TextBlock
@@ -245,7 +245,7 @@
 											Visibility="{x:Bind local:BulkThumbnailUiHelper.PendingToVisibility(Status.Value), Mode=OneWay}" >
 											<FontIcon
 												Glyph="&#xE823;"
-												FontSize="12"
+												FontSize="{StaticResource IconSizeXSmall}"
 												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 												VerticalAlignment="Center" />
 											<TextBlock
@@ -277,7 +277,7 @@
 											Visibility="{x:Bind local:BulkThumbnailUiHelper.CompletedToVisibility(Status.Value), Mode=OneWay}" >
 											<FontIcon
 												Glyph="&#xE73E;"
-												FontSize="12"
+												FontSize="{StaticResource IconSizeXSmall}"
 												Foreground="{ThemeResource SystemFillColorSuccessBrush}"
 												VerticalAlignment="Center" />
 											<TextBlock
@@ -294,7 +294,7 @@
 											Visibility="{x:Bind local:BulkThumbnailUiHelper.FailedToVisibility(Status.Value), Mode=OneWay}" >
 											<FontIcon
 												Glyph="&#xEA39;"
-												FontSize="12"
+												FontSize="{StaticResource IconSizeXSmall}"
 												Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 												VerticalAlignment="Center" />
 											<TextBlock
@@ -310,7 +310,7 @@
 											Visibility="{x:Bind local:BulkThumbnailUiHelper.SkippedToVisibility(Status.Value), Mode=OneWay}" >
 											<FontIcon
 												Glyph="&#xE893;"
-												FontSize="12"
+												FontSize="{StaticResource IconSizeXSmall}"
 												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 												VerticalAlignment="Center" />
 											<TextBlock
@@ -348,7 +348,7 @@
 						<ColumnDefinition Width="Auto" />
 					</Grid.ColumnDefinitions>
 					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" >
-						<FontIcon Glyph="&#xE713;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<FontIcon Glyph="&#xE713;" FontSize="{StaticResource IconSizeSmall}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						<TextBlock
 							x:Uid="BulkThumbnailRegeneration_SettingsHeader"
 							Style="{StaticResource BodyStrongTextBlockStyle}" />
@@ -359,7 +359,7 @@
 						Spacing="6"
 						VerticalAlignment="Center"
 						Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.IsRunning.Value), Mode=OneWay}" >
-						<FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<FontIcon Glyph="&#xE72E;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						<TextBlock
 							x:Uid="BulkThumbnailRegeneration_SettingsLockedHint"
 							Style="{StaticResource CaptionTextBlockStyle}"
@@ -407,7 +407,7 @@
 														Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
 														<FontIcon
 															Glyph="{x:Bind MediaIconGlyph}"
-															FontSize="15"
+															FontSize="{StaticResource IconSizeSmall}"
 															Foreground="{ThemeResource TextFillColorPrimaryBrush}"
 															HorizontalAlignment="Center"
 															VerticalAlignment="Center" />
@@ -471,7 +471,7 @@
 						<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
 							<FontIcon
 								Glyph="&#xE946;"
-								FontSize="14"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateReadyToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
 							<ProgressRing
@@ -481,17 +481,17 @@
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateRunningToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
 							<FontIcon
 								Glyph="&#xE73E;"
-								FontSize="14"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource SystemFillColorSuccessBrush}"
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateCompletedToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
 							<FontIcon
 								Glyph="&#xE7BA;"
-								FontSize="14"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource SystemFillColorCautionBrush}"
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateErrorToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
 							<FontIcon
 								Glyph="&#xE711;"
-								FontSize="14"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.RunStateCanceledToVisibility(ViewModel.RunState.Value), Mode=OneWay}" />
 							<TextBlock
@@ -508,7 +508,7 @@
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasSucceededItems.Value), Mode=OneWay}" >
 								<FontIcon
 									Glyph="&#xE73E;"
-									FontSize="12"
+									FontSize="{StaticResource IconSizeXSmall}"
 									Foreground="{ThemeResource SystemFillColorSuccessBrush}"
 									VerticalAlignment="Center" />
 								<TextBlock
@@ -525,7 +525,7 @@
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasFailedItems.Value), Mode=OneWay}" >
 								<FontIcon
 									Glyph="&#xEA39;"
-									FontSize="12"
+									FontSize="{StaticResource IconSizeXSmall}"
 									Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 									VerticalAlignment="Center" />
 								<TextBlock
@@ -542,7 +542,7 @@
 								Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasSkippedItems.Value), Mode=OneWay}" >
 								<FontIcon
 									Glyph="&#xE893;"
-									FontSize="12"
+									FontSize="{StaticResource IconSizeXSmall}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									VerticalAlignment="Center" />
 								<TextBlock
@@ -579,7 +579,7 @@
 						MinWidth="96"
 						Command="{x:Bind ViewModel.CancelCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="6" >
-							<FontIcon Glyph="&#xE711;" FontSize="13" />
+							<FontIcon Glyph="&#xE711;" FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="BulkThumbnailRegeneration_Cancel" />
 						</StackPanel>
 					</Button>
@@ -588,7 +588,7 @@
 						MinWidth="124"
 						Command="{x:Bind ViewModel.ExecuteCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="6" >
-							<FontIcon Glyph="&#xE72C;" FontSize="14" />
+							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="BulkThumbnailRegeneration_Execute" />
 						</StackPanel>
 					</Button>

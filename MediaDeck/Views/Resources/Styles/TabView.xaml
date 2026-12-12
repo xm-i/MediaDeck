@@ -48,7 +48,7 @@
                                         x:Uid="TabView_CloseButton"
                                         Content="&#xE711;"
                                         FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                        FontSize="10"
+                                        FontSize="12"
                                         Width="24" Height="24"
                                         Background="Transparent"
                                         BorderThickness="0"

@@ -40,10 +40,10 @@
 						<NavigationViewItem.Content>
 							<StackPanel Spacing="2" >
 								<TextBlock Text="{x:Bind PageName}"
-									FontSize="14"
+									FontSize="{StaticResource BodyFontSize}"
 									FontWeight="SemiBold" />
 								<TextBlock Text="{x:Bind PageDescription}"
-									FontSize="11"
+									FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									TextTrimming="CharacterEllipsis" />
 							</StackPanel>
@@ -76,7 +76,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE73E;"
-									FontSize="14" />
+									FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="ConfigWindow_Apply" />
 							</StackPanel>
 						</Button>
@@ -86,7 +86,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE74E;"
-									FontSize="14" />
+									FontSize="{StaticResource IconSizeSmall}" />
 								<TextBlock x:Uid="ConfigWindow_Save" />
 							</StackPanel>
 						</Button>

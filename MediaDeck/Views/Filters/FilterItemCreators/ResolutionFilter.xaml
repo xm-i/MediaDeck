@@ -48,7 +48,7 @@
 				<StackPanel Orientation="Horizontal"
 					Spacing="6" >
 					<FontIcon Glyph="&#xE710;"
-						FontSize="12" />
+						FontSize="{StaticResource IconSizeXSmall}" />
 					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
 				</StackPanel>
 			</Button>
@@ -65,21 +65,21 @@
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="HD"
 					Padding="8,2"
-					FontSize="11" />
+					FontSize="{StaticResource CaptionFontSize}" />
 				<Button Content="Full HD (1920×1080)"
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="FHD"
 					Padding="8,2"
-					FontSize="11" />
+					FontSize="{StaticResource CaptionFontSize}" />
 				<Button Content="4K (3840×2160)"
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="4K"
 					Padding="8,2"
-					FontSize="11" />
+					FontSize="{StaticResource CaptionFontSize}" />
 				<Button x:Uid="FilterCreator_Resolution_Clear"
 					Command="{x:Bind ViewModel.ClearResolutionCommand, Mode=OneWay}"
 					Padding="8,2"
-					FontSize="11" />
+					FontSize="{StaticResource CaptionFontSize}" />
 			</toolkit:WrapPanel>
 			<TextBlock x:Uid="FilterCreator_Resolution_Hint"
 				Style="{StaticResource CaptionTextBlockStyle}"

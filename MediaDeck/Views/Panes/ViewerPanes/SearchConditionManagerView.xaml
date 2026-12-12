@@ -38,7 +38,7 @@
 						Spacing="12"
 						Padding="8,4" >
 						<FontIcon Glyph="&#xE12B;"
-							FontSize="14"
+							FontSize="{StaticResource IconSizeSmall}"
 							Opacity="0.6" />
 						<TextBlock Text="{x:Bind DisplayText.Value, Mode=OneWay}"
 							VerticalAlignment="Center" />

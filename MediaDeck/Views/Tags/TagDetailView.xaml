@@ -124,7 +124,7 @@
 											x:Uid="Common_Delete_ToolTip"
 											Padding="6" >
 											<FontIcon Glyph="&#xF78A;"
-												FontSize="12" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 									</Grid>
 								</DataTemplate>
@@ -148,7 +148,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="6" >
 						<FontIcon Glyph="&#xF8AA;"
-							FontSize="12" />
+							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="TagManager_AddAlias" />
 					</StackPanel>
 				</Button>
@@ -157,7 +157,7 @@
 				<Button Grid.Column="2"
 					Click="DeleteTagButton_Click" >
 					<StackPanel Orientation="Horizontal" Spacing="6">
-						<FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+						<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 						<TextBlock x:Uid="TagManager_DeleteTag" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 					</StackPanel>
 				</Button>

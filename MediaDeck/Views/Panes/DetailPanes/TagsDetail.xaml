@@ -16,7 +16,7 @@
 		<StackPanel Orientation="Horizontal"
 			Spacing="6" >
 			<FontIcon Glyph="&#xE8EC;"
-				FontSize="14"
+				FontSize="{StaticResource IconSizeSmall}"
 				VerticalAlignment="Center" />
 			<TextBlock x:Uid="Details_Tags"
 				Style="{ThemeResource CaptionTextBlockStyle}"
@@ -28,7 +28,7 @@
 				VerticalAlignment="Center"
 				Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<TextBlock Text="{x:Bind ViewModel.TotalTagCount.Value, Mode=OneWay}"
-					FontSize="11"
+					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			</Border>
 		</StackPanel>
@@ -88,13 +88,13 @@
 								VerticalAlignment="Center"
 								Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToDotStyleConverter}}" />
 							<TextBlock Text="{x:Bind CategoryName.Value, Mode=OneWay}"
-								FontSize="11.5"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								VerticalAlignment="Center"
 								TextTrimming="CharacterEllipsis" />
 							<TextBlock Text="{x:Bind TagCount, Mode=OneWay}"
-								FontSize="11"
+								FontSize="{StaticResource CaptionFontSize}"
 								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 								VerticalAlignment="Center" />
 						</StackPanel>
@@ -120,12 +120,12 @@
 											Spacing="5"
 											VerticalAlignment="Center" >
 											<TextBlock Text="{x:Bind Tag.TagName.Value, Mode=OneWay}"
-												FontSize="12"
+												FontSize="{StaticResource CaptionFontSize}"
 												VerticalAlignment="Center"
 												MaxWidth="180"
 												TextTrimming="CharacterEllipsis" />
 											<TextBlock Text="{x:Bind Tag.UsageCount.Value, Mode=OneWay}"
-												FontSize="10.5"
+												FontSize="{StaticResource CaptionFontSize}"
 												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 												VerticalAlignment="Center" />
 											<Border CornerRadius="8"
@@ -134,7 +134,7 @@
 												VerticalAlignment="Center"
 												Visibility="{x:Bind IsPartial, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 												<TextBlock Text="{x:Bind PartialCountText, Mode=OneWay}"
-													FontSize="10"
+													FontSize="{StaticResource CaptionFontSize}"
 													FontWeight="SemiBold"
 													Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
 											</Border>

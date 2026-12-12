@@ -32,7 +32,7 @@
 			<TextBlock Grid.Row="0"
 				x:Uid="TagManager_Category"
 				FontWeight="SemiBold"
-				FontSize="14" />
+				FontSize="{StaticResource BodyFontSize}" />
 
 			<Border Grid.Row="2"
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
@@ -58,7 +58,7 @@
 									<TextBlock
 										Text="{x:Bind Detail.Value, Mode=OneWay}"
 										Visibility="{x:Bind Detail.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
-										FontSize="10"
+										FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										TextTrimming="CharacterEllipsis" />
 								</StackPanel>
@@ -101,7 +101,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="6" >
 						<FontIcon Glyph="&#xF8AA;"
-							FontSize="12" />
+							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="Common_Add" />
 					</StackPanel>
 				</Button>
@@ -115,14 +115,14 @@
 						x:Uid="TagManager_EditTagCategory"
 						Padding="8" >
 						<FontIcon Glyph="&#xE70F;"
-							FontSize="14" />
+							FontSize="{StaticResource IconSizeSmall}" />
 					</Button>
 					<Button Click="DeleteTagCategoryButton_Click"
 						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
 						x:Uid="TagManager_DeleteTagCategory"
 						Padding="8" >
 						<FontIcon Glyph="&#xE74D;"
-							FontSize="14"
+							FontSize="{StaticResource IconSizeSmall}"
 							Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 					</Button>
 				</StackPanel>
@@ -150,7 +150,7 @@
 			<TextBlock Grid.Row="0"
 				x:Uid="TagManager_Tags"
 				FontWeight="SemiBold"
-				FontSize="14" />
+				FontSize="{StaticResource BodyFontSize}" />
 
 			<TextBox Grid.Row="2"
 				Text="{x:Bind ViewModel.SelectedTagCategory.Value.FilterText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -180,7 +180,7 @@
 								<TextBlock
 									Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
 									Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
-									FontSize="10"
+									FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 							</StackPanel>
 						</DataTemplate>
@@ -196,7 +196,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="6" >
 						<FontIcon Glyph="&#xF8AA;"
-							FontSize="12" />
+							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="Common_Add" />
 					</StackPanel>
 				</Button>

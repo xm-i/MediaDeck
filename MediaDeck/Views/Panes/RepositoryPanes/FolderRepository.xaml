@@ -54,7 +54,7 @@
 				Spacing="8"
 				Padding="8" >
 				<FontIcon Glyph="&#xE8B7;"
-					FontSize="28"
+					FontSize="{StaticResource IconSizeXLarge}"
 					Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 					HorizontalAlignment="Center" />
 
@@ -100,7 +100,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="6" >
 						<FontIcon Glyph="&#xED41;"
-							FontSize="14" />
+							FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="FolderRepository_OpenFolderManager" />
 					</StackPanel>
 				</Button>

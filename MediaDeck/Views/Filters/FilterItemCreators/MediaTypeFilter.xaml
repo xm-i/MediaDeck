@@ -23,7 +23,7 @@
 					<StackPanel Orientation="Horizontal"
 						Spacing="6" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
-							FontSize="13" />
+							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock Text="{x:Bind DisplayString}"
 							VerticalAlignment="Center" />
 					</StackPanel>
@@ -37,7 +37,7 @@
 			<StackPanel Orientation="Horizontal"
 				Spacing="6" >
 				<FontIcon Glyph="&#xE710;"
-					FontSize="12" />
+					FontSize="{StaticResource IconSizeXSmall}" />
 				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
 			</StackPanel>
 		</Button>

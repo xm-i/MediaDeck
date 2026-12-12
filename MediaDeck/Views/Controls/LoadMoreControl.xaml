@@ -58,7 +58,7 @@
 							HorizontalAlignment="Center"
 							Visibility="{x:Bind ViewModel.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}">
 							<FontIcon Glyph="&#xE70D;"
-								FontSize="12"
+								FontSize="{StaticResource IconSizeXSmall}"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 								VerticalAlignment="Center" />
 							<TextBlock x:Uid="Viewer_LoadMoreText"
@@ -135,12 +135,12 @@
 						</Grid.ColumnDefinitions>
 						<FontIcon Grid.Column="0"
 							Glyph="&#xE70D;"
-							FontSize="11"
+							FontSize="{StaticResource IconSizeXSmall}"
 							Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 							VerticalAlignment="Center" />
 						<TextBlock Grid.Column="1"
 							x:Uid="Viewer_LoadMoreText"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							FontWeight="SemiBold"
 							TextTrimming="CharacterEllipsis"
 							MaxLines="1"
@@ -152,7 +152,7 @@
 							Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 							Visibility="{x:Bind ViewModel.NextLoadCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}">
 							<TextBlock Text="{x:Bind ViewModel.NextLoadCountText.Value, Mode=OneWay}"
-								FontSize="10"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						</Border>
@@ -167,7 +167,7 @@
 							Height="12"
 							IsActive="{x:Bind IsCompactLoading(ViewModel.IsLoadingMore.Value, IsCompact), Mode=OneWay}" />
 						<TextBlock x:Uid="Viewer_LoadingMoreText"
-							FontSize="12"
+							FontSize="{StaticResource CaptionFontSize}"
 							FontWeight="SemiBold"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							TextTrimming="CharacterEllipsis"

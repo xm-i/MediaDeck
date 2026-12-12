@@ -43,7 +43,7 @@
 							Spacing="8"
 							VerticalAlignment="Center" >
 							<FontIcon Glyph="&#xE8CB;"
-								FontSize="15"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 							<TextBlock x:Uid="SortManager_SortConditionsTitle"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -66,7 +66,7 @@
 							<StackPanel Orientation="Horizontal"
 								Spacing="6" >
 								<FontIcon Glyph="&#xE710;"
-									FontSize="12" />
+									FontSize="{StaticResource IconSizeXSmall}" />
 								<TextBlock x:Uid="SortManager_AddConditionButton_Text" />
 							</StackPanel>
 						</Button>
@@ -118,7 +118,7 @@
 											BorderThickness="0"
 											x:Uid="SortManager_MoveConditionUp" >
 											<FontIcon Glyph="&#xE70E;"
-												FontSize="11" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button Command="{x:Bind MoveDownCommand}"
 											Padding="5,4"
@@ -126,7 +126,7 @@
 											BorderThickness="0"
 											x:Uid="SortManager_MoveConditionDown" >
 											<FontIcon Glyph="&#xE70D;"
-												FontSize="11" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 									</StackPanel>
 								</Grid>
@@ -171,7 +171,7 @@
 					MaxWidth="360"
 					Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE8CB;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="SortManager_EmptyConditionsTitle"
@@ -190,7 +190,7 @@
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
 							<FontIcon Glyph="&#xE710;"
-								FontSize="13" />
+								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="SortManager_CreateFirstCondition" />
 						</StackPanel>
 					</Button>
@@ -202,7 +202,7 @@
 					Spacing="14"
 					Visibility="{x:Bind ViewModel.ShowSelectConditionMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE8CB;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="SortManager_SelectConditionMessage"
@@ -229,7 +229,7 @@
 							</Grid.ColumnDefinitions>
 							<TextBlock Grid.Column="0"
 								x:Uid="SortManager_ConditionSettingsHeader"
-								FontSize="12"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								VerticalAlignment="Center"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -242,10 +242,10 @@
 								<StackPanel Orientation="Horizontal"
 									Spacing="6" >
 									<FontIcon Glyph="&#xE74D;"
-										FontSize="13"
+										FontSize="{StaticResource IconSizeXSmall}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 									<TextBlock x:Uid="SortManager_DeleteConditionButton_Text"
-										FontSize="12"
+										FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 								</StackPanel>
 							</Button>
@@ -287,7 +287,7 @@
 											<StackPanel Orientation="Horizontal"
 												Spacing="8" >
 												<FontIcon Glyph="{x:Bind IconGlyph}"
-													FontSize="14"
+													FontSize="{StaticResource IconSizeSmall}"
 													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 												<TextBlock Text="{x:Bind DisplayName}"
 													VerticalAlignment="Center" />
@@ -305,7 +305,7 @@
 											<StackPanel Orientation="Horizontal"
 												Spacing="6" >
 												<FontIcon Glyph="{x:Bind IconGlyph}"
-													FontSize="13" />
+													FontSize="{StaticResource IconSizeXSmall}" />
 												<TextBlock Text="{x:Bind DisplayName}"
 													VerticalAlignment="Center" />
 											</StackPanel>
@@ -319,7 +319,7 @@
 									<StackPanel Orientation="Horizontal"
 										Spacing="6" >
 										<FontIcon Glyph="&#xE710;"
-											FontSize="12" />
+											FontSize="{StaticResource IconSizeXSmall}" />
 										<TextBlock x:Uid="SortManager_AddSortItemButton_Text" />
 									</StackPanel>
 								</Button>
@@ -379,7 +379,7 @@
 								VerticalAlignment="Center"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE8CB;"
-									FontSize="28"
+									FontSize="{StaticResource IconSizeXLarge}"
 									HorizontalAlignment="Center"
 									Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 								<TextBlock x:Uid="SortManager_EmptySortItemsMessage"
@@ -424,7 +424,7 @@
 													<TextBlock Text="{x:Bind Priority.Value, Mode=OneWay}"
 														HorizontalAlignment="Center"
 														VerticalAlignment="Center"
-														FontSize="12"
+														FontSize="{StaticResource CaptionFontSize}"
 														FontWeight="SemiBold"
 														Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
 												</Border>
@@ -432,7 +432,7 @@
 												<!-- キーアイコン -->
 												<FontIcon Grid.Column="1"
 													Glyph="{x:Bind KeyIconGlyph}"
-													FontSize="16"
+													FontSize="{StaticResource IconSizeSmall}"
 													Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 													VerticalAlignment="Center" />
 
@@ -452,9 +452,9 @@
 													<StackPanel Orientation="Horizontal"
 														Spacing="6" >
 														<FontIcon Glyph="{x:Bind DirectionIconGlyph}"
-															FontSize="12" />
+															FontSize="{StaticResource IconSizeXSmall}" />
 														<TextBlock Text="{x:Bind DirectionDisplayName}"
-															FontSize="12"
+															FontSize="{StaticResource CaptionFontSize}"
 															VerticalAlignment="Center" />
 													</StackPanel>
 												</Button>
@@ -468,13 +468,13 @@
 														Padding="7,5"
 														x:Uid="SortManager_MoveUp" >
 														<FontIcon Glyph="&#xE70E;"
-															FontSize="12" />
+															FontSize="{StaticResource IconSizeXSmall}" />
 													</Button>
 													<Button Command="{x:Bind MoveDownCommand}"
 														Padding="7,5"
 														x:Uid="SortManager_MoveDown" >
 														<FontIcon Glyph="&#xE70D;"
-															FontSize="12" />
+															FontSize="{StaticResource IconSizeXSmall}" />
 													</Button>
 												</StackPanel>
 
@@ -484,7 +484,7 @@
 													Padding="7,5"
 													x:Uid="SortManager_RemoveSortItemButton" >
 													<FontIcon Glyph="&#xE74D;"
-														FontSize="13"
+														FontSize="{StaticResource IconSizeXSmall}"
 														Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 												</Button>
 											</Grid>

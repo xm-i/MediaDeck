@@ -23,7 +23,7 @@
 				IsActive="{x:Bind ViewModel.HasRunningTasks.Value, Mode=OneWay}"
 				Visibility="{x:Bind ToVisibility(ViewModel.HasRunningTasks.Value), Mode=OneWay}" />
 			<FontIcon Glyph="&#xE823;"
-				FontSize="14"
+				FontSize="{StaticResource IconSizeSmall}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				Visibility="{x:Bind ToInverseVisibility(ViewModel.HasRunningTasks.Value), Mode=OneWay}" />
 			<TextBlock Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
@@ -81,7 +81,7 @@
 											Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 											x:Uid="Common_ReRun">
 											<FontIcon Glyph="&#xE72C;"
-												FontSize="12" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button MinWidth="0"
 											Padding="8,4"
@@ -89,7 +89,7 @@
 											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 											x:Uid="Common_CancelButton">
 											<FontIcon Glyph="&#xE711;"
-												FontSize="12" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 									</StackPanel>
 									<Grid Grid.Row="1"
