@@ -17,12 +17,6 @@
 			<SolidColorBrush x:Key="CardBackgroundPointerOverBrush" Color="#2AFFFFFF" />
 			<SolidColorBrush x:Key="CardBorderBrush" Color="#14FFFFFF" />
 
-			<!-- Chip / Tag colors -->
-			<SolidColorBrush x:Key="ChipBackground1" Color="#333078CF" />
-			<SolidColorBrush x:Key="ChipBackground2" Color="#3330CF78" />
-			<SolidColorBrush x:Key="ChipBackground3" Color="#33CF7830" />
-			<SolidColorBrush x:Key="ChipBackground4" Color="#33CF30A0" />
-			<SolidColorBrush x:Key="ChipForeground" Color="#DDFFFFFF" />
 
 			<!-- Tag Detail Chip colors (Dark) -->
 			<SolidColorBrush x:Key="TagChipBackground0" Color="#1EFFFFFF" />
@@ -56,7 +50,6 @@
 
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
-			<SolidColorBrush x:Key="TitleBarForegroundBrush" Color="#CCFFFFFF" />
 
 			<!-- Tab item border -->
 			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FF333333" />
@@ -90,12 +83,6 @@
 			<SolidColorBrush x:Key="CardBackgroundPointerOverBrush" Color="#E5FFFFFF" />
 			<SolidColorBrush x:Key="CardBorderBrush" Color="#0F000000" />
 
-			<!-- Chip / Tag colors -->
-			<SolidColorBrush x:Key="ChipBackground1" Color="#263078CF" />
-			<SolidColorBrush x:Key="ChipBackground2" Color="#2630CF78" />
-			<SolidColorBrush x:Key="ChipBackground3" Color="#26CF7830" />
-			<SolidColorBrush x:Key="ChipBackground4" Color="#26CF30A0" />
-			<SolidColorBrush x:Key="ChipForeground" Color="#DD000000" />
 
 			<!-- Tag Detail Chip colors (Light) -->
 			<SolidColorBrush x:Key="TagChipBackground0" Color="#10000000" />
@@ -129,7 +116,6 @@
 
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
-			<SolidColorBrush x:Key="TitleBarForegroundBrush" Color="#CC000000" />
 
 			<!-- Tab item border -->
 			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FFE0E0E0" />
@@ -160,11 +146,6 @@
 			<SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CardBackgroundPointerOverBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-			<SolidColorBrush x:Key="ChipBackground1" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="ChipBackground2" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="ChipBackground3" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="ChipBackground4" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="ChipForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TagChipBackground0" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TagChipBackground1" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TagChipBackground2" Color="{ThemeResource SystemColorWindowColor}" />
@@ -191,7 +172,6 @@
 			<SolidColorBrush x:Key="TagChipPartialBadgeBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TagChipPartialBadgeForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="TitleBarForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
