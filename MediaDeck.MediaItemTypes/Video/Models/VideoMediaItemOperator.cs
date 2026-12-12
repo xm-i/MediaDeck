@@ -94,11 +94,11 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				metadata.Duration / 5,
 				cancellationToken);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
+			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
 			if (thumbnails.Large != null && largeMaxSize is { } ls) {
 				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 				new FileInfo(largeThumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large);
+				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 				largeThumbSize = ls;
 			}
 			thumbRelativePath = candidateRelativePath;

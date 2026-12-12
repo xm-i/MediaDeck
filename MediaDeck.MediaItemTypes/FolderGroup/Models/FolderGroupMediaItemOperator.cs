@@ -49,8 +49,8 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>登録されたメディアアイテム</returns>
 	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 		MediaItem? firstItem;
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
+		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync(cancellationToken)) {
+			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath, cancellationToken);
 			if (isExists) {
 				return null;
 			}
@@ -59,7 +59,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 				.Where(x => x.DirectoryPath == filePath || x.DirectoryPath.StartsWith(filePath + Path.DirectorySeparatorChar))
 				.Where(x => x.ThumbnailFileName != null)
 				.OrderBy(x => x.FilePath)
-				.FirstOrDefaultAsync();
+				.FirstOrDefaultAsync(cancellationToken);
 		}
 
 		var currentSize = this._config.ThumbnailConfig.ThumbnailSize.Value;

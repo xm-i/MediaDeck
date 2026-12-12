@@ -65,7 +65,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			return null;
 		}
 
-		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read);
+		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read, cancellationToken);
 		var first = archiveFile.Entries.FirstOrDefault(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image));
 
 		string? thumbRelativePath = null;
@@ -79,14 +79,16 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			try {
 				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first.FullName);
 				new FileInfo(thumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small);
+				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
 				if (thumbnails.Large != null && largeMaxSize is { } ls) {
 					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 					new FileInfo(largeThumbPath).Directory?.Create();
-					await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large);
+					await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 					largeThumbSize = (int)ls;
 				}
 				thumbRelativePath = candidateRelativePath;
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to create archive thumbnail for file {FilePath}", filePath);
 				thumbRelativePath = null;
@@ -118,13 +120,15 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 
 		if (first != null) {
 			try {
-				await using var stream = await first.OpenAsync();
+				await using var stream = await first.OpenAsync(cancellationToken);
 				using var ms = new MemoryStream();
-				await stream.CopyToAsync(ms);
+				await stream.CopyToAsync(ms, cancellationToken);
 				ms.Seek(0, SeekOrigin.Begin);
 				using var meta = ImageMetadataFactory.Create(ms);
 				mf.Width = meta.Width;
 				mf.Height = meta.Height;
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to get image metadata for archive entry {EntryName} in file {FilePath}", first.FullName, filePath);
 				mf.Width = 0;

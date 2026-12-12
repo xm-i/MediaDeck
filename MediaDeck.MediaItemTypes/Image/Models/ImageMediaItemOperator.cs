@@ -65,8 +65,10 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 			var image = this.CreateThumbnail(fileStream, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, image);
+			await File.WriteAllBytesAsync(thumbPath, image, cancellationToken);
 			thumbRelativePath = candidateRelativePath;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create image thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;

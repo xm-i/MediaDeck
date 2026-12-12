@@ -102,7 +102,7 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 
 		var disposeToken = this._disposeCts.Token;
 		for (var i = 0; i < this._options.MaxConcurrency; i++) {
-			_ = Task.Run(() => this.RunLoopAsync(disposeToken));
+			_ = Task.Run(() => this.RunLoopAsync(disposeToken), disposeToken);
 		}
 	}
 
