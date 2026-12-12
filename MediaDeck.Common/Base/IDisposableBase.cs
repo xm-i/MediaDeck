@@ -1,6 +1,4 @@
-using MediaDeck.Composition.Enum;
-
-namespace MediaDeck.Composition.Interfaces;
+namespace MediaDeck.Common.Base;
 
 /// <summary>
 /// Dispose可能なオブジェクトの基底インターフェース

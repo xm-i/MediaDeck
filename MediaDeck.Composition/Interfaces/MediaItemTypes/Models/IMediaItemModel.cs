@@ -1,3 +1,4 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;

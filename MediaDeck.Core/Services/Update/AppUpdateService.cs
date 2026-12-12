@@ -133,7 +133,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateCheckResult(UpdateCheckStatus.NotSupported);
 		}
 
-		if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
 		}
 
@@ -142,7 +142,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			await this._checkLock.WaitAsync(cancellationToken).ConfigureAwait(false);
 			lockAcquired = true;
 
-			if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState != DisposeState.NotDisposed) {
 				return new UpdateCheckResult(UpdateCheckStatus.Failed);
 			}
 
@@ -161,7 +161,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			this._logger.LogWarning(ex, "アップデート確認中にエラーが発生しました。");
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
 		} finally {
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._isChecking.Value = false;
 			}
 			if (lockAcquired) {
@@ -180,7 +180,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			return new UpdateInstallResult(UpdateInstallStatus.NotSupported);
 		}
 
-		if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
 		}
 
@@ -196,14 +196,14 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		try {
 			using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, installCts.Token);
 
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
 				this._installState.Value = AppUpdateInstallState.Downloading;
 			}
 
 			await this._updatePackageInstaller.DownloadUpdatesAsync(
 				progress => {
-					if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+					if (this.DisposeState == DisposeState.NotDisposed) {
 						this._downloadProgress.Value = Math.Clamp(progress, 0, 100);
 					}
 				},
@@ -211,7 +211,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 			linkedCts.Token.ThrowIfCancellationRequested();
 
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 100;
 				this._installState.Value = AppUpdateInstallState.Applying;
 			}
@@ -219,20 +219,20 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(linkedCts.Token).ConfigureAwait(false);
 			return new UpdateInstallResult(UpdateInstallStatus.AppliedAndRestarting);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
 				this._installState.Value = AppUpdateInstallState.Idle;
 			}
 			throw;
 		} catch (OperationCanceledException) {
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
 				this._installState.Value = AppUpdateInstallState.Idle;
 			}
 			return new UpdateInstallResult(UpdateInstallStatus.Canceled);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "アップデートのダウンロードまたは適用に失敗しました。");
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._installState.Value = AppUpdateInstallState.Failed;
 			}
 			return new UpdateInstallResult(UpdateInstallStatus.Failed);
@@ -270,7 +270,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	private async Task<UpdateCheckResult> CheckForUpdatesWithInstallerAsync(CancellationToken cancellationToken) {
 		var packageInfo = await this._updatePackageInstaller.CheckForUpdatesAsync(cancellationToken).ConfigureAwait(false);
 		if (packageInfo == null) {
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._availableUpdate.Value = null;
 			}
 			return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
@@ -283,7 +283,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		if (packageInfo.Version != null) {
 			var normalizedLatest = NormalizeVersion(packageInfo.Version);
 			if (normalizedLatest <= normalizedCurrent) {
-				if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+				if (this.DisposeState == DisposeState.NotDisposed) {
 					this._availableUpdate.Value = null;
 				}
 				return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
@@ -359,7 +359,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 			};
 		}
 
-		if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState == DisposeState.NotDisposed) {
 			this._availableUpdate.Value = updateInfo;
 		}
 		return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
@@ -397,13 +397,13 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				PublishedAt = release.PublishedAt
 			};
 
-			if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._availableUpdate.Value = updateInfo;
 			}
 			return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, updateInfo);
 		}
 
-		if (this.DisposeState == Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState == DisposeState.NotDisposed) {
 			this._availableUpdate.Value = null;
 		}
 		return new UpdateCheckResult(UpdateCheckStatus.UpToDate);

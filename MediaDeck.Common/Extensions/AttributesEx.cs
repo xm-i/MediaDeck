@@ -1,4 +1,4 @@
-using MediaDeck.Composition.Objects;
+using MediaDeck.Common.Objects;
 
 namespace MediaDeck.Common.Extensions;
 

@@ -1,7 +1,7 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;

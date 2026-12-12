@@ -1,5 +1,4 @@
-using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces;
+using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.UI.Dispatching;

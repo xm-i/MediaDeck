@@ -39,7 +39,8 @@
 - **`MediaDeck.Store/`** (永続化ストア):
   - 設定（Config）や状態（State）のファイル永続化処理（`ConfigStore`, `StateStore`）、JSON シリアライザー。
 - **`MediaDeck.Common/`** (共通基盤):
-  - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）、共通ヘルパー、拡張メソッド。
+  - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）とその基底インターフェース（`IDisposableBase`, `IModelBase`, `IViewModelBase`, `IServiceBase`）、共通ヘルパー、拡張メソッド。
+  - 他の MediaDeck プロジェクトを参照しない最下層のプロジェクト。`Composition` 以上のプロジェクトから参照される側であり、`Composition`（DB 層を含む）への参照を追加しないこと。
 - **`MediaDeck.Core.Tests/`** (ユニットテスト):
   - `MediaDeck.Core` を対象とした xUnit 単体テスト。
 

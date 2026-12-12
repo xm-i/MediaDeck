@@ -1,7 +1,7 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
-using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 

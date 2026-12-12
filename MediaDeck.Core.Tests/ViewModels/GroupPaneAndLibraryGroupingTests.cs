@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Input;
+using MediaDeck.Common.Base;
 using MediaDeck.Common.Collections;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;

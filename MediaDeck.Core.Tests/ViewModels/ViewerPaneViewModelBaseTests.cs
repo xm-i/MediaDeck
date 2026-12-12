@@ -1,5 +1,5 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;

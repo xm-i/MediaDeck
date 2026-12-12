@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.MediaItemTypes.Video.Services;

@@ -1,3 +1,4 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Stores.Config.Model;

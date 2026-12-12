@@ -1,4 +1,3 @@
-using MediaDeck.Composition.Interfaces;
 
 namespace MediaDeck.Common.Base;
 

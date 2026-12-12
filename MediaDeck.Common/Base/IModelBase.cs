@@ -1,4 +1,4 @@
-namespace MediaDeck.Composition.Interfaces;
+namespace MediaDeck.Common.Base;
 
 /// <summary>
 /// Model基底インターフェース
