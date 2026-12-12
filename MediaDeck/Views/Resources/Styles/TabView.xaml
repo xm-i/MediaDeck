@@ -69,7 +69,7 @@
                         <!-- タブの間の区切り線（選択タブとホバー中のタブでは消す） -->
                         <Border x:Name="Separator"
                                 Width="1"
-                                Height="20"
+                                Height="12"
                                 Margin="0,0,-1,0"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
