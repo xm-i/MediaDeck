@@ -376,7 +376,7 @@ public partial class App {
 			// OpenStreetMapのタイルサーバーにアクセスする際のUser-Agentを設定
 			var version = Assembly.GetEntryAssembly()?.GetName().Version;
 			var versionString = version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "1.0.0";
-			ImageLoader.HttpClient.DefaultRequestHeaders.Add("User-Agent", $"MediaDeck/{versionString} (+https://github.com/xm-i/MediaDeck)");
+			ImageLoader.HttpClient.DefaultRequestHeaders.Add("User-Agent", AppLinkConstants.CreateUserAgent(versionString));
 
 			// 画像メタデータ取得にSJISが必要
 			Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);

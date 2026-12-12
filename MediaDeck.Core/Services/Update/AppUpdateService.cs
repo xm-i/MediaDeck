@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Objects;
 using Microsoft.Extensions.Logging;
 
@@ -13,17 +14,17 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// <summary>
 	/// GitHub 最新リリース取得APIのデフォルトURL
 	/// </summary>
-	public const string DefaultLatestReleaseApiUrl = "https://api.github.com/repos/xm-i/MediaDeck/releases/latest";
+	public const string DefaultLatestReleaseApiUrl = AppLinkConstants.LatestReleaseApiUrl;
 
 	/// <summary>
 	/// リリース一覧ページのフォールバックURL
 	/// </summary>
-	public const string FallbackReleasesPageUrl = "https://github.com/xm-i/MediaDeck/releases";
+	public const string FallbackReleasesPageUrl = AppLinkConstants.ReleasesPageUrl;
 
 	/// <summary>
 	/// Microsoft Store 製品ページのURI
 	/// </summary>
-	public const string MicrosoftStoreProductUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
+	public const string MicrosoftStoreProductUri = AppLinkConstants.MicrosoftStoreProductUri;
 
 	private readonly IAppEnvironmentService _appEnvironmentService;
 	private readonly IUpdatePackageInstaller _updatePackageInstaller;
@@ -726,7 +727,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		client.Timeout = TimeSpan.FromSeconds(15);
 
 		var versionText = FormatVersion(currentVersion);
-		client.DefaultRequestHeaders.UserAgent.ParseAdd($"MediaDeck/{versionText} (+https://github.com/xm-i/MediaDeck)");
+		client.DefaultRequestHeaders.UserAgent.ParseAdd(AppLinkConstants.CreateUserAgent(versionText));
 		return client;
 	}
 

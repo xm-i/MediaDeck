@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 #if UNPACKAGED
@@ -29,8 +30,6 @@ namespace MediaDeck.Services;
 [Inject(InjectServiceLifetime.Singleton, typeof(IUpdatePackageInstaller))]
 public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
 #if UNPACKAGED
-	private const string RepositoryUrl = "https://github.com/xm-i/MediaDeck";
-
 	private readonly ILogger<UpdatePackageInstaller> _logger;
 	private readonly Lock _updateLock = new();
 	private readonly UpdateManager? _updateManager;
@@ -43,7 +42,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	public UpdatePackageInstaller(ILogger<UpdatePackageInstaller> logger) {
 		this._logger = logger;
 		try {
-			var source = new GithubSource(RepositoryUrl, null, false);
+			var source = new GithubSource(AppLinkConstants.RepositoryUrl, null, false);
 			this._updateManager = new UpdateManager(source);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Velopack UpdateManager の初期化に失敗しました。");
@@ -194,8 +193,6 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		} = updateInfo;
 	}
 #else
-	internal const string StoreProductPageUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
-
 	private const uint RestartNoCrash = 0x00000001;
 	private const uint RestartNoHang = 0x00000002;
 
@@ -263,7 +260,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 			Version = appVersion,
 			VersionText = appVersion != null ? $"{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}" : null,
 			ReleaseNotes = string.Empty,
-			CustomDownloadPageUrl = StoreProductPageUri
+			CustomDownloadPageUrl = AppLinkConstants.MicrosoftStoreProductUri
 		};
 	}
 
