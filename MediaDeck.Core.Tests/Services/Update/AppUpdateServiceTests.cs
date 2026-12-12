@@ -437,6 +437,7 @@ public class AppUpdateServiceTests {
 		// Assert
 		result.Status.ShouldBe(UpdateInstallStatus.AppliedAndRestarting);
 		installer.ApplyCallCount.ShouldBe(1);
+		installer.AppliedUpdate.ShouldBeSameAs(installer.LastDownloadedUpdate);
 		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Applying);
 		service.DownloadProgress.CurrentValue.ShouldBe(100);
 		states.ShouldContain(AppUpdateInstallState.Downloading);
@@ -474,6 +475,40 @@ public class AppUpdateServiceTests {
 		installer.ApplyCallCount.ShouldBe(0);
 		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Idle);
 		service.DownloadProgress.CurrentValue.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// ダウンロード中に更新確認を呼んでも、インストーラーへ確認し直さず現在の結果を返すことを確認します。
+	/// 確認し直すと、ダウンロード中の更新と適用する更新が入れ替わるおそれがあるためです。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WhileDownloading_DoesNotRecheckInstaller() {
+		// Arrange
+		using var handler = CreateJsonResponseHandler("{}");
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			checkResult: new UpdatePackageInfo { Version = new Version(1, 2, 0, 0), VersionText = "1.2.0" },
+			downloadAction: async (_, ct) => {
+				downloadStarted.TrySetResult();
+				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+			});
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 1, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+		await service.CheckForUpdatesAsync();
+		var installTask = service.DownloadAndApplyUpdateAsync();
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// Act
+		var result = await service.CheckForUpdatesAsync();
+
+		// Assert
+		installer.CheckCallCount.ShouldBe(1);
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldBe(service.AvailableUpdate.CurrentValue);
+
+		service.CancelInstall();
+		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
 	}
 
 	/// <summary>
@@ -766,20 +801,54 @@ public class AppUpdateServiceTests {
 			get;
 		}
 
+		/// <summary>
+		/// <see cref="CheckForUpdatesAsync"/> が呼び出された回数
+		/// </summary>
+		public int CheckCallCount {
+			get;
+			private set;
+		}
+
+		/// <summary>
+		/// 最後に <see cref="ApplyUpdatesAndRestartAsync"/> へ渡された更新パッケージ
+		/// </summary>
+		public DownloadedUpdate? AppliedUpdate {
+			get;
+			private set;
+		}
+
+		/// <summary>
+		/// 最後に <see cref="DownloadUpdatesAsync"/> が返した更新パッケージ
+		/// </summary>
+		public DownloadedUpdate? LastDownloadedUpdate {
+			get;
+			private set;
+		}
+
 		/// <inheritdoc />
 		public Task<UpdatePackageInfo?> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
+			this.CheckCallCount++;
 			return Task.FromResult(this._checkResult);
 		}
 
 		/// <inheritdoc />
-		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
-			return this._downloadAction(progress, cancellationToken);
+		public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+			await this._downloadAction(progress, cancellationToken);
+			this.LastDownloadedUpdate = new StubDownloadedUpdate();
+			return this.LastDownloadedUpdate;
 		}
 
 		/// <inheritdoc />
-		public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+		public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 			this.ApplyCallCount++;
+			this.AppliedUpdate = downloadedUpdate;
 			return this._applyAction(cancellationToken);
 		}
+	}
+
+	/// <summary>
+	/// 単体テスト用の <see cref="DownloadedUpdate"/> スタブ
+	/// </summary>
+	private sealed class StubDownloadedUpdate : DownloadedUpdate {
 	}
 }

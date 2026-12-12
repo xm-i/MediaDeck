@@ -88,7 +88,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	}
 
 	/// <inheritdoc />
-	public async Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+	public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 		if (this._updateManager is not { IsInstalled: true }) {
 			throw new InvalidOperationException("Auto-update is not installed.");
 		}
@@ -113,24 +113,20 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		await this._updateManager.DownloadUpdatesAsync(targetUpdate, progress, cancellationToken).ConfigureAwait(false);
+		return new VelopackDownloadedUpdate(targetUpdate);
 	}
 
 	/// <inheritdoc />
-	public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+	public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 		if (this._updateManager is not { IsInstalled: true }) {
 			throw new InvalidOperationException("Auto-update is not installed.");
 		}
 
+		if (downloadedUpdate is not VelopackDownloadedUpdate { UpdateInfo: var targetUpdate }) {
+			throw new ArgumentException("The downloaded update was not created by this installer.", nameof(downloadedUpdate));
+		}
+
 		cancellationToken.ThrowIfCancellationRequested();
-
-		UpdateInfo? targetUpdate;
-		lock (this._updateLock) {
-			targetUpdate = this._latestUpdateInfo;
-		}
-
-		if (targetUpdate == null) {
-			throw new InvalidOperationException("No pending update to apply.");
-		}
 
 		var restartArgs = Program.StartupArguments.Length > 0 ? Program.StartupArguments : null;
 		var updateManager = this._updateManager;
@@ -146,6 +142,19 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// Velopack でダウンロードした更新を表すハンドル
+	/// </summary>
+	/// <param name="updateInfo">ダウンロードした更新の情報</param>
+	private sealed class VelopackDownloadedUpdate(UpdateInfo updateInfo) : DownloadedUpdate {
+		/// <summary>
+		/// ダウンロードした更新の情報を取得します。
+		/// </summary>
+		public UpdateInfo UpdateInfo {
+			get;
+		} = updateInfo;
 	}
 #else
 	internal const string StoreProductPageUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
@@ -220,7 +229,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 	}
 
 	/// <inheritdoc />
-	public async Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+	public async Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 		if (!this._isStoreSignedPackage) {
 			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
 		}
@@ -252,7 +261,7 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 			if (silentResult.OverallState == StorePackageUpdateState.Completed) {
 				progress?.Invoke(100);
-				return;
+				return new StoreDownloadedUpdate(updates);
 			}
 
 			if (silentResult.OverallState == StorePackageUpdateState.Canceled) {
@@ -277,21 +286,17 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 		EnsureStoreOperationCompleted(result, "download", cancellationToken);
 		progress?.Invoke(100);
+		return new StoreDownloadedUpdate(updates);
 	}
 
 	/// <inheritdoc />
-	public async Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+	public async Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 		if (!this._isStoreSignedPackage) {
 			throw new InvalidOperationException("Store auto-update is only supported for Store-signed packages.");
 		}
 
-		IReadOnlyList<StorePackageUpdate>? updates;
-		lock (this._updateLock) {
-			updates = this._pendingStoreUpdates;
-		}
-
-		if ((updates == null) || (updates.Count == 0)) {
-			throw new InvalidOperationException("No pending Store updates to apply.");
+		if (downloadedUpdate is not StoreDownloadedUpdate { Updates: var updates }) {
+			throw new ArgumentException("The downloaded update was not created by this installer.", nameof(downloadedUpdate));
 		}
 
 		cancellationToken.ThrowIfCancellationRequested();
@@ -396,6 +401,19 @@ public partial class UpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 		}
 
 		return await tcs.Task.ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Microsoft Store でダウンロードした更新を表すハンドル
+	/// </summary>
+	/// <param name="updates">ダウンロードした更新パッケージの一覧</param>
+	private sealed class StoreDownloadedUpdate(IReadOnlyList<StorePackageUpdate> updates) : DownloadedUpdate {
+		/// <summary>
+		/// ダウンロードした更新パッケージの一覧を取得します。
+		/// </summary>
+		public IReadOnlyList<StorePackageUpdate> Updates {
+			get;
+		} = updates;
 	}
 #endif
 }

@@ -127,6 +127,15 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		get;
 	}
 
+	/// <summary>
+	/// 更新のダウンロードまたは適用を実行中かどうかを取得します。
+	/// </summary>
+	private bool IsInstalling {
+		get {
+			return this._installState.Value is AppUpdateInstallState.Downloading or AppUpdateInstallState.Applying;
+		}
+	}
+
 	/// <inheritdoc />
 	public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default) {
 		if (!this._appEnvironmentService.IsUnpackaged && !this._updatePackageInstaller.IsAutoUpdateInstalled) {
@@ -135,6 +144,14 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 
 		if (this.DisposeState != DisposeState.NotDisposed) {
 			return new UpdateCheckResult(UpdateCheckStatus.Failed);
+		}
+
+		// ダウンロード・適用中に確認し直すと対象の更新が入れ替わりうるため、確認せず現在の結果を返す
+		if (this.IsInstalling) {
+			var current = this._availableUpdate.Value;
+			return current != null
+				? new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, current)
+				: new UpdateCheckResult(UpdateCheckStatus.UpToDate);
 		}
 
 		var lockAcquired = false;
@@ -201,7 +218,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				this._installState.Value = AppUpdateInstallState.Downloading;
 			}
 
-			await this._updatePackageInstaller.DownloadUpdatesAsync(
+			var downloadedUpdate = await this._updatePackageInstaller.DownloadUpdatesAsync(
 				progress => {
 					if (this.DisposeState == DisposeState.NotDisposed) {
 						this._downloadProgress.Value = Math.Clamp(progress, 0, 100);
@@ -216,7 +233,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				this._installState.Value = AppUpdateInstallState.Applying;
 			}
 
-			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(linkedCts.Token).ConfigureAwait(false);
+			await this._updatePackageInstaller.ApplyUpdatesAndRestartAsync(downloadedUpdate, linkedCts.Token).ConfigureAwait(false);
 			return new UpdateInstallResult(UpdateInstallStatus.AppliedAndRestarting);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			if (this.DisposeState == DisposeState.NotDisposed) {
@@ -643,12 +660,12 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 		}
 
 		/// <inheritdoc />
-		public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
+		public Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default) {
 			throw new NotSupportedException();
 		}
 
 		/// <inheritdoc />
-		public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default) {
+		public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default) {
 			throw new NotSupportedException();
 		}
 	}

@@ -25,11 +25,14 @@ public interface IUpdatePackageInstaller {
 	/// </summary>
 	/// <param name="progress">0〜100 の進捗率を受け取るコールバック</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
-	public Task DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default);
+	/// <returns>ダウンロードした更新パッケージ。<see cref="ApplyUpdatesAndRestartAsync"/> にそのまま渡す。</returns>
+	public Task<DownloadedUpdate> DownloadUpdatesAsync(Action<int>? progress = null, CancellationToken cancellationToken = default);
 
 	/// <summary>
 	/// ダウンロード済みの更新パッケージの適用および再起動を実行します。
+	/// ダウンロード後に更新確認が行われても、ダウンロードしたものと同じ更新を適用します。
 	/// </summary>
+	/// <param name="downloadedUpdate"><see cref="DownloadUpdatesAsync"/> が返した更新パッケージ</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
-	public Task ApplyUpdatesAndRestartAsync(CancellationToken cancellationToken = default);
+	public Task ApplyUpdatesAndRestartAsync(DownloadedUpdate downloadedUpdate, CancellationToken cancellationToken = default);
 }
