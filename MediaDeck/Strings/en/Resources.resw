@@ -432,12 +432,6 @@
     <value>Add search tokens...</value>
   </data>
   <!-- Status bar -->
-  <data name="StatusBar_Overlay.Text" xml:space="preserve">
-    <value>Overlay</value>
-  </data>
-  <data name="StatusBar_Info.Text" xml:space="preserve">
-    <value>Info</value>
-  </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Background tasks</value>
   </data>
@@ -1376,7 +1370,7 @@
     <value>Tag \"{0}\" not included</value>
   </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
-    <value>Unassigned</value>
+    <value>No category</value>
   </data>
   <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
     <value>Tags with no category assigned</value>
@@ -2419,5 +2413,47 @@
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
+  </data>
+  <data name="Details_SectionFile.Text" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Details_SectionProperties.Text" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Information shown on thumbnails</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Display options</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ViewerType_Wrap" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="ViewerType_List" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="ViewerType_Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="ViewerType_Map" xml:space="preserve">
+    <value>Map</value>
   </data>
 </root>
