@@ -1943,7 +1943,7 @@
     <value>新しいバージョンを自動で確認する</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします</value>
+    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします。確認では GitHub（Store 版は Microsoft Store も）に接続し、アプリのバージョンを送信します。</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->

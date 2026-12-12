@@ -1943,7 +1943,7 @@
     <value>Check for updates automatically</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Check for the latest release at startup and every 6 hours while running, and let you know with a notification and a button in the title bar when a new version is available</value>
+    <value>Check for the latest release at startup and every 6 hours while running, and let you know with a notification and a button in the title bar when a new version is available. Checking connects to GitHub (and the Microsoft Store for the Store version) and sends the app version.</value>
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->

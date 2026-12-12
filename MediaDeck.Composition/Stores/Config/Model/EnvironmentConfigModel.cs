@@ -28,7 +28,7 @@ public class EnvironmentConfigModel {
 	} = new(AppAccentColor.System);
 
 	/// <summary>
-	/// 起動時に新しいバージョンを自動確認するかどうか（Unpackaged版のみ有効）
+	/// 新しいバージョンを自動確認するかどうか（起動時と起動中の一定間隔。Unpackaged 版・Store 版とも有効。設定名は互換性のため据え置き）
 	/// </summary>
 	public ReactiveProperty<bool> CheckForUpdatesOnStartup {
 		get;
