@@ -49,9 +49,6 @@
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
 
-			<!-- Tab item border -->
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FF333333" />
-
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0202020" />
 
@@ -113,9 +110,6 @@
 			<!-- Title bar -->
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
 
-			<!-- Tab item border -->
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="#FFE0E0E0" />
-
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0808080" />
 
@@ -166,7 +160,6 @@
 			<SolidColorBrush x:Key="TagChipPartialBadgeBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TagChipPartialBadgeForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
-			<SolidColorBrush x:Key="TabItemLightGrayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
