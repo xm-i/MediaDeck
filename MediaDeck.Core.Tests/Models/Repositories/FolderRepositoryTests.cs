@@ -138,7 +138,7 @@ public sealed class FolderRepositoryTests : IDisposable {
 		using var subscription = sut.RootFolder.Skip(1).Subscribe(_ => notifiedCount++);
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(CreateMediaItem(3, $"C:{sep}Videos"));
+			db.MediaItems.Add(CreateMediaItem(3, $"C:{sep}Photos{sep}2026"));
 			await db.SaveChangesAsync();
 		}
 		await sut.Load();
@@ -148,7 +148,8 @@ public sealed class FolderRepositoryTests : IDisposable {
 		rebuiltPhotos.ShouldBeSameAs(photos);
 		rebuiltPhotos.IsExpanded.ShouldBeTrue();
 		notifiedCount.ShouldBe(1);
-		sut.GetAllFolders().Single(x => x.FolderPath == $"C:{sep}Videos").IsExpanded.ShouldBeFalse();
+		photos.ChildFolders.Select(x => x.FolderName).ShouldBe(["2024", "2025", "2026"]);
+		photos.ChildFolders[2].IsExpanded.ShouldBeFalse();
 	}
 
 	/// <summary>
