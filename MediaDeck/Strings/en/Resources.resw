@@ -2411,4 +2411,16 @@
   <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
     <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
   </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>No items to show</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>No items match the current search conditions or filters. Removing some of them may show more items.</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
 </root>

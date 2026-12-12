@@ -2411,4 +2411,16 @@
   <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
     <value>同じ名前のタグがあるため、新しく作らずに既存のタグを付けます</value>
   </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>表示する項目がありません</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>検索条件やフィルターに一致する項目が見つかりませんでした。条件を外すと表示される場合があります。</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>フィルターを解除</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>検索条件をクリア</value>
+  </data>
 </root>

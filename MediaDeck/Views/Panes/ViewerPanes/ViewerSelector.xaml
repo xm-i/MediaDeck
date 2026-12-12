@@ -31,5 +31,55 @@
 				<local:MapViewer ViewModel="{x:Bind ViewModel.MapViewerViewModel,Mode=OneWay}" />
 			</controls:Case>
 		</controls:SwitchPresenter>
+
+		<!-- 検索結果が 0 件のときの空状態（理由と戻し方を示す） -->
+		<Grid Grid.Row="1"
+			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+			Visibility="{x:Bind ViewModel.IsEmptyResult.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<StackPanel HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				MaxWidth="360"
+				Spacing="8"
+				Padding="16" >
+				<FontIcon Glyph="&#xE721;"
+					FontSize="{StaticResource IconSizeHero}"
+					Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+					HorizontalAlignment="Center" />
+				<TextBlock x:Uid="Viewer_EmptyResultTitle"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Style="{ThemeResource BodyStrongTextBlockStyle}" />
+				<TextBlock x:Uid="Viewer_EmptyResultDescription"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<StackPanel Orientation="Horizontal"
+					HorizontalAlignment="Center"
+					Spacing="8"
+					Margin="0,8,0,0" >
+					<Button Command="{x:Bind ViewModel.FilterSelectorViewModel.ClearSelectionCommand, Mode=OneWay}"
+						Visibility="{x:Bind ViewModel.FilterSelectorViewModel.HasSelectedConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<StackPanel Orientation="Horizontal"
+							Spacing="8" >
+							<FontIcon Glyph="&#xE71C;"
+								FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="Viewer_EmptyResultClearFilters" />
+						</StackPanel>
+					</Button>
+					<Button Command="{x:Bind ViewModel.SearchConditionManagerViewModel.ClearConditionsCommand, Mode=OneWay}"
+						Visibility="{x:Bind ViewModel.SearchConditionManagerViewModel.HasRemovableConditions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<StackPanel Orientation="Horizontal"
+							Spacing="8" >
+							<FontIcon Glyph="&#xE894;"
+								FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="Viewer_EmptyResultClearSearch" />
+						</StackPanel>
+					</Button>
+				</StackPanel>
+			</StackPanel>
+		</Grid>
 	</Grid>
 </local:ViewerSelectorUserControl>
