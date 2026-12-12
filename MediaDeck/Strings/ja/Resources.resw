@@ -1885,6 +1885,15 @@
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
     <value>前回のアップデート（v{0}）を適用できませんでした。更新通知からもう一度お試しいただくか、ダウンロードページから手動で更新してください。</value>
   </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>アップデートがあります</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} を利用できます。タイトルバーの更新ボタンから更新できます。</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>MediaDeck の新しいバージョンを利用できます。タイトルバーの更新ボタンから更新できます。</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
   </data>
@@ -1925,10 +1934,10 @@
     <value>アプリケーションの更新確認に関する設定を行います</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>起動時に新しいバージョンを確認する</value>
+    <value>新しいバージョンを自動で確認する</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>アプリ起動時に最新リリースを確認し、新しいバージョンがある場合はタイトルバーでお知らせします</value>
+    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->

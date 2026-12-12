@@ -1885,6 +1885,15 @@
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
     <value>The previous update (v{0}) could not be installed. Please try again from the update notification, or update manually from the download page.</value>
   </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} is available. Use the update button in the title bar to update.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>A new version of MediaDeck is available. Use the update button in the title bar to update.</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
   </data>
@@ -1925,10 +1934,10 @@
     <value>Configure application update check settings</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>Check for updates on startup</value>
+    <value>Check for updates automatically</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Automatically check for the latest release at startup and notify you in the title bar when a new version is available</value>
+    <value>Check for the latest release at startup and every 6 hours while running, and let you know with a notification and a button in the title bar when a new version is available</value>
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->

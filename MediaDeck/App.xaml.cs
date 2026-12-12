@@ -15,6 +15,7 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -117,11 +118,8 @@ public partial class App {
 
 		this.ReportPreviousUpdateResult();
 
-		// 起動時アップデート確認が有効な場合はバックグラウンドで確認を開始する
-		if (this._configStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value) {
-			var appUpdateService = Ioc.Default.GetRequiredService<IAppUpdateService>();
-			_ = CheckForUpdatesOnStartupAsync(appUpdateService, this._logger);
-		}
+		// 新しいバージョンの自動確認（起動時と起動中の一定間隔、設定で無効化できる）を開始する
+		Ioc.Default.GetRequiredService<AppUpdateCheckScheduler>().Start();
 	}
 
 	/// <summary>
@@ -193,19 +191,6 @@ public partial class App {
 			}
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "前回の更新結果の確認に失敗しました。");
-		}
-	}
-
-	/// <summary>
-	/// アプリケーション起動時にバックグラウンドで新バージョンの確認を行います。
-	/// </summary>
-	/// <param name="appUpdateService">アプリケーション更新サービス</param>
-	/// <param name="logger">ロガー</param>
-	private static async Task CheckForUpdatesOnStartupAsync(IAppUpdateService appUpdateService, Microsoft.Extensions.Logging.ILogger logger) {
-		try {
-			await appUpdateService.CheckForUpdatesAsync();
-		} catch (Exception ex) {
-			logger.LogWarning(ex, "起動時のアップデート確認中に予期しないエラーが発生しました。");
 		}
 	}
 
