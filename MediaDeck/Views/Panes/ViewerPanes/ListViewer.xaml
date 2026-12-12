@@ -138,7 +138,7 @@
 								<TextBlock Text="{x:Bind FileModel.CreationTime}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.RateColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.RateColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.Rate}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind FileModel.Rate, Converter={StaticResource RateToDisplayTextConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 						</StackPanel>
 						<Grid Opacity="0.7" Background="{ThemeResource NonExistentFileOverlayBrush}" Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
