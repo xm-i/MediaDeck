@@ -140,7 +140,8 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 				continue;
 			}
 
-			var viewLocation = visibleLongitude == location.Longitude
+			// 日付変更線をまたいで ±360 度ずらした経度でなければ、元の位置をそのまま使う
+			var viewLocation = Math.Abs(visibleLongitude - location.Longitude) < 1e-9
 				? location
 				: this._locationFactory.Create(location.Latitude, visibleLongitude, location.Altitude);
 			var viewPoint = locationToPoint(viewLocation);
