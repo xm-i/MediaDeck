@@ -126,7 +126,7 @@
 								<uiControls:ThumbnailImage Margin="4" MediaItem="{x:Bind}" Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" Stretch="Uniform" />
 							</Border>
 							<Border Width="{Binding DataContext.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileNameColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
+								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}" ToolTipService.ToolTip="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
 							</Border>
 							<Border Width="{Binding DataContext.ResolutionColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.ResolutionColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<TextBlock Text="{x:Bind FileModel.Resolution}" VerticalAlignment="Center" Margin="8,0,8,0" />
@@ -135,10 +135,10 @@
 								<TextBlock Text="{x:Bind FileModel.FileSize, Converter={StaticResource FileSizeConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.CreationTimeColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.CreationTimeColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.CreationTime}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind FileModel.CreationTime, Converter={StaticResource DateTimeToShortStringConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.RateColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.RateColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.Rate}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind FileModel.Rate, Converter={StaticResource RateToStarsConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 						</StackPanel>
 						<Grid Opacity="0.7" Background="{ThemeResource NonExistentFileOverlayBrush}" Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />

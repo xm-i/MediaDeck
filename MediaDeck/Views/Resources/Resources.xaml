@@ -31,6 +31,9 @@
 	<converters:BinaryToImageSourceConverter x:Key="BinaryToImageSourceConverter" />
 	<converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter" />
 	<converters:FileSizeConverter x:Key="FileSizeConverter" />
+	<converters:DateTimeToShortStringConverter x:Key="DateTimeToShortStringConverter" />
+	<converters:RateToStarsConverter x:Key="RateToStarsConverter" />
+	<uiConverters:FilePathToDisplayNameConverter x:Key="FilePathToDisplayNameConverter" />
 	<converters:TagListConverter x:Key="TagListConverter" />
 	<converters:TagColorIndexToStyleConverter x:Key="TagColorIndexToStyleConverter" />
 	<converters:TagColorIndexToDotStyleConverter x:Key="TagColorIndexToDotStyleConverter" />

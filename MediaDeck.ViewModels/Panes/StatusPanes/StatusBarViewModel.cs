@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -60,6 +61,20 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 件数の表示文字列（例: 7,941 件、読み込み途中は 1,000 / 7,941 件）
+	/// </summary>
+	public BindableReactiveProperty<string> ItemCountText {
+		get;
+	}
+
+	/// <summary>
+	/// 件数表示のツールチップ（検索にかかった時間。未計測のときは null）
+	/// </summary>
+	public BindableReactiveProperty<string?> ItemCountToolTip {
+		get;
+	}
+
+	/// <summary>
 	/// アイテムのサイズを拡大するコマンド
 	/// </summary>
 	public ReactiveCommand<Unit> ZoomInCommand {
@@ -80,10 +95,20 @@ public class StatusBarViewModel : ViewModelBase {
 	/// <param name="viewerSelector">表示モード切り替え用のViewModel</param>
 	/// <param name="backgroundTasks">バックグラウンドタスク表示ViewModel</param>
 	/// <param name="tabState">タブの状態モデル</param>
-	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, TabStateModel tabState) {
+	/// <param name="stringProvider">文字列リソースプロバイダー</param>
+	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, TabStateModel tabState, IStringProvider stringProvider) {
 		this.MediaContentLibrary = mediaContentLibrary;
 		this.ViewerSelector = viewerSelector;
 		this.BackgroundTasks = backgroundTasks;
+
+		this.ItemCountText = mediaContentLibrary.LoadedCount
+			.CombineLatest(mediaContentLibrary.TotalCount, (loaded, total) => FormatItemCount(stringProvider, loaded, total))
+			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value))
+			.AddTo(this.CompositeDisposable);
+		this.ItemCountToolTip = mediaContentLibrary.SearchElapsedMilliseconds
+			.Select(elapsed => FormatSearchTime(stringProvider, elapsed))
+			.ToBindableReactiveProperty(FormatSearchTime(stringProvider, mediaContentLibrary.SearchElapsedMilliseconds.Value))
+			.AddTo(this.CompositeDisposable);
 
 		// StateのItemSizeと双方向に同期するプロパティを作成
 		this.ItemSize = tabState.ViewerState.ItemSize
@@ -110,5 +135,31 @@ public class StatusBarViewModel : ViewModelBase {
 			.Select(x => x == ViewerType.Wrap)
 			.ToBindableReactiveProperty(tabState.ViewerState.ActiveViewer.Value == ViewerType.Wrap)
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 件数の表示文字列を作ります。すべて読み込み済みなら総数だけ、読み込み途中なら「読み込み済み / 総数」にします。
+	/// </summary>
+	/// <param name="stringProvider">文字列リソースプロバイダー</param>
+	/// <param name="loaded">読み込み済みの件数</param>
+	/// <param name="total">総数（未確定のときは null）</param>
+	/// <returns>表示文字列</returns>
+	private static string FormatItemCount(IStringProvider stringProvider, int loaded, int? total) {
+		if (total is not { } totalCount || loaded >= totalCount) {
+			return stringProvider.GetString("StatusBar_ItemCountFormat", $"{total ?? loaded:#,0}");
+		}
+		return stringProvider.GetString("StatusBar_PartialItemCountFormat", $"{loaded:#,0}", $"{totalCount:#,0}");
+	}
+
+	/// <summary>
+	/// 検索時間のツールチップ文字列を作ります。
+	/// </summary>
+	/// <param name="stringProvider">文字列リソースプロバイダー</param>
+	/// <param name="elapsedMilliseconds">検索にかかった時間（ミリ秒）。未計測のときは null</param>
+	/// <returns>ツールチップ文字列。未計測のときは null</returns>
+	private static string? FormatSearchTime(IStringProvider stringProvider, long? elapsedMilliseconds) {
+		return elapsedMilliseconds is { } elapsed
+			? stringProvider.GetString("StatusBar_SearchTimeFormat", $"{elapsed:#,0}")
+			: null;
 	}
 }

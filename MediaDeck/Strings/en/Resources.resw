@@ -441,12 +441,6 @@
     <value>Add search tokens...</value>
   </data>
   <!-- Status bar -->
-  <data name="StatusBar_Count.Text" xml:space="preserve">
-    <value>Items: </value>
-  </data>
-  <data name="StatusBar_SearchTime.Text" xml:space="preserve">
-    <value> | Search time: </value>
-  </data>
   <data name="StatusBar_Overlay.Text" xml:space="preserve">
     <value>Overlay</value>
   </data>
@@ -455,9 +449,6 @@
   </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Background tasks</value>
-  </data>
-  <data name="StatusBar_Milliseconds.Text" xml:space="preserve">
-    <value> ms</value>
   </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Load More</value>
@@ -2422,5 +2413,14 @@
   </data>
   <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
     <value>Clear search</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+    <value>{0} / {1} items</value>
+  </data>
+  <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
+    <value>Search time: {0} ms</value>
   </data>
 </root>
