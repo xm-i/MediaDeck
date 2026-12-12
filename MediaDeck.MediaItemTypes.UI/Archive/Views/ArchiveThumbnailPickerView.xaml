@@ -27,7 +27,7 @@
 				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="8"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
 				Padding="12">
 				<Grid RowSpacing="8">
 					<Grid.RowDefinitions>

@@ -20,7 +20,7 @@
 
 		<!-- 左ペイン: フィルター条件一覧 -->
 		<Border Grid.Column="0"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource LayerFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -161,7 +161,7 @@
 
 		<!-- 右ペイン: フィルター条件編集エリア -->
 		<Border Grid.Column="2"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -268,7 +268,7 @@
 						Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 						BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 						BorderThickness="1"
-						CornerRadius="8" >
+						CornerRadius="{StaticResource OverlayCornerRadius}" >
 						<StackPanel Spacing="12" >
 							<TextBlock x:Uid="FilterManager_AddFilterItemLabel"
 								FontWeight="SemiBold" />
@@ -379,7 +379,7 @@
 								VerticalAlignment="Center"
 								Spacing="8" >
 								<Border Padding="8,1"
-									CornerRadius="4"
+									CornerRadius="{StaticResource ControlCornerRadius}"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
 									<TextBlock x:Uid="FilterManager_AndBadge"
 										FontSize="{StaticResource CaptionFontSize}"
@@ -399,7 +399,7 @@
 							Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 							BorderThickness="1"
-							CornerRadius="8"
+							CornerRadius="{StaticResource OverlayCornerRadius}"
 							Visibility="{x:Bind ViewModel.CurrentCondition.Value.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<StackPanel HorizontalAlignment="Center"
 								VerticalAlignment="Center"
@@ -429,7 +429,7 @@
 											Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 											BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 											BorderThickness="1"
-											CornerRadius="6" >
+											CornerRadius="{StaticResource OverlayCornerRadius}" >
 											<Grid ColumnSpacing="12" >
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="Auto" />
@@ -446,7 +446,7 @@
 
 												<Border Grid.Column="1"
 													Padding="8,2"
-													CornerRadius="4"
+													CornerRadius="{StaticResource ControlCornerRadius}"
 													Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 													VerticalAlignment="Center" >
 													<TextBlock Text="{x:Bind CategoryName}"

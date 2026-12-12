@@ -11,7 +11,7 @@
     <Grid>
         <Border BorderThickness="3"
             BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-            CornerRadius="4"
+            CornerRadius="{StaticResource ControlCornerRadius}"
             Padding="2"
             Margin="2"
             Background="{ThemeResource LayerFillColorDefaultBrush}" >

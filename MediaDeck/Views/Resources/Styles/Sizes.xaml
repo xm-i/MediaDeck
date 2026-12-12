@@ -24,4 +24,13 @@
 	<x:Double x:Key="IconSizeXLarge">32</x:Double>
 	<x:Double x:Key="IconSizeHero">48</x:Double>
 
+	<!--
+		===== Corner radius =====
+		角丸は Fluent 標準のリソース（XamlControlsResources が定義）を StaticResource で参照する。
+		- ControlCornerRadius (4): ボタン・入力欄・小さなアイコンタイルなどのコントロール
+		- OverlayCornerRadius (8): カード・パネル・情報ボックスなどの面
+		- ピル型（バッジ・チップ）は高さの半分の値を直接書く（例: 高さ 20 なら 10）
+		一辺だけ丸める指定（例: 0,0,0,4）は、上の値に合わせて直接書く。
+	-->
+
 </ResourceDictionary>

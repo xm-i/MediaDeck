@@ -10,7 +10,7 @@
 	<Grid Padding="16,12,16,16" >
 		<Border
 			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-			CornerRadius="6"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Padding="12,12" >
 			<Grid ColumnSpacing="12" >
 				<Grid.ColumnDefinitions>

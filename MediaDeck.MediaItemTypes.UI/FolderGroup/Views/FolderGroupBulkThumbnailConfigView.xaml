@@ -41,7 +41,7 @@
 
 		<Border
 			Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-			CornerRadius="6"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Padding="12,8" >
 			<Grid ColumnSpacing="8" >
 				<Grid.ColumnDefinitions>

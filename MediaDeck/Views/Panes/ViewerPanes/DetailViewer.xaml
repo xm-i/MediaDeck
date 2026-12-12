@@ -62,7 +62,7 @@
 						<Grid DoubleTapped="File_DoubleTapped"
 							Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 							Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-							CornerRadius="4"
+							CornerRadius="{StaticResource ControlCornerRadius}"
 							Background="{ThemeResource ControlFillColorDefaultBrush}">
 							<uiControls:ThumbnailImage
 								MediaItem="{x:Bind}"

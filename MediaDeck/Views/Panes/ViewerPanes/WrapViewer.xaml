@@ -92,7 +92,7 @@
 					<Grid DoubleTapped="File_DoubleTapped"
 						Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 						HorizontalAlignment="Center"
-						CornerRadius="8"
+						CornerRadius="{StaticResource OverlayCornerRadius}"
 						Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 						BorderThickness="1" >

@@ -37,7 +37,7 @@
 			<Border Grid.Row="2"
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="4" >
+				CornerRadius="{StaticResource ControlCornerRadius}" >
 				<ListBox ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=TwoWay}" >
 					<ListBox.ItemContainerStyle>
@@ -159,7 +159,7 @@
 			<Border Grid.Row="4"
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
-				CornerRadius="4" >
+				CornerRadius="{StaticResource ControlCornerRadius}" >
 				<ListBox ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}" >
 					<ListBox.ItemContainerStyle>
