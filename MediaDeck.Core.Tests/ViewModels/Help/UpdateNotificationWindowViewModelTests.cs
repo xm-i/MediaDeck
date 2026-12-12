@@ -119,6 +119,35 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 更新の実行中にウィンドウを閉じて ViewModel が破棄されても、更新そのものは中断されないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateAndRestartCommand_WhenViewModelDisposedDuringDownload_DoesNotCancelUpdate() {
+		// Arrange
+		using var disposables = new CompositeDisposable();
+		var harness = new UpdateServiceTestHarness(isAutoUpdateSupported: true, disposables);
+		var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var passedToken = new CancellationToken(true);
+		harness.AppUpdateMock
+			.Setup(x => x.DownloadAndApplyUpdateAsync(It.IsAny<CancellationToken>()))
+			.Returns((CancellationToken ct) => {
+				passedToken = ct;
+				downloadStarted.TrySetResult();
+				return new TaskCompletionSource<UpdateInstallResult>().Task;
+			});
+		var vm = harness.CreateViewModel().AddTo(disposables);
+
+		// Act
+		vm.UpdateAndRestartCommand.Execute(Unit.Default);
+		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		vm.Dispose();
+
+		// Assert
+		passedToken.CanBeCanceled.ShouldBeFalse();
+		harness.AppUpdateMock.Verify(x => x.CancelInstall(), Times.Never);
+	}
+
+	/// <summary>
 	/// ダウンロード中に <see cref="UpdateNotificationWindowViewModel.CancelUpdateCommand"/> を実行するとキャンセルが呼び出されることを確認します。
 	/// </summary>
 	[Fact]
