@@ -118,9 +118,7 @@
 								HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
 							<!-- 存在しないファイルのオーバーレイ -->
-							<Grid Opacity="0.7"
-								Background="{ThemeResource NonExistentFileOverlayBrush}"
-								Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+							<controls:MissingFileOverlay Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 						</Grid>
 
 						<!-- サムネイルと情報エリアの区切り線 -->

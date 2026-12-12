@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	mc:Ignorable="d" >
 	<Grid>
@@ -71,11 +72,7 @@
 								Stretch="Uniform" />
 
 							<!-- Missing File Overlay -->
-							<Grid Background="{ThemeResource SystemControlBackgroundBaseMediumBrush}"
-								  Opacity="0.8"
-								  Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}">
-								<FontIcon Glyph="&#xE783;" FontSize="{StaticResource IconSizeLarge}" Foreground="{ThemeResource SystemControlForegroundChromeWhiteBrush}" />
-							</Grid>
+							<controls:MissingFileOverlay IsCompact="True" Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 						</Grid>
 					</DataTemplate>
 				</ListView.ItemTemplate>
