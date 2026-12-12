@@ -407,6 +407,6 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 
 		this.ReleaseNotes.Value = string.IsNullOrWhiteSpace(updateInfo.ReleaseNotes)
 			? this._stringProvider.GetString("UpdateNotification_NoReleaseNotes")
-			: updateInfo.ReleaseNotes;
+			: ReleaseNotesFormatter.ToDisplayText(updateInfo.ReleaseNotes);
 	}
 }
