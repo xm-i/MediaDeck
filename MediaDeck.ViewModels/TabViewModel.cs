@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
