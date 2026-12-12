@@ -80,7 +80,14 @@
 				<DropDownButton.Flyout>
 					<Flyout x:Name="CompactFilterFlyout"
 						Placement="BottomEdgeAlignedLeft"
-						Opened="CompactFilterFlyout_Opened" />
+						Opened="CompactFilterFlyout_Opened" >
+						<!-- 中身（一覧と下部操作）が自前の余白を持つため、フライアウト側の余白はなくす -->
+						<Flyout.FlyoutPresenterStyle>
+							<Style TargetType="FlyoutPresenter" >
+								<Setter Property="Padding" Value="0" />
+							</Style>
+						</Flyout.FlyoutPresenterStyle>
+					</Flyout>
 				</DropDownButton.Flyout>
 			</DropDownButton>
 
