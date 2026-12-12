@@ -26,8 +26,6 @@ public class SortManagerViewModel : ViewModelBase {
 		this.CurrentCondition = new BindableReactiveProperty<SortConditionEditorViewModel?>().AddTo(this.CompositeDisposable);
 		this.AddSortConditionCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RemoveSortConditionCommand = new ReactiveCommand<SortConditionEditorViewModel>().AddTo(this.CompositeDisposable);
-		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ApplyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.LoadCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 
 		var candidateSortKeys = SortConditionEditorViewModel.CreateCandidateSortKeys(stringProvider);
@@ -81,15 +79,6 @@ public class SortManagerViewModel : ViewModelBase {
 			.Where(x => x != null)
 			.Subscribe(this.Remove)
 			.AddTo(this.CompositeDisposable);
-
-		this.SaveCommand.Subscribe(_ => {
-			this.Save();
-			this.Close();
-		}).AddTo(this.CompositeDisposable);
-
-		this.ApplyCommand.Subscribe(_ => {
-			this.Save();
-		}).AddTo(this.CompositeDisposable);
 
 		this.LoadCommand.Subscribe(_ => {
 			this.Load();
@@ -164,20 +153,6 @@ public class SortManagerViewModel : ViewModelBase {
 	/// ソート条件削除コマンドを取得します。
 	/// </summary>
 	public ReactiveCommand<SortConditionEditorViewModel> RemoveSortConditionCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 保存コマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SaveCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 適用コマンドを取得します。
-	/// </summary>
-	public ReactiveCommand ApplyCommand {
 		get;
 	}
 

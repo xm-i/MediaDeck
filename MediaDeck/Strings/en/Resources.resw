@@ -63,12 +63,6 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Save.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="Common_Apply.Text" xml:space="preserve">
-    <value>Apply</value>
-  </data>
   <data name="Common_Cancel.Text" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -1954,7 +1948,7 @@
     <value>Create Filter</value>
   </data>
   <data name="SortManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Sort Condition Settings</value>
@@ -2002,7 +1996,7 @@
     <value>Move down</value>
   </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Filter Condition Settings</value>
@@ -2325,7 +2319,7 @@
     <value>Move down</value>
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>Running</value>

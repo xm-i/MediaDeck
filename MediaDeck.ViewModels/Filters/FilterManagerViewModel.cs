@@ -28,8 +28,6 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.CurrentCondition = new BindableReactiveProperty<FilteringConditionEditorViewModel?>().AddTo(this.CompositeDisposable);
 		this.AddFilteringConditionCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RemoveFilteringConditionCommand = new ReactiveCommand<FilteringConditionEditorViewModel>().AddTo(this.CompositeDisposable);
-		this.SaveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ApplyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.SelectFilterCreatorCommand = new ReactiveCommand<IFilterCreatorViewModel>().AddTo(this.CompositeDisposable);
 
 		this._filteringConditionsView = filterManager.FilteringConditions
@@ -106,15 +104,6 @@ public class FilterManagerViewModel : ViewModelBase {
 			.Subscribe(this.Remove)
 			.AddTo(this.CompositeDisposable);
 
-		this.SaveCommand.Subscribe(_ => {
-			this.Save();
-			this.Close();
-		}).AddTo(this.CompositeDisposable);
-
-		this.ApplyCommand.Subscribe(_ => {
-			this.Save();
-		}).AddTo(this.CompositeDisposable);
-
 		this.SelectFilterCreatorCommand.Subscribe(this.SelectFilterCreator).AddTo(this.CompositeDisposable);
 
 		this.SelectFilterCreator(this.TagFilterCreator);
@@ -187,20 +176,6 @@ public class FilterManagerViewModel : ViewModelBase {
 	/// フィルタリング条件削除コマンドを取得します。
 	/// </summary>
 	public ReactiveCommand<FilteringConditionEditorViewModel> RemoveFilteringConditionCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 保存コマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SaveCommand {
-		get;
-	}
-
-	/// <summary>
-	/// 適用コマンドを取得します。
-	/// </summary>
-	public ReactiveCommand ApplyCommand {
 		get;
 	}
 
