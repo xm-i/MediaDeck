@@ -899,6 +899,21 @@
   <data name="Config_Environment_Theme_Dark" xml:space="preserve">
     <value>Dark Theme</value>
   </data>
+  <data name="Config_Environment_AccentColor_System" xml:space="preserve">
+    <value>Use Windows setting</value>
+  </data>
+  <data name="Config_Environment_AccentColor_MutedBlue" xml:space="preserve">
+    <value>Muted Blue</value>
+  </data>
+  <data name="Config_Environment_AccentColor_Slate" xml:space="preserve">
+    <value>Slate</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
+    <value>Sage Teal</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
+    <value>Soft Indigo</value>
+  </data>
   <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
     <value>None</value>
   </data>
@@ -917,6 +932,9 @@
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>Theme:</value>
   </data>
+  <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
+    <value>Accent color:</value>
+  </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
     <value>Background effect:</value>
   </data>
@@ -927,7 +945,7 @@
     <value>Open data folder</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Theme and background effect changes are applied immediately</value>
+    <value>Theme, accent color and background effect changes are applied immediately</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>

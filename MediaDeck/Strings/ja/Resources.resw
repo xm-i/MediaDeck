@@ -899,6 +899,21 @@
   <data name="Config_Environment_Theme_Dark" xml:space="preserve">
     <value>ダークテーマ</value>
   </data>
+  <data name="Config_Environment_AccentColor_System" xml:space="preserve">
+    <value>Windows の設定に従う</value>
+  </data>
+  <data name="Config_Environment_AccentColor_MutedBlue" xml:space="preserve">
+    <value>ミュートブルー</value>
+  </data>
+  <data name="Config_Environment_AccentColor_Slate" xml:space="preserve">
+    <value>スレート</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
+    <value>セージティール</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
+    <value>ソフトインディゴ</value>
+  </data>
   <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
     <value>なし</value>
   </data>
@@ -917,6 +932,9 @@
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>テーマ:</value>
   </data>
+  <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
+    <value>アクセント色:</value>
+  </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
     <value>背景効果:</value>
   </data>
@@ -927,7 +945,7 @@
     <value>データフォルダを開く</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>テーマと背景効果の変更は即座に適用されます</value>
+    <value>テーマ、アクセント色、背景効果の変更は即座に適用されます</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>

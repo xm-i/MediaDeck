@@ -5,6 +5,7 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:viewModels="using:MediaDeck.ViewModels.Preferences.Config"
+  xmlns:helpers="using:MediaDeck.Views.Helpers"
   x:DataType="viewModels:EnvironmentConfigPageViewModel"
   mc:Ignorable="d"
   Background="Transparent">
@@ -16,7 +17,7 @@
 		<TextBlock x:Uid="EnvironmentConfigPage_SectionDescription" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 	  </StackPanel>
 	  <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
-		<Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="12">
+		<Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="12">
 		  <TextBlock x:Uid="EnvironmentConfigPage_ThemeLabel" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
 		  <ComboBox Grid.Row="0"
 					Grid.Column="1"
@@ -25,16 +26,37 @@
 					ItemsSource="{x:Bind ViewModel.ThemeOptions}"
 					SelectedItem="{x:Bind ViewModel.SelectedTheme.Value, Mode=TwoWay}" />
 
-		  <TextBlock x:Uid="EnvironmentConfigPage_SystemBackdropLabel" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
+		  <TextBlock x:Uid="EnvironmentConfigPage_AccentColorLabel" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
 		  <ComboBox Grid.Row="1"
+					Grid.Column="1"
+					HorizontalAlignment="Left"
+					MinWidth="200"
+					ItemsSource="{x:Bind ViewModel.AccentColorOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedAccentColor.Value, Mode=TwoWay}" >
+			<ComboBox.ItemTemplate>
+			  <DataTemplate x:DataType="viewModels:AccentColorOption">
+				<StackPanel Orientation="Horizontal" Spacing="8">
+				  <Border Width="16"
+						  Height="16"
+						  CornerRadius="4"
+						  VerticalAlignment="Center"
+						  Background="{x:Bind helpers:AccentColorHelper.GetPreviewBrush(AccentColor)}" />
+				  <TextBlock Text="{x:Bind DisplayName}" VerticalAlignment="Center" />
+				</StackPanel>
+			  </DataTemplate>
+			</ComboBox.ItemTemplate>
+		  </ComboBox>
+
+		  <TextBlock x:Uid="EnvironmentConfigPage_SystemBackdropLabel" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" Style="{StaticResource BodyTextBlockStyle}" />
+		  <ComboBox Grid.Row="2"
 					Grid.Column="1"
 					HorizontalAlignment="Left"
 					MinWidth="200"
 					ItemsSource="{x:Bind ViewModel.SystemBackdropOptions}"
 					SelectedItem="{x:Bind ViewModel.SelectedSystemBackdrop.Value, Mode=TwoWay}" />
 
-		  <TextBlock x:Uid="EnvironmentConfigPage_AppDataDirectoryLabel" Grid.Row="2" Grid.Column="0" VerticalAlignment="Top" Margin="0,8,16,0" Style="{StaticResource BodyTextBlockStyle}" />
-		  <StackPanel Grid.Row="2" Grid.Column="1" Spacing="8">
+		  <TextBlock x:Uid="EnvironmentConfigPage_AppDataDirectoryLabel" Grid.Row="3" Grid.Column="0" VerticalAlignment="Top" Margin="0,8,16,0" Style="{StaticResource BodyTextBlockStyle}" />
+		  <StackPanel Grid.Row="3" Grid.Column="1" Spacing="8">
 			<TextBlock Text="{x:Bind ViewModel.AppDataDirectoryPath, Mode=OneWay}" TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			<Button Command="{x:Bind ViewModel.OpenAppDataDirectoryCommand}" HorizontalAlignment="Left">
 			  <StackPanel Orientation="Horizontal" Spacing="8">

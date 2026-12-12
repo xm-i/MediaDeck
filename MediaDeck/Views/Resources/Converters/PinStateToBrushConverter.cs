@@ -1,5 +1,6 @@
 using MediaDeck.Core.Models.Maps;
 using Microsoft.UI;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 
@@ -10,7 +11,7 @@ namespace MediaDeck.Views.Resources.Converters;
 /// </summary>
 public class PinStateToBrushConverter : IValueConverter {
 	private static readonly SolidColorBrush _defaultBrush = new(ColorHelper.FromArgb(255, 224, 224, 224));
-	private static readonly SolidColorBrush _selectedBrush = new(Colors.DodgerBlue);
+	private static readonly SolidColorBrush _selectedFallbackBrush = new(Colors.DodgerBlue);
 	private static readonly SolidColorBrush _indeterminateBrush = new(Colors.Orange);
 
 	/// <summary>
@@ -27,10 +28,22 @@ public class PinStateToBrushConverter : IValueConverter {
 		}
 
 		return state switch {
-			PinState.Selected => _selectedBrush,
+			PinState.Selected => GetSelectedBrush(),
 			PinState.Indeterminate => _indeterminateBrush,
 			_ => _defaultBrush
 		};
+	}
+
+	/// <summary>
+	/// 選択中ピンのブラシとして、アプリのアクセント色ブラシを返します。取得できない場合は固定色を返します。
+	/// </summary>
+	/// <returns>選択中ピンの描画用ブラシ</returns>
+	private static Brush GetSelectedBrush() {
+		if (Application.Current?.Resources.TryGetValue("AccentFillColorDefaultBrush", out var resource) == true && resource is Brush brush) {
+			return brush;
+		}
+
+		return _selectedFallbackBrush;
 	}
 
 	/// <summary>
