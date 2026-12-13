@@ -2524,6 +2524,9 @@ Switch display language</value>
   <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
     <value>同じ名前のタグがあるため、名前は保存されていません</value>
   </data>
+  <data name="TagManager_NoTagSelected.Text" xml:space="preserve">
+    <value>タグを選択するか、「追加」で新しいタグを作成してください</value>
+  </data>
   <data name="TagManager_NewTagName" xml:space="preserve">
     <value>新しいタグ</value>
   </data>

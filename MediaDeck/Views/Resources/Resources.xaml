@@ -24,6 +24,9 @@
 	<converters:ToVisibilityConverter x:Key="NullToCollapseConverter"
 		Collapse="{x:Null}"
 		Visible="*" />
+	<converters:ToVisibilityConverter x:Key="NullToVisibleConverter"
+		Visible="{x:Null}"
+		Collapse="*" />
 	<converters:InvertBoolToVisibilityConverter x:Key="InvertBoolToVisibilityConverter" />
 	<converters:SortKeyToDisplayNameConverter x:Key="SortKeyToDisplayNameConverter" />
 	<converters:ListSortDirectionToIconGlyphConverter x:Key="ListSortDirectionToIconGlyphConverter" />
