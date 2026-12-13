@@ -69,12 +69,20 @@ public partial class App {
 		this._configStore = Ioc.Default.GetRequiredService<IConfigStore>();
 		this._stateStore = Ioc.Default.GetRequiredService<IStateStore>();
 
-		// 言語設定を UI 初期化よりも前に適用する
+		// 言語設定を UI 初期化よりも前に適用する。
+		// IStringProvider は ConfigStore の生成時に既にインスタンス化されているが、
+		// リソースの読み込みは最初の文字列取得まで遅延されるため、ここで設定した言語が反映される。
 		var language = this._configStore.Config.LanguageConfig.Language.Value;
 #if UNPACKAGED
 		Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.IsNullOrEmpty(language) ? "en" : language;
 #else
-		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.IsNullOrEmpty(language) ? string.Empty : language;
+		if (string.IsNullOrEmpty(language)) {
+			// 空文字は言語タグとして受け付けられないため、OS 側の API で上書きを解除する
+			Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
+		} else {
+			// Packaged では OS 側の上書き設定にも転送される。IStringProvider もこの値を参照する
+			Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
+		}
 #endif
 		this.InitializeComponent();
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => {
