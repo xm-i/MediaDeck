@@ -94,4 +94,40 @@ public class DuplicateFileItemViewModel : ViewModelBase {
 	public int UsageCount {
 		get;
 	}
+
+	/// <summary>
+	/// 評価がグループ内で最も高いかどうか
+	/// </summary>
+	public bool IsRateBest {
+		get {
+			return this.Highlight.IsRateBest;
+		}
+	}
+
+	/// <summary>
+	/// タグ数がグループ内で最も多いかどうか
+	/// </summary>
+	public bool IsTagCountBest {
+		get {
+			return this.Highlight.IsTagCountBest;
+		}
+	}
+
+	/// <summary>
+	/// 使用回数がグループ内で最も多いかどうか
+	/// </summary>
+	public bool IsUsageCountBest {
+		get {
+			return this.Highlight.IsUsageCountBest;
+		}
+	}
+
+	/// <summary>
+	/// 更新日時がグループ内で最も古いかどうか
+	/// </summary>
+	public bool IsOldestModified {
+		get {
+			return this.Highlight.IsOldestModified;
+		}
+	}
 }

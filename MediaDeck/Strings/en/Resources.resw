@@ -716,9 +716,6 @@
   <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
     <value> files · </value>
   </data>
-  <data name="Duplicate_FileList.Text" xml:space="preserve">
-    <value>File List</value>
-  </data>
   <!-- Tag Manager -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
     <value>Tag Manager</value>
@@ -2563,5 +2560,14 @@
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Duplicate groups</value>
+  </data>
+  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
+    <value> files · each </value>
+  </data>
+  <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>File comparison</value>
   </data>
 </root>

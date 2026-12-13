@@ -719,9 +719,6 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
     <value> 件 · </value>
   </data>
-  <data name="Duplicate_FileList.Text" xml:space="preserve">
-    <value>ファイルリスト</value>
-  </data>
   <!-- タグマネージャー -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
     <value>タグ管理</value>
@@ -2567,5 +2564,14 @@ Switch display language</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>重複グループ</value>
+  </data>
+  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
+    <value> 件 · 各 </value>
+  </data>
+  <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ファイルの比較</value>
   </data>
 </root>
