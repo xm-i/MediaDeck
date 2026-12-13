@@ -31,6 +31,7 @@ public class SearchDefinitionsConfigModel {
 		GroupKey.FileSize,
 		GroupKey.Resolution,
 		GroupKey.Extension,
+		GroupKey.Duration,
 	];
 
 	/// <summary>

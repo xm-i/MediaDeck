@@ -495,6 +495,9 @@
   <data name="SearchProperty_FileSize" xml:space="preserve">
     <value>File size</value>
   </data>
+  <data name="SearchProperty_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
   <data name="SearchProperty_CreationTime" xml:space="preserve">
     <value>Created</value>
   </data>
@@ -780,6 +783,15 @@
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
     <value>Enter a size like &quot;400MB&quot; or &quot;1.5GB&quot; (no unit means bytes).</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
+    <value>e.g., 600, 10:00, 10m, 1h30m</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
+    <value>Enter a duration like &quot;600&quot;, &quot;10:00&quot;, &quot;10m&quot;, or &quot;1h30m&quot; (no unit means seconds).</value>
   </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>Date</value>
@@ -1283,6 +1295,9 @@
   <data name="FilterCreator_Resolution_Title" xml:space="preserve">
     <value>Resolution Filter</value>
   </data>
+  <data name="FilterCreator_Duration_Title" xml:space="preserve">
+    <value>Duration</value>
+  </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Tag Filter</value>
   </data>
@@ -1462,6 +1477,15 @@
   </data>
   <data name="FilterItem_Resolution_Area_LessThan" xml:space="preserve">
     <value>Resolution is less than {0}</value>
+  </data>
+  <data name="FilterItem_Duration_Range" xml:space="preserve">
+    <value>Duration is {0} - {1}</value>
+  </data>
+  <data name="FilterItem_Duration_Min" xml:space="preserve">
+    <value>Duration is {0} or longer</value>
+  </data>
+  <data name="FilterItem_Duration_Max" xml:space="preserve">
+    <value>Duration is {0} or shorter</value>
   </data>
   <data name="FilterItem_Tag_Include" xml:space="preserve">
     <value>Tag \"{0}\" included</value>
@@ -2185,6 +2209,9 @@
   <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
     <value>Resolution</value>
   </data>
+  <data name="FilterCreator_Duration_ShortTitle" xml:space="preserve">
+    <value>Duration</value>
+  </data>
   <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
     <value>Location</value>
   </data>
@@ -2208,6 +2235,9 @@
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
     <value>Filter files by width and/or height in pixels.</value>
+  </data>
+  <data name="FilterCreator_Duration_Description" xml:space="preserve">
+    <value>Filter videos by duration range (minimum and/or maximum).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
     <value>Filter files by whether they contain location coordinates.</value>
@@ -2254,6 +2284,39 @@
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>Clear</value>
   </data>
+  <data name="FilterCreator_Duration_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Min (e.g. 1:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Max (e.g. 10:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_RangeSeparator.Text" xml:space="preserve">
+    <value>-</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
+    <value>Presets:</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
+    <value>&lt; 1 min</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1mTo10m.Content" xml:space="preserve">
+    <value>1 - 10 min</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset10mTo30m.Content" xml:space="preserve">
+    <value>10 - 30 min</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset30mTo1h.Content" xml:space="preserve">
+    <value>30 min - 1 hr</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1hPlus.Content" xml:space="preserve">
+    <value>1 hr+</value>
+  </data>
+  <data name="FilterCreator_Duration_Clear.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
+    <value>You can specify only min or max, and use formats like &quot;10:00&quot;, &quot;10m&quot;, or &quot;600&quot;.</value>
+  </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>In Folder Group</value>
   </data>
@@ -2296,6 +2359,9 @@
   </data>
   <data name="GroupKey_Extension" xml:space="preserve">
     <value>Extension</value>
+  </data>
+  <data name="GroupKey_Duration" xml:space="preserve">
+    <value>Duration</value>
   </data>
   <data name="Group_Date_Future" xml:space="preserve">
     <value>Future</value>
@@ -2419,6 +2485,48 @@
   </data>
   <data name="Group_Extension_None" xml:space="preserve">
     <value>No Extension</value>
+  </data>
+  <data name="Group_Duration_None" xml:space="preserve">
+    <value>No Duration</value>
+  </data>
+  <data name="Group_Duration_Under1Min" xml:space="preserve">
+    <value>&lt; 1 min</value>
+  </data>
+  <data name="Group_Duration_1MinTo5Min" xml:space="preserve">
+    <value>1 - 5 min</value>
+  </data>
+  <data name="Group_Duration_5MinTo10Min" xml:space="preserve">
+    <value>5 - 10 min</value>
+  </data>
+  <data name="Group_Duration_10MinTo30Min" xml:space="preserve">
+    <value>10 - 30 min</value>
+  </data>
+  <data name="Group_Duration_30MinTo1Hour" xml:space="preserve">
+    <value>30 min - 1 hr</value>
+  </data>
+  <data name="Group_Duration_1HourTo2Hours" xml:space="preserve">
+    <value>1 - 2 hr</value>
+  </data>
+  <data name="Group_Duration_2HoursTo3Hours" xml:space="preserve">
+    <value>2 - 3 hr</value>
+  </data>
+  <data name="Group_Duration_3HoursTo4Hours" xml:space="preserve">
+    <value>3 - 4 hr</value>
+  </data>
+  <data name="Group_Duration_4HoursTo6Hours" xml:space="preserve">
+    <value>4 - 6 hr</value>
+  </data>
+  <data name="Group_Duration_6HoursTo8Hours" xml:space="preserve">
+    <value>6 - 8 hr</value>
+  </data>
+  <data name="Group_Duration_8HoursTo12Hours" xml:space="preserve">
+    <value>8 - 12 hr</value>
+  </data>
+  <data name="Group_Duration_12HoursTo24Hours" xml:space="preserve">
+    <value>12 - 24 hr</value>
+  </data>
+  <data name="Group_Duration_24HoursPlus" xml:space="preserve">
+    <value>24 hr+</value>
   </data>
   <data name="GroupJump_FloatingButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Jump to group</value>

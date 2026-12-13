@@ -64,6 +64,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public ComparableSize? Resolution {
 		get; set;
 	}
+	public double? Duration {
+		get; set;
+	}
 	public new int Rate {
 		get {
 			return base.Rate;

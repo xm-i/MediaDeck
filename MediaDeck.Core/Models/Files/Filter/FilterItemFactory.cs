@@ -40,6 +40,8 @@ public static class FilterItemFactory {
 					return new FilterItem(SearchTypeConverters.BuildComparisonExpression<MediaItem, long>(resolutionFilter.SearchType, x => (long)x.Width * x.Height, (long)r.Area));
 				}
 				throw new InvalidOperationException();
+			case DurationFilterItemObject df:
+				return new FilterItem(VideoDurationExpressions.BuildRange(df.MinSeconds, df.MaxSeconds));
 			case TagFilterItemObject tf:
 				return new FilterItem(x => x.MediaItemTags.Select(mft => mft.Tag.TagName).Contains(tf.TagName) == (tf.SearchType == SearchTypeInclude.Include));
 			case FolderGroupFilterItemObject fgf:

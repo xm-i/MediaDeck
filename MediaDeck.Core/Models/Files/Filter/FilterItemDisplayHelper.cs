@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
@@ -83,6 +84,18 @@ public static class FilterItemDisplayHelper {
 				}
 				return "Error";
 
+			case DurationFilterItemObject df:
+				if (df.MinSeconds is { } min && df.MaxSeconds is { } max) {
+					return stringProvider.GetString("FilterItem_Duration_Range", DurationText.Format(min), DurationText.Format(max));
+				}
+				if (df.MinSeconds is { } minOnly) {
+					return stringProvider.GetString("FilterItem_Duration_Min", DurationText.Format(minOnly));
+				}
+				if (df.MaxSeconds is { } maxOnly) {
+					return stringProvider.GetString("FilterItem_Duration_Max", DurationText.Format(maxOnly));
+				}
+				return "Error";
+
 			case TagFilterItemObject tf:
 				return tf.SearchType == SearchTypeInclude.Include
 					? stringProvider.GetString("FilterItem_Tag_Include", tf.TagName)
@@ -106,6 +119,7 @@ public static class FilterItemDisplayHelper {
 			MediaTypeFilterItemObject => stringProvider.GetString("FilterCreator_MediaType_ShortTitle"),
 			RateFilterItemObject => stringProvider.GetString("FilterCreator_Rate_ShortTitle"),
 			ResolutionFilterItemObject => stringProvider.GetString("FilterCreator_Resolution_ShortTitle"),
+			DurationFilterItemObject => stringProvider.GetString("FilterCreator_Duration_ShortTitle"),
 			LocationFilterItemObject => stringProvider.GetString("FilterCreator_Location_ShortTitle"),
 			FolderGroupFilterItemObject => stringProvider.GetString("FilterCreator_FolderGroup_ShortTitle"),
 			ExistsFilterItemObject => stringProvider.GetString("FilterCreator_Exists_ShortTitle"),
@@ -125,6 +139,7 @@ public static class FilterItemDisplayHelper {
 			MediaTypeFilterItemObject => "\uE8B9",
 			RateFilterItemObject => "\uE734",
 			ResolutionFilterItemObject => "\uE740",
+			DurationFilterItemObject => "\uE916",
 			LocationFilterItemObject => "\uE707",
 			FolderGroupFilterItemObject => "\uED41",
 			ExistsFilterItemObject => "\uE9D5",

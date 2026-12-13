@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Store.Config;
 using Microsoft.Extensions.DependencyInjection;
@@ -365,6 +366,34 @@ public sealed class ConfigStoreTests : IDisposable {
 		Directory.GetFiles(this._tempDirectory, "*.tmp").ShouldBeEmpty();
 		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
 		reloadedStore.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value.ShouldBe(store.Config.EnvironmentConfig.CheckForUpdatesOnStartup.Value);
+	}
+
+	/// <summary>
+	/// <see cref="DurationFilterItemObject"/> を含むフィルター条件が JSON へ保存・復元できることを検証します。
+	/// </summary>
+	[Fact]
+	public void SaveAndLoad_WithDurationFilterItemObject_RoundTripsCorrectly() {
+		var services = CreateConfigStoreTestServices();
+		services.AddTransient<DurationFilterItemObject>();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using (var store = new TestableConfigStore(serviceProvider, pathProvider)) {
+			var filter = store.Config.SearchDefinitions.AddFilteringCondition();
+			filter.DisplayName.Value = "Short Videos";
+			filter.FilterItemObjects.Add(new DurationFilterItemObject {
+				MinSeconds = 60d,
+				MaxSeconds = 600d
+			});
+			store.Save();
+		}
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		var reloadedFilter = reloadedStore.Config.SearchDefinitions.FilteringConditions.ShouldHaveSingleItem();
+		reloadedFilter.DisplayName.Value.ShouldBe("Short Videos");
+		var durationItem = reloadedFilter.FilterItemObjects.ShouldHaveSingleItem().ShouldBeOfType<DurationFilterItemObject>();
+		durationItem.MinSeconds.ShouldBe(60d);
+		durationItem.MaxSeconds.ShouldBe(600d);
 	}
 
 	/// <summary>

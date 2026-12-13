@@ -85,7 +85,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 
 		this.SelectedOperator.Value = this.OperatorItems.Count > 0 ? this.OperatorItems[0] : null;
 
-		if (descriptor.ValueType.IsEnum) {
+		if (descriptor.InputKind == MediaItemPropertyInputKind.Enum && descriptor.ValueType.IsEnum) {
 			this.EnumItems = Enum.GetValues(descriptor.ValueType)
 				.Cast<object>()
 				.Select(v => new DisplayObject<object>(v.ToString() ?? string.Empty, v))
@@ -125,9 +125,11 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		}
 		// 入力値が型として解釈可能か Build で検証する
 		if (this.Descriptor.Build(this.SelectedOperator.Value.Value, raw) is null) {
-			errorMessage = this.Descriptor.IsFileSize
-				? this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseFileSize")
-				: this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue", this.Descriptor.ValueType.Name);
+			errorMessage = this.Descriptor.InputKind switch {
+				MediaItemPropertyInputKind.FileSize => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseFileSize"),
+				MediaItemPropertyInputKind.Duration => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseDuration"),
+				_ => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue", this.Descriptor.ValueType.Name),
+			};
 			return false;
 		}
 		this.ConfirmedOperator = this.SelectedOperator.Value.Value;
@@ -141,32 +143,16 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// </summary>
 	/// <returns>入力値の文字列表現。</returns>
 	public string GetRawValueString() {
-		if (this.Descriptor.IsFileSize) {
-			// ファイルサイズは「400MB」のような単位付きの入力をそのまま渡す（記述子側でバイト数に変換する）
-			return this.StringValue.Value?.Trim() ?? string.Empty;
-		}
-		if (this.Descriptor.ValueType.IsEnum) {
-			return this.EnumValue.Value?.ToString() ?? string.Empty;
-		}
-		if (this.Descriptor.ValueType == typeof(DateTime) || this.Descriptor.ValueType == typeof(DateTime?)) {
-			return this.DateTimeValue.Value?.ToString("yyyy-MM-dd") ?? string.Empty;
-		}
-		if (IsNumericType(this.Descriptor.ValueType)) {
-			return double.IsNaN(this.NumberValue.Value)
+		return this.Descriptor.InputKind switch {
+			MediaItemPropertyInputKind.FileSize => this.StringValue.Value?.Trim() ?? string.Empty,
+			MediaItemPropertyInputKind.Duration => this.StringValue.Value?.Trim() ?? string.Empty,
+			MediaItemPropertyInputKind.Enum => this.EnumValue.Value?.ToString() ?? string.Empty,
+			MediaItemPropertyInputKind.DateTime => this.DateTimeValue.Value?.ToString("yyyy-MM-dd") ?? string.Empty,
+			MediaItemPropertyInputKind.Number => double.IsNaN(this.NumberValue.Value)
 				? string.Empty
-				: this.NumberValue.Value.ToString(CultureInfo.InvariantCulture);
-		}
-		return this.StringValue.Value ?? string.Empty;
-	}
-
-	private static bool IsNumericType(Type type) {
-		type = Nullable.GetUnderlyingType(type) ?? type;
-		return type == typeof(byte) || type == typeof(sbyte) ||
-			   type == typeof(short) || type == typeof(ushort) ||
-			   type == typeof(int) || type == typeof(uint) ||
-			   type == typeof(long) || type == typeof(ulong) ||
-			   type == typeof(float) || type == typeof(double) ||
-			   type == typeof(decimal);
+				: this.NumberValue.Value.ToString(CultureInfo.InvariantCulture),
+			_ => this.StringValue.Value ?? string.Empty,
+		};
 	}
 
 	/// <summary>

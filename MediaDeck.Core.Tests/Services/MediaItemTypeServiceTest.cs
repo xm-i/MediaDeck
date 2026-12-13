@@ -356,6 +356,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public double? Duration {
+			get;
+			set;
+		}
+
 		public int Rate {
 			get;
 			set;

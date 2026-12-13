@@ -355,6 +355,65 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// <see cref="DurationFilterCreatorViewModel"/> の片側・両側指定、範囲逆転・不正値ガード、プリセット、およびクリアを検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterCreator_SupportsRangePresetsValidationAndClear() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var creator = vm.DurationFilterCreator;
+
+		// 初期状態（両方空）は追加不可
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 不正文字列は追加不可
+		creator.MinDurationText.Value = "invalid";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// min > max は追加不可
+		creator.MinDurationText.Value = "10:00";
+		creator.MaxDurationText.Value = "1:00";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 下限のみ指定
+		creator.MinDurationText.Value = "10m";
+		creator.MaxDurationText.Value = string.Empty;
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var minOnly = vm.CurrentCondition.Value!.Model.FilterItemObjects[0].ShouldBeOfType<DurationFilterItemObject>();
+		minOnly.MinSeconds.ShouldBe(600d);
+		minOnly.MaxSeconds.ShouldBeNull();
+
+		// 上限のみ指定
+		creator.MinDurationText.Value = string.Empty;
+		creator.MaxDurationText.Value = "1:30";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var maxOnly = vm.CurrentCondition.Value.Model.FilterItemObjects[1].ShouldBeOfType<DurationFilterItemObject>();
+		maxOnly.MinSeconds.ShouldBeNull();
+		maxOnly.MaxSeconds.ShouldBe(90d);
+
+		// プリセット適用（1〜10分）と両側指定
+		creator.ApplyPresetCommand.Execute("1mTo10m");
+		creator.MinDurationText.Value.ShouldBe("1:00");
+		creator.MaxDurationText.Value.ShouldBe("10:00");
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var range = vm.CurrentCondition.Value.Model.FilterItemObjects[2].ShouldBeOfType<DurationFilterItemObject>();
+		range.MinSeconds.ShouldBe(60d);
+		range.MaxSeconds.ShouldBe(600d);
+
+		// クリアで初期状態に戻る
+		creator.ClearDurationCommand.Execute(Unit.Default);
+		creator.MinDurationText.Value.ShouldBe(string.Empty);
+		creator.MaxDurationText.Value.ShouldBe(string.Empty);
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// メディアタイプ・座標・フォルダグループ・存在フィルター作成VMが期待するフィルターを追加することを検証します。
 	/// </summary>
 	[Fact]
@@ -403,17 +462,20 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		IFilterItemObject[] items = [
 			new TagFilterItemObject { TagName = "TagA", SearchType = SearchTypeInclude.Include },
-			new ResolutionFilterItemObject { Resolution = new ComparableSize(1920, 1080), SearchType = SearchTypeComparison.GreaterThanOrEqual }
+			new ResolutionFilterItemObject { Resolution = new ComparableSize(1920, 1080), SearchType = SearchTypeComparison.GreaterThanOrEqual },
+			new DurationFilterItemObject { MinSeconds = 60, MaxSeconds = 600 }
 		];
 
 		FilterItemDisplayHelper.GetCategoryTitle(items[0], sp).ShouldBe("FilterCreator_Tag_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[0]).ShouldBe("\uE8EC");
 		FilterItemDisplayHelper.GetCategoryTitle(items[1], sp).ShouldBe("FilterCreator_Resolution_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[1]).ShouldBe("\uE740");
+		FilterItemDisplayHelper.GetCategoryTitle(items[2], sp).ShouldBe("FilterCreator_Duration_ShortTitle");
+		FilterItemDisplayHelper.GetCategoryIconGlyph(items[2]).ShouldBe("\uE916");
 
-		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("FilterItem_Tag_Include:TagA Common_AndMoreCount:1");
+		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("FilterItem_Tag_Include:TagA Common_AndMoreCount:2");
 		FilterItemDisplayHelper.FormatDetailTooltip(items, sp)
-			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920x1080");
+			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920x1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
 	}
 
 	private static ITagModel CreateTagMock(string tagName, int usageCount, params string[] aliases) {

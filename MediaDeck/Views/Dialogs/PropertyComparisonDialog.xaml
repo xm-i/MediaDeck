@@ -23,6 +23,12 @@
 					 x:Uid="PropertyComparisonDialog_FileSizeValue"
 					 Loaded="ValueControl_Loaded" />
 		</DataTemplate>
+		<!-- 再生時間は「600」「10:00」「10m」「1h30m」のような形式の入力を受け付ける -->
+		<DataTemplate x:Key="DurationTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
+			<TextBox Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					 x:Uid="PropertyComparisonDialog_DurationValue"
+					 Loaded="ValueControl_Loaded" />
+		</DataTemplate>
 		<DataTemplate x:Key="NumberTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
 			<NumberBox Value="{x:Bind NumberValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					   x:Uid="PropertyComparisonDialog_Value"
@@ -47,6 +53,7 @@
 			x:Key="TemplateSelector"
 			StringTemplate="{StaticResource StringTemplate}"
 			FileSizeTemplate="{StaticResource FileSizeTemplate}"
+			DurationTemplate="{StaticResource DurationTemplate}"
 			NumberTemplate="{StaticResource NumberTemplate}"
 			DateTimeTemplate="{StaticResource DateTimeTemplate}"
 			EnumTemplate="{StaticResource EnumTemplate}" />

@@ -22,7 +22,25 @@ public class MediaItemPropertyDescriptorTests {
 		// Assert
 		descriptor.Name.ShouldBe("TestProp");
 		descriptor.ValueType.ShouldBe(typeof(int));
+		descriptor.InputKind.ShouldBe(MediaItemPropertyInputKind.Number);
 		descriptor.SupportedOperators.ShouldBe(operators);
+	}
+
+	/// <summary>
+	/// 入力形式を明示指定した場合にその値が優先されることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaItemPropertyInputKind.FileSize)]
+	[InlineData(MediaItemPropertyInputKind.Duration)]
+	public void Constructor_WithExplicitInputKind_UsesSpecifiedKind(MediaItemPropertyInputKind inputKind) {
+		var descriptor = new MediaItemPropertyDescriptor(
+			"Custom",
+			typeof(double),
+			[SearchTypeComparison.Equal],
+			(_, _) => null,
+			inputKind);
+
+		descriptor.InputKind.ShouldBe(inputKind);
 	}
 
 	[Fact]

@@ -124,6 +124,15 @@ public class SearchConditionDisplayHelperTests {
 	}
 
 	[Fact]
+	public void Property_Duration_IsHumanized() {
+		var conditionSeconds = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThan, Value = "600", IsConfigured = true };
+		var conditionUnit = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "10m", IsConfigured = true };
+
+		SearchConditionDisplayHelper.Format(conditionSeconds, this._strings).Value.ShouldBe("> 10:00");
+		SearchConditionDisplayHelper.Format(conditionUnit, this._strings).Value.ShouldBe("≥ 10:00");
+	}
+
+	[Fact]
 	public void GetPropertyDisplayName_FallsBackToPropertyName() {
 		SearchConditionDisplayHelper.GetPropertyDisplayName("Width", this._strings).ShouldBe("Width");
 	}

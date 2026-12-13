@@ -132,4 +132,42 @@ public class FilterItemObjectTests {
 		var obj = new ResolutionFilterItemObject { SearchType = SearchTypeComparison.Equal };
 		Should.Throw<InvalidOperationException>(() => _ = obj.DisplayName);
 	}
+
+	// ─── DurationFilterItemObject ───
+
+	/// <summary>
+	/// 最小・最大の両方を指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_Range() {
+		var obj = new DurationFilterItemObject { MinSeconds = 60, MaxSeconds = 600 };
+		obj.DisplayName.ShouldBe("Duration is 1:00 to 10:00");
+	}
+
+	/// <summary>
+	/// 最小値のみ指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_MinOnly() {
+		var obj = new DurationFilterItemObject { MinSeconds = 1800 };
+		obj.DisplayName.ShouldBe("Duration is 30:00 or longer");
+	}
+
+	/// <summary>
+	/// 最大値のみ指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_MaxOnly() {
+		var obj = new DurationFilterItemObject { MaxSeconds = 45 };
+		obj.DisplayName.ShouldBe("Duration is 0:45 or shorter");
+	}
+
+	/// <summary>
+	/// 最小・最大の両方が null の場合に InvalidOperationException をスローすることを検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_NoValue_Throws() {
+		var obj = new DurationFilterItemObject();
+		Should.Throw<InvalidOperationException>(() => _ = obj.DisplayName);
+	}
 }

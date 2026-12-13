@@ -75,6 +75,7 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.MediaTypeFilterCreator = new MediaTypeFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.RateFilterCreator = new RateFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.ResolutionFilterCreator = new ResolutionFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.DurationFilterCreator = new DurationFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.LocationFilterCreator = new LocationFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.FolderGroupFilterCreator = new FolderGroupFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.ExistsFilterCreator = new ExistsFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
@@ -85,6 +86,7 @@ public class FilterManagerViewModel : ViewModelBase {
 			this.MediaTypeFilterCreator,
 			this.RateFilterCreator,
 			this.ResolutionFilterCreator,
+			this.DurationFilterCreator,
 			this.LocationFilterCreator,
 			this.FolderGroupFilterCreator,
 			this.ExistsFilterCreator
@@ -239,6 +241,13 @@ public class FilterManagerViewModel : ViewModelBase {
 	/// 解像度フィルター作成VMを取得します。
 	/// </summary>
 	public ResolutionFilterCreatorViewModel ResolutionFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 再生時間フィルター作成VMを取得します。
+	/// </summary>
+	public DurationFilterCreatorViewModel DurationFilterCreator {
 		get;
 	}
 

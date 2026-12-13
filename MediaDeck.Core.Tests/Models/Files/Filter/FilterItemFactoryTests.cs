@@ -102,4 +102,94 @@ public class FilterItemFactoryTests {
 		};
 		func(otherItem).ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// DurationFilterItemObject の範囲・下限のみ・上限のみの各条件が境界値と非動画除外を含めて正しく評価されることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(60d, 600d, 59.9d, false)]
+	[InlineData(60d, 600d, 60d, true)]
+	[InlineData(60d, 600d, 600d, true)]
+	[InlineData(60d, 600d, 600.1d, false)]
+	[InlineData(60d, null, 59.9d, false)]
+	[InlineData(60d, null, 60d, true)]
+	[InlineData(null, 600d, 600d, true)]
+	[InlineData(null, 600d, 600.1d, false)]
+	public void Create_WithDurationFilterItemObject_EvaluatesBoundsAndExcludesNonVideos(double? min, double? max, double duration, bool expected) {
+		var filterObject = new DurationFilterItemObject {
+			MinSeconds = min,
+			MaxSeconds = max
+		};
+
+		var filterItem = FilterItemFactory.Create(filterObject);
+		var func = filterItem.Condition.Compile();
+
+		var video = CreateDummyMediaItem();
+		video.MediaType = MediaType.Video;
+		video.VideoFile = new VideoFile { Duration = duration };
+		func(video).ShouldBe(expected);
+
+		var nonVideo = CreateDummyMediaItem();
+		nonVideo.VideoFile = null;
+		func(nonVideo).ShouldBeFalse();
+
+		var nullDurationVideo = CreateDummyMediaItem();
+		nullDurationVideo.MediaType = MediaType.Video;
+		nullDurationVideo.VideoFile = new VideoFile { Duration = null };
+		func(nullDurationVideo).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// DurationFilterItemObject で生成された式ツリーが EF Core SQLite クエリで正しく翻訳・実行されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Create_WithDurationFilterItemObject_ExecutesAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					MediaType = MediaType.Video,
+					DirectoryPath = "/v",
+					FilePath = "/v/1.mp4",
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 1, Duration = 30d }
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					MediaType = MediaType.Video,
+					DirectoryPath = "/v",
+					FilePath = "/v/2.mp4",
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 2, Duration = 300d }
+				},
+				new MediaItem {
+					MediaItemId = 3,
+					MediaType = MediaType.Video,
+					DirectoryPath = "/v",
+					FilePath = "/v/3.mp4",
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 3, Duration = 900d }
+				},
+				new MediaItem {
+					MediaItemId = 4,
+					MediaType = MediaType.Image,
+					DirectoryPath = "/v",
+					FilePath = "/v/4.jpg",
+					Description = "",
+					IsUnderFolderGroup = false
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var rangeFilter = FilterItemFactory.Create(new DurationFilterItemObject { MinSeconds = 60d, MaxSeconds = 600d });
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var ids = db.MediaItems.Where(rangeFilter.Condition).Select(x => x.MediaItemId).ToList();
+			ids.ShouldBe([2L]);
+		}
+	}
 }

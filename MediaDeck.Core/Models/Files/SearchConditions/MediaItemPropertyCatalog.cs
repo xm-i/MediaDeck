@@ -45,6 +45,7 @@ public static class MediaItemPropertyCatalog {
 			Comparable("Height", m => m.Height),
 			Comparable("UsageCount", m => m.UsageCount),
 			FileSizeComparable("FileSize", m => m.FileSize),
+			DurationComparable("Duration"),
 			Comparable("CreationTime", m => m.CreationTime),
 			Comparable("ModifiedTime", m => m.ModifiedTime),
 			Comparable("LastAccessTime", m => m.LastAccessTime),
@@ -92,7 +93,21 @@ public static class MediaItemPropertyCatalog {
 				return null;
 			}
 			return SearchTypeConverters.BuildComparisonExpression(op, selector, bytes);
-		}, isFileSize: true);
+		}, inputKind: MediaItemPropertyInputKind.FileSize);
+	}
+
+	/// <summary>
+	/// 動画の再生時間（秒）の記述子を生成します。値は「600」「10:00」「10m」「1h30m」などの表記を受け付けます。
+	/// </summary>
+	/// <param name="name">プロパティ名。</param>
+	/// <returns>記述子。</returns>
+	private static MediaItemPropertyDescriptor DurationComparable(string name) {
+		return new MediaItemPropertyDescriptor(name, typeof(double), AllComparisons, (op, raw) => {
+			if (!DurationText.TryParse(raw, out var seconds)) {
+				return null;
+			}
+			return VideoDurationExpressions.BuildComparison(op, seconds);
+		}, inputKind: MediaItemPropertyInputKind.Duration);
 	}
 
 	private static MediaItemPropertyDescriptor BoolEqual(string name, Expression<Func<MediaItem, bool>> selector) {

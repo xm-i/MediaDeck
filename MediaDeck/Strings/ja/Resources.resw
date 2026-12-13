@@ -498,6 +498,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchProperty_FileSize" xml:space="preserve">
     <value>ファイルサイズ</value>
   </data>
+  <data name="SearchProperty_Duration" xml:space="preserve">
+    <value>再生時間</value>
+  </data>
   <data name="SearchProperty_CreationTime" xml:space="preserve">
     <value>作成日時</value>
   </data>
@@ -783,6 +786,15 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
     <value>サイズを「400MB」「1.5GB」のように入力してください（単位なしはバイト）。</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
+    <value>例: 600、10:00、10m、1h30m</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
+    <value>時間を「600」「10:00」「10m」「1h30m」のように入力してください（単位なしは秒）。</value>
   </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>日付</value>
@@ -1287,6 +1299,9 @@ Switch display language</value>
   <data name="FilterCreator_Resolution_Title" xml:space="preserve">
     <value>解像度フィルター</value>
   </data>
+  <data name="FilterCreator_Duration_Title" xml:space="preserve">
+    <value>再生時間</value>
+  </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>タグフィルター</value>
   </data>
@@ -1466,6 +1481,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_Resolution_Area_LessThan" xml:space="preserve">
     <value>解像度が「{0}」未満</value>
+  </data>
+  <data name="FilterItem_Duration_Range" xml:space="preserve">
+    <value>再生時間が {0} ～ {1}</value>
+  </data>
+  <data name="FilterItem_Duration_Min" xml:space="preserve">
+    <value>再生時間が {0} 以上</value>
+  </data>
+  <data name="FilterItem_Duration_Max" xml:space="preserve">
+    <value>再生時間が {0} 以下</value>
   </data>
   <data name="FilterItem_Tag_Include" xml:space="preserve">
     <value>タグに「{0}」を含む</value>
@@ -2189,6 +2213,9 @@ Switch display language</value>
   <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
     <value>解像度</value>
   </data>
+  <data name="FilterCreator_Duration_ShortTitle" xml:space="preserve">
+    <value>再生時間</value>
+  </data>
   <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
     <value>位置情報</value>
   </data>
@@ -2212,6 +2239,9 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
     <value>画像の幅や高さ（ピクセル）の条件で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Duration_Description" xml:space="preserve">
+    <value>動画の再生時間の範囲（下限・上限）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
     <value>GPS などの位置情報（座標）の有無で絞り込みます。</value>
@@ -2258,6 +2288,39 @@ Switch display language</value>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>クリア</value>
   </data>
+  <data name="FilterCreator_Duration_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最小 (例: 1:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最大 (例: 10:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_RangeSeparator.Text" xml:space="preserve">
+    <value>～</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
+    <value>プリセット:</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
+    <value>～1分</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1mTo10m.Content" xml:space="preserve">
+    <value>1～10分</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset10mTo30m.Content" xml:space="preserve">
+    <value>10～30分</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset30mTo1h.Content" xml:space="preserve">
+    <value>30分～1時間</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1hPlus.Content" xml:space="preserve">
+    <value>1時間～</value>
+  </data>
+  <data name="FilterCreator_Duration_Clear.Content" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
+    <value>下限のみ・上限のみの指定や「10:00」「10m」「600」形式での入力も可能です</value>
+  </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>フォルダグループ配下</value>
   </data>
@@ -2300,6 +2363,9 @@ Switch display language</value>
   </data>
   <data name="GroupKey_Extension" xml:space="preserve">
     <value>拡張子</value>
+  </data>
+  <data name="GroupKey_Duration" xml:space="preserve">
+    <value>再生時間</value>
   </data>
   <data name="Group_Date_Future" xml:space="preserve">
     <value>未来</value>
@@ -2423,6 +2489,48 @@ Switch display language</value>
   </data>
   <data name="Group_Extension_None" xml:space="preserve">
     <value>拡張子なし</value>
+  </data>
+  <data name="Group_Duration_None" xml:space="preserve">
+    <value>再生時間なし</value>
+  </data>
+  <data name="Group_Duration_Under1Min" xml:space="preserve">
+    <value>～1分</value>
+  </data>
+  <data name="Group_Duration_1MinTo5Min" xml:space="preserve">
+    <value>1分 ～ 5分</value>
+  </data>
+  <data name="Group_Duration_5MinTo10Min" xml:space="preserve">
+    <value>5分 ～ 10分</value>
+  </data>
+  <data name="Group_Duration_10MinTo30Min" xml:space="preserve">
+    <value>10分 ～ 30分</value>
+  </data>
+  <data name="Group_Duration_30MinTo1Hour" xml:space="preserve">
+    <value>30分 ～ 1時間</value>
+  </data>
+  <data name="Group_Duration_1HourTo2Hours" xml:space="preserve">
+    <value>1時間 ～ 2時間</value>
+  </data>
+  <data name="Group_Duration_2HoursTo3Hours" xml:space="preserve">
+    <value>2時間 ～ 3時間</value>
+  </data>
+  <data name="Group_Duration_3HoursTo4Hours" xml:space="preserve">
+    <value>3時間 ～ 4時間</value>
+  </data>
+  <data name="Group_Duration_4HoursTo6Hours" xml:space="preserve">
+    <value>4時間 ～ 6時間</value>
+  </data>
+  <data name="Group_Duration_6HoursTo8Hours" xml:space="preserve">
+    <value>6時間 ～ 8時間</value>
+  </data>
+  <data name="Group_Duration_8HoursTo12Hours" xml:space="preserve">
+    <value>8時間 ～ 12時間</value>
+  </data>
+  <data name="Group_Duration_12HoursTo24Hours" xml:space="preserve">
+    <value>12時間 ～ 24時間</value>
+  </data>
+  <data name="Group_Duration_24HoursPlus" xml:space="preserve">
+    <value>24時間～</value>
   </data>
   <data name="GroupJump_FloatingButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>グループへジャンプ</value>

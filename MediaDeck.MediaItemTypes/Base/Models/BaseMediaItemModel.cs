@@ -144,6 +144,14 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// 再生時間（秒）
+	/// </summary>
+	public double? Duration {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 評価
 	/// </summary>
 	public int Rate {

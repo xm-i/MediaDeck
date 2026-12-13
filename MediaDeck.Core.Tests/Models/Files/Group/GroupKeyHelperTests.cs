@@ -94,6 +94,52 @@ public sealed class GroupKeyHelperTests {
 		result.DisplayName.ShouldBe(expectedName);
 	}
 
+	[Theory]
+	[InlineData(null, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(0d, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(-1d, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(0.5d, "duration:1", "Group_Duration_Under1Min", 1)]
+	[InlineData(59.9d, "duration:1", "Group_Duration_Under1Min", 1)]
+	[InlineData(60d, "duration:2", "Group_Duration_1MinTo5Min", 2)]
+	[InlineData(299.9d, "duration:2", "Group_Duration_1MinTo5Min", 2)]
+	[InlineData(300d, "duration:3", "Group_Duration_5MinTo10Min", 3)]
+	[InlineData(599.9d, "duration:3", "Group_Duration_5MinTo10Min", 3)]
+	[InlineData(600d, "duration:4", "Group_Duration_10MinTo30Min", 4)]
+	[InlineData(1799.9d, "duration:4", "Group_Duration_10MinTo30Min", 4)]
+	[InlineData(1800d, "duration:5", "Group_Duration_30MinTo1Hour", 5)]
+	[InlineData(3599.9d, "duration:5", "Group_Duration_30MinTo1Hour", 5)]
+	[InlineData(3600d, "duration:6", "Group_Duration_1HourTo2Hours", 6)]
+	[InlineData(7199.9d, "duration:6", "Group_Duration_1HourTo2Hours", 6)]
+	[InlineData(7200d, "duration:7", "Group_Duration_2HoursTo3Hours", 7)]
+	[InlineData(10799.9d, "duration:7", "Group_Duration_2HoursTo3Hours", 7)]
+	[InlineData(10800d, "duration:8", "Group_Duration_3HoursTo4Hours", 8)]
+	[InlineData(14399.9d, "duration:8", "Group_Duration_3HoursTo4Hours", 8)]
+	[InlineData(14400d, "duration:9", "Group_Duration_4HoursTo6Hours", 9)]
+	[InlineData(21599.9d, "duration:9", "Group_Duration_4HoursTo6Hours", 9)]
+	[InlineData(21600d, "duration:10", "Group_Duration_6HoursTo8Hours", 10)]
+	[InlineData(28799.9d, "duration:10", "Group_Duration_6HoursTo8Hours", 10)]
+	[InlineData(28800d, "duration:11", "Group_Duration_8HoursTo12Hours", 11)]
+	[InlineData(43199.9d, "duration:11", "Group_Duration_8HoursTo12Hours", 11)]
+	[InlineData(43200d, "duration:12", "Group_Duration_12HoursTo24Hours", 12)]
+	[InlineData(86399.9d, "duration:12", "Group_Duration_12HoursTo24Hours", 12)]
+	[InlineData(86400d, "duration:13", "Group_Duration_24HoursPlus", 13)]
+	[InlineData(100000d, "duration:13", "Group_Duration_24HoursPlus", 13)]
+	public void GetGroupDescriptor_Duration_ClassifiesThresholdsCorrectly(
+		double? duration,
+		string expectedId,
+		string expectedName,
+		int expectedRank) {
+		var item = CreateMockItem(duration: duration);
+
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Duration, DateTime.Today, this._stringProvider);
+		var sortKey = GroupKeyHelper.GetGroupSortKey(item, GroupKey.Duration, DateTime.Today);
+
+		result.Id.ShouldBe(expectedId);
+		result.DisplayName.ShouldBe(expectedName);
+		sortKey.Number.ShouldBe(expectedRank);
+		GroupKeyHelper.GetKeyIconGlyph(GroupKey.Duration).ShouldBe("\uE916");
+	}
+
 	[Fact]
 	public void GetGroupDescriptor_Folder_IsCaseInsensitiveOnIdAndHandlesEmpty() {
 		var item1 = CreateMockItem(filePath: @"C:\Photos\2026\a.jpg", directoryPath: @"C:\Photos\2026");
@@ -197,6 +243,7 @@ public sealed class GroupKeyHelperTests {
 		int rate = 0,
 		long fileSize = 100,
 		ComparableSize? resolution = null,
+		double? duration = null,
 		DateTime? creationTime = null) {
 		var mock = new Mock<IMediaItemModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
@@ -205,6 +252,7 @@ public sealed class GroupKeyHelperTests {
 		mock.SetupGet(x => x.Rate).Returns(rate);
 		mock.SetupGet(x => x.FileSize).Returns(fileSize);
 		mock.SetupGet(x => x.Resolution).Returns(resolution);
+		mock.SetupGet(x => x.Duration).Returns(duration);
 		mock.SetupGet(x => x.CreationTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.ModifiedTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.RegisteredTime).Returns(creationTime ?? new DateTime(2026, 1, 1));

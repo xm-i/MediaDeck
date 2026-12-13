@@ -47,7 +47,7 @@ public sealed class FileSizeTextTests {
 	public void FileSizeDescriptor_AcceptsUnitText() {
 		var descriptor = MediaItemPropertyCatalog.Find("FileSize");
 		descriptor.ShouldNotBeNull();
-		descriptor.IsFileSize.ShouldBeTrue();
+		descriptor.InputKind.ShouldBe(MediaItemPropertyInputKind.FileSize);
 		descriptor.Build(SearchTypeComparison.GreaterThanOrEqual, "400MB").ShouldNotBeNull();
 		descriptor.Build(SearchTypeComparison.GreaterThanOrEqual, "abc").ShouldBeNull();
 	}

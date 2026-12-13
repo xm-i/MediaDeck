@@ -147,15 +147,16 @@ public static class SearchConditionDisplayHelper {
 	/// <returns>表示用の値。解釈できない場合は入力値のまま。</returns>
 	private static string FormatPropertyValue(PropertySearchCondition property, MediaItemPropertyDescriptor? descriptor, IStringProvider stringProvider) {
 		var raw = property.Value;
-		var type = descriptor?.ValueType;
-		if (type == typeof(DateTime) && DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) {
-			return date.ToString("d", CultureInfo.CurrentCulture);
+		switch (descriptor?.InputKind) {
+			case MediaItemPropertyInputKind.DateTime when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date):
+				return date.ToString("d", CultureInfo.CurrentCulture);
+			case MediaItemPropertyInputKind.FileSize when FileSizeText.TryParse(raw, out var size):
+				return StringUtility.LongToFileSize(size);
+			case MediaItemPropertyInputKind.Duration when DurationText.TryParse(raw, out var seconds):
+				return DurationText.Format(seconds);
 		}
-		if (type == typeof(bool) && bool.TryParse(raw, out var flag)) {
+		if (descriptor?.ValueType == typeof(bool) && bool.TryParse(raw, out var flag)) {
 			return stringProvider.GetString(flag ? "SearchToken_True" : "SearchToken_False");
-		}
-		if (descriptor?.IsFileSize == true && FileSizeText.TryParse(raw, out var size)) {
-			return StringUtility.LongToFileSize(size);
 		}
 		return raw;
 	}

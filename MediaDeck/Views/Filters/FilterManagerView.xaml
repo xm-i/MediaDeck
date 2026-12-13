@@ -329,6 +329,9 @@
 								<toolkit:Case Value="Resolution" >
 									<creatorsViews:ResolutionFilter ViewModel="{x:Bind ViewModel.ResolutionFilterCreator, Mode=OneWay}" />
 								</toolkit:Case>
+								<toolkit:Case Value="Duration" >
+									<creatorsViews:DurationFilter ViewModel="{x:Bind ViewModel.DurationFilterCreator, Mode=OneWay}" />
+								</toolkit:Case>
 								<toolkit:Case Value="Location" >
 									<creatorsViews:LocationFilter ViewModel="{x:Bind ViewModel.LocationFilterCreator, Mode=OneWay}" />
 								</toolkit:Case>

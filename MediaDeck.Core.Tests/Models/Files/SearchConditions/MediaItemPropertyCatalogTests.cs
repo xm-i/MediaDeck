@@ -126,4 +126,124 @@ public class MediaItemPropertyCatalogTests {
 		predicate(itemMatch).ShouldBeTrue();
 		predicate(itemNotMatch).ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// Duration プロパティに対して各種表記・比較演算子の比較式が生成され、非動画や長さ未取得が除外されること
+	/// </summary>
+	[Theory]
+	[InlineData(SearchTypeComparison.GreaterThan, "600", 601d, true)]
+	[InlineData(SearchTypeComparison.GreaterThan, "600", 600d, false)]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, "10m", 600d, true)]
+	[InlineData(SearchTypeComparison.Equal, "1:30", 90d, true)]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "10:00", 600d, true)]
+	[InlineData(SearchTypeComparison.LessThan, "600", 599d, true)]
+	public void Build_DurationProperty_ValidValue_EvaluatesCorrectly(SearchTypeComparison op, string rawValue, double duration, bool expected) {
+		var descriptor = MediaItemPropertyCatalog.Find("Duration");
+		descriptor.ShouldNotBeNull();
+		descriptor.InputKind.ShouldBe(MediaItemPropertyInputKind.Duration);
+
+		var expression = descriptor.Build(op, rawValue);
+		expression.ShouldNotBeNull();
+		var predicate = expression.Compile();
+
+		var videoItem = new MediaItem {
+			DirectoryPath = "",
+			FilePath = "",
+			Description = "",
+			MediaType = MediaType.Video,
+			IsUnderFolderGroup = false,
+			VideoFile = new VideoFile { Duration = duration }
+		};
+		var nonVideoItem = new MediaItem {
+			DirectoryPath = "",
+			FilePath = "",
+			Description = "",
+			MediaType = MediaType.Image,
+			IsUnderFolderGroup = false,
+			VideoFile = null
+		};
+		var nullDurationVideo = new MediaItem {
+			DirectoryPath = "",
+			FilePath = "",
+			Description = "",
+			MediaType = MediaType.Video,
+			IsUnderFolderGroup = false,
+			VideoFile = new VideoFile { Duration = null }
+		};
+
+		predicate(videoItem).ShouldBe(expected);
+		predicate(nonVideoItem).ShouldBeFalse();
+		predicate(nullDurationVideo).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// Duration プロパティに対して不正な文字列を指定した場合は null を返すこと
+	/// </summary>
+	[Fact]
+	public void Build_DurationProperty_InvalidValue_ReturnsNull() {
+		var descriptor = MediaItemPropertyCatalog.Find("Duration");
+		descriptor.ShouldNotBeNull();
+
+		descriptor.Build(SearchTypeComparison.GreaterThan, "invalid").ShouldBeNull();
+		descriptor.Build(SearchTypeComparison.GreaterThan, "-10").ShouldBeNull();
+	}
+
+	/// <summary>
+	/// Duration プロパティの式ツリーが EF Core SQLite クエリとして正しく翻訳・実行されること
+	/// </summary>
+	[Fact]
+	public async Task Build_DurationProperty_ExecutesAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					DirectoryPath = "/v",
+					FilePath = "/v/short.mp4",
+					Description = "",
+					MediaType = MediaType.Video,
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 1, Duration = 120d }
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					DirectoryPath = "/v",
+					FilePath = "/v/long.mp4",
+					Description = "",
+					MediaType = MediaType.Video,
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 2, Duration = 900d }
+				},
+				new MediaItem {
+					MediaItemId = 3,
+					DirectoryPath = "/v",
+					FilePath = "/v/unknown.mp4",
+					Description = "",
+					MediaType = MediaType.Video,
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 3, Duration = null }
+				},
+				new MediaItem {
+					MediaItemId = 4,
+					DirectoryPath = "/v",
+					FilePath = "/v/image.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var descriptor = MediaItemPropertyCatalog.Find("Duration")!;
+		var gtPredicate = descriptor.Build(SearchTypeComparison.GreaterThan, "10:00")!;
+		var ltPredicate = descriptor.Build(SearchTypeComparison.LessThan, "600")!;
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var gtIds = db.MediaItems.Where(gtPredicate).Select(x => x.MediaItemId).ToList();
+			var ltIds = db.MediaItems.Where(ltPredicate).Select(x => x.MediaItemId).ToList();
+
+			gtIds.ShouldBe([2L]);
+			ltIds.ShouldBe([1L]);
+		}
+	}
 }
