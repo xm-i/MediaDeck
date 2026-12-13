@@ -18,7 +18,8 @@
 - Added empty-state displays when search returns no results and unified missing-file displays across viewers
 - Improved keyboard navigation, screen-reader accessibility, and high-contrast theme visibility
 - Added English labels alongside Japanese along the path to Language settings so it is easy to find regardless of the display language
-- Improved performance, memory usage, and responsiveness during startup, shutdown, image registration, map pin clustering, folder tree updates, and background processing
+- Improved performance, memory usage, and responsiveness during startup, shutdown, image registration, map pin clustering, and folder tree updates
+- Prioritized file registration, metadata updates, and user-initiated file sync actions over background scans and duplicate-check hash calculations
 - Improved reliability and data protection: added automatic database backup before upgrades, safer saving and recovery of settings/state files, automatic cleanup of unused thumbnail files, and visible error notifications when operations fail
 - Disabled log attachment by default in feedback submission and masked usernames in attached log paths
 - Added a minimum window size
@@ -51,7 +52,8 @@
 - 検索結果が 0 件のときの空状態表示を追加し、見つからないファイルの表示をビューア間で統一しました
 - キーボード操作性、スクリーンリーダー等のアクセシビリティ、ハイコントラストテーマでの視認性を改善しました
 - 日本語表示時でも言語設定を見つけやすいよう、設定メニューから言語設定までの項目に英語を併記しました
-- 起動・終了速度、画像登録時のメモリ使用量、地図ピンの集約、スキャン中のフォルダツリー更新、バックグラウンド処理の応答性を改善しました
+- 起動・終了速度、画像登録時のメモリ使用量、地図ピンの集約、スキャン中のフォルダツリー更新のパフォーマンスを改善しました
+- バックグラウンド処理に優先度を導入し、フォルダスキャンや重複チェック用の処理が動いている間も、ファイル登録・メタデータ更新や変更同期からの反映操作が優先して処理されるように改善しました
 - 安定性とデータ保護を強化しました（更新前のデータベース自動バックアップ、設定・状態ファイルの安全な保存と破損時の自動退避、不要になったサムネイルファイルの自動削除、操作失敗時のエラー通知を追加）
 - フィードバック送信時のログ同梱を既定でオフにし、ログに含まれるユーザー名パスを伏せるようにしました
 - ウィンドウに最小サイズを設定しました
