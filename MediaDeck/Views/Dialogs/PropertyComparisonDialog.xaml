@@ -45,7 +45,7 @@
 			EnumTemplate="{StaticResource EnumTemplate}" />
 	</ContentDialog.Resources>
 
-	<StackPanel Margin="0,8" Spacing="8" MinWidth="320">
+	<StackPanel x:Name="ContentRoot" Margin="0,8" Spacing="8" MinWidth="320">
 		<TextBlock Text="{x:Bind ViewModel.PropertyNameText}" FontWeight="SemiBold" />
 		<ComboBox x:Name="OperatorComboBox"
 				  x:Uid="PropertyComparisonDialog_Operator"

@@ -1,3 +1,5 @@
+using System.Globalization;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Stores.Config;
@@ -62,9 +64,30 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 	}
 
 	private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) {
+		this.CommitPendingNumberInput();
 		if (!this.ViewModel.TryConfirm(out var errorMessage)) {
 			args.Cancel = true;
 			this.ShowError(errorMessage ?? string.Empty);
+		}
+	}
+
+	/// <summary>
+	/// NumberBox に入力中でまだ確定していない数値を ViewModel に反映します。
+	/// </summary>
+	/// <remarks>
+	/// NumberBox は Enter やフォーカス移動で入力を確定して Value を更新するが、ダイアログでは Enter が先に
+	/// 既定ボタン（OK）の押下として処理されるため、入力中の数値が反映されないまま初期値 0 で確定されていた。
+	/// そこで OK の処理の前に、入力欄の文字列を自分で数値に変換して反映する。
+	/// </remarks>
+	private void CommitPendingNumberInput() {
+		var numberBox = this.ContentRoot.FindDescendant<NumberBox>();
+		var text = numberBox?.FindDescendant<TextBox>()?.Text;
+		if (string.IsNullOrWhiteSpace(text)) {
+			return;
+		}
+		if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var value)
+			|| double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) {
+			this.ViewModel.NumberValue.Value = value;
 		}
 	}
 
