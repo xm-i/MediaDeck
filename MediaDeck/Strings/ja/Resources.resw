@@ -717,16 +717,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>重複グループ</value>
   </data>
   <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> ファイル</value>
-  </data>
-  <data name="Duplicate_FileList.Text" xml:space="preserve">
-    <value>ファイルリスト</value>
-  </data>
-  <data name="Duplicate_GroupCountLabel.Text" xml:space="preserve">
-    <value>重複グループ数: </value>
-  </data>
-  <data name="Duplicate_TotalFileCountLabel.Text" xml:space="preserve">
-    <value>総重複ファイル数: </value>
+    <value> 件 · </value>
   </data>
   <!-- タグマネージャー -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
@@ -2359,10 +2350,10 @@ Switch display language</value>
     <value>タブ {0}</value>
   </data>
   <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
-    <value>ファイル全体のハッシュ</value>
+    <value>ファイル全体（正確）</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>先頭 1MB のハッシュ（高速）</value>
+    <value>先頭 1MB（高速）</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>ファイルをデータベースから削除しました</value>
@@ -2546,5 +2537,41 @@ Switch display language</value>
   </data>
   <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
     <value>すべて解除</value>
+  </data>
+  <data name="Duplicate_CompareMethodLabel.Text" xml:space="preserve">
+    <value>比較方法</value>
+  </data>
+  <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>比較方法</value>
+  </data>
+  <data name="Duplicate_Detecting.Text" xml:space="preserve">
+    <value>検出中…</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
+    <value>{0} グループ · {1} ファイル · 重複分 {2}</value>
+  </data>
+  <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
+    <value>同じ内容のファイルを探します</value>
+  </data>
+  <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
+    <value>比較方法を選んで「検出開始」を押してください。「先頭 1MB」は速いぶん、まれに別のファイルが混ざります。</value>
+  </data>
+  <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
+    <value>重複は見つかりませんでした</value>
+  </data>
+  <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
+    <value>ハッシュをまだ計算していないファイルは対象になりません。</value>
+  </data>
+  <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>重複グループ</value>
+  </data>
+  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
+    <value> 件 · 各 </value>
+  </data>
+  <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ファイルの比較</value>
   </data>
 </root>

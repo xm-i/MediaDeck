@@ -54,6 +54,13 @@ public class DuplicateFileDetectorService : ModelBase {
 		get;
 	} = new(0);
 
+	/// <summary>
+	/// 各グループで 1 ファイルだけ残した場合に空けられる容量の合計（バイト）
+	/// </summary>
+	public ReactiveProperty<long> ReclaimableSize {
+		get;
+	} = new(0);
+
 	public DuplicateFileDetectorService(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<DuplicateFileDetectorService>? logger = null) {
 		this._dbFactory = dbFactory;
 		this._logger = logger;
@@ -74,6 +81,7 @@ public class DuplicateFileDetectorService : ModelBase {
 		this.DuplicateGroups.Clear();
 		this.DuplicateGroupCount.Value = 0;
 		this.DuplicateFileCount.Value = 0;
+		this.ReclaimableSize.Value = 0;
 
 		try {
 			List<DuplicateFileGroup> groups;
@@ -115,6 +123,7 @@ public class DuplicateFileDetectorService : ModelBase {
 
 			this.DuplicateGroupCount.Value = this.DuplicateGroups.Count;
 			this.DuplicateFileCount.Value = this.DuplicateGroups.Sum(g => g.Files.Count);
+			this.ReclaimableSize.Value = this.DuplicateGroups.Sum(g => g.ReclaimableSize);
 			this.IsCompleted.Value = true;
 		} catch (Exception ex) {
 			this._logger?.LogError(ex, "重複ファイルの検出に失敗しました。");
