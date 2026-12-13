@@ -31,22 +31,53 @@
 			<controls:TokenizingTextBox.QueryIcon>
 				<SymbolIconSource Symbol="Find"/>
 			</controls:TokenizingTextBox.QueryIcon>
+			<!-- トークン: 種類名（薄い色）＋値の 2 トーン。長い値は省略し、全体はツールチップで示す -->
 			<controls:TokenizingTextBox.TokenItemTemplate>
 				<DataTemplate x:DataType="vm:SearchConditionViewModel">
-					<TextBlock Text="{x:Bind DisplayText.Value, Mode=OneWay}" />
+					<StackPanel Orientation="Horizontal"
+						Spacing="4"
+						ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}" >
+						<TextBlock Text="{x:Bind KindName}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							VerticalAlignment="Center" />
+						<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
+							MaxWidth="200"
+							TextTrimming="CharacterEllipsis"
+							VerticalAlignment="Center" />
+						<!-- サブフォルダ・サブアルバムも含む条件の印 -->
+						<FontIcon Glyph="&#xE81E;"
+							FontSize="{StaticResource IconSizeXSmall}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							VerticalAlignment="Center"
+							Visibility="{x:Bind IncludesChildren, Converter={StaticResource BoolToVisibilityConverter}}" />
+					</StackPanel>
 				</DataTemplate>
 			</controls:TokenizingTextBox.TokenItemTemplate>
+			<!-- サジェスト: 1 行目に種類名＋値、2 行目に親フォルダやタグの一致理由などの補足 -->
 			<controls:TokenizingTextBox.SuggestedItemTemplate>
 				<DataTemplate x:DataType="vm:SearchConditionViewModel">
-					<StackPanel Orientation="Horizontal"
-						Spacing="12"
-						Padding="8,4" >
-						<FontIcon Glyph="&#xE12B;"
-							FontSize="{StaticResource IconSizeSmall}"
-							Opacity="0.6" />
-						<TextBlock Text="{x:Bind DisplayText.Value, Mode=OneWay}"
+					<Grid Padding="8,4"
+						ColumnSpacing="12"
+						ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" MinWidth="64" />
+							<ColumnDefinition Width="*" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							Text="{x:Bind KindName}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							VerticalAlignment="Center" />
-					</StackPanel>
+						<StackPanel Grid.Column="1"
+							VerticalAlignment="Center" >
+							<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
+								TextTrimming="CharacterEllipsis" />
+							<TextBlock Text="{x:Bind Detail.Value, Mode=OneWay}"
+								Style="{ThemeResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+								TextTrimming="CharacterEllipsis"
+								Visibility="{x:Bind Detail.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+						</StackPanel>
+					</Grid>
 				</DataTemplate>
 			</controls:TokenizingTextBox.SuggestedItemTemplate>
 		</controls:TokenizingTextBox>

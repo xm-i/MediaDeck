@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -19,16 +20,22 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <summary>適用中の検索条件ごとに生成した ViewModel（条件が外されたら破棄する）</summary>
 	private readonly List<SearchConditionViewModel> _conditionViewModels = [];
 
+	/// <summary>多言語リソースプロバイダー（検索条件の表示文言の生成に使う）</summary>
+	private readonly IStringProvider _stringProvider;
+
 	/// <summary>
 	/// <see cref="SearchConditionManagerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="mediaContentLibrary">メディアコンテンツライブラリ。</param>
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャ。</param>
 	/// <param name="tagsManager">タグマネージャー。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	public SearchConditionManagerViewModel(
 		MediaContentLibrary mediaContentLibrary,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
-		ITagsManager tagsManager) {
+		ITagsManager tagsManager,
+		IStringProvider stringProvider) {
+		this._stringProvider = stringProvider;
 		this.SearchConditions =
 			mediaContentLibrary
 				.SearchConditions
@@ -49,7 +56,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		}).AddTo(this.CompositeDisposable);
 
 		this.SearchConditionCandidates = mediaContentLibrary.SearchConditionCandidates
-			.CreateViewWithDisposal(x => new SearchConditionViewModel(x))
+			.CreateViewWithDisposal(x => new SearchConditionViewModel(x, this._stringProvider))
 			.AddTo(this.CompositeDisposable);
 		this.FilteredSearchConditionCandidates = this.SearchConditionCandidates
 			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
@@ -114,7 +121,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="condition">検索条件。</param>
 	/// <returns>生成した ViewModel。</returns>
 	private SearchConditionViewModel CreateConditionViewModel(ISearchCondition condition) {
-		var vm = new SearchConditionViewModel(condition);
+		var vm = new SearchConditionViewModel(condition, this._stringProvider);
 		this._conditionViewModels.Add(vm);
 		return vm;
 	}

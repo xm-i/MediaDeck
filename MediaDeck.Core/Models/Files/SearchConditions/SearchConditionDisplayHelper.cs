@@ -1,0 +1,179 @@
+using System.Globalization;
+
+using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
+
+namespace MediaDeck.Core.Models.Files.SearchConditions;
+
+/// <summary>
+/// 検索条件を、検索欄のトークンやサジェストに表示する人向けの文言に変換するヘルパークラス。
+/// </summary>
+/// <remarks>
+/// <see cref="ISearchCondition.DisplayText"/> は保存・ログ用の内部表記のため、画面表示にはこちらを使う。
+/// </remarks>
+public static class SearchConditionDisplayHelper {
+	/// <summary>
+	/// 検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="condition">検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	public static SearchConditionDisplay Format(ISearchCondition condition, IStringProvider stringProvider) {
+		switch (condition) {
+			case WordSearchCondition word: {
+				var kind = stringProvider.GetString("SearchToken_Kind_Word");
+				return new(SearchConditionKind.Word, kind, word.Word, Join(stringProvider, kind, word.Word), string.Empty, false);
+			}
+			case TagSearchCondition tag: {
+				var kind = stringProvider.GetString("SearchToken_Kind_Tag");
+				var name = tag.TagName ?? $"#{tag.TagId}";
+				// サジェストで別名・読みに一致した場合は、その一致理由を補足に出す（確定後のトークンには出さない）
+				var detail = tag.RepresentativeText is { Length: > 0 } rep && rep != name
+					? stringProvider.GetString("SearchToken_TagMatchedFormat", rep)
+					: string.Empty;
+				return new(SearchConditionKind.Tag, kind, name, Join(stringProvider, kind, name), detail, false);
+			}
+			case FolderSearchCondition folder: {
+				var kind = stringProvider.GetString("SearchToken_Kind_Folder");
+				var toolTip = Join(stringProvider, kind, folder.FolderPath);
+				if (folder.IncludeSubDirectories) {
+					toolTip += stringProvider.GetString("SearchToken_IncludeSubFolders");
+				}
+				return new(SearchConditionKind.Folder, kind, GetLastSegment(folder.FolderPath), toolTip, GetParent(folder.FolderPath) ?? string.Empty, folder.IncludeSubDirectories);
+			}
+			case AlbumSearchCondition album: {
+				var kind = stringProvider.GetString("SearchToken_Kind_Album");
+				var toolTip = Join(stringProvider, kind, album.AlbumPath);
+				if (album.IncludeSubAlbums) {
+					toolTip += stringProvider.GetString("SearchToken_IncludeSubAlbums");
+				}
+				return new(SearchConditionKind.Album, kind, GetLastSegment(album.AlbumPath), toolTip, GetParent(album.AlbumPath) ?? string.Empty, album.IncludeSubAlbums);
+			}
+			case AddressSearchCondition address: {
+				var kind = stringProvider.GetString("SearchToken_Kind_Address");
+				var name = address.Address.Name ?? string.Empty;
+				var toolTip = Join(stringProvider, kind, name);
+				if (address.IncludeSubDirectories) {
+					toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
+				}
+				return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
+			}
+			case PropertySearchCondition property:
+				return FormatProperty(property, stringProvider);
+			default:
+				return new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false);
+		}
+	}
+
+	/// <summary>
+	/// <see cref="MediaItemPropertyCatalog"/> のプロパティ名を、画面表示用の名前に変換します。
+	/// </summary>
+	/// <param name="propertyName">プロパティ名（例: <c>Rate</c>）。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示名。リソースが無い場合はプロパティ名をそのまま返す。</returns>
+	public static string GetPropertyDisplayName(string propertyName, IStringProvider stringProvider) {
+		var key = $"SearchProperty_{propertyName}";
+		var name = stringProvider.GetString(key);
+		return string.IsNullOrEmpty(name) || name == key ? propertyName : name;
+	}
+
+	/// <summary>
+	/// プロパティ検索条件の表示情報を生成します。種類名にプロパティ名、値に「≥ 3」のような比較を入れます。
+	/// </summary>
+	/// <param name="property">プロパティ検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatProperty(PropertySearchCondition property, IStringProvider stringProvider) {
+		var name = GetPropertyDisplayName(property.PropertyName, stringProvider);
+		if (!property.IsConfigured) {
+			// サジェストに出す未確定のスタブ: 「プロパティ」＋プロパティ名
+			var kind = stringProvider.GetString("SearchToken_Kind_Property");
+			return new(SearchConditionKind.Property, kind, name, Join(stringProvider, kind, name), string.Empty, false);
+		}
+		var descriptor = MediaItemPropertyCatalog.Find(property.PropertyName);
+		var value = FormatPropertyValue(property, descriptor, stringProvider);
+		var comparison = property.Operator == SearchTypeComparison.Contains
+			? stringProvider.GetString("SearchToken_ContainsFormat", value)
+			: $"{OperatorToSymbol(property.Operator)} {value}";
+		return new(SearchConditionKind.Property, name, comparison, $"{name} {comparison}", string.Empty, false);
+	}
+
+	/// <summary>
+	/// プロパティ検索条件の値を、型に応じた表示用の文字列に変換します。
+	/// </summary>
+	/// <param name="property">プロパティ検索条件。</param>
+	/// <param name="descriptor">対象プロパティの記述子。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示用の値。解釈できない場合は入力値のまま。</returns>
+	private static string FormatPropertyValue(PropertySearchCondition property, MediaItemPropertyDescriptor? descriptor, IStringProvider stringProvider) {
+		var raw = property.Value;
+		var type = descriptor?.ValueType;
+		if (type == typeof(DateTime) && DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) {
+			return date.ToString("d", CultureInfo.CurrentCulture);
+		}
+		if (type == typeof(bool) && bool.TryParse(raw, out var flag)) {
+			return stringProvider.GetString(flag ? "SearchToken_True" : "SearchToken_False");
+		}
+		if (property.PropertyName == "FileSize" && double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var size)) {
+			return StringUtility.LongToFileSize((long)size);
+		}
+		return raw;
+	}
+
+	/// <summary>
+	/// 比較演算子を表示用の記号に変換します。
+	/// </summary>
+	/// <param name="op">比較演算子。</param>
+	/// <returns>記号。</returns>
+	private static string OperatorToSymbol(SearchTypeComparison op) {
+		return op switch {
+			SearchTypeComparison.GreaterThan => ">",
+			SearchTypeComparison.GreaterThanOrEqual => "≥",
+			SearchTypeComparison.Equal => "=",
+			SearchTypeComparison.LessThanOrEqual => "≤",
+			SearchTypeComparison.LessThan => "<",
+			_ => "?",
+		};
+	}
+
+	/// <summary>
+	/// 「種類: 値」形式のツールチップ文言を生成します。
+	/// </summary>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="kind">種類名。</param>
+	/// <param name="value">値。</param>
+	/// <returns>ツールチップ文言。</returns>
+	private static string Join(IStringProvider stringProvider, string kind, string value) {
+		return stringProvider.GetString("SearchToken_ToolTipFormat", kind, value);
+	}
+
+	/// <summary>
+	/// パスの末尾の要素（フォルダ名・アルバム名）を取得します。ドライブ直下などで取れない場合はパス全体を返します。
+	/// </summary>
+	/// <param name="path">フォルダパスまたはアルバムパス。</param>
+	/// <returns>末尾の要素。</returns>
+	internal static string GetLastSegment(string path) {
+		var trimmed = path.TrimEnd('\\', '/');
+		var index = trimmed.LastIndexOfAny(['\\', '/']);
+		var last = index >= 0 ? trimmed[(index + 1)..] : trimmed;
+		return last.Length == 0 || last.EndsWith(':') ? path : last;
+	}
+
+	/// <summary>
+	/// パスの親（末尾の要素を除いた部分）を取得します。
+	/// </summary>
+	/// <param name="path">フォルダパスまたはアルバムパス。</param>
+	/// <returns>親のパス。親が無い場合は <c>null</c>。</returns>
+	internal static string? GetParent(string path) {
+		var trimmed = path.TrimEnd('\\', '/');
+		var index = trimmed.LastIndexOfAny(['\\', '/']);
+		if (index <= 0) {
+			return null;
+		}
+		var parent = trimmed[..index];
+		// "C:" のようなドライブだけになる場合は区切り文字を残す
+		return parent.EndsWith(':') ? trimmed[..(index + 1)] : parent;
+	}
+}

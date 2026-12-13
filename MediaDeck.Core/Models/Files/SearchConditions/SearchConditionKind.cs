@@ -1,0 +1,21 @@
+namespace MediaDeck.Core.Models.Files.SearchConditions;
+
+/// <summary>
+/// 検索条件の種類。検索欄のトークンやサジェストでアイコンを出し分けるために使う。
+/// </summary>
+public enum SearchConditionKind {
+	/// <summary>単語</summary>
+	Word,
+	/// <summary>タグ</summary>
+	Tag,
+	/// <summary>フォルダ</summary>
+	Folder,
+	/// <summary>アルバム</summary>
+	Album,
+	/// <summary>場所（住所）</summary>
+	Address,
+	/// <summary>プロパティ比較</summary>
+	Property,
+	/// <summary>その他</summary>
+	Other,
+}

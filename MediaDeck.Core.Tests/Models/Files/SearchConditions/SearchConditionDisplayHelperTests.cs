@@ -1,0 +1,122 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Maps;
+using Moq;
+using ObservableCollections;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
+
+public class SearchConditionDisplayHelperTests {
+	private readonly StubStringProvider _strings = new();
+
+	[Fact]
+	public void Word_ShowsWordOnly() {
+		var display = SearchConditionDisplayHelper.Format(new WordSearchCondition { Word = "sunset" }, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Word);
+		display.KindName.ShouldBe("SearchToken_Kind_Word");
+		display.Value.ShouldBe("sunset");
+	}
+
+	[Fact]
+	public void Folder_ShowsLastSegment_AndFullPathInToolTip() {
+		var display = SearchConditionDisplayHelper.Format(new FolderSearchCondition { FolderPath = @"C:\Users\admin\Pictures\Trip", IncludeSubDirectories = true }, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Folder);
+		display.Value.ShouldBe("Trip");
+		display.Detail.ShouldBe(@"C:\Users\admin\Pictures");
+		display.IncludesChildren.ShouldBeTrue();
+		display.ToolTip.ShouldContain("SearchToken_IncludeSubFolders");
+	}
+
+	[Theory]
+	[InlineData(@"C:\", @"C:\")]
+	[InlineData(@"C:\Photos\", "Photos")]
+	[InlineData("旅行/2024", "2024")]
+	[InlineData("旅行", "旅行")]
+	public void GetLastSegment_HandlesRootsAndSeparators(string path, string expected) {
+		SearchConditionDisplayHelper.GetLastSegment(path).ShouldBe(expected);
+	}
+
+	[Theory]
+	[InlineData(@"C:\Photos", @"C:\")]
+	[InlineData(@"C:\Photos\Trip", @"C:\Photos")]
+	[InlineData("旅行/2024", "旅行")]
+	[InlineData("旅行", null)]
+	public void GetParent_HandlesRootsAndSeparators(string path, string? expected) {
+		SearchConditionDisplayHelper.GetParent(path).ShouldBe(expected);
+	}
+
+	[Fact]
+	public void Album_ShowsLastSegment() {
+		var display = SearchConditionDisplayHelper.Format(new AlbumSearchCondition { AlbumPath = "旅行/2024", IncludeSubAlbums = false }, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Album);
+		display.Value.ShouldBe("2024");
+		display.IncludesChildren.ShouldBeFalse();
+	}
+
+	[Fact]
+	public void Address_ShowsName() {
+		var display = SearchConditionDisplayHelper.Format(new AddressSearchCondition { Address = new Address([]) { Name = "Tokyo" } }, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Address);
+		display.Value.ShouldBe("Tokyo");
+	}
+
+	[Fact]
+	public void Tag_DoesNotIncludeRepresentativeTextInValue() {
+		var tag = new Mock<ITagModel>();
+		tag.Setup(x => x.TagId).Returns(1);
+		tag.Setup(x => x.TagName).Returns("風景");
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>([tag.Object]));
+		var condition = new TagSearchCondition(tagsManager.Object) { TagId = 1, RepresentativeText = "fukei" };
+
+		var display = SearchConditionDisplayHelper.Format(condition, this._strings);
+
+		display.Kind.ShouldBe(SearchConditionKind.Tag);
+		display.Value.ShouldBe("風景");
+		display.Detail.ShouldBe("SearchToken_TagMatchedFormat");
+	}
+
+	[Fact]
+	public void Tag_NotFound_ShowsId() {
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
+		var display = SearchConditionDisplayHelper.Format(new TagSearchCondition(tagsManager.Object) { TagId = 9 }, this._strings);
+		display.Value.ShouldBe("#9");
+	}
+
+	[Fact]
+	public void Property_Configured_UsesPropertyNameAsKind_AndSymbolInValue() {
+		var condition = new PropertySearchCondition { PropertyName = "Rate", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "3", IsConfigured = true };
+		var display = SearchConditionDisplayHelper.Format(condition, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Property);
+		// スタブの文字列プロバイダーはリソースが無い扱いなので、プロパティ名がそのまま種類名になる
+		display.KindName.ShouldBe("Rate");
+		display.Value.ShouldBe("≥ 3");
+	}
+
+	[Fact]
+	public void Property_Unconfigured_ShowsPropertyName() {
+		var display = SearchConditionDisplayHelper.Format(new PropertySearchCondition { PropertyName = "FileSize" }, this._strings);
+		display.KindName.ShouldBe("SearchToken_Kind_Property");
+		display.Value.ShouldBe("FileSize");
+	}
+
+	[Fact]
+	public void Property_FileSize_IsHumanized() {
+		var condition = new PropertySearchCondition { PropertyName = "FileSize", Operator = SearchTypeComparison.LessThan, Value = "1048576", IsConfigured = true };
+		SearchConditionDisplayHelper.Format(condition, this._strings).Value.ShouldEndWith(" MB");
+	}
+
+	[Fact]
+	public void Property_Bool_IsLocalized() {
+		var condition = new PropertySearchCondition { PropertyName = "IsExists", Operator = SearchTypeComparison.Equal, Value = "False", IsConfigured = true };
+		SearchConditionDisplayHelper.Format(condition, this._strings).Value.ShouldBe("= SearchToken_False");
+	}
+
+	[Fact]
+	public void GetPropertyDisplayName_FallsBackToPropertyName() {
+		SearchConditionDisplayHelper.GetPropertyDisplayName("Width", this._strings).ShouldBe("Width");
+	}
+}
