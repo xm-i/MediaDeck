@@ -1,3 +1,5 @@
+using MediaDeck.Common.Base;
+
 namespace MediaDeck.Composition.Interfaces.Services;
 
 /// <summary>

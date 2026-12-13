@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -29,7 +30,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="logger">ロガー</param>
 	public FolderGroupMediaItemOperator(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IFilePathService filePathService,
 		ConfigModel config,
@@ -44,11 +45,12 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
-	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
+	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 		MediaItem? firstItem;
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
+		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync(cancellationToken)) {
+			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath, cancellationToken);
 			if (isExists) {
 				return null;
 			}
@@ -57,11 +59,12 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 				.Where(x => x.DirectoryPath == filePath || x.DirectoryPath.StartsWith(filePath + Path.DirectorySeparatorChar))
 				.Where(x => x.ThumbnailFileName != null)
 				.OrderBy(x => x.FilePath)
-				.FirstOrDefaultAsync();
+				.FirstOrDefaultAsync(cancellationToken);
 		}
 
 		var currentSize = this._config.ThumbnailConfig.ThumbnailSize.Value;
 		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
 		if (firstItem != null && firstItem.ThumbnailFileName != null) {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
@@ -69,9 +72,14 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 				new FileInfo(thumbPath).Directory?.Create();
 				File.Copy(this._filePathService.GetThumbnailAbsoluteFilePath(firstItem.ThumbnailFileName, firstItem.ThumbnailSize), thumbPath, true);
 				thumbRelativePath = candidateRelativePath;
+
+				if (this._config.ThumbnailConfig.CreateLargeThumbnail.Value) {
+					largeThumbSize = this.TryCreateLargeThumbnailFromRepresentative(firstItem, candidateRelativePath);
+				}
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to copy thumbnail for folder group {FilePath}", filePath);
 				thumbRelativePath = null;
+				largeThumbSize = null;
 			}
 		}
 
@@ -93,28 +101,49 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 			RegisteredTime = DateTime.Now,
 			IsExists = directoryInfo.Exists,
 			IsUnderFolderGroup = false,
-			ThumbnailSize = currentSize
+			ThumbnailSize = currentSize,
+			LargeThumbnailSize = largeThumbSize
 		};
 
-		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mediaItem.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
-			await db.MediaItems.AddAsync(mediaItem, ct);
-			await db.SaveChangesAsync(ct);
-
+		// フォルダグループはハッシュを持たないため、ハッシュ計算は予約しない
+		return await this.InsertMediaItemAsync(mediaItem, this._filePathService, afterSave: async (db, ct) => {
 			await db.MediaItems.Where(x => x.DirectoryPath == filePath || x.DirectoryPath.StartsWith(filePath + Path.DirectorySeparatorChar))
 				.ExecuteUpdateAsync(x => x.SetProperty(p => p.IsUnderFolderGroup, true), ct);
+		}, enqueueHashUpdate: false);
+	}
 
-			await transaction.CommitAsync(ct);
+	/// <summary>
+	/// 代表アイテムからフォルダグループ用の大きいサムネイルの作成またはコピーを試みます。
+	/// 作成できない場合は登録自体は失敗させず null を返します。
+	/// </summary>
+	private int? TryCreateLargeThumbnailFromRepresentative(MediaItem representative, string candidateRelativePath) {
+		var largeSize = this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		var destPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath, largeSize);
+		try {
+			if (representative.MediaType == MediaType.Image && File.Exists(representative.FilePath)) {
+				var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(representative.FilePath, (uint)largeSize);
+				new FileInfo(destPath).Directory?.Create();
+				File.WriteAllBytes(destPath, bytes);
+				return largeSize;
+			}
 
-			return mediaItem;
-		});
+			if (representative.ThumbnailFileName != null && representative.LargeThumbnailSize is { } srcLargeSize) {
+				var srcPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(representative.ThumbnailFileName, srcLargeSize);
+				if (!File.Exists(srcPath)) {
+					return null;
+				}
+				new FileInfo(destPath).Directory?.Create();
+				if (srcLargeSize == largeSize) {
+					File.Copy(srcPath, destPath, true);
+				} else {
+					var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(srcPath, (uint)largeSize);
+					File.WriteAllBytes(destPath, bytes);
+				}
+				return largeSize;
+			}
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "Failed to create large thumbnail for folder group from {RepresentativePath}", representative.FilePath);
+		}
+		return null;
 	}
 }

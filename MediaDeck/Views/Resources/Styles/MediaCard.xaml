@@ -6,7 +6,7 @@
 	<Style x:Key="MediaCardStyle" TargetType="GridViewItem">
 		<Setter Property="Margin" Value="4" />
 		<Setter Property="Padding" Value="0" />
-		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
 		<Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
 		<Setter Property="BorderBrush" Value="{ThemeResource CardBorderBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
@@ -49,9 +49,9 @@
 						<!-- Selection Indicator Frame bound directly to IsSelected -->
 						<Rectangle x:Name="SelectionIndicator"
 							Stroke="{ThemeResource SystemAccentColor}"
-							StrokeThickness="3"
-							RadiusX="{TemplateBinding CornerRadius}"
-							RadiusY="{TemplateBinding CornerRadius}"
+							StrokeThickness="2"
+							RadiusX="8"
+							RadiusY="8"
 							Visibility="{Binding IsSelected, RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource BoolToVisibilityConverter}}"
 							IsHitTestVisible="False" />
 					</Grid>

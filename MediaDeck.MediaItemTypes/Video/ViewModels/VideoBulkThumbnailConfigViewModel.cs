@@ -33,6 +33,9 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 	public VideoBulkThumbnailConfigViewModel(VideoMediaItemOperator videoOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
 		: base(MediaType.Video, thumbnailPickerModel, config) {
 		this._videoOperator = videoOperator;
+		this.Mode.AddTo(this.CompositeDisposable);
+		this.Seconds.AddTo(this.CompositeDisposable);
+		this.Percentage.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -56,17 +59,22 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 		get;
 	} = new(20);
 
-	protected override async Task<byte[]?> GenerateThumbnailAsync(IMediaItemViewModel target) {
+	protected override async Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target) {
 		var time = await this.ResolveTimeAsync(target.FilePath).ConfigureAwait(false);
-		return await this._videoOperator.CreateThumbnailAsync(target.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, time).ConfigureAwait(false);
+		int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		return await this._videoOperator.CreateThumbnailsAsync(target.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, time).ConfigureAwait(false);
 	}
 
 	private async Task<TimeSpan> ResolveTimeAsync(string filePath) {
 		if (this.Mode.Value == VideoBulkThumbnailMode.Seconds) {
-			return TimeSpan.FromSeconds(Math.Max(0, this.Seconds.Value));
+			var seconds = double.IsFinite(this.Seconds.Value) ? Math.Max(0, this.Seconds.Value) : 0;
+			return TimeSpan.FromSeconds(seconds);
 		}
 		var metadata = await FFProbe.AnalyseAsync(filePath).ConfigureAwait(false);
-		var pct = Math.Clamp(this.Percentage.Value, 0, 100) / 100.0;
+		var pctValue = double.IsFinite(this.Percentage.Value) ? Math.Clamp(this.Percentage.Value, 0, 100) : 0;
+		var pct = pctValue / 100.0;
 		return TimeSpan.FromSeconds(metadata.Duration.TotalSeconds * pct);
 	}
 }

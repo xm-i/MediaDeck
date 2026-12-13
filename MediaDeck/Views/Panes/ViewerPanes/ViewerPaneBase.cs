@@ -13,6 +13,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
@@ -79,7 +80,51 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (grid.DataContext is not IMediaItemViewModel fileViewModel) {
 			return;
 		}
-		await fileViewModel.ExecuteFileAsync();
+		await FileExecutionHelper.ExecuteSafelyAsync(fileViewModel.ExecuteFileAsync);
+	}
+
+	/// <summary>
+	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除）を登録します。
+	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	protected void RegisterListKeyboardShortcuts(ListViewBase listControl) {
+		listControl.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
+	}
+
+	/// <summary>
+	/// リストコントロールのキー入力ハンドラ。
+	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、Delete で選択中のファイルを DB から削除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void List_KeyDown(object sender, KeyRoutedEventArgs e) {
+		// キーの押しっぱなしによる連続実行と、ヘッダー等アイテム以外にフォーカスがある場合は対象外
+		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
+			return;
+		}
+		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete) || IsModifierKeyDown()) {
+			return;
+		}
+		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
+			return;
+		}
+
+		e.Handled = true;
+		if (e.Key == VirtualKey.Enter) {
+			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
+		} else {
+			await this.ConfirmAndRemoveFilesAsync(selectedFile);
+		}
+	}
+
+	/// <summary>
+	/// Ctrl・Shift・Alt のいずれかが押されているかどうかを判定します。
+	/// </summary>
+	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
+	private static bool IsModifierKeyDown() {
+		return new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu }
+			.Any(key => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down));
 	}
 
 	/// <summary>
@@ -214,10 +259,13 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddDeleteSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
-		menuFlyout.Items.Add(CreateMenuItem(
+		var removeItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRemoveFile"),
 			RemoveFileIconGlyph,
-			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile)));
+			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile));
+		// 一覧で Delete キーでも同じ操作ができることを表示する
+		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
+		menuFlyout.Items.Add(removeItem);
 	}
 
 	/// <summary>
@@ -302,12 +350,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-			await this.ViewModel.ExecuteFilesAsync(program, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "外部プログラムによるファイル実行に失敗しました。");
-		}
+		var viewModel = this.ViewModel;
+		await FileExecutionHelper.ExecuteSafelyAsync(() => {
+			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
+			return viewModel.ExecuteFilesAsync(program, targetFiles);
+		});
 	}
 
 	/// <summary>
@@ -353,7 +400,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var dialog = Ioc.Default.GetRequiredService<NewAlbumDialog>();
 			dialog.XamlRoot = this.XamlRoot;
 			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
 				return;
 			}
@@ -416,15 +463,16 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				XamlRoot = this.XamlRoot,
 				Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
 				Title = message,
-				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Yes"),
-				SecondaryButtonText = this._stringProvider.GetString("DialogButton_No"),
+				Content = this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
+				// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
+				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Delete"),
 				CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
-				DefaultButton = ContentDialogButton.Primary,
+				DefaultButton = ContentDialogButton.Close,
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
 
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result == ContentDialogResult.Primary) {
 				await this.ViewModel.DeleteFilesAndReloadAsync(targetFiles);
 			}
@@ -432,6 +480,33 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			Log.Error(ex, "ファイルのデータベースからの削除に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// グルーピング有効状態に応じてリストコントロールの <see cref="ItemsControl.ItemsSource"/> をフラット/グループ間で切り替えます。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	/// <param name="groupedViewSource">グループ用 <see cref="CollectionViewSource"/>。</param>
+	/// <param name="libraryViewModel">メディアライブラリ ViewModel。</param>
+	/// <param name="isGrouped">グルーピングが有効な場合は <c>true</c>。</param>
+	protected static void UpdateGroupedItemsSource(
+		ListViewBase listControl,
+		CollectionViewSource groupedViewSource,
+		MediaContentLibraryViewModel libraryViewModel,
+		bool isGrouped) {
+		if (isGrouped) {
+			if (!ReferenceEquals(groupedViewSource.Source, libraryViewModel.GroupedFiles)) {
+				groupedViewSource.Source = libraryViewModel.GroupedFiles;
+			}
+			if (!ReferenceEquals(listControl.ItemsSource, groupedViewSource.View)) {
+				listControl.ItemsSource = groupedViewSource.View;
+			}
+		} else {
+			if (!ReferenceEquals(listControl.ItemsSource, libraryViewModel.Files)) {
+				listControl.ItemsSource = libraryViewModel.Files;
+			}
+			groupedViewSource.Source = null;
 		}
 	}
 

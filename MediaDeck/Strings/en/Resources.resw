@@ -63,12 +63,6 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Save.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="Common_Apply.Text" xml:space="preserve">
-    <value>Apply</value>
-  </data>
   <data name="Common_Cancel.Text" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -96,12 +90,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>No</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -110,17 +98,11 @@
   </data>
 
   <!-- Navigation menu -->
-  <data name="NavMenu_File.Title" xml:space="preserve">
-    <value>File</value>
-  </data>
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>Exit</value>
   </data>
   <data name="NavMenu_View.Title" xml:space="preserve">
     <value>View</value>
-  </data>
-  <data name="NavMenu_Tools.Title" xml:space="preserve">
-    <value>Tools</value>
   </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Tag Manager</value>
@@ -142,9 +124,6 @@
   </data>
 
   <!-- Settings window -->
-  <data name="NavMenu_Help.Title" xml:space="preserve">
-    <value>Help</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>About</value>
   </data>
@@ -180,12 +159,6 @@
   </data>
   <data name="ConfigWindow_Title" xml:space="preserve">
     <value>Settings</value>
-  </data>
-  <data name="ConfigWindow_Save.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="ConfigWindow_Apply.Text" xml:space="preserve">
-    <value>Apply</value>
   </data>
 
   <!-- Settings page: Scan -->
@@ -394,9 +367,6 @@
   <data name="Details_DescriptionInput.PlaceholderText" xml:space="preserve">
     <value>Add a description...</value>
   </data>
-  <data name="Details_UpdateDescription.Content" xml:space="preserve">
-    <value>Update</value>
-  </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>Tags</value>
   </data>
@@ -414,6 +384,21 @@
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Add tags...</value>
+  </data>
+  <data name="Details_NoTags.Text" xml:space="preserve">
+    <value>No tags assigned</value>
+  </data>
+  <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
+    <value>Category: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
+    <value>Selected: {0} / {1} items</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+    <value>Total usage: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_Hint" xml:space="preserve">
+    <value>Double-click to search / Right-click for menu</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Creation Time</value>
@@ -438,26 +423,17 @@
     <value>Add search tokens...</value>
   </data>
   <!-- Status bar -->
-  <data name="StatusBar_Count.Text" xml:space="preserve">
-    <value>Items: </value>
-  </data>
-  <data name="StatusBar_SearchTime.Text" xml:space="preserve">
-    <value> | Search time: </value>
-  </data>
-  <data name="StatusBar_Overlay.Text" xml:space="preserve">
-    <value>Overlay</value>
-  </data>
-  <data name="StatusBar_Info.Text" xml:space="preserve">
-    <value>Info</value>
-  </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Background tasks</value>
   </data>
-  <data name="StatusBar_Milliseconds.Text" xml:space="preserve">
-    <value> ms</value>
-  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Load More</value>
+  </data>
+  <data name="StatusBar_LoadMoreText.Text" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="StatusBar_LoadingMoreText.Text" xml:space="preserve">
+    <value>Loading...</value>
   </data>
   <!-- Viewer -->
   <data name="Viewer_ColumnFileName.Text" xml:space="preserve">
@@ -477,6 +453,27 @@
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>Load More</value>
+  </data>
+  <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
+    <value>Load More</value>
+  </data>
+  <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryWithRemainingFormat" xml:space="preserve">
+    <value>Showing {0} of {1} ({2} remaining)</value>
+  </data>
+  <data name="Viewer_RemainingCountFormat" xml:space="preserve">
+    <value>{0} remaining</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipPartialFormat" xml:space="preserve">
+    <value>Load {0} more of {1} remaining</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipAllFormat" xml:space="preserve">
+    <value>Load {0} remaining</value>
   </data>
   <!-- Media Types -->
   <data name="Archive_FilesCountFormat" xml:space="preserve">
@@ -694,6 +691,18 @@
   <data name="Splash_Ready" xml:space="preserve">
     <value>Ready...</value>
   </data>
+  <data name="App_StartupError_Title" xml:space="preserve">
+    <value>MediaDeck could not start</value>
+  </data>
+  <data name="App_StartupError_Message" xml:space="preserve">
+    <value>An error occurred during startup, so the application will close: {0}</value>
+  </data>
+  <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
+    <value>The database was updated by a newer version of MediaDeck and cannot be opened by this version (database version: {0}, supported version: {1}). Please update MediaDeck to the latest version.</value>
+  </data>
+  <data name="App_StartupError_LogHint" xml:space="preserve">
+    <value>See the log folder for details: {0}</value>
+  </data>
   <!-- Duplicate File Finder -->
   <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
     <value>Duplicate File Detector</value>
@@ -857,6 +866,21 @@
   <data name="Config_Environment_Theme_Dark" xml:space="preserve">
     <value>Dark Theme</value>
   </data>
+  <data name="Config_Environment_AccentColor_System" xml:space="preserve">
+    <value>Use Windows setting</value>
+  </data>
+  <data name="Config_Environment_AccentColor_MutedBlue" xml:space="preserve">
+    <value>Muted Blue</value>
+  </data>
+  <data name="Config_Environment_AccentColor_Slate" xml:space="preserve">
+    <value>Slate</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
+    <value>Sage Teal</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
+    <value>Soft Indigo</value>
+  </data>
   <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
     <value>None</value>
   </data>
@@ -875,6 +899,9 @@
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>Theme:</value>
   </data>
+  <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
+    <value>Accent color:</value>
+  </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
     <value>Background effect:</value>
   </data>
@@ -885,7 +912,25 @@
     <value>Open data folder</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Theme and background effect changes are applied immediately</value>
+    <value>Theme, accent color and background effect changes are applied immediately</value>
+  </data>
+  <data name="Config_Ui_Name" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="Config_Ui_Description" xml:space="preserve">
+    <value>Configure UI settings such as tab behavior and display</value>
+  </data>
+  <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
+    <value>Tabs</value>
+  </data>
+  <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
+    <value>Configure tab display and closing behavior</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
+    <value>Show close button on tabs</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
+    <value>When turned off, the close button on tabs is hidden to prevent accidental closing (tabs can still be closed from the context menu)</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>External Programs</value>
@@ -918,10 +963,22 @@
     <value>Configure the quality and size of automatically generated thumbnails.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>Thumbnail Creation Size (px)</value>
+    <value>Small Thumbnail Creation Size (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Specify the size of the long side of the created thumbnails. Changes will apply to future thumbnails.</value>
+    <value>Specify the long side size of small thumbnails used in list and grid views. Changes apply to newly created thumbnails.</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
+    <value>Create Large Thumbnails (Non-Image Media)</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
+    <value>Generate high-resolution large thumbnails for zoomed views and detail previews of videos, PDFs, archives, etc. Images always use the original file.</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
+    <value>Large Thumbnail Creation Size (px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>Specify the maximum long side size of large thumbnails (or render size for PDFs). Changes apply to newly created thumbnails.</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Move tab to new window</value>
@@ -937,6 +994,9 @@
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Rename Tab</value>
+  </data>
+  <data name="TabViewModel_CloseTab" xml:space="preserve">
+    <value>Close Tab</value>
   </data>
   <data name="TabView_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Close tab</value>
@@ -1301,7 +1361,7 @@
     <value>Tag \"{0}\" not included</value>
   </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
-    <value>Unassigned</value>
+    <value>No category</value>
   </data>
   <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
     <value>Tags with no category assigned</value>
@@ -1370,8 +1430,47 @@
   <data name="ThumbnailPicker_WindowTitle" xml:space="preserve">
     <value>Thumbnail Picker</value>
   </data>
+  <data name="BulkThumbnailRegeneration_HeaderTitle.Text" xml:space="preserve">
+    <value>Bulk Thumbnail Regeneration</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
+    <value>Review settings for each media type and regenerate thumbnails in bulk</value>
+  </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>Target Files</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
+    <value>Settings by Media Type</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
+    <value>Settings cannot be changed while running</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
+    <value>Ready to run</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
+    <value>Regenerating thumbnails...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
+    <value>Regeneration completed</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
+    <value>Completed with some errors</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
+    <value>Regeneration canceled</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Succeeded</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Skipped</value>
   </data>
   <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
     <value>Media type: </value>
@@ -1380,13 +1479,16 @@
     <value>Count: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
-    <value>Execute</value>
+    <value>Regenerate</value>
   </data>
   <data name="BulkThumbnailRegeneration_Cancel.Text" xml:space="preserve">
     <value>Cancel</value>
   </data>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>Update file status</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
+    <value>Register files</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>Update file hash</value>
@@ -1484,6 +1586,24 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Remove from Database</value>
   </data>
+  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Viewer_ExecuteError_Title" xml:space="preserve">
+    <value>Cannot Open File</value>
+  </data>
+  <data name="Viewer_ExecuteError_FileNotFound" xml:space="preserve">
+    <value>File not found (it may have been moved or deleted): {0}</value>
+  </data>
+  <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
+    <value>An error occurred while opening the file.</value>
+  </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>The operation could not be completed. See the log for details.</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>Remove file from MediaDeck database?</value>
   </data>
@@ -1492,6 +1612,20 @@
   </data>
 
   <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>Folder Already Added</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>This folder is already registered.
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>Some Folders Could Not Be Scanned</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>The following folders could not be scanned. Check that the drive is connected and the folder exists.
+{0}</value>
+  </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>Are you sure you want to remove this folder? This action cannot be undone.</value>
   </data>
@@ -1534,6 +1668,9 @@
   <data name="BulkThumbnail_Status_Failed" xml:space="preserve">
     <value>Failed</value>
   </data>
+  <data name="BulkThumbnail_Status_Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
 
   <!-- Splash Screen -->
   <data name="Splash_Starting" xml:space="preserve">
@@ -1558,6 +1695,9 @@
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
     <value>The configuration file is corrupted. Using default settings.</value>
   </data>
+  <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>The configuration file is corrupted. Using default settings. The original file was saved to {0}.</value>
+  </data>
   <data name="ConfigStore_LoadError_Title" xml:space="preserve">
     <value>Configuration Load Error</value>
   </data>
@@ -1571,6 +1711,9 @@
   <!-- StateStore Notifications -->
   <data name="StateStore_LoadError_Corrupted" xml:space="preserve">
     <value>The state file is corrupted. Using default state.</value>
+  </data>
+  <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>The state file is corrupted. Using default state. The original file was saved to {0}.</value>
   </data>
   <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
     <value>Cannot read the state file. Using default state.</value>
@@ -1670,8 +1813,14 @@
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
     <value>Failed to send feedback. Please check your network connection and try again later.</value>
   </data>
+  <data name="NavMenu_UpdateAvailable" xml:space="preserve">
+    <value>Update</value>
+  </data>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>Update (v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
+    <value>A new version is available. Click to view details.</value>
   </data>
   <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
     <value>A new version (v{0}) is available. Click to view details.</value>
@@ -1685,6 +1834,9 @@
   <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
     <value>Current: v{0}  →  Latest: v{1}</value>
   </data>
+  <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
+    <value>Current: v{0}  →  Latest version available</value>
+  </data>
   <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
     <value>Released: {0}</value>
   </data>
@@ -1697,8 +1849,59 @@
   <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
     <value>Open Download Page</value>
   </data>
+  <data name="UpdateNotification_ManualDownloadSubButton.Text" xml:space="preserve">
+    <value>Open Download Page</value>
+  </data>
+  <data name="UpdateNotification_UpdateAndRestartButton.Text" xml:space="preserve">
+    <value>Update and Restart</value>
+  </data>
+  <data name="UpdateNotification_CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="UpdateNotification_Status_DownloadingFormat" xml:space="preserve">
+    <value>Downloading update... ({0}%)</value>
+  </data>
+  <data name="UpdateNotification_Status_Applying" xml:space="preserve">
+    <value>Applying update and restarting...</value>
+  </data>
+  <data name="UpdateNotification_Status_Failed" xml:space="preserve">
+    <value>Failed to install the update. Please try again later, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>The update has been installed. Restart MediaDeck to finish updating.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>Failed to download the update. Please check your network connection and try again, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>The update cannot be installed because MediaDeck's folder is not writable. Move MediaDeck to a folder you can write to, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>The update cannot be installed because there is not enough free disk space. Free up some space and try again.</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck has been updated to v{0}.</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>The previous update (v{0}) could not be installed. Please try again from the update notification, or update manually from the download page.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} is available. Use the update button in the title bar to update.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>A new version of MediaDeck is available. Use the update button in the title bar to update.</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Don't notify me about this version again. You can still update from About.</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>Updates</value>
@@ -1718,11 +1921,23 @@
   <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
     <value>You are using the latest version.</value>
   </data>
+  <data name="About_UpdateStatus_Available" xml:space="preserve">
+    <value>A new version is available.</value>
+  </data>
   <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
     <value>A new version (v{0}) is available.</value>
   </data>
+  <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
+    <value>Update check is not available in the current environment (e.g., development build).</value>
+  </data>
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>Failed to check for updates. Please check your network connection.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>Too many update checks were sent to GitHub. Please try again later.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>Failed to check for updates. Please try again later.</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>Updates</value>
@@ -1731,10 +1946,10 @@
     <value>Configure application update check settings</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>Check for updates on startup</value>
+    <value>Check for updates automatically</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Automatically check for the latest release at startup and notify you in the title bar when a new version is available</value>
+    <value>Check for the latest release at startup and every 6 hours while running, and let you know with a notification and a button in the title bar when a new version is available. Checking connects to GitHub (and the Microsoft Store for the Store version) and sends the app version.</value>
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->
@@ -1757,7 +1972,7 @@
     <value>Create Filter</value>
   </data>
   <data name="SortManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Sort Condition Settings</value>
@@ -1798,8 +2013,14 @@
   <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
     <value>Move priority down</value>
   </data>
+  <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
+  </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
-    <value>Click Apply or Save to keep your changes.</value>
+    <value>Changes take effect immediately and are saved when you close this window.</value>
   </data>
   <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>Filter Condition Settings</value>
@@ -1833,6 +2054,12 @@
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
     <value>No filter rules yet. Choose a category above to add one.</value>
+  </data>
+  <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
   </data>
   <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
     <value>Tag</value>
@@ -1923,5 +2150,397 @@
   </data>
   <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
     <value>Outside Folder Group</value>
+  </data>
+  <!-- GroupPane / Grouping -->
+  <data name="Group_Header.Text" xml:space="preserve">
+    <value>Group By</value>
+  </data>
+  <data name="Group_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Group Settings</value>
+  </data>
+  <data name="GroupKey_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="GroupKey_CreationTime" xml:space="preserve">
+    <value>Creation Time</value>
+  </data>
+  <data name="GroupKey_ModifiedTime" xml:space="preserve">
+    <value>Modified Time</value>
+  </data>
+  <data name="GroupKey_RegisteredTime" xml:space="preserve">
+    <value>Registered Time</value>
+  </data>
+  <data name="GroupKey_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="GroupKey_MediaType" xml:space="preserve">
+    <value>Media Type</value>
+  </data>
+  <data name="GroupKey_Rate" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="GroupKey_FileSize" xml:space="preserve">
+    <value>File Size</value>
+  </data>
+  <data name="GroupKey_Resolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="GroupKey_Extension" xml:space="preserve">
+    <value>Extension</value>
+  </data>
+  <data name="Group_Date_Future" xml:space="preserve">
+    <value>Future</value>
+  </data>
+  <data name="Group_Date_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Group_Date_Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="Group_Date_ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Group_Date_LastWeek" xml:space="preserve">
+    <value>Last week</value>
+  </data>
+  <data name="Group_Date_ThisMonth" xml:space="preserve">
+    <value>This month</value>
+  </data>
+  <data name="Group_Date_LastMonth" xml:space="preserve">
+    <value>Last month</value>
+  </data>
+  <data name="Group_Date_YearMonthFormat" xml:space="preserve">
+    <value>{0}-{1:D2}</value>
+  </data>
+  <data name="Group_Folder_Unknown" xml:space="preserve">
+    <value>No Folder</value>
+  </data>
+  <data name="Group_MediaType_Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Group_MediaType_Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Group_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Group_MediaType_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="Group_MediaType_FolderGroup" xml:space="preserve">
+    <value>Folder Group</value>
+  </data>
+  <data name="Group_MediaType_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Group_Rate_Unrated" xml:space="preserve">
+    <value>Unrated (0)</value>
+  </data>
+  <data name="Group_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="Group_FileSize_Empty" xml:space="preserve">
+    <value>0 B</value>
+  </data>
+  <data name="Group_FileSize_Under100KB" xml:space="preserve">
+    <value>&lt; 100 KB</value>
+  </data>
+  <data name="Group_FileSize_100KBTo1MB" xml:space="preserve">
+    <value>100 KB - 1 MB</value>
+  </data>
+  <data name="Group_FileSize_1MBTo10MB" xml:space="preserve">
+    <value>1 MB - 10 MB</value>
+  </data>
+  <data name="Group_FileSize_10MBTo50MB" xml:space="preserve">
+    <value>10 MB - 50 MB</value>
+  </data>
+  <data name="Group_FileSize_50MBTo100MB" xml:space="preserve">
+    <value>50 MB - 100 MB</value>
+  </data>
+  <data name="Group_FileSize_100MBTo500MB" xml:space="preserve">
+    <value>100 MB - 500 MB</value>
+  </data>
+  <data name="Group_FileSize_500MBTo1GB" xml:space="preserve">
+    <value>500 MB - 1 GB</value>
+  </data>
+  <data name="Group_FileSize_1GBTo5GB" xml:space="preserve">
+    <value>1 GB - 5 GB</value>
+  </data>
+  <data name="Group_FileSize_5GBTo10GB" xml:space="preserve">
+    <value>5 GB - 10 GB</value>
+  </data>
+  <data name="Group_FileSize_10GBTo20GB" xml:space="preserve">
+    <value>10 GB - 20 GB</value>
+  </data>
+  <data name="Group_FileSize_20GBTo30GB" xml:space="preserve">
+    <value>20 GB - 30 GB</value>
+  </data>
+  <data name="Group_FileSize_30GBTo40GB" xml:space="preserve">
+    <value>30 GB - 40 GB</value>
+  </data>
+  <data name="Group_FileSize_40GBTo50GB" xml:space="preserve">
+    <value>40 GB - 50 GB</value>
+  </data>
+  <data name="Group_FileSize_50GBPlus" xml:space="preserve">
+    <value>50 GB+</value>
+  </data>
+  <data name="Group_Resolution_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Group_Resolution_Tiny" xml:space="preserve">
+    <value>Tiny (&lt; 480p)</value>
+  </data>
+  <data name="Group_Resolution_SD" xml:space="preserve">
+    <value>SD (480p+)</value>
+  </data>
+  <data name="Group_Resolution_HD" xml:space="preserve">
+    <value>HD (720p+)</value>
+  </data>
+  <data name="Group_Resolution_FullHD" xml:space="preserve">
+    <value>Full HD (1080p+)</value>
+  </data>
+  <data name="Group_Resolution_WQHD" xml:space="preserve">
+    <value>WQHD (1440p+)</value>
+  </data>
+  <data name="Group_Resolution_4K" xml:space="preserve">
+    <value>4K (2160p+)</value>
+  </data>
+  <data name="Group_Resolution_8K" xml:space="preserve">
+    <value>8K+ (4320p+)</value>
+  </data>
+  <data name="Group_Extension_None" xml:space="preserve">
+    <value>No Extension</value>
+  </data>
+  <data name="GroupJump_FloatingButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Jump to group</value>
+  </data>
+  <data name="GroupJump_ShowPaneText.Text" xml:space="preserve">
+    <value>Show list on the right</value>
+  </data>
+  <data name="GroupJump_CollapseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Collapse group list</value>
+  </data>
+  <!-- GroupManager -->
+  <data name="GroupManager_WindowTitle" xml:space="preserve">
+    <value>Group Manager</value>
+  </data>
+  <data name="GroupManager_ListTitle.Text" xml:space="preserve">
+    <value>Group By Display Order</value>
+  </data>
+  <data name="GroupManager_ListHint.Text" xml:space="preserve">
+    <value>Drag items or use the up/down buttons to change the dropdown order.</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reset display order to default</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton_Text.Text" xml:space="preserve">
+    <value>Reset Order</value>
+  </data>
+  <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="GroupManager_FooterHint.Text" xml:space="preserve">
+    <value>Changes take effect immediately and are saved when you close this window.</value>
+  </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>Tab {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>Full File Hash</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>First 1 MB Hash (Fast)</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>File removed from the database</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} files removed from the database</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
+    <value>Thumbnail error</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Message" xml:space="preserve">
+    <value>The thumbnail could not be created or saved. See the log for details.</value>
+  </data>
+  <data name="NewTagDialog_ErrorInfoBar.Message" xml:space="preserve">
+    <value>The tag could not be created. See the log for details.</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Title" xml:space="preserve">
+    <value>Copy failed</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
+    <value>Could not copy to the clipboard. Another app may be using it. Please try again.</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>Duplicate detection failed</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>An error occurred during detection. See the log for details.</value>
+  </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Smaller thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Smaller thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Larger thumbnails</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Larger thumbnails</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Thumbnail size</value>
+  </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>The tag name is empty, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>Another tag already has this name, so the name has not been saved.</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
+  </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>No items to show</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>No items match the current search conditions or filters. Removing some of them may show more items.</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+    <value>{0} / {1} items</value>
+  </data>
+  <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
+    <value>Search time: {0} ms</value>
+  </data>
+  <data name="MissingFile_Label.Text" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Details_SectionFile.Text" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Details_SectionProperties.Text" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy path</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Information shown on thumbnails</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Display options</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ViewerType_Wrap" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="ViewerType_List" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="ViewerType_Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="ViewerType_Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
+    <value>Toolbar</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
+    <value>Items turned on appear in the toolbar above the results; items turned off appear in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
+    <value>Show sort in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, it appears in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
+    <value>Show grouping in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, it appears in the left pane.</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
+    <value>Show filters in the toolbar</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
+    <value>When off, they appear in the left pane. In the toolbar, open the list from the button and active filters are shown as chips.</value>
+  </data>
+  <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Choose filters</value>
+  </data>
+  <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Sort_CompactLabel.Text" xml:space="preserve">
+    <value>Sort:</value>
+  </data>
+  <data name="Group_CompactLabel.Text" xml:space="preserve">
+    <value>Group:</value>
+  </data>
+  <data name="Sort_OpenSettingsMenu" xml:space="preserve">
+    <value>Sort settings...</value>
+  </data>
+  <data name="Group_OpenSettingsMenu" xml:space="preserve">
+    <value>Group settings...</value>
+  </data>
+  <data name="Filter_OpenSettingsMenu.Text" xml:space="preserve">
+    <value>Filter settings...</value>
+  </data>
+  <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
+    <value>Clear all</value>
   </data>
 </root>

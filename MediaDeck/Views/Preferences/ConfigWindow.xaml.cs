@@ -34,7 +34,7 @@ public sealed partial class ConfigWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1000, 700));
+		WindowSizeHelper.SetInitialSize(this, 1120, 760);
 
 		this.ViewModel.SelectedPageViewModel.Subscribe(vm => {
 			var view = vm switch {
@@ -44,6 +44,7 @@ public sealed partial class ConfigWindow : Window {
 				SearchConfigPageViewModel => typeof(SearchConfigPage),
 				LanguageConfigPageViewModel => typeof(LanguageConfigPage),
 				EnvironmentConfigPageViewModel => typeof(EnvironmentConfigPage),
+				UiConfigPageViewModel => typeof(UiConfigPage),
 				_ => null
 			};
 
@@ -56,7 +57,8 @@ public sealed partial class ConfigWindow : Window {
 			this.Close();
 		}).AddTo(this._disposable);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		// 変更は編集した時点で反映されるため、保存ボタンは置かずにウィンドウを閉じるときに設定ファイルへ保存する
+		WindowCloseHelper.SaveAndDisposeOnClosed(this, this.ViewModel.Save, this._disposable);
 	}
 
 	private void Window_Loaded(object sender, RoutedEventArgs e) {

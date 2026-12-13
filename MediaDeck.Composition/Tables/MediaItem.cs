@@ -53,6 +53,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// 最後に作成した大きいサムネイルサイズ（未作成の場合は null）
+	/// </summary>
+	public int? LargeThumbnailSize {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 緯度
 	/// </summary>
 	public double? Latitude {

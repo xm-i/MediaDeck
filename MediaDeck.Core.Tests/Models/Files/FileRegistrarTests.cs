@@ -1,10 +1,7 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
-using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files;
-
-using Microsoft.Extensions.DependencyInjection;
 
 using Moq;
 
@@ -17,24 +14,7 @@ public class FileRegistrarTests {
 	private readonly ConfigModel _config;
 
 	public FileRegistrarTests() {
-		var services = new ServiceCollection();
-		services.AddSingleton<PathConfigModel>();
-		services.AddSingleton<ExecutionConfigModel>();
-		services.AddTransient<ExtensionObjectModel>();
-		services.AddSingleton<ScanConfigModel>();
-		services.AddSingleton<ThumbnailConfigModel>();
-		services.AddSingleton<SearchConfigModel>();
-		services.AddSingleton<EnvironmentConfigModel>();
-		services.AddSingleton<FolderManagerConfigModel>();
-		services.AddSingleton<SearchDefinitionsConfigModel>();
-		services.AddSingleton<LanguageConfigModel>();
-		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
-		services.AddSingleton<ConfigModel>();
-		services.AddTransient<SortObject>(sp => new SortObject(sp));
-		services.AddTransient<SortItemObject>();
-		var provider = services.BuildServiceProvider();
-
-		this._config = provider.GetRequiredService<ConfigModel>();
+		this._config = TestConfigModelFactory.Create();
 		var logger = new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>();
 		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
 		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
@@ -48,22 +28,46 @@ public class FileRegistrarTests {
 	}
 
 	[Fact]
-	public void RegistrationQueue_InitiallyEmpty() {
-		this._sut.RegistrationQueue.Count.ShouldBe(0);
+	public void Worker_InitiallyIdle() {
+		this._sut.Worker.IsIdle.ShouldBeTrue();
+		this._sut.Worker.TargetCount.Value.ShouldBe(0);
 	}
 
 	[Fact]
-	public void Enqueue_AddsItemToQueue() {
+	public async Task Enqueue_AddsItemToQueueAndProcesses() {
 		this._sut.Enqueue("file1.png");
-		this._sut.RegistrationQueue.Count.ShouldBe(1);
-		this._sut.TryDequeue(out var dequeued).ShouldBeTrue();
-		dequeued.ShouldBe("file1.png");
+		this._sut.Worker.TargetCount.Value.ShouldBe(1);
+		await WaitUntilIdleAsync(this._sut);
+		this._sut.Worker.CompletedCount.Value.ShouldBe(1);
 	}
 
 	[Fact]
-	public void EnqueueRange_AddsItemsToQueue() {
+	public async Task EnqueueRange_AddsItemsToQueue() {
 		this._sut.EnqueueRange(["file1.png", "file2.png"]);
-		this._sut.RegistrationQueue.Count.ShouldBe(2);
+		this._sut.Worker.TargetCount.Value.ShouldBe(2);
+		await WaitUntilIdleAsync(this._sut);
+		this._sut.Worker.CompletedCount.Value.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 大文字小文字だけが異なる同一パスは、処理待ちの間は重複として 1 件にまとめられることを確認します。
+	/// </summary>
+	[Fact]
+	public void EnqueueRange_DuplicatePathIgnoringCase_IsDeduplicated() {
+		this._sut.EnqueueRange(["C:\\dir\\file1.png", "c:\\DIR\\FILE1.PNG", "C:\\dir\\file2.png"]);
+		this._sut.Worker.TargetCount.Value.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 登録ワーカーが処理を終えるまで待機します。
+	/// </summary>
+	/// <param name="sut">対象の FileRegistrar</param>
+	private static async Task WaitUntilIdleAsync(FileRegistrar sut) {
+		var timeout = DateTime.UtcNow.AddSeconds(5);
+		while (!sut.Worker.IsIdle && DateTime.UtcNow < timeout) {
+			await Task.Delay(10);
+		}
+		sut.Worker.IsIdle.ShouldBeTrue();
 	}
 
 	[Fact]
@@ -121,6 +125,51 @@ public class FileRegistrarTests {
 		} finally {
 			sut.Dispose();
 			Directory.Delete(tempDir, true);
+		}
+	}
+
+	/// <summary>
+	/// 入れ子の登録フォルダー（親と子）を続けてスキャンしたとき、子の配下のファイルが登録キューで 1 件にまとめられても、
+	/// 親と子の両方の残件数が 0 になりスキャン中の表示が解除されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ScanFolderAsync_NestedFolders_BothFinishScanning() {
+		var parentDir = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
+		var childDir = Path.Combine(parentDir, "child");
+		Directory.CreateDirectory(childDir);
+		File.WriteAllText(Path.Combine(parentDir, "a.png"), "dummy");
+		File.WriteAllText(Path.Combine(childDir, "b.png"), "dummy");
+
+		// 両方のスキャンが終わるまで登録処理を止め、子の配下のファイルが登録待ちのうちに子をスキャンさせる
+		using var gate = new ManualResetEventSlim(false);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
+		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns(true);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(() => {
+			gate.Wait(TimeSpan.FromSeconds(5));
+			throw new InvalidOperationException("登録処理はこのテストの対象外");
+		});
+
+		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		try {
+			var parent = new FolderModel { FolderPath = parentDir };
+			var child = new FolderModel { FolderPath = childDir };
+			await sut.ScanFolderAsync(parent);
+			await sut.ScanFolderAsync(child);
+			gate.Set();
+
+			var timeout = DateTime.UtcNow.AddSeconds(5);
+			while ((parent.IsScanning.Value || child.IsScanning.Value) && DateTime.UtcNow < timeout) {
+				await Task.Delay(50);
+			}
+
+			parent.IsScanning.Value.ShouldBeFalse();
+			parent.RemainingCount.Value.ShouldBe(0);
+			child.IsScanning.Value.ShouldBeFalse();
+			child.RemainingCount.Value.ShouldBe(0);
+		} finally {
+			sut.Dispose();
+			Directory.Delete(parentDir, true);
 		}
 	}
 

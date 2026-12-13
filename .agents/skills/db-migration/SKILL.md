@@ -67,4 +67,4 @@ MediaDeck は EF Core のコードファースト自動マイグレーション�
 ## 4. インデックス設計のガイドライン
 
 - **ユーザー設定依存のカラムには安易に張らない**: ユーザーが自由に切り替えられるソート/フィルタ条件用のカラム（例: `Rate`, `UsageCount`, `ModifiedTime` 等）は利用パターンが人によって異なり、特に `UsageCount` のように閲覧ごとに更新されるカラムではインデックス維持コストが増大するため、決め打ちで追加しない。
-- **システム共通クエリに絞る**: 追加対象は全ユーザー共通でアプリ内部が必ず実行するクエリ（例: `FolderRepository` の `DirectoryPath` 集計、`FileHashUpdatorService` / `DuplicateFileDetectorService` の `PreHash` 集計）に絞り、実クエリの `EXPLAIN QUERY PLAN` でカバリングインデックス等の効果を確認してから採用する。
+- **システム共通クエリに絞る**: 追加対象は全ユーザー共通でアプリ内部が必ず実行するクエリ（例: `FolderRepository` の `DirectoryPath` 集計、`FileHashUpdaterService` / `DuplicateFileDetectorService` の `PreHash` 集計）に絞り、実クエリの `EXPLAIN QUERY PLAN` でカバリングインデックス等の効果を確認してから採用する。

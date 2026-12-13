@@ -107,6 +107,12 @@
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>Entry number (1-based)</value>
   </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>Entry number</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>1-based index of image entries</value>
+  </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
     <value>Folder Group</value>
@@ -116,6 +122,15 @@
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
     <value>Item number (1-based)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>Item number</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>1-based index of items in folder</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>Folder groups are automatically processed last after other media items are updated.</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -134,9 +149,15 @@
   <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
     <value>Page number (1-based)</value>
   </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>Page number</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>1-based page index</value>
+  </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
-    <value>Unsupported media type.</value>
+    <value>Unsupported media type. These items will be automatically skipped during regeneration.</value>
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -148,6 +169,9 @@
   <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
     <value>Extraction Method</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Extraction method</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
     <value>Specify seconds from start</value>
   </data>
@@ -157,18 +181,93 @@
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>Position (seconds)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>sec</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
     <value>Position (%)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>Position</value>
+  </data>
 
-  <!-- Thumbnail Picker Common Buttons -->
+  <!-- Thumbnail Picker Common & Type-Specific UI -->
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Recreate</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>Browse...</value>
+    <value>Browse Image...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Save</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>Current Thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>New Thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>No current thumbnail</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>No preview generated yet</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>Video Preview</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>Seek to a frame and click Recreate</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>Images in Archive</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>No images found in archive</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>Image path in archive</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>Items in Folder</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>No items found in folder</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>Automatic thumbnail generation is not supported for this file type. Use "Browse Image..." to select a custom image.</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>items</value>
+  </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Play / Pause</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Play / Pause</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Playback position</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volume</value>
   </data>
 </root>

@@ -36,6 +36,16 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
+	/// 行の高さの最小値（px）。
+	/// </summary>
+	public const double MinRowHeight = 32;
+
+	/// <summary>
+	/// 行の高さの最大値（px）。
+	/// </summary>
+	public const double MaxRowHeight = 128;
+
+	/// <summary>
 	/// <see cref="ListViewerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="filesManager">ファイル管理モデル</param>
@@ -79,6 +89,11 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 		this.CreationTimeColumn = CreateBoundColumn(ColumnIds.CreationTime, stringProvider.GetString("Viewer_ColumnCreationTime.Text"), 150, minWidth: 80).AddTo(this.CompositeDisposable);
 		this.RateColumn = CreateBoundColumn(ColumnIds.Rate, stringProvider.GetString("Viewer_ColumnRate.Text"), 60, minWidth: 40).AddTo(this.CompositeDisposable);
 
+		this.RowHeight = new BindableReactiveProperty<double>(ToRowHeight(this.ItemSize.Value)).AddTo(this.CompositeDisposable);
+		this.ItemSize
+			.Subscribe(x => this.RowHeight.Value = ToRowHeight(x))
+			.AddTo(this.CompositeDisposable);
+
 		this.AllColumns = [
 			this.ThumbnailColumn,
 			this.FileNameColumn,
@@ -87,6 +102,14 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 			this.CreationTimeColumn,
 			this.RateColumn,
 		];
+	}
+
+	/// <summary>
+	/// 行の高さ（サムネイルの一辺）を取得します。
+	/// グリッド表示と共有しているサムネイルサイズから、一覧として読みやすい高さに換算した値です。
+	/// </summary>
+	public BindableReactiveProperty<double> RowHeight {
+		get;
 	}
 
 	/// <summary>サムネイル列を取得します。</summary>
@@ -125,6 +148,17 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	/// </summary>
 	public ObservableCollection<ListViewerColumn> AllColumns {
 		get;
+	}
+
+	/// <summary>
+	/// サムネイルサイズをリスト表示の行の高さに換算します。
+	/// サイズの 1/4 を 4px 単位に丸め、<see cref="MinRowHeight"/> から <see cref="MaxRowHeight"/> の範囲に収めます。
+	/// </summary>
+	/// <param name="itemSize">グリッド表示と共有しているサムネイルサイズ。</param>
+	/// <returns>行の高さ（px）。</returns>
+	public static double ToRowHeight(int itemSize) {
+		var height = Math.Round(itemSize / 16.0, MidpointRounding.AwayFromZero) * 4;
+		return Math.Clamp(height, MinRowHeight, MaxRowHeight);
 	}
 
 	/// <summary>

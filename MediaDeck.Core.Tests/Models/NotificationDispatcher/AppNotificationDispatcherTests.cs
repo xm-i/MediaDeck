@@ -68,4 +68,39 @@ public class AppNotificationDispatcherTests {
 		// Assert
 		receivedCount.ShouldBe(1);
 	}
+
+	/// <summary>
+	/// 購読者がいない間に発行された通知が保留され、最初の取り出しで発行順に返り、2 回目以降は空になることを検証します。
+	/// </summary>
+	[Fact]
+	public void TakePendingNotifications_ReturnsNotificationsPublishedBeforeTakeOnlyOnce() {
+		var dispatcher = new AppNotificationDispatcher();
+		var first = AppNotification.Error("Config corrupted");
+		var second = AppNotification.Error("State corrupted");
+
+		dispatcher.Notify.OnNext(first);
+		dispatcher.Notify.OnNext(second);
+
+		var pending = dispatcher.TakePendingNotifications();
+		pending.Count.ShouldBe(2);
+		pending[0].ShouldBeSameAs(first);
+		pending[1].ShouldBeSameAs(second);
+
+		dispatcher.Notify.OnNext(AppNotification.Info("After take"));
+		dispatcher.TakePendingNotifications().ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 保留される通知が上限件数で打ち切られることを検証します。
+	/// </summary>
+	[Fact]
+	public void TakePendingNotifications_LimitsNumberOfPendingNotifications() {
+		var dispatcher = new AppNotificationDispatcher();
+
+		for (var i = 0; i < AppNotificationDispatcher.MaxPendingNotifications + 10; i++) {
+			dispatcher.Notify.OnNext(AppNotification.Info($"Message {i}"));
+		}
+
+		dispatcher.TakePendingNotifications().Count.ShouldBe(AppNotificationDispatcher.MaxPendingNotifications);
+	}
 }

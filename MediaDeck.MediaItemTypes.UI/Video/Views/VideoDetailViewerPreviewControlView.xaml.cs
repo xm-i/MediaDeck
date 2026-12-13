@@ -1,6 +1,8 @@
 using FlyleafLib.MediaPlayer;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.UI.Video.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -24,6 +26,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// </summary>
 	public VideoDetailViewerPreviewControlView() {
 		this.InitializeComponent();
+		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.DetailViewer);
 		this.Unloaded += this.OnUnloaded;
 	}
 
@@ -39,8 +42,8 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			return;
 		}
 
-		if (!string.IsNullOrEmpty(newViewModel.ThumbnailFilePath.Value)) {
-			this.PlayerControl.ThumbnailSource = new BitmapImage(new Uri(newViewModel.ThumbnailFilePath.Value));
+		if (!string.IsNullOrEmpty(newViewModel.BestThumbnailFilePath.Value)) {
+			this.PlayerControl.ThumbnailSource = new BitmapImage(new Uri(newViewModel.BestThumbnailFilePath.Value));
 		} else {
 			this.PlayerControl.ThumbnailSource = null;
 		}

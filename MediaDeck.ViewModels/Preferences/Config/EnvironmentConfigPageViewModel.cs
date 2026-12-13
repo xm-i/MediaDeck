@@ -21,7 +21,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	/// </summary>
 	public string PageIconGlyph {
 		get;
-	} = "\uF4C4";
+	} = "\uE770"; // System icon
 
 	/// <summary>
 	/// ページの説明
@@ -45,6 +45,13 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	}
 
 	/// <summary>
+	/// アクセント色選択肢
+	/// </summary>
+	public AccentColorOption[] AccentColorOptions {
+		get;
+	}
+
+	/// <summary>
 	/// 選択中のテーマ
 	/// </summary>
 	public BindableReactiveProperty<ThemeOption> SelectedTheme {
@@ -59,6 +66,13 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	}
 
 	/// <summary>
+	/// 選択中のアクセント色
+	/// </summary>
+	public BindableReactiveProperty<AccentColorOption> SelectedAccentColor {
+		get;
+	}
+
+	/// <summary>
 	/// アプリケーションデータフォルダのパス
 	/// </summary>
 	public string AppDataDirectoryPath {
@@ -66,7 +80,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	}
 
 	/// <summary>
-	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版のみ true）
+	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版およびStore版ともに true）
 	/// </summary>
 	public bool IsUpdateCheckSupported {
 		get;
@@ -89,8 +103,7 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 	public EnvironmentConfigPageViewModel(
 		EnvironmentConfigModel environmentConfig,
 		IStringProvider stringProvider,
-		IAppPathProvider appPathProvider,
-		IAppEnvironmentService appEnvironmentService) {
+		IAppPathProvider appPathProvider) {
 		this.PageName = stringProvider.GetString("Config_Environment_Name");
 		this.PageDescription = stringProvider.GetString("Config_Environment_Description");
 
@@ -105,6 +118,14 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 			new SystemBackdropOption { Backdrop = AppSystemBackdrop.Acrylic, DisplayName = stringProvider.GetString("Config_Environment_SystemBackdrop_Acrylic") },
 		];
 
+		this.AccentColorOptions = [
+			new AccentColorOption { AccentColor = AppAccentColor.System, DisplayName = stringProvider.GetString("Config_Environment_AccentColor_System") },
+			new AccentColorOption { AccentColor = AppAccentColor.MutedBlue, DisplayName = stringProvider.GetString("Config_Environment_AccentColor_MutedBlue") },
+			new AccentColorOption { AccentColor = AppAccentColor.Slate, DisplayName = stringProvider.GetString("Config_Environment_AccentColor_Slate") },
+			new AccentColorOption { AccentColor = AppAccentColor.SageTeal, DisplayName = stringProvider.GetString("Config_Environment_AccentColor_SageTeal") },
+			new AccentColorOption { AccentColor = AppAccentColor.SoftIndigo, DisplayName = stringProvider.GetString("Config_Environment_AccentColor_SoftIndigo") },
+		];
+
 		var currentTheme = environmentConfig.Theme.Value;
 		var initialTheme = Array.Find(this.ThemeOptions, x => x.Theme == currentTheme)
 						  ?? this.ThemeOptions[0];
@@ -116,8 +137,14 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 								 ?? this.SystemBackdropOptions[0];
 
 		this.SelectedSystemBackdrop = new BindableReactiveProperty<SystemBackdropOption>(initialSystemBackdrop).AddTo(this.CompositeDisposable);
+
+		var currentAccentColor = environmentConfig.AccentColor.Value;
+		var initialAccentColor = Array.Find(this.AccentColorOptions, x => x.AccentColor == currentAccentColor)
+							  ?? this.AccentColorOptions[0];
+
+		this.SelectedAccentColor = new BindableReactiveProperty<AccentColorOption>(initialAccentColor).AddTo(this.CompositeDisposable);
 		this.AppDataDirectoryPath = appPathProvider.BaseDirectory;
-		this.IsUpdateCheckSupported = appEnvironmentService.IsUnpackaged;
+		this.IsUpdateCheckSupported = true;
 		this.CheckForUpdatesOnStartup = new BindableReactiveProperty<bool>(environmentConfig.CheckForUpdatesOnStartup.Value)
 			.AddTo(this.CompositeDisposable);
 
@@ -128,6 +155,10 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 
 		this.SelectedSystemBackdrop
 			.Subscribe(opt => environmentConfig.SystemBackdrop.Value = opt?.Backdrop ?? AppSystemBackdrop.None)
+			.AddTo(this.CompositeDisposable);
+
+		this.SelectedAccentColor
+			.Subscribe(opt => environmentConfig.AccentColor.Value = opt?.AccentColor ?? AppAccentColor.System)
 			.AddTo(this.CompositeDisposable);
 
 		this.CheckForUpdatesOnStartup
@@ -165,6 +196,25 @@ public sealed class ThemeOption {
 /// </summary>
 public sealed class SystemBackdropOption {
 	public AppSystemBackdrop Backdrop {
+		get;
+		init;
+	}
+
+	public string DisplayName {
+		get;
+		init;
+	} = string.Empty;
+
+	public override string ToString() {
+		return this.DisplayName;
+	}
+}
+
+/// <summary>
+/// アクセント色の選択肢
+/// </summary>
+public sealed class AccentColorOption {
+	public AppAccentColor AccentColor {
 		get;
 		init;
 	}

@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Tools;
 
 namespace MediaDeck.ViewModels.Panes.StatusPanes;
@@ -11,7 +12,10 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 	/// バックグラウンドタスク項目を初期化する。
 	/// </summary>
 	/// <param name="model">モデル</param>
-	public BackgroundTaskStatusItemViewModel(BackgroundTaskStatusItemModel model) {
+	/// <param name="stringProvider">文字列リソース</param>
+	public BackgroundTaskStatusItemViewModel(BackgroundTaskStatusItemModel model, IStringProvider stringProvider) {
+		var runningText = stringProvider.GetString("BackgroundTask_StatusRunning");
+		var idleText = stringProvider.GetString("BackgroundTask_StatusIdle");
 		this.DisplayName = model.DisplayName;
 		this.CompletedCount = model.CompletedCount
 			.ThrottleLast(TimeSpan.FromMilliseconds(100))
@@ -40,14 +44,21 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 			.ToBindableReactiveProperty()
 			.AddTo(this.CompositeDisposable);
 		this.StatusText = this.IsRunning
-			.Select(x => x ? "Running" : "Idle")
-			.ToBindableReactiveProperty("Idle")
+			.Select(x => x ? runningText : idleText)
+			.ToBindableReactiveProperty(idleText)
 			.AddTo(this.CompositeDisposable);
-		this.ReRunCommand = this.IsRunning
-			.Select(x => !x)
+		// 再実行処理が無いタスクは、再実行ボタンを常に非表示・無効にする
+		var reRun = model.ReRun;
+		this.CanReRun = this.IsRunning
+			.Select(x => !x && reRun != null)
+			.ToBindableReactiveProperty(reRun != null)
+			.AddTo(this.CompositeDisposable);
+		this.ReRunCommand = this.CanReRun
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
-		this.ReRunCommand.Subscribe(_ => model.ReRun()).AddTo(this.CompositeDisposable);
+		if (reRun != null) {
+			this.ReRunCommand.Subscribe(_ => reRun()).AddTo(this.CompositeDisposable);
+		}
 		this.CancelCommand = this.IsRunning
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
@@ -95,6 +106,13 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 	/// 実行状態の表示テキスト
 	/// </summary>
 	public BindableReactiveProperty<string> StatusText {
+		get;
+	}
+
+	/// <summary>
+	/// 再実行できるかどうか（再実行処理があり、かつ実行中でない）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanReRun {
 		get;
 	}
 

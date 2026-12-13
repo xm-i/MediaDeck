@@ -90,4 +90,66 @@ public sealed class RuntimeArgumentsParserTests {
 			(["--", Path.GetTempPath()]),
 		};
 	}
+
+	/// <summary>
+	/// Velopack や Squirrel のフック引数およびその値トークンが除外され、ユーザー指定引数が順序通り保持されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterRestartArguments_RemovesUpdaterHookArgsAndPreservesUserArgs() {
+		var baseDir = Path.Combine(Path.GetTempPath(), "mediadeck-base");
+		string[] args = [
+			"--veloapp-updated",
+			"1.2.0",
+			"--base",
+			baseDir,
+			"--squirrel-firstrun",
+			"--veloapp-install",
+			"1.0.0",
+			"/custom:value",
+			"--veloapp-obsolete"
+		];
+
+		var filtered = RuntimeArgumentsParser.FilterRestartArguments(args);
+
+		filtered.ShouldBe(["--base", baseDir, "/custom:value"]);
+	}
+
+	/// <summary>
+	/// 空配列やフック引数を含まない引数配列がそのまま返されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterRestartArguments_WithEmptyOrUserOnlyArgs_ReturnsExpectedArgs() {
+		RuntimeArgumentsParser.FilterRestartArguments([]).ShouldBeEmpty();
+
+		var dataDir = Path.Combine(Path.GetTempPath(), "mediadeck-data");
+		string[] userArgs = [$"--base={dataDir}", "/flag:true"];
+		RuntimeArgumentsParser.FilterRestartArguments(userArgs).ShouldBe(userArgs);
+	}
+
+	/// <summary>
+	/// 空配列を渡した場合に <see cref="RuntimeArgumentsParser.FormatRestartCommandLine"/> が <c>null</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatRestartCommandLine_WithEmptyArgs_ReturnsNull() {
+		RuntimeArgumentsParser.FormatRestartCommandLine([]).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 空白や引用符を含む引数や末尾バックスラッシュが Windows 標準コマンドライン規則で正しくエスケープ・結合されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatRestartCommandLine_FormatsAndEscapesArgumentsCorrectly() {
+		var spacedPath = Path.Combine("dir with spaces", "sub") + @"\";
+		string[] args = [
+			"--base",
+			spacedPath,
+			@"say ""hi""",
+			"",
+			"/flag:true"
+		];
+
+		var commandLine = RuntimeArgumentsParser.FormatRestartCommandLine(args);
+
+		commandLine.ShouldBe($"--base \"{spacedPath}\\\" \"say \\\"hi\\\"\" \"\" /flag:true");
+	}
 }

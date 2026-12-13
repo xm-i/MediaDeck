@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using Windows.Data.Pdf;
 using Windows.Storage;
@@ -18,6 +19,44 @@ public class PdfDocumentOperator : IPdfDocumentOperator {
 	/// <param name="pageNumber">サムネイルにするページ番号</param>
 	/// <returns>作成されたサムネイルのバイト配列</returns>
 	public async Task<byte[]> CreateThumbnailAsync(string filePath, int width, int height, int pageNumber = 1) {
+		using var page = await LoadPageAsync(filePath, pageNumber);
+		return await RenderPageToBytesAsync(page, CreateFitOptions(page, width, height));
+	}
+
+	/// <inheritdoc />
+	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, int smallSize, int? largeSize, int pageNumber = 1) {
+		using var page = await LoadPageAsync(filePath, pageNumber);
+		var smallBytes = await RenderPageToBytesAsync(page, CreateFitOptions(page, smallSize, smallSize));
+
+		if (largeSize is not { } ls) {
+			return new(smallBytes, null);
+		}
+
+		var largeOptions = page.Size.Width >= page.Size.Height
+			? new PdfPageRenderOptions { DestinationWidth = (uint)ls }
+			: new PdfPageRenderOptions { DestinationHeight = (uint)ls };
+		var largeRawBytes = await RenderPageToBytesAsync(page, largeOptions);
+		var largeBytes = ThumbnailImageUtility.CreateLargeThumbnailFromBytes(largeRawBytes, (uint)ls);
+		return new(smallBytes, largeBytes);
+	}
+
+	/// <summary>
+	/// ページの縦横比を保ったまま、指定した枠に収まるように描画するオプションを作成します。
+	/// 幅と高さの両方に枠の大きさを指定すると、ページが枠の形に引き伸ばされるため使用します。
+	/// </summary>
+	/// <param name="page">描画するページ</param>
+	/// <param name="maxWidth">枠の幅</param>
+	/// <param name="maxHeight">枠の高さ</param>
+	/// <returns>描画オプション</returns>
+	private static PdfPageRenderOptions CreateFitOptions(PdfPage page, int maxWidth, int maxHeight) {
+		var (width, height) = PdfRenderSize.FitWithin(page.Size.Width, page.Size.Height, maxWidth, maxHeight);
+		return new PdfPageRenderOptions {
+			DestinationWidth = width,
+			DestinationHeight = height
+		};
+	}
+
+	private static async Task<PdfPage> LoadPageAsync(string filePath, int pageNumber) {
 		var file = await StorageFile.GetFileFromPathAsync(filePath);
 		var pdfDoc = await PdfDocument.LoadFromFileAsync(file);
 
@@ -25,14 +64,11 @@ public class PdfDocumentOperator : IPdfDocumentOperator {
 			throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number is out of range.");
 		}
 
-		using var page = pdfDoc.GetPage((uint)pageNumber - 1);
+		return pdfDoc.GetPage((uint)pageNumber - 1);
+	}
+
+	private static async Task<byte[]> RenderPageToBytesAsync(PdfPage page, PdfPageRenderOptions options) {
 		using var stream = new InMemoryRandomAccessStream();
-
-		var options = new PdfPageRenderOptions {
-			DestinationWidth = (uint)width,
-			DestinationHeight = (uint)height
-		};
-
 		await page.RenderToStreamAsync(stream, options);
 
 		var buffer = new byte[stream.Size];

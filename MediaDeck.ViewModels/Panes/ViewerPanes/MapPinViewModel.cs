@@ -12,6 +12,11 @@ public class MapPinViewModel : ViewModelBase {
 	private readonly ObservableList<IMediaItemViewModel> _items = [];
 
 	/// <summary>
+	/// 追加済みのアイテム。多数のアイテムをまとめたピンで、重複確認がリストの線形探索にならないようにする。
+	/// </summary>
+	private readonly HashSet<IMediaItemViewModel> _itemSet = [];
+
+	/// <summary>
 	/// モデル (内部用)
 	/// </summary>
 	private MapPin Model {
@@ -103,7 +108,7 @@ public class MapPinViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="item">追加するアイテム</param>
 	public void AddItem(IMediaItemViewModel item) {
-		if (this._items.Contains(item)) {
+		if (!this._itemSet.Add(item)) {
 			return;
 		}
 		this._items.Add(item);

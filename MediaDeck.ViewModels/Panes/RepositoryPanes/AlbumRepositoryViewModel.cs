@@ -18,9 +18,9 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 		this.AlbumRepository = albumRepository;
 		this.RootAlbum = albumRepository.RootAlbum.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
 		this.IsEmpty = albumRepository.RootAlbum
-			.Select(root => root is { ChildAlbums.Length: 0 })
+			.Select(root => root is { ChildAlbums.Count: 0 })
 			.ObserveOnCurrentSynchronizationContext()
-			.ToBindableReactiveProperty(albumRepository.RootAlbum.Value is { ChildAlbums.Length: 0 })
+			.ToBindableReactiveProperty(albumRepository.RootAlbum.Value is { ChildAlbums.Count: 0 })
 			.AddTo(this.CompositeDisposable);
 		this.SetRepositoryConditionCommand.Merge(this.IncludeSubAlbums.ToUnit())
 			.Subscribe(_ => {

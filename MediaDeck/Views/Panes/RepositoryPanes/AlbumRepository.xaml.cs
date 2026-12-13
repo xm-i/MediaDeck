@@ -35,18 +35,18 @@ public sealed partial class AlbumRepository {
 	}
 
 	private async void CreateAlbum_Click(object sender, RoutedEventArgs e) {
-		await this.CreateAlbumAsync();
+		await UiActionHelper.RunSafelyAsync(this.CreateAlbumAsync, "アルバムの作成");
 	}
 
 	private async void RenameAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: AlbumObject album }) {
-			await this.RenameAlbumAsync(album);
+			await UiActionHelper.RunSafelyAsync(() => this.RenameAlbumAsync(album), "アルバム名の変更");
 		}
 	}
 
 	private async void DeleteAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: AlbumObject album }) {
-			await this.ConfirmAndDeleteAlbumAsync(album);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteAlbumAsync(album), "アルバムの削除");
 		}
 	}
 
@@ -97,7 +97,7 @@ public sealed partial class AlbumRepository {
 			var dialog = Ioc.Default.GetRequiredService<NewAlbumDialog>();
 			dialog.XamlRoot = this.XamlRoot;
 			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-			var result = await dialog.ShowAsync();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
 			if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
 				await vm.CreateAlbumAsync(dialog.FullAlbumPath);
 			}
@@ -120,7 +120,7 @@ public sealed partial class AlbumRepository {
 			dialog.XamlRoot = this.XamlRoot;
 			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
 			dialog.Initialize(album.AlbumPath, newPath => vm.RenameAlbumAsync(album, newPath));
-			await dialog.ShowAsync();
+			await ContentDialogGuard.ShowAsync(dialog);
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -147,7 +147,7 @@ public sealed partial class AlbumRepository {
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary) {
 				await vm.DeleteAlbumAsync(album);
 			}
 		} finally {

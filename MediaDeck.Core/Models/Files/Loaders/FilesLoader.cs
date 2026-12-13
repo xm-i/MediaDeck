@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter;
+using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Files.Sort;
 
@@ -25,6 +26,10 @@ public class FilesLoader : DisposableBase {
 		get;
 	}
 
+	protected GroupSelector? GroupSelector {
+		get;
+	}
+
 	/// <summary>
 	/// <see cref="FilesLoader"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -32,11 +37,24 @@ public class FilesLoader : DisposableBase {
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		SortSelector? sortSelector,
 		FilterSelector? filterSetter,
-		IMediaItemTypeService mediaItemTypeService) {
+		IMediaItemTypeService mediaItemTypeService)
+		: this(dbFactory, sortSelector, filterSetter, mediaItemTypeService, null) {
+	}
+
+	/// <summary>
+	/// <see cref="FilesLoader"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public FilesLoader(
+		IDbContextFactory<MediaDeckDbContext> dbFactory,
+		SortSelector? sortSelector,
+		FilterSelector? filterSetter,
+		IMediaItemTypeService mediaItemTypeService,
+		GroupSelector? groupSelector) {
 		this._dbFactory = dbFactory;
 		this.SortSelector = sortSelector;
 		this.FilterSetter = filterSetter;
 		this._mediaItemTypeService = mediaItemTypeService;
+		this.GroupSelector = groupSelector;
 	}
 
 	/// <summary>
@@ -46,15 +64,20 @@ public class FilesLoader : DisposableBase {
 	/// <param name="searchConditions">検索条件</param>
 	/// <param name="skip">スキップ件数</param>
 	/// <param name="take">取得件数</param>
+	/// <param name="maxMediaItemId">
+	/// 対象とするメディアアイテム ID の上限。検索開始時点の <see cref="GetMaxMediaItemIdAsync"/> を渡すと、
+	/// 追加読み込みの間に登録されたファイルで OFFSET がずれて重複・取りこぼしが起きるのを防げる。
+	/// </param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>IMediaItemModelのストリーム</returns>
 	public virtual async IAsyncEnumerable<IMediaItemModel> GetFilesStreamAsync(
 		IEnumerable<ISearchCondition> searchConditions,
 		int? skip = null,
 		int? take = null,
+		long? maxMediaItemId = null,
 		[EnumeratorCancellation] CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-		var query = this.BuildQuery(db, searchConditions);
+		var query = this.BuildQuery(db, searchConditions, maxMediaItemId);
 
 		if (skip.HasValue) {
 			query = query.Skip(skip.Value);
@@ -72,15 +95,23 @@ public class FilesLoader : DisposableBase {
 	/// 検索条件に基づき、全件数を取得します。
 	/// </summary>
 	/// <param name="searchConditions">検索条件</param>
+	/// <param name="maxMediaItemId">対象とするメディアアイテム ID の上限（<see cref="GetFilesStreamAsync"/> と同じ値を渡す）</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>全件数</returns>
-	public virtual async Task<int> GetTotalCountAsync(IEnumerable<ISearchCondition> searchConditions, CancellationToken cancellationToken = default) {
+	public virtual async Task<int> GetTotalCountAsync(IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId = null, CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-		var query = db.MediaItems.AsNoTracking().Where(searchConditions);
-		if (this.FilterSetter != null) {
-			query = query.Where(this.FilterSetter);
-		}
-		return await query.CountAsync(cancellationToken).ConfigureAwait(false);
+		return await this.BuildFilteredQuery(db, searchConditions, maxMediaItemId).CountAsync(cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 現時点で登録されているメディアアイテム ID の最大値を取得します。
+	/// 検索開始時に取得しておき、以降の読み込みの上限にすることで、検索結果を検索開始時点のスナップショットに固定します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>ID の最大値。1 件も登録されていない場合は null</returns>
+	public virtual async Task<long?> GetMaxMediaItemIdAsync(CancellationToken cancellationToken = default) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		return await db.MediaItems.AsNoTracking().MaxAsync(x => (long?)x.MediaItemId, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -101,9 +132,9 @@ public class FilesLoader : DisposableBase {
 	}
 
 	/// <summary>
-	/// 検索・フィルター・ソートを適用した IQueryable パイプラインを構築する
+	/// 検索条件・フィルター・ID 上限を適用した（並び替え前の）クエリを構築する
 	/// </summary>
-	private IQueryable<MediaItem> BuildQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions) {
+	private IQueryable<MediaItem> BuildFilteredQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId) {
 		IQueryable<MediaItem> query = db
 			.MediaItems
 			.AsNoTracking()
@@ -112,10 +143,31 @@ public class FilesLoader : DisposableBase {
 		if (this.FilterSetter != null) {
 			query = query.Where(this.FilterSetter);
 		}
-
-		if (this.SortSelector != null) {
-			query = this.SortSelector.SetSortConditions(query);
+		if (maxMediaItemId is { } maxId) {
+			query = query.Where(x => x.MediaItemId <= maxId);
 		}
+		return query;
+	}
+
+	/// <summary>
+	/// 検索・フィルター・ソートを適用した IQueryable パイプラインを構築する
+	/// </summary>
+	private IQueryable<MediaItem> BuildQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId) {
+		var query = this.BuildFilteredQuery(db, searchConditions, maxMediaItemId);
+
+		IOrderedQueryable<MediaItem>? orderedQuery;
+		var groupedQuery = this.GroupSelector?.ApplyGroupOrder(query);
+		if (groupedQuery != null) {
+			orderedQuery = this.SortSelector != null
+				? this.SortSelector.AppendSortConditions(groupedQuery)
+				: groupedQuery;
+		} else {
+			orderedQuery = this.SortSelector?.SetSortConditions(query);
+		}
+
+		// ソートキーが同値の行の順序は SQLite では不定のため、ID で順序を確定させる。
+		// 確定させないと OFFSET による追加読み込みで同じファイルの重複や取りこぼしが起きる。
+		query = orderedQuery?.ThenBy(x => x.MediaItemId) ?? query.OrderBy(x => x.MediaItemId);
 		query = this.ApplyIncludes(query);
 
 		return query;

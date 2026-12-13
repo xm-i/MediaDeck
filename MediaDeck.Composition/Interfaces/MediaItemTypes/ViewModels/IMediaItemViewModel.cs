@@ -1,7 +1,7 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
-using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
@@ -15,6 +15,20 @@ public interface IMediaItemViewModel {
 	}
 
 	public BindableReactiveProperty<string> ThumbnailFilePath {
+		get;
+	}
+
+	/// <summary>
+	/// 拡大表示時に使用する大きいサムネイル（画像は元ファイル）の URI
+	/// </summary>
+	public BindableReactiveProperty<string?> LargeThumbnailFilePath {
+		get;
+	}
+
+	/// <summary>
+	/// 詳細プレビュー等で使用する最良解像度のサムネイル URI（大きいサムネイル優先）
+	/// </summary>
+	public BindableReactiveProperty<string> BestThumbnailFilePath {
 		get;
 	}
 

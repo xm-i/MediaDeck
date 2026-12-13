@@ -16,4 +16,8 @@
     <PackageReference Include="ObservableCollections" />
     <PackageReference Include="R3" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MediaDeck.Common\MediaDeck.Common.csproj" />
+  </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -39,6 +40,18 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 
 		set {
 			base.ThumbnailSize = value;
+		}
+	}
+	public string? LargeThumbnailFilePath {
+		get; set;
+	}
+	public new int? LargeThumbnailSize {
+		get {
+			return base.LargeThumbnailSize;
+		}
+
+		set {
+			base.LargeThumbnailSize = value;
 		}
 	}
 	public bool Exists {

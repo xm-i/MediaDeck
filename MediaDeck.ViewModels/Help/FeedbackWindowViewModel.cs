@@ -46,7 +46,8 @@ public class FeedbackWindowViewModel : ViewModelBase {
 		this.Contact = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.IncludeEnvironmentInfo = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.EnvironmentInfo = feedbackService.GetEnvironmentInfo();
-		this.IncludeLogs = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
+		// ログにはファイル名など個人に関わる情報が含まれうるため、同梱は利用者が明示的に選んだときだけにする
+		this.IncludeLogs = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.LogPreview = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.ScreenshotBytes = new BindableReactiveProperty<byte[]?>(null).AddTo(this.CompositeDisposable);
 		this.HasScreenshot = this.ScreenshotBytes

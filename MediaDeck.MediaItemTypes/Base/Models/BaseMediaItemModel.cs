@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -53,6 +55,7 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	public virtual void Initialize(long id, string filePath) {
 		this._id = id;
 		this._filePath = filePath;
+		this.DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty;
 	}
 
 	private InvalidOperationException CreateNotInitializedException() {
@@ -77,12 +80,36 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 		}
 	}
 
+	/// <summary>
+	/// ディレクトリパス
+	/// </summary>
+	public string DirectoryPath {
+		get;
+		set;
+	} = string.Empty;
+
 	public string? ThumbnailFilePath {
 		get;
 		set;
 	}
 
 	public int ThumbnailSize {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 大きいサムネイルファイルパス
+	/// </summary>
+	public string? LargeThumbnailFilePath {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 大きいサムネイル作成サイズ（未作成の場合は null）
+	/// </summary>
+	public int? LargeThumbnailSize {
 		get;
 		set;
 	}

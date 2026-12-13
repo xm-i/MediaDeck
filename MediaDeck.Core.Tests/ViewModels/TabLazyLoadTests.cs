@@ -7,12 +7,14 @@ using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
+using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -195,6 +197,43 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 唯一のウィンドウで最後のタブを閉じた際、空のウィンドウにならないよう新しいタブが開かれて選択されることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabOfOnlyWindow_OpensNewTab() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var windowState = env.CreateWindowState([tabState1], tabState1.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldContain(windowState);
+		var newTab = vm.Tabs.ShouldHaveSingleItem();
+		newTab.TabState.TabId.ShouldNotBe(tabState1.TabId);
+		vm.SelectedTab.Value.ShouldBe(newTab);
+		env.StateStore.RootState.Tabs.ShouldNotContain(tabState1);
+	}
+
+	/// <summary>
+	/// 他にウィンドウがある状態で最後のタブを閉じた際、タブを追加せずにウィンドウが閉じられることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloseTab_LastTabWithOtherWindow_ClosesWindow() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		env.CreateWindowState([tabState2], tabState2.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState1);
+		vm.CloseTab(vm.Tabs.Single());
+
+		env.StateStore.RootState.Windows.ShouldNotContain(windowState1);
+		vm.Tabs.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 未ロードの非アクティブタブを閉じた際、ロードが一度も発生せず例外なく破棄されることを検証します。
 	/// </summary>
 	[Fact]
@@ -282,6 +321,42 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ロード済みタブのすべての状態（表示名を除く、検索・ビューアーの状態を含む）の変更が、
+	/// <see cref="AppStateModel.DefaultTabState"/> へ同期されることを検証します。
+	/// 状態を追加したのに TabViewModel.SubscribeDefaultTabStateSync の更新を忘れると失敗します。
+	/// </summary>
+	[Fact]
+	public void DefaultTabStateSync_SyncsEveryReactivePropertyAfterLoad() {
+		using var env = new TestEnvironment();
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		var tabState = env.CreateTabState("Sync Tab");
+		var tabViewModel = env.TabScopeFactory.GetOrCreateTabViewModel(tabState);
+		tabViewModel.EnsureLoaded();
+		tabViewModel.IsLoaded.ShouldBeTrue();
+
+		var targets = new List<(string Name, object Source, object Default, System.Reflection.PropertyInfo Property)>();
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(TabStateModel), nameof(TabStateModel.DisplayName))) {
+			targets.Add((property.Name, tabState, defaultTabState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(SearchStateModel))) {
+			targets.Add(($"SearchState.{property.Name}", tabState.SearchState, defaultTabState.SearchState, property));
+		}
+		foreach (var property in ReactiveStateReflection.GetReactiveProperties(typeof(ViewerStateModel))) {
+			targets.Add(($"ViewerState.{property.Name}", tabState.ViewerState, defaultTabState.ViewerState, property));
+		}
+
+		foreach (var (name, source, defaultState, property) in targets) {
+			var value = ReactiveStateReflection.CreateDifferentValue(property, ReactiveStateReflection.GetValue(source, property));
+			ReactiveStateReflection.SetValue(source, property, value);
+
+			var defaultProperty = defaultState.GetType().GetProperty(property.Name);
+			defaultProperty.ShouldNotBeNull($"{name} に対応する既定タブの状態がありません");
+			ReactiveStateReflection.ValueEquals(value, ReactiveStateReflection.GetValue(defaultState, defaultProperty))
+				.ShouldBeTrue($"{name} の変更が既定タブの状態へ同期されていません");
+		}
+	}
+
+	/// <summary>
 	/// 破棄済みの <see cref="TabViewModel"/> に対して <see cref="TabViewModel.EnsureLoaded"/> を呼んでも例外が発生せずロードも実行されないことを検証します。
 	/// </summary>
 	[Fact]
@@ -327,21 +402,42 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.LeftPaneWidth.Value = 210;
 		tabState2.ActiveRepository.Value = RepositoryType.Album;
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
+		tabState2.SearchState.GroupKey.Value = GroupKey.Folder;
+		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Ascending;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		tabState2.ViewerState.GroupJumpPaneWidth.Value = 290;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 
 		// ロード直後も初期値で DefaultTabState を上書きしない（Skip(1) による保護）
 		vm.SelectedTab.Value = tab2;
 		tab2.IsLoaded.ShouldBeTrue();
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 
 		// ロード後の変更は DefaultTabState へ同期される
 		tabState2.LeftPaneWidth.Value = 260;
 		tabState2.ActiveRepository.Value = RepositoryType.Album;
 		tabState2.ActiveRepository.Value = RepositoryType.Folder;
+		tabState2.SearchState.GroupKey.Value = GroupKey.CreationTime;
+		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Descending;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = true;
+		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		tabState2.ViewerState.GroupJumpPaneWidth.Value = 275;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(260);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.CreationTime);
+		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
+		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
+		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(275);
 	}
 
 	/// <summary>
@@ -497,7 +593,6 @@ public sealed class TabLazyLoadTests : IDisposable {
 		services.AddSingleton<IStringProvider, StubStringProvider>();
 
 		var uiDispatcherMock = new Mock<IUiDispatcher>();
-		uiDispatcherMock.Setup(x => x.Run(It.IsAny<Action>())).Callback<Action>(a => a());
 		uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
 			a();
 			return Task.CompletedTask;
@@ -661,18 +756,22 @@ public sealed class TabLazyLoadTests : IDisposable {
 		ViewerSelectorViewModel viewerSelectorViewModel,
 		FilterSelectorViewModel filterSelectorViewModel,
 		SortSelectorViewModel sortSelectorViewModel,
+		GroupSelectorViewModel groupSelectorViewModel,
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
+		UiConfigModel uiConfig,
 		TabLoadTracker tracker)
 		: TabContentViewModel(
 			tabState,
 			viewerSelectorViewModel,
 			filterSelectorViewModel,
 			sortSelectorViewModel,
+			groupSelectorViewModel,
 			detailSelectorViewModel,
 			repositorySelectorViewModel,
-			statusBarViewModel) {
+			statusBarViewModel,
+			uiConfig) {
 		/// <inheritdoc />
 		public override void Reload() {
 			tracker.ReloadCallCount++;

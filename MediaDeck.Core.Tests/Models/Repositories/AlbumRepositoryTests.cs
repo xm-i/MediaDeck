@@ -6,8 +6,11 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
+using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Stores.State;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -45,15 +48,22 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	private static AlbumRepository CreateSut(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IUiDispatcher? uiDispatcher = null,
-		TabStateModel? tabState = null) {
-		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
-		dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
-		if (tabState == null) {
-			var services = new ServiceCollection();
-			MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
-			tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
+		TabStateModel? tabState = null,
+		ISearchConditionNotificationDispatcher? dispatcher = null,
+		params TabStateModel[] allTabs) {
+		if (dispatcher == null) {
+			var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+			dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+			dispatcher = dispatcherMock.Object;
 		}
-		return new AlbumRepository(dbFactory, dispatcherMock.Object, tabState, uiDispatcher ?? new RecordingUiDispatcher());
+		tabState ??= CreateTabState();
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		var rootState = services.BuildServiceProvider().GetRequiredService<RootStateModel>();
+		rootState.Tabs.AddRange(allTabs);
+		var stateStore = new Mock<IStateStore>();
+		stateStore.Setup(x => x.RootState).Returns(rootState);
+		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object);
 	}
 
 	private static TabStateModel CreateTabState() {
@@ -209,13 +219,13 @@ public sealed class AlbumRepositoryTests : IDisposable {
 
 		await sut1.GetOrCreateAsync("TestAlbum");
 
-		sut1.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut1.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut1.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Length == 0; i++) {
+		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count == 0; i++) {
 			await Task.Delay(20);
 		}
-		sut2.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut2.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 	}
 
@@ -244,7 +254,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		using var sut2 = CreateSut(dbFactory);
 		await sut1.AddItemsAsync("TestAlbum", [1]);
 		await sut2.Load();
-		sut2.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 
 		var deleted = await sut1.DeleteAlbumAsync("TestAlbum");
 
@@ -257,7 +267,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			(await db.MediaItems.CountAsync()).ShouldBe(1);
 		}
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Length > 0; i++) {
+		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count > 0; i++) {
 			await Task.Delay(20);
 		}
 		sut2.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
@@ -274,10 +284,10 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		await sut.GetOrCreateAsync("Parent");
 		await sut.GetOrCreateAsync("Parent/Child");
 
-		sut.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		var parentNode = sut.RootAlbum.Value.ChildAlbums[0];
 		parentNode.CanDelete.ShouldBeFalse();
-		parentNode.ChildAlbums.Length.ShouldBe(1);
+		parentNode.ChildAlbums.Count.ShouldBe(1);
 		parentNode.ChildAlbums[0].CanDelete.ShouldBeTrue();
 
 		var deletedParent = await sut.DeleteAlbumAsync("Parent");
@@ -289,7 +299,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 
 		var deletedChild = await sut.DeleteAlbumAsync("Parent/Child");
 		deletedChild.ShouldBeTrue();
-		sut.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut.RootAlbum.Value.ChildAlbums[0].CanDelete.ShouldBeTrue();
 
 		var deletedParentAfterChildRemoved = await sut.DeleteAlbumAsync("Parent");
@@ -326,7 +336,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		var result = await sut1.RenameAlbumAsync("OldAlbum", "NewAlbum");
 
 		result.ShouldBe(AlbumRenameResult.Success);
-		sut1.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut1.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut1.RootAlbum.Value.ChildAlbums[0].AlbumPath.ShouldBe("NewAlbum");
 		sut1.RootAlbum.Value.ChildAlbums[0].FileCount.ShouldBe(1);
 
@@ -344,6 +354,48 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// アルバムを追加してツリーを再構築しても、展開していたアルバムの展開状態が引き継がれることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WhenTreeIsRebuilt_PreservesExpandedAlbums() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var tabState = CreateTabState();
+		using var sut = CreateSut(dbFactory, tabState: tabState);
+		await sut.GetOrCreateAsync("Parent/Child1");
+		await sut.GetOrCreateAsync("Parent/Child2");
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Parent").IsExpanded = true;
+
+		await sut.GetOrCreateAsync("Other");
+
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Parent").IsExpanded.ShouldBeTrue();
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Other").IsExpanded.ShouldBeFalse();
+		tabState.ExpandedAlbumPaths.ShouldBe(["Parent"]);
+	}
+
+	/// <summary>
+	/// RenameAlbumAsync で展開していたアルバムをリネームすると、展開状態が新しいパスに引き継がれることを確認します。
+	/// 開いていないタブの展開状態も書き換えられることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_ExpandedAlbum_KeepsExpandedStateWithNewPath() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var tabState = CreateTabState();
+		var otherTab = CreateTabState();
+		otherTab.ExpandedAlbumPaths.Add("Old");
+		using var sut = CreateSut(dbFactory, tabState: tabState, allTabs: [tabState, otherTab]);
+		await sut.GetOrCreateAsync("Old/Child1");
+		await sut.GetOrCreateAsync("Old/Child2");
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Old").IsExpanded = true;
+
+		var result = await sut.RenameAlbumAsync("Old", "New");
+
+		result.ShouldBe(AlbumRenameResult.Success);
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "New").IsExpanded.ShouldBeTrue();
+		tabState.ExpandedAlbumPaths.ShouldBe(["New"]);
+		otherTab.ExpandedAlbumPaths.ShouldBe(["New"]);
+	}
+
+	/// <summary>
 	/// RenameAlbumAsync で親ノードをリネームすると配下の全サブアルバムのプレフィックスも一括更新されることを確認します。
 	/// </summary>
 	[Fact]
@@ -357,7 +409,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		var result = await sut.RenameAlbumAsync("Travel", "Trip");
 
 		result.ShouldBe(AlbumRenameResult.Success);
-		sut.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("Trip");
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
@@ -453,7 +505,95 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		trackingFactory.DbQueryThreadIds.ShouldAllBe(id => id != callerThreadId.Value);
 		uiDispatcher.RunAsyncActionCount.ShouldBe(1);
 		sut.RootAlbum.Value.ShouldNotBeNull();
-		sut.RootAlbum.Value.ChildAlbums.Length.ShouldBe(1);
+		sut.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// アルバムをリネームすると、開いているタブ・読み込まれていないタブの両方で、
+	/// そのアルバムと配下を指す検索条件が新しいパスに置き換わり、名前の前方が一致するだけのアルバムの条件は変わらないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_UpdatesSearchConditionsOfAllTabs() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trip/Day1", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		// 開いているタブ: SearchConditionManager の代わりに、UpdateRequest をこのリストに適用する
+		var openTab = CreateTabState();
+		openTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip/Day1", IncludeSubAlbums = true });
+		var openTabConditions = new ObservableList<ISearchCondition>(openTab.SearchState.SearchCondition);
+		using var dispatcher = new SearchConditionNotificationDispatcher();
+		using var updateSubscription = dispatcher.UpdateRequest.Subscribe(x => x(openTabConditions));
+
+		var unloadedTab = CreateTabState();
+		unloadedTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });
+		var otherTab = CreateTabState();
+		otherTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips" });
+
+		using var sut = CreateSut(dbFactory, tabState: openTab, dispatcher: dispatcher, allTabs: [openTab, unloadedTab, otherTab]);
+
+		var result = await sut.RenameAlbumAsync("Trip", "Journey");
+
+		result.ShouldBe(AlbumRenameResult.Success);
+		var openCondition = openTabConditions.OfType<AlbumSearchCondition>().ShouldHaveSingleItem();
+		openCondition.AlbumPath.ShouldBe("Journey/Day1");
+		openCondition.IncludeSubAlbums.ShouldBeTrue();
+		unloadedTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Journey");
+		otherTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Trips");
+	}
+
+	/// <summary>
+	/// アルバムを削除すると、そのアルバムを指す検索条件が全タブから取り除かれることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DeleteAlbumAsync_RemovesSearchConditionsOfDeletedAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		var tab = CreateTabState();
+		tab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });
+		var otherTab = CreateTabState();
+		otherTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips" });
+
+		using var sut = CreateSut(dbFactory, allTabs: [tab, otherTab]);
+
+		(await sut.DeleteAlbumAsync("Trip")).ShouldBeTrue();
+
+		tab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldBeEmpty();
+		otherTab.SearchState.SearchCondition.OfType<AlbumSearchCondition>().ShouldHaveSingleItem().AlbumPath.ShouldBe("Trips");
+	}
+
+	/// <summary>
+	/// ツリーの展開状態の復元で、名前の前方が一致するだけのアルバム（"Trip" と "Trips"）を取り違えないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WithAlbumSearchCondition_DoesNotExpandAlbumThatOnlySharesPrefix() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.Add(new Album { Path = "Trip", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trip/A", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips", MediaItemAlbums = [] });
+			db.Albums.Add(new Album { Path = "Trips/B", MediaItemAlbums = [] });
+			await db.SaveChangesAsync();
+		}
+
+		var tabState = CreateTabState();
+		tabState.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trips/B" });
+
+		using var sut = CreateSut(dbFactory, tabState: tabState);
+		await sut.Load();
+
+		var root = sut.RootAlbum.Value;
+		root.ChildAlbums.First(x => x.AlbumName == "Trip").IsExpanded.ShouldBeFalse();
+		root.ChildAlbums.First(x => x.AlbumName == "Trips").IsExpanded.ShouldBeTrue();
 	}
 
 	/// <summary>
@@ -543,11 +683,6 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			get {
 				return Volatile.Read(ref this._runAsyncActionCount);
 			}
-		}
-
-		/// <inheritdoc />
-		public void Run(Action action) {
-			action();
 		}
 
 		/// <inheritdoc />

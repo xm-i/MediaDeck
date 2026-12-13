@@ -24,7 +24,7 @@ public sealed partial class FolderManagerWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1000, 700));
+		WindowSizeHelper.SetInitialSize(this, 1000, 700);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}

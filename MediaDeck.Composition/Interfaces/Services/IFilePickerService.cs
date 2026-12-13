@@ -8,7 +8,8 @@ public interface IFilePickerService {
 	/// <summary>
 	/// 画像ファイルを選択するダイアログを表示し、選択されたファイルのバイト列を返す。
 	/// </summary>
-	/// <returns>選択された画像のバイト列。ユーザーがキャンセルした場合や読み込みに失敗した場合は <c>null</c>。</returns>
+	/// <returns>選択された画像のバイト列。ユーザーがキャンセルした場合は <c>null</c>。</returns>
+	/// <exception cref="Exception">選択したファイルを読み込めなかった場合。</exception>
 	public Task<byte[]?> PickImageAsync();
 
 	/// <summary>
@@ -16,5 +17,6 @@ public interface IFilePickerService {
 	/// </summary>
 	/// <param name="parentWindow">親ウィンドウ（省略可能）。</param>
 	/// <returns>選択されたフォルダの絶対パス。ユーザーがキャンセルした場合は <c>null</c>。</returns>
+	/// <exception cref="Exception">フォルダ選択ダイアログを表示できなかった場合。</exception>
 	public Task<string?> PickFolderAsync(object? parentWindow = null);
 }

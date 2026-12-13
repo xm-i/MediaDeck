@@ -24,7 +24,7 @@ public sealed partial class DuplicateDetectorWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(900, 600));
+		WindowSizeHelper.SetInitialSize(this, 900, 600);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}

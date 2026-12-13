@@ -16,6 +16,9 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class SearchConditionManagerViewModel : ViewModelBase {
+	/// <summary>適用中の検索条件ごとに生成した ViewModel（条件が外されたら破棄する）</summary>
+	private readonly List<SearchConditionViewModel> _conditionViewModels = [];
+
 	/// <summary>
 	/// <see cref="SearchConditionManagerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -29,10 +32,21 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this.SearchConditions =
 			mediaContentLibrary
 				.SearchConditions
-				.ToWritableNotifyCollectionChanged(x => new SearchConditionViewModel(x).AddTo(this.CompositeDisposable),
+				.ToWritableNotifyCollectionChanged(this.CreateConditionViewModel,
 					(SearchConditionViewModel scvm, ISearchCondition sc, ref bool setValue) => scvm.SearchCondition,
 					SynchronizationContextCollectionEventDispatcher.Current)
 				.AddTo(this.CompositeDisposable);
+
+		// 検索条件が外されたら、その ViewModel を破棄する（以前は CompositeDisposable に積み続け、タブを閉じるまで残っていた）
+		mediaContentLibrary.SearchConditions.ObserveChanged()
+			.Subscribe(_ => this.DisposeRemovedConditionViewModels(mediaContentLibrary.SearchConditions))
+			.AddTo(this.CompositeDisposable);
+		Disposable.Create(() => {
+			foreach (var vm in this._conditionViewModels) {
+				vm.Dispose();
+			}
+			this._conditionViewModels.Clear();
+		}).AddTo(this.CompositeDisposable);
 
 		this.SearchConditionCandidates = mediaContentLibrary.SearchConditionCandidates
 			.CreateViewWithDisposal(x => new SearchConditionViewModel(x))
@@ -44,6 +58,21 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 
 		this.RefreshCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RefreshCommand.Subscribe(_ => this.Reload()).AddTo(this.CompositeDisposable);
+
+		var conditions = mediaContentLibrary.SearchConditions;
+		this.HasRemovableConditions = conditions.ObserveChanged()
+			.Select(_ => HasRemovableCondition(conditions))
+			.ObserveOnCurrentSynchronizationContext()
+			.ToBindableReactiveProperty(HasRemovableCondition(conditions))
+			.AddTo(this.CompositeDisposable);
+		this.ClearConditionsCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ClearConditionsCommand
+			.Subscribe(_ => {
+				foreach (var condition in conditions.Where(IsRemovableCondition).ToArray()) {
+					this.RemoveCondition(condition);
+				}
+			})
+			.AddTo(this.CompositeDisposable);
 
 		tagsManager.TagChanged?
 			.ObserveOnCurrentSynchronizationContext()
@@ -77,6 +106,32 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <summary>検索条件通知ディスパッチャを取得します。</summary>
 	public ISearchConditionNotificationDispatcher SearchConditionNotificationDispatcher {
 		get;
+	}
+
+	/// <summary>
+	/// 適用中の検索条件の ViewModel を生成し、破棄の対象として記録します。
+	/// </summary>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>生成した ViewModel。</returns>
+	private SearchConditionViewModel CreateConditionViewModel(ISearchCondition condition) {
+		var vm = new SearchConditionViewModel(condition);
+		this._conditionViewModels.Add(vm);
+		return vm;
+	}
+
+	/// <summary>
+	/// 適用中の検索条件から外された条件の ViewModel を破棄します。
+	/// </summary>
+	/// <param name="current">現在の検索条件一覧。</param>
+	private void DisposeRemovedConditionViewModels(IEnumerable<ISearchCondition> current) {
+		var remaining = current.ToHashSet<ISearchCondition>(ReferenceEqualityComparer.Instance);
+		for (var i = this._conditionViewModels.Count - 1; i >= 0; i--) {
+			var vm = this._conditionViewModels[i];
+			if (!remaining.Contains(vm.SearchCondition)) {
+				this._conditionViewModels.RemoveAt(i);
+				vm.Dispose();
+			}
+		}
 	}
 
 	/// <summary>
@@ -194,5 +249,38 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	public ReactiveCommand RefreshCommand {
 		get;
+	}
+
+	/// <summary>
+	/// フォルダ・アルバムの選択以外の検索条件（単語・タグ・プロパティなど）が適用されているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasRemovableConditions {
+		get;
+	}
+
+	/// <summary>
+	/// フォルダ・アルバムの選択を残して、それ以外の検索条件をすべて外すコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ClearConditionsCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 一括クリアの対象となる検索条件かどうかを判定します。
+	/// </summary>
+	/// <remarks>フォルダ・アルバムの選択は左ペインで行うものなので、クリアの対象外とする。</remarks>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>クリアの対象であれば true。</returns>
+	private static bool IsRemovableCondition(ISearchCondition condition) {
+		return condition is not IRepositorySearchCondition;
+	}
+
+	/// <summary>
+	/// 一括クリアの対象となる検索条件が含まれているかどうかを判定します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <returns>対象が 1 件以上あれば true。</returns>
+	private static bool HasRemovableCondition(IEnumerable<ISearchCondition> conditions) {
+		return conditions.Any(IsRemovableCondition);
 	}
 }

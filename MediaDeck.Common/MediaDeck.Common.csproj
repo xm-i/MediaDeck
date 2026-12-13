@@ -8,10 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\MediaDeck.Composition\MediaDeck.Composition.csproj" />
+    <PackageReference Include="ObservableCollections" />
+    <PackageReference Include="R3" />
   </ItemGroup>
 
   <ItemGroup>

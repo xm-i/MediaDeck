@@ -2,7 +2,9 @@ using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using FlyleafLib.MediaPlayer;
+using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
+using MediaDeck.MediaItemTypes.Video.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -16,6 +18,7 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Controls;
 public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyChanged, IDisposable {
 	private readonly SymbolIcon _iconPlay = new(Symbol.Play);
 	private readonly SymbolIcon _iconPause = new(Symbol.Pause);
+	private readonly VideoPlayerAudioSyncCoordinator _audioSyncCoordinator;
 	private CancellationTokenSource? _loadCts;
 	private Player? _ownedPlayer;
 	private string? _pendingFilePath;
@@ -62,6 +65,16 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			typeof(Visibility),
 			typeof(VideoPlayerControl),
 			new PropertyMetadata(Visibility.Collapsed));
+
+	/// <summary>
+	/// 音量制御状態モデルの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty AudioStateProperty =
+		DependencyProperty.Register(
+			nameof(AudioState),
+			typeof(VideoPlayerAudioStateModel),
+			typeof(VideoPlayerControl),
+			new PropertyMetadata(null, (d, e) => ((VideoPlayerControl)d).OnAudioStateChanged(e.NewValue as VideoPlayerAudioStateModel)));
 
 	/// <summary>
 	/// 再生プレイヤーを取得または設定します。
@@ -112,9 +125,52 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 同期対象の音量制御状態モデルを取得または設定します。
+	/// </summary>
+	public VideoPlayerAudioStateModel? AudioState {
+		get {
+			return (VideoPlayerAudioStateModel?)this.GetValue(AudioStateProperty);
+		}
+
+		set {
+			this.SetValue(AudioStateProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// 現在の音量（0〜100）を取得または設定します。
+	/// </summary>
+	public int Volume {
+		get {
+			return this._audioSyncCoordinator.Volume;
+		}
+
+		set {
+			this._audioSyncCoordinator.SetVolumeFromUi(value);
+		}
+	}
+
+	/// <summary>
+	/// 現在ミュート中かどうかを取得または設定します。
+	/// </summary>
+	public bool IsMuted {
+		get {
+			return this._audioSyncCoordinator.IsMuted;
+		}
+
+		set {
+			this._audioSyncCoordinator.SetMuteFromUi(value);
+		}
+	}
+
+	/// <summary>
 	/// <see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public VideoPlayerControl() {
+		this._audioSyncCoordinator = new VideoPlayerAudioSyncCoordinator(
+			this.ApplyAudioToPlayer,
+			this.OnAudioDisplayValuesChanged,
+			this.InvokeOnUiThread);
 		this.InitializeComponent();
 		this.rootGrid.DataContext = this;
 		this.Loaded += this.OnLoaded;
@@ -177,7 +233,9 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		var player = this.Player;
 		if (player == null || player.IsDisposed) {
 			this._ownedPlayer?.Dispose();
-			this._ownedPlayer = new Player();
+			var config = new FlyleafLib.Config();
+			config.Audio.VolumeMax = VideoPlayerAudioStateModel.MaxVolume;
+			this._ownedPlayer = new Player(config);
 			this.Player = this._ownedPlayer;
 			player = this._ownedPlayer;
 		}
@@ -225,13 +283,22 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="e">イベント引数。</param>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		this._isUnloaded = false;
+		this._audioSyncCoordinator.Activate();
 		if (this.Player != null && !this.Player.IsDisposed) {
-			this.Player.PropertyChanged -= this.Player_PropertyChanged;
-			this.Player.PropertyChanged += this.Player_PropertyChanged;
+			this.SubscribePlayerEvents(this.Player);
+			this._audioSyncCoordinator.AttachPlayer();
 			this.UpdateButtonState();
 		} else if (!string.IsNullOrEmpty(this._pendingFilePath)) {
 			_ = this.OpenAsync(this._pendingFilePath);
 		}
+	}
+
+	/// <summary>
+	/// <see cref="AudioState"/> プロパティ変更時に音量同期コーディネーターへ状態モデルを設定します。
+	/// </summary>
+	/// <param name="newAudioState">新しい音量制御状態モデル。</param>
+	private void OnAudioStateChanged(VideoPlayerAudioStateModel? newAudioState) {
+		this._audioSyncCoordinator.SetAudioState(newAudioState);
 	}
 
 	/// <summary>
@@ -240,17 +307,109 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="oldPlayer">変更前のプレイヤー。</param>
 	/// <param name="newPlayer">変更後のプレイヤー。</param>
 	private void OnPlayerChanged(Player? oldPlayer, Player? newPlayer) {
-		oldPlayer?.PropertyChanged -= this.Player_PropertyChanged;
+		if (oldPlayer != null) {
+			this.UnsubscribePlayerEvents(oldPlayer);
+		}
 
-		if (newPlayer != null && !this._isUnloaded && !this._isDisposed) {
-			newPlayer.PropertyChanged -= this.Player_PropertyChanged;
-			newPlayer.PropertyChanged += this.Player_PropertyChanged;
+		if (newPlayer != null && !newPlayer.IsDisposed) {
+			this._audioSyncCoordinator.AttachPlayer();
+			if (!this._isUnloaded && !this._isDisposed) {
+				this.SubscribePlayerEvents(newPlayer);
+			}
+		} else {
+			this._audioSyncCoordinator.DetachPlayer();
 		}
 
 		this.RaisePropertyChanged(nameof(this.Player));
 		this.RaisePropertyChanged(nameof(this.IsPlayerReady));
 		this.UpdateButtonState();
 		this.UpdateThumbnailVisibility();
+	}
+
+	/// <summary>
+	/// プレイヤーおよび音声オブジェクトのイベント購読を開始します。
+	/// </summary>
+	/// <param name="player">購読対象のプレイヤー。</param>
+	private void SubscribePlayerEvents(Player player) {
+		player.PropertyChanged -= this.Player_PropertyChanged;
+		player.PropertyChanged += this.Player_PropertyChanged;
+		if (player.Audio != null) {
+			player.Audio.PropertyChanged -= this.PlayerAudio_PropertyChanged;
+			player.Audio.PropertyChanged += this.PlayerAudio_PropertyChanged;
+		}
+	}
+
+	/// <summary>
+	/// プレイヤーおよび音声オブジェクトのイベント購読を解除します。
+	/// </summary>
+	/// <param name="player">購読解除対象のプレイヤー。</param>
+	private void UnsubscribePlayerEvents(Player player) {
+		player.PropertyChanged -= this.Player_PropertyChanged;
+		player.Audio?.PropertyChanged -= this.PlayerAudio_PropertyChanged;
+	}
+
+	/// <summary>
+	/// プレイヤー音声の音量・ミュート変更通知を処理します。
+	/// </summary>
+	/// <param name="sender">イベント発生元（<see cref="Audio"/>）。</param>
+	/// <param name="e">プロパティ変更イベント引数。</param>
+	private void PlayerAudio_PropertyChanged(object? sender, PropertyChangedEventArgs e) {
+		if (sender is not Audio audio) {
+			return;
+		}
+
+		if (e.PropertyName is not (nameof(Audio.Volume) or nameof(Audio.Mute))) {
+			return;
+		}
+
+		this.InvokeOnUiThread(() => {
+			if (this._isDisposed || this._isUnloaded || !ReferenceEquals(this.Player?.Audio, audio)) {
+				return;
+			}
+
+			this._audioSyncCoordinator.HandlePlayerAudioChanged(audio.Volume, audio.Mute);
+		});
+	}
+
+	/// <summary>
+	/// 現在のプレイヤーへ音量およびミュート状態を適用します。
+	/// </summary>
+	/// <param name="volume">適用する音量。</param>
+	/// <param name="isMuted">適用するミュート状態。</param>
+	private void ApplyAudioToPlayer(int volume, bool isMuted) {
+		var player = this.Player;
+		if (player == null || player.IsDisposed || player.Audio == null) {
+			return;
+		}
+
+		// Flyleaf の set_Volume は 0 で Mute=true、>0 で Mute=false に変更するため、必ず Volume -> Mute の順で適用する
+		player.Audio.Volume = volume;
+		player.Audio.Mute = isMuted;
+	}
+
+	/// <summary>
+	/// 音量・ミュート表示値の変更をバインディング先へ通知します。
+	/// </summary>
+	/// <param name="volume">変更後の音量。</param>
+	/// <param name="isMuted">変更後のミュート状態。</param>
+	private void OnAudioDisplayValuesChanged(int volume, bool isMuted) {
+		this.RaisePropertyChanged(nameof(this.Volume));
+		this.RaisePropertyChanged(nameof(this.IsMuted));
+	}
+
+	/// <summary>
+	/// 指定されたアクションを UI スレッド上で実行します。
+	/// </summary>
+	/// <param name="action">実行するアクション。</param>
+	private void InvokeOnUiThread(Action action) {
+		var queue = this.DispatcherQueue;
+		if (queue == null || queue.HasThreadAccess) {
+			action();
+		} else {
+			queue.TryEnqueue(() => {
+				action();
+			});
+		}
 	}
 
 	/// <summary>
@@ -329,6 +488,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this._isUnloaded = true;
 		++this._openRequestVersion;
 		this.CancelPendingLoad();
+		this._audioSyncCoordinator.Deactivate();
 		this.ReleaseOwnedPlayer();
 	}
 
@@ -359,17 +519,18 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// このコントロールが所有するプレイヤーを停止および破棄します。
 	/// </summary>
 	private void ReleaseOwnedPlayer() {
+		this._audioSyncCoordinator.DetachPlayer();
 		var player = this._ownedPlayer;
 		this._ownedPlayer = null;
 		if (player != null) {
-			player.PropertyChanged -= this.Player_PropertyChanged;
+			this.UnsubscribePlayerEvents(player);
 			player.Stop();
 			player.Dispose();
 			if (ReferenceEquals(this.Player, player)) {
 				this.Player = null;
 			}
 		} else if (this.Player != null) {
-			this.Player.PropertyChanged -= this.Player_PropertyChanged;
+			this.UnsubscribePlayerEvents(this.Player);
 			this.Player.Pause();
 		}
 	}
@@ -395,7 +556,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this._loadCts?.Dispose();
 		this._loadCts = null;
 
-		this.Player?.PropertyChanged -= this.Player_PropertyChanged;
+		if (this.Player != null) {
+			this.UnsubscribePlayerEvents(this.Player);
+		}
+		this._audioSyncCoordinator.Dispose();
 
 		this._ownedPlayer?.Stop();
 		this._ownedPlayer?.Dispose();

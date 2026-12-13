@@ -1,6 +1,9 @@
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.DuplicateFileDetector;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Services.DuplicateFileDetector;
@@ -38,9 +41,9 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var dbFactory = this.CreateSqliteDbFactory();
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, FilePath = "c.jpg", FullHash = "hash2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "c.jpg", FullHash = "hash2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
 
@@ -67,9 +70,9 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var dbFactory = this.CreateSqliteDbFactory();
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", PreHash = "pre1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", PreHash = "pre1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, FilePath = "c.jpg", PreHash = "pre2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", PreHash = "pre1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", PreHash = "pre1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "c.jpg", PreHash = "pre2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
 
@@ -91,11 +94,11 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			// グループB
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "z.jpg", FullHash = "hashB", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "y.jpg", FullHash = "hashB", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "z.jpg", FullHash = "hashB", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "y.jpg", FullHash = "hashB", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			// グループA
-			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, FilePath = "b.jpg", FullHash = "hashA", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 4, MediaType = MediaType.Image, FilePath = "a.jpg", FullHash = "hashA", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hashA", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 4, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hashA", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
 
@@ -126,8 +129,8 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var dbFactory = this.CreateSqliteDbFactory();
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
 
@@ -146,5 +149,41 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		service.DuplicateGroups.Count.ShouldBe(0);
 		service.DuplicateGroupCount.Value.ShouldBe(0);
 		service.DuplicateFileCount.Value.ShouldBe(0);
+	}
+	/// <summary>
+	/// PreHash（先頭 1MB）が同じでもサイズが違うファイルや、存在しないファイルは重複として扱わないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WithPreHash_IgnoresDifferentSizeAndMissingFiles() {
+		var dbFactory = this.CreateSqliteDbFactory();
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Video, IsExists = true, FilePath = "a.mp4", PreHash = "pre1", FileSize = 2_000_000, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Video, IsExists = true, FilePath = "b.mp4", PreHash = "pre1", FileSize = 3_000_000, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Video, IsExists = false, FilePath = "c.mp4", PreHash = "pre1", FileSize = 2_000_000, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			await db.SaveChangesAsync();
+		}
+
+		var service = new DuplicateFileDetectorService(dbFactory);
+		await service.DetectDuplicatesAsync(useFullHash: false);
+
+		service.DuplicateGroups.ShouldBeEmpty();
+		service.IsCompleted.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 検出に失敗した場合は例外を外に出さず、完了ではなくエラーとして扱うことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WhenDatabaseFails_SetsHasErrorInsteadOfCompleted() {
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("DB error"));
+		var service = new DuplicateFileDetectorService(dbFactory.Object);
+
+		await service.DetectDuplicatesAsync(useFullHash: true);
+
+		service.HasError.Value.ShouldBeTrue();
+		service.IsCompleted.Value.ShouldBeFalse();
+		service.IsDetecting.Value.ShouldBeFalse();
 	}
 }

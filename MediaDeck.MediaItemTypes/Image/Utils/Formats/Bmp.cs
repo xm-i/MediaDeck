@@ -19,8 +19,9 @@ public class Bmp : ImageBase {
 	public Bmp(Stream stream) : base(stream) {
 		this._reader = BmpMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is BmpHeaderDirectory);
-		this.Width = d.GetUInt16(BmpHeaderDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(BmpHeaderDirectory.TagImageHeight);
+		this.Width = d.GetInt32(BmpHeaderDirectory.TagImageWidth);
+		// トップダウン形式の BMP は高さが負の値で格納される
+		this.Height = Math.Abs(d.GetInt32(BmpHeaderDirectory.TagImageHeight));
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

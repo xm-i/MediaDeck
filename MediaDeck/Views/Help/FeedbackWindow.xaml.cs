@@ -32,7 +32,7 @@ public sealed partial class FeedbackWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(640, 760));
+		WindowSizeHelper.SetInitialSize(this, 640, 760);
 
 		this.ViewModel.RequestClose.Subscribe(_ => {
 			this.Close();

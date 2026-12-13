@@ -39,7 +39,8 @@
 - **`MediaDeck.Store/`** (永続化ストア):
   - 設定（Config）や状態（State）のファイル永続化処理（`ConfigStore`, `StateStore`）、JSON シリアライザー。
 - **`MediaDeck.Common/`** (共通基盤):
-  - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）、共通ヘルパー、拡張メソッド。
+  - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）とその基底インターフェース（`IDisposableBase`, `IModelBase`, `IViewModelBase`, `IServiceBase`）、共通ヘルパー、拡張メソッド。
+  - 他の MediaDeck プロジェクトを参照しない最下層のプロジェクト。`Composition` 以上のプロジェクトから参照される側であり、`Composition`（DB 層を含む）への参照を追加しないこと。
 - **`MediaDeck.Core.Tests/`** (ユニットテスト):
   - `MediaDeck.Core` を対象とした xUnit 単体テスト。
 
@@ -65,13 +66,14 @@
 - **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
   - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`lgpl-shared` の `win64` / `winarm64`）を指定すること。
-  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
   - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
 - **コーディングスタイル**: プロジェクトルートの `.editorconfig` に定義されているルールを遵守すること。コードを記述・修正する際は必ずこれらのルールに従うこと。
 - **x:Bind を優先すること**: XAML のデータバインディングでは `{Binding}` ではなく `{x:Bind}` を使用すること。型安全性とパフォーマンスの観点から `{x:Bind}` を優先し、`{Binding}` への安易な変更は禁止する。
+- **サイズと余白の統一**: XAML の `FontSize` に数値を直接書かず、`Views/Resources/Styles/Sizes.xaml` のトークン（文字は `CaptionFontSize` / `BodyFontSize` などの Fluent 書体ランプ、アイコンは `IconSizeXSmall` 〜 `IconSizeHero`）を `StaticResource` で参照すること。文字サイズは 12 未満にしない。`Margin` / `Padding` / `Spacing` / `RowSpacing` / `ColumnSpacing` は 4px 刻みの値を使い、細かい調整にだけ 0 / 1 / 2 を使ってよい。角丸 (`CornerRadius`) は、コントロールには `ControlCornerRadius`（4）、カードやパネルには `OverlayCornerRadius`（8）を `StaticResource` で参照し、ピル型（バッジ・チップ）だけ高さの半分の値を直接書くこと。
 - **国際化 (i18n) の遵守 (重要)**:
   - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ず `Strings/ja/Resources.resw` および `Strings/en/Resources.resw` に定義すること。
   - XAML要素のローカライズには `x:Uid` を使用すること。リソースキーは `Uid名.プロパティ名` （例: `MyButton.Content`, `MyControl.ToolTipService.ToolTip`）の形式で定義する。
@@ -115,4 +117,8 @@
    - 手順2のコミットログをセクション4のルールに従って整理し、新バージョンのエントリを先頭に追加する
 
 5. **ビルドして確認する**
+
+6. **タグを push したあと、ドラフトのリリースを確認して公開する**
+   - `.github/workflows/release.yml` は GitHub のリリースをドラフト（下書き）で作る。公開するまで既存の利用者には自動更新が届かない。
+   - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産とリリースノートを確認してから、手動で Publish する。
 もし「定型的なビルド手順」「特定のテストの実行手順」「新規機能追加時の雛形作成手順」などをAIに自動で行わせたい場合は、プロジェクトルートに `.agents/workflows/` というディレクトリを作成し、その中に手順を書いたマークダウンファイル（例：`build_step.md`）を配置することができます。

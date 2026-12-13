@@ -20,7 +20,7 @@
 
 		<!-- 左ペイン: フィルター条件一覧 -->
 		<Border Grid.Column="0"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource LayerFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -32,7 +32,7 @@
 
 				<!-- ヘッダー -->
 				<Border Grid.Row="0"
-					Padding="14,10"
+					Padding="16,12"
 					BorderThickness="0,0,0,1"
 					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
 					<Grid ColumnSpacing="8" >
@@ -45,12 +45,12 @@
 							Spacing="8"
 							VerticalAlignment="Center" >
 							<FontIcon Glyph="&#xE71C;"
-								FontSize="15"
+								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 							<TextBlock x:Uid="FilterManager_FilteringConditionsTitle"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
 								VerticalAlignment="Center" />
-							<Border Padding="7,1"
+							<Border Padding="8,1"
 								CornerRadius="10"
 								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 								VerticalAlignment="Center" >
@@ -63,12 +63,12 @@
 							HorizontalAlignment="Right"
 							Command="{x:Bind ViewModel.AddFilteringConditionCommand, Mode=OneWay}"
 							Style="{StaticResource AccentButtonStyle}"
-							Padding="10,5"
+							Padding="12,4"
 							x:Uid="FilterManager_AddConditionButton" >
 							<StackPanel Orientation="Horizontal"
-								Spacing="6" >
+								Spacing="8" >
 								<FontIcon Glyph="&#xE710;"
-									FontSize="12" />
+									FontSize="{StaticResource IconSizeXSmall}" />
 								<TextBlock x:Uid="FilterManager_AddConditionButton_Text" />
 							</StackPanel>
 						</Button>
@@ -76,34 +76,79 @@
 				</Border>
 
 				<!-- 条件リスト -->
-				<ListView Grid.Row="1"
-					SelectionMode="Single"
-					Padding="6"
-					Background="Transparent"
-					ItemsSource="{x:Bind ViewModel.FilteringConditions, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.CurrentCondition.Value, Mode=TwoWay}" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem"
-							BasedOn="{StaticResource DefaultListViewItemStyle}" >
-							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-							<Setter Property="Margin" Value="0,2" />
-							<Setter Property="Padding" Value="12,8" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="filterVm:FilteringConditionEditorViewModel" >
-							<StackPanel Spacing="2" >
-								<TextBlock Text="{x:Bind DisplayName.Value, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=FilterManager_Untitled, Mode=OneWay}"
-									FontWeight="SemiBold"
-									TextTrimming="CharacterEllipsis" />
-								<TextBlock Text="{x:Bind SummaryText.Value, Mode=OneWay}"
-									Style="{StaticResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextTrimming="CharacterEllipsis" />
-							</StackPanel>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
+				<Grid Grid.Row="1" >
+					<ListView x:Name="ConditionListView"
+						SelectionMode="Single"
+						Padding="8"
+						Background="Transparent"
+						ItemsSource="{x:Bind ViewModel.FilteringConditions, Mode=OneWay}"
+						SelectedItem="{x:Bind ViewModel.CurrentCondition.Value, Mode=OneWay}"
+						SelectionChanged="ConditionListView_SelectionChanged" >
+						<ListView.ItemContainerStyle>
+							<Style TargetType="ListViewItem"
+								BasedOn="{StaticResource DefaultListViewItemStyle}" >
+								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+								<Setter Property="Margin" Value="0,2" />
+								<Setter Property="Padding" Value="12,8,8,8" />
+							</Style>
+						</ListView.ItemContainerStyle>
+						<ListView.ItemTemplate>
+							<DataTemplate x:DataType="filterVm:FilteringConditionEditorViewModel" >
+								<Grid ColumnSpacing="4" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<StackPanel Grid.Column="0"
+										Spacing="2"
+										VerticalAlignment="Center" >
+										<TextBlock Text="{x:Bind DisplayName.Value, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=FilterManager_Untitled, Mode=OneWay}"
+											FontWeight="SemiBold"
+											TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{x:Bind SummaryText.Value, Mode=OneWay}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											TextTrimming="CharacterEllipsis" />
+									</StackPanel>
+									<StackPanel Grid.Column="1"
+										Orientation="Horizontal"
+										Spacing="2"
+										VerticalAlignment="Center" >
+										<Button Command="{x:Bind MoveUpCommand}"
+											Padding="4,4"
+											Background="Transparent"
+											BorderThickness="0"
+											x:Uid="FilterManager_MoveConditionUp" >
+											<FontIcon Glyph="&#xE70E;"
+												FontSize="{StaticResource IconSizeXSmall}" />
+										</Button>
+										<Button Command="{x:Bind MoveDownCommand}"
+											Padding="4,4"
+											Background="Transparent"
+											BorderThickness="0"
+											x:Uid="FilterManager_MoveConditionDown" >
+											<FontIcon Glyph="&#xE70D;"
+												FontSize="{StaticResource IconSizeXSmall}" />
+										</Button>
+									</StackPanel>
+								</Grid>
+							</DataTemplate>
+						</ListView.ItemTemplate>
+					</ListView>
+					<Border x:Name="ReorderInsertIndicator"
+						Height="2"
+						CornerRadius="1"
+						Margin="8,0"
+						VerticalAlignment="Top"
+						HorizontalAlignment="Stretch"
+						Background="{ThemeResource AccentFillColorDefaultBrush}"
+						IsHitTestVisible="False"
+						Visibility="Collapsed" >
+						<Border.RenderTransform>
+							<TranslateTransform x:Name="ReorderInsertIndicatorTransform" />
+						</Border.RenderTransform>
+					</Border>
+				</Grid>
 			</Grid>
 		</Border>
 
@@ -116,7 +161,7 @@
 
 		<!-- 右ペイン: フィルター条件編集エリア -->
 		<Border Grid.Column="2"
-			CornerRadius="8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
@@ -124,11 +169,11 @@
 				<!-- 空状態 (0件) -->
 				<StackPanel HorizontalAlignment="Center"
 					VerticalAlignment="Center"
-					Spacing="14"
+					Spacing="16"
 					MaxWidth="360"
 					Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE71C;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FilterManager_EmptyConditionsTitle"
@@ -147,7 +192,7 @@
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
 							<FontIcon Glyph="&#xE710;"
-								FontSize="13" />
+								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="FilterManager_CreateFirstCondition" />
 						</StackPanel>
 					</Button>
@@ -156,10 +201,10 @@
 				<!-- 未選択案内 (1件以上) -->
 				<StackPanel HorizontalAlignment="Center"
 					VerticalAlignment="Center"
-					Spacing="14"
+					Spacing="16"
 					Visibility="{x:Bind ViewModel.ShowSelectConditionMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE71C;"
-						FontSize="44"
+						FontSize="{StaticResource IconSizeHero}"
 						HorizontalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 					<TextBlock x:Uid="FilterManager_SelectConditionMessage"
@@ -178,7 +223,7 @@
 
 					<!-- ヘッダー＆条件名 -->
 					<StackPanel Grid.Row="0"
-						Spacing="10" >
+						Spacing="12" >
 						<Grid ColumnSpacing="8" >
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="*" />
@@ -186,7 +231,7 @@
 							</Grid.ColumnDefinitions>
 							<TextBlock Grid.Column="0"
 								x:Uid="FilterManager_ConditionSettingsHeader"
-								FontSize="12"
+								FontSize="{StaticResource CaptionFontSize}"
 								FontWeight="SemiBold"
 								VerticalAlignment="Center"
 								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -194,20 +239,20 @@
 								HorizontalAlignment="Right"
 								Command="{x:Bind ViewModel.RemoveFilteringConditionCommand, Mode=OneWay}"
 								CommandParameter="{x:Bind ViewModel.CurrentCondition.Value, Mode=OneWay}"
-								Padding="10,5"
+								Padding="12,4"
 								x:Uid="FilterManager_DeleteConditionButton" >
 								<StackPanel Orientation="Horizontal"
-									Spacing="6" >
+									Spacing="8" >
 									<FontIcon Glyph="&#xE74D;"
-										FontSize="13"
+										FontSize="{StaticResource IconSizeXSmall}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 									<TextBlock x:Uid="FilterManager_DeleteConditionButton_Text"
-										FontSize="12"
+										FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 								</StackPanel>
 							</Button>
 						</Grid>
-						<StackPanel Spacing="6" >
+						<StackPanel Spacing="8" >
 							<TextBlock x:Uid="FilterManager_ConditionNameLabel"
 								FontWeight="SemiBold" />
 							<TextBox
@@ -219,12 +264,12 @@
 					<!-- フィルター項目ビルダーカード -->
 					<Border Grid.Row="1"
 						Margin="0,16,0,0"
-						Padding="14,12"
+						Padding="16,12"
 						Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 						BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 						BorderThickness="1"
-						CornerRadius="8" >
-						<StackPanel Spacing="10" >
+						CornerRadius="{StaticResource OverlayCornerRadius}" >
+						<StackPanel Spacing="12" >
 							<TextBlock x:Uid="FilterManager_AddFilterItemLabel"
 								FontWeight="SemiBold" />
 
@@ -242,14 +287,14 @@
 											Tag="{x:Bind}"
 											Click="FilterCreatorChip_Click"
 											CornerRadius="16"
-											Padding="10,5" >
+											Padding="12,4" >
 											<StackPanel Orientation="Horizontal"
-												Spacing="6" >
+												Spacing="8" >
 												<FontIcon Glyph="{x:Bind IconGlyph}"
-													FontSize="13"
+													FontSize="{StaticResource IconSizeXSmall}"
 													VerticalAlignment="Center" />
 												<TextBlock Text="{x:Bind ShortTitle}"
-													FontSize="12"
+													FontSize="{StaticResource CaptionFontSize}"
 													VerticalAlignment="Center" />
 											</StackPanel>
 										</ToggleButton>
@@ -319,7 +364,7 @@
 								<TextBlock x:Uid="FilterManager_ActiveFilterItemsLabel"
 									FontWeight="SemiBold"
 									VerticalAlignment="Center" />
-								<Border Padding="7,1"
+								<Border Padding="8,1"
 									CornerRadius="10"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 									VerticalAlignment="Center" >
@@ -332,12 +377,12 @@
 								Orientation="Horizontal"
 								HorizontalAlignment="Right"
 								VerticalAlignment="Center"
-								Spacing="6" >
-								<Border Padding="6,1"
-									CornerRadius="4"
+								Spacing="8" >
+								<Border Padding="8,1"
+									CornerRadius="{StaticResource ControlCornerRadius}"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
 									<TextBlock x:Uid="FilterManager_AndBadge"
-										FontSize="11"
+										FontSize="{StaticResource CaptionFontSize}"
 										FontWeight="SemiBold"
 										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 								</Border>
@@ -354,13 +399,13 @@
 							Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 							BorderThickness="1"
-							CornerRadius="8"
+							CornerRadius="{StaticResource OverlayCornerRadius}"
 							Visibility="{x:Bind ViewModel.CurrentCondition.Value.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<StackPanel HorizontalAlignment="Center"
 								VerticalAlignment="Center"
 								Spacing="8" >
 								<FontIcon Glyph="&#xE71C;"
-									FontSize="28"
+									FontSize="{StaticResource IconSizeXLarge}"
 									HorizontalAlignment="Center"
 									Foreground="{ThemeResource TextFillColorDisabledBrush}" />
 								<TextBlock x:Uid="FilterManager_EmptyFilterItemsMessage"
@@ -376,7 +421,7 @@
 							Visibility="{x:Bind ViewModel.CurrentCondition.Value.HasFilterItems.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentCondition.Value.FilterItems, Mode=OneWay}" >
 								<ItemsRepeater.Layout>
-									<StackLayout Spacing="6" />
+									<StackLayout Spacing="8" />
 								</ItemsRepeater.Layout>
 								<ItemsRepeater.ItemTemplate>
 									<DataTemplate x:DataType="filterVm:FilterItemDisplayViewModel" >
@@ -384,8 +429,8 @@
 											Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
 											BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 											BorderThickness="1"
-											CornerRadius="6" >
-											<Grid ColumnSpacing="10" >
+											CornerRadius="{StaticResource OverlayCornerRadius}" >
+											<Grid ColumnSpacing="12" >
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="Auto" />
 													<ColumnDefinition Width="Auto" />
@@ -395,17 +440,17 @@
 
 												<FontIcon Grid.Column="0"
 													Glyph="{x:Bind CategoryIconGlyph}"
-													FontSize="15"
+													FontSize="{StaticResource IconSizeSmall}"
 													Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 													VerticalAlignment="Center" />
 
 												<Border Grid.Column="1"
 													Padding="8,2"
-													CornerRadius="4"
+													CornerRadius="{StaticResource ControlCornerRadius}"
 													Background="{ThemeResource SubtleFillColorSecondaryBrush}"
 													VerticalAlignment="Center" >
 													<TextBlock Text="{x:Bind CategoryName}"
-														FontSize="11"
+														FontSize="{StaticResource CaptionFontSize}"
 														FontWeight="SemiBold"
 														Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 												</Border>
@@ -417,10 +462,10 @@
 
 												<Button Grid.Column="3"
 													Command="{x:Bind RemoveCommand}"
-													Padding="7,5"
+													Padding="8,4"
 													x:Uid="FilterManager_RemoveFilterItemButton" >
 													<FontIcon Glyph="&#xE74D;"
-														FontSize="13"
+														FontSize="{StaticResource IconSizeXSmall}"
 														Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 												</Button>
 											</Grid>

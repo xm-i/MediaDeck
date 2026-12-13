@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -284,6 +285,7 @@ public class MediaItemTypeServiceTest {
 		public TestFileModel(MediaType mediaType, string filePath, string createdBy) {
 			this.MediaType = mediaType;
 			this.FilePath = filePath;
+			this.DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty;
 			this.CreatedBy = createdBy;
 		}
 
@@ -305,6 +307,11 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public string DirectoryPath {
+			get;
+			set;
+		}
+
 		public string CreatedBy {
 			get;
 		}
@@ -315,6 +322,16 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public int ThumbnailSize {
+			get;
+			set;
+		}
+
+		public string? LargeThumbnailFilePath {
+			get;
+			set;
+		}
+
+		public int? LargeThumbnailSize {
 			get;
 			set;
 		}
@@ -423,6 +440,8 @@ public class MediaItemTypeServiceTest {
 			this.FileModel = fileModel;
 			this.FilePath = fileModel.FilePath;
 			this.ThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.ThumbnailFilePath ?? string.Empty);
+			this.LargeThumbnailFilePath = new BindableReactiveProperty<string?>(fileModel.LargeThumbnailFilePath);
+			this.BestThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.LargeThumbnailFilePath ?? fileModel.ThumbnailFilePath ?? string.Empty);
 			this.Exists = fileModel.Exists;
 			this.Properties = fileModel.Properties;
 			this.MediaType = fileModel.MediaType;
@@ -439,6 +458,14 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<string> ThumbnailFilePath {
+			get;
+		}
+
+		public BindableReactiveProperty<string?> LargeThumbnailFilePath {
+			get;
+		}
+
+		public BindableReactiveProperty<string> BestThumbnailFilePath {
 			get;
 		}
 
@@ -487,6 +514,18 @@ public class MediaItemTypeServiceTest {
 			get;
 		} = new((byte[]?)null);
 
+		public BindableReactiveProperty<bool> IsBusy {
+			get;
+		} = new(false);
+
+		public BindableReactiveProperty<bool> HasError {
+			get;
+		} = new(false);
+
+		public BindableReactiveProperty<bool> IsSaved {
+			get;
+		} = new(false);
+
 		public ReactiveCommand RecreateThumbnailCommand {
 			get;
 		} = new();
@@ -534,7 +573,7 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
-		public Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
+		public Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
 			return Task.FromResult<MediaItem?>(null);
 		}
 

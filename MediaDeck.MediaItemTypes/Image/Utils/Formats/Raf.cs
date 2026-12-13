@@ -19,8 +19,8 @@ public class Raf : ImageBase {
 	public Raf(Stream stream) : base(stream) {
 		this._reader = RafMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is JpegDirectory);
-		this.Width = d.GetUInt16(JpegDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(JpegDirectory.TagImageHeight);
+		this.Width = d.GetInt32(JpegDirectory.TagImageWidth);
+		this.Height = d.GetInt32(JpegDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

@@ -1,3 +1,4 @@
+using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -27,12 +28,36 @@ public interface IMediaItemModel : IDisposable {
 		get;
 	}
 
+	/// <summary>
+	/// ディレクトリパス
+	/// </summary>
+	public string DirectoryPath {
+		get;
+		set;
+	}
+
 	public string? ThumbnailFilePath {
 		get;
 		set;
 	}
 
 	public int ThumbnailSize {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 大きいサムネイルファイルパス
+	/// </summary>
+	public string? LargeThumbnailFilePath {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 大きいサムネイル作成サイズ（未作成の場合は null）
+	/// </summary>
+	public int? LargeThumbnailSize {
 		get;
 		set;
 	}

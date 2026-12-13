@@ -11,7 +11,7 @@
 		Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
 		BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 		BorderThickness="1"
-		CornerRadius="8" >
+		CornerRadius="{StaticResource OverlayCornerRadius}" >
 		<Grid>
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
@@ -27,12 +27,22 @@
 
 			<!-- タグ名入力 -->
 			<StackPanel Grid.Row="0"
-				Spacing="6" >
+				Spacing="8" >
 				<TextBlock x:Uid="TagManager_TagName"
 					FontWeight="SemiBold" />
 				<TextBox
 					Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					x:Uid="TagManager_TagNameInput" />
+				<TextBlock x:Uid="TagManager_TagNameEmptyError"
+					Visibility="{x:Bind ViewModel.IsTagNameEmpty.Value, Mode=OneWay}"
+					TextWrapping="Wrap"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+				<TextBlock x:Uid="TagManager_TagNameDuplicateError"
+					Visibility="{x:Bind ViewModel.IsTagNameDuplicate.Value, Mode=OneWay}"
+					TextWrapping="Wrap"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 
 				<TextBlock x:Uid="TagManager_Ruby"
 					FontWeight="SemiBold"
@@ -44,7 +54,7 @@
 
 			<!-- カテゴリ選択 -->
 			<StackPanel Grid.Row="2"
-				Spacing="6" >
+				Spacing="8" >
 				<TextBlock x:Uid="TagManager_ParentCategory"
 					FontWeight="SemiBold" />
 				<ComboBox HorizontalAlignment="Stretch"
@@ -60,7 +70,7 @@
 
 			<!-- 詳細説明 -->
 			<StackPanel Grid.Row="4"
-				Spacing="6" >
+				Spacing="8" >
 				<TextBlock x:Uid="TagManager_Detail"
 					FontWeight="SemiBold" />
 				<TextBox
@@ -86,7 +96,7 @@
 				<Border Grid.Row="2"
 					BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 					BorderThickness="1"
-					CornerRadius="4" >
+					CornerRadius="{StaticResource ControlCornerRadius}" >
 					<ScrollViewer>
 						<ItemsControl
 							ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
@@ -112,9 +122,9 @@
 											Command="{x:Bind Parent.RemoveTagAliasCommand, Mode=OneWay}"
 											CommandParameter="{x:Bind Mode=OneWay}"
 											x:Uid="Common_Delete_ToolTip"
-											Padding="6" >
+											Padding="8" >
 											<FontIcon Glyph="&#xF78A;"
-												FontSize="12" />
+												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 									</Grid>
 								</DataTemplate>
@@ -136,9 +146,9 @@
 				<Button Grid.Column="0"
 					Command="{x:Bind ViewModel.AddTagAliasCommand, Mode=OneWay}" >
 					<StackPanel Orientation="Horizontal"
-						Spacing="6" >
+						Spacing="8" >
 						<FontIcon Glyph="&#xF8AA;"
-							FontSize="12" />
+							FontSize="{StaticResource IconSizeXSmall}" />
 						<TextBlock x:Uid="TagManager_AddAlias" />
 					</StackPanel>
 				</Button>
@@ -146,8 +156,8 @@
 				<!-- タグ削除ボタン -->
 				<Button Grid.Column="2"
 					Click="DeleteTagButton_Click" >
-					<StackPanel Orientation="Horizontal" Spacing="6">
-						<FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 						<TextBlock x:Uid="TagManager_DeleteTag" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 					</StackPanel>
 				</Button>

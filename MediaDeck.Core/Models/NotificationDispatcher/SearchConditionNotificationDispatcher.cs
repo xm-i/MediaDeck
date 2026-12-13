@@ -20,6 +20,7 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 
 		var sortOrFilterChanged = Observable.Merge(
 			this.SortChanged,
+			this.GroupChanged,
 			this.FilterChanged);
 
 		// 全条件変更を 1 本のストリームに統合して公開
@@ -51,6 +52,9 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 	/// <summary>ソート条件変更通知</summary>
 	public Subject<Unit> SortChanged { get; } = new();
 
+	/// <summary>グルーピング条件変更通知</summary>
+	public Subject<Unit> GroupChanged { get; } = new();
+
 	/// <summary>フィルター条件変更通知</summary>
 	public Subject<Unit> FilterChanged { get; } = new();
 
@@ -75,6 +79,7 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 		this.UpdateRequest.Dispose();
 		this.SearchConditionChanged.Dispose();
 		this.SortChanged.Dispose();
+		this.GroupChanged.Dispose();
 		this.FilterChanged.Dispose();
 		this.ReloadRequested.Dispose();
 	}

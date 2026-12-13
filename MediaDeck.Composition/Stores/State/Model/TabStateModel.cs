@@ -73,6 +73,20 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(250);
 
 	/// <summary>
+	/// フォルダリポジトリのツリーで展開しているフォルダのパス一覧
+	/// </summary>
+	public ObservableList<string> ExpandedFolderPaths {
+		get;
+	} = [];
+
+	/// <summary>
+	/// アルバムリポジトリのツリーで展開しているアルバムのパス一覧
+	/// </summary>
+	public ObservableList<string> ExpandedAlbumPaths {
+		get;
+	} = [];
+
+	/// <summary>
 	///     デフォルトのタブ状態から設定値をコピーして初期化します。
 	/// </summary>
 	/// <param name="defaultTab">デフォルトのタブ状態モデル</param>

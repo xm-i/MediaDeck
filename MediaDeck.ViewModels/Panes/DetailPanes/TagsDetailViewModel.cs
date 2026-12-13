@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
@@ -39,6 +40,8 @@ public class TagsDetailViewModel : ViewModelBase {
 	} = new();
 
 	private readonly TagsDetailModel _model;
+	private readonly IStringProvider _stringProvider;
+	private readonly ObservableList<TagDetailGroupViewModel> _tagGroups = [];
 
 	/// <summary>
 	/// タグモデルファクトリ
@@ -96,6 +99,27 @@ public class TagsDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// カテゴリ別にグループ化された付与済みタグ一覧
+	/// </summary>
+	public INotifyCollectionChangedSynchronizedViewList<TagDetailGroupViewModel> TagGroups {
+		get;
+	}
+
+	/// <summary>
+	/// 付与済みタグが1件以上存在するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasTags {
+		get;
+	}
+
+	/// <summary>
+	/// 付与済みタグの合計件数を取得します。
+	/// </summary>
+	public BindableReactiveProperty<int> TotalTagCount {
+		get;
+	}
+
+	/// <summary>
 	/// タグ付きファイル検索コマンド
 	/// </summary>
 	public ReactiveCommand<ValueCountPair<TagViewModel>> SearchTaggedFilesCommand {
@@ -144,15 +168,20 @@ public class TagsDetailViewModel : ViewModelBase {
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャー</param>
 	/// <param name="tagModelFactory">タグモデルファクトリー</param>
 	/// <param name="clipboardService">クリップボードサービス</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー</param>
 	public TagsDetailViewModel(
 		TagsDetailModel model,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		ITagModelFactory tagModelFactory,
-		IClipboardService clipboardService) {
+		IClipboardService clipboardService,
+		IStringProvider stringProvider) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this._stringProvider = stringProvider;
 		this.TagModelFactory = tagModelFactory;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.Text.AddTo(this.CompositeDisposable);
+		this.HasTags = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.TotalTagCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.NewTagRequested.AddTo(this.CompositeDisposable);
 		this.OpenTagManagerRequested.AddTo(this.CompositeDisposable);
 		this.RefreshFilteredTagCandidatesCommand.AddTo(this.CompositeDisposable);
@@ -175,9 +204,16 @@ public class TagsDetailViewModel : ViewModelBase {
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 
+		this.TagGroups = this._tagGroups
+			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
+			.AddTo(this.CompositeDisposable);
+
 		this.TargetFiles
-			.Where(x => x != null)
 			.Subscribe(_ => this._model.Refresh(this.TargetFileModels))
+			.AddTo(this.CompositeDisposable);
+
+		this._model.Refreshed
+			.Subscribe(_ => this.RebuildTagGroups())
 			.AddTo(this.CompositeDisposable);
 
 		this.RefreshFilteredTagCandidatesCommand.Subscribe(_ => this.RefreshTagCandidateFilter())
@@ -227,6 +263,8 @@ public class TagsDetailViewModel : ViewModelBase {
 		this.OpenTagManagerCommand.Subscribe(x => {
 			this.OpenTagManagerRequested.OnNext(x.Value);
 		}).AddTo(this.CompositeDisposable);
+
+		this.RebuildTagGroups();
 	}
 
 	/// <summary>
@@ -251,5 +289,59 @@ public class TagsDetailViewModel : ViewModelBase {
 			vm.RepresentativeText.Value = representativeText ?? string.Empty;
 			return result;
 		});
+	}
+
+	/// <summary>
+	/// モデルのタグ一覧からカテゴリ別の表示グループを再構築します。
+	/// </summary>
+	private void RebuildTagGroups() {
+		var oldGroups = this._tagGroups.ToArray();
+		this._tagGroups.Clear();
+		foreach (var oldGroup in oldGroups) {
+			oldGroup.Dispose();
+		}
+
+		var targetFileCount = this._model.TargetFileCount;
+		var newGroups = new List<TagDetailGroupViewModel>();
+
+		foreach (var group in this._model.Tags.GroupBy(x => x.Value.TagCategory?.TagCategoryId)) {
+			var category = group.First().Value.TagCategory;
+			var colorIndex = TagDetailGroupViewModel.ResolveColorIndex(category?.TagCategoryId);
+			var categoryName = TagDetailGroupViewModel.ResolveCategoryName(category, this._stringProvider);
+
+			var items = group
+				.Select(pair => {
+					var tagVm = new TagViewModel(null, pair.Value, this._model.TagsManager, this.TagModelFactory);
+					return new TagDetailItemViewModel(
+						new ValueCountPair<TagViewModel>(tagVm, pair.Count),
+						targetFileCount,
+						colorIndex,
+						categoryName,
+						this._stringProvider);
+				})
+				.ToArray();
+
+			newGroups.Add(new TagDetailGroupViewModel(category, items, this._stringProvider));
+		}
+
+		if (newGroups.Count > 0) {
+			this._tagGroups.AddRange(newGroups);
+		}
+
+		this.TotalTagCount.Value = this._model.Tags.Count;
+		this.HasTags.Value = this._model.Tags.Count > 0;
+	}
+
+	/// <inheritdoc/>
+	protected override void Dispose(bool disposing) {
+		if (disposing) {
+			var oldGroups = this._tagGroups.ToArray();
+			this._tagGroups.Clear();
+			foreach (var oldGroup in oldGroups) {
+				oldGroup.Dispose();
+			}
+		}
+
+		base.Dispose(disposing);
 	}
 }

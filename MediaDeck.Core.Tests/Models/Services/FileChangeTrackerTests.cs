@@ -90,6 +90,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		services.AddSingleton<ThumbnailConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -205,6 +206,44 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		// DB登録済みの10件のみDeletedとして残り、作成→即削除された一時ファイルは相殺される
 		tracker.UnprocessedChanges.Count.ShouldBe(10);
 		tracker.UnprocessedChanges.ShouldAllBe(x => x.ChangeType == FileChangeType.Deleted);
+	}
+
+	/// <summary>
+	/// 差分計算中に想定外の例外（DB エラー等）が発生しても、切り出したダーティパスが失われず、
+	/// 次回の処理で変更として検出されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ProcessPendingChanges_WhenReconcileThrowsUnexpectedly_RestoresDirtyPathsForRetry() {
+		var connection = new SqliteConnection("DataSource=:memory:");
+		connection.Open();
+		this._connections.Add(connection);
+		var options = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(connection).Options;
+		var deletedPath = Path.Combine(this._tempRoot, "gone.jpg");
+		await using (var db = new MediaDeckDbContext(options)) {
+			db.Database.EnsureCreated();
+			db.MediaItems.Add(CreateMediaItemEntity(1, deletedPath));
+			await db.SaveChangesAsync();
+		}
+
+		// 1 回目の DB アクセスだけ失敗させる
+		var callCount = 0;
+		var factoryMock = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		factoryMock.Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Interlocked.Increment(ref callCount) == 1
+				? Task.FromException<MediaDeckDbContext>(new InvalidOperationException("simulated db failure"))
+				: Task.FromResult(new MediaDeckDbContext(options)));
+
+		using var tracker = new FileChangeTracker(factoryMock.Object, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+		tracker.StabilityDelay = TimeSpan.FromMinutes(10); // 自動再試行を待たず、明示的な再処理で検証する
+		tracker.OnDeleted(deletedPath);
+
+		await Should.NotThrowAsync(() => tracker.ProcessPendingChangesAsync());
+		tracker.UnprocessedChanges.ShouldBeEmpty();
+
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Count.ShouldBe(1);
+		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == 1 && x.ChangeType == FileChangeType.Deleted);
 	}
 
 	[Fact]

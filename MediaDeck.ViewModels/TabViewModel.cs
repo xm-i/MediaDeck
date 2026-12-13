@@ -1,5 +1,5 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 
@@ -36,6 +36,13 @@ public class TabViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// タブに閉じるボタンを表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowTabCloseButton {
+		get;
+	}
+
+	/// <summary>
 	/// タブコンテンツがロード済みであるかどうかを取得します。
 	/// </summary>
 	public bool IsLoaded {
@@ -50,16 +57,20 @@ public class TabViewModel : ViewModelBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="stateStore">アプリケーション状態ストア。</param>
 	/// <param name="contentFactory">タブコンテンツ本体を生成するファクトリデリゲート。</param>
+	/// <param name="uiConfig">UI設定モデル（省略時はデフォルト設定）。</param>
 	public TabViewModel(
 		TabStateModel tabState,
 		IStateStore stateStore,
-		Func<TabContentViewModel> contentFactory) {
+		Func<TabContentViewModel> contentFactory,
+		UiConfigModel? uiConfig = null) {
 		this.TabState = tabState;
 		this._stateStore = stateStore;
 		this._contentFactory = contentFactory;
 
 		this.DisplayName = this.TabState.DisplayName.ToBindableReactiveProperty("New Tab").AddTo(this.CompositeDisposable);
 		this.Content = new BindableReactiveProperty<TabContentViewModel?>(null).AddTo(this.CompositeDisposable);
+		var targetUiConfig = uiConfig ?? new UiConfigModel();
+		this.ShowTabCloseButton = targetUiConfig.ShowTabCloseButton.ToBindableReactiveProperty(true).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -94,6 +105,8 @@ public class TabViewModel : ViewModelBase {
 		// SearchState の同期
 		this.TabState.SearchState.CurrentSortCondition.Skip(1).Subscribe(v => defaultSearch.CurrentSortCondition.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.SortDirection.Skip(1).Subscribe(v => defaultSearch.SortDirection.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.SearchState.GroupKey.Skip(1).Subscribe(v => defaultSearch.GroupKey.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.SearchState.GroupDirection.Skip(1).Subscribe(v => defaultSearch.GroupDirection.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.CurrentFilteringConditions.Skip(1).Subscribe(v => defaultSearch.CurrentFilteringConditions.Value = v).AddTo(this.CompositeDisposable);
 
 		// ViewerState の同期
@@ -101,6 +114,8 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.ViewerState.ActiveViewer.Skip(1).Subscribe(v => defaultViewer.ActiveViewer.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.ViewerState.ShowOverlay.Skip(1).Subscribe(v => defaultViewer.ShowOverlay.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.ViewerState.ShowInfo.Skip(1).Subscribe(v => defaultViewer.ShowInfo.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.ViewerState.IsGroupJumpPaneOpen.Skip(1).Subscribe(v => defaultViewer.IsGroupJumpPaneOpen.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.ViewerState.GroupJumpPaneWidth.Skip(1).Subscribe(v => defaultViewer.GroupJumpPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 
 		// ListViewer 列設定の同期
 		void SyncColumn(ListViewerColumnStateModel col) {

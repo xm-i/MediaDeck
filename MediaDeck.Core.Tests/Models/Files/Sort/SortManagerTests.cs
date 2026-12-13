@@ -43,6 +43,7 @@ public class SortManagerTests {
 		services.AddSingleton<ThumbnailConfigModel>();
 		services.AddSingleton<ExecutionConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddLogging();
@@ -99,7 +100,7 @@ public class SortManagerTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(unsortedList.AsQueryable()).Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(unsortedList.AsQueryable())!.Cast<TestFileModel>().ToList();
 
 		// Assert
 		Assert.Equal("FileA.txt", result[0].FilePath);
@@ -152,6 +153,38 @@ public class SortManagerTests {
 		// Assert
 		Assert.Equal(initialCount - 1, sortManager.SortConditions.Count);
 		Assert.DoesNotContain(conditionToRemove, sortManager.SortConditions);
+	}
+
+	/// <summary>
+	/// <see cref="SortManager.MoveCondition"/> がソート条件の順序を変更し、範囲外や同一インデックスでは無操作となることを確認します。
+	/// </summary>
+	[Fact]
+	public void MoveCondition_ReordersSortConditionsAndGuardsBounds() {
+		// Arrange
+		this._searchDefinitions.SortConditions.Clear();
+		var sortManager = new SortManager(this._configStore, this._searchDefinitions);
+		sortManager.AddCondition();
+		sortManager.AddCondition();
+		sortManager.AddCondition();
+		var first = sortManager.SortConditions[0];
+		var second = sortManager.SortConditions[1];
+		var third = sortManager.SortConditions[2];
+
+		// Act
+		sortManager.MoveCondition(2, 0);
+
+		// Assert
+		Assert.Same(third, sortManager.SortConditions[0]);
+		Assert.Same(first, sortManager.SortConditions[1]);
+		Assert.Same(second, sortManager.SortConditions[2]);
+
+		// 範囲外・同一インデックスで例外なく無操作
+		sortManager.MoveCondition(-1, 0);
+		sortManager.MoveCondition(0, 99);
+		sortManager.MoveCondition(1, 1);
+		Assert.Same(third, sortManager.SortConditions[0]);
+		Assert.Same(first, sortManager.SortConditions[1]);
+		Assert.Same(second, sortManager.SortConditions[2]);
 	}
 
 	/// <summary>

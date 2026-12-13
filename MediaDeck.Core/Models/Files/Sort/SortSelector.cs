@@ -116,18 +116,12 @@ public class SortSelector : ModelBase {
 	/// IQueryable用ソート条件適用
 	/// </summary>
 	/// <param name="query">ソート対象のクエリ</param>
-	/// <returns>ソート適用後クエリ</returns>
-	public IQueryable<MediaItem> SetSortConditions(IQueryable<MediaItem> query) {
+	/// <returns>ソート適用後クエリ。適用するソート条件がない場合は null</returns>
+	public IOrderedQueryable<MediaItem>? SetSortConditions(IQueryable<MediaItem> query) {
+		if (this.ResolveActiveSortCondition() is not { } cond) {
+			return null;
+		}
 		var reverse = this.Direction.Value == ListSortDirection.Descending;
-		if (this.CurrentSortCondition.Value is not { } cond) {
-			return query;
-		}
-		if (cond.SortItemObjects.Count == 0) {
-			cond = this.SortConditions.FirstOrDefault(x => x.SortItemObjects.Count > 0);
-			if (cond == null || cond.SortItemObjects.Count == 0) {
-				return query;
-			}
-		}
 		IOrderedQueryable<MediaItem>? sortedQuery = null;
 		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
 			if (sortedQuery == null) {
@@ -137,6 +131,39 @@ public class SortSelector : ModelBase {
 
 			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);
 		}
-		return sortedQuery ?? query;
+		return sortedQuery;
+	}
+
+	/// <summary>
+	/// 既にグループ順などで並び替え済みのクエリに対して、セカンダリソート（ThenBy）として現在のソート条件を連結します。
+	/// </summary>
+	/// <param name="orderedQuery">第 1 ソート適用済みのクエリ。</param>
+	/// <returns>ソート条件連結後クエリ。</returns>
+	public IOrderedQueryable<MediaItem> AppendSortConditions(IOrderedQueryable<MediaItem> orderedQuery) {
+		if (this.ResolveActiveSortCondition() is not { } cond) {
+			return orderedQuery;
+		}
+		var reverse = this.Direction.Value == ListSortDirection.Descending;
+		var sortedQuery = orderedQuery;
+		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
+			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);
+		}
+		return sortedQuery;
+	}
+
+	/// <summary>
+	/// 現在有効なソート条件（未設定または項目空の場合はフォールバック先）を解決します。
+	/// </summary>
+	private SortObject? ResolveActiveSortCondition() {
+		if (this.CurrentSortCondition.Value is not { } cond) {
+			return null;
+		}
+		if (cond.SortItemObjects.Count == 0) {
+			cond = this.SortConditions.FirstOrDefault(x => x.SortItemObjects.Count > 0);
+			if (cond == null || cond.SortItemObjects.Count == 0) {
+				return null;
+			}
+		}
+		return cond;
 	}
 }

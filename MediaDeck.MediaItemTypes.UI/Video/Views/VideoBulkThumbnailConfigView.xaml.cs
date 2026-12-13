@@ -2,6 +2,7 @@ using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 
@@ -69,6 +70,17 @@ public sealed partial class VideoBulkThumbnailConfigView : VideoBulkThumbnailCon
 			this.RaisePropertyChanged(nameof(this.SecondsVisibility));
 			this.RaisePropertyChanged(nameof(this.PercentageVisibility));
 		}).AddTo(this._vmSubscriptions);
+	}
+
+	/// <summary>
+	/// 数値入力がクリアされて <see cref="double.NaN"/> になった場合に 0 へ補正します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の <see cref="NumberBox"/>。</param>
+	/// <param name="args">値変更イベント引数。</param>
+	private void NumericBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) {
+		if (double.IsNaN(args.NewValue)) {
+			sender.Value = 0;
+		}
 	}
 }
 

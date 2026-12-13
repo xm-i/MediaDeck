@@ -34,7 +34,7 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.Description = stringProvider.GetString("About_Description");
 		this.Copyright = stringProvider.GetString("About_Copyright");
 		this.AppDataDirectoryPath = appPathProvider.BaseDirectory;
-		this.IsUpdateCheckSupported = appEnvironmentService.IsUnpackaged;
+		this.IsUpdateCheckSupported = appUpdateService.IsUpdateCheckSupported;
 
 		this.OpenAppDataDirectoryCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.OpenAppDataDirectoryCommand
@@ -121,7 +121,7 @@ public class AboutWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版のみ true）
+	/// アプリ内での更新確認に対応しているかどうか（Unpackaged版およびStore版ともに true）
 	/// </summary>
 	public bool IsUpdateCheckSupported {
 		get;
@@ -177,18 +177,35 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.UpdateStatusMessage.Value = this._stringProvider.GetString("About_UpdateStatus_Checking");
 
 		var result = await this._appUpdateService.CheckForUpdatesAsync(cancellationToken);
-		if (this.DisposeState != Composition.Enum.DisposeState.NotDisposed) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
 			return;
 		}
 
 		this.UpdateStatusMessage.Value = result.Status switch {
 			UpdateCheckStatus.UpdateAvailable when result.UpdateInfo != null =>
-				this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", result.UpdateInfo.VersionText),
+				string.IsNullOrWhiteSpace(result.UpdateInfo.VersionText)
+					? this._stringProvider.GetString("About_UpdateStatus_Available")
+					: this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", result.UpdateInfo.VersionText),
 			UpdateCheckStatus.UpToDate =>
 				this._stringProvider.GetString("About_UpdateStatus_UpToDate"),
+			UpdateCheckStatus.NotSupported =>
+				this._stringProvider.GetString("About_UpdateStatus_NotSupported"),
 			UpdateCheckStatus.Failed =>
-				this._stringProvider.GetString("About_UpdateStatus_Failed"),
+				this._stringProvider.GetString(GetCheckFailureMessageKey(result.FailureReason)),
 			_ => string.Empty
+		};
+	}
+
+	/// <summary>
+	/// 確認に失敗した理由に応じたメッセージのリソースキーを取得します。
+	/// </summary>
+	/// <param name="reason">失敗した理由</param>
+	/// <returns>メッセージのリソースキー</returns>
+	private static string GetCheckFailureMessageKey(AppUpdateFailureReason reason) {
+		return reason switch {
+			AppUpdateFailureReason.RateLimited => "About_UpdateStatus_FailedRateLimited",
+			AppUpdateFailureReason.Network => "About_UpdateStatus_Failed",
+			_ => "About_UpdateStatus_FailedUnknown",
 		};
 	}
 
@@ -199,7 +216,9 @@ public class AboutWindowViewModel : ViewModelBase {
 	private void ApplyAvailableUpdate(AppUpdateInfo? updateInfo) {
 		if (updateInfo != null) {
 			this.HasAvailableUpdate.Value = true;
-			this.UpdateStatusMessage.Value = this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", updateInfo.VersionText);
+			this.UpdateStatusMessage.Value = string.IsNullOrWhiteSpace(updateInfo.VersionText)
+				? this._stringProvider.GetString("About_UpdateStatus_Available")
+				: this._stringProvider.GetString("About_UpdateStatus_AvailableFormat", updateInfo.VersionText);
 		} else {
 			this.HasAvailableUpdate.Value = false;
 		}

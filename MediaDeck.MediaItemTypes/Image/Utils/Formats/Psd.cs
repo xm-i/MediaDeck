@@ -18,8 +18,8 @@ public class Psd : ImageBase {
 	public Psd(Stream stream) : base(stream) {
 		this._reader = PsdMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is PsdHeaderDirectory);
-		this.Width = d.GetUInt16(PsdHeaderDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(PsdHeaderDirectory.TagImageHeight);
+		this.Width = d.GetInt32(PsdHeaderDirectory.TagImageWidth);
+		this.Height = d.GetInt32(PsdHeaderDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

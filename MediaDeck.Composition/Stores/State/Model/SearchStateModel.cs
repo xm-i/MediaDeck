@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 
 namespace MediaDeck.Composition.Stores.State.Model;
@@ -39,12 +40,28 @@ public class SearchStateModel {
 	} = new(ListSortDirection.Ascending);
 
 	/// <summary>
+	/// グルーピングキー
+	/// </summary>
+	public ReactiveProperty<GroupKey> GroupKey {
+		get;
+	} = new(Enum.GroupKey.None);
+
+	/// <summary>
+	/// グルーピングの並び順方向
+	/// </summary>
+	public ReactiveProperty<ListSortDirection> GroupDirection {
+		get;
+	} = new(ListSortDirection.Descending);
+
+	/// <summary>
 	/// 別の <see cref="SearchStateModel"/> から設定値をコピーします。
 	/// </summary>
 	/// <param name="source">コピー元のモデル</param>
 	public void CopyFrom(SearchStateModel source) {
 		this.CurrentSortCondition.Value = source.CurrentSortCondition.Value;
 		this.SortDirection.Value = source.SortDirection.Value;
+		this.GroupKey.Value = source.GroupKey.Value;
+		this.GroupDirection.Value = source.GroupDirection.Value;
 		this.CurrentFilteringConditions.Value = [.. source.CurrentFilteringConditions.Value];
 	}
 }

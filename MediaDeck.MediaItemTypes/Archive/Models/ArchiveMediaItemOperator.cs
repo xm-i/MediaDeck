@@ -1,7 +1,7 @@
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
-using ImageMagick;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -43,7 +43,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 		IFilePathService filePathService,
 		ILogger<ArchiveMediaItemOperator> logger,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IServiceProvider serviceProvider,
 		ConfigModel config)
@@ -58,30 +58,41 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
-	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
-			if (isExists) {
-				return null;
-			}
+	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
+		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
+			return null;
 		}
 
-		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read);
+		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read, cancellationToken);
 		var first = archiveFile.Entries.FirstOrDefault(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image));
 
 		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
 		if (first != null) {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
+			uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+				? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
+				: null;
 			try {
-				var image = this.CreateThumbnail(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, first.FullName);
+				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first.FullName);
 				new FileInfo(thumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(thumbPath, image);
+				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
+				if (thumbnails.Large != null && largeMaxSize is { } ls) {
+					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
+					new FileInfo(largeThumbPath).Directory?.Create();
+					await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
+					largeThumbSize = (int)ls;
+				}
 				thumbRelativePath = candidateRelativePath;
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to create archive thumbnail for file {FilePath}", filePath);
 				thumbRelativePath = null;
+				largeThumbSize = null;
 			}
 		}
 
@@ -103,18 +114,21 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			IsExists = fileInfo.Exists,
 			IsUnderFolderGroup = false,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
+			LargeThumbnailSize = largeThumbSize,
 			Metadata = new() { Entries = [new() { Key = "PageCount", Value = archiveFile.Entries.Count(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToString() }] }
 		};
 
 		if (first != null) {
 			try {
-				await using var stream = await first.OpenAsync();
+				await using var stream = await first.OpenAsync(cancellationToken);
 				using var ms = new MemoryStream();
-				await stream.CopyToAsync(ms);
+				await stream.CopyToAsync(ms, cancellationToken);
 				ms.Seek(0, SeekOrigin.Begin);
 				using var meta = ImageMetadataFactory.Create(ms);
 				mf.Width = meta.Width;
 				mf.Height = meta.Height;
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to get image metadata for archive entry {EntryName} in file {FilePath}", first.FullName, filePath);
 				mf.Width = 0;
@@ -122,28 +136,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			}
 		}
 
-		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mf.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
-			await db.MediaItems.AddAsync(mf, ct);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-
-			return mf;
-		});
-
-		if (registeredItem != null) {
-			this._updateFileHashBackgroundService.EnqueueHashUpdate(registeredItem.MediaItemId);
-		}
-
-		return registeredItem;
+		return await this.InsertMediaItemAsync(mf, this._filePathService);
 	}
 
 	/// <summary>
@@ -158,8 +151,10 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			mediaItem.Metadata = new() {
 				Entries = [new() { Key = "PageCount", Value = archiveFile.Entries.Count(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToString() }]
 			};
-		} catch (FileNotFoundException) {
-			// TODO: notify
+		} catch (FileNotFoundException ex) {
+			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
+			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
+			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
 		}
 	}
 
@@ -172,13 +167,20 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="fileName">サムネイルにするファイル名</param>
 	/// <returns>作成されたサムネイルファイル</returns>
 	public byte[] CreateThumbnail(ZipArchive archiveFile, uint width, uint height, string fileName) {
-		using var ms = new MemoryStream();
 		using var stream = archiveFile.Entries.FirstOrDefault(x => x.FullName == fileName)!.Open();
-		using var mi = new MagickImage(stream);
-		mi.AutoOrient();
-		mi.Thumbnail(width, height);
-		mi.Format = MagickFormat.Jpg;
-		mi.Write(ms);
-		return ms.ToArray();
+		return ThumbnailImageUtility.CreateThumbnailFromStream(stream, width, height);
+	}
+
+	/// <summary>
+	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回の展開で作成します。
+	/// </summary>
+	/// <param name="archiveFile">ZIP アーカイブ。</param>
+	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
+	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
+	/// <param name="fileName">サムネイルにするエントリ名。</param>
+	/// <returns>生成結果。</returns>
+	public ThumbnailGenerationResult CreateThumbnails(ZipArchive archiveFile, uint smallSize, uint? largeMaxSize, string fileName) {
+		using var stream = archiveFile.Entries.FirstOrDefault(x => x.FullName == fileName)!.Open();
+		return ThumbnailImageUtility.CreateThumbnailsFromStream(stream, smallSize, largeMaxSize);
 	}
 }

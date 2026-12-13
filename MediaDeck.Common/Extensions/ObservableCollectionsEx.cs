@@ -72,4 +72,17 @@ public static class ObservableCollectionsEx {
 		var inner = view.ToNotifyCollectionChanged();
 		return new DisposingNotifyCollectionChangedSynchronizedViewList<TView>(inner, view);
 	}
+
+	/// <summary>
+	/// <see cref="ObservableList{T}"/> を、範囲操作時に単一の <see cref="System.Collections.Specialized.NotifyCollectionChangedAction.Reset"/> 通知へまとめる
+	/// <see cref="System.Collections.Specialized.INotifyCollectionChanged"/> 対応リストビューへ変換します。
+	/// </summary>
+	/// <typeparam name="T">要素の型。</typeparam>
+	/// <param name="source">変換元の <see cref="ObservableList{T}"/>。</param>
+	/// <returns>変換後のビューリスト。</returns>
+	public static ResetOnRangeNotifyCollectionChangedList<T> ToNotifyCollectionChangedResetOnRange<T>(
+		this ObservableList<T> source) {
+		ArgumentNullException.ThrowIfNull(source);
+		return new ResetOnRangeNotifyCollectionChangedList<T>(source);
+	}
 }

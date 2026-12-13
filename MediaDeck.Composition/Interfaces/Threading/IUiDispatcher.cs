@@ -5,12 +5,6 @@ namespace MediaDeck.Composition.Interfaces.Threading;
 /// </summary>
 public interface IUiDispatcher {
 	/// <summary>
-	/// 指定されたアクションを UI スレッド上で同期的に実行します。
-	/// </summary>
-	/// <param name="action">実行するアクション</param>
-	public void Run(Action action);
-
-	/// <summary>
 	/// 指定されたアクションを UI スレッド上で非同期に実行します。
 	/// </summary>
 	/// <param name="action">実行するアクション</param>

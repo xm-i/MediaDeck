@@ -1,8 +1,10 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization.Metadata;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Stores.State;
 using MediaDeck.Store.State;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -178,5 +180,147 @@ public sealed class StateStoreTests : IDisposable {
 		foreach (var tab in restored.Tabs) {
 			(tab.ServiceProvider as IDisposable)?.Dispose();
 		}
+	}
+
+	/// <summary>
+	/// <see cref="AppStateModel"/> の初期状態で DetailViewer と ThumbnailPicker の音量制御状態が既定値（音量 100・ミュート解除）で存在することを確認します。
+	/// </summary>
+	[Fact]
+	public void AppStateModel_Initialization_HasDefaultVideoPlayerAudioStates() {
+		var appState = new AppStateModel(new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel()));
+
+		appState.VideoPlayerAudioStates.Count.ShouldBe(2);
+
+		var detailState = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+		detailState.ContextId.ShouldBe(VideoPlayerContextIds.DetailViewer);
+		detailState.Volume.Value.ShouldBe(100);
+		detailState.IsMuted.Value.ShouldBeFalse();
+
+		var pickerState = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.ThumbnailPicker);
+		pickerState.ContextId.ShouldBe(VideoPlayerContextIds.ThumbnailPicker);
+		pickerState.Volume.Value.ShouldBe(100);
+		pickerState.IsMuted.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="AppStateModel.GetOrCreateVideoPlayerAudioState"/> が既存コンテキストの同一インスタンス返却、未知コンテキストの新規追加、
+	/// 空白 ID の例外送出、および範囲外音量の 0〜100 正規化を行うことを確認します。
+	/// </summary>
+	[Fact]
+	public void AppStateModel_GetOrCreateVideoPlayerAudioState_ValidatesNormalizesAndCaches() {
+		var appState = new AppStateModel(new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel()));
+
+		var detailFirst = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+		detailFirst.Volume.Value = 250;
+		var detailSecond = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+		detailSecond.ShouldBeSameAs(detailFirst);
+		detailSecond.Volume.Value.ShouldBe(100);
+
+		detailFirst.Volume.Value = -10;
+		appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer).Volume.Value.ShouldBe(0);
+
+		var custom = appState.GetOrCreateVideoPlayerAudioState("CustomPlayer", defaultVolume: 42, defaultMuted: true);
+		custom.ContextId.ShouldBe("CustomPlayer");
+		custom.Volume.Value.ShouldBe(42);
+		custom.IsMuted.Value.ShouldBeTrue();
+		appState.VideoPlayerAudioStates.Count.ShouldBe(3);
+
+		Should.Throw<ArgumentException>(() => appState.GetOrCreateVideoPlayerAudioState(string.Empty));
+		Should.Throw<ArgumentException>(() => appState.GetOrCreateVideoPlayerAudioState("   "));
+	}
+
+	/// <summary>
+	/// <see cref="StateStore"/> の保存および別コンテナでの再読み込みにより、DetailViewer と ThumbnailPicker の音量・ミュート状態が
+	/// 独立して復元され、かつ DI の Singleton <see cref="AppStateModel"/> と同一インスタンスであることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_SaveAndLoad_RestoresVideoPlayerAudioStatesIndependentlyAndSharesSingletonAppState() {
+		var pathProvider = new StubAppPathProvider();
+		try {
+			var saveServices = CreateStateStoreServiceCollection(pathProvider);
+			using (var saveSp = saveServices.BuildServiceProvider()) {
+				var stateStore = saveSp.GetRequiredService<IStateStore>();
+				var singletonAppState = saveSp.GetRequiredService<AppStateModel>();
+				stateStore.RootState.AppState.ShouldBeSameAs(singletonAppState);
+
+				var detail = singletonAppState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+				detail.Volume.Value = 35;
+				detail.IsMuted.Value = false;
+
+				var picker = singletonAppState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.ThumbnailPicker);
+				picker.Volume.Value = 85;
+				picker.IsMuted.Value = true;
+
+				stateStore.Save();
+			}
+
+			var loadServices = CreateStateStoreServiceCollection(pathProvider);
+			using var loadSp = loadServices.BuildServiceProvider();
+			var loadedStore = loadSp.GetRequiredService<IStateStore>();
+			var loadedSingletonAppState = loadSp.GetRequiredService<AppStateModel>();
+
+			loadedStore.RootState.AppState.ShouldBeSameAs(loadedSingletonAppState);
+
+			var restoredDetail = loadedSingletonAppState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+			restoredDetail.Volume.Value.ShouldBe(35);
+			restoredDetail.IsMuted.Value.ShouldBeFalse();
+
+			var restoredPicker = loadedSingletonAppState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.ThumbnailPicker);
+			restoredPicker.Volume.Value.ShouldBe(85);
+			restoredPicker.IsMuted.Value.ShouldBeTrue();
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
+	/// <c>VideoPlayerAudioStates</c> キーが存在しない旧形式の状態ファイル JSON を読み込んだ場合でも、
+	/// エラーにならず既定値の音量制御状態で復元されることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_LoadLegacyJsonWithoutVideoPlayerAudioStates_UsesDefaultValues() {
+		var pathProvider = new StubAppPathProvider();
+		try {
+			Directory.CreateDirectory(Path.GetDirectoryName(pathProvider.StateFilePath)!);
+			File.WriteAllText(pathProvider.StateFilePath, """
+			{
+			  "Version": 1,
+			  "AppState": {
+			    "DefaultTabState": {
+			      "LeftPaneWidth": 300
+			    }
+			  },
+			  "Tabs": [],
+			  "Windows": []
+			}
+			""");
+
+			var services = CreateStateStoreServiceCollection(pathProvider);
+			using var sp = services.BuildServiceProvider();
+			var stateStore = sp.GetRequiredService<IStateStore>();
+			var appState = stateStore.RootState.AppState;
+
+			appState.DefaultTabState.LeftPaneWidth.Value.ShouldBe(300);
+			var detail = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
+			detail.Volume.Value.ShouldBe(100);
+			detail.IsMuted.Value.ShouldBeFalse();
+
+			var picker = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.ThumbnailPicker);
+			picker.Volume.Value.ShouldBe(100);
+			picker.IsMuted.Value.ShouldBeFalse();
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	private static ServiceCollection CreateStateStoreServiceCollection(IAppPathProvider pathProvider) {
+		var services = new ServiceCollection();
+		services.AddLogging();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		MediaDeck.Store.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton(pathProvider);
+		services.AddSingleton<AppNotificationDispatcher>();
+		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
+		return services;
 	}
 }

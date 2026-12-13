@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
@@ -15,7 +16,9 @@ public enum BulkRegenerationStatus {
 	/// <summary>完了</summary>
 	Completed,
 	/// <summary>失敗</summary>
-	Failed
+	Failed,
+	/// <summary>スキップ</summary>
+	Skipped
 }
 
 /// <summary>
@@ -32,6 +35,14 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	public BulkThumbnailItemViewModel(IMediaItemViewModel target, IStringProvider stringProvider) {
 		this.Target = target;
 		this._stringProvider = stringProvider;
+		this.DisplayName = BulkThumbnailMediaTypeHelper.ExtractDisplayName(target.FilePath);
+		this.DirectoryPath = BulkThumbnailMediaTypeHelper.ExtractDirectoryPath(target.FilePath);
+		this.MediaIconGlyph = BulkThumbnailMediaTypeHelper.GetIconGlyph(target.MediaType);
+		this.MediaTypeDisplayName = BulkThumbnailMediaTypeHelper.GetDisplayName(target.MediaType, stringProvider);
+		var initialThumbnail = target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp
+			? thumbProp.Value
+			: string.Empty;
+		this.ThumbnailFilePath = new BindableReactiveProperty<string>(initialThumbnail).AddTo(this.CompositeDisposable);
 		this.Status = new BindableReactiveProperty<BulkRegenerationStatus>(BulkRegenerationStatus.Pending).AddTo(this.CompositeDisposable);
 		this.StatusText = new BindableReactiveProperty<string>(this.GetStatusDisplayText(BulkRegenerationStatus.Pending)).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
@@ -41,26 +52,110 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 	}
 
+	/// <summary>
+	/// 対象メディアアイテム ViewModel。
+	/// </summary>
 	public IMediaItemViewModel Target {
 		get;
 	}
 
+	/// <summary>
+	/// 対象ファイルのパス。
+	/// </summary>
 	public string FilePath {
 		get {
 			return this.Target.FilePath;
 		}
 	}
 
+	/// <summary>
+	/// 表示用のファイル名またはフォルダ名。
+	/// </summary>
+	public string DisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// 親ディレクトリのパス。
+	/// </summary>
+	public string DirectoryPath {
+		get;
+	}
+
+	/// <summary>
+	/// 対象アイテムのメディアタイプ。
+	/// </summary>
+	public MediaType MediaType {
+		get {
+			return this.Target.MediaType;
+		}
+	}
+
+	/// <summary>
+	/// メディアタイプに対応するアイコングリフ。
+	/// </summary>
+	public string MediaIconGlyph {
+		get;
+	}
+
+	/// <summary>
+	/// ローカライズ済みのメディアタイプ表示名。
+	/// </summary>
+	public string MediaTypeDisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// 一括再生成ウィンドウでのプレビュー表示用サムネイル URI。
+	/// 元の <see cref="Target"/> が再検索などで破棄された後も安全に表示・更新できるよう独立して保持する。
+	/// </summary>
+	public BindableReactiveProperty<string> ThumbnailFilePath {
+		get;
+	}
+
+	/// <summary>
+	/// 処理状態。
+	/// </summary>
 	public BindableReactiveProperty<BulkRegenerationStatus> Status {
 		get;
 	}
 
+	/// <summary>
+	/// 処理状態の表示テキスト。
+	/// </summary>
 	public BindableReactiveProperty<string> StatusText {
 		get;
 	}
 
+	/// <summary>
+	/// エラー発生時のメッセージ。
+	/// </summary>
 	public BindableReactiveProperty<string?> ErrorMessage {
 		get;
+	}
+
+	/// <summary>
+	/// プレビュー表示用のサムネイル URI を最新の状態へ更新します。
+	/// <see cref="Target"/> が破棄済みであっても安全に更新します。
+	/// </summary>
+	public void RefreshPreviewThumbnail() {
+		if (this.ThumbnailFilePath.IsCompletedOrDisposed) {
+			return;
+		}
+		if (this.Target.FileModel?.ThumbnailFilePath is { Length: > 0 } rawPath) {
+			this.ThumbnailFilePath.Value = ToFileUri(rawPath, DateTime.Now.Ticks);
+			return;
+		}
+		if (this.Target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp) {
+			this.ThumbnailFilePath.Value = thumbProp.Value;
+		}
+	}
+
+	private static string ToFileUri(string filePath, long refreshTicks) {
+		var baseUri = Uri.TryCreate(filePath, UriKind.Absolute, out var uri) && uri.IsFile
+			? uri.AbsoluteUri
+			: $"file:///{filePath}";
+		return $"{baseUri}?refresh={refreshTicks}";
 	}
 
 	private string GetStatusDisplayText(BulkRegenerationStatus status) {
@@ -69,6 +164,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 			BulkRegenerationStatus.Processing => this._stringProvider.GetString("BulkThumbnail_Status_Processing"),
 			BulkRegenerationStatus.Completed => this._stringProvider.GetString("BulkThumbnail_Status_Completed"),
 			BulkRegenerationStatus.Failed => this._stringProvider.GetString("BulkThumbnail_Status_Failed"),
+			BulkRegenerationStatus.Skipped => this._stringProvider.GetString("BulkThumbnail_Status_Skipped"),
 			_ => this._stringProvider.GetString("BulkThumbnail_Status_Pending")
 		};
 	}

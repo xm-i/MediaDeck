@@ -11,4 +11,18 @@ public static class AlbumNotifications {
 	public static Subject<object?> AlbumUpdated {
 		get;
 	} = new();
+
+	/// <summary>
+	/// アルバムがリネームまたは削除され、パスが変わったときに UI スレッドで発行される通知ストリーム。
+	/// </summary>
+	public static Subject<AlbumPathChange> AlbumPathChanged {
+		get;
+	} = new();
 }
+
+/// <summary>
+/// アルバムのパスの変更内容を表します。
+/// </summary>
+/// <param name="OldPath">変更前のアルバムパス。</param>
+/// <param name="NewPath">変更後のアルバムパス。削除の場合は <c>null</c>。</param>
+public readonly record struct AlbumPathChange(string OldPath, string? NewPath);

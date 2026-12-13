@@ -38,6 +38,20 @@ public class ViewerStateModel {
 	} = new(true);
 
 	/// <summary>
+	/// グループジャンプパネルが開いているかどうか
+	/// </summary>
+	public ReactiveProperty<bool> IsGroupJumpPaneOpen {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// グループジャンプパネルの幅
+	/// </summary>
+	public ReactiveProperty<double> GroupJumpPaneWidth {
+		get;
+	} = new(200);
+
+	/// <summary>
 	/// ListViewer: 列設定リスト
 	/// </summary>
 	public ObservableList<ListViewerColumnStateModel> ListColumns {
@@ -69,6 +83,8 @@ public class ViewerStateModel {
 		this.ActiveViewer.Value = source.ActiveViewer.Value;
 		this.ShowOverlay.Value = source.ShowOverlay.Value;
 		this.ShowInfo.Value = source.ShowInfo.Value;
+		this.IsGroupJumpPaneOpen.Value = source.IsGroupJumpPaneOpen.Value;
+		this.GroupJumpPaneWidth.Value = source.GroupJumpPaneWidth.Value;
 
 		foreach (var sourceCol in source.ListColumns) {
 			var targetCol = this.GetOrCreateColumnState(sourceCol.ColumnId, sourceCol.Width.Value, sourceCol.IsVisible.Value);

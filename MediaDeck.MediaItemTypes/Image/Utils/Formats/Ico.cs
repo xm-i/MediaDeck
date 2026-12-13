@@ -19,8 +19,8 @@ public class Ico : ImageBase {
 	public Ico(Stream stream) : base(stream) {
 		this._reader = IcoMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is IcoDirectory);
-		this.Width = d.GetUInt16(IcoDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(IcoDirectory.TagImageHeight);
+		this.Width = d.GetInt32(IcoDirectory.TagImageWidth);
+		this.Height = d.GetInt32(IcoDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

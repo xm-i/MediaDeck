@@ -27,12 +27,13 @@ public sealed partial class FilterManagerWindow : Microsoft.UI.Xaml.Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(1040, 720));
+		WindowSizeHelper.SetInitialSize(this, 1040, 720);
 		this.ViewModel.RequestClose.Subscribe(_ => {
 			this.Close();
 		}).AddTo(this._disposable);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		// 変更は編集した時点で反映されるため、保存ボタンは置かずにウィンドウを閉じるときに設定ファイルへ保存する
+		WindowCloseHelper.SaveAndDisposeOnClosed(this, this.ViewModel.Save, this._disposable);
 	}
 
 	/// <summary>

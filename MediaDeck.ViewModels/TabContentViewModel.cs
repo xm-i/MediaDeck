@@ -1,8 +1,10 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
+using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -41,6 +43,13 @@ public class TabContentViewModel : ViewModelBase {
 	/// ソートセレクターViewModelを取得します。
 	/// </summary>
 	public SortSelectorViewModel SortSelectorViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// グルーピングセレクターViewModelを取得します。
+	/// </summary>
+	public GroupSelectorViewModel GroupSelectorViewModel {
 		get;
 	}
 
@@ -87,24 +96,53 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 並べ替えを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowSortInToolbar {
+		get;
+	}
+
+	/// <summary>
+	/// グループを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowGroupInToolbar {
+		get;
+	}
+
+	/// <summary>
+	/// フィルターを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowFilterInToolbar {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="TabContentViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="viewerSelectorViewModel">ビューアーセレクターViewModel。</param>
 	/// <param name="filterSelectorViewModel">フィルターセレクターViewModel。</param>
 	/// <param name="sortSelectorViewModel">ソートセレクターViewModel。</param>
+	/// <param name="groupSelectorViewModel">グルーピングセレクターViewModel。</param>
 	/// <param name="detailSelectorViewModel">詳細セレクターViewModel。</param>
 	/// <param name="repositorySelectorViewModel">リポジトリセレクターViewModel。</param>
 	/// <param name="statusBarViewModel">ステータスバーViewModel。</param>
+	/// <param name="uiConfig">UI設定モデル。</param>
 	public TabContentViewModel(
 		TabStateModel tabState,
 		ViewerSelectorViewModel viewerSelectorViewModel,
 		FilterSelectorViewModel filterSelectorViewModel,
 		SortSelectorViewModel sortSelectorViewModel,
+		GroupSelectorViewModel groupSelectorViewModel,
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
-		StatusBarViewModel statusBarViewModel) {
+		StatusBarViewModel statusBarViewModel,
+		UiConfigModel uiConfig) {
 		this.TabState = tabState;
+
+		this.ShowSortInToolbar = uiConfig.ShowSortInToolbar.ToBindableReactiveProperty(uiConfig.ShowSortInToolbar.Value).AddTo(this.CompositeDisposable);
+		this.ShowGroupInToolbar = uiConfig.ShowGroupInToolbar.ToBindableReactiveProperty(uiConfig.ShowGroupInToolbar.Value).AddTo(this.CompositeDisposable);
+		this.ShowFilterInToolbar = uiConfig.ShowFilterInToolbar.ToBindableReactiveProperty(uiConfig.ShowFilterInToolbar.Value).AddTo(this.CompositeDisposable);
 
 		this.LeftPaneWidth = this.TabState.LeftPaneWidth.ToTwoWayBindableReactiveProperty(this.TabState.LeftPaneWidth.Value, this.CompositeDisposable);
 		this.RightPaneWidth = this.TabState.RightPaneWidth.ToTwoWayBindableReactiveProperty(this.TabState.RightPaneWidth.Value, this.CompositeDisposable);
@@ -113,6 +151,7 @@ public class TabContentViewModel : ViewModelBase {
 		this.ViewerSelectorViewModel = viewerSelectorViewModel;
 		this.FilterSelectorViewModel = filterSelectorViewModel;
 		this.SortSelectorViewModel = sortSelectorViewModel;
+		this.GroupSelectorViewModel = groupSelectorViewModel;
 		this.DetailSelectorViewModel = detailSelectorViewModel;
 		this.RepositorySelectorViewModel = repositorySelectorViewModel;
 		this.StatusBarViewModel = statusBarViewModel.AddTo(this.CompositeDisposable);

@@ -1,7 +1,9 @@
+using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Files.Filter;
@@ -16,7 +18,10 @@ public class FilterSelector : ModelBase {
 	/// </summary>
 	public FilterSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher) {
 		this._searchConditionNotificationDispatcher = dispatcher;
-		this.FilteringConditions.AddRange(searchDefinitions.FilteringConditions.Select(x => new FilteringCondition(x).AddTo(this.CompositeDisposable)));
+		this._searchDefinitions = searchDefinitions;
+		foreach (var fo in searchDefinitions.FilteringConditions) {
+			this.FilteringConditions.Add(new FilteringCondition(fo));
+		}
 
 		this.CurrentFilteringConditions.Value = this.FilteringConditions
 			.Where(x => tabState.SearchState.CurrentFilteringConditions.Value.Contains(x.FilterObject.Id))
@@ -29,23 +34,105 @@ public class FilterSelector : ModelBase {
 			.Subscribe(selected => {
 				var conditions = selected ?? [];
 				this.RebuildInnerSubscriptions(conditions);
+				if (this._isRestoringSelection) {
+					return;
+				}
 				tabState.SearchState.CurrentFilteringConditions.Value = conditions.Select(x => x.FilterObject.Id).ToArray();
 				dispatcher.FilterChanged.OnNext(Unit.Default);
 			})
 			.AddTo(this.CompositeDisposable);
 
-		searchDefinitions.FilteringConditions.ObserveChanged()
-			.Subscribe(_ => {
-				var previousIdList = this.CurrentFilteringConditions.Value.Select(x => x.FilterObject.Id).ToHashSet();
-				this.FilteringConditions.Clear();
-				this.FilteringConditions.AddRange(searchDefinitions.FilteringConditions.Select(x => new FilteringCondition(x).AddTo(this.CompositeDisposable)));
-				this.CurrentFilteringConditions.Value = this.FilteringConditions.Where(x => previousIdList.Contains(x.FilterObject.Id)).ToArray();
-			})
-			.AddTo(this.CompositeDisposable);
+		NotifyCollectionChangedEventHandler<FilterObject> onDefinitionsChanged = this.OnSearchDefinitionsFilteringConditionsChanged;
+		searchDefinitions.FilteringConditions.CollectionChanged += onDefinitionsChanged;
+		Disposable.Create(() => {
+			searchDefinitions.FilteringConditions.CollectionChanged -= onDefinitionsChanged;
+		}).AddTo(this.CompositeDisposable);
 	}
 
 	private readonly CompositeDisposable _innerSubscriptions = [];
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
+	private readonly SearchDefinitionsConfigModel _searchDefinitions;
+	private bool _isRestoringSelection;
+
+	private void OnSearchDefinitionsFilteringConditionsChanged(in NotifyCollectionChangedEventArgs<FilterObject> e) {
+		switch (e.Action) {
+			case NotifyCollectionChangedAction.Move when e.IsSingleItem: {
+					if (e.OldStartingIndex != e.NewStartingIndex &&
+						e.OldStartingIndex >= 0 && e.OldStartingIndex < this.FilteringConditions.Count &&
+						e.NewStartingIndex >= 0 && e.NewStartingIndex < this.FilteringConditions.Count) {
+						this.FilteringConditions.Move(e.OldStartingIndex, e.NewStartingIndex);
+					}
+					break;
+				}
+			case NotifyCollectionChangedAction.Add: {
+					if (e.IsSingleItem) {
+						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
+						this.FilteringConditions.Insert(insertIndex, new FilteringCondition(e.NewItem));
+					} else {
+						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
+						foreach (var item in e.NewItems) {
+							this.FilteringConditions.Insert(insertIndex++, new FilteringCondition(item));
+						}
+					}
+					break;
+				}
+			case NotifyCollectionChangedAction.Remove: {
+					var removedSet = new HashSet<FilteringCondition>();
+					if (e.IsSingleItem) {
+						var index = e.OldStartingIndex;
+						if (index >= 0 && index < this.FilteringConditions.Count) {
+							var removed = this.FilteringConditions[index];
+							this.FilteringConditions.RemoveAt(index);
+							removedSet.Add(removed);
+							removed.Dispose();
+						}
+					} else {
+						var startIndex = e.OldStartingIndex;
+						var count = e.OldItems.Length;
+						for (var i = 0; i < count; i++) {
+							if (startIndex >= 0 && startIndex < this.FilteringConditions.Count) {
+								var removed = this.FilteringConditions[startIndex];
+								this.FilteringConditions.RemoveAt(startIndex);
+								removedSet.Add(removed);
+								removed.Dispose();
+							}
+						}
+					}
+
+					var current = this.CurrentFilteringConditions.Value ?? [];
+					if (removedSet.Count > 0 && current.Any(removedSet.Contains)) {
+						this.CurrentFilteringConditions.Value = current.Where(c => !removedSet.Contains(c)).ToArray();
+					}
+					break;
+				}
+			default: {
+					var previousIdList = (this.CurrentFilteringConditions.Value ?? []).Select(x => x.FilterObject.Id).ToHashSet();
+					var oldConditions = this.FilteringConditions.ToArray();
+					this.FilteringConditions.Clear();
+					foreach (var old in oldConditions) {
+						old.Dispose();
+					}
+					foreach (var fo in this._searchDefinitions.FilteringConditions) {
+						this.FilteringConditions.Add(new FilteringCondition(fo));
+					}
+
+					var restored = this.FilteringConditions.Where(x => previousIdList.Contains(x.FilterObject.Id)).ToArray();
+					var restoredIdSet = restored.Select(x => x.FilterObject.Id).ToHashSet();
+					var selectionChanged = !previousIdList.SetEquals(restoredIdSet);
+					if (!selectionChanged) {
+						this._isRestoringSelection = true;
+						try {
+							this.CurrentFilteringConditions.Value = restored;
+						} finally {
+							this._isRestoringSelection = false;
+						}
+					} else {
+						this.CurrentFilteringConditions.Value = restored;
+					}
+					break;
+				}
+		}
+	}
 
 	private void RebuildInnerSubscriptions(IReadOnlyCollection<FilteringCondition> selected) {
 		this._innerSubscriptions.Clear();
@@ -84,4 +171,14 @@ public class FilterSelector : ModelBase {
 		return query;
 	}
 
+	/// <inheritdoc />
+	protected override void Dispose(bool disposing) {
+		if (disposing) {
+			foreach (var condition in this.FilteringConditions) {
+				condition.Dispose();
+			}
+			this.FilteringConditions.Clear();
+		}
+		base.Dispose(disposing);
+	}
 }

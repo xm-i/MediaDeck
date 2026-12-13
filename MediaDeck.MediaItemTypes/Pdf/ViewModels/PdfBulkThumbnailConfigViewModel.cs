@@ -27,8 +27,11 @@ public class PdfBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase 
 		get;
 	} = new(1);
 
-	protected override async Task<byte[]?> GenerateThumbnailAsync(IMediaItemViewModel target) {
+	protected override async Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target) {
 		var page = Math.Max(1, this.PageNumber.Value);
-		return await this._pdfDocumentOperator.CreateThumbnailAsync(target.FilePath, this._config.ThumbnailConfig.ThumbnailSize.Value, this._config.ThumbnailConfig.ThumbnailSize.Value, page);
+		int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		return await this._pdfDocumentOperator.CreateThumbnailsAsync(target.FilePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, page);
 	}
 }

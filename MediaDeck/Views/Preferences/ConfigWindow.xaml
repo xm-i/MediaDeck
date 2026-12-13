@@ -26,7 +26,7 @@
 			IsSettingsVisible="False"
 			AlwaysShowHeader="False"
 			PaneDisplayMode="Left"
-			OpenPaneLength="280"
+			OpenPaneLength="320"
 			MenuItemsSource="{x:Bind ViewModel.ConfigPageViewModels}"
 			SelectedItem="{x:Bind ViewModel.SelectedPageViewModel.Value, Mode=TwoWay}" >
 
@@ -40,11 +40,13 @@
 						<NavigationViewItem.Content>
 							<StackPanel Spacing="2" >
 								<TextBlock Text="{x:Bind PageName}"
-									FontSize="14"
+									FontSize="{StaticResource BodyFontSize}"
 									FontWeight="SemiBold" />
 								<TextBlock Text="{x:Bind PageDescription}"
-									FontSize="11"
+									FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextWrapping="WrapWholeWords"
+									MaxLines="2"
 									TextTrimming="CharacterEllipsis" />
 							</StackPanel>
 						</NavigationViewItem.Content>
@@ -52,47 +54,8 @@
 				</DataTemplate>
 			</NavigationView.MenuItemTemplate>
 
-			<!-- コンテンツ領域 -->
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
-
-				<!-- ページコンテンツ表示用の Frame -->
-				<Frame x:Name="ContentFrame"
-					Grid.Row="0" />
-
-				<!-- フッター: 保存ボタン -->
-				<Border Grid.Row="1"
-					Padding="24,12"
-					BorderThickness="0,1,0,0"
-					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
-					<StackPanel Orientation="Horizontal"
-						HorizontalAlignment="Right"
-						Spacing="12" >
-						<Button Command="{x:Bind ViewModel.ApplyCommand}"
-							MinWidth="120" >
-							<StackPanel Orientation="Horizontal"
-								Spacing="8" >
-								<FontIcon Glyph="&#xE73E;"
-									FontSize="14" />
-								<TextBlock x:Uid="ConfigWindow_Apply" />
-							</StackPanel>
-						</Button>
-						<Button Style="{StaticResource AccentButtonStyle}"
-							Command="{x:Bind ViewModel.SaveCommand}"
-							MinWidth="120" >
-							<StackPanel Orientation="Horizontal"
-								Spacing="8" >
-								<FontIcon Glyph="&#xE74E;"
-									FontSize="14" />
-								<TextBlock x:Uid="ConfigWindow_Save" />
-							</StackPanel>
-						</Button>
-					</StackPanel>
-				</Border>
-			</Grid>
+			<!-- コンテンツ領域（変更は即時反映され、ウィンドウを閉じるときに保存する） -->
+			<Frame x:Name="ContentFrame" />
 		</NavigationView>
 	</Grid>
 </Window>

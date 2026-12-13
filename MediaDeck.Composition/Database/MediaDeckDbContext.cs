@@ -1,14 +1,37 @@
+using System.Data.Common;
+using System.Runtime.CompilerServices;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Composition.Database;
 
 /// <summary>
 /// コンストラクタ
 /// </summary>
-/// <param name="dbConnection"></param>
+/// <param name="dbContextOptions"></param>
 public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(dbContextOptions) {
+	private const string GetFileExtensionFunctionName = "GET_FILE_EXTENSION";
+	private static readonly SqliteCustomFunctionsInterceptor CustomFunctionsInterceptor = new();
+
+	/// <summary>
+	/// ファイルパスとメディア種別から、グルーピング用の小文字拡張子（ドット付き、FolderGroup や拡張子なしの場合は空文字）を取得します。
+	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
+	/// </summary>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>小文字の拡張子、または空文字。</returns>
+	public static string GetFileExtension(string? filePath, MediaType mediaType) {
+		if (mediaType == MediaType.FolderGroup || string.IsNullOrEmpty(filePath)) {
+			return string.Empty;
+		}
+		var ext = Path.GetExtension(filePath);
+		return string.IsNullOrEmpty(ext) ? string.Empty : ext.ToLowerInvariant();
+	}
 	/// <summary>
 	/// メディアアイテムテーブル
 	/// </summary>
@@ -147,6 +170,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => new { x.PreHash, x.IsExists });
 
+		modelBuilder.Entity<Tag>()
+			.HasIndex(x => x.TagName)
+			.IsUnique();
+
 		// Relation
 		modelBuilder.Entity<ImageFile>()
 			.HasOne(i => i.MediaItem)
@@ -224,6 +251,13 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.HasOne(mia => mia.Album)
 			.WithMany(a => a.MediaItemAlbums)
 			.OnDelete(DeleteBehavior.Cascade);
+
+		var getFileExtensionMethod = typeof(MediaDeckDbContext).GetMethod(
+			nameof(GetFileExtension),
+			[typeof(string), typeof(MediaType)])!;
+		modelBuilder.HasDbFunction(getFileExtensionMethod)
+			.HasName(GetFileExtensionFunctionName)
+			.IsBuiltIn(false);
 	}
 
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
@@ -231,9 +265,81 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		base.ConfigureConventions(configurationBuilder);
 	}
 
+	/// <inheritdoc />
 	protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
 		base.OnConfiguring(optionsBuilder);
+		optionsBuilder.AddInterceptors(CustomFunctionsInterceptor);
 
-		//		optionsBuilder.LogTo(x => Debug.WriteLine(x), LogLevel.Information,DbContextLoggerOptions.SingleLine);
+		optionsBuilder.ConfigureWarnings(warnings => {
+			// SQL 実行ログは Debug レベルへ格下げし、Release ビルドでは出力されないようにする。
+			// Debug ビルドで Database.Command の Debug ログを有効化した際に冗長なコマンド準備/リーダー解放ログが混ざらないよう、
+			// 同カテゴリの詳細イベントは Trace レベルへ格下げする。
+			warnings.Log(
+				(RelationalEventId.CommandExecuted, LogLevel.Debug),
+				(RelationalEventId.CommandCanceled, LogLevel.Debug),
+				(RelationalEventId.CommandCreating, LogLevel.Trace),
+				(RelationalEventId.CommandCreated, LogLevel.Trace),
+				(RelationalEventId.CommandInitialized, LogLevel.Trace),
+				(RelationalEventId.CommandExecuting, LogLevel.Trace),
+				(RelationalEventId.DataReaderClosing, LogLevel.Trace),
+				(RelationalEventId.DataReaderDisposing, LogLevel.Trace));
+		});
+	}
+
+	/// <summary>
+	/// SQLite 接続へカスタムスカラー関数（<see cref="GetFileExtensionFunctionName"/> 等）を自動登録するインターセプター。
+	/// </summary>
+	private sealed class SqliteCustomFunctionsInterceptor : DbConnectionInterceptor, IDbCommandInterceptor {
+		private static readonly object Marker = new();
+		private readonly ConditionalWeakTable<SqliteConnection, object> _registeredConnections = new();
+
+		/// <inheritdoc />
+		public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData) {
+			base.ConnectionOpened(connection, eventData);
+			this.EnsureRegistered(connection);
+		}
+
+		/// <inheritdoc />
+		public override Task ConnectionOpenedAsync(DbConnection connection, ConnectionEndEventData eventData, CancellationToken cancellationToken = default) {
+			this.EnsureRegistered(connection);
+			return base.ConnectionOpenedAsync(connection, eventData, cancellationToken);
+		}
+
+		/// <inheritdoc />
+		public InterceptionResult<DbDataReader> ReaderExecuting(
+			DbCommand command,
+			CommandEventData eventData,
+			InterceptionResult<DbDataReader> result) {
+			this.EnsureRegistered(command.Connection);
+			return result;
+		}
+
+		/// <inheritdoc />
+		public ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+			DbCommand command,
+			CommandEventData eventData,
+			InterceptionResult<DbDataReader> result,
+			CancellationToken cancellationToken = default) {
+			this.EnsureRegistered(command.Connection);
+			return ValueTask.FromResult(result);
+		}
+
+		/// <summary>
+		/// 未登録の <see cref="SqliteConnection"/> に対してカスタム関数を登録します。
+		/// </summary>
+		/// <param name="connection">対象のデータベース接続。</param>
+		private void EnsureRegistered(DbConnection? connection) {
+			if (connection is not SqliteConnection sqliteConnection) {
+				return;
+			}
+			if (this._registeredConnections.TryGetValue(sqliteConnection, out _)) {
+				return;
+			}
+			sqliteConnection.CreateFunction<string?, long, string>(
+				GetFileExtensionFunctionName,
+				static (path, type) => GetFileExtension(path, (MediaType)type),
+				isDeterministic: true);
+			this._registeredConnections.AddOrUpdate(sqliteConnection, Marker);
+		}
 	}
 }

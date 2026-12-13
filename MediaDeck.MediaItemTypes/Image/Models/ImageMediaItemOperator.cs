@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using ImageMagick;
 using MediaDeck.Composition.Database;
@@ -6,6 +7,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image.Utils;
 using Microsoft.Extensions.Logging;
@@ -34,7 +36,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		IFilePathService filePathService,
 		ConfigModel config,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
-		IFileHashUpdatorService updateFileHashBackgroundService,
+		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		ILogger<ImageMediaItemOperator> logger)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Image) {
@@ -47,29 +49,26 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム</returns>
-	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath) {
-		await using (var dbCheck = await this._dbFactory.CreateDbContextAsync()) {
-			var isExists = await dbCheck.MediaItems.AnyAsync(x => x.FilePath == filePath);
-			if (isExists) {
-				return null;
-			}
+	public override async Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
+		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
+			return null;
 		}
 
-		using var fileMs = new MemoryStream();
-		using (var fileFs = File.OpenRead(filePath)) {
-			await fileFs.CopyToAsync(fileMs);
-			fileMs.Position = 0;
-		}
+		// ファイル全体をメモリへ複製せず、シーク可能な FileStream をサムネイル生成とメタデータ取得で共有する
+		using var fileStream = File.OpenRead(filePath);
 
 		string? thumbRelativePath = null;
 		try {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-			var image = this.CreateThumbnail(fileMs, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
+			var image = this.CreateThumbnail(fileStream, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, image);
+			await File.WriteAllBytesAsync(thumbPath, image, cancellationToken);
 			thumbRelativePath = candidateRelativePath;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to create image thumbnail for file {FilePath}", filePath);
 			thumbRelativePath = null;
@@ -78,18 +77,8 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		var fileInfo = new FileInfo(filePath);
 		var directoryPath = Path.GetDirectoryName(filePath)!;
 
-		// metadata
-		fileMs.Position = 0;
-		using var meta = ImageMetadataFactory.Create(fileMs);
-
-		double? latitude = null;
-		double? longitude = null;
-		double? altitude = null;
-		if (meta.Latitude != null && meta.Longitude != null && meta.LatitudeRef != null && meta.LongitudeRef != null) {
-			latitude = (meta.Latitude[0].ToDouble() + (meta.Latitude[1].ToDouble() / 60) + (meta.Latitude[2].ToDouble() / 3600)) * (meta.LatitudeRef == "S" ? -1 : 1);
-			longitude = (meta.Longitude[0].ToDouble() + (meta.Longitude[1].ToDouble() / 60) + (meta.Longitude[2].ToDouble() / 3600)) * (meta.LongitudeRef == "W" ? -1 : 1);
-			altitude = meta.Altitude?.ToDouble() * (meta.AltitudeRef == 1 ? -1 : 1);
-		}
+		// メタデータが読めない・壊れている場合もファイル自体は登録する
+		var metadata = this.ReadMetadata(fileStream, filePath);
 
 		var mf = new MediaItem {
 			MediaType = MediaType.Image,
@@ -107,55 +96,69 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			IsExists = fileInfo.Exists,
 			IsUnderFolderGroup = false,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
-			Altitude = altitude,
-			Latitude = latitude,
-			Longitude = longitude,
-			Height = meta.Height,
-			Width = meta.Width,
-			Metadata = meta.CreateMetadata()
+			Altitude = metadata.Gps?.Altitude,
+			Latitude = metadata.Gps?.Latitude,
+			Longitude = metadata.Gps?.Longitude,
+			Height = metadata.Height,
+			Width = metadata.Width,
+			Metadata = metadata.Metadata
 		};
 
-		var registeredItem = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-			if (await db.MediaItems.AnyAsync(x => x.FilePath == filePath, ct)) {
-				return null;
-			}
-
-			mf.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, directoryPath);
-
-			if (latitude != null && longitude != null) {
-				if (await db.Positions.FindAsync([latitude.Value, longitude.Value], ct) is null) {
-					await db.Positions.AddAsync(new Position { Latitude = latitude.Value, Longitude = longitude.Value }, ct);
+		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
+			if (metadata.Gps is { } gps) {
+				if (await db.Positions.FindAsync([gps.Latitude, gps.Longitude], ct) is null) {
+					await db.Positions.AddAsync(new Position { Latitude = gps.Latitude, Longitude = gps.Longitude }, ct);
 				}
 			}
-
-			await db.MediaItems.AddAsync(mf, ct);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-
-			return mf;
 		});
-
-		if (registeredItem != null) {
-			this._updateFileHashBackgroundService.EnqueueHashUpdate(registeredItem.MediaItemId);
-		}
-
-		return registeredItem;
 	}
 
+	/// <summary>
+	/// 画像のサイズ・メタデータ・GPS 座標を読み取ります。
+	/// メタデータの解析に失敗した場合は警告を記録し、サイズのみ ImageMagick でヘッダーから取得します。
+	/// </summary>
+	/// <param name="fileStream">画像ファイルのストリーム（成功時は破棄される）</param>
+	/// <param name="filePath">ログ用のファイルパス</param>
+	/// <returns>読み取り結果</returns>
+	private ImageMetadataReadResult ReadMetadata(Stream fileStream, string filePath) {
+		try {
+			fileStream.Position = 0;
+			using var meta = ImageMetadataFactory.Create(fileStream);
+			var gps = GpsCoordinateConverter.Convert(meta.Latitude, meta.LatitudeRef, meta.Longitude, meta.LongitudeRef, meta.Altitude, meta.AltitudeRef);
+			return new(meta.Width, meta.Height, meta.CreateMetadata(), gps);
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "Failed to read image metadata for file {FilePath}", filePath);
+		}
+
+		try {
+			fileStream.Position = 0;
+			var info = new MagickImageInfo(fileStream);
+			return new((int)info.Width, (int)info.Height, null, null);
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "Failed to read image size for file {FilePath}", filePath);
+			return new(0, 0, null, null);
+		}
+	}
+
+	/// <summary>
+	/// 画像メタデータの読み取り結果
+	/// </summary>
+	/// <param name="Width">幅</param>
+	/// <param name="Height">高さ</param>
+	/// <param name="Metadata">メタデータ。読み取れなかった場合は null</param>
+	/// <param name="Gps">GPS 座標。ない場合は null</param>
+	private sealed record ImageMetadataReadResult(int Width, int Height, MediaMetadata? Metadata, GpsCoordinate? Gps);
+
 	public override async Task UpdateMetadata(MediaItem mediaItem) {
-
-		using var fileMs = new MemoryStream();
-
 		try {
 			using (var fileFs = File.OpenRead(mediaItem.FilePath)) {
 				using var meta = ImageMetadataFactory.Create(fileFs);
 				mediaItem.Metadata = meta.CreateMetadata();
 			}
-		} catch (FileNotFoundException) {
-			// TODO: notify
+		} catch (FileNotFoundException ex) {
+			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
+			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
+			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
 		}
 	}
 

@@ -107,6 +107,12 @@
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>エントリ番号 (1 始まり)</value>
   </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>エントリ番号</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>アーカイブ内画像の 1 始まり番号</value>
+  </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
     <value>フォルダグループ (FolderGroup)</value>
@@ -116,6 +122,15 @@
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
     <value>アイテム番号 (1 始まり)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>アイテム番号</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>フォルダ内アイテムの 1 始まり番号</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>フォルダグループは他のメディアアイテムの更新後に自動で最後に処理されます。</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -134,9 +149,15 @@
   <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
     <value>ページ番号 (1 始まり)</value>
   </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>ページ番号</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>1 始まりで指定します</value>
+  </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
-    <value>未対応のメディアタイプです。</value>
+    <value>未対応のメディアタイプのため、一括再生成時は自動的にスキップされます。</value>
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -148,6 +169,9 @@
   <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
     <value>抽出方法</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>抽出方法</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
     <value>開始からの秒数指定</value>
   </data>
@@ -157,18 +181,93 @@
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>位置 (秒)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>秒</value>
+  </data>
   <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
     <value>位置 (%)</value>
   </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
+  </data>
 
-  <!-- サムネイルピッカー共通ボタン -->
+  <!-- サムネイルピッカー共通・個別UI -->
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>再生成</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>参照...</value>
+    <value>別の画像を参照...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>保存</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>現在のサムネイル</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>新しいサムネイル</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>現在のサムネイルはありません</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>プレビューはまだ生成されていません</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>動画プレビュー</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>再生位置を選んで「再生成」を押してください</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>抽出位置</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>ページ番号</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>アーカイブ内の画像</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>アーカイブ内に画像が見つかりません</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>エントリ</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>アーカイブ内の画像パス</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>フォルダ内のアイテム</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>フォルダ内にアイテムが見つかりません</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>このファイル形式は自動生成に対応していません。「別の画像を参照...」から任意の画像を選択してサムネイルを設定できます。</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>件</value>
+  </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再生 / 一時停止</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>再生 / 一時停止</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>再生位置</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>音量</value>
   </data>
 </root>

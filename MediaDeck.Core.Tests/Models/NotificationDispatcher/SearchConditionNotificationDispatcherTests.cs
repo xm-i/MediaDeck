@@ -66,6 +66,22 @@ public sealed class SearchConditionNotificationDispatcherTests : IDisposable {
 	}
 
 	/// <summary>
+	///     GroupChangedにOnNextすると購読者が受信できることを確認します。
+	/// </summary>
+	[Fact]
+	public void GroupChanged_EmitsToSubscriber() {
+		// Arrange
+		var received = false;
+		using var sub = this._dispatcher.GroupChanged.Subscribe(_ => received = true);
+
+		// Act
+		this._dispatcher.GroupChanged.OnNext(Unit.Default);
+
+		// Assert
+		received.ShouldBeTrue();
+	}
+
+	/// <summary>
 	///     FilterChangedにOnNextすると購読者が受信できることを確認します。
 	/// </summary>
 	[Fact]
@@ -137,5 +153,7 @@ public sealed class SearchConditionNotificationDispatcherTests : IDisposable {
 			dispatcher.AddRequest.OnNext(new Moq.Mock<ISearchCondition>().Object));
 		Should.Throw<ObjectDisposedException>(() =>
 			dispatcher.SearchConditionChanged.OnNext(Unit.Default));
+		Should.Throw<ObjectDisposedException>(() =>
+			dispatcher.GroupChanged.OnNext(Unit.Default));
 	}
 }

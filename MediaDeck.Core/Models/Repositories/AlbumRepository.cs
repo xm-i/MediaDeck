@@ -1,7 +1,7 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
@@ -10,6 +10,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Stores.State;
 
 namespace MediaDeck.Core.Models.Repositories;
 
@@ -21,7 +22,10 @@ public class AlbumRepository : RepositoryBase {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly TabStateModel _tabState;
+	private readonly TreeExpansionTracker _expansionTracker;
 	private readonly IUiDispatcher _uiDispatcher;
+	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IStateStore _stateStore;
 	private readonly AsyncLock _asyncLock = new();
 	private ValueCountPair<string>[] _currentAlbumStatusList = [];
 
@@ -32,14 +36,21 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャ。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="uiDispatcher">UI スレッドディスパッチャー。</param>
+	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス。</param>
+	/// <param name="stateStore">全タブの状態を保持する状態ストア。</param>
 	public AlbumRepository(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		TabStateModel tabState,
-		IUiDispatcher uiDispatcher) {
+		IUiDispatcher uiDispatcher,
+		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		IStateStore stateStore) {
 		this._dbFactory = dbFactory;
+		this._stateStore = stateStore;
+		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
+		this._expansionTracker = new TreeExpansionTracker(tabState.ExpandedAlbumPaths, StringComparer.OrdinalIgnoreCase);
 		this._uiDispatcher = uiDispatcher;
 		this.RootAlbum = new ReactiveProperty<AlbumObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
@@ -61,6 +72,10 @@ public class AlbumRepository : RepositoryBase {
 				} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
 				}
 			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+		AlbumNotifications
+			.AlbumPathChanged
+			.Subscribe(this.ApplyAlbumPathChangeToSearchConditions)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -140,9 +155,22 @@ public class AlbumRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			this.Restore(newRoot);
 			this._currentAlbumStatusList = loadResult.StatusList;
-			this.RootAlbum.Value = newRoot;
+			var currentRoot = this.RootAlbum.Value;
+			if (currentRoot is not { ChildAlbums.Count: > 0 }) {
+				// 初回表示では、タブ状態に保存された展開状態と、検索条件のアルバムまでの展開を反映する
+				this._expansionTracker.Apply(newRoot);
+				this.Restore(newRoot);
+				this._expansionTracker.Track(newRoot);
+				this.RootAlbum.Value = newRoot;
+				return;
+			}
+			// 2 回目以降はツリーを差し替えず差分で反映する。差し替えると TreeView が作り直され、開いていたアルバムが閉じてしまうため
+			currentRoot.MergeFrom(newRoot);
+			this._expansionTracker.Apply(currentRoot);
+			this._expansionTracker.Track(currentRoot);
+			// 同じインスタンスのままでは通知されないため、件数の変化などを購読側へ明示的に知らせる
+			this.RootAlbum.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
 	}
@@ -198,14 +226,20 @@ public class AlbumRepository : RepositoryBase {
 	/// <returns>取得または作成された <see cref="Album"/>。</returns>
 	public async Task<Album> GetOrCreateAsync(string path) {
 		path = NormalizePath(path);
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var existing = await db.Albums.FirstOrDefaultAsync(a => a.Path == path);
-		if (existing != null) {
-			return existing;
+		var (album, created) = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var existing = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (existing != null) {
+				return (existing, false);
+			}
+			var newAlbum = new Album { Path = path };
+			db.Albums.Add(newAlbum);
+			await db.SaveChangesAsync(ct);
+			return (newAlbum, true);
+		});
+		if (!created) {
+			return album;
 		}
-		var album = new Album { Path = path };
-		db.Albums.Add(album);
-		await db.SaveChangesAsync();
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
 		return album;
@@ -219,26 +253,31 @@ public class AlbumRepository : RepositoryBase {
 	public async Task<bool> DeleteAlbumAsync(string path) {
 		path = NormalizePath(path);
 		var prefix = $"{path}{AlbumObject.Separator}";
-		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var deleted = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 
-		if (await db.Albums.AnyAsync(a => a.Path.StartsWith(prefix))) {
-			await this.Load();
-			return false;
-		}
+			if (await db.Albums.AnyAsync(a => a.Path.StartsWith(prefix), ct)) {
+				return false;
+			}
 
-		var album = await db.Albums
-			.Include(a => a.MediaItemAlbums)
-			.FirstOrDefaultAsync(a => a.Path == path);
-		if (album == null) {
-			await this.Load();
-			return false;
-		}
+			var album = await db.Albums
+				.Include(a => a.MediaItemAlbums)
+				.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (album == null) {
+				return false;
+			}
 
-		db.Albums.Remove(album);
-		await db.SaveChangesAsync();
+			db.Albums.Remove(album);
+			await db.SaveChangesAsync(ct);
+			return true;
+		});
+
 		await this.Load();
-		AlbumNotifications.AlbumUpdated.OnNext(this);
-		return true;
+		if (deleted) {
+			await this.PublishAlbumPathChangeAsync(new AlbumPathChange(path, null));
+			AlbumNotifications.AlbumUpdated.OnNext(this);
+		}
+		return deleted;
 	}
 
 	/// <summary>
@@ -260,8 +299,35 @@ public class AlbumRepository : RepositoryBase {
 			return AlbumRenameResult.InvalidDestinationUnderSource;
 		}
 
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var allAlbums = await db.Albums.ToListAsync();
+		var result = await this._databaseWriteCoordinator.ExecuteAsync(
+			ct => this.RenameAlbumCoreAsync(oldPath, newPath, oldPrefix, ct));
+
+		if (result == AlbumRenameResult.Success) {
+			// 再読み込みで旧パスの展開状態が取り除かれる前に、新しいパスへ書き換えておく
+			await this.ApplyAlbumPathChangeToExpandedPathsAsync(oldPath, newPath);
+		}
+		// 見つからなかった場合も、他画面での変更を反映するため再読み込みする（重複などの検証エラー時は再読み込みしない）
+		if (result is AlbumRenameResult.Success or AlbumRenameResult.NotFound) {
+			await this.Load();
+		}
+		if (result == AlbumRenameResult.Success) {
+			await this.PublishAlbumPathChangeAsync(new AlbumPathChange(oldPath, newPath));
+			AlbumNotifications.AlbumUpdated.OnNext(this);
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// アルバムのリネームを検証して DB に保存します。書き込みロック内で呼び出します。
+	/// </summary>
+	/// <param name="oldPath">正規化済みの変更前アルバムパス。</param>
+	/// <param name="newPath">正規化済みの変更後アルバムパス。</param>
+	/// <param name="oldPrefix">変更前アルバムのサブアルバムを判定するためのプレフィックス。</param>
+	/// <param name="ct">キャンセルトークン。</param>
+	/// <returns>リネーム処理の結果。</returns>
+	private async Task<AlbumRenameResult> RenameAlbumCoreAsync(string oldPath, string newPath, string oldPrefix, CancellationToken ct) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+		var allAlbums = await db.Albums.ToListAsync(ct);
 
 		var targets = allAlbums
 			.Where(a => string.Equals(a.Path, oldPath, StringComparison.OrdinalIgnoreCase)
@@ -269,7 +335,6 @@ public class AlbumRepository : RepositoryBase {
 			.ToList();
 
 		if (targets.Count == 0) {
-			await this.Load();
 			return AlbumRenameResult.NotFound;
 		}
 
@@ -314,9 +379,7 @@ public class AlbumRepository : RepositoryBase {
 			album.Path = updatedPath;
 		}
 
-		await db.SaveChangesAsync();
-		await this.Load();
-		AlbumNotifications.AlbumUpdated.OnNext(this);
+		await db.SaveChangesAsync(ct);
 		return AlbumRenameResult.Success;
 	}
 
@@ -328,28 +391,30 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="mediaItemIds">追加するメディアアイテム ID 一覧。</param>
 	public async Task AddItemsAsync(string albumPath, IEnumerable<long> mediaItemIds) {
 		var path = NormalizePath(albumPath);
-		await using var db = await this._dbFactory.CreateDbContextAsync();
-		var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path);
-		if (album == null) {
-			album = new Album { Path = path };
-			db.Albums.Add(album);
-			await db.SaveChangesAsync();
-		}
-		album.LastAccessedTime = DateTime.UtcNow;
-
 		var ids = mediaItemIds.Distinct().ToArray();
-		var existingPairs = await db.MediaItemAlbums
-			.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
-			.Select(mia => mia.MediaItemId)
-			.ToListAsync();
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
+			if (album == null) {
+				album = new Album { Path = path };
+				db.Albums.Add(album);
+				await db.SaveChangesAsync(ct);
+			}
+			album.LastAccessedTime = DateTime.UtcNow;
 
-		foreach (var id in ids.Except(existingPairs)) {
-			db.MediaItemAlbums.Add(new MediaItemAlbum {
-				AlbumId = album.AlbumId,
-				MediaItemId = id,
-			});
-		}
-		await db.SaveChangesAsync();
+			var existingPairs = await db.MediaItemAlbums
+				.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
+				.Select(mia => mia.MediaItemId)
+				.ToListAsync(ct);
+
+			foreach (var id in ids.Except(existingPairs)) {
+				db.MediaItemAlbums.Add(new MediaItemAlbum {
+					AlbumId = album.AlbumId,
+					MediaItemId = id,
+				});
+			}
+			await db.SaveChangesAsync(ct);
+		});
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
 	}
@@ -376,6 +441,46 @@ public class AlbumRepository : RepositoryBase {
 	}
 
 	/// <summary>
+	/// アルバムのパス変更を UI スレッドで通知し、開いていないタブを含む全タブの検索条件に反映します。
+	/// 変更前のパスのまま検索条件が残ると、該当ファイルが 0 件になったり、存在しないアルバムが条件に表示され続けたりするため。
+	/// </summary>
+	/// <param name="change">アルバムパスの変更内容。</param>
+	private Task PublishAlbumPathChangeAsync(AlbumPathChange change) {
+		return this._uiDispatcher.RunAsync(() => {
+			// 読み込み済みのタブは、各タブの AlbumRepository が検索条件を書き換えて再検索する
+			AlbumNotifications.AlbumPathChanged.OnNext(change);
+			// まだ読み込まれていないタブは、保存されているタブ状態を直接書き換える（読み込み済みのタブは書き換え済みのため変化しない）
+			foreach (var tab in this._stateStore.RootState.Tabs) {
+				AlbumSearchCondition.ApplyAlbumPathChange(tab.SearchState.SearchCondition, change.OldPath, change.NewPath);
+			}
+		});
+	}
+
+	/// <summary>
+	/// アルバムのパス変更を、開いていないタブを含む全タブの展開状態に UI スレッドで反映します。
+	/// </summary>
+	/// <param name="oldPath">変更前のアルバムパス。</param>
+	/// <param name="newPath">変更後のアルバムパス。</param>
+	private Task ApplyAlbumPathChangeToExpandedPathsAsync(string oldPath, string newPath) {
+		return this._uiDispatcher.RunAsync(() => {
+			foreach (var tab in this._stateStore.RootState.Tabs.Append(this._tabState).Distinct()) {
+				TreeExpansionTracker.ApplyPathChange(tab.ExpandedAlbumPaths, oldPath, newPath, AlbumObject.Separator, StringComparison.OrdinalIgnoreCase);
+			}
+		});
+	}
+
+	/// <summary>
+	/// このタブの検索条件が変更されたアルバムを指している場合に、検索条件を書き換えて再検索を依頼します。
+	/// </summary>
+	/// <param name="change">アルバムパスの変更内容。</param>
+	private void ApplyAlbumPathChangeToSearchConditions(AlbumPathChange change) {
+		if (!this._tabState.SearchState.SearchCondition.OfType<AlbumSearchCondition>().Any(x => x.IsSelfOrDescendantOf(change.OldPath))) {
+			return;
+		}
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
+	}
+
+	/// <summary>
 	/// タブ状態に保存されたアルバム検索条件に従ってツリーの展開状態を復元します。
 	/// </summary>
 	/// <param name="rootAlbum">展開状態を復元するルートアルバム。</param>
@@ -388,7 +493,7 @@ public class AlbumRepository : RepositoryBase {
 		while (true) {
 			var previousParent = parent;
 			foreach (var child in parent.ChildAlbums) {
-				if (condition.AlbumPath.StartsWith(child.AlbumPath)) {
+				if (condition.IsSelfOrDescendantOf(child.AlbumPath)) {
 					child.IsExpanded = true;
 					parent = child;
 					break;

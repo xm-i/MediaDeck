@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Core.Primitives;
@@ -58,6 +59,13 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 直近の検出が失敗したかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasError {
+		get;
+	}
+
+	/// <summary>
 	/// 重複グループ数
 	/// </summary>
 	public BindableReactiveProperty<int> DuplicateGroupCount {
@@ -76,10 +84,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// </summary>
 	public IEnumerable<DisplayObject<bool>> HashTypeList {
 		get;
-	} = [
-		new DisplayObject<bool>("FullHash", true),
-		new DisplayObject<bool>("PreHash (First 1MB)", false)
-	];
+	}
 
 	/// <summary>
 	/// 選択中ハッシュタイプ
@@ -95,14 +100,25 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		get;
 	} = new();
 
-	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService) {
+	/// <summary>
+	/// <see cref="DuplicateDetectorViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="detector">重複ファイル検出サービス</param>
+	/// <param name="MediaItemTypeService">メディア種別サービス</param>
+	/// <param name="stringProvider">文字列リソース</param>
+	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider) {
 		this._detector = detector;
+		this.HashTypeList = [
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Full"), true),
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), false)
+		];
 		this._MediaItemTypeService = MediaItemTypeService;
 
 		this.DuplicateGroups = this._detector.DuplicateGroups.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 
 		this.IsDetecting = this._detector.IsDetecting.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsCompleted = this._detector.IsCompleted.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.HasError = this._detector.HasError.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DuplicateGroupCount = this._detector.DuplicateGroupCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DuplicateFileCount = this._detector.DuplicateFileCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 

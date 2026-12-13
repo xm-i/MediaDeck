@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Objects;
 using Microsoft.Extensions.Logging;
@@ -13,7 +14,7 @@ namespace MediaDeck.Core.Services.Feedback;
 /// フィードバック用の環境情報・ログ取得およびHTTP送信を行うサービス
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IFeedbackService))]
-public class FeedbackService : ServiceBase, IFeedbackService {
+public partial class FeedbackService : ServiceBase, IFeedbackService {
 	/// <summary>
 	/// デフォルトのフィードバック送信先エンドポイントURL
 	/// </summary>
@@ -108,7 +109,10 @@ public class FeedbackService : ServiceBase, IFeedbackService {
 				lines.Enqueue(line);
 			}
 
-			return string.Join(Environment.NewLine, lines);
+			// ログのファイルパスにはユーザー名が含まれるため、送信前（プレビューの時点）で伏せる
+			return MaskUserInformation(
+				string.Join(Environment.NewLine, lines),
+				Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			throw;
 		} catch (Exception ex) {
@@ -116,6 +120,28 @@ public class FeedbackService : ServiceBase, IFeedbackService {
 			return string.Empty;
 		}
 	}
+
+	/// <summary>
+	/// テキスト中のユーザープロファイルのパスと、"Users" 配下のユーザー名を伏せます。
+	/// </summary>
+	/// <param name="text">対象のテキスト</param>
+	/// <param name="userProfilePath">ユーザープロファイルのパス（例: C:\Users\name）。空の場合は置き換えない</param>
+	/// <returns>伏せたテキスト</returns>
+	internal static string MaskUserInformation(string text, string? userProfilePath) {
+		if (string.IsNullOrEmpty(text)) {
+			return text;
+		}
+		if (!string.IsNullOrWhiteSpace(userProfilePath)) {
+			// OS に関係なく Windows 形式のパスも扱えるよう、区切り文字は両方とも取り除く
+			var trimmed = userProfilePath.TrimEnd('\\', '/');
+			text = text.Replace(trimmed, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+		}
+		// プロファイル以外の場所（別ドライブの Users フォルダーなど）に現れるユーザー名も伏せる
+		return UsersFolderRegex().Replace(text, "$1***");
+	}
+
+	[GeneratedRegex(@"([\\/]Users[\\/])[^\\/:*?""<>|\r\n]+", RegexOptions.IgnoreCase)]
+	private static partial Regex UsersFolderRegex();
 
 	/// <inheritdoc />
 	public async Task<bool> SendFeedbackAsync(FeedbackPayload payload, CancellationToken cancellationToken = default) {

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:GroupJumpPaneUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.GroupJumpPane"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+
+	<!-- ヘッダーも背景も持たず、ページ内目次のように縦線と文字だけで表示する。閉じたときは右上に浮かせたジャンプボタンに替わる -->
+	<Grid>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<!-- 何でまとめているかと、閉じるボタン。左の透明な縦線ぶんで一覧の文字と揃える -->
+		<Grid Grid.Row="0"
+			Margin="8,4,4,0"
+			BorderBrush="Transparent"
+			BorderThickness="2,0,0,0"
+			ColumnSpacing="4" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0"
+				Margin="12,0,0,0"
+				Text="{x:Bind ViewModel.MediaContentLibraryViewModel.GroupKeyDisplayName.Value, Mode=OneWay}"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+				TextTrimming="CharacterEllipsis"
+				MaxLines="1"
+				VerticalAlignment="Center" />
+			<Button Grid.Column="1"
+				x:Uid="GroupJump_CollapseButton"
+				Width="32"
+				Height="32"
+				Padding="0"
+				Background="Transparent"
+				BorderThickness="0"
+				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
+				<FontIcon Glyph="&#xE70E;"
+					FontSize="{StaticResource IconSizeXSmall}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</Button>
+		</Grid>
+
+		<local:GroupJumpList x:Name="GroupList"
+			Grid.Row="1"
+			Padding="8,4,4,8"
+			ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}"
+			GroupClicked="GroupList_GroupClicked" />
+	</Grid>
+</local:GroupJumpPaneUserControl>

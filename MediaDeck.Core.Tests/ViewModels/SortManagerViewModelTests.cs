@@ -141,6 +141,60 @@ public sealed class SortManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ソート条件の上下移動・同一内容条件の参照ベース移動・境界制御および選択維持を検証します。
+	/// </summary>
+	[Fact]
+	public void MoveSortConditions_ReordersByReferencePreservesSelectionAndUpdatesBounds() {
+		using var env = new TestEnvironment();
+		env.SearchDefinitions.SortConditions.Clear();
+		using var vm = env.CreateViewModel();
+		var conditions = (IList<SortConditionEditorViewModel>)vm.SortConditions;
+
+		// 同一内容（空・名称未設定）の条件を3つ作成しても参照同一性で正しく移動できること
+		vm.Add();
+		vm.Add();
+		vm.Add();
+		var first = conditions[0];
+		var second = conditions[1];
+		var third = conditions[2];
+
+		first.CanMoveUp.Value.ShouldBeFalse();
+		first.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveUp.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeTrue();
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeFalse();
+
+		((ICommand)first.MoveUpCommand).CanExecute(null).ShouldBeFalse();
+		((ICommand)third.MoveDownCommand).CanExecute(null).ShouldBeFalse();
+
+		// 末尾の条件を選択したまま上へ移動
+		vm.CurrentCondition.Value = third;
+		((ICommand)third.MoveUpCommand).Execute(null);
+		conditions.ShouldBe([first, third, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeTrue();
+		third.CanMoveDown.Value.ShouldBeTrue();
+		second.CanMoveDown.Value.ShouldBeFalse();
+
+		// 先頭を下へ移動
+		((ICommand)first.MoveDownCommand).Execute(null);
+		conditions.ShouldBe([third, first, second]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+		third.CanMoveUp.Value.ShouldBeFalse();
+
+		// 直接 MoveCondition で元順へ移動
+		vm.MoveCondition(0, 2);
+		conditions.ShouldBe([first, second, third]);
+		vm.CurrentCondition.Value.ShouldBeSameAs(third);
+
+		// 削除後に末尾となった項目の CanMoveDown が false に更新されること
+		vm.Remove(third);
+		conditions.ShouldBe([first, second]);
+		second.CanMoveDown.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// デフォルト以外のキーと方向でソート項目を追加した際、生成されたエディタ項目に最初から正しい値が設定されることを検証します。
 	/// </summary>
 	[Fact]
@@ -167,6 +221,30 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		itemVm.Priority.Value.ShouldBe(1);
 		itemVm.CanMoveUp.Value.ShouldBeFalse();
 		itemVm.CanMoveDown.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 追加済みのキーは再度追加できず（コマンドも実行不可になり）、項目を削除すると再び追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void AddSortItem_SameKeyTwice_IsIgnoredUntilRemoved() {
+		using var env = new TestEnvironment();
+		env.SearchDefinitions.SortConditions.Clear();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		condition.SelectedSortKey.Value = condition.CandidateSortKeys.First(x => x.Key == SortItemKey.Rate);
+
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)condition.AddSortItemCommand).Execute(null);
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeFalse();
+
+		((ICommand)condition.AddSortItemCommand).Execute(null);
+		condition.AddSortItemByKeyCommand.Execute(SortItemKey.Rate);
+		condition.SortItemCount.Value.ShouldBe(1);
+
+		condition.Model.RemoveSortItemObject(condition.Model.SortItemObjects[0]);
+		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeTrue();
 	}
 
 	/// <summary>
@@ -320,6 +398,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 			services.AddSingleton<ThumbnailConfigModel>();
 			services.AddSingleton<ExecutionConfigModel>();
 			services.AddSingleton<EnvironmentConfigModel>();
+			services.AddSingleton<UiConfigModel>();
 			services.AddSingleton<SearchConfigModel>();
 			services.AddSingleton<FolderManagerConfigModel>();
 			services.AddLogging();

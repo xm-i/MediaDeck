@@ -1,15 +1,14 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
-using MediaDeck.Core.Primitives;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Tags;
+using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Tags;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Windows.System;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
 
@@ -67,16 +66,11 @@ public sealed partial class TagsDetail {
 		var defaultCategory = dialog.ViewModel.TagCategories.FirstOrDefault();
 		dialog.ViewModel.SelectedCategory.Value = context.SelectedCategory ?? defaultCategory;
 
-		var result = await dialog.ShowAsync();
-		if (result == ContentDialogResult.Primary && dialog.ViewModel.CreatedTag.Value is { }) {
+		var result = await ContentDialogGuard.ShowAsync(dialog);
+		// ダイアログは作成完了を待ってから閉じるため、ここでは作成済みのタグを参照できる
+		if (result == ContentDialogResult.Primary && dialog.CreatedTag is { } createdTag && this.ViewModel is { } viewModel) {
 			// タグ作成済み。ViewModel に紐付けのみ依頼
-			await this.ViewModel.OnNewTagCreated(dialog.ViewModel.CreatedTag.Value);
-		}
-	}
-
-	private void AutoSuggestBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (e.Key == VirtualKey.Enter) {
-			this.ViewModel?.AddTagCommand.Execute(Unit.Default);
+			await viewModel.OnNewTagCreated(createdTag);
 		}
 	}
 
@@ -86,30 +80,38 @@ public sealed partial class TagsDetail {
 		}
 	}
 
+	/// <summary>
+	/// Enter キーまたは検索ボタンでタグを追加します。候補を選んでいればそのタグを、選んでいなければ入力した名前のタグを追加します。
+	/// 以前は PreviewKeyDown でも入力名での追加を実行していたため、候補を選んで Enter を押すと 2 つのコマンドが両方実行されていた。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">イベント引数。</param>
 	private void AutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
 		if (args.ChosenSuggestion is TagViewModel tagViewModel) {
 			this.ViewModel?.AddSpecificTagCommand.Execute(tagViewModel);
+		} else {
+			this.ViewModel?.AddTagCommand.Execute(Unit.Default);
 		}
 	}
 
 	/// <summary>
-	/// タグ項目がダブルタップされたときに、そのタグが付与されたファイルを検索します。
+	/// タグチップがダブルタップされたときに、そのタグが付与されたファイルを検索します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="e">イベント引数。</param>
-	private void TagGrid_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
-		if (sender is not FrameworkElement { DataContext: ValueCountPair<TagViewModel> tag }) {
+	private void TagChip_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		if (sender is not FrameworkElement { DataContext: TagDetailItemViewModel item }) {
 			return;
 		}
-		this.ViewModel?.SearchTaggedFilesCommand.Execute(tag);
+		this.ViewModel?.SearchTaggedFilesCommand.Execute(item.TagPair);
 	}
 
 	/// <summary>
-	/// タグ項目上でコンテキストメニューが要求されたときに、アタッチされたメニューを表示します。
+	/// タグチップ上でコンテキストメニューが要求されたときに、アタッチされたメニューを表示します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="args">イベント引数。</param>
-	private void TagGrid_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
+	private void TagChip_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
 		if (sender is not FrameworkElement element || FlyoutBase.GetAttachedFlyout(element) is not { } flyout) {
 			return;
 		}
@@ -121,6 +123,39 @@ public sealed partial class TagsDetail {
 		}
 
 		args.Handled = true;
+	}
+
+	/// <summary>
+	/// コンテキストメニューからタグ名コピーが選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void CopyTagNameMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: TagDetailItemViewModel item }) {
+			this.ViewModel?.CopyTagNameCommand.Execute(item.TagPair);
+		}
+	}
+
+	/// <summary>
+	/// コンテキストメニューからタグ管理を開くが選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OpenTagManagerMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: TagDetailItemViewModel item }) {
+			this.ViewModel?.OpenTagManagerCommand.Execute(item.TagPair);
+		}
+	}
+
+	/// <summary>
+	/// コンテキストメニューからタグ削除が選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void RemoveTagMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: TagDetailItemViewModel item }) {
+			this.ViewModel?.RemoveTagCommand.Execute(item.TagPair);
+		}
 	}
 }
 

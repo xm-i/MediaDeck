@@ -6,6 +6,7 @@ using MediaDeck.Core.Stores.Config;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Serilog;
 
 namespace MediaDeck.Views.Dialogs;
 
@@ -109,9 +110,19 @@ public sealed partial class RenameAlbumDialog : ContentDialog {
 			return;
 		}
 
+		var renameFunc = this._renameFunc;
 		var deferral = args.GetDeferral();
 		try {
-			var result = await this._renameFunc(newPath);
+			AlbumRenameResult result;
+			try {
+				result = await renameFunc(newPath);
+			} catch (Exception ex) {
+				// async void のため例外を外へ漏らさず、ダイアログを開いたままにして再試行またはキャンセルできるようにする
+				Log.Error(ex, "アルバム名の変更に失敗しました。NewPath={NewPath}", newPath);
+				this.ErrorMessage.Value = this._stringProvider.GetString("UiAction_Error_Message");
+				args.Cancel = true;
+				return;
+			}
 			if (result == AlbumRenameResult.Success) {
 				this.ErrorMessage.Value = string.Empty;
 				return;

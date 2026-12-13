@@ -44,11 +44,11 @@ public sealed partial class TagManagerView {
 		}
 
 		vm.AddTagCategoryRequested.SubscribeAwait(async (_, ct) => {
-			await this.ShowAddTagCategoryDialogAsync();
+			await UiActionHelper.RunSafelyAsync(this.ShowAddTagCategoryDialogAsync, "タグカテゴリの追加");
 		}, AwaitOperation.Drop).AddTo(this._vmSubscriptions);
 
 		vm.EditTagCategoryRequested.SubscribeAwait(async (category, ct) => {
-			await this.ShowEditTagCategoryDialogAsync(category);
+			await UiActionHelper.RunSafelyAsync(() => this.ShowEditTagCategoryDialogAsync(category), "タグカテゴリの編集");
 		}, AwaitOperation.Drop).AddTo(this._vmSubscriptions);
 	}
 
@@ -64,7 +64,7 @@ public sealed partial class TagManagerView {
 			dialog.XamlRoot = xamlRoot;
 			dialog.ViewModel.InitializeForCreate();
 
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary && dialog.ViewModel.ResultCategory != null) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary && dialog.ViewModel.ResultCategory != null) {
 				this.ViewModel?.SelectTagCategory(dialog.ViewModel.ResultCategory);
 			}
 		} finally {
@@ -84,7 +84,7 @@ public sealed partial class TagManagerView {
 			dialog.XamlRoot = xamlRoot;
 			dialog.ViewModel.InitializeForEdit(target.Model);
 
-			await dialog.ShowAsync();
+			await ContentDialogGuard.ShowAsync(dialog);
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -109,7 +109,7 @@ public sealed partial class TagManagerView {
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary) {
 				this.ViewModel.DeleteTagCategoryCommand.Execute(target);
 			}
 		} finally {
@@ -137,15 +137,22 @@ public sealed partial class TagManagerView {
 
 	private async void DeleteTagCategoryMenuItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: TagCategoryViewModel category }) {
-			await this.ConfirmAndDeleteTagCategoryAsync(category);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteTagCategoryAsync(category), "タグカテゴリの削除");
 		}
 	}
 
 	private async void DeleteTagCategoryButton_Click(object sender, RoutedEventArgs e) {
-		await this.ConfirmAndDeleteTagCategoryAsync(this.ViewModel?.SelectedTagCategory.Value);
+		await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteTagCategoryAsync(this.ViewModel?.SelectedTagCategory.Value), "タグカテゴリの削除");
 	}
 
 	private async void TagDetailView_DeleteTagRequested(object? sender, EventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.ConfirmAndDeleteSelectedTagAsync, "タグの削除");
+	}
+
+	/// <summary>
+	/// 削除確認ダイアログを表示し、承認された場合は選択中のタグを削除します。
+	/// </summary>
+	private async Task ConfirmAndDeleteSelectedTagAsync() {
 		var xamlRoot = this.XamlRoot ?? this.Content?.XamlRoot;
 		if (xamlRoot == null || this.ViewModel?.SelectedTagCategory.Value?.SelectedTag.Value == null || this._isDialogOpen) {
 			return;
@@ -164,7 +171,7 @@ public sealed partial class TagManagerView {
 			};
 			using var disposable = new CompositeDisposable();
 			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-			if (await dialog.ShowAsync() == ContentDialogResult.Primary) {
+			if (await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary) {
 				this.ViewModel.DeleteTagCommand.Execute(R3.Unit.Default);
 			}
 		} finally {

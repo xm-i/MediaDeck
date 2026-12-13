@@ -63,12 +63,6 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Save.Text" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="Common_Apply.Text" xml:space="preserve">
-    <value>適用</value>
-  </data>
   <data name="Common_Cancel.Text" xml:space="preserve">
     <value>キャンセル</value>
   </data>
@@ -96,12 +90,6 @@
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>削除</value>
   </data>
-  <data name="DialogButton_Yes" xml:space="preserve">
-    <value>はい</value>
-  </data>
-  <data name="DialogButton_No" xml:space="preserve">
-    <value>いいえ</value>
-  </data>
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
@@ -110,17 +98,11 @@
   </data>
 
   <!-- ナビゲーションメニュー -->
-  <data name="NavMenu_File.Title" xml:space="preserve">
-    <value>ファイル</value>
-  </data>
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>終了</value>
   </data>
   <data name="NavMenu_View.Title" xml:space="preserve">
     <value>表示</value>
-  </data>
-  <data name="NavMenu_Tools.Title" xml:space="preserve">
-    <value>ツール</value>
   </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>タグ管理</value>
@@ -132,16 +114,13 @@
     <value>重複ファイル検索</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
-    <value>設定</value>
+    <value>設定 / Settings</value>
   </data>
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>ファイル変更 ({0}件)</value>
   </data>
   <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
     <value>未処理のファイル変更が {0} 件あります。クリックして確認します。</value>
-  </data>
-  <data name="NavMenu_Help.Title" xml:space="preserve">
-    <value>ヘルプ</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>MediaDeck について</value>
@@ -180,12 +159,6 @@
   <!-- 設定ウィンドウ -->
   <data name="ConfigWindow_Title" xml:space="preserve">
     <value>設定</value>
-  </data>
-  <data name="ConfigWindow_Save.Text" xml:space="preserve">
-    <value>保存</value>
-  </data>
-  <data name="ConfigWindow_Apply.Text" xml:space="preserve">
-    <value>適用</value>
   </data>
 
   <!-- 設定ページ: スキャン -->
@@ -253,25 +226,28 @@
 
   <!-- 言語設定 -->
   <data name="LanguageConfigPage_Name" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="LanguageConfigPage_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます</value>
+    <value>アプリの表示言語を切り替えます
+Switch display language</value>
   </data>
   <data name="LanguageConfigPage_SectionHeader.Text" xml:space="preserve">
-    <value>表示言語</value>
+    <value>表示言語 / Display language</value>
   </data>
   <data name="LanguageConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>選択した言語はアプリ再起動後に反映されます。</value>
+    <value>選択した言語はアプリ再起動後に反映されます。
+The selected language takes effect after restarting the app.</value>
   </data>
   <data name="LanguageConfigPage_LanguageLabel.Text" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>変更を反映するには、保存後にアプリを再起動してください。</value>
+    <value>変更を反映するには、保存後にアプリを再起動してください。
+Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="LanguageConfigPage_SystemDefault" xml:space="preserve">
-    <value>システムの既定</value>
+    <value>システムの既定 / System Default</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -394,9 +370,6 @@
   <data name="Details_DescriptionInput.PlaceholderText" xml:space="preserve">
     <value>説明を追加...</value>
   </data>
-  <data name="Details_UpdateDescription.Content" xml:space="preserve">
-    <value>更新</value>
-  </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>タグ</value>
   </data>
@@ -414,6 +387,21 @@
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>タグを追加...</value>
+  </data>
+  <data name="Details_NoTags.Text" xml:space="preserve">
+    <value>タグが設定されていません</value>
+  </data>
+  <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
+    <value>カテゴリ: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
+    <value>選択中: {0} / {1} 件</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+    <value>全体使用数: {0} 件</value>
+  </data>
+  <data name="Details_TagToolTip_Hint" xml:space="preserve">
+    <value>ダブルクリックで検索 / 右クリックでメニュー</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>作成日時</value>
@@ -438,26 +426,17 @@
     <value>検索条件を追加...</value>
   </data>
   <!-- ステータスバー -->
-  <data name="StatusBar_Count.Text" xml:space="preserve">
-    <value>項目数: </value>
-  </data>
-  <data name="StatusBar_SearchTime.Text" xml:space="preserve">
-    <value> | 検索時間: </value>
-  </data>
-  <data name="StatusBar_Overlay.Text" xml:space="preserve">
-    <value>オーバーレイ</value>
-  </data>
-  <data name="StatusBar_Info.Text" xml:space="preserve">
-    <value>詳細</value>
-  </data>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>バックグラウンドタスク</value>
   </data>
-  <data name="StatusBar_Milliseconds.Text" xml:space="preserve">
-    <value> ms</value>
-  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>追加読み込み</value>
+  </data>
+  <data name="StatusBar_LoadMoreText.Text" xml:space="preserve">
+    <value>さらに読み込む</value>
+  </data>
+  <data name="StatusBar_LoadingMoreText.Text" xml:space="preserve">
+    <value>読み込み中...</value>
   </data>
   <!-- ビューアー -->
   <data name="Viewer_ColumnFileName.Text" xml:space="preserve">
@@ -477,6 +456,27 @@
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>さらに読み込む</value>
+  </data>
+  <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
+    <value>さらに読み込む</value>
+  </data>
+  <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
+    <value>{0} / {1} 件を表示中</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryWithRemainingFormat" xml:space="preserve">
+    <value>{0} / {1} 件を表示中（残り {2} 件）</value>
+  </data>
+  <data name="Viewer_RemainingCountFormat" xml:space="preserve">
+    <value>残り {0} 件</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipPartialFormat" xml:space="preserve">
+    <value>残り {1} 件のうち {0} 件を追加読み込み</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipAllFormat" xml:space="preserve">
+    <value>残り {0} 件を追加読み込み</value>
   </data>
   <!-- メディアタイプ別 -->
   <data name="Archive_FilesCountFormat" xml:space="preserve">
@@ -694,6 +694,18 @@
   <data name="Splash_Ready" xml:space="preserve">
     <value>準備完了...</value>
   </data>
+  <data name="App_StartupError_Title" xml:space="preserve">
+    <value>MediaDeck を起動できませんでした</value>
+  </data>
+  <data name="App_StartupError_Message" xml:space="preserve">
+    <value>起動中にエラーが発生したため、アプリケーションを終了します: {0}</value>
+  </data>
+  <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
+    <value>データベースはより新しいバージョンの MediaDeck で更新されているため、このバージョンでは開けません（データベースのバージョン: {0}、対応バージョン: {1}）。MediaDeck を最新版に更新してください。</value>
+  </data>
+  <data name="App_StartupError_LogHint" xml:space="preserve">
+    <value>詳細はログフォルダを確認してください: {0}</value>
+  </data>
   <!-- 重複ファイル検索 -->
   <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
     <value>重複ファイル検出</value>
@@ -834,13 +846,14 @@
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます</value>
+    <value>アプリの表示言語を切り替えます
+Switch display language</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
-    <value>システムの既定</value>
+    <value>システムの既定 / System Default</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>環境</value>
@@ -856,6 +869,21 @@
   </data>
   <data name="Config_Environment_Theme_Dark" xml:space="preserve">
     <value>ダークテーマ</value>
+  </data>
+  <data name="Config_Environment_AccentColor_System" xml:space="preserve">
+    <value>Windows の設定に従う</value>
+  </data>
+  <data name="Config_Environment_AccentColor_MutedBlue" xml:space="preserve">
+    <value>ミュートブルー</value>
+  </data>
+  <data name="Config_Environment_AccentColor_Slate" xml:space="preserve">
+    <value>スレート</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
+    <value>セージティール</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
+    <value>ソフトインディゴ</value>
   </data>
   <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
     <value>なし</value>
@@ -875,6 +903,9 @@
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>テーマ:</value>
   </data>
+  <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
+    <value>アクセント色:</value>
+  </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
     <value>背景効果:</value>
   </data>
@@ -885,7 +916,25 @@
     <value>データフォルダを開く</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>テーマと背景効果の変更は即座に適用されます</value>
+    <value>テーマ、アクセント色、背景効果の変更は即座に適用されます</value>
+  </data>
+  <data name="Config_Ui_Name" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="Config_Ui_Description" xml:space="preserve">
+    <value>タブの操作や表示など、UIに関する設定を行います</value>
+  </data>
+  <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
+    <value>タブの表示や閉じる操作に関する設定を行います</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
+    <value>タブに閉じるボタンを表示する</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
+    <value>オフにするとタブの閉じるボタンが非表示になり、誤ってタブを閉じるのを防げます（右クリックメニューから閉じることができます）</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>外部プログラム</value>
@@ -918,10 +967,22 @@
     <value>自動生成されるサムネイルの品質とサイズを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>サムネイル作成サイズ (px)</value>
+    <value>小さいサムネイル作成サイズ (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>作成されるサムネイルの長辺のサイズを指定します。変更は今後作成されるサムネイルに適用されます。</value>
+    <value>一覧表示などで使用される小さいサムネイルの長辺サイズを指定します。変更は今後作成されるサムネイルに適用されます。</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
+    <value>大きいサムネイルを作成する（画像以外）</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
+    <value>動画・PDF・アーカイブ等の拡大表示や詳細プレビュー用に高解像度の大きいサムネイルを生成します。画像は常に元ファイルが使用されます。</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
+    <value>大きいサムネイル作成サイズ (px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>作成される大きいサムネイルの長辺上限サイズ（PDFの場合は生成サイズ）を指定します。変更は今後作成されるサムネイルに適用されます。</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>タブを新しいウィンドウに移動</value>
@@ -937,6 +998,9 @@
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>タブの名前を変更</value>
+  </data>
+  <data name="TabViewModel_CloseTab" xml:space="preserve">
+    <value>タブを閉じる</value>
   </data>
   <data name="TabView_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>タブを閉じる</value>
@@ -1301,7 +1365,7 @@
     <value>タグに「{0}」を含まない</value>
   </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
-    <value>未設定</value>
+    <value>カテゴリなし</value>
   </data>
   <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
     <value>カテゴリーが設定されていないタグ</value>
@@ -1370,8 +1434,47 @@
   <data name="ThumbnailPicker_WindowTitle" xml:space="preserve">
     <value>サムネイル選択</value>
   </data>
+  <data name="BulkThumbnailRegeneration_HeaderTitle.Text" xml:space="preserve">
+    <value>一括サムネイル再生成</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
+    <value>メディア種別ごとの設定を確認してサムネイルを一括再生成します</value>
+  </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>対象ファイル</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
+    <value>メディア種別ごとの設定</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
+    <value>実行中は設定を変更できません</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
+    <value>実行準備完了</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
+    <value>サムネイルを再生成しています...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
+    <value>すべての再生成が完了しました</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
+    <value>完了しました（一部失敗あり）</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
+    <value>処理を中断しました</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>スキップ</value>
   </data>
   <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
     <value>メディアタイプ: </value>
@@ -1380,13 +1483,16 @@
     <value>件数: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
-    <value>実行</value>
+    <value>一括再生成</value>
   </data>
   <data name="BulkThumbnailRegeneration_Cancel.Text" xml:space="preserve">
     <value>中断</value>
   </data>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>ファイル状態を更新</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
+    <value>ファイルを登録</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>ファイルハッシュを更新</value>
@@ -1484,6 +1590,24 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>データベースから削除</value>
   </data>
+  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Viewer_ExecuteError_Title" xml:space="preserve">
+    <value>ファイルを開けません</value>
+  </data>
+  <data name="Viewer_ExecuteError_FileNotFound" xml:space="preserve">
+    <value>ファイルが見つかりません（移動または削除された可能性があります）: {0}</value>
+  </data>
+  <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
+    <value>ファイルを開く際にエラーが発生しました。</value>
+  </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>操作を完了できませんでした。詳しくはログを確認してください。</value>
+  </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>ファイルをMediaDeckデータベースから削除しますか？</value>
   </data>
@@ -1492,6 +1616,20 @@
   </data>
 
   <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>フォルダーは登録済みです</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>次のフォルダーはすでに登録されています。
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>スキャンできなかったフォルダーがあります</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>次のフォルダーをスキャンできませんでした。ドライブが接続されているか、フォルダーが存在するかを確認してください。
+{0}</value>
+  </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>このフォルダを削除しますか？この操作は元に戻せません。</value>
   </data>
@@ -1534,6 +1672,9 @@
   <data name="BulkThumbnail_Status_Failed" xml:space="preserve">
     <value>失敗</value>
   </data>
+  <data name="BulkThumbnail_Status_Skipped" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
 
   <!-- Splash Screen -->
   <data name="Splash_Starting" xml:space="preserve">
@@ -1558,6 +1699,9 @@
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
     <value>アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。</value>
   </data>
+  <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {0} に退避しました。</value>
+  </data>
   <data name="ConfigStore_LoadError_Title" xml:space="preserve">
     <value>設定読み込みエラー</value>
   </data>
@@ -1571,6 +1715,9 @@
   <!-- StateStore Notifications -->
   <data name="StateStore_LoadError_Corrupted" xml:space="preserve">
     <value>状態設定ファイルが破損しています。デフォルト設定を使用します。</value>
+  </data>
+  <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>状態設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {0} に退避しました。</value>
   </data>
   <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
     <value>状態設定ファイルを読み込めません。デフォルト設定を使用します。</value>
@@ -1670,8 +1817,14 @@
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
     <value>フィードバックの送信に失敗しました。ネットワーク接続をご確認のうえ、時間をおいて再度お試しください。</value>
   </data>
+  <data name="NavMenu_UpdateAvailable" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>アップデート (v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
+    <value>新しいバージョンが利用可能です。クリックして詳細を確認します。</value>
   </data>
   <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
     <value>新しいバージョン (v{0}) が利用可能です。クリックして詳細を確認します。</value>
@@ -1685,6 +1838,9 @@
   <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
     <value>現在: v{0}  →  最新: v{1}</value>
   </data>
+  <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
+    <value>現在: v{0}  →  最新版が利用可能</value>
+  </data>
   <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
     <value>公開日: {0}</value>
   </data>
@@ -1697,8 +1853,59 @@
   <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
     <value>ダウンロードページを開く</value>
   </data>
+  <data name="UpdateNotification_ManualDownloadSubButton.Text" xml:space="preserve">
+    <value>ダウンロードページを開く</value>
+  </data>
+  <data name="UpdateNotification_UpdateAndRestartButton.Text" xml:space="preserve">
+    <value>更新して再起動</value>
+  </data>
+  <data name="UpdateNotification_CancelButton.Content" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="UpdateNotification_Status_DownloadingFormat" xml:space="preserve">
+    <value>アップデートをダウンロードしています... ({0}%)</value>
+  </data>
+  <data name="UpdateNotification_Status_Applying" xml:space="preserve">
+    <value>アップデートを適用して再起動しています...</value>
+  </data>
+  <data name="UpdateNotification_Status_Failed" xml:space="preserve">
+    <value>アップデートの適用に失敗しました。時間をおいて再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>アップデートを適用しました。MediaDeck を再起動すると更新が完了します。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>アップデートをダウンロードできませんでした。ネットワーク接続をご確認のうえ再度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>MediaDeck のフォルダーに書き込めないため、アップデートを適用できません。書き込みできるフォルダーへ移すか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>ディスクの空き容量が足りないため、アップデートを適用できません。空き容量を増やしてから再度お試しください。</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck を v{0} に更新しました。</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>前回のアップデート（v{0}）を適用できませんでした。更新通知からもう一度お試しいただくか、ダウンロードページから手動で更新してください。</value>
+  </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>アップデートがあります</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck v{0} を利用できます。タイトルバーの更新ボタンから更新できます。</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>MediaDeck の新しいバージョンを利用できます。タイトルバーの更新ボタンから更新できます。</value>
+  </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>このバージョンをスキップ</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このバージョンの通知を出さないようにします。バージョン情報の画面からは更新できます。</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>アップデート</value>
@@ -1718,11 +1925,23 @@
   <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
     <value>お使いのバージョンは最新です。</value>
   </data>
+  <data name="About_UpdateStatus_Available" xml:space="preserve">
+    <value>新しいバージョンが利用可能です。</value>
+  </data>
   <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
     <value>新しいバージョン (v{0}) が利用可能です。</value>
   </data>
+  <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
+    <value>現在の実行環境（開発ビルド等）ではアップデートの確認を利用できません。</value>
+  </data>
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>アップデートの確認に失敗しました。ネットワーク接続をご確認ください。</value>
+  </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>GitHub への問い合わせが多すぎるため、アップデートを確認できませんでした。しばらくしてから再度お試しください。</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>アップデートの確認に失敗しました。しばらくしてから再度お試しください。</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>アップデート</value>
@@ -1731,10 +1950,10 @@
     <value>アプリケーションの更新確認に関する設定を行います</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
-    <value>起動時に新しいバージョンを確認する</value>
+    <value>新しいバージョンを自動で確認する</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>アプリ起動時に最新リリースを確認し、新しいバージョンがある場合はタイトルバーでお知らせします</value>
+    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします。確認では GitHub（Store 版は Microsoft Store も）に接続し、アプリのバージョンを送信します。</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -1757,7 +1976,7 @@
     <value>フィルターを作成</value>
   </data>
   <data name="SortManager_FooterHint.Text" xml:space="preserve">
-    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>ソート条件の設定</value>
@@ -1798,8 +2017,14 @@
   <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
     <value>優先順位を1つ下げる</value>
   </data>
+  <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
+  </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
-    <value>変更内容を保存するには「適用」または「保存」をクリックしてください</value>
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
     <value>フィルター条件の設定</value>
@@ -1833,6 +2058,12 @@
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
     <value>ルールがまだありません。上のカテゴリから条件を追加してください。</value>
+  </data>
+  <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
   </data>
   <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
     <value>タグ</value>
@@ -1923,5 +2154,397 @@
   </data>
   <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
     <value>フォルダグループ配下外</value>
+  </data>
+  <!-- GroupPane / Grouping -->
+  <data name="Group_Header.Text" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="Group_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>グループ化設定</value>
+  </data>
+  <data name="GroupKey_None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="GroupKey_CreationTime" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="GroupKey_ModifiedTime" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="GroupKey_RegisteredTime" xml:space="preserve">
+    <value>登録日時</value>
+  </data>
+  <data name="GroupKey_Folder" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="GroupKey_MediaType" xml:space="preserve">
+    <value>メディア種別</value>
+  </data>
+  <data name="GroupKey_Rate" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="GroupKey_FileSize" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="GroupKey_Resolution" xml:space="preserve">
+    <value>解像度</value>
+  </data>
+  <data name="GroupKey_Extension" xml:space="preserve">
+    <value>拡張子</value>
+  </data>
+  <data name="Group_Date_Future" xml:space="preserve">
+    <value>未来</value>
+  </data>
+  <data name="Group_Date_Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="Group_Date_Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="Group_Date_ThisWeek" xml:space="preserve">
+    <value>今週</value>
+  </data>
+  <data name="Group_Date_LastWeek" xml:space="preserve">
+    <value>先週</value>
+  </data>
+  <data name="Group_Date_ThisMonth" xml:space="preserve">
+    <value>今月</value>
+  </data>
+  <data name="Group_Date_LastMonth" xml:space="preserve">
+    <value>先月</value>
+  </data>
+  <data name="Group_Date_YearMonthFormat" xml:space="preserve">
+    <value>{0}年{1}月</value>
+  </data>
+  <data name="Group_Folder_Unknown" xml:space="preserve">
+    <value>フォルダなし</value>
+  </data>
+  <data name="Group_MediaType_Image" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Group_MediaType_Video" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="Group_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Group_MediaType_Archive" xml:space="preserve">
+    <value>アーカイブ</value>
+  </data>
+  <data name="Group_MediaType_FolderGroup" xml:space="preserve">
+    <value>フォルダグループ</value>
+  </data>
+  <data name="Group_MediaType_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Group_Rate_Unrated" xml:space="preserve">
+    <value>未評価 (0)</value>
+  </data>
+  <data name="Group_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="Group_FileSize_Empty" xml:space="preserve">
+    <value>0 B</value>
+  </data>
+  <data name="Group_FileSize_Under100KB" xml:space="preserve">
+    <value>～100 KB</value>
+  </data>
+  <data name="Group_FileSize_100KBTo1MB" xml:space="preserve">
+    <value>100 KB ～ 1 MB</value>
+  </data>
+  <data name="Group_FileSize_1MBTo10MB" xml:space="preserve">
+    <value>1 MB ～ 10 MB</value>
+  </data>
+  <data name="Group_FileSize_10MBTo50MB" xml:space="preserve">
+    <value>10 MB ～ 50 MB</value>
+  </data>
+  <data name="Group_FileSize_50MBTo100MB" xml:space="preserve">
+    <value>50 MB ～ 100 MB</value>
+  </data>
+  <data name="Group_FileSize_100MBTo500MB" xml:space="preserve">
+    <value>100 MB ～ 500 MB</value>
+  </data>
+  <data name="Group_FileSize_500MBTo1GB" xml:space="preserve">
+    <value>500 MB ～ 1 GB</value>
+  </data>
+  <data name="Group_FileSize_1GBTo5GB" xml:space="preserve">
+    <value>1 GB ～ 5 GB</value>
+  </data>
+  <data name="Group_FileSize_5GBTo10GB" xml:space="preserve">
+    <value>5 GB ～ 10 GB</value>
+  </data>
+  <data name="Group_FileSize_10GBTo20GB" xml:space="preserve">
+    <value>10 GB ～ 20 GB</value>
+  </data>
+  <data name="Group_FileSize_20GBTo30GB" xml:space="preserve">
+    <value>20 GB ～ 30 GB</value>
+  </data>
+  <data name="Group_FileSize_30GBTo40GB" xml:space="preserve">
+    <value>30 GB ～ 40 GB</value>
+  </data>
+  <data name="Group_FileSize_40GBTo50GB" xml:space="preserve">
+    <value>40 GB ～ 50 GB</value>
+  </data>
+  <data name="Group_FileSize_50GBPlus" xml:space="preserve">
+    <value>50 GB～</value>
+  </data>
+  <data name="Group_Resolution_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Group_Resolution_Tiny" xml:space="preserve">
+    <value>極小 (480p 未満)</value>
+  </data>
+  <data name="Group_Resolution_SD" xml:space="preserve">
+    <value>SD (480p～)</value>
+  </data>
+  <data name="Group_Resolution_HD" xml:space="preserve">
+    <value>HD (720p～)</value>
+  </data>
+  <data name="Group_Resolution_FullHD" xml:space="preserve">
+    <value>Full HD (1080p～)</value>
+  </data>
+  <data name="Group_Resolution_WQHD" xml:space="preserve">
+    <value>WQHD (1440p～)</value>
+  </data>
+  <data name="Group_Resolution_4K" xml:space="preserve">
+    <value>4K (2160p～)</value>
+  </data>
+  <data name="Group_Resolution_8K" xml:space="preserve">
+    <value>8K 以上 (4320p～)</value>
+  </data>
+  <data name="Group_Extension_None" xml:space="preserve">
+    <value>拡張子なし</value>
+  </data>
+  <data name="GroupJump_FloatingButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>グループへジャンプ</value>
+  </data>
+  <data name="GroupJump_ShowPaneText.Text" xml:space="preserve">
+    <value>右側に一覧を表示</value>
+  </data>
+  <data name="GroupJump_CollapseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>グループ一覧を閉じる</value>
+  </data>
+  <!-- GroupManager -->
+  <data name="GroupManager_WindowTitle" xml:space="preserve">
+    <value>グループ化管理</value>
+  </data>
+  <data name="GroupManager_ListTitle.Text" xml:space="preserve">
+    <value>グループ化項目の表示順</value>
+  </data>
+  <data name="GroupManager_ListHint.Text" xml:space="preserve">
+    <value>プルダウンに表示される順番をドラッグまたは上下ボタンで変更できます</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を初期状態に戻す</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton_Text.Text" xml:space="preserve">
+    <value>初期順に戻す</value>
+  </data>
+  <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ上へ移動</value>
+  </data>
+  <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示順を1つ下へ移動</value>
+  </data>
+  <data name="GroupManager_FooterHint.Text" xml:space="preserve">
+    <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
+  </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>タブ {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>ファイル全体のハッシュ</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>先頭 1MB のハッシュ（高速）</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>ファイルをデータベースから削除しました</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+    <value>{0} 件のファイルをデータベースから削除しました</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
+    <value>サムネイルを作成できませんでした</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Message" xml:space="preserve">
+    <value>サムネイルの作成または保存に失敗しました。詳しくはログを確認してください。</value>
+  </data>
+  <data name="NewTagDialog_ErrorInfoBar.Message" xml:space="preserve">
+    <value>タグを作成できませんでした。詳しくはログを確認してください。</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Title" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
+    <value>クリップボードにコピーできませんでした。他のアプリがクリップボードを使用している可能性があります。もう一度お試しください。</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>重複ファイルを検出できませんでした</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>検出中にエラーが発生しました。詳しくはログを確認してください。</value>
+  </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを小さく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルを大きく</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>サムネイルの大きさ</value>
+  </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>タグ名が空のため、名前は保存されていません</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>同じ名前のタグがあるため、名前は保存されていません</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>新しいタグ</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>同じ名前のタグがあるため、新しく作らずに既存のタグを付けます</value>
+  </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>表示する項目がありません</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>検索条件やフィルターに一致する項目が見つかりませんでした。条件を外すと表示される場合があります。</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>フィルターを解除</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>検索条件をクリア</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+    <value>{0} / {1} 件</value>
+  </data>
+  <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
+    <value>検索時間: {0} ms</value>
+  </data>
+  <data name="MissingFile_Label.Text" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
+  <data name="Details_SectionFile.Text" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Details_SectionProperties.Text" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>パスをコピー</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>パスをコピー</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルに重ねる情報</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>表示オプション</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
+    <value>オーバーレイ</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
+    <value>詳細情報</value>
+  </data>
+  <data name="ViewerType_Wrap" xml:space="preserve">
+    <value>グリッド</value>
+  </data>
+  <data name="ViewerType_List" xml:space="preserve">
+    <value>リスト</value>
+  </data>
+  <data name="ViewerType_Detail" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="ViewerType_Map" xml:space="preserve">
+    <value>地図</value>
+  </data>
+  <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
+    <value>ヘルプ</value>
+  </data>
+  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
+    <value>ツールバー</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
+    <value>オンにした項目は検索結果の上のツールバーに、オフにした項目は左ペインに表示します。</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
+    <value>並べ替えをツールバーに表示</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
+    <value>オフにすると左ペインに表示します。</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
+    <value>グループをツールバーに表示</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
+    <value>オフにすると左ペインに表示します。</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
+    <value>フィルターをツールバーに表示</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
+    <value>オフにすると左ペインに表示します。ツールバーでは、ボタンから一覧を開いて選び、適用中のフィルターをチップで表示します。</value>
+  </data>
+  <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>フィルターを選ぶ</value>
+  </data>
+  <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="Sort_CompactLabel.Text" xml:space="preserve">
+    <value>並べ替え:</value>
+  </data>
+  <data name="Group_CompactLabel.Text" xml:space="preserve">
+    <value>グループ:</value>
+  </data>
+  <data name="Sort_OpenSettingsMenu" xml:space="preserve">
+    <value>並べ替えの設定...</value>
+  </data>
+  <data name="Group_OpenSettingsMenu" xml:space="preserve">
+    <value>グループの設定...</value>
+  </data>
+  <data name="Filter_OpenSettingsMenu.Text" xml:space="preserve">
+    <value>フィルターの設定...</value>
+  </data>
+  <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
+    <value>すべて解除</value>
   </data>
 </root>

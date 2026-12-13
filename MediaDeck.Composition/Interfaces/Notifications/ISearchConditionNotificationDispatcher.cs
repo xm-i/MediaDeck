@@ -31,6 +31,11 @@ public interface ISearchConditionNotificationDispatcher : IDisposable {
 		get;
 	}
 
+	/// <summary>グルーピング条件変更通知</summary>
+	public Subject<Unit> GroupChanged {
+		get;
+	}
+
 	/// <summary>フィルター条件変更通知</summary>
 	public Subject<Unit> FilterChanged {
 		get;

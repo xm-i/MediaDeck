@@ -4,6 +4,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -18,10 +19,13 @@ public static class ThemeHelper {
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="disposable">購読管理用のCompositeDisposable</param>
 	public static void BindTheme(Window window, IConfigStore configStore, CompositeDisposable disposable) {
-		configStore.Config.EnvironmentConfig.Theme
-			.CombineLatest(configStore.Config.EnvironmentConfig.SystemBackdrop, (theme, backdrop) => new {
+		var environmentConfig = configStore.Config.EnvironmentConfig;
+		AppAccentColor? appliedAccentColor = null;
+		environmentConfig.Theme
+			.CombineLatest(environmentConfig.SystemBackdrop, environmentConfig.AccentColor, (theme, backdrop, accentColor) => new {
 				Theme = theme,
 				Backdrop = backdrop,
+				AccentColor = accentColor,
 			})
 			.Subscribe(x => {
 				var targetTheme = x.Theme switch {
@@ -30,7 +34,12 @@ public static class ThemeHelper {
 					_ => ElementTheme.Default,
 				};
 
+				AccentColorHelper.Apply(x.AccentColor);
 				if (window.Content is FrameworkElement fe) {
+					if (appliedAccentColor != x.AccentColor) {
+						RefreshThemeResources(fe);
+						appliedAccentColor = x.AccentColor;
+					}
 					fe.RequestedTheme = targetTheme;
 				}
 
@@ -38,6 +47,18 @@ public static class ThemeHelper {
 				UpdateTitleBarColors(window, targetTheme);
 			})
 			.AddTo(disposable);
+	}
+
+	/// <summary>
+	/// テーマを一度反転させて、要素ツリーの ThemeResource を引き直させます。
+	/// </summary>
+	/// <remarks>
+	/// アクセント色のリソースを書き換えただけでは、既に解決済みのブラシは更新されないため。
+	/// 呼び出し後に本来の RequestedTheme を設定し直すこと。
+	/// </remarks>
+	/// <param name="element">対象のルート要素</param>
+	private static void RefreshThemeResources(FrameworkElement element) {
+		element.RequestedTheme = element.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
 	}
 
 	private static SystemBackdrop? CreateSystemBackdrop(AppSystemBackdrop backdrop) {
@@ -50,6 +71,18 @@ public static class ThemeHelper {
 
 	private static void UpdateTitleBarColors(Window window, ElementTheme theme) {
 		var titleBar = window.AppWindow.TitleBar;
+		if (new AccessibilitySettings().HighContrast) {
+			// ハイコントラストでは固定色を設定すると背景と同化してボタンが見えなくなるため、システムの配色に任せる
+			titleBar.ButtonForegroundColor = null;
+			titleBar.ButtonHoverForegroundColor = null;
+			titleBar.ButtonPressedForegroundColor = null;
+			titleBar.ButtonInactiveForegroundColor = null;
+			titleBar.ButtonHoverBackgroundColor = null;
+			titleBar.ButtonPressedBackgroundColor = null;
+			titleBar.ButtonBackgroundColor = null;
+			titleBar.ButtonInactiveBackgroundColor = null;
+			return;
+		}
 		var actualTheme = theme;
 		if (actualTheme == ElementTheme.Default) {
 			actualTheme = Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;

@@ -22,8 +22,8 @@ public class Jpeg : ImageBase {
 		var d = this._reader.First(x => x is JpegDirectory);
 		var gps = this._reader.FirstOrDefault(x => x is GpsDirectory);
 		var ifd0 = this._reader.FirstOrDefault(x => x is ExifDirectoryBase);
-		this.Width = d.GetUInt16(JpegDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(JpegDirectory.TagImageHeight);
+		this.Width = d.GetInt32(JpegDirectory.TagImageWidth);
+		this.Height = d.GetInt32(JpegDirectory.TagImageHeight);
 
 		if (ifd0 != null && ifd0.TryGetUInt16(ExifDirectoryBase.TagOrientation, out var orientation)) {
 			this.Orientation = orientation;

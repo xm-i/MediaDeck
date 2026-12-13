@@ -26,47 +26,11 @@
 			</Storyboard>
 		</Grid.Resources>
 		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
 
-		<MenuBar Grid.Column="0" Style="{StaticResource TransparentMenuBarStyle}">
-			<MenuBarItem x:Uid="NavMenu_File" >
-				<MenuFlyoutItem x:Uid="NavMenu_Exit"
-					Click="MenuFlyoutItem_Click"
-					Tag="Exit" />
-			</MenuBarItem>
-			<MenuBarItem x:Uid="NavMenu_Tools" >
-				<MenuFlyoutItem x:Uid="NavMenu_TagManager"
-					Click="MenuFlyoutItem_Click"
-					Tag="TagManager" />
-				<MenuFlyoutItem x:Uid="NavMenu_FolderManager"
-					Click="MenuFlyoutItem_Click"
-					Tag="FolderManager" />
-				<MenuFlyoutSeparator />
-				<MenuFlyoutItem x:Uid="NavMenu_DuplicateDetector"
-					Click="MenuFlyoutItem_Click"
-					Tag="DuplicateDetector" />
-				<MenuFlyoutSeparator />
-				<MenuFlyoutItem x:Uid="NavMenu_Config"
-					Click="MenuFlyoutItem_Click"
-					Tag="Config" />
-			</MenuBarItem>
-			<MenuBarItem x:Uid="NavMenu_Help" >
-				<MenuFlyoutItem x:Uid="NavMenu_About"
-					Click="MenuFlyoutItem_Click"
-					Tag="About" />
-				<MenuFlyoutItem x:Uid="NavMenu_License"
-					Click="MenuFlyoutItem_Click"
-					Tag="License" />
-				<MenuFlyoutSeparator />
-				<MenuFlyoutItem x:Uid="NavMenu_Feedback"
-					Click="MenuFlyoutItem_Click"
-					Tag="Feedback" />
-			</MenuBarItem>
-		</MenuBar>
-
-		<StackPanel Grid.Column="1"
+		<StackPanel Grid.Column="0"
 			Orientation="Horizontal"
 			VerticalAlignment="Center"
 			Spacing="8"
@@ -74,19 +38,19 @@
 			<Button
 				x:Name="UpdateNotificationButton"
 				VerticalAlignment="Center"
-				Padding="10,4"
+				Padding="12,4"
 				Click="UpdateNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.UpdateNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasAvailableUpdate.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 				Style="{ThemeResource AccentButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
-					Spacing="6"
+					Spacing="8"
 					VerticalAlignment="Center" >
 					<FontIcon FontFamily="Segoe Fluent Icons"
 						Glyph="&#xE896;"
-						FontSize="14" />
+						FontSize="{StaticResource IconSizeSmall}" />
 					<TextBlock Text="{x:Bind ViewModel.UpdateNotificationLabel.Value, Mode=OneWay}"
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						VerticalAlignment="Center" />
 				</StackPanel>
@@ -95,27 +59,113 @@
 			<Button
 				x:Name="SyncNotificationButton"
 				VerticalAlignment="Center"
-				Padding="10,4"
+				Padding="12,4"
 				Click="SyncNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.SyncNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasUnprocessedChanges.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 				Style="{ThemeResource AccentButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
-					Spacing="6"
+					Spacing="8"
 					VerticalAlignment="Center" >
 					<FontIcon FontFamily="Segoe Fluent Icons"
 						Glyph="&#xE89A;"
-						FontSize="14"
+						FontSize="{StaticResource IconSizeSmall}"
 						RenderTransformOrigin="0.5,0.5" >
 						<FontIcon.RenderTransform>
 							<ScaleTransform x:Name="NotificationIconTransform" />
 						</FontIcon.RenderTransform>
 					</FontIcon>
 					<TextBlock Text="{x:Bind ViewModel.SyncNotificationLabel.Value, Mode=OneWay}"
-						FontSize="12"
+						FontSize="{StaticResource CaptionFontSize}"
 						FontWeight="SemiBold"
 						VerticalAlignment="Center" />
 				</StackPanel>
+			</Button>
+		</StackPanel>
+
+		<!-- 右端のメニューボタン（タブをタイトルバーに置くため、メニューバーの代わりに使う） -->
+		<StackPanel Grid.Column="1"
+			Orientation="Horizontal"
+			VerticalAlignment="Center"
+			Spacing="4" >
+			<Button x:Uid="NavMenu_MoreButton"
+				Height="32"
+				Padding="8,0"
+				Style="{StaticResource SubtleButtonStyle}" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE700;" FontSize="{StaticResource IconSizeSmall}" />
+					<TextBlock x:Uid="NavMenu_MoreButtonLabel"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<Button.Flyout>
+					<MenuFlyout Placement="BottomEdgeAlignedRight" >
+						<MenuFlyoutItem x:Uid="NavMenu_TagManager"
+							Click="NavigationItem_Click"
+							Tag="TagManager" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE8EC;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_FolderManager"
+							Click="NavigationItem_Click"
+							Tag="FolderManager" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE8B7;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_DuplicateDetector"
+							Click="NavigationItem_Click"
+							Tag="DuplicateDetector" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE8C8;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+						<MenuFlyoutSeparator />
+						<MenuFlyoutItem x:Uid="NavMenu_Config"
+							Click="NavigationItem_Click"
+							Tag="Config" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE713;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+						<MenuFlyoutSeparator />
+						<MenuFlyoutSubItem x:Uid="NavMenu_HelpSubMenu" >
+							<MenuFlyoutSubItem.Icon>
+								<FontIcon Glyph="&#xE897;" />
+							</MenuFlyoutSubItem.Icon>
+							<MenuFlyoutItem x:Uid="NavMenu_About"
+								Click="NavigationItem_Click"
+								Tag="About" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE946;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="NavMenu_License"
+								Click="NavigationItem_Click"
+								Tag="License" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE8A5;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="NavMenu_Feedback"
+								Click="NavigationItem_Click"
+								Tag="Feedback" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xED15;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+						</MenuFlyoutSubItem>
+						<MenuFlyoutSeparator />
+						<MenuFlyoutItem x:Uid="NavMenu_Exit"
+							Click="NavigationItem_Click"
+							Tag="Exit" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE7E8;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+					</MenuFlyout>
+				</Button.Flyout>
 			</Button>
 		</StackPanel>
 	</Grid>

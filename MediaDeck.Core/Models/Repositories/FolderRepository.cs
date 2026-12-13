@@ -1,7 +1,7 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
@@ -9,6 +9,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Repositories;
 
@@ -22,6 +23,7 @@ public class FolderRepository : RepositoryBase {
 	private readonly TabStateModel _tabState;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly AsyncLock _asyncLock = new();
+	private readonly TreeExpansionTracker _expansionTracker;
 	private ValueCountPair<string>[] _currentDirectoryStatusList = [];
 
 	/// <summary>
@@ -40,10 +42,12 @@ public class FolderRepository : RepositoryBase {
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._tabState = tabState;
 		this._uiDispatcher = uiDispatcher;
+		this._expansionTracker = new TreeExpansionTracker(tabState.ExpandedFolderPaths, StringComparer.Ordinal);
 		this.RootFolder = new ReactiveProperty<FolderObject>().AddTo(this.CompositeDisposable);
 		FileNotifications
 			.FileRegistered
-			.ThrottleLast(TimeSpan.FromSeconds(10))
+			// スキャン中は登録のたびに通知されるため、集計クエリが連続しないよう間引く
+			.ThrottleLast(TimeSpan.FromSeconds(1))
 			.SubscribeAwait(async (_, ct) => {
 				try {
 					await this.Load(ct).ConfigureAwait(false);
@@ -137,9 +141,22 @@ public class FolderRepository : RepositoryBase {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			this.Restore(newRoot);
 			this._currentDirectoryStatusList = loadResult.StatusList;
-			this.RootFolder.Value = newRoot;
+			var currentRoot = this.RootFolder.Value;
+			if (currentRoot is not { ChildFolders.Count: > 0 }) {
+				// 初回表示では、タブ状態に保存された展開状態と、検索条件のフォルダまでの展開を反映する
+				this._expansionTracker.Apply(newRoot);
+				this.Restore(newRoot);
+				this._expansionTracker.Track(newRoot);
+				this.RootFolder.Value = newRoot;
+				return;
+			}
+			// 2 回目以降はツリーを差し替えず差分で反映する。差し替えると TreeView が作り直され、開いていたフォルダが閉じてしまうため
+			currentRoot.MergeFrom(newRoot);
+			this._expansionTracker.Apply(currentRoot);
+			this._expansionTracker.Track(currentRoot);
+			// 同じインスタンスのままでは通知されないため、件数の変化などを購読側へ明示的に知らせる
+			this.RootFolder.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
 	}
@@ -152,6 +169,7 @@ public class FolderRepository : RepositoryBase {
 	/// <returns>構築されたルートフォルダオブジェクト。</returns>
 	private static FolderObject BuildFolderTree(List<ValueCountPair<string>> list, CancellationToken cancellationToken) {
 		var all = list.Select(x => (x.Value, x.Count, Split: x.Value.Split(Path.DirectorySeparatorChar))).ToArray();
+		var existingPaths = new HashSet<string>(list.Select(x => x.Value), StringComparer.Ordinal);
 		var maxPathDepth = all.Length == 0 ? 0 : all.Max(x => x.Split.Length);
 
 		// ルート追加
@@ -170,7 +188,7 @@ public class FolderRepository : RepositoryBase {
 					joined: string.Join(Path.DirectorySeparatorChar, x.Split[0..depth]), // 対象の深さまでのパス
 					joinedPlus: string.Join(Path.DirectorySeparatorChar, x.Split[0..(depth + 1)]) // 対象の深さ+1までのパス
 				))
-				.Where(x => !all.Any(y => y.Value == x.joined)) // 対象のパスがすでに含まれていたら除外
+				.Where(x => !existingPaths.Contains(x.joined)) // 対象のパスがすでに含まれていたら除外
 				.GroupBy(x => x.joined) // 対象の深さまでのパスでグループ化
 				.Where(x => x.DistinctBy(x => x.joinedPlus).Count() >= 2) // 対象の深さから、2つ以上のフォルダに分岐している
 				.Select(x => new ValueCountPair<string>(x.Key, 0)));
@@ -217,7 +235,8 @@ public class FolderRepository : RepositoryBase {
 		while (true) {
 			var previousParent = parent;
 			foreach (var child in parent.ChildFolders) {
-				if (condition.FolderPath.StartsWith(child.FolderPath)) {
+				// 区切り文字まで含めて比較しないと、"C:\Photos" の条件で "C:\Photo" フォルダまで展開されてしまう
+				if (FileChangePathUtility.IsSelfOrDescendant(condition.FolderPath, child.FolderPath)) {
 					child.IsExpanded = true;
 					parent = child;
 					break;

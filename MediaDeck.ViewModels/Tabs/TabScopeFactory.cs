@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +18,9 @@ namespace MediaDeck.ViewModels.Tabs;
 public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	private readonly IServiceProvider _rootServiceProvider;
 	private readonly IStateStore _stateStore;
+	private readonly UiConfigModel _uiConfig;
 	private readonly ILogger<TabScopeFactory> _logger;
+	private readonly IStringProvider _stringProvider;
 	private readonly ConcurrentDictionary<Guid, TabViewModel> _tabViewModels = new();
 
 	/// <summary>
@@ -24,13 +28,19 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	/// </summary>
 	/// <param name="rootServiceProvider">ルートサービスプロバイダー</param>
 	/// <param name="stateStore">状態ストア</param>
+	/// <param name="uiConfig">UI設定モデル</param>
 	/// <param name="logger">ロガー</param>
+	/// <param name="stringProvider">文字列リソース</param>
 	public TabScopeFactory(
 		IServiceProvider rootServiceProvider,
 		IStateStore stateStore,
-		ILogger<TabScopeFactory> logger) {
+		UiConfigModel uiConfig,
+		ILogger<TabScopeFactory> logger,
+		IStringProvider stringProvider) {
+		this._stringProvider = stringProvider;
 		this._rootServiceProvider = rootServiceProvider;
 		this._stateStore = stateStore;
+		this._uiConfig = uiConfig;
 		this._logger = logger;
 
 		// RootState.Tabs からタブが削除された際に、対応する ViewModel と DI スコープをリアクティブに破棄する
@@ -47,7 +57,7 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 
 			if (string.IsNullOrWhiteSpace(displayName)) {
 				for (var num = 1; true; num++) {
-					var candidateName = $"Tab {num}";
+					var candidateName = this._stringProvider.GetString("Tab_DefaultNameFormat", num);
 					if (this._stateStore.RootState.Tabs.All(t => t.DisplayName.Value != candidateName)) {
 						tabState.DisplayName.Value = candidateName;
 						break;
@@ -75,7 +85,7 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 			return existing;
 		}
 
-		var tabViewModel = new TabViewModel(tabState, this._stateStore, () => this.CreateTabContentViewModel(tabState));
+		var tabViewModel = new TabViewModel(tabState, this._stateStore, () => this.CreateTabContentViewModel(tabState), this._uiConfig);
 		this._tabViewModels[tabState.TabId] = tabViewModel;
 		this._logger.LogInformation("TabViewModelを生成しました（遅延ロード待機）: TabId={TabId}", tabState.TabId);
 

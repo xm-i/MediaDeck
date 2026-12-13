@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -8,6 +9,7 @@ using MediaDeck.ViewModels.Tags;
 using Moq;
 using ObservableCollections;
 using R3;
+using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels;
 
@@ -78,6 +80,204 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 		clipboardMock.Verify(x => x.SetText(It.IsAny<string>()), Times.Never);
 	}
 
+	/// <summary>
+	/// 複数カテゴリのタグと未設定タグがカテゴリ単位でグループ化され、未設定が末尾・カラーインデックスが正しく割り当てられることを検証します。
+	/// </summary>
+	[Fact]
+	public void TagGroups_GroupsByCategoryWithUnassignedLastAndColorIndices() {
+		using var disposables = new CompositeDisposable();
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables);
+
+		var cat2 = CreateCategoryMock(2, "背景", disposables);
+		var cat7 = CreateCategoryMock(7, "イベント", disposables);
+		var catNone = CreateCategoryMock(null, string.Empty, disposables);
+
+		var tag2 = CreateTagMock(1, "空", cat2.Object, usageCount: 10, detail: string.Empty, disposables);
+		var tag7 = CreateTagMock(2, "夏", cat7.Object, usageCount: 20, detail: string.Empty, disposables);
+		var tagNone = CreateTagMock(3, "メモ", catNone.Object, usageCount: 5, detail: string.Empty, disposables);
+
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.SetupGet(x => x.Tags).Returns([tagNone.Object, tag7.Object, tag2.Object]);
+
+		vm.TargetFiles.Value = [fileMock.Object];
+
+		vm.HasTags.Value.ShouldBeTrue();
+		vm.TotalTagCount.Value.ShouldBe(3);
+		IReadOnlyList<TagDetailGroupViewModel> groups = vm.TagGroups;
+		groups.Count.ShouldBe(3);
+
+		groups[0].CategoryId.ShouldBe(2);
+		groups[0].CategoryName.Value.ShouldBe("背景");
+		groups[0].ColorIndex.ShouldBe(2);
+
+		groups[1].CategoryId.ShouldBe(7);
+		groups[1].CategoryName.Value.ShouldBe("イベント");
+		groups[1].ColorIndex.ShouldBe(1);
+
+		groups[2].CategoryId.ShouldBeNull();
+		groups[2].CategoryName.Value.ShouldBe("TagCategory_Unassigned_Name");
+		groups[2].ColorIndex.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 複数アイテム選択時に全員一致タグと一部付与タグのフラグ・表示値が正しく切り替わることを検証します。
+	/// </summary>
+	[Fact]
+	public void TagDetailItem_DistinguishesCommonAndPartialTags_InMultiSelection() {
+		using var disposables = new CompositeDisposable();
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables);
+
+		var cat = CreateCategoryMock(1, "カテゴリ", disposables);
+		var commonTag = CreateTagMock(1, "共通", cat.Object, usageCount: 30, detail: string.Empty, disposables);
+		var partialTag = CreateTagMock(2, "一部", cat.Object, usageCount: 15, detail: string.Empty, disposables);
+
+		var file1 = new Mock<IMediaItemModel>();
+		file1.SetupGet(x => x.Tags).Returns([commonTag.Object, partialTag.Object]);
+		var file2 = new Mock<IMediaItemModel>();
+		file2.SetupGet(x => x.Tags).Returns([commonTag.Object]);
+
+		vm.TargetFiles.Value = [file1.Object, file2.Object];
+
+		IReadOnlyList<TagDetailGroupViewModel> groups = vm.TagGroups;
+		var items = groups[0].Items;
+		items.Count.ShouldBe(2);
+
+		var commonItem = items[0];
+		commonItem.Tag.TagName.Value.ShouldBe("共通");
+		commonItem.Tag.UsageCount.Value.ShouldBe(30);
+		commonItem.IsPartial.ShouldBeFalse();
+		commonItem.ChipOpacity.ShouldBe(1.0);
+
+		var partialItem = items[1];
+		partialItem.Tag.TagName.Value.ShouldBe("一部");
+		partialItem.Tag.UsageCount.Value.ShouldBe(15);
+		partialItem.IsPartial.ShouldBeTrue();
+		partialItem.PartialCountText.ShouldBe("1");
+		partialItem.ChipOpacity.ShouldBeLessThan(1.0);
+	}
+
+	/// <summary>
+	/// ツールチップテキストが単一選択・複数選択・詳細の有無に応じて生成され、タグ名とカテゴリ名の変更に追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void TagDetailItem_ToolTipText_IncludesExpectedDetailsAndReactsToChanges() {
+		using var disposables = new CompositeDisposable();
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables);
+
+		var catChanged = new Subject<Unit>().AddTo(disposables);
+		var categoryName = "初期カテゴリ";
+		var cat = new Mock<ITagCategoryModel>();
+		cat.SetupGet(x => x.TagCategoryId).Returns(1);
+		cat.SetupGet(x => x.TagCategoryName).Returns(() => categoryName);
+		cat.SetupGet(x => x.Changed).Returns(catChanged);
+
+		var tagChanged = new Subject<Unit>().AddTo(disposables);
+		var tagName = "山";
+		var tag = new Mock<ITagModel>();
+		tag.SetupGet(x => x.TagId).Returns(1);
+		tag.SetupGet(x => x.TagName).Returns(() => tagName);
+		tag.SetupGet(x => x.Detail).Returns("山の説明");
+		tag.SetupGet(x => x.TagCategory).Returns(cat.Object);
+		tag.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(42).AddTo(disposables));
+		tag.SetupGet(x => x.TagAliases).Returns([]);
+		tag.SetupGet(x => x.Changed).Returns(tagChanged);
+
+		var file1 = new Mock<IMediaItemModel>();
+		file1.SetupGet(x => x.Tags).Returns([tag.Object]);
+
+		vm.TargetFiles.Value = [file1.Object];
+
+		IReadOnlyList<TagDetailGroupViewModel> groups = vm.TagGroups;
+		var item = groups[0].Items[0];
+		var expectedSingle = string.Join(
+			Environment.NewLine,
+			"山",
+			"Details_TagToolTip_CategoryFormat",
+			"Details_TagToolTip_UsageCountFormat",
+			"山の説明",
+			"Details_TagToolTip_Hint");
+		item.ToolTipText.Value.ShouldBe(expectedSingle);
+
+		var file2 = new Mock<IMediaItemModel>();
+		file2.SetupGet(x => x.Tags).Returns([]);
+		vm.TargetFiles.Value = [file1.Object, file2.Object];
+
+		groups = vm.TagGroups;
+		item = groups[0].Items[0];
+		item.ToolTipText.Value.ShouldContain("Details_TagToolTip_AssignedCountFormat");
+
+		tagName = "高い山";
+		tagChanged.OnNext(Unit.Default);
+		item.ToolTipText.Value.ShouldStartWith("高い山");
+
+		categoryName = "新カテゴリ";
+		catChanged.OnNext(Unit.Default);
+		groups[0].CategoryName.Value.ShouldBe("新カテゴリ");
+		item.CategoryName.Value.ShouldBe("新カテゴリ");
+	}
+
+	/// <summary>
+	/// 対象ファイルの選択・選択解除に応じて HasTags と TotalTagCount が更新され、Dispose でリソースが解放されることを検証します。
+	/// </summary>
+	[Fact]
+	public void EmptyStateAndDispose_BehaveProperly() {
+		using var disposables = new CompositeDisposable();
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables);
+
+		vm.HasTags.Value.ShouldBeFalse();
+		vm.TotalTagCount.Value.ShouldBe(0);
+		vm.TagGroups.ShouldBeEmpty();
+
+		var cat = CreateCategoryMock(1, "カテゴリ", disposables);
+		var tag = CreateTagMock(1, "タグ", cat.Object, usageCount: 1, detail: string.Empty, disposables);
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.SetupGet(x => x.Tags).Returns([tag.Object]);
+
+		vm.TargetFiles.Value = [fileMock.Object];
+		vm.HasTags.Value.ShouldBeTrue();
+		vm.TotalTagCount.Value.ShouldBe(1);
+
+		vm.TargetFiles.Value = null;
+		vm.HasTags.Value.ShouldBeFalse();
+		vm.TotalTagCount.Value.ShouldBe(0);
+		vm.TagGroups.ShouldBeEmpty();
+
+		vm.TargetFiles.Value = [fileMock.Object];
+		IReadOnlyList<TagDetailGroupViewModel> groups = vm.TagGroups;
+		var group = groups[0];
+		var item = group.Items[0];
+		vm.Dispose();
+		group.CategoryName.IsDisposed.ShouldBeTrue();
+		item.ToolTipText.IsDisposed.ShouldBeTrue();
+		vm.TagGroups.ShouldBeEmpty();
+	}
+
+	private static Mock<ITagCategoryModel> CreateCategoryMock(int? categoryId, string name, CompositeDisposable disposables) {
+		var mock = new Mock<ITagCategoryModel>();
+		mock.SetupGet(x => x.TagCategoryId).Returns(categoryId);
+		mock.SetupGet(x => x.TagCategoryName).Returns(name);
+		mock.SetupGet(x => x.Changed).Returns(new Subject<Unit>().AddTo(disposables));
+		return mock;
+	}
+
+	private static Mock<ITagModel> CreateTagMock(
+		int tagId,
+		string tagName,
+		ITagCategoryModel category,
+		int usageCount,
+		string detail,
+		CompositeDisposable disposables) {
+		var mock = new Mock<ITagModel>();
+		mock.SetupGet(x => x.TagId).Returns(tagId);
+		mock.SetupGet(x => x.TagName).Returns(tagName);
+		mock.SetupGet(x => x.Detail).Returns(detail);
+		mock.SetupGet(x => x.TagCategory).Returns(category);
+		mock.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(usageCount).AddTo(disposables));
+		mock.SetupGet(x => x.TagAliases).Returns([]);
+		mock.SetupGet(x => x.Changed).Returns(new Subject<Unit>().AddTo(disposables));
+		return mock;
+	}
+
 	private static (TagsDetailViewModel ViewModel, Mock<ITagsManager> TagsManagerMock, Mock<ITagModelFactory> TagModelFactoryMock) CreateViewModel(
 		IClipboardService clipboardService,
 		CompositeDisposable disposables) {
@@ -93,7 +293,8 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 			model,
 			notificationDispatcherMock.Object,
 			tagModelFactoryMock.Object,
-			clipboardService).AddTo(disposables);
+			clipboardService,
+			new StubStringProvider()).AddTo(disposables);
 
 		return (vm, tagsManagerMock, tagModelFactoryMock);
 	}

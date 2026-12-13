@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
@@ -26,6 +27,7 @@ public class FilterSelectorViewModel : ViewModelBase {
 			.CreateViewWithDisposal(x => new FilteringConditionViewModel(x, stringProvider))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
+		this.FilteringConditions.CollectionChanged += this.OnFilteringConditionsCollectionChanged;
 
 		this.SelectedConditions = model.CurrentFilteringConditions.ToTwoWayReactiveProperty(
 			m => this.FilteringConditions.Where(fc => m.Contains(fc.Model)).ToArray(),
@@ -63,6 +65,11 @@ public class FilterSelectorViewModel : ViewModelBase {
 			this._isSyncStarted = true;
 		}).AddTo(this.CompositeDisposable);
 	}
+
+	/// <summary>
+	/// フィルター条件一覧のコレクション変更通知を View へ先立って伝えるためのイベント。
+	/// </summary>
+	public event Action<NotifyCollectionChangedAction>? BeforeFilteringConditionsChanged;
 
 	/// <summary>
 	/// UIの準備が完了したことを通知するためのコマンド。これが呼ばれるまでは、ChangeFilteringConditionSelectionCommandの実行を無視する。
@@ -124,6 +131,13 @@ public class FilterSelectorViewModel : ViewModelBase {
 
 	/// <inheritdoc />
 	protected override void Dispose(bool disposing) {
+		if (disposing) {
+			this.FilteringConditions.CollectionChanged -= this.OnFilteringConditionsCollectionChanged;
+		}
 		base.Dispose(disposing);
+	}
+
+	private void OnFilteringConditionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+		this.BeforeFilteringConditionsChanged?.Invoke(e.Action);
 	}
 }

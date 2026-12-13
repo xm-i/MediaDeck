@@ -39,7 +39,7 @@
 					Padding="16"
 					Visibility="{x:Bind ViewModel.HasSelectedFiles.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 					<FontIcon Glyph="&#xE946;"
-						FontSize="40"
+						FontSize="{StaticResource IconSizeHero}"
 						Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 						HorizontalAlignment="Center" />
 					<TextBlock x:Uid="Details_NoSelection"

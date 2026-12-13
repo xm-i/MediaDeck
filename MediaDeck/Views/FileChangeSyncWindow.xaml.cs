@@ -29,7 +29,7 @@ public sealed partial class FileChangeSyncWindow : Window {
 		// テーマのバインド
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
-		this.AppWindow.Resize(new(700, 500));
+		WindowSizeHelper.SetInitialSize(this, 700, 500);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}

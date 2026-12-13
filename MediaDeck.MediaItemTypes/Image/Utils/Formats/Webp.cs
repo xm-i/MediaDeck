@@ -19,8 +19,8 @@ public class WebP : ImageBase {
 	public WebP(Stream stream) : base(stream) {
 		this._reader = WebPMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is WebPDirectory);
-		this.Width = d.GetUInt16(WebPDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(WebPDirectory.TagImageHeight);
+		this.Width = d.GetInt32(WebPDirectory.TagImageWidth);
+		this.Height = d.GetInt32(WebPDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

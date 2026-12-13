@@ -32,53 +32,83 @@
 					VerticalAlignment="Center"
 					Spacing="8" >
 					<TextBlock VerticalAlignment="Center"
-						Style="{StaticResource CaptionTextBlockStyle}" >
-						<Run x:Uid="StatusBar_Count" />
-						<Run Text="{x:Bind FormatCount(ViewModel.MediaContentLibrary.Files.Count, ViewModel.MediaContentLibrary.TotalCount.Value), Mode=OneWay}" />
-					</TextBlock>
-					<Button x:Uid="StatusBar_LoadMore"
-						VerticalAlignment="Center"
-						Padding="4"
-						Background="Transparent"
-						BorderThickness="0"
-						Command="{x:Bind ViewModel.MediaContentLibrary.LoadMoreCommand, Mode=OneWay}"
-						Visibility="{x:Bind ViewModel.MediaContentLibrary.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<FontIcon Glyph="&#xE896;"
-							FontSize="14"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-					</Button>
-					<TextBlock VerticalAlignment="Center"
 						Style="{StaticResource CaptionTextBlockStyle}"
-						Visibility="{x:Bind ViewModel.MediaContentLibrary.SearchElapsedMilliseconds.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
-						<Run x:Uid="StatusBar_SearchTime" />
-						<Run Text="{x:Bind ViewModel.MediaContentLibrary.SearchElapsedMilliseconds.Value, Mode=OneWay}" />
-						<Run x:Uid="StatusBar_Milliseconds" />
-					</TextBlock>
+						Text="{x:Bind ViewModel.ItemCountText.Value, Mode=OneWay}"
+						ToolTipService.ToolTip="{x:Bind ViewModel.ItemCountToolTip.Value, Mode=OneWay}" />
+					<Button ToolTipService.ToolTip="{x:Bind ViewModel.MediaContentLibrary.LoadMoreToolTip.Value, Mode=OneWay}"
+						VerticalAlignment="Center"
+						Height="24"
+						Padding="8,0"
+						CornerRadius="12"
+						Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+						BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+						BorderThickness="1"
+						Command="{x:Bind ViewModel.MediaContentLibrary.LoadMoreCommand, Mode=OneWay}"
+						Visibility="{x:Bind ViewModel.MediaContentLibrary.ShowLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<Grid>
+							<StackPanel Orientation="Horizontal"
+								Spacing="4"
+								VerticalAlignment="Center"
+								Visibility="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+								<FontIcon Glyph="&#xE70D;"
+									FontSize="{StaticResource IconSizeXSmall}"
+									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+									VerticalAlignment="Center" />
+								<TextBlock x:Uid="StatusBar_LoadMoreText"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									VerticalAlignment="Center" />
+								<TextBlock Text="{x:Bind ViewModel.MediaContentLibrary.NextLoadCountText.Value, Mode=OneWay}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center"
+									Visibility="{x:Bind ViewModel.MediaContentLibrary.NextLoadCountText.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+							</StackPanel>
+							<StackPanel Orientation="Horizontal"
+								Spacing="4"
+								VerticalAlignment="Center"
+								Visibility="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<ProgressRing Width="12"
+									Height="12"
+									IsActive="{x:Bind ViewModel.MediaContentLibrary.IsLoadingMore.Value, Mode=OneWay}" />
+								<TextBlock x:Uid="StatusBar_LoadingMoreText"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
+							</StackPanel>
+						</Grid>
+					</Button>
 				</StackPanel>
 			</StackPanel>
 
-			<StackPanel Grid.Column="2"
-				Orientation="Horizontal"
+			<!-- 表示オプション: ビューアによって使えない場合も位置を変えず、無効化する -->
+			<DropDownButton Grid.Column="2"
+				x:Uid="StatusBar_DisplayOptions"
 				VerticalAlignment="Center"
-				Spacing="8"
-				Visibility="{x:Bind ViewModel.CanToggleOverlayAndInfo.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-				<ToggleButton MinWidth="96"
-					Height="30"
-					IsChecked="{x:Bind ViewModel.ShowOverlay.Value, Mode=TwoWay}" >
-					<StackPanel Orientation="Horizontal" Spacing="6" >
-						<FontIcon Glyph="&#xE71E;" FontSize="14" />
-						<TextBlock x:Uid="StatusBar_Overlay" VerticalAlignment="Center" />
-					</StackPanel>
-				</ToggleButton>
-				<ToggleButton MinWidth="80"
-					Height="30"
-					IsChecked="{x:Bind ViewModel.ShowInfo.Value, Mode=TwoWay}" >
-					<StackPanel Orientation="Horizontal" Spacing="6" >
-						<FontIcon Glyph="&#xE946;" FontSize="14" />
-						<TextBlock x:Uid="StatusBar_Info" VerticalAlignment="Center" />
-					</StackPanel>
-				</ToggleButton>
-			</StackPanel>
+				Padding="8,4"
+				IsEnabled="{x:Bind ViewModel.CanToggleOverlayAndInfo.Value, Mode=OneWay}" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE890;" FontSize="{StaticResource IconSizeSmall}" />
+					<TextBlock x:Uid="StatusBar_DisplayOptionsLabel"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<DropDownButton.Flyout>
+					<MenuFlyout Placement="TopEdgeAlignedRight" >
+						<ToggleMenuFlyoutItem x:Uid="StatusBar_OverlayMenuItem"
+							IsChecked="{x:Bind ViewModel.ShowOverlay.Value, Mode=TwoWay}" >
+							<ToggleMenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE71E;" />
+							</ToggleMenuFlyoutItem.Icon>
+						</ToggleMenuFlyoutItem>
+						<ToggleMenuFlyoutItem x:Uid="StatusBar_InfoMenuItem"
+							IsChecked="{x:Bind ViewModel.ShowInfo.Value, Mode=TwoWay}" >
+							<ToggleMenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE946;" />
+							</ToggleMenuFlyoutItem.Icon>
+						</ToggleMenuFlyoutItem>
+					</MenuFlyout>
+				</DropDownButton.Flyout>
+			</DropDownButton>
 
 			<controls:Segmented x:Name="ViewerModeSegmented"
 				Grid.Column="3"
@@ -89,7 +119,9 @@
 				<controls:Segmented.ItemTemplate>
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
-								FontSize="14" />
+								FontSize="{StaticResource IconSizeSmall}"
+								ToolTipService.ToolTip="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
+								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>
 			</controls:Segmented>
@@ -98,18 +130,20 @@
 				Orientation="Horizontal"
 				VerticalAlignment="Center"
 				Spacing="12" >
-				<!-- アイコン: 小 -->
-				<Button Command="{x:Bind ViewModel.ZoomOutCommand, Mode=OneWay}"
+				<!-- 縮小（虫眼鏡マイナス） -->
+				<Button x:Uid="StatusBar_ZoomOut"
+					Command="{x:Bind ViewModel.ZoomOutCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
 					VerticalAlignment="Center" >
-					<FontIcon Glyph="&#xE799;"
-						FontSize="12"
+					<FontIcon Glyph="&#xE71F;"
+						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 
 				<Slider x:Name="ItemSizeSlider"
+					x:Uid="StatusBar_ItemSize"
 					TickFrequency="50"
 					TickPlacement="None"
 					StepFrequency="10"
@@ -120,14 +154,15 @@
 					Margin="0,0,0,0"
 					Value="{x:Bind ViewModel.ItemSize.Value, Mode=TwoWay}" />
 
-				<!-- アイコン: 大 -->
-				<Button Command="{x:Bind ViewModel.ZoomInCommand, Mode=OneWay}"
+				<!-- 拡大（虫眼鏡プラス） -->
+				<Button x:Uid="StatusBar_ZoomIn"
+					Command="{x:Bind ViewModel.ZoomInCommand, Mode=OneWay}"
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
 					VerticalAlignment="Center" >
-					<FontIcon Glyph="&#xE799;"
-						FontSize="20"
+					<FontIcon Glyph="&#xE8A3;"
+						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</Button>
 			</StackPanel>

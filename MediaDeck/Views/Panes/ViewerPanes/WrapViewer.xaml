@@ -6,10 +6,22 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
+	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
-	<Grid>
+	<local:WrapViewerUserControl.Resources>
+		<CollectionViewSource x:Name="GroupedItemsViewSource" IsSourceGrouped="True" ItemsPath="Items" />
+	</local:WrapViewerUserControl.Resources>
+	<Grid x:Name="RootGrid">
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" MinWidth="200" />
+			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition x:Name="GroupJumpColumn" Width="0" />
+		</Grid.ColumnDefinitions>
 		<GridView x:Name="List"
-			ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.Files, Mode=OneWay}"
+			Grid.Column="0"
 			SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}"
 			SelectionMode="Extended"
 			SelectionChanged="List_SelectionChanged"
@@ -20,26 +32,67 @@
 			ItemContainerStyle="{StaticResource MediaCardStyle}" >
 			<GridView.ItemsPanel>
 				<ItemsPanelTemplate>
-					<ItemsWrapGrid x:Name="WrapGrid" Orientation="Horizontal" HorizontalAlignment="Left" Loaded="WrapGrid_Loaded" />
+					<ItemsWrapGrid x:Name="WrapGrid"
+						Orientation="Horizontal"
+						HorizontalAlignment="Stretch"
+						GroupHeaderPlacement="Top"
+						AreStickyGroupHeadersEnabled="True"
+						Loaded="WrapGrid_Loaded" />
 				</ItemsPanelTemplate>
 			</GridView.ItemsPanel>
+			<GridView.GroupStyle>
+				<GroupStyle HidesIfEmpty="False" >
+					<GroupStyle.HeaderContainerStyle>
+						<Style TargetType="GridViewHeaderItem" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="VerticalContentAlignment" Value="Center" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="Margin" Value="0" />
+							<Setter Property="MinHeight" Value="36" />
+							<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+						</Style>
+					</GroupStyle.HeaderContainerStyle>
+					<GroupStyle.HeaderTemplate>
+						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
+							<Border HorizontalAlignment="Stretch"
+								Padding="12,8,12,8"
+								Background="{ThemeResource GroupHeaderBackgroundBrush}"
+								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+								BorderThickness="0,0,0,1" >
+								<Grid HorizontalAlignment="Left" ColumnSpacing="8" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0"
+										Text="{x:Bind Title, Mode=OneWay}"
+										Style="{StaticResource BodyStrongTextBlockStyle}"
+										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+										TextTrimming="CharacterEllipsis"
+										MaxLines="1"
+										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+									<TextBlock Grid.Column="1"
+										Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
+										Style="{StaticResource CaptionTextBlockStyle}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										VerticalAlignment="Center" />
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</GroupStyle.HeaderTemplate>
+				</GroupStyle>
+			</GridView.GroupStyle>
 			<GridView.Resources>
 				<DataTemplate x:Key="NoOverlayThumbnailTpl" x:DataType="vmIf:IMediaItemViewModel" >
-					<Image Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}" Stretch="Uniform" />
+					<uiControls:ThumbnailImage MediaItem="{x:Bind}" Stretch="Uniform" />
 				</DataTemplate>
 			</GridView.Resources>
 			<GridView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
+					<!-- カードの背景・枠・角丸・ホバーはコンテナ（MediaCardStyle）が描くので、ここでは重ねない -->
 					<Grid DoubleTapped="File_DoubleTapped"
 						Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-						HorizontalAlignment="Center"
-						CornerRadius="8"
-						Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-						BorderThickness="1" >
-						<Grid.Shadow>
-							<ThemeShadow />
-						</Grid.Shadow>
+						HorizontalAlignment="Center" >
 						<Grid.RowDefinitions>
 							<RowDefinition Height="*" />
 							<RowDefinition Height="Auto" />
@@ -65,9 +118,7 @@
 								HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
 							<!-- 存在しないファイルのオーバーレイ -->
-							<Grid Opacity="0.7"
-								Background="{ThemeResource NonExistentFileOverlayBrush}"
-								Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+							<controls:MissingFileOverlay Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 						</Grid>
 
 						<!-- サムネイルと情報エリアの区切り線 -->
@@ -77,7 +128,7 @@
 							Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
 						<!-- 情報表示エリア -->
-						<Grid Grid.Row="2" Padding="8,6,8,8"
+						<Grid Grid.Row="2" Padding="8,8,8,8"
 							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<Grid.RowDefinitions>
 								<RowDefinition Height="Auto" />
@@ -86,15 +137,20 @@
 
 							<!-- タイトル -->
 							<TextBlock Grid.Row="0"
-								Text="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}"
-								FontWeight="SemiBold" FontSize="12"
+								Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}"
+								FontWeight="SemiBold" FontSize="{StaticResource CaptionFontSize}"
 								TextTrimming="CharacterEllipsis" MaxLines="1"
-								ToolTipService.ToolTip="{x:Bind FilePath, Converter={StaticResource FilePathToFileNameConverter}}" />
+								ToolTipService.ToolTip="{x:Bind FilePath}" />
 
 							<!-- メタデータ行 -->
-							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,0" >
-								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
-									FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,2,0,0" >
+								<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時と解像度を出す -->
+								<TextBlock Text="{x:Bind FileModel.CreationTime, Converter={StaticResource DateTimeToShortStringConverter}}"
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextTrimming="CharacterEllipsis" MaxLines="1" />
+								<TextBlock Text="{x:Bind FileModel.Resolution}"
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+									TextTrimming="CharacterEllipsis" MaxLines="1" />
 
 							</StackPanel>
 						</Grid>
@@ -102,11 +158,27 @@
 				</DataTemplate>
 			</GridView.ItemTemplate>
 			<GridView.Footer>
-				<Button x:Uid="Viewer_LoadMore"
-					Command="{x:Bind ViewModel.MediaContentLibraryViewModel.LoadMoreCommand}"
-					Visibility="{x:Bind ViewModel.MediaContentLibraryViewModel.CanLoadMore.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-					HorizontalAlignment="Stretch" Margin="8" />
+				<controls:LoadMoreControl HorizontalAlignment="Stretch"
+					ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}" />
 			</GridView.Footer>
 		</GridView>
+		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
+		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
+			Grid.Column="0"
+			Margin="0,2,24,0"
+			HorizontalAlignment="Right"
+			VerticalAlignment="Top"
+			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
+			ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
+		<toolkit:GridSplitter x:Name="GroupJumpSplitter"
+			Grid.Column="1"
+			Width="4"
+			ResizeDirection="Columns"
+			ResizeBehavior="PreviousAndNext"
+			Visibility="Collapsed" />
+		<local:GroupJumpPane x:Name="GroupJumpPane"
+			Grid.Column="2"
+			ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+			Visibility="Collapsed" />
 	</Grid>
 </local:WrapViewerUserControl>

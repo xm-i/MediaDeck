@@ -53,7 +53,9 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <returns>非同期タスク</returns>
+	/// <exception cref="FileNotFoundException">実行対象のファイル（またはフォルダー）が存在しない場合。</exception>
 	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null) {
+		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
 		if (program is not Models.DefaultExecutionProgramObjectModel defaultProgram) {
@@ -63,5 +65,17 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 			ShellUtility.ShellExecute(defaultProgram.Path.Value, arguments);
 		}
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// 実行対象のファイルまたはフォルダーが存在することを確認します。
+	/// 存在しないパスをシェルに渡すと、外部プログラム側で分かりにくいエラーになるため、事前に検出します。
+	/// </summary>
+	/// <param name="path">実行対象のパス。</param>
+	/// <exception cref="FileNotFoundException">パスが存在しない場合。</exception>
+	protected static void EnsureTargetExists(string path) {
+		if (!File.Exists(path) && !Directory.Exists(path)) {
+			throw new FileNotFoundException("実行対象のファイルが見つかりません。", path);
+		}
 	}
 }

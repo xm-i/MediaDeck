@@ -28,17 +28,25 @@ public abstract class BulkThumbnailConfigViewModelBase : ViewModelBase, IBulkThu
 
 	public async Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
 		cancellationToken.ThrowIfCancellationRequested();
-		var bytes = await this.GenerateThumbnailAsync(target);
+		var result = await this.GenerateThumbnailsAsync(target);
 		cancellationToken.ThrowIfCancellationRequested();
-		if (bytes is null) {
+		if (result is null) {
 			return;
 		}
-		await this._thumbnailPickerModel.UpdateThumbnailAsync(target.FileModel, bytes, this._config.ThumbnailConfig.ThumbnailSize.Value);
+		int? largeSize = result.Value.Large != null
+			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+			: null;
+		await this._thumbnailPickerModel.UpdateThumbnailAsync(
+			target.FileModel,
+			result.Value.Small,
+			this._config.ThumbnailConfig.ThumbnailSize.Value,
+			result.Value.Large,
+			largeSize);
 		target.RefreshThumbnail();
 	}
 
 	/// <summary>
 	/// 派生クラスでサムネイルバイナリを生成する。
 	/// </summary>
-	protected abstract Task<byte[]?> GenerateThumbnailAsync(IMediaItemViewModel target);
+	protected abstract Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target);
 }

@@ -8,6 +8,8 @@ namespace MediaDeck.ViewModels.Tags;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class NewTagDialogViewModel : ViewModelBase {
+	private readonly ITagsManager _tagsManager;
+
 	/// <summary>
 	/// <see cref="NewTagDialogViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -19,23 +21,20 @@ public class NewTagDialogViewModel : ViewModelBase {
 		this.SelectedCategory = new BindableReactiveProperty<ITagCategoryModel?>().AddTo(this.CompositeDisposable);
 		this.Result = new BindableReactiveProperty<DialogResult>(DialogResult.None).AddTo(this.CompositeDisposable);
 		this.CreatedTag = new BindableReactiveProperty<ITagModel?>().AddTo(this.CompositeDisposable);
-		this.ConfirmCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.CancelCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.CanCreate = this.TagName
+			.Select(x => !string.IsNullOrWhiteSpace(x))
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsDuplicateName = this.TagName
+			.Select(x => tagsManager.ValidateTagName(x) == TagNameValidationResult.Duplicate)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 
 		this.TagCategories = tagsManager.TagCategories.ToArray();
 		var defaultCategory = this.TagCategories.FirstOrDefault();
 		this.SelectedCategory.Value = defaultCategory;
-
-		this.ConfirmCommand.SubscribeAwait(async (_, ct) => {
-			// タグを作成
-			this.CreatedTag.Value = await tagsManager.CreateTagImmediatelyAsync(
-				this.SelectedCategory.Value?.TagCategoryId,
-				this.TagName.Value,
-				this.Ruby.Value,
-				this.Detail.Value,
-				[]);
-			this.Result.Value = DialogResult.Confirmed;
-		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		this._tagsManager = tagsManager;
 
 		this.CancelCommand.Subscribe(_ => {
 			this.Result.Value = DialogResult.Canceled;
@@ -53,6 +52,20 @@ public class NewTagDialogViewModel : ViewModelBase {
 	/// ふりがな
 	/// </summary>
 	public BindableReactiveProperty<string> Ruby {
+		get;
+	}
+
+	/// <summary>
+	/// タグ名が入力されていて作成できるかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> CanCreate {
+		get;
+	}
+
+	/// <summary>
+	/// 入力したタグ名と同じ名前のタグが既にあるかどうか。この場合は新規作成せずに既存のタグを使う
+	/// </summary>
+	public BindableReactiveProperty<bool> IsDuplicateName {
 		get;
 	}
 
@@ -92,17 +105,27 @@ public class NewTagDialogViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 確定コマンド
-	/// </summary>
-	public ReactiveCommand ConfirmCommand {
-		get;
-	}
-
-	/// <summary>
 	/// キャンセルコマンド
 	/// </summary>
 	public ReactiveCommand CancelCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 入力内容でタグを作成し、作成完了まで待機します。
+	/// 呼び出し元（ダイアログ）は、このタスクの完了を待ってから <see cref="CreatedTag"/> を参照する必要があります。
+	/// </summary>
+	/// <returns>作成されたタグ。作成できなかった場合は <c>null</c>。</returns>
+	public async Task<ITagModel?> CreateTagAsync() {
+		var createdTag = await this._tagsManager.CreateTagImmediatelyAsync(
+			this.SelectedCategory.Value?.TagCategoryId,
+			this.TagName.Value,
+			this.Ruby.Value,
+			this.Detail.Value,
+			[]);
+		this.CreatedTag.Value = createdTag;
+		this.Result.Value = DialogResult.Confirmed;
+		return createdTag;
 	}
 }
 

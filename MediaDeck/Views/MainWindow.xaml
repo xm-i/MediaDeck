@@ -17,82 +17,104 @@
 	<Grid Loaded="Window_Loaded"
 		Background="Transparent" >
 		<Grid.RowDefinitions>
-			<RowDefinition Height="48" />
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<!-- カスタムタイトルバー -->
-		<Grid x:Name="AppTitleBar" Grid.Row="0"
-			Background="{ThemeResource TitleBarBackgroundBrush}"
-			Padding="0,0,188,0"
-			VerticalAlignment="Stretch" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-			<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-				<Image Source="/Assets/Square44x44Logo.scale-200.png"
-					Width="16" Height="16"
-					Margin="16,0,8,0" />
-			</StackPanel>
+		<!-- ウィンドウを移動するためのドラッグ領域（タブ行の全幅。高さとタブなど操作できる部分の除外はコードビハインドで設定する） -->
+		<Grid x:Name="AppTitleBar"
+			Grid.Row="0"
+			VerticalAlignment="Top"
+			Height="42"
+			Background="Transparent" />
 
-			<!-- ナビゲーションメニュー（全タブ共通） -->
-			<local:NavigationMenu Grid.Column="1"
-				x:Name="NavigationMenuControl"
-				Margin="12,0,0,0"
-				HorizontalAlignment="Left"
-				VerticalAlignment="Center"
-				ViewModel="{x:Bind _viewModel.NavigationMenuViewModel}"/>
-		</Grid>
-
-		<!-- TabView -->
-		<TabView Grid.Row="1"
+		<!-- TabView（タブ行をタイトルバーとして使う） -->
+		<TabView Grid.Row="0"
 			x:Name="MainTabView"
 			VerticalAlignment="Stretch"
 			IsAddTabButtonVisible="True"
 			AddTabButtonCommand="{x:Bind _viewModel.AddTabCommand}"
 			TabCloseRequested="MainTabView_TabCloseRequested"
 			SelectionChanged="MainTabView_SelectionChanged"
-			TabWidthMode="SizeToContent"
+			TabItemsChanged="MainTabView_TabItemsChanged"
+			TabWidthMode="Equal"
 			TabItemsSource="{x:Bind _viewModel.Tabs}"
+			KeyboardAcceleratorPlacementMode="Hidden"
 			Style="{StaticResource ModernTabViewStyle}">
+			<!-- Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+F4 は TabView が標準で処理する -->
+			<TabView.KeyboardAccelerators>
+				<KeyboardAccelerator Modifiers="Control" Key="T" Invoked="NewTabAccelerator_Invoked" />
+				<KeyboardAccelerator Modifiers="Control" Key="W" Invoked="CloseTabAccelerator_Invoked" />
+			</TabView.KeyboardAccelerators>
 			<TabView.TabItemTemplate>
 					<DataTemplate x:DataType="viewmodels:TabViewModel">
-						<TabViewItem KeyDown="TabViewItem_KeyDown" Style="{StaticResource ModernTabViewItemStyle}">
+						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Loaded="TabViewItem_Loaded" PointerEntered="TabViewItem_PointerEntered" PointerExited="TabViewItem_PointerExited" Style="{StaticResource ModernTabViewItemStyle}">
 							<TabViewItem.ContextFlyout>
 								<MenuFlyout Opening="TabContextFlyout_Opening">
 									<MenuFlyoutItem x:Name="RenameTabItem" Click="RenameTab_Click" />
 									<MenuFlyoutSeparator />
 									<MenuFlyoutItem x:Name="OpenInNewWindowItem" Click="OpenInNewWindow_Click" />
 									<MenuFlyoutSubItem x:Name="MoveToWindowSubItem" />
+									<MenuFlyoutSeparator />
+									<MenuFlyoutItem x:Name="CloseTabItem" Click="CloseTab_Click" />
 								</MenuFlyout>
 							</TabViewItem.ContextFlyout>
 						<TabViewItem.Header>
 							<Grid Background="Transparent" DoubleTapped="TabHeader_DoubleTapped">
-								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}" />
+								<TextBlock Text="{x:Bind DisplayName.Value, Mode=OneWay}"
+									TextTrimming="CharacterEllipsis"
+									ToolTipService.ToolTip="{x:Bind DisplayName.Value, Mode=OneWay}" />
 							</Grid>
 						</TabViewItem.Header>
-						<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる -->
+						<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
+							<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
+						</Grid>
 					</TabViewItem>
 				</DataTemplate>
 			</TabView.TabItemTemplate>
+			<!-- タブの左: アプリアイコン（左側のシステム領域の幅も確保する） -->
+			<TabView.TabStripHeader>
+				<Grid x:Name="TitleBarLeftInset" >
+					<Image Source="/Assets/Square44x44Logo.scale-200.png"
+						Width="16" Height="16"
+						Margin="12,0,8,0"
+						VerticalAlignment="Center" />
+				</Grid>
+			</TabView.TabStripHeader>
+			<!-- タブの右: ドラッグ用の空き・通知・メニュー・キャプションボタン用の余白 -->
 			<TabView.TabStripFooter>
-				<localControls:GlobalInfoBar
-					ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
-					VerticalAlignment="Center"
-					HorizontalAlignment="Right"
-					Margin="0,0,8,0" />
+				<Grid x:Name="TabStripFooterRoot">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition x:Name="TitleBarRightInsetColumn" Width="138" />
+					</Grid.ColumnDefinitions>
+					<!-- ドラッグ用の空き（最低限の幅を確保する） -->
+					<Grid Grid.Column="0"
+						MinWidth="48" />
+					<localControls:GlobalInfoBar Grid.Column="1"
+						x:Name="GlobalInfoBarControl"
+						ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
+						VerticalAlignment="Center"
+						Margin="0,0,8,0" />
+					<!-- ナビゲーションメニュー（全タブ共通） -->
+					<local:NavigationMenu Grid.Column="2"
+						x:Name="NavigationMenuControl"
+						VerticalAlignment="Center"
+						ViewModel="{x:Bind _viewModel.NavigationMenuViewModel}" />
+				</Grid>
 			</TabView.TabStripFooter>
 		</TabView>
 
 		<!-- ステータスバー -->
-		<statusPanes:StatusBarPane Grid.Row="2"
+		<statusPanes:StatusBarPane Grid.Row="1"
 			ViewModel="{x:Bind _viewModel.SelectedTab.Value.Content.Value.StatusBarViewModel, Mode=OneWay}" />
 
 		<!-- ウィンドウのボーダー (活性状態に応じて色が変わる) -->
 		<Border x:Name="RootBorder"
-				Grid.RowSpan="3"
+				Grid.RowSpan="2"
 				BorderThickness="1"
 				BorderBrush="{ThemeResource WindowBorderDeactivatedBrush}"
 				IsHitTestVisible="False" />

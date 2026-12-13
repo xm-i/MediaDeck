@@ -73,6 +73,11 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		await connection.OpenAsync();
 		(await GetIndexSqlAsync(connection, "IX_MediaItems_DirectoryPath")).ShouldNotBeNullOrWhiteSpace();
 		(await GetIndexSqlAsync(connection, "IX_MediaItems_PreHash_IsExists")).ShouldNotBeNullOrWhiteSpace();
+
+		// 書き込み中の読み取りがブロックされないよう、ジャーナルモードが WAL になっていること
+		await using var journalModeCommand = connection.CreateCommand();
+		journalModeCommand.CommandText = "PRAGMA journal_mode;";
+		((string?)await journalModeCommand.ExecuteScalarAsync()).ShouldBe("wal");
 	}
 
 	/// <summary>
@@ -130,7 +135,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
 			var version = await verifyDb.DbVersions.SingleAsync();
-			version.Version.ShouldBe(2);
+			version.Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
 
 			var item = await verifyDb.MediaItems.SingleAsync();
 			item.FilePath.ShouldBe(@"C:\Media\FolderA\sample.jpg");
@@ -139,6 +144,120 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		(await GetIndexSqlAsync(this._connection, "IX_MediaItems_DirectoryPath")).ShouldBe(expectedDirIndexSql);
 		(await GetIndexSqlAsync(this._connection, "IX_MediaItems_PreHash_IsExists")).ShouldBe(expectedPreHashIndexSql);
+	}
+
+	/// <summary>
+	/// バージョン 2 データベース（<c>LargeThumbnailSize</c> カラム未追加）をバージョン 3 へマイグレーションした際、
+	/// 既存データが保持されて <c>LargeThumbnailSize</c> が <c>null</c> になり、
+	/// テーブル定義が <c>EnsureCreatedAsync()</c> と一致し、さらに再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion2_AddsLargeThumbnailSizeColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 2 });
+			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media\FolderA", @"C:\Media\FolderA\sample.mp4", "pre-v2"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "LargeThumbnailSize";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+
+		// 冪等性チェック: 既に LargeThumbnailSize がある状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			var version = await verifyDb.DbVersions.SingleAsync();
+			version.Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+
+			var item = await verifyDb.MediaItems.SingleAsync();
+			item.FilePath.ShouldBe(@"C:\Media\FolderA\sample.mp4");
+			item.LargeThumbnailSize.ShouldBeNull();
+		}
+
+		var actualColumns = await GetMediaItemsColumnsAsync(this._connection);
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
+	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
+	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion3_MergesDuplicateTagsAndAddsUniqueTagNameIndex() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedIndexSql = await GetIndexSqlAsync(referenceConnection, "IX_Tags_TagName");
+		expectedIndexSql.ShouldNotBeNullOrWhiteSpace();
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 3 });
+			setupDb.MediaItems.Add(CreateMediaItem(10, @"C:\Media", @"C:\Media\a.jpg"));
+			setupDb.MediaItems.Add(CreateMediaItem(11, @"C:\Media", @"C:\Media\b.jpg"));
+			setupDb.MediaItems.Add(CreateMediaItem(12, @"C:\Media", @"C:\Media\c.jpg"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""DROP INDEX "IX_Tags_TagName";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "TagCategories" ("TagCategoryId", "TagCategoryName", "Detail") VALUES (1, 'Animal', '');
+				INSERT INTO "Tags" ("TagId", "TagCategoryId", "TagName", "Ruby", "Detail") VALUES
+					(1, NULL, '猫', NULL, ''),
+					(2, 1, '猫　', 'ねこ', 'detail2'),
+					(3, NULL, ' 猫', 'x', 'detail3'),
+					(4, NULL, '', NULL, ''),
+					(5, NULL, '犬', NULL, '');
+				INSERT INTO "MediaItemTags" ("MediaItemId", "TagId") VALUES (10, 1), (10, 2), (11, 2), (12, 3), (12, 5);
+				INSERT INTO "TagAliases" ("TagId", "TagAliasId", "Alias", "Ruby") VALUES
+					(1, 0, 'cat', NULL),
+					(2, 0, 'cat', NULL),
+					(2, 1, 'neko', 'ねこ'),
+					(3, 0, 'neko', NULL),
+					(3, 1, 'kitty', NULL);
+				""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		// 冪等性チェック: 統合済み・インデックス作成済みの状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+
+			var tags = await verifyDb.Tags.AsNoTracking().OrderBy(x => x.TagId).ToListAsync();
+			tags.Select(x => (x.TagId, x.TagName)).ShouldBe([(1, "猫"), (4, "#4"), (5, "犬")]);
+			var cat = tags[0];
+			cat.Ruby.ShouldBe("ねこ");
+			cat.Detail.ShouldBe("detail2");
+			cat.TagCategoryId.ShouldBe(1);
+
+			var relations = await verifyDb.MediaItemTags.AsNoTracking()
+				.OrderBy(x => x.MediaItemId).ThenBy(x => x.TagId)
+				.Select(x => new { x.MediaItemId, x.TagId })
+				.ToListAsync();
+			relations.Select(x => (x.MediaItemId, x.TagId)).ShouldBe([(10L, 1), (11L, 1), (12L, 1), (12L, 5)]);
+
+			var aliases = await verifyDb.TagAliases.AsNoTracking().Where(x => x.TagId == 1).OrderBy(x => x.TagAliasId).ToListAsync();
+			aliases.Select(x => (x.TagAliasId, x.Alias)).ShouldBe([(0, "cat"), (1, "neko"), (2, "kitty")]);
+		}
+
+		(await GetIndexSqlAsync(this._connection, "IX_Tags_TagName")).ShouldBe(expectedIndexSql);
 	}
 
 	/// <summary>
@@ -184,8 +303,8 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		var applyCount = 0;
 		var trackingMigration = new DelegateMigration(
-			2,
-			"Tracking v2",
+			DatabaseMigrationRegistry.LatestVersion,
+			"Tracking latest",
 			(_, _) => {
 				applyCount++;
 				return Task.CompletedTask;
@@ -195,19 +314,20 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 			CreateDbFactoryMock(this._options).Object,
 			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
 			[trackingMigration],
-			2);
+			DatabaseMigrationRegistry.LatestVersion);
 		await customService.MigrateAsync();
 
 		applyCount.ShouldBe(0);
 		await using var verifyDb = new MediaDeckDbContext(this._options);
-		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
+		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
 	}
 
 	/// <summary>
-	/// DB バージョンがアプリ側の最新バージョンより大きい場合はマイグレーションをスキップし、警告ログを出力することを検証します。
+	/// DB バージョンがアプリ側の最新バージョンより大きい場合は <see cref="DatabaseVersionTooNewException"/> をスローし、
+	/// マイグレーションを実行せず DB バージョンも変更しないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task MigrateAsync_WhenDatabaseVersionIsNewer_SkipsMigrationAndLogsWarning() {
+	public async Task MigrateAsync_WhenDatabaseVersionIsNewer_ThrowsAndLeavesDatabaseUntouched() {
 		await using (var setupDb = new MediaDeckDbContext(this._options)) {
 			await setupDb.Database.EnsureCreatedAsync();
 			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 99 });
@@ -228,13 +348,85 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
 			[step],
 			2);
-		await service.MigrateAsync();
+		var exception = await Should.ThrowAsync<DatabaseVersionTooNewException>(async () => await service.MigrateAsync());
 
+		exception.DatabaseVersion.ShouldBe(99);
+		exception.SupportedVersion.ShouldBe(2);
 		executed.ShouldBeFalse();
-		this._logs.ShouldContain(x => x.Level == LogLevel.Warning);
+		this._logs.ShouldContain(x => x.Level == LogLevel.Error);
 
 		await using var verifyDb = new MediaDeckDbContext(this._options);
 		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(99);
+	}
+
+	/// <summary>
+	/// ファイル DB を古いバージョンからマイグレーションする場合、適用前の内容を保持したバックアップが同じフォルダに作成されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeAsync_WhenMigrationIsPending_CreatesBackupBeforeMigrating() {
+		var dbPath = Path.Combine(this._tempDir, "backup-target.db");
+		var fileOptions = CreateFileDbOptions(dbPath);
+		await using (var setupDb = new MediaDeckDbContext(fileOptions)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 2 });
+			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media", @"C:\Media\before.jpg"));
+			await setupDb.SaveChangesAsync();
+		}
+
+		var step = new DelegateMigration(
+			3,
+			"Delete all media items",
+			(db, token) => db.Database.ExecuteSqlRawAsync("DELETE FROM MediaItems;", token));
+		using var service = new DatabaseMigrationService(
+			CreateDbFactoryMock(fileOptions).Object,
+			this._loggerFactory.CreateLogger<DatabaseMigrationService>(),
+			[step],
+			3);
+
+		await service.InitializeAsync(dbPath);
+
+		var backups = Directory.GetFiles(this._tempDir, "backup-target.db.bak-v2-*");
+		backups.Length.ShouldBe(1);
+
+		await using (var backupDb = new MediaDeckDbContext(CreateFileDbOptions(backups[0]))) {
+			(await backupDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
+			(await backupDb.MediaItems.SingleAsync()).FilePath.ShouldBe(@"C:\Media\before.jpg");
+		}
+
+		await using var migratedDb = new MediaDeckDbContext(fileOptions);
+		(await migratedDb.DbVersions.SingleAsync()).Version.ShouldBe(3);
+		(await migratedDb.MediaItems.CountAsync()).ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 未適用のマイグレーションがない場合はバックアップを作成しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeAsync_WhenNoMigrationIsPending_DoesNotCreateBackup() {
+		var dbPath = Path.Combine(this._tempDir, "latest.db");
+		var fileOptions = CreateFileDbOptions(dbPath);
+		using var service = this.CreateService(CreateDbFactoryMock(fileOptions).Object);
+
+		await service.InitializeAsync(dbPath);
+		await service.InitializeAsync(dbPath);
+
+		Directory.GetFiles(this._tempDir, "latest.db.bak-*").ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 同名のバックアップファイルが既に存在する場合、連番付きの別名が生成されることを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateBackupFilePath_WhenFileExists_AppendsSuffix() {
+		var dbPath = Path.Combine(this._tempDir, "suffix.db");
+		var timestamp = new DateTime(2026, 1, 2, 3, 4, 5);
+
+		var first = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
+		first.ShouldBe($"{dbPath}.bak-v1-20260102-030405");
+		File.WriteAllText(first, "existing");
+
+		var second = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
+		second.ShouldBe($"{dbPath}.bak-v1-20260102-030405-1");
 	}
 
 	/// <summary>
@@ -380,7 +572,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		var folderPlan = await ExplainQueryPlanAsync(this._connection, folderGroupQuery);
 		folderPlan.ShouldContain("COVERING INDEX IX_MediaItems_DirectoryPath");
 
-		// 2. FileHashUpdatorService.CreateDuplicatePreHashesQuery 相当のクエリ
+		// 2. FileHashUpdaterService.CreateDuplicatePreHashesQuery 相当のクエリ
 		var duplicatePreHashesQuery = db.MediaItems
 			.Where(m => m.IsExists && m.PreHash != null)
 			.GroupBy(m => m.PreHash)
@@ -478,6 +670,20 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		var result = await cmd.ExecuteScalarAsync();
 		return result is null or DBNull ? null : (string)result;
+	}
+
+	/// <summary>
+	/// <c>PRAGMA table_info("MediaItems")</c> からカラム定義の一覧を取得します。
+	/// </summary>
+	private static async Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+		var columns = new List<string>();
+		await using var cmd = connection.CreateCommand();
+		cmd.CommandText = """PRAGMA table_info("MediaItems");""";
+		await using var reader = await cmd.ExecuteReaderAsync();
+		while (await reader.ReadAsync()) {
+			columns.Add($"{reader["name"]}|{reader["type"]}|{reader["notnull"]}|{reader["dflt_value"]}|{reader["pk"]}");
+		}
+		return columns;
 	}
 
 	/// <summary>

@@ -25,21 +25,21 @@
 			<StackPanel Spacing="8" Margin="0,0,0,16">
 				<TextBlock x:Uid="SearchConfigPage_InitialLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 				<TextBlock x:Uid="SearchConfigPage_InitialLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.InitialLoadCount.Value, Mode=TwoWay}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
+				<NumberBox Value="{x:Bind ViewModel.InitialLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
 			</StackPanel>
 
 			<!-- 増分読み込み件数 -->
 			<StackPanel Spacing="8" Margin="0,0,0,16">
 				<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 				<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.IncrementalLoadCount.Value, Mode=TwoWay}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
+				<NumberBox Value="{x:Bind ViewModel.IncrementalLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
 			</StackPanel>
 
 			<!-- 最大ロード件数 -->
 			<StackPanel Spacing="8" Margin="0,0,0,16">
 				<TextBlock x:Uid="SearchConfigPage_MaxLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 				<TextBlock x:Uid="SearchConfigPage_MaxLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.MaxLoadCount.Value, Mode=TwoWay}" Minimum="1" Maximum="500000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
+				<NumberBox Value="{x:Bind ViewModel.MaxLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="500000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
 			</StackPanel>
 
 			</StackPanel>

@@ -25,6 +25,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly FilesManager _filesManager;
 	private readonly ExecutionConfigModel _executionConfig;
 	private readonly IClipboardService _clipboardService;
+	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
 	/// <see cref="ViewerPaneViewModelBase"/> クラスの新しいインスタンスを初期化します。
@@ -66,7 +67,22 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this.ShowInfo = tabState.ViewerState.ShowInfo
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.ShowInfo.Value, this.CompositeDisposable)
 			.AddTo(this.CompositeDisposable);
+		this.IsGroupJumpPaneOpen = tabState.ViewerState.IsGroupJumpPaneOpen
+			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.IsGroupJumpPaneOpen.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.GroupJumpPaneWidth = tabState.ViewerState.GroupJumpPaneWidth
+			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.GroupJumpPaneWidth.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.ShowGroupJumpButton = mediaContentLibraryViewModel.IsGrouped
+			.CombineLatest(this.IsGroupJumpPaneOpen, (isGrouped, isPaneOpen) => isGrouped && !isPaneOpen)
+			.ToBindableReactiveProperty(mediaContentLibraryViewModel.IsGrouped.Value && !this.IsGroupJumpPaneOpen.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ToggleGroupJumpPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ToggleGroupJumpPaneCommand
+			.Subscribe(_ => this.IsGroupJumpPaneOpen.Value = !this.IsGroupJumpPaneOpen.Value)
+			.AddTo(this.CompositeDisposable);
 		this.IsSelected = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this._groupJumpRequested.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -130,6 +146,51 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<bool> ShowInfo {
 		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルが開いているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsGroupJumpPaneOpen {
+		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルの幅を取得します。
+	/// </summary>
+	public BindableReactiveProperty<double> GroupJumpPaneWidth {
+		get;
+	}
+
+	/// <summary>
+	/// グループジャンプパネルの開閉を切り替えるコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ToggleGroupJumpPaneCommand {
+		get;
+	}
+
+	/// <summary>
+	/// グループ一覧パネルを閉じているとき、ビューアー右上にグループへのジャンプボタンを浮かせて出すかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowGroupJumpButton {
+		get;
+	}
+
+	/// <summary>
+	/// グループ先頭へのジャンプが要求されたときに通知します（ビューアーの View がスクロールする）。
+	/// </summary>
+	public Observable<MediaItemGroupViewModel> GroupJumpRequested {
+		get {
+			return this._groupJumpRequested;
+		}
+	}
+
+	/// <summary>
+	/// 指定したグループの先頭へのジャンプを要求します。
+	/// </summary>
+	/// <param name="group">ジャンプ先のグループ。</param>
+	public void RequestGroupJump(MediaItemGroupViewModel group) {
+		this._groupJumpRequested.OnNext(group);
 	}
 
 	/// <summary>

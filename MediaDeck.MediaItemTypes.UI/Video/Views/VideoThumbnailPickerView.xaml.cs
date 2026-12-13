@@ -1,4 +1,6 @@
+using MediaDeck.Composition.Constants;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.UI.Xaml;
 
@@ -15,6 +17,7 @@ public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewU
 	/// </summary>
 	public VideoThumbnailPickerView() {
 		this.InitializeComponent();
+		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.ThumbnailPicker);
 		this.Unloaded += this.VideoThumbnailPickerView_Unloaded;
 	}
 

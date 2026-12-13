@@ -142,6 +142,50 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		vm.IsEmpty.Value.ShouldBeTrue();
 	}
 
+	/// <summary>
+	/// <see cref="SearchDefinitionsConfigModel"/> 側での条件移動時にサイドペインの表示順がリアルタイム更新され、選択状態が維持されることを検証します。
+	/// </summary>
+	[Fact]
+	public void SortAndFilterSelectors_FollowReorderingAndPreserveSelection() {
+		using var env = new TestEnvironment();
+		env.SearchDefinitions.SortConditions.Clear();
+
+		var sort1 = env.SearchDefinitions.AddSortCondition();
+		sort1.DisplayName.Value = "Sort 1";
+		var sort2 = env.SearchDefinitions.AddSortCondition();
+		sort2.DisplayName.Value = "Sort 2";
+		var sort3 = env.SearchDefinitions.AddSortCondition();
+		sort3.DisplayName.Value = "Sort 3";
+		env.TabState.SearchState.CurrentSortCondition.Value = sort2.Id;
+
+		var filter1 = env.SearchDefinitions.AddFilteringCondition();
+		filter1.DisplayName.Value = "Filter 1";
+		var filter2 = env.SearchDefinitions.AddFilteringCondition();
+		filter2.DisplayName.Value = "Filter 2";
+		var filter3 = env.SearchDefinitions.AddFilteringCondition();
+		filter3.DisplayName.Value = "Filter 3";
+		env.TabState.SearchState.CurrentFilteringConditions.Value = [filter1.Id, filter3.Id];
+
+		var dispatcher = new SearchConditionNotificationDispatcher();
+		using var sortSelector = new SortSelector(env.TabState, env.SearchDefinitions, dispatcher);
+		using var sortVm = new SortSelectorViewModel(sortSelector, new Mock<IStateStore>().Object, env.StringProvider);
+
+		using var filterSelector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
+		using var filterVm = new FilterSelectorViewModel(filterSelector, env.StringProvider);
+		filterVm.UIReadyCommand.Execute(Unit.Default);
+
+		// ソート条件を移動
+		env.SearchDefinitions.MoveSortCondition(2, 0);
+		sortVm.SortConditions.Select(x => x.Model).ShouldBe([sort3, sort1, sort2]);
+		sortVm.CurrentCondition.Value.ShouldNotBeNull();
+		sortVm.CurrentCondition.Value.Model.ShouldBeSameAs(sort2);
+
+		// フィルター条件を移動
+		env.SearchDefinitions.MoveFilteringCondition(0, 2);
+		filterVm.FilteringConditions.Select(x => x.Model.FilterObject).ShouldBe([filter2, filter3, filter1]);
+		filterVm.SelectedConditions.Value.Select(x => x.Model.FilterObject).ShouldBe([filter1, filter3], ignoreOrder: true);
+	}
+
 	private sealed class TestEnvironment : IDisposable {
 		private readonly ServiceProvider _serviceProvider;
 

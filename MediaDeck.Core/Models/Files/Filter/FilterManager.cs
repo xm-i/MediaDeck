@@ -51,4 +51,19 @@ public class FilterManager : ModelBase {
 		this._searchDefinitions.RemoveFilteringCondition(filteringCondition.FilterObject);
 		this.FilteringConditions.Remove(filteringCondition);
 	}
+
+	/// <summary>
+	/// 指定した位置のフィルタリング条件を新しい位置へ移動します。
+	/// </summary>
+	/// <param name="oldIndex">移動元のインデックス。</param>
+	/// <param name="newIndex">移動先のインデックス。</param>
+	public void MoveCondition(int oldIndex, int newIndex) {
+		if (oldIndex == newIndex ||
+			oldIndex < 0 || oldIndex >= this.FilteringConditions.Count ||
+			newIndex < 0 || newIndex >= this.FilteringConditions.Count) {
+			return;
+		}
+		this._searchDefinitions.MoveFilteringCondition(oldIndex, newIndex);
+		this.FilteringConditions.Move(oldIndex, newIndex);
+	}
 }

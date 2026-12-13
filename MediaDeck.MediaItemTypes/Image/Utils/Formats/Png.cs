@@ -19,8 +19,8 @@ public class Png : ImageBase {
 	public Png(Stream stream) : base(stream) {
 		this._reader = PngMetadataReader.ReadMetadata(stream);
 		var d = this._reader.First(x => x is PngDirectory);
-		this.Width = d.GetUInt16(PngDirectory.TagImageWidth);
-		this.Height = d.GetUInt16(PngDirectory.TagImageHeight);
+		this.Width = d.GetInt32(PngDirectory.TagImageWidth);
+		this.Height = d.GetInt32(PngDirectory.TagImageHeight);
 	}
 
 	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {

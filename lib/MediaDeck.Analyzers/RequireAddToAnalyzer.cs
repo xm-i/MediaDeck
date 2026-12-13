@@ -61,20 +61,8 @@ namespace MediaDeck.Analyzers {
 				return;
 			}
 
-			// Check if it is "handled" by language constructs or patterns.
-			// Assignments to .Disposable (e.g. SerialDisposable.Disposable) or static members are permitted.
-			// Other assignments (AssignmentExpressionSyntax) without AddTo are flagged to detect leaks.
-			var ancestor = node.FirstAncestorOrSelf<SyntaxNode>(n =>
-				n is ReturnStatementSyntax ||
-				n is YieldStatementSyntax ||
-				n is ArrowExpressionClauseSyntax ||
-				n is EqualsValueClauseSyntax ||
-				n is ArgumentSyntax ||
-				(n is LocalDeclarationStatementSyntax l && l.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)) ||
-				n is UsingStatementSyntax ||
-				IsHandledAssignment(n, context.SemanticModel, context.CancellationToken));
-
-			if (ancestor != null) {
+			// 戻り値・引数・using・破棄管理された代入など、式の置かれた文脈で破棄が引き継がれているかを確認する
+			if (IsHandledByContext(node, context.SemanticModel, context.CancellationToken)) {
 				return;
 			}
 
@@ -94,6 +82,90 @@ namespace MediaDeck.Analyzers {
 				var diagnostic = Diagnostic.Create(Rule, node.GetLocation());
 				context.ReportDiagnostic(diagnostic);
 			}
+		}
+
+		/// <summary>
+		/// 式の置かれた文脈によって、破棄の責任が引き継がれているかを判定します。
+		/// </summary>
+		/// <remarks>
+		/// 親をたどる範囲は、式を含む文またはラムダ式までに限定する。
+		/// 以前は祖先全体を探していたため、引数として渡したラムダ式の中で破棄されずに捨てられる Subscribe なども見逃していた。
+		/// </remarks>
+		/// <param name="node">判定対象の式</param>
+		/// <param name="semanticModel">セマンティックモデル</param>
+		/// <param name="cancellationToken">キャンセレーショントークン</param>
+		/// <returns>破棄の責任が引き継がれている場合 true</returns>
+		private static bool IsHandledByContext(ExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken) {
+			SyntaxNode current = node;
+			while (current.Parent is { } parent) {
+				switch (parent) {
+					case ReturnStatementSyntax:
+					case YieldStatementSyntax:
+					case ArgumentSyntax:
+					case UsingStatementSyntax:
+						return true;
+					case EqualsValueClauseSyntax equalsValue:
+						return IsHandledInitializer(equalsValue, semanticModel, cancellationToken);
+					case ArrowExpressionClauseSyntax arrow:
+						// 式形式のメンバーは戻り値として返す場合のみ。void のメソッドでは結果が捨てられる
+						return !ReturnsVoid(semanticModel.GetDeclaredSymbol(arrow.Parent!, cancellationToken));
+					case AnonymousFunctionExpressionSyntax lambda:
+						// 式形式のラムダ式の戻り値として返す場合のみ。Action などの void のラムダ式では結果が捨てられる
+						return lambda.ExpressionBody == current &&
+							!ReturnsVoid(semanticModel.GetSymbolInfo(lambda, cancellationToken).Symbol);
+					case AssignmentExpressionSyntax when IsHandledAssignment(parent, semanticModel, cancellationToken):
+						return true;
+					case StatementSyntax:
+					case MemberDeclarationSyntax:
+						return false;
+				}
+				current = parent;
+			}
+			return false;
+		}
+
+		/// <summary>
+		/// 初期化子による初期化が破棄管理されているかを判定します。
+		/// </summary>
+		/// <remarks>
+		/// フィールド・プロパティの初期化子は、コンストラクターなどで AddTo する書き方が一般的なため許可する。
+		/// using 宣言のローカル変数は許可し、using のないローカル変数は、その後どこかで参照されている場合のみ許可する
+		/// （一度も参照されないローカル変数に受けた IDisposable は、確実に破棄されないため）。
+		/// </remarks>
+		/// <param name="equalsValue">初期化子</param>
+		/// <param name="semanticModel">セマンティックモデル</param>
+		/// <param name="cancellationToken">キャンセレーショントークン</param>
+		/// <returns>破棄管理されている場合 true</returns>
+		private static bool IsHandledInitializer(EqualsValueClauseSyntax equalsValue, SemanticModel semanticModel, CancellationToken cancellationToken) {
+			if (equalsValue.Parent is not VariableDeclaratorSyntax declarator ||
+				declarator.Parent?.Parent is not LocalDeclarationStatementSyntax localDeclaration) {
+				return true;
+			}
+
+			if (localDeclaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)) {
+				return true;
+			}
+
+			var localSymbol = semanticModel.GetDeclaredSymbol(declarator, cancellationToken);
+			var scope = localDeclaration.Parent;
+			if (localSymbol == null || scope == null) {
+				return true;
+			}
+
+			var name = declarator.Identifier.Text;
+			return scope.DescendantNodes()
+				.OfType<IdentifierNameSyntax>()
+				.Where(x => x.Identifier.Text == name)
+				.Any(x => SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(x, cancellationToken).Symbol, localSymbol));
+		}
+
+		/// <summary>
+		/// シンボルが戻り値のないメソッド（またはラムダ式）かどうかを判定します。
+		/// </summary>
+		/// <param name="symbol">判定対象のシンボル</param>
+		/// <returns>void を返すメソッドの場合 true</returns>
+		private static bool ReturnsVoid(ISymbol? symbol) {
+			return symbol is IMethodSymbol { ReturnsVoid: true };
 		}
 
 		private static bool HasChainedAddTo(SyntaxNode node) {
@@ -234,10 +306,23 @@ namespace MediaDeck.Analyzers {
 		/// <param name="cancellationToken">キャンセレーショントークン</param>
 		/// <returns>除外すべき呼び出しの場合 true</returns>
 		private static bool IsIgnoredInvocation(ExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken) {
-			if (node is InvocationExpressionSyntax inv && inv.Expression is MemberAccessExpressionSyntax ma) {
-				var name = ma.Name.Identifier.Text;
+			// a.M() だけでなく a?.M() （MemberBinding）の呼び出しも同じ規則で判定する
+			var memberName = node is InvocationExpressionSyntax invocation
+				? invocation.Expression switch {
+					MemberAccessExpressionSyntax access => access.Name,
+					MemberBindingExpressionSyntax binding => binding.Name,
+					_ => null
+				}
+				: null;
+			if (node is InvocationExpressionSyntax inv && memberName != null) {
+				var name = memberName.Identifier.Text;
 				// DI コンテナからのサービス取得はコンテナがライフサイクルを管理するため除外する
 				if (name is "GetRequiredService" or "GetService" or "CreateScope") {
+					return true;
+				}
+
+				// EF Core の実行中トランザクションの取得は既存のオブジェクトを参照するだけで、破棄の責任は DbContext 側にあるため除外する
+				if (name is "GetDbTransaction") {
 					return true;
 				}
 

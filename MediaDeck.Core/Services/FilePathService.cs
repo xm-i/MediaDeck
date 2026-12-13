@@ -1,13 +1,23 @@
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Stores.Config.Model;
+
+using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Core.Services;
 
 [Inject(InjectServiceLifetime.Singleton, typeof(IFilePathService))]
 public class FilePathService : IFilePathService {
 	private readonly ConfigModel _config;
+	private readonly ILogger<FilePathService> _logger;
 
-	public FilePathService(ConfigModel config) {
+	/// <summary>
+	/// <see cref="FilePathService"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="config">設定</param>
+	/// <param name="logger">ロガー</param>
+	public FilePathService(ConfigModel config, ILogger<FilePathService> logger) {
 		this._config = config;
+		this._logger = logger;
 	}
 
 	/// <inheritdoc/>
@@ -26,4 +36,38 @@ public class FilePathService : IFilePathService {
 		return Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, size.ToString(), thumbRelativePath);
 	}
 
+	/// <inheritdoc/>
+	public string GetLargeThumbnailAbsoluteFilePath(string thumbRelativePath) {
+		return this.GetLargeThumbnailAbsoluteFilePath(thumbRelativePath, this._config.ThumbnailConfig.LargeThumbnailSize.Value);
+	}
+
+	/// <inheritdoc/>
+	public string GetLargeThumbnailAbsoluteFilePath(string thumbRelativePath, int size) {
+		return Path.Combine(this._config.PathConfig.ThumbnailFolderPath.Value, FilePathConstants.LargeThumbnailFolderName, size.ToString(), thumbRelativePath);
+	}
+
+	/// <inheritdoc/>
+	public void DeleteThumbnailFiles(string? thumbRelativePath, int size, int? largeSize) {
+		if (string.IsNullOrEmpty(thumbRelativePath)) {
+			return;
+		}
+
+		this.TryDeleteFile(this.GetThumbnailAbsoluteFilePath(thumbRelativePath, size));
+		if (largeSize is { } ls) {
+			this.TryDeleteFile(this.GetLargeThumbnailAbsoluteFilePath(thumbRelativePath, ls));
+		}
+	}
+
+	/// <summary>
+	/// ファイルを削除します。削除できない場合は警告ログを出力して続行します。
+	/// </summary>
+	/// <param name="path">削除するファイルのパス</param>
+	private void TryDeleteFile(string path) {
+		try {
+			// File.Delete はファイルが存在しない場合は何もしない
+			File.Delete(path);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			this._logger.LogWarning(ex, "Failed to delete thumbnail file {Path}", path);
+		}
+	}
 }

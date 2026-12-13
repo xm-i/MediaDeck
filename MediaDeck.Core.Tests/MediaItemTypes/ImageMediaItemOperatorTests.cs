@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
 using ImageMagick;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -7,6 +9,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +54,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		services.AddSingleton<ThumbnailConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
+		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -75,7 +79,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
 			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
 
-		var hashService = new Mock<IFileHashUpdatorService>();
+		var hashService = new Mock<IFileHashUpdaterService>();
 
 		var coordinator = new Mock<IDatabaseWriteCoordinator>();
 		coordinator
@@ -142,5 +146,240 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			(await db.MediaItems.CountAsync()).ShouldBe(2);
 			(await db.Positions.CountAsync()).ShouldBe(1);
 		}
+	}
+
+	/// <summary>
+	/// <c>CreateLargeThumbnail = true</c> の場合でも画像アイテムは大きいサムネイルを作成せず <c>LargeThumbnailSize</c> が <c>null</c> であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_EvenWhenCreateLargeThumbnailEnabled_ShouldNotSetLargeThumbnailSize() {
+		var config = this._serviceProvider.GetRequiredService<ConfigModel>();
+		config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		var imgPath = this.CreateJpegWithGps("no_large_for_image.jpg");
+
+		var item = await this._sut.RegisterMediaItemAsync(imgPath);
+
+		item.ShouldNotBeNull();
+		item.LargeThumbnailSize.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 登録処理がファイル全体をメモリへ複製せずにサムネイル・メタデータを取得し、終了後にファイルのハンドルを解放していることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_ShouldCreateThumbnailAndMetadataAndReleaseFile() {
+		var path = Path.Combine(this._tempDir, "plain.png");
+		using (var image = new MagickImage(MagickColors.Orange, 300, 200)) {
+			image.Write(path, MagickFormat.Png);
+		}
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.ThumbnailFileName.ShouldNotBeNull();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", item.ThumbnailFileName)).ShouldBeTrue();
+		item.Width.ShouldBe(300);
+		item.Height.ShouldBe(200);
+
+		// ハンドルが残っていれば削除に失敗する
+		File.Delete(path);
+		File.Exists(path).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// リソース上限を適用すると、幅が上限を超える画像のサムネイル生成が例外で打ち切られることを検証します。
+	/// 登録処理ではこの例外を捕捉し、サムネイルなしで登録を続ける。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnail_WhenImageExceedsResourceLimit_ShouldThrow() {
+		ImageMagickResourceLimiter.Apply();
+		using var stream = new MemoryStream(CreateBlackPng(ImageMagickResourceLimiter.MaxImageDimension + 1, 1));
+
+		Should.Throw<MagickException>(() => this._sut.CreateThumbnail(stream, 100, 100));
+	}
+
+	/// <summary>
+	/// リソース上限を適用しても、上限以内の画像はサムネイルを生成できることを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnail_WhenImageWithinResourceLimit_ShouldSucceed() {
+		ImageMagickResourceLimiter.Apply();
+		using var stream = new MemoryStream(CreateBlackPng(2000, 1));
+
+		var bytes = this._sut.CreateThumbnail(stream, 100, 100);
+
+		bytes.ShouldNotBeEmpty();
+	}
+
+	/// <summary>
+	/// メタデータの解析に対応していない形式（TIFF）でも、サイズを ImageMagick で取得して登録できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenMetadataUnsupported_ShouldRegisterWithImageSize() {
+		var path = Path.Combine(this._tempDir, "unsupported.tif");
+		using (var image = new MagickImage(MagickColors.Purple, 50, 40)) {
+			image.Write(path, MagickFormat.Tiff);
+		}
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe(50);
+		item.Height.ShouldBe(40);
+		item.Metadata.ShouldBeNull();
+		item.Latitude.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 幅が 65535 を超える画像でもメタデータの幅が正しく取得されることを検証します（16 ビット整数での取得による例外の回帰テスト）。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenWidthExceedsUInt16_ShouldKeepActualWidth() {
+		const uint width = 70000;
+		var path = Path.Combine(this._tempDir, "wide.png");
+		File.WriteAllBytes(path, CreateBlackPng(width, 1));
+
+		var item = await this._sut.RegisterMediaItemAsync(path);
+
+		item.ShouldNotBeNull();
+		item.Width.ShouldBe((int)width);
+		item.Height.ShouldBe(1);
+		item.Metadata.ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// ImageMagick を使わずに、指定サイズの黒い RGB の PNG を組み立てます。
+	/// </summary>
+	/// <summary>
+	/// 事前確認の後に同じパスが並行して登録された場合、null を返し、作成したサムネイルを削除することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenRegisteredConcurrently_ShouldDeleteCreatedThumbnail() {
+		var imagePath = this.CreateJpegWithGps("concurrent.jpg");
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns(async (Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => {
+				// 書き込みの直前に別の登録処理が同じパスを登録した状況を再現する
+				await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+					db.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, FilePath = imagePath, DirectoryPath = this._tempDir, Description = string.Empty, IsUnderFolderGroup = false });
+					await db.SaveChangesAsync(ct);
+				}
+				return await op(ct);
+			});
+		var sut = this.CreateOperator(filePathService.Object, coordinator.Object);
+
+		var result = await sut.RegisterMediaItemAsync(imagePath);
+
+		result.ShouldBeNull();
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.Is<string?>(rel => rel != null), It.IsAny<int>(), It.IsAny<int?>()), Times.Once);
+	}
+
+	/// <summary>
+	/// DB への追加に失敗した場合、例外を送出し、作成したサムネイルを削除することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenInsertFails_ShouldDeleteCreatedThumbnailAndThrow() {
+		var imagePath = this.CreateJpegWithGps("insert-failure.jpg");
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("database is locked"));
+		var sut = this.CreateOperator(filePathService.Object, coordinator.Object);
+
+		await Should.ThrowAsync<InvalidOperationException>(() => sut.RegisterMediaItemAsync(imagePath));
+
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.Is<string?>(rel => rel != null), It.IsAny<int>(), It.IsAny<int?>()), Times.Once);
+	}
+
+	/// <summary>
+	/// 一時ディレクトリにサムネイルを作成するファイルパスサービスのモックを作成します。
+	/// </summary>
+	private Mock<IFilePathService> CreateFilePathServiceMock() {
+		var filePathService = new Mock<IFilePathService>();
+		filePathService
+			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Returns(() => $"{Guid.NewGuid():N}.jpg");
+		filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", rel));
+		return filePathService;
+	}
+
+	/// <summary>
+	/// 指定したファイルパスサービスと書き込みコーディネーターでテスト対象を作成します。
+	/// </summary>
+	private ImageMediaItemOperator CreateOperator(IFilePathService filePathService, IDatabaseWriteCoordinator coordinator) {
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		return new ImageMediaItemOperator(
+			filePathService,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			coordinator,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+	}
+
+	private static byte[] CreateBlackPng(uint width, uint height) {
+		using var output = new MemoryStream();
+		output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+		var header = new byte[13];
+		BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(0, 4), width);
+		BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(4, 4), height);
+		header[8] = 8; // ビット深度
+		header[9] = 2; // RGB
+		WritePngChunk(output, "IHDR", header);
+
+		using (var compressed = new MemoryStream()) {
+			using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, leaveOpen: true)) {
+				// 各行はフィルター種別 (0) と RGB 3 バイト × 幅
+				var row = new byte[1 + (width * 3)];
+				for (var y = 0; y < height; y++) {
+					zlib.Write(row);
+				}
+			}
+			WritePngChunk(output, "IDAT", compressed.ToArray());
+		}
+
+		WritePngChunk(output, "IEND", []);
+		return output.ToArray();
+	}
+
+	/// <summary>
+	/// PNG のチャンク（長さ・種別・データ・CRC）を書き込みます。
+	/// </summary>
+	private static void WritePngChunk(Stream output, string type, byte[] data) {
+		var lengthBytes = new byte[4];
+		BinaryPrimitives.WriteUInt32BigEndian(lengthBytes, (uint)data.Length);
+		output.Write(lengthBytes);
+
+		var typeAndData = new byte[4 + data.Length];
+		System.Text.Encoding.ASCII.GetBytes(type, typeAndData);
+		data.CopyTo(typeAndData, 4);
+		output.Write(typeAndData);
+
+		var crcBytes = new byte[4];
+		BinaryPrimitives.WriteUInt32BigEndian(crcBytes, Crc32(typeAndData));
+		output.Write(crcBytes);
+	}
+
+	/// <summary>
+	/// PNG で使う CRC-32 を計算します。
+	/// </summary>
+	private static uint Crc32(byte[] bytes) {
+		var crc = 0xFFFFFFFFu;
+		foreach (var b in bytes) {
+			crc ^= b;
+			for (var k = 0; k < 8; k++) {
+				crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+			}
+		}
+		return ~crc;
 	}
 }
