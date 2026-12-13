@@ -12,7 +12,9 @@ using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Serilog;
+using Windows.Foundation.Collections;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
@@ -25,6 +27,38 @@ public sealed partial class SearchConditionManagerView {
 	/// </summary>
 	public SearchConditionManagerView() {
 		this.InitializeComponent();
+		this.SearchBox.Items.VectorChanged += this.SearchBoxItems_VectorChanged;
+	}
+
+	/// <summary>
+	/// トークンが外されたときに、入力欄のレイアウト崩れを防ぎます。
+	/// </summary>
+	/// <remarks>
+	/// トークンを外して入力欄だけになりプレースホルダーが表示されると、入力欄の内部レイアウトが更新されず、
+	/// 虫眼鏡アイコンが右端からずれることがある（WinUI 側の不具合）。ツールキットの TokenizingTextBox は
+	/// 自身でトークンを削除したときだけこの回避策を実行するが、本アプリは削除をキャンセルして ViewModel 経由で
+	/// 外しているため実行されない。そこで同じ回避策（プレースホルダーの表示を一度切り替える）をここで行う。
+	/// </remarks>
+	/// <param name="sender">トークンのコレクション。</param>
+	/// <param name="args">変更内容。</param>
+	private void SearchBoxItems_VectorChanged(IObservableVector<object> sender, IVectorChangedEventArgs args) {
+		if (args.CollectionChange is not (CollectionChange.ItemRemoved or CollectionChange.Reset)) {
+			return;
+		}
+		var placeholder = this.SearchBox.FindDescendants()
+			.OfType<FrameworkElement>()
+			.LastOrDefault(x => x.Name == "PlaceholderTextContentPresenter");
+		if (placeholder?.Visibility != Visibility.Visible) {
+			return;
+		}
+		placeholder.Visibility = Visibility.Collapsed;
+
+		// 描画が 1 回走った後に表示を戻す（利用者には見えない）
+		void OnRendering(object? s, object e) {
+			CompositionTarget.Rendering -= OnRendering;
+			placeholder.Visibility = Visibility.Visible;
+		}
+		CompositionTarget.Rendering += OnRendering;
 	}
 
 	/// <summary>

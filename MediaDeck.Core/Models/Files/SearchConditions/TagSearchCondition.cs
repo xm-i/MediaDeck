@@ -47,6 +47,15 @@ public class TagSearchCondition : ISearchCondition {
 		}
 	}
 
+	/// <summary>
+	/// 対象タグの名前を取得します。タグが見つからない場合は <c>null</c> を返します。
+	/// </summary>
+	public string? TagName {
+		get {
+			return this._tagsManager.Tags.FirstOrDefault(t => t.TagId == this.TagId)?.TagName;
+		}
+	}
+
 	/// <inheritdoc />
 	public string DisplayText {
 		get {

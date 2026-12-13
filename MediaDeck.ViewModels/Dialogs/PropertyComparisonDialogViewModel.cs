@@ -77,7 +77,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// <param name="descriptor">プロパティ記述情報。</param>
 	public void Initialize(MediaItemPropertyDescriptor descriptor) {
 		this._descriptor = descriptor;
-		this.PropertyNameText = $"prop.{descriptor.Name}  ({descriptor.ValueType.Name})";
+		this.PropertyNameText = SearchConditionDisplayHelper.GetPropertyDisplayName(descriptor.Name, this._stringProvider);
 
 		this.OperatorItems = descriptor.SupportedOperators
 			.Select(op => new DisplayObject<SearchTypeComparison>(this.GetOperatorLabel(op), op))
