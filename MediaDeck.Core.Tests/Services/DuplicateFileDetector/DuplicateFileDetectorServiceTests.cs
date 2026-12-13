@@ -41,8 +41,8 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var dbFactory = this.CreateSqliteDbFactory();
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", FileSize = 500, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", FileSize = 500, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "c.jpg", FullHash = "hash2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
@@ -58,6 +58,7 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 
 		service.DuplicateGroupCount.Value.ShouldBe(1);
 		service.DuplicateFileCount.Value.ShouldBe(2);
+		service.ReclaimableSize.Value.ShouldBe(500);
 		service.IsCompleted.Value.ShouldBeTrue();
 		service.IsDetecting.Value.ShouldBeFalse();
 	}
