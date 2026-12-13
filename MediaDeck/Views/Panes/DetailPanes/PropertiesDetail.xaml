@@ -164,10 +164,6 @@
 				GotFocus="DescriptionTextBox_GotFocus"
 				LostFocus="DescriptionTextBox_LostFocus"
 				Unloaded="DescriptionTextBox_LostFocus" />
-			<!-- 保存ボタンは置かず、入力欄からフォーカスが外れたときに自動で保存する -->
-			<TextBlock x:Uid="Details_DescriptionAutoSave"
-				Style="{ThemeResource CaptionTextBlockStyle}"
-				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 		</StackPanel>
 	</StackPanel>
 </local:PropertiesDetailUserControl>

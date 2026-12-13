@@ -2438,9 +2438,6 @@
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Search time: {0} ms</value>
   </data>
-  <data name="Details_DescriptionAutoSave.Text" xml:space="preserve">
-    <value>Saved automatically when you leave the field</value>
-  </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
   </data>
