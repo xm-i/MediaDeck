@@ -1,4 +1,3 @@
-using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.ViewModels.Tools;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
@@ -17,14 +16,14 @@ public sealed partial class DuplicateDetectorContent : DuplicateDetectorContentU
 	}
 
 	private async void OnOpenFileClick(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { DataContext: IMediaItemViewModel fileViewModel }) {
-			await FileExecutionHelper.ExecuteSafelyAsync(fileViewModel.ExecuteFileAsync);
+		if (sender is FrameworkElement { DataContext: DuplicateFileItemViewModel fileItem }) {
+			await FileExecutionHelper.ExecuteSafelyAsync(fileItem.Item.ExecuteFileAsync);
 		}
 	}
 
 	private void OnShowInExplorerClick(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { DataContext: IMediaItemViewModel fileViewModel }) {
-			DuplicateDetectorViewModel.ShowInExplorer(fileViewModel.FilePath);
+		if (sender is FrameworkElement { DataContext: DuplicateFileItemViewModel fileItem }) {
+			DuplicateDetectorViewModel.ShowInExplorer(fileItem.Item.FilePath);
 		}
 	}
 }

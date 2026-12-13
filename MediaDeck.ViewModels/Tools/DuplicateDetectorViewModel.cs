@@ -2,7 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
-using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Primitives;
 using MediaDeck.Core.Services.DuplicateFileDetector;
 
@@ -31,16 +31,9 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
-	/// 選択中グループのファイルViewModelリスト
+	/// 選択中グループのファイルリスト
 	/// </summary>
-	public BindableReactiveProperty<IEnumerable<IMediaItemViewModel>?> SelectedGroupFiles {
-		get;
-	} = new();
-
-	/// <summary>
-	/// 選択中ファイル
-	/// </summary>
-	public BindableReactiveProperty<IMediaItemViewModel?> SelectedFile {
+	public BindableReactiveProperty<IReadOnlyList<DuplicateFileItemViewModel>?> SelectedGroupFiles {
 		get;
 	} = new();
 
@@ -126,14 +119,9 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 
 		this.SelectedGroup
 			.Subscribe(g => {
-				if (this.SelectedGroupFiles.Value != null) {
-					foreach (var existing in this.SelectedGroupFiles.Value) {
-						(existing as IDisposable)?.Dispose();
-					}
-				}
-				this.SelectedGroupFiles.Value = g?.Files
-					.Select(f => this._MediaItemTypeService.CreateMediaItemViewModel(this._MediaItemTypeService.CreateMediaItemModelFromRecord(f).AddTo(this.CompositeDisposable)))
-					.ToArray();
+				var previous = this.SelectedGroupFiles.Value;
+				this.SelectedGroupFiles.Value = g?.Files.Select(this.CreateFileItem).ToArray();
+				DisposeFileItems(previous);
 			})
 			.AddTo(this.CompositeDisposable);
 
@@ -152,12 +140,33 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		ShellUtility.ShowInExplorer(filePath);
 	}
 
+	/// <summary>
+	/// レコードからファイルモデルとファイル ViewModel を生成し、表示用の項目にまとめます。
+	/// </summary>
+	/// <param name="record">ファイルのレコード</param>
+	/// <returns>生成した項目。破棄の責任は呼び出し元にあります。</returns>
+	private DuplicateFileItemViewModel CreateFileItem(MediaItem record) {
+		var model = this._MediaItemTypeService.CreateMediaItemModelFromRecord(record);
+		return new DuplicateFileItemViewModel(model, this._MediaItemTypeService.CreateMediaItemViewModel(model));
+	}
+
+	/// <summary>
+	/// 表示を終えたファイル項目をまとめて破棄します。
+	/// </summary>
+	/// <param name="items">破棄する項目</param>
+	private static void DisposeFileItems(IReadOnlyList<DuplicateFileItemViewModel>? items) {
+		if (items == null) {
+			return;
+		}
+		foreach (var item in items) {
+			item.Dispose();
+		}
+	}
+
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing) {
-		if (disposing && this.SelectedGroupFiles.Value != null) {
-			foreach (var existing in this.SelectedGroupFiles.Value) {
-				(existing as IDisposable)?.Dispose();
-			}
+		if (disposing) {
+			DisposeFileItems(this.SelectedGroupFiles.Value);
 		}
 		base.Dispose(disposing);
 	}
