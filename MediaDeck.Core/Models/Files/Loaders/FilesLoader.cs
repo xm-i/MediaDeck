@@ -31,6 +31,13 @@ public class FilesLoader : DisposableBase {
 	}
 
 	/// <summary>
+	/// フォルダグループ配下のファイルの表示切り替え。<c>null</c> の場合は配下のファイルを除外しない。
+	/// </summary>
+	protected FolderGroupContentsSelector? FolderGroupContentsSelector {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="FilesLoader"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public FilesLoader(
@@ -49,12 +56,14 @@ public class FilesLoader : DisposableBase {
 		SortSelector? sortSelector,
 		FilterSelector? filterSetter,
 		IMediaItemTypeService mediaItemTypeService,
-		GroupSelector? groupSelector) {
+		GroupSelector? groupSelector,
+		FolderGroupContentsSelector? folderGroupContentsSelector = null) {
 		this._dbFactory = dbFactory;
 		this.SortSelector = sortSelector;
 		this.FilterSetter = filterSetter;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this.GroupSelector = groupSelector;
+		this.FolderGroupContentsSelector = folderGroupContentsSelector;
 	}
 
 	/// <summary>
@@ -77,7 +86,9 @@ public class FilesLoader : DisposableBase {
 		long? maxMediaItemId = null,
 		[EnumeratorCancellation] CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-		var query = this.BuildQuery(db, searchConditions, maxMediaItemId);
+		var conditions = searchConditions.ToArray();
+		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
+		var query = this.BuildQuery(db, conditions, maxMediaItemId, hideFolderGroupContents);
 
 		if (skip.HasValue) {
 			query = query.Skip(skip.Value);
@@ -100,7 +111,9 @@ public class FilesLoader : DisposableBase {
 	/// <returns>全件数</returns>
 	public virtual async Task<int> GetTotalCountAsync(IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId = null, CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-		return await this.BuildFilteredQuery(db, searchConditions, maxMediaItemId).CountAsync(cancellationToken).ConfigureAwait(false);
+		var conditions = searchConditions.ToArray();
+		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
+		return await this.BuildFilteredQuery(db, conditions, maxMediaItemId, hideFolderGroupContents).CountAsync(cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -112,6 +125,13 @@ public class FilesLoader : DisposableBase {
 	public virtual async Task<long?> GetMaxMediaItemIdAsync(CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 		return await db.MediaItems.AsNoTracking().MaxAsync(x => (long?)x.MediaItemId, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// フォルダグループ配下のファイルを検索結果から除外するかどうかを判定します。
+	/// </summary>
+	private Task<bool> ShouldHideFolderGroupContentsAsync(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, CancellationToken cancellationToken) {
+		return this.FolderGroupContentsSelector?.ShouldHideContentsAsync(db, searchConditions, cancellationToken) ?? Task.FromResult(false);
 	}
 
 	/// <summary>
@@ -134,7 +154,7 @@ public class FilesLoader : DisposableBase {
 	/// <summary>
 	/// 検索条件・フィルター・ID 上限を適用した（並び替え前の）クエリを構築する
 	/// </summary>
-	private IQueryable<MediaItem> BuildFilteredQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId) {
+	private IQueryable<MediaItem> BuildFilteredQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId, bool hideFolderGroupContents) {
 		IQueryable<MediaItem> query = db
 			.MediaItems
 			.AsNoTracking()
@@ -142,6 +162,9 @@ public class FilesLoader : DisposableBase {
 
 		if (this.FilterSetter != null) {
 			query = query.Where(this.FilterSetter);
+		}
+		if (hideFolderGroupContents) {
+			query = FolderGroupContentsSelector.ExcludeContents(query);
 		}
 		if (maxMediaItemId is { } maxId) {
 			query = query.Where(x => x.MediaItemId <= maxId);
@@ -152,8 +175,8 @@ public class FilesLoader : DisposableBase {
 	/// <summary>
 	/// 検索・フィルター・ソートを適用した IQueryable パイプラインを構築する
 	/// </summary>
-	private IQueryable<MediaItem> BuildQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId) {
-		var query = this.BuildFilteredQuery(db, searchConditions, maxMediaItemId);
+	private IQueryable<MediaItem> BuildQuery(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, long? maxMediaItemId, bool hideFolderGroupContents) {
+		var query = this.BuildFilteredQuery(db, searchConditions, maxMediaItemId, hideFolderGroupContents);
 
 		IOrderedQueryable<MediaItem>? orderedQuery;
 		var groupedQuery = this.GroupSelector?.ApplyGroupOrder(query);

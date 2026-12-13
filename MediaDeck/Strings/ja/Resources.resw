@@ -259,6 +259,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>サブディレクトリを含める</value>
   </data>
+  <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
+    <value>フォルダグループの中身も表示</value>
+  </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>フォルダが登録されていません</value>
   </data>

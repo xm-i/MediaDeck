@@ -54,6 +54,14 @@ public class SearchStateModel {
 	} = new(ListSortDirection.Descending);
 
 	/// <summary>
+	/// フォルダグループ配下のファイルも検索結果に表示するかどうか。
+	/// <c>false</c> の場合、配下のファイルはフォルダグループ自体にまとめられ、検索結果には表示されない。
+	/// </summary>
+	public ReactiveProperty<bool> ShowFolderGroupContents {
+		get;
+	} = new(false);
+
+	/// <summary>
 	/// 別の <see cref="SearchStateModel"/> から設定値をコピーします。
 	/// </summary>
 	/// <param name="source">コピー元のモデル</param>
@@ -62,6 +70,7 @@ public class SearchStateModel {
 		this.SortDirection.Value = source.SortDirection.Value;
 		this.GroupKey.Value = source.GroupKey.Value;
 		this.GroupDirection.Value = source.GroupDirection.Value;
+		this.ShowFolderGroupContents.Value = source.ShowFolderGroupContents.Value;
 		this.CurrentFilteringConditions.Value = [.. source.CurrentFilteringConditions.Value];
 	}
 }

@@ -19,11 +19,18 @@
 			BorderThickness="0,0,0,1"
 			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<CheckBox x:Uid="FolderRepository_IncludeSubDirectories"
-				MinHeight="32"
-				FontSize="{StaticResource CaptionFontSize}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-				IsChecked="{x:Bind ViewModel.IncludeSubDirectories.Value,Mode=TwoWay}" />
+			<StackPanel>
+				<CheckBox x:Uid="FolderRepository_IncludeSubDirectories"
+					MinHeight="32"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsChecked="{x:Bind ViewModel.IncludeSubDirectories.Value,Mode=TwoWay}" />
+				<CheckBox x:Uid="FolderRepository_ShowFolderGroupContents"
+					MinHeight="32"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsChecked="{x:Bind ViewModel.ShowFolderGroupContents.Value,Mode=TwoWay}" />
+			</StackPanel>
 		</Border>
 		<TreeView Grid.Row="1"
 			ItemsSource="{x:Bind ViewModel.RootFolder.Value.ChildFolders, Mode=OneWay}"
