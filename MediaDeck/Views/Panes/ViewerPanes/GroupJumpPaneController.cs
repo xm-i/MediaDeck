@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -64,7 +65,6 @@ internal sealed class GroupJumpPaneController {
 			return;
 		}
 		this._isAttached = true;
-		this._groupJumpPane.GroupJumpRequested += this.OnGroupJumpRequested;
 		this._rootGrid.SizeChanged += this.OnRootGridSizeChanged;
 		this._widthPropertyChangedToken = this._groupJumpColumn.RegisterPropertyChangedCallback(
 			ColumnDefinition.WidthProperty,
@@ -79,7 +79,6 @@ internal sealed class GroupJumpPaneController {
 			return;
 		}
 		this._isAttached = false;
-		this._groupJumpPane.GroupJumpRequested -= this.OnGroupJumpRequested;
 		this._rootGrid.SizeChanged -= this.OnRootGridSizeChanged;
 		this._groupJumpColumn.UnregisterPropertyChangedCallback(
 			ColumnDefinition.WidthProperty,
@@ -120,11 +119,16 @@ internal sealed class GroupJumpPaneController {
 			.AddTo(disposables);
 
 		viewModel.IsGroupJumpPaneOpen
-			.Subscribe(_ => this.UpdatePaneLayout())
+			.Subscribe(_ => this.UpdatePaneLayoutKeepingScrollPosition())
 			.AddTo(disposables);
 
 		viewModel.GroupJumpPaneWidth
 			.Subscribe(_ => this.UpdatePaneLayout())
+			.AddTo(disposables);
+
+		// 右側の一覧と右上のジャンプボタンのどちらからの要求もここで受ける
+		viewModel.GroupJumpRequested
+			.Subscribe(this.JumpToGroup)
 			.AddTo(disposables);
 
 		void OnGroupedFilesCollectionChanged(object? _, NotifyCollectionChangedEventArgs e) {
@@ -172,6 +176,38 @@ internal sealed class GroupJumpPaneController {
 	}
 
 	/// <summary>
+	/// パネルの開閉に合わせて列を更新し、開閉前に先頭に見えていたアイテムの位置へスクロールを戻します。
+	/// ビューアーの幅が変わると表示位置がずれる（先頭に戻ることもある）ため、開閉の前後で位置を保つ。
+	/// </summary>
+	private void UpdatePaneLayoutKeepingScrollPosition() {
+		var anchorIndex = this._getFirstVisibleIndex();
+		var anchor = anchorIndex >= 0 && anchorIndex < this._listControl.Items.Count
+			? this._listControl.Items[anchorIndex]
+			: null;
+
+		this.UpdatePaneLayout();
+		if (anchor is null) {
+			return;
+		}
+
+		var version = ++this._jumpRequestVersion;
+		this._suppressActiveGroupSyncUntilTick = Environment.TickCount64 + JumpSyncSuppressionMs;
+		// 幅の変更によるレイアウトが終わってから位置を確かめる
+		this._listControl.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => {
+			if (!this._isAttached || version != this._jumpRequestVersion) {
+				return;
+			}
+			var firstIndex = this._getFirstVisibleIndex();
+			if (firstIndex >= 0 &&
+				firstIndex < this._listControl.Items.Count &&
+				ReferenceEquals(this._listControl.Items[firstIndex], anchor)) {
+				return;
+			}
+			this._listControl.ScrollIntoView(anchor, ScrollIntoViewAlignment.Leading);
+		});
+	}
+
+	/// <summary>
 	/// ルートグリッドのサイズ変更時にパネル最大幅を再計算します。
 	/// </summary>
 	private void OnRootGridSizeChanged(object sender, SizeChangedEventArgs e) {
@@ -185,21 +221,13 @@ internal sealed class GroupJumpPaneController {
 		this._isUpdatingColumnWidth = true;
 		try {
 			var viewModel = this._viewModel;
-			if (viewModel is null || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value) {
+			// 閉じているときはパネルごと隠す（ジャンプは右上に浮かせたボタンから行う）
+			if (viewModel is null || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value || !viewModel.IsGroupJumpPaneOpen.Value) {
 				this._groupJumpSplitter.Visibility = Visibility.Collapsed;
 				this._groupJumpPane.Visibility = Visibility.Collapsed;
 				this._groupJumpColumn.MinWidth = 0;
 				this._groupJumpColumn.MaxWidth = double.PositiveInfinity;
 				this._groupJumpColumn.Width = new GridLength(0);
-				return;
-			}
-
-			if (!viewModel.IsGroupJumpPaneOpen.Value) {
-				this._groupJumpSplitter.Visibility = Visibility.Collapsed;
-				this._groupJumpPane.Visibility = Visibility.Visible;
-				this._groupJumpColumn.MinWidth = 0;
-				this._groupJumpColumn.MaxWidth = double.PositiveInfinity;
-				this._groupJumpColumn.Width = GridLength.Auto;
 				return;
 			}
 
@@ -268,9 +296,10 @@ internal sealed class GroupJumpPaneController {
 	}
 
 	/// <summary>
-	/// グループ一覧クリック時に対象グループの先頭アイテムへスクロールジャンプします。
+	/// 指定したグループの先頭アイテムへスクロールジャンプします。
 	/// </summary>
-	private void OnGroupJumpRequested(object? sender, MediaItemGroupViewModel group) {
+	/// <param name="group">ジャンプ先のグループ。</param>
+	private void JumpToGroup(MediaItemGroupViewModel group) {
 		if (this._viewModel is null || !this._viewModel.MediaContentLibraryViewModel.IsGrouped.Value || group.Items.Count == 0) {
 			return;
 		}

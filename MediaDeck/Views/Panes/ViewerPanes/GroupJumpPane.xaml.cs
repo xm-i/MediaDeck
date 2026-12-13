@@ -1,12 +1,11 @@
-using System.Collections.Specialized;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
 /// グルーピング表示時に右端へグループ一覧を表示し、クリックで該当グループへジャンプするためのペイン。
+/// 閉じているときは表示せず、代わりにビューアー右上に浮かせたジャンプボタン（<see cref="GroupJumpFloatingButton"/>）を使う。
 /// </summary>
 public sealed partial class GroupJumpPane {
 	private readonly SerialDisposable _viewModelDisposable = new();
@@ -21,11 +20,6 @@ public sealed partial class GroupJumpPane {
 	}
 
 	/// <summary>
-	/// ユーザーが一覧のグループ項目をクリックし、対象グループへのジャンプを要求した際に発生します。
-	/// </summary>
-	public event EventHandler<MediaItemGroupViewModel>? GroupJumpRequested;
-
-	/// <summary>
 	/// コントロールがロードされた際の処理。ViewModel の購読を開始します。
 	/// </summary>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
@@ -33,7 +27,7 @@ public sealed partial class GroupJumpPane {
 	}
 
 	/// <summary>
-	/// コントロールがアンロードされた際の処理。購読を解除してリソースを解放します。
+	/// コントロールがアンロードされた際の処理。購読を解除します。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this._viewModelDisposable.Disposable = null;
@@ -48,7 +42,7 @@ public sealed partial class GroupJumpPane {
 	}
 
 	/// <summary>
-	/// ViewModel のアクティブグループ変更・開閉状態・グループコレクションリセットを購読します。
+	/// パネルが開いたときに、現在位置のグループが一覧に見えるようにします。
 	/// </summary>
 	/// <param name="viewModel">購読対象の ViewModel。</param>
 	private void SubscribeViewModel(ViewerPaneViewModelBase? viewModel) {
@@ -57,64 +51,18 @@ public sealed partial class GroupJumpPane {
 			return;
 		}
 
-		var disposables = new CompositeDisposable();
-		var libraryVm = viewModel.MediaContentLibraryViewModel;
-
-		libraryVm.ActiveGroup
-			.Subscribe(group => this.SyncSelectedGroup(group, scrollIntoView: true))
-			.AddTo(disposables);
-
-		viewModel.IsGroupJumpPaneOpen
+		this._viewModelDisposable.Disposable = viewModel.IsGroupJumpPaneOpen
 			.Skip(1)
 			.Where(isOpen => isOpen)
-			.Subscribe(_ => this.SyncSelectedGroup(libraryVm.ActiveGroup.Value, scrollIntoView: true))
-			.AddTo(disposables);
-
-		void OnGroupedFilesCollectionChanged(object? _, NotifyCollectionChangedEventArgs e) {
-			if (e.Action == NotifyCollectionChangedAction.Reset) {
-				this.SyncSelectedGroup(libraryVm.ActiveGroup.Value, scrollIntoView: false);
-			}
-		}
-
-		libraryVm.GroupedFiles.CollectionChanged += OnGroupedFilesCollectionChanged;
-		Disposable.Create(() => libraryVm.GroupedFiles.CollectionChanged -= OnGroupedFilesCollectionChanged)
-			.AddTo(disposables);
-
-		this._viewModelDisposable.Disposable = disposables;
+			// パネルの列幅が決まってからスクロールさせるため、次のフレームに回す
+			.Subscribe(_ => this.DispatcherQueue.TryEnqueue(this.GroupList.BringActiveGroupIntoView));
 	}
 
 	/// <summary>
-	/// 一覧の選択状態およびスクロール位置を現在のアクティブグループへ同期します。
+	/// 一覧でクリックされたグループへのジャンプを要求します。
 	/// </summary>
-	/// <param name="group">選択対象とするグループ ViewModel。</param>
-	/// <param name="scrollIntoView">選択項目が表示領域に入るようスクロールする場合は <c>true</c>。</param>
-	private void SyncSelectedGroup(MediaItemGroupViewModel? group, bool scrollIntoView) {
-		if (!ReferenceEquals(this.GroupListView.SelectedItem, group)) {
-			this.GroupListView.SelectedItem = group;
-		}
-		if (scrollIntoView && group is not null && this.ViewModel?.IsGroupJumpPaneOpen.Value == true) {
-			if (this.GroupListView.ContainerFromItem(group) is FrameworkElement container) {
-				container.StartBringIntoView();
-			} else {
-				this.GroupListView.DispatcherQueue.TryEnqueue(() => {
-					if (this.IsLoaded &&
-						this.ViewModel?.IsGroupJumpPaneOpen.Value == true &&
-						ReferenceEquals(this.ViewModel.MediaContentLibraryViewModel.ActiveGroup.Value, group) &&
-						this.GroupListView.ContainerFromItem(group) is FrameworkElement delayedContainer) {
-						delayedContainer.StartBringIntoView();
-					}
-				});
-			}
-		}
-	}
-
-	/// <summary>
-	/// グループ項目クリック時にジャンプ要求イベントを発火します。
-	/// </summary>
-	private void GroupListView_ItemClick(object sender, ItemClickEventArgs e) {
-		if (e.ClickedItem is MediaItemGroupViewModel group) {
-			this.GroupJumpRequested?.Invoke(this, group);
-		}
+	private void GroupList_GroupClicked(object? sender, MediaItemGroupViewModel group) {
+		this.ViewModel?.RequestGroupJump(group);
 	}
 }
 

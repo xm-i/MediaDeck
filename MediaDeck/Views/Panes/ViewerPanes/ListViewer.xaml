@@ -150,6 +150,14 @@
 					ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}" />
 			</ListView.Footer>
 		</ListView>
+		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
+		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
+			Grid.Row="1"
+			Margin="0,2,24,0"
+			HorizontalAlignment="Right"
+			VerticalAlignment="Top"
+			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
+			ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
 		</Grid>
 		<toolkit:GridSplitter x:Name="GroupJumpSplitter"
 			Grid.Column="1"

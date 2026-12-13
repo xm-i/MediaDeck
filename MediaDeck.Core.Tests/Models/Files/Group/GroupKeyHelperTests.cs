@@ -148,6 +148,41 @@ public sealed class GroupKeyHelperTests {
 		dRated.DisplayName.ShouldBe("Group_Rate_Stars:4");
 	}
 
+	[Fact]
+	public void GetGroupDescriptor_Folder_SplitsFolderNameAndParent() {
+		var item = CreateMockItem(filePath: @"C:\Users\admin\Pictures\2024\旅行\a.jpg", directoryPath: @"C:\Users\admin\Pictures\2024\旅行");
+
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Folder, DateTime.Today, this._stringProvider);
+
+		result.DisplayName.ShouldBe(@"C:\Users\admin\Pictures\2024\旅行");
+		result.ShortName.ShouldBe("旅行");
+		result.Context.ShouldBe(@"C:\Users\admin\Pictures\2024");
+	}
+
+	[Theory]
+	[InlineData(@"C:\photos", "photos", @"C:\")]
+	[InlineData(@"C:\photos\", "photos", @"C:\")]
+	[InlineData(@"D:\a\b", "b", @"D:\a")]
+	[InlineData("/home/user/pics", "pics", "/home/user")]
+	[InlineData("/pics", "pics", "/")]
+	[InlineData(@"\\server\share\dir", "dir", @"\\server\share")]
+	public void SplitFolderPath_ReturnsNameAndParent(string path, string expectedName, string expectedParent) {
+		var (name, parent) = GroupKeyHelper.SplitFolderPath(path);
+
+		name.ShouldBe(expectedName);
+		parent.ShouldBe(expectedParent);
+	}
+
+	[Theory]
+	[InlineData(@"C:\")]
+	[InlineData("photos")]
+	public void SplitFolderPath_WithoutParent_ReturnsPathAndNull(string path) {
+		var (name, parent) = GroupKeyHelper.SplitFolderPath(path);
+
+		name.ShouldBe(path);
+		parent.ShouldBeNull();
+	}
+
 	private void AssertDateBucket(DateTime creationTime, DateTime referenceDate, string expectedId, string expectedDisplayName) {
 		var item = CreateMockItem(creationTime: creationTime);
 		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.CreationTime, referenceDate, this._stringProvider);

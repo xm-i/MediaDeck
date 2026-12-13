@@ -17,13 +17,21 @@ public class MediaItemGroupViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="groupId">グループ識別子。</param>
 	/// <param name="title">グループ表示名。</param>
-	public MediaItemGroupViewModel(string groupId, string title) {
+	/// <param name="shortTitle">一覧で見出しにする短い名前。<c>null</c> のときは <paramref name="title"/> を使う。</param>
+	/// <param name="context">短い名前を補う文脈（フォルダーなら親フォルダーのパス）。</param>
+	public MediaItemGroupViewModel(string groupId, string title, string? shortTitle = null, string? context = null) {
 		this.GroupId = groupId;
 		this.Title = title;
+		this.ShortTitle = string.IsNullOrEmpty(shortTitle) ? title : shortTitle;
+		this.Context = context ?? string.Empty;
 		this.ItemCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.ItemCountText = this.ItemCount
 			.Select(c => $"({c:N0})")
 			.ToBindableReactiveProperty("(0)")
+			.AddTo(this.CompositeDisposable);
+		this.ItemCountNumberText = this.ItemCount
+			.Select(c => $"{c:N0}")
+			.ToBindableReactiveProperty("0")
 			.AddTo(this.CompositeDisposable);
 		this.IsExpanded = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.Items = this._items.ToNotifyCollectionChangedResetOnRange().AddTo(this.CompositeDisposable);
@@ -44,6 +52,29 @@ public class MediaItemGroupViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// グループ一覧で見出しにする短い名前を取得します（フォルダーなら末尾のフォルダー名）。
+	/// </summary>
+	public string ShortTitle {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="ShortTitle"/> を補う文脈を取得します（フォルダーなら親フォルダーのパス。無い場合は空文字）。
+	/// </summary>
+	public string Context {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="Context"/> を表示するかどうかを取得します。
+	/// </summary>
+	public bool HasContext {
+		get {
+			return this.Context.Length > 0;
+		}
+	}
+
+	/// <summary>
 	/// グループに属するアイテム件数を取得します。
 	/// </summary>
 	public BindableReactiveProperty<int> ItemCount {
@@ -54,6 +85,13 @@ public class MediaItemGroupViewModel : ViewModelBase {
 	/// 件数の表示用フォーマット済み文字列を取得します。
 	/// </summary>
 	public BindableReactiveProperty<string> ItemCountText {
+		get;
+	}
+
+	/// <summary>
+	/// 括弧を付けない件数の表示用文字列を取得します（グループ一覧の右端に表示）。
+	/// </summary>
+	public BindableReactiveProperty<string> ItemCountNumberText {
 		get;
 	}
 
