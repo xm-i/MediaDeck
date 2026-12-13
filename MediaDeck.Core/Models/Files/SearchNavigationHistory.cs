@@ -224,8 +224,8 @@ public class SearchNavigationHistory : ModelBase {
 	/// <param name="left">比較する条件の並び。</param>
 	/// <param name="right">比較する条件の並び。</param>
 	/// <returns>同じ内容の場合は <c>true</c>。</returns>
-	private static bool AreSame(IReadOnlyList<ISearchCondition> left, IReadOnlyList<ISearchCondition> right) {
-		return left.Count == right.Count && left.Select(GetIdentity).SequenceEqual(right.Select(GetIdentity));
+	private static bool AreSame(ISearchCondition[] left, ISearchCondition[] right) {
+		return left.Length == right.Length && left.Select(GetIdentity).SequenceEqual(right.Select(GetIdentity));
 	}
 
 	/// <summary>
