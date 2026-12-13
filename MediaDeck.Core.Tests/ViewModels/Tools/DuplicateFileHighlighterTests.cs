@@ -7,12 +7,21 @@ namespace MediaDeck.Core.Tests.ViewModels.Tools;
 /// <see cref="DuplicateFileHighlighter"/> のユニットテスト。
 /// </summary>
 public class DuplicateFileHighlighterTests {
+	private static readonly int[] DistinctValues = [1, 5, 3];
+	private static readonly int[] TiedValues = [4, 0, 4];
+	private static readonly int[] SameValues = [2, 2, 2];
+	private static readonly int[] SingleValue = [7];
+	private static readonly bool[] MiddleOnly = [false, true, false];
+	private static readonly bool[] BothEnds = [true, false, true];
+	private static readonly bool[] NoneOfThree = [false, false, false];
+	private static readonly bool[] NoneOfOne = [false];
+
 	/// <summary>
 	/// 最大値を持つ要素だけに印が付くことを検証します。
 	/// </summary>
 	[Fact]
 	public void MarkLargest_MarksOnlyMaximum() {
-		DuplicateFileHighlighter.MarkLargest(new[] { 1, 5, 3 }).ShouldBe(new[] { false, true, false });
+		DuplicateFileHighlighter.MarkLargest(DistinctValues).ShouldBe(MiddleOnly);
 	}
 
 	/// <summary>
@@ -20,7 +29,7 @@ public class DuplicateFileHighlighterTests {
 	/// </summary>
 	[Fact]
 	public void MarkLargest_TiedMaximum_MarksAllTied() {
-		DuplicateFileHighlighter.MarkLargest(new[] { 4, 0, 4 }).ShouldBe(new[] { true, false, true });
+		DuplicateFileHighlighter.MarkLargest(TiedValues).ShouldBe(BothEnds);
 	}
 
 	/// <summary>
@@ -28,7 +37,7 @@ public class DuplicateFileHighlighterTests {
 	/// </summary>
 	[Fact]
 	public void MarkLargest_AllSame_MarksNothing() {
-		DuplicateFileHighlighter.MarkLargest(new[] { 2, 2, 2 }).ShouldBe(new[] { false, false, false });
+		DuplicateFileHighlighter.MarkLargest(SameValues).ShouldBe(NoneOfThree);
 	}
 
 	/// <summary>
@@ -36,7 +45,7 @@ public class DuplicateFileHighlighterTests {
 	/// </summary>
 	[Fact]
 	public void MarkLargest_SingleOrEmpty_MarksNothing() {
-		DuplicateFileHighlighter.MarkLargest(new[] { 7 }).ShouldBe(new[] { false });
+		DuplicateFileHighlighter.MarkLargest(SingleValue).ShouldBe(NoneOfOne);
 		DuplicateFileHighlighter.MarkLargest(Array.Empty<int>()).ShouldBeEmpty();
 	}
 
@@ -46,6 +55,6 @@ public class DuplicateFileHighlighterTests {
 	[Fact]
 	public void MarkSmallest_MarksOnlyMinimum() {
 		var values = new[] { new DateTime(2024, 5, 10), new DateTime(2024, 5, 3), new DateTime(2024, 6, 1) };
-		DuplicateFileHighlighter.MarkSmallest(values).ShouldBe(new[] { false, true, false });
+		DuplicateFileHighlighter.MarkSmallest(values).ShouldBe(MiddleOnly);
 	}
 }
