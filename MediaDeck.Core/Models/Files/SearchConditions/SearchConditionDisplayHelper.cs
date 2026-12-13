@@ -21,50 +21,88 @@ public static class SearchConditionDisplayHelper {
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <returns>表示情報。</returns>
 	public static SearchConditionDisplay Format(ISearchCondition condition, IStringProvider stringProvider) {
-		switch (condition) {
-			case WordSearchCondition word: {
-				var kind = stringProvider.GetString("SearchToken_Kind_Word");
-				return new(SearchConditionKind.Word, kind, word.Word, Join(stringProvider, kind, word.Word), string.Empty, false);
-			}
-			case TagSearchCondition tag: {
-				var kind = stringProvider.GetString("SearchToken_Kind_Tag");
-				var name = tag.TagName ?? $"#{tag.TagId}";
-				// サジェストで別名・読みに一致した場合は、その一致理由を補足に出す（確定後のトークンには出さない）
-				var detail = tag.RepresentativeText is { Length: > 0 } rep && rep != name
-					? stringProvider.GetString("SearchToken_TagMatchedFormat", rep)
-					: string.Empty;
-				return new(SearchConditionKind.Tag, kind, name, Join(stringProvider, kind, name), detail, false);
-			}
-			case FolderSearchCondition folder: {
-				var kind = stringProvider.GetString("SearchToken_Kind_Folder");
-				var toolTip = Join(stringProvider, kind, folder.FolderPath);
-				if (folder.IncludeSubDirectories) {
-					toolTip += stringProvider.GetString("SearchToken_IncludeSubFolders");
-				}
-				return new(SearchConditionKind.Folder, kind, GetLastSegment(folder.FolderPath), toolTip, GetParent(folder.FolderPath) ?? string.Empty, folder.IncludeSubDirectories);
-			}
-			case AlbumSearchCondition album: {
-				var kind = stringProvider.GetString("SearchToken_Kind_Album");
-				var toolTip = Join(stringProvider, kind, album.AlbumPath);
-				if (album.IncludeSubAlbums) {
-					toolTip += stringProvider.GetString("SearchToken_IncludeSubAlbums");
-				}
-				return new(SearchConditionKind.Album, kind, GetLastSegment(album.AlbumPath), toolTip, GetParent(album.AlbumPath) ?? string.Empty, album.IncludeSubAlbums);
-			}
-			case AddressSearchCondition address: {
-				var kind = stringProvider.GetString("SearchToken_Kind_Address");
-				var name = address.Address.Name ?? string.Empty;
-				var toolTip = Join(stringProvider, kind, name);
-				if (address.IncludeSubDirectories) {
-					toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
-				}
-				return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
-			}
-			case PropertySearchCondition property:
-				return FormatProperty(property, stringProvider);
-			default:
-				return new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false);
+		return condition switch {
+			WordSearchCondition word => FormatWord(word, stringProvider),
+			TagSearchCondition tag => FormatTag(tag, stringProvider),
+			FolderSearchCondition folder => FormatFolder(folder, stringProvider),
+			AlbumSearchCondition album => FormatAlbum(album, stringProvider),
+			AddressSearchCondition address => FormatAddress(address, stringProvider),
+			PropertySearchCondition property => FormatProperty(property, stringProvider),
+			_ => new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false),
+		};
+	}
+
+	/// <summary>
+	/// 単語検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="word">単語検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatWord(WordSearchCondition word, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Word");
+		return new(SearchConditionKind.Word, kind, word.Word, Join(stringProvider, kind, word.Word), string.Empty, false);
+	}
+
+	/// <summary>
+	/// タグ検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="tag">タグ検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatTag(TagSearchCondition tag, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Tag");
+		var name = tag.TagName ?? $"#{tag.TagId}";
+		// サジェストで別名・読みに一致した場合は、その一致理由を補足に出す（確定後のトークンには出さない）
+		var detail = tag.RepresentativeText is { Length: > 0 } rep && rep != name
+			? stringProvider.GetString("SearchToken_TagMatchedFormat", rep)
+			: string.Empty;
+		return new(SearchConditionKind.Tag, kind, name, Join(stringProvider, kind, name), detail, false);
+	}
+
+	/// <summary>
+	/// フォルダ検索条件の表示情報を生成します。値はフォルダ名だけにし、フルパスはツールチップに出します。
+	/// </summary>
+	/// <param name="folder">フォルダ検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatFolder(FolderSearchCondition folder, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Folder");
+		var toolTip = Join(stringProvider, kind, folder.FolderPath);
+		if (folder.IncludeSubDirectories) {
+			toolTip += stringProvider.GetString("SearchToken_IncludeSubFolders");
 		}
+		return new(SearchConditionKind.Folder, kind, GetLastSegment(folder.FolderPath), toolTip, GetParent(folder.FolderPath) ?? string.Empty, folder.IncludeSubDirectories);
+	}
+
+	/// <summary>
+	/// アルバム検索条件の表示情報を生成します。値はアルバム名だけにし、パス全体はツールチップに出します。
+	/// </summary>
+	/// <param name="album">アルバム検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatAlbum(AlbumSearchCondition album, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Album");
+		var toolTip = Join(stringProvider, kind, album.AlbumPath);
+		if (album.IncludeSubAlbums) {
+			toolTip += stringProvider.GetString("SearchToken_IncludeSubAlbums");
+		}
+		return new(SearchConditionKind.Album, kind, GetLastSegment(album.AlbumPath), toolTip, GetParent(album.AlbumPath) ?? string.Empty, album.IncludeSubAlbums);
+	}
+
+	/// <summary>
+	/// 場所（住所）検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="address">場所検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatAddress(AddressSearchCondition address, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Address");
+		var name = address.Address.Name ?? string.Empty;
+		var toolTip = Join(stringProvider, kind, name);
+		if (address.IncludeSubDirectories) {
+			toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
+		}
+		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
 	}
 
 	/// <summary>
