@@ -2500,7 +2500,37 @@
     <value>New tag</value>
   </data>
   <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
-    <value>A tag with this name already exists. The existing tag will be added instead of creating a new one.</value>
+    <value>A tag with this name already exists. The existing tag will be added instead of creating a new one, and the other fields entered here are not applied.</value>
+  </data>
+  <data name="NewTagDialog_AliasesLabel.Text" xml:space="preserve">
+    <value>Tag Aliases</value>
+  </data>
+  <data name="NewTagDialog_AliasInput.PlaceholderText" xml:space="preserve">
+    <value>Alias</value>
+  </data>
+  <data name="NewTagDialog_AliasRubyInput.PlaceholderText" xml:space="preserve">
+    <value>Ruby</value>
+  </data>
+  <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
+    <value>Add Alias</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Create a new tag category</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Create a new tag category</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryTitle.Text" xml:space="preserve">
+    <value>New Tag Category</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryNameInput.PlaceholderText" xml:space="preserve">
+    <value>Enter category name</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryDetailInput.PlaceholderText" xml:space="preserve">
+    <value>Enter description (optional)</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryCreateButton.Content" xml:space="preserve">
+    <value>Create</value>
   </data>
   <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
     <value>No items to show</value>

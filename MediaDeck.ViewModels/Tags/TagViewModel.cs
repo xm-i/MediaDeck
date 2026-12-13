@@ -8,7 +8,7 @@ namespace MediaDeck.ViewModels.Tags;
 /// タグの ViewModel クラス。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
-public class TagViewModel : ViewModelBase {
+public class TagViewModel : ViewModelBase, ITagAliasOwner {
 	private readonly ITagsManager _tagsManager;
 	private readonly TagCategoryViewModel? _parentCategory;
 	private readonly Action<ITagModel>? _onTagMoved;
@@ -207,6 +207,11 @@ public class TagViewModel : ViewModelBase {
 		}
 		this._hasUnsavedChanges = true;
 		this._saveTrigger.OnNext(Unit.Default);
+	}
+
+	/// <inheritdoc/>
+	public void NotifyTagAliasChanged() {
+		this.RequestSave();
 	}
 
 	private void SyncFromModel() {

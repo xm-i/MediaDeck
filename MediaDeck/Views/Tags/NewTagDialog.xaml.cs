@@ -1,9 +1,13 @@
+using System.Threading.Tasks;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Tags;
 using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace MediaDeck.Views.Tags;
 
@@ -73,6 +77,53 @@ public sealed partial class NewTagDialog {
 			args.Cancel = true;
 		} finally {
 			deferral.Complete();
+		}
+	}
+
+	/// <summary>
+	/// カテゴリー作成フライアウトを開いたときに、名前の入力欄へフォーカスを移します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のフライアウト。</param>
+	/// <param name="e">イベント引数。</param>
+	private void NewCategoryFlyout_Opened(object? sender, object e) {
+		this.NewCategoryNameTextBox.Focus(FocusState.Programmatic);
+	}
+
+	/// <summary>
+	/// カテゴリー名の入力欄で Enter キーが押されたときに、カテゴリーを作成します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の入力欄。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void NewCategoryNameTextBox_KeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Key != VirtualKey.Enter) {
+			return;
+		}
+		e.Handled = true;
+		await this.CreateCategoryAsync();
+	}
+
+	/// <summary>
+	/// カテゴリー作成ボタンが押されたときに、カテゴリーを作成します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void CreateCategoryButton_Click(object sender, RoutedEventArgs e) {
+		await this.CreateCategoryAsync();
+	}
+
+	/// <summary>
+	/// 入力内容でタグカテゴリーを作成して選択し、成功したらフライアウトを閉じます。
+	/// 失敗した場合はフライアウトを開いたままにして、再試行できるようにします。
+	/// </summary>
+	private async Task CreateCategoryAsync() {
+		if (!this.ViewModel.CanCreateCategory.Value) {
+			return;
+		}
+
+		ITagCategoryModel? created = null;
+		await UiActionHelper.RunSafelyAsync(async () => created = await this.ViewModel.CreateTagCategoryAsync(), "タグカテゴリの作成");
+		if (created != null) {
+			this.NewCategoryFlyout.Hide();
 		}
 	}
 }

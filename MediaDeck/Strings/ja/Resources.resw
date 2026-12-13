@@ -2504,7 +2504,37 @@ Switch display language</value>
     <value>新しいタグ</value>
   </data>
   <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
-    <value>同じ名前のタグがあるため、新しく作らずに既存のタグを付けます</value>
+    <value>同じ名前のタグがあるため、新しく作らずに既存のタグを付けます（ここで入力した他の項目は反映されません）</value>
+  </data>
+  <data name="NewTagDialog_AliasesLabel.Text" xml:space="preserve">
+    <value>タグエイリアス</value>
+  </data>
+  <data name="NewTagDialog_AliasInput.PlaceholderText" xml:space="preserve">
+    <value>エイリアス</value>
+  </data>
+  <data name="NewTagDialog_AliasRubyInput.PlaceholderText" xml:space="preserve">
+    <value>ふりがな</value>
+  </data>
+  <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
+    <value>エイリアスを追加</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>新しいタグカテゴリを作成</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>新しいタグカテゴリを作成</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryTitle.Text" xml:space="preserve">
+    <value>新しいタグカテゴリ</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryNameInput.PlaceholderText" xml:space="preserve">
+    <value>カテゴリ名を入力</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryDetailInput.PlaceholderText" xml:space="preserve">
+    <value>説明を入力（任意）</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryCreateButton.Content" xml:space="preserve">
+    <value>作成</value>
   </data>
   <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
     <value>表示する項目がありません</value>
