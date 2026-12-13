@@ -54,6 +54,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		if (dispatcher == null) {
 			var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
 			dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+			dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
 			dispatcher = dispatcherMock.Object;
 		}
 		tabState ??= CreateTabState();
@@ -522,12 +523,12 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			await db.SaveChangesAsync();
 		}
 
-		// 開いているタブ: SearchConditionManager の代わりに、UpdateRequest をこのリストに適用する
+		// 開いているタブ: SearchConditionManager の代わりに、RewriteRequest（履歴に積まない書き換え）をこのリストに適用する
 		var openTab = CreateTabState();
 		openTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip/Day1", IncludeSubAlbums = true });
 		var openTabConditions = new ObservableList<ISearchCondition>(openTab.SearchState.SearchCondition);
 		using var dispatcher = new SearchConditionNotificationDispatcher();
-		using var updateSubscription = dispatcher.UpdateRequest.Subscribe(x => x(openTabConditions));
+		using var rewriteSubscription = dispatcher.RewriteRequest.Subscribe(x => x(openTabConditions));
 
 		var unloadedTab = CreateTabState();
 		unloadedTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });

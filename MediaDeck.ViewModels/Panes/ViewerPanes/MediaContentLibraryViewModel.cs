@@ -38,6 +38,25 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 	/// <summary>グループの再判定が必要になったアイテムの通知（UI スレッドでまとめて処理する）</summary>
 	private readonly Subject<IMediaItemViewModel> _regroupRequests = new();
+
+	/// <summary>戻る・進むで選択を復元したアイテムの通知の発行元</summary>
+	private readonly Subject<IMediaItemViewModel> _selectionRestored = new();
+
+	/// <summary>
+	/// 戻る・進むのあと、検索結果に現れたら選択し直すメディアアイテムの ID（復元待ちがなければ <c>null</c>）
+	/// </summary>
+	private long? _pendingRestoreItemId;
+
+	/// <summary>
+	/// 復元待ちになってから検索が始まったかどうか（検索が終わっても見つからなければ復元をあきらめる）
+	/// </summary>
+	private bool _pendingRestoreSearchStarted;
+
+	/// <summary>
+	/// 戻る・進むをした回数（選択の復元を待つ間に次の戻る・進むがあったかを判定する）
+	/// </summary>
+	private int _navigationVersion;
+
 	private LoadedGroupState _currentGroupState;
 
 	public MediaContentLibraryViewModel(
@@ -47,6 +66,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		AlbumRepository albumRepository,
 		BackgroundTasksModel backgroundTasksModel,
 		SearchConfigModel searchConfig,
+		SearchNavigationHistory navigationHistory,
 		IStringProvider stringProvider) {
 		this._albumRepository = albumRepository;
 		this._backgroundTasksModel = backgroundTasksModel;
@@ -148,6 +168,8 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 		this.Files.CollectionChanged += this.OnFilesCollectionChanged;
 		this._filesView.ViewChanged += this.OnFilesViewChanged;
+
+		this.SubscribeSelectionRestore(navigationHistory);
 
 		this._regroupRequests.AddTo(this.CompositeDisposable);
 		this._regroupRequests
@@ -354,12 +376,85 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// UI 同期リストのリセット時に選択状態をクリアします。
+	/// 戻る・進むで選択を復元したときに、そのアイテムを通知します（ビューアーが表示位置までスクロールするために使う）。
+	/// </summary>
+	public Observable<IMediaItemViewModel> SelectionRestored {
+		get {
+			return this._selectionRestored;
+		}
+	}
+
+	/// <summary>
+	/// 戻る・進むの履歴と選択状態を連動させます。
+	/// 選択の変更は現在の履歴に記録し、戻る・進むのあとは、その履歴で選んでいたアイテムが検索結果に現れたら選択し直します。
+	/// </summary>
+	/// <param name="navigationHistory">このタブの戻る・進むの履歴。</param>
+	private void SubscribeSelectionRestore(SearchNavigationHistory navigationHistory) {
+		this._selectionRestored.AddTo(this.CompositeDisposable);
+		navigationHistory.Navigated
+			.Subscribe(id => {
+				this._navigationVersion++;
+				this._pendingRestoreItemId = id;
+				this._pendingRestoreSearchStarted = false;
+			})
+			.AddTo(this.CompositeDisposable);
+		// 復元待ちの間は、検索のやり直しで選択が外れても履歴の記録を上書きしない
+		this.SelectedFile
+			.Where(_ => this._pendingRestoreItemId is null)
+			.Subscribe(file => navigationHistory.UpdateCurrentSelection(file?.FileModel.Id))
+			.AddTo(this.CompositeDisposable);
+		// 検索が終わっても見つからなかった（読み込み件数の上限を超えた・削除されたなど）場合は復元をあきらめる
+		this.SearchElapsedMilliseconds
+			.Subscribe(elapsed => {
+				if (elapsed is null) {
+					this._pendingRestoreSearchStarted = true;
+				} else if (this._pendingRestoreSearchStarted) {
+					this._pendingRestoreItemId = null;
+				}
+			})
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// UI 同期リストのリセット時に選択状態をクリアし、追加時には戻る・進むで復元待ちのアイテムを選択し直します。
 	/// </summary>
 	private void OnFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
-		if (e.Action == NotifyCollectionChangedAction.Reset) {
-			this.SelectedFile.Value = null;
-			this.SelectedFiles.Value = [];
+		switch (e.Action) {
+			case NotifyCollectionChangedAction.Reset:
+				this.SelectedFile.Value = null;
+				this.SelectedFiles.Value = [];
+				break;
+			case NotifyCollectionChangedAction.Add when this._pendingRestoreItemId is { } pendingId && e.NewItems is { } newItems:
+				if (newItems.OfType<IMediaItemViewModel>().FirstOrDefault(x => x.FileModel.Id == pendingId) is { } item) {
+					this._pendingRestoreItemId = null;
+					this.RestoreSelection(item);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+
+	/// <summary>
+	/// 戻る・進むで復元するアイテムを選択します。
+	/// ビューアーのリストが追加を反映してから選択するよう、UI スレッドのキューに積んで実行します。
+	/// </summary>
+	/// <param name="item">選択するアイテム。</param>
+	private void RestoreSelection(IMediaItemViewModel item) {
+		var version = this._navigationVersion;
+		void Select() {
+			if (this.DisposeState != DisposeState.NotDisposed || version != this._navigationVersion) {
+				// 破棄済み、または待つ間に次の戻る・進むがあった
+				return;
+			}
+			this.SelectedFiles.Value = [item];
+			this.SelectedFile.Value = item;
+			this._selectionRestored.OnNext(item);
+		}
+		if (SynchronizationContext.Current is { } context) {
+			context.Post(_ => Select(), null);
+		} else {
+			Select();
 		}
 	}
 

@@ -1,7 +1,9 @@
 using MediaDeck.ViewModels;
 
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace MediaDeck.Views.Panes.TabPanes;
 
@@ -31,6 +33,32 @@ public sealed partial class TabContentPane {
 			this.UpdateRepositoryPaneMaxHeight(this.RootGrid.ActualHeight);
 		};
 		this.Unloaded += (_, _) => this._layoutSubscription.Disposable = null;
+		// 子要素が処理済みにしたクリックでも、マウスの戻る・進むボタンは受け取る
+		this.AddHandler(PointerPressedEvent, new PointerEventHandler(this.OnPointerPressed), handledEventsToo: true);
+	}
+
+	/// <summary>
+	/// マウスの戻る・進むボタン（第 4・第 5 ボタン）で、検索条件の履歴を戻る・進むします。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnPointerPressed(object sender, PointerRoutedEventArgs e) {
+		if (this.ViewModel?.ViewerSelectorViewModel.SearchConditionManagerViewModel is not { } searchViewModel) {
+			return;
+		}
+		switch (e.GetCurrentPoint(this).Properties.PointerUpdateKind) {
+			case PointerUpdateKind.XButton1Pressed:
+				searchViewModel.GoBackCommand.Execute(Unit.Default);
+				e.Handled = true;
+				break;
+			case PointerUpdateKind.XButton2Pressed:
+				searchViewModel.GoForwardCommand.Execute(Unit.Default);
+				e.Handled = true;
+				break;
+			default:
+				// 戻る・進むボタン以外は各ペインに任せる
+				break;
+		}
 	}
 
 	/// <inheritdoc />

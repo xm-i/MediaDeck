@@ -53,6 +53,8 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		dispatcherMock.Setup(x => x.AddRequest).Returns(addSubject);
 		dispatcherMock.Setup(x => x.RemoveRequest).Returns(removeSubject);
 		dispatcherMock.Setup(x => x.UpdateRequest).Returns(updateSubject);
+		dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+		dispatcherMock.Setup(x => x.SearchConditionChanged).Returns(new Subject<Unit>());
 
 		var tags = new ObservableList<ITagModel>();
 		var tagsManagerMock = new Mock<ITagsManager>();
