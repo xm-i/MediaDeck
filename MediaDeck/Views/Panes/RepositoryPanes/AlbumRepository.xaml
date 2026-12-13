@@ -22,14 +22,10 @@
 			</MenuFlyout>
 		</Grid.Resources>
 		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
-		<CheckBox Grid.Row="0"
-			x:Uid="AlbumRepository_IncludeSubAlbums"
-			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-			IsChecked="{x:Bind ViewModel.IncludeSubAlbums.Value,Mode=TwoWay}" />
-		<TreeView Grid.Row="1"
+		<TreeView Grid.Row="0"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.RootAlbum.Value.ChildAlbums, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SelectedAlbum.Value,Mode=TwoWay}" >
@@ -72,6 +68,18 @@
 				</DataTemplate>
 			</TreeView.ItemTemplate>
 		</TreeView>
+		<!-- ツリーの下: 表示範囲のオプション -->
+		<Border Grid.Row="1"
+			Padding="12,0,12,0"
+			BorderThickness="0,1,0,0"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+			<CheckBox x:Uid="AlbumRepository_IncludeSubAlbums"
+				MinHeight="32"
+				FontSize="{StaticResource CaptionFontSize}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				IsChecked="{x:Bind ViewModel.IncludeSubAlbums.Value,Mode=TwoWay}" />
+		</Border>
 		<ScrollViewer Grid.Row="0"
 			Grid.RowSpan="2"
 			VerticalScrollBarVisibility="Auto"

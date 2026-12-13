@@ -10,29 +10,10 @@
 
 	<Grid>
 		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
-		<!-- ツリーの見出し行: 表示範囲のオプション -->
-		<Border Grid.Row="0"
-			Padding="12,0,12,0"
-			BorderThickness="0,0,0,1"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<StackPanel>
-				<CheckBox x:Uid="FolderRepository_IncludeSubDirectories"
-					MinHeight="32"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					IsChecked="{x:Bind ViewModel.IncludeSubDirectories.Value,Mode=TwoWay}" />
-				<CheckBox x:Uid="FolderRepository_ShowFolderGroupContents"
-					MinHeight="32"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					IsChecked="{x:Bind ViewModel.ShowFolderGroupContents.Value,Mode=TwoWay}" />
-			</StackPanel>
-		</Border>
-		<TreeView Grid.Row="1"
+		<TreeView Grid.Row="0"
 			ItemsSource="{x:Bind ViewModel.RootFolder.Value.ChildFolders, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SelectedFolder.Value,Mode=TwoWay}"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
@@ -67,6 +48,25 @@
 				</DataTemplate>
 			</TreeView.ItemTemplate>
 		</TreeView>
+		<!-- ツリーの下: 表示範囲のオプション -->
+		<Border Grid.Row="1"
+			Padding="12,0,12,0"
+			BorderThickness="0,1,0,0"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+			<StackPanel>
+				<CheckBox x:Uid="FolderRepository_IncludeSubDirectories"
+					MinHeight="32"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsChecked="{x:Bind ViewModel.IncludeSubDirectories.Value,Mode=TwoWay}" />
+				<CheckBox x:Uid="FolderRepository_ShowFolderGroupContents"
+					MinHeight="32"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsChecked="{x:Bind ViewModel.ShowFolderGroupContents.Value,Mode=TwoWay}" />
+			</StackPanel>
+		</Border>
 
 		<!-- 空状態の誘導表示 -->
 		<ScrollViewer Grid.Row="0"
