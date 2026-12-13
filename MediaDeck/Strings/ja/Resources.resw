@@ -114,7 +114,7 @@
     <value>重複ファイル検索</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
-    <value>設定</value>
+    <value>設定 / Settings</value>
   </data>
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>ファイル変更 ({0}件)</value>
@@ -226,25 +226,28 @@
 
   <!-- 言語設定 -->
   <data name="LanguageConfigPage_Name" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="LanguageConfigPage_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます</value>
+    <value>アプリの表示言語を切り替えます
+Switch display language</value>
   </data>
   <data name="LanguageConfigPage_SectionHeader.Text" xml:space="preserve">
-    <value>表示言語</value>
+    <value>表示言語 / Display language</value>
   </data>
   <data name="LanguageConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>選択した言語はアプリ再起動後に反映されます。</value>
+    <value>選択した言語はアプリ再起動後に反映されます。
+The selected language takes effect after restarting the app.</value>
   </data>
   <data name="LanguageConfigPage_LanguageLabel.Text" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>変更を反映するには、保存後にアプリを再起動してください。</value>
+    <value>変更を反映するには、保存後にアプリを再起動してください。
+Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="LanguageConfigPage_SystemDefault" xml:space="preserve">
-    <value>システムの既定</value>
+    <value>システムの既定 / System Default</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -843,13 +846,14 @@
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>言語</value>
+    <value>言語 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます</value>
+    <value>アプリの表示言語を切り替えます
+Switch display language</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
-    <value>システムの既定</value>
+    <value>システムの既定 / System Default</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>環境</value>
@@ -2484,16 +2488,16 @@
     <value>地図</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>メニュー</value>
+    <value>Menu</value>
   </data>
   <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>メニュー</value>
+    <value>Menu</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>ヘルプ</value>
   </data>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>メニュー</value>
+    <value>Menu</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
     <value>ツールバー</value>

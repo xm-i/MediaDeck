@@ -60,12 +60,74 @@ public partial class RepositoryConsistencyTests {
 		}
 	}
 
+	/// <summary>
+	/// 日本語リソースの言語変更ルート上の文言に英語表記が含まれ、複数行表記の整形崩れがないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Resw_JapaneseLanguageChangeRoute_IncludesEnglishGuidance() {
+		var root = FindRepositoryRoot();
+		var japaneseValues = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", "ja", "Resources.resw"));
+
+		var exactEnglishValues = new Dictionary<string, string>(StringComparer.Ordinal) {
+			["NavMenu_MoreButtonLabel.Text"] = "Menu",
+			["NavMenu_MoreButton.ToolTipService.ToolTip"] = "Menu",
+			["NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"] = "Menu",
+		};
+
+		foreach (var (key, expectedValue) in exactEnglishValues) {
+			japaneseValues.ShouldContainKey(key);
+			japaneseValues[key].ShouldBe(expectedValue, $"{key} は英語表記のみである必要があります。");
+		}
+
+		var expectedEnglishSubstrings = new Dictionary<string, string>(StringComparer.Ordinal) {
+			["NavMenu_Config.Text"] = "Settings",
+			["Config_Language_Name"] = "Language",
+			["Config_Language_Description"] = "Switch display language",
+			["Config_Language_SystemDefault"] = "System Default",
+			["LanguageConfigPage_SectionHeader.Text"] = "Display language",
+			["LanguageConfigPage_SectionDescription.Text"] = "The selected language takes effect after restarting the app.",
+			["LanguageConfigPage_LanguageLabel.Text"] = "Language",
+			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app after saving for the change to take effect.",
+		};
+
+		foreach (var (key, expectedEnglish) in expectedEnglishSubstrings) {
+			japaneseValues.ShouldContainKey(key);
+			japaneseValues[key].ShouldContain(expectedEnglish, Case.Sensitive, $"{key} に英語表記が含まれていません。");
+		}
+
+		var descriptionLines = japaneseValues["Config_Language_Description"].Split('\n');
+		descriptionLines.Length.ShouldBeLessThanOrEqualTo(2, "Config_Language_Description は MaxLines=2 に収まる必要があります。");
+		foreach (var line in descriptionLines) {
+			line.ShouldBe(line.Trim(), "Config_Language_Description の各行に余分な前後空白があります。");
+		}
+
+		var multilineKeys = new[] {
+			"Config_Language_Description",
+			"LanguageConfigPage_SectionDescription.Text",
+			"LanguageConfigPage_RestartNotice.Message",
+		};
+		foreach (var key in multilineKeys) {
+			var lines = japaneseValues[key].Split('\n');
+			lines.Length.ShouldBeGreaterThanOrEqualTo(2, $"{key} は日英を改行で分けている必要があります。");
+			foreach (var line in lines) {
+				line.StartsWith(' ').ShouldBeFalse($"{key} の行頭に不要なスペースがあります。");
+				line.StartsWith('\t').ShouldBeFalse($"{key} の行頭に不要なタブがあります。");
+			}
+		}
+	}
+
 	private static HashSet<string> LoadReswKeys(string path) {
+		return LoadReswValues(path).Keys.ToHashSet(StringComparer.Ordinal);
+	}
+
+	private static Dictionary<string, string> LoadReswValues(string path) {
 		return XDocument.Load(path)
 			.Root!
 			.Elements("data")
-			.Select(x => x.Attribute("name")!.Value)
-			.ToHashSet(StringComparer.Ordinal);
+			.ToDictionary(
+				x => x.Attribute("name")!.Value,
+				x => x.Element("value")?.Value ?? string.Empty,
+				StringComparer.Ordinal);
 	}
 
 	private static List<string> LoadFfmpegUrls(string path) {
