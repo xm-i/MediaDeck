@@ -85,6 +85,7 @@
 					<RowDefinition Height="Auto" />
 				</Grid.RowDefinitions>
 				<viewerPanes:SearchConditionManagerView Grid.Column="0"
+					VerticalAlignment="Center"
 					ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel.SearchConditionManagerViewModel, Mode=OneWay}" />
 				<Border x:Name="ResultToolbarHost"
 					Grid.Column="1"

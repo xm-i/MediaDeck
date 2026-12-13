@@ -71,7 +71,7 @@
 		<!-- ツールバー向けのコンパクト表示: 1 つのボタンにまとめ、条件・向き・設定はメニューから選ぶ -->
 		<DropDownButton x:Name="CompactMenuButton"
 			Grid.Row="0" Grid.RowSpan="2"
-			MinHeight="32"
+			MinHeight="34"
 			Padding="12,4"
 			ToolTipService.ToolTip="{x:Bind ViewModel.DirectionDisplayName.Value, Mode=OneWay}"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >

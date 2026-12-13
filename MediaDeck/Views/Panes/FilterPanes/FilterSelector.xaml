@@ -56,7 +56,7 @@
 			VerticalAlignment="Center"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >
 			<DropDownButton x:Uid="Filter_CompactButton"
-				MinHeight="32"
+				MinHeight="34"
 				Padding="12,4" >
 				<StackPanel Orientation="Horizontal" Spacing="8" >
 					<FontIcon Glyph="&#xE71C;"

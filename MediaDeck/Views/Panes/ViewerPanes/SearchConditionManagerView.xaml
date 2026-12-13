@@ -20,6 +20,10 @@
 			VerticalAlignment="Stretch"
 			QuerySubmitted="TokenizingTextBox_QuerySubmitted"
 			x:Uid="Search_AddTokens">
+			<controls:TokenizingTextBox.Resources>
+				<!-- TokenizingTextBox の既定テンプレートは Header 未設定時でも TextBoxTopHeaderMargin 分の上余白を確保するため、0 にして右側ツールバーと垂直位置を揃える -->
+				<Thickness x:Key="TextBoxTopHeaderMargin">0</Thickness>
+			</controls:TokenizingTextBox.Resources>
 			<!-- Ctrl+F で検索欄にフォーカスする（ホバー時のツールチップにもショートカットを表示） -->
 			<controls:TokenizingTextBox.KeyboardAccelerators>
 				<KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearchAccelerator_Invoked" />
