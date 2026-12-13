@@ -717,7 +717,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>重複グループ</value>
   </data>
   <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> ファイル</value>
+    <value> 件 · </value>
   </data>
   <data name="Duplicate_FileList.Text" xml:space="preserve">
     <value>ファイルリスト</value>
@@ -2564,5 +2564,8 @@ Switch display language</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
     <value>ハッシュをまだ計算していないファイルは対象になりません。</value>
+  </data>
+  <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>重複グループ</value>
   </data>
 </root>

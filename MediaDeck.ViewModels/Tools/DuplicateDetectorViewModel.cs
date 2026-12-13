@@ -1,7 +1,9 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Primitives;
 using MediaDeck.Core.Services.DuplicateFileDetector;
 
@@ -14,18 +16,20 @@ namespace MediaDeck.ViewModels.Tools;
 public class DuplicateDetectorViewModel : ViewModelBase {
 	private readonly DuplicateFileDetectorService _detector;
 	private readonly IMediaItemTypeService _MediaItemTypeService;
+	private readonly IFilePathService _filePathService;
+	private readonly ISynchronizedView<DuplicateFileGroup, DuplicateGroupListItem> _groupView;
 
 	/// <summary>
 	/// 重複ファイルグループリスト
 	/// </summary>
-	public INotifyCollectionChangedSynchronizedViewList<DuplicateFileGroup> DuplicateGroups {
+	public INotifyCollectionChangedSynchronizedViewList<DuplicateGroupListItem> DuplicateGroups {
 		get;
 	}
 
 	/// <summary>
 	/// 選択中グループ
 	/// </summary>
-	public BindableReactiveProperty<DuplicateFileGroup?> SelectedGroup {
+	public BindableReactiveProperty<DuplicateGroupListItem?> SelectedGroup {
 		get;
 	} = new();
 
@@ -126,15 +130,20 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// <param name="detector">重複ファイル検出サービス</param>
 	/// <param name="MediaItemTypeService">メディア種別サービス</param>
 	/// <param name="stringProvider">文字列リソース</param>
-	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider) {
+	/// <param name="filePathService">サムネイルなどのパスを解決するサービス</param>
+	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider, IFilePathService filePathService) {
 		this._detector = detector;
+		this._filePathService = filePathService;
 		this.HashTypeList = [
 			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Full"), true),
 			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), false)
 		];
 		this._MediaItemTypeService = MediaItemTypeService;
 
-		this.DuplicateGroups = this._detector.DuplicateGroups.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
+		this._groupView = this._detector.DuplicateGroups
+			.CreateView(g => new DuplicateGroupListItem(g, this.ResolveThumbnailUri(g)))
+			.AddTo(this.CompositeDisposable);
+		this.DuplicateGroups = this._groupView.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 
 		this.IsDetecting = this._detector.IsDetecting.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.IsCompleted = this._detector.IsCompleted.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
@@ -177,7 +186,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this.SelectedGroup
 			.Subscribe(g => {
 				var previous = this.SelectedGroupFiles.Value;
-				this.SelectedGroupFiles.Value = g == null ? null : this.CreateFileItems(g);
+				this.SelectedGroupFiles.Value = g == null ? null : this.CreateFileItems(g.Group);
 				DisposeFileItems(previous);
 			})
 			.AddTo(this.CompositeDisposable);
@@ -190,7 +199,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 				this.SelectedGroup.Value = null;
 				await this._detector.DetectDuplicatesAsync(this.SelectedHashType.Value.Value);
 				// 結果が出たら先頭のグループを選び、右側がすぐ埋まるようにする
-				this.SelectedGroup.Value = this._detector.DuplicateGroups.FirstOrDefault();
+				this.SelectedGroup.Value = this._groupView.FirstOrDefault();
 			}, AwaitOperation.Drop)
 			.AddTo(this.CompositeDisposable);
 	}
@@ -200,6 +209,19 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// </summary>
 	public static void ShowInExplorer(string filePath) {
 		ShellUtility.ShowInExplorer(filePath);
+	}
+
+	/// <summary>
+	/// グループの代表ファイルのサムネイル URI を求めます。サムネイルが無い場合は代替画像を使います。
+	/// </summary>
+	/// <param name="group">重複グループ</param>
+	/// <returns>サムネイルの URI</returns>
+	private string ResolveThumbnailUri(DuplicateFileGroup group) {
+		var first = group.Files.FirstOrDefault();
+		var path = first?.ThumbnailFileName is { } name
+			? this._filePathService.GetThumbnailAbsoluteFilePath(name, first.ThumbnailSize)
+			: FilePathConstants.NoThumbnailFilePath;
+		return Uri.TryCreate(path, UriKind.Absolute, out var uri) ? uri.AbsoluteUri : $"file:///{path}";
 	}
 
 	/// <summary>

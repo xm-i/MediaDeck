@@ -714,7 +714,7 @@
     <value>Duplicate Groups</value>
   </data>
   <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> files</value>
+    <value> files · </value>
   </data>
   <data name="Duplicate_FileList.Text" xml:space="preserve">
     <value>File List</value>
@@ -2560,5 +2560,8 @@
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
     <value>Files whose hash has not been calculated yet are not included.</value>
+  </data>
+  <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Duplicate groups</value>
   </data>
 </root>

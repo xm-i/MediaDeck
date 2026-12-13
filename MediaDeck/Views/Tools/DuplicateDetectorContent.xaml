@@ -119,46 +119,61 @@
 
 		<!-- メインコンテンツ -->
 		<Grid Grid.Row="3"
-			Padding="16,0,16,16"
 			Visibility="{x:Bind ViewModel.ShowResults.Value, Mode=OneWay}" >
 			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="240"
+					MinWidth="180" />
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
 
 			<!-- 重複グループリスト -->
-			<Grid Grid.Column="0" >
+			<Grid Grid.Column="0"
+				Background="{ThemeResource LayerFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+				BorderThickness="0,0,1,0" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
 					<RowDefinition Height="*" />
 				</Grid.RowDefinitions>
 				<TextBlock Grid.Row="0"
 					x:Uid="Duplicate_Groups"
-					FontWeight="Bold"
-					Margin="0,0,0,8" />
+					Margin="16,12,16,4"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<ListView Grid.Row="1"
+					x:Uid="Duplicate_GroupList"
 					ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
 					SelectionMode="Single" >
 					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="tools:DuplicateFileGroup" >
-							<Grid>
+						<DataTemplate x:DataType="vm:DuplicateGroupListItem" >
+							<Grid Padding="0,8"
+								ColumnSpacing="12"
+								AutomationProperties.Name="{x:Bind Group.FileName}" >
 								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="Auto" />
 									<ColumnDefinition Width="Auto" />
 									<ColumnDefinition Width="*" />
 								</Grid.ColumnDefinitions>
-								<TextBlock Grid.Column="0"
-									Text="{x:Bind Files.Count}" />
-								<TextBlock Grid.Column="1"
-									x:Uid="Duplicate_FileCountSuffix" />
-								<TextBlock Grid.Column="2"
-									Text="-" />
-								<TextBlock Grid.Column="3"
-									Text="{x:Bind RepresentativeFileName}"
-									TextTrimming="CharacterEllipsis" />
+								<Border Grid.Column="0"
+									Width="40"
+									Height="40"
+									CornerRadius="4"
+									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+									<Image Stretch="UniformToFill"
+										Source="{x:Bind ThumbnailUri}" />
+								</Border>
+								<StackPanel Grid.Column="1"
+									VerticalAlignment="Center" >
+									<TextBlock Text="{x:Bind Group.FileName}"
+										TextTrimming="CharacterEllipsis"
+										ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
+									<TextBlock FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										TextTrimming="CharacterEllipsis" >
+										<Run Text="{x:Bind Group.FileCount}" /><Run x:Uid="Duplicate_FileCountSuffix" /><Run Text="{x:Bind Group.FileSize, Converter={StaticResource FileSizeConverter}}" />
+									</TextBlock>
+								</StackPanel>
 							</Grid>
 						</DataTemplate>
 					</ListView.ItemTemplate>
