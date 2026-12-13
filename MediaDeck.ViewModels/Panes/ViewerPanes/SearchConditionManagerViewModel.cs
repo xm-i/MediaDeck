@@ -29,11 +29,13 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="mediaContentLibrary">メディアコンテンツライブラリ。</param>
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャ。</param>
 	/// <param name="tagsManager">タグマネージャー。</param>
+	/// <param name="navigationHistory">このタブの戻る・進むの履歴。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	public SearchConditionManagerViewModel(
 		MediaContentLibrary mediaContentLibrary,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		ITagsManager tagsManager,
+		SearchNavigationHistory navigationHistory,
 		IStringProvider stringProvider) {
 		this._stringProvider = stringProvider;
 		this.SearchConditions =
@@ -62,6 +64,11 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 		this.SearchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
+
+		this.GoBackCommand = navigationHistory.CanGoBack.ToReactiveCommand(navigationHistory.CanGoBack.CurrentValue).AddTo(this.CompositeDisposable);
+		this.GoBackCommand.Subscribe(_ => navigationHistory.GoBack()).AddTo(this.CompositeDisposable);
+		this.GoForwardCommand = navigationHistory.CanGoForward.ToReactiveCommand(navigationHistory.CanGoForward.CurrentValue).AddTo(this.CompositeDisposable);
+		this.GoForwardCommand.Subscribe(_ => navigationHistory.GoForward()).AddTo(this.CompositeDisposable);
 
 		this.RefreshCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RefreshCommand.Subscribe(_ => this.Reload()).AddTo(this.CompositeDisposable);
@@ -252,6 +259,20 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	public void NotifySearchConditionChanged() {
 		this.SearchConditionNotificationDispatcher.SearchConditionChanged.OnNext(Unit.Default);
+	}
+
+	/// <summary>
+	/// 1 つ前の検索条件に戻るコマンドを取得します（戻れないときは実行できない）。
+	/// </summary>
+	public ReactiveCommand GoBackCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 1 つ先の検索条件に進むコマンドを取得します（進めないときは実行できない）。
+	/// </summary>
+	public ReactiveCommand GoForwardCommand {
+		get;
 	}
 
 	/// <summary>

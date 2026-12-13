@@ -425,6 +425,18 @@
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Add search tokens...</value>
   </data>
+  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Forward</value>
+  </data>
   <!-- Search tokens -->
   <data name="SearchToken_Kind_Word" xml:space="preserve">
     <value>Word</value>

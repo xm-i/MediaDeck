@@ -13,14 +13,30 @@ public class SearchConditionManager : ModelBase {
 	private readonly ITagsManager _tagsManager;
 	private readonly FolderRepository _folderRepository;
 
+	/// <summary>利用者の操作で検索条件が変わったときの通知の発行元</summary>
+	private readonly Subject<Unit> _committed = new();
+
+	/// <summary>自動書き換えで検索条件が変わったときの通知の発行元</summary>
+	private readonly Subject<Unit> _rewritten = new();
+
 	public SearchConditionManager(ISearchConditionNotificationDispatcher dispatcher, ITagsManager tagsManager, FolderRepository folderRepository, TabStateModel tabState) {
 		this._tagsManager = tagsManager;
 		this._folderRepository = folderRepository;
 
-		// 検索ワード（トークン）の追加・削除・更新を SearchConditions リストに反映する
-		dispatcher.AddRequest.Subscribe(this.SearchConditions.Add).AddTo(this.CompositeDisposable);
-		dispatcher.RemoveRequest.Subscribe(x => this.SearchConditions.Remove(x)).AddTo(this.CompositeDisposable);
-		dispatcher.UpdateRequest.Subscribe(x => x(this.SearchConditions)).AddTo(this.CompositeDisposable);
+		this._committed.AddTo(this.CompositeDisposable);
+		this._rewritten.AddTo(this.CompositeDisposable);
+
+		// 検索ワード（トークン）の追加・削除・更新を SearchConditions リストに反映し、利用者の操作による変更として通知する
+		dispatcher.AddRequest.Subscribe(x => this.ApplyUserChange(list => list.Add(x))).AddTo(this.CompositeDisposable);
+		dispatcher.RemoveRequest.Subscribe(x => this.ApplyUserChange(list => list.Remove(x))).AddTo(this.CompositeDisposable);
+		dispatcher.UpdateRequest.Subscribe(this.ApplyUserChange).AddTo(this.CompositeDisposable);
+		// 検索欄のサジェストから選んだ条件は、検索欄がリストへ直接追加したあとにこの通知が来る
+		dispatcher.SearchConditionChanged.Subscribe(_ => this._committed.OnNext(Unit.Default)).AddTo(this.CompositeDisposable);
+		// リネームへの追従や戻る・進むでの復元は、利用者の新しい操作としては扱わない
+		dispatcher.RewriteRequest.Subscribe(x => {
+			x(this.SearchConditions);
+			this._rewritten.OnNext(Unit.Default);
+		}).AddTo(this.CompositeDisposable);
 
 		// タブ状態の初期値を SearchConditions に復元する
 		this.SearchConditions.AddRange(tabState.SearchState.SearchCondition.ToArray());
@@ -50,11 +66,39 @@ public class SearchConditionManager : ModelBase {
 		this.UpdateCandidates();
 	}
 
+	/// <summary>
+	/// 利用者の操作（フォルダの選択、タグ検索、検索欄への入力など）で検索条件が変わったときに通知します。
+	/// 条件が実際には変わっていない場合も通知することがあります。
+	/// </summary>
+	public Observable<Unit> Committed {
+		get {
+			return this._committed;
+		}
+	}
+
+	/// <summary>
+	/// リネームへの追従や戻る・進むでの復元など、利用者の新しい操作ではない書き換えで検索条件が変わったときに通知します。
+	/// </summary>
+	public Observable<Unit> Rewritten {
+		get {
+			return this._rewritten;
+		}
+	}
+
 	/// <summary>現在の検索ワード（トークン）条件リスト</summary>
 	public ObservableList<ISearchCondition> SearchConditions { get; } = [];
 
 	/// <summary>検索条件候補リスト（サジェスト用）</summary>
 	public ObservableList<ISearchCondition> SearchConditionCandidates { get; } = [];
+
+	/// <summary>
+	/// 利用者の操作による変更を検索条件リストに適用し、<see cref="Committed"/> を通知します。
+	/// </summary>
+	/// <param name="change">リストへの変更処理。</param>
+	private void ApplyUserChange(Action<ObservableList<ISearchCondition>> change) {
+		change(this.SearchConditions);
+		this._committed.OnNext(Unit.Default);
+	}
 
 	/// <summary>
 	/// 検索条件の候補リストを最新の状態に更新します。

@@ -428,6 +428,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>検索条件を追加...</value>
   </data>
+  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>進む</value>
+  </data>
+  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>進む</value>
+  </data>
   <!-- Search tokens -->
   <data name="SearchToken_Kind_Word" xml:space="preserve">
     <value>単語</value>

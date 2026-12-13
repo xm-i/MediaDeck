@@ -16,6 +16,7 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 			this.AddRequest.Select(_ => Unit.Default),
 			this.RemoveRequest.Select(_ => Unit.Default),
 			this.UpdateRequest.Select(_ => Unit.Default),
+			this.RewriteRequest.Select(_ => Unit.Default),
 			this.SearchConditionChanged);
 
 		var sortOrFilterChanged = Observable.Merge(
@@ -43,6 +44,11 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 
 	/// <summary>検索条件リストの更新リクエスト</summary>
 	public Subject<Action<ObservableList<ISearchCondition>>> UpdateRequest { get; } = new();
+
+	/// <summary>
+	/// 検索条件リストの自動書き換えリクエスト（戻る・進むの履歴には積まない）
+	/// </summary>
+	public Subject<Action<ObservableList<ISearchCondition>>> RewriteRequest { get; } = new();
 
 	/// <summary>検索条件リストの更新通知</summary>
 	public Subject<Unit> SearchConditionChanged { get; } = new();
@@ -77,6 +83,7 @@ public sealed class SearchConditionNotificationDispatcher : ISearchConditionNoti
 		this.AddRequest.Dispose();
 		this.RemoveRequest.Dispose();
 		this.UpdateRequest.Dispose();
+		this.RewriteRequest.Dispose();
 		this.SearchConditionChanged.Dispose();
 		this.SortChanged.Dispose();
 		this.GroupChanged.Dispose();

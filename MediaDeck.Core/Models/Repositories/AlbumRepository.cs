@@ -477,7 +477,7 @@ public class AlbumRepository : RepositoryBase {
 		if (!this._tabState.SearchState.SearchCondition.OfType<AlbumSearchCondition>().Any(x => x.IsSelfOrDescendantOf(change.OldPath))) {
 			return;
 		}
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
+		this._searchConditionNotificationDispatcher.RewriteRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
 	}
 
 	/// <summary>

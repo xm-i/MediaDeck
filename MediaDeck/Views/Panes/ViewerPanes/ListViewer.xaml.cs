@@ -89,8 +89,15 @@ public sealed partial class ListViewer {
 			return;
 		}
 
-		this._viewModelDisposable.Disposable = viewModel.MediaContentLibraryViewModel.IsGrouped
-			.Subscribe(isGrouped => UpdateGroupedItemsSource(this.List, this.GroupedItemsViewSource, viewModel.MediaContentLibraryViewModel, isGrouped));
+		var disposables = new CompositeDisposable();
+		viewModel.MediaContentLibraryViewModel.IsGrouped
+			.Subscribe(isGrouped => UpdateGroupedItemsSource(this.List, this.GroupedItemsViewSource, viewModel.MediaContentLibraryViewModel, isGrouped))
+			.AddTo(disposables);
+		// 戻る・進むで選択を復元したら、そのアイテムが見える位置までスクロールする
+		viewModel.MediaContentLibraryViewModel.SelectionRestored
+			.Subscribe(item => this.List.ScrollIntoView(item))
+			.AddTo(disposables);
+		this._viewModelDisposable.Disposable = disposables;
 	}
 
 	/// <summary>

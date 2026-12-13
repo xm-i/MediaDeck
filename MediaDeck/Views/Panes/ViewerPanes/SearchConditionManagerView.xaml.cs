@@ -15,6 +15,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
 using Windows.Foundation.Collections;
+using Windows.System;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
@@ -28,6 +29,9 @@ public sealed partial class SearchConditionManagerView {
 	public SearchConditionManagerView() {
 		this.InitializeComponent();
 		this.SearchBox.Items.VectorChanged += this.SearchBoxItems_VectorChanged;
+		// キーボードの戻る・進むキーは XAML の文字列からは VirtualKey に変換できないため、ここで追加する
+		this.GoBackButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoBack });
+		this.GoForwardButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoForward });
 	}
 
 	/// <summary>
