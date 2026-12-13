@@ -209,11 +209,21 @@
 			HorizontalAlignment="Center"
 			ResizeBehavior="BasedOnAlignment" />
 
-		<!-- タグ編集エリア -->
+		<!-- タグ未選択時の案内。カテゴリ未選択でパスが解決できないときも表示する -->
+		<TextBlock Grid.Column="4"
+			x:Uid="TagManager_NoTagSelected"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			TextWrapping="Wrap"
+			TextAlignment="Center"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}, FallbackValue=Visible}" />
+
+		<!-- タグ編集エリア。カテゴリ未選択でパスが解決できないときは隠す -->
 		<local:TagDetailView Grid.Column="4"
 			ViewModel="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay}"
 			Categories="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
-			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}, FallbackValue=Collapsed}"
 			DeleteTagRequested="TagDetailView_DeleteTagRequested" />
 	</Grid>
 </local:TagManagerViewUserControl>

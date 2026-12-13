@@ -2520,6 +2520,9 @@
   <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
     <value>Another tag already has this name, so the name has not been saved.</value>
   </data>
+  <data name="TagManager_NoTagSelected.Text" xml:space="preserve">
+    <value>Select a tag, or choose Add to create a new one.</value>
+  </data>
   <data name="TagManager_NewTagName" xml:space="preserve">
     <value>New tag</value>
   </data>
