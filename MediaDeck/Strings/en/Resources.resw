@@ -757,6 +757,15 @@
   <data name="PropertyComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
     <value>Enter a number to compare</value>
   </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.Header" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
+    <value>e.g. 400MB, 1.5GB, 512KB</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
+    <value>Enter a size like &quot;400MB&quot; or &quot;1.5GB&quot; (no unit means bytes).</value>
+  </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>Date</value>
   </data>

@@ -154,8 +154,8 @@ public static class SearchConditionDisplayHelper {
 		if (type == typeof(bool) && bool.TryParse(raw, out var flag)) {
 			return stringProvider.GetString(flag ? "SearchToken_True" : "SearchToken_False");
 		}
-		if (property.PropertyName == "FileSize" && double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var size)) {
-			return StringUtility.LongToFileSize((long)size);
+		if (descriptor?.IsFileSize == true && FileSizeText.TryParse(raw, out var size)) {
+			return StringUtility.LongToFileSize(size);
 		}
 		return raw;
 	}
