@@ -72,6 +72,34 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 検出結果の要約（グループ数・ファイル数・空けられる容量）。結果が無いときは空文字
+	/// </summary>
+	public BindableReactiveProperty<string> Summary {
+		get;
+	}
+
+	/// <summary>
+	/// まだ一度も検出していない状態（案内を表示する）かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowIntro {
+		get;
+	}
+
+	/// <summary>
+	/// 検出が終わり、重複が見つからなかったかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowNoResult {
+		get;
+	}
+
+	/// <summary>
+	/// 検出が終わり、重複が見つかったかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowResults {
+		get;
+	}
+
+	/// <summary>
 	/// ハッシュタイプ選択肢
 	/// </summary>
 	public IEnumerable<DisplayObject<bool>> HashTypeList {
@@ -90,7 +118,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// </summary>
 	public ReactiveCommand DetectCommand {
 		get;
-	} = new();
+	}
 
 	/// <summary>
 	/// <see cref="DuplicateDetectorViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -114,6 +142,36 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this.DuplicateGroupCount = this._detector.DuplicateGroupCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.DuplicateFileCount = this._detector.DuplicateFileCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 
+		this.Summary = Observable.CombineLatest(
+				this._detector.IsCompleted,
+				this._detector.DuplicateGroupCount,
+				this._detector.DuplicateFileCount,
+				this._detector.ReclaimableSize,
+				(completed, groups, files, size) => completed && groups > 0
+					? stringProvider.GetString("DuplicateDetector_SummaryFormat", groups, files, StringUtility.LongToFileSize(size))
+					: string.Empty)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.ShowIntro = Observable.CombineLatest(
+				this._detector.IsDetecting,
+				this._detector.IsCompleted,
+				this._detector.HasError,
+				(detecting, completed, error) => !detecting && !completed && !error)
+			.ToBindableReactiveProperty(true)
+			.AddTo(this.CompositeDisposable);
+		this.ShowNoResult = Observable.CombineLatest(
+				this._detector.IsCompleted,
+				this._detector.DuplicateGroupCount,
+				(completed, groups) => completed && groups == 0)
+			.ToBindableReactiveProperty()
+			.AddTo(this.CompositeDisposable);
+		this.ShowResults = Observable.CombineLatest(
+				this._detector.IsCompleted,
+				this._detector.DuplicateGroupCount,
+				(completed, groups) => completed && groups > 0)
+			.ToBindableReactiveProperty()
+			.AddTo(this.CompositeDisposable);
+
 		this.SelectedHashType.Value = this.HashTypeList.First();
 
 		this.SelectedGroup
@@ -125,9 +183,14 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 
 
+		// 検出中は検出開始を押せないようにする
+		this.DetectCommand = this._detector.IsDetecting.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
 		this.DetectCommand
 			.SubscribeAwait(async (_, ct) => {
+				this.SelectedGroup.Value = null;
 				await this._detector.DetectDuplicatesAsync(this.SelectedHashType.Value.Value);
+				// 結果が出たら先頭のグループを選び、右側がすぐ埋まるようにする
+				this.SelectedGroup.Value = this._detector.DuplicateGroups.FirstOrDefault();
 			}, AwaitOperation.Drop)
 			.AddTo(this.CompositeDisposable);
 	}

@@ -9,31 +9,118 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid Padding="16" >
+	<Grid>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
-			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 
-		<!-- 検出設定 -->
-		<StackPanel Grid.Row="0"
-			Orientation="Horizontal"
-			Spacing="16"
-			Margin="0,0,0,16" >
-			<ComboBox ItemsSource="{x:Bind ViewModel.HashTypeList}"
+		<!-- ツールバー -->
+		<Grid Grid.Row="0"
+			Padding="16,8"
+			ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0"
+				x:Uid="Duplicate_CompareMethodLabel"
+				VerticalAlignment="Center"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<ComboBox Grid.Column="1"
+				x:Uid="Duplicate_CompareMethod"
+				ItemsSource="{x:Bind ViewModel.HashTypeList}"
 				SelectedItem="{x:Bind ViewModel.SelectedHashType.Value, Mode=TwoWay}"
 				DisplayMemberPath="DisplayString"
-				Width="200" />
-			<Button x:Uid="Duplicate_StartDetection"
+				MinWidth="200" />
+			<Button Grid.Column="2"
+				x:Uid="Duplicate_StartDetection"
+				Style="{StaticResource AccentButtonStyle}"
 				Command="{x:Bind ViewModel.DetectCommand}" />
-			<ProgressRing IsActive="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}"
-				Width="24"
-				Height="24" />
+			<TextBlock Grid.Column="3"
+				HorizontalAlignment="Right"
+				VerticalAlignment="Center"
+				TextTrimming="CharacterEllipsis"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				Text="{x:Bind ViewModel.Summary.Value, Mode=OneWay}" />
+			<TextBlock Grid.Column="3"
+				x:Uid="Duplicate_Detecting"
+				HorizontalAlignment="Right"
+				VerticalAlignment="Center"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
+		</Grid>
+
+		<!-- 区切り線と検出中の進捗 -->
+		<Grid Grid.Row="1"
+			Height="4" >
+			<Rectangle Height="1"
+				VerticalAlignment="Top"
+				Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+			<ProgressBar VerticalAlignment="Top"
+				IsIndeterminate="True"
+				Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
+		</Grid>
+
+		<InfoBar Grid.Row="2"
+			x:Uid="Duplicate_ErrorInfoBar"
+			Margin="16,0,16,8"
+			Severity="Error"
+			IsClosable="False"
+			IsOpen="{x:Bind ViewModel.HasError.Value, Mode=OneWay}" />
+
+		<!-- 検出前の案内 -->
+		<StackPanel Grid.Row="3"
+			MaxWidth="480"
+			Padding="16"
+			Spacing="8"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.ShowIntro.Value, Mode=OneWay}" >
+			<FontIcon Glyph="&#xE8C8;"
+				FontSize="{StaticResource IconSizeHero}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+			<TextBlock x:Uid="Duplicate_IntroTitle"
+				Style="{StaticResource BodyStrongTextBlockStyle}"
+				HorizontalAlignment="Center"
+				TextAlignment="Center" />
+			<TextBlock x:Uid="Duplicate_IntroMessage"
+				HorizontalAlignment="Center"
+				TextAlignment="Center"
+				TextWrapping="Wrap"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+		</StackPanel>
+
+		<!-- 重複が見つからなかったとき -->
+		<StackPanel Grid.Row="3"
+			MaxWidth="480"
+			Padding="16"
+			Spacing="8"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.ShowNoResult.Value, Mode=OneWay}" >
+			<FontIcon Glyph="&#xE73E;"
+				FontSize="{StaticResource IconSizeHero}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+			<TextBlock x:Uid="Duplicate_NoResultTitle"
+				Style="{StaticResource BodyStrongTextBlockStyle}"
+				HorizontalAlignment="Center"
+				TextAlignment="Center" />
+			<TextBlock x:Uid="Duplicate_NoResultMessage"
+				HorizontalAlignment="Center"
+				TextAlignment="Center"
+				TextWrapping="Wrap"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 		</StackPanel>
 
 		<!-- メインコンテンツ -->
-		<Grid Grid.Row="1" >
+		<Grid Grid.Row="3"
+			Padding="16,0,16,16"
+			Visibility="{x:Bind ViewModel.ShowResults.Value, Mode=OneWay}" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
 				<ColumnDefinition Width="Auto" />
@@ -211,25 +298,5 @@
 			</Grid>
 		</Grid>
 
-		<!-- ステータスバー -->
-		<StackPanel Grid.Row="2"
-			Spacing="8"
-			Margin="0,16,0,0" >
-			<InfoBar x:Uid="Duplicate_ErrorInfoBar"
-				Severity="Error"
-				IsClosable="False"
-				IsOpen="{x:Bind ViewModel.HasError.Value, Mode=OneWay}" />
-			<StackPanel Orientation="Horizontal"
-				Spacing="16" >
-				<TextBlock>
-					<Run x:Uid="Duplicate_GroupCountLabel" />
-					<Run Text="{x:Bind ViewModel.DuplicateGroupCount.Value, Mode=OneWay}" />
-				</TextBlock>
-				<TextBlock>
-					<Run x:Uid="Duplicate_TotalFileCountLabel" />
-					<Run Text="{x:Bind ViewModel.DuplicateFileCount.Value, Mode=OneWay}" />
-				</TextBlock>
-			</StackPanel>
-		</StackPanel>
 	</Grid>
 </local:DuplicateDetectorContentUserControl>
