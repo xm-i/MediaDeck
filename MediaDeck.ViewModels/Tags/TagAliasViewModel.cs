@@ -11,8 +11,8 @@ public class TagAliasViewModel : ViewModelBase {
 	/// <see cref="TagAliasViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tagAlias">タグ別名モデル</param>
-	/// <param name="parent">親となるタグ ViewModel</param>
-	public TagAliasViewModel(ITagAliasModel tagAlias, TagViewModel parent) {
+	/// <param name="parent">別名一覧を持つ親 ViewModel</param>
+	public TagAliasViewModel(ITagAliasModel tagAlias, ITagAliasOwner parent) {
 		this.Model = tagAlias;
 		this.Parent = parent;
 		this.Alias = new BindableReactiveProperty<string>(tagAlias.Alias).AddTo(this.CompositeDisposable);
@@ -20,12 +20,12 @@ public class TagAliasViewModel : ViewModelBase {
 
 		this.Alias.Skip(1).Subscribe(x => {
 			tagAlias.Alias = x;
-			parent.RequestSave();
+			parent.NotifyTagAliasChanged();
 		}).AddTo(this.CompositeDisposable);
 
 		this.Ruby.Skip(1).Subscribe(x => {
 			tagAlias.Ruby = string.IsNullOrEmpty(x) ? null : x;
-			parent.RequestSave();
+			parent.NotifyTagAliasChanged();
 		}).AddTo(this.CompositeDisposable);
 	}
 
@@ -37,9 +37,9 @@ public class TagAliasViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 親となるタグ ViewModel を取得します。
+	/// 別名一覧を持つ親 ViewModel を取得します。
 	/// </summary>
-	public TagViewModel Parent {
+	public ITagAliasOwner Parent {
 		get;
 	}
 

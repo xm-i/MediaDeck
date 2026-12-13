@@ -5,6 +5,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:tagInterfaces="using:MediaDeck.Composition.Interfaces.Tags"
+	xmlns:tags="using:MediaDeck.ViewModels.Tags"
 	mc:Ignorable="d"
 	x:Uid="NewTagDialog"
 	DefaultButton="Primary"
@@ -32,15 +33,55 @@
 		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_CategoryLabel"
 				FontWeight="SemiBold" />
-			<ComboBox HorizontalAlignment="Stretch"
-				ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
-				SelectedItem="{x:Bind ViewModel.SelectedCategory.Value, Mode=TwoWay}" >
-				<ComboBox.ItemTemplate>
-					<DataTemplate x:DataType="tagInterfaces:ITagCategoryModel" >
-						<TextBlock Text="{x:Bind TagCategoryName}" />
-					</DataTemplate>
-				</ComboBox.ItemTemplate>
-			</ComboBox>
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<ComboBox Grid.Column="0"
+					HorizontalAlignment="Stretch"
+					ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedCategory.Value, Mode=TwoWay}" >
+					<ComboBox.ItemTemplate>
+						<DataTemplate x:DataType="tagInterfaces:ITagCategoryModel" >
+							<TextBlock Text="{x:Bind TagCategoryName}" />
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<!-- ContentDialog は同時に 1 つしか開けないため、カテゴリーの作成はフライアウトで行う -->
+				<Button Grid.Column="1"
+					x:Uid="NewTagDialog_NewCategoryButton"
+					Padding="8"
+					VerticalAlignment="Stretch" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeSmall}" />
+					<Button.Flyout>
+						<Flyout x:Name="NewCategoryFlyout"
+							Placement="BottomEdgeAlignedRight"
+							Opened="NewCategoryFlyout_Opened" >
+							<StackPanel Width="280"
+								Spacing="12" >
+								<TextBlock x:Uid="NewTagDialog_NewCategoryTitle"
+									FontWeight="SemiBold" />
+								<TextBox x:Name="NewCategoryNameTextBox"
+									x:Uid="NewTagDialog_NewCategoryNameInput"
+									Text="{x:Bind ViewModel.NewCategoryName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+									KeyDown="NewCategoryNameTextBox_KeyDown" />
+								<TextBox x:Uid="NewTagDialog_NewCategoryDetailInput"
+									Text="{x:Bind ViewModel.NewCategoryDetail.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+									Height="64"
+									AcceptsReturn="True"
+									TextWrapping="Wrap" />
+								<Button x:Uid="NewTagDialog_NewCategoryCreateButton"
+									HorizontalAlignment="Right"
+									Style="{StaticResource AccentButtonStyle}"
+									IsEnabled="{x:Bind ViewModel.CanCreateCategory.Value, Mode=OneWay}"
+									Click="CreateCategoryButton_Click" />
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+			</Grid>
 		</StackPanel>
 		<InfoBar x:Name="ErrorInfoBar"
 			x:Uid="NewTagDialog_ErrorInfoBar"
@@ -55,6 +96,50 @@
 				Height="80"
 				AcceptsReturn="True"
 				TextWrapping="Wrap" />
+		</StackPanel>
+		<StackPanel Spacing="8" >
+			<TextBlock x:Uid="NewTagDialog_AliasesLabel"
+				FontWeight="SemiBold" />
+			<ItemsControl ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Spacing="8" />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+				<ItemsControl.ItemTemplate>
+					<DataTemplate x:DataType="tags:TagAliasViewModel" >
+						<Grid ColumnSpacing="8" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<TextBox Grid.Column="0"
+								Text="{x:Bind Alias.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+								x:Uid="NewTagDialog_AliasInput" />
+							<TextBox Grid.Column="1"
+								Text="{x:Bind Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+								x:Uid="NewTagDialog_AliasRubyInput" />
+							<Button Grid.Column="2"
+								Command="{x:Bind Parent.RemoveTagAliasCommand}"
+								CommandParameter="{x:Bind}"
+								x:Uid="Common_Delete_ToolTip"
+								Padding="8" >
+								<FontIcon Glyph="&#xF78A;"
+									FontSize="{StaticResource IconSizeXSmall}" />
+							</Button>
+						</Grid>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+			<Button Command="{x:Bind ViewModel.AddTagAliasCommand}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xF8AA;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="NewTagDialog_AddAlias" />
+				</StackPanel>
+			</Button>
 		</StackPanel>
 	</StackPanel>
 </ContentDialog>
