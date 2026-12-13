@@ -760,6 +760,15 @@ Restart the app after saving for the change to take effect.</value>
   <data name="PropertyComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
     <value>比較する数値を入力</value>
   </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.Header" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
+    <value>例: 400MB、1.5GB、512KB</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
+    <value>サイズを「400MB」「1.5GB」のように入力してください（単位なしはバイト）。</value>
+  </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>日付</value>
   </data>

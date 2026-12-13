@@ -125,7 +125,9 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		}
 		// 入力値が型として解釈可能か Build で検証する
 		if (this.Descriptor.Build(this.SelectedOperator.Value.Value, raw) is null) {
-			errorMessage = this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue", this.Descriptor.ValueType.Name);
+			errorMessage = this.Descriptor.IsFileSize
+				? this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseFileSize")
+				: this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue", this.Descriptor.ValueType.Name);
 			return false;
 		}
 		this.ConfirmedOperator = this.SelectedOperator.Value.Value;
@@ -139,6 +141,10 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// </summary>
 	/// <returns>入力値の文字列表現。</returns>
 	public string GetRawValueString() {
+		if (this.Descriptor.IsFileSize) {
+			// ファイルサイズは「400MB」のような単位付きの入力をそのまま渡す（記述子側でバイト数に変換する）
+			return this.StringValue.Value?.Trim() ?? string.Empty;
+		}
 		if (this.Descriptor.ValueType.IsEnum) {
 			return this.EnumValue.Value?.ToString() ?? string.Empty;
 		}

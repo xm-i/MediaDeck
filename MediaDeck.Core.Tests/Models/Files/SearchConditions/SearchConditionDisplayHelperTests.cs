@@ -110,6 +110,14 @@ public class SearchConditionDisplayHelperTests {
 	}
 
 	[Fact]
+	public void Property_FileSize_WithUnit_IsHumanized() {
+		var condition = new PropertySearchCondition { PropertyName = "FileSize", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "400MB", IsConfigured = true };
+		var value = SearchConditionDisplayHelper.Format(condition, this._strings).Value;
+		value.ShouldStartWith("≥ 400");
+		value.ShouldEndWith(" MB");
+	}
+
+	[Fact]
 	public void Property_Bool_IsLocalized() {
 		var condition = new PropertySearchCondition { PropertyName = "IsExists", Operator = SearchTypeComparison.Equal, Value = "False", IsConfigured = true };
 		SearchConditionDisplayHelper.Format(condition, this._strings).Value.ShouldBe("= SearchToken_False");

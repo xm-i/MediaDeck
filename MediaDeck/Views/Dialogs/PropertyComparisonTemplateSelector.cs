@@ -9,6 +9,12 @@ public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 	public DataTemplate? StringTemplate {
 		get; set;
 	}
+	/// <summary>
+	/// ファイルサイズ（「400MB」などの単位付き入力）用のテンプレートを取得または設定します。
+	/// </summary>
+	public DataTemplate? FileSizeTemplate {
+		get; set;
+	}
 	public DataTemplate? NumberTemplate {
 		get; set;
 	}
@@ -22,6 +28,9 @@ public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 	protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) {
 		if (item is PropertyComparisonDialogViewModel vm) {
 			var type = vm.Descriptor.ValueType;
+			if (vm.Descriptor.IsFileSize) {
+				return this.FileSizeTemplate;
+			}
 			if (type.IsEnum) {
 				return this.EnumTemplate;
 			}

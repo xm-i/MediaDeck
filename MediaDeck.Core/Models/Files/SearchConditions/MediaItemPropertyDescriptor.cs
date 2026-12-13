@@ -16,8 +16,10 @@ public sealed class MediaItemPropertyDescriptor {
 		string name,
 		Type valueType,
 		IReadOnlyList<SearchTypeComparison> supportedOperators,
-		Func<SearchTypeComparison, string, Expression<Func<MediaItem, bool>>?> build) {
+		Func<SearchTypeComparison, string, Expression<Func<MediaItem, bool>>?> build,
+		bool isFileSize = false) {
 		this.Name = name;
+		this.IsFileSize = isFileSize;
 		this.ValueType = valueType;
 		this.SupportedOperators = supportedOperators;
 		this._build = build;
@@ -30,6 +32,13 @@ public sealed class MediaItemPropertyDescriptor {
 
 	/// <summary>値の CLR 型</summary>
 	public Type ValueType {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルサイズを表すプロパティかどうか。<c>true</c> の場合、値は「400MB」のような単位付きの文字列で入力できる。
+	/// </summary>
+	public bool IsFileSize {
 		get;
 	}
 

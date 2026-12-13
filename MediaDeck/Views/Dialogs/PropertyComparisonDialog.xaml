@@ -17,6 +17,12 @@
 					 x:Uid="PropertyComparisonDialog_Value"
 					 Loaded="ValueControl_Loaded" />
 		</DataTemplate>
+		<!-- ファイルサイズは「400MB」「1.5GB」のような単位付きの入力を受け付ける -->
+		<DataTemplate x:Key="FileSizeTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
+			<TextBox Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					 x:Uid="PropertyComparisonDialog_FileSizeValue"
+					 Loaded="ValueControl_Loaded" />
+		</DataTemplate>
 		<DataTemplate x:Key="NumberTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
 			<NumberBox Value="{x:Bind NumberValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					   x:Uid="PropertyComparisonDialog_Value"
@@ -40,6 +46,7 @@
 		<local:PropertyComparisonTemplateSelector
 			x:Key="TemplateSelector"
 			StringTemplate="{StaticResource StringTemplate}"
+			FileSizeTemplate="{StaticResource FileSizeTemplate}"
 			NumberTemplate="{StaticResource NumberTemplate}"
 			DateTimeTemplate="{StaticResource DateTimeTemplate}"
 			EnumTemplate="{StaticResource EnumTemplate}" />

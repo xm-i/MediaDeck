@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq.Expressions;
 
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 
@@ -43,7 +44,7 @@ public static class MediaItemPropertyCatalog {
 			Comparable("Width", m => m.Width),
 			Comparable("Height", m => m.Height),
 			Comparable("UsageCount", m => m.UsageCount),
-			Comparable("FileSize", m => m.FileSize),
+			FileSizeComparable("FileSize", m => m.FileSize),
 			Comparable("CreationTime", m => m.CreationTime),
 			Comparable("ModifiedTime", m => m.ModifiedTime),
 			Comparable("LastAccessTime", m => m.LastAccessTime),
@@ -77,6 +78,21 @@ public static class MediaItemPropertyCatalog {
 			}
 			return SearchTypeConverters.BuildComparisonExpression(SearchTypeComparison.Equal, selector, v);
 		});
+	}
+
+	/// <summary>
+	/// ファイルサイズの記述子を生成します。値は「400MB」「1.5GB」のような単位付きの表記も受け付けます。
+	/// </summary>
+	/// <param name="name">プロパティ名。</param>
+	/// <param name="selector">ファイルサイズ（バイト）を取り出す式。</param>
+	/// <returns>記述子。</returns>
+	private static MediaItemPropertyDescriptor FileSizeComparable(string name, Expression<Func<MediaItem, long>> selector) {
+		return new MediaItemPropertyDescriptor(name, typeof(long), AllComparisons, (op, raw) => {
+			if (!FileSizeText.TryParse(raw, out var bytes)) {
+				return null;
+			}
+			return SearchTypeConverters.BuildComparisonExpression(op, selector, bytes);
+		}, isFileSize: true);
 	}
 
 	private static MediaItemPropertyDescriptor BoolEqual(string name, Expression<Func<MediaItem, bool>> selector) {
