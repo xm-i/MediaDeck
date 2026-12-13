@@ -147,7 +147,10 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="word">フィルタリング単語。</param>
 	public void RefreshSearchTokenCandidates(string word) {
 		this.SearchConditionCandidates.AttachFilter((model, vm) => {
-			var matched = model.IsMatchForSuggest(word);
+			// プロパティは内部名（prop.Rate など）に加えて、表示名（評価など）でも探せるようにする
+			var matched = model.IsMatchForSuggest(word)
+				|| (model is PropertySearchCondition property
+					&& SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider).Contains(word, StringComparison.CurrentCultureIgnoreCase));
 			vm.RefreshDisplayText();
 			return matched;
 		});
