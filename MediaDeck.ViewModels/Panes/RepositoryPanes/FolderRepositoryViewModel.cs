@@ -1,6 +1,7 @@
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 
@@ -16,7 +17,10 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	/// <param name="folderRepository">フォルダリポジトリモデル。</param>
 	/// <param name="folderManagerConfig">フォルダ管理設定モデル。</param>
-	public FolderRepositoryViewModel(FolderRepository folderRepository, FolderManagerConfigModel folderManagerConfig) : base(RepositoryType.Folder, "Folder", folderRepository) {
+	/// <param name="folderGroupContentsSelector">フォルダグループ配下のファイルの表示切り替え。</param>
+	public FolderRepositoryViewModel(FolderRepository folderRepository, FolderManagerConfigModel folderManagerConfig, FolderGroupContentsSelector folderGroupContentsSelector) : base(RepositoryType.Folder, "Folder", folderRepository) {
+		this.ShowFolderGroupContents = folderGroupContentsSelector.ShowFolderGroupContents.ToTwoWayBindableReactiveProperty(folderGroupContentsSelector.ShowFolderGroupContents.Value, this.CompositeDisposable);
+
 		this.RootFolder = folderRepository.RootFolder.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
 
 		this.IsEmpty = folderRepository.RootFolder
@@ -108,4 +112,11 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	public BindableReactiveProperty<bool> IncludeSubDirectories {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// フォルダグループ配下のファイルも検索結果に表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowFolderGroupContents {
+		get;
+	}
 }

@@ -107,6 +107,7 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.SearchState.SortDirection.Skip(1).Subscribe(v => defaultSearch.SortDirection.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.GroupKey.Skip(1).Subscribe(v => defaultSearch.GroupKey.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.GroupDirection.Skip(1).Subscribe(v => defaultSearch.GroupDirection.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.SearchState.ShowFolderGroupContents.Skip(1).Subscribe(v => defaultSearch.ShowFolderGroupContents.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.CurrentFilteringConditions.Skip(1).Subscribe(v => defaultSearch.CurrentFilteringConditions.Value = v).AddTo(this.CompositeDisposable);
 
 		// ViewerState の同期

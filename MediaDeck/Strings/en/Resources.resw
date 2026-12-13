@@ -256,6 +256,9 @@
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Include Subdirectories</value>
   </data>
+  <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
+    <value>Show Folder Group Contents</value>
+  </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>No folders registered</value>
   </data>
