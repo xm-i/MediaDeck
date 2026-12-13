@@ -335,6 +335,44 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 	}
 
 	/// <summary>
+	/// <see cref="FolderGroupThumbnailPickerModel.LoadItemsInFolderAsync"/> が孫以降のアイテムも読み込み、
+	/// 配下のフォルダグループ自体と、名前が前方一致するだけの別フォルダのアイテムを除外することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FolderGroupThumbnailPickerModel_LoadsDescendantItems() {
+		var targetFolder = Path.Combine(this._tempDir, "Group");
+		var childFolder = Path.Combine(targetFolder, "Child");
+		var grandChildFolder = Path.Combine(childFolder, "GrandChild");
+		var siblingFolder = Path.Combine(this._tempDir, "Group2");
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			db.MediaItems.AddRange(
+				new MediaItem { MediaItemId = 20, MediaType = MediaType.Image, DirectoryPath = targetFolder, FilePath = Path.Combine(targetFolder, "a.jpg"), Description = "", IsUnderFolderGroup = true },
+				new MediaItem { MediaItemId = 21, MediaType = MediaType.Image, DirectoryPath = childFolder, FilePath = Path.Combine(childFolder, "b.jpg"), Description = "", IsUnderFolderGroup = true },
+				new MediaItem { MediaItemId = 22, MediaType = MediaType.Image, DirectoryPath = grandChildFolder, FilePath = Path.Combine(grandChildFolder, "c.jpg"), Description = "", IsUnderFolderGroup = true },
+				new MediaItem { MediaItemId = 23, MediaType = MediaType.FolderGroup, DirectoryPath = targetFolder, FilePath = childFolder, Description = "", IsUnderFolderGroup = true },
+				new MediaItem { MediaItemId = 24, MediaType = MediaType.Image, DirectoryPath = siblingFolder, FilePath = Path.Combine(siblingFolder, "d.jpg"), Description = "", IsUnderFolderGroup = false }
+			);
+			await db.SaveChangesAsync();
+		}
+
+		var model = new FolderGroupThumbnailPickerModel(
+			this._dbFactory.Object,
+			new Mock<ILogger<FolderGroupThumbnailPickerModel>>().Object,
+			this._filePathService.Object,
+			CreateMockMediaItemTypeService(_ => null),
+			new DatabaseWriteCoordinator());
+
+		await model.LoadItemsInFolderAsync(targetFolder);
+
+		model.Items.Select(x => x.FilePath).ShouldBe([
+			Path.Combine(targetFolder, "a.jpg"),
+			Path.Combine(childFolder, "b.jpg"),
+			Path.Combine(grandChildFolder, "c.jpg")
+		], ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// <see cref="FolderGroupThumbnailPickerViewModel"/> と <see cref="FolderGroupBulkThumbnailConfigViewModel"/> の
 	/// サムネイル再生成・保存・スキップ・キャンセル処理を検証します。
 	/// </summary>

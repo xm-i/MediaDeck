@@ -39,6 +39,8 @@ public class FolderGroupThumbnailPickerModel(
 
 	/// <summary>
 	/// フォルダ内のアイテム一覧を読み込みます。
+	/// フォルダグループの所属判定（<see cref="MediaItem.IsUnderFolderGroup"/>）と同じく、サブフォルダ配下（孫以降）のアイテムも対象とします。
+	/// 配下のフォルダグループ自体は子孫アイテムのサムネイルを複製したものなので除外します。
 	/// </summary>
 	/// <param name="folderPath">フォルダパス</param>
 	/// <returns>アイテム一覧</returns>
@@ -60,7 +62,10 @@ public class FolderGroupThumbnailPickerModel(
 
 		query = this._mediaItemTypeService.IncludeTables(query);
 
-		var items = (await query.Where(x => x.DirectoryPath == folderPath)
+		var descendantPrefix = folderPath + Path.DirectorySeparatorChar;
+		var items = (await query
+			.Where(x => x.DirectoryPath == folderPath || x.DirectoryPath.StartsWith(descendantPrefix))
+			.Where(x => x.MediaType != MediaType.FolderGroup)
 			.OrderBy(x => x.FilePath)
 			.ToListAsync())
 			.Select(x => {
