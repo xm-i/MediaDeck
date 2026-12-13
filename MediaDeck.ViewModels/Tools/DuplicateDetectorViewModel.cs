@@ -2,7 +2,6 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
-using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Primitives;
 using MediaDeck.Core.Services.DuplicateFileDetector;
 
@@ -120,7 +119,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this.SelectedGroup
 			.Subscribe(g => {
 				var previous = this.SelectedGroupFiles.Value;
-				this.SelectedGroupFiles.Value = g?.Files.Select(this.CreateFileItem).ToArray();
+				this.SelectedGroupFiles.Value = g == null ? null : this.CreateFileItems(g);
 				DisposeFileItems(previous);
 			})
 			.AddTo(this.CompositeDisposable);
@@ -141,13 +140,22 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// レコードからファイルモデルとファイル ViewModel を生成し、表示用の項目にまとめます。
+	/// グループ内のファイルのモデルと ViewModel を生成し、互いに比べて強調する項目を決めた表示用の項目にまとめます。
 	/// </summary>
-	/// <param name="record">ファイルのレコード</param>
+	/// <param name="group">重複グループ</param>
 	/// <returns>生成した項目。破棄の責任は呼び出し元にあります。</returns>
-	private DuplicateFileItemViewModel CreateFileItem(MediaItem record) {
-		var model = this._MediaItemTypeService.CreateMediaItemModelFromRecord(record);
-		return new DuplicateFileItemViewModel(model, this._MediaItemTypeService.CreateMediaItemViewModel(model));
+	private DuplicateFileItemViewModel[] CreateFileItems(DuplicateFileGroup group) {
+		var models = group.Files.Select(this._MediaItemTypeService.CreateMediaItemModelFromRecord).ToArray();
+		var rate = DuplicateFileHighlighter.MarkLargest(models.Select(m => m.Rate).ToArray());
+		var tagCount = DuplicateFileHighlighter.MarkLargest(models.Select(m => m.Tags.Count).ToArray());
+		var usageCount = DuplicateFileHighlighter.MarkLargest(models.Select(m => m.UsageCount).ToArray());
+		var oldest = DuplicateFileHighlighter.MarkSmallest(models.Select(m => m.ModifiedTime).ToArray());
+		return models
+			.Select((m, i) => new DuplicateFileItemViewModel(
+				m,
+				this._MediaItemTypeService.CreateMediaItemViewModel(m),
+				new DuplicateFileHighlight(rate[i], tagCount[i], usageCount[i], oldest[i])))
+			.ToArray();
 	}
 
 	/// <summary>

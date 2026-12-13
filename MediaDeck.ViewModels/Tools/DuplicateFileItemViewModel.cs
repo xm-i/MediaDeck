@@ -14,8 +14,17 @@ public class DuplicateFileItemViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="model">ファイルモデル。このインスタンスが破棄の責任を持ちます。</param>
 	/// <param name="item">ファイル ViewModel。このインスタンスが破棄の責任を持ちます。</param>
-	public DuplicateFileItemViewModel(IMediaItemModel model, IMediaItemViewModel item) {
+	/// <param name="highlight">グループ内の他のファイルと比べて強調する項目</param>
+	public DuplicateFileItemViewModel(IMediaItemModel model, IMediaItemViewModel item, DuplicateFileHighlight highlight) {
 		this.Item = item;
+		this.Highlight = highlight;
+		this.FileName = Path.GetFileName(model.FilePath);
+		this.DirectoryPath = model.DirectoryPath;
+		this.ResolutionText = model.Resolution?.ToString() ?? "-";
+		this.ModifiedTime = model.ModifiedTime;
+		this.Rate = model.Rate;
+		this.TagCount = model.Tags.Count;
+		this.UsageCount = model.UsageCount;
 		// ViewModel はモデルを参照するため、ViewModel を先に破棄する
 		if (item is IDisposable disposableItem) {
 			disposableItem.AddTo(this.CompositeDisposable);
@@ -27,6 +36,62 @@ public class DuplicateFileItemViewModel : ViewModelBase {
 	/// ファイル ViewModel
 	/// </summary>
 	public IMediaItemViewModel Item {
+		get;
+	}
+
+	/// <summary>
+	/// グループ内の他のファイルと比べて強調する項目
+	/// </summary>
+	public DuplicateFileHighlight Highlight {
+		get;
+	}
+
+	/// <summary>
+	/// ファイル名
+	/// </summary>
+	public string FileName {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルのあるフォルダーのパス
+	/// </summary>
+	public string DirectoryPath {
+		get;
+	}
+
+	/// <summary>
+	/// 解像度の表示文字列。解像度が無いファイルは "-"
+	/// </summary>
+	public string ResolutionText {
+		get;
+	}
+
+	/// <summary>
+	/// 更新日時
+	/// </summary>
+	public DateTime ModifiedTime {
+		get;
+	}
+
+	/// <summary>
+	/// 評価
+	/// </summary>
+	public int Rate {
+		get;
+	}
+
+	/// <summary>
+	/// タグ数
+	/// </summary>
+	public int TagCount {
+		get;
+	}
+
+	/// <summary>
+	/// 使用回数
+	/// </summary>
+	public int UsageCount {
 		get;
 	}
 }
