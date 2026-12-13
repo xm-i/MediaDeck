@@ -72,6 +72,8 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this._currentGroupState = mediaContentLibrary.LoadedGroupState.Value;
 		this.IsGrouped = new BindableReactiveProperty<bool>(this._currentGroupState.GroupKey != GroupKey.None)
 			.AddTo(this.CompositeDisposable);
+		this.GroupKeyDisplayName = new BindableReactiveProperty<string>(this.GetGroupKeyDisplayName(this._currentGroupState.GroupKey))
+			.AddTo(this.CompositeDisposable);
 
 		var isLoadingMore = new ReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsLoadingMore = isLoadingMore.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
@@ -162,6 +164,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 				} else {
 					this.RebuildGroups();
 				}
+				this.GroupKeyDisplayName.Value = this.GetGroupKeyDisplayName(state.GroupKey);
 				this.IsGrouped.Value = isGrouped;
 			})
 			.AddTo(this.CompositeDisposable);
@@ -247,6 +250,22 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<bool> IsGrouped {
 		get;
+	}
+
+	/// <summary>
+	/// 現在のグルーピング条件の表示名を取得します（グルーピングしていないときは空文字）。
+	/// </summary>
+	public BindableReactiveProperty<string> GroupKeyDisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// グルーピング条件の表示名を取得します。
+	/// </summary>
+	/// <param name="groupKey">グルーピング条件。</param>
+	/// <returns>表示名。<see cref="GroupKey.None"/> のときは空文字。</returns>
+	private string GetGroupKeyDisplayName(GroupKey groupKey) {
+		return groupKey == GroupKey.None ? string.Empty : GroupKeyHelper.GetKeyDisplayName(groupKey, this._stringProvider);
 	}
 
 	/// <summary>
@@ -486,7 +505,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			FlushChunk();
 
 			if (!this._groupMap.TryGetValue(descriptor.Id, out var targetGroup)) {
-				var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName);
+				var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName, descriptor.ShortName, descriptor.Context);
 				this._groupMap.Add(descriptor.Id, createdGroup);
 				this._groupSortKeys[descriptor.Id] = GroupKeyHelper.GetGroupSortKey(item.FileModel, groupKey, referenceDate);
 				newGroups.Add(createdGroup);
@@ -599,7 +618,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		}
 
 		if (!this._groupMap.TryGetValue(descriptor.Id, out var targetGroup)) {
-			var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName);
+			var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName, descriptor.ShortName, descriptor.Context);
 			this._groupMap.Add(descriptor.Id, createdGroup);
 			this._groupSortKeys[descriptor.Id] = GroupKeyHelper.GetGroupSortKey(item.FileModel, groupKey, referenceDate);
 			this.InsertGroupInOrder(createdGroup);

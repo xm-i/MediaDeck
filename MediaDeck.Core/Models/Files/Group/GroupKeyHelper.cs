@@ -398,7 +398,30 @@ public static class GroupKeyHelper {
 			return new("folder:", stringProvider.GetString("Group_Folder_Unknown"));
 		}
 
-		return new($"folder:{dir.ToUpperInvariant()}", dir);
+		var (name, parent) = SplitFolderPath(dir);
+		return new($"folder:{dir.ToUpperInvariant()}", dir, name, parent);
+	}
+
+	/// <summary>
+	/// フォルダーパスを末尾のフォルダー名と親フォルダーのパスに分けます。
+	/// 実行 OS に関係なく <c>\</c> と <c>/</c> の両方を区切りとして扱います。
+	/// </summary>
+	/// <param name="path">フォルダーパス。</param>
+	/// <returns>末尾のフォルダー名と親フォルダーのパス。ドライブのルートなど分けられない場合は、パスそのものと <c>null</c>。</returns>
+	public static (string Name, string? Parent) SplitFolderPath(string path) {
+		var trimmed = path.TrimEnd('\\', '/');
+		var separatorIndex = trimmed.LastIndexOfAny(['\\', '/']);
+		if (separatorIndex < 0) {
+			return (path, null);
+		}
+
+		var name = trimmed[(separatorIndex + 1)..];
+		var parent = trimmed[..separatorIndex];
+		if (parent.Length == 0 || parent.EndsWith(':')) {
+			// 「C:\photos」の親は「C:\」、「/photos」の親は「/」のように、ルートは区切り文字を残す
+			parent = trimmed[..(separatorIndex + 1)];
+		}
+		return (name, parent);
 	}
 
 	/// <summary>

@@ -612,6 +612,57 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// グループ一覧パネルを閉じているグルーピング表示のときだけ、ビューアー右上にジャンプボタンを出し、
+	/// ジャンプ要求がそのビューアーにだけ届くことを検証します。あわせてフォルダーのグループの短い名前と親パスを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ViewerPaneViewModel_ShowGroupJumpButton_FollowsGroupingAndPaneState() {
+		using var env = new TestEnvironment();
+		using var wrapVm = env.GetService<WrapViewerViewModel>();
+		using var listVm = env.GetService<ListViewerViewModel>();
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\Photos\FolderA\a1.jpg", @"C:\Photos\FolderA"),
+			(2, @"C:\Photos\FolderB\b1.jpg", @"C:\Photos\FolderB"),
+		]);
+
+		// グルーピングしていないときは出さない
+		env.TabState.ViewerState.IsGroupJumpPaneOpen.Value = false;
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		env.LibraryVm.GroupKeyDisplayName.Value.ShouldBeEmpty();
+
+		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.IsGrouped.Value
+			&& env.LibraryVm.GroupedFiles.Count == 2
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+
+		env.LibraryVm.GroupKeyDisplayName.Value.ShouldBe("GroupKey_Folder");
+		// グループの並び順は既定の向きに依存するため、タイトルで探す
+		var groupB = env.LibraryVm.GroupedFiles.Single(g => g.Title.EndsWith("FolderB", StringComparison.Ordinal));
+		groupB.ShortTitle.ShouldBe("FolderB");
+		groupB.Context.ShouldBe(@"C:\Photos");
+		groupB.HasContext.ShouldBeTrue();
+		groupB.ItemCountNumberText.Value.ShouldBe("1");
+
+		// パネルを閉じている間だけ出す
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		listVm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		wrapVm.ToggleGroupJumpPaneCommand.Execute(Unit.Default);
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		listVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+
+		// ジャンプ要求は要求したビューアーにだけ届く
+		MediaItemGroupViewModel? wrapRequested = null;
+		MediaItemGroupViewModel? listRequested = null;
+		using var wrapSubscription = wrapVm.GroupJumpRequested.Subscribe(g => wrapRequested = g);
+		using var listSubscription = listVm.GroupJumpRequested.Subscribe(g => listRequested = g);
+		listVm.RequestGroupJump(groupB);
+		listRequested.ShouldBeSameAs(groupB);
+		wrapRequested.ShouldBeNull();
+	}
+
+	/// <summary>
 	/// <see cref="ViewerSelectorViewModel"/> が、空状態からフィルターを解除できるよう
 	/// 同じタブスコープの <see cref="FilterSelectorViewModel"/> を公開していることを検証します。
 	/// </summary>

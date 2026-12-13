@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:GroupJumpListUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.GroupJumpList"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
+	mc:Ignorable="d" >
+
+	<UserControl.Resources>
+		<!-- ページ内目次のような見た目: 左の縦線と文字だけ。現在位置は縦線のアクセント色と太字で示す -->
+		<Style x:Key="GroupJumpItemStyle" TargetType="ListViewItem" >
+			<Setter Property="MinHeight" Value="32" />
+			<Setter Property="Padding" Value="12,4" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+			<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+			<Setter Property="UseSystemFocusVisuals" Value="True" />
+			<Setter Property="Template" >
+				<Setter.Value>
+					<ControlTemplate TargetType="ListViewItem" >
+						<Grid x:Name="Root"
+							Background="Transparent"
+							BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+							BorderThickness="2,0,0,0" >
+							<ContentPresenter x:Name="ContentPresenter"
+								Padding="{TemplateBinding Padding}"
+								HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+								VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+								Content="{TemplateBinding Content}"
+								ContentTemplate="{TemplateBinding ContentTemplate}"
+								Foreground="{TemplateBinding Foreground}" />
+							<VisualStateManager.VisualStateGroups>
+								<VisualStateGroup x:Name="CommonStates" >
+									<VisualState x:Name="Normal" />
+									<VisualState x:Name="PointerOver" >
+										<VisualState.Setters>
+											<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+											<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="Pressed" >
+										<VisualState.Setters>
+											<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+											<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="Selected" >
+										<VisualState.Setters>
+											<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+											<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+											<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="PointerOverSelected" >
+										<VisualState.Setters>
+											<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+											<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+											<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+											<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="PressedSelected" >
+										<VisualState.Setters>
+											<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+											<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+											<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+											<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+										</VisualState.Setters>
+									</VisualState>
+								</VisualStateGroup>
+							</VisualStateManager.VisualStateGroups>
+						</Grid>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+	</UserControl.Resources>
+
+	<ListView x:Name="GroupListView"
+		Padding="{x:Bind Padding, Mode=OneWay}"
+		ItemsSource="{x:Bind ViewModel.GroupedFiles, Mode=OneWay}"
+		SelectionMode="Single"
+		IsItemClickEnabled="True"
+		ItemClick="GroupListView_ItemClick"
+		ItemContainerStyle="{StaticResource GroupJumpItemStyle}" >
+		<ListView.ItemTemplate>
+			<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
+				<Grid ColumnSpacing="8"
+					ToolTipService.ToolTip="{x:Bind Title}" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<StackPanel Grid.Column="0"
+						VerticalAlignment="Center" >
+						<TextBlock Text="{x:Bind ShortTitle}"
+							FontSize="{StaticResource BodyFontSize}"
+							TextTrimming="CharacterEllipsis"
+							MaxLines="1" />
+						<!-- フォルダーでまとめたときの親フォルダーのパス -->
+						<TextBlock Text="{x:Bind Context}"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							FontWeight="Normal"
+							Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+							TextTrimming="CharacterEllipsis"
+							TextWrapping="NoWrap"
+							MaxLines="1"
+							Visibility="{x:Bind HasContext, Converter={StaticResource BoolToVisibilityConverter}}" />
+					</StackPanel>
+					<TextBlock Grid.Column="1"
+						Text="{x:Bind ItemCountNumberText.Value, Mode=OneWay}"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						FontWeight="Normal"
+						Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+						VerticalAlignment="Center" />
+				</Grid>
+			</DataTemplate>
+		</ListView.ItemTemplate>
+		<ListView.Footer>
+			<controls:LoadMoreControl
+				ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+				IsCompact="True" />
+		</ListView.Footer>
+	</ListView>
+</local:GroupJumpListUserControl>

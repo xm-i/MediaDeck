@@ -5,119 +5,51 @@
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-	xmlns:controls="using:MediaDeck.Views.Controls"
-	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	mc:Ignorable="d" >
 
+	<!-- ヘッダーも背景も持たず、ページ内目次のように縦線と文字だけで表示する。閉じたときは右上に浮かせたジャンプボタンに替わる -->
 	<Grid>
-		<!-- 展開時パネル -->
-		<Border
-			Background="{ThemeResource LayerFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-			BorderThickness="1,0,0,0"
-			Visibility="{x:Bind ViewModel.IsGroupJumpPaneOpen.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
 
-				<controls:PaneHeaderControl Grid.Row="0"
-					x:Uid="GroupJump_Header"
-					Glyph="&#xF168;" >
-					<Button x:Uid="GroupJump_CollapseButton"
-						Padding="4"
-						Background="Transparent"
-						BorderThickness="0"
-						Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-						<FontIcon Glyph="&#xE76C;" FontSize="{StaticResource IconSizeXSmall}" />
-					</Button>
-				</controls:PaneHeaderControl>
-
-				<ScrollViewer Grid.Row="1"
-					HorizontalScrollMode="Disabled"
-					HorizontalScrollBarVisibility="Disabled"
-					VerticalScrollMode="Auto"
-					VerticalScrollBarVisibility="Auto" >
-					<StackPanel>
-						<ListView x:Name="GroupListView"
-							ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.GroupedFiles, Mode=OneWay}"
-							SelectionMode="Single"
-							IsItemClickEnabled="True"
-							ItemClick="GroupListView_ItemClick" >
-							<ListView.Template>
-								<ControlTemplate TargetType="ListView" >
-									<Border
-										Background="{TemplateBinding Background}"
-										BorderBrush="{TemplateBinding BorderBrush}"
-										BorderThickness="{TemplateBinding BorderThickness}"
-										CornerRadius="{TemplateBinding CornerRadius}" >
-										<ItemsPresenter Padding="{TemplateBinding Padding}" />
-									</Border>
-								</ControlTemplate>
-							</ListView.Template>
-							<ListView.ItemsPanel>
-								<ItemsPanelTemplate>
-									<StackPanel />
-								</ItemsPanelTemplate>
-							</ListView.ItemsPanel>
-							<ListView.ItemContainerStyle>
-								<Style TargetType="ListViewItem" >
-									<Setter Property="MinHeight" Value="30" />
-									<Setter Property="Padding" Value="8,4" />
-									<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-								</Style>
-							</ListView.ItemContainerStyle>
-							<ListView.ItemTemplate>
-								<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
-									<Grid ColumnSpacing="8"
-										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" >
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="Auto" />
-										</Grid.ColumnDefinitions>
-										<TextBlock Grid.Column="0"
-											Text="{x:Bind Title, Mode=OneWay}"
-											FontSize="{StaticResource CaptionFontSize}"
-											TextTrimming="CharacterEllipsis"
-											MaxLines="1"
-											VerticalAlignment="Center" />
-										<TextBlock Grid.Column="1"
-											Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-											VerticalAlignment="Center" />
-									</Grid>
-								</DataTemplate>
-							</ListView.ItemTemplate>
-						</ListView>
-
-						<controls:LoadMoreControl
-							ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}"
-							IsCompact="True" />
-					</StackPanel>
-				</ScrollViewer>
-			</Grid>
-		</Border>
-
-		<!-- 折りたたみ時バー -->
-		<Border Width="32"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-			BorderThickness="1,0,0,0"
-			Visibility="{x:Bind ViewModel.IsGroupJumpPaneOpen.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<Button x:Uid="GroupJump_ExpandButton"
-				Width="28"
+		<!-- 何でまとめているかと、閉じるボタン。左の透明な縦線ぶんで一覧の文字と揃える -->
+		<Grid Grid.Row="0"
+			Margin="8,4,4,0"
+			BorderBrush="Transparent"
+			BorderThickness="2,0,0,0"
+			ColumnSpacing="4" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0"
+				Margin="12,0,0,0"
+				Text="{x:Bind ViewModel.MediaContentLibraryViewModel.GroupKeyDisplayName.Value, Mode=OneWay}"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+				TextTrimming="CharacterEllipsis"
+				MaxLines="1"
+				VerticalAlignment="Center" />
+			<Button Grid.Column="1"
+				x:Uid="GroupJump_CollapseButton"
+				Width="32"
 				Height="32"
 				Padding="0"
-				Margin="2,8,2,0"
-				HorizontalAlignment="Center"
-				VerticalAlignment="Top"
 				Background="Transparent"
 				BorderThickness="0"
 				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
-				<FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeXSmall}" />
+				<FontIcon Glyph="&#xE70E;"
+					FontSize="{StaticResource IconSizeXSmall}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			</Button>
-		</Border>
+		</Grid>
+
+		<local:GroupJumpList x:Name="GroupList"
+			Grid.Row="1"
+			Padding="8,4,4,8"
+			ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}"
+			GroupClicked="GroupList_GroupClicked" />
 	</Grid>
 </local:GroupJumpPaneUserControl>

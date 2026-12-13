@@ -8,7 +8,9 @@ namespace MediaDeck.Core.Models.Files.Group;
 /// </summary>
 /// <param name="Id">グループを一意に識別するID。</param>
 /// <param name="DisplayName">UIに表示するグループ名。</param>
-public readonly record struct MediaGroupDescriptor(string Id, string DisplayName);
+/// <param name="ShortName">一覧など狭い場所で見出しにする短い名前。<c>null</c> のときは <paramref name="DisplayName"/> を使う。</param>
+/// <param name="Context">短い名前を補う文脈（フォルダーなら親フォルダーのパス）。無い場合は <c>null</c>。</param>
+public readonly record struct MediaGroupDescriptor(string Id, string DisplayName, string? ShortName = null, string? Context = null);
 
 /// <summary>
 /// 読み込み済みファイル一覧に適用されているグルーピング状態のスナップショット。
