@@ -1,5 +1,6 @@
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.UI;
 using Microsoft.UI.Input;
@@ -209,7 +210,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、F11 で全画面表示にします。
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 で全画面表示にします。
 	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
@@ -229,13 +230,46 @@ public sealed partial class DetailViewer {
 				this.EnterFullScreen();
 				e.Handled = true;
 				break;
+			case VirtualKey.PageUp or VirtualKey.PageDown:
+				e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
+				break;
 			default:
 				break;
 		}
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、F11 または Esc で全画面表示を終えます。
+	/// ページをめくれるプレビュー（アーカイブなど）を表示中なら、ページを進めます（負なら戻します）。
+	/// </summary>
+	/// <param name="delta">進めるページ数。</param>
+	/// <returns>ページをめくれるプレビューが操作を受け付けた場合は true。</returns>
+	private bool MovePreviewPage(int delta) {
+		var host = this._fullScreenContent ?? this.PreviewContentControl;
+		return FindDescendant<IPagedPreview>(host) is { } paged && paged.MovePage(delta);
+	}
+
+	/// <summary>
+	/// ビジュアルツリーを下へたどり、指定した型の要素を最初に見つけたものを返します。
+	/// </summary>
+	/// <typeparam name="T">探す型。</typeparam>
+	/// <param name="root">探し始める要素。</param>
+	/// <returns>見つかった要素。見つからなければ null。</returns>
+	private static T? FindDescendant<T>(DependencyObject root) where T : class {
+		var count = VisualTreeHelper.GetChildrenCount(root);
+		for (var i = 0; i < count; i++) {
+			var child = VisualTreeHelper.GetChild(root, i);
+			if (child is T found) {
+				return found;
+			}
+			if (FindDescendant<T>(child) is { } descendant) {
+				return descendant;
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
@@ -252,6 +286,8 @@ public sealed partial class DetailViewer {
 		} else if (e.Key == VirtualKey.Right) {
 			this.MoveSelection(1);
 			e.Handled = true;
+		} else if (e.Key is VirtualKey.PageUp or VirtualKey.PageDown) {
+			e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
 		}
 	}
 
