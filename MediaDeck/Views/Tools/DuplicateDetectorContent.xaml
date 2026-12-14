@@ -381,6 +381,16 @@
 										<FontIcon Glyph="&#xE8B7;"
 											FontSize="{StaticResource IconSizeSmall}" />
 									</Button>
+									<Button Click="OnMoveToRecycleBinClick"
+										Width="32"
+										Height="32"
+										Padding="0"
+										Background="Transparent"
+										BorderThickness="0"
+										x:Uid="DuplicateDetector_MoveToRecycleBin" >
+										<FontIcon Glyph="&#xE74D;"
+											FontSize="{StaticResource IconSizeSmall}" />
+									</Button>
 								</StackPanel>
 							</Grid>
 						</DataTemplate>

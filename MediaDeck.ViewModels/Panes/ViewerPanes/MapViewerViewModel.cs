@@ -25,6 +25,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="locationFactory">位置情報ファクトリ。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	public MapViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -32,8 +33,9 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		TabStateModel tabState,
 		ILocationFactory locationFactory,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService)
-		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler)
+		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
 		this._locationFactory = locationFactory;
 
 		this.Center = new BindableReactiveProperty<ILocation>(this._locationFactory.Create(35, 135)).AddTo(this.CompositeDisposable);

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -41,7 +42,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string CreateAlbumIconGlyph = "\uE710";
 	private const string RecreateThumbnailIconGlyph = "\uEB9F";
 	private const string UpdateMetadataIconGlyph = "\uE72C";
-	private const string RemoveFileIconGlyph = "\uE74D";
+	private const string RemoveFileIconGlyph = "\uE738";
+	private const string RecycleFileIconGlyph = "\uE74D";
 
 	private readonly IWindowService _windowService;
 	private readonly IStringProvider _stringProvider;
@@ -341,6 +343,14 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		// 一覧で Delete キーでも同じ操作ができることを表示する
 		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
 		menuFlyout.Items.Add(removeItem);
+
+		// フォルダグループはフォルダごと消えてしまうため、ごみ箱へは送らない
+		if (FileRecycler.CanMoveToRecycleBin(targetFile.MediaType)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextMoveToRecycleBin"),
+				RecycleFileIconGlyph,
+				async (_, _) => await this.ConfirmAndMoveToRecycleBinAsync(targetFile)));
+		}
 	}
 
 	/// <summary>
@@ -565,22 +575,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var message = targetFiles.Length == 1
 				? this._stringProvider.GetString("Viewer_ContextRemoveFileSingle")
 				: this._stringProvider.GetString("Viewer_ContextRemoveFileMultiple", targetFiles.Length);
-
-			var dialog = new ContentDialog {
-				XamlRoot = this.XamlRoot,
-				Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-				Title = message,
-				Content = this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
-				// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
-				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Delete"),
-				CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
-				DefaultButton = ContentDialogButton.Close,
-			};
-			using var disposable = new CompositeDisposable();
-			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-
-			var result = await ContentDialogGuard.ShowAsync(dialog);
-			if (result == ContentDialogResult.Primary) {
+			var confirmed = await this.ShowDeleteConfirmationAsync(
+				message,
+				this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
+				this._stringProvider.GetString("DialogButton_Delete"));
+			if (confirmed) {
 				await this.ViewModel.DeleteFilesAndReloadAsync(targetFiles);
 			}
 		} catch (Exception ex) {
@@ -588,6 +587,64 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		} finally {
 			this._isDialogOpen = false;
 		}
+	}
+
+	/// <summary>
+	/// ごみ箱への移動確認ダイアログを表示し、承認された場合に対象ファイル群の実ファイルをごみ箱へ移動してデータベースからも削除します。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ConfirmAndMoveToRecycleBinAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(x => FileRecycler.CanMoveToRecycleBin(x.MediaType))
+				.ToArray();
+			if (targetFiles.Length == 0) {
+				return;
+			}
+			var message = targetFiles.Length == 1
+				? this._stringProvider.GetString("Viewer_RecycleFileDialog_TitleSingle")
+				: this._stringProvider.GetString("Viewer_RecycleFileDialog_TitleMultiple", targetFiles.Length);
+			var confirmed = await this.ShowDeleteConfirmationAsync(
+				message,
+				this._stringProvider.GetString("Viewer_RecycleFileDialog_Content"),
+				this._stringProvider.GetString("DialogButton_MoveToRecycleBin"));
+			if (confirmed) {
+				await this.ViewModel.MoveToRecycleBinAndReloadAsync(targetFiles);
+			}
+		} catch (Exception ex) {
+			Log.Error(ex, "ファイルのごみ箱への移動に失敗しました。");
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// 削除系の操作の確認ダイアログを表示します。取り消せない操作なので、既定のボタンはキャンセルにします。
+	/// </summary>
+	/// <param name="title">ダイアログのタイトル。</param>
+	/// <param name="content">ダイアログの本文。</param>
+	/// <param name="primaryButtonText">実行ボタンの文言。</param>
+	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
+	private async Task<bool> ShowDeleteConfirmationAsync(string title, string content, string primaryButtonText) {
+		var dialog = new ContentDialog {
+			XamlRoot = this.XamlRoot,
+			Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
+			Title = title,
+			Content = content,
+			// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
+			PrimaryButtonText = primaryButtonText,
+			CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
+			DefaultButton = ContentDialogButton.Close,
+		};
+		using var disposable = new CompositeDisposable();
+		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
+
+		var result = await ContentDialogGuard.ShowAsync(dialog);
+		return result == ContentDialogResult.Primary;
 	}
 
 	/// <summary>

@@ -40,7 +40,27 @@ public class FilesManager {
 	/// </summary>
 	/// <param name="fileModels">削除するファイルモデルのコレクション</param>
 	public async Task RemoveFilesAsync(IEnumerable<IMediaItemModel> fileModels) {
-		var ids = fileModels.Select(x => x.Id).ToArray();
+		var removedCount = await this.RemoveFromDatabaseAsync(fileModels.Select(x => x.Id).ToArray());
+		if (removedCount == 0) {
+			return;
+		}
+
+		var message = removedCount == 1
+			? this._stringProvider.GetString("FilesManager_RemovedSingle")
+			: this._stringProvider.GetString("FilesManager_RemovedMultiple", removedCount);
+		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
+	}
+
+	/// <summary>
+	/// 指定した ID のメディアアイテムをデータベースから削除し、使われなくなったサムネイルファイルも削除します。通知は行いません。
+	/// フォルダグループを削除した場合は、配下アイテムのフォルダグループ所属フラグも更新します。
+	/// </summary>
+	/// <param name="ids">削除するメディアアイテムの ID 一覧。</param>
+	/// <returns>実際に削除した件数。</returns>
+	public async Task<int> RemoveFromDatabaseAsync(IReadOnlyCollection<long> ids) {
+		if (ids.Count == 0) {
+			return 0;
+		}
 		var removedItems = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -74,20 +94,10 @@ public class FilesManager {
 			return targetFiles;
 		});
 
-		if (removedItems.Count == 0) {
-			return;
-		}
-
 		// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 		foreach (var item in removedItems) {
 			this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
 		}
-
-		var removedCount = removedItems.Count;
-
-		var message = removedCount == 1
-			? this._stringProvider.GetString("FilesManager_RemovedSingle")
-			: this._stringProvider.GetString("FilesManager_RemovedMultiple", removedCount);
-		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
+		return removedItems.Count;
 	}
 }

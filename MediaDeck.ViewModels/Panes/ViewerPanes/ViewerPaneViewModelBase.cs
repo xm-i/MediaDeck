@@ -26,6 +26,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly FilesManager _filesManager;
 	private readonly ExecutionConfigModel _executionConfig;
 	private readonly IClipboardService _clipboardService;
+	private readonly FileRecycler _fileRecycler;
 	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
@@ -40,6 +41,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
@@ -49,8 +51,10 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler) {
 		this._filesManager = filesManager;
+		this._fileRecycler = fileRecycler;
 		this._executionConfig = executionConfig;
 		this._clipboardService = clipboardService;
 		this.ViewerType = viewerType;
@@ -211,6 +215,18 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	public async Task DeleteFilesAndReloadAsync(IEnumerable<IMediaItemViewModel> fileViewModels) {
 		await this.RemoveFilesAsync(fileViewModels);
 		this.SearchConditionManagerViewModel.Reload();
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテムの実ファイルをごみ箱へ移動してデータベースからも削除し、現在の検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="fileViewModels">対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task MoveToRecycleBinAndReloadAsync(IEnumerable<IMediaItemViewModel> fileViewModels) {
+		var removedCount = await this._fileRecycler.MoveToRecycleBinAsync(fileViewModels.Select(x => x.FileModel));
+		if (removedCount > 0) {
+			this.SearchConditionManagerViewModel.Reload();
+		}
 	}
 
 	/// <summary>

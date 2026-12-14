@@ -259,7 +259,8 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService)
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler)
 		: ViewerPaneViewModelBase(
 			ViewerType.Wrap,
 			"Test",
@@ -269,7 +270,8 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 			searchConditionManagerViewModel,
 			tabState,
 			executionConfig,
-			clipboardService);
+			clipboardService,
+			fileRecycler);
 
 	private sealed class TestEnvironment : IDisposable {
 		private readonly SqliteTestDbFactory _dbFactory = new();

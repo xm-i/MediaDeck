@@ -87,6 +87,12 @@
   <data name="Common_ShowInExplorer.ToolTipService.ToolTip" xml:space="preserve">
     <value>エクスプローラーで表示</value>
   </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ごみ箱へ移動</value>
+  </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ごみ箱へ移動</value>
+  </data>
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>削除</value>
   </data>
@@ -95,6 +101,9 @@
   </data>
   <data name="DialogButton_Delete" xml:space="preserve">
     <value>削除</value>
+  </data>
+  <data name="DialogButton_MoveToRecycleBin" xml:space="preserve">
+    <value>ごみ箱へ移動</value>
   </data>
 
   <!-- ナビゲーションメニュー -->
@@ -1729,6 +1738,9 @@ Switch display language</value>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>データベースから削除</value>
   </data>
+  <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
+    <value>ごみ箱へ移動</value>
+  </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -2613,6 +2625,24 @@ Switch display language</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
+    <value>このファイルをごみ箱へ移動しますか？</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+    <value>{0}件のファイルをごみ箱へ移動しますか？</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
+    <value>ファイルはごみ箱から元に戻せますが、MediaDeck に登録したタグや説明などの情報は失われます。</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
+    <value>{0} 件のファイルをごみ箱へ移動しました</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
+    <value>ごみ箱へ移動できませんでした</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
+    <value>{0} 件のファイルをごみ箱へ移動できませんでした。ほかのアプリで開いていないか確認してください。</value>
   </data>
   <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
     <value>重複ファイルを検出できませんでした</value>
