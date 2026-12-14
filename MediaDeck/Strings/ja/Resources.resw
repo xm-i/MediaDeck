@@ -99,6 +99,9 @@
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
+  <data name="DialogButton_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="DialogButton_Delete" xml:space="preserve">
     <value>削除</value>
   </data>
@@ -401,6 +404,30 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_ContextCreateAlbum.Text" xml:space="preserve">
     <value>アルバムを新規作成...</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
+    <value>今の検索条件をスマートアルバムとして保存...</value>
+  </data>
+  <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
+    <value>今の検索条件を保存</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
+    <value>今の検索条件で更新</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>スマートアルバム（開くたびに保存した検索条件で検索）</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
+    <value>スマートアルバムとして保存</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumNoConditions" xml:space="preserve">
+    <value>保存する検索条件がありません。検索欄に条件を入れてから保存してください。</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDuplicate" xml:space="preserve">
+    <value>「{0}」という名前のアルバムが既にあります。</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
+    <value>「{0}」の検索条件を今の検索条件で更新しました。</value>
   </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>名前を変更...</value>

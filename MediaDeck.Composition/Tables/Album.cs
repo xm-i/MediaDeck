@@ -38,6 +38,15 @@ public class Album {
 	} = DateTime.UtcNow;
 
 	/// <summary>
+	/// スマートアルバムの検索条件（JSON）。通常のアルバムは null。
+	/// スマートアルバムはファイルを登録せず、開くたびにこの検索条件で検索します。
+	/// </summary>
+	public string? SmartSearchConditionJson {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 紐付くメディアアイテム
 	/// </summary>
 	public virtual ICollection<MediaItemAlbum> MediaItemAlbums {

@@ -191,6 +191,43 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// バージョン 6 データベース（<c>SmartSearchConditionJson</c> カラム未追加）をバージョン 7 へマイグレーションした際、
+	/// 既存のアルバムが通常のアルバムのまま保持され、テーブル定義が <c>EnsureCreatedAsync()</c> と一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion6_AddsSmartSearchConditionColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetTableColumnsAsync(referenceConnection, "Albums");
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 6 });
+			setupDb.Albums.Add(new Album { Path = "Travel" });
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "Albums" DROP COLUMN "SmartSearchConditionJson";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			var album = await verifyDb.Albums.SingleAsync();
+			album.Path.ShouldBe("Travel");
+			album.SmartSearchConditionJson.ShouldBeNull();
+		}
+
+		var actualColumns = await GetTableColumnsAsync(this._connection, "Albums");
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
 	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
 	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。
@@ -750,10 +787,14 @@ one.jpg"));
 	/// <summary>
 	/// <c>PRAGMA table_info("MediaItems")</c> からカラム定義の一覧を取得します。
 	/// </summary>
-	private static async Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+	private static Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+		return GetTableColumnsAsync(connection, "MediaItems");
+	}
+
+	private static async Task<List<string>> GetTableColumnsAsync(DbConnection connection, string tableName) {
 		var columns = new List<string>();
 		await using var cmd = connection.CreateCommand();
-		cmd.CommandText = """PRAGMA table_info("MediaItems");""";
+		cmd.CommandText = $"""PRAGMA table_info("{tableName}");""";
 		await using var reader = await cmd.ExecuteReaderAsync();
 		while (await reader.ReadAsync()) {
 			columns.Add($"{reader["name"]}|{reader["type"]}|{reader["notnull"]}|{reader["dflt_value"]}|{reader["pk"]}");
