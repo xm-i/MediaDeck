@@ -21,6 +21,14 @@
 				VerticalAlignment="Stretch"
 				HorizontalContentAlignment="Stretch"
 				VerticalContentAlignment="Stretch" />
+			<Button x:Uid="DetailViewer_StartSlideshow"
+				HorizontalAlignment="Right"
+				VerticalAlignment="Top"
+				Margin="8"
+				Click="StartSlideshowButton_Click" >
+				<FontIcon Glyph="&#xE786;"
+					FontSize="{StaticResource IconSizeSmall}" />
+			</Button>
 		</Grid>
 
 		<!-- Filmstrip (Thumbnail List) Area -->

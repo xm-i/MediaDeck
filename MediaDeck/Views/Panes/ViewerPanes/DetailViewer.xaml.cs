@@ -2,6 +2,7 @@ using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Controls;
 using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
@@ -39,6 +40,7 @@ public sealed partial class DetailViewer {
 	private ContentControl? _fullScreenContent;
 	private AppWindow? _fullScreenAppWindow;
 	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
+	private SlideshowControlBar? _slideshowBar;
 
 	/// <summary>
 	/// <see cref="DetailViewer"/> クラスの新しいインスタンスを初期化します。
@@ -169,6 +171,10 @@ public sealed partial class DetailViewer {
 			.Subscribe(this.UpdatePreview)
 			.AddTo(cd);
 
+		viewModel.Slideshow.AdvanceRequested
+			.Subscribe(_ => this.AdvanceSlideshow())
+			.AddTo(cd);
+
 		viewModel.MediaContentLibraryViewModel.Files.CollectionChanged += this.OnFilesCollectionChanged;
 		Disposable.Create(() => {
 			viewModel.MediaContentLibraryViewModel.Files.CollectionChanged -= this.OnFilesCollectionChanged;
@@ -210,7 +216,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 で全画面表示にします。
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 で全画面表示、F5 でスライドショーにします。
 	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
@@ -228,6 +234,10 @@ public sealed partial class DetailViewer {
 				break;
 			case VirtualKey.F11:
 				this.EnterFullScreen();
+				e.Handled = true;
+				break;
+			case VirtualKey.F5:
+				this.StartSlideshow();
 				e.Handled = true;
 				break;
 			case VirtualKey.PageUp or VirtualKey.PageDown:
@@ -269,7 +279,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
@@ -288,6 +298,13 @@ public sealed partial class DetailViewer {
 			e.Handled = true;
 		} else if (e.Key is VirtualKey.PageUp or VirtualKey.PageDown) {
 			e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
+		} else if (e.Key == VirtualKey.F5) {
+			this.StartSlideshow();
+			e.Handled = true;
+		} else if (e.Key == VirtualKey.Space && this.ViewModel?.Slideshow.IsRunning.Value == true) {
+			this.ViewModel.Slideshow.TogglePause();
+			this._slideshowBar?.Reveal();
+			e.Handled = true;
 		}
 	}
 
@@ -306,6 +323,55 @@ public sealed partial class DetailViewer {
 	/// <returns>押されている場合は <c>true</c>。</returns>
 	private static bool IsKeyDown(VirtualKey key) {
 		return InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+	}
+
+	/// <summary>
+	/// スライドショーの開始ボタン。
+	/// </summary>
+	private void StartSlideshowButton_Click(object sender, RoutedEventArgs e) {
+		this.StartSlideshow();
+	}
+
+	/// <summary>
+	/// 選択中のファイルからスライドショーを始めます。全画面にして、下に操作バーを出します。
+	/// </summary>
+	private void StartSlideshow() {
+		if (this.ViewModel is not { } vm || this.List.Items.Count == 0) {
+			return;
+		}
+		this.EnterFullScreen();
+		if (this._fullScreenRoot is not { } root) {
+			return;
+		}
+		if (this._slideshowBar == null) {
+			var bar = new SlideshowControlBar { ViewModel = vm.Slideshow };
+			bar.CloseRequested += this.SlideshowBar_CloseRequested;
+			root.Children.Add(bar);
+			root.PointerMoved += (_, _) => bar.Reveal();
+			this._slideshowBar = bar;
+		}
+		vm.Slideshow.Start();
+		this._slideshowBar.Reveal();
+	}
+
+	/// <summary>
+	/// 操作バーの終了ボタンで、スライドショーと全画面表示を終えます。
+	/// </summary>
+	private void SlideshowBar_CloseRequested(object? sender, EventArgs e) {
+		this.ExitFullScreen();
+	}
+
+	/// <summary>
+	/// スライドショーで次のファイルへ進みます。ランダム再生のときは今と別のファイルを選びます。
+	/// </summary>
+	private void AdvanceSlideshow() {
+		if (this.ViewModel is not { } vm || !vm.Slideshow.IsRunning.Value) {
+			return;
+		}
+		var next = SlideshowViewModel.GetNextIndex(this.List.SelectedIndex, this.List.Items.Count, vm.Slideshow.IsRandom.Value, Random.Shared);
+		if (next >= 0) {
+			this.List.SelectedIndex = next;
+		}
 	}
 
 	/// <summary>
@@ -371,6 +437,12 @@ public sealed partial class DetailViewer {
 		}
 		if (this._fullScreenContent is { } content) {
 			this.ShowPreview(content, null);
+		}
+		this.ViewModel?.Slideshow.Stop();
+		if (this._slideshowBar is { } bar) {
+			bar.CloseRequested -= this.SlideshowBar_CloseRequested;
+			bar.ViewModel = null;
+			this._slideshowBar = null;
 		}
 		popup.IsOpen = false;
 		popup.Child = null;

@@ -20,6 +20,20 @@ public class AppStateModel(DefaultTabStateModel defaultTabState) {
 	} = defaultTabState;
 
 	/// <summary>
+	/// スライドショーで次のファイルへ進むまでの秒数
+	/// </summary>
+	public ReactiveProperty<int> SlideshowIntervalSeconds {
+		get;
+	} = new(5);
+
+	/// <summary>
+	/// スライドショーをランダムな順番で表示するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> SlideshowIsRandom {
+		get;
+	} = new(false);
+
+	/// <summary>
 	/// 動画プレイヤーの配置コンテキストごとの音量制御状態リスト
 	/// </summary>
 	public ObservableList<VideoPlayerAudioStateModel> VideoPlayerAudioStates {

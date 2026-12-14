@@ -119,6 +119,30 @@
 
 {0}</value>
   </data>
+  <data name="DetailViewer_StartSlideshow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>スライドショー (F5)</value>
+  </data>
+  <data name="DetailViewer_StartSlideshow.AutomationProperties.Name" xml:space="preserve">
+    <value>スライドショー</value>
+  </data>
+  <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>一時停止 (Space)</value>
+  </data>
+  <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再開 (Space)</value>
+  </data>
+  <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
+    <value>表示間隔（秒）</value>
+  </data>
+  <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
+    <value>秒</value>
+  </data>
+  <data name="Slideshow_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ランダムな順番</value>
+  </data>
+  <data name="Slideshow_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>スライドショーを終了 (Esc)</value>
+  </data>
   <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
     <value>「{0}」に追加</value>
   </data>
