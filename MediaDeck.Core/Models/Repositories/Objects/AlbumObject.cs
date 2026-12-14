@@ -12,6 +12,7 @@ public partial class AlbumObject : IExpandableTreeNode {
 
 	private bool _isExpanded;
 	private long _fileCount;
+	private bool _isSmart;
 
 	public string AlbumPath {
 		get;
@@ -48,6 +49,43 @@ public partial class AlbumObject : IExpandableTreeNode {
 			}
 			this._fileCount = value;
 			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.FileCount)));
+		}
+	}
+
+	/// <summary>
+	/// スマートアルバム（ファイルを登録せず、保存した検索条件で開くアルバム）かどうかを取得または設定します。
+	/// </summary>
+	public bool IsSmart {
+		get {
+			return this._isSmart;
+		}
+		set {
+			if (this._isSmart == value) {
+				return;
+			}
+			this._isSmart = value;
+			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsSmart)));
+			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.IsNotSmart)));
+		}
+	}
+
+	/// <summary>
+	/// 通常のアルバム（またはアルバムの階層）かどうかを取得します。件数の表示などに使います。
+	/// </summary>
+	public bool IsNotSmart {
+		get {
+			return !this.IsSmart;
+		}
+	}
+
+	/// <summary>
+	/// 配下も含めて、指定したパスのスマートアルバムに印を付けます。
+	/// </summary>
+	/// <param name="smartAlbumPaths">スマートアルバムのパス</param>
+	public void MarkSmartAlbums(IReadOnlySet<string> smartAlbumPaths) {
+		this.IsSmart = smartAlbumPaths.Contains(this.AlbumPath);
+		foreach (var child in this.ChildAlbums) {
+			child.MarkSmartAlbums(smartAlbumPaths);
 		}
 	}
 
@@ -129,6 +167,7 @@ public partial class AlbumObject : IExpandableTreeNode {
 	/// <param name="source">最新の内容で構築したノード（このノードと同じパス）。</param>
 	public void MergeFrom(AlbumObject source) {
 		this.FileCount = source.FileCount;
+		this.IsSmart = source.IsSmart;
 		var existing = this.ChildAlbums.ToDictionary(x => x.AlbumPath, StringComparer.Ordinal);
 		for (var i = 0; i < source.ChildAlbums.Count; i++) {
 			var sourceChild = source.ChildAlbums[i];

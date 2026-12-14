@@ -46,6 +46,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Tokens in a row are combined with AND; add rows with "+ OR" to match any of them. Right-click a token (or type a word starting with `-`) to exclude matches.
 - Start with `prop.` to compare resolution, file size, rating, dates, media type and more.
 - Save filters and sort orders as presets and switch between them in one click.
+- Save the current search as a smart album: it sits in the album tree and shows the latest results each time you open it.
 
 #### Tags with readings and aliases
 
@@ -179,6 +180,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 - 1 行の中のトークンは AND、「＋ OR」で足した行同士は OR で結ばれます。トークンを右クリック（または `-` から始まる単語を入力）すると、一致するものを除外できます。
 - `prop.` から始めると、解像度・ファイルサイズ・評価・日時・メディアの種類などで比較できます。
 - フィルターと並べ替えをプリセットとして保存し、ワンクリックで切り替えられます。
+- 今の検索条件をスマートアルバムとして保存できます。アルバムツリーに並び、開くたびに最新の結果を表示します。
 
 #### 読み仮名と別名を持てるタグ
 

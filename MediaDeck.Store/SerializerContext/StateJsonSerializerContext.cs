@@ -17,6 +17,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(TabStateModelForJson))]
 [JsonSerializable(typeof(WindowStateModelForJson))]
 [JsonSerializable(typeof(ISearchConditionForJson))]
+[JsonSerializable(typeof(List<ISearchConditionForJson>))]
 [JsonSerializable(typeof(AddressSearchConditionForJson))]
 [JsonSerializable(typeof(FolderSearchConditionForJson))]
 [JsonSerializable(typeof(TagSearchConditionForJson))]

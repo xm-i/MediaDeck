@@ -1,5 +1,6 @@
-using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 
@@ -10,21 +11,40 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class AlbumRepositoryViewModel : RepositoryViewModelBase {
+	private readonly MediaContentLibrary _mediaContentLibrary;
+
 	/// <summary>
 	/// <see cref="AlbumRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="albumRepository">アルバムリポジトリ。</param>
-	public AlbumRepositoryViewModel(AlbumRepository albumRepository) : base(RepositoryType.Album, "Album", albumRepository) {
+	/// <param name="mediaContentLibrary">このタブのメディアコンテンツライブラリ（スマートアルバムに保存する検索条件の取得元）。</param>
+	public AlbumRepositoryViewModel(AlbumRepository albumRepository, MediaContentLibrary mediaContentLibrary) : base(RepositoryType.Album, "Album", albumRepository) {
 		this.AlbumRepository = albumRepository;
+		this._mediaContentLibrary = mediaContentLibrary;
 		this.RootAlbum = albumRepository.RootAlbum.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
 		this.IsEmpty = albumRepository.RootAlbum
 			.Select(root => root is { ChildAlbums.Count: 0 })
 			.ObserveOnCurrentSynchronizationContext()
 			.ToBindableReactiveProperty(albumRepository.RootAlbum.Value is { ChildAlbums.Count: 0 })
 			.AddTo(this.CompositeDisposable);
-		this.SetRepositoryConditionCommand.Merge(this.IncludeSubAlbums.ToUnit())
-			.Subscribe(_ => {
+		this.SetRepositoryConditionCommand
+			.SubscribeAwait(async (_, _) => {
 				if (this.SelectedAlbum.Value is not { } album) {
+					return;
+				}
+				if (album.IsSmart) {
+					// スマートアルバムは、保存した検索条件でこのタブの検索条件を置き換える
+					await albumRepository.OpenSmartAlbumAsync(album.AlbumPath);
+					return;
+				}
+				albumRepository.SetRepositoryCandidate(album, this.IncludeSubAlbums.Value);
+			}, AwaitOperation.Drop)
+			.AddTo(this.CompositeDisposable);
+		this.IncludeSubAlbums
+			.Skip(1)
+			.Subscribe(_ => {
+				// 「サブアルバムを含む」の切り替えは通常のアルバムだけに反映する（スマートアルバムを開き直すと編集中の条件が消えるため）
+				if (this.SelectedAlbum.Value is not { IsSmart: false } album) {
 					return;
 				}
 				albumRepository.SetRepositoryCandidate(album, this.IncludeSubAlbums.Value);
@@ -89,6 +109,33 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// <returns>非同期タスク。</returns>
 	public Task AddItemsAsync(AlbumObject album, IReadOnlyList<long> mediaItemIds) {
 		return this.AlbumRepository.AddItemsAsync(album.AlbumPath, mediaItemIds);
+	}
+
+	/// <summary>
+	/// このタブの今の検索条件を、指定したパスのスマートアルバムとして保存します。
+	/// </summary>
+	/// <param name="path">スマートアルバムのパス。</param>
+	/// <returns>保存できた場合は <c>true</c>、同じパスのアルバムが既にある場合は <c>false</c>。</returns>
+	public Task<bool> CreateSmartAlbumAsync(string path) {
+		return this.AlbumRepository.CreateSmartAlbumAsync(path, this._mediaContentLibrary.SearchConditions.ToArray());
+	}
+
+	/// <summary>
+	/// スマートアルバムの検索条件を、このタブの今の検索条件で置き換えます。
+	/// </summary>
+	/// <param name="album">対象のスマートアルバム。</param>
+	/// <returns>置き換えた場合は <c>true</c>。</returns>
+	public Task<bool> UpdateSmartAlbumConditionsAsync(AlbumObject album) {
+		return this.AlbumRepository.UpdateSmartAlbumConditionsAsync(album.AlbumPath, this._mediaContentLibrary.SearchConditions.ToArray());
+	}
+
+	/// <summary>
+	/// このタブに、スマートアルバムとして保存できる検索条件（区切り以外の条件）があるかどうかを取得します。
+	/// </summary>
+	public bool HasSearchConditionsToSave {
+		get {
+			return this._mediaContentLibrary.SearchConditions.Any(x => x is not OrSeparatorSearchCondition);
+		}
 	}
 
 	/// <summary>

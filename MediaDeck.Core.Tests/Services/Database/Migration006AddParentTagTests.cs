@@ -57,8 +57,7 @@ public sealed class Migration006AddParentTagTests : IDisposable {
 	}
 
 	[Fact]
-	public void Registry_IncludesMigration006AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(6);
+	public void Registry_IncludesMigration006() {
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration006AddParentTag && x.TargetVersion == 6);
 	}
 
