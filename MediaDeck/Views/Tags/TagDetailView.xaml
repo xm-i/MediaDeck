@@ -66,6 +66,58 @@
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
+
+				<!-- 親タグ選択 -->
+				<TextBlock x:Uid="TagManager_ParentTag"
+					FontWeight="SemiBold"
+					Margin="0,8,0,0" />
+				<Grid ColumnSpacing="8" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<AutoSuggestBox x:Name="ParentTagSuggestBox"
+						Grid.Column="0"
+						HorizontalAlignment="Stretch"
+						x:Uid="TagManager_ParentTagInput"
+						Text="{x:Bind ViewModel.ParentTagName.Value, Mode=OneWay}"
+						GotFocus="ParentTagSuggestBox_GotFocus"
+						LostFocus="ParentTagSuggestBox_LostFocus"
+						TextChanged="ParentTagSuggestBox_TextChanged"
+						SuggestionChosen="ParentTagSuggestBox_SuggestionChosen"
+						QuerySubmitted="ParentTagSuggestBox_QuerySubmitted" >
+						<AutoSuggestBox.QueryIcon>
+							<FontIcon Glyph="&#xE721;"
+								FontSize="{StaticResource IconSizeXSmall}" />
+						</AutoSuggestBox.QueryIcon>
+						<AutoSuggestBox.ItemTemplate>
+							<DataTemplate x:DataType="tags:ParentTagCandidate" >
+								<StackPanel Padding="2,4"
+									Spacing="1" >
+									<TextBlock Text="{x:Bind TagName}"
+										TextTrimming="CharacterEllipsis" />
+									<TextBlock Text="{x:Bind PathText}"
+										Visibility="{x:Bind HasPathText, Converter={StaticResource BoolToVisibilityConverter}}"
+										Style="{StaticResource CaptionTextBlockStyle}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										TextTrimming="CharacterEllipsis" />
+								</StackPanel>
+							</DataTemplate>
+						</AutoSuggestBox.ItemTemplate>
+					</AutoSuggestBox>
+					<Button Grid.Column="1"
+						x:Uid="TagManager_ClearParentTag"
+						Command="{x:Bind ViewModel.ClearParentTagCommand, Mode=OneWay}"
+						IsEnabled="{x:Bind ViewModel.HasParentTag.Value, Mode=OneWay, FallbackValue=False}"
+						Padding="8" >
+						<FontIcon Glyph="&#xE711;"
+							FontSize="{StaticResource IconSizeXSmall}" />
+					</Button>
+				</Grid>
+				<TextBlock x:Uid="TagManager_ParentTagHint"
+					TextWrapping="Wrap"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			</StackPanel>
 
 			<!-- 詳細説明 -->

@@ -1,4 +1,6 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using Moq;
 using ObservableCollections;
@@ -66,5 +68,38 @@ public class TagSearchConditionTests {
 	public void IsMatchForSuggest_NoMatch_ReturnsFalse() {
 		var (condition, _) = CreateSut();
 		condition.IsMatchForSuggest("zzz").ShouldBeFalse();
+	}
+	[Fact]
+	public void WherePredicate_MatchesDescendantTags() {
+		var (condition, tagsManagerMock) = CreateSut(1);
+		tagsManagerMock.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1, 2, 3]);
+
+		var predicate = condition.WherePredicate!.Compile();
+
+		predicate(CreateItemWithTags(3)).ShouldBeTrue();
+		predicate(CreateItemWithTags(1)).ShouldBeTrue();
+		predicate(CreateItemWithTags(4)).ShouldBeFalse();
+	}
+
+	[Fact]
+	public void WherePredicate_WithoutDescendants_MatchesOnlyTheTag() {
+		var (condition, tagsManagerMock) = CreateSut(1);
+		tagsManagerMock.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1]);
+
+		var predicate = condition.WherePredicate!.Compile();
+
+		predicate(CreateItemWithTags(1)).ShouldBeTrue();
+		predicate(CreateItemWithTags(2)).ShouldBeFalse();
+	}
+
+	private static MediaItem CreateItemWithTags(params int[] tagIds) {
+		return new MediaItem {
+			MediaType = MediaType.Image,
+			FilePath = @"C:\media\test.jpg",
+			DirectoryPath = @"C:\media",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			MediaItemTags = [.. tagIds.Select(id => new MediaItemTag { TagId = id })]
+		};
 	}
 }

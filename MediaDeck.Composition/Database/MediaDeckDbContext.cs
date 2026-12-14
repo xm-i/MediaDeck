@@ -218,6 +218,13 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.WithMany(t => t.TagAliases)
 			.OnDelete(DeleteBehavior.Cascade);
 
+		modelBuilder.Entity<Tag>()
+			.HasOne<Tag>()
+			.WithMany()
+			.HasForeignKey(t => t.ParentTagId)
+			.IsRequired(false)
+			.OnDelete(DeleteBehavior.SetNull);
+
 		modelBuilder.Entity<TagCategory>()
 			.HasMany(tc => tc.Tags)
 			.WithOne(t => t.TagCategory!)
