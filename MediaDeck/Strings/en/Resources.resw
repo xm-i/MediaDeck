@@ -175,6 +175,54 @@
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Duplicate File Finder</value>
   </data>
+  <data name="NavMenu_Statistics.Text" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Statistics_WindowTitle" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Statistics_Summary" xml:space="preserve">
+    <value>{0} items, {1}</value>
+  </data>
+  <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Recount</value>
+  </data>
+  <data name="Statistics_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Recount</value>
+  </data>
+  <data name="Statistics_Error.Title" xml:space="preserve">
+    <value>Could not count</value>
+  </data>
+  <data name="Statistics_Error.Message" xml:space="preserve">
+    <value>Please try Recount again later.</value>
+  </data>
+  <data name="Statistics_Hint.Text" xml:space="preserve">
+    <value>Click an item to replace the current tab's search in the main window with it (use Back to return).</value>
+  </data>
+  <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
+    <value>Organizing</value>
+  </data>
+  <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
+    <value>Count and size by type</value>
+  </data>
+  <data name="Statistics_YearHeader.Text" xml:space="preserve">
+    <value>Count by year taken</value>
+  </data>
+  <data name="Statistics_TagHeader.Text" xml:space="preserve">
+    <value>Tag usage (top 30)</value>
+  </data>
+  <data name="Statistics_Untagged" xml:space="preserve">
+    <value>No tags</value>
+  </data>
+  <data name="Statistics_Unrated" xml:space="preserve">
+    <value>No rating</value>
+  </data>
+  <data name="Statistics_Missing" xml:space="preserve">
+    <value>File not found</value>
+  </data>
+  <data name="Statistics_NoTakenTime" xml:space="preserve">
+    <value>No date taken</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Settings</value>
   </data>
@@ -562,6 +610,9 @@
   </data>
   <data name="SearchProperty_UsageCount" xml:space="preserve">
     <value>Usage count</value>
+  </data>
+  <data name="SearchProperty_TagCount" xml:space="preserve">
+    <value>Tag count</value>
   </data>
   <data name="SearchProperty_FileSize" xml:space="preserve">
     <value>File size</value>
