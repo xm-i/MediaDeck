@@ -43,6 +43,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/search.webp" width="800" alt="Search bar with a tag token and the dialog for building a prop. condition (Rate ≥ 3)" />
 
 - Search conditions become tokens you can mix: tags, folders, albums, places and free words.
+- Tokens in a row are combined with AND; add rows with "+ OR" to match any of them. Right-click a token (or type a word starting with `-`) to exclude matches.
 - Start with `prop.` to compare resolution, file size, rating, dates, media type and more.
 - Save filters and sort orders as presets and switch between them in one click.
 
@@ -175,6 +176,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/search.webp" width="800" alt="タグのトークンと、prop. の条件（Rate ≥ 3）を作るダイアログを開いた検索バー" />
 
 - 検索条件はトークンとして組み合わせられます（タグ、フォルダ、アルバム、地名、フリーワード）。
+- 1 行の中のトークンは AND、「＋ OR」で足した行同士は OR で結ばれます。トークンを右クリック（または `-` から始まる単語を入力）すると、一致するものを除外できます。
 - `prop.` から始めると、解像度・ファイルサイズ・評価・日時・メディアの種類などで比較できます。
 - フィルターと並べ替えをプリセットとして保存し、ワンクリックで切り替えられます。
 

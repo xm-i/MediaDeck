@@ -30,6 +30,8 @@ public class JsonPolymorphismTests {
 		services.AddTransient<FolderSearchCondition>();
 		services.AddTransient<AlbumSearchCondition>();
 		services.AddTransient<TagSearchCondition>();
+		services.AddTransient<WordSearchCondition>();
+		services.AddTransient<OrSeparatorSearchCondition>();
 		services.AddTransient<TagFilterItemObject>();
 		services.AddTransient<RateFilterItemObject>();
 		services.AddSingleton(this._tagsManagerMock.Object);
@@ -68,6 +70,23 @@ public class JsonPolymorphismTests {
 
 		// Act & Assert
 		this.VerifyRoundTrip<ISearchCondition, TagSearchCondition>(condition, "tag");
+	}
+
+	[Fact]
+	public void OrSeparatorSearchCondition_RoundTrip_Works() {
+		this.VerifyRoundTrip<ISearchCondition, OrSeparatorSearchCondition>(new OrSeparatorSearchCondition(), "or");
+	}
+
+	[Fact]
+	public void WordSearchCondition_RoundTrip_KeepsExcluded() {
+		var condition = new WordSearchCondition { Word = "cat", IsExcluded = true };
+
+		var json = JsonSerializer.Serialize(ISearchConditionForJson.CreateJson(condition), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<ISearchConditionForJson>(json, this.DefaultOptions);
+		var restored = ISearchConditionForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<WordSearchCondition>();
+
+		restored.Word.ShouldBe("cat");
+		restored.IsExcluded.ShouldBeTrue();
 	}
 
 	[Fact]

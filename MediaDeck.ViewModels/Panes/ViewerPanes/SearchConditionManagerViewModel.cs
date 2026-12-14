@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
@@ -23,6 +25,18 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <summary>多言語リソースプロバイダー（検索条件の表示文言の生成に使う）</summary>
 	private readonly IStringProvider _stringProvider;
 
+	/// <summary>適用中の検索条件のモデル一覧（検索欄から選んだ候補を直接追加する）</summary>
+	private readonly ObservableList<ISearchCondition> _conditionModels;
+
+	/// <summary>UI スレッドの同期コンテキスト（行の同期を、検索欄のコレクション変更通知の外で行うために使う）</summary>
+	private readonly SynchronizationContext? _synchronizationContext;
+
+	/// <summary>行の同期中かどうか（同期による行の変更を、利用者の追加として扱わないため）</summary>
+	private bool _isSyncingRows;
+
+	/// <summary>行の同期を予約済みかどうか</summary>
+	private bool _isRowSyncScheduled;
+
 	/// <summary>
 	/// <see cref="SearchConditionManagerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -38,6 +52,8 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		SearchNavigationHistory navigationHistory,
 		IStringProvider stringProvider) {
 		this._stringProvider = stringProvider;
+		this._conditionModels = mediaContentLibrary.SearchConditions;
+		this._synchronizationContext = SynchronizationContext.Current;
 		this.SearchConditions =
 			mediaContentLibrary
 				.SearchConditions
@@ -56,6 +72,16 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			}
 			this._conditionViewModels.Clear();
 		}).AddTo(this.CompositeDisposable);
+
+		// OR の行: 条件の一覧を区切りで分けて行ごとに表示する
+		this.SearchConditions.CollectionChanged += (_, _) => this.ScheduleRowSync();
+		Disposable.Create(() => {
+			foreach (var row in this.Rows) {
+				row.Dispose();
+			}
+			this.Rows.Clear();
+		}).AddTo(this.CompositeDisposable);
+		this.SyncRows();
 
 		this.SearchConditionCandidates = mediaContentLibrary.SearchConditionCandidates
 			.CreateViewWithDisposal(x => new SearchConditionViewModel(x, this._stringProvider))
@@ -106,6 +132,13 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	public INotifyCollectionChangedSynchronizedViewList<SearchConditionViewModel> SearchConditions {
 		get;
 	}
+
+	/// <summary>
+	/// 検索欄の行（OR で結ぶ条件のまとまり）を取得します。常に 1 行以上あります。
+	/// </summary>
+	public ObservableCollection<SearchConditionRowViewModel> Rows {
+		get;
+	} = [];
 
 	/// <summary>検索条件の候補ビューを取得します。</summary>
 	public ISynchronizedView<ISearchCondition, SearchConditionViewModel> SearchConditionCandidates {
@@ -176,19 +209,241 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		}
 	}
 
+	/// <summary>
+	/// 行を生成し、検索欄から候補が追加されたときの処理をつなぎます。
+	/// </summary>
+	/// <param name="isPending">まだ条件に反映していない行かどうか。</param>
+	/// <returns>生成した行。</returns>
+	private SearchConditionRowViewModel CreateRow(bool isPending) {
+		var row = new SearchConditionRowViewModel(isPending);
+		row.Items.CollectionChanged += (_, e) => this.OnRowItemsChanged(row, e);
+		return row;
+	}
+
+	/// <summary>
+	/// 検索欄が行へ直接追加した候補（サジェストから選んだ条件）を、検索条件の一覧のその行に反映します。
+	/// </summary>
+	/// <param name="row">追加された行。</param>
+	/// <param name="e">変更内容。</param>
+	private void OnRowItemsChanged(SearchConditionRowViewModel row, NotifyCollectionChangedEventArgs e) {
+		if (this._isSyncingRows || e.Action != NotifyCollectionChangedAction.Add || e.NewItems == null) {
+			return;
+		}
+		var rowIndex = this.Rows.IndexOf(row);
+		if (rowIndex < 0) {
+			return;
+		}
+		if (row.IsPending) {
+			row.IsPending = false;
+		}
+		foreach (var vm in e.NewItems.OfType<SearchConditionViewModel>()) {
+			if (this._conditionModels.Contains(vm.SearchCondition)) {
+				continue;
+			}
+			// 候補のインスタンスをそのまま入れる（未確定のプロパティ条件は、このインスタンスを目印に確定後の条件へ置き換える）
+			SearchConditionRows.AddToRow(this._conditionModels, rowIndex, vm.SearchCondition);
+		}
+		SearchConditionRows.Normalize(this._conditionModels);
+		// 検索欄のコレクション変更通知の中では行を書き換えられないため、同期は後で行う
+		this.ScheduleRowSync();
+	}
+
+	/// <summary>
+	/// 行の同期を予約します。同期コンテキストがない場合はすぐに同期します。
+	/// </summary>
+	private void ScheduleRowSync() {
+		if (this._synchronizationContext == null) {
+			this.SyncRows();
+			return;
+		}
+		if (this._isRowSyncScheduled) {
+			return;
+		}
+		this._isRowSyncScheduled = true;
+		this._synchronizationContext.Post(_ => {
+			this._isRowSyncScheduled = false;
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this.SyncRows();
+			}
+		}, null);
+	}
+
+	/// <summary>
+	/// 適用中の検索条件の一覧に合わせて、行と行の中の条件を最小限の変更で更新します。
+	/// </summary>
+	private void SyncRows() {
+		this._isSyncingRows = true;
+		try {
+			var groups = new List<List<SearchConditionViewModel>> { new() };
+			foreach (var vm in this.SearchConditions) {
+				if (vm.SearchCondition is OrSeparatorSearchCondition) {
+					groups.Add([]);
+				} else {
+					groups[^1].Add(vm);
+				}
+			}
+
+			// 「＋ OR」で足したばかりの行は、条件の一覧にはまだないので末尾に残す
+			var pendingRow = this.Rows.Count > 0 && this.Rows[^1].IsPending ? this.Rows[^1] : null;
+			var modelRowCount = this.Rows.Count - (pendingRow == null ? 0 : 1);
+			while (modelRowCount > groups.Count) {
+				var removed = this.Rows[modelRowCount - 1];
+				this.Rows.RemoveAt(modelRowCount - 1);
+				removed.Dispose();
+				modelRowCount--;
+			}
+			while (modelRowCount < groups.Count) {
+				this.Rows.Insert(modelRowCount, this.CreateRow(false));
+				modelRowCount++;
+			}
+			for (var i = 0; i < groups.Count; i++) {
+				SyncItems(this.Rows[i].Items, groups[i]);
+			}
+			this.UpdateRowPositions();
+		} finally {
+			this._isSyncingRows = false;
+		}
+	}
+
+	/// <summary>
+	/// 行の中の条件を、期待する並びに最小限の変更で合わせます。
+	/// </summary>
+	/// <param name="items">行の条件。</param>
+	/// <param name="expected">期待する並び。</param>
+	private static void SyncItems(ObservableCollection<SearchConditionViewModel> items, List<SearchConditionViewModel> expected) {
+		for (var i = items.Count - 1; i >= 0; i--) {
+			if (!expected.Contains(items[i])) {
+				items.RemoveAt(i);
+			}
+		}
+		for (var i = 0; i < expected.Count; i++) {
+			if (i < items.Count && ReferenceEquals(items[i], expected[i])) {
+				continue;
+			}
+			var current = items.IndexOf(expected[i]);
+			if (current >= 0) {
+				items.RemoveAt(current);
+			}
+			items.Insert(i, expected[i]);
+		}
+	}
+
+	/// <summary>
+	/// 各行が先頭かどうかを更新します。
+	/// </summary>
+	private void UpdateRowPositions() {
+		for (var i = 0; i < this.Rows.Count; i++) {
+			this.Rows[i].IsFirst.Value = i == 0;
+		}
+	}
+
+	/// <summary>
+	/// 行の番号を取得します。行が指定されないか見つからない場合は先頭の行とします。
+	/// </summary>
+	/// <param name="row">行。</param>
+	/// <returns>行の番号。</returns>
+	private int ResolveRowIndex(SearchConditionRowViewModel? row) {
+		if (row == null) {
+			return 0;
+		}
+		var index = this.Rows.IndexOf(row);
+		if (index < 0) {
+			return 0;
+		}
+		if (row.IsPending) {
+			row.IsPending = false;
+		}
+		return index;
+	}
+
 	/// <summary>手動リロードを実行する（Dispatcher 経由で検索を発火する）。</summary>
 	public void Reload() {
 		this.SearchConditionNotificationDispatcher.ReloadRequested.OnNext(Unit.Default);
 	}
 
 	/// <summary>
-	/// 単語検索条件を追加します。
+	/// 単語検索条件を指定した行に追加します。先頭が「-」の単語は、その単語を含まないものを探す除外の条件にします。
 	/// </summary>
 	/// <param name="word">検索する単語。</param>
-	public void AddWordCondition(string word) {
-		if (!string.IsNullOrWhiteSpace(word)) {
-			this.SearchConditionNotificationDispatcher.AddRequest.OnNext(new WordSearchCondition { Word = word });
+	/// <param name="row">追加先の行（省略時は先頭の行）。</param>
+	public void AddWordCondition(string word, SearchConditionRowViewModel? row = null) {
+		if (string.IsNullOrWhiteSpace(word)) {
+			return;
 		}
+		var trimmed = word.Trim();
+		var isExcluded = trimmed.Length > 1 && trimmed[0] == '-';
+		var condition = new WordSearchCondition { Word = isExcluded ? trimmed[1..] : trimmed, IsExcluded = isExcluded };
+		var rowIndex = this.ResolveRowIndex(row);
+		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => SearchConditionRows.AddToRow(list, rowIndex, condition));
+	}
+
+	/// <summary>
+	/// 指定した検索条件の除外を切り替えます。
+	/// </summary>
+	/// <param name="condition">対象の検索条件 ViewModel。</param>
+	public void ToggleExcluded(SearchConditionViewModel condition) {
+		if (condition.SearchCondition is not IExcludableSearchCondition excludable) {
+			return;
+		}
+		var replacement = excludable.WithExcluded(!excludable.IsExcluded);
+		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			var index = list.IndexOf(excludable);
+			if (index >= 0) {
+				list[index] = replacement;
+			}
+		});
+	}
+
+	/// <summary>
+	/// 「＋ OR」: 条件を入力する新しい行を末尾に追加します。追加したばかりの行が既にあれば追加しません。
+	/// </summary>
+	/// <returns>入力先の行。</returns>
+	public SearchConditionRowViewModel AddOrRow() {
+		var last = this.Rows[^1];
+		if (last.IsPending) {
+			return last;
+		}
+		var row = this.CreateRow(true);
+		this.Rows.Add(row);
+		this.UpdateRowPositions();
+		return row;
+	}
+
+	/// <summary>
+	/// 指定した行を、その行の条件ごと削除します（先頭の行は削除しない）。
+	/// </summary>
+	/// <param name="row">削除する行。</param>
+	public void RemoveRow(SearchConditionRowViewModel row) {
+		var rowIndex = this.Rows.IndexOf(row);
+		if (rowIndex <= 0) {
+			return;
+		}
+		if (row.IsPending) {
+			this.Rows.Remove(row);
+			row.Dispose();
+			this.UpdateRowPositions();
+			return;
+		}
+		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			var current = 0;
+			for (var i = 0; i < list.Count; i++) {
+				if (list[i] is OrSeparatorSearchCondition) {
+					current++;
+					if (current == rowIndex) {
+						// 行の前の区切りを消し、行の中のフォルダ・アルバム以外の条件を消す（フォルダ・アルバムはすべての行に共通なので残す）
+						list.RemoveAt(i);
+						while (i < list.Count && list[i] is not OrSeparatorSearchCondition) {
+							if (IsRemovableCondition(list[i])) {
+								list.RemoveAt(i);
+							} else {
+								i++;
+							}
+						}
+						return;
+					}
+				}
+			}
+		});
 	}
 
 	/// <summary>

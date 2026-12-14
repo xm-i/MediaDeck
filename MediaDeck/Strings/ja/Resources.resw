@@ -553,6 +553,21 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>戻る</value>
   </data>
+  <data name="Search_OrLabel.Text" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>OR 条件の行を追加（行の中は AND、行同士は OR）</value>
+  </data>
+  <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>OR 条件の行を追加</value>
+  </data>
+  <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この行を削除</value>
+  </data>
+  <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>この行を削除</value>
+  </data>
   <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
     <value>進む</value>
   </data>
@@ -593,6 +608,15 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
     <value>「{0}」に一致</value>
   </data>
+  <data name="SearchToken_ExcludedFormat" xml:space="preserve">
+    <value>除外: {0}</value>
+  </data>
+  <data name="SearchToken_Exclude" xml:space="preserve">
+    <value>除外する</value>
+  </data>
+  <data name="SearchToken_Include" xml:space="preserve">
+    <value>除外をやめる</value>
+  </data>
   <data name="SearchToken_ContainsFormat" xml:space="preserve">
     <value>「{0}」を含む</value>
   </data>
@@ -616,6 +640,12 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="SearchProperty_TagCount" xml:space="preserve">
     <value>タグ数</value>
+  </data>
+  <data name="SearchProperty_AlbumCount" xml:space="preserve">
+    <value>アルバム数</value>
+  </data>
+  <data name="SearchProperty_AspectRatio" xml:space="preserve">
+    <value>縦横比（幅÷高さ）</value>
   </data>
   <data name="SearchProperty_FileSize" xml:space="preserve">
     <value>ファイルサイズ</value>

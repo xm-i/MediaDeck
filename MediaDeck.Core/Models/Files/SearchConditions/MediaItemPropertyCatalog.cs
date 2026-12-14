@@ -45,6 +45,9 @@ public static class MediaItemPropertyCatalog {
 			Comparable("Height", m => m.Height),
 			Comparable("UsageCount", m => m.UsageCount),
 			Comparable("TagCount", m => m.MediaItemTags.Count),
+			Comparable("AlbumCount", m => m.MediaItemAlbums.Count),
+			// 幅 ÷ 高さ（1 より大きいと横長、小さいと縦長）。高さが不明なものは 0
+			Comparable("AspectRatio", m => m.Height == 0 ? 0d : (double)m.Width / m.Height),
 			FileSizeComparable("FileSize", m => m.FileSize),
 			DurationComparable("Duration"),
 			Comparable("CreationTime", m => m.CreationTime),

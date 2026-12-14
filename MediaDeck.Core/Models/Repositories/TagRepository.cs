@@ -67,13 +67,14 @@ public class TagRepository : RepositoryBase {
 	/// <param name="addWithAnd">true のときは既存のタグ条件を残して追加し、false のときは置き換えます。</param>
 	/// <param name="createCondition">追加するタグ条件を作る関数。</param>
 	public static void ApplyTagSelection(ObservableList<ISearchCondition> conditions, int tagId, bool addWithAnd, Func<ISearchCondition> createCondition) {
+		// OR の行がある場合も、サイドバーからの操作は先頭の行のタグ条件だけを対象にする
 		if (!addWithAnd) {
-			conditions.RemoveRange(conditions.Where(c => c is TagSearchCondition t && t.TagId != tagId));
+			conditions.RemoveRange(SearchConditionRows.FirstRow(conditions, c => c is TagSearchCondition t && (t.TagId != tagId || t.IsExcluded)).ToArray());
 		}
-		if (conditions.Any(c => c is TagSearchCondition t && t.TagId == tagId)) {
+		if (SearchConditionRows.FirstRow(conditions, c => c is TagSearchCondition { IsExcluded: false } t && t.TagId == tagId).Any()) {
 			return;
 		}
-		conditions.Add(createCondition());
+		SearchConditionRows.AddToRow(conditions, 0, createCondition());
 	}
 
 	/// <summary>

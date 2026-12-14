@@ -550,6 +550,21 @@
   <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Search_OrLabel.Text" xml:space="preserve">
+    <value>or</value>
+  </data>
+  <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add an OR row (conditions in a row are ANDed, rows are ORed)</value>
+  </data>
+  <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Add an OR row</value>
+  </data>
+  <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove this row</value>
+  </data>
+  <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove this row</value>
+  </data>
   <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
     <value>Forward</value>
   </data>
@@ -590,6 +605,15 @@
   <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
     <value>Matched &quot;{0}&quot;</value>
   </data>
+  <data name="SearchToken_ExcludedFormat" xml:space="preserve">
+    <value>Exclude: {0}</value>
+  </data>
+  <data name="SearchToken_Exclude" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
+  <data name="SearchToken_Include" xml:space="preserve">
+    <value>Stop excluding</value>
+  </data>
   <data name="SearchToken_ContainsFormat" xml:space="preserve">
     <value>contains &quot;{0}&quot;</value>
   </data>
@@ -613,6 +637,12 @@
   </data>
   <data name="SearchProperty_TagCount" xml:space="preserve">
     <value>Tag count</value>
+  </data>
+  <data name="SearchProperty_AlbumCount" xml:space="preserve">
+    <value>Album count</value>
+  </data>
+  <data name="SearchProperty_AspectRatio" xml:space="preserve">
+    <value>Aspect ratio (width ÷ height)</value>
   </data>
   <data name="SearchProperty_FileSize" xml:space="preserve">
     <value>File size</value>

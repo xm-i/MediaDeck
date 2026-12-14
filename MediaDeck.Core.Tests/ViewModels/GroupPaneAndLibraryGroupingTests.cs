@@ -14,7 +14,9 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.Group;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels.Panes.FilterPanes;
@@ -692,6 +694,42 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		manager.ClearConditionsCommand.Execute(Unit.Default);
 		await WaitForConditionAsync(() => !manager.HasRemovableConditions.Value);
+	}
+
+	/// <summary>
+	/// 「＋ OR」で足した行に条件を入れると区切りで分かれた 2 行目になり、行を消すと区切りごと消えることと、
+	/// 先頭が「-」の単語が除外の条件になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_OrRows_AddAndRemove() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.Rows.Count.ShouldBe(1);
+		manager.AddWordCondition("-cat");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+		var excluded = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		excluded.Word.ShouldBe("cat");
+		excluded.IsExcluded.ShouldBeTrue();
+
+		var row = manager.AddOrRow();
+		manager.Rows.Count.ShouldBe(2);
+		row.IsPending.ShouldBeTrue();
+		manager.AddOrRow().ShouldBeSameAs(row);
+
+		manager.AddWordCondition("dog", row);
+		await WaitForConditionAsync(() => conditions.Count == 3 && manager.Rows.Count == 2 && manager.Rows[1].Items.Count == 1);
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("dog");
+		row.IsPending.ShouldBeFalse();
+
+		manager.ToggleExcluded(manager.Rows[0].Items[0]);
+		await WaitForConditionAsync(() => conditions[0] is WordSearchCondition { IsExcluded: false });
+
+		manager.RemoveRow(manager.Rows[1]);
+		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		conditions[0].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
 	}
 
 	/// <summary>

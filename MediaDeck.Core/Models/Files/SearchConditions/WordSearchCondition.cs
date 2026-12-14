@@ -9,8 +9,16 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 [GenerateJsonConfigDto]
 [JsonConfigDerivedType("word")]
 [Inject(InjectServiceLifetime.Transient)]
-public class WordSearchCondition : ISearchCondition {
+public class WordSearchCondition : IExcludableSearchCondition {
 	public WordSearchCondition() {
+	}
+
+	/// <summary>
+	/// 一致するものを除外する条件かどうか
+	/// </summary>
+	public bool IsExcluded {
+		get;
+		set;
 	}
 
 	public string Word {
@@ -25,7 +33,7 @@ public class WordSearchCondition : ISearchCondition {
 
 	public string DisplayText {
 		get {
-			return $"Word={this.Word}";
+			return $"{(this.IsExcluded ? "NOT " : string.Empty)}Word={this.Word}";
 		}
 	}
 
@@ -45,5 +53,10 @@ public class WordSearchCondition : ISearchCondition {
 
 	public bool IsMatchForSuggest(string searchWord) {
 		return this.Word.Contains(searchWord);
+	}
+
+	/// <inheritdoc />
+	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
+		return new WordSearchCondition { Word = this.Word, IsExcluded = isExcluded };
 	}
 }

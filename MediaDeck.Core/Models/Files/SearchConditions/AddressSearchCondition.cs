@@ -10,8 +10,16 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 [GenerateJsonConfigDto]
 [JsonConfigDerivedType("address")]
 [Inject(InjectServiceLifetime.Transient)]
-public class AddressSearchCondition : ISearchCondition {
+public class AddressSearchCondition : IExcludableSearchCondition {
 	public AddressSearchCondition() {
+	}
+
+	/// <summary>
+	/// 一致するものを除外する条件かどうか
+	/// </summary>
+	public bool IsExcluded {
+		get;
+		set;
 	}
 
 	public Address Address {
@@ -30,7 +38,7 @@ public class AddressSearchCondition : ISearchCondition {
 
 	public string DisplayText {
 		get {
-			return $"Address={this.Address.Name}";
+			return $"{(this.IsExcluded ? "NOT " : string.Empty)}Address={this.Address.Name}";
 		}
 	}
 
@@ -60,5 +68,10 @@ public class AddressSearchCondition : ISearchCondition {
 
 	public bool IsMatchForSuggest(string searchWord) {
 		return this.Address.Name?.Contains(searchWord) ?? false;
+	}
+
+	/// <inheritdoc />
+	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
+		return new AddressSearchCondition { Address = this.Address, IncludeSubDirectories = this.IncludeSubDirectories, IsExcluded = isExcluded };
 	}
 }
