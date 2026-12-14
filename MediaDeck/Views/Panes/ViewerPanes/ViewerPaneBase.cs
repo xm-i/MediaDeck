@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces;
@@ -17,6 +19,8 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -92,6 +96,62 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="listControl">対象のリストコントロール。</param>
 	protected void RegisterListKeyboardShortcuts(ListViewBase listControl) {
 		listControl.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
+	}
+
+	/// <summary>
+	/// リストコントロールのアイテムを、ファイルとしてアプリの外（エクスプローラーやチャットなど）へドラッグできるようにします。
+	/// 選択中のアイテムをドラッグした場合は選択中のすべてが対象になります。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	protected void RegisterDragOut(ListViewBase listControl) {
+		listControl.CanDragItems = true;
+		// アプリ内での並べ替えはしない。表示順は並べ替え条件で決まるため
+		listControl.CanReorderItems = false;
+		listControl.DragItemsStarting += this.List_DragItemsStarting;
+	}
+
+	/// <summary>
+	/// アイテムのドラッグ開始ハンドラ。ドラッグするファイルを、エクスプローラーへ渡せる形式で設定します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e) {
+		var paths = ViewerPaneViewModelBase.GetDistinctFilePaths(e.Items.OfType<IMediaItemViewModel>())
+			.Where(x => File.Exists(x) || Directory.Exists(x))
+			.ToArray();
+		if (paths.Length == 0) {
+			e.Cancel = true;
+			return;
+		}
+		// 移動を許すと、ドロップ先によってはライブラリのファイルが元の場所から消えるため、コピーだけにする
+		e.Data.RequestedOperation = DataPackageOperation.Copy;
+		e.Data.SetDataProvider(StandardDataFormats.StorageItems, request => _ = ProvideStorageItemsAsync(request, paths));
+	}
+
+	/// <summary>
+	/// ドロップ先から要求されたときに、ドラッグしたファイル・フォルダを渡します。
+	/// </summary>
+	/// <param name="request">データ要求。</param>
+	/// <param name="paths">渡すファイル・フォルダのフルパス一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	private static async Task ProvideStorageItemsAsync(DataProviderRequest request, string[] paths) {
+		var deferral = request.GetDeferral();
+		try {
+			var items = new List<IStorageItem>(paths.Length);
+			foreach (var path in paths) {
+				// ドラッグ中に削除・移動されたものは渡さない
+				if (File.Exists(path)) {
+					items.Add(await StorageFile.GetFileFromPathAsync(path));
+				} else if (Directory.Exists(path)) {
+					items.Add(await StorageFolder.GetFolderFromPathAsync(path));
+				}
+			}
+			request.SetData(items);
+		} catch (Exception ex) {
+			Log.Error(ex, "ドラッグしたファイルの受け渡しに失敗しました。Count={Count}", paths.Length);
+		} finally {
+			deferral.Complete();
+		}
 	}
 
 	/// <summary>
