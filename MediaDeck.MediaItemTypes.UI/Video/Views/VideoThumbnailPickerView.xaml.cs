@@ -3,6 +3,10 @@ using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.System;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 
@@ -10,6 +14,11 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 /// ビデオサムネイル選択ビュー。
 /// </summary>
 public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewUserControl {
+	/// <summary>
+	/// Shift + ← / → で動かす再生位置の幅。サムネイルの位置合わせ用に短めにする。
+	/// </summary>
+	private static readonly TimeSpan KeySkipStep = TimeSpan.FromSeconds(1);
+
 	private readonly SerialDisposable _viewModelDisposable = new();
 
 	/// <summary>
@@ -19,6 +28,56 @@ public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewU
 		this.InitializeComponent();
 		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.ThumbnailPicker);
 		this.Unloaded += this.VideoThumbnailPickerView_Unloaded;
+		this.AddKeyboardAccelerators();
+	}
+
+	/// <summary>
+	/// ウィンドウ内のどこにフォーカスがあっても効くキー操作を登録します。
+	/// 「,」「.」で 1 コマ戻す・進める、Shift + ← / → で 1 秒戻す・進めます。
+	/// </summary>
+	private void AddKeyboardAccelerators() {
+		// VirtualKey には「,」「.」の名前付きの値がないため、仮想キーコード（VK_OEM_COMMA / VK_OEM_PERIOD）で指定する
+		this.AddAccelerator((VirtualKey)188, VirtualKeyModifiers.None, () => this.PlayerControl.StepFrame(false));
+		this.AddAccelerator((VirtualKey)190, VirtualKeyModifiers.None, () => this.PlayerControl.StepFrame(true));
+		this.AddAccelerator(VirtualKey.Left, VirtualKeyModifiers.Shift, () => this.PlayerControl.SkipBy(-KeySkipStep));
+		this.AddAccelerator(VirtualKey.Right, VirtualKeyModifiers.Shift, () => this.PlayerControl.SkipBy(KeySkipStep));
+	}
+
+	/// <summary>
+	/// キーボードアクセラレータを 1 つ登録します。
+	/// </summary>
+	/// <param name="key">キー。</param>
+	/// <param name="modifiers">修飾キー。</param>
+	/// <param name="action">実行する操作。受け付けた場合は <c>true</c> を返します。</param>
+	private void AddAccelerator(VirtualKey key, VirtualKeyModifiers modifiers, Func<bool> action) {
+		var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+		accelerator.Invoked += (_, args) => {
+			if (!this.CanHandleShortcut()) {
+				return;
+			}
+			args.Handled = action();
+		};
+		this.RootGrid.KeyboardAccelerators.Add(accelerator);
+	}
+
+	/// <summary>
+	/// キー操作を今受け付けてよいかどうかを判定します。
+	/// 時刻の入力欄など文字を入力する要素にフォーカスがあるとき、ダイアログやメニューを開いているときは受け付けません。
+	/// </summary>
+	/// <returns>受け付けてよい場合は <c>true</c>。</returns>
+	private bool CanHandleShortcut() {
+		if (!this.IsLoaded || this.XamlRoot is not { } xamlRoot) {
+			return false;
+		}
+		if (FocusManager.GetFocusedElement(xamlRoot) is TextBox or PasswordBox or RichEditBox or AutoSuggestBox) {
+			return false;
+		}
+		foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot)) {
+			if (popup.Child is not ToolTip) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/// <summary>

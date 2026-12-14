@@ -223,7 +223,7 @@
     <value>動画プレビュー</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>再生位置を選んで「再生成」を押してください</value>
+    <value>再生位置を選んで「再生成」を押してください（, . で 1 コマ、Shift+←→ で 1 秒）</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>抽出位置</value>
@@ -277,13 +277,13 @@
     <value>10 秒戻す</value>
   </data>
   <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
-    <value>前のフレーム</value>
+    <value>前のフレーム (,)</value>
   </data>
   <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>前のフレーム</value>
   </data>
   <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
-    <value>次のフレーム</value>
+    <value>次のフレーム (.)</value>
   </data>
   <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>次のフレーム</value>

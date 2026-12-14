@@ -310,9 +310,32 @@ public sealed partial class DetailViewer {
 			|| IsKeyDown(VirtualKey.Menu)) {
 			return false;
 		}
+		return this.SkipPreview(e.Key == VirtualKey.Left);
+	}
+
+	/// <summary>
+	/// 再生位置を動かせるプレビュー（動画）を表示中なら、5 秒戻す・進めます。
+	/// </summary>
+	/// <param name="backward">戻す場合は <c>true</c>。</param>
+	/// <returns>プレビューが操作を受け付けた場合は true。</returns>
+	private bool SkipPreview(bool backward) {
 		var host = this._fullScreenContent ?? this.PreviewContentControl;
-		var delta = e.Key == VirtualKey.Left ? -PreviewSkipStep : PreviewSkipStep;
+		var delta = backward ? -PreviewSkipStep : PreviewSkipStep;
 		return FindDescendant<ISeekablePreview>(host) is { } seekable && seekable.SkipBy(delta);
+	}
+
+	/// <summary>
+	/// Shift + ← / → のアクセラレータ。フォーカスが詳細ビューアの外（サイドバーなど）にあっても動画を 5 秒戻す・進めます。
+	/// 文字の入力欄にフォーカスがあるときは、選択範囲の操作を優先して何もしません。
+	/// </summary>
+	/// <param name="sender">イベント発生元のアクセラレータ。</param>
+	/// <param name="args">イベント引数。</param>
+	private void SkipAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (!this.CanHandleGlobalViewerShortcut()
+			|| FocusManager.GetFocusedElement(this.XamlRoot) is TextBox or PasswordBox or RichEditBox or AutoSuggestBox) {
+			return;
+		}
+		args.Handled = this.SkipPreview(sender.Key == VirtualKey.Left);
 	}
 
 	/// <summary>

@@ -223,7 +223,7 @@
     <value>Video Preview</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Seek to a frame and click Recreate</value>
+    <value>Seek to a frame and click Recreate (, . = 1 frame, Shift+←/→ = 1 s)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Position</value>
@@ -277,13 +277,13 @@
     <value>Back 10 seconds</value>
   </data>
   <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Previous frame</value>
+    <value>Previous frame (,)</value>
   </data>
   <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Previous frame</value>
   </data>
   <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Next frame</value>
+    <value>Next frame (.)</value>
   </data>
   <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Next frame</value>
