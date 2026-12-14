@@ -73,18 +73,18 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 			this._tagRepository.TagsManager.Tags,
 			this.FilterText.Value,
 			category => TagDetailGroupViewModel.ResolveCategoryName(category, this._stringProvider));
-		if (!AreGroupsEqual(this.Groups.Value, next)) {
+		if (!TryUpdateUsageCountsInPlace(this.Groups.Value, next)) {
 			this.Groups.Value = next;
 		}
 	}
 
 	/// <summary>
-	/// 再構築前後のタググループ一覧が同一内容かどうかを判定します。
+	/// グループ構成・並び順・タグ名が一致している場合に、既存の <see cref="TagRepositoryItem.UsageCount"/> のみをインプレースで更新します。
 	/// </summary>
 	/// <param name="current">現在表示中のグループ一覧。</param>
 	/// <param name="next">新しく構築したグループ一覧。</param>
-	/// <returns>カテゴリ名・並び順・各タグのモデル参照・名前・使用数がすべて一致する場合は <c>true</c>。</returns>
-	public static bool AreGroupsEqual(TagRepositoryGroup[] current, TagRepositoryGroup[] next) {
+	/// <returns>構成・並び順が一致し、配列を差し替えずに更新できた場合は <c>true</c>。</returns>
+	public static bool TryUpdateUsageCountsInPlace(TagRepositoryGroup[] current, TagRepositoryGroup[] next) {
 		if (current.Length != next.Length) {
 			return false;
 		}
@@ -99,10 +99,16 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 				var curTag = curGroup.Tags[j];
 				var nextTag = nextGroup.Tags[j];
 				if (!ReferenceEquals(curTag.Model, nextTag.Model)
-					|| !string.Equals(curTag.TagName, nextTag.TagName, StringComparison.Ordinal)
-					|| curTag.UsageCount != nextTag.UsageCount) {
+					|| !string.Equals(curTag.TagName, nextTag.TagName, StringComparison.Ordinal)) {
 					return false;
 				}
+			}
+		}
+		for (var i = 0; i < current.Length; i++) {
+			var curTags = current[i].Tags;
+			var nextTags = next[i].Tags;
+			for (var j = 0; j < curTags.Count; j++) {
+				curTags[j].UsageCount = nextTags[j].UsageCount;
 			}
 		}
 		return true;

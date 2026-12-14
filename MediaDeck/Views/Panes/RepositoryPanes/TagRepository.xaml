@@ -76,7 +76,6 @@
 						Padding="8,4,8,4"
 						ColumnSpacing="8"
 						Background="Transparent"
-						AutomationProperties.Name="{x:Bind TagName}"
 						Tag="{x:Bind}"
 						AllowDrop="True"
 						DragOver="TagItem_DragOver"
@@ -95,7 +94,7 @@
 							VerticalAlignment="Center"
 							TextTrimming="CharacterEllipsis" />
 						<TextBlock Grid.Column="2"
-							Text="{x:Bind UsageCount}"
+							Text="{x:Bind UsageCount, Mode=OneWay}"
 							VerticalAlignment="Center"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 					</Grid>

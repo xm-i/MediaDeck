@@ -93,67 +93,94 @@ public class TagRepositoryTests {
 	}
 
 	/// <summary>
-	/// グループ数・カテゴリ名・タグ構成・使用数・モデル参照が一致するときだけ <see cref="TagRepositoryViewModel.AreGroupsEqual"/> が <c>true</c> を返すことを検証します。
+	/// グループ数・カテゴリ名・タグ構成・並び順が一致するときだけ <see cref="TagRepositoryViewModel.TryUpdateUsageCountsInPlace"/> が <c>true</c> を返し、既存アイテムの <see cref="TagRepositoryItem.UsageCount"/> をインプレース更新することを検証します。
 	/// </summary>
 	[Fact]
-	public void AreGroupsEqual_DetectsIdenticalAndDifferentGroups() {
+	public void TryUpdateUsageCountsInPlace_UpdatesCountsOnlyWhenStructureMatches() {
 		var category = CreateCategory(1, "People");
 		var tagA = CreateTag(1, "Alice", category, 3);
 		var tagB = CreateTag(2, "Bob", category, 1);
 		var tagAOther = CreateTag(1, "Alice", category, 3);
 
+		var itemA = new TagRepositoryItem(tagA, "Alice", 3);
+		var itemB = new TagRepositoryItem(tagB, "Bob", 1);
 		var baseGroups = new[] {
+			new TagRepositoryGroup("People", [itemA, itemB])
+		};
+		var notifiedProperties = new List<string?>();
+		itemA.PropertyChanged += (_, e) => notifiedProperties.Add(e.PropertyName);
+
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace([], []).ShouldBeTrue();
+
+		// 同一構成・同一使用数では true を返すが PropertyChanged は発火しない
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice", 3),
 				new TagRepositoryItem(tagB, "Bob", 1)
 			])
-		};
-		var sameGroups = new[] {
-			new TagRepositoryGroup("People", [
-				new TagRepositoryItem(tagA, "Alice", 3),
-				new TagRepositoryItem(tagB, "Bob", 1)
-			])
-		};
+		]).ShouldBeTrue();
+		notifiedProperties.ShouldBeEmpty();
 
-		TagRepositoryViewModel.AreGroupsEqual([], []).ShouldBeTrue();
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, sameGroups).ShouldBeTrue();
-
-		// グループ数違い
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, []).ShouldBeFalse();
-		// カテゴリ名違い
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+		// 構成不一致のケースでは false を返し、既存の UsageCount を書き換えない
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, []).ShouldBeFalse();
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("Other", [
-				new TagRepositoryItem(tagA, "Alice", 3),
+				new TagRepositoryItem(tagA, "Alice", 9),
 				new TagRepositoryItem(tagB, "Bob", 1)
 			])
 		]).ShouldBeFalse();
-		// タグ数違い
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
-				new TagRepositoryItem(tagA, "Alice", 3)
+				new TagRepositoryItem(tagA, "Alice", 9)
 			])
 		]).ShouldBeFalse();
-		// タグ名違い
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
-				new TagRepositoryItem(tagA, "Alice2", 3),
+				new TagRepositoryItem(tagA, "Alice2", 9),
 				new TagRepositoryItem(tagB, "Bob", 1)
 			])
 		]).ShouldBeFalse();
-		// 使用数違い
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+		// 並び順違い
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagB, "Bob", 1),
+				new TagRepositoryItem(tagA, "Alice", 9)
+			])
+		]).ShouldBeFalse();
+		// 別 ITagModel インスタンス
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagAOther, "Alice", 9),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		]).ShouldBeFalse();
+		itemA.UsageCount.ShouldBe(3);
+		notifiedProperties.ShouldBeEmpty();
+
+		// 同一構成で使用数のみ変化したときはインプレース更新し PropertyChanged を発火する
+		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice", 4),
 				new TagRepositoryItem(tagB, "Bob", 1)
 			])
-		]).ShouldBeFalse();
-		// 別 ITagModel インスタンス
-		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
-			new TagRepositoryGroup("People", [
-				new TagRepositoryItem(tagAOther, "Alice", 3),
-				new TagRepositoryItem(tagB, "Bob", 1)
-			])
-		]).ShouldBeFalse();
+		]).ShouldBeTrue();
+		itemA.UsageCount.ShouldBe(4);
+		itemB.UsageCount.ShouldBe(1);
+		notifiedProperties.ShouldBe([nameof(TagRepositoryItem.UsageCount)]);
+	}
+
+	/// <summary>
+	/// スクリーンリーダー等の項目名として <see cref="TagRepositoryItem.ToString"/> がタグ名、<see cref="TagRepositoryGroup.ToString"/> がカテゴリ名を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void ToString_ReturnsDisplayNamesForAccessibility() {
+		var category = CreateCategory(1, "People");
+		var tag = CreateTag(1, "Alice", category, 3);
+		var item = new TagRepositoryItem(tag, "Alice", 3);
+		var group = new TagRepositoryGroup("People", [item]);
+
+		item.ToString().ShouldBe("Alice");
+		group.ToString().ShouldBe("People");
 	}
 
 	private static ITagCategoryModel CreateCategory(int? id, string name) {
