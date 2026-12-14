@@ -43,7 +43,8 @@ public sealed partial class AlbumRepository {
 	/// <param name="sender">ドロップ先のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TreeViewItem_DragOver(object sender, DragEventArgs e) {
-		if (sender is not FrameworkElement { DataContext: AlbumObject album } || !MediaItemDragData.HasMediaItemIds(e.DataView)) {
+		// スマートアルバムには検索条件で集まるので、ファイルを直接は追加できない
+		if (sender is not FrameworkElement { DataContext: AlbumObject { IsSmart: false } album } || !MediaItemDragData.HasMediaItemIds(e.DataView)) {
 			return;
 		}
 		e.AcceptedOperation = DataPackageOperation.Copy;
@@ -57,7 +58,7 @@ public sealed partial class AlbumRepository {
 	/// <param name="sender">ドロップ先のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private async void TreeViewItem_Drop(object sender, DragEventArgs e) {
-		if (sender is not FrameworkElement { DataContext: AlbumObject album } || this.ViewModel is not { } vm) {
+		if (sender is not FrameworkElement { DataContext: AlbumObject { IsSmart: false } album } || this.ViewModel is not { } vm) {
 			return;
 		}
 		var ids = MediaItemDragData.GetMediaItemIds(e.DataView);
@@ -70,6 +71,16 @@ public sealed partial class AlbumRepository {
 
 	private async void CreateAlbum_Click(object sender, RoutedEventArgs e) {
 		await UiActionHelper.RunSafelyAsync(this.CreateAlbumAsync, "アルバムの作成");
+	}
+
+	private async void CreateSmartAlbum_Click(object sender, RoutedEventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.CreateSmartAlbumAsync, "スマートアルバムの作成");
+	}
+
+	private async void UpdateSmartAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: AlbumObject album }) {
+			await UiActionHelper.RunSafelyAsync(() => this.UpdateSmartAlbumAsync(album), "スマートアルバムの更新");
+		}
 	}
 
 	private async void RenameAlbumMenuItem_Click(object sender, RoutedEventArgs e) {
@@ -135,6 +146,80 @@ public sealed partial class AlbumRepository {
 			if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
 				await vm.CreateAlbumAsync(dialog.FullAlbumPath);
 			}
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// 名前を入力するダイアログを表示し、このタブの今の検索条件をスマートアルバムとして保存します。
+	/// </summary>
+	private async Task CreateSmartAlbumAsync() {
+		if (this.ViewModel is not { } vm || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		if (!vm.HasSearchConditionsToSave) {
+			await this.ShowMessageAsync(this._stringProvider.GetString("AlbumRepository_SmartAlbumNoConditions"));
+			return;
+		}
+		this._isDialogOpen = true;
+		string? duplicatePath = null;
+		try {
+			var dialog = Ioc.Default.GetRequiredService<NewAlbumDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+			dialog.Title = this._stringProvider.GetString("AlbumRepository_SmartAlbumDialogTitle");
+			var result = await ContentDialogGuard.ShowAsync(dialog);
+			if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
+				return;
+			}
+			if (!await vm.CreateSmartAlbumAsync(dialog.FullAlbumPath)) {
+				duplicatePath = dialog.FullAlbumPath;
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
+		if (duplicatePath != null) {
+			await this.ShowMessageAsync(string.Format(this._stringProvider.GetString("AlbumRepository_SmartAlbumDuplicate"), duplicatePath));
+		}
+	}
+
+	/// <summary>
+	/// スマートアルバムの検索条件を、このタブの今の検索条件で置き換えます。
+	/// </summary>
+	/// <param name="album">対象のスマートアルバム。</param>
+	private async Task UpdateSmartAlbumAsync(AlbumObject album) {
+		if (this.ViewModel is not { } vm) {
+			return;
+		}
+		if (!vm.HasSearchConditionsToSave) {
+			await this.ShowMessageAsync(this._stringProvider.GetString("AlbumRepository_SmartAlbumNoConditions"));
+			return;
+		}
+		if (await vm.UpdateSmartAlbumConditionsAsync(album)) {
+			await this.ShowMessageAsync(string.Format(this._stringProvider.GetString("AlbumRepository_SmartAlbumUpdated"), album.AlbumPath));
+		}
+	}
+
+	/// <summary>
+	/// OK ボタンだけのメッセージダイアログを表示します。
+	/// </summary>
+	/// <param name="message">表示するメッセージ。</param>
+	private async Task ShowMessageAsync(string message) {
+		if (this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var dialog = new ContentDialog {
+				XamlRoot = this.XamlRoot,
+				Content = message,
+				CloseButtonText = this._stringProvider.GetString("DialogButton_OK"),
+				DefaultButton = ContentDialogButton.Close
+			};
+			using var disposable = new CompositeDisposable();
+			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
+			await ContentDialogGuard.ShowAsync(dialog);
 		} finally {
 			this._isDialogOpen = false;
 		}

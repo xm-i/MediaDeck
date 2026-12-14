@@ -99,6 +99,9 @@
   <data name="DialogButton_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="DialogButton_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="DialogButton_Delete" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -398,6 +401,30 @@
   </data>
   <data name="AlbumRepository_ContextCreateAlbum.Text" xml:space="preserve">
     <value>Create New Album...</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
+    <value>Save current search as smart album...</value>
+  </data>
+  <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
+    <value>Save current search</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
+    <value>Update with current search</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Smart album (searches with its saved conditions each time you open it)</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
+    <value>Save as smart album</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumNoConditions" xml:space="preserve">
+    <value>There are no search conditions to save. Add conditions in the search box first.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDuplicate" xml:space="preserve">
+    <value>An album named "{0}" already exists.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
+    <value>Updated the conditions of "{0}" with the current search.</value>
   </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>Rename...</value>

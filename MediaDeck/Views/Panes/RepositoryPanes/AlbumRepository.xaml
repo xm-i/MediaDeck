@@ -19,6 +19,12 @@
 						<FontIcon Glyph="&#xE710;" />
 					</MenuFlyoutItem.Icon>
 				</MenuFlyoutItem>
+				<MenuFlyoutItem x:Uid="AlbumRepository_ContextCreateSmartAlbum"
+					Click="CreateSmartAlbum_Click" >
+					<MenuFlyoutItem.Icon>
+						<FontIcon Glyph="&#xE71C;" />
+					</MenuFlyoutItem.Icon>
+				</MenuFlyoutItem>
 			</MenuFlyout>
 		</Grid.Resources>
 		<Grid.RowDefinitions>
@@ -42,6 +48,15 @@
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
 						<TreeViewItem.ContextFlyout>
 							<MenuFlyout>
+								<!-- スマートアルバム: 今の検索条件で保存し直す（条件の編集は、開いて検索欄で変えてからこれを選ぶ） -->
+								<MenuFlyoutItem x:Uid="AlbumRepository_ContextUpdateSmartAlbum"
+									Tag="{x:Bind}"
+									Click="UpdateSmartAlbumMenuItem_Click"
+									Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+									<MenuFlyoutItem.Icon>
+										<FontIcon Glyph="&#xE74E;" />
+									</MenuFlyoutItem.Icon>
+								</MenuFlyoutItem>
 								<MenuFlyoutItem x:Uid="AlbumRepository_ContextRenameAlbum"
 									Tag="{x:Bind}"
 									Click="RenameAlbumMenuItem_Click" >
@@ -59,11 +74,16 @@
 								</MenuFlyoutItem>
 							</MenuFlyout>
 						</TreeViewItem.ContextFlyout>
+						<!-- スマートアルバムはフィルターのアイコンで区別し、件数は出さない（開くたびに検索するため） -->
 						<StackPanel Orientation="Horizontal" >
-							<FontIcon Glyph="&#xE8FD;" />
+							<FontIcon Glyph="&#xE8FD;"
+								Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+							<FontIcon Glyph="&#xE71C;"
+								x:Uid="AlbumRepository_SmartAlbumIcon"
+								Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 							<TextBlock Margin="0,0,12,0" />
-							<TextBlock>
-								<Run Text="{x:Bind AlbumName}" />
+							<TextBlock Text="{x:Bind AlbumName}" />
+							<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<Run Text=" (" />
 								<Run Text="{x:Bind FileCount, Mode=OneWay}" />
 								<Run Text=")" />
@@ -117,6 +137,15 @@
 						<FontIcon Glyph="&#xE710;"
 							FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="AlbumRepository_CreateAlbum" />
+					</StackPanel>
+				</Button>
+				<Button HorizontalAlignment="Center"
+					Click="CreateSmartAlbum_Click" >
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<FontIcon Glyph="&#xE71C;"
+							FontSize="{StaticResource IconSizeSmall}" />
+						<TextBlock x:Uid="AlbumRepository_CreateSmartAlbum" />
 					</StackPanel>
 				</Button>
 			</StackPanel>

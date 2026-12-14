@@ -11,8 +11,10 @@ using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.State;
+using MediaDeck.Store.State;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
 using R3;
@@ -64,7 +66,118 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		rootState.Tabs.AddRange(allTabs);
 		var stateStore = new Mock<IStateStore>();
 		stateStore.Setup(x => x.RootState).Returns(rootState);
-		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object);
+		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object, CreateSerializer());
+	}
+
+	private static SearchConditionSerializer CreateSerializer() {
+		var services = new ServiceCollection();
+		services.AddLogging();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
+		var provider = services.BuildServiceProvider();
+		return new SearchConditionSerializer(provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<SearchConditionSerializer>.Instance);
+	}
+
+	/// <summary>
+	///     スマートアルバムを作成すると、ツリーでスマートアルバムとして扱われ、保存した検索条件を取り出せることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CreateSmartAlbumAsync_SavesConditionsAndMarksTreeNode() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+
+		var created = await sut.CreateSmartAlbumAsync("Smart/HighRate", [
+			new WordSearchCondition { Word = "cat", IsExcluded = true },
+			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/photos" },
+		]);
+
+		created.ShouldBeTrue();
+		var smart = sut.RootAlbum.Value.ChildAlbums.ShouldHaveSingleItem();
+		smart.AlbumPath.ShouldBe("Smart/HighRate");
+		smart.IsSmart.ShouldBeTrue();
+
+		var conditions = await sut.GetSmartAlbumConditionsAsync("Smart/HighRate");
+		conditions.ShouldNotBeNull();
+		conditions.Count.ShouldBe(3);
+		var word = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		word.Word.ShouldBe("cat");
+		word.IsExcluded.ShouldBeTrue();
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBeOfType<FolderSearchCondition>().FolderPath.ShouldBe("/photos");
+
+		// 同じパスでは作れない
+		(await sut.CreateSmartAlbumAsync("Smart/HighRate", [new WordSearchCondition { Word = "dog" }])).ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     スマートアルバムの検索条件を更新でき、通常のアルバムは更新対象にならないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateSmartAlbumConditionsAsync_ReplacesConditionsOnlyForSmartAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "cat" }]);
+		await sut.GetOrCreateAsync("Normal");
+
+		(await sut.UpdateSmartAlbumConditionsAsync("Smart", [new WordSearchCondition { Word = "dog" }])).ShouldBeTrue();
+		(await sut.UpdateSmartAlbumConditionsAsync("Normal", [new WordSearchCondition { Word = "dog" }])).ShouldBeFalse();
+
+		var conditions = await sut.GetSmartAlbumConditionsAsync("Smart");
+		conditions.ShouldNotBeNull();
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("dog");
+		(await sut.GetSmartAlbumConditionsAsync("Normal")).ShouldBeNull();
+	}
+
+	/// <summary>
+	///     スマートアルバムを開くと、このタブの検索条件が保存した検索条件に置き換わることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task OpenSmartAlbumAsync_ReplacesSearchConditions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var updateRequest = new Subject<Action<ObservableList<ISearchCondition>>>();
+		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(x => x.UpdateRequest).Returns(updateRequest);
+		dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+		var list = new ObservableList<ISearchCondition> { new WordSearchCondition { Word = "old" } };
+		updateRequest.Subscribe(change => change(list));
+		using var sut = CreateSut(dbFactory, dispatcher: dispatcherMock.Object);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "new" }]);
+
+		(await sut.OpenSmartAlbumAsync("Smart")).ShouldBeTrue();
+
+		list.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("new");
+	}
+
+	/// <summary>
+	///     スマートアルバムにはファイルを追加できず、最近使ったアルバムにも出ないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SmartAlbum_IsExcludedFromAddItemsAndRecentAlbums() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem {
+				MediaItemId = 1,
+				FilePath = "/test.jpg",
+				DirectoryPath = "/",
+				MediaType = MediaType.Image,
+				Description = "",
+				IsUnderFolderGroup = false,
+				ThumbnailFileName = "",
+				FileSize = 100,
+			});
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "cat" }]);
+		await sut.GetOrCreateAsync("Normal");
+
+		await sut.AddItemsAsync("Smart", [1]);
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			(await db.MediaItemAlbums.CountAsync()).ShouldBe(0);
+		}
+		(await sut.GetRecentAlbumsAsync()).ShouldHaveSingleItem().Path.ShouldBe("Normal");
 	}
 
 	private static TabStateModel CreateTabState() {
