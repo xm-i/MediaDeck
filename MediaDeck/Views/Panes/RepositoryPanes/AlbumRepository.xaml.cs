@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -18,6 +19,7 @@ namespace MediaDeck.Views.Panes.RepositoryPanes;
 /// アルバムリポジトリペインのビュー。
 /// </summary>
 public sealed partial class AlbumRepository {
+	private readonly IStringProvider _stringProvider;
 	private bool _isDialogOpen;
 
 	/// <summary>
@@ -25,6 +27,7 @@ public sealed partial class AlbumRepository {
 	/// </summary>
 	public AlbumRepository() {
 		this.InitializeComponent();
+		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 	}
 
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
@@ -32,6 +35,37 @@ public sealed partial class AlbumRepository {
 			return;
 		}
 		vm.SetRepositoryConditionCommand.Execute(Unit.Default);
+	}
+
+	/// <summary>
+	/// グリッド・リストからドラッグされたアイテムがアルバムの上に来たとき、追加できることを示します。
+	/// </summary>
+	/// <param name="sender">ドロップ先のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TreeViewItem_DragOver(object sender, DragEventArgs e) {
+		if (sender is not FrameworkElement { DataContext: AlbumObject album } || !MediaItemDragData.HasMediaItemIds(e.DataView)) {
+			return;
+		}
+		e.AcceptedOperation = DataPackageOperation.Copy;
+		e.DragUIOverride.Caption = this._stringProvider.GetString("AlbumRepository_DropToAddCaption", album.AlbumName);
+		e.Handled = true;
+	}
+
+	/// <summary>
+	/// グリッド・リストからドラッグされたアイテムをアルバムに追加します。
+	/// </summary>
+	/// <param name="sender">ドロップ先のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void TreeViewItem_Drop(object sender, DragEventArgs e) {
+		if (sender is not FrameworkElement { DataContext: AlbumObject album } || this.ViewModel is not { } vm) {
+			return;
+		}
+		var ids = MediaItemDragData.GetMediaItemIds(e.DataView);
+		if (ids.Count == 0) {
+			return;
+		}
+		e.Handled = true;
+		await UiActionHelper.RunSafelyAsync(() => vm.AddItemsAsync(album, ids), "アルバムへの追加");
 	}
 
 	private async void CreateAlbum_Click(object sender, RoutedEventArgs e) {

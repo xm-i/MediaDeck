@@ -56,6 +56,92 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	protected ViewerPaneBase() {
 		this._windowService = Ioc.Default.GetRequiredService<IWindowService>();
 		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
+		// エクスプローラーなどアプリの外から落としたファイル・フォルダを登録する
+		this.AllowDrop = true;
+		this.DragOver += this.OnExternalDragOver;
+		this.Drop += this.OnExternalDrop;
+	}
+
+	/// <summary>
+	/// アプリの外からファイル・フォルダがドラッグされてきたとき、登録できることを示します。
+	/// アプリ内のアイテムのドラッグは対象外です。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnExternalDragOver(object sender, DragEventArgs e) {
+		if (!IsExternalFileDrop(e.DataView)) {
+			return;
+		}
+		e.AcceptedOperation = DataPackageOperation.Copy;
+		e.DragUIOverride.Caption = this._stringProvider.GetString("Viewer_DropToRegister_Caption");
+		e.Handled = true;
+	}
+
+	/// <summary>
+	/// アプリの外から落とされたファイル・フォルダを登録します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void OnExternalDrop(object sender, DragEventArgs e) {
+		if (!IsExternalFileDrop(e.DataView)) {
+			return;
+		}
+		e.Handled = true;
+		var dataView = e.DataView;
+		var deferral = e.GetDeferral();
+		await UiActionHelper.RunSafelyAsync(async () => {
+			string[] paths;
+			try {
+				var items = await dataView.GetStorageItemsAsync();
+				paths = [.. items.Select(x => x.Path).Where(x => !string.IsNullOrEmpty(x))];
+			} finally {
+				deferral.Complete();
+			}
+			await this.RegisterDroppedPathsAsync(paths);
+		}, "ドロップしたファイルの登録");
+	}
+
+	/// <summary>
+	/// アプリの外からドラッグされたファイル・フォルダかどうかを判定します。
+	/// </summary>
+	/// <param name="dataView">ドラッグされているデータ。</param>
+	/// <returns>アプリの外からのファイル・フォルダの場合は <c>true</c>。</returns>
+	private static bool IsExternalFileDrop(DataPackageView dataView) {
+		return dataView.Contains(StandardDataFormats.StorageItems) && !MediaItemDragData.HasMediaItemIds(dataView);
+	}
+
+	/// <summary>
+	/// 落とされたファイル・フォルダを登録します。登録済みフォルダの中にあるものはそのまま登録し、
+	/// 外にあるものはフォルダ（ファイルの場合はその親フォルダ）をライブラリへ追加するか確認してから追加・スキャンします。
+	/// </summary>
+	/// <param name="paths">落とされたファイル・フォルダのパス。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task RegisterDroppedPathsAsync(string[] paths) {
+		if (paths.Length == 0) {
+			return;
+		}
+		var registrar = Ioc.Default.GetRequiredService<ExternalDropRegistrar>();
+		var plan = registrar.CreatePlan(paths);
+		if (plan.InsideRegisteredFolders.Count > 0) {
+			await registrar.RegisterAsync(plan.InsideRegisteredFolders);
+		}
+		if (plan.FoldersToAdd.Count == 0 || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+
+		this._isDialogOpen = true;
+		try {
+			var confirmed = await this.ShowConfirmationAsync(
+				this._stringProvider.GetString("Viewer_AddFolderDialog_Title"),
+				this._stringProvider.GetString("Viewer_AddFolderDialog_Content", string.Join(Environment.NewLine, plan.FoldersToAdd)),
+				this._stringProvider.GetString("DialogButton_AddFolder"),
+				ContentDialogButton.Primary);
+			if (confirmed) {
+				await registrar.AddFoldersAndScanAsync(plan.FoldersToAdd);
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
 	}
 
 	/// <summary>
@@ -118,16 +204,21 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e) {
-		var paths = ViewerPaneViewModelBase.GetDistinctFilePaths(e.Items.OfType<IMediaItemViewModel>())
+		var items = e.Items.OfType<IMediaItemViewModel>().ToArray();
+		var paths = ViewerPaneViewModelBase.GetDistinctFilePaths(items)
 			.Where(x => File.Exists(x) || Directory.Exists(x))
 			.ToArray();
-		if (paths.Length == 0) {
+		if (items.Length == 0) {
 			e.Cancel = true;
 			return;
 		}
 		// 移動を許すと、ドロップ先によってはライブラリのファイルが元の場所から消えるため、コピーだけにする
 		e.Data.RequestedOperation = DataPackageOperation.Copy;
-		e.Data.SetDataProvider(StandardDataFormats.StorageItems, request => _ = ProvideStorageItemsAsync(request, paths));
+		// アルバムツリーへのドロップ用。ファイルが見つからないアイテムもアルバムには追加できる
+		MediaItemDragData.SetMediaItemIds(e.Data, items.Select(x => x.FileModel.Id));
+		if (paths.Length > 0) {
+			e.Data.SetDataProvider(StandardDataFormats.StorageItems, request => _ = ProvideStorageItemsAsync(request, paths));
+		}
 	}
 
 	/// <summary>
@@ -629,16 +720,29 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="content">ダイアログの本文。</param>
 	/// <param name="primaryButtonText">実行ボタンの文言。</param>
 	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
-	private async Task<bool> ShowDeleteConfirmationAsync(string title, string content, string primaryButtonText) {
+	private Task<bool> ShowDeleteConfirmationAsync(string title, string content, string primaryButtonText) {
+		// 取り消せない操作なので既定はキャンセルにする
+		return this.ShowConfirmationAsync(title, content, primaryButtonText, ContentDialogButton.Close);
+	}
+
+	/// <summary>
+	/// 実行するかキャンセルするかの 2 択の確認ダイアログを表示します。
+	/// </summary>
+	/// <param name="title">タイトル。</param>
+	/// <param name="content">本文。</param>
+	/// <param name="primaryButtonText">実行ボタンの文言。</param>
+	/// <param name="defaultButton">既定のボタン。</param>
+	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
+	private async Task<bool> ShowConfirmationAsync(string title, string content, string primaryButtonText, ContentDialogButton defaultButton) {
 		var dialog = new ContentDialog {
 			XamlRoot = this.XamlRoot,
 			Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
 			Title = title,
 			Content = content,
-			// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
+			// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にしている
 			PrimaryButtonText = primaryButtonText,
 			CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
-			DefaultButton = ContentDialogButton.Close,
+			DefaultButton = defaultButton,
 		};
 		using var disposable = new CompositeDisposable();
 		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);

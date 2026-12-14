@@ -82,6 +82,16 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// メディアアイテムをアルバムに追加します。追加済みのアイテムは飛ばします。
+	/// </summary>
+	/// <param name="album">追加先のアルバム。</param>
+	/// <param name="mediaItemIds">追加するメディアアイテムの ID。</param>
+	/// <returns>非同期タスク。</returns>
+	public Task AddItemsAsync(AlbumObject album, IReadOnlyList<long> mediaItemIds) {
+		return this.AlbumRepository.AddItemsAsync(album.AlbumPath, mediaItemIds);
+	}
+
+	/// <summary>
 	/// 指定された単アルバムを削除します。子アルバムを持つ場合は削除しません。
 	/// </summary>
 	/// <param name="album">削除するアルバムオブジェクト。</param>
