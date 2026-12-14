@@ -182,11 +182,22 @@ public sealed partial class SearchConditionManagerView {
 		}
 	}
 
+	/// <summary>
+	/// トークンの削除: 検索欄からは直接消さず、ViewModel 経由で検索条件から外します。
+	/// </summary>
+	/// <remarks>
+	/// Backspace・Delete・Ctrl+X での削除は、ツールキットが「選択中のトークンがなくなるまで削除を繰り返す」ため、
+	/// 削除をキャンセルしたトークンが選択されたままだと無限に繰り返して固まる。そこで選択からも外しておく。
+	/// トークンの間の入力欄（検索条件ではない項目）はツールキット自身に消させる。
+	/// </remarks>
+	/// <param name="sender">行の検索欄。</param>
+	/// <param name="args">イベント引数。</param>
 	private void TokenizingTextBox_TokenItemRemoving(TokenizingTextBox sender, TokenItemRemovingEventArgs args) {
-		args.Cancel = true;
 		if (args.Item is not SearchConditionViewModel condition) {
 			return;
 		}
+		args.Cancel = true;
+		sender.SelectedItems.Remove(condition);
 		this.ViewModel?.RemoveCondition(condition);
 	}
 
