@@ -164,15 +164,6 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>List this area</value>
   </data>
-  <data name="MapViewer_ShowRoute.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Connect items in order of date taken</value>
-  </data>
-  <data name="MapViewer_ShowRoute.AutomationProperties.Name" xml:space="preserve">
-    <value>Show route</value>
-  </data>
-  <data name="MapViewer_ShowRouteText.Text" xml:space="preserve">
-    <value>Route</value>
-  </data>
   <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
     <value>Set location of {0} selected item(s) here</value>
   </data>

@@ -22,12 +22,6 @@
 			RightTapped="Map_RightTapped"
 			Loaded="Map_Loaded"
 			Unloaded="Map_Unloaded" >
-			<map:MapPolyline x:Name="RoutePolyline"
-				Stroke="{ThemeResource AccentFillColorDefaultBrush}"
-				StrokeThickness="3"
-				StrokeLineJoin="Round"
-				IsHitTestVisible="False"
-				Visibility="{x:Bind ViewModel.ShowRoute.Value, Mode=OneWay}" />
 			<map:MapItemsControl ItemsSource="{x:Bind ViewModel.MapPins.Value, Mode=OneWay}"
 				LocationMemberPath="Location" >
 				<map:MapItemsControl.ItemTemplate>
@@ -110,15 +104,6 @@
 						<TextBlock x:Uid="MapViewer_ShowItemsInViewText" />
 					</StackPanel>
 				</Button>
-				<ToggleButton x:Uid="MapViewer_ShowRoute"
-					IsChecked="{x:Bind ViewModel.ShowRoute.Value, Mode=TwoWay}" >
-					<StackPanel Orientation="Horizontal"
-						Spacing="8" >
-						<FontIcon Glyph="&#xE7AD;"
-							FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="MapViewer_ShowRouteText" />
-					</StackPanel>
-				</ToggleButton>
 			</StackPanel>
 		</Border>
 	</Grid>
