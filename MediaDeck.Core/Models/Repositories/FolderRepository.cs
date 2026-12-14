@@ -205,7 +205,8 @@ public class FolderRepository : RepositoryBase {
 	public void SetRepositoryCandidate(FolderObject folderObject, bool includeSubDirectory) {
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
 			x.RemoveRange(x.Where(x => x is IRepositorySearchCondition));
-			x.Add(new FolderSearchCondition { FolderPath = folderObject.FolderPath, IncludeSubDirectories = includeSubDirectory });
+			// OR の行があっても、フォルダの選択はすべての行に共通の条件なので先頭の行に置く
+			SearchConditionRows.AddToRow(x, 0, new FolderSearchCondition { FolderPath = folderObject.FolderPath, IncludeSubDirectories = includeSubDirectory });
 		});
 	}
 

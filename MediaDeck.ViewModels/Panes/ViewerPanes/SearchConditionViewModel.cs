@@ -23,7 +23,10 @@ public class SearchConditionViewModel : ViewModelBase {
 		this.KindName = display.KindName;
 		this.IncludesChildren = display.IncludesChildren;
 		this.Value = new BindableReactiveProperty<string>(display.Value).AddTo(this.CompositeDisposable);
-		this.ToolTip = new BindableReactiveProperty<string>(display.ToolTip).AddTo(this.CompositeDisposable);
+		this.IsExcluded = searchCondition is IExcludableSearchCondition { IsExcluded: true };
+		this.CanToggleExcluded = searchCondition is IExcludableSearchCondition;
+		this.ToggleExcludedText = stringProvider.GetString(this.IsExcluded ? "SearchToken_Include" : "SearchToken_Exclude");
+		this.ToolTip = new BindableReactiveProperty<string>(this.DecorateToolTip(display.ToolTip)).AddTo(this.CompositeDisposable);
 		this.Detail = new BindableReactiveProperty<string>(display.Detail).AddTo(this.CompositeDisposable);
 	}
 
@@ -63,6 +66,27 @@ public class SearchConditionViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 一致するものを除外する条件かどうかを取得します。
+	/// </summary>
+	public bool IsExcluded {
+		get;
+	}
+
+	/// <summary>
+	/// 除外に切り替えられる条件かどうかを取得します（フォルダ・アルバムなどは切り替えられない）。
+	/// </summary>
+	public bool CanToggleExcluded {
+		get;
+	}
+
+	/// <summary>
+	/// 除外を切り替えるメニューの文言を取得します（「除外する」または「除外をやめる」）。
+	/// </summary>
+	public string ToggleExcludedText {
+		get;
+	}
+
+	/// <summary>
 	/// 検索条件モデルを取得します。
 	/// </summary>
 	public ISearchCondition SearchCondition {
@@ -75,8 +99,17 @@ public class SearchConditionViewModel : ViewModelBase {
 	public void RefreshDisplayText() {
 		var display = SearchConditionDisplayHelper.Format(this.SearchCondition, this._stringProvider);
 		SetIfChanged(this.Value, display.Value);
-		SetIfChanged(this.ToolTip, display.ToolTip);
+		SetIfChanged(this.ToolTip, this.DecorateToolTip(display.ToolTip));
 		SetIfChanged(this.Detail, display.Detail);
+	}
+
+	/// <summary>
+	/// 除外の条件では、ツールチップの先頭に除外であることを付けます。
+	/// </summary>
+	/// <param name="toolTip">元のツールチップ。</param>
+	/// <returns>表示するツールチップ。</returns>
+	private string DecorateToolTip(string toolTip) {
+		return this.IsExcluded ? this._stringProvider.GetString("SearchToken_ExcludedFormat", toolTip) : toolTip;
 	}
 
 	/// <summary>

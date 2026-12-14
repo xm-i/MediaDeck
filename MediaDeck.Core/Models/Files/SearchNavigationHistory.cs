@@ -238,7 +238,7 @@ public class SearchNavigationHistory : ModelBase {
 	/// <returns>条件の種類と内容を表す文字列。</returns>
 	private static string GetIdentity(ISearchCondition condition) {
 		return condition switch {
-			TagSearchCondition tag => $"tag:{tag.TagId}",
+			TagSearchCondition tag => $"tag:{tag.TagId}{(tag.IsExcluded ? ":not" : string.Empty)}",
 			_ => $"{condition.GetType().FullName}:{condition.DisplayText}"
 		};
 	}

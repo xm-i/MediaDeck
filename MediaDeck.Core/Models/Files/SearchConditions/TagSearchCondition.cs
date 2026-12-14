@@ -13,7 +13,7 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 [GenerateJsonConfigDto]
 [JsonConfigDerivedType("tag")]
 [Inject(InjectServiceLifetime.Transient)]
-public class TagSearchCondition : ISearchCondition {
+public class TagSearchCondition : IExcludableSearchCondition {
 	private readonly ITagsManager _tagsManager;
 
 	/// <summary>
@@ -28,6 +28,14 @@ public class TagSearchCondition : ISearchCondition {
 	/// 検索対象のタグID
 	/// </summary>
 	public int TagId {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 一致するものを除外する条件かどうか
+	/// </summary>
+	public bool IsExcluded {
 		get;
 		set;
 	}
@@ -64,9 +72,9 @@ public class TagSearchCondition : ISearchCondition {
 				if (rep != null) {
 					rep = $" ({rep})";
 				}
-				return $"TagName={this.TargetTag.TagName}{rep}";
+				return $"{(this.IsExcluded ? "NOT " : string.Empty)}TagName={this.TargetTag.TagName}{rep}";
 			} catch (InvalidOperationException) {
-				return $"TagId={this.TagId}";
+				return $"{(this.IsExcluded ? "NOT " : string.Empty)}TagId={this.TagId}";
 			}
 		}
 	}
@@ -91,5 +99,14 @@ public class TagSearchCondition : ISearchCondition {
 		var result = this.TargetTag.MatchesFilter(searchWord, out var representativeText);
 		this.RepresentativeText = representativeText;
 		return result;
+	}
+
+	/// <inheritdoc />
+	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
+		return new TagSearchCondition(this._tagsManager) {
+			TagId = this.TagId,
+			RepresentativeText = this.RepresentativeText,
+			IsExcluded = isExcluded,
+		};
 	}
 }

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
@@ -28,11 +29,36 @@ public sealed partial class SearchConditionManagerView {
 	/// </summary>
 	public SearchConditionManagerView() {
 		this.InitializeComponent();
-		this.SearchBox.Items.VectorChanged += this.SearchBoxItems_VectorChanged;
 		// キーボードの戻る・進むキーは XAML の文字列からは VirtualKey に変換できないため、ここで追加する
 		this.GoBackButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoBack });
 		this.GoForwardButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoForward });
 	}
+
+	/// <summary>
+	/// 行の検索欄が表示されたときに、サジェスト候補とレイアウト崩れの回避策をつなぎます。
+	/// </summary>
+	/// <param name="sender">行の検索欄。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TokenizingTextBox_Loaded(object sender, RoutedEventArgs e) {
+		if (sender is not TokenizingTextBox box || this.ViewModel == null) {
+			return;
+		}
+		box.SuggestedItemsSource = this.ViewModel.FilteredSearchConditionCandidates;
+		if (!this._hookedBoxes.TryGetValue(box, out _)) {
+			this._hookedBoxes.Add(box, new object());
+			box.Items.VectorChanged += (_, args) => FixPlaceholderLayout(box, args);
+		}
+		if (ReferenceEquals(box.DataContext, this._rowToFocus)) {
+			this._rowToFocus = null;
+			FocusInput(box);
+		}
+	}
+
+	/// <summary>イベントをつないだ行の検索欄（行の再利用で二重につながないため）</summary>
+	private readonly ConditionalWeakTable<TokenizingTextBox, object> _hookedBoxes = new();
+
+	/// <summary>表示されたらフォーカスする行（「＋ OR」で追加した行）</summary>
+	private SearchConditionRowViewModel? _rowToFocus;
 
 	/// <summary>
 	/// トークンが外されたときに、入力欄のレイアウト崩れを防ぎます。
@@ -43,13 +69,13 @@ public sealed partial class SearchConditionManagerView {
 	/// 自身でトークンを削除したときだけこの回避策を実行するが、本アプリは削除をキャンセルして ViewModel 経由で
 	/// 外しているため実行されない。そこで同じ回避策（プレースホルダーの表示を一度切り替える）をここで行う。
 	/// </remarks>
-	/// <param name="sender">トークンのコレクション。</param>
+	/// <param name="box">行の検索欄。</param>
 	/// <param name="args">変更内容。</param>
-	private void SearchBoxItems_VectorChanged(IObservableVector<object> sender, IVectorChangedEventArgs args) {
+	private static void FixPlaceholderLayout(TokenizingTextBox box, IVectorChangedEventArgs args) {
 		if (args.CollectionChange is not (CollectionChange.ItemRemoved or CollectionChange.Reset)) {
 			return;
 		}
-		var placeholder = this.SearchBox.FindDescendants()
+		var placeholder = box.FindDescendants()
 			.OfType<FrameworkElement>()
 			.LastOrDefault(x => x.Name == "PlaceholderTextContentPresenter");
 		if (placeholder?.Visibility != Visibility.Visible) {
@@ -66,22 +92,93 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// Ctrl+F: 検索欄の入力用テキストボックスにフォーカスします。
+	/// 検索欄の入力用テキストボックスにフォーカスします。
+	/// </summary>
+	/// <param name="box">行の検索欄。</param>
+	/// <returns>フォーカスできた場合は true。</returns>
+	private static bool FocusInput(TokenizingTextBox box) {
+		// TokenizingTextBox は末尾の項目が新しい条件を入力するテキストボックスになっている
+		var inputBox = box.FindDescendants().OfType<TextBox>().LastOrDefault();
+		return inputBox?.Focus(FocusState.Keyboard) == true;
+	}
+
+	/// <summary>
+	/// Ctrl+F: 先頭の行の検索欄にフォーカスします。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="args">イベント引数。</param>
 	private void FocusSearchAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
-		// TokenizingTextBox は末尾の項目が新しい条件を入力するテキストボックスになっている
-		var inputBox = this.SearchBox.FindDescendants().OfType<TextBox>().LastOrDefault();
-		if (inputBox?.Focus(FocusState.Keyboard) == true) {
+		var firstBox = this.FindDescendants().OfType<TokenizingTextBox>().FirstOrDefault();
+		if (firstBox != null && FocusInput(firstBox)) {
 			args.Handled = true;
 		}
+	}
+
+	/// <summary>
+	/// 「＋ OR」: 行を追加し、その行の検索欄にフォーカスします。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AddOrRowButton_Click(object sender, RoutedEventArgs e) {
+		if (this.ViewModel == null) {
+			return;
+		}
+		var row = this.ViewModel.AddOrRow();
+		var box = this.FindDescendants().OfType<TokenizingTextBox>().FirstOrDefault(x => ReferenceEquals(x.DataContext, row));
+		if (box == null || !FocusInput(box)) {
+			// まだ表示されていない行は、表示されたときにフォーカスする
+			this._rowToFocus = row;
+		}
+	}
+
+	/// <summary>
+	/// 行の削除ボタン: その行を条件ごと削除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void RemoveRowButton_Click(object sender, RoutedEventArgs e) {
+		if ((sender as FrameworkElement)?.DataContext is SearchConditionRowViewModel row) {
+			this.ViewModel?.RemoveRow(row);
+		}
+	}
+
+	/// <summary>
+	/// トークンの右クリック: 除外に切り替えられる条件なら、除外の切り替えメニューを出します。
+	/// </summary>
+	/// <param name="sender">トークン。</param>
+	/// <param name="args">イベント引数。</param>
+	private void Token_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
+		if (sender is not FrameworkElement { DataContext: SearchConditionViewModel { CanToggleExcluded: true } condition } element) {
+			return;
+		}
+		var item = new MenuFlyoutItem {
+			Text = condition.ToggleExcludedText,
+			Icon = new FontIcon { Glyph = "\uE738" },
+		};
+		item.Click += (_, _) => this.ViewModel?.ToggleExcluded(condition);
+		var flyout = new MenuFlyout();
+		flyout.Items.Add(item);
+		if (args.TryGetPosition(element, out var point)) {
+			flyout.ShowAt(element, point);
+		} else {
+			flyout.ShowAt(element);
+		}
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// イベント発生元の行の検索欄から、その行を取得します。
+	/// </summary>
+	/// <param name="sender">行の検索欄。</param>
+	/// <returns>行。見つからなければ null。</returns>
+	private static SearchConditionRowViewModel? GetRow(object sender) {
+		return (sender as FrameworkElement)?.DataContext as SearchConditionRowViewModel;
 	}
 
 	private void TokenizingTextBox_TokenItemAdding(TokenizingTextBox sender, TokenItemAddingEventArgs args) {
 		args.Cancel = true;
 		if (!string.IsNullOrWhiteSpace(args.TokenText)) {
-			this.ViewModel?.AddWordCondition(args.TokenText);
+			this.ViewModel?.AddWordCondition(args.TokenText, GetRow(sender));
 		}
 	}
 

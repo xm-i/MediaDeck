@@ -215,7 +215,8 @@ public class AlbumRepository : RepositoryBase {
 	public void SetRepositoryCandidate(AlbumObject albumObject, bool includeSubAlbums) {
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
 			x.RemoveRange(x.Where(c => c is IRepositorySearchCondition));
-			x.Add(new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
+			// OR の行があっても、アルバムの選択はすべての行に共通の条件なので先頭の行に置く
+			SearchConditionRows.AddToRow(x, 0, new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
 		});
 	}
 

@@ -14,7 +14,7 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 [GenerateJsonConfigDto]
 [JsonConfigDerivedType("property")]
 [Inject(InjectServiceLifetime.Transient)]
-public class PropertySearchCondition : ISearchCondition {
+public class PropertySearchCondition : IExcludableSearchCondition {
 	public PropertySearchCondition() {
 	}
 
@@ -48,12 +48,20 @@ public class PropertySearchCondition : ISearchCondition {
 		set;
 	}
 
+	/// <summary>
+	/// 一致するものを除外する条件かどうか
+	/// </summary>
+	public bool IsExcluded {
+		get;
+		set;
+	}
+
 	public string DisplayText {
 		get {
 			if (!this.IsConfigured) {
 				return $"prop.{this.PropertyName}";
 			}
-			return $"prop.{this.PropertyName} {OperatorToSymbol(this.Operator)} {this.Value}";
+			return $"{(this.IsExcluded ? "NOT " : string.Empty)}prop.{this.PropertyName} {OperatorToSymbol(this.Operator)} {this.Value}";
 		}
 	}
 
@@ -80,6 +88,17 @@ public class PropertySearchCondition : ISearchCondition {
 			SearchTypeComparison.LessThan => "<",
 			SearchTypeComparison.Contains => "contains",
 			_ => "?",
+		};
+	}
+
+	/// <inheritdoc />
+	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
+		return new PropertySearchCondition {
+			PropertyName = this.PropertyName,
+			Operator = this.Operator,
+			Value = this.Value,
+			IsConfigured = this.IsConfigured,
+			IsExcluded = isExcluded,
 		};
 	}
 }

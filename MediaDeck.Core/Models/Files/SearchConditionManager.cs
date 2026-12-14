@@ -27,7 +27,8 @@ public class SearchConditionManager : ModelBase {
 		this._rewritten.AddTo(this.CompositeDisposable);
 
 		// 検索ワード（トークン）の追加・削除・更新を SearchConditions リストに反映し、利用者の操作による変更として通知する
-		dispatcher.AddRequest.Subscribe(x => this.ApplyUserChange(list => list.Add(x))).AddTo(this.CompositeDisposable);
+		// 外から追加される条件（詳細ペインのタグなど）は、OR の行があっても先頭の行に足す
+		dispatcher.AddRequest.Subscribe(x => this.ApplyUserChange(list => SearchConditionRows.AddToRow(list, 0, x))).AddTo(this.CompositeDisposable);
 		dispatcher.RemoveRequest.Subscribe(x => this.ApplyUserChange(list => list.Remove(x))).AddTo(this.CompositeDisposable);
 		dispatcher.UpdateRequest.Subscribe(this.ApplyUserChange).AddTo(this.CompositeDisposable);
 		// 検索欄のサジェストから選んだ条件は、検索欄がリストへ直接追加したあとにこの通知が来る
@@ -35,6 +36,7 @@ public class SearchConditionManager : ModelBase {
 		// リネームへの追従や戻る・進むでの復元は、利用者の新しい操作としては扱わない
 		dispatcher.RewriteRequest.Subscribe(x => {
 			x(this.SearchConditions);
+			SearchConditionRows.Normalize(this.SearchConditions);
 			this._rewritten.OnNext(Unit.Default);
 		}).AddTo(this.CompositeDisposable);
 
@@ -97,6 +99,8 @@ public class SearchConditionManager : ModelBase {
 	/// <param name="change">リストへの変更処理。</param>
 	private void ApplyUserChange(Action<ObservableList<ISearchCondition>> change) {
 		change(this.SearchConditions);
+		// 条件を外して空になった OR の行は消す
+		SearchConditionRows.Normalize(this.SearchConditions);
 		this._committed.OnNext(Unit.Default);
 	}
 
