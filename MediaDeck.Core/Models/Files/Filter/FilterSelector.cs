@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
@@ -16,11 +17,12 @@ public class FilterSelector : ModelBase {
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	public FilterSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher) {
+	public FilterSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher, ITagsManager? tagsManager = null) {
 		this._searchConditionNotificationDispatcher = dispatcher;
+		this._tagsManager = tagsManager;
 		this._searchDefinitions = searchDefinitions;
 		foreach (var fo in searchDefinitions.FilteringConditions) {
-			this.FilteringConditions.Add(new FilteringCondition(fo));
+			this.FilteringConditions.Add(new FilteringCondition(fo, this._tagsManager));
 		}
 
 		this.CurrentFilteringConditions.Value = this.FilteringConditions
@@ -52,6 +54,7 @@ public class FilterSelector : ModelBase {
 	private readonly CompositeDisposable _innerSubscriptions = [];
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly SearchDefinitionsConfigModel _searchDefinitions;
+	private readonly ITagsManager? _tagsManager;
 	private bool _isRestoringSelection;
 
 	private void OnSearchDefinitionsFilteringConditionsChanged(in NotifyCollectionChangedEventArgs<FilterObject> e) {
@@ -67,11 +70,11 @@ public class FilterSelector : ModelBase {
 			case NotifyCollectionChangedAction.Add: {
 					if (e.IsSingleItem) {
 						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
-						this.FilteringConditions.Insert(insertIndex, new FilteringCondition(e.NewItem));
+						this.FilteringConditions.Insert(insertIndex, new FilteringCondition(e.NewItem, this._tagsManager));
 					} else {
 						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
 						foreach (var item in e.NewItems) {
-							this.FilteringConditions.Insert(insertIndex++, new FilteringCondition(item));
+							this.FilteringConditions.Insert(insertIndex++, new FilteringCondition(item, this._tagsManager));
 						}
 					}
 					break;
@@ -113,7 +116,7 @@ public class FilterSelector : ModelBase {
 						old.Dispose();
 					}
 					foreach (var fo in this._searchDefinitions.FilteringConditions) {
-						this.FilteringConditions.Add(new FilteringCondition(fo));
+						this.FilteringConditions.Add(new FilteringCondition(fo, this._tagsManager));
 					}
 
 					var restored = this.FilteringConditions.Where(x => previousIdList.Contains(x.FilterObject.Id)).ToArray();

@@ -1,5 +1,8 @@
+using System.Threading.Tasks;
 using MediaDeck.ViewModels.Tags;
+using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using ObservableCollections;
 
 namespace MediaDeck.Views.Tags;
@@ -45,6 +48,51 @@ public sealed partial class TagDetailView {
 
 	private void DeleteTagButton_Click(object sender, RoutedEventArgs e) {
 		this.DeleteTagRequested?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void ParentTagSuggestBox_GotFocus(object sender, RoutedEventArgs e) {
+		// 入力前でも候補を出し、どのタグを親にできるかを見せる
+		if (this.ViewModel != null) {
+			var text = this.ParentTagSuggestBox.Text == this.ViewModel.ParentTagName.Value ? string.Empty : this.ParentTagSuggestBox.Text;
+			this.ParentTagSuggestBox.ItemsSource = this.ViewModel.GetParentTagCandidates(text);
+			this.ParentTagSuggestBox.IsSuggestionListOpen = true;
+		}
+	}
+
+	private void ParentTagSuggestBox_LostFocus(object sender, RoutedEventArgs e) {
+		// 選ばずに離れた入力は、現在の親タグの表示に戻す
+		this.ParentTagSuggestBox.Text = this.ViewModel?.ParentTagName.Value ?? string.Empty;
+	}
+
+	private void ParentTagSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
+		if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput && this.ViewModel != null) {
+			sender.ItemsSource = this.ViewModel.GetParentTagCandidates(sender.Text);
+		}
+	}
+
+	private void ParentTagSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args) {
+		if (args.SelectedItem is ParentTagCandidate candidate) {
+			sender.Text = candidate.TagName;
+		}
+	}
+
+	private async void ParentTagSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
+		var viewModel = this.ViewModel;
+		if (viewModel == null) {
+			return;
+		}
+		// 候補を選ばずに Enter した場合は、入力と同じ名前の候補を使う
+		var candidate = args.ChosenSuggestion as ParentTagCandidate
+			?? viewModel.GetParentTagCandidates(args.QueryText).FirstOrDefault(x => x.TagName == args.QueryText.Trim());
+		if (candidate == null) {
+			return;
+		}
+		await UiActionHelper.RunSafelyAsync(() => this.SetParentTagAsync(viewModel, candidate), "親タグの設定");
+	}
+
+	private async Task SetParentTagAsync(TagViewModel viewModel, ParentTagCandidate candidate) {
+		await viewModel.SetParentTagAsync(candidate.Model);
+		this.ParentTagSuggestBox.Text = viewModel.ParentTagName.Value ?? string.Empty;
 	}
 }
 

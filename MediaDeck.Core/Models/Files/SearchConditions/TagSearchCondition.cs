@@ -72,9 +72,17 @@ public class TagSearchCondition : ISearchCondition {
 	}
 
 	/// <inheritdoc />
+	/// <remarks>
+	/// 子孫タグ（子・孫…）が付いたメディアアイテムも対象にします。親子関係は取得するたびに現在の状態から計算します。
+	/// </remarks>
 	public Expression<Func<MediaItem, bool>>? WherePredicate {
 		get {
-			return mediaItem => mediaItem.MediaItemTags.Select(x => x.TagId).Contains(this.TagId);
+			var tagIds = this._tagsManager.GetSelfAndDescendantTagIds(this.TagId).ToArray();
+			if (tagIds.Length <= 1) {
+				var tagId = this.TagId;
+				return mediaItem => mediaItem.MediaItemTags.Any(x => x.TagId == tagId);
+			}
+			return mediaItem => mediaItem.MediaItemTags.Any(x => tagIds.Contains(x.TagId));
 		}
 	}
 

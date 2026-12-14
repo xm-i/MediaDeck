@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
 
@@ -17,12 +18,13 @@ public class FilteringCondition : ModelBase {
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="filterObject">復元用フィルターオブジェクト</param>
-	public FilteringCondition(FilterObject filterObject) {
+	/// <param name="tagsManager">タグフィルターで子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
+	public FilteringCondition(FilterObject filterObject, ITagsManager? tagsManager = null) {
 		this.FilterObject = filterObject;
 		this.DisplayName = filterObject.DisplayName.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
 		this.FilterItemObjects = this.FilterObject.FilterItemObjects;
 
-		this._filterItems = this.FilterItemObjects.CreateView(FilterItemFactory.Create).AddTo(this.CompositeDisposable);
+		this._filterItems = this.FilterItemObjects.CreateView(x => FilterItemFactory.Create(x, tagsManager)).AddTo(this.CompositeDisposable);
 
 		this.FilterItemObjects.ObserveChanged()
 			.Subscribe(_ => {

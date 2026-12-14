@@ -36,6 +36,7 @@ public class TagModel : ModelBase, ITagModel {
 		this.TagId = tag.TagId;
 		this.TagCategoryId = tag.TagCategoryId;
 		this.TagCategory = category;
+		this.ParentTagId = tag.ParentTagId;
 		this._tagName = tag.TagName;
 		this._ruby = tag.Ruby;
 		this.Detail = tag.Detail;
@@ -59,6 +60,12 @@ public class TagModel : ModelBase, ITagModel {
 
 	/// <inheritdoc />
 	public ITagCategoryModel TagCategory {
+		get;
+		set;
+	}
+
+	/// <inheritdoc />
+	public int? ParentTagId {
 		get;
 		set;
 	}
