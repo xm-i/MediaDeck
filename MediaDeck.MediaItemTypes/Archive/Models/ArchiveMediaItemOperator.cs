@@ -160,7 +160,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
-	/// アーカイブ内の画像エントリ名を格納順で取得します。
+	/// アーカイブ内の画像エントリ名を自然順で取得します。
 	/// </summary>
 	/// <param name="archiveFile">アーカイブ。</param>
 	/// <returns>画像エントリ名の一覧。</returns>

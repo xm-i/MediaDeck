@@ -26,7 +26,7 @@ public class ArchivePageReader {
 	}
 
 	/// <summary>
-	/// アーカイブ内の画像エントリ名（ページ）を格納順で取得します。
+	/// アーカイブ内の画像エントリ名（ページ）を自然順で取得します。
 	/// </summary>
 	/// <param name="filePath">アーカイブファイルのパス。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>

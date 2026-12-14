@@ -157,6 +157,37 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ZIP アーカイブ内に非自然順で画像が格納されている場合でも、自然順先頭の画像から寸法とサムネイルが作成されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithUnorderedZipArchive_ShouldUseNaturalFirstImage() {
+		var zipPath = Path.Combine(this._tempDir, "unordered.zip");
+		using (var fs = File.Create(zipPath))
+		using (var archive = new ZipArchive(fs, ZipArchiveMode.Create)) {
+			foreach (var (name, width, height) in new (string Name, uint Width, uint Height)[] {
+				("m10.jpg", 10, 10),
+				("m2.jpg", 20, 20),
+				("m1.jpg", 30, 40)
+			}) {
+				using var image = new MagickImage(MagickColors.Blue, width, height) { Format = MagickFormat.Jpg };
+				var bytes = image.ToByteArray();
+				using var entryStream = archive.CreateEntry(name).Open();
+				entryStream.Write(bytes, 0, bytes.Length);
+			}
+		}
+
+		var registered = await this._sut.RegisterMediaItemAsync(zipPath);
+
+		registered.ShouldNotBeNull();
+		registered.Width.ShouldBe(30);
+		registered.Height.ShouldBe(40);
+		registered.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName!)).ShouldBeTrue();
+		registered.Metadata.ShouldNotBeNull();
+		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "3");
+	}
+
+	/// <summary>
 	/// 7z アーカイブも ZIP と同じく、先頭の画像から寸法とサムネイルを作り、画像数をページ数として登録することを検証します。
 	/// </summary>
 	[Fact]

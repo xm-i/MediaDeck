@@ -25,7 +25,7 @@ public sealed class ArchiveFileReader : IDisposable {
 				this._zipEntries.TryAdd(entry.FullName, entry);
 			}
 		}
-		this.EntryNames = [.. this._zipEntries.Keys];
+		this.EntryNames = SortEntryNames(this._zipEntries.Keys);
 	}
 
 	private ArchiveFileReader(IArchive archive) {
@@ -35,11 +35,11 @@ public sealed class ArchiveFileReader : IDisposable {
 				this._archiveEntries.TryAdd(key, entry);
 			}
 		}
-		this.EntryNames = [.. this._archiveEntries.Keys];
+		this.EntryNames = SortEntryNames(this._archiveEntries.Keys);
 	}
 
 	/// <summary>
-	/// アーカイブ内のファイルエントリ名（ディレクトリを除く）。アーカイブに格納されている順です。
+	/// アーカイブ内のファイルエントリ名（ディレクトリを除く）。自然順でソートされています。
 	/// </summary>
 	public IReadOnlyList<string> EntryNames {
 		get;
@@ -84,7 +84,7 @@ public sealed class ArchiveFileReader : IDisposable {
 	}
 
 	/// <summary>
-	/// エントリ名のうち、条件に合うものを格納順で返します。
+	/// エントリ名のうち、条件に合うものを自然順で返します。
 	/// </summary>
 	/// <param name="predicate">エントリのファイル名（ディレクトリ部分を除く）に対する条件。</param>
 	/// <returns>条件に合うエントリ名。</returns>
@@ -113,6 +113,17 @@ public sealed class ArchiveFileReader : IDisposable {
 
 	private static bool IsDirectoryName(string entryName) {
 		return entryName.Length == 0 || entryName.EndsWith('/') || entryName.EndsWith('\\');
+	}
+
+	/// <summary>
+	/// エントリ名の一覧を自然順でソートした読み取り専用リストを返します。
+	/// </summary>
+	/// <param name="entryNames">ソート対象のエントリ名。</param>
+	/// <returns>自然順でソートされたエントリ名。</returns>
+	private static IReadOnlyList<string> SortEntryNames(IEnumerable<string> entryNames) {
+		var sorted = entryNames.ToArray();
+		Array.Sort(sorted, ArchiveEntryNameComparer.Instance);
+		return Array.AsReadOnly(sorted);
 	}
 
 	/// <inheritdoc />

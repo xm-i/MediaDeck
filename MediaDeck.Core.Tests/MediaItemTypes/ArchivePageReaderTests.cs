@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.MediaItemTypes.Archive.Models;
@@ -35,7 +36,7 @@ public sealed class ArchivePageReaderTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 画像エントリだけがページとして格納順に並び、ページの内容を読み出せることを検証します。
+	/// 画像エントリだけがページとして自然順に並び、ページの内容を読み出せることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task GetPagesAsyncAndReadPageAsync_ReturnImagePagesInOrder() {
@@ -48,6 +49,24 @@ public sealed class ArchivePageReaderTests : IDisposable {
 		var bytes = await this._sut.ReadPageAsync(path, pages[1]);
 		bytes.Length.ShouldBeGreaterThan(8);
 		bytes[1].ShouldBe((byte)'P');
+	}
+
+	/// <summary>
+	/// ZIP アーカイブ内のページ一覧が自然順（1, 2, 10）で返されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetPagesAsync_WithZipArchive_ReturnsPagesInNaturalOrder() {
+		var path = Path.Combine(this._tempDir, "natural_pages.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			foreach (var name in new[] { "m1.png", "m10.png", "m2.png", "note.txt" }) {
+				using var stream = archive.CreateEntry(name).Open();
+				stream.Write([1, 2, 3]);
+			}
+		}
+
+		var pages = await this._sut.GetPagesAsync(path);
+
+		pages.ShouldBe(["m1.png", "m2.png", "m10.png"]);
 	}
 
 	/// <summary>

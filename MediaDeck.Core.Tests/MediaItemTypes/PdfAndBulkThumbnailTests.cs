@@ -549,6 +549,50 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		archivePicker.HasError.Value.ShouldBeTrue();
 	}
 
+	/// <summary>
+	/// <see cref="ArchiveThumbnailPickerViewModel.LoadAsync"/> が ZIP 内の画像エントリを自然順で読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ArchiveThumbnailPickerViewModel_LoadAsync_LoadsEntriesInNaturalOrder() {
+		var zipPath = CreateTestZip(
+			Path.Combine(this._tempDir, "natural_picker.zip"),
+			("m1.jpg", CreateJpegBytes(100, 100)),
+			("m10.jpg", CreateJpegBytes(100, 100)),
+			("m2.jpg", CreateJpegBytes(100, 100)));
+
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+
+		var archiveOp = new ArchiveMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			this._coordinator.Object,
+			this._serviceProvider,
+			this._config);
+
+		var archiveFileModel = new TestFileModel { Id = 203, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipPath, ThumbnailSize = 300 };
+		var archiveItemVm = new Mock<IMediaItemViewModel>();
+		archiveItemVm.SetupGet(x => x.FileModel).Returns(archiveFileModel);
+		archiveItemVm.SetupGet(x => x.FilePath).Returns(zipPath);
+		archiveItemVm.SetupGet(x => x.MediaType).Returns(MediaType.Archive);
+
+		using var archivePicker = new ArchiveThumbnailPickerViewModel(
+			this._basePickerModel,
+			archiveOp,
+			typeService.Object,
+			new Mock<ILogger<ArchiveThumbnailPickerViewModel>>().Object,
+			new Mock<IFilePickerService>().Object,
+			this._config);
+
+		await archivePicker.LoadAsync(archiveItemVm.Object);
+
+		archivePicker.EntryCount.Value.ShouldBe(3);
+		((IList<string>)archivePicker.Entries).ShouldBe(["m1.jpg", "m2.jpg", "m10.jpg"]);
+	}
+
 	private sealed class InlineSynchronizationContext : SynchronizationContext {
 		public override void Post(SendOrPostCallback d, object? state) {
 			var previous = Current;

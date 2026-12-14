@@ -43,7 +43,7 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 7z アーカイブのファイルエントリだけが格納順で列挙され、内容を読み出せることを検証します。
+	/// 7z アーカイブのファイルエントリだけが自然順で列挙され、内容を読み出せることを検証します。
 	/// </summary>
 	[Fact]
 	public void Open_SevenZip_ListsFileEntriesAndReadsContent() {
@@ -82,6 +82,29 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 
 		reader.EntryNames.ShouldBe(["dir/a.txt"]);
 		Should.Throw<FileNotFoundException>(() => reader.OpenEntry("missing.jpg"));
+	}
+
+	/// <summary>
+	/// ZIP アーカイブのエントリが格納順ではなく自然順で列挙され、元のエントリ名で読み出せることを検証します。
+	/// </summary>
+	[Fact]
+	public void Open_Zip_ListsEntriesInNaturalOrderAndOpensByOriginalName() {
+		var path = Path.Combine(this._tempDir, "natural.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			foreach (var name in new[] { "m1.jpg", "m10.jpg", "m2.jpg", "dir/p10.jpg", "dir/p2.jpg", "dir/p1.jpg", "readme.txt" }) {
+				using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+				writer.Write($"content:{name}");
+			}
+		}
+
+		using var reader = ArchiveFileReader.Open(path);
+
+		reader.EntryNames.ShouldBe(["dir/p1.jpg", "dir/p2.jpg", "dir/p10.jpg", "m1.jpg", "m2.jpg", "m10.jpg", "readme.txt"]);
+		reader.GetEntryNames(x => x.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase))
+			.ShouldBe(["dir/p1.jpg", "dir/p2.jpg", "dir/p10.jpg", "m1.jpg", "m2.jpg", "m10.jpg"]);
+
+		using var text = new StreamReader(reader.OpenEntry("m2.jpg"));
+		text.ReadToEnd().ShouldBe("content:m2.jpg");
 	}
 
 	/// <summary>
