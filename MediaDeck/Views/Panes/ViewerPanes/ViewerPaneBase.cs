@@ -44,6 +44,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string UpdateMetadataIconGlyph = "\uE72C";
 	private const string RemoveFileIconGlyph = "\uE738";
 	private const string RecycleFileIconGlyph = "\uE74D";
+	private const string RenameFileIconGlyph = "\uE8AC";
+	private const string MoveFileIconGlyph = "\uE8DE";
 
 	private readonly IWindowService _windowService;
 	private readonly IStringProvider _stringProvider;
@@ -249,7 +251,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 	/// <summary>
 	/// リストコントロールのキー入力ハンドラ。
-	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、Delete で選択中のファイルを DB から削除します。
+	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、F2 で名前を変更し、Delete で選択中のファイルを DB から削除します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -258,7 +260,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
 			return;
 		}
-		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete) || IsModifierKeyDown()) {
+		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || IsModifierKeyDown()) {
 			return;
 		}
 		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
@@ -268,6 +270,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		e.Handled = true;
 		if (e.Key == VirtualKey.Enter) {
 			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
+		} else if (e.Key == VirtualKey.F2) {
+			await this.ShowRenameFileDialogAsync(selectedFile);
 		} else {
 			await this.ConfirmAndRemoveFilesAsync(selectedFile);
 		}
@@ -335,6 +339,9 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		menuFlyout.Items.Add(new MenuFlyoutSeparator());
 		this.AddMaintenanceSection(menuFlyout, targetFile);
 		menuFlyout.Items.Add(new MenuFlyoutSeparator());
+		if (this.AddFileOperationSection(menuFlyout, targetFile)) {
+			menuFlyout.Items.Add(new MenuFlyoutSeparator());
+		}
 		this.AddDeleteSection(menuFlyout, targetFile);
 
 		return menuFlyout;
@@ -419,6 +426,33 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			this._stringProvider.GetString("Viewer_ContextUpdateMetadata"),
 			UpdateMetadataIconGlyph,
 			(_, _) => this.UpdateMetadata(targetFile)));
+	}
+
+	/// <summary>
+	/// 「名前の変更・移動」セクションのメニュー項目を追加します。フォルダグループでは何も追加しません。
+	/// 名前の変更は 1 件のときだけ出します。
+	/// </summary>
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	/// <returns>項目を追加した場合は <c>true</c>。</returns>
+	private bool AddFileOperationSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
+		// フォルダグループは配下のアイテムのパスもまとめて変わるため対象外
+		if (!FileRelocator.CanRelocate(targetFile.MediaType)) {
+			return false;
+		}
+		if (this.ViewModel!.ResolveContextMenuTargetFiles(targetFile).Length == 1) {
+			var renameItem = CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextRenameFile"),
+				RenameFileIconGlyph,
+				async (_, _) => await this.ShowRenameFileDialogAsync(targetFile));
+			renameItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutRenameKey");
+			menuFlyout.Items.Add(renameItem);
+		}
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextMoveFile"),
+			MoveFileIconGlyph,
+			async (_, _) => await this.ShowMoveFilesDialogAsync(targetFile)));
+		return true;
 	}
 
 	/// <summary>
@@ -650,6 +684,76 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		}
 		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
 		this.ViewModel.UpdateMetadata(targetFiles);
+	}
+
+	/// <summary>
+	/// 名前の変更ダイアログを表示し、確定したら実ファイルと DB のパスを変更して検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	private async Task ShowRenameFileDialogAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		if (!FileRelocator.CanRelocate(targetFile.MediaType) || string.IsNullOrWhiteSpace(targetFile.FilePath)) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var relocator = Ioc.Default.GetRequiredService<FileRelocator>();
+			var renamed = false;
+			var dialog = Ioc.Default.GetRequiredService<RenameFileDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+			dialog.Initialize(Path.GetFileName(targetFile.FilePath), async newName => {
+				var result = await relocator.RenameAsync(targetFile.FileModel, newName);
+				renamed = result == FileRenameResult.Success;
+				return result;
+			});
+			await ContentDialogGuard.ShowAsync(dialog);
+			if (renamed) {
+				this.ViewModel?.SearchConditionManagerViewModel.Reload();
+			}
+		} catch (Exception ex) {
+			Log.Error(ex, "ファイル名の変更に失敗しました。");
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// 移動先フォルダを選ぶダイアログを表示し、確定したら対象ファイル群を移動して検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ShowMoveFilesDialogAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(x => FileRelocator.CanRelocate(x.MediaType))
+				.ToArray();
+			if (targetFiles.Length == 0) {
+				return;
+			}
+			var relocator = Ioc.Default.GetRequiredService<FileRelocator>();
+			var dialog = Ioc.Default.GetRequiredService<MoveFilesDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+			dialog.Initialize(relocator.RegisteredFolders, targetFiles.Length);
+			var result = await ContentDialogGuard.ShowAsync(dialog);
+			if (result != ContentDialogResult.Primary || dialog.SelectedFolderPath is not { } destination) {
+				return;
+			}
+			var moveResult = await relocator.MoveAsync(targetFiles.Select(x => x.FileModel), destination);
+			if (moveResult.MovedCount > 0) {
+				this.ViewModel?.SearchConditionManagerViewModel.Reload();
+			}
+		} catch (Exception ex) {
+			Log.Error(ex, "ファイルの移動に失敗しました。");
+		} finally {
+			this._isDialogOpen = false;
+		}
 	}
 
 	/// <summary>

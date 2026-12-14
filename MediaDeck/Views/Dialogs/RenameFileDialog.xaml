@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+	x:Class="MediaDeck.Views.Dialogs.RenameFileDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	mc:Ignorable="d"
+	x:Uid="RenameFileDialog"
+	MinWidth="400"
+	DefaultButton="Primary"
+	PrimaryButtonClick="ContentDialog_PrimaryButtonClick" >
+	<StackPanel Spacing="8" >
+		<TextBlock x:Uid="RenameFileDialog_NameLabel" />
+		<TextBox x:Name="FileNameTextBox"
+			Text="{x:Bind FileName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+			Loaded="FileNameTextBox_Loaded" />
+		<TextBlock Text="{x:Bind ErrorMessage.Value, Mode=OneWay}"
+			Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+			TextWrapping="Wrap"
+			Visibility="{x:Bind ErrorMessage.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+	</StackPanel>
+</ContentDialog>
