@@ -122,6 +122,18 @@
   <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
     <value>「{0}」に追加</value>
   </data>
+  <data name="TagRepository_DropToTagCaption" xml:space="preserve">
+    <value>「{0}」タグを付ける</value>
+  </data>
+  <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
+    <value>タグを絞り込み</value>
+  </data>
+  <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>クリックでこのタグに切り替え、Ctrl+クリックで AND 条件に追加。アイテムをドロップするとタグを付けます</value>
+  </data>
+  <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>該当するタグがありません</value>
+  </data>
 
   <!-- ナビゲーションメニュー -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">

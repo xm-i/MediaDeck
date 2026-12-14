@@ -12,5 +12,10 @@ public enum RepositoryType {
 	/// <summary>
 	/// アルバムリポジトリ
 	/// </summary>
-	Album
+	Album,
+
+	/// <summary>
+	/// タグリポジトリ
+	/// </summary>
+	Tag
 }

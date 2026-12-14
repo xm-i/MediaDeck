@@ -56,6 +56,10 @@
 						<local:AlbumRepository ViewModel="{x:Bind ViewModel.AlbumRepositoryViewModel,Mode=OneWay}"
 							Padding="8" />
 					</controls:Case>
+					<controls:Case Value="Tag" >
+						<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
+							Padding="8" />
+					</controls:Case>
 				</controls:SwitchPresenter>
 			</Grid>
 		</Border>
