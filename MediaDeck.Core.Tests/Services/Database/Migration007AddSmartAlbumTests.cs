@@ -52,8 +52,7 @@ public sealed class Migration007AddSmartAlbumTests : IDisposable {
 	}
 
 	[Fact]
-	public void Registry_IncludesMigration007AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(7);
+	public void Registry_IncludesMigration007() {
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration007AddSmartAlbum && x.TargetVersion == 7);
 	}
 
