@@ -17,20 +17,24 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// <param name="repositorySelector">リポジトリセレクターモデル。</param>
 	/// <param name="folderRepositoryViewModel">フォルダリポジトリ ViewModel。</param>
 	/// <param name="albumRepositoryViewModel">アルバムリポジトリ ViewModel。</param>
+	/// <param name="tagRepositoryViewModel">タグリポジトリ ViewModel。</param>
 	public RepositorySelectorViewModel(
 		TabStateModel tabState,
 		RepositorySelector repositorySelector,
 		FolderRepositoryViewModel folderRepositoryViewModel,
-		AlbumRepositoryViewModel albumRepositoryViewModel) {
-		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel];
+		AlbumRepositoryViewModel albumRepositoryViewModel,
+		TagRepositoryViewModel tagRepositoryViewModel) {
+		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel];
 		this.FolderRepositoryViewModel = folderRepositoryViewModel;
 		this.AlbumRepositoryViewModel = albumRepositoryViewModel;
+		this.TagRepositoryViewModel = tagRepositoryViewModel;
 
 		// Stateと双方向バインドするプロパティの作成
 		this.SelectedRepositoryPane = tabState.ActiveRepository.ToTwoWayBindableReactiveProperty<RepositoryType, RepositoryViewModelBase>(
 			type => type switch {
 				RepositoryType.Folder => folderRepositoryViewModel,
 				RepositoryType.Album => albumRepositoryViewModel,
+				RepositoryType.Tag => tagRepositoryViewModel,
 				_ => folderRepositoryViewModel
 			},
 			vm => vm?.RepositoryType ?? RepositoryType.Folder,
@@ -87,6 +91,13 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// アルバムリポジトリの ViewModel を取得します。
 	/// </summary>
 	public AlbumRepositoryViewModel AlbumRepositoryViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// タグリポジトリの ViewModel を取得します。
+	/// </summary>
+	public TagRepositoryViewModel TagRepositoryViewModel {
 		get;
 	}
 }

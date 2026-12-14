@@ -122,6 +122,18 @@
   <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
     <value>Add to "{0}"</value>
   </data>
+  <data name="TagRepository_DropToTagCaption" xml:space="preserve">
+    <value>Tag with "{0}"</value>
+  </data>
+  <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
+    <value>Filter tags</value>
+  </data>
+  <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Click to switch to this tag, Ctrl+click to add it with AND. Drop items here to tag them</value>
+  </data>
+  <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>No matching tags</value>
+  </data>
 
   <!-- Navigation menu -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
