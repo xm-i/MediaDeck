@@ -73,6 +73,7 @@ public class DuplicateFileDetectorService : ModelBase {
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <remarks>
 	/// 失敗した場合は例外を外に出さず、<see cref="HasError"/> を true にします。
+	/// キャンセルされた場合は例外を外に出さず、<see cref="HasError"/> や <see cref="IsCompleted"/> を true にせず終了します。
 	/// 存在しないファイルは対象外です。PreHash は先頭 1MB だけのハッシュのため、ファイルサイズも一致するものだけを重複とみなします。
 	/// </remarks>
 	public async Task DetectDuplicatesAsync(bool useFullHash, CancellationToken cancellationToken = default) {
@@ -124,6 +125,8 @@ public class DuplicateFileDetectorService : ModelBase {
 
 			this.UpdateSummary();
 			this.IsCompleted.Value = true;
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			this.DuplicateGroups.Clear();
 		} catch (Exception ex) {
 			this._logger?.LogError(ex, "重複ファイルの検出に失敗しました。");
 			this.DuplicateGroups.Clear();

@@ -217,4 +217,43 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		service.DuplicateFileCount.Value.ShouldBe(2);
 		service.ReclaimableSize.Value.ShouldBe(100);
 	}
+
+	/// <summary>
+	/// キャンセルトークンで中断された場合は例外を外に出さず、エラー状態や完了状態にせず終了することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WhenCanceled_DoesNotSetHasErrorOrCompleted() {
+		using var cts = new CancellationTokenSource();
+		await cts.CancelAsync();
+
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns((CancellationToken ct) => Task.FromCanceled<MediaDeckDbContext>(ct));
+		using var service = new DuplicateFileDetectorService(dbFactory.Object);
+
+		await service.DetectDuplicatesAsync(useFullHash: true, cts.Token);
+
+		service.DuplicateGroups.ShouldBeEmpty();
+		service.HasError.Value.ShouldBeFalse();
+		service.IsCompleted.Value.ShouldBeFalse();
+		service.IsDetecting.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 呼び出し元のキャンセルトークンがキャンセルされていない状態で OperationCanceledException が発生した場合はエラーとして扱うことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WhenOperationCanceledWithoutToken_SetsHasError() {
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new OperationCanceledException("Timeout"));
+		using var service = new DuplicateFileDetectorService(dbFactory.Object);
+
+		await service.DetectDuplicatesAsync(useFullHash: true, CancellationToken.None);
+
+		service.DuplicateGroups.ShouldBeEmpty();
+		service.HasError.Value.ShouldBeTrue();
+		service.IsCompleted.Value.ShouldBeFalse();
+		service.IsDetecting.Value.ShouldBeFalse();
+	}
 }

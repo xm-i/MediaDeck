@@ -201,7 +201,10 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this.DetectCommand
 			.SubscribeAwait(async (_, ct) => {
 				this.SelectedGroup.Value = null;
-				await this._detector.DetectDuplicatesAsync(this.SelectedHashType.Value.Value);
+				await this._detector.DetectDuplicatesAsync(this.SelectedHashType.Value.Value, ct);
+				if (ct.IsCancellationRequested || this.DisposeState != DisposeState.NotDisposed) {
+					return;
+				}
 				// 結果が出たら先頭のグループを選び、右側がすぐ埋まるようにする
 				this.SelectedGroup.Value = this._groupView.FirstOrDefault();
 			}, AwaitOperation.Drop)
