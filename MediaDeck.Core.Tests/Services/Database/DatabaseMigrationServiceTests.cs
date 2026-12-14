@@ -191,44 +191,6 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// バージョン 7 データベース（知覚ハッシュのカラム未追加）をバージョン 8 へマイグレーションした際、
-	/// 既存データが保持されてカラムが空になり、テーブル定義が <c>EnsureCreatedAsync()</c> と一致することを検証します。
-	/// </summary>
-	[Fact]
-	public async Task MigrateAsync_FromVersion7_AddsPerceptualHashColumnsMatchingEnsureCreated() {
-		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
-		await referenceConnection.OpenAsync();
-		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
-		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
-			await refDb.Database.EnsureCreatedAsync();
-		}
-		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
-
-		await using (var setupDb = new MediaDeckDbContext(this._options)) {
-			await setupDb.Database.EnsureCreatedAsync();
-			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 7 });
-			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media\FolderA", @"C:\Media\FolderA\sample.jpg", "pre-v8"));
-			await setupDb.SaveChangesAsync();
-
-			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "PerceptualHash";""");
-			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "PerceptualHashUpdatedTime";""");
-		}
-
-		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
-		await service.MigrateAsync();
-
-		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
-			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
-			var item = await verifyDb.MediaItems.SingleAsync();
-			item.PerceptualHash.ShouldBeNull();
-			item.PerceptualHashUpdatedTime.ShouldBeNull();
-		}
-
-		var actualColumns = await GetMediaItemsColumnsAsync(this._connection);
-		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
-	}
-
-	/// <summary>
 	/// バージョン 6 データベース（<c>SmartSearchConditionJson</c> カラム未追加）をバージョン 7 へマイグレーションした際、
 	/// 既存のアルバムが通常のアルバムのまま保持され、テーブル定義が <c>EnsureCreatedAsync()</c> と一致することを検証します。
 	/// </summary>

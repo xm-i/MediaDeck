@@ -2891,15 +2891,6 @@
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
     <value>First 1 MB (fast)</value>
   </data>
-  <data name="DuplicateDetector_HashType_Similar" xml:space="preserve">
-    <value>Similar-looking images</value>
-  </data>
-  <data name="DuplicateDetector_Detecting" xml:space="preserve">
-    <value>Detecting…</value>
-  </data>
-  <data name="DuplicateDetector_HashingProgressFormat" xml:space="preserve">
-    <value>Analyzing images… {0} / {1}</value>
-  </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>File removed from the database</value>
   </data>
@@ -3212,15 +3203,6 @@
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Detecting…</value>
   </data>
-  <data name="Duplicate_SimilarityLabel.Text" xml:space="preserve">
-    <value>Tolerance</value>
-  </data>
-  <data name="Duplicate_Similarity.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Higher values group images with larger differences as similar (default 6)</value>
-  </data>
-  <data name="Duplicate_Similarity.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Tolerance</value>
-  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>{0} groups · {1} files · {2} reclaimable</value>
   </data>
@@ -3228,7 +3210,7 @@
     <value>Find files with identical content</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Choose a comparison method and select Start Detection. "First 1 MB" is faster but may occasionally group different files. "Similar-looking images" groups images that look alike after resizing or recompression (the first run takes time to analyze images).</value>
+    <value>Choose a comparison method and select Start Detection. "First 1 MB" is faster but may occasionally group different files.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>No duplicates found</value>

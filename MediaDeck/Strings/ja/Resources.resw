@@ -2895,15 +2895,6 @@ Switch display language</value>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
     <value>先頭 1MB（高速）</value>
   </data>
-  <data name="DuplicateDetector_HashType_Similar" xml:space="preserve">
-    <value>見た目が似ている画像（類似）</value>
-  </data>
-  <data name="DuplicateDetector_Detecting" xml:space="preserve">
-    <value>検出中…</value>
-  </data>
-  <data name="DuplicateDetector_HashingProgressFormat" xml:space="preserve">
-    <value>画像の特徴を計算中… {0} / {1}</value>
-  </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>ファイルをデータベースから削除しました</value>
   </data>
@@ -3216,15 +3207,6 @@ Switch display language</value>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>検出中…</value>
   </data>
-  <data name="Duplicate_SimilarityLabel.Text" xml:space="preserve">
-    <value>違いの許容</value>
-  </data>
-  <data name="Duplicate_Similarity.ToolTipService.ToolTip" xml:space="preserve">
-    <value>大きくするほど、違いの大きい画像も「似ている」としてまとめます（初期値 6）</value>
-  </data>
-  <data name="Duplicate_Similarity.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>違いの許容</value>
-  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>{0} グループ · {1} ファイル · 重複分 {2}</value>
   </data>
@@ -3232,7 +3214,7 @@ Switch display language</value>
     <value>同じ内容のファイルを探します</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>比較方法を選んで「検出開始」を押してください。「先頭 1MB」は速いぶん、まれに別のファイルが混ざります。「類似」は縮小・再圧縮などで見た目が近い画像をまとめます（初回は画像の特徴の計算に時間がかかります）。</value>
+    <value>比較方法を選んで「検出開始」を押してください。「先頭 1MB」は速いぶん、まれに別のファイルが混ざります。</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>重複は見つかりませんでした</value>

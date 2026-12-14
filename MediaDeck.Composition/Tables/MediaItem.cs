@@ -149,23 +149,6 @@ public class MediaItem {
 	}
 
 	/// <summary>
-	/// 画像の知覚ハッシュ（64 ビットの dHash）。見た目の似た画像ほど違うビットが少なくなります。
-	/// 重複検出で「類似」を選んだときにだけ計算して保存します。
-	/// </summary>
-	public long? PerceptualHash {
-		get;
-		set;
-	}
-
-	/// <summary>
-	/// PerceptualHash更新日時
-	/// </summary>
-	public DateTime? PerceptualHashUpdatedTime {
-		get;
-		set;
-	}
-
-	/// <summary>
 	/// ファイルハッシュ(全体)
 	/// </summary>
 	public string? FullHash {
