@@ -1,9 +1,12 @@
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using Microsoft.UI;
 using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.System;
@@ -30,6 +33,11 @@ public sealed partial class DetailViewer {
 	private ScrollViewer? _scrollViewer;
 	private UIElement? _scrollViewerInnerRoot;
 	private ItemsWrapGrid? _wrapGrid;
+	private Popup? _fullScreenPopup;
+	private Grid? _fullScreenRoot;
+	private ContentControl? _fullScreenContent;
+	private AppWindow? _fullScreenAppWindow;
+	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
 
 	/// <summary>
 	/// <see cref="DetailViewer"/> クラスの新しいインスタンスを初期化します。
@@ -39,6 +47,7 @@ public sealed partial class DetailViewer {
 		this.RegisterListKeyboardShortcuts(this.List);
 		this.RegisterDragOut(this.List);
 		this._pointerWheelHandler = new PointerEventHandler(this.OnPointerWheelChanged);
+		this.KeyDown += this.OnViewerKeyDown;
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -68,6 +77,7 @@ public sealed partial class DetailViewer {
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		this.ExitFullScreen();
 		this.DetachScrollViewerWheelInterceptor();
 		this.StopScrollAnimation();
 		this._viewModelDisposable.Disposable = null;
@@ -173,19 +183,186 @@ public sealed partial class DetailViewer {
 	/// </summary>
 	/// <param name="file">選択されたファイル ViewModel。null の場合はプレビューをクリアします。</param>
 	private void UpdatePreview(IMediaItemViewModel? file) {
+		// 全画面表示中は全画面側だけに表示する（動画を二重に再生しないため）
+		this.ShowPreview(this._fullScreenContent ?? this.PreviewContentControl, file);
+	}
+
+	/// <summary>
+	/// 指定したコンテンツコントロールに、ファイルの種類に合ったプレビューを表示します。
+	/// </summary>
+	/// <param name="target">表示先。</param>
+	/// <param name="file">表示するファイル。null の場合は表示を消します。</param>
+	private void ShowPreview(ContentControl target, IMediaItemViewModel? file) {
 		if (file == null) {
-			this.PreviewContentControl.Content = null;
-			this.PreviewContentControl.ContentTemplate = null;
+			target.Content = null;
+			target.ContentTemplate = null;
 			return;
 		}
 
 		var selector = (Application.Current.Resources.TryGetValue("MediaItemDetailTplSel", out var appRes) ? appRes as DataTemplateSelector : null)
 			?? (this.Resources.TryGetValue("MediaItemDetailTplSel", out var res) ? res as DataTemplateSelector : null);
 
-		var template = selector?.SelectTemplate(file, this.PreviewContentControl);
+		var template = selector?.SelectTemplate(file, target);
 
-		this.PreviewContentControl.ContentTemplate = template;
-		this.PreviewContentControl.Content = file;
+		target.ContentTemplate = template;
+		target.Content = file;
+	}
+
+	/// <summary>
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、F11 で全画面表示にします。
+	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
+	/// </summary>
+	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Handled || IsAnyModifierKeyDown()) {
+			return;
+		}
+		switch (e.Key) {
+			case VirtualKey.Left:
+				this.MoveSelection(-1);
+				e.Handled = true;
+				break;
+			case VirtualKey.Right:
+				this.MoveSelection(1);
+				e.Handled = true;
+				break;
+			case VirtualKey.F11:
+				this.EnterFullScreen();
+				e.Handled = true;
+				break;
+			default:
+				break;
+		}
+	}
+
+	/// <summary>
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、F11 または Esc で全画面表示を終えます。
+	/// </summary>
+	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
+			this.ExitFullScreen();
+			e.Handled = true;
+			return;
+		}
+		if (e.Handled || IsAnyModifierKeyDown()) {
+			return;
+		}
+		if (e.Key == VirtualKey.Left) {
+			this.MoveSelection(-1);
+			e.Handled = true;
+		} else if (e.Key == VirtualKey.Right) {
+			this.MoveSelection(1);
+			e.Handled = true;
+		}
+	}
+
+	/// <summary>
+	/// Ctrl・Shift・Alt のいずれかが押されているかどうかを判定します。
+	/// </summary>
+	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
+	private static bool IsAnyModifierKeyDown() {
+		return IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Shift) || IsKeyDown(VirtualKey.Menu);
+	}
+
+	/// <summary>
+	/// 指定したキーが押されているかどうかを判定します。
+	/// </summary>
+	/// <param name="key">判定するキー。</param>
+	/// <returns>押されている場合は <c>true</c>。</returns>
+	private static bool IsKeyDown(VirtualKey key) {
+		return InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+	}
+
+	/// <summary>
+	/// 今のウィンドウを全画面にし、選択中のファイルのプレビューだけを表示します。
+	/// </summary>
+	private void EnterFullScreen() {
+		if (this._fullScreenPopup != null || this.XamlRoot is not { } xamlRoot) {
+			return;
+		}
+
+		var appWindow = AppWindow.GetFromWindowId(xamlRoot.ContentIslandEnvironment.AppWindowId);
+		if (appWindow == null) {
+			return;
+		}
+		this._fullScreenAppWindow = appWindow;
+		this._presenterKindBeforeFullScreen = appWindow.Presenter.Kind;
+		appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+
+		var content = new ContentControl {
+			HorizontalAlignment = HorizontalAlignment.Stretch,
+			VerticalAlignment = VerticalAlignment.Stretch,
+			HorizontalContentAlignment = HorizontalAlignment.Stretch,
+			VerticalContentAlignment = VerticalAlignment.Stretch,
+			IsTabStop = false,
+		};
+		var root = new Grid {
+			Background = new SolidColorBrush(Colors.Black),
+			RequestedTheme = ElementTheme.Dark,
+			IsTabStop = true,
+			Width = xamlRoot.Size.Width,
+			Height = xamlRoot.Size.Height,
+		};
+		root.Children.Add(content);
+		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
+
+		this._fullScreenContent = content;
+		this._fullScreenRoot = root;
+		this._fullScreenPopup = new Popup {
+			XamlRoot = xamlRoot,
+			Child = root,
+			IsLightDismissEnabled = false,
+		};
+		xamlRoot.Changed += this.OnFullScreenXamlRootChanged;
+
+		// 通常表示側のプレビューを外してから全画面側に表示する
+		var file = this.ViewModel?.SelectedFile.Value;
+		this.ShowPreview(this.PreviewContentControl, null);
+		this.ShowPreview(content, file);
+		this._fullScreenPopup.IsOpen = true;
+		root.Focus(FocusState.Programmatic);
+	}
+
+	/// <summary>
+	/// 全画面表示を終え、ウィンドウとプレビューを元に戻します。
+	/// </summary>
+	private void ExitFullScreen() {
+		if (this._fullScreenPopup is not { } popup) {
+			return;
+		}
+
+		if (popup.XamlRoot is { } xamlRoot) {
+			xamlRoot.Changed -= this.OnFullScreenXamlRootChanged;
+		}
+		if (this._fullScreenContent is { } content) {
+			this.ShowPreview(content, null);
+		}
+		popup.IsOpen = false;
+		popup.Child = null;
+		this._fullScreenPopup = null;
+		this._fullScreenRoot = null;
+		this._fullScreenContent = null;
+
+		if (this._fullScreenAppWindow is { } appWindow && appWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) {
+			appWindow.SetPresenter(this._presenterKindBeforeFullScreen == AppWindowPresenterKind.FullScreen
+				? AppWindowPresenterKind.Overlapped
+				: this._presenterKindBeforeFullScreen);
+		}
+		this._fullScreenAppWindow = null;
+
+		if (this.IsLoaded) {
+			this.ShowPreview(this.PreviewContentControl, this.ViewModel?.SelectedFile.Value);
+			this.List.Focus(FocusState.Programmatic);
+		}
+	}
+
+	/// <summary>
+	/// 全画面表示中にウィンドウの大きさが変わったら、表示領域を合わせます。
+	/// </summary>
+	private void OnFullScreenXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) {
+		if (this._fullScreenRoot is { } root) {
+			root.Width = sender.Size.Width;
+			root.Height = sender.Size.Height;
+		}
 	}
 
 	private void OnFilesCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {

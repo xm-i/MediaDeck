@@ -121,6 +121,8 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `Ctrl+F` | Focus the search bar |
 | `Ctrl+T` | New tab |
 | `Ctrl+W` | Close the tab |
+| `←` / `→` | Previous / next file in the detail viewer |
+| `F11` | Full screen preview in the detail viewer (`F11` or `Esc` to exit) |
 
 ### Settings and command-line options
 
@@ -246,6 +248,8 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 | `Ctrl+F` | 検索バーへ移動 |
 | `Ctrl+T` | 新しいタブ |
 | `Ctrl+W` | タブを閉じる |
+| `←` / `→` | 詳細ビューアで前後のファイルへ |
+| `F11` | 詳細ビューアでプレビューを全画面表示（`F11` か `Esc` で戻る） |
 
 ### 設定と起動オプション
 
