@@ -29,6 +29,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	private readonly DbContextOptions<MediaDeckDbContext> _dbOptions;
 	private readonly ServiceProvider _serviceProvider;
 	private readonly ConfigModel _config;
+	private readonly Mock<IFileReadProblemReporter> _problemReporter = new();
 	private readonly ArchiveMediaItemOperator _sut;
 
 	/// <summary>
@@ -109,7 +110,8 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 			hashService.Object,
 			coordinator.Object,
 			mockServiceProvider.Object,
-			this._config);
+			this._config,
+			this._problemReporter.Object);
 	}
 
 	/// <summary>
@@ -204,6 +206,42 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName)).ShouldBeTrue();
 		registered.Metadata.ShouldNotBeNull();
 		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "2");
+	}
+
+	/// <summary>
+	/// 中身を読み込めない（壊れている・未対応の）アーカイブでも、サムネイルなしで登録し、利用者へ知らせることを検証します。
+	/// </summary>
+	/// <param name="fileName">アーカイブのファイル名。</param>
+	[Theory]
+	[InlineData("broken.rar")]
+	[InlineData("broken.zip")]
+	public async Task RegisterMediaItemAsync_WithUnreadableArchive_ShouldRegisterWithoutThumbnailAndReport(string fileName) {
+		var path = Path.Combine(this._tempDir, fileName);
+		await File.WriteAllBytesAsync(path, [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x01, 0x02, 0x03]);
+
+		var registered = await this._sut.RegisterMediaItemAsync(path);
+
+		registered.ShouldNotBeNull();
+		registered.MediaType.ShouldBe(MediaType.Archive);
+		registered.ThumbnailFileName.ShouldBeNull();
+		registered.Metadata.ShouldNotBeNull();
+		registered.Metadata.Entries.ShouldBeEmpty();
+		this._problemReporter.Verify(x => x.ReportUnreadable(path), Times.Once);
+
+		await using var db = new MediaDeckDbContext(this._dbOptions);
+		(await db.MediaItems.CountAsync()).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 読み込めるアーカイブでは、読み込めなかった旨を報告しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithValidArchive_ShouldNotReport() {
+		var zipPath = this.CreateSampleZip("valid.zip");
+
+		await this._sut.RegisterMediaItemAsync(zipPath);
+
+		this._problemReporter.Verify(x => x.ReportUnreadable(It.IsAny<string>()), Times.Never);
 	}
 
 	/// <summary>

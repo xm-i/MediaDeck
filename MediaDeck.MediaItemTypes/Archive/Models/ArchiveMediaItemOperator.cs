@@ -7,6 +7,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +29,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	private readonly ILogger<ArchiveMediaItemOperator> _logger;
 	private readonly IServiceProvider _serviceProvider;
 	private readonly ConfigModel _config;
+	private readonly IFileReadProblemReporter? _problemReporter;
 
 	/// <summary>
 	/// コンストラクタ
@@ -39,6 +41,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="databaseWriteCoordinator">データベース書き込みコーディネーター</param>
 	/// <param name="serviceProvider">サービスプロバイダー</param>
 	/// <param name="config">設定モデル</param>
+	/// <param name="problemReporter">内容を読み込めなかったファイルを利用者へ知らせるサービス（省略時は通知しない）</param>
 	public ArchiveMediaItemOperator(
 		IFilePathService filePathService,
 		ILogger<ArchiveMediaItemOperator> logger,
@@ -46,12 +49,14 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IServiceProvider serviceProvider,
-		ConfigModel config)
+		ConfigModel config,
+		IFileReadProblemReporter? problemReporter = null)
 		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Archive) {
 		this._filePathService = filePathService;
 		this._logger = logger;
 		this._serviceProvider = serviceProvider;
 		this._config = config;
+		this._problemReporter = problemReporter;
 	}
 
 	/// <summary>
@@ -65,13 +70,13 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			return null;
 		}
 
-		using var archiveFile = await Task.Run(() => ArchiveFileReader.Open(filePath), cancellationToken);
-		var imageEntries = this.GetImageEntryNames(archiveFile);
+		using var archiveFile = await this.TryOpenAsync(filePath, cancellationToken);
+		List<string> imageEntries = archiveFile is null ? [] : this.GetImageEntryNames(archiveFile);
 		var first = imageEntries.FirstOrDefault();
 
 		string? thumbRelativePath = null;
 		int? largeThumbSize = null;
-		if (first != null) {
+		if (archiveFile != null && first != null) {
 			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 			uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
@@ -116,10 +121,13 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			IsUnderFolderGroup = false,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
 			LargeThumbnailSize = largeThumbSize,
-			Metadata = new() { Entries = [new() { Key = "PageCount", Value = imageEntries.Count.ToString() }] }
+			// 中身を読み込めなかった場合はページ数が分からないため、メタデータを空にする
+			Metadata = archiveFile is null
+				? new MediaMetadata()
+				: new MediaMetadata { Entries = [new() { Key = "PageCount", Value = imageEntries.Count.ToString() }] }
 		};
 
-		if (first != null) {
+		if (archiveFile != null && first != null) {
 			try {
 				await using var stream = archiveFile.OpenEntry(first);
 				using var ms = new MemoryStream();
@@ -156,6 +164,28 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
 			// 消えたファイル自体はファイル変更の監視で検出され、未処理の変更として利用者に提示される
 			this._logger.LogWarning(ex, "File not found while updating metadata: {FilePath}", mediaItem.FilePath);
+		}
+	}
+
+	/// <summary>
+	/// アーカイブを開きます。壊れている・未対応の形式などで開けない場合は、
+	/// サムネイルなしで登録できるようログと画面通知を出して null を返します。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>開いたアーカイブ。開けなかった場合は null。</returns>
+	private async Task<ArchiveFileReader?> TryOpenAsync(string filePath, CancellationToken cancellationToken) {
+		try {
+			// 開く時点でエントリ一覧まで読み込むため、形式エラーはここで検出できる
+			return await Task.Run(() => ArchiveFileReader.Open(filePath), cancellationToken);
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
+		} catch (FileNotFoundException) {
+			throw;
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "Failed to read archive. Registering without thumbnail: {FilePath}", filePath);
+			this._problemReporter?.ReportUnreadable(filePath);
+			return null;
 		}
 	}
 

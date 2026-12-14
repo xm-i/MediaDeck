@@ -2949,6 +2949,24 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
     <value>{0} 件のファイルをごみ箱へ移動できませんでした。ほかのアプリで開いていないか確認してください。</value>
   </data>
+  <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
+    <value>読み込めないファイルがあります</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
+    <value>「{0}」の中身を読み込めなかったため、サムネイルなしで登録しました。</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
+    <value>「{1}」など {0} 件のファイルの中身を読み込めなかったため、サムネイルなしで登録しました。</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
+    <value>登録できないファイルがあります</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
+    <value>「{0}」を登録できませんでした。詳しくはログを確認してください。</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
+    <value>「{1}」など {0} 件のファイルを登録できませんでした。詳しくはログを確認してください。</value>
+  </data>
   <data name="FileRelocator_Moved" xml:space="preserve">
     <value>{0} 件のファイルを移動しました</value>
   </data>

@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.BackgroundWorkers;
 
@@ -30,6 +31,7 @@ public class FileRegistrar : ServiceBase {
 	private readonly Lock _fileToFolderLock = new();
 	private readonly ILogger<FileRegistrar> _logger;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
+	private readonly IFileReadProblemReporter? _problemReporter;
 	private readonly BackgroundWorker<string> _worker;
 
 	/// <summary>
@@ -55,10 +57,12 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="logger">ロガー</param>
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
-	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null) {
+	/// <param name="problemReporter">登録に失敗したファイルを利用者へ知らせるサービス（省略時は通知しない）</param>
+	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null, IFileReadProblemReporter? problemReporter = null) {
 		this.Config = config;
 		this._logger = logger;
 		this._mediaItemTypeService = mediaItemTypeService;
+		this._problemReporter = problemReporter;
 		this._fileOperators = mediaItemTypeService.CreateMediaItemOperators();
 		this._worker = new BackgroundWorker<string>(
 			"FileRegistration",
@@ -165,7 +169,7 @@ public class FileRegistrar : ServiceBase {
 
 	/// <summary>
 	/// 1 件のファイルをメディアアイテムとして登録します。
-	/// 例外はワーカー側でログ出力されます。
+	/// 登録に失敗した場合はログに出力し、画面にも通知します。
 	/// </summary>
 	/// <param name="filePath">登録するファイルパス</param>
 	/// <param name="ct">キャンセルトークン</param>
@@ -177,8 +181,22 @@ public class FileRegistrar : ServiceBase {
 		}
 
 		var fileOperator = this._fileOperators.First(x => x.TargetMediaType == mediaItemFactory.MediaType);
-		// 応答しない外部プロセス（ffprobe など）で登録レーンが止まらないよう、停止要求を各オペレーターへ伝える
-		var mf = await fileOperator.RegisterMediaItemAsync(filePath, ct).ConfigureAwait(false);
+		MediaItem? mf;
+		try {
+			// 応答しない外部プロセス（ffprobe など）で登録レーンが止まらないよう、停止要求を各オペレーターへ伝える
+			mf = await fileOperator.RegisterMediaItemAsync(filePath, ct).ConfigureAwait(false);
+		} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+			throw;
+		} catch (FileNotFoundException ex) {
+			// 登録待ちの間に消えたファイルは、ファイル変更の監視で別途扱われるため通知しない
+			this._logger.LogWarning(ex, "File not found while registering: {FilePath}", filePath);
+			return;
+		} catch (Exception ex) {
+			// ログを見ないと失敗に気付けないため、画面にも通知する
+			this._logger.LogError(ex, "Failed to register file: {FilePath}", filePath);
+			this._problemReporter?.ReportRegistrationFailed(filePath);
+			return;
+		}
 		if (mf is { } mf2) {
 			FileNotifications.FileRegistered.OnNext(mf2);
 		}
