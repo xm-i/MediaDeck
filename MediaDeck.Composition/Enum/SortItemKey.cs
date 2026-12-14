@@ -15,5 +15,9 @@ public enum SortItemKey {
 	/// <summary>
 	/// ランダム
 	/// </summary>
-	Random
+	Random,
+	/// <summary>
+	/// 撮影日時（保存済みの設定の値を変えないよう末尾に追加。表示順ではランダムより前に並べる）
+	/// </summary>
+	TakenTime
 }

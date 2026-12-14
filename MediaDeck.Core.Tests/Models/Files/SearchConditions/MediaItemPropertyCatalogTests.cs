@@ -246,4 +246,56 @@ public class MediaItemPropertyCatalogTests {
 			ltIds.ShouldBe([1L]);
 		}
 	}
+
+	/// <summary>
+	/// TakenTime（撮影日時）とカメラ機種の式ツリーが SQLite で実行でき、撮影日時の無いアイテムはどの比較にも一致しないこと
+	/// </summary>
+	[Fact]
+	public async Task Build_TakenTimeAndCameraModel_ExecuteAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					DirectoryPath = "/p",
+					FilePath = "/p/old.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false,
+					TakenTime = new DateTime(2020, 1, 1),
+					CameraModel = "X100V"
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					DirectoryPath = "/p",
+					FilePath = "/p/new.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false,
+					TakenTime = new DateTime(2025, 6, 1),
+					CameraModel = "Canon EOS R5"
+				},
+				new MediaItem {
+					MediaItemId = 3,
+					DirectoryPath = "/p",
+					FilePath = "/p/none.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var takenTime = MediaItemPropertyCatalog.Find("TakenTime")!;
+		takenTime.InputKind.ShouldBe(MediaItemPropertyInputKind.DateTime);
+		var afterPredicate = takenTime.Build(SearchTypeComparison.GreaterThanOrEqual, "2024-01-01")!;
+		var beforePredicate = takenTime.Build(SearchTypeComparison.LessThan, "2024-01-01")!;
+		var modelPredicate = MediaItemPropertyCatalog.Find("CameraModel")!.Build(SearchTypeComparison.Contains, "EOS")!;
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Where(afterPredicate).Select(x => x.MediaItemId).ToList().ShouldBe([2L]);
+			db.MediaItems.Where(beforePredicate).Select(x => x.MediaItemId).ToList().ShouldBe([1L]);
+			db.MediaItems.Where(modelPredicate).Select(x => x.MediaItemId).ToList().ShouldBe([2L]);
+		}
+	}
 }

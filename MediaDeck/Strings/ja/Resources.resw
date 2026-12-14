@@ -418,6 +418,15 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>作成日時</value>
   </data>
+  <data name="Details_Property_TakenTime" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
+  <data name="Details_Property_Camera" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="Details_Property_Lens" xml:space="preserve">
+    <value>レンズ</value>
+  </data>
   <data name="Details_Property_ModifiedTime" xml:space="preserve">
     <value>編集日時</value>
   </data>
@@ -522,6 +531,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>登録日時</value>
   </data>
+  <data name="SearchProperty_TakenTime" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
   <data name="SearchProperty_MediaType" xml:space="preserve">
     <value>メディアの種類</value>
   </data>
@@ -545,6 +557,15 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="SearchProperty_FilePath" xml:space="preserve">
     <value>ファイルのパス</value>
+  </data>
+  <data name="SearchProperty_CameraMake" xml:space="preserve">
+    <value>カメラのメーカー</value>
+  </data>
+  <data name="SearchProperty_CameraModel" xml:space="preserve">
+    <value>カメラの機種</value>
+  </data>
+  <data name="SearchProperty_LensModel" xml:space="preserve">
+    <value>レンズ</value>
   </data>
   <!-- ステータスバー -->
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
@@ -1268,6 +1289,9 @@ Switch display language</value>
   </data>
   <data name="SortItemKey_Duration" xml:space="preserve">
     <value>再生時間</value>
+  </data>
+  <data name="SortItemKey_TakenTime" xml:space="preserve">
+    <value>撮影日時</value>
   </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
@@ -2385,6 +2409,9 @@ Switch display language</value>
   <data name="GroupKey_Duration" xml:space="preserve">
     <value>再生時間</value>
   </data>
+  <data name="GroupKey_TakenTime" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
   <data name="Group_Date_Future" xml:space="preserve">
     <value>未来</value>
   </data>
@@ -2510,6 +2537,9 @@ Switch display language</value>
   </data>
   <data name="Group_Duration_None" xml:space="preserve">
     <value>再生時間なし</value>
+  </data>
+  <data name="Group_TakenTime_None" xml:space="preserve">
+    <value>撮影日時なし</value>
   </data>
   <data name="Group_Duration_Under1Min" xml:space="preserve">
     <value>～1分</value>

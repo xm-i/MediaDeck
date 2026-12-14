@@ -325,7 +325,9 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <returns>ソートキー選択候補一覧。</returns>
 	public static IReadOnlyList<SortKeyOption> CreateCandidateSortKeys(IStringProvider stringProvider) {
+		// ランダムは常に最後に並べる（列挙値は保存済みの設定のため末尾追加している）
 		return Enum.GetValues<SortItemKey>()
+			.OrderBy(k => k == SortItemKey.Random)
 			.Select(k => new SortKeyOption(
 				k,
 				SortDisplayHelper.GetKeyDisplayName(k, stringProvider),

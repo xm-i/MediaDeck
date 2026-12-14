@@ -140,6 +140,26 @@ public sealed class GroupKeyHelperTests {
 		GroupKeyHelper.GetKeyIconGlyph(GroupKey.Duration).ShouldBe("\uE916");
 	}
 
+	/// <summary>
+	/// 撮影日時の無いアイテムは「撮影日時なし」グループ（ランク 0）に、あるアイテムは撮影日時の年月グループに入ること。
+	/// </summary>
+	[Fact]
+	public void GetGroupDescriptor_TakenTime_UsesTakenTimeAndNoneBucket() {
+		var reference = new DateTime(2026, 12, 16);
+		var missing = CreateMockItem(creationTime: new DateTime(2026, 12, 16));
+		var taken = CreateMockItem(creationTime: new DateTime(2026, 12, 16), takenTime: new DateTime(2024, 5, 1));
+
+		var missingDescriptor = GroupKeyHelper.GetGroupDescriptor(missing, GroupKey.TakenTime, reference, this._stringProvider);
+		var takenDescriptor = GroupKeyHelper.GetGroupDescriptor(taken, GroupKey.TakenTime, reference, this._stringProvider);
+
+		missingDescriptor.Id.ShouldBe("date:none");
+		missingDescriptor.DisplayName.ShouldBe("Group_TakenTime_None");
+		GroupKeyHelper.GetGroupSortKey(missing, GroupKey.TakenTime, reference).Number.ShouldBe(0);
+		takenDescriptor.Id.ShouldBe("date:2024-05");
+		GroupKeyHelper.GetGroupSortKey(taken, GroupKey.TakenTime, reference).Number.ShouldBe(202405);
+		GroupKeyHelper.GetKeyIconGlyph(GroupKey.TakenTime).ShouldBe("\uE722");
+	}
+
 	[Fact]
 	public void GetGroupDescriptor_Folder_IsCaseInsensitiveOnIdAndHandlesEmpty() {
 		var item1 = CreateMockItem(filePath: @"C:\Photos\2026\a.jpg", directoryPath: @"C:\Photos\2026");
@@ -244,7 +264,8 @@ public sealed class GroupKeyHelperTests {
 		long fileSize = 100,
 		ComparableSize? resolution = null,
 		double? duration = null,
-		DateTime? creationTime = null) {
+		DateTime? creationTime = null,
+		DateTime? takenTime = null) {
 		var mock = new Mock<IMediaItemModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
 		mock.SetupGet(x => x.DirectoryPath).Returns(directoryPath);
@@ -253,6 +274,7 @@ public sealed class GroupKeyHelperTests {
 		mock.SetupGet(x => x.FileSize).Returns(fileSize);
 		mock.SetupGet(x => x.Resolution).Returns(resolution);
 		mock.SetupGet(x => x.Duration).Returns(duration);
+		mock.SetupGet(x => x.TakenTime).Returns(takenTime);
 		mock.SetupGet(x => x.CreationTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.ModifiedTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.RegisteredTime).Returns(creationTime ?? new DateTime(2026, 1, 1));

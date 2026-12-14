@@ -115,6 +115,7 @@ public static class GroupKeyHelper {
 				m => MediaDeckDbContext.GetFileExtension(m.FilePath, m.MediaType),
 				isAscending),
 			GroupKey.Duration => ApplyOrder(query, VideoDurationExpressions.BuildBucketRank(DurationThresholds), isAscending),
+			GroupKey.TakenTime => ApplyOrder(query, BuildNullableDateRankExpression(m => m.TakenTime, referenceDate), isAscending),
 			_ => throw new ArgumentOutOfRangeException(nameof(groupKey), groupKey, null),
 		};
 	}
@@ -143,6 +144,9 @@ public static class GroupKeyHelper {
 			GroupKey.Resolution => GetResolutionGroupDescriptor(item.Resolution, stringProvider),
 			GroupKey.Extension => GetExtensionGroupDescriptor(item.FilePath, item.MediaType, stringProvider),
 			GroupKey.Duration => GetDurationGroupDescriptor(item.Duration, stringProvider),
+			GroupKey.TakenTime => item.TakenTime is { } takenTime
+				? GetDateGroupDescriptor(takenTime, referenceDate, stringProvider)
+				: new("date:none", stringProvider.GetString("Group_TakenTime_None")),
 			_ => new MediaGroupDescriptor(string.Empty, string.Empty),
 		};
 	}
@@ -167,6 +171,7 @@ public static class GroupKeyHelper {
 			GroupKey.Resolution => new(GetResolutionRank(item.Resolution), string.Empty),
 			GroupKey.Extension => new(0, MediaDeckDbContext.GetFileExtension(item.FilePath, item.MediaType)),
 			GroupKey.Duration => new(GetDurationRank(item.Duration), string.Empty),
+			GroupKey.TakenTime => new(item.TakenTime is { } takenTime ? GetDateRank(takenTime, referenceDate) : 0, string.Empty),
 			_ => new(0, string.Empty),
 		};
 	}
@@ -277,6 +282,7 @@ public static class GroupKeyHelper {
 			GroupKey.Resolution => "\uE740",
 			GroupKey.Extension => "\uE8A5",
 			GroupKey.Duration => "\uE916",
+			GroupKey.TakenTime => "\uE722",
 			_ => "\uF168",
 		};
 	}
@@ -362,6 +368,26 @@ public static class GroupKeyHelper {
 			Expression.Constant(RankFuture),
 			expr);
 
+		return Expression.Lambda<Func<MediaItem, int>>(expr, param);
+	}
+
+	/// <summary>
+	/// null になりうる日時プロパティから、SQLite で SQL 変換可能な日付バケットランク式を構築します。
+	/// 値が無い場合のランクは 0 です。
+	/// </summary>
+	private static Expression<Func<MediaItem, int>> BuildNullableDateRankExpression(
+		Expression<Func<MediaItem, DateTime?>> dateSelector,
+		DateTime referenceDate) {
+		var param = dateSelector.Parameters[0];
+		var nullableDate = dateSelector.Body;
+		var valueSelector = Expression.Lambda<Func<MediaItem, DateTime>>(
+			Expression.Property(nullableDate, nameof(Nullable<DateTime>.Value)),
+			param);
+		var rank = BuildDateRankExpression(valueSelector, referenceDate);
+		var expr = Expression.Condition(
+			Expression.Equal(nullableDate, Expression.Constant(null, typeof(DateTime?))),
+			Expression.Constant(0),
+			rank.Body);
 		return Expression.Lambda<Func<MediaItem, int>>(expr, param);
 	}
 
