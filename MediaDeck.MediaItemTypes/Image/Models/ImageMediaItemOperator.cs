@@ -103,6 +103,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			Width = metadata.Width,
 			Metadata = metadata.Metadata
 		};
+		MediaCaptureInfoReader.ApplyTo(mf);
 
 		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
 			if (metadata.Gps is { } gps) {
@@ -154,6 +155,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			using (var fileFs = File.OpenRead(mediaItem.FilePath)) {
 				using var meta = ImageMetadataFactory.Create(fileFs);
 				mediaItem.Metadata = meta.CreateMetadata();
+				MediaCaptureInfoReader.ApplyTo(mediaItem);
 			}
 		} catch (FileNotFoundException ex) {
 			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。

@@ -124,6 +124,38 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
+	/// 撮影日時（無い場合は null）
+	/// </summary>
+	public DateTime? TakenTime {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラのメーカー
+	/// </summary>
+	public string? CameraMake {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラの機種
+	/// </summary>
+	public string? CameraModel {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// レンズの機種
+	/// </summary>
+	public string? LensModel {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 作成日時
 	/// </summary>
 	public DateTime CreationTime {

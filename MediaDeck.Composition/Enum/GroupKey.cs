@@ -58,4 +58,9 @@ public enum GroupKey {
 	/// 再生時間
 	/// </summary>
 	Duration = 10,
+
+	/// <summary>
+	/// 撮影日時
+	/// </summary>
+	TakenTime = 11,
 }

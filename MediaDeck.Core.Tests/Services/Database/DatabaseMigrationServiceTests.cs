@@ -3,6 +3,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Database.Migrations;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -258,6 +259,80 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		}
 
 		(await GetIndexSqlAsync(this._connection, "IX_Tags_TagName")).ShouldBe(expectedIndexSql);
+	}
+
+	/// <summary>
+	/// バージョン 4 データベース（撮影情報カラム未追加）をバージョン 5 へマイグレーションした際、
+	/// カラムが <c>EnsureCreatedAsync()</c> と同じ定義で追加され、登録済みのメタデータから撮影情報が埋まり、
+	/// 再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion4_AddsCaptureInfoColumnsAndBackfillsFromMetadata() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 4 });
+
+			var photo = CreateMediaItem(1, @"C:\Media", @"C:\Media\photo.jpg");
+			photo.Metadata = new MediaMetadata {
+				Entries = [
+					new() { Key = MediaCaptureInfoReader.ImageDateTimeOriginalKey, Value = "2024:05:01 12:34:56" },
+					new() { Key = MediaCaptureInfoReader.ImageMakeKey, Value = "FUJIFILM" },
+					new() { Key = MediaCaptureInfoReader.ImageModelKey, Value = "X100V" },
+				]
+			};
+			var video = CreateMediaItem(2, @"C:\Media", @"C:\Media\clip.mp4");
+			video.MediaType = MediaType.Video;
+			video.Metadata = new MediaMetadata {
+				Entries = [new() { Key = MediaCaptureInfoReader.VideoCreationTimeKey, Value = "2023-08-10T01:02:03.000000Z" }]
+			};
+			var plain = CreateMediaItem(3, @"C:\Media", @"C:\Media\plain.png");
+			plain.Metadata = new MediaMetadata { Entries = [new() { Key = "PNG-IHDR/Image Width", Value = "10" }] };
+			var pdf = CreateMediaItem(4, @"C:\Media", @"C:\Media\doc.pdf");
+			pdf.MediaType = MediaType.Pdf;
+			pdf.Metadata = new MediaMetadata {
+				Entries = [new() { Key = MediaCaptureInfoReader.VideoCreationTimeKey, Value = "2023-08-10T01:02:03Z" }]
+			};
+			setupDb.MediaItems.AddRange(photo, video, plain, pdf, CreateMediaItem(5, @"C:\Media", @"C:\Media
+one.jpg"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "TakenTime";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "CameraMake";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "CameraModel";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "LensModel";""");
+			// 壊れたメタデータ JSON があってもマイグレーションは止まらないこと
+			await setupDb.Database.ExecuteSqlRawAsync("""UPDATE "MediaItems" SET "Metadata" = '{broken' WHERE "MediaItemId" = 5;""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		// 冪等性チェック: カラム追加済みの状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		(await GetMediaItemsColumnsAsync(this._connection)).ShouldBe(expectedColumns, ignoreOrder: true);
+
+		await using var verifyDb = new MediaDeckDbContext(this._options);
+		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+		var items = await verifyDb.MediaItems.AsNoTracking()
+			.OrderBy(x => x.MediaItemId)
+			.Select(x => new { x.MediaItemId, x.TakenTime, x.CameraMake, x.CameraModel, x.LensModel })
+			.ToListAsync();
+
+		items[0].TakenTime.ShouldBe(new DateTime(2024, 5, 1, 12, 34, 56));
+		items[0].CameraMake.ShouldBe("FUJIFILM");
+		items[0].CameraModel.ShouldBe("X100V");
+		items[0].LensModel.ShouldBeNull();
+		items[1].TakenTime.ShouldBe(new DateTimeOffset(2023, 8, 10, 1, 2, 3, TimeSpan.Zero).ToLocalTime().DateTime);
+		items[1].CameraModel.ShouldBeNull();
+		items.Skip(2).ShouldAllBe(x => x.TakenTime == null && x.CameraMake == null && x.CameraModel == null && x.LensModel == null);
 	}
 
 	/// <summary>
