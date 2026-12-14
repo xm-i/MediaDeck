@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window x:Class="MediaDeck.Views.Tools.StatisticsWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:MediaDeck.ViewModels.Tools"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<Window.SystemBackdrop>
+		<DesktopAcrylicBackdrop/>
+	</Window.SystemBackdrop>
+	<Grid Background="Transparent"
+		Loaded="Window_Loaded" >
+		<Grid.Resources>
+			<DataTemplate x:Key="StatisticsRowTemplate"
+				x:DataType="vm:StatisticsRow" >
+				<Button HorizontalAlignment="Stretch"
+					HorizontalContentAlignment="Stretch"
+					Padding="8,4"
+					Background="Transparent"
+					BorderThickness="0"
+					IsEnabled="{x:Bind CanSearch}"
+					Click="Row_Click" >
+					<Grid ColumnSpacing="12" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="140" />
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							Text="{x:Bind Label}"
+							VerticalAlignment="Center"
+							TextTrimming="CharacterEllipsis"
+							ToolTipService.ToolTip="{x:Bind Label}" />
+						<ProgressBar Grid.Column="1"
+							VerticalAlignment="Center"
+							Minimum="0"
+							Maximum="1"
+							Value="{x:Bind Ratio}" />
+						<TextBlock Grid.Column="2"
+							MinWidth="56"
+							Text="{x:Bind CountText}"
+							HorizontalTextAlignment="Right"
+							VerticalAlignment="Center" />
+						<TextBlock Grid.Column="3"
+							MinWidth="72"
+							Text="{x:Bind DetailText}"
+							HorizontalTextAlignment="Right"
+							VerticalAlignment="Center"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</Grid>
+				</Button>
+			</DataTemplate>
+			<Style x:Key="StatisticsCardStyle"
+				TargetType="Border" >
+				<Setter Property="Padding" Value="12" />
+				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+				<Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+			</Style>
+		</Grid.Resources>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<!-- カスタムタイトルバー -->
+		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
+
+		<!-- ツールバー: 全体の件数と容量、集計し直す -->
+		<Grid Grid.Row="1"
+			Padding="16,8"
+			ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0"
+				VerticalAlignment="Center"
+				TextTrimming="CharacterEllipsis"
+				Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}" />
+			<ProgressRing Grid.Column="1"
+				Width="20"
+				Height="20"
+				IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
+			<Button Grid.Column="2"
+				x:Uid="Statistics_Refresh"
+				Command="{x:Bind ViewModel.RefreshCommand}" >
+				<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
+			</Button>
+		</Grid>
+
+		<ScrollViewer Grid.Row="2"
+			Padding="16,0,16,16"
+			VerticalScrollBarVisibility="Auto" >
+			<StackPanel Spacing="12" >
+				<InfoBar x:Uid="Statistics_Error"
+					Severity="Error"
+					IsClosable="False"
+					IsOpen="{x:Bind ViewModel.HasError.Value, Mode=OneWay}" />
+				<TextBlock x:Uid="Statistics_Hint"
+					TextWrapping="Wrap"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<Grid ColumnSpacing="12" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="*" />
+					</Grid.ColumnDefinitions>
+					<StackPanel Grid.Column="0"
+						Spacing="12" >
+						<!-- 整理状況 -->
+						<Border Style="{StaticResource StatisticsCardStyle}" >
+							<StackPanel Spacing="4" >
+								<TextBlock x:Uid="Statistics_CleanupHeader"
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+								<ItemsControl ItemsSource="{x:Bind ViewModel.CleanupRows.Value, Mode=OneWay}"
+									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
+							</StackPanel>
+						</Border>
+						<!-- 種類別 -->
+						<Border Style="{StaticResource StatisticsCardStyle}" >
+							<StackPanel Spacing="4" >
+								<TextBlock x:Uid="Statistics_MediaTypeHeader"
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+								<ItemsControl ItemsSource="{x:Bind ViewModel.MediaTypeRows.Value, Mode=OneWay}"
+									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
+							</StackPanel>
+						</Border>
+						<!-- 撮影年別 -->
+						<Border Style="{StaticResource StatisticsCardStyle}" >
+							<StackPanel Spacing="4" >
+								<TextBlock x:Uid="Statistics_YearHeader"
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+								<ItemsControl ItemsSource="{x:Bind ViewModel.YearRows.Value, Mode=OneWay}"
+									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
+							</StackPanel>
+						</Border>
+					</StackPanel>
+					<!-- タグの使用回数ランキング -->
+					<Border Grid.Column="1"
+						VerticalAlignment="Top"
+						Style="{StaticResource StatisticsCardStyle}" >
+						<StackPanel Spacing="4" >
+							<TextBlock x:Uid="Statistics_TagHeader"
+								Style="{StaticResource BodyStrongTextBlockStyle}" />
+							<ItemsControl ItemsSource="{x:Bind ViewModel.TagRows.Value, Mode=OneWay}"
+								ItemTemplate="{StaticResource StatisticsRowTemplate}" />
+						</StackPanel>
+					</Border>
+				</Grid>
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
+</Window>

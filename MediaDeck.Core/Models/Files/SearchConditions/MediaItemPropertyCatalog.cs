@@ -44,6 +44,7 @@ public static class MediaItemPropertyCatalog {
 			Comparable("Width", m => m.Width),
 			Comparable("Height", m => m.Height),
 			Comparable("UsageCount", m => m.UsageCount),
+			Comparable("TagCount", m => m.MediaItemTags.Count),
 			FileSizeComparable("FileSize", m => m.FileSize),
 			DurationComparable("Duration"),
 			Comparable("CreationTime", m => m.CreationTime),

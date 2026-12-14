@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
@@ -224,6 +225,26 @@ public sealed partial class MainWindow : Window {
 			this._viewModel.CloseTab(tab);
 			args.Handled = true;
 		}
+	}
+
+	/// <summary>
+	/// 選択中のタブの検索条件を指定した条件に置き換えて検索し、このウィンドウを前面に出します（統計ウィンドウから使用）。
+	/// 利用者の操作として扱うので、戻るで元の検索に戻れます。
+	/// </summary>
+	/// <param name="conditions">検索条件。</param>
+	public void ShowSearchResults(IReadOnlyList<ISearchCondition> conditions) {
+		if (this._viewModel.SelectedTab.Value is not { } tab) {
+			return;
+		}
+		tab.EnsureLoaded();
+		if (tab.Content.Value is not { } content) {
+			return;
+		}
+		content.ViewerSelectorViewModel.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			list.Clear();
+			list.AddRange(conditions.ToArray());
+		});
+		this.Activate();
 	}
 
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
