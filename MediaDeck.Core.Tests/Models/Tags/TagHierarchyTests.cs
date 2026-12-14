@@ -12,6 +12,8 @@ public class TagHierarchyTests {
 	// 5
 	private static readonly (int TagId, int? ParentTagId)[] Sample = [(1, null), (2, 1), (3, 1), (4, 2), (5, null)];
 
+	private static readonly int[] OrphanCandidates = [4, 3];
+
 	private static int? ParentOf(int id) {
 		return Sample.FirstOrDefault(x => x.TagId == id).ParentTagId;
 	}
@@ -58,7 +60,7 @@ public class TagHierarchyTests {
 
 	[Fact]
 	public void OrderAsTree_TreatsItemsWhoseParentIsMissingAsRoots() {
-		var result = TagHierarchy.OrderAsTree(new[] { 4, 3 }, x => x, ParentOf);
+		var result = TagHierarchy.OrderAsTree(OrphanCandidates, x => x, ParentOf);
 
 		result.Select(x => (x.Item, x.Depth)).ShouldBe([(4, 0), (3, 0)]);
 	}

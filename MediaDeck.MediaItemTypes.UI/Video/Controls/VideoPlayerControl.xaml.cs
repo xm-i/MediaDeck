@@ -859,11 +859,12 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			this._currentFilePath,
 			TimeSpan.FromTicks(player.CurTime),
 			DateTime.Now);
+		var cancellationToken = this._loadCts?.Token ?? CancellationToken.None;
 		try {
 			await Task.Run(() => {
 				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 				player.TakeSnapshotToFile(path);
-			});
+			}, cancellationToken);
 			notificationService?.Notify(AppNotification.Success(GetString("VideoPlayer_SnapshotSaved", path)));
 		} catch (Exception) {
 			notificationService?.Notify(AppNotification.Error(GetString("VideoPlayer_SnapshotFailed")));

@@ -1,3 +1,4 @@
+using System.Buffers;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -15,7 +16,7 @@ namespace MediaDeck.Core.Models.Files;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class FileRelocator {
-	private static readonly char[] InvalidFileNameChars = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
+	private static readonly SearchValues<char> InvalidFileNameChars = SearchValues.Create("<>:\"/\\|?*");
 
 	private static readonly HashSet<string> ReservedFileNames = new(
 		["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"],
@@ -80,7 +81,7 @@ public class FileRelocator {
 		if (string.IsNullOrWhiteSpace(fileName)) {
 			return FileNameValidationResult.Empty;
 		}
-		if (fileName.IndexOfAny(InvalidFileNameChars) >= 0 || fileName.Any(char.IsControl)) {
+		if (fileName.AsSpan().IndexOfAny(InvalidFileNameChars) >= 0 || fileName.Any(char.IsControl)) {
 			return FileNameValidationResult.InvalidCharacters;
 		}
 		if (fileName.EndsWith('.') || fileName.EndsWith(' ')) {
