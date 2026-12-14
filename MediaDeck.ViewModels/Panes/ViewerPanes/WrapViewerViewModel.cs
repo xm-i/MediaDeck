@@ -15,5 +15,6 @@ public class WrapViewerViewModel(
 	SearchConditionManagerViewModel searchConditionManagerViewModel,
 	TabStateModel tabState,
 	ExecutionConfigModel executionConfig,
-	IClipboardService clipboardService)
-	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService);
+	IClipboardService clipboardService,
+	FileRecycler fileRecycler)
+	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler);

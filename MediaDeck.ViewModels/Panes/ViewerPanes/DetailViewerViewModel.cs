@@ -20,14 +20,16 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService)
-		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler)
+		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFileThumbnailFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);

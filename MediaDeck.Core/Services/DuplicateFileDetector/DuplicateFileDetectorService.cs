@@ -121,9 +121,7 @@ public class DuplicateFileDetectorService : ModelBase {
 				this.DuplicateGroups.Add(group);
 			}
 
-			this.DuplicateGroupCount.Value = this.DuplicateGroups.Count;
-			this.DuplicateFileCount.Value = this.DuplicateGroups.Sum(g => g.Files.Count);
-			this.ReclaimableSize.Value = this.DuplicateGroups.Sum(g => g.ReclaimableSize);
+			this.UpdateSummary();
 			this.IsCompleted.Value = true;
 		} catch (Exception ex) {
 			this._logger?.LogError(ex, "重複ファイルの検出に失敗しました。");
@@ -132,5 +130,39 @@ public class DuplicateFileDetectorService : ModelBase {
 		} finally {
 			this.IsDetecting.Value = false;
 		}
+	}
+
+	/// <summary>
+	/// ごみ箱へ移動するなどしてライブラリから無くなったファイルを、検出結果から外します。
+	/// ファイルが 1 つ以下になったグループは重複ではなくなるため、一覧から外します。
+	/// </summary>
+	/// <param name="mediaItemIds">外すメディアアイテムの ID 一覧。</param>
+	public void RemoveFiles(IReadOnlyCollection<long> mediaItemIds) {
+		if (mediaItemIds.Count == 0) {
+			return;
+		}
+		for (var i = this.DuplicateGroups.Count - 1; i >= 0; i--) {
+			var group = this.DuplicateGroups[i];
+			if (!group.Files.Any(f => mediaItemIds.Contains(f.MediaItemId))) {
+				continue;
+			}
+			var remaining = group.Files.Where(f => !mediaItemIds.Contains(f.MediaItemId)).ToList();
+			if (remaining.Count > 1) {
+				// 一覧の表示（件数など）を更新するため、グループごと差し替える
+				this.DuplicateGroups[i] = new DuplicateFileGroup { Hash = group.Hash, Files = remaining };
+			} else {
+				this.DuplicateGroups.RemoveAt(i);
+			}
+		}
+		this.UpdateSummary();
+	}
+
+	/// <summary>
+	/// グループ数・ファイル数・空けられる容量を、今の検出結果から計算し直します。
+	/// </summary>
+	private void UpdateSummary() {
+		this.DuplicateGroupCount.Value = this.DuplicateGroups.Count;
+		this.DuplicateFileCount.Value = this.DuplicateGroups.Sum(g => g.Files.Count);
+		this.ReclaimableSize.Value = this.DuplicateGroups.Sum(g => g.ReclaimableSize);
 	}
 }

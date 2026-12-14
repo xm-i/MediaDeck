@@ -4,6 +4,7 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Primitives;
 using MediaDeck.Core.Services.DuplicateFileDetector;
 
@@ -17,6 +18,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	private readonly DuplicateFileDetectorService _detector;
 	private readonly IMediaItemTypeService _MediaItemTypeService;
 	private readonly IFilePathService _filePathService;
+	private readonly FileRecycler _fileRecycler;
 	private readonly ISynchronizedView<DuplicateFileGroup, DuplicateGroupListItem> _groupView;
 
 	/// <summary>
@@ -131,9 +133,11 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// <param name="MediaItemTypeService">メディア種別サービス</param>
 	/// <param name="stringProvider">文字列リソース</param>
 	/// <param name="filePathService">サムネイルなどのパスを解決するサービス</param>
-	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider, IFilePathService filePathService) {
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
+	public DuplicateDetectorViewModel(DuplicateFileDetectorService detector, IMediaItemTypeService MediaItemTypeService, IStringProvider stringProvider, IFilePathService filePathService, FileRecycler fileRecycler) {
 		this._detector = detector;
 		this._filePathService = filePathService;
+		this._fileRecycler = fileRecycler;
 		this.HashTypeList = [
 			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Full"), true),
 			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), false)
@@ -209,6 +213,30 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// </summary>
 	public static void ShowInExplorer(string filePath) {
 		ShellUtility.ShowInExplorer(filePath);
+	}
+
+	/// <summary>
+	/// 指定したファイルをごみ箱へ移動してライブラリから外し、検出結果からも外します。
+	/// 選んでいたグループが残っていればそのまま、無くなった場合は同じ位置のグループを選び直します。
+	/// </summary>
+	/// <param name="fileItem">ごみ箱へ移動するファイル</param>
+	/// <returns>非同期タスク</returns>
+	public async Task MoveToRecycleBinAsync(DuplicateFileItemViewModel fileItem) {
+		var id = fileItem.Item.FileModel.Id;
+		var removedCount = await this._fileRecycler.MoveToRecycleBinAsync([fileItem.Item.FileModel]);
+		if (removedCount == 0) {
+			return;
+		}
+
+		var selected = this.SelectedGroup.Value;
+		var selectedIndex = selected == null ? -1 : this._groupView.ToList().IndexOf(selected);
+		var remainingIds = selected?.Group.Files.Select(f => f.MediaItemId).Where(x => x != id).ToHashSet() ?? [];
+		this._detector.RemoveFiles([id]);
+
+		var groups = this._groupView.ToList();
+		this.SelectedGroup.Value =
+			groups.FirstOrDefault(g => g.Group.Files.Any(f => remainingIds.Contains(f.MediaItemId)))
+			?? (groups.Count == 0 ? null : groups[Math.Clamp(selectedIndex, 0, groups.Count - 1)]);
 	}
 
 	/// <summary>

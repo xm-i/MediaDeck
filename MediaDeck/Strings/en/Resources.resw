@@ -87,6 +87,12 @@
   <data name="Common_ShowInExplorer.ToolTipService.ToolTip" xml:space="preserve">
     <value>Show in Explorer</value>
   </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
   <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -95,6 +101,9 @@
   </data>
   <data name="DialogButton_Delete" xml:space="preserve">
     <value>Delete</value>
+  </data>
+  <data name="DialogButton_MoveToRecycleBin" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
   </data>
 
   <!-- Navigation menu -->
@@ -1725,6 +1734,9 @@
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Remove from Database</value>
   </data>
+  <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -2609,6 +2621,24 @@
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
+    <value>Move this file to the Recycle Bin?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+    <value>Move {0} files to the Recycle Bin?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
+    <value>You can restore the files from the Recycle Bin, but tags, descriptions and other information registered in MediaDeck will be lost.</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
+    <value>{0} files moved to the Recycle Bin</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
+    <value>Could not move to the Recycle Bin</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
+    <value>{0} files could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
   </data>
   <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
     <value>Duplicate detection failed</value>

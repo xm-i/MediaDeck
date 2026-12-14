@@ -187,4 +187,34 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		service.IsCompleted.Value.ShouldBeFalse();
 		service.IsDetecting.Value.ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// ファイルを外すと、3 件以上のグループは残りのファイルで差し替えられ、1 件になったグループは一覧から外れて集計も更新されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemoveFiles_ShrinksOrDropsGroupsAndUpdatesSummary() {
+		var dbFactory = this.CreateSqliteDbFactory();
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a1.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "a2.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "a3.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 4, MediaType = MediaType.Image, IsExists = true, FilePath = "b1.jpg", FullHash = "hashB", FileSize = 50, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 5, MediaType = MediaType.Image, IsExists = true, FilePath = "b2.jpg", FullHash = "hashB", FileSize = 50, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			await db.SaveChangesAsync();
+		}
+
+		var service = new DuplicateFileDetectorService(dbFactory);
+		await service.DetectDuplicatesAsync(useFullHash: true);
+		service.DuplicateGroups.Count.ShouldBe(2);
+
+		service.RemoveFiles([2, 5]);
+
+		var group = service.DuplicateGroups.ShouldHaveSingleItem();
+		group.Hash.ShouldBe("hashA");
+		group.Files.Select(x => x.MediaItemId).ShouldBe([1L, 3L]);
+		service.DuplicateGroupCount.Value.ShouldBe(1);
+		service.DuplicateFileCount.Value.ShouldBe(2);
+		service.ReclaimableSize.Value.ShouldBe(100);
+	}
 }

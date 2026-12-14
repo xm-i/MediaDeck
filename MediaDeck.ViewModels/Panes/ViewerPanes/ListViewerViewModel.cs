@@ -55,6 +55,7 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="executionConfig">外部実行設定モデル</param>
 	/// <param name="clipboardService">クリップボード操作サービス</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
 	public ListViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -62,8 +63,9 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 		TabStateModel tabState,
 		IStringProvider stringProvider,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService)
-		: base(ViewerType.List, "List", "\uE8FD", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler)
+		: base(ViewerType.List, "List", "\uE8FD", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
 		var viewerState = tabState.ViewerState;
 
 		ListViewerColumn CreateBoundColumn(string columnId, string header, double defaultWidth, double minWidth, bool defaultVisible = true) {
