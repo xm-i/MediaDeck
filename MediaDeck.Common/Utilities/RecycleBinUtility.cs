@@ -5,39 +5,33 @@ namespace MediaDeck.Common.Utilities;
 /// <summary>
 /// ファイルやフォルダを Windows のごみ箱へ移動するユーティリティクラス。
 /// </summary>
-public static class RecycleBinUtility {
+public static partial class RecycleBinUtility {
 	private const uint FO_DELETE = 0x0003;
 	private const ushort FOF_NOCONFIRMATION = 0x0010;
 	private const ushort FOF_ALLOWUNDO = 0x0040;
 	private const ushort FOF_NOERRORUI = 0x0400;
 	private const ushort FOF_WANTNUKEWARNING = 0x4000;
 
-	[DllImport("user32.dll")]
-	private static extern nint GetForegroundWindow();
+	[LibraryImport("user32.dll")]
+	private static partial nint GetForegroundWindow();
 
-	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-	private static extern int SHFileOperationW(ref SHFILEOPSTRUCTW lpFileOp);
+	// LibraryImport は A/W サフィックスを自動補完しないため、Unicode 版のエクスポート名をそのまま使う
+	[LibraryImport("shell32.dll")]
+	private static partial int SHFileOperationW(ref SHFILEOPSTRUCTW lpFileOp);
 
-	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+	/// <summary>
+	/// SHFileOperationW に渡す構造体。ソース生成のマーシャリングで扱えるよう、文字列はポインター、BOOL は int で持つ。
+	/// </summary>
+	[StructLayout(LayoutKind.Sequential)]
 	private struct SHFILEOPSTRUCTW {
 		public nint hwnd;
 		public uint wFunc;
-
-		[MarshalAs(UnmanagedType.LPWStr)]
-		public string pFrom;
-
-		[MarshalAs(UnmanagedType.LPWStr)]
-		public string? pTo;
-
+		public nint pFrom;
+		public nint pTo;
 		public ushort fFlags;
-
-		[MarshalAs(UnmanagedType.Bool)]
-		public bool fAnyOperationsAborted;
-
+		public int fAnyOperationsAborted;
 		public nint hNameMappings;
-
-		[MarshalAs(UnmanagedType.LPWStr)]
-		public string? lpszProgressTitle;
+		public nint lpszProgressTitle;
 	}
 
 	/// <summary>
@@ -54,13 +48,18 @@ public static class RecycleBinUtility {
 			return 0;
 		}
 
-		// pFrom は NUL 区切りで、末尾を NUL 2 つで終える必要がある（マーシャリングで 1 つ付くため、ここでは 1 つ足す）
-		var operation = new SHFILEOPSTRUCTW {
-			hwnd = GetForegroundWindow(),
-			wFunc = FO_DELETE,
-			pFrom = string.Join('\0', paths) + '\0',
-			fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_WANTNUKEWARNING,
-		};
-		return SHFileOperationW(ref operation);
+		// pFrom は NUL 区切りで、末尾を NUL 2 つで終える必要がある（StringToHGlobalUni が 1 つ付けるため、ここでは 1 つ足す）
+		var from = Marshal.StringToHGlobalUni(string.Join('\0', paths) + '\0');
+		try {
+			var operation = new SHFILEOPSTRUCTW {
+				hwnd = GetForegroundWindow(),
+				wFunc = FO_DELETE,
+				pFrom = from,
+				fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_WANTNUKEWARNING,
+			};
+			return SHFileOperationW(ref operation);
+		} finally {
+			Marshal.FreeHGlobal(from);
+		}
 	}
 }
