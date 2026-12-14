@@ -176,6 +176,38 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	} = "";
 
 	/// <summary>
+	/// 撮影日時（無い場合は null）
+	/// </summary>
+	public DateTime? TakenTime {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラのメーカー
+	/// </summary>
+	public string? CameraMake {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラの機種
+	/// </summary>
+	public string? CameraModel {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// レンズの機種
+	/// </summary>
+	public string? LensModel {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 作成日時
 	/// </summary>
 	public DateTime CreationTime {
@@ -221,14 +253,24 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	/// </summary>
 	public virtual Attributes<string> Properties {
 		get {
-			return new Dictionary<string, string> {
-				{ this._stringProvider.GetString("Details_Property_CreationTime"), $"{this.CreationTime}" },
-				{ this._stringProvider.GetString("Details_Property_ModifiedTime"), $"{this.ModifiedTime}" },
-				{ this._stringProvider.GetString("Details_Property_LastAccessTime"), $"{this.LastAccessTime}" },
-				{ this._stringProvider.GetString("Details_Property_RegisteredTime"), $"{this.RegisteredTime}" },
-				{ this._stringProvider.GetString("Details_Property_FileSize"), $"{StringUtility.LongToFileSize(this.FileSize)}" },
-				{ this._stringProvider.GetString("Details_Property_Resolution"), $"{this.Resolution?.ToString()}" }
-			}.ToAttributes();
+			var properties = new Dictionary<string, string>();
+			if (this.TakenTime is { } takenTime) {
+				properties.Add(this._stringProvider.GetString("Details_Property_TakenTime"), $"{takenTime}");
+			}
+			var camera = string.Join(' ', new[] { this.CameraMake, this.CameraModel }.Where(x => !string.IsNullOrEmpty(x)));
+			if (camera.Length > 0) {
+				properties.Add(this._stringProvider.GetString("Details_Property_Camera"), camera);
+			}
+			if (!string.IsNullOrEmpty(this.LensModel)) {
+				properties.Add(this._stringProvider.GetString("Details_Property_Lens"), this.LensModel);
+			}
+			properties.Add(this._stringProvider.GetString("Details_Property_CreationTime"), $"{this.CreationTime}");
+			properties.Add(this._stringProvider.GetString("Details_Property_ModifiedTime"), $"{this.ModifiedTime}");
+			properties.Add(this._stringProvider.GetString("Details_Property_LastAccessTime"), $"{this.LastAccessTime}");
+			properties.Add(this._stringProvider.GetString("Details_Property_RegisteredTime"), $"{this.RegisteredTime}");
+			properties.Add(this._stringProvider.GetString("Details_Property_FileSize"), $"{StringUtility.LongToFileSize(this.FileSize)}");
+			properties.Add(this._stringProvider.GetString("Details_Property_Resolution"), $"{this.Resolution?.ToString()}");
+			return properties.ToAttributes();
 		}
 	}
 
