@@ -62,11 +62,21 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public event EventHandler<TimeSpan>? SetThumbnailRequested;
 
 	/// <summary>
-	/// 拡張操作（スキップ・コマ送り・再生速度・「…」メニュー）を表示するかどうかの依存関係プロパティ。
+	/// 拡張操作（スキップ・再生速度・「…」メニュー）を表示するかどうかの依存関係プロパティ。
 	/// </summary>
 	public static readonly DependencyProperty ShowExtendedControlsProperty =
 		DependencyProperty.Register(
 			nameof(ShowExtendedControls),
+			typeof(bool),
+			typeof(VideoPlayerControl),
+			new PropertyMetadata(false, (d, e) => ((VideoPlayerControl)d).UpdateExtendedControlsVisibility()));
+
+	/// <summary>
+	/// コマ送り・コマ戻しとスキップのボタンを表示するかどうかの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty ShowFrameControlsProperty =
+		DependencyProperty.Register(
+			nameof(ShowFrameControls),
 			typeof(bool),
 			typeof(VideoPlayerControl),
 			new PropertyMetadata(false, (d, e) => ((VideoPlayerControl)d).UpdateExtendedControlsVisibility()));
@@ -112,7 +122,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			new PropertyMetadata(null, (d, e) => ((VideoPlayerControl)d).OnAudioStateChanged(e.NewValue as VideoPlayerAudioStateModel)));
 
 	/// <summary>
-	/// 拡張操作（スキップ・コマ送り・再生速度・「…」メニュー）を表示するかどうかを取得または設定します。
+	/// 拡張操作（スキップ・再生速度・「…」メニュー）を表示するかどうかを取得または設定します。
 	/// </summary>
 	public bool ShowExtendedControls {
 		get {
@@ -121,6 +131,19 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 
 		set {
 			this.SetValue(ShowExtendedControlsProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// コマ送り・コマ戻しとスキップのボタンを表示するかどうかを取得または設定します（サムネイル作成画面向け）。
+	/// </summary>
+	public bool ShowFrameControls {
+		get {
+			return (bool)this.GetValue(ShowFrameControlsProperty);
+		}
+
+		set {
+			this.SetValue(ShowFrameControlsProperty, value);
 		}
 	}
 
@@ -563,7 +586,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			return;
 		}
 		var visibility = this.ShowExtendedControls ? Visibility.Visible : Visibility.Collapsed;
-		this.skipPanel.Visibility = visibility;
+		this.skipPanel.Visibility = this.ShowExtendedControls || this.ShowFrameControls ? Visibility.Visible : Visibility.Collapsed;
+		this.framePanel.Visibility = this.ShowFrameControls ? Visibility.Visible : Visibility.Collapsed;
 		this.btnSpeed.Visibility = visibility;
 		this.btnMore.Visibility = visibility;
 	}
@@ -638,17 +662,29 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	private void FramePrevButton_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is { IsDisposed: false, CanPlay: true } player) {
-			player.ShowFramePrev();
-			this.ThumbnailVisibility = Visibility.Collapsed;
-		}
+		this.StepFrame(false);
 	}
 
 	private void FrameNextButton_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is { IsDisposed: false, CanPlay: true } player) {
-			player.ShowFrameNext();
-			this.ThumbnailVisibility = Visibility.Collapsed;
+		this.StepFrame(true);
+	}
+
+	/// <summary>
+	/// 1 コマ進めます、または戻します。
+	/// </summary>
+	/// <param name="forward">進める場合は <c>true</c>、戻す場合は <c>false</c>。</param>
+	/// <returns>再生できる動画があり、操作を受け付けた場合は <c>true</c>。</returns>
+	public bool StepFrame(bool forward) {
+		if (this.Player is not { IsDisposed: false, CanPlay: true } player) {
+			return false;
 		}
+		if (forward) {
+			player.ShowFrameNext();
+		} else {
+			player.ShowFramePrev();
+		}
+		this.ThumbnailVisibility = Visibility.Collapsed;
+		return true;
 	}
 
 	private void MuteButton_Click(object sender, RoutedEventArgs e) {

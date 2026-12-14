@@ -14,6 +14,9 @@
 		<Grid.KeyboardAccelerators>
 			<KeyboardAccelerator Key="F11" Invoked="FullScreenAccelerator_Invoked" />
 			<KeyboardAccelerator Key="F5" Invoked="SlideshowAccelerator_Invoked" />
+			<!-- Shift + ← / → の動画スキップも、フォーカスが詳細ビューアの外にあるときに効くようにする（中にあるときはトンネルイベントで先に処理する） -->
+			<KeyboardAccelerator Key="Left" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
+			<KeyboardAccelerator Key="Right" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
 		</Grid.KeyboardAccelerators>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="*" />

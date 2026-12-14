@@ -10,7 +10,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
-	<Grid>
+	<Grid x:Name="RootGrid" KeyboardAcceleratorPlacementMode="Hidden">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
@@ -62,7 +62,7 @@
 						Grid.Row="1"
 						Background="#FF000000"
 						CornerRadius="{StaticResource OverlayCornerRadius}">
-						<vControls:VideoPlayerControl x:Name="PlayerControl" />
+						<vControls:VideoPlayerControl x:Name="PlayerControl" ShowFrameControls="True" />
 					</Border>
 				</Grid>
 			</Border>
