@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -39,14 +38,14 @@ public class ArchiveBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelB
 			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
 			: null;
 		return await Task.Run(() => {
-			using var archive = ZipFile.OpenRead(target.FilePath);
-			var images = archive.Entries.Where(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToList();
+			using var archive = ArchiveFileReader.Open(target.FilePath);
+			var images = archive.GetEntryNames(x => this._mediaItemTypeService.IsTargetPath(x, MediaType.Image));
 			if (images.Count == 0) {
 				return (ThumbnailGenerationResult?)null;
 			}
 			var index = Math.Clamp(entryIndex - 1, 0, images.Count - 1);
 			var entry = images[index];
-			return this._archiveOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, entry.FullName);
+			return this._archiveOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, entry);
 		});
 	}
 }

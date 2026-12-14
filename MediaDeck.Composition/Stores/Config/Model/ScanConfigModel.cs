@@ -40,7 +40,10 @@ public class ScanConfigModel {
 			(".webm", MediaType.Video),
 			(".ogm", MediaType.Video),
 			(".pdf", MediaType.Pdf),
-			(".zip", MediaType.Archive)
+			(".zip", MediaType.Archive),
+			// 7z / RAR は新規インストール時の既定値のみ。既存利用者の設定には自動で追加しない
+			(".7z", MediaType.Archive),
+			(".rar", MediaType.Archive)
 		];
 		this.TargetExtensions = [
 			.. extensions.Select(x => {

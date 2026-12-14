@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
@@ -118,8 +117,8 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 
 		try {
 			var result = await Task.Run(() => {
-				using var archive = ZipFile.OpenRead(filePath);
-				if (!archive.Entries.Any(x => x.FullName == fileName)) {
+				using var archive = ArchiveFileReader.Open(filePath);
+				if (!archive.Contains(fileName)) {
 					return (ThumbnailGenerationResult?)null;
 				}
 				return this._ArchiveMediaItemOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, fileName);
@@ -143,11 +142,8 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		await base.LoadAsync(fileViewModel);
 		var filePath = fileViewModel.FileModel.FilePath;
 		var entries = await Task.Run(() => {
-			using var archive = ZipFile.OpenRead(filePath);
-			return archive.Entries
-				.Where(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image))
-				.Select(x => x.FullName)
-				.ToList();
+			using var archive = ArchiveFileReader.Open(filePath);
+			return archive.GetEntryNames(x => this._mediaItemTypeService.IsTargetPath(x, MediaType.Image));
 		});
 		this._entries.Clear();
 		this._entries.AddRange(entries);

@@ -102,7 +102,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | Images | JPEG, PNG, GIF, BMP, TIFF, HEIF/HEIC, PSD, RAW (RAF), ICO, PCX, Netpbm, and more |
 | Videos | MP4, MKV, AVI, MOV, WebM, WMV, and other formats FFmpeg can read |
 | PDF | Page previews and thumbnails |
-| Archives | ZIP (an image inside is used as the thumbnail; 7z and RAR are not supported yet) |
+| Archives | ZIP, 7z, RAR (an image inside is used as the thumbnail; 7z and RAR are added to the target extensions for new installs only, so existing users add them in Settings) |
 
 ### Get started
 
@@ -227,7 +227,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 | 画像 | JPEG, PNG, GIF, BMP, TIFF, HEIF/HEIC, PSD, RAW (RAF), ICO, PCX, Netpbm など |
 | 動画 | MP4, MKV, AVI, MOV, WebM, WMV など、FFmpeg が読める形式 |
 | PDF | ページのプレビューとサムネイル |
-| アーカイブ | ZIP（中の画像をサムネイルに使用。7z・RAR には未対応） |
+| アーカイブ | ZIP・7z・RAR（中の画像をサムネイルに使用。7z・RAR は新規インストール時のみ対象拡張子に入るため、既存の環境では設定で追加してください） |
 
 ### はじめかた
 
@@ -278,7 +278,7 @@ MediaDeck は [MIT License](LICENSE) で公開しています。
 - .NET 11 / WinUI 3 (Windows App SDK), MVVM
 - [R3](https://github.com/Cysharp/R3) for reactive state and commands
 - SQLite (Entity Framework Core)
-- Magick.NET, MetadataExtractor (images and metadata), FFMpegCore / FlyleafLib (video)
+- Magick.NET, MetadataExtractor (images and metadata), FFMpegCore / FlyleafLib (video), SharpCompress (7z / RAR)
 - Serilog, GenJsonConfig (settings), AutoDiAttributes (DI source generator)
 
 ### Project layout / プロジェクト構成

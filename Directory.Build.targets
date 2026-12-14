@@ -13,6 +13,7 @@
     <PackageReference Update="FlyleafLib.Controls.WinUI" Version="1.6.0" />
     <PackageReference Update="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
     <PackageReference Update="MetadataExtractor" Version="2.10.0" />
+    <PackageReference Update="SharpCompress" Version="0.50.12" />
     <PackageReference Update="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageReference Update="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     <PackageReference Update="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />

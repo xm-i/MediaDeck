@@ -93,7 +93,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		var mediaTypeService = new Mock<IMediaItemTypeService>();
 		mediaTypeService
 			.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
-			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
 
 		var mockServiceProvider = new Mock<IServiceProvider>();
 		mockServiceProvider
@@ -154,6 +154,25 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 
 		await using var db = new MediaDeckDbContext(this._dbOptions);
 		(await db.MediaItems.CountAsync()).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 7z アーカイブも ZIP と同じく、先頭の画像から寸法とサムネイルを作り、画像数をページ数として登録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithSevenZipArchive_ShouldRegisterFromFirstImage() {
+		var path = Path.Combine(this._tempDir, "sample.7z");
+		await File.WriteAllBytesAsync(path, ArchiveTestFixtures.SevenZip);
+
+		var registered = await this._sut.RegisterMediaItemAsync(path);
+
+		registered.ShouldNotBeNull();
+		registered.Width.ShouldBe(3);
+		registered.Height.ShouldBe(2);
+		registered.ThumbnailFileName.ShouldNotBeNull();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName)).ShouldBeTrue();
+		registered.Metadata.ShouldNotBeNull();
+		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "2");
 	}
 
 	/// <summary>
