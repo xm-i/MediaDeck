@@ -1,4 +1,7 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Core.Models.Files;
@@ -62,6 +65,58 @@ public class FileRegistrarTests {
 	/// 登録ワーカーが処理を終えるまで待機します。
 	/// </summary>
 	/// <param name="sut">対象の FileRegistrar</param>
+	/// <summary>
+	/// 登録処理が例外で失敗したとき、ログだけでなく利用者へ知らせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_RegistrationThrows_ReportsFailure() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		using var sut = this.CreateWithOperator(new InvalidDataException("broken"), reporter.Object);
+
+		sut.Enqueue("broken.png");
+		await WaitUntilIdleAsync(sut);
+
+		reporter.Verify(x => x.ReportRegistrationFailed("broken.png"), Times.Once);
+	}
+
+	/// <summary>
+	/// 登録待ちの間にファイルが消えた場合は、失敗として通知しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_FileNotFound_DoesNotReportFailure() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		using var sut = this.CreateWithOperator(new FileNotFoundException("gone"), reporter.Object);
+
+		sut.Enqueue("gone.png");
+		await WaitUntilIdleAsync(sut);
+
+		reporter.Verify(x => x.ReportRegistrationFailed(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 画像として扱い、登録時に指定の例外を投げるオペレーターを持つ <see cref="FileRegistrar"/> を作ります。
+	/// </summary>
+	/// <param name="exception">登録時に投げる例外。</param>
+	/// <param name="reporter">失敗の報告先。</param>
+	/// <returns>テスト対象。</returns>
+	private FileRegistrar CreateWithOperator(Exception exception, IFileReadProblemReporter reporter) {
+		var factory = new Mock<IMediaItemFactory>();
+		factory.Setup(x => x.MediaType).Returns(MediaType.Image);
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(exception);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([fileOperator.Object]);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(factory.Object);
+		return new FileRegistrar(
+			this._config,
+			new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object,
+			mediaItemTypeService.Object,
+			problemReporter: reporter);
+	}
+
 	private static async Task WaitUntilIdleAsync(FileRegistrar sut) {
 		var timeout = DateTime.UtcNow.AddSeconds(5);
 		while (!sut.Worker.IsIdle && DateTime.UtcNow < timeout) {

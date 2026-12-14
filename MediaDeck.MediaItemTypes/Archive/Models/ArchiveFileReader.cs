@@ -54,7 +54,14 @@ public sealed class ArchiveFileReader : IDisposable {
 		if (IsZipPath(filePath)) {
 			return new ArchiveFileReader(ZipFile.OpenRead(filePath));
 		}
-		return new ArchiveFileReader(ArchiveFactory.OpenArchive(filePath));
+		var archive = ArchiveFactory.OpenArchive(filePath);
+		try {
+			return new ArchiveFileReader(archive);
+		} catch {
+			// エントリ一覧の読み込みで形式エラーになった場合も、開いたファイルを閉じる
+			archive.Dispose();
+			throw;
+		}
 	}
 
 	/// <summary>
