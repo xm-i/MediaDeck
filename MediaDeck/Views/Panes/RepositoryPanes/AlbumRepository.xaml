@@ -28,12 +28,17 @@
 		<TreeView Grid.Row="0"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.RootAlbum.Value.ChildAlbums, Mode=OneWay}"
-			SelectedItem="{x:Bind ViewModel.SelectedAlbum.Value,Mode=TwoWay}" >
+			SelectedItem="{x:Bind ViewModel.SelectedAlbum.Value,Mode=TwoWay}"
+			CanDragItems="False"
+			CanReorderItems="False" >
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:AlbumObject" >
 					<TreeViewItem AutomationProperties.Name="{x:Bind AlbumName}"
 						ItemsSource="{x:Bind ChildAlbums}"
 						DoubleTapped="TreeViewItem_DoubleTapped"
+						AllowDrop="True"
+						DragOver="TreeViewItem_DragOver"
+						Drop="TreeViewItem_Drop"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
 						<TreeViewItem.ContextFlyout>
 							<MenuFlyout>

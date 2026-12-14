@@ -105,6 +105,23 @@
   <data name="DialogButton_MoveToRecycleBin" xml:space="preserve">
     <value>ごみ箱へ移動</value>
   </data>
+  <data name="DialogButton_AddFolder" xml:space="preserve">
+    <value>追加してスキャン</value>
+  </data>
+  <data name="Viewer_DropToRegister_Caption" xml:space="preserve">
+    <value>ライブラリに登録</value>
+  </data>
+  <data name="Viewer_AddFolderDialog_Title" xml:space="preserve">
+    <value>フォルダをライブラリに追加しますか？</value>
+  </data>
+  <data name="Viewer_AddFolderDialog_Content" xml:space="preserve">
+    <value>ライブラリに登録されていない場所のため、次のフォルダを追加してスキャンします。
+
+{0}</value>
+  </data>
+  <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
+    <value>「{0}」に追加</value>
+  </data>
 
   <!-- ナビゲーションメニュー -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
