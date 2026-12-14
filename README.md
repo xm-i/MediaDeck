@@ -123,6 +123,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `Ctrl+T` | New tab |
 | `Ctrl+W` | Close the tab |
 | `←` / `→` | Previous / next file in the detail viewer |
+| `Shift+←` / `Shift+→` | Back / forward 5 seconds in a video in the detail viewer |
 | `F11` | Full screen preview in the detail viewer (`F11` or `Esc` to exit) |
 | `F5` | Slideshow from the current file in the detail viewer (`Space` to pause, `Esc` to end) |
 | `PageUp` / `PageDown`, mouse wheel | Turn the pages of a ZIP / 7z / RAR archive in the detail viewer |
@@ -253,6 +254,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 | `Ctrl+T` | 新しいタブ |
 | `Ctrl+W` | タブを閉じる |
 | `←` / `→` | 詳細ビューアで前後のファイルへ |
+| `Shift+←` / `Shift+→` | 詳細ビューアで動画を 5 秒戻す / 進める |
 | `F11` | 詳細ビューアでプレビューを全画面表示（`F11` か `Esc` で戻る） |
 | `F5` | 詳細ビューアで今のファイルからスライドショー（`Space` で一時停止、`Esc` で終了） |
 | `PageUp` / `PageDown`・マウスホイール | 詳細ビューアで ZIP・7z・RAR の中の画像をページとしてめくる |

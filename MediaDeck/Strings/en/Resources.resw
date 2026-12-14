@@ -2792,6 +2792,39 @@
   <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
     <value>{0} files could not be moved. Make sure they are not open in another app.</value>
   </data>
+  <data name="VideoPlayer_SetPointA" xml:space="preserve">
+    <value>Set point A</value>
+  </data>
+  <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
+    <value>Set point A (now {0})</value>
+  </data>
+  <data name="VideoPlayer_SetPointB" xml:space="preserve">
+    <value>Set point B</value>
+  </data>
+  <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
+    <value>Set point B (now {0})</value>
+  </data>
+  <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="VideoPlayer_TrackFormat" xml:space="preserve">
+    <value>Track {0}</value>
+  </data>
+  <data name="VideoPlayer_NoTracks" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
+    <value>Still image saved: {0}</value>
+  </data>
+  <data name="VideoPlayer_SnapshotFailed" xml:space="preserve">
+    <value>Could not save the still image</value>
+  </data>
+  <data name="VideoPlayer_ThumbnailSet" xml:space="preserve">
+    <value>Thumbnail set to the current frame</value>
+  </data>
+  <data name="VideoPlayer_ThumbnailFailed" xml:space="preserve">
+    <value>Could not set the thumbnail</value>
+  </data>
   <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
     <value>Duplicate detection failed</value>
   </data>

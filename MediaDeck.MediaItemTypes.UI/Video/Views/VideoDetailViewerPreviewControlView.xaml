@@ -9,6 +9,6 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Grid>
-		<controls:VideoPlayerControl x:Name="PlayerControl" />
+		<controls:VideoPlayerControl x:Name="PlayerControl" ShowExtendedControls="True" />
 	</Grid>
 </local:VideoDetailViewerPreviewControlViewUserControl>
