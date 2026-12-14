@@ -10,4 +10,72 @@
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 
+	<!-- ===== グループジャンプ一覧（目次型）のアイテムスタイル ===== -->
+	<Style x:Key="GroupJumpItemStyle" TargetType="ListViewItem" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="12,4" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+		<Setter Property="UseSystemFocusVisuals" Value="True" />
+		<Setter Property="Template" >
+			<Setter.Value>
+				<ControlTemplate TargetType="ListViewItem" >
+					<Grid x:Name="Root"
+						Background="Transparent"
+						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+						BorderThickness="2,0,0,0" >
+						<ContentPresenter x:Name="ContentPresenter"
+							Padding="{TemplateBinding Padding}"
+							HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+							VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+							Content="{TemplateBinding Content}"
+							ContentTemplate="{TemplateBinding ContentTemplate}"
+							Foreground="{TemplateBinding Foreground}" />
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates" >
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Selected" >
+									<VisualState.Setters>
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerOverSelected" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PressedSelected" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
 </ResourceDictionary>

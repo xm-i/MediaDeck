@@ -134,6 +134,8 @@ public class TabViewModel : ViewModelBase {
 
 		// リポジトリの同期
 		this.TabState.ActiveRepository.Skip(1).Subscribe(v => appState.DefaultTabState.ActiveRepository.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.TagRepositorySortOrder.Skip(1).Subscribe(v => appState.DefaultTabState.TagRepositorySortOrder.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.IsTagRepositoryGrouped.Skip(1).Subscribe(v => appState.DefaultTabState.IsTagRepositoryGrouped.Value = v).AddTo(this.CompositeDisposable);
 		// Splitterの同期
 		this.TabState.LeftPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.LeftPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.RightPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.RightPaneWidth.Value = v).AddTo(this.CompositeDisposable);

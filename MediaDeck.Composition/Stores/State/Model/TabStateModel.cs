@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -87,6 +88,22 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = [];
 
 	/// <summary>
+	/// タグリポジトリのタグ一覧の並び順
+	/// </summary>
+	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {
+		get;
+		set;
+	} = new(Enum.TagRepositorySortOrder.Count);
+
+	/// <summary>
+	/// タグリポジトリをカテゴリでグループ化して表示するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> IsTagRepositoryGrouped {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
 	///     デフォルトのタブ状態から設定値をコピーして初期化します。
 	/// </summary>
 	/// <param name="defaultTab">デフォルトのタブ状態モデル</param>
@@ -98,5 +115,7 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.LeftPaneWidth.Value = defaultTab.LeftPaneWidth.Value;
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
+		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;
+		this.IsTagRepositoryGrouped.Value = defaultTab.IsTagRepositoryGrouped.Value;
 	}
 }

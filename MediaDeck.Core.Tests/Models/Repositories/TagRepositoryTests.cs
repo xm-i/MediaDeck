@@ -1,5 +1,10 @@
+using System.Runtime.CompilerServices;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
@@ -13,8 +18,26 @@ namespace MediaDeck.Core.Tests.Models.Repositories;
 /// <summary>
 /// サイドバーの「タグ」タブ（<see cref="TagRepository"/> / <see cref="TagRepositoryViewModel"/>）のテスト。
 /// </summary>
-public class TagRepositoryTests {
+public sealed class TagRepositoryTests : IDisposable {
+	private readonly SynchronizationContext? _previousSyncContext;
+	private readonly InlineSynchronizationContext _syncContext;
 	private readonly ITagsManager _tagsManager = new Mock<ITagsManager>().Object;
+
+	/// <summary>
+	/// <see cref="TagRepositoryTests"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public TagRepositoryTests() {
+		this._previousSyncContext = SynchronizationContext.Current;
+		this._syncContext = new InlineSynchronizationContext();
+		SynchronizationContext.SetSynchronizationContext(this._syncContext);
+	}
+
+	/// <summary>
+	/// テスト終了時に同期コンテキストを元の状態へ復元します。
+	/// </summary>
+	public void Dispose() {
+		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
+	}
 
 	private TagSearchCondition Tag(int tagId) {
 		return new TagSearchCondition(this._tagsManager) { TagId = tagId };
@@ -84,12 +107,75 @@ public class TagRepositoryTests {
 		var groups = TagRepositoryViewModel.BuildGroups(tags, "", Name);
 
 		groups.Select(g => g.CategoryName).ShouldBe(["Animals", "People", "(none)"]);
+		groups[1].CategoryId.ShouldBe(1);
+		groups[2].CategoryId.ShouldBeNull();
 		groups[1].Tags.Select(t => t.TagName).ShouldBe(["Carol", "Alice", "Bob"]);
 		groups[1].Tags[0].UsageCount.ShouldBe(10);
 
 		var filtered = TagRepositoryViewModel.BuildGroups(tags, " ca ", Name);
 		filtered.Select(g => g.CategoryName).ShouldBe(["Animals", "People"]);
 		filtered.SelectMany(g => g.Tags).Select(t => t.TagName).ShouldBe(["Cat", "Carol"]);
+	}
+
+	/// <summary>
+	/// 名前順ソート時に <see cref="ITagModel.Ruby"/> があるタグは読み仮名を優先し、無いまたは空白のみのタグは <see cref="ITagModel.TagName"/> で並び、同じ読み仮名同士はタグ名・ID で決定的に並ぶことを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildGroups_NameSort_PrioritizesRubyWithDeterministicTieBreakers() {
+		var people = CreateCategory(1, "People");
+		var tags = new[] {
+			CreateTag(10, "漢字B", people, 5, ruby: "あ"),
+			CreateTag(5, "漢字A", people, 1, ruby: "あ"),
+			CreateTag(2, "みかん", people, 10, ruby: "   "),
+			CreateTag(3, "林檎", people, 2, ruby: "い"),
+			CreateTag(4, "うさぎ", people, 8, ruby: null),
+		};
+
+		var groups = TagRepositoryViewModel.BuildGroups(tags, "", c => c?.TagCategoryName ?? "(none)", TagRepositorySortOrder.Name);
+
+		groups.ShouldHaveSingleItem();
+		groups[0].Tags.Select(t => t.TagName).ShouldBe(["漢字A", "漢字B", "林檎", "うさぎ", "みかん"]);
+	}
+
+	/// <summary>
+	/// 使用数順ソートで同数のタグが並ぶ際のタイブレーカーにも <see cref="ITagModel.Ruby"/> 優先が効くことを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildGroups_CountSort_UsesRubyPriorityAsTieBreaker() {
+		var people = CreateCategory(1, "People");
+		var tags = new[] {
+			CreateTag(1, "山", people, 5, ruby: "やま"),
+			CreateTag(2, "桜", people, 5, ruby: "さくら"),
+			CreateTag(3, "川", people, 10, ruby: "かわ"),
+		};
+
+		var groups = TagRepositoryViewModel.BuildGroups(tags, "", c => c?.TagCategoryName ?? "(none)", TagRepositorySortOrder.Count);
+
+		groups.ShouldHaveSingleItem();
+		groups[0].Tags.Select(t => t.TagName).ShouldBe(["川", "桜", "山"]);
+	}
+
+	/// <summary>
+	/// グループ化しないフラット一覧（<see cref="TagRepositoryViewModel.BuildFlatItems"/>）で、カテゴリをまたいで使用数順・名前順（Ruby 優先）・絞り込みが効くことを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildFlatItems_OrdersAcrossCategoriesAndFilters() {
+		var people = CreateCategory(1, "People");
+		var animals = CreateCategory(2, "Animals");
+		var tags = new[] {
+			CreateTag(1, "桜", people, 3, ruby: "さくら"),
+			CreateTag(2, "猫", animals, 10, ruby: "ねこ"),
+			CreateTag(3, "犬", animals, 5, ruby: "いぬ"),
+		};
+
+		var byCount = TagRepositoryViewModel.BuildFlatItems(tags, "", TagRepositorySortOrder.Count);
+		byCount.Select(t => t.TagName).ShouldBe(["猫", "犬", "桜"]);
+
+		var byName = TagRepositoryViewModel.BuildFlatItems(tags, "", TagRepositorySortOrder.Name);
+		byName.Select(t => t.TagName).ShouldBe(["犬", "桜", "猫"]);
+
+		var filtered = TagRepositoryViewModel.BuildFlatItems(tags, "さくら", TagRepositorySortOrder.Count);
+		filtered.Select(t => t.TagName).ShouldBe(["桜"]);
 	}
 
 	/// <summary>
@@ -105,7 +191,7 @@ public class TagRepositoryTests {
 		var itemA = new TagRepositoryItem(tagA, "Alice", 3);
 		var itemB = new TagRepositoryItem(tagB, "Bob", 1);
 		var baseGroups = new[] {
-			new TagRepositoryGroup("People", [itemA, itemB])
+			new TagRepositoryGroup("People", [itemA, itemB], 1)
 		};
 		var notifiedProperties = new List<string?>();
 		itemA.PropertyChanged += (_, e) => notifiedProperties.Add(e.PropertyName);
@@ -117,7 +203,7 @@ public class TagRepositoryTests {
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice", 3),
 				new TagRepositoryItem(tagB, "Bob", 1)
-			])
+			], 1)
 		]).ShouldBeTrue();
 		notifiedProperties.ShouldBeEmpty();
 
@@ -127,32 +213,32 @@ public class TagRepositoryTests {
 			new TagRepositoryGroup("Other", [
 				new TagRepositoryItem(tagA, "Alice", 9),
 				new TagRepositoryItem(tagB, "Bob", 1)
-			])
+			], 1)
 		]).ShouldBeFalse();
 		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice", 9)
-			])
+			], 1)
 		]).ShouldBeFalse();
 		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice2", 9),
 				new TagRepositoryItem(tagB, "Bob", 1)
-			])
+			], 1)
 		]).ShouldBeFalse();
 		// 並び順違い
 		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagB, "Bob", 1),
 				new TagRepositoryItem(tagA, "Alice", 9)
-			])
+			], 1)
 		]).ShouldBeFalse();
 		// 別 ITagModel インスタンス
 		TagRepositoryViewModel.TryUpdateUsageCountsInPlace(baseGroups, [
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagAOther, "Alice", 9),
 				new TagRepositoryItem(tagB, "Bob", 1)
-			])
+			], 1)
 		]).ShouldBeFalse();
 		itemA.UsageCount.ShouldBe(3);
 		notifiedProperties.ShouldBeEmpty();
@@ -162,7 +248,7 @@ public class TagRepositoryTests {
 			new TagRepositoryGroup("People", [
 				new TagRepositoryItem(tagA, "Alice", 4),
 				new TagRepositoryItem(tagB, "Bob", 1)
-			])
+			], 1)
 		]).ShouldBeTrue();
 		itemA.UsageCount.ShouldBe(4);
 		itemB.UsageCount.ShouldBe(1);
@@ -170,17 +256,157 @@ public class TagRepositoryTests {
 	}
 
 	/// <summary>
-	/// スクリーンリーダー等の項目名として <see cref="TagRepositoryItem.ToString"/> がタグ名、<see cref="TagRepositoryGroup.ToString"/> がカテゴリ名を返すことを検証します。
+	/// フラット一覧の <see cref="TagRepositoryViewModel.TryUpdateFlatUsageCountsInPlace"/> が構成一致時のみインプレース更新することを検証します。
 	/// </summary>
 	[Fact]
-	public void ToString_ReturnsDisplayNamesForAccessibility() {
+	public void TryUpdateFlatUsageCountsInPlace_UpdatesCountsOnlyWhenStructureMatches() {
+		var category = CreateCategory(1, "People");
+		var tagA = CreateTag(1, "Alice", category, 3);
+		var tagB = CreateTag(2, "Bob", category, 1);
+
+		var itemA = new TagRepositoryItem(tagA, "Alice", 3);
+		var itemB = new TagRepositoryItem(tagB, "Bob", 1);
+		var baseItems = new[] { itemA, itemB };
+		var notifiedProperties = new List<string?>();
+		itemA.PropertyChanged += (_, e) => notifiedProperties.Add(e.PropertyName);
+
+		TagRepositoryViewModel.TryUpdateFlatUsageCountsInPlace([], []).ShouldBeTrue();
+		TagRepositoryViewModel.TryUpdateFlatUsageCountsInPlace(baseItems, [new TagRepositoryItem(tagA, "Alice", 3)]).ShouldBeFalse();
+		TagRepositoryViewModel.TryUpdateFlatUsageCountsInPlace(baseItems, [
+			new TagRepositoryItem(tagB, "Bob", 1),
+			new TagRepositoryItem(tagA, "Alice", 8)
+		]).ShouldBeFalse();
+		itemA.UsageCount.ShouldBe(3);
+
+		TagRepositoryViewModel.TryUpdateFlatUsageCountsInPlace(baseItems, [
+			new TagRepositoryItem(tagA, "Alice", 7),
+			new TagRepositoryItem(tagB, "Bob", 1)
+		]).ShouldBeTrue();
+		itemA.UsageCount.ShouldBe(7);
+		notifiedProperties.ShouldBe([nameof(TagRepositoryItem.UsageCount)]);
+	}
+
+	/// <summary>
+	/// スクリーンリーダー等の項目名とグループ件数文字列として <see cref="TagRepositoryItem.ToString"/>、<see cref="TagRepositoryGroup.ToString"/>、<see cref="TagRepositoryGroup.TagCountText"/> が期待値を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void ToStringAndTagCountText_ReturnFormattedDisplayValues() {
 		var category = CreateCategory(1, "People");
 		var tag = CreateTag(1, "Alice", category, 3);
-		var item = new TagRepositoryItem(tag, "Alice", 3);
-		var group = new TagRepositoryGroup("People", [item]);
+		var items = Enumerable.Range(0, 1200)
+			.Select(_ => new TagRepositoryItem(tag, "Alice", 3))
+			.ToArray();
+		var group = new TagRepositoryGroup("People", items, 1);
 
-		item.ToString().ShouldBe("Alice");
+		items[0].ToString().ShouldBe("Alice");
 		group.ToString().ShouldBe("People");
+		group.TagCountText.ShouldBe($"{1200:N0}");
+	}
+
+	/// <summary>
+	/// <see cref="TagRepositoryViewModel"/> が <see cref="TabStateModel"/> とソート順・グループ化設定を双方向同期し、ガイドのアクティブグループと表示状態を正しく更新することを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewModel_SyncsSortAndGroupingWithTabStateAndManagesJumpGuide() {
+		var people = CreateCategory(1, "People");
+		var animals = CreateCategory(2, "Animals");
+		var tags = new ObservableList<ITagModel> {
+			CreateTag(1, "犬", animals, 2, ruby: "いぬ"),
+			CreateTag(2, "猫", animals, 10, ruby: "ねこ"),
+			CreateTag(3, "桜", people, 5, ruby: "さくら"),
+		};
+		using var tagChanged = new Subject<ITagModel>();
+		var tabState = CreateTabState();
+		using var vm = CreateViewModel(tags, tagChanged, tabState);
+
+		var listChangedCount = 0;
+		using var listChangedSub = vm.ListChanged.Subscribe(_ => listChangedCount++);
+
+		// 初期状態: グループ化 ON、使用数順
+		vm.IsGrouped.Value.ShouldBeTrue();
+		vm.SortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
+		vm.IsEmpty.Value.ShouldBeFalse();
+		vm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		vm.Groups.Value.Select(g => g.CategoryName).ShouldBe(["Animals", "People"]);
+		vm.Groups.Value[0].Tags.Select(t => t.TagName).ShouldBe(["猫", "犬"]);
+		vm.ActiveGroup.Value.ShouldBeSameAs(vm.Groups.Value[0]);
+		vm.SortOrderToolTip.Value.ShouldBe("TagRepository_SortButtonToolTipFormat");
+
+		// UpdateActiveGroupForItem でアクティブグループが切り替わる
+		var peopleItem = vm.Groups.Value[1].Tags[0];
+		vm.UpdateActiveGroupForItem(peopleItem);
+		vm.ActiveGroup.Value.ShouldBeSameAs(vm.Groups.Value[1]);
+		vm.FindGroupForItem(peopleItem).ShouldBeSameAs(vm.Groups.Value[1]);
+
+		// 名前順へ変更: TabState に同期され、Ruby 順で再構築され、ActiveGroup（People）は維持される
+		vm.SortOrder.Value = TagRepositorySortOrder.Name;
+		tabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
+		vm.Groups.Value[0].Tags.Select(t => t.TagName).ShouldBe(["犬", "猫"]);
+		vm.ActiveGroup.Value.ShouldNotBeNull();
+		vm.ActiveGroup.Value.CategoryName.ShouldBe("People");
+		listChangedCount.ShouldBe(1);
+
+		// グループ化 OFF: フラット一覧になり、Groups / ActiveGroup / ShowGroupJumpButton がクリアされる
+		vm.IsGrouped.Value = false;
+		tabState.IsTagRepositoryGrouped.Value.ShouldBeFalse();
+		vm.Groups.Value.ShouldBeEmpty();
+		vm.ActiveGroup.Value.ShouldBeNull();
+		vm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		vm.FlatItems.Value.Select(t => t.TagName).ShouldBe(["犬", "桜", "猫"]);
+		vm.FindGroupForItem(vm.FlatItems.Value[0]).ShouldBeNull();
+		listChangedCount.ShouldBe(2);
+
+		// グループ化を再有効化: Groups が再構築され先頭グループが ActiveGroup になる
+		vm.IsGrouped.Value = true;
+		vm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		vm.Groups.Value.Select(g => g.CategoryName).ShouldBe(["Animals", "People"]);
+		vm.ActiveGroup.Value.ShouldBeSameAs(vm.Groups.Value[0]);
+	}
+
+	/// <summary>
+	/// タグが 0 件の空状態でもグループ化 ON/OFF 切り替え時に <see cref="TagRepositoryViewModel.IsEmpty"/> や <see cref="TagRepositoryViewModel.ShowGroupJumpButton"/> が破綻しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewModel_WhenEmpty_HandlesGroupToggleSafely() {
+		var tags = new ObservableList<ITagModel>();
+		using var tagChanged = new Subject<ITagModel>();
+		var tabState = CreateTabState();
+		using var vm = CreateViewModel(tags, tagChanged, tabState);
+
+		var listChangedCount = 0;
+		using var listChangedSub = vm.ListChanged.Subscribe(_ => listChangedCount++);
+
+		vm.IsEmpty.Value.ShouldBeTrue();
+		vm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		vm.ActiveGroup.Value.ShouldBeNull();
+
+		vm.IsGrouped.Value = false;
+		vm.IsEmpty.Value.ShouldBeTrue();
+		vm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		vm.ActiveGroup.Value.ShouldBeNull();
+		listChangedCount.ShouldBe(1);
+
+		vm.IsGrouped.Value = true;
+		vm.IsEmpty.Value.ShouldBeTrue();
+		vm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		listChangedCount.ShouldBe(2);
+	}
+
+	private static TabStateModel CreateTabState() {
+		return new TabStateModel(new Mock<IServiceProvider>().Object, new SearchStateModel(), new ViewerStateModel());
+	}
+
+	private static TagRepositoryViewModel CreateViewModel(
+		ObservableList<ITagModel> tags,
+		Subject<ITagModel> tagChanged,
+		TabStateModel tabState) {
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.SetupGet(x => x.Tags).Returns(tags);
+		tagsManager.SetupGet(x => x.TagChanged).Returns(tagChanged);
+		var dispatcher = new Mock<ISearchConditionNotificationDispatcher>().Object;
+		var dummyLibrary = (MediaContentLibrary)RuntimeHelpers.GetUninitializedObject(typeof(MediaContentLibrary));
+		var repository = new TagRepository(tagsManager.Object, dispatcher, dummyLibrary);
+		return new TagRepositoryViewModel(repository, tabState, new StubStringProvider());
 	}
 
 	private static ITagCategoryModel CreateCategory(int? id, string name) {
@@ -190,14 +416,30 @@ public class TagRepositoryTests {
 		return category.Object;
 	}
 
-	private static ITagModel CreateTag(int id, string name, ITagCategoryModel category, int usageCount) {
+	private static ITagModel CreateTag(int id, string name, ITagCategoryModel category, int usageCount, string? ruby = null) {
 		var tag = new Mock<ITagModel>();
 		tag.SetupGet(x => x.TagId).Returns(id);
 		tag.SetupGet(x => x.TagName).Returns(name);
+		tag.SetupGet(x => x.Ruby).Returns(ruby);
 		tag.SetupGet(x => x.TagCategory).Returns(category);
 		tag.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(usageCount));
 		tag.SetupGet(x => x.Romaji).Returns(string.Empty);
 		tag.SetupGet(x => x.TagAliases).Returns([]);
 		return tag.Object;
+	}
+
+	/// <summary>
+	/// テスト内で UI スレッド同期（<see cref="SynchronizationContext.Current"/>）を即時実行するための同期コンテキスト。
+	/// </summary>
+	private sealed class InlineSynchronizationContext : SynchronizationContext {
+		/// <inheritdoc />
+		public override void Post(SendOrPostCallback d, object? state) {
+			d(state);
+		}
+
+		/// <inheritdoc />
+		public override void Send(SendOrPostCallback d, object? state) {
+			d(state);
+		}
 	}
 }

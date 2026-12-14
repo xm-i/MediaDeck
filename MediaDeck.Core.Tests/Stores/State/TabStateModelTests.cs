@@ -98,6 +98,8 @@ public class TabStateModelTests {
 		defaultTab.LeftPaneWidth.Value = 320;
 		defaultTab.RightPaneWidth.Value = 380;
 		defaultTab.RepositoryPaneHeight.Value = 400;
+		defaultTab.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
+		defaultTab.IsTagRepositoryGrouped.Value = false;
 		defaultTab.ViewerState.ItemSize.Value = 220;
 		defaultTab.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		defaultTab.ViewerState.GroupJumpPaneWidth.Value = 280;
@@ -112,6 +114,8 @@ public class TabStateModelTests {
 		newTab.LeftPaneWidth.Value.ShouldBe(320);
 		newTab.RightPaneWidth.Value.ShouldBe(380);
 		newTab.RepositoryPaneHeight.Value.ShouldBe(400);
+		newTab.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
+		newTab.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		newTab.ViewerState.ItemSize.Value.ShouldBe(220);
 		newTab.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
 		newTab.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(280);
@@ -177,6 +181,8 @@ public class TabStateModelTests {
 		var original = new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel());
 		original.ActiveRepository.Value = RepositoryType.Album;
 		original.LeftPaneWidth.Value = 350;
+		original.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
+		original.IsTagRepositoryGrouped.Value = false;
 		original.SearchState.GroupKey.Value = GroupKey.MediaType;
 		original.SearchState.GroupDirection.Value = ListSortDirection.Ascending;
 		original.ViewerState.ItemSize.Value = 180;
@@ -197,6 +203,8 @@ public class TabStateModelTests {
 
 		restored.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		restored.LeftPaneWidth.Value.ShouldBe(350);
+		restored.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
+		restored.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		restored.SearchState.GroupKey.Value.ShouldBe(GroupKey.MediaType);
 		restored.SearchState.GroupDirection.Value.ShouldBe(ListSortDirection.Ascending);
 		restored.ViewerState.ItemSize.Value.ShouldBe(180);

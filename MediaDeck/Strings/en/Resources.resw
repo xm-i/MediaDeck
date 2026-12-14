@@ -183,6 +183,28 @@
     <value>No matching tags</value>
   </data>
 
+  <data name="TagRepository_SortOrder_Count" xml:space="preserve">
+    <value>Usage count</value>
+  </data>
+  <data name="TagRepository_SortOrder_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TagRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>Sort: {0}</value>
+  </data>
+  <data name="TagRepository_GroupToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Group by category</value>
+  </data>
+  <data name="TagRepository_GroupToggle.AutomationProperties.Name" xml:space="preserve">
+    <value>Group by category</value>
+  </data>
+  <data name="TagRepository_GroupJumpButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Jump to category</value>
+  </data>
+  <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
+    <value>Category</value>
+  </data>
+
   <!-- Navigation menu -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>Exit</value>

@@ -1,3 +1,5 @@
+using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
@@ -8,24 +10,46 @@ using MediaDeck.ViewModels.Panes.DetailPanes;
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左サイドバーの「タグ」タブの ViewModel。カテゴリ別のタグ一覧と、名前による絞り込みを提供します。
+/// 左サイドバーの「タグ」タブの ViewModel。カテゴリ別/フラットなタグ一覧、並び順切り替え、名前による絞り込みを提供します。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class TagRepositoryViewModel : RepositoryViewModelBase {
 	private readonly TagRepository _tagRepository;
 	private readonly IStringProvider _stringProvider;
+	private readonly Subject<Unit> _listChanged = new();
+	private Dictionary<TagRepositoryItem, TagRepositoryGroup> _itemGroupMap = new(ReferenceEqualityComparer.Instance);
+	private bool? _lastRenderedIsGrouped;
 
 	/// <summary>
 	/// <see cref="TagRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tagRepository">タグリポジトリ。</param>
+	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
-	public TagRepositoryViewModel(TagRepository tagRepository, IStringProvider stringProvider) : base(RepositoryType.Tag, "Tag", tagRepository) {
+	public TagRepositoryViewModel(TagRepository tagRepository, TabStateModel tabState, IStringProvider stringProvider) : base(RepositoryType.Tag, "Tag", tagRepository) {
 		this._tagRepository = tagRepository;
 		this._stringProvider = stringProvider;
+		this._listChanged.AddTo(this.CompositeDisposable);
+
 		this.FilterText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.SortOrder = tabState.TagRepositorySortOrder
+			.ToTwoWayBindableReactiveProperty(tabState.TagRepositorySortOrder.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.IsGrouped = tabState.IsTagRepositoryGrouped
+			.ToTwoWayBindableReactiveProperty(tabState.IsTagRepositoryGrouped.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.SortOrderToolTip = this.SortOrder
+			.Select(order => this._stringProvider.GetString("TagRepository_SortButtonToolTipFormat", this.GetSortOrderDisplayName(order)))
+			.ToBindableReactiveProperty(this._stringProvider.GetString("TagRepository_SortButtonToolTipFormat", this.GetSortOrderDisplayName(this.SortOrder.Value)))
+			.AddTo(this.CompositeDisposable);
 		this.Groups = new BindableReactiveProperty<TagRepositoryGroup[]>([]).AddTo(this.CompositeDisposable);
-		this.IsEmpty = this.Groups.Select(x => x.Length == 0).ToBindableReactiveProperty(true).AddTo(this.CompositeDisposable);
+		this.FlatItems = new BindableReactiveProperty<TagRepositoryItem[]>([]).AddTo(this.CompositeDisposable);
+		this.ActiveGroup = new BindableReactiveProperty<TagRepositoryGroup?>(null).AddTo(this.CompositeDisposable);
+		this.IsEmpty = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
+		this.ShowGroupJumpButton = this.IsGrouped
+			.CombineLatest(this.Groups, (isGrouped, groups) => isGrouped && groups.Length > 0)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 
 		var tagsManager = tagRepository.TagsManager;
 		Observable.Merge(
@@ -41,6 +65,15 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(_ => this.Refresh())
 			.AddTo(this.CompositeDisposable);
+		this.SortOrder
+			.Skip(1)
+			.Subscribe(_ => this.Refresh())
+			.AddTo(this.CompositeDisposable);
+		this.IsGrouped
+			.Skip(1)
+			.Subscribe(_ => this.Refresh())
+			.AddTo(this.CompositeDisposable);
+
 		this.Refresh();
 	}
 
@@ -52,9 +85,44 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// タグ一覧の並び順を取得します。
+	/// </summary>
+	public BindableReactiveProperty<TagRepositorySortOrder> SortOrder {
+		get;
+	}
+
+	/// <summary>
+	/// カテゴリでグループ化して表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsGrouped {
+		get;
+	}
+
+	/// <summary>
+	/// 並び順切り替えボタンのツールチップ文字列を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> SortOrderToolTip {
+		get;
+	}
+
+	/// <summary>
 	/// 表示するカテゴリとタグの一覧を取得します。
 	/// </summary>
 	public BindableReactiveProperty<TagRepositoryGroup[]> Groups {
+		get;
+	}
+
+	/// <summary>
+	/// グループ化しない場合に表示するフラットなタグ一覧を取得します。
+	/// </summary>
+	public BindableReactiveProperty<TagRepositoryItem[]> FlatItems {
+		get;
+	}
+
+	/// <summary>
+	/// 現在一覧の先頭付近に表示されているアクティブなカテゴリグループを取得します。
+	/// </summary>
+	public BindableReactiveProperty<TagRepositoryGroup?> ActiveGroup {
 		get;
 	}
 
@@ -66,16 +134,101 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// グループ化遷移ガイドのドロップダウンボタンを表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowGroupJumpButton {
+		get;
+	}
+
+	/// <summary>
+	/// 表示一覧の構造や並び順が再構築されたことを通知するストリームを取得します。
+	/// </summary>
+	public Observable<Unit> ListChanged {
+		get {
+			return this._listChanged;
+		}
+	}
+
+	/// <summary>
+	/// 並び順の表示名を取得します。
+	/// </summary>
+	/// <param name="sortOrder">並び順。</param>
+	/// <returns>表示用の並び順名。</returns>
+	public string GetSortOrderDisplayName(TagRepositorySortOrder sortOrder) {
+		return sortOrder switch {
+			TagRepositorySortOrder.Name => this._stringProvider.GetString("TagRepository_SortOrder_Name"),
+			_ => this._stringProvider.GetString("TagRepository_SortOrder_Count"),
+		};
+	}
+
+	/// <summary>
+	/// 指定したタグアイテムが属するグループを O(1) で取得します。
+	/// </summary>
+	/// <param name="item">対象のタグアイテム。</param>
+	/// <returns>属するグループ。グループ化が無効または該当しない場合は <c>null</c>。</returns>
+	public TagRepositoryGroup? FindGroupForItem(TagRepositoryItem? item) {
+		if (item is null || !this.IsGrouped.Value) {
+			return null;
+		}
+		return this._itemGroupMap.TryGetValue(item, out var group) ? group : null;
+	}
+
+	/// <summary>
+	/// 指定したタグアイテムが属するグループを <see cref="ActiveGroup"/> に設定します。
+	/// </summary>
+	/// <param name="item">先頭付近に表示されているタグアイテム。</param>
+	public void UpdateActiveGroupForItem(TagRepositoryItem? item) {
+		var group = this.FindGroupForItem(item);
+		if (group is not null && !ReferenceEquals(this.ActiveGroup.Value, group)) {
+			this.ActiveGroup.Value = group;
+		}
+	}
+
+	/// <summary>
 	/// タグ一覧と使用数を作り直します。
 	/// </summary>
 	public void Refresh() {
-		var next = BuildGroups(
+		var isGrouped = this.IsGrouped.Value;
+		if (isGrouped) {
+			var nextGroups = BuildGroups(
+				this._tagRepository.TagsManager.Tags,
+				this.FilterText.Value,
+				category => TagDetailGroupViewModel.ResolveCategoryName(category, this._stringProvider),
+				this.SortOrder.Value);
+			if (this._lastRenderedIsGrouped == true && TryUpdateUsageCountsInPlace(this.Groups.Value, nextGroups)) {
+				return;
+			}
+			this._lastRenderedIsGrouped = true;
+
+			var nextMap = new Dictionary<TagRepositoryItem, TagRepositoryGroup>(ReferenceEqualityComparer.Instance);
+			foreach (var group in nextGroups) {
+				foreach (var tag in group.Tags) {
+					nextMap[tag] = group;
+				}
+			}
+			this._itemGroupMap = nextMap;
+			this.FlatItems.Value = [];
+			this.Groups.Value = nextGroups;
+			this.IsEmpty.Value = nextGroups.Length == 0;
+			this.ActiveGroup.Value = ResolveActiveGroup(this.ActiveGroup.Value, nextGroups);
+			this._listChanged.OnNext(Unit.Default);
+			return;
+		}
+
+		var nextItems = BuildFlatItems(
 			this._tagRepository.TagsManager.Tags,
 			this.FilterText.Value,
-			category => TagDetailGroupViewModel.ResolveCategoryName(category, this._stringProvider));
-		if (!TryUpdateUsageCountsInPlace(this.Groups.Value, next)) {
-			this.Groups.Value = next;
+			this.SortOrder.Value);
+		if (this._lastRenderedIsGrouped == false && TryUpdateFlatUsageCountsInPlace(this.FlatItems.Value, nextItems)) {
+			return;
 		}
+		this._lastRenderedIsGrouped = false;
+		this._itemGroupMap = new(ReferenceEqualityComparer.Instance);
+		this.Groups.Value = [];
+		this.ActiveGroup.Value = null;
+		this.FlatItems.Value = nextItems;
+		this.IsEmpty.Value = nextItems.Length == 0;
+		this._listChanged.OnNext(Unit.Default);
 	}
 
 	/// <summary>
@@ -115,10 +268,34 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// フラット一覧の構成・並び順・タグ名が一致している場合に、既存の <see cref="TagRepositoryItem.UsageCount"/> のみをインプレースで更新します。
+	/// </summary>
+	/// <param name="current">現在表示中のタグ一覧。</param>
+	/// <param name="next">新しく構築したタグ一覧。</param>
+	/// <returns>構成・並び順が一致し、配列を差し替えずに更新できた場合は <c>true</c>。</returns>
+	public static bool TryUpdateFlatUsageCountsInPlace(TagRepositoryItem[] current, TagRepositoryItem[] next) {
+		if (current.Length != next.Length) {
+			return false;
+		}
+		for (var i = 0; i < current.Length; i++) {
+			var curTag = current[i];
+			var nextTag = next[i];
+			if (!ReferenceEquals(curTag.Model, nextTag.Model)
+				|| !string.Equals(curTag.TagName, nextTag.TagName, StringComparison.Ordinal)) {
+				return false;
+			}
+		}
+		for (var i = 0; i < current.Length; i++) {
+			current[i].UsageCount = next[i].UsageCount;
+		}
+		return true;
+	}
+
+	/// <summary>
 	/// タグを検索条件にします。
 	/// </summary>
 	/// <param name="item">選んだタグ。</param>
-	/// <param name="addWithAnd">true のときは今のタグ条件に AND で追加し、false のときは切り替えます。</param>
+	/// <param name="addWithAnd">true のときは今のタグ条件を残して AND で追加し、false のときは切り替えます。</param>
 	public void SelectTag(TagRepositoryItem item, bool addWithAnd) {
 		this._tagRepository.SelectTag(item.Model, addWithAnd);
 	}
@@ -142,8 +319,13 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="tags">すべてのタグ。</param>
 	/// <param name="filterText">絞り込み文字列。空のときはすべてのタグを対象にします。</param>
 	/// <param name="resolveCategoryName">カテゴリの表示名を返す関数。</param>
-	/// <returns>カテゴリ名順（未分類は最後）に並べ、各カテゴリ内は使用数の多い順・名前順に並べた一覧。タグのないカテゴリは含めません。</returns>
-	public static TagRepositoryGroup[] BuildGroups(IEnumerable<ITagModel> tags, string? filterText, Func<ITagCategoryModel?, string> resolveCategoryName) {
+	/// <param name="sortOrder">カテゴリ内のタグの並び順。</param>
+	/// <returns>カテゴリ名順（未分類は最後）に並べ、各カテゴリ内を指定された並び順で並べた一覧。タグのないカテゴリは含めません。</returns>
+	public static TagRepositoryGroup[] BuildGroups(
+		IEnumerable<ITagModel> tags,
+		string? filterText,
+		Func<ITagCategoryModel?, string> resolveCategoryName,
+		TagRepositorySortOrder sortOrder = TagRepositorySortOrder.Count) {
 		var filter = filterText?.Trim() ?? string.Empty;
 		return [
 			.. tags
@@ -152,14 +334,81 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 				.Select(group => (
 					Category: group.First().TagCategory,
 					Tags: (IReadOnlyList<TagRepositoryItem>)[
-						.. group
-							.OrderByDescending(tag => tag.UsageCount.Value)
-							.ThenBy(tag => tag.TagName, StringComparer.CurrentCultureIgnoreCase)
+						.. OrderTags(group, sortOrder)
 							.Select(tag => new TagRepositoryItem(tag, tag.TagName, tag.UsageCount.Value))
 					]))
 				.OrderBy(x => x.Category?.TagCategoryId is null)
 				.ThenBy(x => resolveCategoryName(x.Category), StringComparer.CurrentCultureIgnoreCase)
-				.Select(x => new TagRepositoryGroup(resolveCategoryName(x.Category), x.Tags))
+				.Select(x => new TagRepositoryGroup(resolveCategoryName(x.Category), x.Tags, x.Category?.TagCategoryId))
 		];
+	}
+
+	/// <summary>
+	/// カテゴリで分けずに、すべてのタグを指定された並び順で並べたフラットな一覧を作ります。
+	/// </summary>
+	/// <param name="tags">すべてのタグ。</param>
+	/// <param name="filterText">絞り込み文字列。空のときはすべてのタグを対象にします。</param>
+	/// <param name="sortOrder">タグの並び順。</param>
+	/// <returns>指定された並び順で並べたタグの一覧。</returns>
+	public static TagRepositoryItem[] BuildFlatItems(
+		IEnumerable<ITagModel> tags,
+		string? filterText,
+		TagRepositorySortOrder sortOrder = TagRepositorySortOrder.Count) {
+		var filter = filterText?.Trim() ?? string.Empty;
+		var filtered = tags.Where(tag => filter.Length == 0 || tag.MatchesFilter(filter, out _));
+		return [
+			.. OrderTags(filtered, sortOrder)
+				.Select(tag => new TagRepositoryItem(tag, tag.TagName, tag.UsageCount.Value))
+		];
+	}
+
+	/// <summary>
+	/// 名前順比較用のキー（読み仮名がある場合は読み仮名、無い場合はタグ名）を返します。
+	/// </summary>
+	/// <param name="tag">対象のタグ。</param>
+	/// <returns>比較用文字列。</returns>
+	private static string GetNameSortKey(ITagModel tag) {
+		return !string.IsNullOrWhiteSpace(tag.Ruby) ? tag.Ruby : tag.TagName;
+	}
+
+	/// <summary>
+	/// 指定された並び順でタグを並べ替えます。
+	/// </summary>
+	/// <param name="tags">並べ替えるタグ列。</param>
+	/// <param name="sortOrder">並び順。</param>
+	/// <returns>並べ替え後のタグ列。</returns>
+	private static IOrderedEnumerable<ITagModel> OrderTags(IEnumerable<ITagModel> tags, TagRepositorySortOrder sortOrder) {
+		return sortOrder switch {
+			TagRepositorySortOrder.Name => tags
+				.OrderBy(GetNameSortKey, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(tag => tag.TagName, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(tag => tag.TagId),
+			_ => tags
+				.OrderByDescending(tag => tag.UsageCount.Value)
+				.ThenBy(GetNameSortKey, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(tag => tag.TagName, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(tag => tag.TagId),
+		};
+	}
+
+	/// <summary>
+	/// 再構築後のグループ一覧から、アクティブグループとして維持またはフォールバックするグループを解決します。
+	/// </summary>
+	/// <param name="current">現在アクティブなグループ。</param>
+	/// <param name="nextGroups">再構築後のグループ一覧。</param>
+	/// <returns>解決されたアクティブグループ。一覧が空の場合は <c>null</c>。</returns>
+	private static TagRepositoryGroup? ResolveActiveGroup(TagRepositoryGroup? current, TagRepositoryGroup[] nextGroups) {
+		if (nextGroups.Length == 0) {
+			return null;
+		}
+		if (current is not null) {
+			foreach (var group in nextGroups) {
+				if (group.CategoryId == current.CategoryId
+					&& string.Equals(group.CategoryName, current.CategoryName, StringComparison.Ordinal)) {
+					return group;
+				}
+			}
+		}
+		return nextGroups[0];
 	}
 }

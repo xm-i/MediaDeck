@@ -182,6 +182,27 @@
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>該当するタグがありません</value>
   </data>
+  <data name="TagRepository_SortOrder_Count" xml:space="preserve">
+    <value>使用数順</value>
+  </data>
+  <data name="TagRepository_SortOrder_Name" xml:space="preserve">
+    <value>名前順</value>
+  </data>
+  <data name="TagRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>並び順: {0}</value>
+  </data>
+  <data name="TagRepository_GroupToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>カテゴリでグループ化</value>
+  </data>
+  <data name="TagRepository_GroupToggle.AutomationProperties.Name" xml:space="preserve">
+    <value>カテゴリでグループ化</value>
+  </data>
+  <data name="TagRepository_GroupJumpButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>カテゴリへジャンプ</value>
+  </data>
+  <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
+    <value>カテゴリ</value>
+  </data>
 
   <!-- ナビゲーションメニュー -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">

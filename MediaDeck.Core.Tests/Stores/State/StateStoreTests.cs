@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization.Metadata;
 using MediaDeck.Composition.Constants;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -301,6 +302,8 @@ public sealed class StateStoreTests : IDisposable {
 			var appState = stateStore.RootState.AppState;
 
 			appState.DefaultTabState.LeftPaneWidth.Value.ShouldBe(300);
+			appState.DefaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
+			appState.DefaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 			var detail = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);
 			detail.Volume.Value.ShouldBe(100);
 			detail.IsMuted.Value.ShouldBeFalse();
