@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using SharpCompress.Archives;
+
+namespace MediaDeck.MediaItemTypes.Archive.Models;
+
+/// <summary>
+/// ZIP / 7z / RAR などのアーカイブを読み取り専用で開き、エントリの列挙と読み出しを提供します。
+/// </summary>
+/// <remarks>
+/// 拡張子が <c>.zip</c> のファイルは従来どおり <see cref="ZipArchive"/> で開き、
+/// それ以外（7z / RAR など）は SharpCompress で開きます。
+/// </remarks>
+public sealed class ArchiveFileReader : IDisposable {
+	private readonly ZipArchive? _zipArchive;
+	private readonly IArchive? _archive;
+	private readonly Dictionary<string, ZipArchiveEntry> _zipEntries = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, IArchiveEntry> _archiveEntries = new(StringComparer.Ordinal);
+
+	private ArchiveFileReader(ZipArchive zipArchive) {
+		this._zipArchive = zipArchive;
+		foreach (var entry in zipArchive.Entries) {
+			if (!IsDirectoryName(entry.FullName)) {
+				this._zipEntries.TryAdd(entry.FullName, entry);
+			}
+		}
+		this.EntryNames = [.. this._zipEntries.Keys];
+	}
+
+	private ArchiveFileReader(IArchive archive) {
+		this._archive = archive;
+		foreach (var entry in archive.Entries) {
+			if (!entry.IsDirectory && entry.Key is { } key) {
+				this._archiveEntries.TryAdd(key, entry);
+			}
+		}
+		this.EntryNames = [.. this._archiveEntries.Keys];
+	}
+
+	/// <summary>
+	/// アーカイブ内のファイルエントリ名（ディレクトリを除く）。アーカイブに格納されている順です。
+	/// </summary>
+	public IReadOnlyList<string> EntryNames {
+		get;
+	}
+
+	/// <summary>
+	/// アーカイブファイルを開きます。
+	/// </summary>
+	/// <param name="filePath">アーカイブファイルのパス。</param>
+	/// <returns>開いたアーカイブ。</returns>
+	public static ArchiveFileReader Open(string filePath) {
+		if (IsZipPath(filePath)) {
+			return new ArchiveFileReader(ZipFile.OpenRead(filePath));
+		}
+		return new ArchiveFileReader(ArchiveFactory.OpenArchive(filePath));
+	}
+
+	/// <summary>
+	/// 指定した名前のエントリが存在するかどうかを返します。
+	/// </summary>
+	/// <param name="entryName">エントリ名。</param>
+	/// <returns>存在する場合は true。</returns>
+	public bool Contains(string entryName) {
+		return this._zipArchive != null ? this._zipEntries.ContainsKey(entryName) : this._archiveEntries.ContainsKey(entryName);
+	}
+
+	/// <summary>
+	/// 指定したエントリの内容を読み出すストリームを開きます。
+	/// </summary>
+	/// <param name="entryName">エントリ名。</param>
+	/// <returns>読み取り用ストリーム。シークできるとは限りません。</returns>
+	/// <exception cref="FileNotFoundException">エントリが存在しない場合。</exception>
+	public Stream OpenEntry(string entryName) {
+		if (this._zipArchive != null) {
+			if (this._zipEntries.TryGetValue(entryName, out var zipEntry)) {
+				return zipEntry.Open();
+			}
+		} else if (this._archiveEntries.TryGetValue(entryName, out var entry)) {
+			return entry.OpenEntryStream();
+		}
+		throw new FileNotFoundException($"Archive entry not found: {entryName}", entryName);
+	}
+
+	/// <summary>
+	/// エントリ名のうち、条件に合うものを格納順で返します。
+	/// </summary>
+	/// <param name="predicate">エントリのファイル名（ディレクトリ部分を除く）に対する条件。</param>
+	/// <returns>条件に合うエントリ名。</returns>
+	public List<string> GetEntryNames(Func<string, bool> predicate) {
+		return [.. this.EntryNames.Where(x => predicate(GetFileName(x)))];
+	}
+
+	/// <summary>
+	/// <see cref="ZipArchive"/> で開く対象のパスかどうかを返します。
+	/// </summary>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <returns>拡張子が <c>.zip</c> の場合は true。</returns>
+	public static bool IsZipPath(string filePath) {
+		return string.Equals(Path.GetExtension(filePath), ".zip", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// エントリ名からディレクトリ部分を除いたファイル名を返します。区切りは <c>/</c> と <c>\</c> の両方を扱います。
+	/// </summary>
+	/// <param name="entryName">エントリ名。</param>
+	/// <returns>ファイル名。</returns>
+	public static string GetFileName(string entryName) {
+		var index = entryName.LastIndexOfAny(['/', '\\']);
+		return index < 0 ? entryName : entryName[(index + 1)..];
+	}
+
+	private static bool IsDirectoryName(string entryName) {
+		return entryName.Length == 0 || entryName.EndsWith('/') || entryName.EndsWith('\\');
+	}
+
+	/// <inheritdoc />
+	public void Dispose() {
+		this._zipArchive?.Dispose();
+		this._archive?.Dispose();
+	}
+}

@@ -1,5 +1,5 @@
+using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
@@ -65,8 +65,9 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			return null;
 		}
 
-		await using var archiveFile = await ZipFile.OpenAsync(filePath, ZipArchiveMode.Read, cancellationToken);
-		var first = archiveFile.Entries.FirstOrDefault(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image));
+		using var archiveFile = await Task.Run(() => ArchiveFileReader.Open(filePath), cancellationToken);
+		var imageEntries = this.GetImageEntryNames(archiveFile);
+		var first = imageEntries.FirstOrDefault();
 
 		string? thumbRelativePath = null;
 		int? largeThumbSize = null;
@@ -77,7 +78,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 				? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
 				: null;
 			try {
-				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first.FullName);
+				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first);
 				new FileInfo(thumbPath).Directory?.Create();
 				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
 				if (thumbnails.Large != null && largeMaxSize is { } ls) {
@@ -115,12 +116,12 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			IsUnderFolderGroup = false,
 			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
 			LargeThumbnailSize = largeThumbSize,
-			Metadata = new() { Entries = [new() { Key = "PageCount", Value = archiveFile.Entries.Count(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToString() }] }
+			Metadata = new() { Entries = [new() { Key = "PageCount", Value = imageEntries.Count.ToString() }] }
 		};
 
 		if (first != null) {
 			try {
-				await using var stream = await first.OpenAsync(cancellationToken);
+				await using var stream = archiveFile.OpenEntry(first);
 				using var ms = new MemoryStream();
 				await stream.CopyToAsync(ms, cancellationToken);
 				ms.Seek(0, SeekOrigin.Begin);
@@ -130,7 +131,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {
-				this._logger.LogError(ex, "Failed to get image metadata for archive entry {EntryName} in file {FilePath}", first.FullName, filePath);
+				this._logger.LogError(ex, "Failed to get image metadata for archive entry {EntryName} in file {FilePath}", first, filePath);
 				mf.Width = 0;
 				mf.Height = 0;
 			}
@@ -146,10 +147,10 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>非同期操作を表すタスク。</returns>
 	public override async Task UpdateMetadata(MediaItem mediaItem) {
 		try {
-			await using var archiveFile = await ZipFile.OpenAsync(mediaItem.FilePath, ZipArchiveMode.Read);
+			using var archiveFile = await Task.Run(() => ArchiveFileReader.Open(mediaItem.FilePath));
 
 			mediaItem.Metadata = new() {
-				Entries = [new() { Key = "PageCount", Value = archiveFile.Entries.Count(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToString() }]
+				Entries = [new() { Key = "PageCount", Value = this.GetImageEntryNames(archiveFile).Count.ToString() }]
 			};
 		} catch (FileNotFoundException ex) {
 			// 一括更新はバックグラウンドで多数のファイルを処理するため、1 件ごとには通知しない。
@@ -159,28 +160,24 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
-	/// サムネイル作成
+	/// アーカイブ内の画像エントリ名を格納順で取得します。
 	/// </summary>
-	/// <param name="archiveFile">ファイル</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="fileName">サムネイルにするファイル名</param>
-	/// <returns>作成されたサムネイルファイル</returns>
-	public byte[] CreateThumbnail(ZipArchive archiveFile, uint width, uint height, string fileName) {
-		using var stream = archiveFile.Entries.FirstOrDefault(x => x.FullName == fileName)!.Open();
-		return ThumbnailImageUtility.CreateThumbnailFromStream(stream, width, height);
+	/// <param name="archiveFile">アーカイブ。</param>
+	/// <returns>画像エントリ名の一覧。</returns>
+	private List<string> GetImageEntryNames(ArchiveFileReader archiveFile) {
+		return archiveFile.GetEntryNames(x => this._mediaItemTypeService.IsTargetPath(x, MediaType.Image));
 	}
 
 	/// <summary>
 	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回の展開で作成します。
 	/// </summary>
-	/// <param name="archiveFile">ZIP アーカイブ。</param>
+	/// <param name="archiveFile">アーカイブ。</param>
 	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
 	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
 	/// <param name="fileName">サムネイルにするエントリ名。</param>
 	/// <returns>生成結果。</returns>
-	public ThumbnailGenerationResult CreateThumbnails(ZipArchive archiveFile, uint smallSize, uint? largeMaxSize, string fileName) {
-		using var stream = archiveFile.Entries.FirstOrDefault(x => x.FullName == fileName)!.Open();
+	public ThumbnailGenerationResult CreateThumbnails(ArchiveFileReader archiveFile, uint smallSize, uint? largeMaxSize, string fileName) {
+		using var stream = archiveFile.OpenEntry(fileName);
 		return ThumbnailImageUtility.CreateThumbnailsFromStream(stream, smallSize, largeMaxSize);
 	}
 }
