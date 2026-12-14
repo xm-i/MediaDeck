@@ -31,6 +31,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string OpenWithIconGlyph = "\uE7AC";
 	private const string OpenFolderIconGlyph = "\uE838";
 	private const string CopyIconGlyph = "\uE8C8";
+	private const string CopyImageIconGlyph = "\uE8B9";
+	private const string CopyFileIconGlyph = "\uE8A5";
 	private const string AlbumIconGlyph = "\uE8FD";
 	private const string CreateAlbumIconGlyph = "\uE710";
 	private const string RecreateThumbnailIconGlyph = "\uEB9F";
@@ -215,6 +217,19 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			this._stringProvider.GetString("Viewer_ContextCopyFilePath"),
 			CopyIconGlyph,
 			(_, _) => this.CopyFilePaths(targetFile)));
+
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextCopyFile"),
+			CopyFileIconGlyph,
+			async (_, _) => await this.CopyFilesAsync(targetFile)));
+
+		// 画像として貼り付けられるのは画像だけなので、画像以外では出さない
+		if (ViewerPaneViewModelBase.CanCopyImage(targetFile)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextCopyImage"),
+				CopyImageIconGlyph,
+				async (_, _) => await this.CopyImageAsync(targetFile)));
+		}
 	}
 
 	/// <summary>
@@ -367,6 +382,38 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		}
 		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
 		this.ViewModel.CopyFilePaths(targetFiles);
+	}
+
+	/// <summary>
+	/// 対象ファイル群を、エクスプローラーへ貼り付けられるファイルとしてクリップボードへコピーします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task CopyFilesAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		try {
+			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+			await this.ViewModel.CopyFilesAsync(targetFiles);
+		} catch (Exception ex) {
+			Log.Error(ex, "ファイルのクリップボードへのコピーに失敗しました。");
+		}
+	}
+
+	/// <summary>
+	/// 右クリックした画像を、画像としてクリップボードへコピーします。
+	/// 複数選択していても、貼り付けられる画像は 1 枚だけなので右クリックした画像を対象にします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task CopyImageAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		try {
+			await this.ViewModel.CopyImageAsync(targetFile);
+		} catch (Exception ex) {
+			Log.Error(ex, "画像のクリップボードへのコピーに失敗しました。");
+		}
 	}
 
 	/// <summary>

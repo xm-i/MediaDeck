@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
@@ -309,17 +310,61 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// </summary>
 	/// <param name="targetFiles">コピー対象のメディアアイテム一覧。</param>
 	public void CopyFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
-		if (targetFiles is null) {
-			return;
-		}
-		var paths = targetFiles
-			.Select(x => x.FilePath)
-			.Where(x => !string.IsNullOrWhiteSpace(x))
-			.Distinct(StringComparer.OrdinalIgnoreCase)
-			.ToArray();
+		var paths = GetDistinctFilePaths(targetFiles);
 		if (paths.Length == 0) {
 			return;
 		}
 		this._clipboardService.SetText(string.Join(Environment.NewLine, paths));
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテム群を、エクスプローラーへ貼り付けられるファイルとしてクリップボードへコピーします。
+	/// 大文字・小文字を区別せず重複を排除します。
+	/// </summary>
+	/// <param name="targetFiles">コピー対象のメディアアイテム一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task CopyFilesAsync(IEnumerable<IMediaItemViewModel>? targetFiles) {
+		var paths = GetDistinctFilePaths(targetFiles);
+		if (paths.Length == 0) {
+			return;
+		}
+		await this._clipboardService.SetFilesAsync(paths);
+	}
+
+	/// <summary>
+	/// 指定された画像を、画像としてクリップボードへコピーします。画像以外のメディアでは何もしません。
+	/// </summary>
+	/// <param name="targetFile">コピー対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task CopyImageAsync(IMediaItemViewModel? targetFile) {
+		if (!CanCopyImage(targetFile)) {
+			return;
+		}
+		await this._clipboardService.SetImageAsync(targetFile.FilePath);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテムを画像としてコピーできるかどうかを判定します。
+	/// </summary>
+	/// <param name="targetFile">判定対象のメディアアイテム。</param>
+	/// <returns>パスを持つ画像の場合は <c>true</c>。</returns>
+	public static bool CanCopyImage([NotNullWhen(true)] IMediaItemViewModel? targetFile) {
+		return targetFile is { MediaType: MediaType.Image } && !string.IsNullOrWhiteSpace(targetFile.FilePath);
+	}
+
+	/// <summary>
+	/// メディアアイテム群から、空白を除き大文字・小文字を区別せず重複を排除したファイルパス一覧を取得します。
+	/// </summary>
+	/// <param name="targetFiles">対象のメディアアイテム一覧。</param>
+	/// <returns>ファイルパス一覧。</returns>
+	private static string[] GetDistinctFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
+		if (targetFiles is null) {
+			return [];
+		}
+		return targetFiles
+			.Select(x => x.FilePath)
+			.Where(x => !string.IsNullOrWhiteSpace(x))
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.ToArray();
 	}
 }
