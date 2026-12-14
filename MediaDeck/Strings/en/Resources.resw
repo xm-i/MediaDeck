@@ -810,6 +810,51 @@
   <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
     <value>The target album could not be found.</value>
   </data>
+  <data name="RenameFileDialog.Title" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RenameFileDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RenameFileDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RenameFileDialog_NameLabel.Text" xml:space="preserve">
+    <value>New file name</value>
+  </data>
+  <data name="RenameFileDialog_Error_Empty" xml:space="preserve">
+    <value>Enter a file name.</value>
+  </data>
+  <data name="RenameFileDialog_Error_InvalidCharacters" xml:space="preserve">
+    <value>A file name can't contain any of these characters: \ / : * ? " &lt; &gt; |</value>
+  </data>
+  <data name="RenameFileDialog_Error_InvalidEnding" xml:space="preserve">
+    <value>A file name can't end with a period or a space.</value>
+  </data>
+  <data name="RenameFileDialog_Error_Reserved" xml:space="preserve">
+    <value>This name is reserved by Windows and can't be used.</value>
+  </data>
+  <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
+    <value>A file with the same name already exists.</value>
+  </data>
+  <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
+    <value>The original file was not found.</value>
+  </data>
+  <data name="RenameFileDialog_Error_Failed" xml:space="preserve">
+    <value>Could not rename the file. Make sure it is not open in another app.</value>
+  </data>
+  <data name="MoveFilesDialog.Title" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="MoveFilesDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MoveFilesDialog_Description" xml:space="preserve">
+    <value>Choose where to move {0} files. You can choose a folder inside your registered folders.</value>
+  </data>
   <!-- Tab Rename Dialog -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
     <value>Rename Tab</value>
@@ -1814,6 +1859,15 @@
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>Move to Recycle Bin</value>
   </data>
+  <data name="Viewer_ContextRenameFile" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
+    <value>F2</value>
+  </data>
+  <data name="Viewer_ContextMoveFile" xml:space="preserve">
+    <value>Move to...</value>
+  </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -2722,6 +2776,21 @@
   </data>
   <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
     <value>{0} files could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
+  </data>
+  <data name="FileRelocator_Moved" xml:space="preserve">
+    <value>{0} files moved</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
+    <value>Some files were not moved</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
+    <value>{0} files were not moved because a file with the same name exists in the destination, or they are already there.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
+    <value>Could not move files</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
+    <value>{0} files could not be moved. Make sure they are not open in another app.</value>
   </data>
   <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
     <value>Duplicate detection failed</value>

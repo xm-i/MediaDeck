@@ -117,6 +117,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | Key | Action |
 | --- | --- |
 | `Enter` | Open the selected file |
+| `F2` | Rename the selected file (the rating and tags are kept) |
 | `Delete` | Remove the selected files from the library (the files themselves are kept) |
 | `Ctrl+F` | Focus the search bar |
 | `Ctrl+T` | New tab |
@@ -246,6 +247,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 | キー | 操作 |
 | --- | --- |
 | `Enter` | 選択したファイルを開く |
+| `F2` | 選択したファイルの名前を変更（評価やタグはそのまま） |
 | `Delete` | 選択したファイルをライブラリから外す（ファイル自体は残ります） |
 | `Ctrl+F` | 検索バーへ移動 |
 | `Ctrl+T` | 新しいタブ |
