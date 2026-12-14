@@ -1704,6 +1704,12 @@
   <data name="Viewer_ContextCopyFilePath" xml:space="preserve">
     <value>Copy File Path</value>
   </data>
+  <data name="Viewer_ContextCopyFile" xml:space="preserve">
+    <value>Copy File</value>
+  </data>
+  <data name="Viewer_ContextCopyImage" xml:space="preserve">
+    <value>Copy Image</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Add to Album</value>
   </data>
@@ -2597,6 +2603,9 @@
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>Could not copy to the clipboard. Another app may be using it. Please try again.</value>
+  </data>
+  <data name="Clipboard_FileCopyFailed_Message" xml:space="preserve">
+    <value>The file could not be found or read, or another app may be using the clipboard. Please try again.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>The files themselves are not deleted. Tags, descriptions and other information registered in MediaDeck will be lost.</value>

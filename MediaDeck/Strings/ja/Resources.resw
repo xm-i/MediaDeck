@@ -1708,6 +1708,12 @@ Switch display language</value>
   <data name="Viewer_ContextCopyFilePath" xml:space="preserve">
     <value>ファイルパスをコピー</value>
   </data>
+  <data name="Viewer_ContextCopyFile" xml:space="preserve">
+    <value>ファイルをコピー</value>
+  </data>
+  <data name="Viewer_ContextCopyImage" xml:space="preserve">
+    <value>画像をコピー</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>アルバムへ追加</value>
   </data>
@@ -2601,6 +2607,9 @@ Switch display language</value>
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
     <value>クリップボードにコピーできませんでした。他のアプリがクリップボードを使用している可能性があります。もう一度お試しください。</value>
+  </data>
+  <data name="Clipboard_FileCopyFailed_Message" xml:space="preserve">
+    <value>ファイルが見つからないか、読み込めませんでした。他のアプリがクリップボードを使用している場合もあります。もう一度お試しください。</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>

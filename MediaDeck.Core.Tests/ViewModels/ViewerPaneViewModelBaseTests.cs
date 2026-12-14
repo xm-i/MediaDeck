@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -171,6 +172,57 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 複数アイテムが、空白パスと大文字・小文字違いの重複を除いてファイルとしてコピーされることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CopyFilesAsync_CopiesDistinctFilePaths() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var item1 = CreateMediaItem(@"C:\media\Photo.JPG");
+		var item2 = CreateMediaItem("  ");
+		var item3 = CreateMediaItem(@"c:\MEDIA\photo.jpg");
+		var item4 = CreateMediaItem(@"C:\media\movie.mp4", MediaType.Video);
+
+		await vm.CopyFilesAsync([item1, item2, item3, item4]);
+
+		env.ClipboardMock.Verify(
+			x => x.SetFilesAsync(It.Is<IReadOnlyList<string>>(p => p.SequenceEqual(new[] { @"C:\media\Photo.JPG", @"C:\media\movie.mp4" }))),
+			Times.Once);
+	}
+
+	/// <summary>
+	/// コピーできるパスがない場合は、ファイルのコピーを行わないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CopyFilesAsync_DoesNothing_WhenNoValidPath() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+
+		await vm.CopyFilesAsync(null);
+		await vm.CopyFilesAsync([]);
+		await vm.CopyFilesAsync([CreateMediaItem(" ")]);
+
+		env.ClipboardMock.Verify(x => x.SetFilesAsync(It.IsAny<IReadOnlyList<string>>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 画像は画像としてコピーされ、画像以外やパスのないアイテムはコピーされないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CopyImageAsync_CopiesOnlyImages() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+
+		await vm.CopyImageAsync(CreateMediaItem(@"C:\media\photo.png"));
+		await vm.CopyImageAsync(CreateMediaItem(@"C:\media\movie.mp4", MediaType.Video));
+		await vm.CopyImageAsync(CreateMediaItem(" "));
+		await vm.CopyImageAsync(null);
+
+		env.ClipboardMock.Verify(x => x.SetImageAsync(@"C:\media\photo.png"), Times.Once);
+		env.ClipboardMock.Verify(x => x.SetImageAsync(It.IsAny<string>()), Times.Once);
+	}
+
+	/// <summary>
 	/// 検索条件を外すと、その条件の ViewModel が一覧から消えて破棄されることを検証します。
 	/// </summary>
 	[Fact]
@@ -189,9 +241,10 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		conditionVm.DisposeState.ShouldBe(DisposeState.Disposed);
 	}
 
-	private static IMediaItemViewModel CreateMediaItem(string filePath) {
+	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType = MediaType.Image) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
+		mock.SetupGet(x => x.MediaType).Returns(mediaType);
 		return mock.Object;
 	}
 
