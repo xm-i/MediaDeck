@@ -7,5 +7,22 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Image x:Name="PreviewImage" Source="{x:Bind ViewModel.BestThumbnailFilePath.Value, Mode=OneWay}" />
+	<Grid Background="Transparent"
+		PointerWheelChanged="Root_PointerWheelChanged" >
+		<!-- ページを読み込むまでは代表サムネイルを表示する -->
+		<Image x:Name="PreviewImage" Source="{x:Bind ViewModel.BestThumbnailFilePath.Value, Mode=OneWay}" />
+		<Image x:Name="PageImage" />
+		<Border x:Name="PageIndicator"
+			Visibility="Collapsed"
+			HorizontalAlignment="Right"
+			VerticalAlignment="Bottom"
+			Margin="12"
+			Padding="8,4,8,4"
+			CornerRadius="{StaticResource ControlCornerRadius}"
+			Background="{ThemeResource SmokeFillColorDefaultBrush}" >
+			<TextBlock x:Name="PageIndicatorText"
+				FontSize="{StaticResource CaptionFontSize}"
+				Foreground="White" />
+		</Border>
+	</Grid>
 </local:ArchiveDetailViewerPreviewControlViewUserControl>
