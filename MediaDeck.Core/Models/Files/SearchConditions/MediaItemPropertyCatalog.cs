@@ -50,6 +50,7 @@ public static class MediaItemPropertyCatalog {
 			Comparable("ModifiedTime", m => m.ModifiedTime),
 			Comparable("LastAccessTime", m => m.LastAccessTime),
 			Comparable("RegisteredTime", m => m.RegisteredTime),
+			NullableComparable("TakenTime", m => m.TakenTime),
 			EnumEqual("MediaType", m => m.MediaType),
 			BoolEqual("IsExists", m => m.IsExists),
 			BoolEqual("IsInvalid", m => m.IsInvalid),
@@ -58,6 +59,9 @@ public static class MediaItemPropertyCatalog {
 			StringFilter("Description", m => m.Description),
 			StringFilter("DirectoryPath", m => m.DirectoryPath),
 			StringFilter("FilePath", m => m.FilePath),
+			StringFilter("CameraMake", m => m.CameraMake ?? string.Empty),
+			StringFilter("CameraModel", m => m.CameraModel ?? string.Empty),
+			StringFilter("LensModel", m => m.LensModel ?? string.Empty),
 		];
 	}
 
@@ -68,6 +72,22 @@ public static class MediaItemPropertyCatalog {
 				return null;
 			}
 			return SearchTypeConverters.BuildComparisonExpression(op, selector, v);
+		});
+	}
+
+	/// <summary>
+	/// 値が無いことのある比較可能なプロパティの記述子を生成します。値の無いアイテムはどの比較にも一致しません。
+	/// </summary>
+	/// <param name="name">プロパティ名。</param>
+	/// <param name="selector">値を取り出す式。</param>
+	/// <returns>記述子。</returns>
+	private static MediaItemPropertyDescriptor NullableComparable<T>(string name, Expression<Func<MediaItem, T?>> selector)
+		where T : struct, IComparable<T>, IParsable<T> {
+		return new MediaItemPropertyDescriptor(name, typeof(T), AllComparisons, (op, raw) => {
+			if (!T.TryParse(raw, CultureInfo.InvariantCulture, out var v)) {
+				return null;
+			}
+			return SearchTypeConverters.BuildComparisonExpression<MediaItem, T?>(op, selector, v);
 		});
 	}
 

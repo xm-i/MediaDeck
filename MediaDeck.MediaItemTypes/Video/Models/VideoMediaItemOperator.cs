@@ -144,6 +144,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				Entries = this.CreateEntries(metadata)
 			}
 		};
+		MediaCaptureInfo.ApplyTo(mf);
 
 		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
 			if (location?.Latitude != null && location?.Longitude != null) {
@@ -166,6 +167,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			mediaItem.Metadata = new() {
 				Entries = this.CreateEntries(metadata)
 			};
+			MediaCaptureInfo.ApplyTo(mediaItem);
 			mediaItem.Width = metadata.PrimaryVideoStream?.Width ?? 0;
 			mediaItem.Height = metadata.PrimaryVideoStream?.Height ?? 0;
 			mediaItem.VideoFile = new() {

@@ -415,6 +415,15 @@
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Creation Time</value>
   </data>
+  <data name="Details_Property_TakenTime" xml:space="preserve">
+    <value>Date Taken</value>
+  </data>
+  <data name="Details_Property_Camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Details_Property_Lens" xml:space="preserve">
+    <value>Lens</value>
+  </data>
   <data name="Details_Property_ModifiedTime" xml:space="preserve">
     <value>Modified Time</value>
   </data>
@@ -519,6 +528,9 @@
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Registered</value>
   </data>
+  <data name="SearchProperty_TakenTime" xml:space="preserve">
+    <value>Date taken</value>
+  </data>
   <data name="SearchProperty_MediaType" xml:space="preserve">
     <value>Media type</value>
   </data>
@@ -542,6 +554,15 @@
   </data>
   <data name="SearchProperty_FilePath" xml:space="preserve">
     <value>File path</value>
+  </data>
+  <data name="SearchProperty_CameraMake" xml:space="preserve">
+    <value>Camera maker</value>
+  </data>
+  <data name="SearchProperty_CameraModel" xml:space="preserve">
+    <value>Camera model</value>
+  </data>
+  <data name="SearchProperty_LensModel" xml:space="preserve">
+    <value>Lens</value>
   </data>
   <!-- Status bar -->
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
@@ -1264,6 +1285,9 @@
   </data>
   <data name="SortItemKey_Duration" xml:space="preserve">
     <value>Duration</value>
+  </data>
+  <data name="SortItemKey_TakenTime" xml:space="preserve">
+    <value>Date Taken</value>
   </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
@@ -2381,6 +2405,9 @@
   <data name="GroupKey_Duration" xml:space="preserve">
     <value>Duration</value>
   </data>
+  <data name="GroupKey_TakenTime" xml:space="preserve">
+    <value>Date Taken</value>
+  </data>
   <data name="Group_Date_Future" xml:space="preserve">
     <value>Future</value>
   </data>
@@ -2506,6 +2533,9 @@
   </data>
   <data name="Group_Duration_None" xml:space="preserve">
     <value>No Duration</value>
+  </data>
+  <data name="Group_TakenTime_None" xml:space="preserve">
+    <value>No Date Taken</value>
   </data>
   <data name="Group_Duration_Under1Min" xml:space="preserve">
     <value>&lt; 1 min</value>

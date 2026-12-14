@@ -471,6 +471,8 @@ public sealed class FilesLoaderTests : IDisposable {
 	[InlineData(GroupKey.RegisteredTime, ListSortDirection.Ascending)]
 	[InlineData(GroupKey.Duration, ListSortDirection.Ascending)]
 	[InlineData(GroupKey.Duration, ListSortDirection.Descending)]
+	[InlineData(GroupKey.TakenTime, ListSortDirection.Ascending)]
+	[InlineData(GroupKey.TakenTime, ListSortDirection.Descending)]
 	public async Task GetFilesStreamAsync_AllGroupKeys_ExecuteWithoutSqlTranslationErrorAndPaginate(
 		GroupKey groupKey,
 		ListSortDirection direction) {
@@ -620,5 +622,45 @@ public sealed class FilesLoaderTests : IDisposable {
 		var items = await loader.GetFilesStreamAsync([]).ToListAsync();
 		// Rank 0 (image) -> Rank 1 (/a_short.mp4, /b_short.mp4) -> Rank 2 (/mid.mp4) -> Rank 7 (/two_hours.mp4) -> Rank 11 (/ten_hours.mp4) -> Rank 13 (/over_day.mp4)
 		items.Select(x => x.Id).ShouldBe([1L, 3L, 2L, 4L, 5L, 6L, 7L]);
+	}
+
+	/// <summary>
+	/// <see cref="GroupKey.TakenTime"/> で撮影日時の無いアイテムが先頭のグループに、撮影日時のあるアイテムが年月ごとに並び、
+	/// グループ内は第2ソート順になることを SQLite クエリで検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetFilesStreamAsync_GroupedByTakenTime_PutsMissingFirstAndOrdersByMonth() {
+		var (loader, dbFactory, _, _) = this.CreateGroupingSut(
+			GroupKey.TakenTime,
+			ListSortDirection.Ascending,
+			SortItemKey.FilePath,
+			ListSortDirection.Ascending,
+			new DateTime(2026, 12, 16));
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				CreateTakenItem(1, "/b_2024_05.jpg", new DateTime(2024, 5, 20)),
+				CreateTakenItem(2, "/no_exif.jpg", null),
+				CreateTakenItem(3, "/a_2024_05.jpg", new DateTime(2024, 5, 1)),
+				CreateTakenItem(4, "/2023_01.jpg", new DateTime(2023, 1, 1)),
+				CreateTakenItem(5, "/today.jpg", new DateTime(2026, 12, 16, 9, 0, 0)));
+			await db.SaveChangesAsync();
+		}
+
+		var items = await loader.GetFilesStreamAsync([]).ToListAsync();
+		// Rank 0 (撮影日時なし) -> 2023/01 -> 2024/05 (/a_..., /b_...) -> 今日
+		items.Select(x => x.Id).ShouldBe([2L, 4L, 3L, 1L, 5L]);
+	}
+
+	private static MediaItem CreateTakenItem(long id, string filePath, DateTime? takenTime) {
+		return new MediaItem {
+			MediaItemId = id,
+			FilePath = filePath,
+			DirectoryPath = "/",
+			MediaType = MediaType.Image,
+			Description = "",
+			IsUnderFolderGroup = false,
+			TakenTime = takenTime,
+		};
 	}
 }

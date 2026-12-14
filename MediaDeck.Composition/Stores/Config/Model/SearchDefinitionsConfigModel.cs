@@ -32,6 +32,7 @@ public class SearchDefinitionsConfigModel {
 		GroupKey.Resolution,
 		GroupKey.Extension,
 		GroupKey.Duration,
+		GroupKey.TakenTime,
 	];
 
 	/// <summary>

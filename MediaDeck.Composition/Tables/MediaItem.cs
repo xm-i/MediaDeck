@@ -197,6 +197,38 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// 撮影日時（画像は EXIF、動画はコンテナの作成日時。ローカル時刻。無い場合は null）
+	/// </summary>
+	public DateTime? TakenTime {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラのメーカー
+	/// </summary>
+	public string? CameraMake {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラの機種
+	/// </summary>
+	public string? CameraModel {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// レンズの機種
+	/// </summary>
+	public string? LensModel {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// ファイルが存在するか否か
 	/// </summary>
 	public bool IsExists {

@@ -72,6 +72,10 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		fileModel.FileSize = MediaItem.FileSize;
 		fileModel.Resolution = new ComparableSize(MediaItem.Width, MediaItem.Height);
 		fileModel.Duration = MediaItem.VideoFile?.Duration;
+		fileModel.TakenTime = MediaItem.TakenTime;
+		fileModel.CameraMake = MediaItem.CameraMake;
+		fileModel.CameraModel = MediaItem.CameraModel;
+		fileModel.LensModel = MediaItem.LensModel;
 		fileModel.CreationTime = MediaItem.CreationTime;
 		fileModel.ModifiedTime = MediaItem.ModifiedTime;
 		fileModel.LastAccessTime = MediaItem.LastAccessTime;

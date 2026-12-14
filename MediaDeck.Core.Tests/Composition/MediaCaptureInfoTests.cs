@@ -1,0 +1,112 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.Composition;
+
+/// <summary>
+/// <see cref="MediaCaptureInfo"/> がメタデータから撮影日時・カメラ・レンズを読み取ることを検証するテスト。
+/// </summary>
+public sealed class MediaCaptureInfoTests {
+	/// <summary>
+	/// 画像は EXIF の撮影日時・メーカー・機種・レンズを読み取り、前後の空白や NUL を取り除くこと。
+	/// </summary>
+	[Fact]
+	public void Read_Image_ReadsExifValues() {
+		var info = MediaCaptureInfo.Read(MediaType.Image, [
+			Entry(MediaCaptureInfo.ImageDateTimeOriginalKey, "2024:05:01 12:34:56"),
+			Entry(MediaCaptureInfo.ImageMakeKey, " Canon\0"),
+			Entry(MediaCaptureInfo.ImageModelKey, "Canon EOS R5"),
+			Entry(MediaCaptureInfo.ImageLensModelKey, "RF24-105mm F4 L IS USM"),
+		]);
+
+		info.TakenTime.ShouldBe(new DateTime(2024, 5, 1, 12, 34, 56));
+		info.CameraMake.ShouldBe("Canon");
+		info.CameraModel.ShouldBe("Canon EOS R5");
+		info.LensModel.ShouldBe("RF24-105mm F4 L IS USM");
+	}
+
+	/// <summary>
+	/// 画像の撮影日時が未設定（0000:00:00）の場合はデジタル化日時を使い、どちらも無ければ空になること。
+	/// </summary>
+	[Fact]
+	public void Read_Image_FallsBackToDigitizedAndNeverToFileTimes() {
+		var digitized = MediaCaptureInfo.Read(MediaType.Image, [
+			Entry(MediaCaptureInfo.ImageDateTimeOriginalKey, "0000:00:00 00:00:00"),
+			Entry(MediaCaptureInfo.ImageDateTimeDigitizedKey, "2020:01:02 03:04:05"),
+		]);
+		digitized.TakenTime.ShouldBe(new DateTime(2020, 1, 2, 3, 4, 5));
+
+		var none = MediaCaptureInfo.Read(MediaType.Image, [Entry("Exif IFD0/Date/Time", "2020:01:02 03:04:05")]);
+		none.ShouldBe(MediaCaptureInfo.Empty);
+	}
+
+	/// <summary>
+	/// 動画はコンテナの作成日時を UTC としてローカル時刻へ変換し、QuickTime のメーカー・機種を読むこと。
+	/// </summary>
+	[Fact]
+	public void Read_Video_ConvertsCreationTimeToLocal() {
+		var info = MediaCaptureInfo.Read(MediaType.Video, [
+			Entry("CREATION_TIME", "2024-05-01T03:34:56.000000Z"),
+			Entry("com.apple.quicktime.make", "Apple"),
+			Entry("com.apple.quicktime.model", "iPhone 15"),
+		]);
+
+		var expected = new DateTimeOffset(2024, 5, 1, 3, 34, 56, TimeSpan.Zero).ToLocalTime().DateTime;
+		info.TakenTime.ShouldBe(expected);
+		info.CameraMake.ShouldBe("Apple");
+		info.CameraModel.ShouldBe("iPhone 15");
+		info.LensModel.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 動画の作成日時が無い、読めない、または起点の日付（1904 年・1970 年）の場合は空になること。
+	/// </summary>
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("not a date")]
+	[InlineData("1904-01-01T00:00:00.000000Z")]
+	[InlineData("1970-01-01T00:00:00.000000Z")]
+	public void TryParseVideoCreationTime_InvalidOrEpoch_ReturnsNull(string? value) {
+		MediaCaptureInfo.TryParseVideoCreationTime(value).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 画像・動画以外のメディアやメタデータの無いメディアは撮影情報を持たないこと。
+	/// </summary>
+	[Fact]
+	public void Read_OtherTypesOrNoMetadata_ReturnsEmpty() {
+		MediaCaptureInfo.Read(MediaType.Pdf, [Entry("creation_time", "2024-05-01T03:34:56Z")]).ShouldBe(MediaCaptureInfo.Empty);
+		MediaCaptureInfo.Read(MediaType.Image, null).ShouldBe(MediaCaptureInfo.Empty);
+	}
+
+	/// <summary>
+	/// <see cref="MediaCaptureInfo.ApplyTo"/> がメディアアイテムの撮影情報の列を上書きすること（読めなければ消すこと）。
+	/// </summary>
+	[Fact]
+	public void ApplyTo_OverwritesCaptureColumns() {
+		var item = new MediaItem {
+			MediaType = MediaType.Image,
+			DirectoryPath = "/",
+			FilePath = "/a.jpg",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			TakenTime = new DateTime(2000, 1, 1),
+			CameraMake = "Old",
+			Metadata = new MediaMetadata { Entries = [Entry(MediaCaptureInfo.ImageModelKey, "X100V")] },
+		};
+
+		MediaCaptureInfo.ApplyTo(item);
+
+		item.TakenTime.ShouldBeNull();
+		item.CameraMake.ShouldBeNull();
+		item.CameraModel.ShouldBe("X100V");
+		item.LensModel.ShouldBeNull();
+	}
+
+	private static MediaMetadataEntry Entry(string key, string value) {
+		return new MediaMetadataEntry { Key = key, Value = value };
+	}
+}
