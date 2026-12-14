@@ -15,6 +15,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly ITagModelFactory _tagModelFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly Subject<ITagModel> _tagChanged;
+	private readonly Subject<Unit> _tagHierarchyChanged;
 	private bool _isInitialized;
 
 	private readonly ObservableList<ITagCategoryModel> _tagCategories = [];
@@ -31,6 +32,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		this._tagModelFactory = tagModelFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
+		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -52,6 +54,63 @@ public class TagsManager : ModelBase, ITagsManager {
 		get {
 			return this._tagChanged.AsObservable();
 		}
+	}
+
+	/// <inheritdoc />
+	public Observable<Unit> TagHierarchyChanged {
+		get {
+			return this._tagHierarchyChanged.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
+	public IReadOnlyList<int> GetSelfAndDescendantTagIds(int tagId) {
+		return TagHierarchy.GetSelfAndDescendantIds(this._tags.Select(x => (x.TagId, x.ParentTagId)), tagId);
+	}
+
+	/// <inheritdoc />
+	public IReadOnlyList<ITagModel> GetAncestorTags(ITagModel tagModel) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		var tagsById = this._tags.ToDictionary(x => x.TagId);
+		return [.. TagHierarchy.GetAncestorIds(id => tagsById.GetValueOrDefault(id)?.ParentTagId, tagModel.TagId)
+			.Select(id => tagsById.GetValueOrDefault(id))
+			.OfType<ITagModel>()];
+	}
+
+	/// <inheritdoc />
+	public bool CanSetParentTag(ITagModel tagModel, ITagModel? parent) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		if (parent != null && !this._tags.Contains(parent)) {
+			return false;
+		}
+		var tagsById = this._tags.ToDictionary(x => x.TagId);
+		return TagHierarchy.CanSetParent(id => tagsById.GetValueOrDefault(id)?.ParentTagId, tagModel.TagId, parent?.TagId);
+	}
+
+	/// <inheritdoc />
+	public async Task<bool> SetParentTagAsync(ITagModel tagModel, ITagModel? parent) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		if (!this._tags.Contains(tagModel) || !this.CanSetParentTag(tagModel, parent)) {
+			return false;
+		}
+		var parentId = parent?.TagId;
+		if (tagModel.ParentTagId == parentId) {
+			return true;
+		}
+
+		var tagId = tagModel.TagId;
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await db.Tags
+				.Where(x => x.TagId == tagId)
+				.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, parentId), ct);
+		});
+
+		tagModel.ParentTagId = parentId;
+		tagModel.NotifyChanged();
+		this._tagChanged.OnNext(tagModel);
+		this._tagHierarchyChanged.OnNext(Unit.Default);
+		return true;
 	}
 
 	/// <inheritdoc />
@@ -294,20 +353,37 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <inheritdoc />
 	public async Task DeleteTagAsync(ITagModel tagModel) {
 		var tagId = tagModel.TagId;
+		var parentId = tagModel.ParentTagId;
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			// 子タグは階層が途切れないよう、削除するタグの親へ付け替える
+			await db.Tags
+				.Where(x => x.ParentTagId == tagId)
+				.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, parentId), ct);
 			var entities = await db.Tags.Where(x => x.TagId == tagId).ToArrayAsync(ct);
 			if (entities.Length > 0) {
 				db.Tags.RemoveRange(entities);
 				await db.SaveChangesAsync(ct);
 			}
+			await transaction.CommitAsync(ct);
 		});
+
+		var children = this._tags.Where(x => x.ParentTagId == tagId).ToArray();
+		foreach (var child in children) {
+			child.ParentTagId = parentId;
+			child.NotifyChanged();
+			this._tagChanged.OnNext(child);
+		}
 
 		this._tags.Remove(tagModel);
 		foreach (var categoryModel in this._tagCategories) {
 			categoryModel.RemoveTag(tagModel);
 		}
 		tagModel.Dispose();
+		if (children.Length > 0) {
+			this._tagHierarchyChanged.OnNext(Unit.Default);
+		}
 	}
 
 	/// <inheritdoc />

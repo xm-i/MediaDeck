@@ -51,6 +51,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/tags.webp" width="800" alt="Search suggesting the Mt. Fuji tag, next to the Tag Manager showing its reading and aliases" />
 
 - Organize tags into categories, and give each one a reading and any number of aliases.
+- Nest tags under a parent tag (for example Animal > Cat). Searching or filtering by the parent also finds files tagged with its children.
 - Add tags to many files at once from the detail pane, with suggestions as you type.
 - Rate files and add notes, then search by them.
 
@@ -182,6 +183,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/tags.webp" width="800" alt="検索候補に出た Mt. Fuji タグと、読み仮名・別名を表示したタグマネージャー" />
 
 - タグをカテゴリで整理し、読み仮名や別名をいくつでも登録できます。
+- タグに親タグを設定して階層にできます（例: 動物 > 猫）。親タグで検索・フィルターすると、子のタグが付いたファイルも見つかります。
 - 詳細ペインから複数のファイルにまとめてタグを付けられ、入力中は候補が表示されます。
 - 評価やメモを付けて、それで検索することもできます。
 

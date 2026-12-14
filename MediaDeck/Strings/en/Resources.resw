@@ -1077,6 +1077,24 @@
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>Parent Category</value>
   </data>
+  <data name="TagManager_ParentTag.Text" xml:space="preserve">
+    <value>Parent tag</value>
+  </data>
+  <data name="TagManager_ParentTagInput.PlaceholderText" xml:space="preserve">
+    <value>Search for a parent tag</value>
+  </data>
+  <data name="TagManager_ClearParentTag.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove parent tag</value>
+  </data>
+  <data name="TagManager_ParentTagHint.Text" xml:space="preserve">
+    <value>Searching by the parent tag also finds files with this tag. You can also drag a tag onto another tag in the list.</value>
+  </data>
+  <data name="TagManager_DropAsChild" xml:space="preserve">
+    <value>Make it a child of "{0}"</value>
+  </data>
+  <data name="TagManager_DropAsRoot" xml:space="preserve">
+    <value>Remove parent tag</value>
+  </data>
   <data name="TagManager_Aliases.Text" xml:space="preserve">
     <value>Tag Aliases</value>
   </data>

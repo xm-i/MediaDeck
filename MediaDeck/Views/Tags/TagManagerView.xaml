@@ -160,32 +160,66 @@
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
 				CornerRadius="{StaticResource ControlCornerRadius}" >
-				<ListBox ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}" >
-					<ListBox.ItemContainerStyle>
-						<Style TargetType="ListBoxItem" >
+				<!-- タグ一覧（親の下に子を字下げして表示）。タグを別のタグへドラッグすると子に、空白部分へドラッグすると最上位に付け替える -->
+				<ListView x:Name="TagList"
+					ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}"
+					SelectionMode="Single"
+					CanDragItems="True"
+					AllowDrop="True"
+					DragItemsStarting="TagList_DragItemsStarting"
+					DragItemsCompleted="TagList_DragItemsCompleted"
+					DragOver="TagList_DragOver"
+					Drop="TagList_Drop" >
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem"
+							BasedOn="{StaticResource DefaultListViewItemStyle}" >
 							<Setter Property="HorizontalContentAlignment"
 								Value="Stretch" />
+							<Setter Property="MinHeight"
+								Value="36" />
 						</Style>
-					</ListBox.ItemContainerStyle>
-					<ItemsControl.ItemTemplate>
+					</ListView.ItemContainerStyle>
+					<ListView.ItemTemplate>
 						<DataTemplate x:DataType="tags:TagViewModel" >
-							<StackPanel Spacing="2" >
-								<TextBlock TextTrimming="CharacterEllipsis" >
-									<Run Text="{x:Bind TagName.Value, Mode=OneWay}" />
-									<Run Text=" (" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-									<Run Text="{x:Bind UsageCount.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-									<Run Text=")" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								</TextBlock>
-								<TextBlock
-									Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
-									Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
-									FontSize="{StaticResource CaptionFontSize}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-							</StackPanel>
+							<Grid Background="Transparent"
+								Padding="0,4"
+								AllowDrop="True"
+								Tag="{x:Bind}"
+								DragOver="TagItem_DragOver"
+								Drop="TagItem_Drop" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<Border Grid.Column="0"
+									Width="{x:Bind TreeIndent.Value, Mode=OneWay}" />
+								<StackPanel Grid.Column="1"
+									Spacing="2" >
+									<TextBlock
+										Visibility="{x:Bind ParentPathText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+										FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										TextTrimming="CharacterEllipsis" >
+										<Run Text="{x:Bind ParentPathText.Value, Mode=OneWay}" />
+										<Run Text=" ›" />
+									</TextBlock>
+									<TextBlock TextTrimming="CharacterEllipsis" >
+										<Run Text="{x:Bind TagName.Value, Mode=OneWay}" />
+										<Run Text=" (" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+										<Run Text="{x:Bind UsageCount.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+										<Run Text=")" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									</TextBlock>
+									<TextBlock
+										Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+										Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
+										FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+								</StackPanel>
+							</Grid>
 						</DataTemplate>
-					</ItemsControl.ItemTemplate>
-				</ListBox>
+					</ListView.ItemTemplate>
+				</ListView>
 			</Border>
 
 			<StackPanel Grid.Row="6"

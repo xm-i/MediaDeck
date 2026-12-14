@@ -35,6 +35,43 @@ public interface ITagsManager {
 	}
 
 	/// <summary>
+	/// タグの親子関係が変わったことを通知するストリーム
+	/// </summary>
+	public Observable<Unit> TagHierarchyChanged {
+		get;
+	}
+
+	/// <summary>
+	/// 指定したタグ自身と、その子孫タグの ID を取得する
+	/// </summary>
+	/// <param name="tagId">起点のタグ ID</param>
+	/// <returns>起点を先頭にした ID の一覧</returns>
+	public IReadOnlyList<int> GetSelfAndDescendantTagIds(int tagId);
+
+	/// <summary>
+	/// 指定したタグの祖先タグを、近い順（親、祖父母…）に取得する
+	/// </summary>
+	/// <param name="tagModel">起点のタグ</param>
+	/// <returns>祖先タグの一覧</returns>
+	public IReadOnlyList<ITagModel> GetAncestorTags(ITagModel tagModel);
+
+	/// <summary>
+	/// <paramref name="parent"/> を <paramref name="tagModel"/> の親にできるかを検証する。自分自身や子孫を親にすると循環するためできない
+	/// </summary>
+	/// <param name="tagModel">親を変更するタグ</param>
+	/// <param name="parent">新しい親タグ。親を外す場合は null</param>
+	/// <returns>設定できる場合は true</returns>
+	public bool CanSetParentTag(ITagModel tagModel, ITagModel? parent);
+
+	/// <summary>
+	/// タグの親を変更し、データベースに保存する。循環する場合は変更しない
+	/// </summary>
+	/// <param name="tagModel">親を変更するタグ</param>
+	/// <param name="parent">新しい親タグ。親を外す場合は null</param>
+	/// <returns>変更した場合は true</returns>
+	public Task<bool> SetParentTagAsync(ITagModel tagModel, ITagModel? parent);
+
+	/// <summary>
 	/// 新規タグカテゴリーを即座に作成し、データベースに保存する
 	/// </summary>
 	/// <param name="name">カテゴリー名</param>
@@ -106,7 +143,7 @@ public interface ITagsManager {
 	public Task<TagNameValidationResult> UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases);
 
 	/// <summary>
-	/// タグをシステムから完全に削除する
+	/// タグをシステムから完全に削除する。子タグは削除するタグの親へ付け替える
 	/// </summary>
 	/// <param name="tagModel">削除するタグのモデル</param>
 	/// <returns>タスク</returns>

@@ -1080,6 +1080,24 @@ Restart the app after saving for the change to take effect.</value>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>所属カテゴリ</value>
   </data>
+  <data name="TagManager_ParentTag.Text" xml:space="preserve">
+    <value>親タグ</value>
+  </data>
+  <data name="TagManager_ParentTagInput.PlaceholderText" xml:space="preserve">
+    <value>親にするタグを検索</value>
+  </data>
+  <data name="TagManager_ClearParentTag.ToolTipService.ToolTip" xml:space="preserve">
+    <value>親タグを外す</value>
+  </data>
+  <data name="TagManager_ParentTagHint.Text" xml:space="preserve">
+    <value>親タグで検索すると、このタグが付いたファイルも見つかります。一覧でタグを別のタグへドラッグしても付け替えられます。</value>
+  </data>
+  <data name="TagManager_DropAsChild" xml:space="preserve">
+    <value>「{0}」の子にする</value>
+  </data>
+  <data name="TagManager_DropAsRoot" xml:space="preserve">
+    <value>親タグを外す</value>
+  </data>
   <data name="TagManager_Aliases.Text" xml:space="preserve">
     <value>タグエイリアス</value>
   </data>

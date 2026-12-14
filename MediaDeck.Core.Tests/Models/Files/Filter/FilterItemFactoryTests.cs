@@ -1,7 +1,10 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using Moq;
+using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.Filter;
@@ -69,6 +72,50 @@ public class FilterItemFactoryTests {
 		var miss = CreateDummyMediaItem();
 		miss.FilePath = @"C:\\other\\file.txt";
 		func(miss).ShouldBeFalse();
+	}
+
+	[Fact]
+	public void Create_WithTagFilterItemObjectAndTagsManager_IncludesDescendantTags() {
+		var tags = new ObservableList<ITagModel>([CreateTagModel(1, "Animal"), CreateTagModel(2, "Cat"), CreateTagModel(3, "Car")]);
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(tags);
+		tagsManager.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1, 2]);
+		var include = FilterItemFactory.Create(new TagFilterItemObject { TagName = "Animal", SearchType = SearchTypeInclude.Include }, tagsManager.Object).Condition.Compile();
+		var exclude = FilterItemFactory.Create(new TagFilterItemObject { TagName = "Animal", SearchType = SearchTypeInclude.Exclude }, tagsManager.Object).Condition.Compile();
+
+		var cat = CreateDummyMediaItem();
+		cat.MediaItemTags = [new MediaItemTag { Tag = new Tag { TagName = "Cat", Detail = string.Empty } }];
+		var car = CreateDummyMediaItem();
+		car.MediaItemTags = [new MediaItemTag { Tag = new Tag { TagName = "Car", Detail = string.Empty } }];
+
+		include(cat).ShouldBeTrue();
+		include(car).ShouldBeFalse();
+		exclude(cat).ShouldBeFalse();
+		exclude(car).ShouldBeTrue();
+	}
+
+	[Fact]
+	public void Create_WithTagFilterItemObjectAndTagsManager_RecomputesDescendantsOnEachUse() {
+		var tags = new ObservableList<ITagModel>([CreateTagModel(1, "Animal"), CreateTagModel(2, "Cat")]);
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(tags);
+		tagsManager.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1]);
+		var filterItem = FilterItemFactory.Create(new TagFilterItemObject { TagName = "Animal", SearchType = SearchTypeInclude.Include }, tagsManager.Object);
+		var cat = CreateDummyMediaItem();
+		cat.MediaItemTags = [new MediaItemTag { Tag = new Tag { TagName = "Cat", Detail = string.Empty } }];
+		filterItem.Condition.Compile()(cat).ShouldBeFalse();
+
+		// 後から親子関係が変わっても、次のクエリから反映される
+		tagsManager.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1, 2]);
+
+		filterItem.Condition.Compile()(cat).ShouldBeTrue();
+	}
+
+	private static ITagModel CreateTagModel(int tagId, string tagName) {
+		var mock = new Mock<ITagModel>();
+		mock.Setup(x => x.TagId).Returns(tagId);
+		mock.Setup(x => x.TagName).Returns(tagName);
+		return mock.Object;
 	}
 
 	[Fact]
