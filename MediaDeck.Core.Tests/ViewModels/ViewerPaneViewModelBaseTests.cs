@@ -25,6 +25,11 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="ViewerPaneViewModelBase"/> の単体テスト。
 /// </summary>
 public sealed class ViewerPaneViewModelBaseTests : IDisposable {
+	/// <summary>
+	/// <see cref="CopyFilesAsync_CopiesDistinctFilePaths"/> でコピーされるはずのパス一覧。
+	/// </summary>
+	private static readonly string[] ExpectedCopiedFilePaths = [@"C:\media\Photo.JPG", @"C:\media\movie.mp4"];
+
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
 
@@ -186,7 +191,7 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		await vm.CopyFilesAsync([item1, item2, item3, item4]);
 
 		env.ClipboardMock.Verify(
-			x => x.SetFilesAsync(It.Is<IReadOnlyList<string>>(p => p.SequenceEqual(new[] { @"C:\media\Photo.JPG", @"C:\media\movie.mp4" }))),
+			x => x.SetFilesAsync(It.Is<IReadOnlyList<string>>(p => p.SequenceEqual(ExpectedCopiedFilePaths))),
 			Times.Once);
 	}
 
