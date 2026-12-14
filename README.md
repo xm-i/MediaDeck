@@ -88,7 +88,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/duplicates.webp" width="400" alt="Duplicate finder listing identical files" /> | <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/file-sync.webp" width="400" alt="Window listing files moved or deleted outside MediaDeck" /> |
 
-- Find identical files even when their names differ, or images that look alike after resizing or recompression.
+- Find identical files even when their names differ.
 - Files moved, renamed or deleted in File Explorer are detected, and you choose which changes to apply.
 - Pick any frame of a video as its thumbnail, or regenerate thumbnails in bulk.
 
@@ -224,7 +224,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/duplicates.webp" width="400" alt="中身が同じファイルを一覧表示する重複検出" /> | <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/file-sync.webp" width="400" alt="MediaDeck の外で移動・削除されたファイルの一覧" /> |
 
-- ファイル名が違っていても、中身が同じファイルを見つけます。縮小や再圧縮で見た目が似ている画像も探せます。
+- ファイル名が違っていても、中身が同じファイルを見つけます。
 - エクスプローラーでの移動・名前変更・削除を検出し、どの変更を反映するかを選べます。
 - 動画の好きなシーンをサムネイルにしたり、サムネイルをまとめて作り直したりできます。
 

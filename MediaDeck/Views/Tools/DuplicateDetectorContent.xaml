@@ -25,7 +25,6 @@
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
 			<TextBlock Grid.Column="0"
@@ -38,37 +37,18 @@
 				SelectedItem="{x:Bind ViewModel.SelectedHashType.Value, Mode=TwoWay}"
 				DisplayMemberPath="DisplayString"
 				MinWidth="200" />
-			<!-- 「類似」のときだけ: 似ているとみなす違いの大きさ -->
-			<StackPanel Grid.Column="2"
-				Orientation="Horizontal"
-				Spacing="8"
-				Visibility="{x:Bind ViewModel.IsSimilarMode.Value, Mode=OneWay}" >
-				<TextBlock x:Uid="Duplicate_SimilarityLabel"
-					VerticalAlignment="Center"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<Slider x:Uid="Duplicate_Similarity"
-					Width="120"
-					Minimum="0"
-					Maximum="16"
-					StepFrequency="1"
-					VerticalAlignment="Center"
-					Value="{x:Bind ViewModel.SimilarityThreshold.Value, Mode=TwoWay}" />
-				<TextBlock VerticalAlignment="Center"
-					MinWidth="16"
-					Text="{x:Bind ViewModel.SimilarityThreshold.Value, Mode=OneWay}" />
-			</StackPanel>
-			<Button Grid.Column="3"
+			<Button Grid.Column="2"
 				x:Uid="Duplicate_StartDetection"
 				Style="{StaticResource AccentButtonStyle}"
 				Command="{x:Bind ViewModel.DetectCommand}" />
-			<TextBlock Grid.Column="4"
+			<TextBlock Grid.Column="3"
 				HorizontalAlignment="Right"
 				VerticalAlignment="Center"
 				TextTrimming="CharacterEllipsis"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				Text="{x:Bind ViewModel.Summary.Value, Mode=OneWay}" />
-			<TextBlock Grid.Column="4"
-				Text="{x:Bind ViewModel.ProgressText.Value, Mode=OneWay}"
+			<TextBlock Grid.Column="3"
+				x:Uid="Duplicate_Detecting"
 				HorizontalAlignment="Right"
 				VerticalAlignment="Center"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"

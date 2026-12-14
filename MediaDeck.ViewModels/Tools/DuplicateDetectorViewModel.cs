@@ -108,37 +108,16 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 	/// <summary>
 	/// ハッシュタイプ選択肢
 	/// </summary>
-	public IEnumerable<DisplayObject<DuplicateDetectionMode>> HashTypeList {
+	public IEnumerable<DisplayObject<bool>> HashTypeList {
 		get;
 	}
 
 	/// <summary>
 	/// 選択中ハッシュタイプ
 	/// </summary>
-	public BindableReactiveProperty<DisplayObject<DuplicateDetectionMode>> SelectedHashType {
+	public BindableReactiveProperty<DisplayObject<bool>> SelectedHashType {
 		get;
 	} = new();
-
-	/// <summary>
-	/// 「類似」（見た目が似ている画像）を選んでいるかどうか
-	/// </summary>
-	public BindableReactiveProperty<bool> IsSimilarMode {
-		get;
-	}
-
-	/// <summary>
-	/// 「類似」で似ているとみなす違いの大きさ（知覚ハッシュの違うビット数。大きいほど緩い）
-	/// </summary>
-	public BindableReactiveProperty<double> SimilarityThreshold {
-		get;
-	} = new(DuplicateFileDetectorService.DefaultSimilarityThreshold);
-
-	/// <summary>
-	/// 検出中に表示する進み具合（「類似」で知覚ハッシュを計算している間は件数も出す）
-	/// </summary>
-	public BindableReactiveProperty<string> ProgressText {
-		get;
-	}
 
 	/// <summary>
 	/// 検出コマンド
@@ -160,9 +139,8 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this._filePathService = filePathService;
 		this._fileRecycler = fileRecycler;
 		this.HashTypeList = [
-			new DisplayObject<DuplicateDetectionMode>(stringProvider.GetString("DuplicateDetector_HashType_Full"), DuplicateDetectionMode.FullHash),
-			new DisplayObject<DuplicateDetectionMode>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), DuplicateDetectionMode.PreHash),
-			new DisplayObject<DuplicateDetectionMode>(stringProvider.GetString("DuplicateDetector_HashType_Similar"), DuplicateDetectionMode.Similar)
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Full"), true),
+			new DisplayObject<bool>(stringProvider.GetString("DuplicateDetector_HashType_Pre"), false)
 		];
 		this._MediaItemTypeService = MediaItemTypeService;
 
@@ -208,21 +186,6 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 
 		this.SelectedHashType.Value = this.HashTypeList.First();
-		this.SelectedHashType.AddTo(this.CompositeDisposable);
-		this.SimilarityThreshold.AddTo(this.CompositeDisposable);
-		this.IsSimilarMode = this.SelectedHashType
-			.Select(x => x?.Value == DuplicateDetectionMode.Similar)
-			.ToBindableReactiveProperty(false)
-			.AddTo(this.CompositeDisposable);
-		this.ProgressText = Observable.CombineLatest(
-				this._detector.HashedCount,
-				this._detector.HashTargetCount,
-				(done, total) => total > 0 && done < total
-					? stringProvider.GetString("DuplicateDetector_HashingProgressFormat", done, total)
-					: stringProvider.GetString("DuplicateDetector_Detecting"))
-			.ObserveOnCurrentSynchronizationContext()
-			.ToBindableReactiveProperty(stringProvider.GetString("DuplicateDetector_Detecting"))
-			.AddTo(this.CompositeDisposable);
 
 		this.SelectedGroup
 			.Subscribe(g => {
@@ -238,7 +201,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		this.DetectCommand
 			.SubscribeAwait(async (_, ct) => {
 				this.SelectedGroup.Value = null;
-				await this._detector.DetectAsync(this.SelectedHashType.Value.Value, (int)Math.Round(this.SimilarityThreshold.Value), ct);
+				await this._detector.DetectDuplicatesAsync(this.SelectedHashType.Value.Value);
 				// 結果が出たら先頭のグループを選び、右側がすぐ埋まるようにする
 				this.SelectedGroup.Value = this._groupView.FirstOrDefault();
 			}, AwaitOperation.Drop)

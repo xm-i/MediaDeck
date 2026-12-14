@@ -1,6 +1,5 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.DuplicateFileDetector;
 using Microsoft.EntityFrameworkCore;
@@ -32,52 +31,6 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var factory = new SqliteTestDbFactory();
 		this._dbFactories.Add(factory);
 		return factory;
-	}
-
-	/// <summary>
-	/// 「類似」で、知覚ハッシュの違いがしきい値以下の画像がまとまり、計算した知覚ハッシュが保存され、
-	/// 計算済みで更新されていない画像は計算し直さないことを検証します。
-	/// </summary>
-	[Fact]
-	public async Task DetectAsync_Similar_GroupsCloseHashesAndSavesThem() {
-		var dbFactory = this.CreateSqliteDbFactory();
-		var modified = new DateTime(2024, 1, 1);
-		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ModifiedTime = modified });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ModifiedTime = modified });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "c.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ModifiedTime = modified });
-			// 計算済み（ファイル更新より後）なので計算し直さない
-			db.MediaItems.Add(new MediaItem { MediaItemId = 4, MediaType = MediaType.Image, IsExists = true, FilePath = "d.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ModifiedTime = modified, PerceptualHash = 0b0011, PerceptualHashUpdatedTime = modified.AddDays(1) });
-			// 動画は対象外
-			db.MediaItems.Add(new MediaItem { MediaItemId = 5, MediaType = MediaType.Video, IsExists = true, FilePath = "e.mp4", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ModifiedTime = modified });
-			await db.SaveChangesAsync();
-		}
-		var calculator = new Mock<IPerceptualHashCalculator>();
-		calculator.Setup(x => x.Calculate("a.jpg")).Returns(0b0000);
-		calculator.Setup(x => x.Calculate("b.jpg")).Returns(0b0001);
-		calculator.Setup(x => x.Calculate("c.jpg")).Returns(-1L);
-
-		var service = new DuplicateFileDetectorService(dbFactory, perceptualHashCalculator: calculator.Object);
-		await service.DetectAsync(DuplicateDetectionMode.Similar, similarityThreshold: 2);
-
-		service.HasError.Value.ShouldBeFalse();
-		var group = service.DuplicateGroups.ShouldHaveSingleItem();
-		group.Files.Select(x => x.MediaItemId).ShouldBe([1L, 2L, 4L], ignoreOrder: true);
-		service.HashTargetCount.Value.ShouldBe(3);
-		service.HashedCount.Value.ShouldBe(3);
-		calculator.Verify(x => x.Calculate("d.jpg"), Times.Never);
-		calculator.Verify(x => x.Calculate("e.mp4"), Times.Never);
-
-		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			(await db.MediaItems.SingleAsync(x => x.MediaItemId == 2)).PerceptualHash.ShouldBe(0b0001);
-			(await db.MediaItems.SingleAsync(x => x.MediaItemId == 3)).PerceptualHashUpdatedTime.ShouldNotBeNull();
-		}
-
-		// 2 回目は保存済みの値を使い、計算し直さない
-		await service.DetectAsync(DuplicateDetectionMode.Similar, similarityThreshold: 2);
-		service.HashTargetCount.Value.ShouldBe(0);
-		calculator.Verify(x => x.Calculate("a.jpg"), Times.Once);
-		service.DuplicateGroups.ShouldHaveSingleItem();
 	}
 
 	/// <summary>
