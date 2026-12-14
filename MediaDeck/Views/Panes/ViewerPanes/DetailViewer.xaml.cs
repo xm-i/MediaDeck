@@ -218,7 +218,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F11 で全画面表示、F5 でスライドショーにします。
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくります。
 	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
@@ -234,20 +234,55 @@ public sealed partial class DetailViewer {
 				this.MoveSelection(1);
 				e.Handled = true;
 				break;
-			case VirtualKey.F11:
-				this.EnterFullScreen();
-				e.Handled = true;
-				break;
-			case VirtualKey.F5:
-				this.StartSlideshow();
-				e.Handled = true;
-				break;
 			case VirtualKey.PageUp or VirtualKey.PageDown:
 				e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
 				break;
 			default:
 				break;
 		}
+	}
+
+	/// <summary>
+	/// F11 キーのアクセラレータ。通常表示中に全画面表示へ切り替えます。
+	/// </summary>
+	/// <param name="sender">イベント発生元のアクセラレータ。</param>
+	/// <param name="args">イベント引数。</param>
+	private void FullScreenAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (!this.CanHandleGlobalViewerShortcut()) {
+			return;
+		}
+		this.EnterFullScreen();
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// F5 キーのアクセラレータ。通常表示中に選択中のファイルからスライドショーを開始します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のアクセラレータ。</param>
+	/// <param name="args">イベント引数。</param>
+	private void SlideshowAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (!this.CanHandleGlobalViewerShortcut()) {
+			return;
+		}
+		this.StartSlideshow();
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// 詳細ビューア全体で有効にするキーボードショートカット（F11 / F5）を今受け付けてよいかどうかを判定します。
+	/// アンロード中・全画面表示中・ファイル 0 件・ダイアログやメニュー等のポップアップ表示中は対象外とします。
+	/// </summary>
+	/// <returns>ショートカットを受け付けてよい場合は <c>true</c>。</returns>
+	private bool CanHandleGlobalViewerShortcut() {
+		if (!this.IsLoaded || this._fullScreenPopup != null || this.List.Items.Count == 0 || this.XamlRoot is not { } xamlRoot) {
+			return false;
+		}
+		foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot)) {
+			if (popup.Child is not ToolTip) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/// <summary>

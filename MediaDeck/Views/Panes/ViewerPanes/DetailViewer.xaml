@@ -9,7 +9,12 @@
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	mc:Ignorable="d" >
-	<Grid>
+	<Grid KeyboardAcceleratorPlacementMode="Hidden">
+		<!-- 詳細ビューア表示中はどのペインにフォーカスがあっても F11 で全画面、F5 でスライドショーを開始できるようにする -->
+		<Grid.KeyboardAccelerators>
+			<KeyboardAccelerator Key="F11" Invoked="FullScreenAccelerator_Invoked" />
+			<KeyboardAccelerator Key="F5" Invoked="SlideshowAccelerator_Invoked" />
+		</Grid.KeyboardAccelerators>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
