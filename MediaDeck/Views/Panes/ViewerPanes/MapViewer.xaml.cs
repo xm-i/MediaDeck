@@ -19,13 +19,11 @@ public sealed partial class MapViewer {
 	private readonly Subject<Unit> PinUpdateRequest = new();
 	private readonly CompositeDisposable _disposables = new();
 	private readonly SerialDisposable _filesSubscription = new();
-	private readonly SerialDisposable _routeSubscription = new();
 	private readonly IStringProvider _stringProvider;
 
 	public MapViewer() {
 		this.InitializeComponent();
 		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
-		this._routeSubscription.AddTo(this._disposables);
 		this.PinUpdateRequest
 			.Debounce(TimeSpan.FromMilliseconds(300))
 			.ObserveOnCurrentSynchronizationContext()
@@ -69,7 +67,6 @@ public sealed partial class MapViewer {
 		}
 
 		this.SubscribeFiles(vm);
-		this.SubscribeRoute(vm);
 	}
 
 	/// <summary>
@@ -80,7 +77,6 @@ public sealed partial class MapViewer {
 	private void Map_Unloaded(object sender, RoutedEventArgs e) {
 		this.Map.ViewportChanged -= this.Map_ViewportChanged;
 		this._filesSubscription.Disposable = null;
-		this._routeSubscription.Disposable = null;
 	}
 
 	/// <summary>
@@ -92,7 +88,6 @@ public sealed partial class MapViewer {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		if (this.Map.IsLoaded) {
 			this.SubscribeFiles(newViewModel);
-			this.SubscribeRoute(newViewModel);
 			if (newViewModel?.MediaContentLibraryViewModel.Files.Count > 0) {
 				newViewModel.FitToItems(this.Map.ActualWidth, this.Map.ActualHeight);
 			}
@@ -111,7 +106,6 @@ public sealed partial class MapViewer {
 				h => files.CollectionChanged -= h
 			).Subscribe(_ => {
 				this.DispatcherQueue.TryEnqueue(() => {
-					vm.UpdateRoute();
 					this.PinUpdateRequest.OnNext(Unit.Default);
 				});
 			});
@@ -140,24 +134,6 @@ public sealed partial class MapViewer {
 	/// <param name="e">イベント引数。</param>
 	private void Map_ViewportChanged(object? sender, EventArgs e) {
 		this.PinUpdateRequest.OnNext(Unit.Default);
-	}
-
-	/// <summary>
-	/// ルートの座標の変化を購読し、線を引き直します。古い購読は自動的に破棄されます。
-	/// </summary>
-	/// <param name="vm">ViewModel。</param>
-	private void SubscribeRoute(MapViewerViewModel? vm) {
-		if (vm is null) {
-			this._routeSubscription.Disposable = null;
-			this.RoutePolyline.Locations = null;
-			return;
-		}
-		this._routeSubscription.Disposable = vm.RouteLocations
-			.Subscribe(locations => {
-				this.RoutePolyline.Locations = locations.Count < 2
-					? null
-					: locations.Select(x => new Location(x.Latitude, x.Longitude)).ToArray();
-			});
 	}
 
 	/// <summary>

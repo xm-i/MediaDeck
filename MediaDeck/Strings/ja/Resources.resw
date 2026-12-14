@@ -164,15 +164,6 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>この範囲を一覧で見る</value>
   </data>
-  <data name="MapViewer_ShowRoute.ToolTipService.ToolTip" xml:space="preserve">
-    <value>撮影日時の順に線で結ぶ</value>
-  </data>
-  <data name="MapViewer_ShowRoute.AutomationProperties.Name" xml:space="preserve">
-    <value>ルートを表示</value>
-  </data>
-  <data name="MapViewer_ShowRouteText.Text" xml:space="preserve">
-    <value>ルート</value>
-  </data>
   <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
     <value>選択中の {0} 件の場所をここに設定</value>
   </data>

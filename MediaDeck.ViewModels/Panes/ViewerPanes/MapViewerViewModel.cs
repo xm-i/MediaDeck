@@ -51,11 +51,6 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		this.BoundsNorthWest = new BindableReactiveProperty<ILocation?>().AddTo(this.CompositeDisposable);
 		this.BoundsSouthEast = new BindableReactiveProperty<ILocation?>().AddTo(this.CompositeDisposable);
 		this.ZoomLevel = new BindableReactiveProperty<double>(11).AddTo(this.CompositeDisposable);
-		this.ShowRoute = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
-		this.RouteLocations = new BindableReactiveProperty<IReadOnlyList<ILocation>>([]).AddTo(this.CompositeDisposable);
-		this.ShowRoute
-			.Subscribe(_ => this.UpdateRoute())
-			.AddTo(this.CompositeDisposable);
 
 		// 選択ファイルの変化を監視してピンの PinState を更新
 		mediaContentLibraryViewModel.SelectedFiles
@@ -99,41 +94,12 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// 撮影順のルート（軌跡）を表示するかどうか
-	/// </summary>
-	public BindableReactiveProperty<bool> ShowRoute {
-		get;
-	}
-
-	/// <summary>
-	/// ルートの線を引く座標の並び（撮影日時の順）。ルートを表示しないときは空
-	/// </summary>
-	public BindableReactiveProperty<IReadOnlyList<ILocation>> RouteLocations {
-		get;
-	}
-
-	/// <summary>
 	/// 位置情報を設定できる選択中のアイテムの数
 	/// </summary>
 	public int SelectedCount {
 		get {
 			return this.MediaContentLibraryViewModel.SelectedFiles.Value?.Length ?? 0;
 		}
-	}
-
-	/// <summary>
-	/// 検索結果からルートの座標を作り直します。ルートを表示しないときは空にします。
-	/// </summary>
-	public void UpdateRoute() {
-		if (!this.ShowRoute.Value) {
-			if (this.RouteLocations.Value.Count > 0) {
-				this.RouteLocations.Value = [];
-			}
-			return;
-		}
-		this.RouteLocations.Value = MapRoute.Order(this.MediaContentLibraryViewModel.Files.Select(x => x.FileModel))
-			.Select(x => x.Location!)
-			.ToArray();
 	}
 
 	/// <summary>
@@ -204,7 +170,6 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 			.Where(x => idSet.Contains(x.Id))
 			.ToArray();
 		var count = await this._locationEditor.SetLocationAsync(ids, loaded, latitude, longitude);
-		this.UpdateRoute();
 		return count;
 	}
 
