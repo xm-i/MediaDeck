@@ -53,6 +53,17 @@ public class ViewerSelectorViewModel : ViewModelBase {
 			})
 			.AddTo(this.CompositeDisposable);
 
+		// ビューア以外（地図の「この範囲を一覧で見る」など）から表示するビューアが切り替えられたときに追従する
+		tabState.ViewerState.ActiveViewer
+			.Subscribe(viewerType => {
+				if (this.SelectedViewerPane.Value?.ViewerType == viewerType) {
+					return;
+				}
+				if (this.ViewerPaneViewModels.FirstOrDefault(x => x.ViewerType == viewerType) is { } pane) {
+					this.SelectedViewerPane.Value = pane;
+				}
+			})
+			.AddTo(this.CompositeDisposable);
 	}
 
 	public MediaContentLibraryViewModel MediaContentLibraryViewModel {

@@ -152,6 +152,36 @@
   <data name="TagRepository_DropToTagCaption" xml:space="preserve">
     <value>「{0}」タグを付ける</value>
   </data>
+  <data name="MapViewer_ShowItemsInView.ToolTipService.ToolTip" xml:space="preserve">
+    <value>今の地図の範囲に写っているものを一覧で見る</value>
+  </data>
+  <data name="MapViewer_ShowItemsInView.AutomationProperties.Name" xml:space="preserve">
+    <value>この範囲を一覧で見る</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewText.Text" xml:space="preserve">
+    <value>この範囲を一覧で見る</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
+    <value>この範囲を一覧で見る</value>
+  </data>
+  <data name="MapViewer_ShowRoute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>撮影日時の順に線で結ぶ</value>
+  </data>
+  <data name="MapViewer_ShowRoute.AutomationProperties.Name" xml:space="preserve">
+    <value>ルートを表示</value>
+  </data>
+  <data name="MapViewer_ShowRouteText.Text" xml:space="preserve">
+    <value>ルート</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
+    <value>選択中の {0} 件の場所をここに設定</value>
+  </data>
+  <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
+    <value>場所をここに設定</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
+    <value>{0} 件の場所を設定しました</value>
+  </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>タグを絞り込み</value>
   </data>
@@ -616,6 +646,9 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="SearchToken_Kind_Address" xml:space="preserve">
     <value>場所</value>
+  </data>
+  <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
+    <value>地図の範囲</value>
   </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>プロパティ</value>

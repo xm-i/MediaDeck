@@ -152,6 +152,36 @@
   <data name="TagRepository_DropToTagCaption" xml:space="preserve">
     <value>Tag with "{0}"</value>
   </data>
+  <data name="MapViewer_ShowItemsInView.ToolTipService.ToolTip" xml:space="preserve">
+    <value>List the items in the current map area</value>
+  </data>
+  <data name="MapViewer_ShowItemsInView.AutomationProperties.Name" xml:space="preserve">
+    <value>List this area</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewText.Text" xml:space="preserve">
+    <value>List this area</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
+    <value>List this area</value>
+  </data>
+  <data name="MapViewer_ShowRoute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Connect items in order of date taken</value>
+  </data>
+  <data name="MapViewer_ShowRoute.AutomationProperties.Name" xml:space="preserve">
+    <value>Show route</value>
+  </data>
+  <data name="MapViewer_ShowRouteText.Text" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
+    <value>Set location of {0} selected item(s) here</value>
+  </data>
+  <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
+    <value>Set location here</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
+    <value>Set the location of {0} item(s)</value>
+  </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>Filter tags</value>
   </data>
@@ -613,6 +643,9 @@
   </data>
   <data name="SearchToken_Kind_Address" xml:space="preserve">
     <value>Place</value>
+  </data>
+  <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
+    <value>Map area</value>
   </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Property</value>
