@@ -144,7 +144,7 @@ public class DuplicateFileDetectorService : ModelBase {
 				// 結果の一覧は画面に結び付いているため、続きは呼び出し元のスレッドに戻して行う
 				groups = await this.DetectSimilarAsync(Math.Clamp(similarityThreshold, 0, SimilarImageGrouper.MaxDistance), cancellationToken);
 			} else if (useFullHash) {
-				await using var db = await this._dbFactory.CreateDbContextAsync();
+				await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken);
 				groups = await db.MediaItems
 					.Include(x => x.MediaItemTags)
 					.ThenInclude(x => x.Tag)
@@ -156,9 +156,9 @@ public class DuplicateFileDetectorService : ModelBase {
 					.GroupBy(x => x.FullHash!)
 					.Where(g => g.Count() > 1)
 					.Select(g => new DuplicateFileGroup { Hash = g.Key, Files = g.OrderBy(f => f.FilePath).ToList() })
-					.ToListAsync();
+					.ToListAsync(cancellationToken);
 			} else {
-				await using var db = await this._dbFactory.CreateDbContextAsync();
+				await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken);
 				groups = await db.MediaItems
 					.Include(x => x.MediaItemTags)
 					.ThenInclude(x => x.Tag)
@@ -171,7 +171,7 @@ public class DuplicateFileDetectorService : ModelBase {
 					.GroupBy(x => new { PreHash = x.PreHash!, x.FileSize })
 					.Where(g => g.Count() > 1)
 					.Select(g => new DuplicateFileGroup { Hash = g.Key.PreHash, Files = g.OrderBy(f => f.FilePath).ToList() })
-					.ToListAsync();
+					.ToListAsync(cancellationToken);
 			}
 
 			foreach (var group in groups.OrderBy(x => x.RepresentativeFileName)) {
