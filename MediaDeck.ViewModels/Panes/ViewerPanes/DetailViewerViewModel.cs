@@ -21,6 +21,7 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="slideshow">スライドショーの ViewModel。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -28,8 +29,10 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
-		FileRecycler fileRecycler)
+		FileRecycler fileRecycler,
+		SlideshowViewModel slideshow)
 		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
+		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFileThumbnailFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
@@ -39,6 +42,13 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 			this.SelectedFilePath.Value = x?.FilePath;
 			this.SelectedFileThumbnailFilePath.Value = x?.ThumbnailFilePath.Value;
 		}).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// スライドショーの ViewModel を取得します。
+	/// </summary>
+	public SlideshowViewModel Slideshow {
+		get;
 	}
 
 	/// <inheritdoc/>

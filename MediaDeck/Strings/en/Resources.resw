@@ -119,6 +119,30 @@
 
 {0}</value>
   </data>
+  <data name="DetailViewer_StartSlideshow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Slideshow (F5)</value>
+  </data>
+  <data name="DetailViewer_StartSlideshow.AutomationProperties.Name" xml:space="preserve">
+    <value>Slideshow</value>
+  </data>
+  <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Pause (Space)</value>
+  </data>
+  <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Resume (Space)</value>
+  </data>
+  <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
+    <value>Interval (seconds)</value>
+  </data>
+  <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
+    <value>sec</value>
+  </data>
+  <data name="Slideshow_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Random order</value>
+  </data>
+  <data name="Slideshow_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>End slideshow (Esc)</value>
+  </data>
   <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
     <value>Add to "{0}"</value>
   </data>
