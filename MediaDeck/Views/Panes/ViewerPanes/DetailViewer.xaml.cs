@@ -37,6 +37,7 @@ public sealed partial class DetailViewer {
 	public DetailViewer() {
 		this.InitializeComponent();
 		this.RegisterListKeyboardShortcuts(this.List);
+		this.RegisterDragOut(this.List);
 		this._pointerWheelHandler = new PointerEventHandler(this.OnPointerWheelChanged);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;

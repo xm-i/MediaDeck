@@ -357,7 +357,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// </summary>
 	/// <param name="targetFiles">対象のメディアアイテム一覧。</param>
 	/// <returns>ファイルパス一覧。</returns>
-	private static string[] GetDistinctFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
+	public static string[] GetDistinctFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
 		if (targetFiles is null) {
 			return [];
 		}
