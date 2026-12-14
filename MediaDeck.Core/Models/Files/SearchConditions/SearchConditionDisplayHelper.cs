@@ -27,6 +27,7 @@ public static class SearchConditionDisplayHelper {
 			FolderSearchCondition folder => FormatFolder(folder, stringProvider),
 			AlbumSearchCondition album => FormatAlbum(album, stringProvider),
 			AddressSearchCondition address => FormatAddress(address, stringProvider),
+			GeoBoundsSearchCondition bounds => FormatGeoBounds(bounds, stringProvider),
 			PropertySearchCondition property => FormatProperty(property, stringProvider),
 			_ => new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false),
 		};
@@ -103,6 +104,26 @@ public static class SearchConditionDisplayHelper {
 			toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
 		}
 		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
+	}
+
+	/// <summary>
+	/// 地図の範囲の検索条件の表示情報を生成します。値は範囲の中心の緯度・経度にし、四隅はツールチップに出します。
+	/// </summary>
+	/// <param name="bounds">地図の範囲の検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatGeoBounds(GeoBoundsSearchCondition bounds, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_GeoBounds");
+		var west = GeoBoundsSearchCondition.NormalizeLongitude(bounds.West);
+		var width = bounds.East - bounds.West;
+		if (width < 0) {
+			width += 360;
+		}
+		var centerLatitude = (bounds.North + bounds.South) / 2;
+		var centerLongitude = GeoBoundsSearchCondition.NormalizeLongitude(west + (Math.Min(width, 360) / 2));
+		var value = string.Create(CultureInfo.InvariantCulture, $"{centerLatitude:0.###}, {centerLongitude:0.###}");
+		var range = string.Create(CultureInfo.InvariantCulture, $"N {bounds.North:0.####} / S {bounds.South:0.####} / W {bounds.West:0.####} / E {bounds.East:0.####}");
+		return new(SearchConditionKind.GeoBounds, kind, value, $"{Join(stringProvider, kind, value)} ({range})", string.Empty, false);
 	}
 
 	/// <summary>
