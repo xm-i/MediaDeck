@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
 using SharpCompress.Archives;
@@ -127,7 +128,7 @@ public sealed class ArchiveFileReader : IDisposable {
 	/// </summary>
 	/// <param name="entryNames">ソート対象のエントリ名。</param>
 	/// <returns>自然順でソートされたエントリ名。</returns>
-	private static IReadOnlyList<string> SortEntryNames(IEnumerable<string> entryNames) {
+	private static ReadOnlyCollection<string> SortEntryNames(IEnumerable<string> entryNames) {
 		var sorted = entryNames.ToArray();
 		Array.Sort(sorted, ArchiveEntryNameComparer.Instance);
 		return Array.AsReadOnly(sorted);
