@@ -25,7 +25,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._bestThumbnailFilePath = new(largeUri ?? smallUri);
 		this._exists = fileModel.Exists;
 		this._properties = fileModel.Properties;
-		this.Location = fileModel.Location;
 		this._thumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._largeThumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._bestThumbnailFilePath.AddTo(this.CompositeDisposable);
@@ -97,8 +96,10 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	}
 
 	public ILocation? Location {
-		get;
-		private set;
+		get {
+			// 地図で位置情報を手動で設定するとモデル側が書き換わるため、常にモデルの値を返す
+			return this._fileModel?.Location;
+		}
 	}
 
 	public virtual async Task ExecuteFileAsync() {

@@ -1,9 +1,11 @@
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Maps;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -14,6 +16,8 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 [Inject(InjectServiceLifetime.Transient)]
 public class MapViewerViewModel : ViewerPaneViewModelBase {
 	private readonly ILocationFactory _locationFactory;
+	private readonly TabStateModel _tabState;
+	private readonly MediaItemLocationEditor _locationEditor;
 
 	/// <summary>
 	/// <see cref="MapViewerViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -26,6 +30,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="locationEditor">位置情報を手動で設定するクラス。</param>
 	public MapViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -34,15 +39,23 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		ILocationFactory locationFactory,
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
-		FileRecycler fileRecycler)
+		FileRecycler fileRecycler,
+		MediaItemLocationEditor locationEditor)
 		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
 		this._locationFactory = locationFactory;
+		this._tabState = tabState;
+		this._locationEditor = locationEditor;
 
 		this.Center = new BindableReactiveProperty<ILocation>(this._locationFactory.Create(35, 135)).AddTo(this.CompositeDisposable);
 		this.MapPins = new BindableReactiveProperty<IEnumerable<MapPinViewModel>?>().AddTo(this.CompositeDisposable);
 		this.BoundsNorthWest = new BindableReactiveProperty<ILocation?>().AddTo(this.CompositeDisposable);
 		this.BoundsSouthEast = new BindableReactiveProperty<ILocation?>().AddTo(this.CompositeDisposable);
 		this.ZoomLevel = new BindableReactiveProperty<double>(11).AddTo(this.CompositeDisposable);
+		this.ShowRoute = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.RouteLocations = new BindableReactiveProperty<IReadOnlyList<ILocation>>([]).AddTo(this.CompositeDisposable);
+		this.ShowRoute
+			.Subscribe(_ => this.UpdateRoute())
+			.AddTo(this.CompositeDisposable);
 
 		// 選択ファイルの変化を監視してピンの PinState を更新
 		mediaContentLibraryViewModel.SelectedFiles
@@ -83,6 +96,116 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<double> ZoomLevel {
 		get;
+	}
+
+	/// <summary>
+	/// 撮影順のルート（軌跡）を表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowRoute {
+		get;
+	}
+
+	/// <summary>
+	/// ルートの線を引く座標の並び（撮影日時の順）。ルートを表示しないときは空
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<ILocation>> RouteLocations {
+		get;
+	}
+
+	/// <summary>
+	/// 位置情報を設定できる選択中のアイテムの数
+	/// </summary>
+	public int SelectedCount {
+		get {
+			return this.MediaContentLibraryViewModel.SelectedFiles.Value?.Length ?? 0;
+		}
+	}
+
+	/// <summary>
+	/// 検索結果からルートの座標を作り直します。ルートを表示しないときは空にします。
+	/// </summary>
+	public void UpdateRoute() {
+		if (!this.ShowRoute.Value) {
+			if (this.RouteLocations.Value.Count > 0) {
+				this.RouteLocations.Value = [];
+			}
+			return;
+		}
+		this.RouteLocations.Value = MapRoute.Order(this.MediaContentLibraryViewModel.Files.Select(x => x.FileModel))
+			.Select(x => x.Location!)
+			.ToArray();
+	}
+
+	/// <summary>
+	/// 今の地図の表示範囲に入るアイテムを、検索条件に加えてグリッドで一覧表示します。
+	/// </summary>
+	/// <remarks>
+	/// 範囲の条件は OR のすべての行に加えます（行ごとに範囲外のアイテムが混ざらないようにするため）。
+	/// 既に地図の範囲の条件がある場合は置き換えます。
+	/// </remarks>
+	/// <returns>表示範囲が決まっていて条件を加えた場合は true。</returns>
+	public bool ShowItemsInView() {
+		if (this.BoundsNorthWest.Value is not { } nw || this.BoundsSouthEast.Value is not { } se) {
+			return false;
+		}
+		var bounds = new GeoBoundsSearchCondition {
+			North = nw.Latitude,
+			South = se.Latitude,
+			West = nw.Longitude,
+			East = se.Longitude
+		};
+		this.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => AddToAllRows(list, bounds));
+		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Wrap;
+		return true;
+	}
+
+	/// <summary>
+	/// 地図の範囲の条件をすべての行に加えます。既にある地図の範囲の条件は取り除きます。
+	/// </summary>
+	/// <param name="list">検索条件の一覧。</param>
+	/// <param name="bounds">加える条件。</param>
+	public static void AddToAllRows(IList<ISearchCondition> list, GeoBoundsSearchCondition bounds) {
+		for (var i = list.Count - 1; i >= 0; i--) {
+			if (list[i] is GeoBoundsSearchCondition) {
+				list.RemoveAt(i);
+			}
+		}
+		var rowCount = list.Count(x => x is OrSeparatorSearchCondition) + 1;
+		for (var row = rowCount - 1; row >= 0; row--) {
+			SearchConditionRows.AddToRow(list, row, bounds);
+		}
+	}
+
+	/// <summary>
+	/// 選択中のアイテムの位置情報を、指定した地点に設定します（DB にだけ保存し、ファイルは書き換えません）。
+	/// </summary>
+	/// <param name="latitude">緯度。</param>
+	/// <param name="longitude">経度。</param>
+	/// <returns>更新した件数。</returns>
+	public Task<int> SetLocationOfSelectedAsync(double latitude, double longitude) {
+		var selected = this.MediaContentLibraryViewModel.SelectedFiles.Value ?? [];
+		return this.SetLocationAsync(selected.Select(x => x.FileModel.Id).ToArray(), latitude, longitude);
+	}
+
+	/// <summary>
+	/// 指定した ID のアイテムの位置情報を、指定した地点に設定します（DB にだけ保存し、ファイルは書き換えません）。
+	/// </summary>
+	/// <param name="ids">メディアアイテムの ID 一覧。</param>
+	/// <param name="latitude">緯度。</param>
+	/// <param name="longitude">経度。</param>
+	/// <returns>更新した件数。</returns>
+	public async Task<int> SetLocationAsync(IReadOnlyCollection<long> ids, double latitude, double longitude) {
+		if (ids.Count == 0) {
+			return 0;
+		}
+		var idSet = ids.ToHashSet();
+		var loaded = this.MediaContentLibraryViewModel.Files
+			.Select(x => x.FileModel)
+			.Where(x => idSet.Contains(x.Id))
+			.ToArray();
+		var count = await this._locationEditor.SetLocationAsync(ids, loaded, latitude, longitude);
+		this.UpdateRoute();
+		return count;
 	}
 
 	/// <summary>

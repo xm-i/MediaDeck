@@ -64,6 +64,8 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Location data is read from your photos automatically.
 - Nearby photos are grouped into clusters that split apart as you zoom in.
 - Search by address or place name.
+- List everything in the current map area, or connect the pins in order of date taken to retrace a trip.
+- Set the location of photos that have none by right-clicking the map. It is stored in the library only; your files are not changed.
 
 #### Group your library and jump straight to a group
 
@@ -198,6 +200,8 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 - 写真の位置情報を自動で読み取ります。
 - 近くの写真はまとめて表示され、拡大すると分かれていきます。
 - 住所や地名でも検索できます。
+- 表示中の範囲に写っているものを一覧で見たり、撮影日時の順に線で結んで旅のルートを振り返ったりできます。
+- 位置情報のない写真には、地図を右クリックして場所を設定できます。設定はライブラリにだけ保存し、ファイルは書き換えません。
 
 #### グループ分けして、目当てのグループへすぐ移動
 

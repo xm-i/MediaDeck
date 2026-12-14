@@ -14,6 +14,8 @@ public enum SearchConditionKind {
 	Album,
 	/// <summary>場所（住所）</summary>
 	Address,
+	/// <summary>地図の範囲</summary>
+	GeoBounds,
 	/// <summary>プロパティ比較</summary>
 	Property,
 	/// <summary>その他</summary>
