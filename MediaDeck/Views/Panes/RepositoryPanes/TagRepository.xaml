@@ -7,7 +7,14 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vm="using:MediaDeck.ViewModels.Panes.RepositoryPanes"
 	mc:Ignorable="d"
-	Loaded="TagRepository_Loaded" >
+	Loaded="TagRepository_Loaded"
+	Unloaded="TagRepository_Unloaded" >
+
+	<local:TagRepositoryUserControl.Resources>
+		<CollectionViewSource x:Name="GroupedTagsViewSource"
+			IsSourceGrouped="True"
+			ItemsPath="Tags" />
+	</local:TagRepositoryUserControl.Resources>
 
 	<Grid RowSpacing="8" >
 		<Grid.RowDefinitions>
@@ -17,58 +24,84 @@
 		<TextBox x:Uid="TagRepository_Filter"
 			Grid.Row="0"
 			Text="{x:Bind ViewModel.FilterText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-		<ScrollViewer Grid.Row="1"
-			VerticalScrollBarVisibility="Auto"
-			HorizontalScrollBarVisibility="Disabled"
+		<ListView x:Name="TagListView"
+			Grid.Row="1"
+			SelectionMode="None"
+			IsItemClickEnabled="True"
+			ItemClick="TagListView_ItemClick"
+			ScrollViewer.HorizontalScrollMode="Disabled"
+			ScrollViewer.HorizontalScrollBarVisibility="Disabled"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<ItemsControl ItemsSource="{x:Bind ViewModel.Groups.Value, Mode=OneWay}" >
-				<ItemsControl.ItemTemplate>
-					<DataTemplate x:DataType="vm:TagRepositoryGroup" >
-						<StackPanel Margin="0,0,0,8" >
+			<ListView.ItemsPanel>
+				<ItemsPanelTemplate>
+					<ItemsStackPanel Orientation="Vertical"
+						GroupHeaderPlacement="Top"
+						AreStickyGroupHeadersEnabled="False" />
+				</ItemsPanelTemplate>
+			</ListView.ItemsPanel>
+			<ListView.ItemContainerStyle>
+				<Style TargetType="ListViewItem" >
+					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+					<Setter Property="VerticalContentAlignment" Value="Stretch" />
+					<Setter Property="Padding" Value="0" />
+					<Setter Property="Margin" Value="0" />
+					<Setter Property="MinHeight" Value="32" />
+				</Style>
+			</ListView.ItemContainerStyle>
+			<ListView.GroupStyle>
+				<GroupStyle HidesIfEmpty="True" >
+					<GroupStyle.HeaderContainerStyle>
+						<Style TargetType="ListViewHeaderItem" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="VerticalContentAlignment" Value="Center" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="Margin" Value="0,8,0,0" />
+							<Setter Property="MinHeight" Value="28" />
+						</Style>
+					</GroupStyle.HeaderContainerStyle>
+					<GroupStyle.HeaderTemplate>
+						<DataTemplate x:DataType="vm:TagRepositoryGroup" >
 							<TextBlock Text="{x:Bind CategoryName}"
 								Margin="8,4,8,4"
 								FontSize="{StaticResource CaptionFontSize}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								TextTrimming="CharacterEllipsis" />
-							<ItemsControl ItemsSource="{x:Bind Tags}" >
-								<ItemsControl.ItemTemplate>
-									<DataTemplate x:DataType="vm:TagRepositoryItem" >
-										<Button x:Uid="TagRepository_TagButton"
-											HorizontalAlignment="Stretch"
-											HorizontalContentAlignment="Stretch"
-											Padding="8,4,8,4"
-											Background="Transparent"
-											BorderThickness="0"
-											AutomationProperties.Name="{x:Bind TagName}"
-											AllowDrop="True"
-											Click="TagButton_Click"
-											DragOver="TagButton_DragOver"
-											Drop="TagButton_Drop" >
-											<Grid ColumnSpacing="8" >
-												<Grid.ColumnDefinitions>
-													<ColumnDefinition Width="Auto" />
-													<ColumnDefinition Width="*" />
-													<ColumnDefinition Width="Auto" />
-												</Grid.ColumnDefinitions>
-												<FontIcon Grid.Column="0"
-													Glyph="&#xE8EC;"
-													FontSize="{StaticResource IconSizeSmall}" />
-												<TextBlock Grid.Column="1"
-													Text="{x:Bind TagName}"
-													TextTrimming="CharacterEllipsis" />
-												<TextBlock Grid.Column="2"
-													Text="{x:Bind UsageCount}"
-													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-											</Grid>
-										</Button>
-									</DataTemplate>
-								</ItemsControl.ItemTemplate>
-							</ItemsControl>
-						</StackPanel>
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
-		</ScrollViewer>
+						</DataTemplate>
+					</GroupStyle.HeaderTemplate>
+				</GroupStyle>
+			</ListView.GroupStyle>
+			<ListView.ItemTemplate>
+				<DataTemplate x:DataType="vm:TagRepositoryItem" >
+					<Grid x:Uid="TagRepository_TagButton"
+						Padding="8,4,8,4"
+						ColumnSpacing="8"
+						Background="Transparent"
+						AutomationProperties.Name="{x:Bind TagName}"
+						Tag="{x:Bind}"
+						AllowDrop="True"
+						DragOver="TagItem_DragOver"
+						Drop="TagItem_Drop" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<FontIcon Grid.Column="0"
+							Glyph="&#xE8EC;"
+							FontSize="{StaticResource IconSizeSmall}"
+							VerticalAlignment="Center" />
+						<TextBlock Grid.Column="1"
+							Text="{x:Bind TagName}"
+							VerticalAlignment="Center"
+							TextTrimming="CharacterEllipsis" />
+						<TextBlock Grid.Column="2"
+							Text="{x:Bind UsageCount}"
+							VerticalAlignment="Center"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</Grid>
+				</DataTemplate>
+			</ListView.ItemTemplate>
+		</ListView>
 		<StackPanel Grid.Row="1"
 			Spacing="8"
 			Padding="8"

@@ -31,12 +31,17 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		Observable.Merge(
 				tagsManager.Tags.ObserveChanged().Select(_ => Unit.Default),
 				tagsManager.TagChanged.Select(_ => Unit.Default))
+			.Debounce(TimeSpan.FromMilliseconds(100))
 			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(_ => this.Refresh())
 			.AddTo(this.CompositeDisposable);
 		this.FilterText
+			.Skip(1)
+			.Debounce(TimeSpan.FromMilliseconds(150))
+			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(_ => this.Refresh())
 			.AddTo(this.CompositeDisposable);
+		this.Refresh();
 	}
 
 	/// <summary>
@@ -64,10 +69,43 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	/// タグ一覧と使用数を作り直します。
 	/// </summary>
 	public void Refresh() {
-		this.Groups.Value = BuildGroups(
+		var next = BuildGroups(
 			this._tagRepository.TagsManager.Tags,
 			this.FilterText.Value,
 			category => TagDetailGroupViewModel.ResolveCategoryName(category, this._stringProvider));
+		if (!AreGroupsEqual(this.Groups.Value, next)) {
+			this.Groups.Value = next;
+		}
+	}
+
+	/// <summary>
+	/// 再構築前後のタググループ一覧が同一内容かどうかを判定します。
+	/// </summary>
+	/// <param name="current">現在表示中のグループ一覧。</param>
+	/// <param name="next">新しく構築したグループ一覧。</param>
+	/// <returns>カテゴリ名・並び順・各タグのモデル参照・名前・使用数がすべて一致する場合は <c>true</c>。</returns>
+	public static bool AreGroupsEqual(TagRepositoryGroup[] current, TagRepositoryGroup[] next) {
+		if (current.Length != next.Length) {
+			return false;
+		}
+		for (var i = 0; i < current.Length; i++) {
+			var curGroup = current[i];
+			var nextGroup = next[i];
+			if (!string.Equals(curGroup.CategoryName, nextGroup.CategoryName, StringComparison.Ordinal)
+				|| curGroup.Tags.Count != nextGroup.Tags.Count) {
+				return false;
+			}
+			for (var j = 0; j < curGroup.Tags.Count; j++) {
+				var curTag = curGroup.Tags[j];
+				var nextTag = nextGroup.Tags[j];
+				if (!ReferenceEquals(curTag.Model, nextTag.Model)
+					|| !string.Equals(curTag.TagName, nextTag.TagName, StringComparison.Ordinal)
+					|| curTag.UsageCount != nextTag.UsageCount) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/// <summary>

@@ -92,6 +92,70 @@ public class TagRepositoryTests {
 		filtered.SelectMany(g => g.Tags).Select(t => t.TagName).ShouldBe(["Cat", "Carol"]);
 	}
 
+	/// <summary>
+	/// グループ数・カテゴリ名・タグ構成・使用数・モデル参照が一致するときだけ <see cref="TagRepositoryViewModel.AreGroupsEqual"/> が <c>true</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void AreGroupsEqual_DetectsIdenticalAndDifferentGroups() {
+		var category = CreateCategory(1, "People");
+		var tagA = CreateTag(1, "Alice", category, 3);
+		var tagB = CreateTag(2, "Bob", category, 1);
+		var tagAOther = CreateTag(1, "Alice", category, 3);
+
+		var baseGroups = new[] {
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagA, "Alice", 3),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		};
+		var sameGroups = new[] {
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagA, "Alice", 3),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		};
+
+		TagRepositoryViewModel.AreGroupsEqual([], []).ShouldBeTrue();
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, sameGroups).ShouldBeTrue();
+
+		// グループ数違い
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, []).ShouldBeFalse();
+		// カテゴリ名違い
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+			new TagRepositoryGroup("Other", [
+				new TagRepositoryItem(tagA, "Alice", 3),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		]).ShouldBeFalse();
+		// タグ数違い
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagA, "Alice", 3)
+			])
+		]).ShouldBeFalse();
+		// タグ名違い
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagA, "Alice2", 3),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		]).ShouldBeFalse();
+		// 使用数違い
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagA, "Alice", 4),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		]).ShouldBeFalse();
+		// 別 ITagModel インスタンス
+		TagRepositoryViewModel.AreGroupsEqual(baseGroups, [
+			new TagRepositoryGroup("People", [
+				new TagRepositoryItem(tagAOther, "Alice", 3),
+				new TagRepositoryItem(tagB, "Bob", 1)
+			])
+		]).ShouldBeFalse();
+	}
+
 	private static ITagCategoryModel CreateCategory(int? id, string name) {
 		var category = new Mock<ITagCategoryModel>();
 		category.SetupGet(x => x.TagCategoryId).Returns(id);
