@@ -270,4 +270,64 @@
   <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>音量</value>
   </data>
+  <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>10 秒戻す</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>10 秒戻す</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
+    <value>前のフレーム</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>前のフレーム</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
+    <value>次のフレーム</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>次のフレーム</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>10 秒進める</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>10 秒進める</value>
+  </data>
+  <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再生速度</value>
+  </data>
+  <data name="VideoPlayer_Speed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>再生速度</value>
+  </data>
+  <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ミュート</value>
+  </data>
+  <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ミュート</value>
+  </data>
+  <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="VideoPlayer_Loop.Text" xml:space="preserve">
+    <value>ループ再生</value>
+  </data>
+  <data name="VideoPlayer_ClearAB.Text" xml:space="preserve">
+    <value>A-B リピートを解除</value>
+  </data>
+  <data name="VideoPlayer_AudioTracks.Text" xml:space="preserve">
+    <value>音声トラック</value>
+  </data>
+  <data name="VideoPlayer_SubtitleTracks.Text" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="VideoPlayer_SetThumbnail.Text" xml:space="preserve">
+    <value>現在のフレームをサムネイルに設定</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
+    <value>静止画を保存</value>
+  </data>
 </root>

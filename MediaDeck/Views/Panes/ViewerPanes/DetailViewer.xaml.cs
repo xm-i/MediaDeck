@@ -23,6 +23,7 @@ public sealed partial class DetailViewer {
 	private const int WheelDeltaThreshold = 120;
 	private const double ItemHorizontalMargin = 8.0;
 	private const double ScrollSmoothingSpeed = 25.0;
+	private static readonly TimeSpan PreviewSkipStep = TimeSpan.FromSeconds(5);
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
 	private int _wheelDeltaAccumulator;
@@ -51,6 +52,7 @@ public sealed partial class DetailViewer {
 		this.RegisterDragOut(this.List);
 		this._pointerWheelHandler = new PointerEventHandler(this.OnPointerWheelChanged);
 		this.KeyDown += this.OnViewerKeyDown;
+		this.PreviewKeyDown += this.OnViewerPreviewKeyDown;
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -249,6 +251,36 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
+	/// Shift + ← / → で、表示中の動画の再生位置を 5 秒戻す・進めます。
+	/// サムネイル列が Shift + ← / → を選択の移動に使う前に受け取るため、トンネルイベントで処理します。入力欄にフォーカスがあるときは何もしません。
+	/// </summary>
+	private void OnViewerPreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Handled || e.OriginalSource is TextBox) {
+			return;
+		}
+		if (this.TrySkipPreview(e)) {
+			e.Handled = true;
+		}
+	}
+
+	/// <summary>
+	/// Shift + ← / → のとき、再生位置を動かせるプレビュー（動画）を表示中なら、5 秒戻す・進めます。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <returns>プレビューが操作を受け付けた場合は true。</returns>
+	private bool TrySkipPreview(KeyRoutedEventArgs e) {
+		if (e.Key is not (VirtualKey.Left or VirtualKey.Right)
+			|| !IsKeyDown(VirtualKey.Shift)
+			|| IsKeyDown(VirtualKey.Control)
+			|| IsKeyDown(VirtualKey.Menu)) {
+			return false;
+		}
+		var host = this._fullScreenContent ?? this.PreviewContentControl;
+		var delta = e.Key == VirtualKey.Left ? -PreviewSkipStep : PreviewSkipStep;
+		return FindDescendant<ISeekablePreview>(host) is { } seekable && seekable.SkipBy(delta);
+	}
+
+	/// <summary>
 	/// ページをめくれるプレビュー（アーカイブなど）を表示中なら、ページを進めます（負なら戻します）。
 	/// </summary>
 	/// <param name="delta">進めるページ数。</param>
@@ -279,7 +311,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブのページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
@@ -287,7 +319,14 @@ public sealed partial class DetailViewer {
 			e.Handled = true;
 			return;
 		}
-		if (e.Handled || IsAnyModifierKeyDown()) {
+		if (e.Handled) {
+			return;
+		}
+		if (this.TrySkipPreview(e)) {
+			e.Handled = true;
+			return;
+		}
+		if (IsAnyModifierKeyDown()) {
 			return;
 		}
 		if (e.Key == VirtualKey.Left) {
