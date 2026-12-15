@@ -7,6 +7,7 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -21,6 +22,7 @@ using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
@@ -730,6 +732,82 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		manager.RemoveRow(manager.Rows[1]);
 		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
 		conditions[0].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
+	}
+
+	/// <summary>
+	/// 行削除で 2 行目のフォルダ条件も消えること、一括クリアでフォルダと OR 区切りが壊れないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_RemoveRowAndClearConditions_PreserveOrStructure() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var dispatcher = env.GetService<ISearchConditionNotificationDispatcher>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		var folderA = new FolderSearchCondition { FolderPath = Path.Combine("media", "A") };
+		var folderB = new FolderSearchCondition { FolderPath = Path.Combine("media", "B") };
+		dispatcher.UpdateRequest.OnNext(list => {
+			list.Add(folderA);
+			list.Add(new WordSearchCondition { Word = "cat" });
+			list.Add(new OrSeparatorSearchCondition());
+			list.Add(folderB);
+			list.Add(new WordSearchCondition { Word = "dog" });
+		});
+		await WaitForConditionAsync(() => manager.Rows.Count == 2 && manager.HasRemovableConditions.Value);
+
+		// 一括クリア: 単語だけ外れ、両行のフォルダと OR 区切りは残る
+		manager.ClearConditionsCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() => conditions.Count == 3 && !manager.HasRemovableConditions.Value);
+		conditions[0].ShouldBe(folderA);
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBe(folderB);
+
+		// 行削除: 2 行目のフォルダごと消える
+		manager.RemoveRow(manager.Rows[1]);
+		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		conditions[0].ShouldBe(folderA);
+	}
+
+	/// <summary>
+	/// 「＋ OR」で未確定の 2 行目を作った状態で左ペインから 2 行目に条件を入れると、
+	/// 3 行目が増殖せず 2 行目が確定行になり、選択肢一覧が正しく構築されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_PendingRowPromotionAndRowTargetOptions_WorkAsExpected() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var folderVm = env.GetService<FolderRepositoryViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.AddWordCondition("-cat");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+
+		var pending = manager.AddOrRow();
+		manager.Rows.Count.ShouldBe(2);
+		pending.IsPending.ShouldBeTrue();
+		manager.HasMultipleRows.ShouldBeTrue();
+
+		// 末尾が未確定行のときは「新しい OR 行に追加」は出ない
+		var pendingOptions = manager.GetRowTargetOptions();
+		pendingOptions.Count.ShouldBe(3);
+		pendingOptions[0].Target.ShouldBe(SearchConditionRowTarget.ForRow(0));
+		pendingOptions[1].Target.ShouldBe(SearchConditionRowTarget.ForRow(1));
+		pendingOptions[1].Label.ShouldBe("SearchRowMenu_EmptyRowFormat");
+		pendingOptions[2].Target.ShouldBe(SearchConditionRowTarget.ForAllRows(2));
+
+		// 左ペインから未確定の 2 行目にフォルダを追加
+		var folder = new MediaDeck.Core.Models.Repositories.Objects.FolderObject(null, Path.Combine("media", "Photos"), []);
+		folderVm.ApplyFolderCondition(folder, SearchConditionRowTarget.ForRow(1));
+		await WaitForConditionAsync(() => conditions.Count == 3 && !pending.IsPending);
+
+		manager.Rows.Count.ShouldBe(2);
+		manager.Rows[1].Items.ShouldHaveSingleItem().SearchCondition.ShouldBeOfType<FolderSearchCondition>();
+
+		// 確定 2 行になったので「新しい OR 行に追加」も出る
+		var confirmedOptions = manager.GetRowTargetOptions();
+		confirmedOptions.Count.ShouldBe(4);
+		confirmedOptions[2].Target.ShouldBe(SearchConditionRowTarget.ForNewRow());
+		confirmedOptions[3].Target.ShouldBe(SearchConditionRowTarget.ForAllRows(2));
 	}
 
 	/// <summary>

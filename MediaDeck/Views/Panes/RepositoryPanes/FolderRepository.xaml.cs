@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.Views.FolderManager;
+using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 
@@ -19,10 +21,24 @@ public sealed partial class FolderRepository {
 	}
 
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		e.Handled = true;
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		vm.SetRepositoryConditionCommand.Execute(Unit.Default);
+		var folder = (sender as FrameworkElement)?.DataContext as FolderObject ?? vm.SelectedFolder.Value;
+		if (folder == null) {
+			return;
+		}
+		vm.SelectedFolder.Value = folder;
+		if (!vm.HasMultipleSearchRows || sender is not FrameworkElement anchor) {
+			vm.ApplyFolderCondition(folder);
+			return;
+		}
+		SearchRowSelectionMenuHelper.Show(
+			anchor,
+			e.GetPosition(anchor),
+			vm.GetSearchRowOptions(),
+			target => vm.ApplyFolderCondition(folder, target));
 	}
 
 	/// <summary>

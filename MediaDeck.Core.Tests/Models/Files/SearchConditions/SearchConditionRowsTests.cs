@@ -163,8 +163,11 @@ public class SearchConditionRowsTests {
 		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/test/dog.jpg"], ignoreOrder: true);
 	}
 
+	/// <summary>
+	/// フォルダ条件は置かれた行の中だけで AND 評価され、行同士が OR で結ばれることを検証します。
+	/// </summary>
 	[Fact]
-	public void Where_FolderCondition_AppliesToAllRows() {
+	public void Where_FolderCondition_EvaluatesPerRowOnly() {
 		var items = new[] {
 			CreateMediaItem("/a", "cat.jpg"),
 			CreateMediaItem("/a", "dog.jpg"),
@@ -175,17 +178,22 @@ public class SearchConditionRowsTests {
 			new FolderSearchCondition { FolderPath = "/a" },
 			new StubCondition("cat", m => m.FilePath.Contains("cat")),
 			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/b" },
 			new StubCondition("dog", m => m.FilePath.Contains("dog")),
 		};
 
-		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg", "/a/dog.jpg"], ignoreOrder: true);
+		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg", "/b/dog.jpg"], ignoreOrder: true);
 	}
 
+	/// <summary>
+	/// 1 行目にフォルダ条件だけがあり、2 行目に単語条件がある場合に、どちらかの行に一致するアイテムが返ることを検証します。
+	/// </summary>
 	[Fact]
-	public void Where_RowWithOnlyFolder_MatchesEverythingInFolder() {
+	public void Where_RowWithOnlyFolder_OrOtherRow_MatchesEitherRow() {
 		var items = new[] {
 			CreateMediaItem("/a", "cat.jpg"),
 			CreateMediaItem("/a", "dog.jpg"),
+			CreateMediaItem("/b", "cat.jpg"),
 			CreateMediaItem("/b", "dog.jpg"),
 		};
 		var conditions = new ISearchCondition[] {
@@ -194,7 +202,139 @@ public class SearchConditionRowsTests {
 			new StubCondition("dog", m => m.FilePath.Contains("dog")),
 		};
 
-		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg", "/a/dog.jpg"], ignoreOrder: true);
+		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg", "/a/dog.jpg", "/b/dog.jpg"], ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 異なるフォルダを OR 行で並べたときに、両フォルダのアイテムが返ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Where_MultipleFolderRows_MatchesAnyFolder() {
+		var items = new[] {
+			CreateMediaItem("/a", "cat.jpg"),
+			CreateMediaItem("/b", "dog.jpg"),
+			CreateMediaItem("/c", "bird.jpg"),
+		};
+		var conditions = new ISearchCondition[] {
+			new FolderSearchCondition { FolderPath = "/a" },
+			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/b" },
+		};
+
+		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg", "/b/dog.jpg"], ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// アルバム条件とフォルダ条件を別の OR 行に置いたときに、それぞれが独立した行として評価されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Where_AlbumAndFolderInDifferentRows_MatchesEither() {
+		var albumA = new Album { AlbumId = 1, Path = "AlbumA" };
+		var itemInAlbum = CreateMediaItem("/other", "in_album.jpg");
+		itemInAlbum.MediaItemAlbums = [new MediaItemAlbum { Album = albumA, MediaItem = itemInAlbum }];
+		var itemInFolder = CreateMediaItem("/b", "in_folder.jpg");
+		itemInFolder.MediaItemAlbums = [];
+		var itemNone = CreateMediaItem("/other", "none.jpg");
+		itemNone.MediaItemAlbums = [];
+
+		var conditions = new ISearchCondition[] {
+			new AlbumSearchCondition { AlbumPath = "AlbumA" },
+			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/b" },
+		};
+
+		Apply([itemInAlbum, itemInFolder, itemNone], conditions).Select(x => x.FilePath)
+			.ShouldBe(["/other/in_album.jpg", "/b/in_folder.jpg"], ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 空行や WherePredicate が null の行が含まれていても、有効な条件のある行だけで絞り込まれることを検証します。
+	/// </summary>
+	[Fact]
+	public void Where_EmptyOrNullPredicateRows_AreIgnored() {
+		var items = new[] {
+			CreateMediaItem("/a", "cat.jpg"),
+			CreateMediaItem("/b", "dog.jpg"),
+		};
+		var conditions = new ISearchCondition[] {
+			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/a" },
+			new OrSeparatorSearchCondition(),
+		};
+
+		Apply(items, conditions).Select(x => x.FilePath).ShouldBe(["/a/cat.jpg"], ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// ReplaceInRow が行内の既存条件を元の位置で置き換え、無ければ行末尾に追加することを検証します。
+	/// </summary>
+	[Fact]
+	public void ReplaceInRow_ReplacesExistingAtSamePositionOrAppendsToRow() {
+		var f1 = new FolderSearchCondition { FolderPath = "/a" };
+		var f2 = new FolderSearchCondition { FolderPath = "/b" };
+		var w1 = new WordSearchCondition { Word = "cat" };
+		var w2 = new WordSearchCondition { Word = "dog" };
+		var replacement = new FolderSearchCondition { FolderPath = "/c" };
+		var list = new List<ISearchCondition> { w1, f1, new OrSeparatorSearchCondition(), f2, w2 };
+
+		SearchConditionRows.ReplaceInRow(list, 0, x => x is FolderSearchCondition, replacement);
+
+		var rows = SearchConditionRows.Split(list);
+		rows[0].ShouldBe([w1, replacement]);
+		rows[1].ShouldBe([f2, w2]);
+
+		var appended = new FolderSearchCondition { FolderPath = "/d" };
+		var noFolderList = new List<ISearchCondition> { w1, new OrSeparatorSearchCondition(), w2 };
+		SearchConditionRows.ReplaceInRow(noFolderList, 1, x => x is FolderSearchCondition, appended);
+		SearchConditionRows.Split(noFolderList)[1].ShouldBe([w2, appended]);
+	}
+
+	/// <summary>
+	/// ApplyToTarget が指定行・新規行・全行に対して正しく適用し、全行適用時は行ごとに別インスタンスを生成することを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyToTarget_AppliesToRowNewRowAndAllRowsWithDistinctInstances() {
+		var w1 = new WordSearchCondition { Word = "cat" };
+		var w2 = new WordSearchCondition { Word = "dog" };
+		var list = new List<ISearchCondition> { w1, new OrSeparatorSearchCondition(), w2 };
+
+		SearchConditionRows.ApplyToTarget(
+			list,
+			SearchConditionRowTarget.ForAllRows(3),
+			x => x is FolderSearchCondition,
+			() => new FolderSearchCondition { FolderPath = "/a" });
+
+		var rows = SearchConditionRows.Split(list);
+		rows.Count.ShouldBe(3);
+		var f0 = rows[0].OfType<FolderSearchCondition>().ShouldHaveSingleItem();
+		var f1 = rows[1].OfType<FolderSearchCondition>().ShouldHaveSingleItem();
+		var f2 = rows[2].OfType<FolderSearchCondition>().ShouldHaveSingleItem();
+		ReferenceEquals(f0, f1).ShouldBeFalse();
+		ReferenceEquals(f1, f2).ShouldBeFalse();
+
+		SearchConditionRows.ApplyToTarget(
+			list,
+			SearchConditionRowTarget.ForNewRow(),
+			x => x is FolderSearchCondition,
+			() => new FolderSearchCondition { FolderPath = "/b" });
+
+		SearchConditionRows.GetRowCount(list).ShouldBe(4);
+		SearchConditionRows.Split(list)[3].OfType<FolderSearchCondition>().ShouldHaveSingleItem().FolderPath.ShouldBe("/b");
+	}
+
+	/// <summary>
+	/// RemoveRow が指定行内のフォルダ・アルバム条件も含めて行ごと削除することを検証します。
+	/// </summary>
+	[Fact]
+	public void RemoveRow_RemovesAllConditionsInTargetRowIncludingFolder() {
+		var w1 = new WordSearchCondition { Word = "cat" };
+		var f2 = new FolderSearchCondition { FolderPath = "/b" };
+		var w2 = new WordSearchCondition { Word = "dog" };
+		var list = new List<ISearchCondition> { w1, new OrSeparatorSearchCondition(), f2, w2 };
+
+		SearchConditionRows.RemoveRow(list, 1);
+
+		list.ShouldHaveSingleItem().ShouldBe(w1);
 	}
 
 	[Fact]

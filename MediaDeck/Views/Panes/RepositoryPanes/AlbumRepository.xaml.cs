@@ -31,10 +31,24 @@ public sealed partial class AlbumRepository {
 	}
 
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		e.Handled = true;
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		vm.SetRepositoryConditionCommand.Execute(Unit.Default);
+		var album = (sender as FrameworkElement)?.DataContext as AlbumObject ?? vm.SelectedAlbum.Value;
+		if (album == null) {
+			return;
+		}
+		vm.SelectedAlbum.Value = album;
+		if (album.IsSmart || !vm.HasMultipleSearchRows || sender is not FrameworkElement anchor) {
+			vm.SetRepositoryConditionCommand.Execute(Unit.Default);
+			return;
+		}
+		SearchRowSelectionMenuHelper.Show(
+			anchor,
+			e.GetPosition(anchor),
+			vm.GetSearchRowOptions(),
+			target => vm.ApplyAlbumCondition(album, target));
 	}
 
 	/// <summary>

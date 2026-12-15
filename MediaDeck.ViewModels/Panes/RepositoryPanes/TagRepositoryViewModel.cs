@@ -3,9 +3,11 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.ViewModels.Panes.DetailPanes;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
@@ -16,6 +18,7 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 public class TagRepositoryViewModel : RepositoryViewModelBase {
 	private readonly TagRepository _tagRepository;
 	private readonly IStringProvider _stringProvider;
+	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 	private readonly Subject<Unit> _listChanged = new();
 	private Dictionary<TagRepositoryItem, TagRepositoryGroup> _itemGroupMap = new(ReferenceEqualityComparer.Instance);
 	private bool? _lastRenderedIsGrouped;
@@ -26,9 +29,15 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="tagRepository">タグリポジトリ。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
-	public TagRepositoryViewModel(TagRepository tagRepository, TabStateModel tabState, IStringProvider stringProvider) : base(RepositoryType.Tag, "Tag", tagRepository) {
+	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
+	public TagRepositoryViewModel(
+		TagRepository tagRepository,
+		TabStateModel tabState,
+		IStringProvider stringProvider,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Tag, "Tag", tagRepository) {
 		this._tagRepository = tagRepository;
 		this._stringProvider = stringProvider;
+		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._listChanged.AddTo(this.CompositeDisposable);
 
 		this.FilterText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
@@ -292,12 +301,30 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// 検索行が 2 行以上あるかどうかを取得します。
+	/// </summary>
+	public bool HasMultipleSearchRows {
+		get {
+			return this._searchConditionManagerViewModel?.HasMultipleRows == true;
+		}
+	}
+
+	/// <summary>
+	/// 複数行時に表示する適用先行の選択肢一覧を取得します。
+	/// </summary>
+	/// <returns>選択肢一覧。</returns>
+	public IReadOnlyList<SearchConditionRowOption> GetSearchRowOptions() {
+		return this._searchConditionManagerViewModel?.GetRowTargetOptions() ?? [];
+	}
+
+	/// <summary>
 	/// タグを検索条件にします。
 	/// </summary>
 	/// <param name="item">選んだタグ。</param>
 	/// <param name="addWithAnd">true のときは今のタグ条件を残して AND で追加し、false のときは切り替えます。</param>
-	public void SelectTag(TagRepositoryItem item, bool addWithAnd) {
-		this._tagRepository.SelectTag(item.Model, addWithAnd);
+	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
+	public void SelectTag(TagRepositoryItem item, bool addWithAnd, SearchConditionRowTarget? target = null) {
+		this._tagRepository.SelectTag(item.Model, addWithAnd, target);
 	}
 
 	/// <summary>

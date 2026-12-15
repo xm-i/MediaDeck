@@ -641,6 +641,18 @@
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Forward</value>
   </data>
+  <data name="SearchRowMenu_RowFormat" xml:space="preserve">
+    <value>Row {0} ({1})</value>
+  </data>
+  <data name="SearchRowMenu_EmptyRowFormat" xml:space="preserve">
+    <value>Row {0} (empty)</value>
+  </data>
+  <data name="SearchRowMenu_NewRow" xml:space="preserve">
+    <value>Add to new OR row</value>
+  </data>
+  <data name="SearchRowMenu_AllRows" xml:space="preserve">
+    <value>Apply to all rows</value>
+  </data>
   <!-- Search tokens -->
   <data name="SearchToken_Kind_Word" xml:space="preserve">
     <value>Word</value>

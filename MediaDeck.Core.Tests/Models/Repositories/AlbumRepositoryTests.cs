@@ -785,6 +785,34 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ApplyIncludeSubAlbums が一致するアルバム条件を新しいインスタンスに差し替え、複数行時に不一致アルバムで他行を書き換えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyIncludeSubAlbums_UpdatesMatchingRowsAndRespectsFallbackRule() {
+		var first = new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = false };
+		var second = new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = false };
+		var list = new List<ISearchCondition> { first, new OrSeparatorSearchCondition(), second };
+
+		AlbumRepository.ApplyIncludeSubAlbums(list, "Travel/2024", includeSubAlbums: true, fallbackToFirstRowIfSingleRow: false).ShouldBeTrue();
+		var updated = list.OfType<AlbumSearchCondition>().ToArray();
+		updated.Length.ShouldBe(2);
+		updated.ShouldAllBe(x => x.IncludeSubAlbums);
+		ReferenceEquals(updated[0], first).ShouldBeFalse();
+		ReferenceEquals(updated[1], second).ShouldBeFalse();
+
+		// 複数行で不一致アルバムの場合は変更しない
+		AlbumRepository.ApplyIncludeSubAlbums(list, "Other", includeSubAlbums: false, fallbackToFirstRowIfSingleRow: false).ShouldBeFalse();
+		list.OfType<AlbumSearchCondition>().ShouldAllBe(x => x.AlbumPath == "Travel/2024");
+
+		// 単一行で不一致アルバムかつフォールバック有効なら 1 行目を置き換える
+		var singleRow = new List<ISearchCondition> { new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = true } };
+		AlbumRepository.ApplyIncludeSubAlbums(singleRow, "Other", includeSubAlbums: false, fallbackToFirstRowIfSingleRow: true).ShouldBeTrue();
+		var replaced = singleRow.OfType<AlbumSearchCondition>().ShouldHaveSingleItem();
+		replaced.AlbumPath.ShouldBe("Other");
+		replaced.IncludeSubAlbums.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 同期的にコールバックを実行しつつ呼び出し回数を記録するテスト用 <see cref="IUiDispatcher"/> 実装。
 	/// </summary>
 	private sealed class RecordingUiDispatcher : IUiDispatcher {

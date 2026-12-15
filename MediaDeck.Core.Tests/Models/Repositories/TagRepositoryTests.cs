@@ -86,6 +86,39 @@ public sealed class TagRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 行指定（2 行目・新規 OR 行・全行）でタグを適用したとき、他行を壊さず期待通りに追加・置換されることを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyTagSelection_WithTarget_AppliesToSpecifiedRows() {
+		var conditions = new ObservableList<ISearchCondition> {
+			this.Tag(1),
+			new OrSeparatorSearchCondition(),
+			this.Tag(2),
+		};
+
+		// 2 行目だけを置換する（1 行目はそのまま）
+		TagRepository.ApplyTagSelection(conditions, 3, addWithAnd: false, () => this.Tag(3), SearchConditionRowTarget.ForRow(1));
+		var rows = SearchConditionRows.Split(conditions);
+		rows[0].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([1]);
+		rows[1].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([3]);
+
+		// 新しい OR 行に追加する
+		TagRepository.ApplyTagSelection(conditions, 4, addWithAnd: false, () => this.Tag(4), SearchConditionRowTarget.ForNewRow());
+		SearchConditionRows.GetRowCount(conditions).ShouldBe(3);
+		SearchConditionRows.Split(conditions)[2].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([4]);
+
+		// すべての行へ AND で追加（行ごとに別インスタンス）
+		TagRepository.ApplyTagSelection(conditions, 5, addWithAnd: true, () => this.Tag(5), SearchConditionRowTarget.ForAllRows());
+		var allRows = SearchConditionRows.Split(conditions);
+		allRows.Count.ShouldBe(3);
+		var t0 = allRows[0].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
+		var t1 = allRows[1].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
+		var t2 = allRows[2].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
+		ReferenceEquals(t0, t1).ShouldBeFalse();
+		ReferenceEquals(t1, t2).ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// カテゴリ名順（未分類は最後）、カテゴリ内は使用数の多い順・名前順に並び、絞り込みが効くことを検証します。
 	/// </summary>
 	[Fact]

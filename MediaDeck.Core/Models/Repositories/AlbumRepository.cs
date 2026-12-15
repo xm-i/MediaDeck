@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.Files;
@@ -226,12 +225,63 @@ public class AlbumRepository : RepositoryBase {
 	/// </summary>
 	/// <param name="albumObject">対象アルバム。</param>
 	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
-	public void SetRepositoryCandidate(AlbumObject albumObject, bool includeSubAlbums) {
+	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
+	public void SetRepositoryCandidate(AlbumObject albumObject, bool includeSubAlbums, SearchConditionRowTarget? target = null) {
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
-			x.RemoveRange(x.Where(c => c is IRepositorySearchCondition));
-			// OR の行があっても、アルバムの選択はすべての行に共通の条件なので先頭の行に置く
-			SearchConditionRows.AddToRow(x, 0, new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
+			SearchConditionRows.ApplyToTarget(
+				x,
+				target ?? SearchConditionRowTarget.FirstRow,
+				c => c is IRepositorySearchCondition,
+				() => new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
 		});
+	}
+
+	/// <summary>
+	/// 指定されたアルバムに対応する検索条件の「サブアルバムを含む」設定を更新します。
+	/// </summary>
+	/// <param name="albumObject">対象アルバム。</param>
+	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
+	/// <param name="fallbackToFirstRowIfSingleRow">一致するアルバム条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
+	public void UpdateIncludeSubAlbums(AlbumObject albumObject, bool includeSubAlbums, bool fallbackToFirstRowIfSingleRow) {
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
+			ApplyIncludeSubAlbums(conditions, albumObject.AlbumPath, includeSubAlbums, fallbackToFirstRowIfSingleRow));
+	}
+
+	/// <summary>
+	/// 検索条件一覧内の指定アルバム条件の <see cref="AlbumSearchCondition.IncludeSubAlbums"/> を更新します。
+	/// </summary>
+	/// <param name="conditions">検索条件一覧。</param>
+	/// <param name="albumPath">対象のアルバムパス。</param>
+	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
+	/// <param name="fallbackToFirstRowIfSingleRow">一致する条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
+	/// <returns>条件を変更した場合は <c>true</c>。</returns>
+	public static bool ApplyIncludeSubAlbums(IList<ISearchCondition> conditions, string albumPath, bool includeSubAlbums, bool fallbackToFirstRowIfSingleRow) {
+		var found = false;
+		var changed = false;
+		for (var i = 0; i < conditions.Count; i++) {
+			if (conditions[i] is AlbumSearchCondition album && string.Equals(album.AlbumPath, albumPath, StringComparison.Ordinal)) {
+				found = true;
+				if (album.IncludeSubAlbums != includeSubAlbums) {
+					conditions[i] = new AlbumSearchCondition {
+						AlbumPath = album.AlbumPath,
+						IncludeSubAlbums = includeSubAlbums,
+					};
+					changed = true;
+				}
+			}
+		}
+		if (found) {
+			return changed;
+		}
+		if (fallbackToFirstRowIfSingleRow && SearchConditionRows.GetRowCount(conditions) == 1) {
+			SearchConditionRows.ReplaceInRow(
+				conditions,
+				0,
+				c => c is IRepositorySearchCondition,
+				new AlbumSearchCondition { AlbumPath = albumPath, IncludeSubAlbums = includeSubAlbums });
+			return true;
+		}
+		return false;
 	}
 
 	/// <summary>

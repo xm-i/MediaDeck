@@ -108,9 +108,8 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this.ClearConditionsCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ClearConditionsCommand
 			.Subscribe(_ => {
-				foreach (var condition in conditions.Where(IsRemovableCondition).ToArray()) {
-					this.RemoveCondition(condition);
-				}
+				this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list =>
+					list.RemoveRange(list.Where(IsRemovableCondition).ToArray()));
 			})
 			.AddTo(this.CompositeDisposable);
 
@@ -284,8 +283,14 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			}
 
 			// 「＋ OR」で足したばかりの行は、条件の一覧にはまだないので末尾に残す
+			// ただし、左ペインなどからその行へ直接条件が追加されてモデル側の行数が増えた場合は確定行へ昇格させる
 			var pendingRow = this.Rows.Count > 0 && this.Rows[^1].IsPending ? this.Rows[^1] : null;
 			var modelRowCount = this.Rows.Count - (pendingRow == null ? 0 : 1);
+			if (pendingRow != null && groups.Count > modelRowCount) {
+				pendingRow.IsPending = false;
+				pendingRow = null;
+				modelRowCount = this.Rows.Count;
+			}
 			while (modelRowCount > groups.Count) {
 				var removed = this.Rows[modelRowCount - 1];
 				this.Rows.RemoveAt(modelRowCount - 1);
@@ -425,24 +430,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			return;
 		}
 		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
-			var current = 0;
-			for (var i = 0; i < list.Count; i++) {
-				if (list[i] is OrSeparatorSearchCondition) {
-					current++;
-					if (current == rowIndex) {
-						// 行の前の区切りを消し、行の中のフォルダ・アルバム以外の条件を消す（フォルダ・アルバムはすべての行に共通なので残す）
-						list.RemoveAt(i);
-						while (i < list.Count && list[i] is not OrSeparatorSearchCondition) {
-							if (IsRemovableCondition(list[i])) {
-								list.RemoveAt(i);
-							} else {
-								i++;
-							}
-						}
-						return;
-					}
-				}
-			}
+			SearchConditionRows.RemoveRow(list, rowIndex);
 		});
 	}
 
@@ -552,13 +540,84 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 検索行が 2 行以上あるかどうかを取得します（未確定の空行を含む）。
+	/// </summary>
+	public bool HasMultipleRows {
+		get {
+			return this.Rows.Count > 1;
+		}
+	}
+
+	/// <summary>
+	/// 適用中の検索条件に、指定した条件を満たすものが含まれているかどうかを判定します。
+	/// </summary>
+	/// <param name="predicate">判定条件。</param>
+	/// <returns>1 件以上含まれていれば <c>true</c>。</returns>
+	public bool HasCondition(Func<ISearchCondition, bool> predicate) {
+		return this._conditionModels.Any(predicate);
+	}
+
+	/// <summary>
+	/// 左ペインなどから検索条件を適用する際の行選択肢一覧を生成します。
+	/// </summary>
+	/// <returns>各行・新規 OR 行・全行適用の選択肢一覧。</returns>
+	public IReadOnlyList<SearchConditionRowOption> GetRowTargetOptions() {
+		var options = new List<SearchConditionRowOption>(this.Rows.Count + 2);
+		for (var i = 0; i < this.Rows.Count; i++) {
+			var row = this.Rows[i];
+			var label = row.Items.Count == 0
+				? this._stringProvider.GetString("SearchRowMenu_EmptyRowFormat", i + 1)
+				: this._stringProvider.GetString("SearchRowMenu_RowFormat", i + 1, FormatRowSummary(row.Items));
+			options.Add(new SearchConditionRowOption(SearchConditionRowTarget.ForRow(i), label));
+		}
+
+		// 末尾が既に未確定の空行である場合は重複追加を避けるため「新しい OR 行に追加」を出さない
+		if (this.Rows.Count == 0 || !this.Rows[^1].IsPending) {
+			options.Add(new SearchConditionRowOption(
+				SearchConditionRowTarget.ForNewRow(),
+				this._stringProvider.GetString("SearchRowMenu_NewRow")));
+		}
+
+		options.Add(new SearchConditionRowOption(
+			SearchConditionRowTarget.ForAllRows(this.Rows.Count),
+			this._stringProvider.GetString("SearchRowMenu_AllRows")));
+		return options;
+	}
+
+	/// <summary>
+	/// メニュー表示用に、行内の条件を短い要約文字列へ整形します。
+	/// </summary>
+	/// <param name="items">行内の条件 ViewModel 一覧。</param>
+	/// <returns>要約文字列。</returns>
+	private static string FormatRowSummary(IReadOnlyList<SearchConditionViewModel> items) {
+		const int maxTokens = 3;
+		const int maxLength = 36;
+		var parts = new List<string>(Math.Min(items.Count, maxTokens));
+		for (var i = 0; i < items.Count && i < maxTokens; i++) {
+			var vm = items[i];
+			var token = vm.SearchCondition is PropertySearchCondition
+				? $"{vm.KindName} {vm.Value.Value}"
+				: !string.IsNullOrEmpty(vm.Value.Value) ? vm.Value.Value : vm.KindName;
+			if (vm.IsExcluded) {
+				token = $"-{token}";
+			}
+			parts.Add(token);
+		}
+		var summary = string.Join(", ", parts);
+		if (items.Count > maxTokens) {
+			summary = $"{summary}, …";
+		}
+		return summary.Length > maxLength ? $"{summary[..(maxLength - 1)]}…" : summary;
+	}
+
+	/// <summary>
 	/// 一括クリアの対象となる検索条件かどうかを判定します。
 	/// </summary>
-	/// <remarks>フォルダ・アルバムの選択は左ペインで行うものなので、クリアの対象外とする。</remarks>
+	/// <remarks>フォルダ・アルバムの選択や OR 区切り自体はクリアの対象外とする。</remarks>
 	/// <param name="condition">検索条件。</param>
 	/// <returns>クリアの対象であれば true。</returns>
 	private static bool IsRemovableCondition(ISearchCondition condition) {
-		return condition is not IRepositorySearchCondition;
+		return condition is not IRepositorySearchCondition and not OrSeparatorSearchCondition;
 	}
 
 	/// <summary>

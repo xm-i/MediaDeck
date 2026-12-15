@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using MediaDeck.Composition.Interfaces.Files;
-using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
@@ -11,9 +10,8 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 /// <remarks>
 /// 検索条件の一覧は <see cref="OrSeparatorSearchCondition"/> で行に区切られます。
 /// <list type="bullet">
-/// <item>行の中の条件は AND で結びます。</item>
+/// <item>行の中の条件は、フォルダやアルバムも含めてすべてその行の中だけで AND で結びます。</item>
 /// <item>行同士は OR で結びます。</item>
-/// <item>フォルダ・アルバムの条件（<see cref="IRepositorySearchCondition"/>）はどの行にあってもすべての行に共通の条件として AND で結びます。</item>
 /// <item>除外の条件（<see cref="IExcludableSearchCondition.IsExcluded"/>）は一致しないものを残します。</item>
 /// </list>
 /// </remarks>
@@ -98,6 +96,133 @@ public static class SearchConditionRows {
 	}
 
 	/// <summary>
+	/// 検索条件の一覧の行数を取得します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <returns>行数（区切りがなければ 1）。</returns>
+	public static int GetRowCount(IEnumerable<ISearchCondition> conditions) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		return conditions.Count(x => x is OrSeparatorSearchCondition) + 1;
+	}
+
+	/// <summary>
+	/// 指定した行の範囲（開始位置と長さ）を取得します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="rowIndex">行番号（0 始まり）。</param>
+	/// <returns>行の開始位置と長さ。存在しない行番号の場合は末尾位置と長さ 0。</returns>
+	public static (int Start, int Length) GetRowRange(IList<ISearchCondition> conditions, int rowIndex) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		ArgumentOutOfRangeException.ThrowIfNegative(rowIndex);
+		var row = 0;
+		var start = 0;
+		for (var i = 0; i < conditions.Count; i++) {
+			if (conditions[i] is not OrSeparatorSearchCondition) {
+				continue;
+			}
+			if (row == rowIndex) {
+				return (start, i - start);
+			}
+			row++;
+			start = i + 1;
+		}
+		return row == rowIndex ? (start, conditions.Count - start) : (conditions.Count, 0);
+	}
+
+	/// <summary>
+	/// 指定した行の中で条件に一致する既存要素を取り除き、新しい条件を配置します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="rowIndex">行番号（0 始まり）。</param>
+	/// <param name="removePredicate">取り除く条件の判定。</param>
+	/// <param name="condition">配置する条件。</param>
+	public static void ReplaceInRow(IList<ISearchCondition> conditions, int rowIndex, Func<ISearchCondition, bool> removePredicate, ISearchCondition condition) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		ArgumentOutOfRangeException.ThrowIfNegative(rowIndex);
+		ArgumentNullException.ThrowIfNull(removePredicate);
+		ArgumentNullException.ThrowIfNull(condition);
+
+		if (rowIndex >= GetRowCount(conditions)) {
+			AddToRow(conditions, rowIndex, condition);
+			return;
+		}
+
+		var (start, length) = GetRowRange(conditions, rowIndex);
+		var insertIndex = -1;
+		var remainingLength = length;
+		for (var i = start + length - 1; i >= start; i--) {
+			if (removePredicate(conditions[i])) {
+				conditions.RemoveAt(i);
+				insertIndex = i;
+				remainingLength--;
+			}
+		}
+
+		conditions.Insert(insertIndex >= 0 ? insertIndex : start + remainingLength, condition);
+	}
+
+	/// <summary>
+	/// 指定したターゲット（特定行・新規行・すべての行）に従って条件を適用します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="target">適用先のターゲット。</param>
+	/// <param name="removePredicate">行内で置き換え対象として取り除く条件の判定。</param>
+	/// <param name="createCondition">適用する条件を生成する関数（全行適用時は行ごとに呼ばれます）。</param>
+	public static void ApplyToTarget(
+		IList<ISearchCondition> conditions,
+		SearchConditionRowTarget target,
+		Func<ISearchCondition, bool> removePredicate,
+		Func<ISearchCondition> createCondition) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		ArgumentNullException.ThrowIfNull(removePredicate);
+		ArgumentNullException.ThrowIfNull(createCondition);
+
+		switch (target.Kind) {
+			case SearchConditionRowTargetKind.Row:
+				ReplaceInRow(conditions, target.RowIndex, removePredicate, createCondition());
+				break;
+			case SearchConditionRowTargetKind.NewRow:
+				var newIndex = target.RowIndex >= 0 ? target.RowIndex : GetRowCount(conditions);
+				AddToRow(conditions, newIndex, createCondition());
+				break;
+			case SearchConditionRowTargetKind.AllRows:
+				var count = Math.Max(GetRowCount(conditions), target.RowIndex);
+				for (var row = 0; row < count; row++) {
+					ReplaceInRow(conditions, row, removePredicate, createCondition());
+				}
+				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(target));
+		}
+	}
+
+	/// <summary>
+	/// 指定した行を、その行の直前の区切りごと削除します（先頭の行は削除しません）。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="rowIndex">削除する行の番号（0 始まり）。</param>
+	public static void RemoveRow(IList<ISearchCondition> conditions, int rowIndex) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		if (rowIndex <= 0) {
+			return;
+		}
+		var current = 0;
+		for (var i = 0; i < conditions.Count; i++) {
+			if (conditions[i] is not OrSeparatorSearchCondition) {
+				continue;
+			}
+			current++;
+			if (current == rowIndex) {
+				conditions.RemoveAt(i);
+				while (i < conditions.Count && conditions[i] is not OrSeparatorSearchCondition) {
+					conditions.RemoveAt(i);
+				}
+				return;
+			}
+		}
+	}
+
+	/// <summary>
 	/// 先頭の行にある条件のうち、指定した条件に合うものを取得します。
 	/// </summary>
 	/// <param name="conditions">検索条件の一覧</param>
@@ -115,30 +240,20 @@ public static class SearchConditionRows {
 	public static Expression<Func<MediaItem, bool>>? BuildPredicate(IEnumerable<ISearchCondition> conditions) {
 		ArgumentNullException.ThrowIfNull(conditions);
 		var parameter = Expression.Parameter(typeof(MediaItem), "m");
-		var rows = Split(conditions);
 
-		var common = rows
-			.SelectMany(x => x)
-			.OfType<IRepositorySearchCondition>()
-			.Select(x => ToBody(x, parameter))
-			.OfType<Expression>()
-			.ToArray();
-
-		var rowBodies = rows
+		var rowBodies = Split(conditions)
 			.Select(row => row
-				.Where(x => x is not IRepositorySearchCondition)
 				.Select(x => ToBody(x, parameter))
 				.OfType<Expression>()
 				.ToArray())
+			.Where(row => row.Length > 0)
 			.ToArray();
 
-		var parts = new List<Expression>(common);
-		// 条件のない行は「すべて一致」なので、そのような行があれば OR 全体が常に一致する（1 行だけのときも同じ）
-		if (rowBodies.All(row => row.Length > 0)) {
-			parts.Add(rowBodies.Select(AndAll).Aggregate(Expression.OrElse));
+		if (rowBodies.Length == 0) {
+			return null;
 		}
 
-		return parts.Count == 0 ? null : Expression.Lambda<Func<MediaItem, bool>>(AndAll(parts.ToArray()), parameter);
+		return Expression.Lambda<Func<MediaItem, bool>>(rowBodies.Select(AndAll).Aggregate(Expression.OrElse), parameter);
 	}
 
 	/// <summary>

@@ -412,7 +412,16 @@ public sealed partial class TagRepository {
 			return;
 		}
 		var isCtrlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down);
-		vm.SelectTag(item, isCtrlDown);
+		if (!vm.HasMultipleSearchRows) {
+			vm.SelectTag(item, isCtrlDown);
+			return;
+		}
+		var anchor = this.TagListView.ContainerFromItem(item) as FrameworkElement ?? this.TagListView;
+		SearchRowSelectionMenuHelper.Show(
+			anchor,
+			null,
+			vm.GetSearchRowOptions(),
+			target => vm.SelectTag(item, isCtrlDown, target));
 	}
 
 	/// <summary>

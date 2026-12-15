@@ -643,6 +643,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>進む</value>
   </data>
+  <data name="SearchRowMenu_RowFormat" xml:space="preserve">
+    <value>{0} 行目（{1}）</value>
+  </data>
+  <data name="SearchRowMenu_EmptyRowFormat" xml:space="preserve">
+    <value>{0} 行目（空）</value>
+  </data>
+  <data name="SearchRowMenu_NewRow" xml:space="preserve">
+    <value>新しい OR 行に追加</value>
+  </data>
+  <data name="SearchRowMenu_AllRows" xml:space="preserve">
+    <value>すべての行に適用</value>
+  </data>
   <!-- Search tokens -->
   <data name="SearchToken_Kind_Word" xml:space="preserve">
     <value>単語</value>
