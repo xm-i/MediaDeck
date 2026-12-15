@@ -19,10 +19,21 @@
 		</Grid.RowDefinitions>
 
 		<flyleaf:FlyleafHost x:Name="flyleafHost" Player="{x:Bind Player, Mode=OneWay}" />
-		<Image x:Name="imgThumbnail"
-			Source="{x:Bind ThumbnailSource, Mode=OneWay}"
-			Stretch="Uniform"
-			Visibility="{x:Bind ThumbnailVisibility, Mode=OneWay}" />
+		<Grid x:Name="thumbnailHost"
+			Visibility="{x:Bind ThumbnailVisibility, Mode=OneWay}"
+			SizeChanged="ThumbnailHost_SizeChanged"
+			IsHitTestVisible="False">
+			<Image x:Name="imgThumbnailA"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="Collapsed" />
+			<Image x:Name="imgThumbnailB"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="Collapsed" />
+		</Grid>
 		<Grid Grid.Row="1" VerticalAlignment="Bottom" Background="#1000">
 			<Grid.RowDefinitions>
 				<RowDefinition />
@@ -37,10 +48,10 @@
 				</Grid.ColumnDefinitions>
 
 				<StackPanel Orientation="Horizontal" Spacing="4">
-					<Button x:Name="btnPlayback" x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Command="{x:Bind Player.Commands.TogglePlayPause, Mode=OneWay, FallbackValue={x:Null}}" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}" />
+					<Button x:Name="btnPlayback" x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Click="PlaybackButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}" />
 					<StackPanel x:Name="skipPanel" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
 						<!-- 10 秒戻す・進めるは、前後のファイルへ移るボタンと見分けられるよう円形の矢印にする（戻すは左右反転） -->
-						<Button x:Uid="VideoPlayer_SkipBack" AllowFocusOnInteraction="False" Click="SkipBackButton_Click" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}">
+						<Button x:Uid="VideoPlayer_SkipBack" AllowFocusOnInteraction="False" Click="SkipBackButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" RenderTransformOrigin="0.5,0.5">
 								<FontIcon.RenderTransform>
 									<ScaleTransform ScaleX="-1" />
@@ -48,14 +59,14 @@
 							</FontIcon>
 						</Button>
 						<StackPanel x:Name="framePanel" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
-							<Button x:Uid="VideoPlayer_FramePrev" AllowFocusOnInteraction="False" Click="FramePrevButton_Click" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}">
+							<Button x:Uid="VideoPlayer_FramePrev" AllowFocusOnInteraction="False" Click="FramePrevButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 								<FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeSmall}" />
 							</Button>
-							<Button x:Uid="VideoPlayer_FrameNext" AllowFocusOnInteraction="False" Click="FrameNextButton_Click" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}">
+							<Button x:Uid="VideoPlayer_FrameNext" AllowFocusOnInteraction="False" Click="FrameNextButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 								<FontIcon Glyph="&#xE76C;" FontSize="{StaticResource IconSizeSmall}" />
 							</Button>
 						</StackPanel>
-						<Button x:Uid="VideoPlayer_SkipForward" AllowFocusOnInteraction="False" Click="SkipForwardButton_Click" IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}">
+						<Button x:Uid="VideoPlayer_SkipForward" AllowFocusOnInteraction="False" Click="SkipForwardButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 						</Button>
 					</StackPanel>
@@ -72,30 +83,30 @@
 						AllowFocusOnInteraction="False" Grid.Column="0" Margin="12,0,12,0"
 						VerticalAlignment="Center"
 						IsThumbToolTipEnabled="False"
-						IsEnabled="{x:Bind Player.CanPlay, Mode=OneWay, FallbackValue=False}"
-						Value="{Binding Player.CurTime, Mode=TwoWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}"
-						Maximum="{x:Bind Player.Duration, Mode=OneWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}" />
+						IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}"
+						Value="{Binding DisplayCurTimeTicks, Mode=TwoWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}"
+						Maximum="{x:Bind DisplayDurationTicks, Mode=OneWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}" />
 
 					<TextBlock Grid.Column="1"
 						HorizontalAlignment="Left"
 						VerticalAlignment="Center">
-						<Run Text="{x:Bind Player.CurTime, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
+						<Run Text="{x:Bind DisplayCurTimeTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
 						<Run Text=" / " />
-						<Run Text="{x:Bind Player.Duration, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
+						<Run Text="{x:Bind DisplayDurationTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
 					</TextBlock>
 				</Grid>
 
 				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-					<DropDownButton x:Name="btnSpeed" x:Uid="VideoPlayer_Speed" AllowFocusOnInteraction="False" Content="1x" MinWidth="64" Visibility="Collapsed" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}">
+					<DropDownButton x:Name="btnSpeed" x:Uid="VideoPlayer_Speed" AllowFocusOnInteraction="False" Content="1x" MinWidth="64" Visibility="Collapsed" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 						<DropDownButton.Flyout>
 							<MenuFlyout x:Name="speedFlyout" Placement="Top" Opening="SpeedFlyout_Opening" />
 						</DropDownButton.Flyout>
 					</DropDownButton>
-					<Button x:Name="btnMute" x:Uid="VideoPlayer_Mute" AllowFocusOnInteraction="False" Click="MuteButton_Click" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}">
+					<Button x:Name="btnMute" x:Uid="VideoPlayer_Mute" AllowFocusOnInteraction="False" Click="MuteButton_Click" IsEnabled="{x:Bind CanControlAudio, Mode=OneWay}">
 						<FontIcon x:Name="iconMute" Glyph="&#xE767;" FontSize="{StaticResource IconSizeSmall}" />
 					</Button>
-					<Slider x:Name="sliderVolume" x:Uid="VideoPlayer_Volume" AllowFocusOnInteraction="False" VerticalAlignment="Center" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
-					<Button x:Name="btnMore" x:Uid="VideoPlayer_More" AllowFocusOnInteraction="False" Visibility="Collapsed" IsEnabled="{x:Bind IsPlayerReady, Mode=OneWay}">
+					<Slider x:Name="sliderVolume" x:Uid="VideoPlayer_Volume" AllowFocusOnInteraction="False" VerticalAlignment="Center" IsEnabled="{x:Bind CanControlAudio, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
+					<Button x:Name="btnMore" x:Uid="VideoPlayer_More" AllowFocusOnInteraction="False" Visibility="Collapsed" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
 						<FontIcon Glyph="&#xE712;" FontSize="{StaticResource IconSizeSmall}" />
 						<Button.Flyout>
 							<MenuFlyout x:Name="moreFlyout" Placement="TopEdgeAlignedRight" Opening="MoreFlyout_Opening">

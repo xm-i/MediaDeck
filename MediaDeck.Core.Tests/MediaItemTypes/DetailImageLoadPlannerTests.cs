@@ -266,4 +266,91 @@ public sealed class DetailImageLoadPlannerTests {
 			rasterizationScale: 1.0);
 		zoomFallback.ShouldBe(3.0, 0.001);
 	}
+
+	/// <summary>
+	/// 動画等の大きいサムネイルがある場合に、表示領域に応じて 128px バケットまたは上限サイズ無指定で Stage 2 計画が選ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateLargeThumbnailPlan_WhenEligible_ReturnsBucketedOrFullLargePlan() {
+		const string largeThumbUri = "file:///thumbs/large/1920/ab/cdef.jpg";
+
+		// 横長・表示 1200x800 (scale 1.0) → 1280px 幅指定の ViewportFitted
+		var createdLandscape = DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri,
+			largeThumbUri,
+			smallThumbnailSize: 300,
+			largeThumbnailSize: 1920,
+			viewportWidth: 1200,
+			viewportHeight: 800,
+			rasterizationScale: 1.0,
+			sourceWidth: 3840,
+			sourceHeight: 2160,
+			out var landscapePlan);
+		createdLandscape.ShouldBeTrue();
+		landscapePlan.Uri.ShouldBe(largeThumbUri);
+		landscapePlan.Stage.ShouldBe(DetailImageLoadStage.ViewportFitted);
+		landscapePlan.DecodePixelWidth.ShouldBe(1280);
+		landscapePlan.DecodePixelHeight.ShouldBe(0);
+		landscapePlan.IsFullResolution.ShouldBeFalse();
+
+		// 縦長・DPI 1.5 (800*1.5=1200 → 1280) → 1280px 高さ指定
+		var createdPortrait = DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri,
+			largeThumbUri,
+			smallThumbnailSize: 300,
+			largeThumbnailSize: 1920,
+			viewportWidth: 600,
+			viewportHeight: 800,
+			rasterizationScale: 1.5,
+			sourceWidth: 1080,
+			sourceHeight: 1920,
+			out var portraitPlan);
+		createdPortrait.ShouldBeTrue();
+		portraitPlan.Stage.ShouldBe(DetailImageLoadStage.ViewportFitted);
+		portraitPlan.DecodePixelWidth.ShouldBe(0);
+		portraitPlan.DecodePixelHeight.ShouldBe(1280);
+		portraitPlan.IsFullResolution.ShouldBeFalse();
+
+		// 表示領域が大きいサムネイル上限（1920）以上ならアップスケールせず縮小指定なし (0, 0)
+		var createdFullLarge = DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri,
+			largeThumbUri,
+			smallThumbnailSize: 300,
+			largeThumbnailSize: 1920,
+			viewportWidth: 2000,
+			viewportHeight: 1200,
+			rasterizationScale: 1.0,
+			sourceWidth: 3840,
+			sourceHeight: 2160,
+			out var fullLargePlan);
+		createdFullLarge.ShouldBeTrue();
+		fullLargePlan.Stage.ShouldBe(DetailImageLoadStage.FullResolution);
+		fullLargePlan.DecodePixelWidth.ShouldBe(0);
+		fullLargePlan.DecodePixelHeight.ShouldBe(0);
+		fullLargePlan.IsFullResolution.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 表示サイズが小さいサムネイル以下・大きいサムネイル未生成・レイアウト未確定時は false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateLargeThumbnailPlan_WhenNotEligible_ReturnsFalse() {
+		const string largeThumbUri = "file:///thumbs/large/1920/ab/cdef.jpg";
+
+		// 小サムネイル以下
+		DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri, largeThumbUri, 300, 1920, 300, 200, 1.0, 1920, 1080, out _).ShouldBeFalse();
+
+		// 大きいサムネイルなし
+		DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri, null, 300, null, 1200, 800, 1.0, 1920, 1080, out _).ShouldBeFalse();
+
+		// 同一 URI
+		DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri, SmallThumbUri, 300, 1920, 1200, 800, 1.0, 1920, 1080, out _).ShouldBeFalse();
+
+		// レイアウト未確定
+		DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			SmallThumbUri, largeThumbUri, 300, 1920, 0, 800, 1.0, 1920, 1080, out _).ShouldBeFalse();
+	}
 }

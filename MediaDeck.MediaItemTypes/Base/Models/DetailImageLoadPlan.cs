@@ -177,6 +177,67 @@ public static class DetailImageLoadPlanner {
 	}
 
 	/// <summary>
+	/// 動画等の大きいサムネイル（Stage 2）を表示領域サイズに合わせてデコードする計画を作成します。
+	/// 表示領域が小さいサムネイルサイズ以下、または大きいサムネイルが未生成の場合は false を返します。
+	/// </summary>
+	/// <param name="smallThumbnailUri">小さいサムネイルの URI。</param>
+	/// <param name="largeThumbnailUri">大きいサムネイルの URI。</param>
+	/// <param name="smallThumbnailSize">小さいサムネイルの作成サイズ。</param>
+	/// <param name="largeThumbnailSize">大きいサムネイルの作成サイズ（上限）。</param>
+	/// <param name="viewportWidth">表示領域の幅（DIP）。</param>
+	/// <param name="viewportHeight">表示領域の高さ（DIP）。</param>
+	/// <param name="rasterizationScale">表示領域のラスター化スケール（DPI 倍率）。</param>
+	/// <param name="sourceWidth">元メディアの幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元メディアの高さ（不明時は null または 0 以下）。</param>
+	/// <param name="plan">作成されたデコード計画。</param>
+	/// <returns>大きいサムネイルへ昇格すべき場合は <c>true</c>。</returns>
+	public static bool TryCreateLargeThumbnailPlan(
+		string smallThumbnailUri,
+		string? largeThumbnailUri,
+		int smallThumbnailSize,
+		int? largeThumbnailSize,
+		double viewportWidth,
+		double viewportHeight,
+		double rasterizationScale,
+		int? sourceWidth,
+		int? sourceHeight,
+		out DetailImageDecodePlan plan) {
+		if (string.IsNullOrEmpty(largeThumbnailUri)
+			|| string.Equals(smallThumbnailUri, largeThumbnailUri, StringComparison.OrdinalIgnoreCase)
+			|| viewportWidth <= 0
+			|| viewportHeight <= 0) {
+			plan = default;
+			return false;
+		}
+
+		var effectiveScale = rasterizationScale > 0 ? rasterizationScale : 1.0;
+		var displayPx = (int)Math.Ceiling(Math.Max(viewportWidth, viewportHeight) * effectiveScale);
+		var selection = ThumbnailDisplaySelector.Select(
+			smallThumbnailUri,
+			largeThumbnailUri,
+			smallThumbnailSize,
+			displayPx,
+			sourceWidth,
+			sourceHeight,
+			forceSmall: false,
+			largeThumbnailSize: largeThumbnailSize);
+
+		if (!selection.IsLarge) {
+			plan = default;
+			return false;
+		}
+
+		var isFullLarge = selection.DecodePixelWidth == 0 && selection.DecodePixelHeight == 0;
+		plan = new DetailImageDecodePlan(
+			selection.Uri,
+			isFullLarge ? DetailImageLoadStage.FullResolution : DetailImageLoadStage.ViewportFitted,
+			selection.DecodePixelWidth,
+			selection.DecodePixelHeight,
+			IsFullResolution: isFullLarge);
+		return true;
+	}
+
+	/// <summary>
 	/// 現在のデコード計画から候補計画へ再デコード（アップグレード）すべきかどうかを判定します。
 	/// ウィンドウ縮小など解像度が下がる方向では再デコードを行いません。
 	/// </summary>

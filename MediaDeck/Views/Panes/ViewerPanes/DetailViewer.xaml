@@ -34,11 +34,9 @@
 				VerticalAlignment="Center"
 				IsHitTestVisible="False"
 				Visibility="Collapsed" />
-			<ContentControl x:Name="PreviewContentControl"
+			<Grid x:Name="PreviewHost"
 				HorizontalAlignment="Stretch"
-				VerticalAlignment="Stretch"
-				HorizontalContentAlignment="Stretch"
-				VerticalContentAlignment="Stretch" />
+				VerticalAlignment="Stretch" />
 			<Button x:Uid="DetailViewer_StartSlideshow"
 				HorizontalAlignment="Right"
 				VerticalAlignment="Top"

@@ -15,7 +15,7 @@ namespace MediaDeck.MediaItemTypes.UI.Image.Views;
 /// 詳細ビューアの画像プレビュー。300px サムネイル→表示サイズデコード→ズーム時フルサイズの 3 段階読み込みと、
 /// ホイール拡大縮小・ドラッグ移動・ダブルクリック等倍切替を提供します。
 /// </summary>
-public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailViewerPreviewControlViewUserControl {
+public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailViewerPreviewControlViewUserControl, IDeferredDetailPreview {
 	private const double WheelZoomStep = 1.25;
 	private const double MaxZoomFactor = 32.0;
 	private const double DoubleTapFallbackZoom = 2.0;
@@ -35,6 +35,8 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	private DetailImageDecodePlan? _appliedPlan;
 	private DetailImageDecodePlan? _pendingPlan;
 	private bool _isFullResolutionRequested;
+	private bool _deferHighResOnNextViewModelChange;
+	private bool _isHighResDeferred;
 	private DispatcherQueueTimer? _resizeDebounceTimer;
 	private XamlRoot? _attachedXamlRoot;
 
@@ -65,6 +67,34 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		this.Unloaded += this.OnUnloaded;
 	}
 
+	/// <inheritdoc/>
+	public void ShowStagedPreview(IMediaItemViewModel item) {
+		this._deferHighResOnNextViewModelChange = true;
+		try {
+			if (ReferenceEquals(this.ViewModel, item)) {
+				this.ResetZoom();
+				this.StopResizeDebounceTimer();
+				this.ClearAllImageLayers();
+				this.BeginLoadForCurrentViewModel(startStage2Immediately: false);
+			} else {
+				this.ViewModel = item;
+			}
+		} finally {
+			this._deferHighResOnNextViewModelChange = false;
+		}
+	}
+
+	/// <inheritdoc/>
+	public void PromotePreview() {
+		if (!this._isHighResDeferred) {
+			return;
+		}
+		this._isHighResDeferred = false;
+		if (this._isLoaded && this.ViewModel is { Exists: true }) {
+			this.TryStartHighResLoad(this._isFullResolutionRequested);
+		}
+	}
+
 	/// <summary>
 	/// コントロールロード時の初期化処理。未開始の読み込みステージがあれば開始します。
 	/// </summary>
@@ -76,8 +106,9 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		}
 
 		if (this._appliedPlan is null) {
-			this.BeginLoadForCurrentViewModel();
-		} else if (vm.Exists
+			this.BeginLoadForCurrentViewModel(startStage2Immediately: !this._isHighResDeferred);
+		} else if (!this._isHighResDeferred
+			&& vm.Exists
 			&& this._appliedPlan is { Stage: DetailImageLoadStage.Thumbnail }
 			&& this._pendingPlan is null) {
 			this.TryStartHighResLoad(this._isFullResolutionRequested);
@@ -101,7 +132,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		this.StopResizeDebounceTimer();
 		this.ClearAllImageLayers();
 		if (newViewModel != null) {
-			this.BeginLoadForCurrentViewModel();
+			this.BeginLoadForCurrentViewModel(startStage2Immediately: !this._deferHighResOnNextViewModelChange);
 		}
 	}
 
@@ -115,14 +146,16 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	}
 
 	/// <summary>
-	/// 現在の ViewModel に対して Stage 1（300px サムネイル）の即時表示と Stage 2（表示サイズデコード）の読み込みを開始します。
+	/// 現在の ViewModel に対して Stage 1（300px サムネイル）の即時表示と、必要に応じて Stage 2（表示サイズデコード）の読み込みを開始します。
 	/// </summary>
-	private void BeginLoadForCurrentViewModel() {
+	/// <param name="startStage2Immediately">Stage 2 の読み込みを即座に開始するかどうか。</param>
+	private void BeginLoadForCurrentViewModel(bool startStage2Immediately = true) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
 
 		this._isFullResolutionRequested = false;
+		this._isHighResDeferred = !startStage2Immediately;
 
 		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
 			vm.ThumbnailFilePath.Value,
@@ -132,7 +165,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 
 		this.ApplyThumbnailImmediately(thumbPlan);
 
-		if (this._isLoaded && vm.Exists) {
+		if (startStage2Immediately && this._isLoaded && vm.Exists) {
 			this.TryStartHighResLoad(requireFullResolution: false);
 		}
 	}
@@ -271,6 +304,8 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			return;
 		}
 
+		this._isHighResDeferred = false;
+
 		if (this._appliedPlan?.IsFullResolution == true || this._pendingPlan?.IsFullResolution == true) {
 			this._isFullResolutionRequested = true;
 			return;
@@ -288,7 +323,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		this.Viewport.Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
 		this.ClampTranslation();
 
-		if (!this._isLoaded || this.ViewModel is not { Exists: true }) {
+		if (!this._isLoaded || this._isHighResDeferred || this.ViewModel is not { Exists: true }) {
 			return;
 		}
 
@@ -305,6 +340,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void ScheduleResizeUpgradeCheck() {
 		if (!this._isLoaded
+			|| this._isHighResDeferred
 			|| this._isFullResolutionRequested
 			|| this.ViewModel is not { Exists: true } vm
 			|| this._appliedPlan is not { IsFullResolution: false } currentPlan) {
@@ -374,6 +410,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		this._appliedPlan = null;
 		this._pendingPlan = null;
 		this._isFullResolutionRequested = false;
+		this._isHighResDeferred = false;
 
 		this.ImageLayerA.Source = null;
 		this.ImageLayerA.Visibility = Visibility.Collapsed;

@@ -11,15 +11,15 @@ using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 
 /// <summary>
 /// ビデオプレビュー詳細ビューのコントロール。
 /// </summary>
-public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview {
+public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview {
 	private bool _isSettingThumbnail;
+	private bool _deferLargeThumbnailOnNextViewModelChange;
 
 	/// <summary>
 	/// プレイヤーインスタンスを取得します。未初期化の場合は null を返します。
@@ -89,26 +89,61 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		return picker.IsSaved.Value;
 	}
 
+	/// <inheritdoc />
+	public void ShowStagedPreview(IMediaItemViewModel item) {
+		this._deferLargeThumbnailOnNextViewModelChange = true;
+		try {
+			if (ReferenceEquals(this.ViewModel, item)) {
+				this.ApplyViewModel(item, startStage2Immediately: false);
+			} else {
+				this.ViewModel = item;
+			}
+		} finally {
+			this._deferLargeThumbnailOnNextViewModelChange = false;
+		}
+	}
+
+	/// <inheritdoc />
+	public void PromotePreview() {
+		this.PlayerControl.PromoteLargeThumbnail();
+	}
+
 	/// <summary>
-	/// ViewModelが変更された際の処理。ビデオを停止または新規オープンします。
+	/// ViewModelが変更された際の処理。300px サムネイルの即表示と大きいサムネイルへの段階的差し替え、
+	/// およびメタデータ上の再生時間を用いた遅延オープン待機を設定します。
 	/// </summary>
 	/// <param name="oldViewModel">古いViewModel。</param>
 	/// <param name="newViewModel">新しいViewModel。</param>
 	protected override void OnViewModelChanged(IMediaItemViewModel? oldViewModel, IMediaItemViewModel? newViewModel) {
 		if (newViewModel is null) {
 			this.PlayerControl.Stop();
+			this.PlayerControl.ClearThumbnail();
 			base.OnViewModelChanged(oldViewModel, newViewModel);
 			return;
 		}
 
-		if (!string.IsNullOrEmpty(newViewModel.BestThumbnailFilePath.Value)) {
-			this.PlayerControl.ThumbnailSource = new BitmapImage(new Uri(newViewModel.BestThumbnailFilePath.Value));
-		} else {
-			this.PlayerControl.ThumbnailSource = null;
-		}
-
-		_ = this.PlayerControl.OpenAsync(newViewModel.FilePath);
+		this.ApplyViewModel(newViewModel, startStage2Immediately: !this._deferLargeThumbnailOnNextViewModelChange);
 		base.OnViewModelChanged(oldViewModel, newViewModel);
+	}
+
+	/// <summary>
+	/// 対象アイテムのサムネイルおよび遅延オープン待機状態をプレイヤーへ適用します。
+	/// </summary>
+	/// <param name="newViewModel">表示対象のファイル ViewModel。</param>
+	/// <param name="startStage2Immediately">大きいサムネイルの読み込みを即座に開始するかどうか。</param>
+	private void ApplyViewModel(IMediaItemViewModel newViewModel, bool startStage2Immediately) {
+		TimeSpan? knownDuration = newViewModel.FileModel.Duration is { } seconds and > 0
+			? TimeSpan.FromSeconds(seconds)
+			: null;
+		this.PlayerControl.PrepareDeferredOpen(newViewModel.FilePath, knownDuration);
+		this.PlayerControl.SetProgressiveThumbnail(
+			newViewModel.ThumbnailFilePath.Value,
+			newViewModel.LargeThumbnailFilePath.Value,
+			newViewModel.FileModel.ThumbnailSize,
+			newViewModel.FileModel.LargeThumbnailSize,
+			(int?)newViewModel.FileModel.Resolution?.Width,
+			(int?)newViewModel.FileModel.Resolution?.Height,
+			startStage2Immediately: startStage2Immediately);
 	}
 
 	/// <summary>
@@ -118,6 +153,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this.PlayerControl.Stop();
+		this.PlayerControl.ClearThumbnail();
 	}
 }
 

@@ -17,6 +17,8 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 using Windows.UI.Core;
 
+using MediaItemUserControlBase = MediaDeck.MediaItemTypes.UI.Base.Views.UserControlBase<MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels.IMediaItemViewModel>;
+
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
@@ -30,6 +32,7 @@ public sealed partial class DetailViewer {
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
 	private readonly DetailPreviewStagingCoordinator _stagingCoordinator = new();
+	private readonly DetailPreviewViewPool<MediaType, FrameworkElement> _normalPreviewPool = new();
 	private int _wheelDeltaAccumulator;
 	private DateTime _lastWheelTime = DateTime.MinValue;
 	private DateTime _lastRenderTime = DateTime.MinValue;
@@ -46,7 +49,8 @@ public sealed partial class DetailViewer {
 	private Popup? _fullScreenPopup;
 	private Grid? _fullScreenRoot;
 	private Image? _fullScreenQuickThumbnail;
-	private ContentControl? _fullScreenContent;
+	private Grid? _fullScreenPreviewHost;
+	private DetailPreviewViewPool<MediaType, FrameworkElement>? _fullScreenPreviewPool;
 	private AppWindow? _fullScreenAppWindow;
 	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
 	private SlideshowControlBar? _slideshowBar;
@@ -98,6 +102,7 @@ public sealed partial class DetailViewer {
 		this.StopPreviewPromotionTimer();
 		this._promotionRenderVersion++;
 		this.ApplyStagingAction(this._stagingCoordinator.Reset());
+		ClearPreviewPool(this.PreviewHost, this._normalPreviewPool);
 		this._isInitialLoaded = false;
 		this._scrollViewer = null;
 		this._wrapGrid = null;
@@ -215,35 +220,67 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
+	/// ステージング待機中からプール上のプレビューコントロール自身で 300px 表示を行えるメディア種別かどうかを判定します。
+	/// 動画の操作バーなど、レイアウト枠を 0ms 時点から確定させて高さのかくつきを防ぐために使用します。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>自前で段階表示を行える場合は <c>true</c>。</returns>
+	private static bool SupportsDeferredPreview(MediaType mediaType) {
+		return mediaType is MediaType.Video or MediaType.Image;
+	}
+
+	/// <summary>
 	/// ステージング状態遷移のアクションを UI に適用します。
 	/// </summary>
 	/// <param name="action">適用するアクション。</param>
 	private void ApplyStagingAction(DetailPreviewAction action) {
 		// 全画面表示中は全画面側だけに表示する（動画を二重に再生しないため）
-		var targetContent = this._fullScreenContent ?? this.PreviewContentControl;
+		var targetHost = this._fullScreenPreviewHost ?? this.PreviewHost;
+		var targetPool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
 		var targetThumbnail = this._fullScreenQuickThumbnail ?? this.QuickThumbnailImage;
 
 		if (action.CancelTimer) {
 			this.StopPreviewPromotionTimer();
 		}
 
+		// 動画・画像は操作バーやズーム枠を含めた最終レイアウトのまま 300px を即表示する
+		if (action.StartTimer
+			&& action.ThumbnailItem is { } stagedItem
+			&& SupportsDeferredPreview(stagedItem.MediaType)) {
+			this._promotionRenderVersion++;
+			ClearQuickThumbnail(targetThumbnail);
+			this.ShowStagedPreview(targetHost, targetPool, stagedItem);
+			this.StartPreviewPromotionTimer();
+			return;
+		}
+
 		if (action.ClearPromotedPreview) {
 			this._promotionRenderVersion++;
-			this.ShowPreview(targetContent, null);
+			this.ShowPreview(targetHost, targetPool, null);
 		}
 
 		if (action.UpdateThumbnail) {
-			SetQuickThumbnail(targetThumbnail, action.ThumbnailItem);
+			if (action.ThumbnailItem is { } thumbItem && SupportsDeferredPreview(thumbItem.MediaType)) {
+				ClearQuickThumbnail(targetThumbnail);
+			} else {
+				SetQuickThumbnail(targetThumbnail, action.ThumbnailItem);
+			}
 		}
 
-		if (action.PromoteItem != null) {
-			this.ShowPreview(targetContent, action.PromoteItem);
-			var version = ++this._promotionRenderVersion;
-			this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => {
-				if (this._promotionRenderVersion == version && !this._stagingCoordinator.IsStaging) {
-					ClearQuickThumbnail(targetThumbnail);
-				}
-			});
+		if (action.PromoteItem is { } promotedItem) {
+			if (targetPool.ActiveView is IDeferredDetailPreview deferred
+				&& targetPool.ActiveView is MediaItemUserControlBase activeControl
+				&& ReferenceEquals(activeControl.ViewModel, promotedItem)) {
+				deferred.PromotePreview();
+			} else {
+				this.ShowPreview(targetHost, targetPool, promotedItem);
+				var version = ++this._promotionRenderVersion;
+				this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => {
+					if (this._promotionRenderVersion == version && !this._stagingCoordinator.IsStaging) {
+						ClearQuickThumbnail(targetThumbnail);
+					}
+				});
+			}
 		}
 
 		if (action.StartTimer) {
@@ -387,24 +424,119 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 指定したコンテンツコントロールに、ファイルの種類に合ったプレビューを表示します。
+	/// 指定したプレビューホストおよびプールに対して、ファイルの種類に合ったプレビューを表示します。
+	/// メディア種別ごとの View インスタンスをプールで再利用し、切り替え時の破棄・再構築コストを抑えます。
 	/// </summary>
-	/// <param name="target">表示先。</param>
-	/// <param name="file">表示するファイル。null の場合は表示を消します。</param>
-	private void ShowPreview(ContentControl target, IMediaItemViewModel? file) {
+	/// <param name="host">表示先の Grid ホスト。</param>
+	/// <param name="pool">プレビュー View プール。</param>
+	/// <param name="file">表示するファイル。null の場合は現在のプレビューを非アクティブ化します。</param>
+	private void ShowPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel? file) {
 		if (file == null) {
-			target.Content = null;
-			target.ContentTemplate = null;
+			pool.DeactivateCurrent(DeactivatePreviewElement);
 			return;
 		}
 
+		pool.Activate(
+			file.MediaType,
+			factory: () => this.CreatePreviewElement(file, host),
+			onAdded: element => {
+				element.Visibility = Visibility.Collapsed;
+				host.Children.Add(element);
+			},
+			onDeactivate: DeactivatePreviewElement,
+			onActivate: element => ActivatePreviewElement(element, file));
+	}
+
+	/// <summary>
+	/// 指定したプレビューホストおよびプールに対して、軽量プレビュー（Stage 1）のみを即表示し高解像度読み込みは保留します。
+	/// </summary>
+	/// <param name="host">表示先の Grid ホスト。</param>
+	/// <param name="pool">プレビュー View プール。</param>
+	/// <param name="file">表示するファイル。</param>
+	private void ShowStagedPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel file) {
+		pool.Activate(
+			file.MediaType,
+			factory: () => this.CreatePreviewElement(file, host),
+			onAdded: element => {
+				element.Visibility = Visibility.Collapsed;
+				host.Children.Add(element);
+			},
+			onDeactivate: DeactivatePreviewElement,
+			onActivate: element => ActivateStagedPreviewElement(element, file));
+	}
+
+	/// <summary>
+	/// 指定されたメディア種別に対応するプレビュー要素をテンプレートセレクタから生成します。
+	/// </summary>
+	/// <param name="file">対象のファイル ViewModel。</param>
+	/// <param name="container">テンプレート選択時のコンテナ。</param>
+	/// <returns>生成されたプレビュー要素。</returns>
+	private FrameworkElement CreatePreviewElement(IMediaItemViewModel file, DependencyObject container) {
 		var selector = (Application.Current.Resources.TryGetValue("MediaItemDetailTplSel", out var appRes) ? appRes as DataTemplateSelector : null)
 			?? (this.Resources.TryGetValue("MediaItemDetailTplSel", out var res) ? res as DataTemplateSelector : null);
 
-		var template = selector?.SelectTemplate(file, target);
+		var template = selector?.SelectTemplate(file, container);
+		return template?.LoadContent() as FrameworkElement ?? new Grid();
+	}
 
-		target.ContentTemplate = template;
-		target.Content = file;
+	/// <summary>
+	/// プール内のプレビュー要素を表示状態にし、対象 ViewModel を設定します。
+	/// </summary>
+	/// <param name="element">対象のプレビュー要素。</param>
+	/// <param name="file">表示するファイル ViewModel。</param>
+	private static void ActivatePreviewElement(FrameworkElement element, IMediaItemViewModel file) {
+		element.Visibility = Visibility.Visible;
+		if (element is MediaItemUserControlBase control) {
+			if (ReferenceEquals(control.ViewModel, file)) {
+				if (element is IDeferredDetailPreview deferred) {
+					deferred.PromotePreview();
+				}
+			} else {
+				control.ViewModel = file;
+			}
+		} else {
+			element.DataContext = file;
+		}
+	}
+
+	/// <summary>
+	/// プール内のプレビュー要素を表示状態にし、Stage 1（300px）のみ即表示して Stage 2 を保留します。
+	/// </summary>
+	/// <param name="element">対象のプレビュー要素。</param>
+	/// <param name="file">表示するファイル ViewModel。</param>
+	private static void ActivateStagedPreviewElement(FrameworkElement element, IMediaItemViewModel file) {
+		element.Visibility = Visibility.Visible;
+		if (element is IDeferredDetailPreview deferred) {
+			deferred.ShowStagedPreview(file);
+		} else if (element is MediaItemUserControlBase control) {
+			control.ViewModel = file;
+		} else {
+			element.DataContext = file;
+		}
+	}
+
+	/// <summary>
+	/// プール内のプレビュー要素から ViewModel を切り離し、非表示状態にします。
+	/// </summary>
+	/// <param name="element">対象のプレビュー要素。</param>
+	private static void DeactivatePreviewElement(FrameworkElement element) {
+		if (element is MediaItemUserControlBase control) {
+			control.ViewModel = null;
+		} else {
+			element.ClearValue(FrameworkElement.DataContextProperty);
+		}
+		element.Visibility = Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 指定されたプレビュープール内の全要素を非アクティブ化し、ホストから取り除きます。
+	/// </summary>
+	/// <param name="host">ホスト Grid。</param>
+	/// <param name="pool">クリア対象のプール。</param>
+	private static void ClearPreviewPool(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool) {
+		pool.Clear(
+			DeactivatePreviewElement,
+			element => host.Children.Remove(element));
 	}
 
 	/// <summary>
@@ -512,9 +644,9 @@ public sealed partial class DetailViewer {
 		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Video) {
 			this.PromotePreviewImmediately();
 		}
-		var host = this._fullScreenContent ?? this.PreviewContentControl;
+		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
 		var delta = backward ? -PreviewSkipStep : PreviewSkipStep;
-		return FindDescendant<ISeekablePreview>(host) is { } seekable && seekable.SkipBy(delta);
+		return activePool.ActiveView is ISeekablePreview seekable && seekable.SkipBy(delta);
 	}
 
 	/// <summary>
@@ -540,28 +672,8 @@ public sealed partial class DetailViewer {
 		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Archive) {
 			this.PromotePreviewImmediately();
 		}
-		var host = this._fullScreenContent ?? this.PreviewContentControl;
-		return FindDescendant<IPagedPreview>(host) is { } paged && paged.MovePage(delta);
-	}
-
-	/// <summary>
-	/// ビジュアルツリーを下へたどり、指定した型の要素を最初に見つけたものを返します。
-	/// </summary>
-	/// <typeparam name="T">探す型。</typeparam>
-	/// <param name="root">探し始める要素。</param>
-	/// <returns>見つかった要素。見つからなければ null。</returns>
-	private static T? FindDescendant<T>(DependencyObject root) where T : class {
-		var count = VisualTreeHelper.GetChildrenCount(root);
-		for (var i = 0; i < count; i++) {
-			var child = VisualTreeHelper.GetChild(root, i);
-			if (child is T found) {
-				return found;
-			}
-			if (FindDescendant<T>(child) is { } descendant) {
-				return descendant;
-			}
-		}
-		return null;
+		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
+		return activePool.ActiveView is IPagedPreview paged && paged.MovePage(delta);
 	}
 
 	/// <summary>
@@ -691,12 +803,9 @@ public sealed partial class DetailViewer {
 			IsHitTestVisible = false,
 			Visibility = Visibility.Collapsed,
 		};
-		var content = new ContentControl {
+		var fullScreenPreviewHost = new Grid {
 			HorizontalAlignment = HorizontalAlignment.Stretch,
 			VerticalAlignment = VerticalAlignment.Stretch,
-			HorizontalContentAlignment = HorizontalAlignment.Stretch,
-			VerticalContentAlignment = VerticalAlignment.Stretch,
-			IsTabStop = false,
 		};
 		var root = new Grid {
 			Background = new SolidColorBrush(Colors.Black),
@@ -706,7 +815,7 @@ public sealed partial class DetailViewer {
 			Height = xamlRoot.Size.Height,
 		};
 		root.Children.Add(quickThumbnail);
-		root.Children.Add(content);
+		root.Children.Add(fullScreenPreviewHost);
 		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
 		root.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.FullScreenRoot_PointerWheelChanged), handledEventsToo: false);
 		root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler(this.FullScreenRoot_DoubleTapped), handledEventsToo: false);
@@ -716,7 +825,8 @@ public sealed partial class DetailViewer {
 		this.ApplyStagingAction(this._stagingCoordinator.Reset());
 
 		this._fullScreenQuickThumbnail = quickThumbnail;
-		this._fullScreenContent = content;
+		this._fullScreenPreviewHost = fullScreenPreviewHost;
+		this._fullScreenPreviewPool = new DetailPreviewViewPool<MediaType, FrameworkElement>();
 		this._fullScreenRoot = root;
 		this._fullScreenPopup = new Popup {
 			XamlRoot = xamlRoot,
@@ -742,6 +852,9 @@ public sealed partial class DetailViewer {
 			xamlRoot.Changed -= this.OnFullScreenXamlRootChanged;
 		}
 		this.ApplyStagingAction(this._stagingCoordinator.Reset());
+		if (this._fullScreenPreviewHost != null && this._fullScreenPreviewPool != null) {
+			ClearPreviewPool(this._fullScreenPreviewHost, this._fullScreenPreviewPool);
+		}
 		this.ViewModel?.Slideshow.Stop();
 		if (this._slideshowBar is { } bar) {
 			bar.CloseRequested -= this.SlideshowBar_CloseRequested;
@@ -753,7 +866,8 @@ public sealed partial class DetailViewer {
 		this._fullScreenPopup = null;
 		this._fullScreenRoot = null;
 		this._fullScreenQuickThumbnail = null;
-		this._fullScreenContent = null;
+		this._fullScreenPreviewHost = null;
+		this._fullScreenPreviewPool = null;
 
 		if (this._fullScreenAppWindow is { } appWindow && appWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) {
 			appWindow.SetPresenter(this._presenterKindBeforeFullScreen == AppWindowPresenterKind.FullScreen

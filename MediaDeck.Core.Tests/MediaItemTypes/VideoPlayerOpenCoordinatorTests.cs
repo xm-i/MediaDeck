@@ -1,0 +1,151 @@
+using MediaDeck.MediaItemTypes.Video.Services;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="VideoPlayerOpenCoordinator"/> の遅延オープン・非同期オープン・世代管理ロジックを検証する単体テスト。
+/// </summary>
+public sealed class VideoPlayerOpenCoordinatorTests {
+	/// <summary>
+	/// 遅延オープン準備で待機状態になり、既知の再生時間が設定されることを検証します。
+	/// </summary>
+	[Fact]
+	public void PrepareDeferred_SetsStandbyAndKnownDuration() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "sample.mp4");
+
+		var version = coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(125));
+
+		version.ShouldBe(1);
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Standby);
+		coordinator.FilePath.ShouldBe(videoPath);
+		coordinator.DeferredDurationTicks.ShouldBe(TimeSpan.FromSeconds(125).Ticks);
+		coordinator.DeferredCurTimeTicks.ShouldBe(0);
+		coordinator.HasDeferredMedia.ShouldBeTrue();
+		coordinator.AutoPlayRequested.ShouldBeFalse();
+
+		coordinator.PrepareDeferred(null);
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Idle);
+		coordinator.HasDeferredMedia.ShouldBeFalse();
+		coordinator.DeferredDurationTicks.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 待機中の再生要求で自動再生付きのオープン要求が生成され、オープン中の再トグルでは新規要求を発行せず意図のみ反転することを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestPlayToggle_StartsOpenFromStandbyAndTogglesIntentWhileOpening() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "clip.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(60));
+
+		var request = coordinator.RequestPlayToggle();
+		request.ShouldNotBeNull();
+		request.Value.FilePath.ShouldBe(videoPath);
+		request.Value.AutoPlay.ShouldBeTrue();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Opening);
+		coordinator.IsOpeningForPlayback.ShouldBeTrue();
+
+		// オープン中の再トグルは新規オープンを発行せず、一時停止へ意図変更する
+		coordinator.RequestPlayToggle().ShouldBeNull();
+		coordinator.AutoPlayRequested.ShouldBeFalse();
+		coordinator.IsOpeningForPlayback.ShouldBeFalse();
+
+		var completed = coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand);
+		completed.ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.Pause);
+	}
+
+	/// <summary>
+	/// 待機中のシーク・スキップ要求でクランプされた目標位置付きオープンが発行され、オープン中の連続シークでは最後の位置のみが保持されることを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestSeekAndSkip_ClampsToDurationAndCoalescesWhileOpening() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "long.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(30));
+
+		var request = coordinator.RequestSkipBy(TimeSpan.FromSeconds(10));
+		request.ShouldNotBeNull();
+		request.Value.AutoPlay.ShouldBeFalse();
+		coordinator.DeferredCurTimeTicks.ShouldBe(TimeSpan.FromSeconds(10).Ticks);
+
+		// オープン中の連続シークは総再生時間へクランプされ、新規オープンを発行しない
+		coordinator.RequestSeek(TimeSpan.FromSeconds(45).Ticks).ShouldBeNull();
+		coordinator.DeferredCurTimeTicks.ShouldBe(TimeSpan.FromSeconds(30).Ticks);
+
+		var completed = coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand);
+		completed.ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.Seek);
+		postCommand.TargetTicks.ShouldBe(TimeSpan.FromSeconds(30).Ticks);
+	}
+
+	/// <summary>
+	/// 待機中のコマ送り・コマ戻し要求が適切な後処理アクションを生成することを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestStepFrame_GeneratesExpectedPostCommand() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "frames.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(20));
+
+		var request = coordinator.RequestStepFrame(forward: true);
+		request.ShouldNotBeNull();
+		request.Value.AutoPlay.ShouldBeFalse();
+
+		// オープン中に逆方向へ切り替えた場合は最後の方向が優先される
+		coordinator.RequestStepFrame(forward: false).ShouldBeNull();
+
+		var completed = coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand);
+		completed.ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.StepFrameBackward);
+	}
+
+	/// <summary>
+	/// 世代不一致・別 URL の遅延完了イベントは無視され、失敗時は待機状態へ戻って再試行できることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCompleteOpen_RejectsStaleEventsAndRecoversFromFailure() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var firstPath = Path.Combine("videos", "first.mp4");
+		var secondPath = Path.Combine("videos", "second.mp4");
+
+		var firstReq = coordinator.BeginOpen(firstPath, autoPlay: true)!.Value;
+		var secondReq = coordinator.BeginOpen(secondPath, autoPlay: false)!.Value;
+
+		// 古い世代・別 URL の完了通知は拒否される
+		coordinator.TryCompleteOpen(firstReq.Version, firstPath, success: true, out _).ShouldBeFalse();
+		coordinator.TryCompleteOpen(secondReq.Version, firstPath, success: true, out _).ShouldBeFalse();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Opening);
+
+		// 失敗時は Standby へ戻り、再度操作可能になる
+		coordinator.TryCompleteOpen(secondReq.Version, secondPath, success: false, out _).ShouldBeFalse();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Standby);
+		coordinator.HasDeferredMedia.ShouldBeTrue();
+
+		var retryReq = coordinator.RequestPlayToggle();
+		retryReq.ShouldNotBeNull();
+		coordinator.TryCompleteOpen(retryReq.Value.Version, secondPath, success: true, out var postCommand).ShouldBeTrue();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Opened);
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.Play);
+	}
+
+	/// <summary>
+	/// 停止時に世代が更新され、それ以前のオープン完了通知が無効化されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Stop_ResetsStateAndInvalidatesInflightOpen() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "sample.mp4");
+		var request = coordinator.BeginOpen(videoPath, autoPlay: true)!.Value;
+
+		var stopVersion = coordinator.Stop();
+
+		stopVersion.ShouldBeGreaterThan(request.Version);
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Idle);
+		coordinator.FilePath.ShouldBeNull();
+		coordinator.HasDeferredMedia.ShouldBeFalse();
+		coordinator.TryCompleteOpen(request.Version, videoPath, success: true, out _).ShouldBeFalse();
+	}
+}
