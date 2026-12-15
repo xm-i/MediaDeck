@@ -140,10 +140,11 @@ PowerShell から手動で解析・送信を行う場合のコマンド例です
 
 ```powershell
 $env:SONAR_TOKEN = "<あなたのSonarQubeトークン>"
+$env:MSBUILDDISABLENODEREUSE = "1"
 $settingsPath = (Resolve-Path "SonarQube.Analysis.xml").Path
 
 dotnet tool restore
-dotnet restore MediaDeck.slnx -p:Platform=x64
+dotnet restore MediaDeck.slnx -p:Platform=x64 --disable-build-servers
 
 dotnet tool run dotnet-sonarscanner begin `
   /k:"xm-i_MediaDeck_276a5153-1289-4cf8-88c6-e97e51bfce54" `
@@ -151,11 +152,12 @@ dotnet tool run dotnet-sonarscanner begin `
   /s:"$settingsPath" `
   /d:sonar.token="$env:SONAR_TOKEN"
 
-dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore
+dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore --no-incremental --disable-build-servers
 
 dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj `
   -c Release `
   --no-build `
+  --disable-build-servers `
   --logger "trx;LogFileName=test-results.trx" `
   --collect "XPlat Code Coverage;Format=opencover" `
   --results-directory "./TestResults"
