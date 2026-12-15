@@ -68,4 +68,44 @@ public class ArchivePageReader {
 		}
 		return Math.Clamp(currentIndex + delta, 0, pageCount - 1);
 	}
+
+	/// <summary>
+	/// リーダー一時保持・キャッシュ・排他アクセスを備えたアーカイブ閲覧セッションを生成します。
+	/// </summary>
+	/// <param name="filePath">アーカイブファイルのパス。</param>
+	/// <returns>生成されたセッション。</returns>
+	public ArchivePageSession CreateSession(string filePath) {
+		return new ArchivePageSession(
+			filePath,
+			x => this._mediaItemTypeService.IsTargetPath(x, MediaType.Image));
+	}
+
+	/// <summary>
+	/// 現在のページと直近の移動方向から、進行方向優先で先読みすべきページ番号の一覧を返します。
+	/// </summary>
+	/// <param name="currentIndex">現在のページ番号（0 始まり）。</param>
+	/// <param name="lastDelta">直近のページ移動方向（正なら進む方向、負なら戻る方向）。</param>
+	/// <param name="pageCount">総ページ数。</param>
+	/// <returns>先読み対象のページ番号一覧。</returns>
+	public static IReadOnlyList<int> GetPrefetchPageIndices(int currentIndex, int lastDelta, int pageCount) {
+		if (pageCount <= 1 || currentIndex < 0 || currentIndex >= pageCount) {
+			return [];
+		}
+
+		var primaryStep = lastDelta < 0 ? -1 : 1;
+		var secondaryStep = -primaryStep;
+		var result = new List<int>(2);
+
+		var primary = currentIndex + primaryStep;
+		if (primary >= 0 && primary < pageCount) {
+			result.Add(primary);
+		}
+
+		var secondary = currentIndex + secondaryStep;
+		if (secondary >= 0 && secondary < pageCount) {
+			result.Add(secondary);
+		}
+
+		return result;
+	}
 }

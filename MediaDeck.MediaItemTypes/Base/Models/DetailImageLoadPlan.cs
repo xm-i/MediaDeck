@@ -296,6 +296,52 @@ public static class DetailImageLoadPlanner {
 		return sourceLongSide / (displayedLongSide * effectiveScale);
 	}
 
+	/// <summary>
+	/// アーカイブ内ページ等の個別画像を表示領域に Uniform で収めるための物理デコードサイズを計算します。
+	/// アニメーション形式や元画像が表示サイズ以下の場合は縮小指定なし（フルサイズ）を返します。
+	/// </summary>
+	/// <param name="entryOrFilePath">エントリ名またはファイルパス（アニメーション形式の判定に使用）。</param>
+	/// <param name="sourceWidth">元画像の幅（ピクセル）。</param>
+	/// <param name="sourceHeight">元画像の高さ（ピクセル）。</param>
+	/// <param name="viewportWidth">表示領域の幅（DIP）。</param>
+	/// <param name="viewportHeight">表示領域の高さ（DIP）。</param>
+	/// <param name="rasterizationScale">表示領域のラスター化スケール（DPI 倍率）。</param>
+	/// <returns>デコード幅・高さ（0 は指定なし）とフルサイズかどうかの組。</returns>
+	public static (int DecodePixelWidth, int DecodePixelHeight, bool IsFullResolution) CalculateViewportFitDecodeSize(
+		string? entryOrFilePath,
+		int sourceWidth,
+		int sourceHeight,
+		double viewportWidth,
+		double viewportHeight,
+		double rasterizationScale) {
+		if (IsAnimatedImagePath(entryOrFilePath)
+			|| sourceWidth <= 0
+			|| sourceHeight <= 0
+			|| viewportWidth <= 0
+			|| viewportHeight <= 0) {
+			return (0, 0, true);
+		}
+
+		var effectiveScale = rasterizationScale > 0 ? rasterizationScale : 1.0;
+		var viewportWidthPx = viewportWidth * effectiveScale;
+		var viewportHeightPx = viewportHeight * effectiveScale;
+		var fitScale = Math.Min(viewportWidthPx / sourceWidth, viewportHeightPx / sourceHeight);
+
+		if (fitScale >= 1.0) {
+			return (0, 0, true);
+		}
+
+		if (sourceWidth >= sourceHeight) {
+			var fittedWidth = (int)Math.Ceiling(sourceWidth * fitScale);
+			var bucketWidth = RoundUpBucket(fittedWidth, DecodeBucketStep);
+			return bucketWidth >= sourceWidth ? (0, 0, true) : (bucketWidth, 0, false);
+		}
+
+		var fittedHeight = (int)Math.Ceiling(sourceHeight * fitScale);
+		var bucketHeight = RoundUpBucket(fittedHeight, DecodeBucketStep);
+		return bucketHeight >= sourceHeight ? (0, 0, true) : (0, bucketHeight, false);
+	}
+
 	private static int RoundUpBucket(int pixels, int step) {
 		var clamped = Math.Max(1, pixels);
 		return (clamped + step - 1) / step * step;

@@ -53,7 +53,13 @@ public sealed class ArchiveFileReader : IDisposable {
 	/// <returns>開いたアーカイブ。</returns>
 	public static ArchiveFileReader Open(string filePath) {
 		if (IsZipPath(filePath)) {
-			return new ArchiveFileReader(ZipFile.OpenRead(filePath));
+			var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+			try {
+				return new ArchiveFileReader(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false));
+			} catch {
+				stream.Dispose();
+				throw;
+			}
 		}
 		var archive = ArchiveFactory.OpenArchive(filePath);
 		try {

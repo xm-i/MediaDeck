@@ -353,4 +353,50 @@ public sealed class DetailImageLoadPlannerTests {
 		DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
 			SmallThumbUri, largeThumbUri, 300, 1920, 0, 800, 1.0, 1920, 1080, out _).ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// <see cref="DetailImageLoadPlanner.CalculateViewportFitDecodeSize"/> が横長画像・縦長漫画ページ・DPI スケール・
+	/// 元画像以下・アニメーション形式・無効寸法のそれぞれで期待どおりのデコードサイズを返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void CalculateViewportFitDecodeSize_ComputesExpectedDimensions() {
+		// 横長画像 (4000x2000) を 1200x900 (1x) に収めると幅 1200 -> 128px バケット切上で 1280px
+		var landscape = DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"page1.jpg", sourceWidth: 4000, sourceHeight: 2000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0);
+		landscape.ShouldBe((1280, 0, false));
+
+		// 縦長漫画ページ (2000x3000) を横長ビューポート 1200x900 (1x) に収めると高さ 900 -> バケット切上で 1024px
+		var portrait = DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"page2.png", sourceWidth: 2000, sourceHeight: 3000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0);
+		portrait.ShouldBe((0, 1024, false));
+
+		// DPI スケール 1.5x の縦長ページ: 高さ 900 * 1.5 = 1350 -> バケット切上で 1408px
+		var scaledPortrait = DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"page3.png", sourceWidth: 2000, sourceHeight: 3000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.5);
+		scaledPortrait.ShouldBe((0, 1408, false));
+
+		// 元画像が表示領域より小さい場合はアップスケールせずフルサイズ
+		var smaller = DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"small.jpg", sourceWidth: 800, sourceHeight: 600, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0);
+		smaller.ShouldBe((0, 0, true));
+
+		// アニメーション拡張子は縮小指定なし
+		DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"anim.gif", sourceWidth: 4000, sourceHeight: 3000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0)
+			.ShouldBe((0, 0, true));
+		DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"anim.webp", sourceWidth: 4000, sourceHeight: 3000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0)
+			.ShouldBe((0, 0, true));
+		DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"anim.apng", sourceWidth: 4000, sourceHeight: 3000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0)
+			.ShouldBe((0, 0, true));
+
+		// 無効寸法はフォールバック（フルサイズ）
+		DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"invalid.jpg", sourceWidth: 0, sourceHeight: 1000, viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0)
+			.ShouldBe((0, 0, true));
+		DetailImageLoadPlanner.CalculateViewportFitDecodeSize(
+			"invalid.jpg", sourceWidth: 2000, sourceHeight: 1000, viewportWidth: 0, viewportHeight: 900, rasterizationScale: 1.0)
+			.ShouldBe((0, 0, true));
+	}
 }

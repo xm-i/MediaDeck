@@ -221,12 +221,17 @@ public sealed partial class DetailViewer {
 
 	/// <summary>
 	/// ステージング待機中からプール上のプレビューコントロール自身で 300px 表示を行えるメディア種別かどうかを判定します。
-	/// 動画の操作バーなど、レイアウト枠を 0ms 時点から確定させて高さのかくつきを防ぐために使用します。
+	/// すべてのメディア種別で 0ms 時点から最終レイアウト枠を確定させ、高さのかくつきや二重サムネイルを防ぎます。
 	/// </summary>
 	/// <param name="mediaType">メディア種別。</param>
 	/// <returns>自前で段階表示を行える場合は <c>true</c>。</returns>
 	private static bool SupportsDeferredPreview(MediaType mediaType) {
-		return mediaType is MediaType.Video or MediaType.Image;
+		return mediaType is MediaType.Video
+			or MediaType.Image
+			or MediaType.Archive
+			or MediaType.Pdf
+			or MediaType.FolderGroup
+			or MediaType.Unknown;
 	}
 
 	/// <summary>
