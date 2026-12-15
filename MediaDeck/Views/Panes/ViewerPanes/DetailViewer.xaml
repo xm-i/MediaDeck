@@ -23,7 +23,17 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<Grid Grid.Row="0" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<Grid x:Name="PreviewArea"
+			Grid.Row="0"
+			Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+			PointerWheelChanged="PreviewArea_PointerWheelChanged"
+			DoubleTapped="PreviewArea_DoubleTapped">
+			<Image x:Name="QuickThumbnailImage"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
 			<ContentControl x:Name="PreviewContentControl"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Stretch"

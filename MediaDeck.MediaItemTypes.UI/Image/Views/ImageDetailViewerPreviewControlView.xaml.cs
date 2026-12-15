@@ -1,5 +1,7 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -10,7 +12,8 @@ using Windows.Foundation;
 namespace MediaDeck.MediaItemTypes.UI.Image.Views;
 
 /// <summary>
-/// 詳細ビューアの画像プレビュー。ホイールで拡大縮小、ドラッグで移動、ダブルクリックで全体表示と等倍を切り替えます。
+/// 詳細ビューアの画像プレビュー。300px サムネイル→表示サイズデコード→ズーム時フルサイズの 3 段階読み込みと、
+/// ホイール拡大縮小・ドラッグ移動・ダブルクリック等倍切替を提供します。
 /// </summary>
 public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailViewerPreviewControlViewUserControl {
 	private const double WheelZoomStep = 1.25;
@@ -18,27 +21,88 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	private const double DoubleTapFallbackZoom = 2.0;
 	private const double ZoomTolerance = 0.01;
 	private const int WheelDeltaPerNotch = 120;
+	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
 
 	private uint? _dragPointerId;
 	private Point _dragStartPoint;
 	private double _dragStartTranslateX;
 	private double _dragStartTranslateY;
 
+	private bool _isLoaded;
+	private bool _useLayerAAsActive = true;
+	private long _loadGeneration;
+	private long _stageRequestId;
+	private DetailImageDecodePlan? _appliedPlan;
+	private DetailImageDecodePlan? _pendingPlan;
+	private bool _isFullResolutionRequested;
+	private DispatcherQueueTimer? _resizeDebounceTimer;
+	private XamlRoot? _attachedXamlRoot;
+
+	/// <summary>
+	/// 現在画面に表示中の画像レイヤーを取得します。
+	/// </summary>
+	private Microsoft.UI.Xaml.Controls.Image ActiveImageLayer {
+		get {
+			return this._useLayerAAsActive ? this.ImageLayerA : this.ImageLayerB;
+		}
+	}
+
+	/// <summary>
+	/// 次ステージのバックグラウンド読み込みに使用する非アクティブ画像レイヤーを取得します。
+	/// </summary>
+	private Microsoft.UI.Xaml.Controls.Image InactiveImageLayer {
+		get {
+			return this._useLayerAAsActive ? this.ImageLayerB : this.ImageLayerA;
+		}
+	}
+
 	/// <summary>
 	/// <see cref="ImageDetailViewerPreviewControlView"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public ImageDetailViewerPreviewControlView() {
 		this.InitializeComponent();
+		this.Loaded += this.OnLoaded;
+		this.Unloaded += this.OnUnloaded;
+	}
+
+	/// <summary>
+	/// コントロールロード時の初期化処理。未開始の読み込みステージがあれば開始します。
+	/// </summary>
+	private void OnLoaded(object sender, RoutedEventArgs e) {
+		this._isLoaded = true;
+		this.AttachXamlRoot();
+		if (this.ViewModel is not { } vm) {
+			return;
+		}
+
+		if (this._appliedPlan is null) {
+			this.BeginLoadForCurrentViewModel();
+		} else if (vm.Exists
+			&& this._appliedPlan is { Stage: DetailImageLoadStage.Thumbnail }
+			&& this._pendingPlan is null) {
+			this.TryStartHighResLoad(this._isFullResolutionRequested);
+		}
+	}
+
+	/// <summary>
+	/// コントロールアンロード時の破棄処理。タイマー停止・イベント購読解除・画像ソース解放を行います。
+	/// </summary>
+	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		this._isLoaded = false;
+		this.StopResizeDebounceTimer();
+		this.DetachXamlRoot();
+		this.ClearAllImageLayers();
 	}
 
 	/// <inheritdoc/>
 	protected override void OnViewModelChanged(IMediaItemViewModel? oldViewModel, IMediaItemViewModel? newViewModel) {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
-		if (newViewModel == null) {
-			this.PreviewImage.Source = null;
-		}
 		this.ResetZoom();
-		this.Bindings.Update();
+		this.StopResizeDebounceTimer();
+		this.ClearAllImageLayers();
+		if (newViewModel != null) {
+			this.BeginLoadForCurrentViewModel();
+		}
 	}
 
 	/// <summary>
@@ -51,18 +115,311 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	}
 
 	/// <summary>
-	/// 画像の読み込み完了時に全体表示へ戻します。
+	/// 現在の ViewModel に対して Stage 1（300px サムネイル）の即時表示と Stage 2（表示サイズデコード）の読み込みを開始します。
 	/// </summary>
-	private void PreviewImage_ImageOpened(object sender, RoutedEventArgs e) {
-		this.ResetZoom();
+	private void BeginLoadForCurrentViewModel() {
+		if (this.ViewModel is not { } vm) {
+			return;
+		}
+
+		this._isFullResolutionRequested = false;
+
+		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
+			vm.ThumbnailFilePath.Value,
+			vm.FileModel.ThumbnailSize,
+			(int?)vm.FileModel.Resolution?.Width,
+			(int?)vm.FileModel.Resolution?.Height);
+
+		this.ApplyThumbnailImmediately(thumbPlan);
+
+		if (this._isLoaded && vm.Exists) {
+			this.TryStartHighResLoad(requireFullResolution: false);
+		}
 	}
 
 	/// <summary>
-	/// 表示領域のサイズ変更時に、はみ出しを抑えるようクリップと位置を更新します。
+	/// Stage 1 の軽量サムネイルをアクティブレイヤーへ即座に適用します。
+	/// </summary>
+	/// <param name="thumbPlan">サムネイルのデコード計画。</param>
+	private void ApplyThumbnailImmediately(DetailImageDecodePlan thumbPlan) {
+		if (!Uri.TryCreate(thumbPlan.Uri, UriKind.Absolute, out var uri)) {
+			return;
+		}
+
+		var bitmap = CreateBitmapImage(uri, thumbPlan.DecodePixelWidth, thumbPlan.DecodePixelHeight);
+		var active = this.ActiveImageLayer;
+		var inactive = this.InactiveImageLayer;
+
+		inactive.Source = null;
+		inactive.Visibility = Visibility.Collapsed;
+		inactive.Opacity = 0;
+
+		active.Opacity = 1;
+		active.Visibility = Visibility.Visible;
+		active.Source = bitmap;
+		this._appliedPlan = thumbPlan;
+		this._pendingPlan = null;
+	}
+
+	/// <summary>
+	/// Stage 2（表示サイズデコード）または Stage 3（フルサイズ）のバックグラウンド読み込みを開始します。
+	/// </summary>
+	/// <param name="requireFullResolution">フルサイズデコードを要求するかどうか。</param>
+	private void TryStartHighResLoad(bool requireFullResolution) {
+		if (!this._isLoaded || this.ViewModel is not { Exists: true } vm) {
+			return;
+		}
+
+		var sourceUri = ResolveSourceUri(vm);
+		if (string.IsNullOrEmpty(sourceUri)) {
+			return;
+		}
+
+		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
+		if (!DetailImageLoadPlanner.TryCreateHighResPlan(
+			sourceUri,
+			vm.FilePath,
+			this.Viewport.ActualWidth,
+			this.Viewport.ActualHeight,
+			scale,
+			(int?)vm.FileModel.Resolution?.Width,
+			(int?)vm.FileModel.Resolution?.Height,
+			requireFullResolution,
+			out var plan)) {
+			return;
+		}
+
+		if (this._appliedPlan is { } applied && applied == plan) {
+			return;
+		}
+		if (this._pendingPlan is { } pending && (pending == plan || pending.IsFullResolution)) {
+			return;
+		}
+
+		this.StartBackgroundLayerLoad(plan);
+	}
+
+	/// <summary>
+	/// 非アクティブレイヤーで高解像度画像をデコードし、完了後にズーム・パン状態を維持したまま差し替えます。
+	/// </summary>
+	/// <param name="plan">読み込むデコード計画。</param>
+	private void StartBackgroundLayerLoad(DetailImageDecodePlan plan) {
+		if (!Uri.TryCreate(plan.Uri, UriKind.Absolute, out var uri)) {
+			return;
+		}
+
+		var generation = this._loadGeneration;
+		var requestId = ++this._stageRequestId;
+		this._pendingPlan = plan;
+
+		var bitmap = CreateBitmapImage(uri, plan.DecodePixelWidth, plan.DecodePixelHeight);
+		RoutedEventHandler? openedHandler = null;
+		ExceptionRoutedEventHandler? failedHandler = null;
+
+		openedHandler = (_, _) => {
+			bitmap.ImageOpened -= openedHandler;
+			bitmap.ImageFailed -= failedHandler;
+
+			if (!this._isLoaded || this._loadGeneration != generation || this._stageRequestId != requestId) {
+				return;
+			}
+
+			var targetLayer = this.InactiveImageLayer;
+			var oldLayer = this.ActiveImageLayer;
+
+			targetLayer.Opacity = 1;
+			oldLayer.Source = null;
+			oldLayer.Visibility = Visibility.Collapsed;
+			oldLayer.Opacity = 0;
+
+			this._useLayerAAsActive = !this._useLayerAAsActive;
+			this._appliedPlan = plan;
+			this._pendingPlan = null;
+
+			this.ClampTranslation();
+		};
+
+		failedHandler = (_, _) => {
+			bitmap.ImageOpened -= openedHandler;
+			bitmap.ImageFailed -= failedHandler;
+
+			if (this._loadGeneration != generation || this._stageRequestId != requestId) {
+				return;
+			}
+
+			var targetLayer = this.InactiveImageLayer;
+			targetLayer.Source = null;
+			targetLayer.Visibility = Visibility.Collapsed;
+			targetLayer.Opacity = 0;
+			this._pendingPlan = null;
+		};
+
+		bitmap.ImageOpened += openedHandler;
+		bitmap.ImageFailed += failedHandler;
+
+		var inactive = this.InactiveImageLayer;
+		inactive.Opacity = 0;
+		inactive.Visibility = Visibility.Visible;
+		inactive.Source = bitmap;
+	}
+
+	/// <summary>
+	/// ズーム操作時にフルサイズ画像が未読み込みであれば Stage 3 への昇格を開始します。
+	/// </summary>
+	private void EnsureFullResolutionLoaded() {
+		if (this._isFullResolutionRequested || this.ViewModel is not { Exists: true }) {
+			return;
+		}
+
+		if (this._appliedPlan?.IsFullResolution == true || this._pendingPlan?.IsFullResolution == true) {
+			this._isFullResolutionRequested = true;
+			return;
+		}
+
+		this._isFullResolutionRequested = true;
+		this.StopResizeDebounceTimer();
+		this.TryStartHighResLoad(requireFullResolution: true);
+	}
+
+	/// <summary>
+	/// 表示領域のサイズ変更時に、クリップ・位置更新と必要に応じた Stage 2 再デコードを行います。
 	/// </summary>
 	private void Viewport_SizeChanged(object sender, SizeChangedEventArgs e) {
 		this.Viewport.Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
 		this.ClampTranslation();
+
+		if (!this._isLoaded || this.ViewModel is not { Exists: true }) {
+			return;
+		}
+
+		if (this._appliedPlan is { Stage: DetailImageLoadStage.Thumbnail } && this._pendingPlan is null) {
+			this.TryStartHighResLoad(this._isFullResolutionRequested);
+			return;
+		}
+
+		this.ScheduleResizeUpgradeCheck();
+	}
+
+	/// <summary>
+	/// 表示領域の拡大や DPI 変化に応じて、より高解像度な再デコードが必要であればデバウンス後に実行します。
+	/// </summary>
+	private void ScheduleResizeUpgradeCheck() {
+		if (!this._isLoaded
+			|| this._isFullResolutionRequested
+			|| this.ViewModel is not { Exists: true } vm
+			|| this._appliedPlan is not { IsFullResolution: false } currentPlan) {
+			return;
+		}
+
+		var sourceUri = ResolveSourceUri(vm);
+		if (string.IsNullOrEmpty(sourceUri)) {
+			return;
+		}
+
+		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
+		if (!DetailImageLoadPlanner.TryCreateHighResPlan(
+			sourceUri,
+			vm.FilePath,
+			this.Viewport.ActualWidth,
+			this.Viewport.ActualHeight,
+			scale,
+			(int?)vm.FileModel.Resolution?.Width,
+			(int?)vm.FileModel.Resolution?.Height,
+			requireFullResolution: false,
+			out var candidatePlan)) {
+			return;
+		}
+
+		if (!DetailImageLoadPlanner.ShouldUpgradeDecodeSize(currentPlan, candidatePlan)) {
+			return;
+		}
+
+		if (this._pendingPlan is { } pending && !DetailImageLoadPlanner.ShouldUpgradeDecodeSize(pending, candidatePlan)) {
+			return;
+		}
+
+		if (this._resizeDebounceTimer is null) {
+			this._resizeDebounceTimer = this.DispatcherQueue.CreateTimer();
+			this._resizeDebounceTimer.Interval = ResizeDebounceInterval;
+			this._resizeDebounceTimer.IsRepeating = false;
+			this._resizeDebounceTimer.Tick += this.OnResizeDebounceTimerTick;
+		}
+		this._resizeDebounceTimer.Stop();
+		this._resizeDebounceTimer.Start();
+	}
+
+	/// <summary>
+	/// リサイズデバウンスタイマー満了時に高解像度再読み込みを試行します。
+	/// </summary>
+	private void OnResizeDebounceTimerTick(DispatcherQueueTimer sender, object args) {
+		if (!this._isLoaded) {
+			return;
+		}
+		this.TryStartHighResLoad(this._isFullResolutionRequested);
+	}
+
+	/// <summary>
+	/// リサイズデバウンスタイマーを停止します。
+	/// </summary>
+	private void StopResizeDebounceTimer() {
+		this._resizeDebounceTimer?.Stop();
+	}
+
+	/// <summary>
+	/// 両レイヤーの画像ソースと内部状態をすべてクリアします。
+	/// </summary>
+	private void ClearAllImageLayers() {
+		this._loadGeneration++;
+		this._stageRequestId++;
+		this._appliedPlan = null;
+		this._pendingPlan = null;
+		this._isFullResolutionRequested = false;
+
+		this.ImageLayerA.Source = null;
+		this.ImageLayerA.Visibility = Visibility.Collapsed;
+		this.ImageLayerA.Opacity = 0;
+
+		this.ImageLayerB.Source = null;
+		this.ImageLayerB.Visibility = Visibility.Collapsed;
+		this.ImageLayerB.Opacity = 0;
+	}
+
+	private void AttachXamlRoot() {
+		this.DetachXamlRoot();
+		this._attachedXamlRoot = this.XamlRoot;
+		this._attachedXamlRoot?.Changed += this.OnXamlRootChanged;
+	}
+
+	private void DetachXamlRoot() {
+		this._attachedXamlRoot?.Changed -= this.OnXamlRootChanged;
+		this._attachedXamlRoot = null;
+	}
+
+	private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) {
+		this.ScheduleResizeUpgradeCheck();
+	}
+
+	private static string? ResolveSourceUri(IMediaItemViewModel vm) {
+		if (!string.IsNullOrEmpty(vm.LargeThumbnailFilePath.Value)) {
+			return vm.LargeThumbnailFilePath.Value;
+		}
+		return Uri.TryCreate(vm.FilePath, UriKind.Absolute, out var uri) && uri.IsFile
+			? uri.AbsoluteUri
+			: null;
+	}
+
+	private static BitmapImage CreateBitmapImage(Uri uri, int decodeWidth, int decodeHeight) {
+		var bitmap = new BitmapImage {
+			DecodePixelType = DecodePixelType.Physical,
+		};
+		if (decodeWidth > 0) {
+			bitmap.DecodePixelWidth = decodeWidth;
+		}
+		if (decodeHeight > 0) {
+			bitmap.DecodePixelHeight = decodeHeight;
+		}
+		bitmap.UriSource = uri;
+		return bitmap;
 	}
 
 	/// <summary>
@@ -160,6 +517,10 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			return;
 		}
 
+		if (newZoom > 1 + ZoomTolerance) {
+			this.EnsureFullResolutionLoaded();
+		}
+
 		// 拡大縮小の前後で、カーソルの下にある画像上の点が動かないよう移動量を合わせる
 		var centerX = this.Viewport.ActualWidth / 2;
 		var centerY = this.Viewport.ActualHeight / 2;
@@ -188,8 +549,9 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void ClampTranslation() {
 		var zoom = this.ZoomFactor;
-		var maxX = Math.Max(0, ((this.PreviewImage.ActualWidth * zoom) - this.Viewport.ActualWidth) / 2);
-		var maxY = Math.Max(0, ((this.PreviewImage.ActualHeight * zoom) - this.Viewport.ActualHeight) / 2);
+		var active = this.ActiveImageLayer;
+		var maxX = Math.Max(0, ((active.ActualWidth * zoom) - this.Viewport.ActualWidth) / 2);
+		var maxY = Math.Max(0, ((active.ActualHeight * zoom) - this.Viewport.ActualHeight) / 2);
 		this.ImageTransform.TranslateX = Math.Clamp(this.ImageTransform.TranslateX, -maxX, maxX);
 		this.ImageTransform.TranslateY = Math.Clamp(this.ImageTransform.TranslateY, -maxY, maxY);
 	}
@@ -199,17 +561,17 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	/// <returns>全体表示を 1 としたときの等倍の拡大率。</returns>
 	private double GetActualPixelZoomFactor() {
-		if (this.PreviewImage.Source is not BitmapSource bitmap || bitmap.PixelWidth <= 0 || bitmap.PixelHeight <= 0) {
-			return 1;
-		}
-		var displayedLongSide = Math.Max(this.PreviewImage.ActualWidth, this.PreviewImage.ActualHeight);
-		if (displayedLongSide <= 0) {
-			return 1;
-		}
-		var rasterizationScale = this.XamlRoot?.RasterizationScale ?? 1.0;
-		// EXIF の向きで縦横が入れ替わっても同じ値になるよう、長辺どうしで比べる
-		var pixelLongSide = Math.Max(bitmap.PixelWidth, bitmap.PixelHeight);
-		return pixelLongSide / (displayedLongSide * rasterizationScale);
+		var active = this.ActiveImageLayer;
+		var bitmap = active.Source as BitmapSource;
+		var resolution = this.ViewModel?.FileModel.Resolution;
+		return DetailImageLoadPlanner.CalculateActualPixelZoomFactor(
+			(int?)resolution?.Width,
+			(int?)resolution?.Height,
+			bitmap?.PixelWidth ?? 0,
+			bitmap?.PixelHeight ?? 0,
+			active.ActualWidth,
+			active.ActualHeight,
+			this.XamlRoot?.RasterizationScale ?? 1.0);
 	}
 
 	/// <summary>

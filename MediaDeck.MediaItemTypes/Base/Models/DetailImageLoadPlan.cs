@@ -1,0 +1,242 @@
+using System.Collections.Generic;
+using System.IO;
+
+namespace MediaDeck.MediaItemTypes.Base.Models;
+
+/// <summary>
+/// 詳細ビューアにおける画像の段階的読み込みステージを表します。
+/// </summary>
+public enum DetailImageLoadStage {
+	/// <summary>
+	/// 300px 相当の軽量サムネイル表示。
+	/// </summary>
+	Thumbnail,
+
+	/// <summary>
+	/// 表示領域の物理ピクセルサイズに合わせた縮小デコード表示。
+	/// </summary>
+	ViewportFitted,
+
+	/// <summary>
+	/// デコード縮小なしのオリジナル解像度表示。
+	/// </summary>
+	FullResolution,
+}
+
+/// <summary>
+/// 詳細ビューアの画像デコード計画を表します。
+/// </summary>
+/// <param name="Uri">読み込む画像の URI。</param>
+/// <param name="Stage">読み込みステージ。</param>
+/// <param name="DecodePixelWidth">デコード指定幅（0 の場合は指定なし）。</param>
+/// <param name="DecodePixelHeight">デコード指定高さ（0 の場合は指定なし）。</param>
+/// <param name="IsFullResolution">オリジナル解像度（縮小なし）かどうか。</param>
+public readonly record struct DetailImageDecodePlan(
+	string Uri,
+	DetailImageLoadStage Stage,
+	int DecodePixelWidth,
+	int DecodePixelHeight,
+	bool IsFullResolution);
+
+/// <summary>
+/// 詳細ビューアでの画像表示において、300px サムネイル・画面サイズデコード・フルサイズデコードの計画を決定します。
+/// </summary>
+public static class DetailImageLoadPlanner {
+	private const int DecodeBucketStep = 128;
+
+	private static readonly HashSet<string> AnimatedImageExtensions = new(StringComparer.OrdinalIgnoreCase) {
+		".gif",
+		".webp",
+		".apng",
+	};
+
+	/// <summary>
+	/// 指定されたファイルパスがアニメーション画像候補の拡張子を持つかどうかを判定します。
+	/// </summary>
+	/// <param name="filePath">判定対象のファイルパス。</param>
+	/// <returns>アニメーション画像候補の場合は <c>true</c>。</returns>
+	public static bool IsAnimatedImagePath(string? filePath) {
+		if (string.IsNullOrEmpty(filePath)) {
+			return false;
+		}
+		var ext = Path.GetExtension(filePath);
+		return !string.IsNullOrEmpty(ext) && AnimatedImageExtensions.Contains(ext);
+	}
+
+	/// <summary>
+	/// Stage 1（300px 相当の軽量サムネイル）のデコード計画を作成します。
+	/// フィルムストリップの <c>ThumbnailImage</c> と同一条件を選択することでキャッシュヒットを高めます。
+	/// </summary>
+	/// <param name="smallThumbnailUri">小さいサムネイルの URI。</param>
+	/// <param name="smallThumbnailSize">小さいサムネイルの作成サイズ。</param>
+	/// <param name="sourceWidth">元画像の幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元画像の高さ（不明時は null または 0 以下）。</param>
+	/// <returns>サムネイル用デコード計画。</returns>
+	public static DetailImageDecodePlan CreateThumbnailPlan(
+		string smallThumbnailUri,
+		int smallThumbnailSize,
+		int? sourceWidth,
+		int? sourceHeight) {
+		var selection = ThumbnailDisplaySelector.Select(
+			smallThumbnailUri,
+			largeUri: null,
+			smallThumbnailSize,
+			displayPhysicalPixels: 1,
+			sourceWidth,
+			sourceHeight,
+			forceSmall: true);
+
+		return new DetailImageDecodePlan(
+			selection.Uri,
+			DetailImageLoadStage.Thumbnail,
+			selection.DecodePixelWidth,
+			selection.DecodePixelHeight,
+			IsFullResolution: false);
+	}
+
+	/// <summary>
+	/// Stage 2（表示領域サイズデコード）または Stage 3（フルサイズ）のデコード計画を作成します。
+	/// </summary>
+	/// <param name="sourceUri">高解像度ソース（元画像または大きいサムネイル）の URI。</param>
+	/// <param name="filePath">元ファイルパス（アニメーション形式の判定に使用）。</param>
+	/// <param name="viewportWidth">表示領域の幅（DIP）。</param>
+	/// <param name="viewportHeight">表示領域の高さ（DIP）。</param>
+	/// <param name="rasterizationScale">表示領域のラスター化スケール（DPI 倍率）。</param>
+	/// <param name="sourceWidth">元画像の幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元画像の高さ（不明時は null または 0 以下）。</param>
+	/// <param name="requireFullResolution">ズーム時などフルサイズ表示を要求するかどうか。</param>
+	/// <param name="plan">作成されたデコード計画。</param>
+	/// <returns>計画を作成できた場合は <c>true</c>。レイアウト未確定または URI 不正の場合は <c>false</c>。</returns>
+	public static bool TryCreateHighResPlan(
+		string sourceUri,
+		string? filePath,
+		double viewportWidth,
+		double viewportHeight,
+		double rasterizationScale,
+		int? sourceWidth,
+		int? sourceHeight,
+		bool requireFullResolution,
+		out DetailImageDecodePlan plan) {
+		if (string.IsNullOrEmpty(sourceUri)) {
+			plan = default;
+			return false;
+		}
+
+		// WinUI 3 の BitmapImage は DecodePixel 指定時にアニメーションが停止するため、対象形式は常にオリジナル解像度で読み込む
+		if (requireFullResolution || IsAnimatedImagePath(filePath)) {
+			plan = new DetailImageDecodePlan(
+				sourceUri,
+				DetailImageLoadStage.FullResolution,
+				0,
+				0,
+				IsFullResolution: true);
+			return true;
+		}
+
+		if (viewportWidth <= 0 || viewportHeight <= 0) {
+			plan = default;
+			return false;
+		}
+
+		if (sourceWidth is not > 0 || sourceHeight is not > 0) {
+			plan = new DetailImageDecodePlan(
+				sourceUri,
+				DetailImageLoadStage.FullResolution,
+				0,
+				0,
+				IsFullResolution: true);
+			return true;
+		}
+
+		var effectiveScale = rasterizationScale > 0 ? rasterizationScale : 1.0;
+		var viewportMaxPx = (int)Math.Ceiling(Math.Max(viewportWidth, viewportHeight) * effectiveScale);
+		var bucketPx = RoundUpBucket(viewportMaxPx, DecodeBucketStep);
+		var sourceLongSide = Math.Max(sourceWidth.Value, sourceHeight.Value);
+
+		if (sourceLongSide <= bucketPx) {
+			plan = new DetailImageDecodePlan(
+				sourceUri,
+				DetailImageLoadStage.FullResolution,
+				0,
+				0,
+				IsFullResolution: true);
+			return true;
+		}
+
+		var (decodeWidth, decodeHeight) = sourceWidth.Value >= sourceHeight.Value
+			? (bucketPx, 0)
+			: (0, bucketPx);
+
+		plan = new DetailImageDecodePlan(
+			sourceUri,
+			DetailImageLoadStage.ViewportFitted,
+			decodeWidth,
+			decodeHeight,
+			IsFullResolution: false);
+		return true;
+	}
+
+	/// <summary>
+	/// 現在のデコード計画から候補計画へ再デコード（アップグレード）すべきかどうかを判定します。
+	/// ウィンドウ縮小など解像度が下がる方向では再デコードを行いません。
+	/// </summary>
+	/// <param name="currentPlan">現在適用中の計画。</param>
+	/// <param name="candidatePlan">新しい候補計画。</param>
+	/// <returns>アップグレードすべき場合は <c>true</c>。</returns>
+	public static bool ShouldUpgradeDecodeSize(DetailImageDecodePlan currentPlan, DetailImageDecodePlan candidatePlan) {
+		if (currentPlan.IsFullResolution) {
+			return false;
+		}
+		if (!string.Equals(currentPlan.Uri, candidatePlan.Uri, StringComparison.Ordinal)) {
+			return true;
+		}
+		if (candidatePlan.IsFullResolution) {
+			return true;
+		}
+		var currentMax = Math.Max(currentPlan.DecodePixelWidth, currentPlan.DecodePixelHeight);
+		var candidateMax = Math.Max(candidatePlan.DecodePixelWidth, candidatePlan.DecodePixelHeight);
+		return candidateMax > currentMax;
+	}
+
+	/// <summary>
+	/// 等倍表示（元画像の 1 ピクセルを画面の 1 ピクセルで表示）になる拡大率を計算します。
+	/// 縮小デコード中でも元画像の解像度を優先して正確な拡大率を算出します。
+	/// </summary>
+	/// <param name="sourceWidth">元画像の幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元画像の高さ（不明時は null または 0 以下）。</param>
+	/// <param name="bitmapPixelWidth">現在表示中のビットマップの幅。</param>
+	/// <param name="bitmapPixelHeight">現在表示中のビットマップの高さ。</param>
+	/// <param name="displayedWidth">画面上の表示幅（DIP）。</param>
+	/// <param name="displayedHeight">画面上の表示高さ（DIP）。</param>
+	/// <param name="rasterizationScale">ラスター化スケール（DPI 倍率）。</param>
+	/// <returns>全体表示を 1 としたときの等倍の拡大率。</returns>
+	public static double CalculateActualPixelZoomFactor(
+		int? sourceWidth,
+		int? sourceHeight,
+		int bitmapPixelWidth,
+		int bitmapPixelHeight,
+		double displayedWidth,
+		double displayedHeight,
+		double rasterizationScale) {
+		var displayedLongSide = Math.Max(displayedWidth, displayedHeight);
+		if (displayedLongSide <= 0) {
+			return 1.0;
+		}
+
+		var sourceLongSide = sourceWidth is > 0 && sourceHeight is > 0
+			? Math.Max(sourceWidth.Value, sourceHeight.Value)
+			: Math.Max(bitmapPixelWidth, bitmapPixelHeight);
+
+		if (sourceLongSide <= 0) {
+			return 1.0;
+		}
+
+		var effectiveScale = rasterizationScale > 0 ? rasterizationScale : 1.0;
+		return sourceLongSide / (displayedLongSide * effectiveScale);
+	}
+
+	private static int RoundUpBucket(int pixels, int step) {
+		var clamped = Math.Max(1, pixels);
+		return (clamped + step - 1) / step * step;
+	}
+}

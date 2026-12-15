@@ -17,16 +17,26 @@
 		PointerReleased="Viewport_PointerReleased"
 		PointerCaptureLost="Viewport_PointerCaptureLost"
 		DoubleTapped="Viewport_DoubleTapped">
-		<Image x:Name="PreviewImage"
-			Source="{x:Bind ViewModel.FilePath, Mode=OneWay}"
-			Stretch="Uniform"
-			HorizontalAlignment="Center"
-			VerticalAlignment="Center"
+		<Grid x:Name="ImageContainer"
+			HorizontalAlignment="Stretch"
+			VerticalAlignment="Stretch"
 			RenderTransformOrigin="0.5,0.5"
-			ImageOpened="PreviewImage_ImageOpened">
-			<Image.RenderTransform>
+			IsHitTestVisible="False">
+			<Grid.RenderTransform>
 				<CompositeTransform x:Name="ImageTransform" />
-			</Image.RenderTransform>
-		</Image>
+			</Grid.RenderTransform>
+			<Image x:Name="ImageLayerA"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
+			<Image x:Name="ImageLayerB"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
+		</Grid>
 	</Grid>
 </local:ImageDetailViewerPreviewControlViewUserControl>

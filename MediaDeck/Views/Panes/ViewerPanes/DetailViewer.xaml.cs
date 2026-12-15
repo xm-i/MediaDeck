@@ -1,5 +1,7 @@
 using CommunityToolkit.WinUI;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
@@ -11,6 +13,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -26,6 +29,7 @@ public sealed partial class DetailViewer {
 	private static readonly TimeSpan PreviewSkipStep = TimeSpan.FromSeconds(5);
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private readonly DetailPreviewStagingCoordinator _stagingCoordinator = new();
 	private int _wheelDeltaAccumulator;
 	private DateTime _lastWheelTime = DateTime.MinValue;
 	private DateTime _lastRenderTime = DateTime.MinValue;
@@ -36,8 +40,12 @@ public sealed partial class DetailViewer {
 	private ScrollViewer? _scrollViewer;
 	private UIElement? _scrollViewerInnerRoot;
 	private ItemsWrapGrid? _wrapGrid;
+	private Microsoft.UI.Dispatching.DispatcherQueueTimer? _previewPromotionTimer;
+	private long _promotionRenderVersion;
+	private bool _promoteNextSelectionImmediately;
 	private Popup? _fullScreenPopup;
 	private Grid? _fullScreenRoot;
+	private Image? _fullScreenQuickThumbnail;
 	private ContentControl? _fullScreenContent;
 	private AppWindow? _fullScreenAppWindow;
 	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
@@ -86,7 +94,10 @@ public sealed partial class DetailViewer {
 		this.DetachScrollViewerWheelInterceptor();
 		this.StopScrollAnimation();
 		this._viewModelDisposable.Disposable = null;
-		this.UpdatePreview(null);
+		this._promoteNextSelectionImmediately = false;
+		this.StopPreviewPromotionTimer();
+		this._promotionRenderVersion++;
+		this.ApplyStagingAction(this._stagingCoordinator.Reset());
 		this._isInitialLoaded = false;
 		this._scrollViewer = null;
 		this._wrapGrid = null;
@@ -160,7 +171,10 @@ public sealed partial class DetailViewer {
 	private void SubscribeViewModel(DetailViewerViewModel? viewModel) {
 		if (viewModel == null) {
 			this._viewModelDisposable.Disposable = null;
-			this.UpdatePreview(null);
+			this._promoteNextSelectionImmediately = false;
+			this.StopPreviewPromotionTimer();
+			this._promotionRenderVersion++;
+			this.ApplyStagingAction(this._stagingCoordinator.Reset());
 			return;
 		}
 
@@ -170,7 +184,7 @@ public sealed partial class DetailViewer {
 			.AddTo(cd);
 
 		viewModel.SelectedFile
-			.Subscribe(this.UpdatePreview)
+			.Subscribe(file => this.UpdatePreview(file))
 			.AddTo(cd);
 
 		viewModel.Slideshow.AdvanceRequested
@@ -187,13 +201,189 @@ public sealed partial class DetailViewer {
 
 	/// <summary>
 	/// 上部プレビュー領域の表示アイテムを更新します。
-	/// WinUI 3 の ContentControl / ContentTemplateSelector キャッシュ不具合（Content=null 遷移時の無効化）を回避するため、
-	/// セレクターからテンプレートを解決して明示的に ContentTemplate と Content を同期設定します。
+	/// 高速送り時は共通 300px サムネイルを即座に表示し、操作停止後に本プレビューへ昇格させます。
 	/// </summary>
 	/// <param name="file">選択されたファイル ViewModel。null の場合はプレビューをクリアします。</param>
-	private void UpdatePreview(IMediaItemViewModel? file) {
+	/// <param name="forceImmediate">待機せずに即座に本プレビューへ昇格するかどうか。</param>
+	private void UpdatePreview(IMediaItemViewModel? file, bool forceImmediate = false) {
+		if (this._promoteNextSelectionImmediately) {
+			forceImmediate = true;
+			this._promoteNextSelectionImmediately = false;
+		}
+		var action = this._stagingCoordinator.Select(file, forceImmediate);
+		this.ApplyStagingAction(action);
+	}
+
+	/// <summary>
+	/// ステージング状態遷移のアクションを UI に適用します。
+	/// </summary>
+	/// <param name="action">適用するアクション。</param>
+	private void ApplyStagingAction(DetailPreviewAction action) {
 		// 全画面表示中は全画面側だけに表示する（動画を二重に再生しないため）
-		this.ShowPreview(this._fullScreenContent ?? this.PreviewContentControl, file);
+		var targetContent = this._fullScreenContent ?? this.PreviewContentControl;
+		var targetThumbnail = this._fullScreenQuickThumbnail ?? this.QuickThumbnailImage;
+
+		if (action.CancelTimer) {
+			this.StopPreviewPromotionTimer();
+		}
+
+		if (action.ClearPromotedPreview) {
+			this._promotionRenderVersion++;
+			this.ShowPreview(targetContent, null);
+		}
+
+		if (action.UpdateThumbnail) {
+			SetQuickThumbnail(targetThumbnail, action.ThumbnailItem);
+		}
+
+		if (action.PromoteItem != null) {
+			this.ShowPreview(targetContent, action.PromoteItem);
+			var version = ++this._promotionRenderVersion;
+			this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => {
+				if (this._promotionRenderVersion == version && !this._stagingCoordinator.IsStaging) {
+					ClearQuickThumbnail(targetThumbnail);
+				}
+			});
+		}
+
+		if (action.StartTimer) {
+			this.StartPreviewPromotionTimer();
+		}
+	}
+
+	/// <summary>
+	/// 共通サムネイル層に 300px サムネイルを表示します。
+	/// </summary>
+	/// <param name="target">表示先の Image コントロール。</param>
+	/// <param name="item">表示対象のファイル ViewModel。null の場合はクリアします。</param>
+	private static void SetQuickThumbnail(Image target, IMediaItemViewModel? item) {
+		if (item == null) {
+			ClearQuickThumbnail(target);
+			return;
+		}
+
+		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
+			item.ThumbnailFilePath.Value,
+			item.FileModel.ThumbnailSize,
+			(int?)item.FileModel.Resolution?.Width,
+			(int?)item.FileModel.Resolution?.Height);
+
+		if (!Uri.TryCreate(thumbPlan.Uri, UriKind.Absolute, out var uri)) {
+			ClearQuickThumbnail(target);
+			return;
+		}
+
+		var bitmap = new BitmapImage {
+			DecodePixelType = DecodePixelType.Physical,
+		};
+		if (thumbPlan.DecodePixelWidth > 0) {
+			bitmap.DecodePixelWidth = thumbPlan.DecodePixelWidth;
+		}
+		if (thumbPlan.DecodePixelHeight > 0) {
+			bitmap.DecodePixelHeight = thumbPlan.DecodePixelHeight;
+		}
+		bitmap.UriSource = uri;
+
+		target.Source = bitmap;
+		target.Visibility = Visibility.Visible;
+	}
+
+	/// <summary>
+	/// 共通サムネイル層の表示をクリアします。
+	/// </summary>
+	/// <param name="target">クリア対象の Image コントロール。</param>
+	private static void ClearQuickThumbnail(Image target) {
+		target.Source = null;
+		target.Visibility = Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// プレビュー昇格待機タイマーを開始（またはリセット）します。
+	/// </summary>
+	private void StartPreviewPromotionTimer() {
+		if (this._previewPromotionTimer is null) {
+			this._previewPromotionTimer = this.DispatcherQueue.CreateTimer();
+			this._previewPromotionTimer.Interval = DetailPreviewStagingCoordinator.DefaultPromotionDelay;
+			this._previewPromotionTimer.IsRepeating = false;
+			this._previewPromotionTimer.Tick += this.OnPreviewPromotionTimerTick;
+		}
+		this._previewPromotionTimer.Stop();
+		this._previewPromotionTimer.Start();
+	}
+
+	/// <summary>
+	/// プレビュー昇格待機タイマーを停止します。
+	/// </summary>
+	private void StopPreviewPromotionTimer() {
+		this._previewPromotionTimer?.Stop();
+	}
+
+	/// <summary>
+	/// 昇格待機タイマー満了時に、本プレビューへ昇格させます。
+	/// </summary>
+	private void OnPreviewPromotionTimerTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) {
+		if (!this.IsLoaded) {
+			return;
+		}
+		this.ApplyStagingAction(this._stagingCoordinator.OnTimerElapsed());
+	}
+
+	/// <summary>
+	/// 待機中のプレビューを即座に本プレビューへ昇格させます。
+	/// </summary>
+	private void PromotePreviewImmediately() {
+		this.ApplyStagingAction(this._stagingCoordinator.PromoteImmediately());
+	}
+
+	/// <summary>
+	/// プレビュー領域のホイール操作時、画像の昇格待ち中であれば即座に昇格させてズーム操作を受け付けられるようにします。
+	/// </summary>
+	private void PreviewArea_PointerWheelChanged(object sender, PointerRoutedEventArgs e) {
+		this.HandleStagingPreviewWheel(e);
+	}
+
+	/// <summary>
+	/// プレビュー領域のダブルタップ時、画像の昇格待ち中であれば即座に昇格させます。
+	/// </summary>
+	private void PreviewArea_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		this.HandleStagingPreviewDoubleTap();
+	}
+
+	/// <summary>
+	/// 全画面表示中のホイール操作時、画像の昇格待ち中であれば即座に昇格させます。
+	/// </summary>
+	private void FullScreenRoot_PointerWheelChanged(object sender, PointerRoutedEventArgs e) {
+		this.HandleStagingPreviewWheel(e);
+	}
+
+	/// <summary>
+	/// 全画面表示中のダブルタップ時、画像の昇格待ち中であれば即座に昇格させます。
+	/// </summary>
+	private void FullScreenRoot_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		this.HandleStagingPreviewDoubleTap();
+	}
+
+	/// <summary>
+	/// ステージング待機中の画像プレビューに対するホイール操作を処理します。
+	/// </summary>
+	private void HandleStagingPreviewWheel(PointerRoutedEventArgs e) {
+		if (e.Handled
+			|| IsKeyDown(VirtualKey.Control)
+			|| !this._stagingCoordinator.IsStaging
+			|| this._stagingCoordinator.CurrentItem?.MediaType != MediaType.Image) {
+			return;
+		}
+		e.Handled = true;
+		this.PromotePreviewImmediately();
+	}
+
+	/// <summary>
+	/// ステージング待機中の画像プレビューに対するダブルタップ操作を処理します。
+	/// </summary>
+	private void HandleStagingPreviewDoubleTap() {
+		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Image) {
+			this.PromotePreviewImmediately();
+		}
 	}
 
 	/// <summary>
@@ -319,6 +509,9 @@ public sealed partial class DetailViewer {
 	/// <param name="backward">戻す場合は <c>true</c>。</param>
 	/// <returns>プレビューが操作を受け付けた場合は true。</returns>
 	private bool SkipPreview(bool backward) {
+		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Video) {
+			this.PromotePreviewImmediately();
+		}
 		var host = this._fullScreenContent ?? this.PreviewContentControl;
 		var delta = backward ? -PreviewSkipStep : PreviewSkipStep;
 		return FindDescendant<ISeekablePreview>(host) is { } seekable && seekable.SkipBy(delta);
@@ -344,6 +537,9 @@ public sealed partial class DetailViewer {
 	/// <param name="delta">進めるページ数。</param>
 	/// <returns>ページをめくれるプレビューが操作を受け付けた場合は true。</returns>
 	private bool MovePreviewPage(int delta) {
+		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Archive) {
+			this.PromotePreviewImmediately();
+		}
 		var host = this._fullScreenContent ?? this.PreviewContentControl;
 		return FindDescendant<IPagedPreview>(host) is { } paged && paged.MovePage(delta);
 	}
@@ -466,7 +662,8 @@ public sealed partial class DetailViewer {
 			return;
 		}
 		var next = SlideshowViewModel.GetNextIndex(this.List.SelectedIndex, this.List.Items.Count, vm.Slideshow.IsRandom.Value, Random.Shared);
-		if (next >= 0) {
+		if (next >= 0 && next != this.List.SelectedIndex) {
+			this._promoteNextSelectionImmediately = true;
 			this.List.SelectedIndex = next;
 		}
 	}
@@ -487,6 +684,13 @@ public sealed partial class DetailViewer {
 		this._presenterKindBeforeFullScreen = appWindow.Presenter.Kind;
 		appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
 
+		var quickThumbnail = new Image {
+			Stretch = Stretch.Uniform,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false,
+			Visibility = Visibility.Collapsed,
+		};
 		var content = new ContentControl {
 			HorizontalAlignment = HorizontalAlignment.Stretch,
 			VerticalAlignment = VerticalAlignment.Stretch,
@@ -501,9 +705,17 @@ public sealed partial class DetailViewer {
 			Width = xamlRoot.Size.Width,
 			Height = xamlRoot.Size.Height,
 		};
+		root.Children.Add(quickThumbnail);
 		root.Children.Add(content);
 		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
+		root.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.FullScreenRoot_PointerWheelChanged), handledEventsToo: false);
+		root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler(this.FullScreenRoot_DoubleTapped), handledEventsToo: false);
 
+		// 通常表示側のプレビュー・タイマーを外してから全画面側に表示する
+		var file = this.ViewModel?.SelectedFile.Value;
+		this.ApplyStagingAction(this._stagingCoordinator.Reset());
+
+		this._fullScreenQuickThumbnail = quickThumbnail;
 		this._fullScreenContent = content;
 		this._fullScreenRoot = root;
 		this._fullScreenPopup = new Popup {
@@ -513,10 +725,7 @@ public sealed partial class DetailViewer {
 		};
 		xamlRoot.Changed += this.OnFullScreenXamlRootChanged;
 
-		// 通常表示側のプレビューを外してから全画面側に表示する
-		var file = this.ViewModel?.SelectedFile.Value;
-		this.ShowPreview(this.PreviewContentControl, null);
-		this.ShowPreview(content, file);
+		this.UpdatePreview(file, forceImmediate: true);
 		this._fullScreenPopup.IsOpen = true;
 		root.Focus(FocusState.Programmatic);
 	}
@@ -532,9 +741,7 @@ public sealed partial class DetailViewer {
 		if (popup.XamlRoot is { } xamlRoot) {
 			xamlRoot.Changed -= this.OnFullScreenXamlRootChanged;
 		}
-		if (this._fullScreenContent is { } content) {
-			this.ShowPreview(content, null);
-		}
+		this.ApplyStagingAction(this._stagingCoordinator.Reset());
 		this.ViewModel?.Slideshow.Stop();
 		if (this._slideshowBar is { } bar) {
 			bar.CloseRequested -= this.SlideshowBar_CloseRequested;
@@ -545,6 +752,7 @@ public sealed partial class DetailViewer {
 		popup.Child = null;
 		this._fullScreenPopup = null;
 		this._fullScreenRoot = null;
+		this._fullScreenQuickThumbnail = null;
 		this._fullScreenContent = null;
 
 		if (this._fullScreenAppWindow is { } appWindow && appWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) {
@@ -555,7 +763,7 @@ public sealed partial class DetailViewer {
 		this._fullScreenAppWindow = null;
 
 		if (this.IsLoaded) {
-			this.ShowPreview(this.PreviewContentControl, this.ViewModel?.SelectedFile.Value);
+			this.UpdatePreview(this.ViewModel?.SelectedFile.Value, forceImmediate: true);
 			this.List.Focus(FocusState.Programmatic);
 		}
 	}

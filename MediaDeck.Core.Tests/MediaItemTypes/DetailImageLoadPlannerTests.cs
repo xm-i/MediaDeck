@@ -1,0 +1,269 @@
+using MediaDeck.MediaItemTypes.Base.Models;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="DetailImageLoadPlanner"/> の 3 段階デコード計画および等倍拡大率算出を検証する単体テスト。
+/// </summary>
+public sealed class DetailImageLoadPlannerTests {
+	private const string SmallThumbUri = "file:///thumbs/300/ab/cdef.jpg";
+	private const string SourceUri = "file:///photos/2026/sample.jpg";
+
+	/// <summary>
+	/// Stage 1 のサムネイル計画が、横長・縦長・解像度不明のそれぞれで適切なデコード指定を生成することを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnailPlan_SelectsSmallThumbnailWithExpectedDecodeSize() {
+		var landscape = DetailImageLoadPlanner.CreateThumbnailPlan(SmallThumbUri, 300, 4000, 3000);
+		landscape.Uri.ShouldBe(SmallThumbUri);
+		landscape.Stage.ShouldBe(DetailImageLoadStage.Thumbnail);
+		landscape.DecodePixelWidth.ShouldBe(300);
+		landscape.DecodePixelHeight.ShouldBe(0);
+		landscape.IsFullResolution.ShouldBeFalse();
+
+		var portrait = DetailImageLoadPlanner.CreateThumbnailPlan(SmallThumbUri, 300, 3000, 4000);
+		portrait.Stage.ShouldBe(DetailImageLoadStage.Thumbnail);
+		portrait.DecodePixelWidth.ShouldBe(0);
+		portrait.DecodePixelHeight.ShouldBe(300);
+		portrait.IsFullResolution.ShouldBeFalse();
+
+		var unknown = DetailImageLoadPlanner.CreateThumbnailPlan(SmallThumbUri, 300, null, null);
+		unknown.Stage.ShouldBe(DetailImageLoadStage.Thumbnail);
+		unknown.DecodePixelWidth.ShouldBe(0);
+		unknown.DecodePixelHeight.ShouldBe(0);
+		unknown.IsFullResolution.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 横長の高解像度画像を表示領域に収めて表示する場合、128px バケットの幅指定で Stage 2 計画が選ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenLandscapeExceedsViewport_ReturnsViewportFittedWidth() {
+		var samplePath = Path.Combine("photos", "2026", "sample.jpg");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 1200,
+			viewportHeight: 900,
+			rasterizationScale: 1.0,
+			sourceWidth: 6000,
+			sourceHeight: 4000,
+			requireFullResolution: false,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Uri.ShouldBe(SourceUri);
+		plan.Stage.ShouldBe(DetailImageLoadStage.ViewportFitted);
+		plan.DecodePixelWidth.ShouldBe(1280);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 縦長の高解像度画像で DPI スケールがある場合、物理ピクセル基準の 128px バケット高さ指定が選ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenPortraitWithDpiScale_ReturnsBucketedHeight() {
+		var samplePath = Path.Combine("photos", "2026", "portrait.jpg");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 1200,
+			viewportHeight: 900,
+			rasterizationScale: 1.5,
+			sourceWidth: 4000,
+			sourceHeight: 6000,
+			requireFullResolution: false,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Stage.ShouldBe(DetailImageLoadStage.ViewportFitted);
+		plan.DecodePixelWidth.ShouldBe(0);
+		plan.DecodePixelHeight.ShouldBe(1920);
+		plan.IsFullResolution.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 元画像が表示バケット以下の場合、アップスケールを避けて Stage 3（縮小なし）が選ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenSourceSmallerThanBucket_ReturnsFullResolution() {
+		var samplePath = Path.Combine("photos", "2026", "small.png");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 1200,
+			viewportHeight: 900,
+			rasterizationScale: 1.0,
+			sourceWidth: 1000,
+			sourceHeight: 800,
+			requireFullResolution: false,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Stage.ShouldBe(DetailImageLoadStage.FullResolution);
+		plan.DecodePixelWidth.ShouldBe(0);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// ズーム等でフルサイズ表示が要求された場合、表示領域サイズに関わらず Stage 3 が選ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenRequireFullResolution_ReturnsFullResolution() {
+		var samplePath = Path.Combine("photos", "2026", "large.jpg");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 0,
+			viewportHeight: 0,
+			rasterizationScale: 1.0,
+			sourceWidth: 8000,
+			sourceHeight: 6000,
+			requireFullResolution: true,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Stage.ShouldBe(DetailImageLoadStage.FullResolution);
+		plan.DecodePixelWidth.ShouldBe(0);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// アニメーション候補拡張子（.gif / .webp / .apng）は縮小デコードによる再生停止を防ぐため Stage 3 になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData("anim.gif")]
+	[InlineData("anim.GIF")]
+	[InlineData("anim.webp")]
+	[InlineData("anim.apng")]
+	public void TryCreateHighResPlan_WhenAnimatedExtension_ReturnsFullResolution(string fileName) {
+		var filePath = Path.Combine("photos", fileName);
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			filePath,
+			viewportWidth: 800,
+			viewportHeight: 600,
+			rasterizationScale: 1.0,
+			sourceWidth: 4000,
+			sourceHeight: 3000,
+			requireFullResolution: false,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Stage.ShouldBe(DetailImageLoadStage.FullResolution);
+		plan.DecodePixelWidth.ShouldBe(0);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 表示領域が未確定（幅または高さが 0 以下）でフルサイズ要求でもない場合は false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenViewportNotMeasured_ReturnsFalse() {
+		var samplePath = Path.Combine("photos", "sample.jpg");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 0,
+			viewportHeight: 800,
+			rasterizationScale: 1.0,
+			sourceWidth: 4000,
+			sourceHeight: 3000,
+			requireFullResolution: false,
+			out _);
+
+		created.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 元解像度が不明な場合は誤った縮小・拡大を防ぐため Stage 3（縮小なし）になることを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateHighResPlan_WhenSourceResolutionUnknown_ReturnsFullResolution() {
+		var samplePath = Path.Combine("photos", "unknown.jpg");
+
+		var created = DetailImageLoadPlanner.TryCreateHighResPlan(
+			SourceUri,
+			samplePath,
+			viewportWidth: 1000,
+			viewportHeight: 800,
+			rasterizationScale: 1.0,
+			sourceWidth: 0,
+			sourceHeight: 0,
+			requireFullResolution: false,
+			out var plan);
+
+		created.ShouldBeTrue();
+		plan.Stage.ShouldBe(DetailImageLoadStage.FullResolution);
+		plan.DecodePixelWidth.ShouldBe(0);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DetailImageLoadPlanner.ShouldUpgradeDecodeSize"/> が拡大時のみ再デコードを許可し、縮小時・フルサイズ済み時は false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShouldUpgradeDecodeSize_AllowsUpgradeOnlyWhenNeeded() {
+		var current = new DetailImageDecodePlan(SourceUri, DetailImageLoadStage.ViewportFitted, 1280, 0, IsFullResolution: false);
+		var larger = new DetailImageDecodePlan(SourceUri, DetailImageLoadStage.ViewportFitted, 1920, 0, IsFullResolution: false);
+		var smaller = new DetailImageDecodePlan(SourceUri, DetailImageLoadStage.ViewportFitted, 1024, 0, IsFullResolution: false);
+		var full = new DetailImageDecodePlan(SourceUri, DetailImageLoadStage.FullResolution, 0, 0, IsFullResolution: true);
+
+		DetailImageLoadPlanner.ShouldUpgradeDecodeSize(current, larger).ShouldBeTrue();
+		DetailImageLoadPlanner.ShouldUpgradeDecodeSize(current, smaller).ShouldBeFalse();
+		DetailImageLoadPlanner.ShouldUpgradeDecodeSize(current, current).ShouldBeFalse();
+		DetailImageLoadPlanner.ShouldUpgradeDecodeSize(current, full).ShouldBeTrue();
+		DetailImageLoadPlanner.ShouldUpgradeDecodeSize(full, larger).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// Stage 2 縮小デコード中でも元解像度を優先して等倍ズーム率が正確に算出され、不明時はビットマップ解像度へフォールバックすることを検証します。
+	/// </summary>
+	[Fact]
+	public void CalculateActualPixelZoomFactor_UsesSourceResolutionWhenAvailableAndFallsBackToBitmap() {
+		// 元画像 6000x4000 を Stage 2（1920x1280）でデコードし、画面上 1200x800（scale 1.0）に表示中 → 6000 / 1200 = 5.0
+		var zoomWithSource = DetailImageLoadPlanner.CalculateActualPixelZoomFactor(
+			sourceWidth: 6000,
+			sourceHeight: 4000,
+			bitmapPixelWidth: 1920,
+			bitmapPixelHeight: 1280,
+			displayedWidth: 1200,
+			displayedHeight: 800,
+			rasterizationScale: 1.0);
+		zoomWithSource.ShouldBe(5.0, 0.001);
+
+		// EXIF で縦横が入れ替わっても長辺どうし（6000 vs 800*1.5=1200）で 5.0 になる
+		var zoomExifRotated = DetailImageLoadPlanner.CalculateActualPixelZoomFactor(
+			sourceWidth: 6000,
+			sourceHeight: 4000,
+			bitmapPixelWidth: 1280,
+			bitmapPixelHeight: 1920,
+			displayedWidth: 533.333,
+			displayedHeight: 800,
+			rasterizationScale: 1.5);
+		zoomExifRotated.ShouldBe(5.0, 0.01);
+
+		// 元解像度不明時はビットマップ解像度（3000x2000）から算出 → 3000 / 1000 = 3.0
+		var zoomFallback = DetailImageLoadPlanner.CalculateActualPixelZoomFactor(
+			sourceWidth: null,
+			sourceHeight: null,
+			bitmapPixelWidth: 3000,
+			bitmapPixelHeight: 2000,
+			displayedWidth: 1000,
+			displayedHeight: 666.7,
+			rasterizationScale: 1.0);
+		zoomFallback.ShouldBe(3.0, 0.001);
+	}
+}
