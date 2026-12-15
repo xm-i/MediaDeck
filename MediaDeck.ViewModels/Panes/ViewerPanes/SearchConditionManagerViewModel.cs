@@ -589,7 +589,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="items">行内の条件 ViewModel 一覧。</param>
 	/// <returns>要約文字列。</returns>
-	private static string FormatRowSummary(IReadOnlyList<SearchConditionViewModel> items) {
+	private static string FormatRowSummary(ObservableCollection<SearchConditionViewModel> items) {
 		const int maxTokens = 3;
 		const int maxLength = 36;
 		var parts = new List<string>(Math.Min(items.Count, maxTokens));

@@ -24,7 +24,7 @@ public sealed class ArchivePageSession : IDisposable {
 	private readonly ArchivePageCache _cache;
 	private readonly SemaphoreSlim _gate = new(1, 1);
 	private ArchiveFileReader? _reader;
-	private IReadOnlyList<string>? _pages;
+	private List<string>? _pages;
 	private int _disposed;
 
 	/// <summary>

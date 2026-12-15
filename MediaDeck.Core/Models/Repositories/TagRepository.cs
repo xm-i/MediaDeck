@@ -96,7 +96,7 @@ public class TagRepository : RepositoryBase {
 	/// <param name="tagId">選んだタグの ID。</param>
 	/// <param name="addWithAnd">true のときは既存のタグ条件を残して追加し、false のときは置き換えます。</param>
 	/// <param name="createCondition">追加するタグ条件を作る関数。</param>
-	private static void ApplyTagSelectionToRow(IList<ISearchCondition> conditions, int rowIndex, int tagId, bool addWithAnd, Func<ISearchCondition> createCondition) {
+	private static void ApplyTagSelectionToRow(ObservableList<ISearchCondition> conditions, int rowIndex, int tagId, bool addWithAnd, Func<ISearchCondition> createCondition) {
 		if (rowIndex >= SearchConditionRows.GetRowCount(conditions)) {
 			SearchConditionRows.AddToRow(conditions, rowIndex, createCondition());
 			return;
