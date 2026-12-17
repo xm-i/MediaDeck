@@ -50,6 +50,33 @@ public class FolderManagerModel : ModelBase {
 	} = [];
 
 	/// <summary>
+	/// フォルダーの起動時自動スキャン設定を変更して保存します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <param name="value">有効にする場合は <c>true</c></param>
+	public void SetScanOnStartup(FolderModel folder, bool value) {
+		if (folder.ScanOnStartup == value) {
+			return;
+		}
+		folder.ScanOnStartup = value;
+		this._configStore.Save();
+	}
+
+	/// <summary>
+	/// 起動時自動スキャンが有効な登録フォルダーをスキャンします。
+	/// 対象となるフォルダーが存在しない場合は何もせず <c>false</c> を返します。
+	/// </summary>
+	/// <returns>スキャンを実施した場合は <c>true</c></returns>
+	public async Task<bool> ScanStartupFoldersAsync() {
+		var targets = this.Folders.Where(x => x.ScanOnStartup).ToArray();
+		if (targets.Length == 0) {
+			return false;
+		}
+		await this.ScanFoldersAsync(targets);
+		return true;
+	}
+
+	/// <summary>
 	/// フォルダーを追加します。同じフォルダーが登録済みの場合は追加せず、警告を通知します。
 	/// </summary>
 	/// <remarks>
@@ -86,8 +113,17 @@ public class FolderManagerModel : ModelBase {
 	/// </summary>
 	/// <returns>タスク</returns>
 	public async Task Scan() {
+		await this.ScanFoldersAsync(this.Folders.ToArray());
+	}
+
+	/// <summary>
+	/// 指定されたフォルダー群を順番にスキャンし、設定を保存したうえで失敗したフォルダーがあれば通知します。
+	/// </summary>
+	/// <param name="folders">スキャン対象のフォルダー一覧</param>
+	/// <returns>タスク</returns>
+	private async Task ScanFoldersAsync(IReadOnlyList<FolderModel> folders) {
 		var failedFolders = new List<string>();
-		foreach (var folder in this.Folders.ToArray()) {
+		foreach (var folder in folders) {
 			if (!await this.TryScanFolderAsync(folder)) {
 				failedFolders.Add(folder.FolderPath);
 			}

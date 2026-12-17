@@ -1329,6 +1329,9 @@
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Group subfolders</value>
   </data>
+  <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
+    <value>Scan automatically on startup</value>
+  </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>Status</value>
   </data>

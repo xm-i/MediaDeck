@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.FolderManager;
 
 namespace MediaDeck.ViewModels.FolderManager;
 
@@ -34,6 +35,13 @@ public class FolderViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 起動時にこのフォルダーを自動でスキャンするかどうかを取得または設定します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ScanOnStartup {
+		get;
+	}
+
+	/// <summary>
 	/// スキャン対象の総ファイル件数を取得します。
 	/// </summary>
 	public BindableReactiveProperty<long> TotalCount {
@@ -58,7 +66,8 @@ public class FolderViewModel : ViewModelBase {
 	/// <see cref="FolderViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="folderModel">対象のフォルダーモデル</param>
-	public FolderViewModel(FolderModel folderModel) {
+	/// <param name="folderManager">フォルダー管理モデル</param>
+	public FolderViewModel(FolderModel folderModel, FolderManagerModel folderManager) {
 		this._folderModel = folderModel;
 
 		this.IsScanning = folderModel.IsScanning
@@ -69,6 +78,12 @@ public class FolderViewModel : ViewModelBase {
 		this.IsGroupingRoot = new BindableReactiveProperty<bool>(folderModel.IsGroupingRoot)
 			.AddTo(this.CompositeDisposable);
 		this.IsGroupingRoot.Subscribe(x => folderModel.IsGroupingRoot = x).AddTo(this.CompositeDisposable);
+
+		this.ScanOnStartup = new BindableReactiveProperty<bool>(folderModel.ScanOnStartup)
+			.AddTo(this.CompositeDisposable);
+		this.ScanOnStartup.Skip(1)
+			.Subscribe(x => folderManager.SetScanOnStartup(folderModel, x))
+			.AddTo(this.CompositeDisposable);
 
 		this.TotalCount = folderModel.TotalCount
 			.ObserveOnCurrentSynchronizationContext()

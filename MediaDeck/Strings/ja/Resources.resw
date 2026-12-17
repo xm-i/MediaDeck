@@ -1331,6 +1331,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>配下フォルダをグループ化</value>
   </data>
+  <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
+    <value>起動時に自動でスキャンする</value>
+  </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>ステータス</value>
   </data>

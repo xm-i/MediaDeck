@@ -14,6 +14,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Startup;
+using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.Update;
@@ -127,8 +128,30 @@ public partial class App {
 
 		this.ReportPreviousUpdateResult();
 
+		this.StartStartupFolderScan();
+
 		// 新しいバージョンの自動確認（起動時と起動中の一定間隔、設定で無効化できる）を開始する
 		Ioc.Default.GetRequiredService<AppUpdateCheckScheduler>().Start();
+	}
+
+	/// <summary>
+	/// 起動時自動スキャン設定が有効な場合、登録フォルダーのスキャンをバックグラウンドで開始します。
+	/// </summary>
+	private void StartStartupFolderScan() {
+		var folderManager = Ioc.Default.GetRequiredService<FolderManagerModel>();
+		_ = RunAsync();
+
+		async Task RunAsync() {
+			try {
+				if (await folderManager.ScanStartupFoldersAsync()) {
+					this._logger.LogInformation("起動時の自動スキャンを実行しました。");
+				}
+			} catch (Exception ex) {
+				this._logger.LogError(ex, "起動時のフォルダースキャンに失敗しました。");
+			} finally {
+				folderManager.Dispose();
+			}
+		}
 	}
 
 	/// <summary>

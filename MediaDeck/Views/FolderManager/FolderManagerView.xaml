@@ -185,6 +185,8 @@
 							FontWeight="SemiBold" />
 						<ToggleSwitch x:Uid="FolderManager_GroupSubfolders"
 							IsOn="{x:Bind ViewModel.SelectedFolder.Value.IsGroupingRoot.Value, Mode=TwoWay}" />
+						<ToggleSwitch x:Uid="FolderManager_ScanOnStartup"
+							IsOn="{x:Bind ViewModel.SelectedFolder.Value.ScanOnStartup.Value, Mode=TwoWay}" />
 					</StackPanel>
 
 					<!-- ステータス -->
