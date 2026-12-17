@@ -256,7 +256,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 						errorMessage = this._stringProvider.GetString("PropertyComparisonDialog_Error_EnterValue");
 						return false;
 					}
-					if (!double.IsFinite(value) || Math.Truncate(value) != value) {
+					if (!double.IsFinite(value) || !double.IsInteger(value)) {
 						validatedValue = string.Empty;
 						errorMessage = this._stringProvider.GetString("MetadataComparisonDialog_Error_CannotParseInteger");
 						return false;
@@ -456,7 +456,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 			.ToArray();
 	}
 
-	private IReadOnlyList<DisplayObject<SearchTypeComparison>> BuildOperatorItems(IReadOnlyList<SearchTypeComparison> operators) {
+	private DisplayObject<SearchTypeComparison>[] BuildOperatorItems(IReadOnlyList<SearchTypeComparison> operators) {
 		return operators
 			.Select(op => new DisplayObject<SearchTypeComparison>(this.GetOperatorLabel(op), op))
 			.ToArray();

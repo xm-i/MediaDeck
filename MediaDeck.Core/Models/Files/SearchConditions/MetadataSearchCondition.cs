@@ -155,11 +155,6 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
 						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) <= target);
 			case SearchTypeComparison.Equal:
-				if (kind == MetadataValueKind.Integer) {
-					return m => m.Metadata != null
-						&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
-							&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) == target);
-				}
 				var min = target - 1e-9;
 				var max = target + 1e-9;
 				return m => m.Metadata != null

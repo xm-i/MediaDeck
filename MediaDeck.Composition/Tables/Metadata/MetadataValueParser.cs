@@ -130,7 +130,7 @@ public static partial class MetadataValueParser {
 		if (!double.IsFinite(value)) {
 			return null;
 		}
-		if (integerOnly && Math.Truncate(value) != value) {
+		if (integerOnly && !double.IsInteger(value)) {
 			return null;
 		}
 		return value;
