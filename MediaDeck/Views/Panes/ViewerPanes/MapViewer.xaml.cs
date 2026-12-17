@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MapControl;
@@ -239,13 +240,24 @@ public sealed partial class MapViewer {
 			return;
 		}
 		e.Handled = true;
-		var ids = MediaItemDragData.GetMediaItemIds(e.DataView);
-		if (ids.Count == 0 || this.Map.ViewToLocation(e.GetPosition(this.Map)) is not { } location) {
+		var location = this.Map.ViewToLocation(e.GetPosition(this.Map));
+		if (location is null) {
 			return;
 		}
+		var dataView = e.DataView;
+		var deferral = e.GetDeferral();
 		var latitude = location.Latitude;
 		var longitude = location.Longitude;
 		await UiActionHelper.RunSafelyAsync(async () => {
+			IReadOnlyList<long> ids;
+			try {
+				ids = await MediaItemDragData.GetMediaItemIdsAsync(dataView);
+			} finally {
+				deferral.Complete();
+			}
+			if (ids.Count == 0) {
+				return;
+			}
 			await vm.SetLocationAsync(ids, latitude, longitude);
 			this.PinUpdateRequest.OnNext(Unit.Default);
 		}, "位置情報の設定");

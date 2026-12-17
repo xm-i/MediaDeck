@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
@@ -444,15 +445,24 @@ public sealed partial class TagRepository {
 	/// <param name="sender">ドロップ先のタグの要素。</param>
 	/// <param name="e">イベント引数。</param>
 	private async void TagItem_Drop(object sender, DragEventArgs e) {
-		if (sender is not FrameworkElement { Tag: TagRepositoryItem item } || this.ViewModel is not { } vm) {
-			return;
-		}
-		var ids = MediaItemDragData.GetMediaItemIds(e.DataView);
-		if (ids.Count == 0) {
+		if (sender is not FrameworkElement { Tag: TagRepositoryItem item } || this.ViewModel is not { } vm || !MediaItemDragData.HasMediaItemIds(e.DataView)) {
 			return;
 		}
 		e.Handled = true;
-		await UiActionHelper.RunSafelyAsync(() => vm.AddTagToItemsAsync(item, ids), "タグの付与");
+		var dataView = e.DataView;
+		var deferral = e.GetDeferral();
+		await UiActionHelper.RunSafelyAsync(async () => {
+			IReadOnlyList<long> ids;
+			try {
+				ids = await MediaItemDragData.GetMediaItemIdsAsync(dataView);
+			} finally {
+				deferral.Complete();
+			}
+			if (ids.Count == 0) {
+				return;
+			}
+			await vm.AddTagToItemsAsync(item, ids);
+		}, "タグの付与");
 	}
 }
 

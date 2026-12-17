@@ -6,7 +6,8 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:objects="using:MediaDeck.Core.Models.Repositories.Objects"
-	mc:Ignorable="d" >
+	mc:Ignorable="d"
+	Unloaded="AlbumRepository_Unloaded" >
 
 	<Grid x:Name="RootGrid"
 		Background="Transparent"
@@ -31,19 +32,27 @@
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
-		<TreeView Grid.Row="0"
+		<TreeView x:Name="AlbumTreeView"
+			Grid.Row="0"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.RootAlbum.Value.ChildAlbums, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SelectedAlbum.Value,Mode=TwoWay}"
+			AllowDrop="True"
 			CanDragItems="False"
-			CanReorderItems="False" >
+			CanReorderItems="False"
+			DragOver="AlbumTreeView_DragOver"
+			DragLeave="AlbumTreeView_DragLeave" >
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:AlbumObject" >
 					<TreeViewItem AutomationProperties.Name="{x:Bind AlbumName}"
+						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildAlbums}"
+						HorizontalContentAlignment="Stretch"
 						DoubleTapped="TreeViewItem_DoubleTapped"
 						AllowDrop="True"
+						DragEnter="TreeViewItem_DragEnter"
 						DragOver="TreeViewItem_DragOver"
+						DragLeave="TreeViewItem_DragLeave"
 						Drop="TreeViewItem_Drop"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
 						<TreeViewItem.ContextFlyout>
@@ -75,20 +84,29 @@
 							</MenuFlyout>
 						</TreeViewItem.ContextFlyout>
 						<!-- スマートアルバムはフィルターのアイコンで区別し、件数は出さない（開くたびに検索するため） -->
-						<StackPanel Orientation="Horizontal" >
-							<FontIcon Glyph="&#xE8FD;"
-								Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-							<FontIcon Glyph="&#xE71C;"
-								x:Uid="AlbumRepository_SmartAlbumIcon"
-								Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-							<TextBlock Margin="0,0,12,0" />
-							<TextBlock Text="{x:Bind AlbumName}" />
-							<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<Run Text=" (" />
-								<Run Text="{x:Bind FileCount, Mode=OneWay}" />
-								<Run Text=")" />
-							</TextBlock>
-						</StackPanel>
+						<Grid Background="Transparent" >
+							<Border CornerRadius="{StaticResource ControlCornerRadius}"
+								BorderThickness="1"
+								BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+								Opacity="0"
+								IsHitTestVisible="False" />
+							<StackPanel Orientation="Horizontal"
+								Padding="4,2,8,2" >
+								<FontIcon Glyph="&#xE8FD;"
+									Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+								<FontIcon Glyph="&#xE71C;"
+									x:Uid="AlbumRepository_SmartAlbumIcon"
+									Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+								<TextBlock Margin="0,0,12,0" />
+								<TextBlock Text="{x:Bind AlbumName}" />
+								<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+									<Run Text=" (" />
+									<Run Text="{x:Bind FileCount, Mode=OneWay}" />
+									<Run Text=")" />
+								</TextBlock>
+							</StackPanel>
+						</Grid>
 					</TreeViewItem>
 				</DataTemplate>
 			</TreeView.ItemTemplate>

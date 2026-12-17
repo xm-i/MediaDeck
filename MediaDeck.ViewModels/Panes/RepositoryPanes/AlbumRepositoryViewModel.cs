@@ -146,12 +146,34 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定されたアルバムへドラッグされたメディアアイテムをドロップできるかどうかを判定します。
+	/// </summary>
+	/// <param name="album">判定対象のアルバム。</param>
+	/// <returns>通常のアルバムであれば <c>true</c>、スマートアルバムまたは <c>null</c> の場合は <c>false</c>。</returns>
+	public static bool CanDropMediaItems(AlbumObject? album) {
+		return album is { IsSmart: false };
+	}
+
+	/// <summary>
+	/// ドラッグホバー時に、指定されたアルバムを自動で展開すべきかどうかを判定します。
+	/// </summary>
+	/// <param name="album">判定対象のアルバム。</param>
+	/// <returns>子アルバムを持ち、かつ現在折りたたまれている場合は <c>true</c>。</returns>
+	public static bool ShouldAutoExpandOnDrag(AlbumObject? album) {
+		return album is { ChildAlbums.Count: > 0, IsExpanded: false };
+	}
+
+	/// <summary>
 	/// メディアアイテムをアルバムに追加します。追加済みのアイテムは飛ばします。
+	/// スマートアルバムや空の ID 一覧の場合は何もしません。
 	/// </summary>
 	/// <param name="album">追加先のアルバム。</param>
 	/// <param name="mediaItemIds">追加するメディアアイテムの ID。</param>
 	/// <returns>非同期タスク。</returns>
 	public Task AddItemsAsync(AlbumObject album, IReadOnlyList<long> mediaItemIds) {
+		if (!CanDropMediaItems(album) || mediaItemIds.Count == 0) {
+			return Task.CompletedTask;
+		}
 		return this.AlbumRepository.AddItemsAsync(album.AlbumPath, mediaItemIds);
 	}
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces;
@@ -6,6 +7,7 @@ using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -19,8 +21,14 @@ namespace MediaDeck.Views.Panes.RepositoryPanes;
 /// アルバムリポジトリペインのビュー。
 /// </summary>
 public sealed partial class AlbumRepository {
+	private const int AutoExpandDelayMs = 600;
+
 	private readonly IStringProvider _stringProvider;
 	private bool _isDialogOpen;
+	private DispatcherQueueTimer? _autoExpandTimer;
+	private TreeViewItem? _dragOverItem;
+	private TreeViewItem? _pendingAutoExpandItem;
+	private AlbumObject? _pendingAutoExpandAlbum;
 
 	/// <summary>
 	/// <see cref="AlbumRepository"/> クラスの新しいインスタンスを初期化します。
@@ -30,12 +38,16 @@ public sealed partial class AlbumRepository {
 		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 	}
 
+	private void AlbumRepository_Unloaded(object sender, RoutedEventArgs e) {
+		this.ClearDragOverState();
+	}
+
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
 		e.Handled = true;
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		var album = (sender as FrameworkElement)?.DataContext as AlbumObject ?? vm.SelectedAlbum.Value;
+		var album = this.ResolveAlbum(sender) ?? vm.SelectedAlbum.Value;
 		if (album == null) {
 			return;
 		}
@@ -52,18 +64,103 @@ public sealed partial class AlbumRepository {
 	}
 
 	/// <summary>
+	/// イベント発生元の要素から対応する <see cref="AlbumObject"/> を解決します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <returns>解決されたアルバムオブジェクト。取得できない場合は <c>null</c>。</returns>
+	private AlbumObject? ResolveAlbum(object sender) {
+		if (sender is FrameworkElement { Tag: AlbumObject tagAlbum }) {
+			return tagAlbum;
+		}
+		if (sender is TreeViewItem treeViewItem && this.AlbumTreeView.ItemFromContainer(treeViewItem) is AlbumObject itemAlbum) {
+			return itemAlbum;
+		}
+		if (sender is FrameworkElement { DataContext: AlbumObject dataContextAlbum }) {
+			return dataContextAlbum;
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// グリッド・リストからドラッグされたアイテムがアルバムの上に入ったとき、受け入れ可否やハイライトを更新します。
+	/// </summary>
+	/// <param name="sender">ドロップ先のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TreeViewItem_DragEnter(object sender, DragEventArgs e) {
+		this.HandleItemDragOver(sender, e);
+	}
+
+	/// <summary>
 	/// グリッド・リストからドラッグされたアイテムがアルバムの上に来たとき、追加できることを示します。
 	/// </summary>
 	/// <param name="sender">ドロップ先のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TreeViewItem_DragOver(object sender, DragEventArgs e) {
-		// スマートアルバムには検索条件で集まるので、ファイルを直接は追加できない
-		if (sender is not FrameworkElement { DataContext: AlbumObject { IsSmart: false } album } || !MediaItemDragData.HasMediaItemIds(e.DataView)) {
+		this.HandleItemDragOver(sender, e);
+	}
+
+	/// <summary>
+	/// ツリー項目上のドラッグオーバー時の受け入れ判定・ハイライト・自動展開タイマー制御を行います。
+	/// </summary>
+	/// <param name="sender">ドロップ先のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void HandleItemDragOver(object sender, DragEventArgs e) {
+		if (!MediaItemDragData.HasMediaItemIds(e.DataView)) {
 			return;
 		}
-		e.AcceptedOperation = DataPackageOperation.Copy;
-		e.DragUIOverride.Caption = this._stringProvider.GetString("AlbumRepository_DropToAddCaption", album.AlbumName);
+		if (sender is not TreeViewItem treeViewItem || this.ResolveAlbum(sender) is not { } album) {
+			this.ClearDragOverState();
+			return;
+		}
+
 		e.Handled = true;
+		var canDrop = AlbumRepositoryViewModel.CanDropMediaItems(album);
+		this.UpdateDragOverState(treeViewItem, album, canDrop);
+
+		if (canDrop) {
+			e.AcceptedOperation = DataPackageOperation.Copy;
+			e.DragUIOverride.Caption = this._stringProvider.GetString("AlbumRepository_DropToAddCaption", album.AlbumName);
+		} else {
+			// スマートアルバムには検索条件で集まるので、ファイルを直接は追加できない
+			e.AcceptedOperation = DataPackageOperation.None;
+		}
+	}
+
+	/// <summary>
+	/// グリッド・リストからドラッグされたアイテムがツリー項目から離れたとき、ハイライトと自動展開タイマーを解除します。
+	/// </summary>
+	/// <param name="sender">離れたツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TreeViewItem_DragLeave(object sender, DragEventArgs e) {
+		if (ReferenceEquals(sender, this._dragOverItem) || ReferenceEquals(sender, this._pendingAutoExpandItem)) {
+			this.ClearDragOverState();
+		}
+		if (sender is TreeViewItem leftItem) {
+			this.ResetItemVisualState(leftItem);
+		}
+	}
+
+	/// <summary>
+	/// ツリー項目以外の空白領域へドラッグが移動したとき、ハイライトと自動展開タイマーを解除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリービュー。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AlbumTreeView_DragOver(object sender, DragEventArgs e) {
+		if (!MediaItemDragData.HasMediaItemIds(e.DataView)) {
+			return;
+		}
+		this.ClearDragOverState();
+		e.AcceptedOperation = DataPackageOperation.None;
+		e.Handled = true;
+	}
+
+	/// <summary>
+	/// ドラッグがツリービューの外へ出たとき、ハイライトと自動展開タイマーを解除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリービュー。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AlbumTreeView_DragLeave(object sender, DragEventArgs e) {
+		this.ClearDragOverState();
 	}
 
 	/// <summary>
@@ -72,15 +169,145 @@ public sealed partial class AlbumRepository {
 	/// <param name="sender">ドロップ先のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private async void TreeViewItem_Drop(object sender, DragEventArgs e) {
-		if (sender is not FrameworkElement { DataContext: AlbumObject { IsSmart: false } album } || this.ViewModel is not { } vm) {
+		this.ClearDragOverState();
+		if (sender is TreeViewItem droppedItem) {
+			this.ResetItemVisualState(droppedItem);
+		}
+		if (this.ResolveAlbum(sender) is not { } album
+			|| !AlbumRepositoryViewModel.CanDropMediaItems(album)
+			|| this.ViewModel is not { } vm
+			|| !MediaItemDragData.HasMediaItemIds(e.DataView)) {
 			return;
 		}
-		var ids = MediaItemDragData.GetMediaItemIds(e.DataView);
-		if (ids.Count == 0) {
-			return;
-		}
+
 		e.Handled = true;
-		await UiActionHelper.RunSafelyAsync(() => vm.AddItemsAsync(album, ids), "アルバムへの追加");
+		var dataView = e.DataView;
+		var deferral = e.GetDeferral();
+		await UiActionHelper.RunSafelyAsync(async () => {
+			IReadOnlyList<long> ids;
+			try {
+				ids = await MediaItemDragData.GetMediaItemIdsAsync(dataView);
+			} finally {
+				deferral.Complete();
+			}
+			if (ids.Count == 0) {
+				return;
+			}
+			await vm.AddItemsAsync(album, ids);
+		}, "アルバムへの追加");
+	}
+
+	/// <summary>
+	/// ドラッグオーバー中の項目ハイライトと親アルバム自動展開タイマーを更新します。
+	/// </summary>
+	/// <param name="item">現在のドラッグ先ツリー項目。</param>
+	/// <param name="album">対応するアルバム。</param>
+	/// <param name="canDrop">ドロップを受け入れ可能かどうか。</param>
+	private void UpdateDragOverState(TreeViewItem item, AlbumObject album, bool canDrop) {
+		if (this._dragOverItem is not null && !ReferenceEquals(this._dragOverItem, item)) {
+			SetDropHighlight(this._dragOverItem, false);
+			this.ResetItemVisualState(this._dragOverItem);
+		}
+		if (canDrop) {
+			this._dragOverItem = item;
+			SetDropHighlight(item, true);
+		} else {
+			this._dragOverItem = null;
+		}
+
+		if (AlbumRepositoryViewModel.ShouldAutoExpandOnDrag(album)) {
+			if (!ReferenceEquals(this._pendingAutoExpandAlbum, album)) {
+				this.StartAutoExpandTimer(item, album);
+			}
+		} else {
+			this.StopAutoExpandTimer();
+		}
+	}
+
+	/// <summary>
+	/// 折りたたまれた親アルバムを一定時間ホバー後に自動展開するタイマーを開始します。
+	/// </summary>
+	/// <param name="item">展開対象のツリー項目。</param>
+	/// <param name="album">展開対象のアルバム。</param>
+	private void StartAutoExpandTimer(TreeViewItem item, AlbumObject album) {
+		this.StopAutoExpandTimer();
+		this._pendingAutoExpandItem = item;
+		this._pendingAutoExpandAlbum = album;
+		this._autoExpandTimer ??= this.CreateAutoExpandTimer();
+		this._autoExpandTimer.Start();
+	}
+
+	/// <summary>
+	/// 自動展開用のワンショットタイマーを生成します。
+	/// </summary>
+	/// <returns>生成されたタイマー。</returns>
+	private DispatcherQueueTimer CreateAutoExpandTimer() {
+		var timer = this.DispatcherQueue.CreateTimer();
+		timer.Interval = TimeSpan.FromMilliseconds(AutoExpandDelayMs);
+		timer.IsRepeating = false;
+		timer.Tick += this.AutoExpandTimer_Tick;
+		return timer;
+	}
+
+	/// <summary>
+	/// 自動展開タイマーを停止し、保留中の対象参照をクリアします。
+	/// </summary>
+	private void StopAutoExpandTimer() {
+		this._autoExpandTimer?.Stop();
+		this._pendingAutoExpandItem = null;
+		this._pendingAutoExpandAlbum = null;
+	}
+
+	/// <summary>
+	/// 自動展開タイマー発火時に、対象の親アルバムを展開します。
+	/// </summary>
+	/// <param name="sender">タイマー。</param>
+	/// <param name="args">イベント引数。</param>
+	private void AutoExpandTimer_Tick(DispatcherQueueTimer sender, object args) {
+		if (!this.IsLoaded) {
+			this.StopAutoExpandTimer();
+			return;
+		}
+		if (this._pendingAutoExpandAlbum is { } album && AlbumRepositoryViewModel.ShouldAutoExpandOnDrag(album)) {
+			album.IsExpanded = true;
+			if (this._pendingAutoExpandItem is { } item) {
+				item.IsExpanded = true;
+			}
+		}
+		this.StopAutoExpandTimer();
+	}
+
+	/// <summary>
+	/// ドラッグオーバー中のハイライト表示および自動展開タイマーをすべて解除します。
+	/// </summary>
+	private void ClearDragOverState() {
+		if (this._dragOverItem is { } item) {
+			SetDropHighlight(item, false);
+			this.ResetItemVisualState(item);
+			this._dragOverItem = null;
+		}
+		this.StopAutoExpandTimer();
+	}
+
+	/// <summary>
+	/// 指定されたツリー項目のドロップ先ハイライト表示を切り替えます。
+	/// </summary>
+	/// <param name="item">対象のツリー項目。</param>
+	/// <param name="isHighlighted">強調表示する場合は <c>true</c>。</param>
+	private static void SetDropHighlight(TreeViewItem item, bool isHighlighted) {
+		if (item.Content is Grid { Children.Count: > 0 } grid && grid.Children[0] is Border highlightBorder) {
+			highlightBorder.Opacity = isHighlighted ? 1 : 0;
+		}
+	}
+
+	/// <summary>
+	/// ドラッグ操作後に <see cref="TreeViewItem"/> が PointerOver 状態で固着しないよう表示状態を復帰させます。
+	/// </summary>
+	/// <param name="item">対象のツリー項目。</param>
+	private void ResetItemVisualState(TreeViewItem item) {
+		var targetAlbum = this.ResolveAlbum(item);
+		var isSelected = targetAlbum is not null && ReferenceEquals(this.AlbumTreeView.SelectedItem, targetAlbum);
+		VisualStateManager.GoToState(item, isSelected ? "Selected" : "Normal", true);
 	}
 
 	private async void CreateAlbum_Click(object sender, RoutedEventArgs e) {
