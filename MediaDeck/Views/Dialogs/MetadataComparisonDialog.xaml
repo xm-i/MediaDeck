@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+	x:Class="MediaDeck.Views.Dialogs.MetadataComparisonDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d"
+	x:Uid="MetadataComparisonDialog"
+	DefaultButton="Primary">
+
+	<StackPanel x:Name="ContentRoot" Margin="0,8" Spacing="8" MinWidth="320">
+		<AutoSuggestBox x:Name="KeySuggestBox"
+						x:Uid="MetadataComparisonDialog_Key"
+						Text="{x:Bind ViewModel.KeyText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+						ItemsSource="{x:Bind ViewModel.KeySuggestions.Value, Mode=OneWay}"
+						Loaded="KeySuggestBox_Loaded" />
+
+		<StackPanel Orientation="Horizontal"
+					Spacing="8"
+					Visibility="{x:Bind ViewModel.IsLoadingKeys.Value, Mode=OneWay}">
+			<ProgressRing Width="14"
+						  Height="14"
+						  IsActive="{x:Bind ViewModel.IsLoadingKeys.Value, Mode=OneWay}" />
+			<TextBlock x:Uid="MetadataComparisonDialog_LoadingKeys"
+					   Style="{StaticResource CaptionTextBlockStyle}"
+					   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					   VerticalAlignment="Center" />
+		</StackPanel>
+
+		<ComboBox x:Name="OperatorComboBox"
+				  x:Uid="MetadataComparisonDialog_Operator"
+				  HorizontalAlignment="Stretch"
+				  ItemsSource="{x:Bind ViewModel.OperatorItems}"
+				  SelectedItem="{x:Bind ViewModel.SelectedOperator.Value, Mode=TwoWay}"
+				  DisplayMemberPath="DisplayString" />
+
+		<TextBox x:Name="ValueTextBox"
+				 x:Uid="MetadataComparisonDialog_Value"
+				 Text="{x:Bind ViewModel.ValueText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+		<TextBlock x:Name="ErrorText"
+				   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+				   Visibility="Collapsed" />
+	</StackPanel>
+</ContentDialog>

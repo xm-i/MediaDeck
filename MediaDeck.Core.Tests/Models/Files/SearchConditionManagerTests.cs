@@ -132,6 +132,16 @@ public sealed class SearchConditionManagerTests : IDisposable {
 	}
 
 	/// <summary>
+	///     SearchConditionCandidatesにMetadataSearchConditionのサジェストが1件含まれることを確認します。
+	/// </summary>
+	[Fact]
+	public void Candidates_ContainMetadataSearchConditionStub() {
+		using var context = this.CreateSut();
+
+		context.Manager.SearchConditionCandidates.OfType<MetadataSearchCondition>().Count().ShouldBe(1);
+	}
+
+	/// <summary>
 	///     タグ追加時に候補が更新され、さらにタグ内容編集後も最新のDisplayText・サジェスト判定に追従することを確認します。
 	/// </summary>
 	[Fact]

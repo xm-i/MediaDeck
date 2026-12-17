@@ -121,5 +121,8 @@ public class SearchConditionManager : ModelBase {
 		// MediaItem の各プロパティに対する prop. サジェストスタブを登録する
 		this.SearchConditionCandidates.AddRange(
 			MediaItemPropertyCatalog.Descriptors.Select(d => new PropertySearchCondition { PropertyName = d.Name } as ISearchCondition));
+
+		// メタデータ（JSON）検索用の meta. サジェストスタブを1件登録する
+		this.SearchConditionCandidates.Add(new MetadataSearchCondition());
 	}
 }

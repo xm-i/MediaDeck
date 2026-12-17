@@ -210,12 +210,12 @@ public class SearchNavigationHistory : ModelBase {
 	}
 
 	/// <summary>
-	/// 入力途中（比較条件を設定する前）のプロパティ条件かどうかを判定します。
+	/// 入力途中（比較条件を設定する前）のプロパティ条件またはメタデータ条件かどうかを判定します。
 	/// </summary>
 	/// <param name="condition">判定する検索条件。</param>
 	/// <returns>入力途中の場合は <c>true</c>。</returns>
 	private static bool IsIncompleteCondition(ISearchCondition condition) {
-		return condition is PropertySearchCondition { IsConfigured: false };
+		return condition is PropertySearchCondition { IsConfigured: false } or MetadataSearchCondition { IsConfigured: false };
 	}
 
 	/// <summary>

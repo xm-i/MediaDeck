@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.MetadataKeys;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Shouldly;
@@ -63,8 +64,13 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// <param name="dbFactory">データベースファクトリ</param>
 	/// <param name="operatorMock">オペレーターのモック</param>
 	/// <param name="coordinator">書き込み直列化サービス（省略時は実装を使用）</param>
+	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
 	/// <returns>テスト対象のサービス</returns>
-	private MediaItemMetadataUpdaterService CreateService(SqliteTestDbFactory dbFactory, Mock<IMediaItemOperator> operatorMock, IDatabaseWriteCoordinator? coordinator = null) {
+	private MediaItemMetadataUpdaterService CreateService(
+		SqliteTestDbFactory dbFactory,
+		Mock<IMediaItemOperator> operatorMock,
+		IDatabaseWriteCoordinator? coordinator = null,
+		IMetadataKeyProvider? metadataKeyProvider = null) {
 		var typeServiceMock = new Mock<IMediaItemTypeService>();
 		typeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
 		typeServiceMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns((IQueryable<MediaItem> q) => q);
@@ -74,7 +80,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 			this._disposables.Add(realCoordinator);
 			coordinator = realCoordinator;
 		}
-		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator);
+		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator, metadataKeyProvider);
 		this._disposables.Add(service);
 		return service;
 	}
@@ -160,6 +166,22 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		coordinatorMock.Verify(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()), Times.Once);
 		await using var db = await dbFactory.CreateDbContextAsync();
 		(await db.MediaItems.SingleAsync(x => x.MediaItemId == 1)).Description.ShouldBe("updated");
+	}
+
+	/// <summary>
+	/// メタデータ更新完了後に <see cref="IMetadataKeyProvider.Invalidate"/> が呼ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_ShouldInvalidateMetadataKeyProviderAfterSave() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		var metadataKeyProviderMock = new Mock<IMetadataKeyProvider>();
+		var service = this.CreateService(dbFactory, operatorMock, metadataKeyProvider: metadataKeyProviderMock.Object);
+
+		service.Enqueue([1]);
+		await WaitUntilIdleAsync(service);
+
+		metadataKeyProviderMock.Verify(x => x.Invalidate(), Times.Once);
 	}
 
 	/// <summary>

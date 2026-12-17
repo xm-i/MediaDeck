@@ -29,6 +29,7 @@ public static class SearchConditionDisplayHelper {
 			AddressSearchCondition address => FormatAddress(address, stringProvider),
 			GeoBoundsSearchCondition bounds => FormatGeoBounds(bounds, stringProvider),
 			PropertySearchCondition property => FormatProperty(property, stringProvider),
+			MetadataSearchCondition metadata => FormatMetadata(metadata, stringProvider),
 			_ => new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false),
 		};
 	}
@@ -157,6 +158,27 @@ public static class SearchConditionDisplayHelper {
 			? stringProvider.GetString("SearchToken_ContainsFormat", value)
 			: $"{OperatorToSymbol(property.Operator)} {value}";
 		return new(SearchConditionKind.Property, name, comparison, $"{name} {comparison}", string.Empty, false);
+	}
+
+	/// <summary>
+	/// メタデータ検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="metadata">メタデータ検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatMetadata(MetadataSearchCondition metadata, IStringProvider stringProvider) {
+		var kind = stringProvider.GetString("SearchToken_Kind_Metadata");
+		if (!metadata.IsConfigured) {
+			var stubValue = stringProvider.GetString("SearchToken_MetadataStubValue");
+			return new(SearchConditionKind.Metadata, kind, stubValue, Join(stringProvider, kind, stubValue), string.Empty, false);
+		}
+		var name = string.IsNullOrWhiteSpace(metadata.Key)
+			? stringProvider.GetString("SearchToken_MetadataAnyKey")
+			: metadata.Key.Trim();
+		var comparison = metadata.Operator == SearchTypeComparison.Contains
+			? stringProvider.GetString("SearchToken_ContainsFormat", metadata.Value)
+			: $"= {metadata.Value}";
+		return new(SearchConditionKind.Metadata, name, comparison, Join(stringProvider, kind, $"{name} {comparison}"), string.Empty, false);
 	}
 
 	/// <summary>

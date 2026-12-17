@@ -184,6 +184,30 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 比較条件を設定する前のメタデータ条件は履歴に積まず、確定したときに 1 件だけ積むことを確認します。
+	/// </summary>
+	[Fact]
+	public void UnconfiguredMetadataCondition_IsNotRecorded() {
+		var stub = new MetadataSearchCondition();
+		this._manager.SearchConditions.Add(stub);
+		this._dispatcher.SearchConditionChanged.OnNext(Unit.Default);
+		this._sut.Count.ShouldBe(1);
+
+		this._dispatcher.UpdateRequest.OnNext(list => {
+			var index = list.IndexOf(stub);
+			list.RemoveAt(index);
+			list.Insert(index, new MetadataSearchCondition {
+				Key = "Exif IFD0/Make",
+				Operator = SearchTypeComparison.Equal,
+				Value = "Canon",
+				IsConfigured = true,
+			});
+		});
+
+		this._sut.Count.ShouldBe(2);
+	}
+
+	/// <summary>
 	/// 自動書き換え（リネームへの追従など）は履歴に積まず、現在の履歴の内容だけを置き換えることを確認します。
 	/// </summary>
 	[Fact]

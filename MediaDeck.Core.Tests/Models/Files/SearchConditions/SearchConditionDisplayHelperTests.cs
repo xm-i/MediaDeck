@@ -124,6 +124,42 @@ public class SearchConditionDisplayHelperTests {
 	}
 
 	[Fact]
+	public void Metadata_Unconfigured_ShowsStubLabel() {
+		var display = SearchConditionDisplayHelper.Format(new MetadataSearchCondition(), this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Metadata);
+		display.KindName.ShouldBe("SearchToken_Kind_Metadata");
+		display.Value.ShouldBe("SearchToken_MetadataStubValue");
+	}
+
+	[Fact]
+	public void Metadata_ConfiguredWithKey_ShowsKeyAndValue() {
+		var condition = new MetadataSearchCondition {
+			Key = "Exif IFD0/Software",
+			Operator = SearchTypeComparison.Contains,
+			Value = "Photoshop",
+			IsConfigured = true,
+		};
+		var display = SearchConditionDisplayHelper.Format(condition, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Metadata);
+		display.KindName.ShouldBe("Exif IFD0/Software");
+		display.Value.ShouldBe("SearchToken_ContainsFormat");
+	}
+
+	[Fact]
+	public void Metadata_ConfiguredWithoutKey_ShowsAnyKeyAndEqual() {
+		var condition = new MetadataSearchCondition {
+			Key = string.Empty,
+			Operator = SearchTypeComparison.Equal,
+			Value = "Canon",
+			IsConfigured = true,
+		};
+		var display = SearchConditionDisplayHelper.Format(condition, this._strings);
+		display.Kind.ShouldBe(SearchConditionKind.Metadata);
+		display.KindName.ShouldBe("SearchToken_MetadataAnyKey");
+		display.Value.ShouldBe("= Canon");
+	}
+
+	[Fact]
 	public void Property_Duration_IsHumanized() {
 		var conditionSeconds = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThan, Value = "600", IsConfigured = true };
 		var conditionUnit = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "10m", IsConfigured = true };

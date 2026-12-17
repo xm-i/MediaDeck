@@ -33,6 +33,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(DurationFilterItemObjectForJson))]
 [JsonSerializable(typeof(FolderGroupFilterItemObjectForJson))]
 [JsonSerializable(typeof(PropertySearchConditionForJson))]
+[JsonSerializable(typeof(MetadataSearchConditionForJson))]
 [JsonSerializable(typeof(AlbumSearchConditionForJson))]
 [JsonSerializable(typeof(OrSeparatorSearchConditionForJson))]
 [JsonSerializable(typeof(GeoBoundsSearchConditionForJson))]

@@ -672,6 +672,15 @@
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Map area</value>
   </data>
+  <data name="SearchToken_Kind_Metadata" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="SearchToken_MetadataStubValue" xml:space="preserve">
+    <value>Specify key and value</value>
+  </data>
+  <data name="SearchToken_MetadataAnyKey" xml:space="preserve">
+    <value>Any key</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Property</value>
   </data>
@@ -1092,6 +1101,34 @@
   </data>
   <data name="PropertyComparisonDialog_Date.PlaceholderText" xml:space="preserve">
     <value>Select a date</value>
+  </data>
+  <!-- Metadata Comparison Dialog -->
+  <data name="MetadataComparisonDialog.Title" xml:space="preserve">
+    <value>Metadata search condition</value>
+  </data>
+  <data name="MetadataComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="MetadataComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MetadataComparisonDialog_Key.Header" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="MetadataComparisonDialog_Key.PlaceholderText" xml:space="preserve">
+    <value>Leave empty to search all keys</value>
+  </data>
+  <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
+    <value>Loading keys…</value>
+  </data>
+  <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
+    <value>Operator</value>
+  </data>
+  <data name="MetadataComparisonDialog_Value.Header" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="MetadataComparisonDialog_Value.PlaceholderText" xml:space="preserve">
+    <value>Enter a value to search for</value>
   </data>
   <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Operator</value>

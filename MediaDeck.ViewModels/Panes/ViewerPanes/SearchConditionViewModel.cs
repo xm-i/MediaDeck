@@ -28,6 +28,7 @@ public class SearchConditionViewModel : ViewModelBase {
 		this.ToggleExcludedText = stringProvider.GetString(this.IsExcluded ? "SearchToken_Include" : "SearchToken_Exclude");
 		this.ToolTip = new BindableReactiveProperty<string>(this.DecorateToolTip(display.ToolTip)).AddTo(this.CompositeDisposable);
 		this.Detail = new BindableReactiveProperty<string>(display.Detail).AddTo(this.CompositeDisposable);
+		this.HasDetail = new BindableReactiveProperty<bool>(!string.IsNullOrEmpty(display.Detail)).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -55,6 +56,13 @@ public class SearchConditionViewModel : ViewModelBase {
 	/// サジェストの 2 行目に表示する補足（親フォルダ、タグの一致理由など）を取得します。無ければ空文字列。
 	/// </summary>
 	public BindableReactiveProperty<string> Detail {
+		get;
+	}
+
+	/// <summary>
+	/// 補足表示（<see cref="Detail"/>）が空でないかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasDetail {
 		get;
 	}
 
@@ -101,6 +109,7 @@ public class SearchConditionViewModel : ViewModelBase {
 		SetIfChanged(this.Value, display.Value);
 		SetIfChanged(this.ToolTip, this.DecorateToolTip(display.ToolTip));
 		SetIfChanged(this.Detail, display.Detail);
+		SetIfChanged(this.HasDetail, !string.IsNullOrEmpty(display.Detail));
 	}
 
 	/// <summary>
@@ -117,8 +126,8 @@ public class SearchConditionViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="property">更新対象のプロパティ。</param>
 	/// <param name="value">新しい値。</param>
-	private static void SetIfChanged(BindableReactiveProperty<string> property, string value) {
-		if (property.Value != value) {
+	private static void SetIfChanged<T>(BindableReactiveProperty<T> property, T value) {
+		if (!EqualityComparer<T>.Default.Equals(property.Value, value)) {
 			property.Value = value;
 		}
 	}

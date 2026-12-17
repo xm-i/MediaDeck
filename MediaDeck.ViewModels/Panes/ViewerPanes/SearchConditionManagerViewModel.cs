@@ -185,12 +185,17 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="word">フィルタリング単語。</param>
 	public void RefreshSearchTokenCandidates(string word) {
+		var metadataKindName = this._stringProvider.GetString("SearchToken_Kind_Metadata");
 		this.SearchConditionCandidates.AttachFilter((model, vm) => {
 			// プロパティは内部名（prop.Rate など）に加えて、表示名（評価など）でも探せるようにする
 			var matched = model.IsMatchForSuggest(word)
 				|| (model is PropertySearchCondition property
-					&& SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider).Contains(word, StringComparison.CurrentCultureIgnoreCase));
-			vm.RefreshDisplayText();
+					&& SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider).Contains(word, StringComparison.CurrentCultureIgnoreCase))
+				|| (model is MetadataSearchCondition { IsConfigured: false }
+					&& metadataKindName.Contains(word, StringComparison.CurrentCultureIgnoreCase));
+			if (matched) {
+				vm.RefreshDisplayText();
+			}
 			return matched;
 		});
 	}
@@ -498,6 +503,46 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 未確定のメタデータ検索条件スタブを、確定したメタデータ検索条件に置換します。
+	/// </summary>
+	/// <param name="stub">置換対象の未確定スタブ。</param>
+	/// <param name="key">メタデータキー（空欄なら全キー対象）。</param>
+	/// <param name="op">比較演算子。</param>
+	/// <param name="value">検索値。</param>
+	public void ConfigureMetadataCondition(ISearchCondition stub, string key, SearchTypeComparison op, string value) {
+		var condition = new MetadataSearchCondition {
+			Key = key,
+			Operator = op,
+			Value = value,
+			IsConfigured = true,
+		};
+		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			var index = list.IndexOf(stub);
+			if (index >= 0) {
+				list.RemoveAt(index);
+				list.Insert(index, condition);
+			}
+		});
+	}
+
+	/// <summary>
+	/// 指定されたアイテムが未確定のメタデータ検索条件スタブである場合、そのスタブを取得します。
+	/// </summary>
+	/// <param name="item">判定対象のアイテム。</param>
+	/// <param name="stub">未確定のメタデータ検索条件スタブ。</param>
+	/// <returns>未確定のメタデータ検索条件スタブである場合は <c>true</c>。</returns>
+	public bool TryGetUnconfiguredMetadataStub(
+		object? item,
+		[NotNullWhen(true)] out ISearchCondition? stub) {
+		if (item is SearchConditionViewModel { SearchCondition: MetadataSearchCondition { IsConfigured: false } metadataStub }) {
+			stub = metadataStub;
+			return true;
+		}
+		stub = null;
+		return false;
+	}
+
+	/// <summary>
 	/// 検索条件の変更を通知します。
 	/// </summary>
 	public void NotifySearchConditionChanged() {
@@ -595,7 +640,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		var parts = new List<string>(Math.Min(items.Count, maxTokens));
 		for (var i = 0; i < items.Count && i < maxTokens; i++) {
 			var vm = items[i];
-			var token = vm.SearchCondition is PropertySearchCondition
+			var token = vm.SearchCondition is PropertySearchCondition or MetadataSearchCondition
 				? $"{vm.KindName} {vm.Value.Value}"
 				: !string.IsNullOrEmpty(vm.Value.Value) ? vm.Value.Value : vm.KindName;
 			if (vm.IsExcluded) {

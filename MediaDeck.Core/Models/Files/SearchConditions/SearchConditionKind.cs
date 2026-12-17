@@ -18,6 +18,8 @@ public enum SearchConditionKind {
 	GeoBounds,
 	/// <summary>プロパティ比較</summary>
 	Property,
+	/// <summary>メタデータ</summary>
+	Metadata,
 	/// <summary>その他</summary>
 	Other,
 }

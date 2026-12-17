@@ -71,7 +71,7 @@
 							x:Uid="Search_OrLabel"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							VerticalAlignment="Center"
-							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" />
 						<controls:TokenizingTextBox Grid.Column="1"
 							ItemsSource="{x:Bind Items}"
 							TextChanged="TokenizingTextBox_TextChanged"
@@ -100,7 +100,7 @@
 											FontSize="{StaticResource IconSizeXSmall}"
 											Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 											VerticalAlignment="Center"
-											Visibility="{x:Bind IsExcluded, Converter={StaticResource BoolToVisibilityConverter}}" />
+											Visibility="{x:Bind IsExcluded}" />
 										<TextBlock Text="{x:Bind KindName}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 											VerticalAlignment="Center" />
@@ -113,7 +113,7 @@
 											FontSize="{StaticResource IconSizeXSmall}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 											VerticalAlignment="Center"
-											Visibility="{x:Bind IncludesChildren, Converter={StaticResource BoolToVisibilityConverter}}" />
+											Visibility="{x:Bind IncludesChildren}" />
 									</StackPanel>
 								</DataTemplate>
 							</controls:TokenizingTextBox.TokenItemTemplate>
@@ -139,7 +139,7 @@
 												Style="{ThemeResource CaptionTextBlockStyle}"
 												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
 												TextTrimming="CharacterEllipsis"
-												Visibility="{x:Bind Detail.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+												Visibility="{x:Bind HasDetail.Value, Mode=OneWay}" />
 										</StackPanel>
 									</Grid>
 								</DataTemplate>
@@ -152,7 +152,7 @@
 							Padding="8,4"
 							VerticalAlignment="Center"
 							Click="AddOrRowButton_Click"
-							Visibility="{x:Bind IsFirst.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+							Visibility="{x:Bind IsFirst.Value, Mode=OneWay}" >
 							<StackPanel Orientation="Horizontal"
 								Spacing="4" >
 								<FontIcon Glyph="&#xE710;"
@@ -166,7 +166,7 @@
 							Padding="8"
 							VerticalAlignment="Center"
 							Click="RemoveRowButton_Click"
-							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" >
 							<FontIcon Glyph="&#xE711;"
 								FontSize="{StaticResource IconSizeXSmall}" />
 						</Button>

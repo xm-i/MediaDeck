@@ -215,6 +215,10 @@ public sealed partial class SearchConditionManagerView {
 			_ = this.ShowPropertyComparisonDialogAsync(stub, descriptor);
 			return;
 		}
+		if (this.ViewModel?.TryGetUnconfiguredMetadataStub(args, out var metadataStub) == true) {
+			_ = this.ShowMetadataComparisonDialogAsync(metadataStub);
+			return;
+		}
 		this.ViewModel?.NotifySearchConditionChanged();
 	}
 
@@ -236,6 +240,26 @@ public sealed partial class SearchConditionManagerView {
 			this.ViewModel?.ConfigurePropertyCondition(stub, descriptor.Name, dialog.SelectedOperator, dialog.SelectedValue);
 		} catch (Exception ex) {
 			Log.Error(ex, "プロパティ比較ダイアログの表示中にエラーが発生しました。");
+		}
+	}
+
+	/// <summary>
+	/// メタデータ検索条件の比較ダイアログを非同期に表示し、ユーザーの確定内容で条件を更新します。
+	/// </summary>
+	/// <param name="stub">サジェストから追加された未確定条件スタブ。</param>
+	private async Task ShowMetadataComparisonDialogAsync(ISearchCondition stub) {
+		try {
+			var dialog = Ioc.Default.GetRequiredService<MetadataComparisonDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Initialize();
+			var result = await ContentDialogGuard.ShowAsync(dialog);
+			if (result != ContentDialogResult.Primary) {
+				this.ViewModel?.RemoveCondition(stub);
+				return;
+			}
+			this.ViewModel?.ConfigureMetadataCondition(stub, dialog.ConfirmedKey, dialog.SelectedOperator, dialog.SelectedValue);
+		} catch (Exception ex) {
+			Log.Error(ex, "メタデータ検索ダイアログの表示中にエラーが発生しました。");
 		}
 	}
 
