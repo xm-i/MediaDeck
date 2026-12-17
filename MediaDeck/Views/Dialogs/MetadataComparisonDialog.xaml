@@ -89,6 +89,24 @@
 							HorizontalAlignment="Stretch"
 							Visibility="{x:Bind ViewModel.IsDateTimeInput.Value, Mode=OneWay}" />
 
+		<Grid ColumnSpacing="8" Margin="0,2,0,0">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+			<FontIcon Grid.Column="0"
+					  Glyph="&#xE946;"
+					  FontSize="{StaticResource IconSizeXSmall}"
+					  Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					  VerticalAlignment="Top"
+					  Margin="0,2,0,0" />
+			<TextBlock Grid.Column="1"
+					   x:Uid="MetadataComparisonDialog_SlowSearchNotice"
+					   Style="{StaticResource CaptionTextBlockStyle}"
+					   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					   TextWrapping="Wrap" />
+		</Grid>
+
 		<TextBlock x:Name="ErrorText"
 				   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 				   Visibility="Collapsed" />

@@ -1137,6 +1137,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>日付を選択してください。</value>
   </data>
+  <data name="MetadataComparisonDialog_SlowSearchNotice.Text" xml:space="preserve">
+    <value>メタデータ検索は全件のメタデータを走査するため、件数が多い場合は検索に時間がかかることがあります。</value>
+  </data>
   <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
     <value>演算子</value>
   </data>

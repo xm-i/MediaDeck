@@ -1163,6 +1163,9 @@
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Select a date.</value>
   </data>
+  <data name="MetadataComparisonDialog_SlowSearchNotice.Text" xml:space="preserve">
+    <value>Metadata search scans all items, so it may take some time when your library is large.</value>
+  </data>
   <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Operator</value>
   </data>
