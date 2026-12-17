@@ -1104,6 +1104,39 @@ Restart the app after saving for the change to take effect.</value>
   <data name="PropertyComparisonDialog_Date.PlaceholderText" xml:space="preserve">
     <value>日付を選択</value>
   </data>
+  <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
+    <value>値の候補を読み込み中…</value>
+  </data>
+  <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="MetadataComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
+    <value>比較する数値を入力</value>
+  </data>
+  <data name="MetadataComparisonDialog_ExposureTimeValue.Header" xml:space="preserve">
+    <value>シャッター速度（秒）</value>
+  </data>
+  <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
+    <value>例: 1/250、0.5、2</value>
+  </data>
+  <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="MetadataComparisonDialog_DateValue.PlaceholderText" xml:space="preserve">
+    <value>日付を選択</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseInteger" xml:space="preserve">
+    <value>整数を入力してください。</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseNumber" xml:space="preserve">
+    <value>数値を入力してください。</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
+    <value>シャッター速度を「1/250」「0.5」「2」のように入力してください。</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
+    <value>日付を選択してください。</value>
+  </data>
   <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
     <value>演算子</value>
   </data>

@@ -4,6 +4,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Tables.Metadata;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
 
@@ -175,9 +176,14 @@ public static class SearchConditionDisplayHelper {
 		var name = string.IsNullOrWhiteSpace(metadata.Key)
 			? stringProvider.GetString("SearchToken_MetadataAnyKey")
 			: metadata.Key.Trim();
+		var descriptor = MetadataKeyCatalog.GetDescriptor(metadata.Key);
+		var displayValue = descriptor.ValueKind == MetadataValueKind.DateTime
+			&& MetadataValueParser.TryParseDate(metadata.Value) is { } date
+			? date.ToString("d", CultureInfo.CurrentCulture)
+			: metadata.Value;
 		var comparison = metadata.Operator == SearchTypeComparison.Contains
-			? stringProvider.GetString("SearchToken_ContainsFormat", metadata.Value)
-			: $"= {metadata.Value}";
+			? stringProvider.GetString("SearchToken_ContainsFormat", displayValue)
+			: $"{OperatorToSymbol(metadata.Operator)} {displayValue}";
 		return new(SearchConditionKind.Metadata, name, comparison, Join(stringProvider, kind, $"{name} {comparison}"), string.Empty, false);
 	}
 

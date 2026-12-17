@@ -246,6 +246,139 @@ public class MetadataSearchConditionTests {
 		restored.IsExcluded.ShouldBeTrue();
 	}
 
+	/// <summary>
+	/// 全比較演算子に対して <see cref="MetadataSearchCondition.DisplayText"/> が正しい記号を返すことを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(SearchTypeComparison.GreaterThan, ">")]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, ">=")]
+	[InlineData(SearchTypeComparison.Equal, "=")]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "<=")]
+	[InlineData(SearchTypeComparison.LessThan, "<")]
+	[InlineData(SearchTypeComparison.Contains, "contains")]
+	public void DisplayText_SupportsAllOperators(SearchTypeComparison op, string expectedSymbol) {
+		var condition = new MetadataSearchCondition {
+			Key = "Exif SubIFD/ISO Speed Ratings",
+			Operator = op,
+			Value = "800",
+			IsConfigured = true,
+		};
+
+		condition.DisplayText.ShouldBe($"meta.Exif SubIFD/ISO Speed Ratings {expectedSymbol} 800");
+	}
+
+	/// <summary>
+	/// 整数・F値・焦点距離・シャッター速度・FrameRate の大小/一致検索が SQLite 上で <c>PARSE_METADATA_NUMBER</c> と <c>json_each</c> に変換されて正しく絞り込めることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SqliteQuery_NumericAndFormattedMetadata_CompareUsingCustomSqlFunction() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var setupDb = await dbFactory.CreateDbContextAsync()) {
+			setupDb.MediaItems.AddRange(
+				CreateMediaItem("fast_wide.jpg", [
+					("Exif SubIFD/ISO Speed Ratings", "400"),
+					("Exif SubIFD/F-Number", "f/2.8"),
+					("Exif SubIFD/Focal Length", "24 mm"),
+					("Exif SubIFD/Exposure Time", "1/250 sec"),
+				]),
+				CreateMediaItem("slow_tele.jpg", [
+					("Exif SubIFD/ISO Speed Ratings", "1600"),
+					("Exif SubIFD/F-Number", "f/5.6"),
+					("Exif SubIFD/Focal Length", "105 mm"),
+					("Exif SubIFD/Exposure Time", "0.5 sec"),
+				]),
+				CreateMediaItem("auto_video.mp4", [
+					("Exif SubIFD/ISO Speed Ratings", "Auto"),
+					("FrameRate", "59.94 fps"),
+				]));
+			await setupDb.SaveChangesAsync();
+		}
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+
+		// 整数（文字列比較だと "1600" < "800" になるが、数値比較なら 1600 >= 800 で一致する）
+		var isoQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/ISO Speed Ratings",
+			Operator = SearchTypeComparison.GreaterThanOrEqual,
+			Value = "800",
+			IsConfigured = true,
+		}.WherePredicate!);
+		var isoSql = isoQuery.ToQueryString();
+		isoSql.ShouldContain("json_each", Case.Insensitive);
+		isoSql.ShouldContain("PARSE_METADATA_NUMBER", Case.Insensitive);
+		(await isoQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["slow_tele.jpg"]);
+
+		// F値（f/2.8 <= 2.8）
+		var fQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/F-Number",
+			Operator = SearchTypeComparison.LessThanOrEqual,
+			Value = "2.8",
+			IsConfigured = true,
+		}.WherePredicate!);
+		(await fQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["fast_wide.jpg"]);
+
+		// シャッター速度（1/100 sec = 0.01 未満 -> 1/250 sec = 0.004 のみヒット）
+		var shutterQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/Exposure Time",
+			Operator = SearchTypeComparison.LessThan,
+			Value = "1/100",
+			IsConfigured = true,
+		}.WherePredicate!);
+		(await shutterQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["fast_wide.jpg"]);
+
+		// 小数（FrameRate > 30）
+		var fpsQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "FrameRate",
+			Operator = SearchTypeComparison.GreaterThan,
+			Value = "30",
+			IsConfigured = true,
+		}.WherePredicate!);
+		(await fpsQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["auto_video.mp4"]);
+
+		// 焦点距離の一致（24 mm == 24）
+		var focalQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/Focal Length",
+			Operator = SearchTypeComparison.Equal,
+			Value = "24",
+			IsConfigured = true,
+		}.WherePredicate!);
+		(await focalQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["fast_wide.jpg"]);
+	}
+
+	/// <summary>
+	/// 日時型メタデータ（Date/Time Original）の日付単位比較が SQLite 上で <c>PARSE_METADATA_DATE_TICKS</c> に変換されて動作することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SqliteQuery_DateTimeMetadata_ComparesUsingCustomSqlFunction() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var setupDb = await dbFactory.CreateDbContextAsync()) {
+			setupDb.MediaItems.AddRange(
+				CreateMediaItem("day1.jpg", [("Exif SubIFD/Date/Time Original", "2024:05:01 10:00:00")]),
+				CreateMediaItem("day2.jpg", [("Exif SubIFD/Date/Time Original", "2024:05:02 18:30:00")]),
+				CreateMediaItem("invalid.jpg", [("Exif SubIFD/Date/Time Original", "0000:00:00 00:00:00")]));
+			await setupDb.SaveChangesAsync();
+		}
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+
+		var equalDayQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/Date/Time Original",
+			Operator = SearchTypeComparison.Equal,
+			Value = "2024-05-01",
+			IsConfigured = true,
+		}.WherePredicate!);
+		equalDayQuery.ToQueryString().ShouldContain("PARSE_METADATA_DATE_TICKS", Case.Insensitive);
+		(await equalDayQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["day1.jpg"]);
+
+		var afterDayQuery = db.MediaItems.Where(new MetadataSearchCondition {
+			Key = "Exif SubIFD/Date/Time Original",
+			Operator = SearchTypeComparison.GreaterThan,
+			Value = "2024-05-01",
+			IsConfigured = true,
+		}.WherePredicate!);
+		(await afterDayQuery.Select(m => m.FilePath).ToListAsync()).ShouldBe(["day2.jpg"]);
+	}
+
 	private static async Task SeedSampleItemsAsync(SqliteTestDbFactory dbFactory) {
 		await using var db = await dbFactory.CreateDbContextAsync();
 		db.MediaItems.AddRange(

@@ -1,3 +1,5 @@
+using System.Globalization;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Dialogs;
@@ -73,10 +75,28 @@ public sealed partial class MetadataComparisonDialog : ContentDialog {
 	}
 
 	private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) {
+		if (this.ViewModel.IsNumberInput.Value) {
+			this.CommitPendingNumberInput();
+		}
 		if (!this.ViewModel.TryConfirm(out var errorMessage)) {
 			args.Cancel = true;
 			this.ErrorText.Text = errorMessage ?? string.Empty;
 			this.ErrorText.Visibility = Visibility.Visible;
+		}
+	}
+
+	/// <summary>
+	/// NumberBox に入力中でまだ確定していない数値を ViewModel に反映します。
+	/// </summary>
+	private void CommitPendingNumberInput() {
+		var text = this.ValueNumberBox.FindDescendant<TextBox>()?.Text;
+		if (string.IsNullOrWhiteSpace(text)) {
+			this.ViewModel.NumberValue.Value = double.NaN;
+			return;
+		}
+		if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var value)
+			|| double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) {
+			this.ViewModel.NumberValue.Value = value;
 		}
 	}
 

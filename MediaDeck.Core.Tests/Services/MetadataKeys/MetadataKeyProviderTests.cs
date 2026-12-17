@@ -132,6 +132,41 @@ public class MetadataKeyProviderTests {
 		}
 	}
 
+	/// <summary>
+	/// <see cref="MetadataKeyProvider.GetValuesAsync"/> が指定キーの値を件数降順・大文字小文字無視で取得し、空白値を除外してキャッシュすることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task GetValuesAsync_ReturnsOrderedValuesAndCachesUntilInvalidated() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await SeedAsync(dbFactory, [
+			CreateMediaItem("1.jpg", [("Exif IFD0/Make", "Canon")]),
+			CreateMediaItem("2.jpg", [("Exif IFD0/Make", "Canon")]),
+			CreateMediaItem("3.jpg", [("Exif IFD0/Make", "Nikon"), ("Exif IFD0/Software", "GIMP")]),
+			CreateMediaItem("4.jpg", [("Exif IFD0/Make", "   ")]),
+		]);
+
+		using var fileRegistered = new Subject<MediaItem>();
+		using var filesChanged = new Subject<Unit>();
+		using var provider = new MetadataKeyProvider(dbFactory, fileRegistered, filesChanged);
+
+		var values = await provider.GetValuesAsync("  exif ifd0/make  ");
+		values.Select(x => (x.Value, x.Count)).ToArray().ShouldBe([
+			("Canon", 2L),
+			("Nikon", 1L),
+		]);
+
+		// キャッシュ中は DB 追加しても変わらない
+		await SeedAsync(dbFactory, [CreateMediaItem("5.jpg", [("Exif IFD0/Make", "Sony")])]);
+		(await provider.GetValuesAsync("Exif IFD0/Make")).Select(x => x.Value).ShouldBe(["Canon", "Nikon"]);
+
+		// Invalidate 後は再取得される
+		provider.Invalidate();
+		(await provider.GetValuesAsync("Exif IFD0/Make")).Select(x => x.Value).ShouldBe(["Canon", "Nikon", "Sony"]);
+
+		// 空白キーは空を返す
+		(await provider.GetValuesAsync("   ")).ShouldBeEmpty();
+	}
+
 	private sealed class BlockingDbContextFactory(
 		IDbContextFactory<MediaDeckDbContext> inner,
 		TaskCompletionSource entered,

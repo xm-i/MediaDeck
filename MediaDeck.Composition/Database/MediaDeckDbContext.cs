@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,30 @@ namespace MediaDeck.Composition.Database;
 /// <param name="dbContextOptions"></param>
 public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(dbContextOptions) {
 	private const string GetFileExtensionFunctionName = "GET_FILE_EXTENSION";
+	private const string ParseMetadataNumberFunctionName = "PARSE_METADATA_NUMBER";
+	private const string ParseMetadataDateTicksFunctionName = "PARSE_METADATA_DATE_TICKS";
 	private static readonly SqliteCustomFunctionsInterceptor CustomFunctionsInterceptor = new();
+
+	/// <summary>
+	/// メタデータ値文字列から指定した種別の数値を解析します。
+	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
+	/// </summary>
+	/// <param name="value">メタデータ値文字列。</param>
+	/// <param name="kind">メタデータ値の種別。</param>
+	/// <returns>解析できた数値。解析できない場合は <c>null</c>。</returns>
+	public static double? ParseMetadataNumber(string? value, MetadataValueKind kind) {
+		return MetadataValueParser.TryParseNumber(value, kind);
+	}
+
+	/// <summary>
+	/// メタデータ値文字列から日時の Ticks を解析します。
+	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
+	/// </summary>
+	/// <param name="value">メタデータ値文字列。</param>
+	/// <returns>解析できた日時の Ticks。解析できない場合は <c>null</c>。</returns>
+	public static long? ParseMetadataDateTicks(string? value) {
+		return MetadataValueParser.TryParseDateTicks(value);
+	}
 
 	/// <summary>
 	/// ファイルパスとメディア種別から、グルーピング用の小文字拡張子（ドット付き、FolderGroup や拡張子なしの場合は空文字）を取得します。
@@ -265,6 +289,20 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.HasDbFunction(getFileExtensionMethod)
 			.HasName(GetFileExtensionFunctionName)
 			.IsBuiltIn(false);
+
+		var parseMetadataNumberMethod = typeof(MediaDeckDbContext).GetMethod(
+			nameof(ParseMetadataNumber),
+			[typeof(string), typeof(MetadataValueKind)])!;
+		modelBuilder.HasDbFunction(parseMetadataNumberMethod)
+			.HasName(ParseMetadataNumberFunctionName)
+			.IsBuiltIn(false);
+
+		var parseMetadataDateTicksMethod = typeof(MediaDeckDbContext).GetMethod(
+			nameof(ParseMetadataDateTicks),
+			[typeof(string)])!;
+		modelBuilder.HasDbFunction(parseMetadataDateTicksMethod)
+			.HasName(ParseMetadataDateTicksFunctionName)
+			.IsBuiltIn(false);
 	}
 
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
@@ -345,6 +383,14 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			sqliteConnection.CreateFunction<string?, long, string>(
 				GetFileExtensionFunctionName,
 				static (path, type) => GetFileExtension(path, (MediaType)type),
+				isDeterministic: true);
+			sqliteConnection.CreateFunction<string?, long, double?>(
+				ParseMetadataNumberFunctionName,
+				static (value, kind) => ParseMetadataNumber(value, (MetadataValueKind)kind),
+				isDeterministic: true);
+			sqliteConnection.CreateFunction<string?, long?>(
+				ParseMetadataDateTicksFunctionName,
+				static value => ParseMetadataDateTicks(value),
 				isDeterministic: true);
 			this._registeredConnections.AddOrUpdate(sqliteConnection, Marker);
 		}

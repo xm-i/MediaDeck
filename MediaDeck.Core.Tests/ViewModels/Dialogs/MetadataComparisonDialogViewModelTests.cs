@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.MetadataKeys;
 using MediaDeck.ViewModels.Dialogs;
 using Moq;
@@ -58,7 +59,7 @@ public class MetadataComparisonDialogViewModelTests {
 		error.ShouldBe("PropertyComparisonDialog_Error_EnterValue");
 
 		vm.KeyText.Value = "  Exif IFD0/Make  ";
-		vm.SelectedOperator.Value = vm.OperatorItems.First(x => x.Value == SearchTypeComparison.Equal);
+		vm.SelectedOperator.Value = vm.OperatorItems.Value.First(x => x.Value == SearchTypeComparison.Equal);
 		vm.ValueText.Value = "Canon";
 
 		vm.TryConfirm(out var okError).ShouldBeTrue();
@@ -99,5 +100,115 @@ public class MetadataComparisonDialogViewModelTests {
 
 		// 二重 Dispose でも例外にならない
 		vm.Dispose();
+	}
+
+	/// <summary>
+	/// 選択したキーに応じて演算子・入力 UI モード・単位が切り替わり、各型で <see cref="MetadataComparisonDialogViewModel.TryConfirm"/> が検証を行うことを確認します。
+	/// </summary>
+	[Fact]
+	public void KeyChange_SwitchesInputModeOperatorsAndValidation() {
+		var provider = new Mock<IMetadataKeyProvider>();
+		using var vm = new MetadataComparisonDialogViewModel(new StubStringProvider(), provider.Object);
+
+		// 初期状態はテキスト
+		vm.CurrentValueKind.Value.ShouldBe(MetadataValueKind.Text);
+		vm.IsTextInput.Value.ShouldBeTrue();
+		vm.OperatorItems.Value.Select(x => x.Value).ShouldBe([SearchTypeComparison.Contains, SearchTypeComparison.Equal]);
+
+		// 整数キー（ISO）
+		vm.KeyText.Value = "Exif SubIFD/ISO Speed Ratings";
+		vm.CurrentValueKind.Value.ShouldBe(MetadataValueKind.Integer);
+		vm.IsNumberInput.Value.ShouldBeTrue();
+		vm.IsTextInput.Value.ShouldBeFalse();
+		vm.HasUnit.Value.ShouldBeFalse();
+		vm.OperatorItems.Value.Select(x => x.Value).ShouldContain(SearchTypeComparison.GreaterThanOrEqual);
+
+		vm.NumberValue.Value = 1.5;
+		vm.TryConfirm(out var intError).ShouldBeFalse();
+		intError.ShouldBe("MetadataComparisonDialog_Error_CannotParseInteger");
+
+		vm.NumberValue.Value = 1600;
+		vm.SelectedOperator.Value = vm.OperatorItems.Value.First(x => x.Value == SearchTypeComparison.GreaterThanOrEqual);
+		vm.TryConfirm(out _).ShouldBeTrue();
+		vm.ConfirmedValue.ShouldBe("1600");
+
+		// 単位付き小数キー（Focal Length）
+		vm.KeyText.Value = "Exif SubIFD/Focal Length";
+		vm.CurrentValueKind.Value.ShouldBe(MetadataValueKind.Decimal);
+		vm.IsNumberInput.Value.ShouldBeTrue();
+		vm.HasUnit.Value.ShouldBeTrue();
+		vm.UnitText.Value.ShouldBe("mm");
+		// 直前の演算子 >= が維持される
+		vm.SelectedOperator.Value?.Value.ShouldBe(SearchTypeComparison.GreaterThanOrEqual);
+
+		// シャッター速度キー（Exposure Time）
+		vm.KeyText.Value = "Exif SubIFD/Exposure Time";
+		vm.CurrentValueKind.Value.ShouldBe(MetadataValueKind.ExposureTime);
+		vm.IsExposureTimeInput.Value.ShouldBeTrue();
+		vm.ValueText.Value = "invalid";
+		vm.TryConfirm(out var expError).ShouldBeFalse();
+		expError.ShouldBe("MetadataComparisonDialog_Error_CannotParseExposureTime");
+		vm.ValueText.Value = "1/250";
+		vm.TryConfirm(out _).ShouldBeTrue();
+		vm.ConfirmedValue.ShouldBe("1/250");
+
+		// 日時キー
+		vm.KeyText.Value = "Exif SubIFD/Date/Time Original";
+		vm.CurrentValueKind.Value.ShouldBe(MetadataValueKind.DateTime);
+		vm.IsDateTimeInput.Value.ShouldBeTrue();
+		vm.TryConfirm(out var dateError).ShouldBeFalse();
+		dateError.ShouldBe("MetadataComparisonDialog_Error_CannotParseDate");
+		vm.DateTimeValue.Value = new DateTimeOffset(2024, 5, 1, 0, 0, 0, TimeSpan.Zero);
+		vm.TryConfirm(out _).ShouldBeTrue();
+		vm.ConfirmedValue.ShouldBe("2024-05-01");
+	}
+
+	/// <summary>
+	/// テキスト型の既知キーを選んだときに値候補を取得・絞り込みできることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task TextKnownKey_LoadsAndFiltersValueSuggestions() {
+		var provider = new Mock<IMetadataKeyProvider>();
+		provider.Setup(x => x.GetKeysAsync(It.IsAny<CancellationToken>()))
+			.ReturnsAsync([
+				new MetadataKeyCount { Key = "Exif IFD0/Make", Count = 10 },
+				new MetadataKeyCount { Key = "Exif SubIFD/ISO Speed Ratings", Count = 10 },
+			]);
+
+		var tcs = new TaskCompletionSource<IReadOnlyList<MetadataValueCount>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		provider.Setup(x => x.GetValuesAsync("Exif IFD0/Make", It.IsAny<CancellationToken>()))
+			.Returns(tcs.Task);
+
+		using var vm = new MetadataComparisonDialogViewModel(new StubStringProvider(), provider.Object);
+		await vm.LoadKeysAsync();
+
+		// 一致しない途中入力では値クエリを走らせない
+		vm.KeyText.Value = "Exif IFD0/Ma";
+		provider.Verify(x => x.GetValuesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+		// テキスト型の完全一致キーで読み込みが始まる
+		vm.KeyText.Value = "Exif IFD0/Make";
+		vm.IsLoadingValues.Value.ShouldBeTrue();
+
+		tcs.SetResult([
+			new MetadataValueCount { Value = "Canon", Count = 8 },
+			new MetadataValueCount { Value = "NIKON CORPORATION", Count = 2 },
+		]);
+		// LoadValuesAsync の継続完了を待つ
+		var deadline = DateTime.UtcNow.AddSeconds(5);
+		while (vm.IsLoadingValues.Value && DateTime.UtcNow < deadline) {
+			await Task.Delay(10);
+		}
+
+		vm.IsLoadingValues.Value.ShouldBeFalse();
+		vm.ValueSuggestions.Value.ShouldBe(["Canon", "NIKON CORPORATION"]);
+
+		vm.ValueText.Value = "nik";
+		vm.ValueSuggestions.Value.ShouldBe(["NIKON CORPORATION"]);
+
+		// 数値キーへ切り替えると値候補はクリアされ、GetValuesAsync は呼ばれない
+		vm.KeyText.Value = "Exif SubIFD/ISO Speed Ratings";
+		vm.ValueSuggestions.Value.ShouldBeEmpty();
+		provider.Verify(x => x.GetValuesAsync("Exif SubIFD/ISO Speed Ratings", It.IsAny<CancellationToken>()), Times.Never);
 	}
 }

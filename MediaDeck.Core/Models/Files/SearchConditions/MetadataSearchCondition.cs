@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
 
@@ -37,7 +39,7 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 	} = string.Empty;
 
 	/// <summary>
-	/// 比較演算子（<see cref="SearchTypeComparison.Equal"/> または <see cref="SearchTypeComparison.Contains"/>）。
+	/// 比較演算子。
 	/// </summary>
 	public SearchTypeComparison Operator {
 		get;
@@ -74,7 +76,15 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 			if (!this.IsConfigured) {
 				return Prefix;
 			}
-			var op = this.Operator == SearchTypeComparison.Contains ? "contains" : "=";
+			var op = this.Operator switch {
+				SearchTypeComparison.GreaterThan => ">",
+				SearchTypeComparison.GreaterThanOrEqual => ">=",
+				SearchTypeComparison.Equal => "=",
+				SearchTypeComparison.LessThanOrEqual => "<=",
+				SearchTypeComparison.LessThan => "<",
+				SearchTypeComparison.Contains => "contains",
+				_ => "?",
+			};
 			return $"{(this.IsExcluded ? "NOT " : string.Empty)}{Prefix}{this.Key} {op} {this.Value}";
 		}
 	}
@@ -85,24 +95,132 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 			if (!this.IsConfigured || string.IsNullOrEmpty(this.Value)) {
 				return null;
 			}
-			if (this.Operator is not (SearchTypeComparison.Equal or SearchTypeComparison.Contains)) {
-				return null;
-			}
-
-			var valuePattern = this.Operator == SearchTypeComparison.Contains
-				? $"%{EscapeLike(this.Value)}%"
-				: EscapeLike(this.Value);
 
 			if (string.IsNullOrWhiteSpace(this.Key)) {
+				if (this.Operator is not (SearchTypeComparison.Equal or SearchTypeComparison.Contains)) {
+					return null;
+				}
+				var anyKeyPattern = this.Operator == SearchTypeComparison.Contains
+					? $"%{EscapeLike(this.Value)}%"
+					: EscapeLike(this.Value);
 				return m => m.Metadata != null
-					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Value, valuePattern, LikeEscapeCharacter));
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Value, anyKeyPattern, LikeEscapeCharacter));
 			}
 
 			var keyPattern = EscapeLike(this.Key.Trim());
-			return m => m.Metadata != null
-				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
-					&& EF.Functions.Like(e.Value, valuePattern, LikeEscapeCharacter));
+			var descriptor = MetadataKeyCatalog.GetDescriptor(this.Key);
+
+			if (this.Operator == SearchTypeComparison.Contains || descriptor.ValueKind == MetadataValueKind.Text) {
+				if (this.Operator is not (SearchTypeComparison.Equal or SearchTypeComparison.Contains)) {
+					return null;
+				}
+				var valuePattern = this.Operator == SearchTypeComparison.Contains
+					? $"%{EscapeLike(this.Value)}%"
+					: EscapeLike(this.Value);
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& EF.Functions.Like(e.Value, valuePattern, LikeEscapeCharacter));
+			}
+
+			if (descriptor.ValueKind == MetadataValueKind.DateTime) {
+				return this.BuildDatePredicate(keyPattern);
+			}
+
+			return this.BuildNumericPredicate(keyPattern, descriptor.ValueKind);
 		}
+	}
+
+	private Expression<Func<MediaItem, bool>>? BuildNumericPredicate(string keyPattern, MetadataValueKind kind) {
+		var parsed = MetadataValueParser.TryParseNumber(this.Value, kind);
+		if (parsed is null) {
+			return null;
+		}
+		var target = parsed.Value;
+
+		switch (this.Operator) {
+			case SearchTypeComparison.GreaterThan:
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) > target);
+			case SearchTypeComparison.GreaterThanOrEqual:
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) >= target);
+			case SearchTypeComparison.LessThan:
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) < target);
+			case SearchTypeComparison.LessThanOrEqual:
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) <= target);
+			case SearchTypeComparison.Equal:
+				if (kind == MetadataValueKind.Integer) {
+					return m => m.Metadata != null
+						&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+							&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) == target);
+				}
+				var min = target - 1e-9;
+				var max = target + 1e-9;
+				return m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) >= min
+						&& MediaDeckDbContext.ParseMetadataNumber(e.Value, kind) <= max);
+			default:
+				return null;
+		}
+	}
+
+	private Expression<Func<MediaItem, bool>>? BuildDatePredicate(string keyPattern) {
+		var parsed = MetadataValueParser.TryParseDate(this.Value);
+		if (parsed is null) {
+			return null;
+		}
+		var date = parsed.Value;
+
+		if (date.TimeOfDay == TimeSpan.Zero && !this.Value.Contains(':', StringComparison.Ordinal)) {
+			var dayStart = date.Date.Ticks;
+			var nextDayStart = date.Date.AddDays(1).Ticks;
+			return this.Operator switch {
+				SearchTypeComparison.Equal => m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) >= dayStart
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) < nextDayStart),
+				SearchTypeComparison.GreaterThan => m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) >= nextDayStart),
+				SearchTypeComparison.GreaterThanOrEqual => m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) >= dayStart),
+				SearchTypeComparison.LessThan => m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) < dayStart),
+				SearchTypeComparison.LessThanOrEqual => m => m.Metadata != null
+					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+						&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) < nextDayStart),
+				_ => null,
+			};
+		}
+
+		var targetTicks = date.Ticks;
+		return this.Operator switch {
+			SearchTypeComparison.Equal => m => m.Metadata != null
+				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+					&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) == targetTicks),
+			SearchTypeComparison.GreaterThan => m => m.Metadata != null
+				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+					&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) > targetTicks),
+			SearchTypeComparison.GreaterThanOrEqual => m => m.Metadata != null
+				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+					&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) >= targetTicks),
+			SearchTypeComparison.LessThan => m => m.Metadata != null
+				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+					&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) < targetTicks),
+			SearchTypeComparison.LessThanOrEqual => m => m.Metadata != null
+				&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
+					&& MediaDeckDbContext.ParseMetadataDateTicks(e.Value) <= targetTicks),
+			_ => null,
+		};
 	}
 
 	/// <inheritdoc />

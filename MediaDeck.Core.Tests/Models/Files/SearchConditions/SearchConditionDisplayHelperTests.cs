@@ -160,6 +160,26 @@ public class SearchConditionDisplayHelperTests {
 	}
 
 	[Fact]
+	public void Metadata_NumericAndDate_UseOperatorSymbolsAndLocalizedDate() {
+		var numeric = new MetadataSearchCondition {
+			Key = "Exif SubIFD/ISO Speed Ratings",
+			Operator = SearchTypeComparison.GreaterThanOrEqual,
+			Value = "800",
+			IsConfigured = true,
+		};
+		SearchConditionDisplayHelper.Format(numeric, this._strings).Value.ShouldBe("≥ 800");
+
+		var dateCondition = new MetadataSearchCondition {
+			Key = "Exif SubIFD/Date/Time Original",
+			Operator = SearchTypeComparison.LessThanOrEqual,
+			Value = "2024-05-01",
+			IsConfigured = true,
+		};
+		var expectedDate = new DateTime(2024, 5, 1).ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+		SearchConditionDisplayHelper.Format(dateCondition, this._strings).Value.ShouldBe($"≤ {expectedDate}");
+	}
+
+	[Fact]
 	public void Property_Duration_IsHumanized() {
 		var conditionSeconds = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThan, Value = "600", IsConfigured = true };
 		var conditionUnit = new PropertySearchCondition { PropertyName = "Duration", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "10m", IsConfigured = true };

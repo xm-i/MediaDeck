@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Tables;
@@ -22,6 +23,7 @@ public class MetadataKeyProvider : ServiceBase, IMetadataKeyProvider {
 
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly SemaphoreSlim _gate = new(1, 1);
+	private readonly ConcurrentDictionary<string, IReadOnlyList<MetadataValueCount>> _valueCache = new(StringComparer.OrdinalIgnoreCase);
 	private IReadOnlyList<MetadataKeyCount>? _cache;
 	private int _version;
 
@@ -103,9 +105,64 @@ public class MetadataKeyProvider : ServiceBase, IMetadataKeyProvider {
 	}
 
 	/// <inheritdoc />
+	public Task<IReadOnlyList<MetadataValueCount>> GetValuesAsync(string key, CancellationToken cancellationToken = default) {
+		if (string.IsNullOrWhiteSpace(key)) {
+			return Task.FromResult<IReadOnlyList<MetadataValueCount>>([]);
+		}
+
+		var trimmedKey = key.Trim();
+		if (this._valueCache.TryGetValue(trimmedKey, out var cached)) {
+			return Task.FromResult(cached);
+		}
+
+		// Microsoft.Data.Sqlite のクエリは同期実行されるため、UI スレッドを塞がないようバックグラウンドスレッドで実行する
+		return Task.Run(() => this.LoadValuesCoreAsync(trimmedKey, cancellationToken), cancellationToken);
+	}
+
+	/// <summary>
+	/// 指定したメタデータキーに登録されている値の一覧をデータベースから読み込み、キャッシュを更新します。
+	/// </summary>
+	/// <param name="key">トリム済みのメタデータキー名。</param>
+	/// <param name="cancellationToken">キャンセル・トークン。</param>
+	/// <returns>フィルタ済みの値と件数の一覧。</returns>
+	private async Task<IReadOnlyList<MetadataValueCount>> LoadValuesCoreAsync(string key, CancellationToken cancellationToken) {
+		if (this._valueCache.TryGetValue(key, out var cached)) {
+			return cached;
+		}
+
+		var versionBeforeQuery = Volatile.Read(ref this._version);
+
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var rows = await db.Database
+			.SqlQuery<MetadataValueCount>($"""
+				SELECT json_extract(e.value, '$.Value') AS "Value", COUNT(*) AS "Count"
+				FROM "MediaItems" AS m, json_each(m."Metadata", '$.Entries') AS e
+				WHERE m."Metadata" IS NOT NULL
+					AND json_extract(e.value, '$.Key') = {key} COLLATE NOCASE
+					AND json_extract(e.value, '$.Value') IS NOT NULL
+				GROUP BY json_extract(e.value, '$.Value')
+				ORDER BY "Count" DESC, "Value"
+				LIMIT 200
+				""")
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+
+		var filtered = rows
+			.Where(r => !string.IsNullOrWhiteSpace(r.Value))
+			.ToArray();
+
+		if (Volatile.Read(ref this._version) == versionBeforeQuery) {
+			this._valueCache[key] = filtered;
+		}
+
+		return filtered;
+	}
+
+	/// <inheritdoc />
 	public void Invalidate() {
 		Interlocked.Increment(ref this._version);
 		Volatile.Write(ref this._cache, null);
+		this._valueCache.Clear();
 	}
 
 	/// <inheritdoc />
