@@ -14,6 +14,7 @@
 						x:Uid="MetadataComparisonDialog_Key"
 						Text="{x:Bind ViewModel.KeyText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 						ItemsSource="{x:Bind ViewModel.KeySuggestions.Value, Mode=OneWay}"
+						TextChanged="KeySuggestBox_TextChanged"
 						Loaded="KeySuggestBox_Loaded" />
 
 		<StackPanel Orientation="Horizontal"
@@ -41,7 +42,8 @@
 			<AutoSuggestBox x:Name="ValueSuggestBox"
 							x:Uid="MetadataComparisonDialog_Value"
 							Text="{x:Bind ViewModel.ValueText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-							ItemsSource="{x:Bind ViewModel.ValueSuggestions.Value, Mode=OneWay}" />
+							ItemsSource="{x:Bind ViewModel.ValueSuggestions.Value, Mode=OneWay}"
+							TextChanged="ValueSuggestBox_TextChanged" />
 
 			<StackPanel Orientation="Horizontal"
 						Spacing="8"

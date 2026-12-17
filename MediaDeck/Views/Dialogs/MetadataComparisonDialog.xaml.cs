@@ -105,4 +105,28 @@ public sealed partial class MetadataComparisonDialog : ContentDialog {
 			control.Focus(FocusState.Programmatic);
 		}
 	}
+
+	/// <summary>
+	/// キー入力欄のテキスト変更時に、ユーザー直接入力のみ候補を再絞り込みします。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">テキスト変更イベント引数。</param>
+	private void KeySuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
+		// 矢印キーでの候補選択によるテキスト変更では候補を絞り込まない
+		if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) {
+			this.ViewModel.UpdateKeyFilter(sender.Text);
+		}
+	}
+
+	/// <summary>
+	/// 値入力欄のテキスト変更時に、ユーザー直接入力のみ候補を再絞り込みします。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">テキスト変更イベント引数。</param>
+	private void ValueSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
+		// 矢印キーでの候補選択によるテキスト変更では候補を絞り込まない
+		if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) {
+			this.ViewModel.UpdateValueFilter(sender.Text);
+		}
+	}
 }

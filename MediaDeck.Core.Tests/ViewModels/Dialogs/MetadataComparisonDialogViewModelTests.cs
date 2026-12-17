@@ -31,7 +31,7 @@ public class MetadataComparisonDialogViewModelTests {
 		vm.KeySuggestions.Value[0].ShouldBe("Exif/Tag01");
 		vm.KeySuggestions.Value[49].ShouldBe("Exif/Tag50");
 
-		vm.KeyText.Value = "tag5";
+		vm.UpdateKeyFilter("tag5");
 		vm.KeySuggestions.Value.ShouldBe([
 			"Exif/Tag50",
 			"Exif/Tag51",
@@ -203,12 +203,56 @@ public class MetadataComparisonDialogViewModelTests {
 		vm.IsLoadingValues.Value.ShouldBeFalse();
 		vm.ValueSuggestions.Value.ShouldBe(["Canon", "NIKON CORPORATION"]);
 
-		vm.ValueText.Value = "nik";
+		vm.UpdateValueFilter("nik");
 		vm.ValueSuggestions.Value.ShouldBe(["NIKON CORPORATION"]);
+
+		// ValueText だけの変更では候補が絞り込まれないことを確認する
+		vm.UpdateValueFilter(string.Empty);
+		vm.ValueSuggestions.Value.ShouldBe(["Canon", "NIKON CORPORATION"]);
+		vm.ValueText.Value = "Canon";
+		vm.ValueSuggestions.Value.ShouldBe(["Canon", "NIKON CORPORATION"]);
 
 		// 数値キーへ切り替えると値候補はクリアされ、GetValuesAsync は呼ばれない
 		vm.KeyText.Value = "Exif SubIFD/ISO Speed Ratings";
 		vm.ValueSuggestions.Value.ShouldBeEmpty();
 		provider.Verify(x => x.GetValuesAsync("Exif SubIFD/ISO Speed Ratings", It.IsAny<CancellationToken>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 矢印キーによる候補ハイライト等で <see cref="MetadataComparisonDialogViewModel.KeyText"/> のみが変更された場合、
+	/// <see cref="MetadataComparisonDialogViewModel.KeySuggestions"/> が再絞り込みされないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task KeyTextChangeWithoutUserInput_DoesNotNarrowSuggestions() {
+		var provider = new Mock<IMetadataKeyProvider>();
+		provider.Setup(x => x.GetKeysAsync(It.IsAny<CancellationToken>()))
+			.ReturnsAsync([
+				new MetadataKeyCount { Key = "Exif IFD0/Make", Count = 10 },
+				new MetadataKeyCount { Key = "Exif IFD0/Model", Count = 8 },
+				new MetadataKeyCount { Key = "Exif SubIFD/ISO Speed Ratings", Count = 5 },
+			]);
+		provider.Setup(x => x.GetValuesAsync("Exif IFD0/Make", It.IsAny<CancellationToken>()))
+			.ReturnsAsync([]);
+
+		using var vm = new MetadataComparisonDialogViewModel(new StubStringProvider(), provider.Object);
+		await vm.LoadKeysAsync();
+
+		vm.KeySuggestions.Value.ShouldBe([
+			"Exif IFD0/Make",
+			"Exif IFD0/Model",
+			"Exif SubIFD/ISO Speed Ratings",
+		]);
+
+		// KeyText 変更（矢印キー選択相当）では候補リストが維持される
+		vm.KeyText.Value = "Exif IFD0/Make";
+		vm.KeySuggestions.Value.ShouldBe([
+			"Exif IFD0/Make",
+			"Exif IFD0/Model",
+			"Exif SubIFD/ISO Speed Ratings",
+		]);
+
+		// ユーザー入力相当の UpdateKeyFilter を呼ぶと絞り込まれる
+		vm.UpdateKeyFilter("model");
+		vm.KeySuggestions.Value.ShouldBe(["Exif IFD0/Model"]);
 	}
 }

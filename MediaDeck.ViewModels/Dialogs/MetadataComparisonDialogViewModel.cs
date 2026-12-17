@@ -26,6 +26,9 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 	private IReadOnlyList<MetadataKeyCount> _allKeys = [];
 	private IReadOnlyList<MetadataValueCount> _allValues = [];
 	private string? _loadedValuesKey;
+	// ユーザー直接入力による絞り込み文字列（候補の矢印キー選択では更新しない）
+	private string _keyFilterText = string.Empty;
+	private string _valueFilterText = string.Empty;
 
 	/// <summary>
 	/// <see cref="MetadataComparisonDialogViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -68,10 +71,6 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 
 		this.KeyText
 			.Subscribe(_ => this.OnKeyTextChanged())
-			.AddTo(this.CompositeDisposable);
-
-		this.ValueText
-			.Subscribe(_ => this.UpdateValueSuggestions())
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -322,11 +321,36 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 		}
 	}
 
+	/// <summary>
+	/// ユーザー入力によるキーの絞り込み文字列を更新し、キー候補を再計算します。
+	/// 候補の矢印キー選択によるテキスト変更では呼び出さないこと。
+	/// </summary>
+	/// <param name="text">ユーザーが入力したキー検索文字列。</param>
+	public void UpdateKeyFilter(string? text) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		this._keyFilterText = text ?? string.Empty;
+		this.UpdateKeySuggestions();
+	}
+
+	/// <summary>
+	/// ユーザー入力による値の絞り込み文字列を更新し、値候補を再計算します。
+	/// 候補の矢印キー選択によるテキスト変更では呼び出さないこと。
+	/// </summary>
+	/// <param name="text">ユーザーが入力した値検索文字列。</param>
+	public void UpdateValueFilter(string? text) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		this._valueFilterText = text ?? string.Empty;
+		this.UpdateValueSuggestions();
+	}
+
 	private void OnKeyTextChanged() {
 		if (this.DisposeState != DisposeState.NotDisposed) {
 			return;
 		}
-		this.UpdateKeySuggestions();
 		this.UpdateDescriptorState();
 		this.RefreshValuesForCurrentKey();
 	}
@@ -430,7 +454,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 		if (this.KeySuggestions.IsDisposed) {
 			return;
 		}
-		var text = this.KeyText.Value;
+		var text = this._keyFilterText;
 		IEnumerable<MetadataKeyCount> filtered = string.IsNullOrWhiteSpace(text)
 			? this._allKeys
 			: this._allKeys.Where(x => x.Key.Contains(text, StringComparison.OrdinalIgnoreCase));
@@ -445,7 +469,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 		if (this.ValueSuggestions.IsDisposed) {
 			return;
 		}
-		var text = this.ValueText.Value;
+		var text = this._valueFilterText;
 		IEnumerable<MetadataValueCount> filtered = string.IsNullOrWhiteSpace(text)
 			? this._allValues
 			: this._allValues.Where(x => x.Value.Contains(text, StringComparison.OrdinalIgnoreCase));
