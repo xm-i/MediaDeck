@@ -6,9 +6,10 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid Background="Transparent" >
+	<Grid>
 		<InfoBar x:Name="NotificationInfoBar"
 			MaxWidth="600"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
 			IsOpen="{x:Bind ViewModel.IsOpen.Value, Mode=TwoWay}"
 			Title="{x:Bind ViewModel.Title.Value, Mode=OneWay}"
 			Message="{x:Bind ViewModel.Message.Value, Mode=OneWay}"

@@ -250,6 +250,12 @@ public sealed partial class MainWindow : Window {
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 
+		// フロート通知に背景コンテンツへの影を落とす
+		var notificationShadow = new ThemeShadow();
+		notificationShadow.Receivers.Add(this.MainTabView);
+		this.GlobalInfoBarControl.Shadow = notificationShadow;
+		this.GlobalInfoBarControl.Translation = new System.Numerics.Vector3(0, 0, 32);
+
 		// タブ行をタイトルバーとして使うため、キャプションボタン等のシステム領域の幅を確保する（DPI 変更時も追従）
 		this.UpdateTitleBarInsets();
 		this.InitializeDragRegion();
@@ -268,7 +274,7 @@ public sealed partial class MainWindow : Window {
 		this._tabListView = this.MainTabView.FindDescendant("TabListView") as FrameworkElement;
 		this._addTabButton = this.MainTabView.FindDescendant("AddButton") as FrameworkElement;
 		// タブの増減やウィンドウのサイズ変更で位置が変わる要素は、いずれかの大きさも必ず変わる
-		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.NavigationMenuControl];
 		foreach (var element in elements) {
 			element?.SizeChanged += (_, _) => this.UpdateDragRegion();
 		}
@@ -277,7 +283,7 @@ public sealed partial class MainWindow : Window {
 
 	/// <summary>
 	/// タブ行のドラッグ領域を更新します。
-	/// タブ行の全幅（<see cref="AppTitleBar"/>）をドラッグ領域とし、タブ・タブ追加ボタン・通知・メニューの部分だけ操作できるようにします。
+	/// タブ行の全幅（<see cref="AppTitleBar"/>）をドラッグ領域とし、タブ・タブ追加ボタン・メニューの部分だけ操作できるようにします。
 	/// タブより上の余白はタブの上でもドラッグできるよう、操作できる部分から外します。
 	/// </summary>
 	private void UpdateDragRegion() {
@@ -297,7 +303,7 @@ public sealed partial class MainWindow : Window {
 
 		// タブ本体より上の余白はドラッグできるよう、操作できる部分の上端をタブ本体の上端にそろえる
 		var tabTop = this.GetTabBodyTop();
-		FrameworkElement?[] interactiveElements = [this._tabListView, this._addTabButton, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		FrameworkElement?[] interactiveElements = [this._tabListView, this._addTabButton, this.NavigationMenuControl];
 		var passthroughRects = new List<RectInt32>();
 		foreach (var element in interactiveElements) {
 			if (GetWindowBounds(element) is not { } bounds) {
