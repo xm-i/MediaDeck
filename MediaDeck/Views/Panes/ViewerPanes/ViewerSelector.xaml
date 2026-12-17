@@ -81,5 +81,28 @@
 				</StackPanel>
 			</StackPanel>
 		</Grid>
+
+		<!-- 検索中の進捗バー（結果が一部表示されたあとも集計完了まで表示する） -->
+		<ProgressBar Grid.Row="1"
+			VerticalAlignment="Top"
+			IsIndeterminate="True"
+			Visibility="{x:Bind ViewModel.IsSearchIndicatorVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+		<!-- 検索中で結果がまだ 1 件もないときの表示 -->
+		<Grid Grid.Row="1"
+			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+			Visibility="{x:Bind ViewModel.IsSearchingWithoutResults.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<StackPanel HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Spacing="12"
+				Padding="16" >
+				<ProgressRing IsActive="{x:Bind ViewModel.IsSearchingWithoutResults.Value, Mode=OneWay}"
+					HorizontalAlignment="Center" />
+				<TextBlock x:Uid="Viewer_SearchingTitle"
+					HorizontalAlignment="Center"
+					Style="{ThemeResource BodyStrongTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
+		</Grid>
 	</Grid>
 </local:ViewerSelectorUserControl>

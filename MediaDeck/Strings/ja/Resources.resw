@@ -3181,11 +3181,20 @@ Switch display language</value>
   <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
     <value>検索条件をクリア</value>
   </data>
+  <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
+    <value>検索中…</value>
+  </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>{0} 件</value>
   </data>
   <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
     <value>{0} / {1} 件</value>
+  </data>
+  <data name="StatusBar_Searching" xml:space="preserve">
+    <value>検索中…</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+    <value>{0} 件（検索中…）</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>検索時間: {0} ms</value>

@@ -86,6 +86,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this.SearchElapsedMilliseconds = mediaContentLibrary.SearchElapsedMilliseconds.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.CanLoadMore = mediaContentLibrary.CanLoadMore.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.TotalCount = mediaContentLibrary.TotalCount.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.IsSearching = mediaContentLibrary.IsSearching.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(mediaContentLibrary.IsSearching.Value).AddTo(this.CompositeDisposable);
 		this.LoadedCount = new BindableReactiveProperty<int>(this._filesView.Count).AddTo(this.CompositeDisposable);
 		this.ActiveGroup = new BindableReactiveProperty<MediaItemGroupViewModel?>(null).AddTo(this.CompositeDisposable);
 
@@ -333,6 +334,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	public BindableReactiveProperty<long?> SearchElapsedMilliseconds {
+		get;
+	}
+
+	/// <summary>
+	/// 初回検索（追加読み込みは含まない）を実行中かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSearching {
 		get;
 	}
 

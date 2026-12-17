@@ -61,7 +61,7 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 件数の表示文字列（例: 7,941 件、読み込み途中は 1,000 / 7,941 件）
+	/// 件数の表示文字列（例: 7,941 件、読み込み途中は 1,000 / 7,941 件、検索中は 検索中… / 1,000 件（検索中…））
 	/// </summary>
 	public BindableReactiveProperty<string> ItemCountText {
 		get;
@@ -102,8 +102,8 @@ public class StatusBarViewModel : ViewModelBase {
 		this.BackgroundTasks = backgroundTasks;
 
 		this.ItemCountText = mediaContentLibrary.LoadedCount
-			.CombineLatest(mediaContentLibrary.TotalCount, (loaded, total) => FormatItemCount(stringProvider, loaded, total))
-			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value))
+			.CombineLatest(mediaContentLibrary.TotalCount, mediaContentLibrary.IsSearching, (loaded, total, isSearching) => FormatItemCount(stringProvider, loaded, total, isSearching))
+			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value, mediaContentLibrary.IsSearching.Value))
 			.AddTo(this.CompositeDisposable);
 		this.ItemCountToolTip = mediaContentLibrary.SearchElapsedMilliseconds
 			.Select(elapsed => FormatSearchTime(stringProvider, elapsed))
@@ -138,13 +138,19 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 件数の表示文字列を作ります。すべて読み込み済みなら総数だけ、読み込み途中なら「読み込み済み / 総数」にします。
+	/// 件数の表示文字列を作ります。検索中は検索中表示、すべて読み込み済みなら総数だけ、読み込み途中なら「読み込み済み / 総数」にします。
 	/// </summary>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
 	/// <param name="loaded">読み込み済みの件数</param>
 	/// <param name="total">総数（未確定のときは null）</param>
+	/// <param name="isSearching">初回検索を実行中かどうか</param>
 	/// <returns>表示文字列</returns>
-	private static string FormatItemCount(IStringProvider stringProvider, int loaded, int? total) {
+	private static string FormatItemCount(IStringProvider stringProvider, int loaded, int? total, bool isSearching) {
+		if (isSearching && total is null) {
+			return loaded == 0
+				? stringProvider.GetString("StatusBar_Searching")
+				: stringProvider.GetString("StatusBar_SearchingItemCountFormat", $"{loaded:#,0}");
+		}
 		if (total is not { } totalCount || loaded >= totalCount) {
 			return stringProvider.GetString("StatusBar_ItemCountFormat", $"{total ?? loaded:#,0}");
 		}

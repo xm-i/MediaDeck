@@ -22,6 +22,10 @@ public class MediaContentLibrary : ModelBase {
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly GroupSelector? _groupSelector;
 	private readonly SerialDisposable _searchDisposables = new();
+	private readonly Lock _searchingGate = new();
+
+	/// <summary>現在実行中の検索処理数</summary>
+	private int _activeSearchCount;
 
 	/// <summary>現在の検索結果に読み込み済みのメディアアイテム ID（追加読み込みでの重複防止用）</summary>
 	private readonly HashSet<long> _loadedIds = [];
@@ -50,6 +54,7 @@ public class MediaContentLibrary : ModelBase {
 		this.CanLoadMore.AddTo(this.CompositeDisposable);
 		this.TotalCount.AddTo(this.CompositeDisposable);
 		this.LoadedGroupState.AddTo(this.CompositeDisposable);
+		this.IsSearching.AddTo(this.CompositeDisposable);
 
 		// Dispatcher の統合ストリームを監視する。
 		// Switch により、新しい検索リクエストが来たら前の検索タスクを自動キャンセルする。
@@ -89,12 +94,30 @@ public class MediaContentLibrary : ModelBase {
 	/// <summary>現在ロード中のリストに適用されているグルーピング状態スナップショット</summary>
 	public ReactiveProperty<LoadedGroupState> LoadedGroupState { get; } = new(new LoadedGroupState(GroupKey.None, DateTime.Today));
 
+	/// <summary>初回検索（追加読み込みは含まない）を実行中かどうか</summary>
+	public ReactiveProperty<bool> IsSearching { get; } = new(false);
+
 	/// <summary>
 	/// 検索を実行する。Switch により呼び出し元のキャンセルトークンが連携されるため、
 	/// 古い検索タスクは自動的にキャンセルされる。
 	/// </summary>
 	private async ValueTask SearchAsync(CancellationToken token) {
-		await this.LoadInternalAsync(true, token).ConfigureAwait(false);
+		this.UpdateSearchingCount(+1);
+		try {
+			await this.LoadInternalAsync(true, token).ConfigureAwait(false);
+		} finally {
+			this.UpdateSearchingCount(-1);
+		}
+	}
+
+	/// <summary>実行中の検索数を増減し、<see cref="IsSearching"/> を更新する。</summary>
+	private void UpdateSearchingCount(int delta) {
+		lock (this._searchingGate) {
+			this._activeSearchCount += delta;
+			if (!this.IsSearching.IsDisposed) {
+				this.IsSearching.Value = this._activeSearchCount > 0;
+			}
+		}
 	}
 
 	/// <summary>

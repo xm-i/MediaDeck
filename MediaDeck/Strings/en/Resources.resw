@@ -3178,11 +3178,20 @@
   <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
     <value>Clear search</value>
   </data>
+  <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>{0} items</value>
   </data>
   <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
     <value>{0} / {1} items</value>
+  </data>
+  <data name="StatusBar_Searching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+    <value>{0} items (searching…)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Search time: {0} ms</value>

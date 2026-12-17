@@ -303,4 +303,165 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		// 4 行を読み進め全体件数に達したため、続きはない
 		sut.CanLoadMore.Value.ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// 初回検索の実行中だけ <see cref="MediaContentLibrary.IsSearching"/> が <see langword="true"/> になり、
+	/// 完了後に <see langword="false"/> へ戻ること、また追加読み込みでは <see langword="true"/> にならないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_SetsIsSearchingDuringInitialSearchAndResetsOnCompletion() {
+		var mockFile1 = CreateFileMock(1);
+		var mockFile2 = CreateFileMock(2);
+
+		var filesLoaderMock = new Mock<FilesLoader>(
+			MockBehavior.Loose,
+			null!, null!, null!, null!);
+
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? skip, int? _, long? _, CancellationToken _) => {
+				return (skip ?? 0) == 0
+					? new[] { mockFile1.Object }.ToAsyncEnumerable()
+					: new[] { mockFile2.Object }.ToAsyncEnumerable();
+			});
+
+		var totalCountEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var totalCountResult = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		filesLoaderMock.Setup(x => x.GetTotalCountAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(async () => {
+				totalCountEntered.TrySetResult();
+				return await totalCountResult.Task.ConfigureAwait(false);
+			});
+
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		var searchConfig = new SearchConfigModel();
+		searchConfig.MaxLoadCount.Value = 1;
+		searchConfig.InitialLoadCount.Value = 1;
+		searchConfig.IncrementalLoadCount.Value = 1;
+
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, searchConfig, this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+		sut.IsSearching.Value.ShouldBeFalse();
+
+		searchRequested.OnNext(Unit.Default);
+		await totalCountEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		sut.IsSearching.Value.ShouldBeTrue();
+
+		totalCountResult.SetResult(2);
+		await WaitForConditionAsync(() => !sut.IsSearching.Value && sut.CanLoadMore.Value);
+		sut.IsSearching.Value.ShouldBeFalse();
+
+		var loadMoreEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var loadMoreGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(WaitAndReturnAsync(mockFile2.Object, loadMoreEntered, loadMoreGate));
+
+		var loadMoreTask = sut.LoadMoreAsync(CancellationToken.None).AsTask();
+		await loadMoreEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		sut.IsSearching.Value.ShouldBeFalse();
+		loadMoreGate.SetResult();
+		await loadMoreTask.WaitAsync(TimeSpan.FromSeconds(5));
+		sut.IsSearching.Value.ShouldBeFalse();
+
+		static async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> WaitAndReturnAsync(
+			MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel item,
+			TaskCompletionSource entered,
+			TaskCompletionSource gate) {
+			entered.TrySetResult();
+			await gate.Task.ConfigureAwait(false);
+			yield return item;
+		}
+	}
+
+	/// <summary>
+	/// 検索中に新しい検索が発行されて前の検索がキャンセルされた場合でも、
+	/// 新しい検索が完了するまで <see cref="MediaContentLibrary.IsSearching"/> が <see langword="true"/> のまま維持されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_KeepsIsSearchingTrueWhenSwitchedByNewSearch() {
+		var mockFile2 = CreateFileMock(2);
+
+		var filesLoaderMock = new Mock<FilesLoader>(
+			MockBehavior.Loose,
+			null!, null!, null!, null!);
+
+		var firstSearchEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var secondSearchEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var secondSearchGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var callCount = 0;
+
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? _, int? _, long? _, CancellationToken ct) => {
+				callCount++;
+				return callCount == 1
+					? WaitUntilCanceledAsync(firstSearchEntered, ct)
+					: WaitForGateAndYieldAsync(mockFile2.Object, secondSearchEntered, secondSearchGate, ct);
+			});
+
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+
+		// 1回目の検索を開始して待機させる
+		searchRequested.OnNext(Unit.Default);
+		await firstSearchEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		sut.IsSearching.Value.ShouldBeTrue();
+
+		// 2回目の検索を発行（Switch により 1回目はキャンセルされる）
+		searchRequested.OnNext(Unit.Default);
+		await secondSearchEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		sut.IsSearching.Value.ShouldBeTrue();
+
+		// 2回目の検索を完了させる
+		secondSearchGate.SetResult();
+		await WaitForConditionAsync(() => !sut.IsSearching.Value && sut.Files.Count == 1);
+		sut.IsSearching.Value.ShouldBeFalse();
+
+		static async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> WaitUntilCanceledAsync(
+			TaskCompletionSource entered,
+			[System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct) {
+			entered.TrySetResult();
+			await Task.Delay(Timeout.InfiniteTimeSpan, ct).ConfigureAwait(false);
+			yield break;
+		}
+
+		static async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> WaitForGateAndYieldAsync(
+			MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel item,
+			TaskCompletionSource entered,
+			TaskCompletionSource gate,
+			[System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct) {
+			entered.TrySetResult();
+			await gate.Task.WaitAsync(ct).ConfigureAwait(false);
+			yield return item;
+		}
+	}
 }

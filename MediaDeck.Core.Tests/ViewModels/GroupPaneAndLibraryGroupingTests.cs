@@ -849,6 +849,35 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
+	/// <summary>
+	/// 検索前・検索完了後の <see cref="ViewerSelectorViewModel.IsSearchIndicatorVisible"/> /
+	/// <see cref="ViewerSelectorViewModel.IsSearchingWithoutResults"/> と
+	/// <see cref="StatusBarViewModel.ItemCountText"/> が正しく保たれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ViewerSelectorAndStatusBar_SearchIndicator_FalseWhenNotSearching() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		var statusBar = env.GetService<StatusBarViewModel>();
+
+		// 未検索状態では検索中表示はオフ、件数はフォーマット文字列になる
+		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
+		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
+
+		// 0 件で検索完了後（遅延タイマー 250ms 経過後も）検索中表示はオフのままで 0 件表示になる
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 0
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& !env.LibraryVm.IsSearching.Value);
+		await Task.Delay(300);
+		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
+		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
+		viewerSelector.IsEmptyResult.Value.ShouldBeTrue();
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
+	}
+
 	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		while (!condition()) {
