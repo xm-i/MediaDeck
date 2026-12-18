@@ -31,6 +31,9 @@
   <Resources>
     <Resource Language="ja-JP"/>
     <Resource Language="en-US"/>
+    <Resource Language="zh-CN"/>
+    <Resource Language="zh-TW"/>
+    <Resource Language="ko-KR"/>
   </Resources>
 
   <Applications>
