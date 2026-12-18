@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # 利用側コンパイラより新しい Roslyn を参照するとアナライザーが読み込まれない (CS9057) ため自動更新しない
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+      - dependency-name: "Microsoft.CodeAnalysis.Analyzers"
   # ワークフローの Actions はコミット SHA で固定しているため、更新は Dependabot に任せる
   - package-ecosystem: "github-actions"
     directory: "/"
