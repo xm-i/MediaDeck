@@ -298,4 +298,47 @@ public class MediaItemPropertyCatalogTests {
 			db.MediaItems.Where(modelPredicate).Select(x => x.MediaItemId).ToList().ShouldBe([2L]);
 		}
 	}
+
+	/// <summary>
+	/// HealthStatus プロパティで正常・読み込みエラー状態のアイテムを SQLite 上で絞り込めることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Build_HealthStatusProperty_ExecutesAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					DirectoryPath = "/p",
+					FilePath = "/p/ok.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.Normal
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					DirectoryPath = "/p",
+					FilePath = "/p/broken.jpg",
+					Description = "",
+					MediaType = MediaType.Image,
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.ReadError,
+					ErrorMessage = "corrupted"
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var descriptor = MediaItemPropertyCatalog.Find("HealthStatus");
+		descriptor.ShouldNotBeNull();
+		descriptor.InputKind.ShouldBe(MediaItemPropertyInputKind.Enum);
+
+		var errPredicate = descriptor.Build(SearchTypeComparison.Equal, nameof(FileHealthStatus.ReadError))!;
+		var normPredicate = descriptor.Build(SearchTypeComparison.Equal, nameof(FileHealthStatus.Normal))!;
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Where(errPredicate).Select(x => x.MediaItemId).ToList().ShouldBe([2L]);
+			db.MediaItems.Where(normPredicate).Select(x => x.MediaItemId).ToList().ShouldBe([1L]);
+		}
+	}
 }

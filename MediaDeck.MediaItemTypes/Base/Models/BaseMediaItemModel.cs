@@ -119,6 +119,18 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 		set;
 	}
 
+	/// <inheritdoc />
+	public FileHealthStatus HealthStatus {
+		get;
+		set;
+	} = FileHealthStatus.Normal;
+
+	/// <inheritdoc />
+	public string? ErrorMessage {
+		get;
+		set;
+	}
+
 	/// <summary>
 	/// 座標
 	/// </summary>
@@ -316,5 +328,13 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
 		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program);
 		await this.IncrementUsageCountAsync();
+	}
+
+	/// <inheritdoc />
+	public void NotifyChanged() {
+		if (this.DisposeState != DisposeState.NotDisposed || this._changed.IsDisposed) {
+			return;
+		}
+		this._changed.OnNext(Unit.Default);
 	}
 }

@@ -15,16 +15,38 @@ public class ArchiveMediaItemViewModel(IStringProvider stringProvider) : BaseMed
 		private set;
 	}
 
-	public string FileCountText {
+	private BindableReactiveProperty<string>? _fileCountText;
+
+	/// <summary>
+	/// アーカイブ内のファイル数表示テキスト
+	/// </summary>
+	public BindableReactiveProperty<string> FileCountText {
 		get {
-			return this.FileCount is { } c ? this._stringProvider.GetString("Archive_FilesCountFormat", c) : string.Empty;
+			return this._fileCountText ?? throw new InvalidOperationException($"{this.GetType().Name} is not initialized.");
 		}
 	}
 
 	public override void Initialize(IMediaItemModel fileModel) {
-		base.Initialize(fileModel);
 		if (fileModel is ArchiveMediaItemModel archiveModel) {
 			this.FileCount = archiveModel.FileCount;
 		}
+		this._fileCountText = new BindableReactiveProperty<string>(this.FormatFileCountText())
+			.AddTo(this.CompositeDisposable);
+		base.Initialize(fileModel);
+	}
+
+	/// <inheritdoc />
+	protected override void OnModelChanged() {
+		base.OnModelChanged();
+		if (this.FileModel is ArchiveMediaItemModel archiveModel) {
+			this.FileCount = archiveModel.FileCount;
+			if (!this.FileCountText.IsCompletedOrDisposed) {
+				this.FileCountText.Value = this.FormatFileCountText();
+			}
+		}
+	}
+
+	private string FormatFileCountText() {
+		return this.FileCount is { } c ? this._stringProvider.GetString("Archive_FilesCountFormat", c) : string.Empty;
 	}
 }

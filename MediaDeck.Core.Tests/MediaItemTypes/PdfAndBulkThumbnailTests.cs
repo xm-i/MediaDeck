@@ -10,7 +10,6 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
-using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Archive.Models;
@@ -219,22 +218,27 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 	}
 
 	/// <summary>
-	/// パスワード付きや破損でプロパティを読めない PDF も、サイズとメタデータなしで登録され、
-	/// メタデータ更新でも例外を送出せず既存のメタデータを残すことを検証します。
+	/// パスワード付きや破損でサムネイル生成とプロパティ取得の両方に失敗する PDF では例外を送出し、
+	/// フォールバック登録後はエラー状態となり、修復後の再解析で正常状態へ復帰することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task PdfMediaItemOperator_UnreadableProperties_RegistersWithoutMetadata() {
+	public async Task PdfMediaItemOperator_UnreadableProperties_ThrowsAndRecoversOnReanalyze() {
 		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 
 		var pdf = Path.Combine(this._tempDir, "locked.pdf");
 		await File.WriteAllBytesAsync(pdf, [1, 2, 3]);
 
+		var canRead = false;
 		var pdfDocMock = new Mock<IPdfDocumentOperator>();
 		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf, 300, null, 1))
-			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+			.Returns(() => canRead
+				? Task.FromResult(new ThumbnailGenerationResult([1, 2, 3], null))
+				: Task.FromException<ThumbnailGenerationResult>(new UnauthorizedAccessException("password protected")));
 		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdf))
-			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+			.Returns(() => canRead
+				? Task.FromResult(new PdfProperties { PageCount = 5, Width = 600, Height = 800 })
+				: Task.FromException<PdfProperties>(new UnauthorizedAccessException("password protected")));
 
 		var op = new PdfMediaItemOperator(
 			this._filePathService.Object,
@@ -245,18 +249,21 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			pdfDocMock.Object,
 			this._config);
 
-		var registered = await op.RegisterMediaItemAsync(pdf);
+		var ex = await Should.ThrowAsync<UnauthorizedAccessException>(() => op.RegisterMediaItemAsync(pdf));
+		var fallback = await op.RegisterFallbackErrorItemAsync(pdf, ex);
+		fallback.ShouldNotBeNull();
+		fallback.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		fallback.ErrorMessage.ShouldBe("password protected");
 
-		registered.ShouldNotBeNull();
-		registered.ThumbnailFileName.ShouldBeNull();
-		registered.Width.ShouldBe(0);
-		registered.Height.ShouldBe(0);
-		registered.Metadata.ShouldBeNull();
-
-		var existingMetadata = new MediaMetadata { Entries = [new() { Key = "PageCount", Value = "3" }] };
-		registered.Metadata = existingMetadata;
-		await Should.NotThrowAsync(() => op.UpdateMetadata(registered));
-		registered.Metadata.ShouldBeSameAs(existingMetadata);
+		canRead = true;
+		var reanalyzed = await op.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(600);
+		reanalyzed.Height.ShouldBe(800);
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(e => e.Key == "PageCount" && e.Value == "5");
 	}
 
 	/// <summary>

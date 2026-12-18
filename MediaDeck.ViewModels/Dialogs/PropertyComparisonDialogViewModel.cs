@@ -88,7 +88,11 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		if (descriptor.InputKind == MediaItemPropertyInputKind.Enum && descriptor.ValueType.IsEnum) {
 			this.EnumItems = Enum.GetValues(descriptor.ValueType)
 				.Cast<object>()
-				.Select(v => new DisplayObject<object>(v.ToString() ?? string.Empty, v))
+				.Select(v => {
+					var raw = v.ToString() ?? string.Empty;
+					var display = SearchConditionDisplayHelper.GetEnumValueDisplayName(descriptor.ValueType, raw, this._stringProvider);
+					return new DisplayObject<object>(display, v);
+				})
 				.ToList();
 			this.EnumValue.Value = this.EnumItems.Count > 0 ? this.EnumItems[0].Value : null;
 		} else {

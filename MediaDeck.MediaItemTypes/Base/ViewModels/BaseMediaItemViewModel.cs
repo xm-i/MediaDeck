@@ -7,6 +7,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.MediaItemTypes.Base.ViewModels;
 
@@ -23,12 +24,37 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._thumbnailFilePath = new(smallUri);
 		this._largeThumbnailFilePath = new(largeUri);
 		this._bestThumbnailFilePath = new(largeUri ?? smallUri);
-		this._exists = fileModel.Exists;
+		this._isMissingOverlayVisible = new(!fileModel.Exists);
+		this._isReadErrorOverlayVisible = new(fileModel.Exists && fileModel.HealthStatus == FileHealthStatus.ReadError);
+		this._resolution = new(fileModel.Resolution);
+		this._fileSize = new(fileModel.FileSize);
+		this._creationTime = new(fileModel.CreationTime);
+		this._rate = new(fileModel.Rate);
 		this._properties = fileModel.Properties;
+		this._thumbnailSnapshot = CreateThumbnailSnapshot(fileModel);
 		this._thumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._largeThumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._bestThumbnailFilePath.AddTo(this.CompositeDisposable);
+		this._isMissingOverlayVisible.AddTo(this.CompositeDisposable);
+		this._isReadErrorOverlayVisible.AddTo(this.CompositeDisposable);
+		this._resolution.AddTo(this.CompositeDisposable);
+		this._fileSize.AddTo(this.CompositeDisposable);
+		this._creationTime.AddTo(this.CompositeDisposable);
+		this._rate.AddTo(this.CompositeDisposable);
+
+		fileModel.Changed?.Subscribe(_ => this.OnModelChanged())
+				.AddTo(this.CompositeDisposable);
 	}
+
+	private readonly record struct ThumbnailSnapshot(
+		string? ThumbnailFilePath,
+		string? LargeThumbnailFilePath,
+		bool Exists,
+		FileHealthStatus HealthStatus,
+		DateTime ModifiedTime,
+		long FileSize);
+
+	private ThumbnailSnapshot _thumbnailSnapshot;
 
 	private InvalidOperationException CreateNotInitializedException() {
 		return new($"{this.GetType().Name} is not initialized.");
@@ -73,10 +99,85 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 	}
 
-	private bool? _exists;
 	public bool Exists {
 		get {
-			return this._exists ?? throw this.CreateNotInitializedException();
+			return this.FileModel.Exists;
+		}
+	}
+
+	/// <inheritdoc />
+	public FileHealthStatus HealthStatus {
+		get {
+			return this.FileModel.HealthStatus;
+		}
+	}
+
+	/// <inheritdoc />
+	public string? ErrorMessage {
+		get {
+			return this.FileModel.ErrorMessage;
+		}
+	}
+
+	/// <inheritdoc />
+	public bool HasReadError {
+		get {
+			return this.HealthStatus == FileHealthStatus.ReadError;
+		}
+	}
+
+	/// <inheritdoc />
+	public bool ShowReadErrorOverlay {
+		get {
+			return this.Exists && this.HasReadError;
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _isMissingOverlayVisible;
+	/// <inheritdoc />
+	public BindableReactiveProperty<bool> IsMissingOverlayVisible {
+		get {
+			return this._isMissingOverlayVisible ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _isReadErrorOverlayVisible;
+	/// <inheritdoc />
+	public BindableReactiveProperty<bool> IsReadErrorOverlayVisible {
+		get {
+			return this._isReadErrorOverlayVisible ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<ComparableSize?>? _resolution;
+	/// <inheritdoc />
+	public BindableReactiveProperty<ComparableSize?> Resolution {
+		get {
+			return this._resolution ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<long>? _fileSize;
+	/// <inheritdoc />
+	public BindableReactiveProperty<long> FileSize {
+		get {
+			return this._fileSize ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<DateTime>? _creationTime;
+	/// <inheritdoc />
+	public BindableReactiveProperty<DateTime> CreationTime {
+		get {
+			return this._creationTime ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<int>? _rate;
+	/// <inheritdoc />
+	public BindableReactiveProperty<int> Rate {
+		get {
+			return this._rate ?? throw this.CreateNotInitializedException();
 		}
 	}
 
@@ -110,6 +211,50 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		await this.FileModel.ExecuteFileAsync(program);
 	}
 
+	/// <summary>
+	/// モデルの変更通知を受信した際に、公開しているリアクティブプロパティおよびサムネイルを同期更新します。
+	/// </summary>
+	protected virtual void OnModelChanged() {
+		if (this.DisposeState != DisposeState.NotDisposed || this._fileModel is null) {
+			return;
+		}
+		var model = this._fileModel;
+		if (!this.IsMissingOverlayVisible.IsCompletedOrDisposed) {
+			this.IsMissingOverlayVisible.Value = !model.Exists;
+		}
+		if (!this.IsReadErrorOverlayVisible.IsCompletedOrDisposed) {
+			this.IsReadErrorOverlayVisible.Value = model.Exists && model.HealthStatus == FileHealthStatus.ReadError;
+		}
+		if (!this.Resolution.IsCompletedOrDisposed) {
+			this.Resolution.Value = model.Resolution;
+		}
+		if (!this.FileSize.IsCompletedOrDisposed) {
+			this.FileSize.Value = model.FileSize;
+		}
+		if (!this.CreationTime.IsCompletedOrDisposed) {
+			this.CreationTime.Value = model.CreationTime;
+		}
+		if (!this.Rate.IsCompletedOrDisposed) {
+			this.Rate.Value = model.Rate;
+		}
+
+		var nextSnapshot = CreateThumbnailSnapshot(model);
+		if (nextSnapshot != this._thumbnailSnapshot) {
+			this._thumbnailSnapshot = nextSnapshot;
+			this.RefreshThumbnail();
+		}
+	}
+
+	private static ThumbnailSnapshot CreateThumbnailSnapshot(IMediaItemModel fileModel) {
+		return new ThumbnailSnapshot(
+			fileModel.ThumbnailFilePath,
+			fileModel.LargeThumbnailFilePath,
+			fileModel.Exists,
+			fileModel.HealthStatus,
+			fileModel.ModifiedTime,
+			fileModel.FileSize);
+	}
+
 	public void RefreshThumbnail() {
 		using (this.DisposeLock.DisposableEnterReadLock()) {
 			if (this.DisposeState != DisposeState.NotDisposed) {
@@ -138,6 +283,9 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	/// <param name="refreshTicks">キャッシュバスター用タイムスタンプ。</param>
 	/// <returns>利用可能な URI。存在しない場合は null。</returns>
 	private static string? ResolveLargeThumbnailUri(IMediaItemModel fileModel, long? refreshTicks) {
+		if (fileModel.HealthStatus == FileHealthStatus.ReadError) {
+			return null;
+		}
 		if (fileModel.MediaType == MediaType.Image) {
 			return fileModel.Exists && !string.IsNullOrEmpty(fileModel.FilePath)
 				? ToFileUri(fileModel.FilePath, refreshTicks)

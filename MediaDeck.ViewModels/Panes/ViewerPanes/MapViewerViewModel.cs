@@ -30,6 +30,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
 	/// <param name="locationEditor">位置情報を手動で設定するクラス。</param>
 	public MapViewerViewModel(
 		FilesManager filesManager,
@@ -40,8 +41,9 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		FileReanalyzer fileReanalyzer,
 		MediaItemLocationEditor locationEditor)
-		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
+		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
 		this._locationFactory = locationFactory;
 		this._tabState = tabState;
 		this._locationEditor = locationEditor;

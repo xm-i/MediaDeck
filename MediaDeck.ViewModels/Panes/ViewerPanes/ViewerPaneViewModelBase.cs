@@ -27,6 +27,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly ExecutionConfigModel _executionConfig;
 	private readonly IClipboardService _clipboardService;
 	private readonly FileRecycler _fileRecycler;
+	private readonly FileReanalyzer? _fileReanalyzer;
 	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
@@ -42,6 +43,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
@@ -52,9 +54,11 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
-		FileRecycler fileRecycler) {
+		FileRecycler fileRecycler,
+		FileReanalyzer? fileReanalyzer = null) {
 		this._filesManager = filesManager;
 		this._fileRecycler = fileRecycler;
+		this._fileReanalyzer = fileReanalyzer;
 		this._executionConfig = executionConfig;
 		this._clipboardService = clipboardService;
 		this.ViewerType = viewerType;
@@ -288,6 +292,18 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="targetFiles">対象メディアアイテム一覧。</param>
 	public void UpdateMetadata(IEnumerable<IMediaItemViewModel> targetFiles) {
 		this.MediaContentLibraryViewModel.UpdateMetadata(targetFiles);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテムを再解析します。結果は通知ストリーム経由でインプレース反映されます。
+	/// </summary>
+	/// <param name="fileViewModels">再解析対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task ReanalyzeFilesAsync(IEnumerable<IMediaItemViewModel> fileViewModels) {
+		if (this._fileReanalyzer is null) {
+			return;
+		}
+		await this._fileReanalyzer.ReanalyzeAsync(fileViewModels.Select(x => x.FileModel));
 	}
 
 	/// <summary>

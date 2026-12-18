@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Primitives;
@@ -55,6 +56,27 @@ public class PropertiesDetailModel : ModelBase {
 	} = new();
 
 	/// <summary>
+	/// 読み込みエラー状態のファイルが含まれるかどうか
+	/// </summary>
+	public ReactiveProperty<bool> HasReadError {
+		get;
+	} = new(false);
+
+	/// <summary>
+	/// 読み込みエラー状態のファイル件数
+	/// </summary>
+	public ReactiveProperty<int> ReadErrorCount {
+		get;
+	} = new(0);
+
+	/// <summary>
+	/// 読み込みエラーのメッセージ（単一選択時のみ）
+	/// </summary>
+	public ReactiveProperty<string> ErrorMessage {
+		get;
+	} = new(string.Empty);
+
+	/// <summary>
 	/// <see cref="PropertiesDetailModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public PropertiesDetailModel() {
@@ -65,6 +87,9 @@ public class PropertiesDetailModel : ModelBase {
 		this.RepresentativeFilePath.AddTo(this.CompositeDisposable);
 		this.Description.AddTo(this.CompositeDisposable);
 		this.Metadata.AddTo(this.CompositeDisposable);
+		this.HasReadError.AddTo(this.CompositeDisposable);
+		this.ReadErrorCount.AddTo(this.CompositeDisposable);
+		this.ErrorMessage.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -88,14 +113,22 @@ public class PropertiesDetailModel : ModelBase {
 			this.UsageCount.Value = 0;
 		}
 
+		var errorCount = files.Count(x => x.HealthStatus == FileHealthStatus.ReadError);
+		this.ReadErrorCount.Value = errorCount;
+		this.HasReadError.Value = errorCount > 0;
+
 		if (files.Length == 1) {
 			this.RepresentativeFilePath.Value = files[0].FilePath;
 			this.Description.Value = files[0].Description;
 			this.Metadata.Value = files[0].Metadata;
+			this.ErrorMessage.Value = files[0].HealthStatus == FileHealthStatus.ReadError
+				? (files[0].ErrorMessage ?? string.Empty)
+				: string.Empty;
 		} else {
 			this.RepresentativeFilePath.Value = string.Empty;
 			this.Description.Value = string.Empty;
 			this.Metadata.Value = null;
+			this.ErrorMessage.Value = string.Empty;
 		}
 
 		this._propertyChangedSubscription.Disposable =

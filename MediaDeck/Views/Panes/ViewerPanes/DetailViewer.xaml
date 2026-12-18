@@ -37,6 +37,32 @@
 			<Grid x:Name="PreviewHost"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Stretch" />
+			<Border x:Name="ReadErrorPreviewOverlay"
+				Visibility="Collapsed"
+				Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+				Padding="24" >
+				<StackPanel HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Spacing="12"
+					MaxWidth="480" >
+					<FontIcon Glyph="&#xEA39;"
+						FontSize="{StaticResource IconSizeHero}"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						HorizontalAlignment="Center" />
+					<TextBlock x:Uid="DetailViewer_ReadError_Title"
+						Style="{ThemeResource SubtitleTextBlockStyle}"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap" />
+					<TextBlock x:Name="ReadErrorPreviewMessage"
+						Style="{ThemeResource BodyTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap"
+						IsTextSelectionEnabled="True" />
+				</StackPanel>
+			</Border>
 			<Button x:Uid="DetailViewer_StartSlideshow"
 				HorizontalAlignment="Right"
 				VerticalAlignment="Top"
@@ -96,7 +122,10 @@
 								Stretch="Uniform" />
 
 							<!-- Missing File Overlay -->
-							<controls:MissingFileOverlay IsCompact="True" Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+							<controls:MissingFileOverlay IsCompact="True" Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+							<!-- Read Error Overlay -->
+							<controls:ReadErrorOverlay IsCompact="True" Visibility="{x:Bind IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 						</Grid>
 					</DataTemplate>
 				</ListView.ItemTemplate>

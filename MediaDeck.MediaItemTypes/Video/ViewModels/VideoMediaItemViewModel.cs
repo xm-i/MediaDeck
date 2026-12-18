@@ -6,16 +6,28 @@ namespace MediaDeck.MediaItemTypes.Video.ViewModels;
 
 [Inject(InjectServiceLifetime.Transient)]
 public class VideoMediaItemViewModel() : BaseMediaItemViewModel(MediaType.Video) {
+	private BindableReactiveProperty<double?>? _duration;
+
 	/// <summary>
 	/// 動画の長さ（秒）
 	/// </summary>
-	public double? Duration {
-		get;
-		private set;
+	public BindableReactiveProperty<double?> Duration {
+		get {
+			return this._duration ?? throw new InvalidOperationException($"{this.GetType().Name} is not initialized.");
+		}
 	}
 
 	public override void Initialize(IMediaItemModel fileModel) {
+		this._duration = new BindableReactiveProperty<double?>(fileModel.Duration)
+			.AddTo(this.CompositeDisposable);
 		base.Initialize(fileModel);
-		this.Duration = fileModel.Duration;
+	}
+
+	/// <inheritdoc />
+	protected override void OnModelChanged() {
+		base.OnModelChanged();
+		if (!this.Duration.IsCompletedOrDisposed) {
+			this.Duration.Value = this.FileModel.Duration;
+		}
 	}
 }

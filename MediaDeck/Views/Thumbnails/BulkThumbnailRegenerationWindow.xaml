@@ -371,9 +371,15 @@
 					Grid.Row="1"
 					VerticalScrollBarVisibility="Auto"
 					HorizontalScrollBarVisibility="Disabled" >
-					<ItemsControl
-						IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
-						ItemsSource="{x:Bind ViewModel.ConfigSections}" >
+					<StackPanel Spacing="12">
+						<CheckBox
+							x:Uid="BulkThumbnailRegeneration_IncludeReadErrors"
+							IsChecked="{x:Bind ViewModel.IncludeReadErrorItems.Value, Mode=TwoWay}"
+							IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
+							Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasReadErrorItems.Value), Mode=OneWay}" />
+						<ItemsControl
+							IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
+							ItemsSource="{x:Bind ViewModel.ConfigSections}" >
 						<ItemsControl.ItemTemplate>
 							<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >
 								<Border
@@ -442,7 +448,8 @@
 								</Border>
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>
-					</ItemsControl>
+						</ItemsControl>
+					</StackPanel>
 				</ScrollViewer>
 			</Grid>
 		</Grid>

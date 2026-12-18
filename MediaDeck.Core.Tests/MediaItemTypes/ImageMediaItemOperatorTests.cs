@@ -295,6 +295,63 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 破損した画像ファイルでは登録時に例外が送出され、フォールバック登録でエラー状態になり、
+	/// 修復後の再解析でユーザーデータを保持したまま正常状態へ復帰することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterFallbackAndReanalyze_WithCorruptedThenRepairedImage_ShouldRecover() {
+		var imagePath = Path.Combine(this._tempDir, "broken.png");
+		await File.WriteAllBytesAsync(imagePath, [0x00, 0x01, 0x02, 0x03]);
+
+		var hashService = new Mock<IFileHashUpdaterService>();
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		var sut = new ImageMediaItemOperator(
+			filePathService.Object,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			hashService.Object,
+			coordinator.Object,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+
+		var ex = await Should.ThrowAsync<Exception>(() => sut.RegisterMediaItemAsync(imagePath));
+
+		var fallback = await sut.RegisterFallbackErrorItemAsync(imagePath, ex);
+		fallback.ShouldNotBeNull();
+		fallback.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		fallback.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+		hashService.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.SingleAsync(x => x.MediaItemId == fallback.MediaItemId);
+			entity.Rate = 4;
+			entity.Description = "KeepMe";
+			await db.SaveChangesAsync();
+		}
+
+		await File.WriteAllBytesAsync(imagePath, CreateBlackPng(12, 8));
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(12);
+		reanalyzed.Height.ShouldBe(8);
+		reanalyzed.Rate.ShouldBe(4);
+		reanalyzed.Description.ShouldBe("KeepMe");
+		reanalyzed.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		hashService.Verify(x => x.EnqueueHashUpdate(fallback.MediaItemId), Times.Once);
+	}
+
+	/// <summary>
 	/// 一時ディレクトリにサムネイルを作成するファイルパスサービスのモックを作成します。
 	/// </summary>
 	private Mock<IFilePathService> CreateFilePathServiceMock() {

@@ -25,6 +25,38 @@
 				ValueChanged="RatingControl_ValueChanged"/>
 		</StackPanel>
 
+		<!-- 読み込みエラー セクション -->
+		<Border Visibility="{x:Bind ViewModel.HasReadError.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+			Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+			BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+			BorderThickness="1"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Padding="12" >
+			<StackPanel Spacing="8" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xEA39;"
+						FontSize="{StaticResource IconSizeSmall}"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						VerticalAlignment="Center" />
+					<TextBlock x:Uid="Details_ReadError_Title"
+						Style="{ThemeResource BodyStrongTextBlockStyle}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<TextBlock Text="{x:Bind ViewModel.ReadErrorMessage.Value, Mode=OneWay}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap"
+					IsTextSelectionEnabled="True" />
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<Button x:Uid="Details_ReadError_Reanalyze"
+						Command="{x:Bind ViewModel.ReanalyzeCommand}" />
+					<Button x:Uid="Details_ReadError_OpenFolder"
+						Command="{x:Bind ViewModel.OpenInExplorerCommand}"
+						Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
 		<!-- ファイル セクション -->
 		<StackPanel Spacing="4" >
 			<TextBlock x:Uid="Details_SectionFile"

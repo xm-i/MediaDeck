@@ -83,6 +83,13 @@ public class FileChangeMonitorService : ModelBase {
 				this._watcherManager.RemoveWatcher(ev.Value.FolderPath);
 			})
 			.AddTo(this.CompositeDisposable);
+
+		// エラー状態ファイルの更新検知による自動再解析
+		this.Tracker.ReanalyzeRequested
+			.Subscribe(targets => {
+				this._fileRegistrar.EnqueueReanalyzeRange(targets, BackgroundLaneSettings.AppliedChangeRegistrationItemPriority);
+			})
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>

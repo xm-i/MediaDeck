@@ -765,6 +765,15 @@
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>File exists</value>
   </data>
+  <data name="SearchProperty_HealthStatus" xml:space="preserve">
+    <value>Read status</value>
+  </data>
+  <data name="SearchEnum_FileHealthStatus_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="SearchEnum_FileHealthStatus_ReadError" xml:space="preserve">
+    <value>Read error</value>
+  </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>Invalid file</value>
   </data>
@@ -1963,6 +1972,9 @@
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>Target Files</value>
   </data>
+  <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
+    <value>Retry files with read errors</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Settings by Media Type</value>
   </data>
@@ -2109,6 +2121,9 @@
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>Recreate Thumbnail</value>
+  </data>
+  <data name="Viewer_ContextReanalyze" xml:space="preserve">
+    <value>Reanalyze</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Update Metadata</value>
@@ -3041,10 +3056,10 @@
     <value>Some files could not be read</value>
   </data>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
-    <value>Could not read the contents of "{0}". It was added without a thumbnail.</value>
+    <value>Could not read "{0}". Registered with read error status.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
-    <value>Could not read the contents of {0} files, including "{1}". They were added without thumbnails.</value>
+    <value>Could not read {0} files, including "{1}". Registered with read error status.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
     <value>Some files could not be added</value>
@@ -3198,6 +3213,45 @@
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Search time: {0} ms</value>
+  </data>
+  <data name="ReadError_Label.Text" xml:space="preserve">
+    <value>Read error</value>
+  </data>
+  <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
+    <value>Could not load file</value>
+  </data>
+  <data name="Details_ReadError_Title.Text" xml:space="preserve">
+    <value>Read error</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
+    <value>{0} files have read errors</value>
+  </data>
+  <data name="Details_ReadError_UnknownReason" xml:space="preserve">
+    <value>The file may be corrupted or in an unsupported format.</value>
+  </data>
+  <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
+    <value>Reanalyze</value>
+  </data>
+  <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
+    <value>Reanalyzed the file and restored normal status.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
+    <value>Reanalyzed {0} files and restored normal status.</value>
+  </data>
+  <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
+    <value>Could not load file</value>
+  </data>
+  <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
+    <value>Failed to reanalyze the file.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
+    <value>Failed to reanalyze {0} files.</value>
+  </data>
+  <data name="FileReanalyzer_PartialResult" xml:space="preserve">
+    <value>Reanalyzed {0} files, but {1} files still have read errors.</value>
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>

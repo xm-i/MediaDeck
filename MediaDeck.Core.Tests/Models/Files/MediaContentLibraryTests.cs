@@ -464,4 +464,71 @@ public sealed class MediaContentLibraryTests : IDisposable {
 			yield return item;
 		}
 	}
+
+	/// <summary>
+	/// 再解析通知の受信時に検索結果をクリアせず、読み込み済みモデルをインプレース更新することを確認する。
+	/// </summary>
+	[Fact]
+	public async Task FileReanalyzed_UpdatesExistingModelInPlaceWithoutClearingFiles() {
+		var existingModel = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel>();
+		existingModel.Setup(m => m.Id).Returns(42);
+		var updatedRecord = new MediaDeck.Composition.Tables.MediaItem {
+			MediaItemId = 42,
+			MediaType = MediaDeck.Composition.Enum.MediaType.Image,
+			IsUnderFolderGroup = false,
+			FilePath = Path.Combine(Path.GetTempPath(), "reanalyzed.jpg"),
+			DirectoryPath = Path.GetTempPath(),
+			Description = string.Empty
+		};
+
+		var filesLoaderMock = new Mock<FilesLoader>(
+			MockBehavior.Loose,
+			null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetMaxMediaItemIdAsync(It.IsAny<CancellationToken>())).ReturnsAsync(42);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(YieldSingleAsync(existingModel.Object));
+
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		var mediaItemTypeServiceMock = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.IMediaItemTypeService>();
+		var updatedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		mediaItemTypeServiceMock
+			.Setup(x => x.UpdateMediaItemModelFromRecord(existingModel.Object, updatedRecord))
+			.Callback(() => updatedTcs.TrySetResult());
+
+		using var sut = new MediaContentLibrary(
+			filesLoaderMock.Object,
+			new SearchConfigModel(),
+			this._searchConditionManager,
+			dispatcherMock.Object,
+			uiDispatcher.Object,
+			mediaItemTypeService: mediaItemTypeServiceMock.Object);
+
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 1);
+
+		MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FileReanalyzed.OnNext(updatedRecord);
+		await updatedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		sut.Files.Count.ShouldBe(1);
+		sut.Files[0].ShouldBeSameAs(existingModel.Object);
+		mediaItemTypeServiceMock.Verify(x => x.UpdateMediaItemModelFromRecord(existingModel.Object, updatedRecord), Times.Once);
+
+		static async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> YieldSingleAsync(
+			MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel item) {
+			await Task.Yield();
+			yield return item;
+		}
+	}
 }

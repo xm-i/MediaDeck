@@ -2,6 +2,7 @@ using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
@@ -33,6 +34,76 @@ public interface IMediaItemViewModel {
 	}
 
 	public bool Exists {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルの読み取り状態を取得します。
+	/// </summary>
+	public FileHealthStatus HealthStatus {
+		get;
+	}
+
+	/// <summary>
+	/// 読み取り失敗時のエラーメッセージを取得します。
+	/// </summary>
+	public string? ErrorMessage {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込みエラー状態であるかどうかを取得します。
+	/// </summary>
+	public bool HasReadError {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込みエラーオーバーレイを表示するかどうかを取得します（ファイルが存在しない場合は不在表示を優先します）。
+	/// </summary>
+	public bool ShowReadErrorOverlay {
+		get;
+	}
+
+	/// <summary>
+	/// ファイル不在オーバーレイを表示するかどうかのリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<bool> IsMissingOverlayVisible {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込みエラーオーバーレイを表示するかどうかのリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<bool> IsReadErrorOverlayVisible {
+		get;
+	}
+
+	/// <summary>
+	/// 解像度のリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<ComparableSize?> Resolution {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルサイズのリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<long> FileSize {
+		get;
+	}
+
+	/// <summary>
+	/// 作成日時のリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<DateTime> CreationTime {
+		get;
+	}
+
+	/// <summary>
+	/// 評価のリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<int> Rate {
 		get;
 	}
 

@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using MapControl;
-using MediaDeck.Composition.Interfaces;
 using MediaDeck.Objects.Maps;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Helpers;
@@ -20,11 +18,9 @@ public sealed partial class MapViewer {
 	private readonly Subject<Unit> PinUpdateRequest = new();
 	private readonly CompositeDisposable _disposables = new();
 	private readonly SerialDisposable _filesSubscription = new();
-	private readonly IStringProvider _stringProvider;
 
 	public MapViewer() {
 		this.InitializeComponent();
-		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 		this.PinUpdateRequest
 			.Debounce(TimeSpan.FromMilliseconds(300))
 			.ObserveOnCurrentSynchronizationContext()

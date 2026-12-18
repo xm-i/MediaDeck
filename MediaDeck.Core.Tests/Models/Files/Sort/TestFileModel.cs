@@ -153,6 +153,10 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	}
 
 	/// <summary>テスト用スタブのため何もしない。</summary>
+	public void NotifyChanged() {
+	}
+
+	/// <summary>テスト用スタブのため何もしない。</summary>
 	public void Dispose() {
 	}
 }

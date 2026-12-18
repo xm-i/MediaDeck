@@ -16,6 +16,33 @@ public interface IMediaItemOperator {
 	/// <returns>登録されたメディアアイテム。既に登録済みなどで登録しなかった場合は <c>null</c>。</returns>
 	public Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default);
 
+	/// <summary>
+	/// 読み込みに失敗したファイルをエラー状態として DB にフォールバック登録します。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="error">発生した例外</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>登録されたメディアアイテム。既に登録済みなどで登録しなかった場合は <c>null</c>。</returns>
+	public Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// 指定されたメディアアイテムのファイルを再解析し、状態・メタデータ・サムネイルを更新します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c>。</returns>
+	public Task<MediaItem?> ReanalyzeMediaItemAsync(long mediaItemId, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// 再解析に失敗したメディアアイテムをエラー状態に更新します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="filePath">対象パス</param>
+	/// <param name="error">発生した例外</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c>。</returns>
+	public Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default);
+
 	public Task<MediaItem?> UpdateRateAsync(long MediaItemId, int rate);
 
 	public Task<MediaItem?> IncrementUsageCountAsync(long MediaItemId);

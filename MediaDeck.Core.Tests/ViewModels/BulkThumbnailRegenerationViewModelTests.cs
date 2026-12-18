@@ -570,10 +570,49 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		item.ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
 	}
 
-	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType) {
+	/// <summary>
+	/// 読み込みエラー状態のアイテムは既定ではスキップされ、<see cref="BulkThumbnailRegenerationViewModel.IncludeReadErrorItems"/> が
+	/// <c>true</c> の場合のみ再生成が実行されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteCommand_ReadErrorItems_SkippedByDefaultAndProcessedWhenOptedIn() {
+		var processedPaths = new List<string>();
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
+			mt,
+			(target, _) => {
+				processedPaths.Add(target.FilePath);
+				return Task.CompletedTask;
+			}));
+
+		var normalItem = CreateMediaItem("ok.jpg", MediaType.Image, FileHealthStatus.Normal);
+		var errorItem = CreateMediaItem("broken.jpg", MediaType.Image, FileHealthStatus.ReadError);
+
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.Initialize([normalItem, errorItem]);
+		vm.HasReadErrorItems.Value.ShouldBeTrue();
+		vm.IncludeReadErrorItems.Value.ShouldBeFalse();
+
+		await ExecuteAndWaitAsync(vm);
+
+		processedPaths.ShouldBe(["ok.jpg"]);
+		vm.SucceededCount.Value.ShouldBe(1);
+		vm.SkippedCount.Value.ShouldBe(1);
+
+		processedPaths.Clear();
+		vm.IncludeReadErrorItems.Value = true;
+		await ExecuteAndWaitAsync(vm);
+
+		processedPaths.ShouldBe(["ok.jpg", "broken.jpg"]);
+		vm.SucceededCount.Value.ShouldBe(2);
+		vm.SkippedCount.Value.ShouldBe(0);
+	}
+
+	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType, FileHealthStatus healthStatus = FileHealthStatus.Normal) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
 		mock.SetupGet(x => x.MediaType).Returns(mediaType);
+		mock.SetupGet(x => x.HealthStatus).Returns(healthStatus);
+		mock.SetupGet(x => x.HasReadError).Returns(healthStatus == FileHealthStatus.ReadError);
 		return mock.Object;
 	}
 

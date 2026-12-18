@@ -873,4 +873,45 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	/// <param name="CommandText">SQLテキスト</param>
 	/// <param name="ParameterCount">パラメータ数</param>
 	private sealed record CapturedSqlCommand(string CommandText, int ParameterCount);
+
+	/// <summary>
+	/// ReadError 状態のファイルは一括ハッシュ更新および個別ハッシュ更新の対象から除外されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task EnqueueAllHashUpdatesAsync_And_IndividualUpdate_SkipReadErrorItems() {
+		var normalFile = Path.Combine(this._tempDir, "normal.txt");
+		var errorFile = Path.Combine(this._tempDir, "error.txt");
+		await File.WriteAllTextAsync(normalFile, "normal content");
+		await File.WriteAllTextAsync(errorFile, "error content");
+
+		long normalId;
+		long errorId;
+		using (var context = new MediaDeckDbContext(this._options)) {
+			var normal = CreateMediaItem(normalFile, isExists: true);
+			normal.HealthStatus = FileHealthStatus.Normal;
+			var err = CreateMediaItem(errorFile, isExists: true);
+			err.HealthStatus = FileHealthStatus.ReadError;
+			context.MediaItems.AddRange(normal, err);
+			await context.SaveChangesAsync();
+			normalId = normal.MediaItemId;
+			errorId = err.MediaItemId;
+		}
+
+		var mockFactory = this.CreateDbFactoryMock();
+		var loggerMock = new Mock<ILogger<FileHashUpdaterService>>();
+		using var service = this.CreateService(mockFactory.Object, loggerMock.Object);
+
+		await service.EnqueueAllHashUpdatesAsync();
+		await this.WaitUntilAsync(service.CompletedCount, 1L);
+
+		service.EnqueueHashUpdate(errorId);
+		await Task.Delay(100);
+
+		using (var context = new MediaDeckDbContext(this._options)) {
+			var normalAfter = await context.MediaItems.FindAsync(normalId);
+			var errorAfter = await context.MediaItems.FindAsync(errorId);
+			normalAfter!.PreHash.ShouldNotBeNullOrEmpty();
+			errorAfter!.PreHash.ShouldBeNull();
+		}
+	}
 }

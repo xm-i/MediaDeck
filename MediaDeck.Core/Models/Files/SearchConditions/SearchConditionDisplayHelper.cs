@@ -141,6 +141,19 @@ public static class SearchConditionDisplayHelper {
 	}
 
 	/// <summary>
+	/// 列挙型プロパティの値を、画面表示用の名前に変換します。
+	/// </summary>
+	/// <param name="enumType">列挙型。</param>
+	/// <param name="valueName">列挙値の文字列表現。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示名。リソースが無い場合は値名をそのまま返す。</returns>
+	public static string GetEnumValueDisplayName(Type enumType, string valueName, IStringProvider stringProvider) {
+		var key = $"SearchEnum_{enumType.Name}_{valueName}";
+		var name = stringProvider.GetString(key);
+		return string.IsNullOrEmpty(name) || name == key ? valueName : name;
+	}
+
+	/// <summary>
 	/// プロパティ検索条件の表示情報を生成します。種類名にプロパティ名、値に「≥ 3」のような比較を入れます。
 	/// </summary>
 	/// <param name="property">プロパティ検索条件。</param>
@@ -206,6 +219,9 @@ public static class SearchConditionDisplayHelper {
 		}
 		if (descriptor?.ValueType == typeof(bool) && bool.TryParse(raw, out var flag)) {
 			return stringProvider.GetString(flag ? "SearchToken_True" : "SearchToken_False");
+		}
+		if (descriptor?.ValueType.IsEnum == true) {
+			return GetEnumValueDisplayName(descriptor.ValueType, raw, stringProvider);
 		}
 		return raw;
 	}

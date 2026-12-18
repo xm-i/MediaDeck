@@ -84,6 +84,19 @@ public class MediaItemTypeServiceTest {
 	}
 
 	/// <summary>
+	/// 既存モデルのインプレース更新が対応するメディアタイプのファクトリへ委譲されることを確認する。
+	/// </summary>
+	[Fact]
+	public void UpdateMediaItemModelFromRecord_UsesMatchingMediaItemType() {
+		var fileModel = new TestFileModel(MediaType.Image, @"C:\media\sample.jpg", "initial");
+		var record = CreateMediaItem(@"C:\media\sample.jpg");
+
+		this._service.UpdateMediaItemModelFromRecord(fileModel, record);
+
+		fileModel.UpdatedBy.ShouldBe("image");
+	}
+
+	/// <summary>
 	/// ファイルモデルのメディアタイプに対応するビューモデルが生成されることを確認する。
 	/// </summary>
 	[Fact]
@@ -201,12 +214,23 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public string? UpdatedBy {
+			get;
+			set;
+		}
+
 		public IMediaItemOperator CreateMediaItemOperator() {
 			return new TestFileOperator(this.MediaType, this.CreatedBy);
 		}
 
 		public IMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
 			return new TestFileModel(this.MediaType, MediaItem.FilePath, this.CreatedBy);
+		}
+
+		public void UpdateMediaItemModelFromRecord(IMediaItemModel fileModel, MediaItem mediaItem) {
+			if (fileModel is TestFileModel testFileModel) {
+				testFileModel.UpdatedBy = this.CreatedBy;
+			}
 		}
 
 		public IMediaItemViewModel CreateMediaItemViewModel(IMediaItemModel fileModel) {
@@ -256,6 +280,11 @@ public class MediaItemTypeServiceTest {
 
 		public string CreatedBy {
 			get;
+		}
+
+		public string? UpdatedBy {
+			get;
+			set;
 		}
 
 		public IQueryable<MediaItem> IncludeTables(IQueryable<MediaItem> MediaItems) {
@@ -316,6 +345,11 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public string? UpdatedBy {
+			get;
+			set;
+		}
+
 		public string? ThumbnailFilePath {
 			get;
 			set;
@@ -340,6 +374,16 @@ public class MediaItemTypeServiceTest {
 			get;
 			set;
 		} = true;
+
+		public FileHealthStatus HealthStatus {
+			get;
+			set;
+		} = FileHealthStatus.Normal;
+
+		public string? ErrorMessage {
+			get;
+			set;
+		}
 
 		public ILocation? Location {
 			get;
@@ -458,16 +502,28 @@ public class MediaItemTypeServiceTest {
 			return Task.CompletedTask;
 		}
 
+		public void NotifyChanged() {
+			this._changed.OnNext(Unit.Default);
+		}
+
 	}
 
 	private sealed class TestFileViewModel : ViewModelBase, IMediaItemViewModel {
 		public TestFileViewModel(IMediaItemModel fileModel, string createdBy) {
 			this.FileModel = fileModel;
 			this.FilePath = fileModel.FilePath;
-			this.ThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.ThumbnailFilePath ?? string.Empty);
-			this.LargeThumbnailFilePath = new BindableReactiveProperty<string?>(fileModel.LargeThumbnailFilePath);
-			this.BestThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.LargeThumbnailFilePath ?? fileModel.ThumbnailFilePath ?? string.Empty);
+			this.ThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.ThumbnailFilePath ?? string.Empty).AddTo(this.CompositeDisposable);
+			this.LargeThumbnailFilePath = new BindableReactiveProperty<string?>(fileModel.LargeThumbnailFilePath).AddTo(this.CompositeDisposable);
+			this.BestThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.LargeThumbnailFilePath ?? fileModel.ThumbnailFilePath ?? string.Empty).AddTo(this.CompositeDisposable);
+			this.IsMissingOverlayVisible = new BindableReactiveProperty<bool>(!fileModel.Exists).AddTo(this.CompositeDisposable);
+			this.IsReadErrorOverlayVisible = new BindableReactiveProperty<bool>(fileModel.Exists && fileModel.HealthStatus == FileHealthStatus.ReadError).AddTo(this.CompositeDisposable);
+			this.Resolution = new BindableReactiveProperty<MediaDeck.Composition.Objects.ComparableSize?>(fileModel.Resolution).AddTo(this.CompositeDisposable);
+			this.FileSize = new BindableReactiveProperty<long>(fileModel.FileSize).AddTo(this.CompositeDisposable);
+			this.CreationTime = new BindableReactiveProperty<DateTime>(fileModel.CreationTime).AddTo(this.CompositeDisposable);
+			this.Rate = new BindableReactiveProperty<int>(fileModel.Rate).AddTo(this.CompositeDisposable);
 			this.Exists = fileModel.Exists;
+			this.HealthStatus = fileModel.HealthStatus;
+			this.ErrorMessage = fileModel.ErrorMessage;
 			this.Properties = fileModel.Properties;
 			this.MediaType = fileModel.MediaType;
 			this.Location = fileModel.Location;
@@ -498,6 +554,50 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public FileHealthStatus HealthStatus {
+			get;
+		}
+
+		public string? ErrorMessage {
+			get;
+		}
+
+		public bool HasReadError {
+			get {
+				return this.HealthStatus == FileHealthStatus.ReadError;
+			}
+		}
+
+		public bool ShowReadErrorOverlay {
+			get {
+				return this.Exists && this.HasReadError;
+			}
+		}
+
+		public BindableReactiveProperty<bool> IsMissingOverlayVisible {
+			get;
+		}
+
+		public BindableReactiveProperty<bool> IsReadErrorOverlayVisible {
+			get;
+		}
+
+		public BindableReactiveProperty<MediaDeck.Composition.Objects.ComparableSize?> Resolution {
+			get;
+		}
+
+		public BindableReactiveProperty<long> FileSize {
+			get;
+		}
+
+		public BindableReactiveProperty<DateTime> CreationTime {
+			get;
+		}
+
+		public BindableReactiveProperty<int> Rate {
+			get;
+		}
+
 		public Attributes<string> Properties {
 			get;
 		}
@@ -512,6 +612,11 @@ public class MediaItemTypeServiceTest {
 
 		public string CreatedBy {
 			get;
+		}
+
+		public string? UpdatedBy {
+			get;
+			set;
 		}
 
 		public Task ExecuteFileAsync() {
@@ -567,6 +672,11 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public string? UpdatedBy {
+			get;
+			set;
+		}
+
 		public MediaType MediaType {
 			get;
 		} = MediaType.Unknown;
@@ -598,7 +708,24 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
+		public string? UpdatedBy {
+			get;
+			set;
+		}
+
 		public Task<MediaItem?> RegisterMediaItemAsync(string filePath, CancellationToken cancellationToken = default) {
+			return Task.FromResult<MediaItem?>(null);
+		}
+
+		public Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default) {
+			return Task.FromResult<MediaItem?>(null);
+		}
+
+		public Task<MediaItem?> ReanalyzeMediaItemAsync(long mediaItemId, CancellationToken cancellationToken = default) {
+			return Task.FromResult<MediaItem?>(null);
+		}
+
+		public Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default) {
 			return Task.FromResult<MediaItem?>(null);
 		}
 

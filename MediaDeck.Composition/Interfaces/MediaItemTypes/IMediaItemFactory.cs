@@ -39,6 +39,14 @@ public interface IMediaItemFactory {
 
 	public IMediaItemOperator CreateMediaItemOperator();
 	public IMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem);
+
+	/// <summary>
+	/// 既存のメディアアイテムモデルをデータベースレコードの内容でインプレース更新し、変更通知を発行します。
+	/// </summary>
+	/// <param name="fileModel">更新対象のメディアアイテムモデル。</param>
+	/// <param name="mediaItem">反映元のデータベースレコード。</param>
+	public void UpdateMediaItemModelFromRecord(IMediaItemModel fileModel, MediaItem mediaItem);
+
 	public IMediaItemViewModel CreateMediaItemViewModel(IMediaItemModel fileModel);
 	public IThumbnailPickerViewModel CreateThumbnailPickerViewModel();
 	/// <summary>

@@ -1,6 +1,8 @@
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -184,12 +186,34 @@ public sealed partial class DetailViewer {
 		}
 
 		var cd = new CompositeDisposable();
+		var selectedFileChangedDisposable = new SerialDisposable().AddTo(cd);
+
 		viewModel.ItemSize
 			.Subscribe(_ => this.OnItemSizeChanged())
 			.AddTo(cd);
 
 		viewModel.SelectedFile
-			.Subscribe(file => this.UpdatePreview(file))
+			.Subscribe(file => {
+				if (file != null && file.FileModel.Changed != null) {
+					var lastSnapshot = CreatePreviewStateSnapshot(file.FileModel);
+					selectedFileChangedDisposable.Disposable = file.FileModel.Changed
+						.Subscribe(_ => {
+							if (!ReferenceEquals(this.ViewModel?.SelectedFile.Value, file)) {
+								return;
+							}
+							var nextSnapshot = CreatePreviewStateSnapshot(file.FileModel);
+							if (nextSnapshot == lastSnapshot) {
+								return;
+							}
+							lastSnapshot = nextSnapshot;
+							this.ApplyStagingAction(this._stagingCoordinator.Reset());
+							this.UpdatePreview(file, forceImmediate: true);
+						});
+				} else {
+					selectedFileChangedDisposable.Disposable = null;
+				}
+				this.UpdatePreview(file);
+			})
 			.AddTo(cd);
 
 		viewModel.Slideshow.AdvanceRequested
@@ -202,6 +226,31 @@ public sealed partial class DetailViewer {
 		}).AddTo(cd);
 
 		this._viewModelDisposable.Disposable = cd;
+	}
+
+	private readonly record struct PreviewStateSnapshot(
+		bool Exists,
+		FileHealthStatus HealthStatus,
+		string? ErrorMessage,
+		string? ThumbnailFilePath,
+		DateTime ModifiedTime,
+		long FileSize,
+		ComparableSize? Resolution);
+
+	/// <summary>
+	/// プレビュー再描画の要否を判定するための状態スナップショットを作成します。
+	/// </summary>
+	/// <param name="model">対象のメディアアイテムモデル。</param>
+	/// <returns>現在のプレビュー関連状態スナップショット。</returns>
+	private static PreviewStateSnapshot CreatePreviewStateSnapshot(IMediaItemModel model) {
+		return new PreviewStateSnapshot(
+			model.Exists,
+			model.HealthStatus,
+			model.ErrorMessage,
+			model.ThumbnailFilePath,
+			model.ModifiedTime,
+			model.FileSize,
+			model.Resolution);
 	}
 
 	/// <summary>
@@ -437,9 +486,16 @@ public sealed partial class DetailViewer {
 	/// <param name="file">表示するファイル。null の場合は現在のプレビューを非アクティブ化します。</param>
 	private void ShowPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel? file) {
 		if (file == null) {
+			this.HideReadErrorPreviewOverlay();
 			pool.DeactivateCurrent(DeactivatePreviewElement);
 			return;
 		}
+		if (file.ShowReadErrorOverlay) {
+			pool.DeactivateCurrent(DeactivatePreviewElement);
+			this.ShowReadErrorPreviewOverlay(file);
+			return;
+		}
+		this.HideReadErrorPreviewOverlay();
 
 		pool.Activate(
 			file.MediaType,
@@ -459,6 +515,13 @@ public sealed partial class DetailViewer {
 	/// <param name="pool">プレビュー View プール。</param>
 	/// <param name="file">表示するファイル。</param>
 	private void ShowStagedPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel file) {
+		if (file.ShowReadErrorOverlay) {
+			pool.DeactivateCurrent(DeactivatePreviewElement);
+			this.ShowReadErrorPreviewOverlay(file);
+			return;
+		}
+		this.HideReadErrorPreviewOverlay();
+
 		pool.Activate(
 			file.MediaType,
 			factory: () => this.CreatePreviewElement(file, host),
@@ -482,6 +545,24 @@ public sealed partial class DetailViewer {
 
 		var template = selector?.SelectTemplate(file, container);
 		return template?.LoadContent() as FrameworkElement ?? new Grid();
+	}
+
+	/// <summary>
+	/// 読み込みエラー状態のファイルに対して、プレビュー領域にエラー表示オーバーレイを表示します。
+	/// </summary>
+	/// <param name="file">対象のファイル ViewModel。</param>
+	private void ShowReadErrorPreviewOverlay(IMediaItemViewModel file) {
+		this.ReadErrorPreviewMessage?.Text = string.IsNullOrWhiteSpace(file.ErrorMessage)
+				? this._stringProvider.GetString("Details_ReadError_UnknownReason")
+				: file.ErrorMessage;
+		this.ReadErrorPreviewOverlay?.Visibility = Visibility.Visible;
+	}
+
+	/// <summary>
+	/// プレビュー領域の読み込みエラー表示オーバーレイを非表示にします。
+	/// </summary>
+	private void HideReadErrorPreviewOverlay() {
+		this.ReadErrorPreviewOverlay?.Visibility = Visibility.Collapsed;
 	}
 
 	/// <summary>

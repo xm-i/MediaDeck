@@ -19,6 +19,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 using Moq;
 
+using R3;
+
 using Shouldly;
 
 using Xunit.Abstractions;
@@ -1472,6 +1474,57 @@ public sealed class FileChangeTrackerTests : IDisposable {
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == recreatedPath);
+	}
+
+	/// <summary>
+	/// エラー状態（ReadError）のファイルに対して内容変更（サイズ・更新日時変化）があった場合のみ
+	/// <see cref="FileChangeTracker.ReanalyzeRequested"/> が発火し、未変化や正常ファイルでは発火しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OnChanged_ReadErrorFileWithMetadataChange_EmitsReanalyzeRequestedOnlyWhenChanged() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var errorPath = this.CreateRealFile("error.jpg", "broken");
+		var unchangedErrorPath = this.CreateRealFile("unchanged_error.jpg", "broken");
+		var normalPath = this.CreateRealFile("normal.jpg", "ok");
+
+		var errorFi = new FileInfo(errorPath);
+		var unchangedFi = new FileInfo(unchangedErrorPath);
+		var normalFi = new FileInfo(normalPath);
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var e1 = CreateMediaItemEntity(1, errorPath, fileSize: errorFi.Length);
+			e1.ModifiedTime = errorFi.LastWriteTime;
+			e1.HealthStatus = FileHealthStatus.ReadError;
+
+			var e2 = CreateMediaItemEntity(2, unchangedErrorPath, fileSize: unchangedFi.Length);
+			e2.ModifiedTime = unchangedFi.LastWriteTime;
+			e2.HealthStatus = FileHealthStatus.ReadError;
+
+			var e3 = CreateMediaItemEntity(3, normalPath, fileSize: normalFi.Length);
+			e3.ModifiedTime = normalFi.LastWriteTime;
+			e3.HealthStatus = FileHealthStatus.Normal;
+
+			db.MediaItems.AddRange(e1, e2, e3);
+			await db.SaveChangesAsync();
+		}
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+		var requested = new List<(long MediaItemId, string FilePath)>();
+		using var sub = tracker.ReanalyzeRequested.Subscribe(items => requested.AddRange(items));
+
+		// errorPath のみサイズと更新日時を変化させる
+		File.WriteAllText(errorPath, "repaired-content-longer");
+		File.WriteAllText(normalPath, "normal-updated-content");
+
+		tracker.OnChanged(errorPath);
+		tracker.OnChanged(unchangedErrorPath);
+		tracker.OnChanged(normalPath);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.ShouldBeEmpty();
+		requested.ShouldHaveSingleItem();
+		requested[0].MediaItemId.ShouldBe(1L);
+		requested[0].FilePath.ShouldBe(errorPath);
 	}
 
 	private sealed class PauseOnSecondSelectInterceptor(TaskCompletionSource paused, TaskCompletionSource resume) : DbCommandInterceptor {

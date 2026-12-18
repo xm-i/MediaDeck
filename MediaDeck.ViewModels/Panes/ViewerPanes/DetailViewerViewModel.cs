@@ -21,6 +21,7 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
 	/// <param name="slideshow">スライドショーの ViewModel。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
@@ -30,8 +31,9 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		FileReanalyzer fileReanalyzer,
 		SlideshowViewModel slideshow)
-		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler) {
+		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);

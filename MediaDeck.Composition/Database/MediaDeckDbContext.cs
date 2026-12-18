@@ -182,6 +182,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 
 		// Index
 		modelBuilder.Entity<MediaItem>()
+			.Property(m => m.HealthStatus)
+			.HasDefaultValue(FileHealthStatus.Normal);
+
+		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => x.FilePath)
 			.IsUnique();
 

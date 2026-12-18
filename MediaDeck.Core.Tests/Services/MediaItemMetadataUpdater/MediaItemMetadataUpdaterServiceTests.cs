@@ -283,4 +283,48 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
 		service.Worker.TargetCount.Value.ShouldBe(2);
 	}
+
+	/// <summary>
+	/// <see cref="MediaItemMetadataUpdaterService.EnqueueAllAsync"/> が読み込みエラー状態のアイテムをスキップし、
+	/// 明示的な <see cref="MediaItemMetadataUpdaterService.Enqueue"/> では処理できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task EnqueueAllAsync_SkipsReadErrorItems_WhileExplicitEnqueueAllowsThem() {
+		var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					MediaType = MediaType.Image,
+					FilePath = "/img/normal.jpg",
+					DirectoryPath = "/img",
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.Normal
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					MediaType = MediaType.Image,
+					FilePath = "/img/broken.jpg",
+					DirectoryPath = "/img",
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.ReadError
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var operatorMock = CreateOperatorMock();
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		await service.EnqueueAllAsync();
+		await WaitUntilIdleAsync(service);
+
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Never);
+
+		service.Enqueue([2]);
+		await WaitUntilIdleAsync(service);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
+	}
 }

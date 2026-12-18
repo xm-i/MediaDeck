@@ -68,6 +68,22 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
+	/// ファイルの読み取り状態
+	/// </summary>
+	public FileHealthStatus HealthStatus {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 読み取り失敗時のエラーメッセージ（正常時は null）
+	/// </summary>
+	public string? ErrorMessage {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 座標
 	/// </summary>
 	public ILocation? Location {
@@ -227,4 +243,9 @@ public interface IMediaItemModel : IDisposable {
 
 	public Task ExecuteFileAsync();
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program);
+
+	/// <summary>
+	/// モデルのプロパティ変更を購読者へ通知します。
+	/// </summary>
+	public void NotifyChanged();
 }

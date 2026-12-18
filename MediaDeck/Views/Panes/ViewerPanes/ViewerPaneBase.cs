@@ -48,7 +48,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string MoveFileIconGlyph = "\uE8DE";
 
 	private readonly IWindowService _windowService;
-	private readonly IStringProvider _stringProvider;
+	protected readonly IStringProvider _stringProvider;
 	private int _contextMenuOpeningVersion;
 	private bool _isDialogOpen;
 
@@ -418,6 +418,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddMaintenanceSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
 		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextReanalyze"),
+			UpdateMetadataIconGlyph,
+			async (_, _) => await this.ReanalyzeFilesAsync(targetFile)));
+
+		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
 			RecreateThumbnailIconGlyph,
 			(_, _) => this.OpenThumbnailRegeneration(targetFile)));
@@ -672,6 +677,18 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				window.ViewModel.FileViewModel.Value = targetFile;
 			});
 		}
+	}
+
+	/// <summary>
+	/// 対象ファイル群を再解析し、表示中の一覧をインプレース更新します。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ReanalyzeFilesAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.ReanalyzeFilesAsync(targetFiles);
 	}
 
 	/// <summary>

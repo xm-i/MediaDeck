@@ -22,11 +22,13 @@ internal readonly record struct RenameOperation(string OldPath, string NewPath);
 /// <param name="RenameHistory">時系列のリネーム履歴</param>
 /// <param name="ScopedExistingItems">再評価対象となる既存未処理アイテム</param>
 /// <param name="UntouchedExistingItems">今回の評価対象外として維持する既存未処理アイテム</param>
+/// <param name="ChangedCandidatePaths">内容変更通知（OnChanged）を受けたファイルパス集合</param>
 internal sealed record ReconcileInput(
 	HashSet<string> DirtyPaths,
 	List<RenameOperation> RenameHistory,
 	List<FileChangeItem> ScopedExistingItems,
-	List<FileChangeItem> UntouchedExistingItems);
+	List<FileChangeItem> UntouchedExistingItems,
+	HashSet<string>? ChangedCandidatePaths = null);
 
 /// <summary>
 /// 差分計算（Reconcile）の結果を表します。
@@ -35,11 +37,13 @@ internal sealed record ReconcileInput(
 /// <param name="UpgradedUntouchedItems">クロスバッチで Moved へ昇格した既存アイテムの置換ペア</param>
 /// <param name="RetryPaths">I/O ロック等により再試行が必要なパス一覧</param>
 /// <param name="RetryRenames">再試行時に引き継ぐリネーム操作一覧</param>
+/// <param name="ReanalyzeTargets">ファイル更新を検知したエラー状態アイテムの再解析対象一覧</param>
 internal sealed record ReconcileResult(
 	List<FileChangeItem> ReconciledItems,
 	List<(FileChangeItem OldItem, FileChangeItem NewItem)> UpgradedUntouchedItems,
 	List<string> RetryPaths,
-	List<RenameOperation> RetryRenames);
+	List<RenameOperation> RetryRenames,
+	List<(long MediaItemId, string FilePath)> ReanalyzeTargets);
 
 /// <summary>
 /// データベース上の登録状態とファイルシステムの実態を比較し、確定したファイル変更差分を算出するクラスです。
@@ -91,6 +95,13 @@ internal sealed class FileChangeReconciler {
 		this.CollectDiskEntries(context.CandidateNewPaths, context.UntouchedNewPaths, configSnapshot, diskFiles, diskFolderGroups);
 
 		var classification = this.ClassifyDbItems(dbItemsById, resolvedPathById, context, configSnapshot, diskFiles, diskFolderGroups);
+		var reanalyzeTargets = new List<(long MediaItemId, string FilePath)>();
+		var reanalyzeIds = new HashSet<long>();
+		foreach (var item in classification.ReanalyzeTargets) {
+			if (reanalyzeIds.Add(item.MediaItemId)) {
+				reanalyzeTargets.Add(item);
+			}
+		}
 
 		var remainingDiskFiles = await this.ExcludeRegisteredAndOverwrittenFilesAsync(
 			db,
@@ -99,7 +110,19 @@ internal sealed class FileChangeReconciler {
 			classification.EvaluatedDbPaths,
 			classification.MissingDbItems,
 			configSnapshot,
+			reanalyzeTargets,
+			reanalyzeIds,
 			cancellationToken).ConfigureAwait(false);
+
+		if (input.ChangedCandidatePaths is { Count: > 0 }) {
+			await this.CollectChangedReadErrorReanalyzeTargetsAsync(
+				db,
+				input.ChangedCandidatePaths,
+				classification.EvaluatedDbPaths,
+				reanalyzeTargets,
+				reanalyzeIds,
+				cancellationToken).ConfigureAwait(false);
+		}
 
 		var addedEvaluation = this.EvaluateAddedAndCrossBatchMoves(
 			remainingDiskFiles,
@@ -121,7 +144,8 @@ internal sealed class FileChangeReconciler {
 			classification.ReconciledItems,
 			addedEvaluation.UpgradedUntouchedItems,
 			classification.RetryPaths,
-			classification.RetryRenames);
+			classification.RetryRenames,
+			reanalyzeTargets);
 	}
 
 	/// <summary>
@@ -489,6 +513,7 @@ internal sealed class FileChangeReconciler {
 		var missingDbItems = new List<MediaItem>();
 		var retryPaths = new List<string>();
 		var retryRenames = new List<RenameOperation>();
+		var reanalyzeTargets = new List<(long MediaItemId, string FilePath)>();
 		var claimedTargetPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 		// パス変更（Renamed/Moved）を先に確定して遷移先を消費し、その後に元パスの残存有無を判定する
@@ -510,9 +535,10 @@ internal sealed class FileChangeReconciler {
 			claimedTargetPaths,
 			diskFiles,
 			diskFolderGroups,
-			missingDbItems);
+			missingDbItems,
+			reanalyzeTargets);
 
-		return new DbClassificationResult(reconciledItems, missingDbItems, retryPaths, retryRenames, evaluatedDbPaths);
+		return new DbClassificationResult(reconciledItems, missingDbItems, retryPaths, retryRenames, evaluatedDbPaths, reanalyzeTargets);
 	}
 
 	/// <summary>
@@ -672,7 +698,8 @@ internal sealed class FileChangeReconciler {
 		HashSet<string> claimedTargetPaths,
 		HashSet<string> diskFiles,
 		HashSet<string> diskFolderGroups,
-		List<MediaItem> missingDbItems) {
+		List<MediaItem> missingDbItems,
+		List<(long MediaItemId, string FilePath)> reanalyzeTargets) {
 		foreach (var (dbItem, dbNormPath) in pathUnchangedItems) {
 			var isDirectory = dbItem.MediaType == MediaType.FolderGroup;
 			var existsAtOriginal = !claimedTargetPaths.Contains(dbNormPath) && (isDirectory
@@ -689,6 +716,9 @@ internal sealed class FileChangeReconciler {
 				diskFolderGroups.Remove(dbNormPath);
 			} else {
 				diskFiles.Remove(dbNormPath);
+				if (dbItem.HealthStatus == FileHealthStatus.ReadError && HasFileMetadataChanged(dbItem)) {
+					reanalyzeTargets.Add((dbItem.MediaItemId, dbItem.FilePath));
+				}
 			}
 		}
 	}
@@ -711,6 +741,8 @@ internal sealed class FileChangeReconciler {
 		HashSet<string> evaluatedDbPaths,
 		List<MediaItem> missingDbItems,
 		ConfigSnapshot configSnapshot,
+		List<(long MediaItemId, string FilePath)> reanalyzeTargets,
+		HashSet<long> reanalyzeIds,
 		CancellationToken cancellationToken) {
 		var targetDiskFiles = diskFiles.Where(p => IsTargetFile(p, configSnapshot)).ToList();
 		var uncheckedDiskPaths = targetDiskFiles
@@ -732,6 +764,10 @@ internal sealed class FileChangeReconciler {
 				string.Equals(FileChangePathUtility.NormalizePath(m.FilePath), diskFile, StringComparison.OrdinalIgnoreCase));
 
 			if (samePathMissingIndex >= 0) {
+				var missing = missingDbItems[samePathMissingIndex];
+				if (missing.HealthStatus == FileHealthStatus.ReadError && HasFileMetadataChanged(missing) && reanalyzeIds.Add(missing.MediaItemId)) {
+					reanalyzeTargets.Add((missing.MediaItemId, missing.FilePath));
+				}
 				missingDbItems.RemoveAt(samePathMissingIndex);
 			} else {
 				remainingDiskFiles.Add(diskFile);
@@ -739,6 +775,50 @@ internal sealed class FileChangeReconciler {
 		}
 
 		return remainingDiskFiles;
+	}
+
+	/// <summary>
+	/// 内容変更通知（OnChanged）を受けたパスのうち、エラー状態（ReadError）かつサイズまたは更新日時が変化したファイルを再解析対象として収集します。
+	/// </summary>
+	private async Task CollectChangedReadErrorReanalyzeTargetsAsync(
+		MediaDeckDbContext db,
+		HashSet<string> changedCandidatePaths,
+		HashSet<string> evaluatedDbPaths,
+		List<(long MediaItemId, string FilePath)> reanalyzeTargets,
+		HashSet<long> reanalyzeIds,
+		CancellationToken cancellationToken) {
+		var uncheckedPaths = changedCandidatePaths
+			.Where(p => !evaluatedDbPaths.Contains(p))
+			.ToList();
+		if (uncheckedPaths.Count == 0) {
+			return;
+		}
+
+		foreach (var chunk in uncheckedPaths.Chunk(500)) {
+			var chunkList = chunk.ToList();
+			var errorItems = await db.MediaItems
+				.AsNoTracking()
+				.Where(m => chunkList.Contains(m.FilePath) && m.HealthStatus == FileHealthStatus.ReadError && m.MediaType != MediaType.FolderGroup)
+				.ToListAsync(cancellationToken)
+				.ConfigureAwait(false);
+
+			foreach (var dbItem in errorItems) {
+				if (HasFileMetadataChanged(dbItem) && reanalyzeIds.Add(dbItem.MediaItemId)) {
+					reanalyzeTargets.Add((dbItem.MediaItemId, dbItem.FilePath));
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// ディスク上のファイルサイズまたは更新日時が DB 記録から変化しているかどうかを判定します。
+	/// </summary>
+	private static bool HasFileMetadataChanged(MediaItem dbItem) {
+		var fi = new FileInfo(dbItem.FilePath);
+		if (!fi.Exists) {
+			return false;
+		}
+		return fi.Length != dbItem.FileSize || fi.LastWriteTime != dbItem.ModifiedTime;
 	}
 
 	/// <summary>
@@ -1167,7 +1247,8 @@ internal sealed class FileChangeReconciler {
 		List<MediaItem> MissingDbItems,
 		List<string> RetryPaths,
 		List<RenameOperation> RetryRenames,
-		HashSet<string> EvaluatedDbPaths);
+		HashSet<string> EvaluatedDbPaths,
+		List<(long MediaItemId, string FilePath)> ReanalyzeTargets);
 
 	/// <summary>
 	/// 未登録ファイルとクロスバッチ移動の評価結果を保持します。

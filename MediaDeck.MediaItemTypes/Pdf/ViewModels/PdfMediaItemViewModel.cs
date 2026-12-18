@@ -15,16 +15,38 @@ public class PdfMediaItemViewModel(IStringProvider stringProvider) : BaseMediaIt
 		private set;
 	}
 
-	public string FileCountText {
+	private BindableReactiveProperty<string>? _fileCountText;
+
+	/// <summary>
+	/// PDF のページ数表示テキスト
+	/// </summary>
+	public BindableReactiveProperty<string> FileCountText {
 		get {
-			return this.FileCount is { } c ? this._stringProvider.GetString("Pdf_PagesCountFormat", c) : string.Empty;
+			return this._fileCountText ?? throw new InvalidOperationException($"{this.GetType().Name} is not initialized.");
 		}
 	}
 
 	public override void Initialize(IMediaItemModel fileModel) {
-		base.Initialize(fileModel);
 		if (fileModel is PdfMediaItemModel pdfModel) {
 			this.FileCount = pdfModel.FileCount;
 		}
+		this._fileCountText = new BindableReactiveProperty<string>(this.FormatFileCountText())
+			.AddTo(this.CompositeDisposable);
+		base.Initialize(fileModel);
+	}
+
+	/// <inheritdoc />
+	protected override void OnModelChanged() {
+		base.OnModelChanged();
+		if (this.FileModel is PdfMediaItemModel pdfModel) {
+			this.FileCount = pdfModel.FileCount;
+			if (!this.FileCountText.IsCompletedOrDisposed) {
+				this.FileCountText.Value = this.FormatFileCountText();
+			}
+		}
+	}
+
+	private string FormatFileCountText() {
+		return this.FileCount is { } c ? this._stringProvider.GetString("Pdf_PagesCountFormat", c) : string.Empty;
 	}
 }

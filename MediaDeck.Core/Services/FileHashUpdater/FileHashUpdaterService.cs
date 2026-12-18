@@ -150,7 +150,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 		List<long> ids;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
 			ids = await db.MediaItems
-				.Where(m => m.IsExists && m.MediaType != MediaType.FolderGroup)
+				.Where(m => m.IsExists && m.HealthStatus == FileHealthStatus.Normal && m.MediaType != MediaType.FolderGroup)
 				.Select(m => m.MediaItemId)
 				.ToListAsync(ct)
 				.ConfigureAwait(false);
@@ -170,7 +170,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 		string? filePath;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
 			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
-			if (mediaItem == null || !mediaItem.IsExists || mediaItem.MediaType == MediaType.FolderGroup) {
+			if (mediaItem == null || !mediaItem.IsExists || mediaItem.HealthStatus != FileHealthStatus.Normal || mediaItem.MediaType == MediaType.FolderGroup) {
 				return;
 			}
 			filePath = mediaItem.FilePath;
@@ -287,7 +287,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 		string? filePath;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
 			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
-			if (mediaItem == null || !mediaItem.IsExists) {
+			if (mediaItem == null || !mediaItem.IsExists || mediaItem.HealthStatus != FileHealthStatus.Normal) {
 				return;
 			}
 			filePath = mediaItem.FilePath;

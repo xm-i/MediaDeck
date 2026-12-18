@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.BackgroundWorkers;
@@ -8,6 +9,7 @@ using MediaDeck.Core.Services.FileStatusUpdater;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 using Moq;
 
@@ -822,5 +824,99 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 		gate.ExitHighPriority();
 
 		await WaitUntilAsync(() => Volatile.Read(ref callCount) == 1 && service.IsIdle);
+	}
+
+	/// <summary>
+	/// ReadError 状態のファイルについて、サイズまたは更新日時が変化した場合のみ再解析キューへ投入され、
+	/// 変化がない場合やハッシュ更新判定ではスキップされることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateFileInfo_ReadErrorFile_EnqueuesReanalyzeOnlyWhenMetadataChangedAndSkipsHash() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
+		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
+		var providerMock = new Mock<IMediaItemTypeProvider>();
+
+		var baseTime = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Local);
+		var updatedTime = baseTime.AddMinutes(5);
+		var changedPath = Path.Combine(Path.GetTempPath(), $"changed_{Guid.NewGuid():N}.jpg");
+		var unchangedPath = Path.Combine(Path.GetTempPath(), $"unchanged_{Guid.NewGuid():N}.jpg");
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					MediaType = MediaType.Image,
+					FilePath = changedPath,
+					IsExists = true,
+					FileSize = 100,
+					CreationTime = baseTime,
+					ModifiedTime = baseTime,
+					LastAccessTime = baseTime,
+					DirectoryPath = Path.GetTempPath(),
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.ReadError,
+					ErrorMessage = "broken"
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					MediaType = MediaType.Image,
+					FilePath = unchangedPath,
+					IsExists = true,
+					FileSize = 200,
+					CreationTime = baseTime,
+					ModifiedTime = baseTime,
+					LastAccessTime = baseTime,
+					DirectoryPath = Path.GetTempPath(),
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.ReadError,
+					ErrorMessage = "broken"
+				});
+			await db.SaveChangesAsync();
+		}
+
+		providerMock.Setup(x => x.GetPathStatus(changedPath))
+			.Returns(new MediaItemPathStatus(true, 150, baseTime, updatedTime, updatedTime));
+		providerMock.Setup(x => x.GetPathStatus(unchangedPath))
+			.Returns(new MediaItemPathStatus(true, 200, baseTime, baseTime, baseTime));
+		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
+
+		var reanalyzedIds = new List<long>();
+		var reanalyzeDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var operatorMock = new Mock<IMediaItemOperator>();
+		operatorMock.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		operatorMock.Setup(x => x.ReanalyzeMediaItemAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+			.Returns<long, CancellationToken>((id, _) => {
+				lock (reanalyzedIds) {
+					reanalyzedIds.Add(id);
+				}
+				reanalyzeDone.TrySetResult();
+				return Task.FromResult<MediaItem?>(null);
+			});
+
+		var factoryMock = new Mock<IMediaItemFactory>();
+		factoryMock.Setup(x => x.MediaType).Returns(MediaType.Image);
+		var registrarTypeServiceMock = new Mock<IMediaItemTypeService>();
+		registrarTypeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
+		registrarTypeServiceMock.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(factoryMock.Object);
+
+		using var registrar = new MediaDeck.Core.Models.Files.FileRegistrar(
+			TestConfigModelFactory.Create(),
+			new Mock<ILogger<MediaDeck.Core.Models.Files.FileRegistrar>>().Object,
+			registrarTypeServiceMock.Object);
+		using var service = new FileStatusUpdaterService(
+			dbFactory,
+			hashUpdaterMock.Object,
+			mediaTypeServiceMock.Object,
+			CreateDatabaseWriteCoordinator(),
+			fileRegistrar: registrar);
+
+		await service.UpdateFileInfo();
+		await reanalyzeDone.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		reanalyzedIds.ShouldBe([1L]);
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
 	}
 }

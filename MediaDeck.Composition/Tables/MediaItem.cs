@@ -261,6 +261,22 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// ファイルの読み取り状態
+	/// </summary>
+	public FileHealthStatus HealthStatus {
+		get;
+		set;
+	} = FileHealthStatus.Normal;
+
+	/// <summary>
+	/// 読み取り失敗時のエラーメッセージ（正常時は null）
+	/// </summary>
+	public string? ErrorMessage {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// タグリスト
 	/// </summary>
 	public virtual ICollection<MediaItemTag> MediaItemTags {

@@ -27,7 +27,7 @@
         <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
             CornerRadius="4,0,0,0" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Bottom" >
-            <TextBlock Text="{x:Bind CastedViewModel.Duration, Converter={StaticResource DurationToStringConverter}}"
+            <TextBlock Text="{x:Bind CastedViewModel.Duration.Value, Mode=OneWay, Converter={StaticResource DurationToStringConverter}}"
                 FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
         </Border>
     </Grid>

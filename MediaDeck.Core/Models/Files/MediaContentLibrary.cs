@@ -4,12 +4,15 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.Loaders;
+using MediaDeck.Core.Models.NotificationDispatcher;
 
 namespace MediaDeck.Core.Models.Files;
 
@@ -21,6 +24,7 @@ public class MediaContentLibrary : ModelBase {
 	private readonly SearchConditionManager _searchConditionManager;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly GroupSelector? _groupSelector;
+	private readonly IMediaItemTypeService? _mediaItemTypeService;
 	private readonly SerialDisposable _searchDisposables = new();
 	private readonly Lock _searchingGate = new();
 
@@ -43,12 +47,14 @@ public class MediaContentLibrary : ModelBase {
 		SearchConditionManager searchConditionManager,
 		ISearchConditionNotificationDispatcher dispatcher,
 		IUiDispatcher uiDispatcher,
-		GroupSelector? groupSelector = null) {
+		GroupSelector? groupSelector = null,
+		IMediaItemTypeService? mediaItemTypeService = null) {
 		this._filesLoader = filesLoader;
 		this._searchConfig = searchConfig;
 		this._searchConditionManager = searchConditionManager;
 		this._uiDispatcher = uiDispatcher;
 		this._groupSelector = groupSelector;
+		this._mediaItemTypeService = mediaItemTypeService;
 		this._searchDisposables.AddTo(this.CompositeDisposable);
 		this.SearchElapsedMilliseconds.AddTo(this.CompositeDisposable);
 		this.CanLoadMore.AddTo(this.CompositeDisposable);
@@ -62,6 +68,13 @@ public class MediaContentLibrary : ModelBase {
 			.SubscribeAwait(async (_, ct) => {
 				await this.SearchAsync(ct).ConfigureAwait(false);
 			}, AwaitOperation.Switch, false)
+			.AddTo(this.CompositeDisposable);
+
+		// 再解析完了時は検索全体を再実行せず、読み込み済みモデルをインプレース更新する。
+		FileNotifications.FileReanalyzed
+			.SubscribeAwait(async (record, _) => {
+				await this.ApplyReanalyzedRecordAsync(record).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -219,6 +232,25 @@ public class MediaContentLibrary : ModelBase {
 				file.Dispose();
 			}
 		}
+	}
+
+	/// <summary>
+	/// 再解析されたレコードの内容を、現在の検索結果に読み込み済みのモデルへインプレース反映します。
+	/// </summary>
+	/// <param name="record">更新されたメディアアイテムのデータベースレコード。</param>
+	private async Task ApplyReanalyzedRecordAsync(MediaItem record) {
+		if (this._mediaItemTypeService is null || this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var target = this.Files.FirstOrDefault(x => x.Id == record.MediaItemId);
+			if (target is not null) {
+				this._mediaItemTypeService.UpdateMediaItemModelFromRecord(target, record);
+			}
+		}).ConfigureAwait(false);
 	}
 
 	/// <summary>ファイルリストをクリアし、セッションのリソースを破棄してグルーピング状態を更新する。</summary>

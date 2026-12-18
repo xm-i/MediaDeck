@@ -129,19 +129,20 @@
 								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}" ToolTipService.ToolTip="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
 							</Border>
 							<Border Width="{Binding DataContext.ResolutionColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.ResolutionColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.Resolution}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.FileSizeColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileSizeColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.FileSize, Converter={StaticResource FileSizeConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind FileSize.Value, Mode=OneWay, Converter={StaticResource FileSizeConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.CreationTimeColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.CreationTimeColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.CreationTime, Converter={StaticResource DateTimeToShortStringConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind CreationTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 							<Border Width="{Binding DataContext.RateColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.RateColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileModel.Rate, Converter={StaticResource RateToStarsConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind Rate.Value, Mode=OneWay, Converter={StaticResource RateToStarsConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
 							</Border>
 						</StackPanel>
-						<controls:MissingFileOverlay Visibility="{x:Bind Exists, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+						<controls:MissingFileOverlay Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+						<controls:ReadErrorOverlay Visibility="{x:Bind IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 					</Grid>
 				</DataTemplate>
 			</ListView.ItemTemplate>

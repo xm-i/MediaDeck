@@ -92,6 +92,8 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(this.GetRunStatusDisplayText(BulkRegenerationRunState.Ready))
 			.AddTo(this.CompositeDisposable);
 		this.CurrentProcessingItem = new BindableReactiveProperty<BulkThumbnailItemViewModel?>().AddTo(this.CompositeDisposable);
+		this.IncludeReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.TargetCountText = this.TotalCount
 			.Select(count => this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", count))
 			.ToBindableReactiveProperty(this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", 0))
@@ -248,6 +250,20 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 読み込みエラー状態のアイテムも再生成対象に含めるかどうか（既定はスキップ）。
+	/// </summary>
+	public BindableReactiveProperty<bool> IncludeReadErrorItems {
+		get;
+	}
+
+	/// <summary>
+	/// 対象アイテムの中に読み込みエラー状態のアイテムが含まれているかどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasReadErrorItems {
+		get;
+	}
+
+	/// <summary>
 	/// 一括再生成実行コマンド。
 	/// </summary>
 	public ReactiveCommand ExecuteCommand {
@@ -283,6 +299,8 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.SkippedCount.Value = 0;
 		this.RunState.Value = BulkRegenerationRunState.Ready;
 		this.CurrentProcessingItem.Value = null;
+		this.IncludeReadErrorItems.Value = false;
+		this.HasReadErrorItems.Value = false;
 		if (selectedItems.Count == 0) {
 			return;
 		}
@@ -291,6 +309,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			this._items.Add(new BulkThumbnailItemViewModel(item, this._stringProvider));
 		}
 		this.TotalCount.Value = this._items.Count;
+		this.HasReadErrorItems.Value = selectedItems.Any(x => x.HasReadError);
 
 		var groups = selectedItems.GroupBy(x => x.MediaType).OrderBy(g => g.Key).ToList();
 		this.TargetMediaTypesSummary.Value = string.Join(", ", groups.Select(g => $"{BulkThumbnailMediaTypeHelper.GetDisplayName(g.Key, this._stringProvider)} ({g.Count()})"));
@@ -376,7 +395,9 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 				}
 				try {
 					token.ThrowIfCancellationRequested();
-					if (item.MediaType == MediaType.Unknown || !runConfigMap.TryGetValue(item.MediaType, out var config)) {
+					if (item.MediaType == MediaType.Unknown
+						|| (item.Target.HasReadError && !this.IncludeReadErrorItems.Value)
+						|| !runConfigMap.TryGetValue(item.MediaType, out var config)) {
 						item.Status.Value = BulkRegenerationStatus.Skipped;
 						this.SkippedCount.Value++;
 						this.CompletedCount.Value++;

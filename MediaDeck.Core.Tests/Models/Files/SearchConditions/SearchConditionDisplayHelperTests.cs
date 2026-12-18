@@ -192,4 +192,20 @@ public class SearchConditionDisplayHelperTests {
 	public void GetPropertyDisplayName_FallsBackToPropertyName() {
 		SearchConditionDisplayHelper.GetPropertyDisplayName("Width", this._strings).ShouldBe("Width");
 	}
+
+	/// <summary>
+	/// HealthStatus 列挙型プロパティの値がローカライズキー経由でフォーマットされることを検証します。
+	/// </summary>
+	[Fact]
+	public void Property_HealthStatus_FormatsEnumValue() {
+		var condition = new PropertySearchCondition {
+			PropertyName = "HealthStatus",
+			Operator = SearchTypeComparison.Equal,
+			Value = nameof(FileHealthStatus.ReadError),
+			IsConfigured = true,
+		};
+
+		SearchConditionDisplayHelper.Format(condition, this._strings).Value.ShouldBe("= ReadError");
+		SearchConditionDisplayHelper.GetEnumValueDisplayName(typeof(FileHealthStatus), nameof(FileHealthStatus.ReadError), this._strings).ShouldBe("ReadError");
+	}
 }

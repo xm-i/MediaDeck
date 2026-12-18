@@ -19,4 +19,11 @@ public static class FileNotifications {
 	public static Subject<Unit> FilesChanged {
 		get;
 	} = new();
+
+	/// <summary>
+	/// ファイルの再解析がデータベースへ反映された際の通知ストリーム
+	/// </summary>
+	public static Subject<MediaItem> FileReanalyzed {
+		get;
+	} = new();
 }

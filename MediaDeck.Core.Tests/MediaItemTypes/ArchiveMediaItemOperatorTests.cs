@@ -29,7 +29,6 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	private readonly DbContextOptions<MediaDeckDbContext> _dbOptions;
 	private readonly ServiceProvider _serviceProvider;
 	private readonly ConfigModel _config;
-	private readonly Mock<IFileReadProblemReporter> _problemReporter = new();
 	private readonly ArchiveMediaItemOperator _sut;
 
 	/// <summary>
@@ -110,8 +109,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 			hashService.Object,
 			coordinator.Object,
 			mockServiceProvider.Object,
-			this._config,
-			this._problemReporter.Object);
+			this._config);
 	}
 
 	/// <summary>
@@ -209,39 +207,75 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 中身を読み込めない（壊れている・未対応の）アーカイブでも、サムネイルなしで登録し、利用者へ知らせることを検証します。
+	/// 中身を読み込めない（壊れている・未対応の）アーカイブでは例外が送出され、
+	/// フォールバック登録でエラー状態として DB 登録できることを検証します。
 	/// </summary>
 	/// <param name="fileName">アーカイブのファイル名。</param>
 	[Theory]
 	[InlineData("broken.rar")]
 	[InlineData("broken.zip")]
-	public async Task RegisterMediaItemAsync_WithUnreadableArchive_ShouldRegisterWithoutThumbnailAndReport(string fileName) {
+	public async Task RegisterMediaItemAsync_WithUnreadableArchive_ShouldThrowAndAllowFallbackRegistration(string fileName) {
 		var path = Path.Combine(this._tempDir, fileName);
 		await File.WriteAllBytesAsync(path, [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x01, 0x02, 0x03]);
 
-		var registered = await this._sut.RegisterMediaItemAsync(path);
+		var error = await Should.ThrowAsync<Exception>(() => this._sut.RegisterMediaItemAsync(path));
 
+		var registered = await this._sut.RegisterFallbackErrorItemAsync(path, error);
 		registered.ShouldNotBeNull();
 		registered.MediaType.ShouldBe(MediaType.Archive);
+		registered.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		registered.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
 		registered.ThumbnailFileName.ShouldBeNull();
-		registered.Metadata.ShouldNotBeNull();
-		registered.Metadata.Entries.ShouldBeEmpty();
-		this._problemReporter.Verify(x => x.ReportUnreadable(path), Times.Once);
 
 		await using var db = new MediaDeckDbContext(this._dbOptions);
-		(await db.MediaItems.CountAsync()).ShouldBe(1);
+		var saved = await db.MediaItems.SingleAsync();
+		saved.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		saved.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
 	}
 
 	/// <summary>
-	/// 読み込めるアーカイブでは、読み込めなかった旨を報告しないことを検証します。
+	/// エラー状態で登録されたアーカイブを修復済みの ZIP に差し替えて再解析した際、
+	/// 既存の評価・説明文・タグを保持したまま正常状態へ復帰することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task RegisterMediaItemAsync_WithValidArchive_ShouldNotReport() {
-		var zipPath = this.CreateSampleZip("valid.zip");
+	public async Task ReanalyzeMediaItemAsync_AfterRepairingArchive_ShouldRestoreNormalStatusAndPreserveUserMetadata() {
+		var zipPath = Path.Combine(this._tempDir, "repairable.zip");
+		await File.WriteAllBytesAsync(zipPath, [0x50, 0x4B, 0x03, 0x04, 0xFF, 0xFF]);
 
-		await this._sut.RegisterMediaItemAsync(zipPath);
+		var error = await Should.ThrowAsync<Exception>(() => this._sut.RegisterMediaItemAsync(zipPath));
+		var fallback = await this._sut.RegisterFallbackErrorItemAsync(zipPath, error);
+		fallback.ShouldNotBeNull();
 
-		this._problemReporter.Verify(x => x.ReportUnreadable(It.IsAny<string>()), Times.Never);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.SingleAsync(x => x.MediaItemId == fallback.MediaItemId);
+			entity.Rate = 5;
+			entity.Description = "大事な書庫";
+			var tag = new Tag { TagName = "KeepTag", Detail = string.Empty };
+			db.Tags.Add(tag);
+			await db.SaveChangesAsync();
+			db.MediaItemTags.Add(new MediaItemTag { MediaItemId = entity.MediaItemId, TagId = tag.TagId });
+			await db.SaveChangesAsync();
+		}
+
+		// 有効な ZIP ファイルへ差し替える
+		this.CreateSampleZip("repairable.zip", width: 20, height: 10);
+
+		var reanalyzed = await this._sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(20);
+		reanalyzed.Height.ShouldBe(10);
+		reanalyzed.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		reanalyzed.Rate.ShouldBe(5);
+		reanalyzed.Description.ShouldBe("大事な書庫");
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "1");
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.MediaItemTags.CountAsync(x => x.MediaItemId == fallback.MediaItemId)).ShouldBe(1);
+		}
 	}
 
 	/// <summary>

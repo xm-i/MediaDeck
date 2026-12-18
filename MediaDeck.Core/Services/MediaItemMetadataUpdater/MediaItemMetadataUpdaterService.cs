@@ -78,7 +78,10 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	public async Task EnqueueAllAsync(CancellationToken ct = default) {
 		List<long> targetIds;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct)) {
-			targetIds = await db.MediaItems.Select(x => x.MediaItemId).ToListAsync(ct);
+			targetIds = await db.MediaItems
+				.Where(x => x.HealthStatus == FileHealthStatus.Normal)
+				.Select(x => x.MediaItemId)
+				.ToListAsync(ct);
 		}
 
 		this._worker.EnqueueRange(targetIds);

@@ -1,5 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables.Metadata;
@@ -14,6 +16,8 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class PropertiesDetailViewModel : ViewModelBase {
 	private readonly PropertiesDetailModel _model;
+	private readonly FileReanalyzer _fileReanalyzer;
+	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
 	/// 説明文の編集を始めたときの対象ファイル（編集中に選択が変わっても、編集を始めたファイルに保存するため）
@@ -88,6 +92,34 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 読み込みエラー状態のファイルが含まれるかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasReadError {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込みエラーの表示用メッセージ
+	/// </summary>
+	public BindableReactiveProperty<string> ReadErrorMessage {
+		get;
+	}
+
+	/// <summary>
+	/// 再読み込み処理を実行中かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsReanalyzing {
+		get;
+	}
+
+	/// <summary>
+	/// エクスプローラーで開く操作が有効かどうか（単一選択かつパスあり）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanOpenInExplorer {
+		get;
+	}
+
+	/// <summary>
 	/// 評価値更新コマンド
 	/// </summary>
 	public ReactiveCommand<double> UpdateRateCommand {
@@ -109,12 +141,34 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
+	/// 読み込みエラー状態のファイルを再解析するコマンド
+	/// </summary>
+	public ReactiveCommand ReanalyzeCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 代表ファイルの場所をエクスプローラーで開くコマンド
+	/// </summary>
+	public ReactiveCommand OpenInExplorerCommand {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="PropertiesDetailViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">プロパティ詳細モデル</param>
 	/// <param name="clipboardService">クリップボード操作サービス</param>
-	public PropertiesDetailViewModel(PropertiesDetailModel model, IClipboardService clipboardService) {
+	/// <param name="fileReanalyzer">ファイル再解析サービス</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	public PropertiesDetailViewModel(
+		PropertiesDetailModel model,
+		IClipboardService clipboardService,
+		FileReanalyzer fileReanalyzer,
+		IStringProvider stringProvider) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this._fileReanalyzer = fileReanalyzer;
+		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.UpdateRateCommand.AddTo(this.CompositeDisposable);
 		this.UpdateDescriptionCommand.AddTo(this.CompositeDisposable);
@@ -130,6 +184,42 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.UsageCount = model.UsageCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.HasReadError = model.HasReadError.ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.ReadErrorMessage = model.ReadErrorCount
+			.CombineLatest(model.ErrorMessage, (count, msg) => {
+				if (count > 1) {
+					return this._stringProvider.GetString("Details_ReadError_MultipleFormat", count);
+				}
+				if (!string.IsNullOrWhiteSpace(msg)) {
+					return msg;
+				}
+				return this._stringProvider.GetString("Details_ReadError_UnknownReason");
+			})
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.IsReanalyzing = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.CanOpenInExplorer = this.RepresentativeFilePath
+			.Select(path => !string.IsNullOrWhiteSpace(path))
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+
+		this.ReanalyzeCommand = this.HasReadError
+			.CombineLatest(this.IsReanalyzing, (hasError, running) => hasError && !running)
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.ReanalyzeCommand.SubscribeAwait(async (_, ct) => {
+			await this.ReanalyzeErrorFilesAsync(ct);
+		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
+
+		this.OpenInExplorerCommand = this.CanOpenInExplorer
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.OpenInExplorerCommand.Subscribe(_ => {
+			var path = this.RepresentativeFilePath.Value;
+			if (!string.IsNullOrWhiteSpace(path) && (File.Exists(path) || Directory.Exists(path))) {
+				ShellUtility.ShowInExplorer(path);
+			}
+		}).AddTo(this.CompositeDisposable);
 
 		this.CopyFilePathCommand.Subscribe(_ => {
 			var path = this.RepresentativeFilePath.Value;
@@ -175,5 +265,26 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		}
 		this._descriptionAtEditStart = text;
 		this.UpdateDescriptionCommand.Execute((target, text));
+	}
+
+	/// <summary>
+	/// 選択対象のうち読み込みエラー状態のファイルを再解析します。結果は通知ストリーム経由でインプレース反映されます。
+	/// </summary>
+	private async Task ReanalyzeErrorFilesAsync(CancellationToken ct) {
+		var errorTargets = this.TargetFileModels
+			.Where(x => x.HealthStatus == FileHealthStatus.ReadError)
+			.ToArray();
+		var targets = errorTargets.Length > 0 ? errorTargets : this.TargetFileModels;
+		if (targets.Length == 0) {
+			return;
+		}
+		this.IsReanalyzing.Value = true;
+		try {
+			await this._fileReanalyzer.ReanalyzeAsync(targets, ct);
+		} finally {
+			if (!this.IsReanalyzing.IsCompletedOrDisposed) {
+				this.IsReanalyzing.Value = false;
+			}
+		}
 	}
 }

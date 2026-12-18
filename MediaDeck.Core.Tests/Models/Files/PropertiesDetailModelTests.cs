@@ -1,4 +1,5 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Core.Models.Files;
 using Moq;
@@ -151,5 +152,49 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		fileMock1.Verify(x => x.UpdateRateAsync(4), Times.Once);
 		fileMock2.Verify(x => x.UpdateRateAsync(4), Times.Once);
+	}
+
+	/// <summary>
+	/// 単一および複数選択時に読み込みエラー状態・件数・エラーメッセージが正しく反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_WithReadErrorFiles_UpdatesErrorStateProperties() {
+		var errorFile1 = new Mock<IMediaItemModel>();
+		errorFile1.SetupGet(x => x.FilePath).Returns("a.jpg");
+		errorFile1.SetupGet(x => x.Description).Returns("");
+		errorFile1.SetupGet(x => x.Properties).Returns([]);
+		errorFile1.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		errorFile1.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
+		errorFile1.SetupGet(x => x.ErrorMessage).Returns("Invalid header");
+
+		var errorFile2 = new Mock<IMediaItemModel>();
+		errorFile2.SetupGet(x => x.FilePath).Returns("b.jpg");
+		errorFile2.SetupGet(x => x.Description).Returns("");
+		errorFile2.SetupGet(x => x.Properties).Returns([]);
+		errorFile2.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		errorFile2.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
+		errorFile2.SetupGet(x => x.ErrorMessage).Returns("Corrupted");
+
+		var normalFile = new Mock<IMediaItemModel>();
+		normalFile.SetupGet(x => x.FilePath).Returns("c.jpg");
+		normalFile.SetupGet(x => x.Description).Returns("");
+		normalFile.SetupGet(x => x.Properties).Returns([]);
+		normalFile.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		normalFile.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.Normal);
+
+		this._sut.Refresh([errorFile1.Object]);
+		this._sut.HasReadError.Value.ShouldBeTrue();
+		this._sut.ReadErrorCount.Value.ShouldBe(1);
+		this._sut.ErrorMessage.Value.ShouldBe("Invalid header");
+
+		this._sut.Refresh([errorFile1.Object, errorFile2.Object, normalFile.Object]);
+		this._sut.HasReadError.Value.ShouldBeTrue();
+		this._sut.ReadErrorCount.Value.ShouldBe(2);
+		this._sut.ErrorMessage.Value.ShouldBeEmpty();
+
+		this._sut.Refresh([normalFile.Object]);
+		this._sut.HasReadError.Value.ShouldBeFalse();
+		this._sut.ReadErrorCount.Value.ShouldBe(0);
+		this._sut.ErrorMessage.Value.ShouldBeEmpty();
 	}
 }
