@@ -46,7 +46,7 @@ public sealed partial class NavigationMenu {
 		}
 
 		if (tag == "Exit") {
-			Application.Current.Exit();
+			(Application.Current as App)?.RequestShutdown();
 			return;
 		}
 

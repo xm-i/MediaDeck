@@ -93,6 +93,13 @@ public class FileChangeMonitorService : ModelBase {
 	}
 
 	/// <summary>
+	/// アプリ終了に向けて、すべてのフォルダーの監視と監視の再試行を停止します。検出済みの変更は保持します。
+	/// </summary>
+	public void StopMonitoring() {
+		this._watcherManager.Dispose();
+	}
+
+	/// <summary>
 	/// Watcherエラーを処理します。バッファオーバーフロー時にユーザーへ通知します。
 	/// </summary>
 	/// <param name="ex">発生した例外</param>

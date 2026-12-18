@@ -1,6 +1,7 @@
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -82,7 +83,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 			try {
 				new FileInfo(thumbPath).Directory?.Create();
-				File.Copy(this._filePathService.GetThumbnailAbsoluteFilePath(firstItem.ThumbnailFileName, firstItem.ThumbnailSize), thumbPath, true);
+				SafeFileUtility.CopyAtomic(this._filePathService.GetThumbnailAbsoluteFilePath(firstItem.ThumbnailFileName, firstItem.ThumbnailSize), thumbPath);
 				thumbRelativePath = candidateRelativePath;
 
 				if (this._config.ThumbnailConfig.CreateLargeThumbnail.Value) {
@@ -119,7 +120,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 			if (representative.MediaType == MediaType.Image && File.Exists(representative.FilePath)) {
 				var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(representative.FilePath, (uint)largeSize);
 				new FileInfo(destPath).Directory?.Create();
-				File.WriteAllBytes(destPath, bytes);
+				SafeFileUtility.WriteAllBytesAtomic(destPath, bytes);
 				return largeSize;
 			}
 
@@ -130,10 +131,10 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 				}
 				new FileInfo(destPath).Directory?.Create();
 				if (srcLargeSize == largeSize) {
-					File.Copy(srcPath, destPath, true);
+					SafeFileUtility.CopyAtomic(srcPath, destPath);
 				} else {
 					var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(srcPath, (uint)largeSize);
-					File.WriteAllBytes(destPath, bytes);
+					SafeFileUtility.WriteAllBytesAtomic(destPath, bytes);
 				}
 				return largeSize;
 			}

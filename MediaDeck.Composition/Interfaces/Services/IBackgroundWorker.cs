@@ -45,4 +45,10 @@ public interface IBackgroundWorker : IDisposable {
 	/// 件数表示も 0 に戻します。
 	/// </summary>
 	public void Cancel();
+
+	/// <summary>
+	/// アプリ終了に向けてワーカーを停止します。以後の投入は受け付けず、処理待ちの項目を破棄し、処理中の項目にキャンセルを通知します。
+	/// </summary>
+	/// <returns>処理中の項目が区切りまで終わり、ワーカーが完全に停止すると完了するタスク。待ち時間の上限は呼び出し側で設ける</returns>
+	public Task StopAsync();
 }

@@ -293,7 +293,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 			filePath = mediaItem.FilePath;
 		}
 
-		var fullHash = FileHashUtility.ComputeFullFileHash(filePath);
+		var fullHash = FileHashUtility.ComputeFullFileHash(filePath, ct);
 
 		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
 			await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))

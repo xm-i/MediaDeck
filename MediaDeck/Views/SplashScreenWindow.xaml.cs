@@ -49,6 +49,9 @@ public sealed partial class SplashScreenWindow : Window {
 		// 画面中央に配置
 		this.CenterWindow();
 
+		// 起動処理の途中で利用者が閉じると初期化が失敗するため、Alt+F4 などでは閉じない（コードからの Close では発生しない）
+		appWindow.Closing += static (_, args) => args.Cancel = true;
+
 		this.Closed += (s, e) => this._disposable.Dispose();
 	}
 

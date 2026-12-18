@@ -2237,6 +2237,14 @@ Switch display language</value>
     <value>起動しています...</value>
   </data>
 
+  <!-- Shutdown -->
+  <data name="Shutdown_Message.Text" xml:space="preserve">
+    <value>終了処理中...</value>
+  </data>
+  <data name="Shutdown_Description.Text" xml:space="preserve">
+    <value>バックグラウンド処理を停止しています。このままお待ちください。</value>
+  </data>
+
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
     <value>ファイルの変更監視が追いつきませんでした。最新状態を反映するには、手動でフォルダの再読み込みを実行してください。</value>

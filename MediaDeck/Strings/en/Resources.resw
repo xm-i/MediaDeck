@@ -2234,6 +2234,14 @@
     <value>Starting...</value>
   </data>
 
+  <!-- Shutdown -->
+  <data name="Shutdown_Message.Text" xml:space="preserve">
+    <value>Closing MediaDeck...</value>
+  </data>
+  <data name="Shutdown_Description.Text" xml:space="preserve">
+    <value>Stopping background tasks. Please wait.</value>
+  </data>
+
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
     <value>File change monitoring could not keep up. Please manually reload folders to reflect the latest changes.</value>

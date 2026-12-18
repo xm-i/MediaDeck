@@ -90,11 +90,11 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 				: null;
 			var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, 1);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
+			await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
 			if (thumbnails.Large != null && largeSize is { } ls) {
 				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 				new FileInfo(largeThumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
+				await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 				largeThumbSize = ls;
 			}
 			thumbRelativePath = candidateRelativePath;
@@ -145,7 +145,12 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		};
 	}
 
-	public override async Task UpdateMetadata(MediaItem mediaItem) {
+	/// <summary>
+	/// PDF ファイルのプロパティを読み直してメタデータを更新します。
+	/// </summary>
+	/// <param name="mediaItem">更新対象のメディアアイテム</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public override async Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		try {
 			var pdfDocument = await this._pdfDocumentOperator.GetPdfPropertiesAsync(mediaItem.FilePath);
 			mediaItem.Metadata = CreateMetadata(pdfDocument);

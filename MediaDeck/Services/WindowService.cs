@@ -73,6 +73,13 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			: null;
 	}
 
+	/// <inheritdoc />
+	public void CloseAllSubWindows() {
+		foreach (var window in this._openWindows.Values.ToList()) {
+			window.Close();
+		}
+	}
+
 	/// <summary>
 	/// 新規サブウィンドウを登録し、オーナー設定・中央配置を行って表示します。
 	/// </summary>
@@ -220,9 +227,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 
 	protected override void Dispose(bool disposing) {
 		if (disposing) {
-			foreach (var window in this._openWindows.Values.ToList()) {
-				window.Close();
-			}
+			this.CloseAllSubWindows();
 			this._openWindows.Clear();
 			this._parentToChildren.Clear();
 			this._childToParent.Clear();

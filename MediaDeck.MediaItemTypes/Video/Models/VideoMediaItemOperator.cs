@@ -115,11 +115,11 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 					metadata.Duration / 5,
 					cancellationToken);
 				new FileInfo(thumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
+				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
 				if (thumbnails.Large != null && largeMaxSize is { } ls) {
 					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 					new FileInfo(largeThumbPath).Directory?.Create();
-					await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
+					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 					largeThumbSize = ls;
 				}
 				thumbRelativePath = candidateRelativePath;
@@ -158,9 +158,10 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// 動画ファイルを再解析してメタデータを更新します。解析に失敗またはタイムアウトした場合はログ出力のみ行います。
 	/// </summary>
 	/// <param name="mediaItem">更新対象のメディアアイテム</param>
-	public override async Task UpdateMetadata(MediaItem mediaItem) {
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public override async Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		try {
-			var metadata = await AnalyseWithTimeoutAsync(mediaItem.FilePath, CancellationToken.None);
+			var metadata = await AnalyseWithTimeoutAsync(mediaItem.FilePath, cancellationToken);
 			mediaItem.Metadata = new() {
 				Entries = this.CreateEntries(metadata)
 			};
@@ -171,6 +172,9 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
 				Rotation = metadata.PrimaryVideoStream?.Rotation
 			};
+		} catch (Exception ex) when (cancellationToken.IsCancellationRequested) {
+			// 停止要求で ffprobe を中断した場合は、種類によらずキャンセルとして扱う
+			throw new OperationCanceledException("動画の解析がキャンセルされました。", ex, cancellationToken);
 		} catch (Exception ex) when (ex is FFMpegException or TimeoutException) {
 			this._logger.LogError(ex, "Failed to analyze video metadata for file {FilePath}", mediaItem.FilePath);
 		}

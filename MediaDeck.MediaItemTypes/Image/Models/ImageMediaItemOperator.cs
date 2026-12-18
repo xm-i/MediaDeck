@@ -3,6 +3,7 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ImageMagick;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -80,7 +81,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 			var image = this.CreateThumbnail(fileStream, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
 			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, image, cancellationToken);
+			await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, image, cancellationToken);
 			thumbRelativePath = candidateRelativePath;
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			throw;
@@ -154,7 +155,12 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="Gps">GPS 座標。ない場合は null</param>
 	private sealed record ImageMetadataReadResult(int Width, int Height, MediaMetadata? Metadata, GpsCoordinate? Gps);
 
-	public override async Task UpdateMetadata(MediaItem mediaItem) {
+	/// <summary>
+	/// 画像ファイルのメタデータを読み直して更新します。
+	/// </summary>
+	/// <param name="mediaItem">更新対象のメディアアイテム</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public override async Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		try {
 			using (var fileFs = File.OpenRead(mediaItem.FilePath)) {
 				using var meta = ImageMetadataFactory.Create(fileFs);

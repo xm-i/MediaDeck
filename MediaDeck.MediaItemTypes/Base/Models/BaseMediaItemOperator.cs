@@ -218,7 +218,12 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 		});
 	}
 
-	public virtual Task UpdateMetadata(MediaItem mediaItem) {
+	/// <summary>
+	/// メタデータを更新します。既定では何もしません。
+	/// </summary>
+	/// <param name="mediaItem">更新対象のメディアアイテム</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public virtual Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		return Task.CompletedTask;
 	}
 

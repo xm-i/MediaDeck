@@ -92,7 +92,18 @@ public sealed partial class MainWindow : Window {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 	}
 
+	/// <summary>
+	/// ウィンドウを閉じる操作を処理します。最後のウィンドウではアプリの終了処理を始め、他にウィンドウがある場合はタブの扱いを確認します。
+	/// </summary>
+	/// <param name="sender">対象の AppWindow。</param>
+	/// <param name="args">イベント引数。</param>
 	private async void AppWindow_Closing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args) {
+		if (Application.Current is App { IsShuttingDown: true } shuttingDownApp) {
+			// 終了処理が済むまではウィンドウを残し、処理中であることが分かるようにする
+			args.Cancel = !shuttingDownApp.IsExiting;
+			return;
+		}
+
 		if (this._isClosingConfirmed) {
 			return;
 		}
@@ -100,8 +111,15 @@ public sealed partial class MainWindow : Window {
 		var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
 		var otherWindows = windowManager.GetOtherWindows(this._viewModel.WindowId);
 
-		// 他にウィンドウがない、またはタブが0個の場合は確認せずそのまま閉じる
-		if (otherWindows.Count == 0 || ((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count == 0) {
+		// 最後のウィンドウの場合は、閉じる代わりにアプリの終了処理を始める（ウィンドウは終了処理の最後に閉じる）
+		if (otherWindows.Count == 0) {
+			args.Cancel = true;
+			(Application.Current as App)?.RequestShutdown();
+			return;
+		}
+
+		// タブが0個の場合は確認せずそのまま閉じる
+		if (((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count == 0) {
 			return;
 		}
 

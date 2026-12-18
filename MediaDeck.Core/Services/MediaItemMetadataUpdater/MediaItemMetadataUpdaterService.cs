@@ -110,7 +110,7 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 
 		// ファイル読み取りを伴うメタデータ抽出はロック外で行う
 		if (this._operators.Value.TryGetValue(file.MediaType, out var op)) {
-			await op.UpdateMetadata(file);
+			await op.UpdateMetadata(file, ct);
 		}
 		ct.ThrowIfCancellationRequested();
 

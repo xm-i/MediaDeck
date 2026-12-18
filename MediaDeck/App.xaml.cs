@@ -17,6 +17,7 @@ using MediaDeck.Composition.Startup;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.Shutdown;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
@@ -39,6 +40,36 @@ namespace MediaDeck;
 /// アプリケーションのエントリー動作とDI・ライフサイクルを管理するクラス。
 /// </summary>
 public partial class App {
+	/// <summary>
+	/// 終了処理中の表示を出すまでの時間
+	/// </summary>
+	private static readonly TimeSpan ShutdownProgressDelay = TimeSpan.FromMilliseconds(700);
+
+	/// <summary>
+	/// 終了時にバックグラウンド処理の停止を待つ時間の上限
+	/// </summary>
+	private static readonly TimeSpan WorkerStopTimeout = TimeSpan.FromSeconds(6);
+
+	/// <summary>
+	/// 終了時に DB 書き込みの完了を待つ時間の上限
+	/// </summary>
+	private static readonly TimeSpan DatabaseStopTimeout = TimeSpan.FromSeconds(2);
+
+	/// <summary>
+	/// 終了時の DB 最適化を待つ時間の上限。VACUUM は途中で終了しても SQLite が元の状態を保つため、打ち切ってよい
+	/// </summary>
+	private static readonly TimeSpan DatabaseOptimizeTimeout = TimeSpan.FromSeconds(30);
+
+	/// <summary>
+	/// OS の終了時にバックグラウンド処理の停止を待つ時間の上限。OS は約 5 秒しか待たないため、状態の保存まで収まる長さにする
+	/// </summary>
+	private static readonly TimeSpan SessionEndingStopTimeout = TimeSpan.FromSeconds(2);
+
+	/// <summary>
+	/// 各段階の上限時間を過ぎても終了しない場合に、強制終了するまでの猶予
+	/// </summary>
+	private static readonly TimeSpan ShutdownWatchdogMargin = TimeSpan.FromSeconds(7);
+
 	private readonly IConfigStore _configStore;
 	private readonly IStateStore _stateStore;
 	private readonly ILogger<App> _logger;
@@ -46,6 +77,30 @@ public partial class App {
 	private IMediaEngineService? _mediaEngineService;
 	private int _isShutdownCleanupCompleted;
 	private bool _isStartupFailed;
+	private volatile bool _isBackgroundStarted;
+	private bool _isRelaunchRequested;
+	private volatile bool _canRelaunch;
+	private int _isRelaunchStarted;
+	private Timer? _shutdownWatchdog;
+	private bool _isBackgroundStopped;
+	private static ServiceProvider? _rootServiceProvider;
+	private readonly CompositeDisposable _disposable = [];
+
+	/// <summary>
+	/// 終了処理が始まっているかどうかを取得します。
+	/// </summary>
+	public bool IsShuttingDown {
+		get;
+		private set;
+	}
+
+	/// <summary>
+	/// 終了処理が済み、ウィンドウを閉じてよい状態かどうかを取得します。
+	/// </summary>
+	public bool IsExiting {
+		get;
+		private set;
+	}
 
 	/// <summary>
 	/// メインUIスレッドの <see cref="Microsoft.UI.Dispatching.DispatcherQueue"/> を取得します。
@@ -86,6 +141,8 @@ public partial class App {
 		}
 #endif
 		this.InitializeComponent();
+		// 最後のウィンドウが閉じただけでは終了させず、すべての終了経路で終了処理を通す
+		this.DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => {
 			this.PerformShutdownCleanup();
 			Log.CloseAndFlush();
@@ -199,6 +256,11 @@ public partial class App {
 				this._logger.LogDebug(e, "R3 UnhandledException (canceled)");
 				return;
 			}
+			if (this.IsExiting && e is ObjectDisposedException) {
+				// 終了時のサービスの破棄で、実行中だった画面の検索などが中断されただけのため、キャンセルと同じ扱いにする
+				this._logger.LogDebug(e, "R3 UnhandledException (disposed on exit)");
+				return;
+			}
 			this._logger.LogError(e, "R3 UnhandledException");
 			// コマンドの購読内などで漏れた例外はログにしか残らず、利用者には操作が無反応に見えるため通知する
 			UiActionHelper.NotifyUnexpectedError();
@@ -233,7 +295,21 @@ public partial class App {
 	/// </summary>
 	/// <param name="args">リダイレクトされたアクティベーション引数。</param>
 	public void HandleRedirectedActivation(AppActivationArguments args) {
+		if (this._canRelaunch) {
+			// 終了の直前に行き違いで届いた要求。UI スレッドは既に止まっていることがあるため、このスレッドで起動し直す
+			this.Relaunch();
+			return;
+		}
 		this._dispatcherQueue?.TryEnqueue(() => {
+			if (this.IsShuttingDown) {
+				// 終了処理と新しいプロセスが同時に DB を使わないよう、終了処理が済んでから起動し直す
+				this._logger.LogInformation("終了処理中に起動要求を受け取ったため、終了後に起動し直します。Kind={Kind}", args.Kind);
+				this._isRelaunchRequested = true;
+				if (this._canRelaunch) {
+					this.Relaunch();
+				}
+				return;
+			}
 			try {
 				var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
 				if (this._isStartupFailed || windowManager.WindowCount == 0) {
@@ -252,20 +328,198 @@ public partial class App {
 	/// 更新を適用するためにアプリケーションを終了します。
 	/// 更新プログラムはプロセスの終了を一定時間（Velopack は 60 秒）しか待たないため、
 	/// 時間のかかる DB の最適化（VACUUM）を省いた終了処理を先に済ませてから更新プログラムを起動し、直後に終了します。
+	/// 既に終了処理が始まっている場合は更新を適用せずに終了し、次回起動時に未適用として通知します。
 	/// </summary>
 	/// <param name="launchUpdater">プロセス終了を待って更新を適用する更新プログラムを起動する処理</param>
 	public void ShutdownForUpdate(Action launchUpdater) {
-		if (this._dispatcherQueue != null && !this._dispatcherQueue.HasThreadAccess) {
-			this._dispatcherQueue.TryEnqueue(() => this.ShutdownForUpdate(launchUpdater));
+		this.BeginShutdown(launchUpdater);
+	}
+
+	/// <summary>
+	/// アプリケーションを終了します。バックグラウンド処理を停止し、状態を保存してから終了します。
+	/// どのスレッドから何度呼び出しても、終了処理は 1 回だけ実行します。
+	/// </summary>
+	public void RequestShutdown() {
+		this.BeginShutdown(null);
+	}
+
+	/// <summary>
+	/// 終了処理を UI スレッドで開始します。
+	/// </summary>
+	/// <param name="launchUpdater">終了処理のあとで起動する更新プログラム。更新のための終了でない場合は <c>null</c></param>
+	private void BeginShutdown(Action? launchUpdater) {
+		if (this._dispatcherQueue is { HasThreadAccess: false } dispatcherQueue) {
+			dispatcherQueue.TryEnqueue(() => this.BeginShutdown(launchUpdater));
+			return;
+		}
+		if (this.IsShuttingDown) {
+			return;
+		}
+		this.IsShuttingDown = true;
+		this._logger.LogInformation("アプリケーションの終了処理を開始します。ForUpdate={ForUpdate}", launchUpdater != null);
+		this._shutdownWatchdog = new Timer(_ => this.ForceExit(), null, WorkerStopTimeout + DatabaseStopTimeout + ShutdownWatchdogMargin, Timeout.InfiniteTimeSpan)
+			.AddTo(this._disposable);
+
+		// 更新プログラムの起動に失敗しても終了処理は済んでおり稼働を続けられないため、記録したうえでそのまま終了する
+		_ = UpdateShutdownSequence.RunAsync(
+			() => this.CleanupWithProgressAsync(optimizeDatabase: launchUpdater == null),
+			launchUpdater ?? this.RelaunchIfRequested,
+			() => {
+				this.IsExiting = true;
+				this._logger.LogInformation("アプリケーションを終了します。");
+				this.DisposeServices();
+				this.Exit();
+			},
+			ex => this._logger.LogError(ex, "終了処理中にエラーが発生しました。"));
+	}
+
+	/// <summary>
+	/// 終了処理を実行し、すぐに終わらない場合は処理中であることを表示します。
+	/// </summary>
+	/// <param name="optimizeDatabase">DB の最適化を行うかどうか</param>
+	/// <returns>終了処理を表すタスク</returns>
+	private async Task CleanupWithProgressAsync(bool optimizeDatabase) {
+		var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
+		try {
+			// 設定画面などは閉じるときに内容を保存するため、状態を保存する前に閉じる
+			Ioc.Default.GetRequiredService<IWindowService>().CloseAllSubWindows();
+			windowManager.SetInputEnabled(false);
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "終了時のウィンドウの後始末に失敗しました。");
+		}
+
+		var cleanupTask = this.CleanupAsync(optimizeDatabase);
+		// 例外は最後の await で受け取るため、ここでは抑止して完了したかどうかだけを見る（UI スレッドで続ける）
+		await cleanupTask.WaitAsync(ShutdownProgressDelay).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+		if (!cleanupTask.IsCompleted) {
+			try {
+				var owner = windowManager.Windows.FirstOrDefault(x => x.Window != null)?.Window;
+				new Views.ShutdownProgressWindow(this._configStore, Ioc.Default.GetRequiredService<IStringProvider>(), owner).Activate();
+			} catch (Exception ex) {
+				this._logger.LogWarning(ex, "終了処理中の表示に失敗しました。");
+			}
+		}
+		await cleanupTask;
+	}
+
+	/// <summary>
+	/// バックグラウンド処理の停止、状態の保存、DB の最適化と接続の解放を順に行います。
+	/// </summary>
+	/// <param name="optimizeDatabase">DB の最適化を行うかどうか</param>
+	/// <returns>終了処理を表すタスク</returns>
+	private async Task CleanupAsync(bool optimizeDatabase) {
+		var stopped = await this.StopBackgroundWorkAsync(WorkerStopTimeout, DatabaseStopTimeout);
+		this._isBackgroundStopped = stopped;
+		if (Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1) != 0) {
 			return;
 		}
 
-		// 起動に失敗しても終了処理は済んでおり稼働を続けられないため、記録したうえでそのまま終了する
-		UpdateShutdownSequence.Run(
-			() => this.PerformShutdownCleanup(optimizeDatabase: false),
-			launchUpdater,
-			this.Exit,
-			ex => this._logger.LogError(ex, "更新プログラムの起動に失敗しました。"));
+		this.ShutdownMediaEngine();
+		this.TrySaveStores("終了時");
+		// 止まらなかった処理が DB を使っている可能性がある場合は、最適化で待たされないよう省く
+		if (optimizeDatabase && stopped && !this._isStartupFailed) {
+			this._shutdownWatchdog?.Change(DatabaseOptimizeTimeout + ShutdownWatchdogMargin, Timeout.InfiniteTimeSpan);
+			var optimizeTask = Task.Run(this.OptimizeDatabase);
+			await optimizeTask.WaitAsync(DatabaseOptimizeTimeout).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+			if (!optimizeTask.IsCompleted) {
+				this._logger.LogWarning("終了処理: データベースの最適化が {TimeoutMs}ms 以内に終わらなかったため、待機を打ち切ります。", (long)DatabaseOptimizeTimeout.TotalMilliseconds);
+			}
+		}
+		this.TryClearSqlitePools("終了時");
+		this._shutdownWatchdog?.Change(ShutdownWatchdogMargin, Timeout.InfiniteTimeSpan);
+	}
+
+	/// <summary>
+	/// バックグラウンド処理を停止します。起動処理でまだ開始していない場合は何もしません。
+	/// </summary>
+	/// <param name="workerTimeout">監視とワーカーの停止を待つ時間の上限</param>
+	/// <param name="databaseTimeout">DB 書き込みの完了を待つ時間の上限</param>
+	/// <returns>すべて時間内に停止した場合は true</returns>
+	private Task<bool> StopBackgroundWorkAsync(TimeSpan workerTimeout, TimeSpan databaseTimeout) {
+		return this._isBackgroundStarted
+			? Ioc.Default.GetRequiredService<GracefulShutdownService>().StopAsync(workerTimeout, databaseTimeout)
+			: Task.FromResult(true);
+	}
+
+	/// <summary>
+	/// DI コンテナと、コンテナが管理するサービスを破棄します。
+	/// 止まらなかった処理が残っている場合は、使用中のサービスを破棄しないよう何もせず、プロセスの終了に任せます。
+	/// </summary>
+	private void DisposeServices() {
+		if (!this._isBackgroundStopped) {
+			return;
+		}
+		try {
+			_rootServiceProvider?.Dispose();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "終了時のサービスの破棄中にエラーが発生しました。");
+		}
+	}
+
+	/// <summary>
+	/// 状態の保存が済んだあとに単一インスタンスの登録を外し、終了処理中に起動要求を受けていた場合は起動し直します。
+	/// </summary>
+	private void RelaunchIfRequested() {
+		// 以後の起動は、終了途中のこのプロセスへ転送されず、新しいプロセスとしてそのまま起動する
+		AppInstance.GetCurrent().UnregisterKey();
+		this._canRelaunch = true;
+		if (this._isRelaunchRequested) {
+			this.Relaunch();
+		}
+	}
+
+	/// <summary>
+	/// このプロセスを終了して起動し直します。複数回呼ばれても 1 回だけ実行します。
+	/// </summary>
+	private void Relaunch() {
+		if (Interlocked.Exchange(ref this._isRelaunchStarted, 1) != 0) {
+			return;
+		}
+		Log.Information("終了処理中に受け取った起動要求に応じて、アプリケーションを起動し直します。");
+		var reason = AppInstance.Restart(RuntimeArgumentsParser.FormatRestartCommandLine(Program.StartupArguments) ?? string.Empty);
+		// 成功した場合はここに戻らない
+		this._logger.LogError("アプリケーションの再起動に失敗しました。Reason={Reason}", reason);
+	}
+
+	/// <summary>
+	/// Windows のシャットダウンやサインアウトでプロセスが終了させられる直前に、処理の停止と状態の保存を同期的に済ませます。
+	/// </summary>
+	public void HandleSessionEnding() {
+		if (this.IsExiting) {
+			return;
+		}
+		this._logger.LogInformation("OS の終了要求を受け取ったため、状態を保存して終了します。");
+		this.IsShuttingDown = true;
+		try {
+			// UI スレッドを止めて待つため、UI スレッドを必要とする処理は待ちきれないことがある（その場合は打ち切る）
+			var stopTask = this.StopBackgroundWorkAsync(SessionEndingStopTimeout, TimeSpan.FromSeconds(1));
+			if (!stopTask.Wait(SessionEndingStopTimeout + TimeSpan.FromSeconds(1.5))) {
+				this._logger.LogWarning("OS の終了に間に合わせるため、バックグラウンド処理の停止の待機を打ち切ります。");
+			}
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "OS の終了時にバックグラウンド処理の停止に失敗しました。");
+		}
+		Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1);
+		this.TrySaveStores("OS 終了時");
+		this.TryClearSqlitePools("OS 終了時");
+		// アプリだけの終了要求（更新の適用など）では OS がプロセスを終了させずに待つことがあるため、自分でも終了する
+		this._dispatcherQueue?.TryEnqueue(() => {
+			this.IsExiting = true;
+			this.Exit();
+		});
+	}
+
+	/// <summary>
+	/// 終了処理が応答しなくなった場合に、プロセスが残り続けないよう強制終了します。
+	/// </summary>
+	private void ForceExit() {
+		Log.Fatal("終了処理が時間内に終わらなかったため、プロセスを強制終了します。");
+		if (Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1) == 0) {
+			Task.Run(() => this.TrySaveStores("強制終了時")).Wait(TimeSpan.FromSeconds(2));
+		}
+		Log.CloseAndFlush();
+		using var process = System.Diagnostics.Process.GetCurrentProcess();
+		process.Kill();
 	}
 
 	/// <summary>
@@ -278,26 +532,28 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// プロセス終了時にメディアエンジン停止・状態保存・設定保存・DB最適化・接続プール解放を冪等に実行します。
+	/// 終了処理を通らずにプロセスが終了する場合（起動の失敗など）の最後の砦として、メディアエンジンの停止と状態・設定の保存を行います。
+	/// 通常の終了処理が済んでいる場合は何もしません。
 	/// </summary>
-	/// <param name="optimizeDatabase">DB の最適化を行うかどうか。更新適用のための終了では時間がかかるため <c>false</c> を指定する。</param>
-	private void PerformShutdownCleanup(bool optimizeDatabase = true) {
+	private void PerformShutdownCleanup() {
 		if (Interlocked.Exchange(ref this._isShutdownCleanupCompleted, 1) != 0) {
 			return;
 		}
 
+		this.ShutdownMediaEngine();
+		this.TrySaveStores("終了時");
+		this.TryClearSqlitePools("終了時");
+	}
+
+	/// <summary>
+	/// メディアエンジンを停止し、残っているプレイヤーを解放します。
+	/// </summary>
+	private void ShutdownMediaEngine() {
 		try {
 			this._mediaEngineService?.Shutdown();
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "メディアエンジンのシャットダウン中にエラーが発生しました。");
 		}
-
-		this.TrySaveStores("終了時");
-		// 起動に失敗した場合は DB が未対応バージョンやマイグレーション途中の可能性があるため、最適化で触らない
-		if (optimizeDatabase && !this._isStartupFailed) {
-			this.OptimizeDatabase();
-		}
-		this.TryClearSqlitePools("終了時");
 	}
 
 	private void TrySaveStores(string phase) {
@@ -372,7 +628,8 @@ public partial class App {
 #else
 			loggingBuilder.SetMinimumLevel(LogLevel.Information);
 #endif
-			loggingBuilder.AddSerilog(dispose: true);
+			// コンテナの破棄後のエラーも記録できるよう、ロガーはプロセスの終了時に閉じる
+			loggingBuilder.AddSerilog(dispose: false);
 		});
 
 		serviceCollection.AddGeneratedServices();
@@ -390,7 +647,8 @@ public partial class App {
 		},
 			ServiceLifetime.Transient);
 
-		Ioc.Default.ConfigureServices(serviceCollection.BuildServiceProvider());
+		_rootServiceProvider = serviceCollection.BuildServiceProvider();
+		Ioc.Default.ConfigureServices(_rootServiceProvider);
 
 		// UiDispatcher は生成したスレッドを UI スレッドとして扱うため、バックグラウンドの初期化処理で
 		// 初めて解決されないよう、UI スレッド上のここで生成しておく
@@ -433,6 +691,7 @@ public partial class App {
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_PreparingBackgroundTasks"));
 			var backgroundTasksModel = Ioc.Default.GetRequiredService<BackgroundTasksModel>();
 			backgroundTasksModel.Start();
+			this._isBackgroundStarted = true;
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_Ready"));
 		});

@@ -54,7 +54,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	private static Mock<IMediaItemOperator> CreateOperatorMock() {
 		var operatorMock = new Mock<IMediaItemOperator>();
 		operatorMock.SetupGet(x => x.TargetMediaType).Returns(MediaType.Image);
-		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>())).Returns(Task.CompletedTask);
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 		return operatorMock;
 	}
 
@@ -121,7 +121,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		await service.EnqueueAllAsync();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>()), Times.Exactly(2));
+		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
 		service.Worker.CompletedCount.Value.ShouldBe(2);
 		service.Worker.TargetCount.Value.ShouldBe(2);
 	}
@@ -138,8 +138,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		service.Enqueue([1]);
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Never);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
 		service.Worker.CompletedCount.Value.ShouldBe(1);
 		service.Worker.TargetCount.Value.ShouldBe(1);
 	}
@@ -151,8 +151,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	public async Task Enqueue_ShouldSaveChangesThroughWriteCoordinator() {
 		var dbFactory = await this.CreateDbWithItemsAsync(1);
 		var operatorMock = CreateOperatorMock();
-		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>()))
-			.Callback((MediaItem m) => m.Description = "updated")
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Callback((MediaItem m, CancellationToken _) => m.Description = "updated")
 			.Returns(Task.CompletedTask);
 		var coordinatorMock = new Mock<IDatabaseWriteCoordinator>();
 		coordinatorMock
@@ -193,7 +193,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var operatorMock = CreateOperatorMock();
 		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				firstStarted.TrySetResult();
 				return release.Task;
@@ -207,7 +207,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		release.SetResult();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()), Times.Once);
 		service.Worker.TargetCount.Value.ShouldBe(0);
 		service.Worker.CompletedCount.Value.ShouldBe(0);
 	}
@@ -220,7 +220,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var dbFactory = await this.CreateDbWithItemsAsync(2);
 		var operatorMock = CreateOperatorMock();
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1))).Returns(release.Task);
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>())).Returns(release.Task);
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1]);
@@ -244,7 +244,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var operatorMock = CreateOperatorMock();
 		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				firstStarted.TrySetResult();
 				return release.Task;
@@ -261,8 +261,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		release.SetResult();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 3)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 3), It.IsAny<CancellationToken>()), Times.Once);
 	}
 
 	/// <summary>
@@ -272,15 +272,15 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	public async Task Enqueue_ShouldContinueProcessing_WhenOneItemFails() {
 		var dbFactory = await this.CreateDbWithItemsAsync(2);
 		var operatorMock = CreateOperatorMock();
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.ThrowsAsync(new InvalidOperationException("Corrupted file"));
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1, 2]);
 		await WaitUntilAsync(() => service.Worker.CompletedCount.Value == 2);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
 		service.Worker.TargetCount.Value.ShouldBe(2);
 	}
 
@@ -320,11 +320,11 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		await service.EnqueueAllAsync();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Never);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
 
 		service.Enqueue([2]);
 		await WaitUntilIdleAsync(service);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
 	}
 }

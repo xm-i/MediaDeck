@@ -741,7 +741,7 @@ public class MediaItemTypeServiceTest {
 			return Task.FromResult<MediaItem?>(null);
 		}
 
-		public Task UpdateMetadata(MediaItem mediaItem) {
+		public Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 			return Task.CompletedTask;
 		}
 	}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -50,7 +51,7 @@ public sealed class WindowContext(IServiceScope scope, Guid windowId) : IWindowC
 /// ウィンドウの生成・管理・終了を一元管理するサービス。
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton)]
-public class WindowManager : DisposableBase {
+public partial class WindowManager : DisposableBase {
 	private readonly IServiceProvider _rootProvider;
 	private readonly IStateStore _stateStore;
 	private readonly ITabScopeFactory _tabScopeFactory;
@@ -266,6 +267,10 @@ public class WindowManager : DisposableBase {
 			this.OnWindowUIClosed(windowContext);
 		};
 
+		if (Application.Current is App app) {
+			SessionEndingHook.Attach(window, app.HandleSessionEnding);
+		}
+
 		this._windows.Add(windowContext);
 		this._logger.LogInformation("ウィンドウを開きました (WindowId={WindowId})", windowState.WindowId);
 		window.Activate();
@@ -281,7 +286,28 @@ public class WindowManager : DisposableBase {
 		}
 	}
 
+	/// <summary>
+	/// すべてのメインウィンドウへのマウス・キーボード入力の有効・無効を切り替えます。終了処理中に新しい操作が始まらないようにするために使います。
+	/// </summary>
+	/// <param name="enabled">入力を受け付ける場合は true</param>
+	public void SetInputEnabled(bool enabled) {
+		foreach (var context in this._windows) {
+			if (context.Window != null) {
+				NativeMethods.EnableWindow(WindowNative.GetWindowHandle(context.Window), enabled);
+			}
+		}
+	}
+
+	/// <summary>
+	/// ウィンドウが閉じられたときに状態を更新します。最後のウィンドウだった場合はアプリの終了処理を始めます。
+	/// </summary>
+	/// <param name="windowContext">閉じられたウィンドウ</param>
 	private void OnWindowUIClosed(WindowContext windowContext) {
+		if (this._windows.All(x => x == windowContext)) {
+			// 通常は閉じる前に終了処理を始めるが、確認ダイアログの表示中に他のウィンドウが無くなった場合などはここに来る
+			(Application.Current as App)?.RequestShutdown();
+		}
+
 		// 他にウィンドウがある場合のみ状態リストから削除する
 		// （最後の1ウィンドウの場合は削除せずに残すことで、プロセス終了時にそのウィンドウが保存される）
 		if (this.WindowCount > 1) {
@@ -358,5 +384,17 @@ public class WindowManager : DisposableBase {
 			this._windows.Clear();
 		}
 		base.Dispose(disposing);
+	}
+
+	/// <summary>
+	/// Win32 ウィンドウ操作用の P/Invoke 定義を提供します。
+	/// </summary>
+	private static partial class NativeMethods {
+		/// <summary>
+		/// ウィンドウへのマウス・キーボード入力の有効・無効を切り替えます。
+		/// </summary>
+		[LibraryImport("user32.dll")]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		public static partial bool EnableWindow(nint hWnd, [MarshalAs(UnmanagedType.Bool)] bool enable);
 	}
 }

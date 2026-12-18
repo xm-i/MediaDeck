@@ -21,4 +21,11 @@ public interface IDatabaseWriteCoordinator : IServiceBase {
 	/// <param name="ct">キャンセルトークン</param>
 	/// <returns>排他実行した処理の戻り値</returns>
 	public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct = default);
+
+	/// <summary>
+	/// アプリ終了に向けて新しい書き込みの受付を止め、受付済みの書き込みの完了を待ちます。
+	/// 以後の <see cref="ExecuteAsync(Func{CancellationToken, Task}, CancellationToken)"/> は <see cref="OperationCanceledException"/> になります。
+	/// </summary>
+	/// <returns>受付済みの書き込みがすべて終わると完了するタスク。待ち時間の上限は呼び出し側で設ける</returns>
+	public Task StopAsync();
 }

@@ -49,5 +49,11 @@ public interface IMediaItemOperator {
 
 	public Task<MediaItem?> UpdateDescriptionAsync(long MediaItemId, string description);
 
-	public Task UpdateMetadata(MediaItem mediaItem);
+	/// <summary>
+	/// メディアアイテムのメタデータを最新のファイル内容で更新します（DB への保存は呼び出し側で行います）。
+	/// </summary>
+	/// <param name="mediaItem">更新対象のメディアアイテム</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新処理を表すタスク</returns>
+	public Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default);
 }

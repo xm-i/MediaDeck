@@ -133,6 +133,11 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		this.ResetCounts();
 	}
 
+	/// <inheritdoc />
+	public Task StopAsync() {
+		return this._worker.StopAsync();
+	}
+
 	/// <summary>
 	/// 件数表示を 0 に戻します。
 	/// </summary>

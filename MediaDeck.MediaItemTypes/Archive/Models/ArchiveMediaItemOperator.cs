@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -99,11 +100,11 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 			try {
 				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first);
 				new FileInfo(thumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
+				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
 				if (thumbnails.Large != null && largeMaxSize is { } ls) {
 					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
 					new FileInfo(largeThumbPath).Directory?.Create();
-					await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
+					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
 					largeThumbSize = (int)ls;
 				}
 				thumbRelativePath = candidateRelativePath;
@@ -149,10 +150,11 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// メディアアイテムのメタデータを最新のファイル内容で更新します。
 	/// </summary>
 	/// <param name="mediaItem">更新対象のメディアアイテム。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>非同期操作を表すタスク。</returns>
-	public override async Task UpdateMetadata(MediaItem mediaItem) {
+	public override async Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		try {
-			using var archiveFile = await Task.Run(() => ArchiveFileReader.Open(mediaItem.FilePath));
+			using var archiveFile = await Task.Run(() => ArchiveFileReader.Open(mediaItem.FilePath), cancellationToken);
 
 			mediaItem.Metadata = new() {
 				Entries = [new() { Key = "PageCount", Value = this.GetImageEntryNames(archiveFile).Count.ToString() }]

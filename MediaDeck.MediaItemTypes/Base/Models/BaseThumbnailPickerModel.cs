@@ -1,6 +1,7 @@
 using System.IO;
 using System.Threading.Tasks;
 
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 
@@ -45,14 +46,14 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 
 		var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(thumbRelativePath, size);
 		new FileInfo(thumbPath).Directory?.Create();
-		await File.WriteAllBytesAsync(thumbPath, thumbnail);
+		await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnail);
 
 		string? largeThumbPath = null;
 		int? effectiveLargeSize = null;
 		if (largeThumbnail != null && largeSize is { } ls) {
 			largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(thumbRelativePath, ls);
 			new FileInfo(largeThumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(largeThumbPath, largeThumbnail);
+			await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, largeThumbnail);
 			effectiveLargeSize = ls;
 		}
 

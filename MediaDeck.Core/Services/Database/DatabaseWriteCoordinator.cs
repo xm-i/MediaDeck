@@ -9,20 +9,70 @@ namespace MediaDeck.Core.Services.Database;
 [Inject(InjectServiceLifetime.Singleton, typeof(IDatabaseWriteCoordinator))]
 public class DatabaseWriteCoordinator : ServiceBase, IDatabaseWriteCoordinator {
 	private readonly AsyncLock _writeLock = new();
+	private readonly Lock _stateLock = new();
+	private readonly TaskCompletionSource _drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	private int _acceptedCount;
+	private bool _isStopping;
 
 	/// <inheritdoc />
 	public async Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken ct = default) {
 		ArgumentNullException.ThrowIfNull(operation);
 
-		using var _ = await this._writeLock.LockAsync(ct).ConfigureAwait(false);
-		await operation(ct).ConfigureAwait(false);
+		this.Accept();
+		try {
+			using var _ = await this._writeLock.LockAsync(ct).ConfigureAwait(false);
+			await operation(ct).ConfigureAwait(false);
+		} finally {
+			this.Complete();
+		}
 	}
 
 	/// <inheritdoc />
 	public async Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct = default) {
 		ArgumentNullException.ThrowIfNull(operation);
 
-		using var _ = await this._writeLock.LockAsync(ct).ConfigureAwait(false);
-		return await operation(ct).ConfigureAwait(false);
+		this.Accept();
+		try {
+			using var _ = await this._writeLock.LockAsync(ct).ConfigureAwait(false);
+			return await operation(ct).ConfigureAwait(false);
+		} finally {
+			this.Complete();
+		}
+	}
+
+	/// <inheritdoc />
+	public Task StopAsync() {
+		lock (this._stateLock) {
+			this._isStopping = true;
+			if (this._acceptedCount == 0) {
+				this._drained.TrySetResult();
+			}
+		}
+		return this._drained.Task;
+	}
+
+	/// <summary>
+	/// 書き込みを 1 件受け付けます。
+	/// </summary>
+	/// <exception cref="OperationCanceledException">アプリの終了処理が始まっている場合</exception>
+	private void Accept() {
+		lock (this._stateLock) {
+			if (this._isStopping) {
+				throw new OperationCanceledException("アプリの終了処理中のため、データベースへの書き込みを受け付けません。");
+			}
+			this._acceptedCount++;
+		}
+	}
+
+	/// <summary>
+	/// 受け付けた書き込みの終了を記録します。
+	/// </summary>
+	private void Complete() {
+		lock (this._stateLock) {
+			this._acceptedCount--;
+			if (this._isStopping && this._acceptedCount == 0) {
+				this._drained.TrySetResult();
+			}
+		}
 	}
 }
