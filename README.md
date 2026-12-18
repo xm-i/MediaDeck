@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9p4g7d3p2xm4"><img src="https://img.shields.io/badge/Microsoft%20Store-Get%20it-0078d4?logo=microsoft" alt="Get it from Microsoft Store" /></a>
   <a href="https://github.com/xm-i/MediaDeck/releases/latest"><img src="https://img.shields.io/github/v/release/xm-i/MediaDeck?label=Download" alt="Latest release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?logo=windows" alt="Windows 10 | 11" />
 </p>
 
@@ -34,7 +34,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - **Search the way you think.** Type a tag, a folder, an album or a place, or compare properties like `prop.Width >= 3840` or `prop.Rate > 3`, and combine them freely.
 - **Tags that understand spelling variations.** Give a tag a reading and aliases (for example "Mt. Fuji", "Fujisan", "富士山") and any of them finds it.
 - **One place for everything.** Photos (including RAW and HEIF), videos, PDFs and ZIP archives sit side by side in the same library.
-- **Free and open source** under the MIT License, in English and Japanese.
+- **Free and open source** under the GNU General Public License v3.0, in English and Japanese.
 
 ### Features
 
@@ -151,7 +151,11 @@ Found a bug or have an idea? Send feedback from the app, or open an [issue](http
 
 ### License
 
-MediaDeck is released under the [MIT License](LICENSE).
+MediaDeck is released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You can get the source code of each version from this repository and its [release tags](https://github.com/xm-i/MediaDeck/tags).
+
+Versions up to v1.2.0 were released under the MIT License, and they stay under it.
+
+The libraries that MediaDeck uses and their licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Sample photos and videos shown in the screenshots are from [Wikimedia Commons](https://commons.wikimedia.org/) under CC BY, CC BY-SA, CC0 or public domain. Authors and licenses are listed in [credits.csv](https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/credits.csv).
 
@@ -170,7 +174,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 - **思いついた条件でそのまま検索。** タグ・フォルダ・アルバム・地名を入力したり、`prop.Width >= 3840` や `prop.Rate > 3` のようにプロパティで比較したりでき、自由に組み合わせられます。
 - **表記ゆれに強いタグ。** タグに読み仮名や別名（例:「富士山」「ふじさん」「Mt. Fuji」）を登録しておけば、どれで探しても見つかります。
 - **全部まとめてひとつの場所で。** 写真（RAW・HEIF を含む）、動画、PDF、ZIP を同じライブラリで並べて扱えます。
-- **無料のオープンソース**（MIT License）。日本語・英語に対応しています。
+- **無料のオープンソース**（GNU General Public License v3.0）。日本語・英語に対応しています。
 
 ### 機能
 
@@ -287,7 +291,11 @@ MediaDeck.exe --base C:\MediaDeckData
 
 ### ライセンス
 
-MediaDeck は [MIT License](LICENSE) で公開しています。
+MediaDeck は [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）で公開しています。各バージョンのソースコードは、このリポジトリと[リリースのタグ](https://github.com/xm-i/MediaDeck/tags)から入手できます。
+
+v1.2.0 までのバージョンは MIT License で公開しており、それらは引き続き MIT License のままです。
+
+MediaDeck が使っているライブラリとそのライセンスは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にまとめています。
 
 スクリーンショットに写っているサンプルの写真・動画は [Wikimedia Commons](https://commons.wikimedia.org/) のもの（CC BY / CC BY-SA / CC0 / パブリックドメイン）です。作者とライセンスは [credits.csv](https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/credits.csv) にあります。
 

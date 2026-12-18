@@ -304,6 +304,12 @@
   <data name="About_Copyright" xml:space="preserve">
     <value>© 2026 xm-i</value>
   </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>Released under the GNU General Public License v3.0 (GPL-3.0-only).</value>
+  </data>
+  <data name="About_SourceCodeLink.Content" xml:space="preserve">
+    <value>Source Code (GitHub)</value>
+  </data>
   <data name="About_DataManagementHeader.Text" xml:space="preserve">
     <value>Data Management</value>
   </data>

@@ -29,7 +29,11 @@
 				</StackPanel>
 				<TextBlock Text="{x:Bind ViewModel.Description}" TextWrapping="Wrap" MaxWidth="400" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,12"/>
 				<TextBlock Text="{x:Bind ViewModel.Copyright}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center"/>
-				<HyperlinkButton x:Uid="About_WebSiteLink" Command="{x:Bind ViewModel.OpenWebSiteCommand}" HorizontalAlignment="Center" FontSize="{StaticResource CaptionFontSize}" Margin="0,4,0,0"/>
+				<TextBlock x:Uid="About_License" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+				<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,4,0,0">
+					<HyperlinkButton x:Uid="About_WebSiteLink" Command="{x:Bind ViewModel.OpenWebSiteCommand}" FontSize="{StaticResource CaptionFontSize}"/>
+					<HyperlinkButton x:Uid="About_SourceCodeLink" Command="{x:Bind ViewModel.OpenSourceCodeCommand}" FontSize="{StaticResource CaptionFontSize}"/>
+				</StackPanel>
 
 				<Border Visibility="{x:Bind ViewModel.IsUpdateCheckSupported, Mode=OneTime}"
 					Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
