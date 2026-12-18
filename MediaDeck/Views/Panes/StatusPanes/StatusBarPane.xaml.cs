@@ -1,5 +1,9 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.StatusPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Help;
+using Microsoft.UI.Xaml;
 
 namespace MediaDeck.Views.Panes.StatusPanes;
 
@@ -21,6 +25,15 @@ public sealed partial class StatusBarPane {
 		}
 
 		this.ViewModel.ViewerSelector.SelectedViewerPane.Value = selectedViewerPane;
+	}
+
+	/// <summary>
+	/// エラー件数バッジがクリックされたときに、ログコンソールを開きます。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void LogErrorsButton_Click(object sender, RoutedEventArgs e) {
+		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<LogConsoleWindow>(this);
 	}
 }
 

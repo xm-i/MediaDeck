@@ -15,4 +15,8 @@
     <EmbeddedResource Include="Help\licenses.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaDeck.Core.Tests" />
+  </ItemGroup>
+
 </Project>

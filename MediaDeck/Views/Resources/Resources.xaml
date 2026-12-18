@@ -43,6 +43,7 @@
 	<converters:FileChangeFilterToDisplayNameConverter x:Key="FileChangeFilterToDisplayNameConverter" />
 	<converters:FileChangeTypeToDisplayNameConverter x:Key="FileChangeTypeToDisplayNameConverter" />
 	<converters:PinStateToBrushConverter x:Key="PinStateToBrushConverter" />
+	<converters:AppLogLevelToBrushConverter x:Key="AppLogLevelToBrushConverter" />
 	<converters:LocationConverter x:Key="LocationConverter" />
 	<converters:DoubleToGridLengthConverter x:Key="DoubleToGridLengthConverter" />
 	<converters:CountToFormattedStringConverter x:Key="CountToFormattedStringConverter" />

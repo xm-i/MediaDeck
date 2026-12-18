@@ -29,4 +29,30 @@ public sealed class GlobalInfoBarViewModelTests {
 		// 同じ通知が 2 つ目のウィンドウで重複表示されないこと
 		second.IsOpen.Value.ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// ログを表示するボタンが、警告とエラーの通知のときだけ出ることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(NotificationSeverity.Informational, false)]
+	[InlineData(NotificationSeverity.Success, false)]
+	[InlineData(NotificationSeverity.Warning, true)]
+	[InlineData(NotificationSeverity.Error, true)]
+	public void IsLogRelevant_IsTrueOnlyForWarningAndError(NotificationSeverity severity, bool expected) {
+		GlobalInfoBarViewModel.IsLogRelevant(severity).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// エラーの通知を表示すると、ログを表示するボタンが出ることを検証します。
+	/// </summary>
+	[Fact]
+	public void CanShowLog_IsTrueWhenErrorNotificationIsShown() {
+		var dispatcher = new AppNotificationDispatcher();
+		dispatcher.Notify.OnNext(AppNotification.Error("保存に失敗しました", "エラー"));
+
+		using var vm = new GlobalInfoBarViewModel(dispatcher, new WindowStateProvider());
+
+		vm.Severity.Value.ShouldBe(NotificationSeverity.Error);
+		vm.CanShowLog.Value.ShouldBeTrue();
+	}
 }

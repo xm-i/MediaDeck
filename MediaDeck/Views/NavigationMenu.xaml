@@ -162,6 +162,13 @@
 									<FontIcon Glyph="&#xED15;" />
 								</MenuFlyoutItem.Icon>
 							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="NavMenu_LogConsole"
+								Click="NavigationItem_Click"
+								Tag="LogConsole" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE756;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
 						</MenuFlyoutSubItem>
 						<MenuFlyoutSeparator />
 						<MenuFlyoutItem x:Uid="NavMenu_Exit"

@@ -26,6 +26,13 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// エラー件数バッジのViewModel
+	/// </summary>
+	public LogErrorIndicatorViewModel LogErrorIndicator {
+		get;
+	}
+
+	/// <summary>
 	/// アイテムの表示サイズ
 	/// </summary>
 	public BindableReactiveProperty<int> ItemSize {
@@ -94,12 +101,14 @@ public class StatusBarViewModel : ViewModelBase {
 	/// <param name="mediaContentLibrary">メディアライブラリのViewModel</param>
 	/// <param name="viewerSelector">表示モード切り替え用のViewModel</param>
 	/// <param name="backgroundTasks">バックグラウンドタスク表示ViewModel</param>
+	/// <param name="logErrorIndicator">エラー件数バッジのViewModel</param>
 	/// <param name="tabState">タブの状態モデル</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
-	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, TabStateModel tabState, IStringProvider stringProvider) {
+	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, LogErrorIndicatorViewModel logErrorIndicator, TabStateModel tabState, IStringProvider stringProvider) {
 		this.MediaContentLibrary = mediaContentLibrary;
 		this.ViewerSelector = viewerSelector;
 		this.BackgroundTasks = backgroundTasks;
+		this.LogErrorIndicator = logErrorIndicator;
 
 		this.ItemCountText = mediaContentLibrary.LoadedCount
 			.CombineLatest(mediaContentLibrary.TotalCount, mediaContentLibrary.IsSearching, (loaded, total, isSearching) => FormatItemCount(stringProvider, loaded, total, isSearching))

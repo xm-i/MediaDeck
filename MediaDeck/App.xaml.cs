@@ -17,6 +17,7 @@ using MediaDeck.Composition.Startup;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Services.Shutdown;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
@@ -605,6 +606,10 @@ public partial class App {
 			"{NewLine}{Exception}"
 		];
 
+		// アプリ内ログコンソールで起動中のログを確認できるよう、ファイルとは別にメモリ上にも直近のログを保持する。
+		// ロガーは DI コンテナより先に作るため、バッファもここで生成してコンテナへはインスタンスとして登録する
+		var logBuffer = new AppLogBuffer();
+
 		Log.Logger = new LoggerConfiguration()
 			.Enrich.WithThreadId()
 #if DEBUG
@@ -619,6 +624,8 @@ public partial class App {
 			.WriteTo.File(Path.Combine(FilePathConstants.BaseDirectory, "log", ".log"),
 				rollingInterval: RollingInterval.Month,
 				outputTemplate: string.Join("\t", logFields))
+			// デバッグビルドの大量の詳細ログで直近のエラーが押し出されないよう、メモリ上には情報以上だけを残す
+			.WriteTo.Sink(new AppLogBufferSink(logBuffer), restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Information)
 			.CreateLogger();
 
 		var serviceCollection = new ServiceCollection();
@@ -632,6 +639,7 @@ public partial class App {
 			loggingBuilder.AddSerilog(dispose: false);
 		});
 
+		serviceCollection.AddSingleton<IAppLogBuffer>(logBuffer);
 		serviceCollection.AddGeneratedServices();
 		Composition.DIRegistration.AddGeneratedServices(serviceCollection);
 		MediaItemTypes.DIRegistration.AddGeneratedServices(serviceCollection);

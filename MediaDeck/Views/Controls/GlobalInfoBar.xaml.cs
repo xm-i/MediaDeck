@@ -1,5 +1,9 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Services;
 using MediaDeck.ViewModels.Controls;
+using MediaDeck.Views.Help;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views.Controls;
@@ -37,6 +41,15 @@ public sealed partial class GlobalInfoBar {
 	/// <param name="args">イベント引数</param>
 	private void InfoBar_Closed(InfoBar sender, InfoBarClosedEventArgs args) {
 		this.ViewModel?.OnClosed();
+	}
+
+	/// <summary>
+	/// 通知の「ログを表示」ボタンがクリックされたときに、ログコンソールを開きます。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void ShowLogButton_Click(object sender, RoutedEventArgs e) {
+		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<LogConsoleWindow>(this);
 	}
 }
 
