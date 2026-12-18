@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -44,6 +45,11 @@ public class AboutWindowViewModel : ViewModelBase {
 		this.OpenWebSiteCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.OpenWebSiteCommand
 			.Subscribe(_ => ShellUtility.ShellExecute("https://mediadeck.xm-i.net/"))
+			.AddTo(this.CompositeDisposable);
+
+		this.OpenSourceCodeCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.OpenSourceCodeCommand
+			.Subscribe(_ => ShellUtility.ShellExecute(AppLinkConstants.RepositoryUrl))
 			.AddTo(this.CompositeDisposable);
 
 		var isCheckingObservable = appUpdateService.IsChecking.AsObservable();
@@ -159,6 +165,13 @@ public class AboutWindowViewModel : ViewModelBase {
 	/// 公式ウェブサイトをブラウザで開くコマンド
 	/// </summary>
 	public ReactiveCommand OpenWebSiteCommand {
+		get;
+	}
+
+	/// <summary>
+	/// ソースコード（GitHub リポジトリ）をブラウザで開くコマンド
+	/// </summary>
+	public ReactiveCommand OpenSourceCodeCommand {
 		get;
 	}
 

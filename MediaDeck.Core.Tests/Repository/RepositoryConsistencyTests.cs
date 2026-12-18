@@ -116,6 +116,34 @@ public partial class RepositoryConsistencyTests {
 		}
 	}
 
+	/// <summary>
+	/// LICENSE・ビルド設定・README・アプリ内の表記が、どれも GPL-3.0-only で一致していることを検証します。
+	/// </summary>
+	[Fact]
+	public void License_IsGpl3OnlyInLicenseFilePropsReadmeAndApp() {
+		var root = FindRepositoryRoot();
+
+		var licenseText = File.ReadAllText(Path.Combine(root, "LICENSE"));
+		licenseText.ShouldContain("GNU GENERAL PUBLIC LICENSE");
+		licenseText.ShouldContain("Version 3, 29 June 2007");
+		licenseText.ShouldNotContain("MIT License");
+
+		var props = XDocument.Load(Path.Combine(root, "Directory.Build.props"));
+		props.Descendants("PackageLicenseExpression").Single().Value.ShouldBe("GPL-3.0-only");
+
+		var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+		readme.ShouldContain("License-GPLv3");
+		readme.ShouldContain("[GNU General Public License v3.0](LICENSE) (GPL-3.0-only)");
+		readme.ShouldContain("[GNU General Public License v3.0](LICENSE)（GPL-3.0-only）");
+		readme.ShouldNotContain("[MIT License](LICENSE)");
+
+		foreach (var language in new[] { "ja", "en" }) {
+			var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", language, "Resources.resw"));
+			values.ShouldContainKey("About_License.Text");
+			values["About_License.Text"].ShouldContain("GPL-3.0-only", Case.Sensitive, $"{language} のライセンス表記");
+		}
+	}
+
 	private static HashSet<string> LoadReswKeys(string path) {
 		return LoadReswValues(path).Keys.ToHashSet(StringComparer.Ordinal);
 	}
