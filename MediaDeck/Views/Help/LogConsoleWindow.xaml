@@ -107,7 +107,7 @@
 									FontFamily="Consolas, 'Courier New', monospace"
 									FontSize="{StaticResource CaptionFontSize}"
 									VerticalAlignment="Center"
-									Foreground="{x:Bind Level, Converter={StaticResource AppLogLevelToBrushConverter}}"
+									Foreground="{x:Bind local:LogConsoleUiHelper.LevelToBrush(Level)}"
 									Text="{x:Bind LevelText}" />
 								<TextBlock Grid.Column="2"
 									FontFamily="Consolas, 'Courier New', monospace"
