@@ -75,6 +75,9 @@ public sealed partial class NavigationMenu {
 			case "Feedback":
 				this._windowService.ActivateCentered<FeedbackWindow>(this);
 				break;
+			case "LogConsole":
+				this._windowService.ActivateCentered<LogConsoleWindow>(this);
+				break;
 		}
 	}
 

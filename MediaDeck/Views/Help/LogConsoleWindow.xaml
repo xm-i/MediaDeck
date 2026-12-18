@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window x:Class="MediaDeck.Views.Help.LogConsoleWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Help"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:objects="using:MediaDeck.Composition.Objects"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<Window.SystemBackdrop>
+		<MicaBackdrop Kind="BaseAlt"/>
+	</Window.SystemBackdrop>
+
+	<Grid Background="Transparent" Loaded="Window_Loaded" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="2*" />
+			<RowDefinition Height="*" MinHeight="96" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<!-- カスタムタイトルバー -->
+		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
+
+		<!-- 絞り込み -->
+		<Grid Grid.Row="1"
+			Padding="16,8"
+			ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<ComboBox Grid.Column="0"
+				x:Uid="LogConsole_LevelComboBox"
+				MinWidth="160"
+				VerticalAlignment="Center"
+				ItemsSource="{x:Bind ViewModel.LevelFilters, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SelectedLevelFilter.Value, Mode=TwoWay}"
+				ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+
+			<TextBox Grid.Column="1"
+				x:Uid="LogConsole_SearchTextBox"
+				VerticalAlignment="Center"
+				Text="{x:Bind ViewModel.SearchText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+			<ToggleButton Grid.Column="2"
+				x:Uid="LogConsole_AutoScrollToggle"
+				VerticalAlignment="Center"
+				IsChecked="{x:Bind ViewModel.IsAutoScrollEnabled.Value, Mode=TwoWay}" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE74B;" FontSize="{StaticResource IconSizeSmall}" />
+					<TextBlock x:Uid="LogConsole_AutoScrollText" />
+				</StackPanel>
+			</ToggleButton>
+
+			<TextBlock Grid.Column="3"
+				VerticalAlignment="Center"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				Text="{x:Bind FormatCount(ViewModel.FilteredCount.Value, ViewModel.TotalCount.Value), Mode=OneWay}" />
+		</Grid>
+
+		<!-- ログ一覧 -->
+		<Border Grid.Row="2"
+			Margin="16,0,16,8"
+			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1"
+			CornerRadius="{StaticResource ControlCornerRadius}" >
+			<Grid>
+				<ListView x:Name="LogList"
+					SelectionMode="Single"
+					ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedEntry.Value, Mode=TwoWay}" >
+					<!-- 位置の追従は自動スクロールで行うため、項目の増減でスクロール位置を動かさない -->
+					<ListView.ItemsPanel>
+						<ItemsPanelTemplate>
+							<ItemsStackPanel ItemsUpdatingScrollMode="KeepScrollOffset" />
+						</ItemsPanelTemplate>
+					</ListView.ItemsPanel>
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
+							<Setter Property="MinHeight" Value="24" />
+							<Setter Property="Padding" Value="8,0" />
+						</Style>
+					</ListView.ItemContainerStyle>
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="objects:AppLogEntry" >
+							<Grid ColumnSpacing="12" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<TextBlock Grid.Column="0"
+									FontFamily="Consolas, 'Courier New', monospace"
+									FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center"
+									Text="{x:Bind TimeText}" />
+								<TextBlock Grid.Column="1"
+									FontFamily="Consolas, 'Courier New', monospace"
+									FontSize="{StaticResource CaptionFontSize}"
+									VerticalAlignment="Center"
+									Foreground="{x:Bind local:LogConsoleUiHelper.LevelToBrush(Level)}"
+									Text="{x:Bind LevelText}" />
+								<TextBlock Grid.Column="2"
+									FontFamily="Consolas, 'Courier New', monospace"
+									FontSize="{StaticResource CaptionFontSize}"
+									VerticalAlignment="Center"
+									TextTrimming="CharacterEllipsis"
+									Text="{x:Bind SummaryText}" />
+							</Grid>
+						</DataTemplate>
+					</ListView.ItemTemplate>
+				</ListView>
+
+				<TextBlock x:Uid="LogConsole_EmptyText"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Visibility="{x:Bind IsZero(ViewModel.FilteredCount.Value), Mode=OneWay}" />
+			</Grid>
+		</Border>
+
+		<!-- 選択中のログの詳細 -->
+		<TextBox Grid.Row="3"
+			x:Uid="LogConsole_DetailTextBox"
+			Margin="16,0,16,8"
+			IsReadOnly="True"
+			AcceptsReturn="True"
+			TextWrapping="NoWrap"
+			FontFamily="Consolas, 'Courier New', monospace"
+			FontSize="{StaticResource CaptionFontSize}"
+			ScrollViewer.HorizontalScrollBarVisibility="Auto"
+			ScrollViewer.VerticalScrollBarVisibility="Auto"
+			Text="{x:Bind ViewModel.SelectedEntryDetail.Value, Mode=OneWay}" />
+
+		<!-- フッター -->
+		<Border Grid.Row="4"
+			Padding="16,8"
+			BorderThickness="0,1,0,0"
+			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+			<Grid RowSpacing="4" ColumnSpacing="8" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<!-- コピーの設定 -->
+				<StackPanel Grid.Row="0"
+					Grid.Column="0"
+					Orientation="Horizontal"
+					Spacing="16"
+					VerticalAlignment="Center" >
+					<CheckBox x:Uid="LogConsole_MaskUserInformationCheckBox"
+						IsChecked="{x:Bind ViewModel.MaskUserInformation.Value, Mode=TwoWay}" />
+					<CheckBox x:Uid="LogConsole_IncludeEnvironmentCheckBox"
+						IsChecked="{x:Bind ViewModel.IncludeEnvironmentInfo.Value, Mode=TwoWay}" />
+				</StackPanel>
+
+				<!-- 操作 -->
+				<StackPanel Grid.Row="0"
+					Grid.Column="1"
+					Orientation="Horizontal"
+					HorizontalAlignment="Right"
+					Spacing="8" >
+					<Button Command="{x:Bind ViewModel.CopySelectedCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="LogConsole_CopySelectedButton" />
+						</StackPanel>
+					</Button>
+					<Button Style="{StaticResource AccentButtonStyle}"
+						Command="{x:Bind ViewModel.CopyFilteredCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xF0E3;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="LogConsole_CopyFilteredButton" />
+						</StackPanel>
+					</Button>
+					<Button Command="{x:Bind ViewModel.ClearCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="LogConsole_ClearButton" />
+						</StackPanel>
+					</Button>
+				</StackPanel>
+
+				<!-- 結果のメッセージとリンク -->
+				<TextBlock Grid.Row="1"
+					Grid.Column="0"
+					VerticalAlignment="Center"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextTrimming="CharacterEllipsis"
+					Text="{x:Bind ViewModel.StatusMessage.Value, Mode=OneWay}" />
+				<StackPanel Grid.Row="1"
+					Grid.Column="1"
+					Orientation="Horizontal"
+					HorizontalAlignment="Right"
+					Spacing="4" >
+					<HyperlinkButton x:Uid="LogConsole_OpenLogFolderLink"
+						Command="{x:Bind ViewModel.OpenLogFolderCommand}" />
+					<HyperlinkButton x:Uid="LogConsole_OpenFeedbackLink"
+						Click="OpenFeedbackLink_Click" />
+				</StackPanel>
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels;
@@ -634,6 +635,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		services.AddSingleton(new Mock<IFilePickerService>().Object);
 		services.AddSingleton(new Mock<IClipboardService>().Object);
+		// ステータスバーのエラー件数バッジが参照するアプリ内ログバッファ（アプリでは起動時にロガーと共有して登録する）
+		services.AddSingleton<IAppLogBuffer>(_ => new AppLogBuffer());
 		services.AddTransient(_ => new Mock<IPdfDocumentOperator>().Object);
 	}
 

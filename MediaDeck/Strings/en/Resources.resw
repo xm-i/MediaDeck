@@ -3402,4 +3402,88 @@
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>File comparison</value>
   </data>
+  <data name="LogConsoleWindow_Title" xml:space="preserve">
+    <value>Log Console</value>
+  </data>
+  <data name="NavMenu_LogConsole.Text" xml:space="preserve">
+    <value>Log Console</value>
+  </data>
+  <data name="LogConsole_LevelFilter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="LogConsole_LevelFilter_WarningOrAbove" xml:space="preserve">
+    <value>Warnings and errors</value>
+  </data>
+  <data name="LogConsole_LevelFilter_ErrorOnly" xml:space="preserve">
+    <value>Errors only</value>
+  </data>
+  <data name="LogConsole_LevelComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Log level to show</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.PlaceholderText" xml:space="preserve">
+    <value>Filter by keyword</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Filter by keyword</value>
+  </data>
+  <data name="LogConsole_AutoScrollToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Scroll to the newest log automatically. Scrolling up pauses it, and scrolling back to the bottom resumes it.</value>
+  </data>
+  <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
+    <value>Auto-scroll</value>
+  </data>
+  <data name="LogConsole_CountFormat" xml:space="preserve">
+    <value>{0} / {1} entries</value>
+  </data>
+  <data name="LogConsole_EmptyText.Text" xml:space="preserve">
+    <value>No logs to show</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
+    <value>Select a log to see its details here, including the exception message and stack trace</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Details of the selected log</value>
+  </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
+    <value>Hide user names in paths</value>
+  </data>
+  <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
+    <value>Include environment info</value>
+  </data>
+  <data name="LogConsole_CopySelectedButton.Text" xml:space="preserve">
+    <value>Copy selected</value>
+  </data>
+  <data name="LogConsole_CopyFilteredButton.Text" xml:space="preserve">
+    <value>Copy all shown</value>
+  </data>
+  <data name="LogConsole_ClearButton.Text" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
+    <value>Open log folder</value>
+  </data>
+  <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
+    <value>Send feedback</value>
+  </data>
+  <data name="LogConsole_CopiedSelected" xml:space="preserve">
+    <value>Copied the selected log</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
+    <value>Copied {0} logs</value>
+  </data>
+  <data name="LogConsole_CopyFailed" xml:space="preserve">
+    <value>Could not copy to the clipboard. Please wait a moment and try again</value>
+  </data>
+  <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
+    <value>The log folder does not exist yet</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
+    <value>{0} errors were logged. Click to open the log console</value>
+  </data>
+  <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Open log console</value>
+  </data>
+  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+    <value>Show log</value>
+  </data>
 </root>

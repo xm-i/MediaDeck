@@ -44,6 +44,13 @@ public class GlobalInfoBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 表示中の通知にログコンソールを開くボタンを出すかどうか（警告・エラーのときだけ出す）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanShowLog {
+		get;
+	}
+
+	/// <summary>
 	/// InfoBar が閉じられたときのコマンド
 	/// </summary>
 	public ReactiveCommand ClosedCommand {
@@ -62,6 +69,10 @@ public class GlobalInfoBarViewModel : ViewModelBase {
 		this.Title = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
 		this.Message = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.Severity = new BindableReactiveProperty<NotificationSeverity>(NotificationSeverity.Informational).AddTo(this.CompositeDisposable);
+		this.CanShowLog = this.Severity
+			.Select(IsLogRelevant)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 
 		this._autoCloseTimer.AddTo(this.CompositeDisposable);
 
@@ -86,6 +97,15 @@ public class GlobalInfoBarViewModel : ViewModelBase {
 		foreach (var pending in dispatcher.TakePendingNotifications().Where(this.IsTargetedToThisWindow)) {
 			this.EnqueueNotification(InfoBarNotification.FromAppNotification(pending));
 		}
+	}
+
+	/// <summary>
+	/// 通知の原因をログで確認できる重要度（警告・エラー）かどうかを判定します。
+	/// </summary>
+	/// <param name="severity">通知の重要度</param>
+	/// <returns>警告・エラーであれば <c>true</c></returns>
+	internal static bool IsLogRelevant(NotificationSeverity severity) {
+		return severity is NotificationSeverity.Warning or NotificationSeverity.Error;
 	}
 
 	/// <summary>

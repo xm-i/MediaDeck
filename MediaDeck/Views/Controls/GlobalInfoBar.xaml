@@ -15,6 +15,14 @@
 			Message="{x:Bind ViewModel.Message.Value, Mode=OneWay}"
 			Severity="{x:Bind ToInfoBarSeverity(ViewModel.Severity.Value), Mode=OneWay}"
 			IsClosable="True"
-			Closed="InfoBar_Closed" />
+			Closed="InfoBar_Closed" >
+			<!-- 警告・エラーの通知では、原因を確認できるようログコンソールを開くボタンを出す -->
+			<InfoBar.ActionButton>
+				<Button x:Uid="GlobalInfoBar_ShowLogButton"
+					HorizontalAlignment="Right"
+					Visibility="{x:Bind ViewModel.CanShowLog.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+					Click="ShowLogButton_Click" />
+			</InfoBar.ActionButton>
+		</InfoBar>
 	</Grid>
 </localControls:GlobalInfoBarUserControl>

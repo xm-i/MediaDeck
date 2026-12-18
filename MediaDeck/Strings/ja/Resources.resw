@@ -3405,4 +3405,88 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>ファイルの比較</value>
   </data>
+  <data name="LogConsoleWindow_Title" xml:space="preserve">
+    <value>ログコンソール</value>
+  </data>
+  <data name="NavMenu_LogConsole.Text" xml:space="preserve">
+    <value>ログコンソール</value>
+  </data>
+  <data name="LogConsole_LevelFilter_All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="LogConsole_LevelFilter_WarningOrAbove" xml:space="preserve">
+    <value>警告以上</value>
+  </data>
+  <data name="LogConsole_LevelFilter_ErrorOnly" xml:space="preserve">
+    <value>エラーのみ</value>
+  </data>
+  <data name="LogConsole_LevelComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>表示するログのレベル</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.PlaceholderText" xml:space="preserve">
+    <value>キーワードで絞り込み</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>キーワードで絞り込み</value>
+  </data>
+  <data name="LogConsole_AutoScrollToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>新しいログが届いたら末尾まで自動でスクロールします。上へスクロールすると止まり、末尾に戻ると再開します。</value>
+  </data>
+  <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
+    <value>自動スクロール</value>
+  </data>
+  <data name="LogConsole_CountFormat" xml:space="preserve">
+    <value>{0} / {1} 件</value>
+  </data>
+  <data name="LogConsole_EmptyText.Text" xml:space="preserve">
+    <value>表示するログはありません</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
+    <value>ログを選ぶと、例外のメッセージやスタックトレースを含む詳細がここに表示されます</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>選択中のログの詳細</value>
+  </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
+    <value>パス中のユーザー名を伏せる</value>
+  </data>
+  <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
+    <value>環境情報を含める</value>
+  </data>
+  <data name="LogConsole_CopySelectedButton.Text" xml:space="preserve">
+    <value>選択中のログをコピー</value>
+  </data>
+  <data name="LogConsole_CopyFilteredButton.Text" xml:space="preserve">
+    <value>表示中のログをすべてコピー</value>
+  </data>
+  <data name="LogConsole_ClearButton.Text" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
+    <value>ログフォルダを開く</value>
+  </data>
+  <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
+    <value>フィードバックを送信</value>
+  </data>
+  <data name="LogConsole_CopiedSelected" xml:space="preserve">
+    <value>選択中のログをコピーしました</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
+    <value>{0} 件のログをコピーしました</value>
+  </data>
+  <data name="LogConsole_CopyFailed" xml:space="preserve">
+    <value>クリップボードにコピーできませんでした。少し待ってからもう一度お試しください</value>
+  </data>
+  <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
+    <value>ログフォルダがまだありません</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
+    <value>エラーが {0} 件記録されています。クリックするとログコンソールを開きます</value>
+  </data>
+  <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ログコンソールを開く</value>
+  </data>
+  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+    <value>ログを表示</value>
+  </data>
 </root>
