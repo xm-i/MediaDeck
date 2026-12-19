@@ -125,5 +125,13 @@ public interface IMediaItemViewModel {
 	public Task ExecuteFileAsync();
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program);
 
+	/// <summary>
+	/// 指定した実行プログラムで、再生の開始位置を渡してファイルを開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。</param>
+	/// <returns>非同期タスク。</returns>
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime);
+
 	public void RefreshThumbnail();
 }

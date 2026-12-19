@@ -56,4 +56,44 @@ public class ArgumentPlaceholderResolverTests {
 	public void Quote_EscapesTrailingBackslashesAndQuotes(string value, string expected) {
 		ArgumentPlaceholderResolver.Quote(value).ShouldBe(expected);
 	}
+
+	/// <summary>
+	/// 開始位置のプレースホルダーが、言語設定によらない書式の秒数・ミリ秒数・時刻に置き換えられることを検証します。
+	/// </summary>
+	[Fact]
+	public void Resolve_StartTimePlaceholders_ReplacesWithInvariantFormats() {
+		var previous = System.Globalization.CultureInfo.CurrentCulture;
+		try {
+			// 小数点がカンマの言語でも秒数はドットになること
+			System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+			var result = ArgumentPlaceholderResolver.Resolve("--start={seconds} --ms {ms} --time {time} {path}", _filePath, TimeSpan.FromMilliseconds(3_723_500));
+
+			result.ShouldBe($"--start=3723.5 --ms 3723500 --time 01:02:03.500 \"{_filePath}\"");
+		} finally {
+			System.Globalization.CultureInfo.CurrentCulture = previous;
+		}
+	}
+
+	/// <summary>
+	/// 開始位置が負の値の場合は 0 に、1 ミリ秒未満は丸めて、24 時間を超える時刻は時の桁で表すことを検証します。
+	/// </summary>
+	/// <param name="ticks">開始位置（Ticks）。</param>
+	/// <param name="expected">期待する起動引数。</param>
+	[Theory]
+	[InlineData(0L, "0 0 00:00:00.000")]
+	[InlineData(-10_000_000L, "0 0 00:00:00.000")]
+	[InlineData(12_345_678L, "1.235 1235 00:00:01.235")]
+	[InlineData(900_000_000_000L, "90000 90000000 25:00:00.000")]
+	public void Resolve_StartTimeEdgeCases_FormatsAsExpected(long ticks, string expected) {
+		ArgumentPlaceholderResolver.Resolve("{seconds} {ms} {time}", _filePath, TimeSpan.FromTicks(ticks)).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 開始位置を指定しない呼び出しでは、開始位置のプレースホルダーを置き換えずに残し、それ以外は置き換えることを検証します。
+	/// </summary>
+	[Fact]
+	public void Resolve_WithoutStartTime_LeavesStartTimePlaceholders() {
+		ArgumentPlaceholderResolver.Resolve("--start={seconds} {ms} \"{time}\" {path}", _filePath)
+			.ShouldBe($"--start={{seconds}} {{ms}} \"{{time}}\" \"{_filePath}\"");
+	}
 }

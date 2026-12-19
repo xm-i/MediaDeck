@@ -90,6 +90,12 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>Argumentos</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>Argumentos com posição</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Argumentos usados ao abrir em uma posição específica, como "Abrir a partir da posição da miniatura". Você pode usar {seconds}, {ms} e {time}. Se ficar vazio, este programa não aparece em "Abrir a partir da posição da miniatura". Exemplo: --start={seconds} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Padrão</value>
   </data>

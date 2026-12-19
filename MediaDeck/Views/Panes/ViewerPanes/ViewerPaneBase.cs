@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -34,6 +35,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// <typeparam name="T">ビューアの ViewModel 型。</typeparam>
 public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPaneViewModelBase {
 	private const string OpenWithIconGlyph = "\uE7AC";
+	private const string PlayFromThumbnailIconGlyph = "\uE768";
 	private const string OpenFolderIconGlyph = "\uE838";
 	private const string CopyIconGlyph = "\uE8C8";
 	private const string CopyImageIconGlyph = "\uE8B9";
@@ -368,6 +370,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				async (_, _) => await this.ExecuteExternalProgramAsync(capturedProgram, targetFile)));
 		}
 
+		this.AddPlayFromThumbnailItems(menuFlyout, targetFile, programs);
+
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextOpenFolder"),
 			OpenFolderIconGlyph,
@@ -389,6 +393,44 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				this._stringProvider.GetString("Viewer_ContextCopyImage"),
 				CopyImageIconGlyph,
 				async (_, _) => await this.CopyImageAsync(targetFile)));
+		}
+	}
+
+	/// <summary>
+	/// 動画のとき、「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」のメニュー項目を追加します。
+	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
+	/// サムネイルの位置が記録されていない動画では、項目を無効にします。
+	/// </summary>
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	/// <param name="programs">対象のメディア種別の外部プログラム一覧。</param>
+	private void AddPlayFromThumbnailItems(MenuFlyout menuFlyout, IMediaItemViewModel targetFile, IReadOnlyList<IExecutionProgramObjectModel> programs) {
+		if (targetFile.MediaType != MediaType.Video) {
+			return;
+		}
+		var hasThumbnailTime = ViewerPaneViewModelBase.GetThumbnailTime(targetFile) is not null;
+
+		var playItem = CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextPlayFromThumbnail"),
+			PlayFromThumbnailIconGlyph,
+			(_, _) => this.ViewModel?.PlayFromThumbnailTime(targetFile));
+		playItem.IsEnabled = hasThumbnailTime;
+		menuFlyout.Items.Add(playItem);
+
+		foreach (var program in programs) {
+			if (!targetFile.FileModel.CanPassStartTime(program)) {
+				continue;
+			}
+			var text = string.IsNullOrWhiteSpace(program.Name.Value)
+				? this._stringProvider.GetString("Viewer_ContextOpenWithExternalFromThumbnail")
+				: this._stringProvider.GetString("Viewer_ContextOpenWithFromThumbnailFormat", program.Name.Value);
+			var capturedProgram = program;
+			var openItem = CreateMenuItem(
+				text,
+				OpenWithIconGlyph,
+				async (_, _) => await this.ExecuteExternalProgramFromThumbnailTimeAsync(capturedProgram, targetFile));
+			openItem.IsEnabled = hasThumbnailTime;
+			menuFlyout.Items.Add(openItem);
 		}
 	}
 
@@ -569,6 +611,24 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		await FileExecutionHelper.ExecuteSafelyAsync(() => {
 			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
 			return viewModel.ExecuteFilesAsync(program, targetFiles);
+		});
+	}
+
+	/// <summary>
+	/// 指定した外部プログラムで、対象ファイル群をサムネイルの位置から開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task ExecuteExternalProgramFromThumbnailTimeAsync(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		var viewModel = this.ViewModel;
+		await FileExecutionHelper.ExecuteSafelyAsync(() => {
+			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(file => file.MediaType == MediaType.Video);
+			return viewModel.ExecuteFilesFromThumbnailTimeAsync(program, targetFiles);
 		});
 	}
 

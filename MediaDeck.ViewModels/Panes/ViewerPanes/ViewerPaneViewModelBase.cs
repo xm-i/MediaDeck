@@ -28,6 +28,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly IClipboardService _clipboardService;
 	private readonly FileRecycler _fileRecycler;
 	private readonly FileReanalyzer? _fileReanalyzer;
+	private readonly TabStateModel _tabState;
 	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
@@ -59,6 +60,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this._filesManager = filesManager;
 		this._fileRecycler = fileRecycler;
 		this._fileReanalyzer = fileReanalyzer;
+		this._tabState = tabState;
 		this._executionConfig = executionConfig;
 		this._clipboardService = clipboardService;
 		this.ViewerType = viewerType;
@@ -264,6 +266,52 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	public async Task ExecuteFilesAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
 		foreach (var file in files) {
 			await file.ExecuteFileAsync(program);
+		}
+	}
+
+	/// <summary>
+	/// 動画のサムネイルに使ったフレームの再生位置を取得します。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>再生位置。動画でない場合や記録がない場合は null。</returns>
+	public static TimeSpan? GetThumbnailTime(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		if (file.MediaType != MediaType.Video
+			|| file.FileModel.ThumbnailTime is not { } seconds
+			|| !double.IsFinite(seconds)
+			|| seconds < 0) {
+			return null;
+		}
+		return TimeSpan.FromSeconds(seconds);
+	}
+
+	/// <summary>
+	/// 詳細ビューアに切り替え、動画をサムネイルの位置から再生します。
+	/// </summary>
+	/// <param name="file">対象の動画。</param>
+	/// <returns>要求を受け付けた場合は <c>true</c>。サムネイルの位置が分からない場合は <c>false</c>。</returns>
+	public bool PlayFromThumbnailTime(IMediaItemViewModel file) {
+		if (GetThumbnailTime(file) is not { } position) {
+			return false;
+		}
+		// 選択より先に要求を置き、詳細ビューアが選択の変化でプレビューを表示したときに要求を拾えるようにする
+		var library = this.MediaContentLibraryViewModel;
+		library.PendingPlaybackStart.Value = new PlaybackStartRequest(file, position);
+		library.SelectedFiles.Value = [file];
+		library.SelectedFile.Value = file;
+		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		return true;
+	}
+
+	/// <summary>
+	/// 指定した実行プログラムで、各ファイルをサムネイルの位置から順次開きます。サムネイルの位置が分からないファイルは先頭から開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="files">対象ファイル一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task ExecuteFilesFromThumbnailTimeAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
+		foreach (var file in files) {
+			await file.ExecuteFileAsync(program, GetThumbnailTime(file) ?? TimeSpan.Zero);
 		}
 	}
 

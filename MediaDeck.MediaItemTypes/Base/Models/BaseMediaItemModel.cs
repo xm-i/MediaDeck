@@ -164,6 +164,14 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// サムネイルに使ったフレームの再生位置（秒）。動画以外、または不明な場合は <c>null</c>。
+	/// </summary>
+	public double? ThumbnailTime {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 評価
 	/// </summary>
 	public int Rate {
@@ -327,6 +335,17 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
 		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program);
+		await this.IncrementUsageCountAsync();
+	}
+
+	/// <inheritdoc />
+	public bool CanPassStartTime(IExecutionProgramObjectModel program) {
+		return this._mediaItemTypeProvider.CanPassStartTime(program);
+	}
+
+	/// <inheritdoc />
+	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
+		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startTime);
 		await this.IncrementUsageCountAsync();
 	}
 

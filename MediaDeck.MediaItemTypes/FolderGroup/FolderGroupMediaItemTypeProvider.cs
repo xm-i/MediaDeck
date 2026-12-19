@@ -37,12 +37,23 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 
 
 	/// <summary>
+	/// フォルダーには再生位置がないため、開始位置は渡せません。
+	/// </summary>
+	/// <param name="program">実行プログラム設定</param>
+	/// <returns>常に <c>false</c>。</returns>
+	public override bool CanPassStartTime(IExecutionProgramObjectModel program) {
+		return false;
+	}
+
+	/// <summary>
 	/// フォルダグループの実行処理。
 	/// 設定に応じて外部プログラムを起動するか、MediaDeck内でそのフォルダを開く。
 	/// </summary>
 	/// <param name="filePath">実行ファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
-	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null) {
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <param name="startTime">再生の開始位置。フォルダーには再生位置がないため使わない</param>
+	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 		var epo = program as FolderGroupExecutionProgramObjectModel;
 

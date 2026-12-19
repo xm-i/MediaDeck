@@ -946,6 +946,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>* Se os argumentos de inicialização ficarem vazios, a execução ocorrerá como se "{path}" tivesse sido especificado.</value>
   </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>Posição da miniatura do vídeo em segundos (ex.: 83.5)</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>Posição da miniatura do vídeo em milissegundos (ex.: 83500)</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>Posição da miniatura do vídeo em horas:minutos:segundos (ex.: 00:01:23.500)</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>* {seconds}, {ms} e {time} só podem ser usados em "Argumentos com posição" dos programas de vídeo. Programas com esses argumentos aparecem em "Abrir a partir da posição da miniatura" no menu de contexto de um vídeo. Exemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Criar novo álbum</value>
@@ -2109,6 +2121,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (padrão)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>Reproduzir a partir da posição da miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>Abrir com um programa externo a partir da posição da miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>Abrir com {0} a partir da posição da miniatura</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Abrir pasta</value>

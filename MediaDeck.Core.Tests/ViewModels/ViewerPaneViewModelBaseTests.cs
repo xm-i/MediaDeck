@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
@@ -246,6 +247,107 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		conditionVm.DisposeState.ShouldBe(DisposeState.Disposed);
 	}
 
+	/// <summary>
+	/// 動画で有効な再生位置が記録されている場合だけ、サムネイルの再生位置を返すことを検証します。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <param name="seconds">記録されている再生位置（秒）。</param>
+	/// <param name="expectedSeconds">期待する再生位置（秒）。null は取得できないこと。</param>
+	[Theory]
+	[InlineData(MediaType.Video, 83.5, 83.5)]
+	[InlineData(MediaType.Video, 0d, 0d)]
+	[InlineData(MediaType.Video, null, null)]
+	[InlineData(MediaType.Video, -1d, null)]
+	[InlineData(MediaType.Video, double.NaN, null)]
+	[InlineData(MediaType.Video, double.PositiveInfinity, null)]
+	[InlineData(MediaType.Image, 10d, null)]
+	public void GetThumbnailTime_ReturnsOnlyValidVideoThumbnailTime(MediaType mediaType, double? seconds, double? expectedSeconds) {
+		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", mediaType, seconds);
+
+		var result = ViewerPaneViewModelBase.GetThumbnailTime(item);
+
+		result.ShouldBe(expectedSeconds is { } s ? TimeSpan.FromSeconds(s) : null);
+	}
+
+	/// <summary>
+	/// サムネイルの位置から再生すると、再生要求を置いてから対象を選択し、詳細ビューアへ切り替えることを検証します。
+	/// </summary>
+	[Fact]
+	public void PlayFromThumbnailTime_SetsPendingRequestSelectsFileAndSwitchesToDetail() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var other = CreateMediaItem(@"C:\media\other.jpg");
+		vm.MediaContentLibraryViewModel.SelectedFiles.Value = [other];
+		vm.MediaContentLibraryViewModel.SelectedFile.Value = other;
+		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, 42);
+		PlaybackStartRequest? requestWhenSelected = null;
+		using var subscription = vm.MediaContentLibraryViewModel.SelectedFile
+			.Where(x => ReferenceEquals(x, item))
+			.Subscribe(_ => requestWhenSelected = vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value);
+
+		var accepted = vm.PlayFromThumbnailTime(item);
+
+		accepted.ShouldBeTrue();
+		// 選択が変わった時点で要求が置かれていること（詳細ビューアが選択の変化で要求を拾うため）
+		requestWhenSelected.ShouldBe(new PlaybackStartRequest(item, TimeSpan.FromSeconds(42)));
+		vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value.ShouldBe(new PlaybackStartRequest(item, TimeSpan.FromSeconds(42)));
+		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(item);
+		vm.MediaContentLibraryViewModel.SelectedFiles.Value.ShouldBe([item]);
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
+	}
+
+	/// <summary>
+	/// サムネイルの位置が分からない動画では、要求も選択も表示も変えずに false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void PlayFromThumbnailTime_WithoutThumbnailTime_ReturnsFalseAndChangesNothing() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
+		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, null);
+
+		vm.PlayFromThumbnailTime(item).ShouldBeFalse();
+
+		vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value.ShouldBeNull();
+		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeNull();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
+	}
+
+	/// <summary>
+	/// 外部プログラムでサムネイルの位置から開くと、各ファイルにサムネイルの再生位置を渡し、分からないファイルは 0 を渡すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteFilesFromThumbnailTimeAsync_PassesThumbnailTimeOrZero() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var program = new Mock<IExecutionProgramObjectModel>().Object;
+		var withTime = new Mock<IMediaItemViewModel>();
+		withTime.SetupGet(x => x.MediaType).Returns(MediaType.Video);
+		withTime.SetupGet(x => x.FileModel).Returns(CreateFileModel(12.25));
+		var withoutTime = new Mock<IMediaItemViewModel>();
+		withoutTime.SetupGet(x => x.MediaType).Returns(MediaType.Video);
+		withoutTime.SetupGet(x => x.FileModel).Returns(CreateFileModel(null));
+
+		await vm.ExecuteFilesFromThumbnailTimeAsync(program, [withTime.Object, withoutTime.Object]);
+
+		withTime.Verify(x => x.ExecuteFileAsync(program, TimeSpan.FromSeconds(12.25)), Times.Once);
+		withoutTime.Verify(x => x.ExecuteFileAsync(program, TimeSpan.Zero), Times.Once);
+	}
+
+	private static IMediaItemViewModel CreateMediaItemWithThumbnailTime(string filePath, MediaType mediaType, double? thumbnailTime) {
+		var mock = new Mock<IMediaItemViewModel>();
+		mock.SetupGet(x => x.FilePath).Returns(filePath);
+		mock.SetupGet(x => x.MediaType).Returns(mediaType);
+		mock.SetupGet(x => x.FileModel).Returns(CreateFileModel(thumbnailTime));
+		return mock.Object;
+	}
+
+	private static IMediaItemModel CreateFileModel(double? thumbnailTime) {
+		var model = new Mock<IMediaItemModel>();
+		model.SetupGet(x => x.ThumbnailTime).Returns(thumbnailTime);
+		return model.Object;
+	}
+
 	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType = MediaType.Image) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
@@ -332,6 +434,12 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 
 		public Mock<IClipboardService> ClipboardMock {
 			get;
+		}
+
+		public TabStateModel TabState {
+			get {
+				return this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
+			}
 		}
 
 		public TestViewerPaneViewModel CreateViewModel() {

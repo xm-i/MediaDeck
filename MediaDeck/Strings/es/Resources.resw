@@ -946,6 +946,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>* Si los argumentos de inicio se dejan en blanco, se ejecuta como si se hubiera especificado "{path}".</value>
   </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>Posición de la miniatura del video en segundos (ej.: 83.5)</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>Posición de la miniatura del video en milisegundos (ej.: 83500)</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>Posición de la miniatura del video en horas:minutos:segundos (ej.: 00:01:23.500)</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>* {seconds}, {ms} y {time} solo se pueden usar en "Argumentos con posición" de los programas de vídeo. Los programas con estos argumentos aparecen en "Abrir desde la posición de la miniatura" del menú contextual de un vídeo. Ejemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Crear álbum nuevo</value>
@@ -2109,6 +2121,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (predeterminado)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>Reproducir desde la posición de la miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>Abrir con un programa externo desde la posición de la miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>Abrir con {0} desde la posición de la miniatura</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Abrir carpeta</value>

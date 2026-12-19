@@ -90,6 +90,12 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>引數</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>指定位置參數</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從指定位置開啟（例如「從縮圖位置開啟」）時使用的參數。可以使用 {seconds}、{ms} 和 {time}。留空時，此程式不會顯示在「從縮圖位置開啟」中。範例: --start={seconds} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>預設</value>
   </data>

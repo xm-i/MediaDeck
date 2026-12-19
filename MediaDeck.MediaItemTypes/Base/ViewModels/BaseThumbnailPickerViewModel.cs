@@ -47,6 +47,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	protected TThumbnailPickerModel thumbnailPickerModel;
 	private byte[]? _candidateSmallThumbnail;
 	private byte[]? _candidateLargeThumbnail;
+	private double? _candidateThumbnailTime;
 	private int _busyCount;
 
 	/// <summary>
@@ -170,16 +171,19 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	/// </summary>
 	/// <param name="small">小さいサムネイルのバイト配列。</param>
 	/// <param name="large">大きいサムネイルのバイト配列。</param>
-	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null) {
+	/// <param name="thumbnailTime">動画のフレームから作った場合はその再生位置（秒）。外部の画像などから作った場合は null。</param>
+	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null, double? thumbnailTime = null) {
 		this.IsSaved.Value = false;
 		if (small is null) {
 			this._candidateSmallThumbnail = null;
 			this._candidateLargeThumbnail = null;
+			this._candidateThumbnailTime = null;
 			this.CandidateThumbnail.Value = null;
 			return;
 		}
 		this._candidateSmallThumbnail = small;
 		this._candidateLargeThumbnail = large;
+		this._candidateThumbnailTime = thumbnailTime;
 		this.CandidateThumbnail.Value = large is { Length: > 0 } ? large : small;
 	}
 
@@ -192,6 +196,7 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		}
 		var smallThumbnail = this._candidateSmallThumbnail;
 		var largeThumbnail = this._candidateLargeThumbnail;
+		var thumbnailTime = this._candidateThumbnailTime;
 		if (smallThumbnail is null) {
 			return;
 		}
@@ -203,7 +208,8 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 			smallThumbnail,
 			this._config.ThumbnailConfig.ThumbnailSize.Value,
 			largeThumbnail,
-			largeSize);
+			largeSize,
+			thumbnailTime);
 		this.targetFileViewModel.RefreshThumbnail();
 		this.OriginalThumbnail.Value = largeThumbnail is { Length: > 0 } ? largeThumbnail : smallThumbnail;
 		this.IsSaved.Value = true;

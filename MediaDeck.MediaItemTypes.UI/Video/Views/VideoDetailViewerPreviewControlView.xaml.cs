@@ -45,6 +45,11 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		return this.PlayerControl.SkipBy(delta);
 	}
 
+	/// <inheritdoc />
+	public bool PlayFrom(TimeSpan position) {
+		return this.PlayerControl.PlayFrom(position);
+	}
+
 	/// <summary>
 	/// 「現在のフレームをサムネイルに設定」が選ばれたとき、その再生位置のフレームでサムネイルを作り直して保存します。
 	/// </summary>

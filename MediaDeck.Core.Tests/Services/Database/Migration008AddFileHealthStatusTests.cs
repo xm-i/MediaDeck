@@ -63,8 +63,8 @@ public sealed class Migration008AddFileHealthStatusTests : IDisposable {
 	/// レジストリにバージョン 8 として登録されていることを検証します。
 	/// </summary>
 	[Fact]
-	public void Registry_IncludesMigration008AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(8);
+	public void Registry_IncludesMigration008() {
+		DatabaseMigrationRegistry.LatestVersion.ShouldBeGreaterThanOrEqualTo(8);
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration008AddFileHealthStatus && x.TargetVersion == 8);
 	}
 

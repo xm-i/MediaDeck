@@ -67,6 +67,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public double? Duration {
 		get; set;
 	}
+	public double? ThumbnailTime {
+		get; set;
+	}
 	public new int Rate {
 		get {
 			return base.Rate;
@@ -149,6 +152,10 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	}
 
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
+		return Task.CompletedTask;
+	}
+
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
 		return Task.CompletedTask;
 	}
 
