@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.WinUI;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Dialogs;
@@ -94,8 +95,9 @@ public sealed partial class MetadataComparisonDialog : ContentDialog {
 			this.ViewModel.NumberValue.Value = double.NaN;
 			return;
 		}
-		if (double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var value)
-			|| double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) {
+		// 地域設定によって "1.5" が桁区切りとして 15 と読まれないよう、ファイルサイズの入力と同じ規則で小数点を判定する
+		var normalized = DecimalSeparatorNormalizer.Normalize(text.Trim(), CultureInfo.CurrentCulture);
+		if (double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) {
 			this.ViewModel.NumberValue.Value = value;
 		}
 	}
