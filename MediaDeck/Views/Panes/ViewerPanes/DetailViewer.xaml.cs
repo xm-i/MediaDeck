@@ -212,8 +212,18 @@ public sealed partial class DetailViewer {
 				} else {
 					selectedFileChangedDisposable.Disposable = null;
 				}
+				// 別のファイルに移ったら、そのファイル向けでない「指定位置から再生」の要求は取り下げる
+				var library = viewModel.MediaContentLibraryViewModel;
+				if (library.PendingPlaybackStart.Value is { } pending && !ReferenceEquals(pending.File, file)) {
+					library.PendingPlaybackStart.Value = null;
+				}
 				this.UpdatePreview(file);
+				this.TryStartPendingPlayback();
 			})
+			.AddTo(cd);
+
+		viewModel.MediaContentLibraryViewModel.PendingPlaybackStart
+			.Subscribe(_ => this.TryStartPendingPlayback())
 			.AddTo(cd);
 
 		viewModel.Slideshow.AdvanceRequested
@@ -719,6 +729,30 @@ public sealed partial class DetailViewer {
 			return false;
 		}
 		return this.SkipPreview(e.Key == VirtualKey.Left);
+	}
+
+	/// <summary>
+	/// 「指定位置から再生」の要求があり、その動画を選択中であれば、プレビューで指定位置から再生を始めます。
+	/// 対象をまだ選択していない場合は、選択されてプレビューを表示したときに改めて呼ばれるまで要求を残します。
+	/// </summary>
+	private void TryStartPendingPlayback() {
+		if (this.ViewModel is not { } viewModel
+			|| viewModel.MediaContentLibraryViewModel.PendingPlaybackStart.Value is not { } request
+			|| !ReferenceEquals(viewModel.SelectedFile.Value, request.File)) {
+			return;
+		}
+		// 高速送り用の仮表示のままだと再生できないため、すぐに本表示へ切り替える
+		if (this._stagingCoordinator.IsStaging && ReferenceEquals(this._stagingCoordinator.CurrentItem, request.File)) {
+			this.PromotePreviewImmediately();
+		}
+		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
+		if (activePool.ActiveView is not ISeekablePreview seekable
+			|| activePool.ActiveView is not MediaItemUserControlBase activeControl
+			|| !ReferenceEquals(activeControl.ViewModel, request.File)) {
+			return;
+		}
+		viewModel.MediaContentLibraryViewModel.PendingPlaybackStart.Value = null;
+		seekable.PlayFrom(request.Position);
 	}
 
 	/// <summary>

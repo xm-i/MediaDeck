@@ -52,6 +52,11 @@ public enum VideoPostOpenActionKind {
 	Seek,
 
 	/// <summary>
+	/// 指定位置へシークして再生を開始する。
+	/// </summary>
+	SeekAndPlay,
+
+	/// <summary>
 	/// 1 コマ進めて一時停止する。
 	/// </summary>
 	StepFrameForward,
@@ -251,6 +256,33 @@ public sealed class VideoPlayerOpenCoordinator {
 		if (this.State == VideoPlayerLoadState.Opening) {
 			this.AutoPlayRequested = false;
 			this._postOpenAction = VideoPostOpenActionKind.Seek;
+			this._postOpenTargetTicks = clamped;
+			return null;
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// 待機中またはオープン中に、指定位置から再生を始める要求を処理します。
+	/// 開いた直後に先頭から再生が始まらないよう、プレイヤーへの自動再生は指定せず、開き終えてからシークして再生します。
+	/// </summary>
+	/// <param name="targetTicks">再生を始める位置（Ticks）。</param>
+	/// <returns>新規にオープンを開始する必要がある場合は要求、オープン中で目標のみ更新した場合や、対象がない・開き終えている場合は null。</returns>
+	public VideoOpenRequest? RequestPlayFrom(long targetTicks) {
+		var clamped = this.DeferredDurationTicks > 0
+			? VideoPlaybackHelper.ClampTime(targetTicks, this.DeferredDurationTicks)
+			: Math.Max(0, targetTicks);
+
+		if (this.State == VideoPlayerLoadState.Standby && !string.IsNullOrEmpty(this.FilePath)) {
+			var request = this.BeginOpen(this.FilePath, autoPlay: true, postAction: VideoPostOpenActionKind.SeekAndPlay, targetTicks: clamped);
+			return request is { } r ? r with { AutoPlay = false } : null;
+		}
+
+		if (this.State == VideoPlayerLoadState.Opening) {
+			this.DeferredCurTimeTicks = clamped;
+			this.AutoPlayRequested = true;
+			this._postOpenAction = VideoPostOpenActionKind.SeekAndPlay;
 			this._postOpenTargetTicks = clamped;
 			return null;
 		}

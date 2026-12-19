@@ -106,6 +106,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 
 		string? thumbRelativePath = null;
 		int? largeThumbSize = null;
+		double? thumbnailTime = null;
 		if (metadata.PrimaryVideoStream is { } videoStream) {
 			try {
 				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
@@ -113,13 +114,14 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 					? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 					: null;
+				var snapshotTime = metadata.Duration / 5;
 				var thumbnails = await this.CreateThumbnailsAsync(
 					filePath,
 					videoStream.Width.GetValueOrDefault(),
 					videoStream.Height.GetValueOrDefault(),
 					this._config.ThumbnailConfig.ThumbnailSize.Value,
 					largeMaxSize,
-					metadata.Duration / 5,
+					snapshotTime,
 					cancellationToken);
 				new FileInfo(thumbPath).Directory?.Create();
 				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
@@ -130,12 +132,14 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 					largeThumbSize = ls;
 				}
 				thumbRelativePath = candidateRelativePath;
+				thumbnailTime = snapshotTime.TotalSeconds;
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {
 				this._logger.LogError(ex, "Failed to create video thumbnail for file {FilePath}", filePath);
 				thumbRelativePath = null;
 				largeThumbSize = null;
+				thumbnailTime = null;
 			}
 		}
 
@@ -152,7 +156,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			Altitude = location?.Altitude,
 			VideoFile = new() {
 				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
-				Rotation = metadata.PrimaryVideoStream?.Rotation
+				Rotation = metadata.PrimaryVideoStream?.Rotation,
+				ThumbnailTime = thumbnailTime
 			},
 			Metadata = new() {
 				Entries = this.CreateEntries(metadata)
@@ -175,10 +180,18 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			MediaCaptureInfoReader.ApplyTo(mediaItem);
 			mediaItem.Width = metadata.PrimaryVideoStream?.Width ?? 0;
 			mediaItem.Height = metadata.PrimaryVideoStream?.Height ?? 0;
-			mediaItem.VideoFile = new() {
-				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
-				Rotation = metadata.PrimaryVideoStream?.Rotation
-			};
+			var duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0);
+			var rotation = metadata.PrimaryVideoStream?.Rotation;
+			// サムネイルは作り直していないため、記録済みのサムネイルの再生位置は引き継ぐ
+			if (mediaItem.VideoFile is { } videoFile) {
+				videoFile.Duration = duration;
+				videoFile.Rotation = rotation;
+			} else {
+				mediaItem.VideoFile = new() {
+					Duration = duration,
+					Rotation = rotation
+				};
+			}
 		} catch (Exception ex) when (cancellationToken.IsCancellationRequested) {
 			// 停止要求で ffprobe を中断した場合は、種類によらずキャンセルとして扱う
 			throw new OperationCanceledException("動画の解析がキャンセルされました。", ex, cancellationToken);

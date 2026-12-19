@@ -946,6 +946,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>※起動引数を空欄にした場合は、自動的に "{path}" が指定されたものとして実行されます。</value>
   </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>動画のサムネイルの位置（秒。例: 83.5）</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>動画のサムネイルの位置（ミリ秒。例: 83500）</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>動画のサムネイルの位置（時:分:秒。例: 00:01:23.500）</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>※{seconds}・{ms}・{time} のいずれかを含むプログラムは、動画の右クリックメニューの「サムネイルの位置から開く」に表示されます。それ以外の開き方では 0 になります。例: mpv は --start={seconds} {path}、VLC は --start-time={seconds} {path}、MPC-HC は {path} /start {ms}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>アルバムを新規作成</value>
@@ -2109,6 +2121,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (既定)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>サムネイルの位置から再生</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>外部プログラムでサムネイルの位置から開く</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>{0}でサムネイルの位置から開く</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>フォルダを開く</value>

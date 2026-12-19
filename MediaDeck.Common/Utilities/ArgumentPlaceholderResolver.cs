@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -14,6 +15,9 @@ namespace MediaDeck.Common.Utilities;
 /// <item><c>{name}</c> – 拡張子付きのファイル名（空白などを含む場合は引用符で囲む）</item>
 /// <item><c>{namenoext}</c> – 拡張子なしのファイル名（同上）</item>
 /// <item><c>{ext}</c> – ドット付きの拡張子（同上）</item>
+/// <item><c>{seconds}</c> – 開始位置の秒数（例: <c>83.5</c>）。開始位置がない場合は 0</item>
+/// <item><c>{ms}</c> – 開始位置のミリ秒数（例: <c>83500</c>）。同上</item>
+/// <item><c>{time}</c> – 開始位置の時刻（例: <c>00:01:23.500</c>）。同上</item>
 /// </list>
 /// テンプレート側ですでに <c>"{path}"</c> のように引用符で囲まれている場合は、引用符を二重に付けない。
 /// 置き換えは 1 回の走査で行うため、ファイル名に <c>{dir}</c> などの文字列が含まれていても再度置き換えられない。
@@ -26,6 +30,17 @@ public static partial class ArgumentPlaceholderResolver {
 	/// <param name="filePath">対象ファイルのフルパス</param>
 	/// <returns>起動引数</returns>
 	public static string Resolve(string template, string filePath) {
+		return Resolve(template, filePath, null);
+	}
+
+	/// <summary>
+	/// テンプレートのプレースホルダーをファイルの情報と開始位置に置き換えた起動引数を返します。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
+	/// <param name="filePath">対象ファイルのフルパス</param>
+	/// <param name="startTime">再生の開始位置。ない場合は時刻のプレースホルダーを 0 にする。</param>
+	/// <returns>起動引数</returns>
+	public static string Resolve(string template, string filePath, TimeSpan? startTime) {
 		if (string.IsNullOrWhiteSpace(template)) {
 			return Quote(filePath);
 		}
@@ -34,6 +49,7 @@ public static partial class ArgumentPlaceholderResolver {
 		var name = Path.GetFileName(filePath);
 		var nameNoExt = Path.GetFileNameWithoutExtension(filePath);
 		var ext = Path.GetExtension(filePath);
+		var time = NormalizeStartTime(startTime);
 
 		return PlaceholderRegex().Replace(template, match => {
 			var key = match.Groups["key"].Value;
@@ -42,6 +58,9 @@ public static partial class ArgumentPlaceholderResolver {
 				"dir" => dir,
 				"name" => name,
 				"namenoext" => nameNoExt,
+				"seconds" => FormatSeconds(time),
+				"ms" => FormatMilliseconds(time),
+				"time" => FormatClock(time),
 				_ => ext,
 			};
 			var isQuotedByTemplate = match.Groups["open"].Success && match.Groups["close"].Success;
@@ -51,6 +70,56 @@ public static partial class ArgumentPlaceholderResolver {
 			var quoted = key is "path" or "dir" ? Quote(value) : QuoteIfNeeded(value);
 			return match.Groups["open"].Value + quoted + match.Groups["close"].Value;
 		});
+	}
+
+	/// <summary>
+	/// テンプレートに開始位置のプレースホルダー（<c>{seconds}</c>・<c>{ms}</c>・<c>{time}</c>）が含まれるかどうかを判定します。
+	/// 含まれない外部プログラムには開始位置を渡せないため、「サムネイルの位置から開く」の対象にしません。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。</param>
+	/// <returns>開始位置のプレースホルダーを含む場合は <c>true</c>。</returns>
+	public static bool ContainsStartTimePlaceholder(string? template) {
+		return !string.IsNullOrEmpty(template) && StartTimePlaceholderRegex().IsMatch(template);
+	}
+
+	/// <summary>
+	/// 開始位置を、ない場合や負の値の場合は 0 に直したうえでミリ秒単位に丸めます。
+	/// </summary>
+	/// <param name="startTime">開始位置。</param>
+	/// <returns>丸めた開始位置。</returns>
+	private static TimeSpan NormalizeStartTime(TimeSpan? startTime) {
+		if (startTime is not { } value || value <= TimeSpan.Zero) {
+			return TimeSpan.Zero;
+		}
+		return TimeSpan.FromMilliseconds(Math.Round(value.TotalMilliseconds, MidpointRounding.AwayFromZero));
+	}
+
+	/// <summary>
+	/// 開始位置を、言語設定によらない小数点（.）の秒数にします。小数は最大 3 桁で、末尾の 0 は付けません。
+	/// </summary>
+	/// <param name="time">開始位置。</param>
+	/// <returns>秒数の文字列。</returns>
+	private static string FormatSeconds(TimeSpan time) {
+		return time.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
+	/// 開始位置を整数のミリ秒数にします。
+	/// </summary>
+	/// <param name="time">開始位置。</param>
+	/// <returns>ミリ秒数の文字列。</returns>
+	private static string FormatMilliseconds(TimeSpan time) {
+		return ((long)time.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>
+	/// 開始位置を <c>hh:mm:ss.fff</c> 形式の時刻にします。24 時間を超える場合も時の桁で表します。
+	/// </summary>
+	/// <param name="time">開始位置。</param>
+	/// <returns>時刻の文字列。</returns>
+	private static string FormatClock(TimeSpan time) {
+		var hours = (long)time.TotalHours;
+		return string.Create(CultureInfo.InvariantCulture, $"{hours:00}:{time.Minutes:00}:{time.Seconds:00}.{time.Milliseconds:000}");
 	}
 
 	/// <summary>
@@ -89,6 +158,9 @@ public static partial class ArgumentPlaceholderResolver {
 		return value.Length == 0 || value.Any(c => char.IsWhiteSpace(c) || c == '"') ? Quote(value) : value;
 	}
 
-	[GeneratedRegex(@"(?<open>"")?\{(?<key>path|dir|namenoext|name|ext)\}(?<close>"")?")]
+	[GeneratedRegex(@"(?<open>"")?\{(?<key>path|dir|namenoext|name|ext|seconds|ms|time)\}(?<close>"")?")]
 	private static partial Regex PlaceholderRegex();
+
+	[GeneratedRegex(@"\{(?:seconds|ms|time)\}")]
+	private static partial Regex StartTimePlaceholderRegex();
 }

@@ -267,6 +267,50 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// バージョン 8 データベース（<c>VideoFiles.ThumbnailTime</c> カラム未追加）をバージョン 9 へマイグレーションした際、
+	/// 既存の動画情報が保持されて <c>ThumbnailTime</c> が <c>null</c> になり、
+	/// テーブル定義が <c>EnsureCreatedAsync()</c> と一致し、再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion8_AddsVideoThumbnailTimeColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetTableColumnsAsync(referenceConnection, "VideoFiles");
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 8 });
+			var item = CreateMediaItem(1, @"C:\Media", @"C:\Media\sample.mp4");
+			item.MediaType = MediaType.Video;
+			item.VideoFile = new VideoFile { Duration = 120.5, Rotation = 90 };
+			setupDb.MediaItems.Add(item);
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "VideoFiles" DROP COLUMN "ThumbnailTime";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			var videoFile = await verifyDb.VideoFiles.SingleAsync();
+			videoFile.MediaItemId.ShouldBe(1);
+			videoFile.Duration.ShouldBe(120.5);
+			videoFile.Rotation.ShouldBe(90);
+			videoFile.ThumbnailTime.ShouldBeNull();
+		}
+
+		var actualColumns = await GetTableColumnsAsync(this._connection, "VideoFiles");
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
 	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
 	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。

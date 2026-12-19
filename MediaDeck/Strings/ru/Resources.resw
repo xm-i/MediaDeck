@@ -946,6 +946,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>* Если аргументы запуска не указаны, автоматически передается "{path}".</value>
   </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>Позиция эскиза видео в секундах (например: 83.5)</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>Позиция эскиза видео в миллисекундах (например: 83500)</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>Позиция эскиза видео в формате часы:минуты:секунды (например: 00:01:23.500)</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>* Программы, использующие {seconds}, {ms} или {time}, отображаются в пункте «Открыть с помощью ... с позиции эскиза» контекстного меню видео. При открытии другим способом эти значения равны 0. Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Создание альбома</value>
@@ -2109,6 +2121,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (по умолчанию)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>Воспроизвести с позиции эскиза</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>Открыть во внешней программе с позиции эскиза</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>Открыть с помощью {0} с позиции эскиза</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Открыть папку</value>

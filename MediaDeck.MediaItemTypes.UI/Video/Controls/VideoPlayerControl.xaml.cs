@@ -912,6 +912,34 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 指定した位置から再生を始めます。まだ開いていない場合は開き終えてからシークして再生します。
+	/// </summary>
+	/// <param name="time">再生を始める位置。</param>
+	/// <returns>操作を受け付けた場合は <c>true</c>。対象の動画がない場合は <c>false</c>。</returns>
+	public bool PlayFrom(TimeSpan time) {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
+			player.CurTime = VideoPlaybackHelper.ClampTime(time.Ticks, player.Duration);
+			if (player.Status != Status.Playing) {
+				player.Play();
+			}
+			this.DismissThumbnailForPlayback();
+			this.NotifyPlaybackPropertiesChanged();
+			return true;
+		}
+
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestPlayFrom(time.Ticks);
+			this.NotifyPlaybackPropertiesChanged();
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <summary>
 	/// コントロールがロードされたときの初期化および保留中ファイルの再生開始を行います。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
@@ -1064,6 +1092,15 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				}
 				if (postCommand.TargetTicks is { } target) {
 					player.CurTime = VideoPlaybackHelper.ClampTime(target, player.Duration);
+				}
+				this.DismissThumbnailForPlayback();
+				break;
+			case VideoPostOpenActionKind.SeekAndPlay:
+				if (postCommand.TargetTicks is { } playFrom) {
+					player.CurTime = VideoPlaybackHelper.ClampTime(playFrom, player.Duration);
+				}
+				if (player.Status != Status.Playing) {
+					player.Play();
 				}
 				this.DismissThumbnailForPlayback();
 				break;
