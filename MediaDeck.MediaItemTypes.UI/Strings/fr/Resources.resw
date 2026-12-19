@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Ouvrir ce dossier dans la bibliothèque de MediaDeck.</value>
+    <value>Ouvre ce dossier dans la bibliothèque de MediaDeck.</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -102,7 +102,7 @@
     <value>Archive</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Spécifie quelle entrée image de l’archive utiliser comme miniature représentative.</value>
+    <value>Spécifie la position de l’image de l’archive à utiliser comme miniature représentative.</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>Numéro d’entrée (à partir de 1)</value>
@@ -118,7 +118,7 @@
     <value>Groupe de dossiers</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Spécifie quel élément du dossier utiliser comme miniature représentative.</value>
+    <value>Spécifie la position de l’élément du dossier à utiliser comme miniature représentative.</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
     <value>Numéro d’élément (à partir de 1)</value>
@@ -223,7 +223,7 @@
     <value>Aperçu vidéo</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Placez-vous sur une image de la vidéo, puis cliquez sur « Régénérer » (, . = 1 image, Shift+←/→ = 1 s)</value>
+    <value>Placez-vous sur une image de la vidéo, puis cliquez sur « Régénérer » (, . = 1 image, Maj+←/→ = 1 s)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Position</value>
@@ -253,7 +253,7 @@
     <value>La génération automatique de miniatures n’est pas prise en charge pour ce type de fichier. Utilisez « Choisir une image... » pour sélectionner une image personnalisée.</value>
   </data>
   <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>éléments</value>
+    <value>élément(s)</value>
   </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Dossier</value>

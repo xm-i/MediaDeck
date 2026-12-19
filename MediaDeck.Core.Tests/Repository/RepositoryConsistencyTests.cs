@@ -280,13 +280,16 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
-	/// 文字列から書式プレースホルダー（{0}、{0:N0} など）を取り出し、並べ替えて連結した文字列を返します。
+	/// 文字列から書式プレースホルダー（{0}、{0:N0} など）の引数番号を取り出し、並べ替えて連結した文字列を返します。
 	/// </summary>
+	/// <remarks>
+	/// 書式指定（<c>{1:D2}</c> の <c>:D2</c> など）は言語ごとの表記の慣習に合わせて変えてよいため、比較には引数番号だけを使う。
+	/// </remarks>
 	/// <param name="value">リソースの値</param>
 	/// <returns>並べ替えたプレースホルダーを空白区切りで連結した文字列</returns>
 	private static string ExtractPlaceholders(string value) {
 		return string.Join(' ', PlaceholderRegex().Matches(value)
-			.Select(x => x.Value)
+			.Select(x => $"{{{x.Groups["index"].Value}}}")
 			.Order(StringComparer.Ordinal));
 	}
 
@@ -323,7 +326,7 @@ public partial class RepositoryConsistencyTests {
 		throw new DirectoryNotFoundException("リポジトリのルートが見つかりません。");
 	}
 
-	[GeneratedRegex(@"\{\d+(?:[,:][^}]*)?\}")]
+	[GeneratedRegex(@"\{(?<index>\d+)(?:[,:][^}]*)?\}")]
 	private static partial Regex PlaceholderRegex();
 
 	[GeneratedRegex(@"ffmpeg_url:\s*(?<url>\S+)")]

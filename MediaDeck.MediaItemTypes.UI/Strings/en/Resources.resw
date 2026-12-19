@@ -73,7 +73,7 @@
     <value>e.g. --fullscreen {path}</value>
   </data>
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Startup arguments. If left empty, "{path}" (full file path) is passed automatically.</value>
+    <value>Optional startup arguments. If left empty, "{path}" (the full file path) is passed automatically.</value>
   </data>
 
 
@@ -82,7 +82,7 @@
   </data>
   <!-- Execution config labels -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>Tool Name</value>
+    <value>Tool name</value>
   </data>
   <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
     <value>Path</value>
@@ -94,7 +94,7 @@
     <value>Default</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Execution Type</value>
+    <value>Open with</value>
   </data>
 
   <!-- Bulk Thumbnail Regeneration Configurations -->
@@ -115,7 +115,7 @@
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Folder Group</value>
+    <value>Folder group</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifies which item in the folder to use as the representative thumbnail.</value>
@@ -164,19 +164,19 @@
     <value>Video</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Select the method to specify thumbnail extraction position.</value>
+    <value>Choose how to specify the position to extract the thumbnail from.</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>Extraction Method</value>
+    <value>Extraction method</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>Extraction method</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
-    <value>Specify seconds from start</value>
+    <value>Seconds from start</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
-    <value>Specify % of total length</value>
+    <value>Percentage of total length</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>Position (seconds)</value>
@@ -196,19 +196,19 @@
 
   <!-- Thumbnail Picker Common & Type-Specific UI -->
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
-    <value>Recreate</value>
+    <value>Regenerate</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>Browse Image...</value>
+    <value>Browse for image...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Save</value>
   </data>
   <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
-    <value>Current Thumbnail</value>
+    <value>Current thumbnail</value>
   </data>
   <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
-    <value>New Thumbnail</value>
+    <value>New thumbnail</value>
   </data>
   <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
     <value>No current thumbnail</value>
@@ -220,10 +220,10 @@
     <value>Saved</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
-    <value>Video Preview</value>
+    <value>Video preview</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Seek to a frame and click Recreate (, . = 1 frame, Shift+←/→ = 1 s)</value>
+    <value>Seek to a frame and select "Regenerate" (, . = 1 frame, Shift+←/→ = 1 sec)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Position</value>
@@ -232,7 +232,7 @@
     <value>Page</value>
   </data>
   <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
-    <value>Images in Archive</value>
+    <value>Images in archive</value>
   </data>
   <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
     <value>No images found in archive</value>
@@ -244,13 +244,13 @@
     <value>Image path in archive</value>
   </data>
   <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
-    <value>Items in Folder</value>
+    <value>Items in folder</value>
   </data>
   <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
     <value>No items found in folder</value>
   </data>
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
-    <value>Automatic thumbnail generation is not supported for this file type. Use "Browse Image..." to select a custom image.</value>
+    <value>Automatic thumbnail generation is not supported for this file type. Use "Browse for image..." to select a custom image.</value>
   </data>
   <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
     <value>items</value>
@@ -271,10 +271,10 @@
     <value>Volume</value>
   </data>
   <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Back 10 seconds</value>
+    <value>Skip back 10 seconds</value>
   </data>
   <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Back 10 seconds</value>
+    <value>Skip back 10 seconds</value>
   </data>
   <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
     <value>Previous frame (,)</value>
@@ -289,10 +289,10 @@
     <value>Next frame</value>
   </data>
   <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Forward 10 seconds</value>
+    <value>Skip forward 10 seconds</value>
   </data>
   <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Forward 10 seconds</value>
+    <value>Skip forward 10 seconds</value>
   </data>
   <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
     <value>Playback speed</value>

@@ -129,10 +129,10 @@
     <value>Diashow</value>
   </data>
   <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Anhalten (Space)</value>
+    <value>Anhalten (Leertaste)</value>
   </data>
   <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Fortsetzen (Space)</value>
+    <value>Fortsetzen (Leertaste)</value>
   </data>
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>Intervall (Sekunden)</value>
@@ -165,19 +165,19 @@
     <value>Diesen Bereich auflisten</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
-    <value>Ort von {0} ausgewählten Elementen hier festlegen</value>
+    <value>Ort hier festlegen ({0} ausgewählt)</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>Ort hier festlegen</value>
   </data>
   <data name="MapViewer_LocationSetFormat" xml:space="preserve">
-    <value>Ort von {0} Elementen festgelegt</value>
+    <value>Ort für {0} Element(e) festgelegt</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>Tags filtern</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Klicken, um zu diesem Tag zu wechseln; Strg+Klick, um ihn mit AND hinzuzufügen. Elemente hier ablegen, um sie mit dem Tag zu versehen</value>
+    <value>Klicken, um zu diesem Tag zu wechseln. Strg+Klick, um ihn als AND-Bedingung hinzuzufügen. Elemente hier ablegen, um sie mit dem Tag zu versehen.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Keine passenden Tags</value>
@@ -230,22 +230,22 @@
     <value>{0} Elemente, {1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Neu zählen</value>
+    <value>Neu berechnen</value>
   </data>
   <data name="Statistics_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Neu zählen</value>
+    <value>Neu berechnen</value>
   </data>
   <data name="Statistics_Error.Title" xml:space="preserve">
-    <value>Zählen nicht möglich</value>
+    <value>Statistik konnte nicht berechnet werden</value>
   </data>
   <data name="Statistics_Error.Message" xml:space="preserve">
-    <value>Bitte klicken Sie später erneut auf „Neu zählen“.</value>
+    <value>Klicken Sie später erneut auf „Neu berechnen“.</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Klicken Sie auf einen Eintrag, um die Suche der aktuellen Registerkarte im Hauptfenster dadurch zu ersetzen (mit „Zurück“ machen Sie dies rückgängig).</value>
+    <value>Klicken Sie auf einen Eintrag, um im Hauptfenster die Suche der aktuellen Registerkarte durch diese Bedingung zu ersetzen (mit „Zurück“ gelangen Sie zur vorherigen Suche).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
-    <value>Organisation</value>
+    <value>Noch nicht organisiert</value>
   </data>
   <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
     <value>Anzahl und Größe nach Typ</value>
@@ -327,10 +327,10 @@
     <value>Scannen</value>
   </data>
   <data name="ScanConfigPage_Description" xml:space="preserve">
-    <value>Zieldateierweiterungen und Scanverhalten konfigurieren</value>
+    <value>Zu scannende Dateierweiterungen und Scanverhalten konfigurieren</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
-    <value>Zieldateierweiterungen</value>
+    <value>Zu scannende Dateierweiterungen</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>Dateierweiterungen und Medientypen verwalten, die gescannt werden.</value>
@@ -353,7 +353,7 @@
     <value>Batchgrößen beim Laden von Suchergebnissen konfigurieren</value>
   </data>
   <data name="SearchConfigPage_CountSettingsHeader.Text" xml:space="preserve">
-    <value>Anzahleinstellungen</value>
+    <value>Anzahl der Elemente</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
     <value>Batchgrößen beim Laden von Dateien in die Benutzeroberfläche konfigurieren.</value>
@@ -379,10 +379,10 @@
 
   <!-- 設定ページ: 実行プログラム -->
   <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>Ausführungsprogramme</value>
+    <value>Externe Programme</value>
   </data>
   <data name="ExecutionConfigPage_Description" xml:space="preserve">
-    <value>Standard-Apps für jeden Medientyp konfigurieren</value>
+    <value>Externe Programme zum Öffnen von Medien konfigurieren</value>
   </data>
 
   <!-- 言語設定 -->
@@ -487,7 +487,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Album „{0}“ löschen?</value>
   </data>
   <data name="AlbumRepository_DeleteConfirmation_Content" xml:space="preserve">
-    <value>Dieser Vorgang kann nicht rückgängig gemacht werden. Die hinzugefügten Mediendateien selbst werden nicht gelöscht.</value>
+    <value>Dieser Vorgang kann nicht rückgängig gemacht werden. Die Mediendateien im Album selbst werden nicht gelöscht.</value>
   </data>
 
   <!-- 並べ替え -->
@@ -571,7 +571,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Tag-Verwaltung öffnen</value>
   </data>
   <data name="Details_DeleteTag.Text" xml:space="preserve">
-    <value>Löschen</value>
+    <value>Tag entfernen</value>
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Tags hinzufügen...</value>
@@ -583,10 +583,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>Kategorie: {0}</value>
   </data>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
-    <value>Ausgewählt: {0} / {1} Elemente</value>
+    <value>Zugewiesen: {0} von {1} ausgewählten Elementen</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
-    <value>Gesamtverwendung: {0}</value>
+    <value>Verwendungen insgesamt: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>Doppelklick zum Suchen / Rechtsklick für Menü</value>
@@ -708,7 +708,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Entspricht „{0}“</value>
   </data>
   <data name="SearchToken_ExcludedFormat" xml:space="preserve">
-    <value>Ausschließen: {0}</value>
+    <value>Ausgeschlossen: {0}</value>
   </data>
   <data name="SearchToken_Exclude" xml:space="preserve">
     <value>Ausschließen</value>
@@ -867,7 +867,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>{0} Dateien</value>
   </data>
   <data name="Pdf_PagesCountFormat" xml:space="preserve">
-    <value>{0} Seiten</value>
+    <value>{0} S.</value>
   </data>
   <!-- 実行プログラム設定 -->
   <data name="Execution_Header.Text" xml:space="preserve">
@@ -920,7 +920,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Ausführungsmethode</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Diesen Ordner in der Bibliotheksansicht von MediaDeck öffnen.</value>
+    <value>Öffnet diesen Ordner in der Bibliotheksansicht von MediaDeck.</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Hilfe zu Startargumenten</value>
@@ -994,7 +994,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Geben Sie einen Albumnamen ein.</value>
   </data>
   <data name="RenameAlbumDialog_Error_UnderSource" xml:space="preserve">
-    <value>Ein Album kann nicht in sich selbst verschoben werden.</value>
+    <value>Ein Album kann nicht in sich selbst oder eines seiner Unteralben verschoben werden.</value>
   </data>
   <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
     <value>Ein Album mit demselben Pfad ist bereits vorhanden.</value>
@@ -1045,7 +1045,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Abbrechen</value>
   </data>
   <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Wählen Sie den Zielordner für {0} Dateien aus. Sie können einen Ordner innerhalb Ihrer hinzugefügten Ordner auswählen.</value>
+    <value>Zu verschiebende Dateien: {0}. Wählen Sie einen Zielordner aus. Sie können einen Ordner innerhalb Ihrer hinzugefügten Ordner auswählen.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1068,16 +1068,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>Fenster schließen</value>
   </data>
   <data name="CloseWindowDialog.PrimaryButtonText" xml:space="preserve">
-    <value>In anderes Fenster verschieben</value>
+    <value>Verschieben</value>
   </data>
   <data name="CloseWindowDialog.SecondaryButtonText" xml:space="preserve">
-    <value>Ohne Verschieben schließen</value>
+    <value>Nicht verschieben</value>
   </data>
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
   <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>In diesem Fenster sind {0} Registerkarten geöffnet. Möchten Sie diese Registerkarten in ein anderes Fenster verschieben? Andernfalls werden sie geschlossen.</value>
+    <value>Geöffnete Registerkarten in diesem Fenster: {0}. Möchten Sie sie in ein anderes Fenster verschieben? Andernfalls werden sie geschlossen.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Zielfenster:</value>
@@ -1099,19 +1099,19 @@ Restart the app after saving for the change to take effect.</value>
     <value>Wert</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
-    <value>z. B. 400MB, 1.5GB, 512KB</value>
+    <value>z. B. 400 MB; 1,5 GB; 512 KB</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
-    <value>Geben Sie eine Größe wie „400MB“ oder „1.5GB“ ein (ohne Einheit in Byte).</value>
+    <value>Geben Sie eine Größe wie „400 MB“ oder „1,5 GB“ ein (Werte ohne Einheit gelten als Byte).</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
     <value>Wert</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>z. B. 600, 10:00, 10m, 1h30m</value>
+    <value>z. B. 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
-    <value>Geben Sie eine Dauer wie „600“, „10:00“, „10m“ oder „1h30m“ ein (ohne Einheit in Sekunden).</value>
+    <value>Geben Sie eine Dauer wie „600“, „10:00“, „10m“ oder „1h30m“ ein (Werte ohne Einheit gelten als Sekunden).</value>
   </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>Datum</value>
@@ -1120,7 +1120,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Datum auswählen</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
-    <value>Wertvorschläge werden geladen…</value>
+    <value>Wertvorschläge werden geladen...</value>
   </data>
   <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
     <value>Wert</value>
@@ -1132,7 +1132,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Verschlusszeit (Sek.)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
-    <value>z. B. 1/250, 0.5, 2</value>
+    <value>z. B. 1/250; 0,5; 2</value>
   </data>
   <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
     <value>Datum</value>
@@ -1147,7 +1147,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Geben Sie eine gültige Zahl ein.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
-    <value>Geben Sie eine Verschlusszeit wie „1/250“, „0.5“ oder „2“ ein.</value>
+    <value>Geben Sie eine Verschlusszeit wie „1/250“, „0,5“ oder „2“ ein.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Wählen Sie ein Datum aus.</value>
@@ -1175,7 +1175,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Leer lassen, um alle Schlüssel zu durchsuchen</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
-    <value>Schlüssel werden geladen…</value>
+    <value>Schlüssel werden geladen...</value>
   </data>
   <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Operator</value>
@@ -1235,7 +1235,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Tag-Verwaltung</value>
   </data>
   <data name="TagManager_Category.Text" xml:space="preserve">
-    <value>Tag-Kategorie</value>
+    <value>Tag-Kategorien</value>
   </data>
   <data name="TagManager_AddTagCategory.ToolTipService.ToolTip" xml:space="preserve">
     <value>Neue Tag-Kategorie hinzufügen</value>
@@ -1253,10 +1253,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>Löschen</value>
   </data>
   <data name="TagManager_Detail.Text" xml:space="preserve">
-    <value>Details</value>
+    <value>Beschreibung</value>
   </data>
   <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
-    <value>Details eingeben</value>
+    <value>Beschreibung eingeben</value>
   </data>
   <data name="TagManager_Tags.Text" xml:space="preserve">
     <value>Tags</value>
@@ -1292,7 +1292,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Übergeordneten Tag entfernen</value>
   </data>
   <data name="TagManager_ParentTagHint.Text" xml:space="preserve">
-    <value>Bei der Suche nach dem übergeordneten Tag werden auch Dateien mit diesem Tag gefunden. Sie können einen Tag in der Liste auch auf einen anderen Tag ziehen.</value>
+    <value>Bei der Suche nach dem übergeordneten Tag werden auch Dateien mit diesem Tag gefunden. Sie können die Zuordnung auch ändern, indem Sie einen Tag in der Liste auf einen anderen Tag ziehen.</value>
   </data>
   <data name="TagManager_DropAsChild" xml:space="preserve">
     <value>Unter „{0}“ einordnen</value>
@@ -1335,7 +1335,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Wählen Sie einen Ordner aus</value>
   </data>
   <data name="FolderManager_EmptyFoldersMessage.Text" xml:space="preserve">
-    <value>Klicken Sie auf „Hinzufügen“, um eine Ordner-Scaneinstellung hinzuzufügen.</value>
+    <value>Klicken Sie auf „Hinzufügen“, um einen Ordner zum Scannen hinzuzufügen.</value>
   </data>
   <data name="FolderManager_FolderSettings.Text" xml:space="preserve">
     <value>Ordnereinstellungen</value>
@@ -1421,7 +1421,7 @@ Switch display language</value>
     <value>Darstellung</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Design und Systemhintergrund der Anwendung auswählen</value>
+    <value>Design und Hintergrundeffekt der Anwendung auswählen</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>Design:</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Datenordner öffnen</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Änderungen an Design, Akzentfarbe und Hintergrundeffekt werden sofort übernommen</value>
+    <value>Änderungen an Design, Akzentfarbe und Hintergrundeffekt werden sofort übernommen.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Benutzeroberfläche</value>
@@ -1469,16 +1469,16 @@ Switch display language</value>
     <value>Scannen</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Zieldateierweiterungen und Scanmethoden konfigurieren</value>
+    <value>Zu scannende Dateierweiterungen und Scanmethoden konfigurieren</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Suche</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Einstellungen für die Leistung von Suche und Datenladen</value>
+    <value>Einstellungen zur Leistung beim Suchen und Laden von Daten</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
-    <value>Miniaturansicht</value>
+    <value>Miniaturansichten</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
     <value>Erstellungsgröße und weitere Einstellungen für Miniaturansichten konfigurieren</value>
@@ -1493,7 +1493,7 @@ Switch display language</value>
     <value>Größe kleiner Miniaturansichten (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Geben Sie die Länge der langen Seite kleiner Miniaturansichten an, die in Listen- und Rasteransicht verwendet werden. Änderungen gelten für neu erstellte Miniaturansichten.</value>
+    <value>Geben Sie die Länge der längeren Seite kleiner Miniaturansichten an, die in der Listen- und Rasteransicht verwendet werden. Änderungen gelten für neu erstellte Miniaturansichten.</value>
   </data>
   <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
     <value>Große Miniaturansichten erstellen (außer Bildern)</value>
@@ -1505,7 +1505,7 @@ Switch display language</value>
     <value>Größe großer Miniaturansichten (px)</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Geben Sie die maximale Länge der langen Seite großer Miniaturansichten an (bei PDFs die Rendergröße). Änderungen gelten für neu erstellte Miniaturansichten.</value>
+    <value>Geben Sie die maximale Länge der längeren Seite großer Miniaturansichten an (bei PDFs die Rendergröße). Änderungen gelten für neu erstellte Miniaturansichten.</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Registerkarte in neues Fenster verschieben</value>
@@ -1517,7 +1517,7 @@ Switch display language</value>
     <value>Neues Fenster</value>
   </data>
   <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} und {1} weitere Registerkarten</value>
+    <value>{0} und {1} weitere</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Registerkarte umbenennen</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>Ordnergruppenfilter</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>Koordinatenfilter</value>
+    <value>Standortfilter</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>Medientypfilter</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>Auflösungsfilter</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>Dauer</value>
+    <value>Filter nach Dauer</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Tag-Filter</value>
@@ -1807,7 +1807,7 @@ Switch display language</value>
     <value>In Ordnergruppe</value>
   </data>
   <data name="FilterItem_FolderGroup_Exclude" xml:space="preserve">
-    <value>Außerhalb von Ordnergruppen</value>
+    <value>Nicht in Ordnergruppe</value>
   </data>
   <data name="FilterItem_Location_Text" xml:space="preserve">
     <value>Ortsname enthält „{0}“</value>
@@ -1976,7 +1976,7 @@ Switch display language</value>
     <value>Miniaturansichten neu erstellen</value>
   </data>
   <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
-    <value>Einstellungen für jeden Medientyp prüfen und Miniaturansichten gesammelt neu erstellen</value>
+    <value>Einstellungen für jeden Medientyp prüfen und Miniaturansichten in einem Durchgang neu erstellen</value>
   </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
     <value>Zieldateien</value>
@@ -1991,7 +1991,7 @@ Switch display language</value>
     <value>Einstellungen können während der Ausführung nicht geändert werden</value>
   </data>
   <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
-    <value>{0} Elemente</value>
+    <value>{0} Element(e)</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Bereit zur Ausführung</value>
@@ -2047,13 +2047,13 @@ Switch display language</value>
 
   <!-- FileChangeSyncWindow -->
   <data name="FileChangeSync_Title" xml:space="preserve">
-    <value>Dateisynchronisierung bestätigen</value>
+    <value>Dateiänderungen überprüfen</value>
   </data>
   <data name="FileChangeSync_Header.Text" xml:space="preserve">
     <value>Unverarbeitete Dateiänderungen</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Externe Verschiebungen oder Löschungen von Dateien wurden erkannt.</value>
+    <value>Es wurden Dateien erkannt, die außerhalb von MediaDeck verschoben oder gelöscht wurden.</value>
   </data>
   <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
     <value>Angezeigt:</value>
@@ -2074,13 +2074,13 @@ Switch display language</value>
     <value>Übernehmen</value>
   </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
-    <value>Verwerfen</value>
+    <value>Ignorieren</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>Alle angezeigten übernehmen</value>
   </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
-    <value>Alle angezeigten verwerfen</value>
+    <value>Alle angezeigten ignorieren</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2126,10 +2126,10 @@ Switch display language</value>
     <value>Zu Album hinzufügen</value>
   </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
-    <value>Neues Album erstellen</value>
+    <value>Neues Album erstellen...</value>
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
-    <value>Miniaturansicht neu erstellen</value>
+    <value>Miniaturansicht neu erstellen...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Metadaten aktualisieren</value>
@@ -2144,7 +2144,7 @@ Switch display language</value>
     <value>In den Papierkorb verschieben</value>
   </data>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
-    <value>Umbenennen</value>
+    <value>Umbenennen...</value>
   </data>
   <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
     <value>F2</value>
@@ -2153,7 +2153,7 @@ Switch display language</value>
     <value>Verschieben nach...</value>
   </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
+    <value>Entf</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Datei kann nicht geöffnet werden</value>
@@ -2189,11 +2189,14 @@ Switch display language</value>
     <value>Einige Ordner konnten nicht gescannt werden</value>
   </data>
   <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
-    <value>Die folgenden Ordner konnten nicht gescannt werden. Prüfen Sie, ob das Laufwerk verbunden ist und der Ordner existiert.
+    <value>Die folgenden Ordner konnten nicht gescannt werden. Prüfen Sie, ob das Laufwerk verbunden ist und die Ordner vorhanden sind.
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>Möchten Sie diesen Ordner wirklich entfernen? Dieser Vorgang kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>Entfernen</value>
   </data>
 
   <!-- TagManager Dialogs -->
@@ -2218,7 +2221,7 @@ Switch display language</value>
     <value>Geben Sie einen Wert ein.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Der Wert kann nicht als {0} interpretiert werden.</value>
+    <value>Der Wert kann nicht interpretiert werden. Überprüfen Sie das Format.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2253,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Die Überwachung von Dateiänderungen kam nicht hinterher. Laden Sie die Ordner manuell neu, um die neuesten Änderungen zu übernehmen.</value>
+    <value>Es sind zu viele Dateiänderungen auf einmal aufgetreten, daher wurden nicht alle erkannt. Um neue Dateien hinzuzufügen, klicken Sie in der Ordnerverwaltung auf „Alle scannen“.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Überwachungsfehler</value>
@@ -2262,7 +2265,7 @@ Switch display language</value>
     <value>Einige Dateiänderungen konnten nicht in die Datenbank übernommen werden. Wenn widersprüchliche Änderungen (z. B. Löschungen) vorliegen, übernehmen Sie diese gemeinsam oder prüfen Sie den Dateistatus.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
-    <value>Fehler beim Übernehmen der Synchronisierung</value>
+    <value>Synchronisierungsfehler</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -2406,10 +2409,10 @@ Switch display language</value>
     <value>Eine neue Version von MediaDeck ist verfügbar</value>
   </data>
   <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
-    <value>Aktuell: v{0}  →  Neueste: v{1}</value>
+    <value>Aktuelle Version: v{0}  →  Neue Version: v{1}</value>
   </data>
   <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
-    <value>Aktuell: v{0}  →  Neueste Version verfügbar</value>
+    <value>Aktuelle Version: v{0}  →  Neue Version verfügbar</value>
   </data>
   <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
     <value>Veröffentlicht: {0}</value>
@@ -2436,7 +2439,7 @@ Switch display language</value>
     <value>Update wird heruntergeladen... ({0}%)</value>
   </data>
   <data name="UpdateNotification_Status_Applying" xml:space="preserve">
-    <value>Update wird installiert und neu gestartet...</value>
+    <value>Update wird installiert, MediaDeck wird neu gestartet...</value>
   </data>
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
     <value>Das Update konnte nicht installiert werden. Versuchen Sie es später erneut, oder aktualisieren Sie manuell über die Downloadseite.</value>
@@ -2445,10 +2448,10 @@ Switch display language</value>
     <value>Das Update wurde installiert. Starten Sie MediaDeck neu, um die Aktualisierung abzuschließen.</value>
   </data>
   <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
-    <value>Das Update konnte nicht heruntergeladen werden. Überprüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut, oder aktualisieren Sie manuell über die Downloadseite.</value>
+    <value>Das Update konnte nicht heruntergeladen werden. Überprüfen Sie Ihre Netzwerkverbindung, und versuchen Sie es erneut, oder aktualisieren Sie manuell über die Downloadseite.</value>
   </data>
   <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
-    <value>Das Update kann nicht installiert werden, da der Ordner von MediaDeck nicht beschreibbar ist. Verschieben Sie MediaDeck in einen beschreibbaren Ordner, oder aktualisieren Sie manuell über die Downloadseite.</value>
+    <value>Das Update kann nicht installiert werden, da der MediaDeck-Ordner nicht beschreibbar ist. Verschieben Sie MediaDeck in einen beschreibbaren Ordner, oder aktualisieren Sie manuell über die Downloadseite.</value>
   </data>
   <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
     <value>Das Update kann nicht installiert werden, da nicht genügend Speicherplatz frei ist. Geben Sie Speicherplatz frei, und versuchen Sie es erneut.</value>
@@ -2457,7 +2460,7 @@ Switch display language</value>
     <value>MediaDeck wurde auf v{0} aktualisiert.</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
-    <value>Das letzte Update (v{0}) konnte nicht installiert werden. Versuchen Sie es erneut über die Update-Benachrichtigung, oder aktualisieren Sie manuell über die Downloadseite.</value>
+    <value>Das vorherige Update (v{0}) konnte nicht installiert werden. Versuchen Sie es erneut über die Update-Benachrichtigung, oder aktualisieren Sie manuell über die Downloadseite.</value>
   </data>
   <data name="UpdateAvailableNotification_Title" xml:space="preserve">
     <value>Update verfügbar</value>
@@ -2523,7 +2526,7 @@ Switch display language</value>
     <value>Automatisch nach Updates suchen</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Beim Start und während der Ausführung alle 6 Stunden nach der neuesten Version suchen und mit einer Benachrichtigung und einer Schaltfläche in der Titelleiste informieren, wenn eine neue Version verfügbar ist. Dabei wird eine Verbindung mit GitHub (bei der Store-Version auch mit dem Microsoft Store) hergestellt und die App-Version übermittelt.</value>
+    <value>Beim Start und während der Ausführung alle 6 Stunden nach der neuesten Version suchen und per Benachrichtigung sowie über eine Schaltfläche in der Titelleiste auf eine neue Version hinweisen. Dabei wird eine Verbindung mit GitHub (bei der Store-Version auch mit dem Microsoft Store) hergestellt und die App-Version übermittelt.</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -2564,7 +2567,7 @@ Switch display language</value>
     <value>Keine Sortierbedingungen</value>
   </data>
   <data name="SortManager_EmptyConditionsDescription.Text" xml:space="preserve">
-    <value>Erstellen Sie wiederverwendbare Sortiervorlagen, um Ihre Medien schnell zu ordnen.</value>
+    <value>Erstellen Sie häufig verwendete Sortierkombinationen, um schnell zwischen ihnen zu wechseln.</value>
   </data>
   <data name="SortManager_CreateFirstCondition.Text" xml:space="preserve">
     <value>Neue Sortierbedingung erstellen</value>
@@ -2576,7 +2579,7 @@ Switch display language</value>
     <value>Wird von oben nach unten angewendet</value>
   </data>
   <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
-    <value>Noch keine Sortierkriterien. Fügen Sie über die Steuerelemente oben eines hinzu.</value>
+    <value>Noch keine Sortierkriterien. Fügen Sie oben ein Kriterium hinzu.</value>
   </data>
   <data name="SortManager_ToggleItemDirection.ToolTipService.ToolTip" xml:space="preserve">
     <value>Klicken, um zwischen aufsteigend und absteigend umzuschalten</value>
@@ -2678,7 +2681,7 @@ Switch display language</value>
     <value>Dateien nach Breite und/oder Höhe in Pixeln filtern.</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
-    <value>Videos nach Dauerbereich (Minimum und/oder Maximum) filtern.</value>
+    <value>Videos nach Wiedergabedauer filtern (Mindest- und/oder Höchstdauer).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
     <value>Dateien danach filtern, ob sie Standortkoordinaten (z. B. GPS) enthalten.</value>
@@ -2687,7 +2690,7 @@ Switch display language</value>
     <value>Dateien danach filtern, ob sie zu einer Ordnergruppe gehören.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>Dateien danach filtern, ob die Datei auf dem Datenträger vorhanden ist (z. B. fehlende Verknüpfungen).</value>
+    <value>Dateien danach filtern, ob sie auf dem Datenträger tatsächlich vorhanden sind (z. B. um verwaiste Einträge zu finden).</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>Hinzufügen</value>
@@ -2720,7 +2723,7 @@ Switch display language</value>
     <value>Sie können auch nur die Breite oder nur die Höhe angeben.</value>
   </data>
   <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
-    <value>Vorlagen:</value>
+    <value>Voreinstellungen:</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>Zurücksetzen</value>
@@ -2735,7 +2738,7 @@ Switch display language</value>
     <value>–</value>
   </data>
   <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
-    <value>Vorlagen:</value>
+    <value>Voreinstellungen:</value>
   </data>
   <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
     <value>&lt; 1 Min.</value>
@@ -2762,7 +2765,7 @@ Switch display language</value>
     <value>In Ordnergruppe</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
-    <value>Außerhalb von Ordnergruppen</value>
+    <value>Nicht in Ordnergruppe</value>
   </data>
   <!-- GroupPane / Grouping -->
   <data name="Group_Header.Text" xml:space="preserve">
@@ -2829,7 +2832,7 @@ Switch display language</value>
     <value>Letzter Monat</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}/{0}</value>
+    <value>{1:D2}.{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Kein Ordner</value>
@@ -3022,7 +3025,7 @@ Switch display language</value>
     <value>Gesamte Datei (genau)</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>Erstes 1 MB (schnell)</value>
+    <value>Erste 1 MB (schnell)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>Datei aus der Datenbank entfernt</value>
@@ -3031,7 +3034,7 @@ Switch display language</value>
     <value>{0} Dateien aus der Datenbank entfernt</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
-    <value>Fehler bei der Miniaturansicht</value>
+    <value>Miniaturansicht konnte nicht erstellt werden</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Message" xml:space="preserve">
     <value>Die Miniaturansicht konnte nicht erstellt oder gespeichert werden. Details finden Sie im Protokoll.</value>
@@ -3061,13 +3064,13 @@ Switch display language</value>
     <value>Sie können die Dateien aus dem Papierkorb wiederherstellen, aber Tags, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>{0} Dateien in den Papierkorb verschoben</value>
+    <value>{0} Datei(en) in den Papierkorb verschoben</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Verschieben in den Papierkorb nicht möglich</value>
   </data>
   <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>{0} Dateien konnten nicht in den Papierkorb verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
+    <value>Dateien, die nicht in den Papierkorb verschoben werden konnten: {0}. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Einige Dateien konnten nicht gelesen werden</value>
@@ -3088,31 +3091,31 @@ Switch display language</value>
     <value>{0} Dateien, darunter „{1}“, konnten nicht hinzugefügt werden. Details finden Sie im Protokoll.</value>
   </data>
   <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>{0} Dateien verschoben</value>
+    <value>{0} Datei(en) verschoben</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Einige Dateien wurden nicht verschoben</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>{0} Dateien wurden nicht verschoben, da am Ziel eine Datei mit demselben Namen vorhanden ist oder sie sich bereits dort befinden.</value>
+    <value>Übersprungene Dateien: {0}. Am Ziel ist bereits eine Datei mit demselben Namen vorhanden, oder die Dateien befinden sich bereits dort.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Dateien konnten nicht verschoben werden</value>
   </data>
   <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>{0} Dateien konnten nicht verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
+    <value>Dateien, die nicht verschoben werden konnten: {0}. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Punkt A setzen</value>
   </data>
   <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
-    <value>Punkt A setzen (jetzt {0})</value>
+    <value>Punkt A setzen (aktuell {0})</value>
   </data>
   <data name="VideoPlayer_SetPointB" xml:space="preserve">
     <value>Punkt B setzen</value>
   </data>
   <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
-    <value>Punkt B setzen (jetzt {0})</value>
+    <value>Punkt B setzen (aktuell {0})</value>
   </data>
   <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
     <value>Aus</value>
@@ -3130,7 +3133,7 @@ Switch display language</value>
     <value>Das Standbild konnte nicht gespeichert werden</value>
   </data>
   <data name="VideoPlayer_ThumbnailSet" xml:space="preserve">
-    <value>Miniaturansicht auf aktuellen Frame festgelegt</value>
+    <value>Miniaturansicht wurde auf den aktuellen Frame festgelegt</value>
   </data>
   <data name="VideoPlayer_ThumbnailFailed" xml:space="preserve">
     <value>Die Miniaturansicht konnte nicht festgelegt werden</value>
@@ -3214,19 +3217,19 @@ Switch display language</value>
     <value>Suche zurücksetzen</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
-    <value>Suche läuft…</value>
+    <value>Suche läuft...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
-    <value>{0} Elemente</value>
+    <value>{0} Element(e)</value>
   </data>
   <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
-    <value>{0} / {1} Elemente</value>
+    <value>{0} / {1} Element(e)</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
-    <value>Suche läuft…</value>
+    <value>Suche läuft...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>{0} Elemente (Suche läuft…)</value>
+    <value>{0} Element(e) (Suche läuft...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Suchdauer: {0} ms</value>
@@ -3271,7 +3274,7 @@ Switch display language</value>
     <value>Die erneute Analyse von {0} Dateien ist fehlgeschlagen.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>{0} Dateien wurden erneut analysiert, aber bei {1} Dateien bestehen weiterhin Lesefehler.</value>
+    <value>{0} Datei(en) erneut analysiert. Bei {1} Datei(en) bestehen weiterhin Lesefehler.</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>Datei</value>
@@ -3382,16 +3385,16 @@ Switch display language</value>
     <value>Vergleichen nach</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
-    <value>Suche läuft…</value>
+    <value>Suche läuft...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} Gruppen · {1} Dateien · {2} freigebbar</value>
+    <value>{0} Gruppe(n) · {1} Dateien · {2} einsparbar</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Dateien mit identischem Inhalt suchen</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Wählen Sie eine Vergleichsmethode aus, und klicken Sie auf „Suche starten“. „Erstes 1 MB“ ist schneller, kann aber gelegentlich unterschiedliche Dateien gruppieren.</value>
+    <value>Wählen Sie eine Vergleichsmethode aus, und klicken Sie auf „Suche starten“. „Erste 1 MB“ ist schneller, kann aber gelegentlich unterschiedliche Dateien gruppieren.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>Keine Duplikate gefunden</value>
@@ -3475,7 +3478,7 @@ Switch display language</value>
     <value>Feedback senden</value>
   </data>
   <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>{0} ausgewählte Protokolleinträge kopiert</value>
+    <value>Ausgewählte Protokolleinträge kopiert: {0}</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Kopieren</value>
@@ -3490,16 +3493,16 @@ Switch display language</value>
     <value>Strg+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>{0} Protokolleinträge kopiert</value>
+    <value>Protokolleinträge kopiert: {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>In die Zwischenablage konnte nicht kopiert werden. Warten Sie einen Moment, und versuchen Sie es erneut</value>
+    <value>In die Zwischenablage konnte nicht kopiert werden. Warten Sie einen Moment, und versuchen Sie es erneut.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Der Protokollordner ist noch nicht vorhanden</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Es wurden {0} Fehler protokolliert. Klicken Sie, um die Protokollkonsole zu öffnen</value>
+    <value>Protokollierte Fehler: {0}. Klicken Sie, um die Protokollkonsole zu öffnen.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Protokollkonsole öffnen</value>
@@ -3532,13 +3535,13 @@ Switch display language</value>
     <value>Archive</value>
   </data>
   <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
-    <value>{0} Elemente</value>
+    <value>{0} Element(e)</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">
     <value>Keine passenden Dateien</value>
   </data>
   <data name="WebViewerWeb_Loading" xml:space="preserve">
-    <value>Wird geladen…</value>
+    <value>Wird geladen...</value>
   </data>
   <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
     <value>Laden fehlgeschlagen. Prüfen Sie, ob MediaDeck auf dem PC ausgeführt wird.</value>
@@ -3559,16 +3562,16 @@ Switch display language</value>
     <value>Die PIN ist falsch.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Zu viele Fehlversuche. Warten Sie etwa eine Minute und versuchen Sie es erneut.</value>
+    <value>Zu viele Fehlversuche. Warten Sie etwa eine Minute, und versuchen Sie es erneut.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Schließen</value>
   </data>
   <data name="WebViewerWeb_Previous" xml:space="preserve">
-    <value>Zurück</value>
+    <value>Vorheriges</value>
   </data>
   <data name="WebViewerWeb_Next" xml:space="preserve">
-    <value>Weiter</value>
+    <value>Nächstes</value>
   </data>
   <data name="WebViewerWeb_Download" xml:space="preserve">
     <value>Herunterladen</value>
@@ -3586,7 +3589,7 @@ Switch display language</value>
     <value>Halten Sie die angezeigte URL gedrückt, um sie zu kopieren</value>
   </data>
   <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
-    <value>Dieses Videoformat kann im Browser nicht abgespielt werden. Laden Sie es herunter oder kopieren Sie die URL und öffnen Sie sie in einem externen Player wie VLC.</value>
+    <value>Dieses Video kann im Browser nicht abgespielt werden, da das Format nicht unterstützt wird. Laden Sie es herunter oder kopieren Sie die URL und öffnen Sie sie in einem externen Player wie VLC.</value>
   </data>
   <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
     <value>Diese Datei kann hier nicht angezeigt werden. Öffnen Sie sie oder laden Sie sie herunter.</value>
@@ -3625,7 +3628,7 @@ Switch display language</value>
     <value>Web-Viewer</value>
   </data>
   <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
-    <value>Durchsuchen Sie Ihre Bibliothek im Browser eines Smartphones oder Tablets. Verwenden Sie diese Funktion nur in einem vertrauenswürdigen Netzwerk, z. B. zu Hause. Nur Geräte im selben LAN können sich verbinden.</value>
+    <value>Sehen Sie sich Ihre Bibliothek im Browser eines Smartphones oder Tablets an. Verwenden Sie diese Funktion nur in einem vertrauenswürdigen Netzwerk, z. B. zu Hause. Nur Geräte im selben LAN können sich verbinden.</value>
   </data>
   <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
     <value>Server</value>
@@ -3640,7 +3643,7 @@ Switch display language</value>
     <value>Starten</value>
   </data>
   <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
-    <value>Anhalten</value>
+    <value>Beenden</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
     <value>Beim Start von MediaDeck starten</value>
@@ -3667,7 +3670,7 @@ Switch display language</value>
     <value>Wenn Sie diesem PC über einen eigenen DNS-Server oder die hosts-Datei einen Namen gegeben haben, geben Sie ihn ein, um ihn in URL und QR-Code zu verwenden</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>Beispiel: mediadeck.home</value>
+    <value>z. B. mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
     <value>Geben Sie nur einen Domänennamen oder eine IPv4-Adresse ein (ohne http:// und Portnummer).</value>
@@ -3685,10 +3688,10 @@ Switch display language</value>
     <value>PIN erforderlich</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Wenn aktiviert, können nur Geräte die Bibliothek ansehen, die den QR-Code öffnen oder nach Eingabe der URL die PIN eingeben</value>
+    <value>Wenn aktiviert, können nur Geräte die Bibliothek ansehen, die den QR-Code scannen oder nach Eingabe der URL die PIN eingeben</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
-    <value>Keine PIN erforderlich</value>
+    <value>Zugriff ohne PIN möglich</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
     <value>Jeder im selben LAN, der die URL kennt, kann Ihre Bibliothek ansehen.</value>
@@ -3697,7 +3700,7 @@ Switch display language</value>
     <value>HTTPS verwenden</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Verschlüsselt die Verbindung. Ein Zertifikat ist erforderlich</value>
+    <value>Verschlüsselt die Verbindung. Ein Zertifikat ist erforderlich.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>HTTPS-Zertifikat</value>
@@ -3739,7 +3742,7 @@ Switch display language</value>
     <value>Importiert ein PFX- (.pfx / .p12) oder PEM-Zertifikat (.pem / .crt / .cer) mit privatem Schlüssel. Enthält die PEM-Datei keinen privaten Schlüssel, wählen Sie anschließend die Schlüsseldatei.</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
-    <value>Importieren…</value>
+    <value>Importieren...</value>
   </data>
   <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
     <value>Kennwort (falls vorhanden)</value>
@@ -3778,7 +3781,7 @@ Switch display language</value>
     <value>QR-Code</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>Ist eine PIN erforderlich, wird der Viewer nach dem Scannen bereits angemeldet geöffnet. Zeigen Sie ihn niemandem.</value>
+    <value>Ist eine PIN erforderlich, wird der Viewer nach dem Scannen bereits angemeldet geöffnet. Zeigen Sie den QR-Code niemandem.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>Adresse im QR-Code</value>
@@ -3799,19 +3802,19 @@ Switch display language</value>
     <value>PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateLabel.Text" xml:space="preserve">
-    <value>QR-Code und PIN neu ausstellen</value>
+    <value>QR-Code und PIN neu generieren</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Alle verbundenen Geräte werden abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu ausgestellt.</value>
+    <value>Dabei werden alle verbundenen Geräte abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu generiert.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
-    <value>Neu ausstellen</value>
+    <value>Neu generieren</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Das HTTPS-Zertifikat ist nicht festgelegt oder wurde nicht gefunden. Erstellen Sie ein Zertifikat oder importieren Sie eines aus einer Datei.</value>
   </data>
   <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
-    <value>Die Datei ist zu groß. Wählen Sie eine Zertifikatsdatei.</value>
+    <value>Die Datei ist zu groß. Wählen Sie eine Zertifikatdatei aus.</value>
   </data>
   <data name="WebViewer_Error_CertificateInvalid" xml:space="preserve">
     <value>Das Zertifikat konnte nicht gelesen werden. Prüfen Sie Dateiformat und Kennwort.</value>
@@ -3826,10 +3829,10 @@ Switch display language</value>
     <value>Das Zertifikat konnte nicht im Windows-Zertifikatspeicher gespeichert werden: {0}</value>
   </data>
   <data name="WebViewer_Status_Stopped" xml:space="preserve">
-    <value>Angehalten</value>
+    <value>Beendet</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
-    <value>Wird gestartet…</value>
+    <value>Wird gestartet...</value>
   </data>
   <data name="WebViewer_Status_Running" xml:space="preserve">
     <value>Wird ausgeführt</value>

@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>在 MediaDeck 的库视图中打开此文件夹。</value>
+    <value>在 MediaDeck 的媒体库视图中打开此文件夹。</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -94,12 +94,12 @@
     <value>默认</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>执行类型</value>
+    <value>执行方式</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>压缩文件 (Archive)</value>
+    <value>压缩文件（Archive）</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>指定使用压缩文件中第几个图像条目作为代表缩略图。</value>
@@ -115,7 +115,7 @@
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>文件夹组 (FolderGroup)</value>
+    <value>文件夹组（FolderGroup）</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>指定使用文件夹中第几个项目作为代表缩略图。</value>
@@ -130,11 +130,11 @@
     <value>文件夹中项目的编号（从 1 开始）</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
-    <value>文件夹组会在其他媒体项目更新后自动最后处理。</value>
+    <value>文件夹组会在其他媒体项目更新完成后自动放在最后处理。</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>图像 (Image)</value>
+    <value>图像（Image）</value>
   </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>此媒体类型没有其他设置。将根据每个文件的第一张图像重新生成缩略图。</value>
@@ -153,7 +153,7 @@
     <value>页码</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>从 1 开始指定</value>
+    <value>页码从 1 开始</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
@@ -161,7 +161,7 @@
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>视频 (Video)</value>
+    <value>视频（Video）</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>请选择缩略图提取位置的指定方式。</value>
@@ -173,10 +173,10 @@
     <value>提取方式</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
-    <value>指定从开头算起的秒数</value>
+    <value>按从开头算起的秒数指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
-    <value>指定占总时长的 %</value>
+    <value>按占总时长的百分比指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>位置（秒）</value>
@@ -188,7 +188,7 @@
     <value>秒</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>位置 (%)</value>
+    <value>位置（%）</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>提取位置</value>
@@ -211,7 +211,7 @@
     <value>新缩略图</value>
   </data>
   <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
-    <value>没有当前缩略图</value>
+    <value>当前没有缩略图</value>
   </data>
   <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
     <value>尚未生成预览</value>
@@ -328,6 +328,6 @@
     <value>将当前帧设为缩略图</value>
   </data>
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
-    <value>保存静止图像</value>
+    <value>保存截图</value>
   </data>
 </root>

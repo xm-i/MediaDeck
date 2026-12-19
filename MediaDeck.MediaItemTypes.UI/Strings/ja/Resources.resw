@@ -56,17 +56,17 @@
   <!-- 実行プログラム個別設定 -->
 
   <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>ツール名 (例: VLC)</value>
+    <value>ツール名（例: VLC）</value>
   </data>
   <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>設定画面やメニューで表示されるツールの名前です。</value>
+    <value>設定画面やメニューに表示されるツールの名前です。</value>
   </data>
 
   <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
     <value>例: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
   </data>
   <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>実行プログラムの絶対パスです。</value>
+    <value>実行ファイルの絶対パスです。</value>
   </data>
 
   <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>MediaDeckのライブラリ画面でこのフォルダを開きます。</value>
+    <value>MediaDeck のライブラリ画面でこのフォルダを開きます。</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -94,18 +94,18 @@
     <value>既定</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>実行タイプ</value>
+    <value>実行方法</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>アーカイブ (Archive)</value>
+    <value>アーカイブ</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>アーカイブ内画像エントリの何番目を代表サムネイルとするかを指定します。</value>
+    <value>アーカイブ内の何番目の画像を代表サムネイルにするかを指定します。</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>エントリ番号 (1 始まり)</value>
+    <value>エントリ番号（1 始まり）</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>エントリ番号</value>
@@ -115,13 +115,13 @@
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>フォルダグループ (FolderGroup)</value>
+    <value>フォルダグループ</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>フォルダ内アイテムの何番目を代表サムネイルとして用いるかを指定します。</value>
+    <value>フォルダ内の何番目のアイテムを代表サムネイルにするかを指定します。</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>アイテム番号 (1 始まり)</value>
+    <value>アイテム番号（1 始まり）</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>アイテム番号</value>
@@ -130,11 +130,11 @@
     <value>フォルダ内アイテムの 1 始まり番号</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
-    <value>フォルダグループは他のメディアアイテムの更新後に自動で最後に処理されます。</value>
+    <value>フォルダグループは、他のメディアアイテムの更新が終わった後に自動で処理されます。</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>画像 (Image)</value>
+    <value>画像</value>
   </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>このメディアタイプには追加の設定はありません。各ファイルの先頭画像からサムネイルを再生成します。</value>
@@ -147,7 +147,7 @@
     <value>サムネイルとして抽出するページ番号を指定してください。</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>ページ番号 (1 始まり)</value>
+    <value>ページ番号（1 始まり）</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>ページ番号</value>
@@ -161,7 +161,7 @@
   </data>
 
   <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>動画 (Video)</value>
+    <value>動画</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>サムネイル抽出位置の指定方法を選択してください。</value>
@@ -173,13 +173,13 @@
     <value>抽出方法</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
-    <value>開始からの秒数指定</value>
+    <value>開始からの秒数で指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
-    <value>全体長の % 指定</value>
+    <value>全体の長さに対する % で指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>位置 (秒)</value>
+    <value>位置（秒）</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>抽出位置</value>
@@ -256,7 +256,7 @@
     <value>件</value>
   </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
-    <value>フォルダー</value>
+    <value>フォルダ</value>
   </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>再生 / 一時停止</value>

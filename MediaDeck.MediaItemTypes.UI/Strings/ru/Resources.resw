@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Открыть эту папку в окне библиотеки MediaDeck.</value>
+    <value>Папка будет открыта в окне библиотеки MediaDeck.</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -176,7 +176,7 @@
     <value>Секунды от начала</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
-    <value>Процент от общей длины</value>
+    <value>Процент от продолжительности</value>
   </data>
   <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
     <value>Позиция (с)</value>
@@ -259,10 +259,10 @@
     <value>Папка</value>
   </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Воспроизвести / пауза</value>
+    <value>Воспроизведение / пауза</value>
   </data>
   <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Воспроизвести / пауза</value>
+    <value>Воспроизведение / пауза</value>
   </data>
   <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Позиция воспроизведения</value>

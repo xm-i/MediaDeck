@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Abre esta pasta no modo de exibição de biblioteca do MediaDeck.</value>
+    <value>Abre esta pasta na biblioteca do MediaDeck.</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -94,7 +94,7 @@
     <value>Padrão</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Tipo de execução</value>
+    <value>Método de execução</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
@@ -153,7 +153,7 @@
     <value>Número da página</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>Especifique começando em 1</value>
+    <value>A numeração começa em 1</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
@@ -301,10 +301,10 @@
     <value>Velocidade de reprodução</value>
   </data>
   <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Sem áudio</value>
+    <value>Mudo</value>
   </data>
   <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Sem áudio</value>
+    <value>Mudo</value>
   </data>
   <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mais opções</value>

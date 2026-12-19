@@ -177,7 +177,7 @@
     <value>Найти тег</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Щелкните, чтобы переключиться на этот тег; Ctrl+щелчок — добавить его с условием AND. Перетащите сюда элементы, чтобы назначить им тег</value>
+    <value>Щелкните, чтобы переключиться на этот тег; Ctrl+щелчок — добавить его с условием AND. Перетащите сюда элементы, чтобы назначить им тег.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Подходящих тегов нет</value>
@@ -227,7 +227,7 @@
     <value>Статистика</value>
   </data>
   <data name="Statistics_Summary" xml:space="preserve">
-    <value>Элементов: {0}, {1}</value>
+    <value>Всего элементов: {0} ({1})</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
     <value>Пересчитать</value>
@@ -239,13 +239,13 @@
     <value>Не удалось выполнить подсчет</value>
   </data>
   <data name="Statistics_Error.Message" xml:space="preserve">
-    <value>Нажмите «Пересчитать» немного позже.</value>
+    <value>Немного подождите и нажмите «Пересчитать».</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
     <value>Щелкните пункт, чтобы заменить им условия поиска текущей вкладки в главном окне (вернуться можно кнопкой «Назад»).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
-    <value>Состояние упорядочивания</value>
+    <value>Требуют внимания</value>
   </data>
   <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
     <value>Количество и размер по типам</value>
@@ -371,7 +371,7 @@
     <value>Размер пакета элементов, добавляемых после начальной загрузки</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
-    <value>Максимум загрузки</value>
+    <value>Максимальная загрузка</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCountDesc.Text" xml:space="preserve">
     <value>Максимальное число отображаемых элементов</value>
@@ -379,7 +379,7 @@
 
   <!-- 設定ページ: 実行プログラム -->
   <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>Программы запуска</value>
+    <value>Внешние программы</value>
   </data>
   <data name="ExecutionConfigPage_Description" xml:space="preserve">
     <value>Настройка сопоставлений и программ по умолчанию для каждого типа медиа</value>
@@ -513,7 +513,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Число использований</value>
   </data>
   <data name="Sort_Random" xml:space="preserve">
-    <value>Случайно</value>
+    <value>Случайный порядок</value>
   </data>
   <data name="Sort_FileSize" xml:space="preserve">
     <value>Размер файла</value>
@@ -874,7 +874,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Внешние программы</value>
   </data>
   <data name="Execution_Description.Text" xml:space="preserve">
-    <value>Настройка внешних программ для открытия медиаэлементов и их аргументов запуска.</value>
+    <value>Настройка внешних программ, в которых открываются медиаэлементы, и аргументов их запуска.</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту программу</value>
@@ -920,13 +920,13 @@ Restart the app after saving for the change to take effect.</value>
     <value>Способ запуска</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Открыть эту папку в окне библиотеки MediaDeck.</value>
+    <value>Папка будет открыта в окне библиотеки MediaDeck.</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>Справка по аргументам запуска (необязательно)</value>
+    <value>Справка по аргументам запуска</value>
   </data>
   <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>В аргументах запуска (необязательно) можно использовать следующие заполнители, чтобы при запуске подставлять сведения о файле.</value>
+    <value>В аргументах запуска можно использовать следующие заполнители: при запуске вместо них подставляются сведения о файле.</value>
   </data>
   <data name="Execution_Help_Path.Text" xml:space="preserve">
     <value>Полный путь к файлу (автоматически заключается в двойные кавычки)</value>
@@ -1045,7 +1045,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Отмена</value>
   </data>
   <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Выберите папку, в которую нужно переместить файлы (выбрано: {0}). Папку можно выбрать среди добавленных папок.</value>
+    <value>Выберите папку, в которую нужно переместить файлы (выбрано: {0}). Можно выбрать любую папку внутри добавленных папок.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1099,19 +1099,19 @@ Restart the app after saving for the change to take effect.</value>
     <value>Значение</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 400MB, 1.5GB, 512KB</value>
+    <value>Например: 400MB; 1,5GB; 512KB</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
-    <value>Введите размер в формате «400MB» или «1.5GB» (без единицы измерения — в байтах).</value>
+    <value>Введите размер в формате «400MB» или «1,5GB» (без единицы измерения — в байтах).</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
     <value>Значение</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 600, 10:00, 10m, 1h30m</value>
+    <value>Например: 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
-    <value>Введите время в формате «600», «10:00», «10m» или «1h30m» (без единицы измерения — в секундах).</value>
+    <value>Введите продолжительность в формате «600», «10:00», «10m» или «1h30m» (без единицы измерения — в секундах).</value>
   </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>Дата</value>
@@ -1120,7 +1120,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Выберите дату</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
-    <value>Загрузка вариантов значений…</value>
+    <value>Загрузка вариантов значений...</value>
   </data>
   <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
     <value>Значение</value>
@@ -1132,7 +1132,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Выдержка (с)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 1/250, 0.5, 2</value>
+    <value>Например: 1/250; 0,5; 2</value>
   </data>
   <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
     <value>Дата</value>
@@ -1147,7 +1147,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Введите число.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
-    <value>Введите выдержку в формате «1/250», «0.5» или «2».</value>
+    <value>Введите выдержку в формате «1/250», «0,5» или «2».</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Выберите дату.</value>
@@ -1175,7 +1175,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Оставьте пустым для поиска по всем ключам</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
-    <value>Загрузка списка ключей…</value>
+    <value>Загрузка списка ключей...</value>
   </data>
   <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Оператор</value>
@@ -1335,7 +1335,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Выберите папку</value>
   </data>
   <data name="FolderManager_EmptyFoldersMessage.Text" xml:space="preserve">
-    <value>Нажмите кнопку «Добавить», чтобы добавить параметры сканирования папки.</value>
+    <value>Нажмите кнопку «Добавить», чтобы настроить сканирование папки.</value>
   </data>
   <data name="FolderManager_FolderSettings.Text" xml:space="preserve">
     <value>Параметры папки</value>
@@ -1362,7 +1362,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Сканирование...</value>
   </data>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
-    <value>Удалить эту папку</value>
+    <value>Убрать папку из списка</value>
   </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>Сканировать эту папку</value>
@@ -1403,7 +1403,7 @@ Switch display language</value>
     <value>Сланцевый</value>
   </data>
   <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
-    <value>Шалфейный бирюзовый</value>
+    <value>Серо-бирюзовый</value>
   </data>
   <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
     <value>Мягкий индиго</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Открыть папку данных</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Изменения темы, цвета элементов и эффекта фона применяются сразу</value>
+    <value>Изменения темы, цвета элементов и эффекта фона применяются сразу.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Интерфейс</value>
@@ -1493,7 +1493,7 @@ Switch display language</value>
     <value>Размер маленьких эскизов (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Укажите размер длинной стороны маленьких эскизов, используемых в списке, сетке и т. п.. Изменение применяется к эскизам, создаваемым после него.</value>
+    <value>Укажите размер длинной стороны маленьких эскизов, которые используются в списке, сетке и т. п. Изменения применяются к эскизам, которые будут созданы позже.</value>
   </data>
   <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
     <value>Создавать большие эскизы (кроме изображений)</value>
@@ -1505,7 +1505,7 @@ Switch display language</value>
     <value>Размер больших эскизов (px)</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>Укажите максимальный размер длинной стороны больших эскизов (для PDF — размер отрисовки). Изменение применяется к эскизам, создаваемым после него.</value>
+    <value>Укажите максимальный размер длинной стороны больших эскизов (для PDF — размер отрисовки). Изменения применяются к эскизам, которые будут созданы позже.</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Переместить вкладку в новое окно</value>
@@ -1578,7 +1578,7 @@ Switch display language</value>
     <value>Добавить</value>
   </data>
   <data name="SortManager_ActiveSortItemsLabel.Text" xml:space="preserve">
-    <value>Применяемые поля сортировки</value>
+    <value>Активные поля сортировки</value>
   </data>
   <data name="SortManager_RemoveSortItemButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить это поле сортировки</value>
@@ -1619,7 +1619,7 @@ Switch display language</value>
     <value>Выберите элемент фильтра</value>
   </data>
   <data name="FilterManager_ActiveFilterItemsLabel.Text" xml:space="preserve">
-    <value>Применяемые элементы фильтра</value>
+    <value>Активные элементы фильтра</value>
   </data>
   <data name="FilterManager_RemoveFilterItemButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить этот элемент фильтра</value>
@@ -1657,7 +1657,7 @@ Switch display language</value>
     <value>Число использований</value>
   </data>
   <data name="SortItemKey_Random" xml:space="preserve">
-    <value>Случайно</value>
+    <value>Случайный порядок</value>
   </data>
   <data name="SortItemKey_Duration" xml:space="preserve">
     <value>Продолжительность</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>Фильтр по группе папок</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>Фильтр по координатам</value>
+    <value>Фильтр по местоположению</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>Фильтр по типу медиа</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>Фильтр по разрешению</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>Продолжительность</value>
+    <value>Фильтр по продолжительности</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Фильтр по тегам</value>
@@ -1976,10 +1976,10 @@ Switch display language</value>
     <value>Пакетное пересоздание эскизов</value>
   </data>
   <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
-    <value>Проверьте параметры для каждого типа медиа и пересоздайте эскизы пакетно</value>
+    <value>Проверьте параметры для каждого типа медиа и запустите пакетное пересоздание эскизов</value>
   </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
-    <value>Целевые файлы</value>
+    <value>Файлы для обработки</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Параметры по типам медиа</value>
@@ -2053,7 +2053,7 @@ Switch display language</value>
     <value>Необработанные изменения файлов</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Обнаружено перемещение или удаление файлов извне.</value>
+    <value>Обнаружено, что файлы были перемещены или удалены вне MediaDeck.</value>
   </data>
   <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
     <value>Показано:</value>
@@ -2135,7 +2135,7 @@ Switch display language</value>
     <value>Обновить метаданные</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
-    <value>Повторный анализ</value>
+    <value>Повторить анализ</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Удалить из базы данных</value>
@@ -2193,7 +2193,10 @@ Switch display language</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Удалить эту папку? Это действие нельзя отменить.</value>
+    <value>Убрать папку из списка? Это действие нельзя отменить.</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>Убрать</value>
   </data>
 
   <!-- TagManager Dialogs -->
@@ -2218,7 +2221,7 @@ Switch display language</value>
     <value>Введите значение.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Не удается интерпретировать значение как {0}.</value>
+    <value>Не удается интерпретировать значение. Проверьте формат.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2253,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Отслеживание изменений файлов не успело обработать все изменения. Чтобы отразить актуальное состояние, повторно загрузите папки вручную.</value>
+    <value>Одновременно произошло слишком много изменений файлов, и некоторые из них не были отслежены. Чтобы добавить новые файлы, нажмите «Сканировать все» в окне «Управление папками».</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Ошибка отслеживания</value>
@@ -2262,7 +2265,7 @@ Switch display language</value>
     <value>Не удалось применить некоторые изменения файлов к базе данных. Если есть конфликтующие изменения (например, удаление), примените их вместе или проверьте состояние файлов.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
-    <value>Ошибка применения синхронизации</value>
+    <value>Ошибка синхронизации</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -2346,7 +2349,7 @@ Switch display language</value>
     <value>Опишите ситуацию, шаги для воспроизведения или подробности пожелания</value>
   </data>
   <data name="Feedback_ContactTextBox.Header" xml:space="preserve">
-    <value>Контакт для ответа (необязательно)</value>
+    <value>Контактные данные (необязательно)</value>
   </data>
   <data name="Feedback_ContactTextBox.PlaceholderText" xml:space="preserve">
     <value>Адрес электронной почты, учетная запись X (Twitter) или GitHub и т. п.</value>
@@ -2448,7 +2451,7 @@ Switch display language</value>
     <value>Не удалось загрузить обновление. Проверьте подключение к сети и повторите попытку или обновите приложение вручную со страницы загрузки.</value>
   </data>
   <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
-    <value>Не удается установить обновление, так как папка MediaDeck недоступна для записи. Переместите MediaDeck в папку с правом записи или обновите приложение вручную со страницы загрузки.</value>
+    <value>Не удается установить обновление, так как папка MediaDeck недоступна для записи. Переместите MediaDeck в папку, доступную для записи, или обновите приложение вручную со страницы загрузки.</value>
   </data>
   <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
     <value>Не удается установить обновление из-за нехватки места на диске. Освободите место и повторите попытку.</value>
@@ -2537,7 +2540,7 @@ Switch display language</value>
     <value>По убыванию</value>
   </data>
   <data name="Filter_ClearSelection.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Сбросить все применяемые фильтры</value>
+    <value>Сбросить все активные фильтры</value>
   </data>
   <data name="Filter_EmptyMessage.Text" xml:space="preserve">
     <value>Условия фильтра не заданы</value>
@@ -2606,7 +2609,7 @@ Switch display language</value>
     <value>Удалить условие</value>
   </data>
   <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
-    <value>Правила не заданы</value>
+    <value>Элементы фильтра не заданы</value>
   </data>
   <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
     <value>Условий фильтра нет</value>
@@ -2624,10 +2627,10 @@ Switch display language</value>
     <value>AND</value>
   </data>
   <data name="FilterManager_AndHint.Text" xml:space="preserve">
-    <value>Показывать файлы, соответствующие всем правилам</value>
+    <value>Показывать файлы, соответствующие всем элементам фильтра</value>
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
-    <value>Правил пока нет. Выберите категорию выше, чтобы добавить правило.</value>
+    <value>Элементов фильтра пока нет. Выберите категорию выше, чтобы добавить элемент.</value>
   </data>
   <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
     <value>Переместить вверх</value>
@@ -2678,7 +2681,7 @@ Switch display language</value>
     <value>Отбор по ширине и (или) высоте изображения в пикселях.</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
-    <value>Отбор видео по диапазону продолжительности (минимум и (или) максимум).</value>
+    <value>Отбор видео по диапазону продолжительности (минимум, максимум или оба значения).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
     <value>Отбор по наличию сведений о местоположении (координат), например GPS.</value>
@@ -2829,7 +2832,7 @@ Switch display language</value>
     <value>В прошлом месяце</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}.{0}</value>
+    <value>{1:D2}.{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Без папки</value>
@@ -3157,7 +3160,7 @@ Switch display language</value>
     <value>Размер эскизов</value>
   </data>
   <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
-    <value>Имя тега пустое, поэтому имя не сохранено</value>
+    <value>Имя тега не указано, поэтому оно не сохранено</value>
   </data>
   <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
     <value>Тег с таким именем уже существует, поэтому имя не сохранено</value>
@@ -3214,7 +3217,7 @@ Switch display language</value>
     <value>Очистить условия поиска</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
-    <value>Поиск…</value>
+    <value>Поиск...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>Элементов: {0}</value>
@@ -3223,10 +3226,10 @@ Switch display language</value>
     <value>Элементов: {0} из {1}</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
-    <value>Поиск…</value>
+    <value>Поиск...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>Элементов: {0} (поиск…)</value>
+    <value>Элементов: {0} (поиск...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Время поиска: {0} мс</value>
@@ -3250,7 +3253,7 @@ Switch display language</value>
     <value>Возможно, файл поврежден или имеет неподдерживаемый формат.</value>
   </data>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
-    <value>Повторный анализ</value>
+    <value>Повторить анализ</value>
   </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>Открыть папку</value>
@@ -3349,7 +3352,7 @@ Switch display language</value>
     <value>Показывать фильтры на панели инструментов</value>
   </data>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Если выключено, фильтры отображаются на левой панели. На панели инструментов список открывается кнопкой, а применяемые фильтры отображаются в виде чипов.</value>
+    <value>Если выключено, фильтры отображаются на левой панели. На панели инструментов список открывается кнопкой, а активные фильтры отображаются в виде чипов.</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Выбрать фильтры</value>
@@ -3382,7 +3385,7 @@ Switch display language</value>
     <value>Способ сравнения</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
-    <value>Поиск…</value>
+    <value>Поиск...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>Групп: {0} · Файлов: {1} · Можно освободить: {2}</value>
@@ -3448,7 +3451,7 @@ Switch display language</value>
     <value>Нет записей для отображения</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Выберите запись, чтобы увидеть здесь подробности, включая сообщение исключения и трассировку стека (Shift или Ctrl — выбрать несколько)</value>
+    <value>Выберите запись, чтобы увидеть здесь подробности, включая сообщение исключения и трассировку стека (чтобы выбрать несколько записей, используйте Shift или Ctrl)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Подробности выбранной записи</value>
@@ -3493,13 +3496,13 @@ Switch display language</value>
     <value>Скопировано записей журнала: {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>Не удалось скопировать в буфер обмена. Подождите немного и повторите попытку</value>
+    <value>Не удалось скопировать в буфер обмена. Подождите немного и повторите попытку.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Папка журналов еще не создана</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Зарегистрировано ошибок: {0}. Щелкните, чтобы открыть консоль журнала</value>
+    <value>Зарегистрировано ошибок: {0}. Щелкните, чтобы открыть консоль журнала.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Открыть консоль журнала</value>
@@ -3538,7 +3541,7 @@ Switch display language</value>
     <value>Подходящих файлов нет</value>
   </data>
   <data name="WebViewerWeb_Loading" xml:space="preserve">
-    <value>Загрузка…</value>
+    <value>Загрузка...</value>
   </data>
   <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
     <value>Не удалось загрузить. Убедитесь, что MediaDeck запущен на компьютере.</value>
@@ -3547,7 +3550,7 @@ Switch display language</value>
     <value>Введите PIN-код</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>Введите 6-значный PIN-код, показанный в настройках MediaDeck (Веб-просмотр) на компьютере.</value>
+    <value>Введите 6-значный PIN-код, показанный в окне «Веб-просмотр» MediaDeck на компьютере.</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 цифр</value>
@@ -3565,10 +3568,10 @@ Switch display language</value>
     <value>Закрыть</value>
   </data>
   <data name="WebViewerWeb_Previous" xml:space="preserve">
-    <value>Назад</value>
+    <value>Предыдущий</value>
   </data>
   <data name="WebViewerWeb_Next" xml:space="preserve">
-    <value>Далее</value>
+    <value>Следующий</value>
   </data>
   <data name="WebViewerWeb_Download" xml:space="preserve">
     <value>Скачать</value>
@@ -3643,7 +3646,7 @@ Switch display language</value>
     <value>Остановить</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
-    <value>Запускать при запуске MediaDeck</value>
+    <value>Запускать вместе с MediaDeck</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
     <value>Если включено, сервер запускается автоматически без открытия этого окна</value>
@@ -3664,7 +3667,7 @@ Switch display language</value>
     <value>Доменное имя</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Если вы назначили этому компьютеру имя на своем DNS-сервере или в файле hosts, введите его, чтобы использовать в URL и QR-коде</value>
+    <value>Если вы назначили этому компьютеру имя на своем DNS-сервере или в файле hosts, введите это имя, чтобы использовать его в URL-адресе и QR-коде</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>Например: mediadeck.home</value>
@@ -3685,19 +3688,19 @@ Switch display language</value>
     <value>Требовать PIN-код</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Если включено, просматривать смогут только устройства, открывшие QR-код или введшие PIN-код после ввода URL</value>
+    <value>Если включено, просматривать библиотеку смогут только устройства, на которых страница открыта по QR-коду или введен PIN-код после ввода URL-адреса</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>PIN-код не требуется</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
-    <value>Любой пользователь той же локальной сети, знающий URL, может просматривать вашу библиотеку.</value>
+    <value>Любой пользователь той же локальной сети, знающий URL-адрес, может просматривать вашу библиотеку.</value>
   </data>
   <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
     <value>Использовать HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Шифрует соединение. Требуется сертификат</value>
+    <value>Шифрует соединение. Требуется сертификат.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>Сертификат HTTPS</value>
@@ -3727,7 +3730,7 @@ Switch display language</value>
     <value>Создать в MediaDeck</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>Создает самозаверяющий сертификат для имени этого компьютера, доменного имени и текущих IP-адресов. Поскольку он самозаверяющий, браузер показывает предупреждение, пока вы не установите его на устройство как доверенный. Чтобы его не было, импортируйте сертификат, выданный для вашего доменного имени. Создайте его заново, если IP-адреса или доменное имя изменятся.</value>
+    <value>Создает самозаверяющий сертификат для имени этого компьютера, доменного имени и текущих IP-адресов. Поскольку он самозаверяющий, браузер показывает предупреждение, пока вы не установите его на устройство как доверенный. Чтобы избежать предупреждения, импортируйте сертификат, выданный для вашего доменного имени. Если IP-адреса или доменное имя изменятся, создайте сертификат заново.</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>Создать</value>
@@ -3736,10 +3739,10 @@ Switch display language</value>
     <value>Импорт из файла</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateDescription.Text" xml:space="preserve">
-    <value>Импортирует сертификат PFX (.pfx / .p12) или PEM (.pem / .crt / .cer) вместе с закрытым ключом. Если в файле PEM нет закрытого ключа, затем выберите файл ключа.</value>
+    <value>Импортирует сертификат PFX (.pfx / .p12) или PEM (.pem / .crt / .cer) вместе с закрытым ключом. Если в файле PEM нет закрытого ключа, следующим шагом нужно будет выбрать файл ключа.</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
-    <value>Импортировать…</value>
+    <value>Импортировать...</value>
   </data>
   <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
     <value>Пароль (если есть)</value>
@@ -3757,10 +3760,10 @@ Switch display language</value>
     <value>Как подключиться</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Отсканируйте QR-код камерой смартфона или введите URL в браузере</value>
+    <value>Отсканируйте QR-код камерой смартфона или введите URL-адрес в браузере</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
-    <value>Запустите сервер, чтобы здесь отобразились QR-код и URL для подключения.</value>
+    <value>Запустите сервер, чтобы здесь отобразились QR-код и URL-адрес для подключения.</value>
   </data>
   <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
     <value>IP-адрес локальной сети не найден</value>
@@ -3769,7 +3772,7 @@ Switch display language</value>
     <value>Убедитесь, что компьютер подключен к Wi-Fi или проводной сети.</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
-    <value>Сертификат не охватывает адрес QR-кода</value>
+    <value>Сертификат не соответствует адресу в QR-коде</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
     <value>Браузер покажет ошибку. Создайте сертификат заново или измените адрес в QR-коде.</value>
@@ -3778,7 +3781,7 @@ Switch display language</value>
     <value>QR-код</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>Если требуется PIN-код, после сканирования просмотр откроется уже с выполненным входом. Не показывайте его другим.</value>
+    <value>Если требуется PIN-код, при сканировании QR-кода веб-просмотр откроется с уже выполненным входом. Не показывайте QR-код посторонним.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>Адрес в QR-коде</value>
@@ -3829,7 +3832,7 @@ Switch display language</value>
     <value>Остановлен</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
-    <value>Запуск…</value>
+    <value>Запуск...</value>
   </data>
   <data name="WebViewer_Status_Running" xml:space="preserve">
     <value>Работает</value>

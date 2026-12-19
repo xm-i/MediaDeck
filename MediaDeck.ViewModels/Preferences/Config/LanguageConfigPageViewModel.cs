@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -46,7 +48,7 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		new LanguageOption { Tag = "de-DE", DisplayName = "Deutsch (de-DE)" },
 		new LanguageOption { Tag = "es-ES", DisplayName = "Español (es-ES)" },
 		new LanguageOption { Tag = "fr-FR", DisplayName = "Français (fr-FR)" },
-		new LanguageOption { Tag = "pt-BR", DisplayName = "Português (Brasil) (pt-BR)" },
+		new LanguageOption { Tag = "pt-BR", DisplayName = "Português do Brasil (pt-BR)" },
 		new LanguageOption { Tag = "ru-RU", DisplayName = "Русский (ru-RU)" },
 		new LanguageOption { Tag = "it-IT", DisplayName = "Italiano (it-IT)" },
 	];
@@ -84,6 +86,37 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		this.SelectedLanguage
 			.Subscribe(opt => languageConfig.Language.Value = opt?.Tag ?? string.Empty)
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 「システム既定」が選ばれているときに使う表示言語を、OS の表示言語から決めます。
+	/// </summary>
+	/// <remarks>
+	/// 対応言語に同じタグがあればそれを、なければ同じ言語（中国語は簡体字・繁体字の別）を選び、
+	/// どれにも当てはまらない場合は英語を返す。Unpackaged 環境では言語の上書きを空にできないため、ここで解決した値を設定する。
+	/// </remarks>
+	/// <param name="uiCulture">OS の表示言語</param>
+	/// <returns>対応言語の BCP-47 タグ</returns>
+	public static string ResolveSystemDefaultLanguage(CultureInfo uiCulture) {
+		const string fallback = "en-US";
+		var exact = SupportedLanguages.FirstOrDefault(x => string.Equals(x.Tag, uiCulture.Name, StringComparison.OrdinalIgnoreCase));
+		if (exact != null) {
+			return exact.Tag;
+		}
+
+		var language = uiCulture.TwoLetterISOLanguageName;
+		if (string.Equals(language, "zh", StringComparison.OrdinalIgnoreCase)) {
+			// zh-Hant・zh-TW・zh-HK・zh-MO は繁体字、それ以外の中国語は簡体字とみなす
+			var name = uiCulture.Name;
+			var isTraditional = name.Contains("Hant", StringComparison.OrdinalIgnoreCase)
+				|| name.EndsWith("-TW", StringComparison.OrdinalIgnoreCase)
+				|| name.EndsWith("-HK", StringComparison.OrdinalIgnoreCase)
+				|| name.EndsWith("-MO", StringComparison.OrdinalIgnoreCase);
+			return isTraditional ? "zh-TW" : "zh-CN";
+		}
+
+		var sameLanguage = SupportedLanguages.FirstOrDefault(x => x.Tag.StartsWith(language + "-", StringComparison.OrdinalIgnoreCase));
+		return sameLanguage?.Tag ?? fallback;
 	}
 }
 

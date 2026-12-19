@@ -131,7 +131,10 @@ public partial class App {
 		// リソースの読み込みは最初の文字列取得まで遅延されるため、ここで設定した言語が反映される。
 		var language = this._configStore.Config.LanguageConfig.Language.Value;
 #if UNPACKAGED
-		Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.IsNullOrEmpty(language) ? "en" : language;
+		// Unpackaged では上書きを空にできないため、「システム既定」のときは OS の表示言語に近い対応言語を選ぶ
+		Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.IsNullOrEmpty(language)
+			? ViewModels.Preferences.Config.LanguageConfigPageViewModel.ResolveSystemDefaultLanguage(System.Globalization.CultureInfo.CurrentUICulture)
+			: language;
 #else
 		if (string.IsNullOrEmpty(language)) {
 			// 空文字は言語タグとして受け付けられないため、OS 側の API で上書きを解除する
