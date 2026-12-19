@@ -97,7 +97,7 @@ internal sealed class HlsTranscoder : ServiceBase {
 	public Task<HlsMediaInfo?> GetMediaInfoAsync(WebViewerMediaRecord record, CancellationToken cancellationToken) {
 		var info = this._mediaInfo.GetOrAdd(
 			CreateCacheKey(record),
-			_ => new Lazy<Task<HlsMediaInfo?>>(() => Task.Run(() => this.ProbeMediaInfoAsync(record))));
+			_ => new Lazy<Task<HlsMediaInfo?>>(() => Task.Run(() => this.ProbeMediaInfoAsync(record), CancellationToken.None)));
 		return info.Value.WaitAsync(cancellationToken);
 	}
 

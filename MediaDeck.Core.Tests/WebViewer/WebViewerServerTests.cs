@@ -194,6 +194,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var partial = await player.SendAsync(request);
 		partial.StatusCode.ShouldBe(HttpStatusCode.PartialContent);
 		partial.Content.Headers.ContentType?.MediaType.ShouldBe("video/mp4");
+		partial.Content.Headers.LastModified.ShouldBe(GetExpectedLastModified(Path.Combine(this._tempDirectory, "clip.mp4")));
 		(await partial.Content.ReadAsByteArrayAsync()).ShouldBe(this._videoBytes[100..200]);
 
 		// 別のアイテムの署名は使い回せない
@@ -239,6 +240,30 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await player.GetAsync(new Uri(new Uri(this._baseUri, streamUrl), segmentUris[1].Replace("1.ts", "2.ts", StringComparison.Ordinal)))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 		// 画像のアイテムは変換しない
 		(await client.GetAsync("/api/items/2/hls/index.m3u8")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+	}
+
+	/// <summary>
+	/// ブラウザでそのまま表示できる画像で DB の更新日時が未設定（<see cref="DateTime.MinValue"/>）でも、
+	/// タイムゾーンに依存せず実ファイルの更新日時で配信できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Image_DirectDisplayableWithMinValueModifiedTime_ReturnsOk() {
+		var imagePath = Path.Combine(this._tempDirectory, "direct.jpg");
+		var imageBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xD9 };
+		await File.WriteAllBytesAsync(imagePath, imageBytes);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(WebViewerMediaRepositoryTests.CreateItem(4, imagePath, MediaType.Image));
+			await db.SaveChangesAsync();
+		}
+
+		using var client = this.CreateClient(out _);
+		(await PostPinAsync(client, this._accessControl.Pin)).EnsureSuccessStatusCode();
+
+		var response = await client.GetAsync("/api/items/4/image");
+		response.StatusCode.ShouldBe(HttpStatusCode.OK);
+		response.Content.Headers.ContentType?.MediaType.ShouldBe("image/jpeg");
+		response.Content.Headers.LastModified.ShouldBe(GetExpectedLastModified(imagePath));
+		(await response.Content.ReadAsByteArrayAsync()).ShouldBe(imageBytes);
 	}
 
 	/// <summary>
@@ -339,6 +364,15 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			UseProxy = false
 		};
 		return new HttpClient(handler) { BaseAddress = this._baseUri };
+	}
+
+	/// <summary>
+	/// HTTP ヘッダー（秒精度）で期待される実ファイルの更新日時（UTC）を取得します。
+	/// </summary>
+	/// <param name="filePath">ファイルのパス</param>
+	/// <returns>秒単位に切り捨てた更新日時</returns>
+	private static DateTimeOffset GetExpectedLastModified(string filePath) {
+		return DateTimeOffset.FromUnixTimeSeconds(new DateTimeOffset(File.GetLastWriteTimeUtc(filePath)).ToUnixTimeSeconds());
 	}
 
 	/// <summary>

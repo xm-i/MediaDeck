@@ -109,7 +109,7 @@ internal static class WebViewerEndpoints {
 				return Results.NotFound();
 			}
 			if (MediaContentTypes.IsBrowserDisplayableImage(record.FilePath)) {
-				return Results.File(record.FilePath, MediaContentTypes.GetContentType(record.FilePath), lastModified: record.ModifiedTime, enableRangeProcessing: true);
+				return Results.File(record.FilePath, MediaContentTypes.GetContentType(record.FilePath), lastModified: File.GetLastWriteTimeUtc(record.FilePath), enableRangeProcessing: true);
 			}
 			try {
 				var convertedPath = await context.ImageConverter.GetConvertedImagePathAsync(record, cancellationToken).ConfigureAwait(false);
@@ -131,7 +131,7 @@ internal static class WebViewerEndpoints {
 				record.FilePath,
 				MediaContentTypes.GetContentType(record.FilePath),
 				fileDownloadName: download == true ? Path.GetFileName(record.FilePath) : null,
-				lastModified: record.ModifiedTime,
+				lastModified: File.GetLastWriteTimeUtc(record.FilePath),
 				enableRangeProcessing: true);
 		});
 
