@@ -32,12 +32,25 @@ public static class FileSizeText {
 	/// <param name="text">入力文字列（例: <c>400MB</c>、<c>1.5 GB</c>、<c>512k</c>、<c>2048</c>）。</param>
 	/// <param name="bytes">変換後のバイト数。</param>
 	/// <returns>変換できた場合は <c>true</c>。</returns>
+	/// <remarks>小数点・桁区切りは現在のカルチャ（Windows の地域設定）を手がかりに判定する。</remarks>
 	public static bool TryParse(string? text, out long bytes) {
+		return TryParse(text, CultureInfo.CurrentCulture, out bytes);
+	}
+
+	/// <summary>
+	/// 単位付きのファイルサイズ表記を、指定した書式プロバイダーの小数点記号を手がかりにバイト数へ変換します。
+	/// </summary>
+	/// <param name="text">入力文字列（例: <c>400MB</c>、<c>1.5 GB</c>、<c>1,5 GB</c>、<c>2048</c>）。</param>
+	/// <param name="provider">小数点記号の判定に使う書式プロバイダー。カンマを小数点に使う地域でも <c>1,5 GB</c> を 1.5 GB と読むために使う。</param>
+	/// <param name="bytes">変換後のバイト数。</param>
+	/// <returns>変換できた場合は <c>true</c>。</returns>
+	/// <remarks>判定規則は <see cref="DecimalSeparatorNormalizer"/> を参照。</remarks>
+	public static bool TryParse(string? text, IFormatProvider? provider, out long bytes) {
 		bytes = 0;
 		if (string.IsNullOrWhiteSpace(text)) {
 			return false;
 		}
-		var trimmed = text.Trim().Replace(",", string.Empty, StringComparison.Ordinal);
+		var trimmed = DecimalSeparatorNormalizer.Normalize(text.Trim(), provider);
 		var multiplier = 1d;
 		foreach (var (unit, value) in Units) {
 			if (trimmed.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) {

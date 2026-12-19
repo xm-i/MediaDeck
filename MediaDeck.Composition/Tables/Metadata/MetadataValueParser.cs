@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MediaDeck.Common.Utilities;
 
 namespace MediaDeck.Composition.Tables.Metadata;
 
@@ -27,11 +28,16 @@ public static partial class MetadataValueParser {
 	/// <param name="raw">メタデータ値文字列。</param>
 	/// <param name="kind">値の種別。</param>
 	/// <returns>解析できた数値。解析できない場合は <c>null</c>。</returns>
+	/// <remarks>
+	/// メタデータの説明文字列は登録時の Windows の地域設定で書式化されるため、カンマの小数点（<c>f/2,8</c>、<c>29,97 fps</c>）も受け付ける。
+	/// 判定規則は <see cref="DecimalSeparatorNormalizer"/> を参照（<c>1,600</c> のように区別できない場合は桁区切りとみなす）。
+	/// </remarks>
 	public static double? TryParseNumber(string? raw, MetadataValueKind kind) {
-		var trimmed = Normalize(raw);
-		if (trimmed is null) {
+		var normalized = Normalize(raw);
+		if (normalized is null) {
 			return null;
 		}
+		var trimmed = DecimalSeparatorNormalizer.Normalize(normalized, '.');
 
 		return kind switch {
 			MetadataValueKind.FNumber => ParseFNumber(trimmed),
