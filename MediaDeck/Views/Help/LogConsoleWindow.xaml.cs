@@ -1,12 +1,14 @@
 using System.Collections.Specialized;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Help;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace MediaDeck.Views.Help;
 
@@ -149,6 +151,38 @@ public sealed partial class LogConsoleWindow : Window {
 			this.ViewModel.IsAutoScrollEnabled.Value = false;
 		}
 		this._lastVerticalOffset = offset;
+	}
+
+	/// <summary>
+	/// 一覧の選択が変わったときに、選択中のログ（複数可）を ViewModel へ伝えます。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void LogList_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+		// ListView の SelectedItems は x:Bind でバインドできないため、選択の変化をここで反映する
+		// WinRT のトリミング・AOT に対応するため、コレクション式ではなく具体的な配列を渡す
+		this.ViewModel.SelectedEntries.Value = this.LogList.SelectedItems.OfType<AppLogEntry>().ToArray();
+	}
+
+	/// <summary>
+	/// 一覧で Ctrl+C を押したときに、選択中のログをまとめてコピーします。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="args">イベント引数</param>
+	private void CopyAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (this.ViewModel.CopySelectedCommand.CanExecute()) {
+			this.ViewModel.CopySelectedCommand.Execute(Unit.Default);
+		}
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// 右クリックのメニューから、絞り込み後のログをすべて選択します。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void SelectAllMenuItem_Click(object sender, RoutedEventArgs e) {
+		this.LogList.SelectAll();
 	}
 
 	/// <summary>

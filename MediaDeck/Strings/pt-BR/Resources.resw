@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>Nenhum log para mostrar</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Selecione um log para ver os detalhes aqui, incluindo a mensagem da exceção e o rastreamento de pilha</value>
+    <value>Selecione um log para ver os detalhes aqui, incluindo a mensagem da exceção e o rastreamento de pilha (use Shift ou Ctrl para selecionar vários)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Detalhes do log selecionado</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Enviar comentários</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>O log selecionado foi copiado</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>{0} logs selecionados foram copiados</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>{0} logs foram copiados</value>

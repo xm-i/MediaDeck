@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>没有可显示的日志</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>选择日志后，此处将显示包括异常消息和堆栈跟踪在内的详细信息</value>
+    <value>选择日志后，此处将显示包括异常消息和堆栈跟踪在内的详细信息（可按住 Shift 或 Ctrl 多选）</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>所选日志的详细信息</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>发送反馈</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>已复制所选日志</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>已复制 {0} 条所选日志</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>已复制 {0} 条日志</value>

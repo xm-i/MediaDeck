@@ -353,6 +353,45 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 再解析で読み込めなかったときは、エラー状態として記録するとともに、原因の例外をエラーとしてログへ残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WhenStillBroken_MarksReadErrorAndLogsError() {
+		var imagePath = Path.Combine(this._tempDir, "still_broken.png");
+		await File.WriteAllBytesAsync(imagePath, [0x00, 0x01, 0x02, 0x03]);
+
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		var logger = new Mock<ILogger<ImageMediaItemOperator>>();
+		var sut = new ImageMediaItemOperator(
+			this.CreateFilePathServiceMock().Object,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			coordinator.Object,
+			logger.Object);
+		var fallback = await sut.RegisterFallbackErrorItemAsync(imagePath, new InvalidDataException("broken"));
+		fallback.ShouldNotBeNull();
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		logger.Verify(x => x.Log(
+			LogLevel.Error,
+			It.IsAny<EventId>(),
+			It.Is<It.IsAnyType>((state, _) => $"{state}".Contains("Failed to reanalyze file") && $"{state}".Contains(imagePath)),
+			It.IsNotNull<Exception>(),
+			It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+	}
+
+	/// <summary>
 	/// 一時ディレクトリにサムネイルを作成するファイルパスサービスのモックを作成します。
 	/// </summary>
 	private Mock<IFilePathService> CreateFilePathServiceMock() {

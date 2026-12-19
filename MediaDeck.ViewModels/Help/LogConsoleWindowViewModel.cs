@@ -62,13 +62,13 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 		this.StatusMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.TotalCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.FilteredCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
-		this.SelectedEntry = new BindableReactiveProperty<AppLogEntry?>(null).AddTo(this.CompositeDisposable);
-		this.HasSelectedEntry = this.SelectedEntry
-			.Select(entry => entry != null)
+		this.SelectedEntries = new BindableReactiveProperty<IReadOnlyList<AppLogEntry>>([]).AddTo(this.CompositeDisposable);
+		this.HasSelectedEntries = this.SelectedEntries
+			.Select(entries => entries.Count > 0)
 			.ToBindableReactiveProperty(false)
 			.AddTo(this.CompositeDisposable);
-		this.SelectedEntryDetail = this.SelectedEntry
-			.Select(entry => entry == null ? string.Empty : AppLogTextFormatter.FormatEntry(entry))
+		this.SelectedEntriesDetail = this.SelectedEntries
+			.Select(FormatDetail)
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
 
@@ -94,12 +94,13 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 
 		this.SubscribeLogBuffer();
 
-		this.CopySelectedCommand = this.HasSelectedEntry
+		this.CopySelectedCommand = this.HasSelectedEntries
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.CopySelectedCommand.Subscribe(_ => {
-			if (this.SelectedEntry.Value is { } entry) {
-				this.CopyToClipboard([entry], this._stringProvider.GetString("LogConsole_CopiedSelected"));
+			var entries = SortBySequence(this.SelectedEntries.Value);
+			if (entries.Length > 0) {
+				this.CopyToClipboard(entries, this._stringProvider.GetString("LogConsole_CopiedSelectedFormat", entries.Length));
 			}
 		}).AddTo(this.CompositeDisposable);
 
@@ -175,23 +176,23 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択中のログ
+	/// 選択中のログ（一覧で Shift / Ctrl を使って複数選択できる。並びは選択した順）
 	/// </summary>
-	public BindableReactiveProperty<AppLogEntry?> SelectedEntry {
+	public BindableReactiveProperty<IReadOnlyList<AppLogEntry>> SelectedEntries {
 		get;
 	}
 
 	/// <summary>
-	/// ログを選択しているかどうか
+	/// ログを 1 件以上選択しているかどうか
 	/// </summary>
-	public BindableReactiveProperty<bool> HasSelectedEntry {
+	public BindableReactiveProperty<bool> HasSelectedEntries {
 		get;
 	}
 
 	/// <summary>
-	/// 選択中のログの詳細（例外のメッセージ全文・スタックトレースを含む）
+	/// 選択中のログの詳細（古い順に並べ、例外のメッセージ全文・スタックトレースを含む）
 	/// </summary>
-	public BindableReactiveProperty<string> SelectedEntryDetail {
+	public BindableReactiveProperty<string> SelectedEntriesDetail {
 		get;
 	}
 
@@ -231,7 +232,7 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択中のログをコピーするコマンド
+	/// 選択中のログ（複数可）をまとめてコピーするコマンド
 	/// </summary>
 	public ReactiveCommand CopySelectedCommand {
 		get;
@@ -275,6 +276,27 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 		return Contains(entry.Message, keyword)
 			|| Contains(entry.Category, keyword)
 			|| Contains(entry.ExceptionDetail, keyword);
+	}
+
+	/// <summary>
+	/// 選択中のログを詳細欄に表示する文字列にします。
+	/// </summary>
+	/// <param name="entries">選択中のログ</param>
+	/// <returns>古い順に 1 件ずつ改行でつないだ詳細。選択がない場合は空文字列</returns>
+	private static string FormatDetail(IReadOnlyList<AppLogEntry> entries) {
+		return entries.Count == 0
+			? string.Empty
+			: string.Join(Environment.NewLine, SortBySequence(entries).Select(AppLogTextFormatter.FormatEntry));
+	}
+
+	/// <summary>
+	/// ログを記録された順（通し番号の昇順）に並べ替えます。
+	/// </summary>
+	/// <param name="entries">並べ替えるログ</param>
+	/// <returns>並べ替えたログ</returns>
+	private static AppLogEntry[] SortBySequence(IReadOnlyList<AppLogEntry> entries) {
+		// 一覧で選んだ順に関係なく、記録された順で読めるようにする
+		return [.. entries.OrderBy(entry => entry.Sequence)];
 	}
 
 	/// <summary>
@@ -334,8 +356,11 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 		if (overflow <= 0) {
 			return;
 		}
-		if ((this.SelectedEntry.Value is { } selected) && (selected.Sequence <= this._source[overflow - 1].Sequence)) {
-			this.SelectedEntry.Value = null;
+		// 取り除くログを選択から外す（一覧は通し番号の昇順のため、境界の番号以下が取り除く対象になる）
+		var removedMaxSequence = this._source[overflow - 1].Sequence;
+		var selected = this.SelectedEntries.Value;
+		if (selected.Any(entry => entry.Sequence <= removedMaxSequence)) {
+			this.SelectedEntries.Value = [.. selected.Where(entry => entry.Sequence > removedMaxSequence)];
 		}
 		this._source.RemoveRange(0, overflow);
 	}
@@ -344,7 +369,7 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 	/// バッファがクリアされたときに一覧と選択を空にします。
 	/// </summary>
 	private void ResetEntries() {
-		this.SelectedEntry.Value = null;
+		this.SelectedEntries.Value = [];
 		this._source.Clear();
 		this.StatusMessage.Value = string.Empty;
 		this.UpdateCounts();

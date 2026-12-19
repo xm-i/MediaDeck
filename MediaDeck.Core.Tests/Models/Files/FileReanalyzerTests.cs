@@ -92,6 +92,33 @@ public sealed class FileReanalyzerTests : IDisposable {
 		notif.Severity.ShouldBe(NotificationSeverity.Warning);
 	}
 
+	/// <summary>
+	/// 再解析中に想定外の例外が起きても残りの再解析を続け、失敗として数えて通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeAsync_UnexpectedException_CountsAsFailedAndContinues() {
+		var op = new Mock<IMediaItemOperator>();
+		op.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("db locked"));
+		op.Setup(x => x.ReanalyzeMediaItemAsync(2, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, HealthStatus = FileHealthStatus.Normal });
+
+		using var registrar = this.CreateRegistrar(op.Object);
+		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());
+
+		var result = await sut.ReanalyzeAsync([
+			new TestFileModel { Id = 1, FilePath = "a.jpg", MediaType = MediaType.Image },
+			new TestFileModel { Id = 2, FilePath = "b.jpg", MediaType = MediaType.Image }
+		]);
+
+		result.SucceededCount.ShouldBe(1);
+		result.FailedCount.ShouldBe(1);
+		var notif = this._notifications.ShouldHaveSingleItem();
+		notif.Severity.ShouldBe(NotificationSeverity.Warning);
+		op.Verify(x => x.ReanalyzeMediaItemAsync(2, It.IsAny<CancellationToken>()), Times.Once);
+	}
+
 	private FileRegistrar CreateRegistrar(IMediaItemOperator op) {
 		var factory = new Mock<IMediaItemFactory>();
 		factory.Setup(x => x.MediaType).Returns(MediaType.Image);

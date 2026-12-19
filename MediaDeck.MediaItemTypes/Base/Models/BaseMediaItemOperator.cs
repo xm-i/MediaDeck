@@ -7,6 +7,8 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MediaDeck.MediaItemTypes.Base.Models;
 
@@ -151,6 +153,15 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 		this._updateFileHashBackgroundService = updateFileHashBackgroundService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this.TargetMediaType = targetMediaType;
+	}
+
+	/// <summary>
+	/// 共通処理（再解析など）で使うロガー。派生クラスで自身のロガーを返すようにオーバーライドします。
+	/// </summary>
+	protected virtual ILogger Logger {
+		get {
+			return NullLogger.Instance;
+		}
 	}
 
 	/// <summary>
@@ -455,6 +466,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			// ロック中の共有違反は呼び出し元（FileRegistrar）のリトライ制御へ委ねる
 			throw;
 		} catch (Exception ex) {
+			// 失敗の原因をログコンソールやログファイルから調べられるよう、読み込みエラーとして記録する前に例外を残す
+			this.Logger.LogError(ex, "Failed to reanalyze file. Marking as read error: {FilePath}", existing.FilePath);
 			return await this.MarkReadErrorAsync(mediaItemId, existing.FilePath, ex, cancellationToken);
 		}
 

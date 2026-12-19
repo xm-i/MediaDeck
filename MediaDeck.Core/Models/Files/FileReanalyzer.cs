@@ -2,6 +2,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
 namespace MediaDeck.Core.Models.Files;
@@ -47,7 +48,17 @@ public class FileReanalyzer(
 		var failedCount = 0;
 		foreach (var target in targets) {
 			ct.ThrowIfCancellationRequested();
-			var updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, ct).ConfigureAwait(false);
+			MediaItem? updated;
+			try {
+				updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, ct).ConfigureAwait(false);
+			} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+				throw;
+			} catch (Exception) {
+				// 例外の内容は登録レーン（BackgroundWorker）がログへ記録済みのため、ここでは失敗として数えて残りの再解析を続ける。
+				// 途中で止めると結果が通知されず、利用者には何も起きなかったように見えてしまう
+				failedCount++;
+				continue;
+			}
 			if (updated == null) {
 				continue;
 			}

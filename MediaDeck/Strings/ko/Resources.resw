@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>표시할 로그가 없습니다</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>로그를 선택하면 예외 메시지와 스택 추적을 포함한 세부 정보가 여기에 표시됩니다</value>
+    <value>로그를 선택하면 예외 메시지와 스택 추적을 포함한 세부 정보가 여기에 표시됩니다(Shift 또는 Ctrl로 여러 개 선택 가능)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>선택한 로그의 세부 정보</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>피드백 보내기</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>선택한 로그를 복사했습니다</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>선택한 로그 {0}개를 복사했습니다</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>모두 선택</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>로그 {0}개를 복사했습니다</value>
