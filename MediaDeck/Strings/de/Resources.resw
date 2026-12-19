@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Die Überwachung von Dateiänderungen konnte nicht alle Änderungen erfassen. Scannen Sie die Ordner manuell erneut, um den aktuellen Stand zu übernehmen.</value>
+    <value>Es sind zu viele Dateiänderungen auf einmal aufgetreten, daher wurden nicht alle erkannt. Um neue Dateien hinzuzufügen, klicken Sie in der Ordnerverwaltung auf „Alle scannen“.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Überwachungsfehler</value>
@@ -2690,7 +2690,7 @@ Switch display language</value>
     <value>Dateien danach filtern, ob sie zu einer Ordnergruppe gehören.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>Dateien danach filtern, ob die Datei auf dem Datenträger tatsächlich vorhanden ist (z. B. um verwaiste Einträge zu finden).</value>
+    <value>Dateien danach filtern, ob sie auf dem Datenträger tatsächlich vorhanden sind (z. B. um verwaiste Einträge zu finden).</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>Hinzufügen</value>
@@ -3805,7 +3805,7 @@ Switch display language</value>
     <value>QR-Code und PIN neu generieren</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Alle verbundenen Geräte werden abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu generiert.</value>
+    <value>Dabei werden alle verbundenen Geräte abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu generiert.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Neu generieren</value>

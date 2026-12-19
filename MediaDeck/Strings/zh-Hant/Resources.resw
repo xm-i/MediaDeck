@@ -1421,7 +1421,7 @@ Switch display language</value>
     <value>外觀</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>選擇應用程式的佈景主題與背景效果</value>
+    <value>選擇應用程式的佈景主題、輔色與背景效果</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>佈景主題:</value>
@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>部分檔案變更未能即時偵測。若要反映最新狀態，請手動掃描資料夾。</value>
+    <value>同時發生的檔案變更過多，部分變更未能偵測到。若要新增檔案，請在「資料夾管理」中按一下 [全部掃描]。</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>監視錯誤</value>
@@ -2663,7 +2663,7 @@ Switch display language</value>
     <value>資料夾</value>
   </data>
   <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
-    <value>檔案存在</value>
+    <value>檔案存在與否</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
     <value>依是否加上指定標籤來篩選檔案。</value>

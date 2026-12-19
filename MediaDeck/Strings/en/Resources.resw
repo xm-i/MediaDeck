@@ -2250,7 +2250,7 @@
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>File change monitoring could not keep up. To reflect the latest changes, rescan your folders manually.</value>
+    <value>Too many file changes occurred at once, so some were not detected. To add any new files, select "Scan all" in Folder Manager.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>File monitoring error</value>
@@ -2328,7 +2328,7 @@
     <value>Feature request</value>
   </data>
   <data name="Feedback_Category_Other" xml:space="preserve">
-    <value>Question or other</value>
+    <value>Question or other feedback</value>
   </data>
   <data name="Feedback_TitleTextBox.Header" xml:space="preserve">
     <value>Subject *</value>

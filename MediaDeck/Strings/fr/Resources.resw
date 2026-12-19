@@ -245,7 +245,7 @@
     <value>Cliquez sur un élément pour remplacer par celui-ci la recherche de l’onglet actuel dans la fenêtre principale (utilisez « Précédent » pour revenir).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
-    <value>État de l’organisation</value>
+    <value>Éléments à organiser</value>
   </data>
   <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
     <value>Nombre et taille par type</value>
@@ -1292,7 +1292,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Retirer l’étiquette parente</value>
   </data>
   <data name="TagManager_ParentTagHint.Text" xml:space="preserve">
-    <value>Une recherche sur l’étiquette parente renvoie aussi les fichiers qui portent cette étiquette. Vous pouvez aussi changer l’étiquette parente en faisant glisser une étiquette sur une autre dans la liste.</value>
+    <value>Une recherche sur l’étiquette parente renvoie aussi les fichiers qui portent cette étiquette. Vous pouvez également changer l’étiquette parente en faisant glisser une étiquette sur une autre dans la liste.</value>
   </data>
   <data name="TagManager_DropAsChild" xml:space="preserve">
     <value>En faire un enfant de « {0} »</value>
@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>La surveillance des modifications de fichiers n’a pas pu suivre le rythme. Rechargez manuellement les dossiers pour prendre en compte les dernières modifications.</value>
+    <value>Trop de modifications de fichiers se sont produites en même temps et certaines n’ont pas été détectées. Pour ajouter les nouveaux fichiers, cliquez sur « Tout analyser » dans « Gestion des dossiers ».</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Erreur de surveillance</value>
@@ -3097,7 +3097,7 @@ Switch display language</value>
     <value>Certains fichiers n’ont pas été déplacés</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>Fichiers non déplacés : {0}. Un fichier du même nom existe dans la destination, ou ces fichiers s’y trouvent déjà.</value>
+    <value>Fichiers non déplacés : {0}. Un fichier du même nom existe déjà dans le dossier de destination, ou ces fichiers s’y trouvent déjà.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Impossible de déplacer les fichiers</value>
@@ -3781,7 +3781,7 @@ Switch display language</value>
     <value>Code QR</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>Si un code PIN est exigé, scanner ce code QR permet d’accéder directement à la visionneuse, sans entrer le code PIN. Ne le montrez à personne.</value>
+    <value>Si un code PIN est exigé, scanner ce code QR permet d’accéder directement à la visionneuse, sans entrer le code PIN. Ne montrez ce code QR à personne.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>Adresse du code QR</value>

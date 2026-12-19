@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>La supervisión de cambios de archivos no pudo seguir el ritmo. Para reflejar el estado más reciente, vuelva a cargar las carpetas manualmente.</value>
+    <value>Se han producido demasiados cambios de archivos a la vez y algunos no se han detectado. Para agregar los archivos nuevos, haga clic en «Escanear todo» en el Administrador de carpetas.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Error de supervisión</value>
@@ -3388,7 +3388,7 @@ Switch display language</value>
     <value>Detectando...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} grupos · {1} archivos · {2} liberables</value>
+    <value>Grupos: {0} · Archivos: {1} · Espacio liberable: {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Buscar archivos con el mismo contenido</value>

@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>文件更改监视无法及时处理所有更改。若要反映最新状态，请手动重新加载文件夹。</value>
+    <value>同时发生的文件更改过多，部分更改未能检测到。若要添加新文件，请在“文件夹管理”中单击“全部扫描”。</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>监视错误</value>
