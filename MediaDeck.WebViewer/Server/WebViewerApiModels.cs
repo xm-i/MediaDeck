@@ -14,7 +14,7 @@ internal sealed record WebViewerItemsResponse(int TotalCount, long? MaxId, IRead
 /// <param name="Id">メディアアイテム ID</param>
 /// <param name="Name">ファイル名（フォルダーのパスは含めない）</param>
 /// <param name="MediaType">メディアの種別（image / video / pdf / archive / unknown）</param>
-/// <param name="OpenMode">画面での開き方（image / video / file）</param>
+/// <param name="OpenMode">画面での開き方（image / video / stream / file）</param>
 /// <param name="Width">幅（px）</param>
 /// <param name="Height">高さ（px）</param>
 /// <param name="FileSize">ファイルサイズ（バイト）</param>
@@ -22,6 +22,7 @@ internal sealed record WebViewerItemsResponse(int TotalCount, long? MaxId, IRead
 /// <param name="HasThumbnail">サムネイルがあるかどうか</param>
 /// <param name="HasLargeThumbnail">大きいサムネイルがあるかどうか</param>
 /// <param name="ExternalUrl">外部プレイヤーへ渡す、署名付きのファイルのパス</param>
+/// <param name="StreamUrl">変換しながら再生するための、署名付きの HLS のプレイリストのパス。動画以外は <c>null</c></param>
 internal sealed record WebViewerItemDto(
 	long Id,
 	string Name,
@@ -33,7 +34,8 @@ internal sealed record WebViewerItemDto(
 	double? Duration,
 	bool HasThumbnail,
 	bool HasLargeThumbnail,
-	string ExternalUrl);
+	string ExternalUrl,
+	string? StreamUrl);
 
 /// <summary>
 /// PIN ログイン API の要求

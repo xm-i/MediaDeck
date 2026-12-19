@@ -27,6 +27,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly WebViewerConfigModel _config;
 	private readonly WebViewerMediaRepository _repository;
 	private readonly BrowserImageConverter _imageConverter;
+	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
@@ -80,6 +81,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="config">Web ビューア設定</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
+	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
 	/// <param name="filePathService">サムネイルのパスの解決に使うサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
@@ -88,6 +90,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		WebViewerConfigModel config,
 		WebViewerMediaRepository repository,
 		BrowserImageConverter imageConverter,
+		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
 		IFilePathService filePathService,
 		IStringProvider stringProvider,
@@ -95,6 +98,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._config = config;
 		this._repository = repository;
 		this._imageConverter = imageConverter;
+		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
 		this._filePathService = filePathService;
 		this._stringProvider = stringProvider;
@@ -372,10 +376,12 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._accessControl,
 				this._repository,
 				this._imageConverter,
+				this._videoTranscoder,
 				this._filePathService,
 				WebViewerWebStrings.Resolve(this._stringProvider),
 				this._loggerFactory);
 			this._imageConverter.ClearCache();
+			this._videoTranscoder.ClearCache();
 			this._server = await WebViewerServer.StartAsync(port, certificate, context, CancellationToken.None).ConfigureAwait(false);
 			this._serverCertificate = certificate;
 			this._serverCertificateInfo = certificate != null ? WebViewerCertificates.GetInfo(certificate) : null;
@@ -384,6 +390,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			this._state.Value = WebViewerServerState.Running;
 			this.RefreshAccessInfo();
 			this._logger.LogInformation("Web ビューアを開始しました。Port={Port}, Https={Https}", port, this._serverCertificate != null);
+			// 最初の再生を待たせないよう、動画の変換に使うエンコーダーの確認を先に始めておく（結果は内部で保持する）
+			_ = this._videoTranscoder.GetEncoderAsync(CancellationToken.None);
 		} catch (Exception ex) when (IsPortUnavailable(ex)) {
 			this._logger.LogWarning(ex, "Web ビューアのポートを使用できないため開始できませんでした。Port={Port}", port);
 			this.SetFailed(this._stringProvider.GetString("WebViewer_Error_PortUnavailable", port.ToString(CultureInfo.InvariantCulture)));
@@ -421,6 +429,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			certificate?.Dispose();
 		}
 		this._imageConverter.ClearCache();
+		this._videoTranscoder.ClearCache();
 	}
 
 	/// <summary>

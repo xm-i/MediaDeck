@@ -327,7 +327,7 @@
     body.replaceChildren();
     if (item.openMode === 'image') {
       body.append(createImageContent(item));
-    } else if (item.openMode === 'video') {
+    } else if (item.openMode === 'video' || item.openMode === 'stream') {
       body.append(createVideoContent(item));
     } else {
       body.append(createFileContent(item, t('UnsupportedFile')));
@@ -357,7 +357,8 @@
   }
 
   /**
-   * 動画を再生する要素を作成する。再生できない形式だった場合は案内に切り替える。
+   * 動画を再生する要素を作成する。
+   * ブラウザで再生できない形式（MKV など）は PC 側で変換しながら HLS で再生し、それもできない場合は案内に切り替える。
    * @param {any} item 項目
    * @returns {HTMLElement} 要素
    */
@@ -366,15 +367,53 @@
     video.className = 'viewer-video';
     video.controls = true;
     video.playsInline = true;
-    video.preload = 'metadata';
     if (item.hasThumbnail) {
       video.poster = `/api/items/${item.id}/thumbnail?large=true`;
     }
+    const canStream = Boolean(item.streamUrl) && canPlayHls(video);
+    const showUnsupported = () => video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
+
+    if (item.openMode === 'stream') {
+      if (!canStream) {
+        return createFileContent(item, t('UnsupportedVideo'));
+      }
+      // 開いただけで変換が始まらないよう、再生されるまで読み込まない
+      video.preload = 'none';
+      video.src = item.streamUrl;
+      video.addEventListener('error', showUnsupported);
+      return video;
+    }
+
+    let streaming = false;
+    // MP4 などでもコーデックによっては再生できないため、変換しながらの再生に切り替える
+    const switchToStream = () => {
+      if (streaming || !canStream) {
+        showUnsupported();
+        return;
+      }
+      streaming = true;
+      video.src = item.streamUrl;
+      video.load();
+    };
+    video.preload = 'metadata';
     video.src = `/api/items/${item.id}/file`;
-    video.addEventListener('error', () => {
-      video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
+    video.addEventListener('error', switchToStream);
+    video.addEventListener('loadedmetadata', () => {
+      // 映像のコーデックに対応していないブラウザでは、エラーにならず音声だけ再生されることがある
+      if (!streaming && video.videoWidth === 0 && item.width > 0) {
+        switchToStream();
+      }
     });
     return video;
+  }
+
+  /**
+   * ブラウザが HLS を再生できるかどうかを判定する（iOS / iPadOS の Safari、Android や最近のデスクトップの Chrome 等）。
+   * @param {HTMLVideoElement} video 動画の要素
+   * @returns {boolean} 再生できる場合は true
+   */
+  function canPlayHls(video) {
+    return video.canPlayType('application/vnd.apple.mpegurl') !== '';
   }
 
   /**

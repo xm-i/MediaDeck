@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
 using MediaDeck.WebViewer.Media;
@@ -29,6 +30,12 @@ internal static class WebViewerEndpoints {
 	/// サムネイルをブラウザにキャッシュさせる時間
 	/// </summary>
 	private const string ThumbnailCacheControl = "private, max-age=600";
+
+	/// <summary>
+	/// 変換しながら再生する動画（HLS）のプレイリストとセグメントのキャッシュの指定。
+	/// 元の動画が更新されると内容が変わるため、ブラウザにはキャッシュさせない
+	/// </summary>
+	private const string StreamCacheControl = "no-cache";
 
 	/// <summary>
 	/// API の JSON の書式（キャメルケース）
@@ -127,6 +134,74 @@ internal static class WebViewerEndpoints {
 				lastModified: record.ModifiedTime,
 				enableRangeProcessing: true);
 		});
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.HlsSegment}/{WebViewerRoutes.HlsPlaylistFileName}", (HttpContext http, long id, CancellationToken cancellationToken) =>
+			GetHlsPlaylistAsync(http, id, context, cancellationToken));
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.HlsSegment}/{{fileName}}", (HttpContext http, long id, string fileName, CancellationToken cancellationToken) =>
+			GetHlsSegmentAsync(http, id, fileName, context, logger, cancellationToken));
+	}
+
+	/// <summary>
+	/// 変換しながら再生する動画の HLS のプレイリストを返します。
+	/// </summary>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="id">メディアアイテム ID</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答。変換できる環境でない場合は 503、動画を解析できない場合は 404</returns>
+	private static async Task<IResult> GetHlsPlaylistAsync(HttpContext http, long id, WebViewerServerContext context, CancellationToken cancellationToken) {
+		var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+		if (record is not { MediaType: MediaType.Video } || !File.Exists(record.FilePath)) {
+			return Results.NotFound();
+		}
+		// 画面側では再生できなかった場合にダウンロードの案内へ切り替えるため、変換できない理由は状態コードだけで返す
+		if (await context.VideoTranscoder.GetEncoderAsync(cancellationToken).ConfigureAwait(false) == null) {
+			return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+		}
+		var mediaInfo = await context.VideoTranscoder.GetMediaInfoAsync(record, cancellationToken).ConfigureAwait(false);
+		if (mediaInfo == null) {
+			return Results.NotFound();
+		}
+		var signature = context.AccessControl.CreateItemSignature(id);
+		var playlist = HlsPlaylist.Create(mediaInfo.DurationSeconds, segment => WebViewerRoutes.CreateSignedHlsSegmentUri(segment, signature));
+		http.Response.Headers.CacheControl = StreamCacheControl;
+		return Results.Text(playlist, HlsPlaylist.PlaylistContentType, Encoding.UTF8);
+	}
+
+	/// <summary>
+	/// 変換しながら再生する動画の HLS のセグメントを返します。まだ変換していない場合は、変換が終わるまで待ちます。
+	/// </summary>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="id">メディアアイテム ID</param>
+	/// <param name="fileName">セグメントのファイル名（{n}.ts）</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="logger">ロガー</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答</returns>
+	private static async Task<IResult> GetHlsSegmentAsync(HttpContext http, long id, string fileName, WebViewerServerContext context, ILogger logger, CancellationToken cancellationToken) {
+		if (!WebViewerRoutes.TryParseHlsSegmentFileName(fileName, out var segmentIndex)) {
+			return Results.NotFound();
+		}
+		var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+		if (record is not { MediaType: MediaType.Video } || !File.Exists(record.FilePath)) {
+			return Results.NotFound();
+		}
+		string? path;
+		try {
+			path = await context.VideoTranscoder.GetSegmentPathAsync(record, segmentIndex, cancellationToken).ConfigureAwait(false);
+		} catch (TimeoutException ex) {
+			logger.LogWarning(ex, "Web ビューア向けの動画の変換が時間内に終わりませんでした。MediaItemId={MediaItemId}, Segment={Segment}", id, segmentIndex);
+			return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			logger.LogWarning(ex, "Web ビューア向けの動画の変換に失敗しました。MediaItemId={MediaItemId}, Segment={Segment}", id, segmentIndex);
+			return Results.StatusCode(StatusCodes.Status500InternalServerError);
+		}
+		if (path == null) {
+			return Results.NotFound();
+		}
+		http.Response.Headers.CacheControl = StreamCacheControl;
+		return Results.File(path, HlsPlaylist.SegmentContentType, enableRangeProcessing: true);
 	}
 
 	/// <summary>
@@ -169,6 +244,7 @@ internal static class WebViewerEndpoints {
 	/// <param name="context">エンドポイントが使うサービス</param>
 	/// <returns>API の項目</returns>
 	internal static WebViewerItemDto ToDto(WebViewerMediaRecord record, WebViewerServerContext context) {
+		var signature = context.AccessControl.CreateItemSignature(record.Id);
 		return new WebViewerItemDto(
 			record.Id,
 			Path.GetFileName(record.FilePath),
@@ -180,7 +256,8 @@ internal static class WebViewerEndpoints {
 			record.Duration,
 			record.ThumbnailFileName != null,
 			record.ThumbnailFileName != null && record.LargeThumbnailSize != null,
-			WebViewerRoutes.CreateSignedFilePath(record.Id, context.AccessControl.CreateItemSignature(record.Id)));
+			WebViewerRoutes.CreateSignedFilePath(record.Id, signature),
+			record.MediaType == MediaType.Video ? WebViewerRoutes.CreateSignedHlsPlaylistPath(record.Id, signature) : null);
 	}
 
 	/// <summary>
@@ -227,6 +304,7 @@ internal static class WebViewerEndpoints {
 		return openMode switch {
 			WebViewerOpenMode.Image => "image",
 			WebViewerOpenMode.Video => "video",
+			WebViewerOpenMode.Stream => "stream",
 			_ => "file"
 		};
 	}

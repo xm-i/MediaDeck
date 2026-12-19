@@ -48,7 +48,7 @@ internal static class WebViewerAccessMiddleware {
 		if (!accessControl.IsPinRequired
 			|| WebViewerRoutes.IsPublicPath(request.Path)
 			|| accessControl.IsValidSession(request.Cookies[WebViewerAccessControl.SessionCookieName])
-			|| IsSignedFileRequest(request, accessControl)) {
+			|| IsSignedItemRequest(request, accessControl)) {
 			await next(context).ConfigureAwait(false);
 			return;
 		}
@@ -75,14 +75,14 @@ internal static class WebViewerAccessMiddleware {
 	}
 
 	/// <summary>
-	/// 外部プレイヤー向けの、署名付きのファイルの要求かどうかを判定します。
+	/// 外部プレイヤー向けのファイル、または変換しながら再生する動画（HLS）の、署名付きの要求かどうかを判定します。
 	/// </summary>
 	/// <param name="request">HTTP リクエスト</param>
 	/// <param name="accessControl">アクセス制御</param>
-	/// <returns>署名が正しいファイルの要求であれば true</returns>
-	private static bool IsSignedFileRequest(HttpRequest request, WebViewerAccessControl accessControl) {
+	/// <returns>署名が正しい要求であれば true</returns>
+	private static bool IsSignedItemRequest(HttpRequest request, WebViewerAccessControl accessControl) {
 		return (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
-			&& WebViewerRoutes.TryParseItemFilePath(request.Path, out var mediaItemId)
+			&& WebViewerRoutes.TryParseSignedItemPath(request.Path, out var mediaItemId)
 			&& accessControl.IsValidItemSignature(mediaItemId, request.Query[WebViewerRoutes.SignatureQueryName].ToString());
 	}
 

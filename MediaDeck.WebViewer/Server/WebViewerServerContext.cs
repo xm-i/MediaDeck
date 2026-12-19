@@ -10,6 +10,7 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="AccessControl">アクセス制御</param>
 /// <param name="Repository">メディアアイテムのリポジトリ</param>
 /// <param name="ImageConverter">ブラウザ向けの画像変換</param>
+/// <param name="VideoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 /// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
 /// <param name="Strings">画面で使う文言（名前と文言の対応表）</param>
 /// <param name="LoggerFactory">アプリ本体のロガーファクトリー</param>
@@ -17,6 +18,7 @@ internal sealed record WebViewerServerContext(
 	WebViewerAccessControl AccessControl,
 	WebViewerMediaRepository Repository,
 	BrowserImageConverter ImageConverter,
+	HlsTranscoder VideoTranscoder,
 	IFilePathService FilePathService,
 	IReadOnlyDictionary<string, string> Strings,
 	ILoggerFactory LoggerFactory);

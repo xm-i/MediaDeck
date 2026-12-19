@@ -16,7 +16,7 @@ internal static class MediaContentTypes {
 
 	/// <summary>
 	/// 主要なモバイルブラウザが video 要素でそのまま再生できる見込みのある動画の拡張子。
-	/// コーデックによっては再生できないため、画面側では再生できなかった場合にダウンロードへ切り替える
+	/// コーデックによっては再生できないため、画面側では再生できなかった場合に変換しながらの再生へ切り替える
 	/// </summary>
 	private static readonly HashSet<string> BrowserVideoExtensions = new(StringComparer.OrdinalIgnoreCase) {
 		".mp4", ".m4v", ".mov", ".webm"
@@ -41,7 +41,7 @@ internal static class MediaContentTypes {
 	public static WebViewerOpenMode GetOpenMode(MediaType mediaType, string filePath) {
 		return mediaType switch {
 			MediaType.Image => WebViewerOpenMode.Image,
-			MediaType.Video when IsBrowserPlayableVideo(filePath) => WebViewerOpenMode.Video,
+			MediaType.Video => IsBrowserPlayableVideo(filePath) ? WebViewerOpenMode.Video : WebViewerOpenMode.Stream,
 			_ => WebViewerOpenMode.File
 		};
 	}
