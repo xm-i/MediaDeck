@@ -956,7 +956,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>動画のサムネイルの位置（時:分:秒。例: 00:01:23.500）</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}・{ms}・{time} のいずれかを含むプログラムは、動画の右クリックメニューの「サムネイルの位置から開く」に表示されます。それ以外の開き方では 0 になります。例: mpv は --start={seconds} {path}、VLC は --start-time={seconds} {path}、MPC-HC は {path} /start {ms}</value>
+    <value>※{seconds}・{ms}・{time} は、動画の外部プログラムの「位置指定の引数」でだけ使えます。位置指定の引数を設定したプログラムは、動画の右クリックメニューの「サムネイルの位置から開く」に表示されます。例: mpv は --start={seconds} {path}、VLC は --start-time={seconds} {path}、MPC-HC は {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

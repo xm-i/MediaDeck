@@ -956,7 +956,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Позиция эскиза видео в формате часы:минуты:секунды (например: 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* Программы, использующие {seconds}, {ms} или {time}, отображаются в пункте «Открыть с помощью ... с позиции эскиза» контекстного меню видео. При открытии другим способом эти значения равны 0. Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} и {time} можно использовать только в поле «Аргументы с позицией» программ для видео. Программы с заданными аргументами отображаются в контекстном меню видео в пункте «Открыть с позиции миниатюры». Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

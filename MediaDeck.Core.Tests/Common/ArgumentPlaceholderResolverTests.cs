@@ -75,43 +75,25 @@ public class ArgumentPlaceholderResolverTests {
 	}
 
 	/// <summary>
-	/// 開始位置がない場合や負の値の場合は 0 に、1 ミリ秒未満は丸めて、24 時間を超える時刻は時の桁で表すことを検証します。
+	/// 開始位置が負の値の場合は 0 に、1 ミリ秒未満は丸めて、24 時間を超える時刻は時の桁で表すことを検証します。
 	/// </summary>
-	/// <param name="ticks">開始位置（Ticks）。null は開始位置なし。</param>
+	/// <param name="ticks">開始位置（Ticks）。</param>
 	/// <param name="expected">期待する起動引数。</param>
 	[Theory]
-	[InlineData(null, "0 0 00:00:00.000")]
+	[InlineData(0L, "0 0 00:00:00.000")]
 	[InlineData(-10_000_000L, "0 0 00:00:00.000")]
 	[InlineData(12_345_678L, "1.235 1235 00:00:01.235")]
 	[InlineData(900_000_000_000L, "90000 90000000 25:00:00.000")]
-	public void Resolve_StartTimeEdgeCases_FormatsAsExpected(long? ticks, string expected) {
-		TimeSpan? startTime = ticks is { } t ? TimeSpan.FromTicks(t) : null;
-
-		ArgumentPlaceholderResolver.Resolve("{seconds} {ms} {time}", _filePath, startTime).ShouldBe(expected);
+	public void Resolve_StartTimeEdgeCases_FormatsAsExpected(long ticks, string expected) {
+		ArgumentPlaceholderResolver.Resolve("{seconds} {ms} {time}", _filePath, TimeSpan.FromTicks(ticks)).ShouldBe(expected);
 	}
 
 	/// <summary>
-	/// 開始位置を指定しない既存の呼び出しでは、時刻のプレースホルダーが 0 になることを検証します。
+	/// 開始位置を指定しない呼び出しでは、開始位置のプレースホルダーを置き換えずに残し、それ以外は置き換えることを検証します。
 	/// </summary>
 	[Fact]
-	public void Resolve_WithoutStartTime_UsesZeroForStartTimePlaceholders() {
-		ArgumentPlaceholderResolver.Resolve("--start={seconds} {path}", _filePath).ShouldBe($"--start=0 \"{_filePath}\"");
-	}
-
-	/// <summary>
-	/// 開始位置のプレースホルダーを含むテンプレートだけを判定できることを検証します。
-	/// </summary>
-	/// <param name="template">起動引数のテンプレート。</param>
-	/// <param name="expected">期待する判定結果。</param>
-	[Theory]
-	[InlineData("--start={seconds} {path}", true)]
-	[InlineData("{path} /start {ms}", true)]
-	[InlineData("{path} /seek={time}", true)]
-	[InlineData("{path} --fullscreen", false)]
-	[InlineData("{seconds", false)]
-	[InlineData("", false)]
-	[InlineData(null, false)]
-	public void ContainsStartTimePlaceholder_DetectsOnlyStartTimePlaceholders(string? template, bool expected) {
-		ArgumentPlaceholderResolver.ContainsStartTimePlaceholder(template).ShouldBe(expected);
+	public void Resolve_WithoutStartTime_LeavesStartTimePlaceholders() {
+		ArgumentPlaceholderResolver.Resolve("--start={seconds} {ms} \"{time}\" {path}", _filePath)
+			.ShouldBe($"--start={{seconds}} {{ms}} \"{{time}}\" \"{_filePath}\"");
 	}
 }

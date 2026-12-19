@@ -53,7 +53,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。関連付けで開く場合は渡せないため使わない</param>
+	/// <param name="startTime">再生の開始位置。指定した場合は「位置を指定して開くときの引数」を使う。関連付けで開く場合は渡せないため使わない</param>
 	/// <returns>非同期タスク</returns>
 	/// <exception cref="FileNotFoundException">実行対象のファイル（またはフォルダー）が存在しない場合。</exception>
 	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
@@ -63,7 +63,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 		if (program is not Models.DefaultExecutionProgramObjectModel defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {
-			var arguments = ArgumentPlaceholderResolver.Resolve(defaultProgram.Args.Value, filePath, startTime);
+			var arguments = defaultProgram.BuildArguments(filePath, startTime);
 			ShellUtility.ShellExecute(defaultProgram.Path.Value, arguments);
 		}
 		return Task.CompletedTask;
@@ -71,7 +71,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 
 	/// <summary>
 	/// 指定した実行プログラムに再生の開始位置を渡せるかどうかを判定します。
-	/// 起動するプログラムが指定されていて、起動引数に開始位置のプレースホルダーがある場合だけ渡せます。
+	/// 起動するプログラムが指定されていて、「位置を指定して開くときの引数」が設定されている場合だけ渡せます。
 	/// 関連付けで開く場合は開始位置を渡す手段がありません。
 	/// </summary>
 	/// <param name="program">実行プログラム設定</param>
@@ -79,7 +79,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	public virtual bool CanPassStartTime(IExecutionProgramObjectModel program) {
 		return program is Models.DefaultExecutionProgramObjectModel defaultProgram
 			&& !string.IsNullOrWhiteSpace(defaultProgram.Path.Value)
-			&& ArgumentPlaceholderResolver.ContainsStartTimePlaceholder(defaultProgram.Args.Value);
+			&& defaultProgram.HasPositionArgs;
 	}
 
 	/// <summary>

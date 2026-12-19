@@ -90,6 +90,12 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>Argumente</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>Argumente mit Position</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Argumente zum Öffnen an einer bestimmten Position, z. B. "Ab Miniaturbildposition öffnen". Sie können {seconds}, {ms} und {time} verwenden. Wenn leer, erscheint dieses Programm nicht unter "Ab Miniaturbildposition öffnen". Beispiel: --start={seconds} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Standard</value>
   </data>

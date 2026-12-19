@@ -956,7 +956,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Posição da miniatura do vídeo em horas:minutos:segundos (ex.: 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* Programas que usam {seconds}, {ms} ou {time} aparecem em "Abrir com ... a partir da posição da miniatura" no menu de contexto de um vídeo. Ao abrir de outra forma, esses valores são 0. Exemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} e {time} só podem ser usados em "Argumentos com posição" dos programas de vídeo. Programas com esses argumentos aparecem em "Abrir a partir da posição da miniatura" no menu de contexto de um vídeo. Exemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

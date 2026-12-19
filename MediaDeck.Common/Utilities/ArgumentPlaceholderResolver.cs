@@ -15,7 +15,7 @@ namespace MediaDeck.Common.Utilities;
 /// <item><c>{name}</c> – 拡張子付きのファイル名（空白などを含む場合は引用符で囲む）</item>
 /// <item><c>{namenoext}</c> – 拡張子なしのファイル名（同上）</item>
 /// <item><c>{ext}</c> – ドット付きの拡張子（同上）</item>
-/// <item><c>{seconds}</c> – 開始位置の秒数（例: <c>83.5</c>）。開始位置がない場合は 0</item>
+/// <item><c>{seconds}</c> – 開始位置の秒数（例: <c>83.5</c>）。開始位置を指定した場合だけ置き換える</item>
 /// <item><c>{ms}</c> – 開始位置のミリ秒数（例: <c>83500</c>）。同上</item>
 /// <item><c>{time}</c> – 開始位置の時刻（例: <c>00:01:23.500</c>）。同上</item>
 /// </list>
@@ -25,12 +25,13 @@ namespace MediaDeck.Common.Utilities;
 public static partial class ArgumentPlaceholderResolver {
 	/// <summary>
 	/// テンプレートのプレースホルダーをファイルの情報に置き換えた起動引数を返します。
+	/// 開始位置のプレースホルダー（<c>{seconds}</c> など）は置き換えずにそのまま残します。
 	/// </summary>
 	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
 	/// <param name="filePath">対象ファイルのフルパス</param>
 	/// <returns>起動引数</returns>
 	public static string Resolve(string template, string filePath) {
-		return Resolve(template, filePath, null);
+		return ResolveCore(template, filePath, null);
 	}
 
 	/// <summary>
@@ -38,9 +39,20 @@ public static partial class ArgumentPlaceholderResolver {
 	/// </summary>
 	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
 	/// <param name="filePath">対象ファイルのフルパス</param>
-	/// <param name="startTime">再生の開始位置。ない場合は時刻のプレースホルダーを 0 にする。</param>
+	/// <param name="startTime">再生の開始位置。負の値は 0 にする。</param>
 	/// <returns>起動引数</returns>
-	public static string Resolve(string template, string filePath, TimeSpan? startTime) {
+	public static string Resolve(string template, string filePath, TimeSpan startTime) {
+		return ResolveCore(template, filePath, startTime);
+	}
+
+	/// <summary>
+	/// テンプレートのプレースホルダーを置き換えます。開始位置がない場合、開始位置のプレースホルダーはそのまま残します。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
+	/// <param name="filePath">対象ファイルのフルパス</param>
+	/// <param name="startTime">再生の開始位置。ない場合は null。</param>
+	/// <returns>起動引数</returns>
+	private static string ResolveCore(string template, string filePath, TimeSpan? startTime) {
 		if (string.IsNullOrWhiteSpace(template)) {
 			return Quote(filePath);
 		}
@@ -49,18 +61,23 @@ public static partial class ArgumentPlaceholderResolver {
 		var name = Path.GetFileName(filePath);
 		var nameNoExt = Path.GetFileNameWithoutExtension(filePath);
 		var ext = Path.GetExtension(filePath);
-		var time = NormalizeStartTime(startTime);
+		var time = startTime.HasValue ? NormalizeStartTime(startTime.Value) : (TimeSpan?)null;
 
 		return PlaceholderRegex().Replace(template, match => {
 			var key = match.Groups["key"].Value;
+			// 開始位置を指定していない場合、開始位置のプレースホルダーは置き換えない
+			if (time is null && key is "seconds" or "ms" or "time") {
+				return match.Value;
+			}
+			var t = time.GetValueOrDefault();
 			var value = key switch {
 				"path" => filePath,
 				"dir" => dir,
 				"name" => name,
 				"namenoext" => nameNoExt,
-				"seconds" => FormatSeconds(time),
-				"ms" => FormatMilliseconds(time),
-				"time" => FormatClock(time),
+				"seconds" => FormatSeconds(t),
+				"ms" => FormatMilliseconds(t),
+				"time" => FormatClock(t),
 				_ => ext,
 			};
 			var isQuotedByTemplate = match.Groups["open"].Success && match.Groups["close"].Success;
@@ -73,25 +90,15 @@ public static partial class ArgumentPlaceholderResolver {
 	}
 
 	/// <summary>
-	/// テンプレートに開始位置のプレースホルダー（<c>{seconds}</c>・<c>{ms}</c>・<c>{time}</c>）が含まれるかどうかを判定します。
-	/// 含まれない外部プログラムには開始位置を渡せないため、「サムネイルの位置から開く」の対象にしません。
-	/// </summary>
-	/// <param name="template">起動引数のテンプレート。</param>
-	/// <returns>開始位置のプレースホルダーを含む場合は <c>true</c>。</returns>
-	public static bool ContainsStartTimePlaceholder(string? template) {
-		return !string.IsNullOrEmpty(template) && StartTimePlaceholderRegex().IsMatch(template);
-	}
-
-	/// <summary>
-	/// 開始位置を、ない場合や負の値の場合は 0 に直したうえでミリ秒単位に丸めます。
+	/// 開始位置を、負の値の場合は 0 に直したうえでミリ秒単位に丸めます。
 	/// </summary>
 	/// <param name="startTime">開始位置。</param>
 	/// <returns>丸めた開始位置。</returns>
-	private static TimeSpan NormalizeStartTime(TimeSpan? startTime) {
-		if (startTime is not { } value || value <= TimeSpan.Zero) {
+	private static TimeSpan NormalizeStartTime(TimeSpan startTime) {
+		if (startTime <= TimeSpan.Zero) {
 			return TimeSpan.Zero;
 		}
-		return TimeSpan.FromMilliseconds(Math.Round(value.TotalMilliseconds, MidpointRounding.AwayFromZero));
+		return TimeSpan.FromMilliseconds(Math.Round(startTime.TotalMilliseconds, MidpointRounding.AwayFromZero));
 	}
 
 	/// <summary>
@@ -160,7 +167,4 @@ public static partial class ArgumentPlaceholderResolver {
 
 	[GeneratedRegex(@"(?<open>"")?\{(?<key>path|dir|namenoext|name|ext|seconds|ms|time)\}(?<close>"")?")]
 	private static partial Regex PlaceholderRegex();
-
-	[GeneratedRegex(@"\{(?:seconds|ms|time)\}")]
-	private static partial Regex StartTimePlaceholderRegex();
 }

@@ -956,7 +956,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>동영상 썸네일의 위치(시:분:초, 예: 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※ {seconds}, {ms}, {time} 중 하나를 포함하는 프로그램은 동영상 오른쪽 클릭 메뉴의 "썸네일 위치부터 열기"에 표시됩니다. 다른 방법으로 열 때는 0이 됩니다. 예: mpv는 --start={seconds} {path}, VLC는 --start-time={seconds} {path}, MPC-HC는 {path} /start {ms}</value>
+    <value>※{seconds}, {ms}, {time}은 동영상 외부 프로그램의 "위치 지정 인수"에서만 사용할 수 있습니다. 위치 지정 인수를 설정한 프로그램은 동영상 오른쪽 클릭 메뉴의 "썸네일 위치부터 열기"에 표시됩니다. 예: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

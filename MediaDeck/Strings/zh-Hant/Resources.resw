@@ -956,7 +956,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>影片縮圖的位置（時:分:秒，例如: 00:01:23.500）</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※ 包含 {seconds}、{ms} 或 {time} 的程式，會顯示在影片右鍵選單的「從縮圖位置開啟」中。以其他方式開啟時，這些值為 0。範例: mpv 為 --start={seconds} {path}，VLC 為 --start-time={seconds} {path}，MPC-HC 為 {path} /start {ms}</value>
+    <value>※{seconds}、{ms}、{time} 只能用於影片外部程式的「指定位置參數」。設定了指定位置參數的程式會顯示在影片右鍵選單的「從縮圖位置開啟」中。範例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

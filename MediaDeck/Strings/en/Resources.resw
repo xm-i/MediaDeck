@@ -954,7 +954,7 @@
     <value>Position of the video's thumbnail as hours:minutes:seconds (e.g. 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* Programs that use {seconds}, {ms}, or {time} appear under "Open with ... from thumbnail position" in a video's context menu. When opened any other way, these are 0. Examples: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms}, and {time} can only be used in "Arguments with position" for video programs. Programs with these arguments set appear under "Open with ... from thumbnail position" in a video's context menu. Examples: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- New Album Dialog -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
