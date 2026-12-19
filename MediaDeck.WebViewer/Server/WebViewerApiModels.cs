@@ -1,6 +1,31 @@
 namespace MediaDeck.WebViewer.Server;
 
 /// <summary>
+/// 一覧・検索 API のクエリ文字列
+/// </summary>
+/// <param name="Q">キーワード（空白区切りで AND 検索）</param>
+/// <param name="Type">メディアの種別（image / video / pdf / archive）</param>
+/// <param name="Tag">絞り込むタグの ID（複数指定で AND）</param>
+/// <param name="Folder">絞り込むフォルダーのパス（サブフォルダーを含める）</param>
+/// <param name="Sort">並べ替えに使うソート条件の ID。指定しない場合は登録日時の新しい順</param>
+/// <param name="Reverse">並べ替えを逆順にするかどうか</param>
+/// <param name="Seed">ランダムの並べ替えに使うシード値</param>
+/// <param name="Skip">読み飛ばす件数</param>
+/// <param name="Take">取得する件数</param>
+/// <param name="MaxId">対象とするメディアアイテム ID の上限（2 ページ目以降で指定する）</param>
+internal sealed record WebViewerItemsQuery(
+	string? Q,
+	string? Type,
+	int[]? Tag,
+	string? Folder,
+	Guid? Sort,
+	bool? Reverse,
+	int? Seed,
+	int? Skip,
+	int? Take,
+	long? MaxId);
+
+/// <summary>
 /// 一覧・検索 API の応答
 /// </summary>
 /// <param name="TotalCount">条件に一致する件数</param>
@@ -36,6 +61,23 @@ internal sealed record WebViewerItemDto(
 	bool HasLargeThumbnail,
 	string ExternalUrl,
 	string? StreamUrl);
+
+/// <summary>
+/// 検索欄の候補 API の項目
+/// </summary>
+/// <param name="Kind">候補の種別（tag / folder）</param>
+/// <param name="Value">絞り込みに使う値（タグ ID またはフォルダーのパス）</param>
+/// <param name="Label">表示名（タグ名またはフォルダー名）</param>
+/// <param name="Detail">補足（一致した別名またはフォルダーのパス）。ない場合は <c>null</c></param>
+/// <param name="Count">対象のファイル数</param>
+internal sealed record WebViewerSuggestionDto(string Kind, string Value, string Label, string? Detail, int Count);
+
+/// <summary>
+/// 並べ替えの条件 API の項目
+/// </summary>
+/// <param name="Id">ソート条件の ID</param>
+/// <param name="Name">表示名</param>
+internal sealed record WebViewerSortDto(Guid Id, string Name);
 
 /// <summary>
 /// PIN ログイン API の要求

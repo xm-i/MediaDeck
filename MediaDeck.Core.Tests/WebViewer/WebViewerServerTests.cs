@@ -5,12 +5,14 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
 using MediaDeck.WebViewer.Server;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.WebViewer;
@@ -27,6 +29,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
 	private WebViewerServerContext _context = null!;
+	private SearchDefinitionsConfigModel _searchDefinitions = null!;
 	private Uri _baseUri = null!;
 
 	/// <inheritdoc />
@@ -53,10 +56,16 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		this._imageConverter = new BrowserImageConverter(pathConfig, NullLogger<BrowserImageConverter>.Instance);
 		this._videoTranscoder = new HlsTranscoder(pathConfig, NullLogger<HlsTranscoder>.Instance, HlsTranscoderOptions.Default, "ffmpeg");
 
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.SetupGet(x => x.Tags).Returns(new ObservableList<ITagModel>());
+		this._searchDefinitions = TestConfigModelFactory.Create().SearchDefinitions;
+
 		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
 			new WebViewerMediaRepository(this._dbFactory),
+			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
+			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,
 			Mock.Of<IFilePathService>(),
@@ -199,6 +208,39 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 
 		// 別のアイテムの署名は使い回せない
 		(await player.GetAsync(externalUrl.Replace("/items/1/", "/items/2/", StringComparison.Ordinal))).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+	}
+
+	/// <summary>
+	/// 並べ替えの条件の一覧を返し、指定した条件と逆順で一覧を並べ替え、フォルダーの候補を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SortsAndSuggest_ReturnOptionsAndApplySort() {
+		using var client = this.CreateClient(out _);
+		(await PostPinAsync(client, this._accessControl.Pin)).EnsureSuccessStatusCode();
+
+		var sorts = await client.GetFromJsonAsync<JsonElement>("/api/sorts");
+		var filePathSort = this._searchDefinitions.SortConditions.First(x => x.SortItemObjects.Any(k => k.SortItemKey == SortItemKey.FilePath));
+		sorts.EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ShouldContain(filePathSort.Id);
+
+		// ファイルパスの昇順: clip.mp4, movie.mkv, photo.jpg
+		var ascending = await client.GetFromJsonAsync<JsonElement>($"/api/items?sort={filePathSort.Id}");
+		ascending.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt64()).ShouldBe([1, 3, 2]);
+		var reversed = await client.GetFromJsonAsync<JsonElement>($"/api/items?sort={filePathSort.Id}&reverse=true");
+		reversed.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt64()).ShouldBe([2, 3, 1]);
+		// 削除された条件は既定の並び順（登録日時の新しい順。同じ日時は ID の大きい順）にする
+		var unknown = await client.GetFromJsonAsync<JsonElement>($"/api/items?sort={Guid.NewGuid()}");
+		unknown.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt64()).ShouldBe([3, 2, 1]);
+
+		var folderName = Path.GetFileName(this._tempDirectory);
+		var suggestions = await client.GetFromJsonAsync<JsonElement>($"/api/suggest?q={Uri.EscapeDataString(folderName)}");
+		var folder = suggestions.EnumerateArray().Single();
+		folder.GetProperty("kind").GetString().ShouldBe("folder");
+		folder.GetProperty("value").GetString().ShouldBe(this._tempDirectory);
+		folder.GetProperty("count").GetInt32().ShouldBe(3);
+
+		var filtered = await client.GetFromJsonAsync<JsonElement>($"/api/items?folder={Uri.EscapeDataString(this._tempDirectory)}&tag=999");
+		filtered.GetProperty("totalCount").GetInt32().ShouldBe(0);
+		(await client.GetAsync("/api/items?tag=abc")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 	}
 
 	/// <summary>

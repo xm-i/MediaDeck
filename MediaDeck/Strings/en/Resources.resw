@@ -3594,6 +3594,27 @@
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
     <value>Media type</value>
   </data>
+  <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
+    <value>Remove filter "{0}"</value>
+  </data>
+  <data name="WebViewerWeb_SortLabel" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="WebViewerWeb_SortDefault" xml:space="preserve">
+    <value>Registered Time</value>
+  </data>
+  <data name="WebViewerWeb_SortReverse" xml:space="preserve">
+    <value>Reverse order</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web viewer</value>
   </data>

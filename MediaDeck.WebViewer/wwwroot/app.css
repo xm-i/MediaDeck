@@ -185,11 +185,168 @@ select {
   font-size: 16px;
 }
 
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+/* ---- 検索欄の候補 ---- */
+
+.suggest-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.suggest-item[aria-selected="true"],
+.suggest-item:hover {
+  background: var(--tile-bg);
+}
+
+.suggest-kind {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--tile-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.suggest-item[aria-selected="true"] .suggest-kind,
+.suggest-item:hover .suggest-kind {
+  background: var(--surface);
+}
+
+.suggest-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.suggest-label,
+.suggest-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-detail {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.suggest-count {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* ---- 絞り込みのチップ ---- */
+
+.filter-chips {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.filter-chip {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 32px;
+  padding-left: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.filter-chip-kind {
+  flex: none;
+  margin-right: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.filter-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chip-remove {
+  flex: none;
+  min-width: 36px;
+  min-height: 32px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* ---- 件数と並べ替え ---- */
+
+.list-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .result-count {
-  margin: 4px 0 0;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   min-height: 1.2em;
   color: var(--text-secondary);
   font-size: 13px;
+}
+
+.sort-select {
+  min-height: 36px;
+  max-width: 50%;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.sort-reverse {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.sort-reverse[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .grid {

@@ -3597,6 +3597,27 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
     <value>미디어 유형</value>
   </data>
+  <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
+    <value>검색 추천</value>
+  </data>
+  <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
+    <value>"{0}" 필터 제거</value>
+  </data>
+  <data name="WebViewerWeb_SortLabel" xml:space="preserve">
+    <value>정렬</value>
+  </data>
+  <data name="WebViewerWeb_SortDefault" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="WebViewerWeb_SortReverse" xml:space="preserve">
+    <value>역순 정렬</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

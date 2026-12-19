@@ -26,6 +26,8 @@ namespace MediaDeck.WebViewer.Services;
 internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly WebViewerConfigModel _config;
 	private readonly WebViewerMediaRepository _repository;
+	private readonly WebViewerSuggestionRepository _suggestions;
+	private readonly WebViewerSortCatalog _sortCatalog;
 	private readonly BrowserImageConverter _imageConverter;
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
@@ -80,6 +82,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// </summary>
 	/// <param name="config">Web ビューア設定</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
+	/// <param name="suggestions">検索欄の候補のリポジトリ</param>
+	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
@@ -89,6 +93,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	public WebViewerService(
 		WebViewerConfigModel config,
 		WebViewerMediaRepository repository,
+		WebViewerSuggestionRepository suggestions,
+		WebViewerSortCatalog sortCatalog,
 		BrowserImageConverter imageConverter,
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
@@ -97,6 +103,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		ILoggerFactory loggerFactory) {
 		this._config = config;
 		this._repository = repository;
+		this._suggestions = suggestions;
+		this._sortCatalog = sortCatalog;
 		this._imageConverter = imageConverter;
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
@@ -375,6 +383,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			var context = new WebViewerServerContext(
 				this._accessControl,
 				this._repository,
+				this._suggestions,
+				this._sortCatalog,
 				this._imageConverter,
 				this._videoTranscoder,
 				this._filePathService,

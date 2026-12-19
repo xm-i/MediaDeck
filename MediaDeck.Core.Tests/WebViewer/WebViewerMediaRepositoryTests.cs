@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.WebViewer.Media;
@@ -138,6 +139,88 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 		WebViewerMediaRepository.CreateKeywordConditions("a  b\u3000a").Length.ShouldBe(2);
 		WebViewerMediaRepository.CreateKeywordConditions(new string('x', WebViewerMediaRepository.MaxKeywordLength + 1)).ShouldBeEmpty();
 		WebViewerMediaRepository.CreateKeywordConditions(string.Join(' ', Enumerable.Range(0, 20))).Length.ShouldBe(WebViewerMediaRepository.MaxKeywordCount);
+	}
+
+	/// <summary>
+	/// フォルダーで絞り込むとサブフォルダーのファイルも含め、名前が前方一致するだけの別のフォルダーは含めないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByFolderIncludingSubfolders() {
+		await this.AddAsync(
+			CreateItem(1, "/photos/a.jpg", MediaType.Image),
+			CreateItem(2, "/photos/2026/b.jpg", MediaType.Image),
+			CreateItem(3, "/photos2/c.jpg", MediaType.Image));
+
+		var result = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { FolderPath = "/photos" }, CancellationToken.None);
+
+		result.Items.Select(x => x.Id).ShouldBe([2, 1]);
+	}
+
+	/// <summary>
+	/// タグで絞り込むと、すべてのタグ（子孫タグを含む）が付いたものに絞り込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByAllTagsIncludingDescendants() {
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.Tags.AddRange(
+				new Tag { TagId = 1, TagName = "animal", Detail = "" },
+				new Tag { TagId = 2, TagName = "cat", Detail = "", ParentTagId = 1 },
+				new Tag { TagId = 3, TagName = "outdoor", Detail = "" });
+			await db.SaveChangesAsync();
+		}
+		var catOutdoor = CreateItem(1, "/a.jpg", MediaType.Image);
+		catOutdoor.MediaItemTags = [new MediaItemTag { MediaItemId = 1, TagId = 2 }, new MediaItemTag { MediaItemId = 1, TagId = 3 }];
+		var animal = CreateItem(2, "/b.jpg", MediaType.Image);
+		animal.MediaItemTags = [new MediaItemTag { MediaItemId = 2, TagId = 1 }];
+		var outdoor = CreateItem(3, "/c.jpg", MediaType.Image);
+		outdoor.MediaItemTags = [new MediaItemTag { MediaItemId = 3, TagId = 3 }];
+		await this.AddAsync(catOutdoor, animal, outdoor);
+
+		var parent = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { TagIds = [1] }, CancellationToken.None);
+		parent.Items.Select(x => x.Id).ShouldBe([2, 1]);
+
+		var both = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { TagIds = [1, 3] }, CancellationToken.None);
+		both.Items.Select(x => x.Id).ShouldBe([1]);
+	}
+
+	/// <summary>
+	/// 指定したキーで並べ替え、同じ値どうしは ID で並べ、逆順にもできることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_SortsByKeysWithStableTieBreakAndReverse() {
+		var items = new[] { (1, 300L), (2, 100L), (3, 200L), (4, 100L) }
+			.Select(x => {
+				var item = CreateItem(x.Item1, $"/f{x.Item1}.jpg", MediaType.Image);
+				item.FileSize = x.Item2;
+				return item;
+			})
+			.ToArray();
+		await this.AddAsync(items);
+		IReadOnlyList<WebViewerSortKey> sort = [new(SortItemKey.FileSize, ListSortDirection.Ascending)];
+
+		var ascending = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { Sort = sort }, CancellationToken.None);
+		ascending.Items.Select(x => x.Id).ShouldBe([2, 4, 3, 1]);
+
+		var reversed = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { Sort = sort, Reverse = true }, CancellationToken.None);
+		reversed.Items.Select(x => x.Id).ShouldBe([1, 3, 4, 2]);
+
+		// 既定の並び順を逆にすると、登録日時の古い順になる
+		var defaultReversed = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { Reverse = true }, CancellationToken.None);
+		defaultReversed.Items.Select(x => x.Id).ShouldBe([1, 2, 3, 4]);
+	}
+
+	/// <summary>
+	/// ランダムの並べ替えは、同じシード値であればページをまたいでも重複や抜けがないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_RandomSortIsStableAcrossPagesWithSameSeed() {
+		await this.AddAsync(Enumerable.Range(1, 20).Select(i => CreateItem(i, $"/r{i}.jpg", MediaType.Image)).ToArray());
+		IReadOnlyList<WebViewerSortKey> sort = [new(SortItemKey.Random, ListSortDirection.Ascending)];
+
+		var first = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { Sort = sort, Seed = 42 }, CancellationToken.None);
+		var second = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 10, 10, first.MaxMediaItemId) { Sort = sort, Seed = 42 }, CancellationToken.None);
+
+		first.Items.Concat(second.Items).Select(x => x.Id).Order().ShouldBe(Enumerable.Range(1, 20).Select(i => (long)i));
 	}
 
 	/// <summary>

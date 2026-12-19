@@ -8,6 +8,12 @@
   const SWIPE_THRESHOLD = 60;
   /** 通知を表示する時間（ミリ秒） */
   const TOAST_DURATION = 2500;
+  /** 入力が止まってから候補を探すまでの時間（ミリ秒） */
+  const SUGGEST_DELAY = 200;
+  /** 絞り込みに使えるタグの数の上限（サーバー側の上限と揃える） */
+  const MAX_TAG_FILTERS = 10;
+  /** 並べ替えの選択を保存するキー */
+  const SORT_STORAGE_KEY = 'mediadeck.webviewer.sort';
 
   const $ = (id) => document.getElementById(id);
 
@@ -16,6 +22,15 @@
     strings: {},
     keyword: '',
     type: '',
+    // 候補から選んだ絞り込み（タグは AND、フォルダーは 1 つだけ）
+    tags: [],
+    folder: null,
+    // 並べ替え（sort が空の場合は登録日時の新しい順）
+    sort: '',
+    reverse: false,
+    // ランダムの並べ替えで、ページをまたいで並びが変わらないよう検索ごとに決めるシード値
+    seed: 1,
+    sortsLoaded: false,
     items: [],
     totalCount: 0,
     maxId: null,
@@ -25,6 +40,12 @@
     generation: 0,
     viewerIndex: -1,
     toastTimer: 0,
+    // 検索欄の候補
+    suggestions: [],
+    suggestIndex: -1,
+    suggestTimer: 0,
+    // 入力を続けたときに、古い候補の応答を捨てるための番号
+    suggestRequest: 0,
   };
 
   /**
@@ -68,6 +89,10 @@
     $('search-input').setAttribute('aria-label', t('SearchPlaceholder'));
     $('type-select').setAttribute('aria-label', t('TypeLabel'));
     $('search-button').textContent = t('SearchButton');
+    $('suggest-list').setAttribute('aria-label', t('SuggestionsLabel'));
+    $('sort-select').setAttribute('aria-label', t('SortLabel'));
+    $('sort-reverse').setAttribute('aria-label', t('SortReverse'));
+    $('sort-reverse').title = t('SortReverse');
     for (const option of document.querySelectorAll('[data-string]')) {
       option.textContent = t(option.dataset.string);
     }
@@ -88,10 +113,11 @@
     $('login-pin').focus();
   }
 
-  /** 一覧画面を表示して検索する。 */
-  function showMain() {
+  /** 一覧画面を表示して検索する。並べ替えの条件を先に読み込み、前回選んだ並べ替えで検索する。 */
+  async function showMain() {
     $('login').hidden = true;
     $('main').hidden = false;
+    await loadSorts();
     search();
   }
 
@@ -113,7 +139,7 @@
         body: JSON.stringify({ pin: $('login-pin').value.trim() }),
       });
       if (response.ok) {
-        showMain();
+        void showMain();
         return;
       }
       error.textContent = response.status === 429 ? t('LoginLocked') : t('LoginInvalid');
@@ -130,8 +156,11 @@
 
   /** 検索条件を読み取り、1 ページ目から読み込み直す。 */
   function search() {
+    hideSuggestions();
     state.keyword = $('search-input').value.trim();
     state.type = $('type-select').value;
+    state.sort = $('sort-select').value;
+    state.seed = Math.floor(Math.random() * 2147483646) + 1;
     state.items = [];
     state.totalCount = 0;
     state.maxId = null;
@@ -158,6 +187,19 @@
     }
     if (state.type) {
       params.set('type', state.type);
+    }
+    for (const tag of state.tags) {
+      params.append('tag', tag.value);
+    }
+    if (state.folder) {
+      params.set('folder', state.folder.value);
+    }
+    if (state.sort) {
+      params.set('sort', state.sort);
+      params.set('seed', String(state.seed));
+    }
+    if (state.reverse) {
+      params.set('reverse', 'true');
     }
     if (state.maxId !== null) {
       params.set('maxId', String(state.maxId));
@@ -276,6 +318,304 @@
     const m = Math.floor((total % 3600) / 60);
     const s = String(total % 60).padStart(2, '0');
     return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+  }
+
+  // ---- 並べ替え ----
+
+  /** アプリ本体で定義した並べ替えの条件を読み込み、前回選んだものを選び直す。 */
+  async function loadSorts() {
+    const saved = readSavedSort();
+    state.reverse = saved.reverse;
+    updateReverseButton();
+    if (state.sortsLoaded) {
+      return;
+    }
+    try {
+      const sorts = await fetchJson('/api/sorts');
+      const select = $('sort-select');
+      for (const sort of sorts) {
+        const option = document.createElement('option');
+        option.value = sort.id;
+        option.textContent = sort.name;
+        select.append(option);
+      }
+      state.sortsLoaded = true;
+      // アプリ本体で削除された条件は選べないため、既定の並び順にする
+      select.value = sorts.some((x) => x.id === saved.sort) ? saved.sort : '';
+    } catch {
+      // 読み込めない場合は既定の並び順だけで続ける（ログインが必要な場合は検索で案内する）
+    }
+  }
+
+  /** @returns {{sort: string, reverse: boolean}} 保存した並べ替えの選択 */
+  function readSavedSort() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SORT_STORAGE_KEY) ?? '{}');
+      return { sort: typeof saved.sort === 'string' ? saved.sort : '', reverse: saved.reverse === true };
+    } catch {
+      return { sort: '', reverse: false };
+    }
+  }
+
+  /** 並べ替えの選択を保存する。 */
+  function saveSort() {
+    try {
+      localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify({ sort: $('sort-select').value, reverse: state.reverse }));
+    } catch {
+      // プライベートブラウズなどで保存できない場合は、この画面の間だけ使う
+    }
+  }
+
+  /** 逆順のボタンの表示を状態に合わせる。 */
+  function updateReverseButton() {
+    $('sort-reverse').setAttribute('aria-pressed', String(state.reverse));
+  }
+
+  // ---- 絞り込み（タグ・フォルダー） ----
+
+  /**
+   * 候補から選んだタグ・フォルダーで絞り込む。フォルダーは 1 つだけで、選び直すと置き換える。
+   * @param {{kind: string, value: string, label: string, detail: string|null}} suggestion 候補
+   */
+  function addFilter(suggestion) {
+    const filter = { kind: suggestion.kind, value: suggestion.value, label: suggestion.label, detail: suggestion.detail };
+    if (filter.kind === 'folder') {
+      state.folder = filter;
+    } else if (!state.tags.some((x) => x.value === filter.value) && state.tags.length < MAX_TAG_FILTERS) {
+      state.tags.push(filter);
+    }
+    renderFilterChips();
+  }
+
+  /**
+   * 絞り込みを外して検索し直す。
+   * @param {{kind: string, value: string}} filter 外す絞り込み
+   */
+  function removeFilter(filter) {
+    if (filter.kind === 'folder') {
+      state.folder = null;
+    } else {
+      state.tags = state.tags.filter((x) => x.value !== filter.value);
+    }
+    renderFilterChips();
+    search();
+  }
+
+  /** 絞り込みのチップを表示する。 */
+  function renderFilterChips() {
+    const list = $('filter-chips');
+    const filters = state.folder ? [state.folder, ...state.tags] : state.tags;
+    list.replaceChildren(...filters.map(createFilterChip));
+    list.hidden = filters.length === 0;
+  }
+
+  /**
+   * 絞り込みのチップを作成する。
+   * @param {{kind: string, value: string, label: string, detail: string|null}} filter 絞り込み
+   * @returns {HTMLLIElement} 要素
+   */
+  function createFilterChip(filter) {
+    const chip = document.createElement('li');
+    chip.className = 'filter-chip';
+    if (filter.kind === 'folder') {
+      chip.title = filter.value;
+    }
+    const kind = document.createElement('span');
+    kind.className = 'filter-chip-kind';
+    kind.textContent = getKindLabel(filter.kind);
+    const label = document.createElement('span');
+    label.className = 'filter-chip-label';
+    label.textContent = filter.label;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'filter-chip-remove';
+    remove.textContent = '\u2715';
+    remove.setAttribute('aria-label', t('RemoveFilter', filter.label));
+    remove.addEventListener('click', () => removeFilter(filter));
+    chip.append(kind, label, remove);
+    return chip;
+  }
+
+  /**
+   * @param {string} kind 候補の種別（tag / folder）
+   * @returns {string} 種別の表示名
+   */
+  function getKindLabel(kind) {
+    return kind === 'folder' ? t('SuggestFolder') : t('SuggestTag');
+  }
+
+  // ---- 検索欄の候補 ----
+
+  /**
+   * 入力中の語（最後の空白より後ろ）を取得する。末尾が空白の場合は語を入力していないものとする。
+   * @returns {string} 入力中の語
+   */
+  function getCurrentToken() {
+    const value = $('search-input').value;
+    if (/\s$/.test(value)) {
+      return '';
+    }
+    const tokens = value.split(/\s+/);
+    return tokens[tokens.length - 1];
+  }
+
+  /** 入力が止まるのを待って、入力中の語に一致する候補を探す。 */
+  function scheduleSuggest() {
+    clearTimeout(state.suggestTimer);
+    const token = getCurrentToken();
+    if (!token) {
+      hideSuggestions();
+      return;
+    }
+    state.suggestTimer = setTimeout(() => void loadSuggestions(token), SUGGEST_DELAY);
+  }
+
+  /**
+   * 候補を読み込んで表示する。
+   * @param {string} token 入力中の語
+   */
+  async function loadSuggestions(token) {
+    const request = ++state.suggestRequest;
+    try {
+      const suggestions = await fetchJson(`/api/suggest?${new URLSearchParams({ q: token })}`);
+      // 入力が変わった、または検索を始めた場合は古い応答を捨てる
+      if (request !== state.suggestRequest || getCurrentToken() !== token) {
+        return;
+      }
+      showSuggestions(suggestions);
+    } catch (e) {
+      if (e instanceof UnauthorizedError) {
+        showLogin();
+      }
+      // 候補は補助なので、取得できなくても検索はそのまま使える
+    }
+  }
+
+  /**
+   * 候補を表示する。
+   * @param {any[]} suggestions 候補
+   */
+  function showSuggestions(suggestions) {
+    state.suggestions = suggestions;
+    state.suggestIndex = -1;
+    const list = $('suggest-list');
+    list.replaceChildren(...suggestions.map(createSuggestionItem));
+    const visible = suggestions.length > 0 && document.activeElement === $('search-input');
+    list.hidden = !visible;
+    $('search-input').setAttribute('aria-expanded', String(visible));
+    $('search-input').removeAttribute('aria-activedescendant');
+  }
+
+  /**
+   * 候補の項目を作成する。
+   * @param {any} suggestion 候補
+   * @param {number} index 候補の位置
+   * @returns {HTMLLIElement} 要素
+   */
+  function createSuggestionItem(suggestion, index) {
+    const item = document.createElement('li');
+    item.id = `suggest-${index}`;
+    item.className = 'suggest-item';
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', 'false');
+    const kind = document.createElement('span');
+    kind.className = 'suggest-kind';
+    kind.textContent = getKindLabel(suggestion.kind);
+    const text = document.createElement('span');
+    text.className = 'suggest-text';
+    const label = document.createElement('span');
+    label.className = 'suggest-label';
+    label.textContent = suggestion.label;
+    text.append(label);
+    if (suggestion.detail) {
+      const detail = document.createElement('span');
+      detail.className = 'suggest-detail';
+      detail.textContent = suggestion.detail;
+      text.append(detail);
+    }
+    const count = document.createElement('span');
+    count.className = 'suggest-count';
+    count.textContent = suggestion.count.toLocaleString();
+    item.append(kind, text, count);
+    // 押したときに検索欄からフォーカスが外れて候補が閉じないようにする
+    item.addEventListener('mousedown', (event) => event.preventDefault());
+    item.addEventListener('click', () => selectSuggestion(index));
+    return item;
+  }
+
+  /** 候補を閉じる。表示待ちの候補も取り消す。 */
+  function hideSuggestions() {
+    clearTimeout(state.suggestTimer);
+    state.suggestRequest++;
+    state.suggestions = [];
+    state.suggestIndex = -1;
+    const list = $('suggest-list');
+    list.hidden = true;
+    list.replaceChildren();
+    $('search-input').setAttribute('aria-expanded', 'false');
+    $('search-input').removeAttribute('aria-activedescendant');
+  }
+
+  /**
+   * 候補を選び、入力中の語の代わりに絞り込みとして加えて検索する。
+   * @param {number} index 候補の位置
+   */
+  function selectSuggestion(index) {
+    const suggestion = state.suggestions[index];
+    if (!suggestion) {
+      return;
+    }
+    const input = $('search-input');
+    const token = getCurrentToken();
+    if (token) {
+      input.value = input.value.slice(0, input.value.length - token.length).trimEnd();
+    }
+    addFilter(suggestion);
+    search();
+  }
+
+  /**
+   * 矢印キーで選んでいる候補を移動する。
+   * @param {number} delta 移動量（-1 または 1）
+   */
+  function moveSuggestion(delta) {
+    const count = state.suggestions.length;
+    if (count === 0) {
+      return;
+    }
+    // -1（どれも選んでいない状態）を含めて循環させる
+    state.suggestIndex = (state.suggestIndex + delta + count + 2) % (count + 1) - 1;
+    const items = $('suggest-list').children;
+    for (let i = 0; i < items.length; i++) {
+      items[i].setAttribute('aria-selected', String(i === state.suggestIndex));
+    }
+    const input = $('search-input');
+    if (state.suggestIndex >= 0) {
+      input.setAttribute('aria-activedescendant', `suggest-${state.suggestIndex}`);
+      items[state.suggestIndex].scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  /**
+   * 検索欄でのキー操作（候補の選択）を処理する。
+   * @param {KeyboardEvent} event キーイベント
+   */
+  function onSearchKeyDown(event) {
+    // 変換中の確定などは候補の操作として扱わない
+    if (event.isComposing || $('suggest-list').hidden) {
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveSuggestion(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Enter' && state.suggestIndex >= 0) {
+      event.preventDefault();
+      selectSuggestion(state.suggestIndex);
+    } else if (event.key === 'Escape') {
+      hideSuggestions();
+    }
   }
 
   // ---- 表示画面 ----
@@ -612,6 +952,19 @@
       search();
     });
     $('type-select').addEventListener('change', search);
+    $('search-input').addEventListener('input', scheduleSuggest);
+    $('search-input').addEventListener('keydown', onSearchKeyDown);
+    $('search-input').addEventListener('blur', hideSuggestions);
+    $('sort-select').addEventListener('change', () => {
+      saveSort();
+      search();
+    });
+    $('sort-reverse').addEventListener('click', () => {
+      state.reverse = !state.reverse;
+      updateReverseButton();
+      saveSort();
+      search();
+    });
     $('viewer-close').addEventListener('click', () => closeViewer(false));
     $('viewer-prev').addEventListener('click', () => move(-1));
     $('viewer-next').addEventListener('click', () => move(1));
@@ -638,7 +991,7 @@
     try {
       const response = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
       if (response.ok) {
-        showMain();
+        void showMain();
       } else {
         showLogin();
       }
