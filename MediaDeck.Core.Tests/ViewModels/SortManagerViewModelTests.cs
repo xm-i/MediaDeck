@@ -399,6 +399,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 			services.AddSingleton<ExecutionConfigModel>();
 			services.AddSingleton<EnvironmentConfigModel>();
 			services.AddSingleton<UiConfigModel>();
+			services.AddSingleton<WebViewerConfigModel>();
 			services.AddSingleton<SearchConfigModel>();
 			services.AddSingleton<FolderManagerConfigModel>();
 			services.AddLogging();

@@ -3495,4 +3495,319 @@ Switch display language</value>
   <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
     <value>显示日志</value>
   </data>
+  <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
+    <value>zh-Hans</value>
+  </data>
+  <data name="WebViewerWeb_SearchPlaceholder" xml:space="preserve">
+    <value>按关键词搜索</value>
+  </data>
+  <data name="WebViewerWeb_SearchButton" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="WebViewerWeb_TypeAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="WebViewerWeb_TypeImage" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="WebViewerWeb_TypeVideo" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="WebViewerWeb_TypePdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
+    <value>压缩文件</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
+  <data name="WebViewerWeb_NoResults" xml:space="preserve">
+    <value>没有符合条件的文件</value>
+  </data>
+  <data name="WebViewerWeb_Loading" xml:space="preserve">
+    <value>正在加载…</value>
+  </data>
+  <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
+    <value>加载失败。请确认电脑上的 MediaDeck 正在运行。</value>
+  </data>
+  <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
+    <value>输入 PIN</value>
+  </data>
+  <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
+    <value>请输入电脑上 MediaDeck 设置（Web 查看器）中显示的 6 位 PIN。</value>
+  </data>
+  <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
+    <value>6 位数字</value>
+  </data>
+  <data name="WebViewerWeb_LoginButton" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="WebViewerWeb_LoginInvalid" xml:space="preserve">
+    <value>PIN 不正确。</value>
+  </data>
+  <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
+    <value>输入错误次数过多，暂时无法登录。请等待约 1 分钟后重试。</value>
+  </data>
+  <data name="WebViewerWeb_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="WebViewerWeb_Previous" xml:space="preserve">
+    <value>上一个</value>
+  </data>
+  <data name="WebViewerWeb_Next" xml:space="preserve">
+    <value>下一个</value>
+  </data>
+  <data name="WebViewerWeb_Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="WebViewerWeb_OpenFile" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrl" xml:space="preserve">
+    <value>复制外部播放器用的 URL</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlDone" xml:space="preserve">
+    <value>已复制 URL</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlManual" xml:space="preserve">
+    <value>请长按显示的 URL 进行复制</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
+    <value>浏览器无法播放此视频格式。请下载，或复制 URL 后在 VLC 等外部播放器中打开。</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
+    <value>此文件无法在这里显示。请打开或下载。</value>
+  </data>
+  <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
+    <value>无法显示图片。</value>
+  </data>
+  <data name="NavMenu_WebViewer.Text" xml:space="preserve">
+    <value>Web 查看器</value>
+  </data>
+  <data name="WebViewerWindow_Title" xml:space="preserve">
+    <value>Web 查看器</value>
+  </data>
+  <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
+    <value>可以从智能手机或平板电脑的浏览器浏览媒体库。请仅在家庭网络等可信网络中使用。只有同一局域网内的设备才能连接。</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionDescription.Text" xml:space="preserve">
+    <value>关闭此窗口后服务器仍会继续运行。首次启动时，Windows 防火墙可能会请求许可。</value>
+  </data>
+  <data name="WebViewerWindow_StatusLabel.Text" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="WebViewerWindow_StartButton.Content" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
+    <value>MediaDeck 启动时启动服务器</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
+    <value>开启后，无需打开此窗口，服务器也会自动启动</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
+    <value>连接设置</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
+    <value>在服务器运行时更改端口号、HTTPS 或证书，服务器会重新启动</value>
+  </data>
+  <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
+    <value>端口号</value>
+  </data>
+  <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
+    <value>如果因其他应用占用端口而无法启动，请更改此项（80、443、1024～65535）</value>
+  </data>
+  <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
+    <value>域名</value>
+  </data>
+  <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
+    <value>如果你通过自建 DNS 服务器或 hosts 文件为这台电脑命名，输入该名称后会用它生成 URL 和二维码</value>
+  </data>
+  <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
+    <value>例如：mediadeck.home</value>
+  </data>
+  <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
+    <value>请只输入域名或 IPv4 地址（无需 http:// 或端口号）。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
+    <value>此电脑无法解析该域名。如果手机或平板电脑可以解析，则没有问题。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
+    <value>该域名指向的 IP 地址（{0}）与此电脑的 IP 地址不一致。如果使用了反向代理，则没有问题。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
+    <value>该域名已解析为此电脑的 IP 地址（{0}）。</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
+    <value>需要 PIN</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
+    <value>开启后，只有扫描二维码打开，或输入 URL 后再输入 PIN 的设备才能浏览</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
+    <value>无需 PIN 即可访问</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
+    <value>同一局域网内知道 URL 的任何人都可以浏览你的媒体库。</value>
+  </data>
+  <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
+    <value>使用 HTTPS</value>
+  </data>
+  <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
+    <value>加密通信。需要证书</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
+    <value>HTTPS 证书</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionDescription.Text" xml:space="preserve">
+    <value>证书及其私钥会保存在当前用户的 Windows 证书存储中。</value>
+  </data>
+  <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
+    <value>尚未设置证书。请创建证书，或从文件导入。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
+    <value>适用于</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
+    <value>有效期</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityFormat" xml:space="preserve">
+    <value>{0} ～ {1}</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSelfSigned.Text" xml:space="preserve">
+    <value>这是自签名证书。浏览器会显示警告。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateExpired.Text" xml:space="preserve">
+    <value>证书已过期。请重新创建，或导入新的证书。</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateLabel.Text" xml:space="preserve">
+    <value>使用 MediaDeck 创建</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
+    <value>为这台电脑的名称、域名和当前 IP 地址创建自签名证书。由于是自签名证书，除非在设备上将其安装为受信任证书，否则浏览器会显示警告。若要避免警告，请导入为你的域名签发的证书。如果 IP 地址或域名发生变化，请重新创建。</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateLabel.Text" xml:space="preserve">
+    <value>从文件导入</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateDescription.Text" xml:space="preserve">
+    <value>导入 PFX（.pfx / .p12）或 PEM（.pem / .crt / .cer）证书及其私钥。如果 PEM 文件不包含私钥，接下来请选择私钥文件。</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
+    <value>导入…</value>
+  </data>
+  <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
+    <value>密码（如有）</value>
+  </data>
+  <data name="WebViewerWindow_CertificateGenerated" xml:space="preserve">
+    <value>已创建证书。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateImported" xml:space="preserve">
+    <value>已导入证书。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
+    <value>无法设置证书：{0}</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
+    <value>连接方法</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
+    <value>用智能手机相机扫描二维码，或在浏览器中输入 URL</value>
+  </data>
+  <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
+    <value>启动服务器后，此处将显示用于连接的二维码和 URL。</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
+    <value>找不到局域网 IP 地址</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Message" xml:space="preserve">
+    <value>请确认这台电脑已连接到 Wi-Fi 或有线局域网。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
+    <value>证书不适用于二维码的地址</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
+    <value>浏览器会显示错误。请重新创建证书，或更改二维码的地址。</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
+    <value>二维码</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
+    <value>需要 PIN 时，扫描后会以已登录状态打开。请勿给他人看。</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
+    <value>二维码地址</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
+    <value>如果这台电脑连接了多个网络，请选择与智能手机处于同一网络的地址</value>
+  </data>
+  <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
+    <value>智能手机必须连接到同一网络</value>
+  </data>
+  <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="WebViewerWindow_PinLabel.Text" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateLabel.Text" xml:space="preserve">
+    <value>重新生成二维码和 PIN</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
+    <value>重新生成后，所有已连接的设备都会退出登录。每次重新启动应用时也会重新生成。</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
+    <value>重新生成</value>
+  </data>
+  <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
+    <value>未设置 HTTPS 证书或找不到证书。请创建证书，或从文件导入。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
+    <value>文件过大。请选择证书文件。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateInvalid" xml:space="preserve">
+    <value>无法读取证书。请检查文件格式和密码。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateNoPrivateKey" xml:space="preserve">
+    <value>缺少私钥。请选择包含私钥的 PFX 文件，或私钥的 PEM 文件。</value>
+  </data>
+  <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
+    <value>私钥已加密。请输入密码后再导入。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
+    <value>无法将证书保存到 Windows 证书存储：{0}</value>
+  </data>
+  <data name="WebViewer_Status_Stopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="WebViewer_Status_Starting" xml:space="preserve">
+    <value>正在启动…</value>
+  </data>
+  <data name="WebViewer_Status_Running" xml:space="preserve">
+    <value>正在运行</value>
+  </data>
+  <data name="WebViewer_Status_Failed" xml:space="preserve">
+    <value>无法启动</value>
+  </data>
+  <data name="WebViewer_Error_InvalidPort" xml:space="preserve">
+    <value>请指定 80、443 或 {0}～{1} 范围内的端口号。</value>
+  </data>
+  <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
+    <value>端口 {0} 正被其他应用使用，或已被 Windows 保留。请指定其他端口号。</value>
+  </data>
+  <data name="WebViewer_Error_StartFailed" xml:space="preserve">
+    <value>无法启动 Web 查看器：{0}</value>
+  </data>
 </root>

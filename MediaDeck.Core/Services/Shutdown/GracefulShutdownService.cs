@@ -31,6 +31,7 @@ public class GracefulShutdownService : ServiceBase {
 	private readonly IFileHashUpdaterService _fileHashUpdater;
 	private readonly MediaItemMetadataUpdaterService _metadataUpdater;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IWebViewerService _webViewerService;
 	private readonly ILogger<GracefulShutdownService> _logger;
 	private readonly Lock _stopLock = new();
 	private Task<bool>? _stopTask;
@@ -45,6 +46,7 @@ public class GracefulShutdownService : ServiceBase {
 	/// <param name="fileHashUpdater">ファイルハッシュ更新サービス</param>
 	/// <param name="metadataUpdater">メタデータ更新サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
+	/// <param name="webViewerService">LAN 内 Web ビューアのサービス</param>
 	/// <param name="logger">ロガー</param>
 	public GracefulShutdownService(
 		FileChangeMonitorService fileChangeMonitor,
@@ -54,6 +56,7 @@ public class GracefulShutdownService : ServiceBase {
 		IFileHashUpdaterService fileHashUpdater,
 		MediaItemMetadataUpdaterService metadataUpdater,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		IWebViewerService webViewerService,
 		ILogger<GracefulShutdownService> logger) {
 		this._fileChangeMonitor = fileChangeMonitor;
 		this._updateCheckScheduler = updateCheckScheduler;
@@ -62,6 +65,7 @@ public class GracefulShutdownService : ServiceBase {
 		this._fileHashUpdater = fileHashUpdater;
 		this._metadataUpdater = metadataUpdater;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
+		this._webViewerService = webViewerService;
 		this._logger = logger;
 	}
 
@@ -97,6 +101,8 @@ public class GracefulShutdownService : ServiceBase {
 				this._updateCheckScheduler.Stop();
 				return Task.CompletedTask;
 			}),
+			// LAN 内 Web ビューアは DB を読むため、DB の書き込み完了を待つ前に止めて新しい要求を受け付けないようにする
+			new("WebViewer", this._webViewerService.StopAsync),
 			CreateWorkerTarget(this._fileStatusUpdater),
 			CreateWorkerTarget(this._fileRegistrar.Worker),
 			CreateWorkerTarget(this._metadataUpdater.Worker),

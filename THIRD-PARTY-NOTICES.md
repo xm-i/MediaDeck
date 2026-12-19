@@ -24,6 +24,9 @@ MediaDeck は [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）で公
 | [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) | Apache-2.0 | Yes | |
 | [SQLite](https://sqlite.org/) (SQLitePCLRaw.lib.e_sqlite3) | Public domain | Yes | |
 | [.NET](https://github.com/dotnet/runtime) / Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging | MIT | Yes | |
+| [ASP.NET Core](https://github.com/dotnet/aspnetcore) (Microsoft.AspNetCore.App shared framework, including Kestrel) | MIT | Yes | Used by the LAN web viewer |
+| [QRCoder](https://github.com/Shane32/QRCoder) | MIT | Yes | Used by the LAN web viewer |
+| [System.Drawing.Common](https://github.com/dotnet/winforms) | MIT | Yes | Dependency of QRCoder |
 | [Windows Community Toolkit](https://github.com/CommunityToolkit/Windows) (CommunityToolkit.WinUI.*) | MIT | Yes | |
 | [.NET Community Toolkit](https://github.com/CommunityToolkit/dotnet) (CommunityToolkit.Mvvm) | MIT | Yes | |
 | [R3](https://github.com/Cysharp/R3) (R3, R3Extensions.WinUI3) | MIT | Yes | |

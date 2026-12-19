@@ -63,6 +63,9 @@ public sealed partial class NavigationMenu {
 			case "Statistics":
 				this.OpenStatisticsWindow();
 				break;
+			case "WebViewer":
+				this._windowService.ActivateCentered<WebViewerWindow>(this);
+				break;
 			case "Config":
 				this._windowService.ActivateCentered<ConfigWindow>(this);
 				break;

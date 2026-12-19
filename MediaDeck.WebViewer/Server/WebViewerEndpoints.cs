@@ -1,0 +1,233 @@
+using System.Globalization;
+using System.Text.Json;
+using MediaDeck.Composition.Enum;
+using MediaDeck.WebViewer.Media;
+using MediaDeck.WebViewer.Security;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
+
+namespace MediaDeck.WebViewer.Server;
+
+/// <summary>
+/// Web サーバーの画面と API のエンドポイント
+/// </summary>
+internal static class WebViewerEndpoints {
+	/// <summary>
+	/// 1 回の一覧取得の既定の件数
+	/// </summary>
+	private const int DefaultTake = 60;
+
+	/// <summary>
+	/// PIN ログイン API の要求本文の上限（バイト）
+	/// </summary>
+	private const int MaxLoginRequestBytes = 1024;
+
+	/// <summary>
+	/// サムネイルをブラウザにキャッシュさせる時間
+	/// </summary>
+	private const string ThumbnailCacheControl = "private, max-age=600";
+
+	/// <summary>
+	/// API の JSON の書式（キャメルケース）
+	/// </summary>
+	private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+	/// <summary>
+	/// 画面の種別の名前とメディアの種別の対応
+	/// </summary>
+	private static readonly Dictionary<string, MediaType> MediaTypeNames = new(StringComparer.OrdinalIgnoreCase) {
+		["image"] = MediaType.Image,
+		["video"] = MediaType.Video,
+		["pdf"] = MediaType.Pdf,
+		["archive"] = MediaType.Archive,
+	};
+
+	/// <summary>
+	/// エンドポイントを登録します。
+	/// </summary>
+	/// <param name="endpoints">登録先</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="assets">画面の HTML / JS / CSS</param>
+	public static void Map(IEndpointRouteBuilder endpoints, WebViewerServerContext context, WebViewerStaticAssets assets) {
+		var logger = context.LoggerFactory.CreateLogger(typeof(WebViewerEndpoints).FullName!);
+
+		foreach (var path in WebViewerStaticAssets.RequestPaths) {
+			endpoints.MapGet(path, (HttpContext http) => {
+				if (!assets.TryGet(path, out var content, out var contentType)) {
+					return Results.NotFound();
+				}
+				http.Response.Headers.CacheControl = "no-cache";
+				return Results.Bytes(content, contentType);
+			});
+		}
+
+		endpoints.MapGet(WebViewerRoutes.StringsPath, () => Results.Json(context.Strings, JsonOptions));
+
+		endpoints.MapPost(WebViewerRoutes.LoginPath, (HttpContext http, CancellationToken cancellationToken) => LoginAsync(http, context.AccessControl, cancellationToken));
+
+		// 認証はミドルウェアで済んでいるため、ここまで届いた場合はログイン済み
+		endpoints.MapGet(WebViewerRoutes.SessionPath, () => Results.NoContent());
+
+		endpoints.MapGet(WebViewerRoutes.ItemsPath, async (string? q, string? type, int? skip, int? take, long? maxId, CancellationToken cancellationToken) => {
+			MediaType? mediaType = null;
+			if (!string.IsNullOrEmpty(type)) {
+				if (!MediaTypeNames.TryGetValue(type, out var parsed)) {
+					return Results.BadRequest();
+				}
+				mediaType = parsed;
+			}
+			var result = await context.Repository.SearchAsync(
+				new WebViewerSearchRequest(q, mediaType, skip ?? 0, take ?? DefaultTake, maxId),
+				cancellationToken).ConfigureAwait(false);
+			var items = result.Items.Select(x => ToDto(x, context)).ToList();
+			return Results.Json(new WebViewerItemsResponse(result.TotalCount, result.MaxMediaItemId, items), JsonOptions);
+		});
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/thumbnail", async (HttpContext http, long id, bool? large, CancellationToken cancellationToken) => {
+			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+			var path = record == null ? null : GetThumbnailPath(record, large == true, context.FilePathService);
+			if (path == null || !File.Exists(path)) {
+				return Results.NotFound();
+			}
+			http.Response.Headers.CacheControl = ThumbnailCacheControl;
+			return Results.File(path, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(path));
+		});
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (long id, CancellationToken cancellationToken) => {
+			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+			if (record is not { MediaType: MediaType.Image } || !File.Exists(record.FilePath)) {
+				return Results.NotFound();
+			}
+			if (MediaContentTypes.IsBrowserDisplayableImage(record.FilePath)) {
+				return Results.File(record.FilePath, MediaContentTypes.GetContentType(record.FilePath), lastModified: record.ModifiedTime, enableRangeProcessing: true);
+			}
+			try {
+				var convertedPath = await context.ImageConverter.GetConvertedImagePathAsync(record, cancellationToken).ConfigureAwait(false);
+				return Results.File(convertedPath, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(convertedPath));
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				// 画面側では大きいサムネイルの表示に切り替えるため、ログに残して失敗を返す
+				logger.LogWarning(ex, "Web ビューア向けの画像の変換に失敗しました。MediaItemId={MediaItemId}", id);
+				return Results.StatusCode(StatusCodes.Status500InternalServerError);
+			}
+		});
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.FileSegment}", async (long id, bool? download, CancellationToken cancellationToken) => {
+			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+			if (record == null || record.MediaType == MediaType.FolderGroup || !File.Exists(record.FilePath)) {
+				return Results.NotFound();
+			}
+			// シークと iOS Safari での動画再生には Range 要求への対応が必須
+			return Results.File(
+				record.FilePath,
+				MediaContentTypes.GetContentType(record.FilePath),
+				fileDownloadName: download == true ? Path.GetFileName(record.FilePath) : null,
+				lastModified: record.ModifiedTime,
+				enableRangeProcessing: true);
+		});
+	}
+
+	/// <summary>
+	/// PIN を照合し、一致した場合はセッション Cookie を設定します。
+	/// </summary>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="accessControl">アクセス制御</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答</returns>
+	private static async Task<IResult> LoginAsync(HttpContext http, WebViewerAccessControl accessControl, CancellationToken cancellationToken) {
+		if (http.Request.ContentLength is > MaxLoginRequestBytes) {
+			return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+		}
+		WebViewerLoginRequest? request;
+		try {
+			request = await http.Request.ReadFromJsonAsync<WebViewerLoginRequest>(JsonOptions, cancellationToken).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is JsonException or InvalidOperationException) {
+			// JSON でない要求は PIN の不一致と区別せず、照合の回数にも数えない
+			return Results.BadRequest();
+		}
+
+		var result = accessControl.VerifyPin(request?.Pin);
+		switch (result.Status) {
+			case PinVerificationStatus.Success:
+				WebViewerAccessMiddleware.AppendSessionCookie(http.Response, result.SessionId!);
+				return Results.NoContent();
+			case PinVerificationStatus.LockedOut:
+				var retryAfterSeconds = (int)Math.Ceiling(result.RetryAfter!.Value.TotalSeconds);
+				http.Response.Headers[HeaderNames.RetryAfter] = retryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+				return Results.Json(new WebViewerErrorResponse("locked", retryAfterSeconds), JsonOptions, statusCode: StatusCodes.Status429TooManyRequests);
+			default:
+				return Results.Json(new WebViewerErrorResponse("invalid"), JsonOptions, statusCode: StatusCodes.Status401Unauthorized);
+		}
+	}
+
+	/// <summary>
+	/// 一覧・検索 API の項目に変換します。
+	/// </summary>
+	/// <param name="record">メディアアイテム</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <returns>API の項目</returns>
+	internal static WebViewerItemDto ToDto(WebViewerMediaRecord record, WebViewerServerContext context) {
+		return new WebViewerItemDto(
+			record.Id,
+			Path.GetFileName(record.FilePath),
+			ToMediaTypeName(record.MediaType),
+			ToOpenModeName(MediaContentTypes.GetOpenMode(record.MediaType, record.FilePath)),
+			record.Width,
+			record.Height,
+			record.FileSize,
+			record.Duration,
+			record.ThumbnailFileName != null,
+			record.ThumbnailFileName != null && record.LargeThumbnailSize != null,
+			WebViewerRoutes.CreateSignedFilePath(record.Id, context.AccessControl.CreateItemSignature(record.Id)));
+	}
+
+	/// <summary>
+	/// サムネイルのパスを取得します。
+	/// </summary>
+	/// <param name="record">メディアアイテム</param>
+	/// <param name="large">大きいサムネイルを優先するかどうか（ない場合は小さいサムネイル）</param>
+	/// <param name="filePathService">パスの解決に使うサービス</param>
+	/// <returns>サムネイルのパス。未作成の場合は <c>null</c></returns>
+	private static string? GetThumbnailPath(WebViewerMediaRecord record, bool large, IFilePathService filePathService) {
+		if (record.ThumbnailFileName is not { } thumbnailFileName) {
+			return null;
+		}
+		if (large && record.LargeThumbnailSize is { } largeSize) {
+			var largePath = filePathService.GetLargeThumbnailAbsoluteFilePath(thumbnailFileName, largeSize);
+			if (File.Exists(largePath)) {
+				return largePath;
+			}
+		}
+		return filePathService.GetThumbnailAbsoluteFilePath(thumbnailFileName, record.ThumbnailSize);
+	}
+
+	/// <summary>
+	/// メディアの種別を画面で使う名前に変換します。
+	/// </summary>
+	/// <param name="mediaType">メディアの種別</param>
+	/// <returns>名前</returns>
+	private static string ToMediaTypeName(MediaType mediaType) {
+		return mediaType switch {
+			MediaType.Image => "image",
+			MediaType.Video => "video",
+			MediaType.Pdf => "pdf",
+			MediaType.Archive => "archive",
+			_ => "unknown"
+		};
+	}
+
+	/// <summary>
+	/// 開き方を画面で使う名前に変換します。
+	/// </summary>
+	/// <param name="openMode">開き方</param>
+	/// <returns>名前</returns>
+	private static string ToOpenModeName(WebViewerOpenMode openMode) {
+		return openMode switch {
+			WebViewerOpenMode.Image => "image",
+			WebViewerOpenMode.Video => "video",
+			_ => "file"
+		};
+	}
+}

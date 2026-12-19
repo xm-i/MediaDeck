@@ -21,6 +21,7 @@
     <ProjectReference Include="..\MediaDeck.MediaItemTypes\MediaDeck.MediaItemTypes.csproj" />
     <ProjectReference Include="..\MediaDeck.Store\MediaDeck.Store.csproj" />
     <ProjectReference Include="..\MediaDeck.ViewModels\MediaDeck.ViewModels.csproj" />
+    <ProjectReference Include="..\MediaDeck.WebViewer\MediaDeck.WebViewer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -190,6 +190,9 @@ public partial class App {
 
 		// 新しいバージョンの自動確認（起動時と起動中の一定間隔、設定で無効化できる）を開始する
 		Ioc.Default.GetRequiredService<AppUpdateCheckScheduler>().Start();
+
+		// LAN 内 Web ビューア。DB の初期化が済んでから、「MediaDeck の起動時に開始する」設定の場合はサーバーを開始する
+		Ioc.Default.GetRequiredService<IWebViewerService>().Initialize();
 	}
 
 	/// <summary>
@@ -647,6 +650,7 @@ public partial class App {
 		ViewModels.DIRegistration.AddGeneratedServices(serviceCollection);
 		Core.DIRegistration.AddGeneratedServices(serviceCollection);
 		Store.DIRegistration.AddGeneratedServices(serviceCollection);
+		WebViewer.DIRegistration.AddGeneratedServices(serviceCollection);
 
 		// DataBase
 		var sb = new SqliteConnectionStringBuilder { DataSource = FilePathConstants.DatabaseFilePath };

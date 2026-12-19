@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>MediaDeck</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- PIN の入力画面 -->
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="off">
+      <h1 class="app-title">MediaDeck</h1>
+      <h2 id="login-title" class="login-title"></h2>
+      <p id="login-description" class="login-description"></p>
+      <input id="login-pin" class="login-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button id="login-button" class="primary-button" type="submit"></button>
+    </form>
+  </section>
+
+  <!-- 一覧画面 -->
+  <section id="main" class="main" hidden>
+    <header class="toolbar">
+      <form id="search-form" class="search-form" role="search">
+        <input id="search-input" class="search-input" type="search" enterkeyhint="search">
+        <select id="type-select" class="type-select">
+          <option value="" data-string="TypeAll"></option>
+          <option value="image" data-string="TypeImage"></option>
+          <option value="video" data-string="TypeVideo"></option>
+          <option value="pdf" data-string="TypePdf"></option>
+          <option value="archive" data-string="TypeArchive"></option>
+        </select>
+        <button id="search-button" class="icon-button" type="submit"></button>
+      </form>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+    </header>
+    <ul id="grid" class="grid"></ul>
+    <p id="list-message" class="list-message" hidden></p>
+    <div id="sentinel" class="sentinel" aria-hidden="true"></div>
+  </section>
+
+  <!-- 表示画面 -->
+  <section id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <header class="viewer-header">
+      <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
+      <h2 id="viewer-title" class="viewer-title"></h2>
+    </header>
+    <div id="viewer-body" class="viewer-body"></div>
+    <footer class="viewer-footer">
+      <button id="viewer-prev" class="icon-button" type="button">&#x2039;</button>
+      <div id="viewer-actions" class="viewer-actions"></div>
+      <button id="viewer-next" class="icon-button" type="button">&#x203A;</button>
+    </footer>
+    <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
+  </section>
+</body>
+</html>

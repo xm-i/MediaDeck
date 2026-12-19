@@ -3495,4 +3495,319 @@ Switch display language</value>
   <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
     <value>ログを表示</value>
   </data>
+  <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
+    <value>ja</value>
+  </data>
+  <data name="WebViewerWeb_SearchPlaceholder" xml:space="preserve">
+    <value>キーワードで検索</value>
+  </data>
+  <data name="WebViewerWeb_SearchButton" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="WebViewerWeb_TypeAll" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="WebViewerWeb_TypeImage" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="WebViewerWeb_TypeVideo" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="WebViewerWeb_TypePdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
+    <value>アーカイブ</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="WebViewerWeb_NoResults" xml:space="preserve">
+    <value>該当するファイルはありません</value>
+  </data>
+  <data name="WebViewerWeb_Loading" xml:space="preserve">
+    <value>読み込み中…</value>
+  </data>
+  <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
+    <value>読み込みに失敗しました。PC で MediaDeck が起動しているか確認してください。</value>
+  </data>
+  <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
+    <value>PIN を入力</value>
+  </data>
+  <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
+    <value>PC の MediaDeck の設定画面（Web ビューア）に表示されている 6 桁の PIN を入力してください。</value>
+  </data>
+  <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
+    <value>6 桁の数字</value>
+  </data>
+  <data name="WebViewerWeb_LoginButton" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="WebViewerWeb_LoginInvalid" xml:space="preserve">
+    <value>PIN が正しくありません。</value>
+  </data>
+  <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
+    <value>入力の失敗が続いたため、しばらく受け付けません。1 分ほど待ってからやり直してください。</value>
+  </data>
+  <data name="WebViewerWeb_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="WebViewerWeb_Previous" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="WebViewerWeb_Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="WebViewerWeb_Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="WebViewerWeb_OpenFile" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrl" xml:space="preserve">
+    <value>外部プレイヤー用 URL をコピー</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlDone" xml:space="preserve">
+    <value>URL をコピーしました</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlManual" xml:space="preserve">
+    <value>表示された URL を長押ししてコピーしてください</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
+    <value>この動画はブラウザで再生できない形式です。ダウンロードするか、URL をコピーして VLC などの外部プレイヤーで開いてください。</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
+    <value>このファイルはブラウザでは表示できません。開くかダウンロードしてください。</value>
+  </data>
+  <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
+    <value>画像を表示できませんでした。</value>
+  </data>
+  <data name="NavMenu_WebViewer.Text" xml:space="preserve">
+    <value>Web ビューア</value>
+  </data>
+  <data name="WebViewerWindow_Title" xml:space="preserve">
+    <value>Web ビューア</value>
+  </data>
+  <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
+    <value>スマートフォンやタブレットのブラウザからライブラリを閲覧できます。自宅など信頼できるネットワークでのみ使ってください。接続できるのは同じ LAN 内の端末だけです。</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionDescription.Text" xml:space="preserve">
+    <value>このウィンドウを閉じてもサーバーは動き続けます。初回の開始時は Windows ファイアウォールの許可を求められることがあります。</value>
+  </data>
+  <data name="WebViewerWindow_StatusLabel.Text" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="WebViewerWindow_StartButton.Content" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
+    <value>MediaDeck の起動時に開始する</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
+    <value>オンにすると、このウィンドウを開かなくてもサーバーが自動で開始します</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
+    <value>接続の設定</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
+    <value>サーバーの実行中にポート番号・HTTPS・証明書を変更すると、サーバーを開始し直します</value>
+  </data>
+  <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
+    <value>ポート番号</value>
+  </data>
+  <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
+    <value>他のアプリと重なって開始できない場合に変更します（80、443、1024～65535）</value>
+  </data>
+  <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
+    <value>ドメイン名</value>
+  </data>
+  <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
+    <value>自分の DNS サーバーや hosts ファイルでこの PC に名前を付けている場合に入力すると、その名前で URL と QR コードを作ります</value>
+  </data>
+  <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
+    <value>例: mediadeck.home</value>
+  </data>
+  <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
+    <value>ドメイン名または IPv4 アドレスだけを入力してください（http:// やポート番号は不要です）。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
+    <value>この PC からはドメイン名を名前解決できませんでした。スマートフォンやタブレットで名前解決できれば問題ありません。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
+    <value>ドメイン名が指す IP アドレス（{0}）は、この PC の IP アドレスと一致しません。リバースプロキシを使っている場合は問題ありません。</value>
+  </data>
+  <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
+    <value>この PC の IP アドレス（{0}）に名前解決できました。</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
+    <value>PIN を必須にする</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
+    <value>オンにすると、QR コードで開くか、URL を入力した後に PIN を入力した端末だけが閲覧できます</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
+    <value>PIN なしで公開しています</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
+    <value>同じ LAN 内で URL を知っている人は、誰でもライブラリを閲覧できます。</value>
+  </data>
+  <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
+    <value>HTTPS を使う</value>
+  </data>
+  <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
+    <value>通信を暗号化します。証明書が必要です</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
+    <value>HTTPS の証明書</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionDescription.Text" xml:space="preserve">
+    <value>証明書は秘密鍵とともに、現在のユーザーの Windows 証明書ストアに保存されます。</value>
+  </data>
+  <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
+    <value>証明書が設定されていません。作成するか、ファイルから読み込んでください。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
+    <value>対象</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
+    <value>有効期間</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityFormat" xml:space="preserve">
+    <value>{0} ～ {1}</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSelfSigned.Text" xml:space="preserve">
+    <value>自己署名証明書です。ブラウザに警告が表示されます。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateExpired.Text" xml:space="preserve">
+    <value>有効期限が切れています。作成し直すか、新しい証明書を読み込んでください。</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateLabel.Text" xml:space="preserve">
+    <value>MediaDeck で作成</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
+    <value>この PC の名前・ドメイン名・現在の IP アドレスを対象にした自己署名証明書を作成します。自己署名のため、端末に信頼済みとして登録しない限りブラウザに警告が表示されます。警告を出さないには、ドメイン名に対して発行された証明書を読み込んでください。IP アドレスやドメイン名が変わったら作成し直してください。</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateLabel.Text" xml:space="preserve">
+    <value>ファイルから読み込む</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateDescription.Text" xml:space="preserve">
+    <value>PFX（.pfx / .p12）または PEM（.pem / .crt / .cer）の証明書を、秘密鍵とともに読み込みます。PEM に秘密鍵が含まれない場合は、続けて秘密鍵のファイルを選びます。</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
+    <value>読み込む…</value>
+  </data>
+  <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
+    <value>パスワード（ある場合）</value>
+  </data>
+  <data name="WebViewerWindow_CertificateGenerated" xml:space="preserve">
+    <value>証明書を作成しました。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateImported" xml:space="preserve">
+    <value>証明書を読み込みました。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
+    <value>証明書を設定できませんでした: {0}</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
+    <value>接続方法</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
+    <value>スマートフォンのカメラで QR コードを読み取るか、ブラウザに URL を入力します</value>
+  </data>
+  <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
+    <value>サーバーを開始すると、ここに接続用の QR コードと URL が表示されます。</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
+    <value>LAN の IP アドレスが見つかりません</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Message" xml:space="preserve">
+    <value>この PC が Wi-Fi または有線 LAN に接続されているか確認してください。</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
+    <value>証明書が QR コードのアドレスに対応していません</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
+    <value>ブラウザでエラーになります。証明書を作成し直すか、QR コードのアドレスを変更してください。</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
+    <value>QR コード</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
+    <value>PIN が必須の場合は、読み取るとログイン済みの状態で開きます。他の人に見せないでください。</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
+    <value>QR コードのアドレス</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
+    <value>複数のネットワークに接続している場合は、スマートフォンと同じネットワークのアドレスを選びます</value>
+  </data>
+  <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
+    <value>スマートフォンが同じネットワークに接続されている必要があります</value>
+  </data>
+  <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="WebViewerWindow_PinLabel.Text" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateLabel.Text" xml:space="preserve">
+    <value>QR コードと PIN の再発行</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
+    <value>再発行すると、接続中のすべての端末がログアウトします。アプリを再起動したときも再発行されます。</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
+    <value>再発行</value>
+  </data>
+  <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
+    <value>HTTPS 用の証明書が設定されていないか、見つかりません。証明書を作成するか、ファイルから読み込んでください。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
+    <value>ファイルが大きすぎます。証明書のファイルを選んでください。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateInvalid" xml:space="preserve">
+    <value>証明書を読み込めませんでした。ファイルの形式とパスワードを確認してください。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateNoPrivateKey" xml:space="preserve">
+    <value>秘密鍵が含まれていません。秘密鍵を含む PFX ファイル、または秘密鍵の PEM ファイルを選んでください。</value>
+  </data>
+  <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
+    <value>秘密鍵が暗号化されています。パスワードを入力してから読み込んでください。</value>
+  </data>
+  <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
+    <value>証明書を Windows の証明書ストアに保存できませんでした: {0}</value>
+  </data>
+  <data name="WebViewer_Status_Stopped" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="WebViewer_Status_Starting" xml:space="preserve">
+    <value>開始しています…</value>
+  </data>
+  <data name="WebViewer_Status_Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="WebViewer_Status_Failed" xml:space="preserve">
+    <value>開始できませんでした</value>
+  </data>
+  <data name="WebViewer_Error_InvalidPort" xml:space="preserve">
+    <value>ポート番号は 80、443、または {0}～{1} の範囲で指定してください。</value>
+  </data>
+  <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
+    <value>ポート {0} は他のアプリが使用しているか、Windows に予約されています。別のポート番号を指定してください。</value>
+  </data>
+  <data name="WebViewer_Error_StartFailed" xml:space="preserve">
+    <value>Web ビューアを開始できませんでした: {0}</value>
+  </data>
 </root>

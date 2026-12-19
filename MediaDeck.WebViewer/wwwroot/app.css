@@ -1,0 +1,395 @@
+/* MediaDeck LAN 内 Web ビューアのスマートフォン向け画面 */
+:root {
+  color-scheme: light dark;
+  --bg: #f3f3f3;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #5c5c5c;
+  --border: #d6d6d6;
+  --accent: #005fb8;
+  --accent-text: #ffffff;
+  --tile-bg: #e4e4e4;
+  --danger: #c42b1c;
+  --radius: 8px;
+  --control-radius: 4px;
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202020;
+    --surface: #2b2b2b;
+    --text: #ffffff;
+    --text-secondary: #c5c5c5;
+    --border: #3d3d3d;
+    --accent: #4cc2ff;
+    --accent-text: #000000;
+    --tile-bg: #333333;
+    --danger: #ff99a4;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body.viewer-open {
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.primary-button,
+.action-button,
+.icon-button {
+  min-height: 44px;
+  border-radius: var(--control-radius);
+  cursor: pointer;
+}
+
+.primary-button {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 8px 24px;
+  font-weight: 600;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+}
+
+.icon-button {
+  min-width: 44px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 12px;
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- ログイン ---- */
+
+.login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.app-title {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.login-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-pin {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  font-size: 24px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.login-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+/* ---- 一覧 ---- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.search-form {
+  display: flex;
+  gap: 8px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  /* 16px 未満だと iOS Safari が入力時に拡大するため */
+  font-size: 16px;
+}
+
+.type-select {
+  min-height: 44px;
+  max-width: 34%;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.result-count {
+  margin: 4px 0 0;
+  min-height: 1.2em;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 4px max(4px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 4px;
+}
+
+.tile-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  border-radius: var(--control-radius);
+  overflow: hidden;
+  background: var(--tile-bg);
+  cursor: pointer;
+}
+
+.tile-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tile-name {
+  display: block;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  word-break: break-all;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.tile-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.list-message {
+  margin: 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.sentinel {
+  height: 1px;
+}
+
+/* ---- 表示画面 ---- */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: #000000;
+  color: #ffffff;
+}
+
+.viewer-header,
+.viewer-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  background: rgba(20, 20, 20, 0.92);
+}
+
+.viewer-header {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+
+.viewer-footer {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.viewer .icon-button {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.viewer-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.viewer-image,
+.viewer-video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.viewer-video {
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.viewer-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  max-height: 100%;
+}
+
+.viewer-file-thumbnail {
+  max-width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+}
+
+.viewer-message {
+  margin: 0;
+  max-width: 480px;
+  text-align: center;
+  line-height: 1.5;
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+.viewer-actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.copy-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--control-radius);
+  background: #1a1a1a;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.viewer-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: rgba(60, 60, 60, 0.95);
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+}
