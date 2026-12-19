@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>啟動引數（選用）。若保留空白，會自動傳入 "{path}"（檔案的完整路徑）。</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>缺少 {path}，檔案不會傳給程式。請在引數中加入 {path}。</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

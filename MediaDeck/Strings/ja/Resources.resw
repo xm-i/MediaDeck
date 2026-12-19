@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>ファイルを開く際にエラーが発生しました。</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>「{0}」の起動引数に {1} が入っていないため、ファイルを渡せません。設定の「外部プログラム」で引数に {1} を入れてください。</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>エラー</value>
   </data>

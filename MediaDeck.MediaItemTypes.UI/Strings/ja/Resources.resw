@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>起動引数（オプション）です。空欄の場合は "{path}"（ファイルのフルパス）が自動的に渡されます。</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>{path} が入っていないため、ファイルが渡されません。引数に {path} を入れてください。</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>Arguments de lancement (facultatifs). Si ce champ est vide, "{path}" (chemin complet du fichier) est transmis automatiquement.</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>{path} est absent : le fichier n’est pas transmis au programme. Ajoutez {path} aux arguments.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

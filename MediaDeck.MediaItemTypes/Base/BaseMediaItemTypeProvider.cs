@@ -56,6 +56,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="startTime">再生の開始位置。指定した場合は「位置を指定して開くときの引数」を使う。関連付けで開く場合は渡せないため使わない</param>
 	/// <returns>非同期タスク</returns>
 	/// <exception cref="FileNotFoundException">実行対象のファイル（またはフォルダー）が存在しない場合。</exception>
+	/// <exception cref="Composition.Exceptions.MissingPathPlaceholderException">使う起動引数が設定されているのに <c>{path}</c> を含まない場合。</exception>
 	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);

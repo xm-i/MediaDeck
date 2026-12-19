@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>시작 인수(선택 사항)입니다. 비워 두면 "{path}"(파일의 전체 경로)가 자동으로 전달됩니다.</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>{path}이(가) 없어 파일이 프로그램에 전달되지 않습니다. 인수에 {path}을(를) 넣으세요.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

@@ -96,4 +96,25 @@ public class ArgumentPlaceholderResolverTests {
 		ArgumentPlaceholderResolver.Resolve("--start={seconds} {ms} \"{time}\" {path}", _filePath)
 			.ShouldBe($"--start={{seconds}} {{ms}} \"{{time}}\" \"{_filePath}\"");
 	}
+
+	/// <summary>
+	/// 起動引数が空でなく <c>{path}</c> を含まない場合だけ、<c>{path}</c> が足りないと判定することを検証します。
+	/// 空の場合はフルパスだけを渡すため足りないとはみなさず、置き換えと同じく大文字小文字を区別します。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。</param>
+	/// <param name="expected">期待する判定結果。</param>
+	[Theory]
+	[InlineData(null, false)]
+	[InlineData("", false)]
+	[InlineData("   ", false)]
+	[InlineData("--fullscreen {path}", false)]
+	[InlineData("\"{path}\" --loop", false)]
+	[InlineData("--start={seconds} {path}", false)]
+	[InlineData("--fullscreen", true)]
+	[InlineData("{dir} {name}", true)]
+	[InlineData("--start={seconds}", true)]
+	[InlineData("{PATH}", true)]
+	public void IsMissingPathPlaceholder_DetectsArgsWithoutPath(string? template, bool expected) {
+		ArgumentPlaceholderResolver.IsMissingPathPlaceholder(template).ShouldBe(expected);
+	}
 }

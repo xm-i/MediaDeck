@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>Si è verificato un errore durante l'apertura del file.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>Gli argomenti di "{0}" non contengono {1}, quindi il file non può essere passato. Aggiungi {1} agli argomenti in "Programmi esterni" nelle Impostazioni.</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Errore</value>
   </data>

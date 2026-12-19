@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>Argomenti di avvio (facoltativi). Se il campo è vuoto, viene passato automaticamente "{path}" (percorso completo del file).</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>Manca {path}, quindi il file non viene passato al programma. Aggiungi {path} agli argomenti.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

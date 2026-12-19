@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>Startargumente (optional). Wenn leer, wird automatisch "{path}" (vollständiger Dateipfad) übergeben.</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>{path} fehlt, daher wird die Datei nicht an das Programm übergeben. Fügen Sie {path} zu den Argumenten hinzu.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

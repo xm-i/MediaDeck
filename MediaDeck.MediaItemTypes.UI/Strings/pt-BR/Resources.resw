@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>Argumentos de inicialização (opcional). Se o campo ficar vazio, "{path}" (caminho completo do arquivo) será passado automaticamente.</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>Falta {path}, então o arquivo não é passado ao programa. Adicione {path} aos argumentos.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

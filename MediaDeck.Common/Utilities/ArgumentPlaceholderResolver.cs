@@ -24,6 +24,11 @@ namespace MediaDeck.Common.Utilities;
 /// </remarks>
 public static partial class ArgumentPlaceholderResolver {
 	/// <summary>
+	/// ファイルのフルパスを表すプレースホルダー。
+	/// </summary>
+	public const string PathPlaceholder = "{path}";
+
+	/// <summary>
 	/// テンプレートのプレースホルダーをファイルの情報に置き換えた起動引数を返します。
 	/// 開始位置のプレースホルダー（<c>{seconds}</c> など）は置き換えずにそのまま残します。
 	/// </summary>
@@ -43,6 +48,16 @@ public static partial class ArgumentPlaceholderResolver {
 	/// <returns>起動引数</returns>
 	public static string Resolve(string template, string filePath, TimeSpan startTime) {
 		return ResolveCore(template, filePath, startTime);
+	}
+
+	/// <summary>
+	/// 起動引数のテンプレートに、ファイルのパスを表す <c>{path}</c> が足りないかどうかを判定します。
+	/// テンプレートが空の場合はファイルのフルパスだけを渡すため、足りないとはみなしません。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。</param>
+	/// <returns>テンプレートが空でなく、<c>{path}</c> を含まない場合は <c>true</c>。</returns>
+	public static bool IsMissingPathPlaceholder(string? template) {
+		return !string.IsNullOrWhiteSpace(template) && !template.Contains(PathPlaceholder, StringComparison.Ordinal);
 	}
 
 	/// <summary>

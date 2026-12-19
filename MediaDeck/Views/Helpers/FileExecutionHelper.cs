@@ -1,5 +1,7 @@
 using System.IO;
 using System.Threading.Tasks;
+using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Objects;
 using Serilog;
 
@@ -23,6 +25,12 @@ public static class FileExecutionHelper {
 			Log.Warning(ex, "実行対象のファイルが見つかりません: {FilePath}", ex.FileName);
 			UiActionHelper.Notify(stringProvider => AppNotification.Warning(
 				stringProvider.GetString("Viewer_ExecuteError_FileNotFound", ex.FileName ?? string.Empty),
+				stringProvider.GetString("Viewer_ExecuteError_Title")));
+		} catch (MissingPathPlaceholderException ex) {
+			// 起動引数に {path} がないとファイルが渡らないため、起動せずに設定の見直しを促す
+			Log.Warning(ex, "外部プログラムの起動引数に {{path}} がありません: {ProgramName}", ex.ProgramName);
+			UiActionHelper.Notify(stringProvider => AppNotification.Warning(
+				stringProvider.GetString("Viewer_ExecuteError_MissingPathPlaceholder", ex.ProgramName, ArgumentPlaceholderResolver.PathPlaceholder),
 				stringProvider.GetString("Viewer_ExecuteError_Title")));
 		} catch (Exception ex) {
 			Log.Error(ex, "ファイルの実行に失敗しました。");

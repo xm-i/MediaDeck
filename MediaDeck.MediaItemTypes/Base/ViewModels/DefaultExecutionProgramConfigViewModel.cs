@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -67,6 +68,26 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		}
 	}
 
+	private BindableReactiveProperty<bool>? _isArgsMissingPath;
+	/// <summary>
+	/// 起動引数が設定されているのに <c>{path}</c> がないかどうか。画面にエラーを表示するために使う。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsArgsMissingPath {
+		get {
+			return this._isArgsMissingPath ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _isPositionArgsMissingPath;
+	/// <summary>
+	/// 位置を指定して開くときの引数が設定されているのに <c>{path}</c> がないかどうか。画面にエラーを表示するために使う。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPositionArgsMissingPath {
+		get {
+			return this._isPositionArgsMissingPath ?? throw this.CreateNotInitializedException();
+		}
+	}
+
 	/// <summary>
 	/// 位置を指定して開くときの引数を設定できるメディア種別かどうか。今は動画だけが対象。
 	/// </summary>
@@ -94,6 +115,14 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		this._positionArgsPlaceholder = this._args
 			.Select(CreatePositionArgsPlaceholder)
 			.ToBindableReactiveProperty(CreatePositionArgsPlaceholder(this._args.Value))
+			.AddTo(this.CompositeDisposable);
+		this._isArgsMissingPath = this._args
+			.Select(ArgumentPlaceholderResolver.IsMissingPathPlaceholder)
+			.ToBindableReactiveProperty(ArgumentPlaceholderResolver.IsMissingPathPlaceholder(this._args.Value))
+			.AddTo(this.CompositeDisposable);
+		this._isPositionArgsMissingPath = this._positionArgs
+			.Select(ArgumentPlaceholderResolver.IsMissingPathPlaceholder)
+			.ToBindableReactiveProperty(ArgumentPlaceholderResolver.IsMissingPathPlaceholder(this._positionArgs.Value))
 			.AddTo(this.CompositeDisposable);
 
 		this.RemoveCommand.Subscribe(_ => {
