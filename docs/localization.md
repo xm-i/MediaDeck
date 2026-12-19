@@ -14,7 +14,9 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | ドイツ語 | `de-DE` | `Strings/de` | 第 2 段階で対応（レイアウト崩れの実機確認が必要） |
 | スペイン語 | `es-ES` | `Strings/es` | 第 2 段階で対応 |
 | フランス語 | `fr-FR` | `Strings/fr` | 第 2 段階で対応 |
-| ポルトガル語（ブラジル）・ロシア語・イタリア語 | `pt-BR` / `ru-RU` / `it-IT` | — | 第 3 段階 |
+| ポルトガル語（ブラジル） | `pt-BR` | `Strings/pt-BR` | 第 3 段階で対応 |
+| ロシア語 | `ru-RU` | `Strings/ru` | 第 3 段階で対応 |
+| イタリア語 | `it-IT` | `Strings/it` | 第 3 段階で対応 |
 
 - アラビア語・ヘブライ語などの RTL 言語は当面対象外とする。
 - 中国語のリソースフォルダは地域ではなく文字体系（`zh-Hans` / `zh-Hant`）で分ける。Windows のリソース解決は `zh-CN`・`zh-SG` を `zh-Hans` に、`zh-TW`・`zh-HK` を `zh-Hant` に対応付けるため、地域違いのシステム言語でも同じリソースが使われる。
@@ -54,6 +56,10 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
   - 修飾キー（`Ctrl` / `Shift` 等）のローカライズ有無は言語内で統一する（例: `de` は `Strg` / `Umschalt`）。
   - ラテン文字の言語でボタン・ラベルが長くなる箇所に注意し、XAML 側でテキスト要素に固定 `Width` を付けない（`MinWidth` または `Auto` を使う）。
 
+- **数と名詞を組み合わせる文言は、どの数でも正しく読める形にする（ロシア語）**
+  - ロシア語の名詞は数によって 3 つの形に変わる（`1 файл` / `2 файла` / `5 файлов`）が、アプリには複数形を切り替える仕組みがない。`{0} файлов` のように形を固定せず、`Файлов: {0}`、`Выбрано: {0} из {1}` のように名詞を前に出してコロンで数を続ける。数と接尾辞が別のコントロールに分かれている箇所（`*_CountSuffix` 等）は `шт.` を使う。単位（`МБ` / `px` / `%` 等）や前置詞（`из` 等）が数に続くのは問題ない。
+  - ポルトガル語・イタリア語は英語と同じく複数形の固定（`{0} arquivos` / `{0} file`）を許容する。
+
 - **対応する概念がない日本語特有の語は用語集で固定する**
   - 例: タグの「読み / ふりがな」は韓国語等に直接の対応概念がない。「읽기（ファイル読み込み等と紛らわしい）」等を避け、採用した訳語（`발음`）を用語集に明記して全箇所で統一する。
 
@@ -67,27 +73,30 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | `de` | `„…“` | `„…“` | 半角 `()` | 半角 `: ` | 名詞は大文字で始める。指示文は Sie 形 |
 | `es` | `«…»` | `«…»` | 半角 `()` | 半角 `: ` | usted 形。疑問・感嘆は `¿…?` / `¡…!` |
 | `fr` | `« … »`（内側に U+00A0） | `« … »`（同左） | 半角 `()` | ` : `（コロンの前に U+00A0。`;` `?` `!` の前も同様） | vous 形。アポストロフィは `’` |
+| `pt-BR` | `“…”` | `“…”` | 半角 `()` | 半角 `: ` | ブラジルの用語（arquivo、tela、salvar）。você 形 |
+| `ru` | `«…»` | `«…»` | 半角 `()` | 半角 `: ` | 指示文は вы 形（小文字）。`ё` は `е` で統一。数の表記は上の「数と名詞」のルールに従う |
+| `it` | `“…”` | `“…”` | 半角 `()` | 半角 `: ` | ボタン・メニューは短い命令形、手順や確認文は不定詞（`Fare clic su…`） |
 
 ※ `{path}` やキー名（`F2` 等）、ショートカット併記（`(F5)` / `(Space)`）、コード寄りの書式表記（`SearchToken_ToolTipFormat` 等）は視認性を優先して半角のままとする。
 
-### 主要用語集（第 1・第 2 段階）
+### 主要用語集（第 1〜第 3 段階）
 
-| 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) | ドイツ語 (`de`) | スペイン語 (`es`) | フランス語 (`fr`) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| フォルダ | フォルダ / フォルダー | Folder | 文件夹 | 資料夾 | 폴더 | Ordner | Carpeta | Dossier |
-| タグ | タグ | Tag | 标签 | 標籤 | 태그 | Tag | Etiqueta | Étiquette |
-| アルバム | アルバム | Album | 相册 | 相簿 | 앨범 | Album | Álbum | Album |
-| サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 | Miniaturansicht | Miniatura | Miniature |
-| アーカイブ | アーカイブ | Archive | 压缩文件 | 封存檔 | 압축 파일 | Archiv | Archivo comprimido | Archive |
-| 評価（星 0〜5） | 評価 | Rating | 评分 | 評等 | 등급 | Bewertung | Clasificación | Classement |
-| グリッド表示 | グリッド | Grid | 网格 | 網格 | 그리드 | Raster | Cuadrícula | Grille |
-| トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 | Spur | Pista | Piste |
-| 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 | Stichwort | Palabra clave | Mot clé |
-| 未分類タグのカテゴリ | カテゴリなし | No category | 无类别 | 無類別 | 범주 없음 | Keine Kategorie | Sin categoría | Sans catégorie |
-| タグの読み仮名 | 読み / ふりがな | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） | Aussprache（要ネイティブ確認） | Pronunciación（要ネイティブ確認） | Prononciation（要ネイティブ確認） |
-| 登録（ライブラリ等へ追加） | 登録 | Register / Add | 添加 | 登錄 | 등록 | Hinzufügen | Registrar | Ajouter |
-| 更新内容（Release Notes） | 更新内容 | Release Notes | 更新内容 | 版本資訊 | 릴리스 정보 | Versionshinweise | Notas de la versión | Notes de publication |
-| アプリ情報（About） | MediaDeck について | About MediaDeck | 关于 MediaDeck | 關於 MediaDeck | MediaDeck 정보 | Info zu MediaDeck | Acerca de MediaDeck | À propos de MediaDeck |
+| 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) | ドイツ語 (`de`) | スペイン語 (`es`) | フランス語 (`fr`) | ポルトガル語 (`pt-BR`) | ロシア語 (`ru`) | イタリア語 (`it`) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| フォルダ | フォルダ / フォルダー | Folder | 文件夹 | 資料夾 | 폴더 | Ordner | Carpeta | Dossier | Pasta | Папка | Cartella |
+| タグ | タグ | Tag | 标签 | 標籤 | 태그 | Tag | Etiqueta | Étiquette | Marca | Тег | Tag |
+| アルバム | アルバム | Album | 相册 | 相簿 | 앨범 | Album | Álbum | Album | Álbum | Альбом | Album |
+| サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 | Miniaturansicht | Miniatura | Miniature | Miniatura | Эскиз | Miniatura |
+| アーカイブ | アーカイブ | Archive | 压缩文件 | 封存檔 | 압축 파일 | Archiv | Archivo comprimido | Archive | Arquivo compactado | Архив | Archivio compresso |
+| 評価（星 0〜5） | 評価 | Rating | 评分 | 評等 | 등급 | Bewertung | Clasificación | Classement | Classificação | Оценка | Classificazione |
+| グリッド表示 | グリッド | Grid | 网格 | 網格 | 그리드 | Raster | Cuadrícula | Grille | Grade | Сетка | Griglia |
+| トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 | Spur | Pista | Piste | Faixa | Дорожка | Traccia |
+| 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 | Stichwort | Palabra clave | Mot clé | Palavra-chave | Ключевое слово | Parola chiave |
+| 未分類タグのカテゴリ | カテゴリなし | No category | 无类别 | 無類別 | 범주 없음 | Keine Kategorie | Sin categoría | Sans catégorie | Sem categoria | Без категории | Nessuna categoria |
+| タグの読み仮名 | 読み / ふりがな | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） | Aussprache（要ネイティブ確認） | Pronunciación（要ネイティブ確認） | Prononciation（要ネイティブ確認） | Pronúncia（要ネイティブ確認） | Произношение（要ネイティブ確認） | Pronuncia（要ネイティブ確認） |
+| 登録（ライブラリ等へ追加） | 登録 | Register / Add | 添加 | 登錄 | 등록 | Hinzufügen | Registrar | Ajouter | Adicionar | Добавить / Добавление | Aggiungi |
+| 更新内容（Release Notes） | 更新内容 | Release Notes | 更新内容 | 版本資訊 | 릴리스 정보 | Versionshinweise | Notas de la versión | Notes de publication | Notas de versão | Заметки о выпуске | Note sulla versione |
+| アプリ情報（About） | MediaDeck について | About MediaDeck | 关于 MediaDeck | 關於 MediaDeck | MediaDeck 정보 | Info zu MediaDeck | Acerca de MediaDeck | À propos de MediaDeck | Sobre o MediaDeck | О программе MediaDeck | Informazioni su MediaDeck |
 
 ### 翻訳・更新後のレビュー観点
 
