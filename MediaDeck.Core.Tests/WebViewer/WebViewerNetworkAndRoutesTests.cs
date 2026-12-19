@@ -64,12 +64,20 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	}
 
 	/// <summary>
-	/// ファイルを返す API のパスからメディアアイテム ID を取り出せることを検証します。
+	/// 署名だけで受け付けるパス（ファイルと HLS のプレイリスト・セグメント）からメディアアイテム ID を取り出せることを検証します。
 	/// </summary>
 	/// <param name="path">パス</param>
 	/// <param name="expectedId">取り出せる ID。該当しない場合は null</param>
 	[Theory]
 	[InlineData("/api/items/123/file", 123L)]
+	[InlineData("/api/items/7/hls/index.m3u8", 7L)]
+	[InlineData("/api/items/7/hls/0.ts", 7L)]
+	[InlineData("/api/items/7/hls/12.ts", 7L)]
+	[InlineData("/api/items/7/hls/-1.ts", null)]
+	[InlineData("/api/items/7/hls/a.ts", null)]
+	[InlineData("/api/items/7/hls/ffmpeg.m3u8", null)]
+	[InlineData("/api/items/7/hls", null)]
+	[InlineData("/api/items/7/hls/1/0.ts", null)]
 	[InlineData("/api/items/0/file", 0L)]
 	[InlineData("/api/items/123/image", null)]
 	[InlineData("/api/items/-1/file", null)]
@@ -77,8 +85,8 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	[InlineData("/api/items/1/2/file", null)]
 	[InlineData("/api/itemsx/1/file", null)]
 	[InlineData("/", null)]
-	public void TryParseItemFilePath_ParsesOnlyFilePaths(string path, long? expectedId) {
-		var parsed = WebViewerRoutes.TryParseItemFilePath(new PathString(path), out var id);
+	public void TryParseSignedItemPath_ParsesOnlySignedPaths(string path, long? expectedId) {
+		var parsed = WebViewerRoutes.TryParseSignedItemPath(new PathString(path), out var id);
 
 		parsed.ShouldBe(expectedId.HasValue);
 		if (expectedId is { } expected) {
@@ -111,10 +119,12 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	[Fact]
 	public void CreateSignedFilePath_IncludesEscapedSignature() {
 		WebViewerRoutes.CreateSignedFilePath(5, "a+b/c").ShouldBe("/api/items/5/file?sig=a%2Bb%2Fc");
+		WebViewerRoutes.CreateSignedHlsPlaylistPath(5, "a+b/c").ShouldBe("/api/items/5/hls/index.m3u8?sig=a%2Bb%2Fc");
+		WebViewerRoutes.CreateSignedHlsSegmentUri(3, "a+b/c").ShouldBe("3.ts?sig=a%2Bb%2Fc");
 	}
 
 	/// <summary>
-	/// 画像は常に画像として、動画はブラウザで再生できる形式だけ動画として、それ以外はファイルとして開くことを検証します。
+	/// 画像は常に画像として、動画はブラウザで再生できる形式は動画として、それ以外の動画は変換しながら再生し、それ以外はファイルとして開くことを検証します。
 	/// </summary>
 	/// <param name="mediaType">メディアの種別</param>
 	/// <param name="path">ファイルのパス</param>
@@ -124,8 +134,9 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	[InlineData(MediaType.Image, "a.HEIC", nameof(WebViewerOpenMode.Image))]
 	[InlineData(MediaType.Video, "a.MP4", nameof(WebViewerOpenMode.Video))]
 	[InlineData(MediaType.Video, "a.webm", nameof(WebViewerOpenMode.Video))]
-	[InlineData(MediaType.Video, "a.mkv", nameof(WebViewerOpenMode.File))]
-	[InlineData(MediaType.Video, "a.wmv", nameof(WebViewerOpenMode.File))]
+	[InlineData(MediaType.Video, "a.mkv", nameof(WebViewerOpenMode.Stream))]
+	[InlineData(MediaType.Video, "a.wmv", nameof(WebViewerOpenMode.Stream))]
+	[InlineData(MediaType.Video, "a.avi", nameof(WebViewerOpenMode.Stream))]
 	[InlineData(MediaType.Pdf, "a.pdf", nameof(WebViewerOpenMode.File))]
 	[InlineData(MediaType.Archive, "a.zip", nameof(WebViewerOpenMode.File))]
 	public void GetOpenMode_ReturnsExpectedMode(MediaType mediaType, string path, string expected) {

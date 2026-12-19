@@ -1,0 +1,210 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using Microsoft.Extensions.Logging;
+
+namespace MediaDeck.WebViewer.Media;
+
+/// <summary>
+/// 1 本の動画を、指定したセグメントから最後まで HLS のセグメントに変換する ffmpeg のプロセス
+/// </summary>
+/// <remarks>
+/// 変換ごとに専用のフォルダーへ書き出します。シークで変換をやり直した場合に、配信中のセグメントを別のプロセスが上書きしないようにするためです。
+/// 状態の参照と変更は <see cref="HlsTranscoder"/> のロックの中で行います。
+/// </remarks>
+internal sealed class HlsTranscodeJob : IDisposable {
+	/// <summary>
+	/// ログに残すエラー出力の行数の上限
+	/// </summary>
+	private const int MaxErrorLines = 20;
+
+	private readonly Process _process;
+	private readonly ILogger _logger;
+	private readonly Queue<string> _errorLines = new();
+	private readonly Lock _errorLinesLock = new();
+	private int _nextSegment;
+	private volatile bool _stopped;
+
+	/// <summary>
+	/// <see cref="HlsTranscodeJob"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="process">開始前の ffmpeg のプロセス</param>
+	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
+	/// <param name="startSegment">変換を始めるセグメントの番号</param>
+	/// <param name="logger">ロガー</param>
+	private HlsTranscodeJob(Process process, string outputDirectory, int startSegment, ILogger logger) {
+		this._process = process;
+		this._logger = logger;
+		this.OutputDirectory = outputDirectory;
+		this.StartSegment = startSegment;
+		this._nextSegment = startSegment;
+	}
+
+	/// <summary>
+	/// セグメントの出力先のフォルダー
+	/// </summary>
+	public string OutputDirectory {
+		get;
+	}
+
+	/// <summary>
+	/// 変換を始めたセグメントの番号
+	/// </summary>
+	public int StartSegment {
+		get;
+	}
+
+	/// <summary>
+	/// 変換が続いているかどうか
+	/// </summary>
+	public bool IsRunning {
+		get {
+			if (this._stopped) {
+				return false;
+			}
+			try {
+				return !this._process.HasExited;
+			} catch (InvalidOperationException) {
+				return false;
+			}
+		}
+	}
+
+	/// <summary>
+	/// <see cref="Stop"/> で止められたかどうか（最後まで変換して終わった場合や、失敗して終わった場合は false）
+	/// </summary>
+	public bool WasStopped {
+		get {
+			return this._stopped;
+		}
+	}
+
+	/// <summary>
+	/// ffmpeg を開始します。
+	/// </summary>
+	/// <param name="ffmpegPath">ffmpeg のパス</param>
+	/// <param name="arguments">引数</param>
+	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
+	/// <param name="startSegment">変換を始めるセグメントの番号</param>
+	/// <param name="logger">ロガー</param>
+	/// <returns>開始した変換</returns>
+	/// <exception cref="Win32Exception">ffmpeg を起動できなかった場合</exception>
+	public static HlsTranscodeJob Start(string ffmpegPath, IReadOnlyList<string> arguments, string outputDirectory, int startSegment, ILogger logger) {
+		Directory.CreateDirectory(outputDirectory);
+		var process = CreateProcess(ffmpegPath, arguments);
+		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, logger);
+		process.ErrorDataReceived += job.OnErrorDataReceived;
+		process.Exited += job.OnExited;
+		try {
+			process.Start();
+			process.BeginErrorReadLine();
+		} catch {
+			process.Dispose();
+			throw;
+		}
+		return job;
+	}
+
+	/// <summary>
+	/// ffmpeg を起動するプロセスを作成します。引数はシェルを通さずに渡します。
+	/// </summary>
+	/// <param name="ffmpegPath">ffmpeg のパス</param>
+	/// <param name="arguments">引数</param>
+	/// <returns>開始前のプロセス</returns>
+	public static Process CreateProcess(string ffmpegPath, IReadOnlyList<string> arguments) {
+		var startInfo = new ProcessStartInfo(ffmpegPath) {
+			UseShellExecute = false,
+			CreateNoWindow = true,
+			RedirectStandardError = true,
+			RedirectStandardOutput = false,
+			RedirectStandardInput = false,
+		};
+		foreach (var argument in arguments) {
+			startInfo.ArgumentList.Add(argument);
+		}
+		return new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+	}
+
+	/// <summary>
+	/// セグメントのパスを取得します。
+	/// </summary>
+	/// <param name="segmentIndex">セグメントの番号</param>
+	/// <returns>パス</returns>
+	public string GetSegmentPath(int segmentIndex) {
+		return Path.Combine(this.OutputDirectory, HlsTranscodeArguments.GetSegmentFileName(segmentIndex));
+	}
+
+	/// <summary>
+	/// 書き出しが終わったセグメントのうち、開始位置から途切れずに続いている最後の番号を取得します。
+	/// </summary>
+	/// <returns>最後のセグメントの番号。まだ 1 つもない場合は <see cref="StartSegment"/> - 1</returns>
+	public int GetLastCompletedSegment() {
+		while (File.Exists(this.GetSegmentPath(this._nextSegment))) {
+			this._nextSegment++;
+		}
+		return this._nextSegment - 1;
+	}
+
+	/// <summary>
+	/// 変換を止めます。書き出し済みのセグメントは残します。
+	/// </summary>
+	public void Stop() {
+		this._stopped = true;
+		try {
+			if (!this._process.HasExited) {
+				this._process.Kill(true);
+			}
+		} catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException) {
+			// すでに終了している場合は何もしない
+		}
+	}
+
+	/// <inheritdoc />
+	public void Dispose() {
+		this.Stop();
+		this._process.Dispose();
+	}
+
+	/// <summary>
+	/// ffmpeg のエラー出力を、終了時にログへ残すため直近の行だけ保持します。
+	/// </summary>
+	/// <param name="sender">送信元</param>
+	/// <param name="e">出力された行</param>
+	private void OnErrorDataReceived(object sender, DataReceivedEventArgs e) {
+		if (string.IsNullOrEmpty(e.Data)) {
+			return;
+		}
+		lock (this._errorLinesLock) {
+			this._errorLines.Enqueue(e.Data);
+			while (this._errorLines.Count > MaxErrorLines) {
+				this._errorLines.Dequeue();
+			}
+		}
+	}
+
+	/// <summary>
+	/// ffmpeg が失敗して終了した場合に、エラー出力をログへ残します。
+	/// </summary>
+	/// <param name="sender">送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void OnExited(object? sender, EventArgs e) {
+		if (this._stopped) {
+			return;
+		}
+		int exitCode;
+		try {
+			// エラー出力を最後まで受け取ってから参照する
+			this._process.WaitForExit();
+			exitCode = this._process.ExitCode;
+		} catch (InvalidOperationException) {
+			return;
+		}
+		if (exitCode == 0) {
+			return;
+		}
+		string errors;
+		lock (this._errorLinesLock) {
+			errors = string.Join(Environment.NewLine, this._errorLines);
+		}
+		this._logger.LogWarning("Web ビューア向けの動画の変換に失敗しました。ExitCode={ExitCode}, StartSegment={StartSegment}, Errors={Errors}", exitCode, this.StartSegment, errors);
+	}
+}

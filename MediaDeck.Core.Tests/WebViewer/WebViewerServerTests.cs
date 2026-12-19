@@ -24,6 +24,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), $"MediaDeckWebViewerTest_{Guid.NewGuid():N}");
 	private readonly byte[] _videoBytes = Enumerable.Range(0, 1000).Select(i => (byte)i).ToArray();
 	private BrowserImageConverter? _imageConverter;
+	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
 	private WebViewerServerContext _context = null!;
 	private Uri _baseUri = null!;
@@ -34,22 +35,30 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var videoPath = Path.Combine(this._tempDirectory, "clip.mp4");
 		await File.WriteAllBytesAsync(videoPath, this._videoBytes);
 
+		var mkvPath = Path.Combine(this._tempDirectory, "movie.mkv");
+		if (FFmpegTestMedia.IsAvailable) {
+			await FFmpegTestMedia.CreateMkvAsync(mkvPath, 8);
+		}
+
 		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
 			db.MediaItems.AddRange(
 				WebViewerMediaRepositoryTests.CreateItem(1, videoPath, MediaType.Video),
-				WebViewerMediaRepositoryTests.CreateItem(2, Path.Combine(this._tempDirectory, "photo.jpg"), MediaType.Image));
+				WebViewerMediaRepositoryTests.CreateItem(2, Path.Combine(this._tempDirectory, "photo.jpg"), MediaType.Image),
+				WebViewerMediaRepositoryTests.CreateItem(3, mkvPath, MediaType.Video));
 			await db.SaveChangesAsync();
 		}
 
 		var pathConfig = new PathConfigModel();
 		pathConfig.TemporaryFolderPath.Value = this._tempDirectory;
 		this._imageConverter = new BrowserImageConverter(pathConfig, NullLogger<BrowserImageConverter>.Instance);
+		this._videoTranscoder = new HlsTranscoder(pathConfig, NullLogger<HlsTranscoder>.Instance, HlsTranscoderOptions.Default, "ffmpeg");
 
 		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
 			new WebViewerMediaRepository(this._dbFactory),
 			this._imageConverter,
+			this._videoTranscoder,
 			Mock.Of<IFilePathService>(),
 			new Dictionary<string, string> { ["WebViewerWeb_LanguageTag"] = "ja" },
 			NullLoggerFactory.Instance);
@@ -63,6 +72,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			await this._server.DisposeAsync();
 		}
 		this._imageConverter?.Dispose();
+		this._videoTranscoder?.Dispose();
 		this._dbFactory.Dispose();
 		try {
 			Directory.Delete(this._tempDirectory, true);
@@ -166,11 +176,14 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await PostPinAsync(client, this._accessControl.Pin)).EnsureSuccessStatusCode();
 
 		var json = await client.GetFromJsonAsync<JsonElement>("/api/items?type=video");
-		json.GetProperty("totalCount").GetInt32().ShouldBe(1);
-		var item = json.GetProperty("items")[0];
+		json.GetProperty("totalCount").GetInt32().ShouldBe(2);
+		var item = json.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("id").GetInt64() == 1);
 		item.GetProperty("name").GetString().ShouldBe("clip.mp4");
 		item.GetProperty("openMode").GetString().ShouldBe("video");
+		item.GetProperty("streamUrl").GetString().ShouldStartWith("/api/items/1/hls/index.m3u8?sig=");
 		var externalUrl = item.GetProperty("externalUrl").GetString()!;
+		var movie = json.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("id").GetInt64() == 3);
+		movie.GetProperty("openMode").GetString().ShouldBe("stream");
 
 		(await client.GetAsync("/api/items?type=unknown")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
@@ -185,6 +198,47 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 
 		// 別のアイテムの署名は使い回せない
 		(await player.GetAsync(externalUrl.Replace("/items/1/", "/items/2/", StringComparison.Ordinal))).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+	}
+
+	/// <summary>
+	/// ブラウザで再生できない動画を、署名付きの HLS のプレイリストとセグメントで（Cookie なしで）変換しながら取得できることを検証します。
+	/// ffmpeg / ffprobe が PATH にない環境では、何もせずに終えます。
+	/// </summary>
+	[Fact]
+	public async Task Hls_ServesSignedPlaylistAndTranscodedSegments() {
+		if (!FFmpegTestMedia.IsAvailable) {
+			return;
+		}
+		using var client = this.CreateClient(out _);
+		(await PostPinAsync(client, this._accessControl.Pin)).EnsureSuccessStatusCode();
+		var json = await client.GetFromJsonAsync<JsonElement>("/api/items?type=video");
+		var streamUrl = json.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("id").GetInt64() == 3).GetProperty("streamUrl").GetString()!;
+
+		// iOS の再生画面など Cookie を送らない場合も、署名だけで再生できる必要がある
+		using var player = this.CreateClient(out _);
+		var playlistResponse = await player.GetAsync(streamUrl);
+		playlistResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+		playlistResponse.Content.Headers.ContentType?.MediaType.ShouldBe("application/vnd.apple.mpegurl");
+		var playlist = await playlistResponse.Content.ReadAsStringAsync();
+		playlist.ShouldStartWith("#EXTM3U");
+		playlist.ShouldEndWith("#EXT-X-ENDLIST\n");
+		var segmentUris = playlist.Split('\n').Where(x => x.Length > 0 && !x.StartsWith('#')).ToList();
+		segmentUris.Count.ShouldBe(2);
+		segmentUris[0].ShouldStartWith("0.ts?sig=");
+
+		var segmentResponse = await player.GetAsync(new Uri(new Uri(this._baseUri, streamUrl), segmentUris[1]));
+		segmentResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+		segmentResponse.Content.Headers.ContentType?.MediaType.ShouldBe("video/mp2t");
+		var segment = await segmentResponse.Content.ReadAsByteArrayAsync();
+		segment.Length.ShouldBeGreaterThan(0);
+		// MPEG-TS の同期バイト
+		segment[0].ShouldBe((byte)0x47);
+
+		// 署名がない場合や、範囲外のセグメントは取得できない
+		(await player.GetAsync("/api/items/3/hls/index.m3u8")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		(await player.GetAsync(new Uri(new Uri(this._baseUri, streamUrl), segmentUris[1].Replace("1.ts", "2.ts", StringComparison.Ordinal)))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+		// 画像のアイテムは変換しない
+		(await client.GetAsync("/api/items/2/hls/index.m3u8")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 	}
 
 	/// <summary>
@@ -226,7 +280,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 		var json = await client.GetFromJsonAsync<JsonElement>("/api/items");
-		json.GetProperty("totalCount").GetInt32().ShouldBe(2);
+		json.GetProperty("totalCount").GetInt32().ShouldBe(3);
 
 		// 設定を戻すと、再び認証が必要になる
 		this._accessControl.IsPinRequired = true;
