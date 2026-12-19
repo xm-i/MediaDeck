@@ -73,10 +73,31 @@
 			BorderThickness="1"
 			CornerRadius="{StaticResource ControlCornerRadius}" >
 			<Grid>
+				<!-- Shift / Ctrl / Ctrl+A で複数選択し、Ctrl+C か右クリックのメニューでまとめてコピーできる -->
 				<ListView x:Name="LogList"
-					SelectionMode="Single"
+					SelectionMode="Extended"
+					KeyboardAcceleratorPlacementMode="Hidden"
 					ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedEntry.Value, Mode=TwoWay}" >
+					SelectionChanged="LogList_SelectionChanged" >
+					<ListView.KeyboardAccelerators>
+						<KeyboardAccelerator Modifiers="Control" Key="C" Invoked="CopyAccelerator_Invoked" />
+					</ListView.KeyboardAccelerators>
+					<ListView.ContextFlyout>
+						<MenuFlyout>
+							<MenuFlyoutItem x:Uid="LogConsole_CopySelectedMenuItem"
+								Command="{x:Bind ViewModel.CopySelectedCommand}" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE8C8;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="LogConsole_SelectAllMenuItem"
+								Click="SelectAllMenuItem_Click" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE8B3;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+						</MenuFlyout>
+					</ListView.ContextFlyout>
 					<!-- 位置の追従は自動スクロールで行うため、項目の増減でスクロール位置を動かさない -->
 					<ListView.ItemsPanel>
 						<ItemsPanelTemplate>
@@ -139,7 +160,7 @@
 			FontSize="{StaticResource CaptionFontSize}"
 			ScrollViewer.HorizontalScrollBarVisibility="Auto"
 			ScrollViewer.VerticalScrollBarVisibility="Auto"
-			Text="{x:Bind ViewModel.SelectedEntryDetail.Value, Mode=OneWay}" />
+			Text="{x:Bind ViewModel.SelectedEntriesDetail.Value, Mode=OneWay}" />
 
 		<!-- フッター -->
 		<Border Grid.Row="4"

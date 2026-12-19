@@ -67,6 +67,13 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		this._logger = logger;
 	}
 
+	/// <inheritdoc />
+	protected override ILogger Logger {
+		get {
+			return this._logger;
+		}
+	}
+
 	/// <summary>
 	/// メディアアイテムをDBに登録します。
 	/// </summary>

@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>Нет записей для отображения</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Выберите запись, чтобы увидеть здесь подробности, включая сообщение исключения и трассировку стека</value>
+    <value>Выберите запись, чтобы увидеть здесь подробности, включая сообщение исключения и трассировку стека (Shift или Ctrl — выбрать несколько)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Подробности выбранной записи</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Отправить отзыв</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>Выбранная запись скопирована</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>Скопировано выбранных записей: {0}</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>Выделить все</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>Скопировано записей журнала: {0}</value>

@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>表示するログはありません</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>ログを選ぶと、例外のメッセージやスタックトレースを含む詳細がここに表示されます</value>
+    <value>ログを選ぶと、例外のメッセージやスタックトレースを含む詳細がここに表示されます（Shift / Ctrl で複数選択できます）</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>選択中のログの詳細</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>フィードバックを送信</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>選択中のログをコピーしました</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>選択中の {0} 件のログをコピーしました</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>{0} 件のログをコピーしました</value>

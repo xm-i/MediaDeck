@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>沒有可顯示的記錄</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>選取記錄後，包含例外狀況訊息與堆疊追蹤的詳細資料會顯示在這裡</value>
+    <value>選取記錄後，包含例外狀況訊息與堆疊追蹤的詳細資料會顯示在這裡（可按住 Shift 或 Ctrl 複選）</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>選取之記錄的詳細資料</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>傳送意見反應</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>已複製選取的記錄</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>已複製 {0} 筆選取的記錄</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>全選</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>已複製 {0} 筆記錄</value>

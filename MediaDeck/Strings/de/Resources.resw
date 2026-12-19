@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>Keine Protokolle vorhanden</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Wählen Sie einen Protokolleintrag aus, um hier die Details einschließlich Ausnahmemeldung und Stacktrace anzuzeigen</value>
+    <value>Wählen Sie einen Protokolleintrag aus, um hier die Details einschließlich Ausnahmemeldung und Stacktrace anzuzeigen (mit Umschalt oder Strg mehrere auswählen)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Details des ausgewählten Protokolleintrags</value>
@@ -3474,8 +3474,20 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Feedback senden</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>Ausgewählter Protokolleintrag kopiert</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>{0} ausgewählte Protokolleinträge kopiert</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Strg+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>Alle auswählen</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Strg+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>{0} Protokolleinträge kopiert</value>

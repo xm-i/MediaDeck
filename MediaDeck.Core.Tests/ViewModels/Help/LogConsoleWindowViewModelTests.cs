@@ -124,13 +124,18 @@ public sealed class LogConsoleWindowViewModelTests : IDisposable {
 		Add(buffer, "e1", AppLogLevel.Error);
 		Add(buffer, "e2", AppLogLevel.Error);
 		using var vm = this.CreateViewModel(buffer);
-		vm.SelectedEntry.Value = vm.Entries.First();
+		vm.SelectedEntries.Value = [.. vm.Entries.Select(x => x)];
 
 		Add(buffer, "e3", AppLogLevel.Error);
 
 		vm.Entries.Select(x => x.Message).ShouldBe(["e2", "e3"]);
-		vm.SelectedEntry.Value.ShouldBeNull();
-		vm.HasSelectedEntry.Value.ShouldBeFalse();
+		vm.SelectedEntries.Value.Select(x => x.Message).ShouldBe(["e2"]);
+		vm.HasSelectedEntries.Value.ShouldBeTrue();
+
+		Add(buffer, "e4", AppLogLevel.Error);
+
+		vm.SelectedEntries.Value.ShouldBeEmpty();
+		vm.HasSelectedEntries.Value.ShouldBeFalse();
 	}
 
 	/// <summary>
@@ -142,11 +147,36 @@ public sealed class LogConsoleWindowViewModelTests : IDisposable {
 		Add(buffer, "失敗しました", AppLogLevel.Error, exceptionDetail: "System.Exception: boom" + Environment.NewLine + "   at Foo.Bar()");
 		using var vm = this.CreateViewModel(buffer);
 
-		vm.SelectedEntry.Value = vm.Entries.Single();
+		vm.SelectedEntries.Value = [vm.Entries.Single()];
 
-		vm.HasSelectedEntry.Value.ShouldBeTrue();
-		vm.SelectedEntryDetail.Value.ShouldContain("失敗しました");
-		vm.SelectedEntryDetail.Value.ShouldContain("   at Foo.Bar()");
+		vm.HasSelectedEntries.Value.ShouldBeTrue();
+		vm.SelectedEntriesDetail.Value.ShouldContain("失敗しました");
+		vm.SelectedEntriesDetail.Value.ShouldContain("   at Foo.Bar()");
+	}
+
+	/// <summary>
+	/// 複数のログを選択すると、選んだ順に関係なく記録された順で詳細が並ぶことを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectedEntries_Multiple_ShowsDetailsInRecordedOrder() {
+		using var buffer = new AppLogBuffer(10);
+		Add(buffer, "first", AppLogLevel.Error, exceptionDetail: "System.Exception: one");
+		Add(buffer, "second", AppLogLevel.Warning);
+		Add(buffer, "third", AppLogLevel.Error);
+		using var vm = this.CreateViewModel(buffer);
+		var entries = vm.Entries.Select(x => x).ToArray();
+
+		vm.SelectedEntries.Value = [entries[2], entries[0]];
+
+		var lines = vm.SelectedEntriesDetail.Value.Split(Environment.NewLine);
+		lines.Length.ShouldBe(3);
+		lines[0].ShouldEndWith("first");
+		lines[1].ShouldBe("System.Exception: one");
+		lines[2].ShouldEndWith("third");
+
+		vm.SelectedEntries.Value = [];
+		vm.SelectedEntriesDetail.Value.ShouldBeEmpty();
+		vm.HasSelectedEntries.Value.ShouldBeFalse();
 	}
 
 	/// <summary>
@@ -161,7 +191,7 @@ public sealed class LogConsoleWindowViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(buffer);
 
 		vm.CopySelectedCommand.CanExecute().ShouldBeFalse();
-		vm.SelectedEntry.Value = vm.Entries.Single();
+		vm.SelectedEntries.Value = [vm.Entries.Single()];
 		vm.CopySelectedCommand.CanExecute().ShouldBeTrue();
 		vm.CopySelectedCommand.Execute(R3.Unit.Default);
 
@@ -170,7 +200,30 @@ public sealed class LogConsoleWindowViewModelTests : IDisposable {
 		text.ShouldContain(EnvironmentInfo);
 		text.ShouldContain(Path.Combine("%USERPROFILE%", "photo.jpg"));
 		text.ShouldNotContain(profile);
-		vm.StatusMessage.Value.ShouldBe("LogConsole_CopiedSelected");
+		vm.StatusMessage.Value.ShouldBe("LogConsole_CopiedSelectedFormat");
+	}
+
+	/// <summary>
+	/// 複数選択したログを、選んだ順に関係なく記録された順でまとめてコピーできることを検証します。
+	/// </summary>
+	[Fact]
+	public void CopySelectedCommand_Multiple_CopiesAllSelectedInRecordedOrder() {
+		using var buffer = new AppLogBuffer(10);
+		Add(buffer, "error1", AppLogLevel.Error);
+		Add(buffer, "error2", AppLogLevel.Error);
+		Add(buffer, "error3", AppLogLevel.Error);
+		using var vm = this.CreateViewModel(buffer);
+		vm.IncludeEnvironmentInfo.Value = false;
+		var entries = vm.Entries.Select(x => x).ToArray();
+		vm.SelectedEntries.Value = [entries[2], entries[0]];
+
+		vm.CopySelectedCommand.Execute(R3.Unit.Default);
+
+		var lines = this._copiedTexts.ShouldHaveSingleItem().Split(Environment.NewLine);
+		lines.Length.ShouldBe(2);
+		lines[0].ShouldEndWith("error1");
+		lines[1].ShouldEndWith("error3");
+		vm.StatusMessage.Value.ShouldBe("LogConsole_CopiedSelectedFormat");
 	}
 
 	/// <summary>
@@ -235,14 +288,14 @@ public sealed class LogConsoleWindowViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(buffer);
 		vm.ClearCommand.CanExecute().ShouldBeFalse();
 		Add(buffer, "error", AppLogLevel.Error);
-		vm.SelectedEntry.Value = vm.Entries.Single();
+		vm.SelectedEntries.Value = [vm.Entries.Single()];
 
 		vm.ClearCommand.CanExecute().ShouldBeTrue();
 		vm.ClearCommand.Execute(R3.Unit.Default);
 
 		vm.Entries.ShouldBeEmpty();
 		vm.TotalCount.Value.ShouldBe(0);
-		vm.SelectedEntry.Value.ShouldBeNull();
+		vm.SelectedEntries.Value.ShouldBeEmpty();
 		buffer.GetSnapshot().ShouldBeEmpty();
 		buffer.ErrorCount.CurrentValue.ShouldBe(0);
 		vm.ClearCommand.CanExecute().ShouldBeFalse();

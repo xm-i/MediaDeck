@@ -3445,7 +3445,7 @@
     <value>No logs to show</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Select a log to see its details here, including the exception message and stack trace</value>
+    <value>Select a log to see its details here, including the exception message and stack trace (use Shift or Ctrl to select more than one)</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Details of the selected log</value>
@@ -3471,8 +3471,20 @@
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Send feedback</value>
   </data>
-  <data name="LogConsole_CopiedSelected" xml:space="preserve">
-    <value>Copied the selected log</value>
+  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+    <value>Copied {0} selected log(s)</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
     <value>Copied {0} logs</value>

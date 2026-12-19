@@ -56,6 +56,13 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		this._config = config;
 	}
 
+	/// <inheritdoc />
+	protected override ILogger Logger {
+		get {
+			return this._logger;
+		}
+	}
+
 	/// <summary>
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
