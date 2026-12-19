@@ -88,7 +88,7 @@
 								<TextBlock x:Uid="FileChangeSync_OldPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									FontSize="{StaticResource CaptionFontSize}"
-									Width="60" />
+									MinWidth="60" />
 								<TextBlock Text="{x:Bind OldPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -101,7 +101,7 @@
 								<TextBlock x:Uid="FileChangeSync_NewPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									FontSize="{StaticResource CaptionFontSize}"
-									Width="60" />
+									MinWidth="60" />
 								<TextBlock Text="{x:Bind NewPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
