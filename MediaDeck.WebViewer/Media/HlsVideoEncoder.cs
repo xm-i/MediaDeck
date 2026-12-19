@@ -12,8 +12,8 @@ internal sealed record HlsVideoEncoder(string Name, string PixelFormat, IReadOnl
 	/// PC の負荷を抑えるため GPU のエンコーダーを優先し、使えない場合はソフトウェアのエンコーダーを使う
 	/// </summary>
 	/// <remarks>
-	/// アプリに同梱する ffmpeg（LGPL 版）には libx264 が含まれないため、ソフトウェアでは OpenH264 か Media Foundation を使う。
-	/// libx264 は開発環境などで ffmpeg を差し替えた場合のために残している。
+	/// アプリに同梱する ffmpeg（GPL 版）には libx264 が含まれるため、GPU のエンコーダーがない PC では libx264 を使う。
+	/// OpenH264 と Media Foundation は、libx264 を含まない ffmpeg（LGPL 版など）に差し替えた場合のために残している。
 	/// </remarks>
 	public static IReadOnlyList<HlsVideoEncoder> Candidates {
 		get;

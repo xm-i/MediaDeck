@@ -12,7 +12,7 @@ MediaDeck は [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）で公
 
 | Software | License | GPLv3 compatible | Notes |
 | --- | --- | --- | --- |
-| [FFmpeg](https://ffmpeg.org/) (LGPL shared build from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds)) | LGPL-3.0-or-later | Yes | Bundled as separate DLLs (`lgpl-shared`) |
+| [FFmpeg](https://ffmpeg.org/) (GPL shared build from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds), including x264, x265 and other GPL libraries) | GPL-3.0-or-later | Yes | Bundled as separate DLLs and executables (`gpl-shared`) |
 | [Flyleaf](https://github.com/SuRGeoNix/Flyleaf) (FlyleafLib, FlyleafLib.Controls.WinUI) | LGPL-3.0-or-later | Yes | |
 | Flyleaf.FFmpeg.ABI | MIT | Yes | |
 | [Vortice.Windows](https://github.com/amerkoleci/Vortice.Windows) (Vortice.WinUI) | MIT | Yes | Dependency of Flyleaf |
