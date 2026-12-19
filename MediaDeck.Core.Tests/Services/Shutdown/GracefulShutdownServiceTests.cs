@@ -12,6 +12,7 @@ using MediaDeck.Core.Services.Shutdown;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
@@ -39,6 +40,7 @@ public sealed class GracefulShutdownServiceTests {
 		sut.PreHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.FullHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.WebViewer.Verify(x => x.StopAsync(), Times.Once);
+		sut.Service.KillExternalProcessesCallCount.ShouldBe(1);
 		await Should.ThrowAsync<OperationCanceledException>(() => sut.Coordinator.ExecuteAsync(_ => Task.CompletedTask));
 		sut.Registrar.EnqueueRange(["late"]);
 		sut.Registrar.Worker.IsIdle.ShouldBeTrue();
@@ -67,6 +69,7 @@ public sealed class GracefulShutdownServiceTests {
 			release.Set();
 
 			stopped.ShouldBeFalse();
+			sut.Service.KillExternalProcessesCallCount.ShouldBe(1);
 			sut.Registrar.Worker.IsIdle.ShouldBeTrue();
 			sut.Metadata.Worker.IsIdle.ShouldBeTrue();
 		}
@@ -83,7 +86,7 @@ public sealed class GracefulShutdownServiceTests {
 		/// <summary>
 		/// テスト対象
 		/// </summary>
-		public GracefulShutdownService Service {
+		public TestableGracefulShutdownService Service {
 			get;
 		}
 
@@ -172,7 +175,7 @@ public sealed class GracefulShutdownServiceTests {
 				Mock.Of<IAppNotificationService>(),
 				stringProvider,
 				NullLogger<AppUpdateCheckScheduler>.Instance);
-			this.Service = new GracefulShutdownService(
+			this.Service = new TestableGracefulShutdownService(
 				this._monitor,
 				this._scheduler,
 				this.Registrar,
@@ -215,6 +218,52 @@ public sealed class GracefulShutdownServiceTests {
 			var mock = new Mock<IWebViewerService>();
 			mock.Setup(x => x.StopAsync()).Returns(Task.CompletedTask);
 			return mock;
+		}
+	}
+
+	/// <summary>
+	/// 並列実行中の他テストが起動した ffmpeg / ffprobe を強制終了しないよう、外部プロセス終了を回数記録に差し替えたテスト用サブクラスです。
+	/// </summary>
+	private sealed class TestableGracefulShutdownService : GracefulShutdownService {
+		private int _killExternalProcessesCallCount;
+
+		/// <summary>
+		/// <see cref="TestableGracefulShutdownService"/> クラスの新しいインスタンスを初期化します。
+		/// </summary>
+		public TestableGracefulShutdownService(
+			FileChangeMonitorService fileChangeMonitor,
+			AppUpdateCheckScheduler updateCheckScheduler,
+			FileRegistrar fileRegistrar,
+			FileStatusUpdaterService fileStatusUpdater,
+			IFileHashUpdaterService fileHashUpdater,
+			MediaItemMetadataUpdaterService metadataUpdater,
+			IDatabaseWriteCoordinator databaseWriteCoordinator,
+			IWebViewerService webViewerService,
+			ILogger<GracefulShutdownService> logger)
+			: base(
+				fileChangeMonitor,
+				updateCheckScheduler,
+				fileRegistrar,
+				fileStatusUpdater,
+				fileHashUpdater,
+				metadataUpdater,
+				databaseWriteCoordinator,
+				webViewerService,
+				logger) {
+		}
+
+		/// <summary>
+		/// <see cref="KillExternalProcesses"/> が呼ばれた回数
+		/// </summary>
+		public int KillExternalProcessesCallCount {
+			get {
+				return Volatile.Read(ref this._killExternalProcessesCallCount);
+			}
+		}
+
+		/// <inheritdoc />
+		protected override void KillExternalProcesses() {
+			Interlocked.Increment(ref this._killExternalProcessesCallCount);
 		}
 	}
 }

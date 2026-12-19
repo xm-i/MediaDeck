@@ -131,8 +131,9 @@ public class GracefulShutdownService : ServiceBase {
 
 	/// <summary>
 	/// キャンセルしても残っている外部プロセス（画面から直接起動したサムネイル生成なども含む）を終了させます。
+	/// テストから外部プロセス終了を差し替えられるよう <see langword="virtual"/> にしています。
 	/// </summary>
-	private void KillExternalProcesses() {
+	protected virtual void KillExternalProcesses() {
 		try {
 			var killed = ChildProcessUtility.KillChildren(ExternalProcessNames);
 			if (killed.Count > 0) {

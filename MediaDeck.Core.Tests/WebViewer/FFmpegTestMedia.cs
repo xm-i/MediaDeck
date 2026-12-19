@@ -67,7 +67,7 @@ internal static class FFmpegTestMedia {
 		var error = process.StandardError.ReadToEndAsync();
 		await process.WaitForExitAsync();
 		if (process.ExitCode != 0) {
-			throw new InvalidOperationException($"{fileName} が失敗しました: {await error}");
+			throw new InvalidOperationException($"{fileName} が失敗しました（終了コード {process.ExitCode}）: {await error}");
 		}
 		return await output;
 	}
