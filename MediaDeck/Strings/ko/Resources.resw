@@ -1748,7 +1748,7 @@ Switch display language</value>
     <value>이상</value>
   </data>
   <data name="FilterCreator_Comparison_Equal" xml:space="preserve">
-    <value>와(과) 같음</value>
+    <value>같음</value>
   </data>
   <data name="FilterCreator_Comparison_LessThanOrEqual" xml:space="preserve">
     <value>이하</value>

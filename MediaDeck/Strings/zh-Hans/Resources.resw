@@ -293,7 +293,7 @@
     <value>官方网站</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、存档文件等）。</value>
+    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、压缩文件等）。</value>
   </data>
   <data name="About_VersionLabel.Text" xml:space="preserve">
     <value>版本</value>
@@ -302,7 +302,7 @@
     <value>© 2026 xm-i</value>
   </data>
   <data name="About_License.Text" xml:space="preserve">
-    <value>基于 GNU General Public License v3.0(GPL-3.0-only)发布。</value>
+    <value>基于 GNU General Public License v3.0（GPL-3.0-only）发布。</value>
   </data>
   <data name="About_SourceCodeLink.Content" xml:space="preserve">
     <value>源代码 (GitHub)</value>
@@ -663,7 +663,7 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <!-- Search tokens -->
   <data name="SearchToken_Kind_Word" xml:space="preserve">
-    <value>单词</value>
+    <value>关键词</value>
   </data>
   <data name="SearchToken_Kind_Tag" xml:space="preserve">
     <value>标签</value>
@@ -960,7 +960,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>相册名称（必填）</value>
   </data>
   <data name="NewAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
-    <value>旅行</value>
+    <value>杭州</value>
   </data>
   <data name="NewAlbumDialog_PathLabel.Text" xml:space="preserve">
     <value>相册路径（可选。例如：旅行/2024）</value>
@@ -982,7 +982,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>相册名称（必填）</value>
   </data>
   <data name="RenameAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
-    <value>旅行</value>
+    <value>杭州</value>
   </data>
   <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
     <value>相册路径（可选。例如：旅行/2024）</value>
@@ -1499,7 +1499,7 @@ Switch display language</value>
     <value>生成大缩略图（图像除外）</value>
   </data>
   <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
-    <value>为视频、PDF、存档等的放大显示和详细预览生成高分辨率的大缩略图。图像始终使用原始文件。</value>
+    <value>为视频、PDF、压缩文件等的放大显示和详细预览生成高分辨率的大缩略图。图像始终使用原始文件。</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
     <value>大缩略图生成尺寸 (px)</value>
@@ -1532,7 +1532,7 @@ Switch display language</value>
     <value>MediaDeck</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、存档文件等）。</value>
+    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、压缩文件等）。</value>
   </data>
   <data name="PublisherDisplayName" xml:space="preserve">
     <value>xmi</value>
@@ -1891,10 +1891,10 @@ Switch display language</value>
     <value>时长为 {0} ～ {1}</value>
   </data>
   <data name="FilterItem_Duration_Min" xml:space="preserve">
-    <value>时长不短于 {0}</value>
+    <value>时长为 {0} 及以上</value>
   </data>
   <data name="FilterItem_Duration_Max" xml:space="preserve">
-    <value>时长不长于 {0}</value>
+    <value>时长为 {0} 及以下</value>
   </data>
   <data name="FilterItem_Tag_Include" xml:space="preserve">
     <value>标签包含“{0}”</value>
@@ -2201,7 +2201,7 @@ Switch display language</value>
     <value>是否删除类别“{0}”？</value>
   </data>
   <data name="TagManager_DeleteCategoryConfirmation_Content" xml:space="preserve">
-    <value>该类别中的标签将移至“未设置”。此操作无法撤消。</value>
+    <value>该类别中的标签将移至“无类别”。此操作无法撤消。</value>
   </data>
   <data name="TagManager_DeleteTagConfirmation_Title" xml:space="preserve">
     <value>是否删除此标签？</value>
@@ -2844,7 +2844,7 @@ Switch display language</value>
     <value>PDF</value>
   </data>
   <data name="Group_MediaType_Archive" xml:space="preserve">
-    <value>存档</value>
+    <value>压缩文件</value>
   </data>
   <data name="Group_MediaType_FolderGroup" xml:space="preserve">
     <value>文件夹组</value>
@@ -3118,7 +3118,7 @@ Switch display language</value>
     <value>关</value>
   </data>
   <data name="VideoPlayer_TrackFormat" xml:space="preserve">
-    <value>音轨 {0}</value>
+    <value>轨道 {0}</value>
   </data>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>无</value>

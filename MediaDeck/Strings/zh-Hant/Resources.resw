@@ -239,7 +239,7 @@
     <value>無法統計</value>
   </data>
   <data name="Statistics_Error.Message" xml:space="preserve">
-    <value>請稍後再按「重新統計」。</value>
+    <value>請稍後再按 [重新統計]。</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
     <value>按一下項目，即會在主視窗中以該條件取代目前索引標籤的搜尋條件並進行搜尋（可按 [上一頁] 復原）。</value>
@@ -260,7 +260,7 @@
     <value>無標籤</value>
   </data>
   <data name="Statistics_Unrated" xml:space="preserve">
-    <value>未分級</value>
+    <value>未評等</value>
   </data>
   <data name="Statistics_Missing" xml:space="preserve">
     <value>找不到檔案</value>
@@ -507,7 +507,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>修改日期</value>
   </data>
   <data name="Sort_Rate" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="Sort_UsageCount" xml:space="preserve">
     <value>使用次數</value>
@@ -538,7 +538,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>選取項目即可顯示詳細資料。</value>
   </data>
   <data name="Details_Rating.Text" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>使用次數</value>
@@ -726,7 +726,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>否</value>
   </data>
   <data name="SearchProperty_Rate" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="SearchProperty_Width" xml:space="preserve">
     <value>寬度</value>
@@ -836,7 +836,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>建立日期</value>
   </data>
   <data name="Viewer_ColumnRate.Text" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="Viewer_LoadMore.Content" xml:space="preserve">
     <value>載入更多</value>
@@ -1648,7 +1648,7 @@ Switch display language</value>
     <value>座標</value>
   </data>
   <data name="SortItemKey_Rate" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="SortItemKey_Resolution" xml:space="preserve">
     <value>解析度</value>
@@ -1699,7 +1699,7 @@ Switch display language</value>
     <value>媒體類型篩選</value>
   </data>
   <data name="FilterCreator_Rate_Title" xml:space="preserve">
-    <value>分級篩選</value>
+    <value>評等篩選</value>
   </data>
   <data name="FilterCreator_Resolution_Title" xml:space="preserve">
     <value>解析度篩選</value>
@@ -1742,22 +1742,22 @@ Switch display language</value>
     <value>不包含</value>
   </data>
   <data name="FilterCreator_Comparison_GreaterThan" xml:space="preserve">
-    <value>以上（不含）</value>
+    <value>大於</value>
   </data>
   <data name="FilterCreator_Comparison_GreaterThanOrEqual" xml:space="preserve">
-    <value>以上</value>
+    <value>大於或等於</value>
   </data>
   <data name="FilterCreator_Comparison_Equal" xml:space="preserve">
-    <value>（等於）</value>
+    <value>等於</value>
   </data>
   <data name="FilterCreator_Comparison_LessThanOrEqual" xml:space="preserve">
-    <value>以下</value>
+    <value>小於或等於</value>
   </data>
   <data name="FilterCreator_Comparison_LessThan" xml:space="preserve">
-    <value>以下（不含）</value>
+    <value>小於</value>
   </data>
   <data name="FilterCreator_Comparison_Contains" xml:space="preserve">
-    <value>（包含）</value>
+    <value>包含</value>
   </data>
   <data name="FilterCreator_AddFilter.Content" xml:space="preserve">
     <value>新增篩選</value>
@@ -1775,7 +1775,7 @@ Switch display language</value>
     <value>的檔案</value>
   </data>
   <data name="FilterCreator_Rate_Prefix.Text" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="FilterCreator_Resolution_Width.Text" xml:space="preserve">
     <value>寬度</value>
@@ -1828,19 +1828,19 @@ Switch display language</value>
     <value>圖片檔</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
-    <value>分級大於「{0}」</value>
+    <value>評等大於「{0}」</value>
   </data>
   <data name="FilterItem_Rate_GreaterThanOrEqual" xml:space="preserve">
-    <value>分級為「{0}」以上</value>
+    <value>評等為「{0}」以上</value>
   </data>
   <data name="FilterItem_Rate_Equal" xml:space="preserve">
-    <value>分級等於「{0}」</value>
+    <value>評等等於「{0}」</value>
   </data>
   <data name="FilterItem_Rate_LessThanOrEqual" xml:space="preserve">
-    <value>分級為「{0}」以下</value>
+    <value>評等為「{0}」以下</value>
   </data>
   <data name="FilterItem_Rate_LessThan" xml:space="preserve">
-    <value>分級小於「{0}」</value>
+    <value>評等小於「{0}」</value>
   </data>
   <data name="FilterItem_Resolution_Width_GreaterThan" xml:space="preserve">
     <value>寬度大於「{0}」</value>
@@ -2475,7 +2475,7 @@ Switch display language</value>
     <value>略過此版本</value>
   </data>
   <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>不再通知此版本。仍可從版本資訊畫面進行更新。</value>
+    <value>不再通知此版本。仍可從「關於 MediaDeck」視窗進行更新。</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>更新</value>
@@ -2612,7 +2612,7 @@ Switch display language</value>
     <value>沒有篩選條件</value>
   </data>
   <data name="FilterManager_EmptyConditionsDescription.Text" xml:space="preserve">
-    <value>可組合標籤、分級、解析度等條件來篩選媒體。</value>
+    <value>可組合標籤、評等、解析度等條件來篩選媒體。</value>
   </data>
   <data name="FilterManager_CreateFirstCondition.Text" xml:space="preserve">
     <value>建立新的篩選條件</value>
@@ -2645,7 +2645,7 @@ Switch display language</value>
     <value>類型</value>
   </data>
   <data name="FilterCreator_Rate_ShortTitle" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
     <value>解析度</value>
@@ -2672,7 +2672,7 @@ Switch display language</value>
     <value>依媒體類型（圖片或影片）篩選。</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
-    <value>依星級分級（0～5）的比較條件篩選。</value>
+    <value>依星級評等（0～5）的比較條件篩選。</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
     <value>依圖片的寬度或高度（像素）條件篩選。</value>
@@ -2699,16 +2699,16 @@ Switch display language</value>
     <value>輸入路徑或檔案名稱的一部分</value>
   </data>
   <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
-    <value>未分級 (0)</value>
+    <value>未評等 (0)</value>
   </data>
   <data name="FilterCreator_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
   </data>
   <data name="FilterCreator_Rate_SetZero.Content" xml:space="preserve">
-    <value>0 (未分級)</value>
+    <value>0 (未評等)</value>
   </data>
   <data name="FilterCreator_Rate_SetZero.ToolTipService.ToolTip" xml:space="preserve">
-    <value>將分級設為 0（未分級）</value>
+    <value>將評等設為 0（未評等）</value>
   </data>
   <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
     <value>寬度 (px)</value>
@@ -2790,7 +2790,7 @@ Switch display language</value>
     <value>媒體類型</value>
   </data>
   <data name="GroupKey_Rate" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="GroupKey_FileSize" xml:space="preserve">
     <value>檔案大小</value>
@@ -2853,7 +2853,7 @@ Switch display language</value>
     <value>未知</value>
   </data>
   <data name="Group_Rate_Unrated" xml:space="preserve">
-    <value>未分級 (0)</value>
+    <value>未評等 (0)</value>
   </data>
   <data name="Group_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
@@ -3118,7 +3118,7 @@ Switch display language</value>
     <value>關閉</value>
   </data>
   <data name="VideoPlayer_TrackFormat" xml:space="preserve">
-    <value>音軌 {0}</value>
+    <value>軌道 {0}</value>
   </data>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>無</value>
@@ -3286,7 +3286,7 @@ Switch display language</value>
     <value>複製路徑</value>
   </data>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>分級</value>
+    <value>評等</value>
   </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>檢視</value>
@@ -3304,7 +3304,7 @@ Switch display language</value>
     <value>詳細資訊</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
-    <value>格線</value>
+    <value>網格</value>
   </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>清單</value>

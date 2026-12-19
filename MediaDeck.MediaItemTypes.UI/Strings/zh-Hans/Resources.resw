@@ -99,10 +99,10 @@
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>存档 (Archive)</value>
+    <value>压缩文件 (Archive)</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>指定使用存档中第几个图像条目作为代表缩略图。</value>
+    <value>指定使用压缩文件中第几个图像条目作为代表缩略图。</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
     <value>条目编号（从 1 开始）</value>
@@ -111,7 +111,7 @@
     <value>条目编号</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
-    <value>存档中图像的编号（从 1 开始）</value>
+    <value>压缩文件中图像的编号（从 1 开始）</value>
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
@@ -232,16 +232,16 @@
     <value>页码</value>
   </data>
   <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
-    <value>存档中的图像</value>
+    <value>压缩文件中的图像</value>
   </data>
   <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
-    <value>存档中未找到图像</value>
+    <value>压缩文件中未找到图像</value>
   </data>
   <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
     <value>条目</value>
   </data>
   <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
-    <value>存档中的图像路径</value>
+    <value>压缩文件中的图像路径</value>
   </data>
   <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
     <value>文件夹中的项目</value>

@@ -75,7 +75,7 @@
 - **x:Bind を優先すること**: XAML のデータバインディングでは `{Binding}` ではなく `{x:Bind}` を使用すること。型安全性とパフォーマンスの観点から `{x:Bind}` を優先し、`{Binding}` への安易な変更は禁止する。
 - **サイズと余白の統一**: XAML の `FontSize` に数値を直接書かず、`Views/Resources/Styles/Sizes.xaml` のトークン（文字は `CaptionFontSize` / `BodyFontSize` などの Fluent 書体ランプ、アイコンは `IconSizeXSmall` 〜 `IconSizeHero`）を `StaticResource` で参照すること。文字サイズは 12 未満にしない。`Margin` / `Padding` / `Spacing` / `RowSpacing` / `ColumnSpacing` は 4px 刻みの値を使い、細かい調整にだけ 0 / 1 / 2 を使ってよい。角丸 (`CornerRadius`) は、コントロールには `ControlCornerRadius`（4）、カードやパネルには `OverlayCornerRadius`（8）を `StaticResource` で参照し、ピル型（バッジ・チップ）だけ高さの半分の値を直接書くこと。
 - **国際化 (i18n) の遵守 (重要)**:
-  - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ず `Strings/ja/Resources.resw` および `Strings/en/Resources.resw` に定義すること。
+  - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ずリソースファイル（`.resw`）に定義すること。
   - 対応言語は日本語 (`ja`)、英語 (`en`)、簡体字中国語 (`zh-Hans`)、繁体字中国語 (`zh-Hant`)、韓国語 (`ko`)。キーを追加・変更・削除した場合は、日本語リソースを正として他のすべての言語の `Resources.resw` も同時に更新すること（`MediaDeck` と `MediaDeck.MediaItemTypes.UI` の両方）。キー・プレースホルダー・改行数の食い違いは `RepositoryConsistencyTests` で検出される。手順と運用方針は `docs/localization.md` を参照すること。
   - XAML要素のローカライズには `x:Uid` を使用すること。リソースキーは `Uid名.プロパティ名` （例: `MyButton.Content`, `MyControl.ToolTipService.ToolTip`）の形式で定義する。
   - **Windowクラスの注意点**: WinUI 3の `Window` 要素は `x:Uid` による `Title` プロパティの設定をネイティブにサポートしていない（ビルドエラーの原因となる）。ウィンドウタイトルをローカライズする場合は、コードビハインドで `IStringProvider` を使用して `this.Title` に直接代入すること。
