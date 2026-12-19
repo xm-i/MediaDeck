@@ -34,7 +34,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - **Search the way you think.** Type a tag, a folder, an album or a place, or compare properties like `prop.Width >= 3840` or `prop.Rate > 3`, and combine them freely.
 - **Tags that understand spelling variations.** Give a tag a reading and aliases (for example "Mt. Fuji", "Fujisan", "富士山") and any of them finds it.
 - **One place for everything.** Photos (including RAW and HEIF), videos, PDFs and ZIP archives sit side by side in the same library.
-- **Free and open source** under the GNU General Public License v3.0, in English, Japanese, Chinese (Simplified and Traditional), Korean, German, Spanish and French.
+- **Free and open source** under the GNU General Public License v3.0, in English, Japanese, Chinese (Simplified and Traditional), Korean, German, Spanish, French, Brazilian Portuguese, Russian and Italian.
 
 ### Features
 
@@ -97,7 +97,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/appearance.webp" width="800" alt="MediaDeck in light and dark themes with different accent colors" />
 
 - Fluent design with light and dark themes, and a choice of accent colors.
-- English, Japanese, Simplified Chinese, Traditional Chinese, Korean, German, Spanish and French UI.
+- English, Japanese, Simplified Chinese, Traditional Chinese, Korean, German, Spanish, French, Brazilian Portuguese, Russian and Italian UI.
 - Updates itself in the app (Microsoft Store and portable versions).
 
 ### Supported files
@@ -174,7 +174,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 - **思いついた条件でそのまま検索。** タグ・フォルダ・アルバム・地名を入力したり、`prop.Width >= 3840` や `prop.Rate > 3` のようにプロパティで比較したりでき、自由に組み合わせられます。
 - **表記ゆれに強いタグ。** タグに読み仮名や別名（例:「富士山」「ふじさん」「Mt. Fuji」）を登録しておけば、どれで探しても見つかります。
 - **全部まとめてひとつの場所で。** 写真（RAW・HEIF を含む）、動画、PDF、ZIP を同じライブラリで並べて扱えます。
-- **無料のオープンソース**（GNU General Public License v3.0）。日本語・英語・中国語（簡体字・繁体字）・韓国語・ドイツ語・スペイン語・フランス語に対応しています。
+- **無料のオープンソース**（GNU General Public License v3.0）。日本語・英語・中国語（簡体字・繁体字）・韓国語・ドイツ語・スペイン語・フランス語・ポルトガル語（ブラジル）・ロシア語・イタリア語に対応しています。
 
 ### 機能
 
@@ -237,7 +237,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/appearance.webp" width="800" alt="ライトテーマとダークテーマ、異なるアクセントカラーの MediaDeck" />
 
 - Fluent デザインで、ライト・ダークテーマとアクセントカラーを選べます。
-- 日本語・英語・簡体字中国語・繁体字中国語・韓国語・ドイツ語・スペイン語・フランス語の表示に対応しています。
+- 日本語・英語・簡体字中国語・繁体字中国語・韓国語・ドイツ語・スペイン語・フランス語・ポルトガル語（ブラジル）・ロシア語・イタリア語の表示に対応しています。
 - アプリ内から更新できます（Microsoft Store 版・ポータブル版の両方）。
 
 ### 対応ファイル

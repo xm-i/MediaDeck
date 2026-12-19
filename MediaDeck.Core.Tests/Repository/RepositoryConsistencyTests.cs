@@ -39,6 +39,9 @@ public partial class RepositoryConsistencyTests {
 		["de-DE"] = "de",
 		["es-ES"] = "es",
 		["fr-FR"] = "fr",
+		["pt-BR"] = "pt-BR",
+		["ru-RU"] = "ru",
+		["it-IT"] = "it",
 	};
 
 	/// <summary>
@@ -48,7 +51,7 @@ public partial class RepositoryConsistencyTests {
 		get {
 			var data = new TheoryData<string, string>();
 			foreach (var stringsDirectory in new[] { "MediaDeck/Strings", "MediaDeck.MediaItemTypes.UI/Strings" }) {
-				foreach (var folder in new[] { "zh-Hans", "zh-Hant", "ko", "de", "es", "fr" }) {
+				foreach (var folder in new[] { "zh-Hans", "zh-Hant", "ko", "de", "es", "fr", "pt-BR", "ru", "it" }) {
 					data.Add(stringsDirectory, folder);
 				}
 			}
@@ -93,6 +96,9 @@ public partial class RepositoryConsistencyTests {
 	[InlineData("de")]
 	[InlineData("es")]
 	[InlineData("fr")]
+	[InlineData("pt-BR")]
+	[InlineData("ru")]
+	[InlineData("it")]
 	public void Resw_TranslatedLanguageChangeRoute_KeepsEnglishGuidance(string folder) {
 		var root = FindRepositoryRoot();
 		var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", folder, "Resources.resw"));

@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 実行プログラム個別設定 -->
+
+  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
+    <value>Имя программы (например: VLC)</value>
+  </data>
+  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Имя программы, отображаемое в параметрах и меню.</value>
+  </data>
+
+  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
+    <value>Например: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Абсолютный путь к исполняемому файлу.</value>
+  </data>
+
+  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
+    <value>Например: --fullscreen {path}</value>
+  </data>
+  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Аргументы запуска (необязательно). Если поле пустое, автоматически передается "{path}" (полный путь к файлу).</value>
+  </data>
+
+
+  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
+    <value>Открыть эту папку в окне библиотеки MediaDeck.</value>
+  </data>
+  <!-- 実行プログラム設定ラベル -->
+  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
+    <value>Имя программы</value>
+  </data>
+  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
+    <value>Путь</value>
+  </data>
+  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
+    <value>Аргументы</value>
+  </data>
+  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
+    <value>Способ запуска</value>
+  </data>
+
+  <!-- 一括サムネイル再生成設定 -->
+  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Архив</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Укажите, какое по счету изображение в архиве использовать в качестве основного эскиза.</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
+    <value>Номер элемента (начиная с 1)</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>Номер элемента</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>Номер изображения в архиве, начиная с 1</value>
+  </data>
+
+  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Группа папок</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Укажите, какой по счету элемент в папке использовать в качестве основного эскиза.</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
+    <value>Номер элемента (начиная с 1)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>Номер элемента</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>Номер элемента в папке, начиная с 1</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>Группы папок автоматически обрабатываются последними, после обновления остальных медиаэлементов.</value>
+  </data>
+
+  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+  <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Для этого типа медиа дополнительных параметров нет. Эскизы будут пересозданы из первого изображения каждого файла.</value>
+  </data>
+
+  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Укажите номер страницы, которая будет использоваться в качестве эскиза.</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
+    <value>Номер страницы (начиная с 1)</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>Номер страницы</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>Нумерация начинается с 1</value>
+  </data>
+
+  <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
+    <value>Тип медиа не поддерживается, поэтому такие элементы автоматически пропускаются при пакетном пересоздании.</value>
+  </data>
+
+  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Выберите способ указания позиции для извлечения эскиза.</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
+    <value>Способ извлечения</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Способ извлечения</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
+    <value>Секунды от начала</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
+    <value>Процент от общей длины</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
+    <value>Позиция (с)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>Позиция</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>с</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
+    <value>Позиция (%)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>Позиция</value>
+  </data>
+
+  <!-- サムネイルピッカー共通・個別UI -->
+  <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
+    <value>Пересоздать</value>
+  </data>
+  <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
+    <value>Выбрать другое изображение...</value>
+  </data>
+  <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>Текущий эскиз</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>Новый эскиз</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>Текущего эскиза нет</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>Предварительный просмотр еще не создан</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>Предварительный просмотр видео</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>Выберите позицию воспроизведения и нажмите «Пересоздать» (, . — 1 кадр, Shift+←/→ — 1 с)</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>Позиция</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>Номер страницы</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>Изображения в архиве</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>В архиве не найдено изображений</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>Путь к изображению в архиве</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>Элементы в папке</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>В папке не найдено элементов</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>Для этого типа файлов автоматическое создание эскизов не поддерживается. Нажмите «Выбрать другое изображение...», чтобы задать эскиз из любого изображения.</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>шт.</value>
+  </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Воспроизвести / пауза</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Воспроизвести / пауза</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Позиция воспроизведения</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Назад на 10 секунд</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Назад на 10 секунд</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Предыдущий кадр (,)</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Предыдущий кадр</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Следующий кадр (.)</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Следующий кадр</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Вперед на 10 секунд</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Вперед на 10 секунд</value>
+  </data>
+  <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
+  <data name="VideoPlayer_Speed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
+  <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Выключить звук</value>
+  </data>
+  <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Выключить звук</value>
+  </data>
+  <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="VideoPlayer_Loop.Text" xml:space="preserve">
+    <value>Повтор</value>
+  </data>
+  <data name="VideoPlayer_ClearAB.Text" xml:space="preserve">
+    <value>Отменить повтор A-B</value>
+  </data>
+  <data name="VideoPlayer_AudioTracks.Text" xml:space="preserve">
+    <value>Звуковая дорожка</value>
+  </data>
+  <data name="VideoPlayer_SubtitleTracks.Text" xml:space="preserve">
+    <value>Субтитры</value>
+  </data>
+  <data name="VideoPlayer_SetThumbnail.Text" xml:space="preserve">
+    <value>Сделать текущий кадр эскизом</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
+    <value>Сохранить стоп-кадр</value>
+  </data>
+</root>

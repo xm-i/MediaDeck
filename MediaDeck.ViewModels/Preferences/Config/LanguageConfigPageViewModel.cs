@@ -46,6 +46,9 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		new LanguageOption { Tag = "de-DE", DisplayName = "Deutsch (de-DE)" },
 		new LanguageOption { Tag = "es-ES", DisplayName = "Español (es-ES)" },
 		new LanguageOption { Tag = "fr-FR", DisplayName = "Français (fr-FR)" },
+		new LanguageOption { Tag = "pt-BR", DisplayName = "Português (Brasil) (pt-BR)" },
+		new LanguageOption { Tag = "ru-RU", DisplayName = "Русский (ru-RU)" },
+		new LanguageOption { Tag = "it-IT", DisplayName = "Italiano (it-IT)" },
 	];
 
 	/// <summary>

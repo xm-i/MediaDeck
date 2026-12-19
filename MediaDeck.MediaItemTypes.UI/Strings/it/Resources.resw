@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 実行プログラム個別設定 -->
+
+  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
+    <value>Nome strumento (es.: VLC)</value>
+  </data>
+  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nome dello strumento visualizzato nelle impostazioni e nei menu.</value>
+  </data>
+
+  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
+    <value>Es.: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Percorso assoluto del file eseguibile.</value>
+  </data>
+
+  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
+    <value>Es.: --fullscreen {path}</value>
+  </data>
+  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Argomenti di avvio (facoltativi). Se il campo è vuoto, viene passato automaticamente "{path}" (percorso completo del file).</value>
+  </data>
+
+
+  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
+    <value>Apre questa cartella nella visualizzazione raccolta di MediaDeck.</value>
+  </data>
+  <!-- 実行プログラム設定ラベル -->
+  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
+    <value>Nome strumento</value>
+  </data>
+  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
+    <value>Percorso</value>
+  </data>
+  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
+    <value>Argomenti</value>
+  </data>
+  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
+    <value>Predefinito</value>
+  </data>
+  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
+    <value>Tipo di esecuzione</value>
+  </data>
+
+  <!-- 一括サムネイル再生成設定 -->
+  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Archivio compresso</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Specifica quale immagine dell'archivio compresso usare come miniatura rappresentativa.</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
+    <value>Numero voce (a partire da 1)</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>Numero voce</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>Numero dell'immagine nell'archivio compresso, a partire da 1</value>
+  </data>
+
+  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Gruppo di cartelle</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Specifica quale elemento della cartella usare come miniatura rappresentativa.</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
+    <value>Numero elemento (a partire da 1)</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>Numero elemento</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>Numero dell'elemento nella cartella, a partire da 1</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>I gruppi di cartelle vengono elaborati automaticamente per ultimi, dopo l'aggiornamento degli altri elementi multimediali.</value>
+  </data>
+
+  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Immagine</value>
+  </data>
+  <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Questo tipo di media non ha impostazioni aggiuntive. Le miniature vengono rigenerate dalla prima immagine di ogni file.</value>
+  </data>
+
+  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Specificare il numero della pagina da estrarre come miniatura.</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
+    <value>Numero pagina (a partire da 1)</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>Numero pagina</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>Numerazione a partire da 1</value>
+  </data>
+
+  <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
+    <value>Tipo di media non supportato. Questi elementi vengono ignorati automaticamente durante la rigenerazione in blocco.</value>
+  </data>
+
+  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>Selezionare come specificare la posizione di estrazione della miniatura.</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
+    <value>Metodo di estrazione</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Metodo di estrazione</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
+    <value>Secondi dall'inizio</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
+    <value>Percentuale della durata totale</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
+    <value>Posizione (secondi)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>Posizione di estrazione</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>s</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
+    <value>Posizione (%)</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>Posizione di estrazione</value>
+  </data>
+
+  <!-- サムネイルピッカー共通・個別UI -->
+  <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
+    <value>Rigenera</value>
+  </data>
+  <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
+    <value>Sfoglia un'altra immagine...</value>
+  </data>
+  <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>Miniatura corrente</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>Nuova miniatura</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>Nessuna miniatura corrente</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>Anteprima non ancora generata</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>Salvata</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>Anteprima video</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>Scegliere la posizione di riproduzione e fare clic su “Rigenera” (, . = 1 fotogramma, Shift+←/→ = 1 s)</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>Posizione di estrazione</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>Numero pagina</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>Immagini nell'archivio compresso</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>Nessuna immagine trovata nell'archivio compresso</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>Voce</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>Percorso dell'immagine nell'archivio compresso</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>Elementi nella cartella</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>Nessun elemento trovato nella cartella</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>Questo formato di file non supporta la generazione automatica. Per impostare la miniatura, è possibile scegliere qualsiasi immagine con “Sfoglia un'altra immagine...”.</value>
+  </data>
+  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
+    <value>elementi</value>
+  </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>Cartella</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Riproduci / Pausa</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Riproduci / Pausa</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Posizione di riproduzione</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Indietro di 10 secondi</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Indietro di 10 secondi</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fotogramma precedente (,)</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fotogramma precedente</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fotogramma successivo (.)</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fotogramma successivo</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Avanti di 10 secondi</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Avanti di 10 secondi</value>
+  </data>
+  <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Velocità di riproduzione</value>
+  </data>
+  <data name="VideoPlayer_Speed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Velocità di riproduzione</value>
+  </data>
+  <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Disattiva audio</value>
+  </data>
+  <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Disattiva audio</value>
+  </data>
+  <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Altre opzioni</value>
+  </data>
+  <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Altre opzioni</value>
+  </data>
+  <data name="VideoPlayer_Loop.Text" xml:space="preserve">
+    <value>Riproduzione a ciclo continuo</value>
+  </data>
+  <data name="VideoPlayer_ClearAB.Text" xml:space="preserve">
+    <value>Disattiva ripetizione A-B</value>
+  </data>
+  <data name="VideoPlayer_AudioTracks.Text" xml:space="preserve">
+    <value>Traccia audio</value>
+  </data>
+  <data name="VideoPlayer_SubtitleTracks.Text" xml:space="preserve">
+    <value>Sottotitoli</value>
+  </data>
+  <data name="VideoPlayer_SetThumbnail.Text" xml:space="preserve">
+    <value>Imposta il fotogramma corrente come miniatura</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
+    <value>Salva immagine fissa</value>
+  </data>
+</root>

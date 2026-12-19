@@ -34,6 +34,9 @@
     <Resource Language="de-DE"/>
     <Resource Language="es-ES"/>
     <Resource Language="fr-FR"/>
+    <Resource Language="pt-BR"/>
+    <Resource Language="ru-RU"/>
+    <Resource Language="it-IT"/>
   </Resources>
 
   <Applications>
