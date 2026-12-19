@@ -153,7 +153,7 @@
     <value>Número de página</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>Se especifica empezando por 1</value>
+    <value>La numeración empieza en 1</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
@@ -223,7 +223,7 @@
     <value>Vista previa del vídeo</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Elija la posición de reproducción y haga clic en «Regenerar» (, . = 1 fotograma; Shift+←/→ = 1 s)</value>
+    <value>Elija la posición de reproducción y haga clic en «Regenerar» (, . = 1 fotograma; Mayús+←/→ = 1 s)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Posición de extracción</value>

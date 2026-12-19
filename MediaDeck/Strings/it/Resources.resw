@@ -165,7 +165,7 @@
     <value>Mostra quest'area in elenco</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
-    <value>Imposta qui la posizione dei {0} elementi selezionati</value>
+    <value>Imposta qui la posizione degli elementi selezionati ({0})</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>Imposta qui la posizione</value>
@@ -275,7 +275,7 @@
     <value>Modifiche ai file ({0})</value>
   </data>
   <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
-    <value>Ci sono {0} modifiche ai file non elaborate. Fare clic per esaminarle.</value>
+    <value>Modifiche ai file non elaborate: {0}. Fare clic per esaminarle.</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>Informazioni su MediaDeck</value>
@@ -327,13 +327,13 @@
     <value>Analisi</value>
   </data>
   <data name="ScanConfigPage_Description" xml:space="preserve">
-    <value>Configura le estensioni di destinazione e la modalità di analisi</value>
+    <value>Configura le estensioni da analizzare e la modalità di analisi</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
-    <value>Estensioni di destinazione</value>
+    <value>Estensioni da analizzare</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
-    <value>Gestisci le estensioni dei file e i tipi di media da includere nell'analisi.</value>
+    <value>Consente di gestire le estensioni dei file e i tipi di media da includere nell'analisi.</value>
   </data>
   <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
     <value>Aggiungi estensione</value>
@@ -920,7 +920,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Modalità di esecuzione</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Apre questa cartella nella visualizzazione raccolta di MediaDeck.</value>
+    <value>Apre questa cartella nella visualizzazione della raccolta di MediaDeck.</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Guida agli argomenti di avvio (facoltativi)</value>
@@ -1000,7 +1000,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Esiste già un album con lo stesso nome.</value>
   </data>
   <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
-    <value>Impossibile trovare l'album di destinazione.</value>
+    <value>Impossibile trovare l'album specificato.</value>
   </data>
   <data name="RenameFileDialog.Title" xml:space="preserve">
     <value>Rinomina</value>
@@ -1120,7 +1120,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Selezionare una data</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
-    <value>Caricamento dei valori suggeriti…</value>
+    <value>Caricamento dei valori suggeriti...</value>
   </data>
   <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
     <value>Valore</value>
@@ -1175,7 +1175,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Lasciare vuoto per cercare in tutte le chiavi</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
-    <value>Caricamento dell'elenco delle chiavi…</value>
+    <value>Caricamento dell'elenco delle chiavi...</value>
   </data>
   <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Operatore</value>
@@ -1253,10 +1253,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>Elimina</value>
   </data>
   <data name="TagManager_Detail.Text" xml:space="preserve">
-    <value>Dettagli</value>
+    <value>Descrizione</value>
   </data>
   <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
-    <value>Immettere i dettagli</value>
+    <value>Immettere una descrizione</value>
   </data>
   <data name="TagManager_Tags.Text" xml:space="preserve">
     <value>Tag</value>
@@ -1295,7 +1295,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Cercando per tag padre vengono trovati anche i file con questo tag. Per cambiare il tag padre è anche possibile trascinare un tag su un altro tag nell'elenco.</value>
   </data>
   <data name="TagManager_DropAsChild" xml:space="preserve">
-    <value>Rendi figlio di “{0}”</value>
+    <value>Imposta come figlio di “{0}”</value>
   </data>
   <data name="TagManager_DropAsRoot" xml:space="preserve">
     <value>Rimuovi tag padre</value>
@@ -1469,7 +1469,7 @@ Switch display language</value>
     <value>Analisi</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configura le estensioni di destinazione e la modalità di analisi</value>
+    <value>Configura le estensioni da analizzare e la modalità di analisi</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Ricerca</value>
@@ -1481,7 +1481,7 @@ Switch display language</value>
     <value>Miniature</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>Configura le dimensioni di creazione delle miniature e altre opzioni</value>
+    <value>Configura le dimensioni delle miniature generate e altre opzioni</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>Impostazioni miniature</value>
@@ -1514,7 +1514,7 @@ Switch display language</value>
     <value>Sposta la scheda in un'altra finestra</value>
   </data>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
-    <value>nuova finestra</value>
+    <value>Nuova finestra</value>
   </data>
   <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
     <value>{0} e altre {1} schede</value>
@@ -1979,7 +1979,7 @@ Switch display language</value>
     <value>Verifica le impostazioni per ogni tipo di media e rigenera le miniature in blocco</value>
   </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
-    <value>File di destinazione</value>
+    <value>File da elaborare</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Impostazioni per tipo di media</value>
@@ -2077,10 +2077,10 @@ Switch display language</value>
     <value>Ignora</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
-    <value>Applica tutti i visualizzati</value>
+    <value>Applica tutte le modifiche visualizzate</value>
   </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
-    <value>Ignora tutti i visualizzati</value>
+    <value>Ignora tutte le modifiche visualizzate</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2195,6 +2195,9 @@ Switch display language</value>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>Rimuovere questa cartella? Questa operazione non può essere annullata.</value>
   </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
 
   <!-- TagManager Dialogs -->
   <data name="TagManager_DeleteCategoryConfirmation_Title" xml:space="preserve">
@@ -2262,7 +2265,7 @@ Switch display language</value>
     <value>Impossibile applicare al database alcune modifiche ai file. Se sono presenti modifiche in conflitto (ad esempio eliminazioni), applicarle insieme o verificare lo stato dei file.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
-    <value>Errore di applicazione della sincronizzazione</value>
+    <value>Errore di sincronizzazione</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -2406,10 +2409,10 @@ Switch display language</value>
     <value>È disponibile una nuova versione di MediaDeck</value>
   </data>
   <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
-    <value>Corrente: v{0}  →  Più recente: v{1}</value>
+    <value>Attuale: v{0}  →  Più recente: v{1}</value>
   </data>
   <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
-    <value>Corrente: v{0}  →  È disponibile una versione più recente</value>
+    <value>Attuale: v{0}  →  È disponibile una versione più recente</value>
   </data>
   <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
     <value>Data di rilascio: {0}</value>
@@ -2481,10 +2484,10 @@ Switch display language</value>
     <value>Aggiornamenti</value>
   </data>
   <data name="About_CheckForUpdates.Text" xml:space="preserve">
-    <value>Verifica disponibilità aggiornamenti</value>
+    <value>Verifica aggiornamenti</value>
   </data>
   <data name="About_ViewUpdateDetails.Text" xml:space="preserve">
-    <value>Visualizza dettagli aggiornamento</value>
+    <value>Mostra dettagli</value>
   </data>
   <data name="About_UpdateStatus_Initial" xml:space="preserve">
     <value>È possibile verificare se è disponibile una versione più recente.</value>
@@ -2528,7 +2531,7 @@ Switch display language</value>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
   <data name="Common_AndMoreCount" xml:space="preserve">
-    <value>e altri {0}</value>
+    <value>+{0}</value>
   </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Crescente</value>
@@ -2573,7 +2576,7 @@ Switch display language</value>
     <value>Selezionare una condizione di ordinamento nell'elenco a sinistra</value>
   </data>
   <data name="SortManager_PriorityHint.Text" xml:space="preserve">
-    <value>Applicati in ordine di priorità dall'alto verso il basso</value>
+    <value>I campi vengono applicati in ordine di priorità, dall'alto verso il basso</value>
   </data>
   <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
     <value>Nessun campo di ordinamento. Aggiungerne uno con i controlli in alto.</value>
@@ -2687,7 +2690,7 @@ Switch display language</value>
     <value>Filtra in base all'appartenenza a un gruppo di cartelle aggiunto.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>Filtra in base all'esistenza del file effettivo su disco (collegamenti interrotti e così via).</value>
+    <value>Filtra in base all'effettiva presenza del file su disco (ad esempio, per trovare i collegamenti interrotti).</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>Aggiungi</value>
@@ -2747,7 +2750,7 @@ Switch display language</value>
     <value>10-30 min</value>
   </data>
   <data name="FilterCreator_Duration_Preset30mTo1h.Content" xml:space="preserve">
-    <value>30 min-1 h</value>
+    <value>30 min - 1 h</value>
   </data>
   <data name="FilterCreator_Duration_Preset1hPlus.Content" xml:space="preserve">
     <value>1 h e oltre</value>
@@ -2925,7 +2928,7 @@ Switch display language</value>
     <value>4K (2160p e oltre)</value>
   </data>
   <data name="Group_Resolution_8K" xml:space="preserve">
-    <value>8K e oltre (4320p e oltre)</value>
+    <value>8K (4320p e oltre)</value>
   </data>
   <data name="Group_Extension_None" xml:space="preserve">
     <value>Nessuna estensione</value>
@@ -2934,7 +2937,7 @@ Switch display language</value>
     <value>Nessuna durata</value>
   </data>
   <data name="Group_TakenTime_None" xml:space="preserve">
-    <value>Senza data di acquisizione</value>
+    <value>Nessuna data di acquisizione</value>
   </data>
   <data name="Group_Duration_Under1Min" xml:space="preserve">
     <value>&lt; 1 min</value>
@@ -2949,7 +2952,7 @@ Switch display language</value>
     <value>10-30 min</value>
   </data>
   <data name="Group_Duration_30MinTo1Hour" xml:space="preserve">
-    <value>30 min-1 h</value>
+    <value>30 min - 1 h</value>
   </data>
   <data name="Group_Duration_1HourTo2Hours" xml:space="preserve">
     <value>1-2 h</value>
@@ -2992,7 +2995,7 @@ Switch display language</value>
     <value>Ordine dei criteri di raggruppamento</value>
   </data>
   <data name="GroupManager_ListHint.Text" xml:space="preserve">
-    <value>Trascinare gli elementi o usare i pulsanti Sposta su e Sposta giù per cambiare l'ordine nell'elenco a discesa</value>
+    <value>Trascinare gli elementi o usare i pulsanti “Sposta su” e “Sposta giù” per cambiare l'ordine nell'elenco a discesa</value>
   </data>
   <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ripristina l'ordine predefinito</value>
@@ -3022,7 +3025,7 @@ Switch display language</value>
     <value>Intero file (preciso)</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>Primo 1 MB (veloce)</value>
+    <value>1 MB iniziale (veloce)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>File rimosso dal database</value>
@@ -3046,7 +3049,7 @@ Switch display language</value>
     <value>Impossibile copiare negli Appunti. È possibile che un'altra app stia usando gli Appunti. Riprovare.</value>
   </data>
   <data name="Clipboard_FileCopyFailed_Message" xml:space="preserve">
-    <value>Impossibile trovare o leggere il file oppure un'altra app sta usando gli Appunti. Riprovare.</value>
+    <value>Impossibile trovare o leggere il file. È anche possibile che un'altra app stia usando gli Appunti. Riprovare.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>I file non verranno eliminati, ma le informazioni salvate in MediaDeck, come tag e descrizioni, andranno perse.</value>
@@ -3070,7 +3073,7 @@ Switch display language</value>
     <value>Impossibile spostare {0} file nel Cestino. Verificare che non siano aperti in un'altra app.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
-    <value>Alcuni file non possono essere letti</value>
+    <value>Impossibile leggere alcuni file</value>
   </data>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>Impossibile leggere il contenuto di “{0}”. Il file è stato aggiunto con stato di errore.</value>
@@ -3079,7 +3082,7 @@ Switch display language</value>
     <value>Impossibile leggere il contenuto di {0} file, tra cui “{1}”. I file sono stati aggiunti con stato di errore.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
-    <value>Alcuni file non possono essere aggiunti</value>
+    <value>Impossibile aggiungere alcuni file</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>Impossibile aggiungere “{0}”. Per i dettagli, vedere il log.</value>
@@ -3106,13 +3109,13 @@ Switch display language</value>
     <value>Imposta punto A</value>
   </data>
   <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
-    <value>Imposta punto A (ora {0})</value>
+    <value>Imposta punto A (attuale: {0})</value>
   </data>
   <data name="VideoPlayer_SetPointB" xml:space="preserve">
     <value>Imposta punto B</value>
   </data>
   <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
-    <value>Imposta punto B (ora {0})</value>
+    <value>Imposta punto B (attuale: {0})</value>
   </data>
   <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
     <value>Disattivati</value>
@@ -3124,10 +3127,10 @@ Switch display language</value>
     <value>Nessuna</value>
   </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
-    <value>Immagine fissa salvata: {0}</value>
+    <value>Fermo immagine salvato: {0}</value>
   </data>
   <data name="VideoPlayer_SnapshotFailed" xml:space="preserve">
-    <value>Impossibile salvare l'immagine fissa</value>
+    <value>Impossibile salvare il fermo immagine</value>
   </data>
   <data name="VideoPlayer_ThumbnailSet" xml:space="preserve">
     <value>Il fotogramma corrente è stato impostato come miniatura</value>
@@ -3214,7 +3217,7 @@ Switch display language</value>
     <value>Cancella ricerca</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
-    <value>Ricerca in corso…</value>
+    <value>Ricerca in corso...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>{0} elementi</value>
@@ -3223,10 +3226,10 @@ Switch display language</value>
     <value>{0} / {1} elementi</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
-    <value>Ricerca in corso…</value>
+    <value>Ricerca in corso...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>{0} elementi (ricerca in corso…)</value>
+    <value>{0} elementi (ricerca in corso...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Tempo di ricerca: {0} ms</value>
@@ -3349,7 +3352,7 @@ Switch display language</value>
     <value>Mostra i filtri nella barra degli strumenti</value>
   </data>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Se disattivati, vengono visualizzati nel riquadro sinistro. Nella barra degli strumenti si sceglie dall'elenco aperto con il pulsante e i filtri applicati vengono mostrati come chip.</value>
+    <value>Se disattivati, vengono visualizzati nel riquadro sinistro. Nella barra degli strumenti i filtri si scelgono dall'elenco che si apre con il pulsante e quelli applicati vengono visualizzati come chip.</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Scegli filtri</value>
@@ -3370,7 +3373,7 @@ Switch display language</value>
     <value>Impostazioni di raggruppamento...</value>
   </data>
   <data name="Filter_OpenSettingsMenu.Text" xml:space="preserve">
-    <value>Impostazioni filtro...</value>
+    <value>Impostazioni dei filtri...</value>
   </data>
   <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
     <value>Cancella tutto</value>
@@ -3382,7 +3385,7 @@ Switch display language</value>
     <value>Metodo di confronto</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
-    <value>Rilevamento in corso…</value>
+    <value>Rilevamento in corso...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>{0} gruppi · {1} file · {2} recuperabili</value>
@@ -3391,7 +3394,7 @@ Switch display language</value>
     <value>Trova file con contenuto identico</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Scegliere un metodo di confronto e fare clic su “Avvia rilevamento”. “Primo 1 MB” è più veloce, ma in rari casi può raggruppare file diversi.</value>
+    <value>Scegliere un metodo di confronto e fare clic su “Avvia rilevamento”. “1 MB iniziale” è più veloce, ma in rari casi può raggruppare file diversi.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>Nessun duplicato trovato</value>
@@ -3403,7 +3406,7 @@ Switch display language</value>
     <value>Gruppi di duplicati</value>
   </data>
   <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
-    <value> file · ciascuno </value>
+    <value> file · ciascuno di </value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
     <value>Data modifica</value>
@@ -3499,7 +3502,7 @@ Switch display language</value>
     <value>La cartella dei log non esiste ancora</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Sono stati registrati {0} errori. Fare clic per aprire la console log</value>
+    <value>Errori registrati: {0}. Fare clic per aprire la console log</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Apri console log</value>
@@ -3529,7 +3532,7 @@ Switch display language</value>
     <value>PDF</value>
   </data>
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
-    <value>Archivi</value>
+    <value>Archivi compressi</value>
   </data>
   <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
     <value>{0} elementi</value>
@@ -3538,16 +3541,16 @@ Switch display language</value>
     <value>Nessun file corrispondente</value>
   </data>
   <data name="WebViewerWeb_Loading" xml:space="preserve">
-    <value>Caricamento…</value>
+    <value>Caricamento...</value>
   </data>
   <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
-    <value>Impossibile caricare. Verifica che MediaDeck sia in esecuzione sul PC.</value>
+    <value>Impossibile caricare. Verificare che MediaDeck sia in esecuzione sul PC.</value>
   </data>
   <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
-    <value>Inserisci il PIN</value>
+    <value>Immettere il PIN</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>Inserisci il PIN a 6 cifre visualizzato nelle impostazioni di MediaDeck (Visualizzatore web) sul PC.</value>
+    <value>Immettere il PIN a 6 cifre visualizzato nelle impostazioni di MediaDeck (Visualizzatore web) sul PC.</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 cifre</value>
@@ -3559,7 +3562,7 @@ Switch display language</value>
     <value>Il PIN non è corretto.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Troppi tentativi errati. Attendi circa un minuto e riprova.</value>
+    <value>Troppi tentativi errati. Attendere circa un minuto e riprovare.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Chiudi</value>
@@ -3583,16 +3586,16 @@ Switch display language</value>
     <value>URL copiato</value>
   </data>
   <data name="WebViewerWeb_CopyExternalUrlManual" xml:space="preserve">
-    <value>Tieni premuto l’URL visualizzato per copiarlo</value>
+    <value>Tenere premuto l'URL visualizzato per copiarlo</value>
   </data>
   <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
-    <value>Questo formato video non può essere riprodotto nel browser. Scaricalo, oppure copia l’URL e aprilo in un lettore esterno come VLC.</value>
+    <value>Questo formato video non può essere riprodotto nel browser. Scaricarlo oppure copiare l'URL e aprirlo in un lettore esterno come VLC.</value>
   </data>
   <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
-    <value>Questo file non può essere visualizzato qui. Aprilo o scaricalo.</value>
+    <value>Questo file non può essere visualizzato qui. Aprirlo o scaricarlo.</value>
   </data>
   <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
-    <value>Impossibile visualizzare l’immagine.</value>
+    <value>Impossibile visualizzare l'immagine.</value>
   </data>
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
     <value>Tipo di media</value>
@@ -3607,7 +3610,7 @@ Switch display language</value>
     <value>Cartella</value>
   </data>
   <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
-    <value>Rimuovi il filtro «{0}»</value>
+    <value>Rimuovi il filtro “{0}”</value>
   </data>
   <data name="WebViewerWeb_SortLabel" xml:space="preserve">
     <value>Ordina per</value>
@@ -3625,13 +3628,13 @@ Switch display language</value>
     <value>Visualizzatore web</value>
   </data>
   <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
-    <value>È possibile sfogliare la libreria dal browser di uno smartphone o tablet. Usarla solo su una rete attendibile, come quella di casa. Possono connettersi solo i dispositivi della stessa rete locale.</value>
+    <value>È possibile sfogliare la raccolta dal browser di uno smartphone o tablet. Usare questa funzionalità solo su una rete attendibile, come quella di casa. Possono connettersi solo i dispositivi della stessa rete locale.</value>
   </data>
   <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
     <value>Server</value>
   </data>
   <data name="WebViewerWindow_ServerSectionDescription.Text" xml:space="preserve">
-    <value>Il server continua a funzionare anche dopo la chiusura di questa finestra. Al primo avvio, Windows Firewall potrebbe chiedere l’autorizzazione.</value>
+    <value>Il server continua a funzionare anche dopo la chiusura di questa finestra. Al primo avvio, Windows Firewall potrebbe chiedere l'autorizzazione.</value>
   </data>
   <data name="WebViewerWindow_StatusLabel.Text" xml:space="preserve">
     <value>Stato</value>
@@ -3643,7 +3646,7 @@ Switch display language</value>
     <value>Arresta</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
-    <value>Avvia all’apertura di MediaDeck</value>
+    <value>Avvia all'apertura di MediaDeck</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
     <value>Se attivata, il server si avvia automaticamente senza aprire questa finestra</value>
@@ -3658,19 +3661,19 @@ Switch display language</value>
     <value>Numero di porta</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Modificare questo valore se il server non si avvia perché un’altra app usa la porta (80, 443, 1024–65535)</value>
+    <value>Modificare questo valore se il server non si avvia perché un'altra app usa la porta (80, 443, 1024–65535)</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Nome di dominio</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Se è stato assegnato un nome a questo PC con il proprio server DNS o il file hosts, inserirlo per usarlo nell’URL e nel codice QR</value>
+    <value>Se è stato assegnato un nome a questo PC con il proprio server DNS o il file hosts, immetterlo per usarlo nell'URL e nel codice QR</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>Esempio: mediadeck.home</value>
+    <value>Es.: mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
-    <value>Inserire solo un nome di dominio o un indirizzo IPv4 (senza http:// né numero di porta).</value>
+    <value>Immettere solo un nome di dominio o un indirizzo IPv4 (senza http:// né numero di porta).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
     <value>Questo PC non è riuscito a risolvere il nome di dominio. Non è un problema se lo smartphone o il tablet riesce a risolverlo.</value>
@@ -3679,19 +3682,19 @@ Switch display language</value>
     <value>Il nome di dominio punta a {0}, che non corrisponde agli indirizzi IP di questo PC. Non è un problema se si usa un proxy inverso.</value>
   </data>
   <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
-    <value>Il nome di dominio viene risolto nell’indirizzo IP di questo PC ({0}).</value>
+    <value>Il nome di dominio viene risolto nell'indirizzo IP di questo PC ({0}).</value>
   </data>
   <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
     <value>Richiedi un PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Se attivata, possono navigare solo i dispositivi che scansionano il codice QR o inseriscono il PIN dopo l’URL</value>
+    <value>Se attivata, possono sfogliare la raccolta solo i dispositivi che scansionano il codice QR o che immettono il PIN dopo aver aperto l'URL</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Nessun PIN richiesto</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
-    <value>Chiunque nella stessa rete locale conosca l’URL può sfogliare la libreria.</value>
+    <value>Chiunque nella stessa rete locale conosca l'URL può sfogliare la raccolta.</value>
   </data>
   <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
     <value>Usa HTTPS</value>
@@ -3703,13 +3706,13 @@ Switch display language</value>
     <value>Certificato HTTPS</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionDescription.Text" xml:space="preserve">
-    <value>Il certificato e la sua chiave privata vengono salvati nell’archivio certificati di Windows dell’utente corrente.</value>
+    <value>Il certificato e la sua chiave privata vengono salvati nell'archivio certificati di Windows dell'utente corrente.</value>
   </data>
   <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
     <value>Nessun certificato impostato. Crearne uno o importarlo da un file.</value>
   </data>
   <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
-    <value>Emesso per</value>
+    <value>Rilasciato a</value>
   </data>
   <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
     <value>Validità</value>
@@ -3727,7 +3730,7 @@ Switch display language</value>
     <value>Crea con MediaDeck</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>Crea un certificato autofirmato per il nome di questo PC, il nome di dominio e gli indirizzi IP attuali. Essendo autofirmato, il browser mostra un avviso finché non viene installato sul dispositivo come attendibile. Per evitarlo, importare invece un certificato emesso per il proprio nome di dominio. Ricrearlo se gli indirizzi IP o il nome di dominio cambiano.</value>
+    <value>Crea un certificato autofirmato per il nome di questo PC, il nome di dominio e gli indirizzi IP attuali. Essendo autofirmato, il browser mostra un avviso finché non viene installato sul dispositivo come attendibile. Per evitarlo, importare invece un certificato rilasciato per il proprio nome di dominio. Ricrearlo se gli indirizzi IP o il nome di dominio cambiano.</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>Crea</value>
@@ -3739,7 +3742,7 @@ Switch display language</value>
     <value>Importa un certificato PFX (.pfx / .p12) o PEM (.pem / .crt / .cer) con la sua chiave privata. Se il file PEM non contiene la chiave privata, scegliere poi il file della chiave.</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
-    <value>Importa…</value>
+    <value>Importa...</value>
   </data>
   <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
     <value>Password (se presente)</value>
@@ -3757,10 +3760,10 @@ Switch display language</value>
     <value>Come connettersi</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Scansionare il codice QR con la fotocamera dello smartphone o inserire l’URL in un browser</value>
+    <value>Scansionare il codice QR con la fotocamera dello smartphone o immettere l'URL in un browser</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
-    <value>Avviare il server per visualizzare qui il codice QR e l’URL per la connessione.</value>
+    <value>Avviare il server per visualizzare qui il codice QR e l'URL per la connessione.</value>
   </data>
   <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
     <value>Nessun indirizzo IP della rete locale trovato</value>
@@ -3769,22 +3772,22 @@ Switch display language</value>
     <value>Verificare che questo PC sia connesso al Wi-Fi o a una rete cablata.</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
-    <value>Il certificato non copre l’indirizzo del codice QR</value>
+    <value>Il certificato non è valido per l'indirizzo del codice QR</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
-    <value>Il browser mostrerà un errore. Ricreare il certificato o cambiare l’indirizzo del codice QR.</value>
+    <value>Il browser mostrerà un errore. Ricreare il certificato o cambiare l'indirizzo del codice QR.</value>
   </data>
   <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
     <value>Codice QR</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>Se è richiesto un PIN, la scansione apre il visualizzatore con l’accesso già eseguito. Non mostrarlo ad altri.</value>
+    <value>Se è richiesto un PIN, la scansione apre il visualizzatore con l'accesso già eseguito. Non mostrarlo ad altri.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>Indirizzo del codice QR</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>Se questo PC è connesso a più reti, scegliere l’indirizzo della stessa rete dello smartphone</value>
+    <value>Se questo PC è connesso a più reti, scegliere l'indirizzo della stessa rete dello smartphone</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
@@ -3802,7 +3805,7 @@ Switch display language</value>
     <value>Rigenera il codice QR e il PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tutti i dispositivi connessi verranno disconnessi. Il codice QR e il PIN vengono rigenerati anche a ogni riavvio dell’app.</value>
+    <value>Tutti i dispositivi connessi verranno disconnessi. Il codice QR e il PIN vengono rigenerati anche a ogni riavvio dell'app.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Rigenera</value>
@@ -3820,16 +3823,16 @@ Switch display language</value>
     <value>Manca la chiave privata. Scegliere un file PFX che includa la chiave privata o un file PEM della chiave privata.</value>
   </data>
   <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
-    <value>La chiave privata è crittografata. Inserire la password, quindi importare di nuovo.</value>
+    <value>La chiave privata è crittografata. Immettere la password, quindi importare di nuovo.</value>
   </data>
   <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
-    <value>Impossibile salvare il certificato nell’archivio certificati di Windows: {0}</value>
+    <value>Impossibile salvare il certificato nell'archivio certificati di Windows: {0}</value>
   </data>
   <data name="WebViewer_Status_Stopped" xml:space="preserve">
     <value>Arrestato</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
-    <value>Avvio in corso…</value>
+    <value>Avvio in corso...</value>
   </data>
   <data name="WebViewer_Status_Running" xml:space="preserve">
     <value>In esecuzione</value>
@@ -3841,7 +3844,7 @@ Switch display language</value>
     <value>Specificare 80, 443 o un numero di porta compreso tra {0} e {1}.</value>
   </data>
   <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
-    <value>La porta {0} è in uso da un’altra app o è riservata da Windows. Specificare un altro numero di porta.</value>
+    <value>La porta {0} è usata da un'altra app o è riservata da Windows. Specificare un altro numero di porta.</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Impossibile avviare il visualizzatore web: {0}</value>

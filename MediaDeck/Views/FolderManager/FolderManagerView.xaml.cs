@@ -62,7 +62,8 @@ public sealed partial class FolderManagerView {
 		var dialog = new ContentDialog {
 			XamlRoot = this.Content.XamlRoot,
 			Title = stringProvider.GetString("FolderManager_DeleteConfirmation_Title"),
-			PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
+			// ディスク上のフォルダは削除せず登録を解除するだけなので、「削除」ではなく専用の文言を使う
+			PrimaryButtonText = stringProvider.GetString("FolderManager_DeleteConfirmation_PrimaryButton"),
 			CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
 			// 登録の解除は取り消せないため、Enter で誤って実行しないよう既定はキャンセルにする
 			DefaultButton = ContentDialogButton.Close

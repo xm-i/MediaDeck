@@ -472,7 +472,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>저장할 검색 조건이 없습니다. 검색 상자에 조건을 입력한 후 저장하세요.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDuplicate" xml:space="preserve">
-    <value>'{0}' 이름의 앨범이 이미 있습니다.</value>
+    <value>이름이 '{0}'인 앨범이 이미 있습니다.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
     <value>'{0}'의 검색 조건을 현재 검색 조건으로 업데이트했습니다.</value>
@@ -513,7 +513,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>사용 횟수</value>
   </data>
   <data name="Sort_Random" xml:space="preserve">
-    <value>임의</value>
+    <value>임의 순서</value>
   </data>
   <data name="Sort_FileSize" xml:space="preserve">
     <value>파일 크기</value>
@@ -607,7 +607,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>수정한 날짜</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>마지막 액세스 날짜</value>
+    <value>액세스한 날짜</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -759,7 +759,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>수정한 날짜</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>마지막 액세스 날짜</value>
+    <value>액세스한 날짜</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -944,7 +944,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>파일 확장자(점 포함. 예: .jpg)</value>
   </data>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>※ 시작 인수를 비워 두면 "{path}"가 지정된 것으로 자동 실행됩니다.</value>
+    <value>※ 시작 인수를 비워 두면 "{path}"를 지정한 것으로 간주하여 실행합니다.</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -960,7 +960,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>앨범 이름(필수)</value>
   </data>
   <data name="NewAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
-    <value>예: 여행</value>
+    <value>예: 제주도</value>
   </data>
   <data name="NewAlbumDialog_PathLabel.Text" xml:space="preserve">
     <value>앨범 경로(선택 사항. 예: 여행/2024)</value>
@@ -973,7 +973,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>앨범 이름 바꾸기</value>
   </data>
   <data name="RenameAlbumDialog.PrimaryButtonText" xml:space="preserve">
-    <value>바꾸기</value>
+    <value>이름 바꾸기</value>
   </data>
   <data name="RenameAlbumDialog.CloseButtonText" xml:space="preserve">
     <value>취소</value>
@@ -982,7 +982,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>앨범 이름(필수)</value>
   </data>
   <data name="RenameAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
-    <value>예: 여행</value>
+    <value>예: 제주도</value>
   </data>
   <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
     <value>앨범 경로(선택 사항. 예: 여행/2024)</value>
@@ -1006,7 +1006,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>이름 바꾸기</value>
   </data>
   <data name="RenameFileDialog.PrimaryButtonText" xml:space="preserve">
-    <value>바꾸기</value>
+    <value>이름 바꾸기</value>
   </data>
   <data name="RenameFileDialog.CloseButtonText" xml:space="preserve">
     <value>취소</value>
@@ -1111,7 +1111,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>예: 600, 10:00, 10m, 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
-    <value>시간을 '600', '10:00', '10m', '1h30m'과 같이 입력하세요(단위가 없으면 초).</value>
+    <value>시간을 '600', '10:00', '10m', '1h30m'처럼 입력하세요(단위가 없으면 초).</value>
   </data>
   <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
     <value>날짜</value>
@@ -1120,7 +1120,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>날짜 선택</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
-    <value>값 후보를 불러오는 중…</value>
+    <value>값 후보를 불러오는 중...</value>
   </data>
   <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
     <value>값</value>
@@ -1175,7 +1175,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>비워 두면 모든 키가 대상</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
-    <value>키 목록을 불러오는 중…</value>
+    <value>키 목록을 불러오는 중...</value>
   </data>
   <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
     <value>연산자</value>
@@ -1219,7 +1219,7 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <!-- 重複ファイル検索 -->
   <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
-    <value>중복 파일 검출</value>
+    <value>중복 파일 찾기</value>
   </data>
   <data name="Duplicate_StartDetection.Content" xml:space="preserve">
     <value>검출 시작</value>
@@ -1262,7 +1262,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>태그</value>
   </data>
   <data name="TagManager_AddTag.ToolTipService.ToolTip" xml:space="preserve">
-    <value>새 태그를 추가합니다</value>
+    <value>새 태그 추가</value>
   </data>
   <data name="TagManager_SearchTags.PlaceholderText" xml:space="preserve">
     <value>태그 검색...</value>
@@ -1316,7 +1316,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>태그 삭제</value>
   </data>
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
-    <value>이 태그를 삭제합니다</value>
+    <value>이 태그 삭제</value>
   </data>
   <!-- フォルダマネージャー -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
@@ -1362,7 +1362,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>스캔하는 중...</value>
   </data>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
-    <value>이 폴더 삭제</value>
+    <value>이 폴더 제거</value>
   </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>이 폴더 스캔</value>
@@ -1636,7 +1636,7 @@ Switch display language</value>
     <value>수정한 날짜</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>마지막 액세스 날짜</value>
+    <value>액세스한 날짜</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -1657,7 +1657,7 @@ Switch display language</value>
     <value>사용 횟수</value>
   </data>
   <data name="SortItemKey_Random" xml:space="preserve">
-    <value>임의</value>
+    <value>임의 순서</value>
   </data>
   <data name="SortItemKey_Duration" xml:space="preserve">
     <value>재생 시간</value>
@@ -1676,7 +1676,7 @@ Switch display language</value>
     <value>삭제됨</value>
   </data>
   <data name="FileChangeFilter_Renamed" xml:space="preserve">
-    <value>변경됨</value>
+    <value>이름 변경됨</value>
   </data>
   <data name="FileChangeFilter_Added" xml:space="preserve">
     <value>추가됨</value>
@@ -1684,7 +1684,7 @@ Switch display language</value>
 
   <!-- FilterCreator -->
   <data name="FilterCreator_Exists_Title" xml:space="preserve">
-    <value>존재 필터</value>
+    <value>파일 존재 여부 필터</value>
   </data>
   <data name="FilterCreator_FilePath_Title" xml:space="preserve">
     <value>파일 경로 필터</value>
@@ -1721,7 +1721,7 @@ Switch display language</value>
     <value>하위</value>
   </data>
   <data name="FilterCreator_FolderGroup_Exclude" xml:space="preserve">
-    <value>하위 외</value>
+    <value>하위 제외</value>
   </data>
   <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
     <value>좌표 정보 포함</value>
@@ -1807,7 +1807,7 @@ Switch display language</value>
     <value>폴더 그룹 하위</value>
   </data>
   <data name="FilterItem_FolderGroup_Exclude" xml:space="preserve">
-    <value>폴더 그룹 하위 외</value>
+    <value>폴더 그룹 하위 제외</value>
   </data>
   <data name="FilterItem_Location_Text" xml:space="preserve">
     <value>지명에 '{0}' 포함</value>
@@ -2000,7 +2000,7 @@ Switch display language</value>
     <value>썸네일을 다시 생성하는 중...</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
-    <value>모든 다시 생성이 완료되었습니다</value>
+    <value>다시 생성이 모두 완료되었습니다</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
     <value>완료되었습니다(일부 실패)</value>
@@ -2105,7 +2105,7 @@ Switch display language</value>
     <value>외부 프로그램으로 열기</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
-    <value>{0}(으)로 열기</value>
+    <value>{0}에서 열기</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (기본값)</value>
@@ -2193,7 +2193,10 @@ Switch display language</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>이 폴더를 삭제하시겠습니까? 이 작업은 실행 취소할 수 없습니다.</value>
+    <value>이 폴더를 목록에서 제거하시겠습니까? 이 작업은 실행 취소할 수 없습니다.</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>제거</value>
   </data>
 
   <!-- TagManager Dialogs -->
@@ -2218,7 +2221,7 @@ Switch display language</value>
     <value>값을 입력하세요.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>값을 {0}(으)로 해석할 수 없습니다.</value>
+    <value>값을 {0} 형식으로 해석할 수 없습니다.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2253,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>파일 변경 모니터링이 따라가지 못했습니다. 최신 상태를 반영하려면 폴더를 수동으로 다시 로드하세요.</value>
+    <value>파일 변경 사항이 너무 많아 일부를 감지하지 못했습니다. 최신 상태를 반영하려면 폴더를 수동으로 다시 스캔하세요.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>모니터링 오류</value>
@@ -2319,7 +2322,7 @@ Switch display language</value>
     <value>버그 신고, 기능 요청, 의견을 보내 주세요. 보내 주신 내용은 향후 개발 및 개선에 참고하겠습니다.</value>
   </data>
   <data name="Feedback_ErrorInfoBar.Title" xml:space="preserve">
-    <value>보내기 오류</value>
+    <value>전송 오류</value>
   </data>
   <data name="Feedback_CategoryComboBox.Header" xml:space="preserve">
     <value>종류</value>
@@ -2379,13 +2382,13 @@ Switch display language</value>
     <value>보내기</value>
   </data>
   <data name="Feedback_SubmitSuccess_Title" xml:space="preserve">
-    <value>보내기 완료</value>
+    <value>전송 완료</value>
   </data>
   <data name="Feedback_SubmitSuccess_Message" xml:space="preserve">
-    <value>피드백을 보냈습니다. 협조해 주셔서 감사합니다.</value>
+    <value>피드백을 보냈습니다. 소중한 의견을 보내 주셔서 감사합니다.</value>
   </data>
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
-    <value>피드백을 보내지 못했습니다. 네트워크 연결을 확인한 후 잠시 후에 다시 시도하세요.</value>
+    <value>피드백을 보내지 못했습니다. 네트워크 연결을 확인하고 잠시 후 다시 시도하세요.</value>
   </data>
   <data name="NavMenu_UpdateAvailable" xml:space="preserve">
     <value>업데이트</value>
@@ -2454,7 +2457,7 @@ Switch display language</value>
     <value>디스크 여유 공간이 부족하여 업데이트를 설치할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</value>
   </data>
   <data name="UpdateResult_AppliedFormat" xml:space="preserve">
-    <value>MediaDeck을 v{0}(으)로 업데이트했습니다.</value>
+    <value>MediaDeck을 업데이트했습니다(v{0}).</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
     <value>이전 업데이트(v{0})를 설치할 수 없습니다. 업데이트 알림에서 다시 시도하거나 다운로드 페이지에서 수동으로 업데이트하세요.</value>
@@ -2463,10 +2466,10 @@ Switch display language</value>
     <value>업데이트 사용 가능</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>MediaDeck v{0}을(를) 사용할 수 있습니다. 제목 표시줄의 업데이트 단추를 눌러 업데이트할 수 있습니다.</value>
+    <value>MediaDeck 새 버전(v{0})을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>새 버전의 MediaDeck을 사용할 수 있습니다. 제목 표시줄의 업데이트 단추를 눌러 업데이트할 수 있습니다.</value>
+    <value>새 버전의 MediaDeck을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>닫기</value>
@@ -2475,7 +2478,7 @@ Switch display language</value>
     <value>이 버전 건너뛰기</value>
   </data>
   <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>이 버전에 대한 알림을 더 이상 표시하지 않습니다. 정보 화면에서는 계속 업데이트할 수 있습니다.</value>
+    <value>이 버전에 대한 알림을 더 이상 표시하지 않습니다. 'MediaDeck 정보' 창에서는 계속 업데이트할 수 있습니다.</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>업데이트</value>
@@ -2573,7 +2576,7 @@ Switch display language</value>
     <value>왼쪽 목록에서 정렬 조건을 선택하세요</value>
   </data>
   <data name="SortManager_PriorityHint.Text" xml:space="preserve">
-    <value>위에서부터 순서대로 우선하여 정렬합니다</value>
+    <value>위에 있는 항목부터 우선 적용하여 정렬합니다</value>
   </data>
   <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
     <value>아직 정렬 항목이 없습니다. 위쪽 입력란에서 추가하세요.</value>
@@ -2660,7 +2663,7 @@ Switch display language</value>
     <value>폴더</value>
   </data>
   <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
-    <value>존재</value>
+    <value>존재 여부</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
     <value>지정한 태그가 있는(또는 없는) 파일로 필터링합니다.</value>
@@ -2720,7 +2723,7 @@ Switch display language</value>
     <value>너비만 또는 높이만 지정할 수도 있습니다</value>
   </data>
   <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
-    <value>기본 설정:</value>
+    <value>사전 설정:</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>지우기</value>
@@ -2735,7 +2738,7 @@ Switch display language</value>
     <value>~</value>
   </data>
   <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
-    <value>기본 설정:</value>
+    <value>사전 설정:</value>
   </data>
   <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
     <value>~1분</value>
@@ -3082,7 +3085,7 @@ Switch display language</value>
     <value>등록할 수 없는 파일이 있습니다</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
-    <value>'{0}'을(를) 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+    <value>'{0}' 파일을 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
     <value>'{1}' 등 파일 {0}개를 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
@@ -3124,10 +3127,10 @@ Switch display language</value>
     <value>없음</value>
   </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
-    <value>정지 이미지를 저장했습니다: {0}</value>
+    <value>스냅샷을 저장했습니다: {0}</value>
   </data>
   <data name="VideoPlayer_SnapshotFailed" xml:space="preserve">
-    <value>정지 이미지를 저장할 수 없습니다</value>
+    <value>스냅샷을 저장할 수 없습니다</value>
   </data>
   <data name="VideoPlayer_ThumbnailSet" xml:space="preserve">
     <value>썸네일을 현재 프레임으로 설정했습니다</value>
@@ -3214,7 +3217,7 @@ Switch display language</value>
     <value>검색 조건 지우기</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
-    <value>검색하는 중…</value>
+    <value>검색하는 중...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>{0}개</value>
@@ -3223,10 +3226,10 @@ Switch display language</value>
     <value>{0} / {1}개</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
-    <value>검색하는 중…</value>
+    <value>검색하는 중...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>{0}개(검색하는 중…)</value>
+    <value>{0}개(검색하는 중...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>검색 시간: {0}ms</value>
@@ -3310,7 +3313,7 @@ Switch display language</value>
     <value>목록</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
-    <value>자세히</value>
+    <value>상세 보기</value>
   </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>지도</value>
@@ -3382,7 +3385,7 @@ Switch display language</value>
     <value>비교 방법</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
-    <value>검출하는 중…</value>
+    <value>검출하는 중...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>그룹 {0}개 · 파일 {1}개 · 중복 용량 {2}</value>
@@ -3538,7 +3541,7 @@ Switch display language</value>
     <value>일치하는 파일이 없습니다</value>
   </data>
   <data name="WebViewerWeb_Loading" xml:space="preserve">
-    <value>불러오는 중…</value>
+    <value>불러오는 중...</value>
   </data>
   <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
     <value>불러오지 못했습니다. PC에서 MediaDeck이 실행 중인지 확인하세요.</value>
@@ -3559,7 +3562,7 @@ Switch display language</value>
     <value>PIN이 올바르지 않습니다.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>잘못된 입력이 계속되어 잠시 받지 않습니다. 1분 정도 기다린 후 다시 시도하세요.</value>
+    <value>잘못된 PIN을 여러 번 입력하여 잠시 입력할 수 없습니다. 1분 정도 기다린 후 다시 시도하세요.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>닫기</value>
@@ -3598,7 +3601,7 @@ Switch display language</value>
     <value>미디어 유형</value>
   </data>
   <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
-    <value>검색 추천</value>
+    <value>검색 제안</value>
   </data>
   <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
     <value>태그</value>
@@ -3607,7 +3610,7 @@ Switch display language</value>
     <value>폴더</value>
   </data>
   <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
-    <value>"{0}" 필터 제거</value>
+    <value>'{0}' 필터 제거</value>
   </data>
   <data name="WebViewerWeb_SortLabel" xml:space="preserve">
     <value>정렬</value>
@@ -3709,7 +3712,7 @@ Switch display language</value>
     <value>인증서가 설정되어 있지 않습니다. 만들거나 파일에서 가져오세요.</value>
   </data>
   <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
-    <value>대상</value>
+    <value>발급 대상</value>
   </data>
   <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
     <value>유효 기간</value>
@@ -3739,7 +3742,7 @@ Switch display language</value>
     <value>PFX(.pfx / .p12) 또는 PEM(.pem / .crt / .cer) 인증서를 개인 키와 함께 가져옵니다. PEM 파일에 개인 키가 없으면 이어서 키 파일을 선택합니다.</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
-    <value>가져오기…</value>
+    <value>가져오기...</value>
   </data>
   <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
     <value>암호(있는 경우)</value>
@@ -3769,7 +3772,7 @@ Switch display language</value>
     <value>이 PC가 Wi-Fi 또는 유선 LAN에 연결되어 있는지 확인하세요.</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
-    <value>인증서가 QR 코드 주소에 해당하지 않습니다</value>
+    <value>인증서가 QR 코드 주소와 일치하지 않습니다</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
     <value>브라우저에서 오류가 발생합니다. 인증서를 다시 만들거나 QR 코드 주소를 변경하세요.</value>
@@ -3778,7 +3781,7 @@ Switch display language</value>
     <value>QR 코드</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>PIN이 필요한 경우 읽으면 로그인된 상태로 열립니다. 다른 사람에게 보여 주지 마세요.</value>
+    <value>PIN이 필요한 경우에도 QR 코드를 읽으면 로그인된 상태로 열립니다. 다른 사람에게 보여 주지 마세요.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>QR 코드 주소</value>
@@ -3829,7 +3832,7 @@ Switch display language</value>
     <value>중지됨</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
-    <value>시작하는 중…</value>
+    <value>시작하는 중...</value>
   </data>
   <data name="WebViewer_Status_Running" xml:space="preserve">
     <value>실행 중</value>
@@ -3841,7 +3844,7 @@ Switch display language</value>
     <value>포트 번호는 80, 443 또는 {0}~{1} 범위에서 지정하세요.</value>
   </data>
   <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
-    <value>포트 {0}은(는) 다른 앱이 사용 중이거나 Windows에 예약되어 있습니다. 다른 포트 번호를 지정하세요.</value>
+    <value>{0}번 포트는 다른 앱이 사용 중이거나 Windows에서 예약되어 있습니다. 다른 포트 번호를 지정하세요.</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>웹 뷰어를 시작할 수 없습니다: {0}</value>

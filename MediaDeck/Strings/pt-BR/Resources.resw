@@ -302,7 +302,7 @@
     <value>© 2026 xm-i</value>
   </data>
   <data name="About_License.Text" xml:space="preserve">
-    <value>Publicado sob a GNU General Public License v3.0 (GPL-3.0-only).</value>
+    <value>Distribuído sob a GNU General Public License v3.0 (GPL-3.0-only).</value>
   </data>
   <data name="About_SourceCodeLink.Content" xml:space="preserve">
     <value>Código-fonte (GitHub)</value>
@@ -327,10 +327,10 @@
     <value>Verificação</value>
   </data>
   <data name="ScanConfigPage_Description" xml:space="preserve">
-    <value>Configurar as extensões de destino e o modo de verificação</value>
+    <value>Configurar as extensões incluídas e o modo de verificação</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
-    <value>Extensões de destino</value>
+    <value>Extensões incluídas</value>
   </data>
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>Gerencie as extensões de arquivo e os tipos de mídia a serem verificados.</value>
@@ -359,19 +359,19 @@
     <value>Configure o tamanho dos lotes ao carregar arquivos na interface.</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
-    <value>Carga inicial</value>
+    <value>Itens no carregamento inicial</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
     <value>Número de itens carregados na primeira atualização da interface</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
-    <value>Carga incremental</value>
+    <value>Itens por carregamento adicional</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>Tamanho do lote de itens adicionados à interface após a carga inicial</value>
+    <value>Tamanho do lote de itens adicionados à interface após o carregamento inicial</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
-    <value>Carga máxima</value>
+    <value>Máximo de itens carregados</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCountDesc.Text" xml:space="preserve">
     <value>Número máximo de itens exibidos</value>
@@ -379,7 +379,7 @@
 
   <!-- 設定ページ: 実行プログラム -->
   <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>Programas de execução</value>
+    <value>Programas externos</value>
   </data>
   <data name="ExecutionConfigPage_Description" xml:space="preserve">
     <value>Configurar as associações e os aplicativos padrão por tipo de mídia</value>
@@ -1045,7 +1045,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Cancelar</value>
   </data>
   <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Escolha a pasta de destino de {0} arquivos. Você pode escolher uma pasta dentro das pastas adicionadas.</value>
+    <value>Escolha para onde mover {0} arquivos. O destino deve ser uma pasta dentro das pastas adicionadas.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1099,10 +1099,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>Valor</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
-    <value>Ex.: 400MB, 1.5GB, 512KB</value>
+    <value>Ex.: 400MB; 1,5GB; 512KB</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
-    <value>Insira um tamanho como “400MB” ou “1.5GB” (sem unidade, o valor é interpretado em bytes).</value>
+    <value>Insira um tamanho como “400MB” ou “1,5GB” (sem unidade, o valor é interpretado em bytes).</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
     <value>Valor</value>
@@ -1120,7 +1120,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Selecione uma data</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
-    <value>Carregando sugestões de valores…</value>
+    <value>Carregando sugestões de valores...</value>
   </data>
   <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
     <value>Valor</value>
@@ -1132,7 +1132,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Velocidade do obturador (s)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
-    <value>Ex.: 1/250, 0.5, 2</value>
+    <value>Ex.: 1/250; 0,5; 2</value>
   </data>
   <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
     <value>Data</value>
@@ -1147,7 +1147,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Insira um número válido.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
-    <value>Insira uma velocidade do obturador como “1/250”, “0.5” ou “2”.</value>
+    <value>Insira uma velocidade do obturador como “1/250”, “0,5” ou “2”.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Selecione uma data.</value>
@@ -1175,7 +1175,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Deixe vazio para pesquisar em todas as chaves</value>
   </data>
   <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
-    <value>Carregando a lista de chaves…</value>
+    <value>Carregando a lista de chaves...</value>
   </data>
   <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
     <value>Operador</value>
@@ -1469,7 +1469,7 @@ Switch display language</value>
     <value>Verificação</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configurar as extensões de destino e o modo de verificação</value>
+    <value>Configurar as extensões incluídas e o modo de verificação</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Pesquisa</value>
@@ -1514,10 +1514,10 @@ Switch display language</value>
     <value>Mover a guia para outra janela</value>
   </data>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
-    <value>nova janela</value>
+    <value>Nova janela</value>
   </data>
   <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} e mais {1} guias</value>
+    <value>{0} e mais {1}</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Renomear guia</value>
@@ -1979,13 +1979,13 @@ Switch display language</value>
     <value>Revise as configurações de cada tipo de mídia e regenere as miniaturas em massa</value>
   </data>
   <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
-    <value>Arquivos de destino</value>
+    <value>Arquivos a processar</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Configurações por tipo de mídia</value>
   </data>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
-    <value>Tentar novamente também os arquivos com erro de leitura</value>
+    <value>Tentar novamente os arquivos com erro de leitura</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Não é possível alterar as configurações durante a execução</value>
@@ -2000,7 +2000,7 @@ Switch display language</value>
     <value>Regenerando miniaturas...</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
-    <value>Toda a regeneração foi concluída</value>
+    <value>Regeneração concluída</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
     <value>Concluído (com algumas falhas)</value>
@@ -2009,10 +2009,10 @@ Switch display language</value>
     <value>O processo foi interrompido</value>
   </data>
   <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Êxito</value>
+    <value>Bem-sucedidos</value>
   </data>
   <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Falha</value>
+    <value>Com falha</value>
   </data>
   <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ignorados</value>
@@ -2159,7 +2159,7 @@ Switch display language</value>
     <value>Não é possível abrir o arquivo</value>
   </data>
   <data name="Viewer_ExecuteError_FileNotFound" xml:space="preserve">
-    <value>Arquivo não encontrado (ele pode ter sido movido ou excluído): {0}</value>
+    <value>Arquivo não encontrado (pode ter sido movido ou excluído): {0}</value>
   </data>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>Ocorreu um erro ao abrir o arquivo.</value>
@@ -2194,6 +2194,9 @@ Switch display language</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
     <value>Remover esta pasta? Esta ação não pode ser desfeita.</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>Remover</value>
   </data>
 
   <!-- TagManager Dialogs -->
@@ -2253,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>O monitoramento de alterações de arquivos não conseguiu acompanhar. Para refletir o estado mais recente, recarregue as pastas manualmente.</value>
+    <value>O monitoramento de alterações de arquivos não conseguiu acompanhar todas as alterações. Para refletir o estado mais recente, recarregue as pastas manualmente.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Erro de monitoramento</value>
@@ -2475,7 +2478,7 @@ Switch display language</value>
     <value>Ignorar esta versão</value>
   </data>
   <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Você não será mais notificado sobre esta versão. Ainda é possível atualizar em “Sobre o MediaDeck”.</value>
+    <value>Não haverá mais notificações sobre esta versão. Ainda será possível atualizar em “Sobre o MediaDeck”.</value>
   </data>
   <data name="About_UpdateHeader.Text" xml:space="preserve">
     <value>Atualizações</value>
@@ -2528,7 +2531,7 @@ Switch display language</value>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
   <data name="Common_AndMoreCount" xml:space="preserve">
-    <value>+{0} mais</value>
+    <value>e mais {0}</value>
   </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Crescente</value>
@@ -3022,7 +3025,7 @@ Switch display language</value>
     <value>Arquivo inteiro (preciso)</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>Primeiro 1 MB (rápido)</value>
+    <value>1 MB inicial (rápido)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>O arquivo foi removido do banco de dados</value>
@@ -3106,13 +3109,13 @@ Switch display language</value>
     <value>Definir o ponto A</value>
   </data>
   <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
-    <value>Definir o ponto A (agora {0})</value>
+    <value>Definir o ponto A (atual: {0})</value>
   </data>
   <data name="VideoPlayer_SetPointB" xml:space="preserve">
     <value>Definir o ponto B</value>
   </data>
   <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
-    <value>Definir o ponto B (agora {0})</value>
+    <value>Definir o ponto B (atual: {0})</value>
   </data>
   <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
     <value>Desativado</value>
@@ -3205,7 +3208,7 @@ Switch display language</value>
     <value>Nenhum item para mostrar</value>
   </data>
   <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
-    <value>Nenhum item corresponde às condições de pesquisa ou aos filtros atuais. Removendo algumas condições, mais itens podem aparecer.</value>
+    <value>Nenhum item corresponde às condições de pesquisa ou aos filtros atuais. Remova algumas condições para ver mais itens.</value>
   </data>
   <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
     <value>Limpar filtros</value>
@@ -3214,7 +3217,7 @@ Switch display language</value>
     <value>Limpar pesquisa</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
-    <value>Pesquisando…</value>
+    <value>Pesquisando...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
     <value>{0} itens</value>
@@ -3223,10 +3226,10 @@ Switch display language</value>
     <value>{0} / {1} itens</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
-    <value>Pesquisando…</value>
+    <value>Pesquisando...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>{0} itens (pesquisando…)</value>
+    <value>{0} itens (pesquisando...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Tempo de pesquisa: {0} ms</value>
@@ -3382,7 +3385,7 @@ Switch display language</value>
     <value>Método de comparação</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
-    <value>Detectando…</value>
+    <value>Detectando...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
     <value>{0} grupos · {1} arquivos · {2} recuperáveis</value>
@@ -3391,7 +3394,7 @@ Switch display language</value>
     <value>Localizar arquivos com o mesmo conteúdo</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Escolha um método de comparação e clique em “Iniciar detecção”. “Primeiro 1 MB” é mais rápido, mas em raros casos pode agrupar arquivos diferentes.</value>
+    <value>Escolha um método de comparação e clique em “Iniciar detecção”. “1 MB inicial” é mais rápido, mas em raros casos pode agrupar arquivos diferentes.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>Nenhum arquivo duplicado encontrado</value>
@@ -3436,7 +3439,7 @@ Switch display language</value>
     <value>Filtrar por palavra-chave</value>
   </data>
   <data name="LogConsole_AutoScrollToggle.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rola automaticamente até o final quando chegam novos logs. A rolagem para quando você rola para cima e é retomada quando você volta ao final.</value>
+    <value>Rola automaticamente até o final quando chegam novos logs. Rolar para cima pausa a rolagem automática, e voltar ao final a retoma.</value>
   </data>
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>Rolagem automática</value>
@@ -3538,7 +3541,7 @@ Switch display language</value>
     <value>Nenhum arquivo correspondente</value>
   </data>
   <data name="WebViewerWeb_Loading" xml:space="preserve">
-    <value>Carregando…</value>
+    <value>Carregando...</value>
   </data>
   <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
     <value>Não foi possível carregar. Verifique se o MediaDeck está em execução no PC.</value>
@@ -3601,13 +3604,13 @@ Switch display language</value>
     <value>Sugestões</value>
   </data>
   <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
-    <value>Tag</value>
+    <value>Marca</value>
   </data>
   <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
     <value>Pasta</value>
   </data>
   <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
-    <value>Remover o filtro "{0}"</value>
+    <value>Remover o filtro “{0}”</value>
   </data>
   <data name="WebViewerWeb_SortLabel" xml:space="preserve">
     <value>Ordenar por</value>
@@ -3658,16 +3661,16 @@ Switch display language</value>
     <value>Número da porta</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Altere se o servidor não puder iniciar porque outro aplicativo usa a porta (80, 443, 1024–65535)</value>
+    <value>Altere este número se o servidor não puder ser iniciado porque outro aplicativo está usando a porta (80, 443, 1024–65535)</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Nome de domínio</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Se você nomeou este PC com seu próprio servidor DNS ou o arquivo hosts, digite esse nome para usá-lo na URL e no código QR</value>
+    <value>Se você atribuiu um nome a este PC no seu próprio servidor DNS ou no arquivo hosts, digite esse nome para usá-lo na URL e no código QR</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>Exemplo: mediadeck.home</value>
+    <value>Ex.: mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
     <value>Digite apenas um nome de domínio ou um endereço IPv4 (sem http:// nem número da porta).</value>
@@ -3685,7 +3688,7 @@ Switch display language</value>
     <value>Exigir um PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Quando ativado, somente dispositivos que lerem o código QR, ou digitarem o PIN depois da URL, podem navegar</value>
+    <value>Quando ativado, somente os dispositivos que lerem o código QR ou que digitarem o PIN após inserir a URL poderão navegar</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Nenhum PIN é exigido</value>
@@ -3706,7 +3709,7 @@ Switch display language</value>
     <value>O certificado e a chave privada são salvos no repositório de certificados do Windows do usuário atual.</value>
   </data>
   <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
-    <value>Nenhum certificado foi definido. Crie um ou importe de um arquivo.</value>
+    <value>Nenhum certificado foi definido. Crie um novo certificado ou importe um arquivo de certificado.</value>
   </data>
   <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
     <value>Emitido para</value>
@@ -3727,7 +3730,7 @@ Switch display language</value>
     <value>Criar com o MediaDeck</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>Cria um certificado autoassinado para o nome deste PC, o nome de domínio e os endereços IP atuais. Por ser autoassinado, o navegador mostra um aviso, a menos que você o instale no dispositivo como confiável. Para evitar o aviso, importe um certificado emitido para o seu nome de domínio. Crie novamente se os endereços IP ou o nome de domínio mudarem.</value>
+    <value>Cria um certificado autoassinado para o nome deste PC, o nome de domínio e os endereços IP atuais. Por ser autoassinado, o navegador mostra um aviso, a menos que você o instale no dispositivo como confiável. Para evitar o aviso, importe um certificado emitido para o seu nome de domínio. Crie-o novamente se os endereços IP ou o nome de domínio mudarem.</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>Criar</value>
@@ -3739,7 +3742,7 @@ Switch display language</value>
     <value>Importa um certificado PFX (.pfx / .p12) ou PEM (.pem / .crt / .cer) com a chave privada. Se o arquivo PEM não tiver a chave privada, você escolherá o arquivo da chave em seguida.</value>
   </data>
   <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
-    <value>Importar…</value>
+    <value>Importar...</value>
   </data>
   <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
     <value>Senha (se houver)</value>
@@ -3760,7 +3763,7 @@ Switch display language</value>
     <value>Leia o código QR com a câmera do celular ou digite a URL em um navegador</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
-    <value>Inicie o servidor para mostrar aqui o código QR e a URL para conectar.</value>
+    <value>Ao iniciar o servidor, o código QR e a URL de conexão serão exibidos aqui.</value>
   </data>
   <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
     <value>Nenhum endereço IP da rede local encontrado</value>
@@ -3778,7 +3781,7 @@ Switch display language</value>
     <value>Código QR</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>Quando um PIN é exigido, ler o código abre o visualizador já conectado. Não mostre a outras pessoas.</value>
+    <value>Quando um PIN é exigido, ler o código abre o visualizador com a sessão já iniciada. Não o mostre a outras pessoas.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>Endereço do código QR</value>
@@ -3808,7 +3811,7 @@ Switch display language</value>
     <value>Gerar novamente</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
-    <value>O certificado HTTPS não foi definido ou não foi encontrado. Crie um certificado ou importe de um arquivo.</value>
+    <value>O certificado HTTPS não foi definido ou não foi encontrado. Crie um novo certificado ou importe um arquivo de certificado.</value>
   </data>
   <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
     <value>O arquivo é grande demais. Escolha um arquivo de certificado.</value>
@@ -3829,7 +3832,7 @@ Switch display language</value>
     <value>Parado</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
-    <value>Iniciando…</value>
+    <value>Iniciando...</value>
   </data>
   <data name="WebViewer_Status_Running" xml:space="preserve">
     <value>Em execução</value>

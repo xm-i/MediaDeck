@@ -223,7 +223,7 @@
     <value>Anteprima video</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Scegliere la posizione di riproduzione e fare clic su “Rigenera” (, . = 1 fotogramma, Shift+←/→ = 1 s)</value>
+    <value>Scegliere la posizione di riproduzione e fare clic su “Rigenera” (, . = 1 fotogramma, Maiusc+←/→ = 1 s)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Posizione di estrazione</value>
@@ -328,6 +328,6 @@
     <value>Imposta il fotogramma corrente come miniatura</value>
   </data>
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
-    <value>Salva immagine fissa</value>
+    <value>Salva fermo immagine</value>
   </data>
 </root>

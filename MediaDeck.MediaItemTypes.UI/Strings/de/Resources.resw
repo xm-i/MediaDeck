@@ -199,7 +199,7 @@
     <value>Neu erstellen</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
-    <value>Bild durchsuchen...</value>
+    <value>Anderes Bild auswählen...</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Speichern</value>
@@ -250,7 +250,7 @@
     <value>Keine Elemente im Ordner gefunden</value>
   </data>
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
-    <value>Für diesen Dateityp wird die automatische Erstellung von Miniaturansichten nicht unterstützt. Wählen Sie über „Bild durchsuchen...“ ein eigenes Bild aus.</value>
+    <value>Für diesen Dateityp wird die automatische Erstellung von Miniaturansichten nicht unterstützt. Über „Anderes Bild auswählen...“ können Sie ein beliebiges Bild als Miniaturansicht festlegen.</value>
   </data>
   <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
     <value>Elemente</value>
@@ -301,10 +301,10 @@
     <value>Wiedergabegeschwindigkeit</value>
   </data>
   <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Stumm</value>
+    <value>Stummschalten</value>
   </data>
   <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Stumm</value>
+    <value>Stummschalten</value>
   </data>
   <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
     <value>Weitere Optionen</value>
