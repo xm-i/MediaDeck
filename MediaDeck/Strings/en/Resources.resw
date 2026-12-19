@@ -945,16 +945,16 @@
     <value>* If startup arguments are left empty, "{path}" is automatically passed.</value>
   </data>
   <data name="Execution_Help_Seconds.Text" xml:space="preserve">
-    <value>Position of the video's thumbnail in seconds (e.g. 83.5)</value>
+    <value>Playback start position in seconds (e.g. 83.5)</value>
   </data>
   <data name="Execution_Help_Ms.Text" xml:space="preserve">
-    <value>Position of the video's thumbnail in milliseconds (e.g. 83500)</value>
+    <value>Playback start position in milliseconds (e.g. 83500)</value>
   </data>
   <data name="Execution_Help_Time.Text" xml:space="preserve">
-    <value>Position of the video's thumbnail as hours:minutes:seconds (e.g. 00:01:23.500)</value>
+    <value>Playback start position as hours:minutes:seconds (e.g. 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms}, and {time} can only be used in "Arguments with position" for video programs. Programs with these arguments set appear under "Open with ... from thumbnail position" in a video's context menu. Examples: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms}, and {time} can only be used in "Arguments with position". Programs with these arguments set are used when opening at a playback start position (such as "Open with ... from thumbnail position" in a video's context menu). Examples: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- New Album Dialog -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

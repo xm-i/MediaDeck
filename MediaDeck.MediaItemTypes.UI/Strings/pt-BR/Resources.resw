@@ -94,7 +94,7 @@
     <value>Argumentos com posição</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argumentos usados ao abrir em uma posição específica, como "Abrir a partir da posição da miniatura". Você pode usar {seconds}, {ms} e {time}. Se ficar vazio, este programa não aparece em "Abrir a partir da posição da miniatura". Exemplo: --start={seconds} {path}</value>
+    <value>Argumentos usados ao abrir a partir de uma posição inicial da reprodução (como "Abrir a partir da posição da miniatura"). {seconds}, {ms} e {time} são substituídos pela posição inicial. Se ficar vazio, este programa não aparece nos menus que abrem em uma posição. Exemplo: --start={seconds} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Padrão</value>

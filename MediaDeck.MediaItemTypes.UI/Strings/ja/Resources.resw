@@ -94,7 +94,7 @@
     <value>位置指定の引数</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>「サムネイルの位置から開く」など、位置を指定して開くときの引数です。{seconds}・{ms}・{time} が使えます。空欄の場合、このプログラムは「サムネイルの位置から開く」に表示されません。例: --start={seconds} {path}</value>
+    <value>再生開始位置を指定して開くとき（「サムネイルの位置から開く」など）に使う引数です。{seconds}・{ms}・{time} に再生開始位置が入ります。空欄の場合、このプログラムは位置を指定して開くメニューに表示されません。例: --start={seconds} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>既定</value>

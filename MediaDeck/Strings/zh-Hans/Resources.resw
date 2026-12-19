@@ -947,16 +947,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>※ 如果启动参数留空，将自动按指定了 "{path}" 的方式运行。</value>
   </data>
   <data name="Execution_Help_Seconds.Text" xml:space="preserve">
-    <value>视频缩略图的位置（秒，例如：83.5）</value>
+    <value>播放起始位置（秒。例: 83.5）</value>
   </data>
   <data name="Execution_Help_Ms.Text" xml:space="preserve">
-    <value>视频缩略图的位置（毫秒，例如：83500）</value>
+    <value>播放起始位置（毫秒。例: 83500）</value>
   </data>
   <data name="Execution_Help_Time.Text" xml:space="preserve">
-    <value>视频缩略图的位置（时:分:秒，例如：00:01:23.500）</value>
+    <value>播放起始位置（时:分:秒。例: 00:01:23.500）</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}、{ms}、{time} 只能用于视频外部程序的“指定位置参数”。设置了指定位置参数的程序会显示在视频右键菜单的“从缩略图位置打开”中。示例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>※{seconds}、{ms}、{time} 只能用于“指定位置参数”。设置了指定位置参数的程序会在指定播放起始位置打开时使用（例如视频右键菜单中的“从缩略图位置打开”）。示例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

@@ -947,16 +947,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>* Wenn die Startargumente leer sind, wird automatisch "{path}" übergeben.</value>
   </data>
   <data name="Execution_Help_Seconds.Text" xml:space="preserve">
-    <value>Position der Miniaturansicht des Videos in Sekunden (z. B. 83.5)</value>
+    <value>Startposition der Wiedergabe in Sekunden (z. B. 83.5)</value>
   </data>
   <data name="Execution_Help_Ms.Text" xml:space="preserve">
-    <value>Position der Miniaturansicht des Videos in Millisekunden (z. B. 83500)</value>
+    <value>Startposition der Wiedergabe in Millisekunden (z. B. 83500)</value>
   </data>
   <data name="Execution_Help_Time.Text" xml:space="preserve">
-    <value>Position der Miniaturansicht des Videos als Stunden:Minuten:Sekunden (z. B. 00:01:23.500)</value>
+    <value>Startposition der Wiedergabe als Stunden:Minuten:Sekunden (z. B. 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} und {time} können nur in "Argumente mit Position" von Videoprogrammen verwendet werden. Programme mit diesen Argumenten erscheinen im Kontextmenü eines Videos unter "Ab Miniaturbildposition öffnen". Beispiele: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} und {time} können nur in "Argumente mit Position" verwendet werden. Programme mit diesen Argumenten werden beim Öffnen ab einer Startposition verwendet (z. B. "Ab Miniaturbildposition öffnen" im Kontextmenü eines Videos). Beispiele: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

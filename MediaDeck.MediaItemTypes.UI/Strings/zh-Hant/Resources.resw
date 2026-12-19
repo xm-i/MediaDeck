@@ -94,7 +94,7 @@
     <value>指定位置參數</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>從指定位置開啟（例如「從縮圖位置開啟」）時使用的參數。可以使用 {seconds}、{ms} 和 {time}。留空時，此程式不會顯示在「從縮圖位置開啟」中。範例: --start={seconds} {path}</value>
+    <value>指定播放起始位置開啟時（例如「從縮圖位置開啟」）使用的參數。{seconds}、{ms}、{time} 會替換為播放起始位置。留空時，此程式不會顯示在指定位置開啟的選單中。範例: --start={seconds} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>預設</value>

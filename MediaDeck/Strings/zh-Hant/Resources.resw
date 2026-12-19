@@ -947,16 +947,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>※ 若將啟動引數保留空白，會自動視為已指定 "{path}" 來執行。</value>
   </data>
   <data name="Execution_Help_Seconds.Text" xml:space="preserve">
-    <value>影片縮圖的位置（秒，例如: 83.5）</value>
+    <value>播放起始位置（秒。例: 83.5）</value>
   </data>
   <data name="Execution_Help_Ms.Text" xml:space="preserve">
-    <value>影片縮圖的位置（毫秒，例如: 83500）</value>
+    <value>播放起始位置（毫秒。例: 83500）</value>
   </data>
   <data name="Execution_Help_Time.Text" xml:space="preserve">
-    <value>影片縮圖的位置（時:分:秒，例如: 00:01:23.500）</value>
+    <value>播放起始位置（時:分:秒。例: 00:01:23.500）</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}、{ms}、{time} 只能用於影片外部程式的「指定位置參數」。設定了指定位置參數的程式會顯示在影片右鍵選單的「從縮圖位置開啟」中。範例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>※{seconds}、{ms}、{time} 只能用於「指定位置參數」。設定了指定位置參數的程式會在指定播放起始位置開啟時使用（例如影片右鍵選單中的「從縮圖位置開啟」）。範例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">

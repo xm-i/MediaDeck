@@ -947,16 +947,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>* Si los argumentos de inicio se dejan en blanco, se ejecuta como si se hubiera especificado "{path}".</value>
   </data>
   <data name="Execution_Help_Seconds.Text" xml:space="preserve">
-    <value>Posición de la miniatura del video en segundos (ej.: 83.5)</value>
+    <value>Posición de inicio de la reproducción en segundos (p. ej., 83.5)</value>
   </data>
   <data name="Execution_Help_Ms.Text" xml:space="preserve">
-    <value>Posición de la miniatura del video en milisegundos (ej.: 83500)</value>
+    <value>Posición de inicio de la reproducción en milisegundos (p. ej., 83500)</value>
   </data>
   <data name="Execution_Help_Time.Text" xml:space="preserve">
-    <value>Posición de la miniatura del video en horas:minutos:segundos (ej.: 00:01:23.500)</value>
+    <value>Posición de inicio de la reproducción como horas:minutos:segundos (p. ej., 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} y {time} solo se pueden usar en "Argumentos con posición" de los programas de vídeo. Los programas con estos argumentos aparecen en "Abrir desde la posición de la miniatura" del menú contextual de un vídeo. Ejemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} y {time} solo se pueden usar en "Argumentos con posición". Los programas con estos argumentos se usan al abrir desde una posición de inicio (como "Abrir desde la posición de la miniatura" en el menú contextual de un vídeo). Ejemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
