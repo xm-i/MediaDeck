@@ -128,6 +128,13 @@
 								<FontIcon Glyph="&#xE9D2;" />
 							</MenuFlyoutItem.Icon>
 						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_WebViewer"
+							Click="NavigationItem_Click"
+							Tag="WebViewer" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE774;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 						<MenuFlyoutSeparator />
 						<MenuFlyoutItem x:Uid="NavMenu_Config"
 							Click="NavigationItem_Click"

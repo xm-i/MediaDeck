@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- LAN 内 Web ビューアの HTTP サーバー（Kestrel / Minimal API）。self-contained 配布では共有フレームワークごと同梱される -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="R3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\lib\AutoDiAttributes\AutoDiAttributes\AutoDiAttributes.csproj" />
+    <ProjectReference Include="..\lib\AutoDiAttributes\AutoDiAttributes.Generator\AutoDiAttributes.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\MediaDeck.Common\MediaDeck.Common.csproj" />
+    <ProjectReference Include="..\MediaDeck.Composition\MediaDeck.Composition.csproj" />
+    <ProjectReference Include="..\MediaDeck.Core\MediaDeck.Core.csproj" />
+    <ProjectReference Include="..\MediaDeck.MediaItemTypes\MediaDeck.MediaItemTypes.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- スマートフォン向け画面の HTML / JS / CSS。追加のパッケージを使わずに配信できるよう埋め込みリソースにする -->
+    <EmbeddedResource Include="wwwroot\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaDeck.Core.Tests" />
+  </ItemGroup>
+
+</Project>

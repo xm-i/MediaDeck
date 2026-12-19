@@ -3495,4 +3495,319 @@ Switch display language</value>
   <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
     <value>Protokoll anzeigen</value>
   </data>
+  <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
+    <value>de</value>
+  </data>
+  <data name="WebViewerWeb_SearchPlaceholder" xml:space="preserve">
+    <value>Nach Stichwort suchen</value>
+  </data>
+  <data name="WebViewerWeb_SearchButton" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="WebViewerWeb_TypeAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="WebViewerWeb_TypeImage" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="WebViewerWeb_TypeVideo" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="WebViewerWeb_TypePdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+    <value>{0} Elemente</value>
+  </data>
+  <data name="WebViewerWeb_NoResults" xml:space="preserve">
+    <value>Keine passenden Dateien</value>
+  </data>
+  <data name="WebViewerWeb_Loading" xml:space="preserve">
+    <value>Wird geladen…</value>
+  </data>
+  <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
+    <value>Laden fehlgeschlagen. Prüfen Sie, ob MediaDeck auf dem PC ausgeführt wird.</value>
+  </data>
+  <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
+    <value>PIN eingeben</value>
+  </data>
+  <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
+    <value>Geben Sie die 6-stellige PIN ein, die in den MediaDeck-Einstellungen (Web-Viewer) auf dem PC angezeigt wird.</value>
+  </data>
+  <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
+    <value>6 Ziffern</value>
+  </data>
+  <data name="WebViewerWeb_LoginButton" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="WebViewerWeb_LoginInvalid" xml:space="preserve">
+    <value>Die PIN ist falsch.</value>
+  </data>
+  <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
+    <value>Zu viele Fehlversuche. Warten Sie etwa eine Minute und versuchen Sie es erneut.</value>
+  </data>
+  <data name="WebViewerWeb_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="WebViewerWeb_Previous" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="WebViewerWeb_Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="WebViewerWeb_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="WebViewerWeb_OpenFile" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrl" xml:space="preserve">
+    <value>URL für externen Player kopieren</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlDone" xml:space="preserve">
+    <value>URL kopiert</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlManual" xml:space="preserve">
+    <value>Halten Sie die angezeigte URL gedrückt, um sie zu kopieren</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
+    <value>Dieses Videoformat kann im Browser nicht abgespielt werden. Laden Sie es herunter oder kopieren Sie die URL und öffnen Sie sie in einem externen Player wie VLC.</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
+    <value>Diese Datei kann hier nicht angezeigt werden. Öffnen Sie sie oder laden Sie sie herunter.</value>
+  </data>
+  <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
+    <value>Das Bild konnte nicht angezeigt werden.</value>
+  </data>
+  <data name="NavMenu_WebViewer.Text" xml:space="preserve">
+    <value>Web-Viewer</value>
+  </data>
+  <data name="WebViewerWindow_Title" xml:space="preserve">
+    <value>Web-Viewer</value>
+  </data>
+  <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
+    <value>Durchsuchen Sie Ihre Bibliothek im Browser eines Smartphones oder Tablets. Verwenden Sie diese Funktion nur in einem vertrauenswürdigen Netzwerk, z. B. zu Hause. Nur Geräte im selben LAN können sich verbinden.</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionDescription.Text" xml:space="preserve">
+    <value>Der Server läuft weiter, wenn Sie dieses Fenster schließen. Beim ersten Start fragt die Windows-Firewall möglicherweise nach einer Berechtigung.</value>
+  </data>
+  <data name="WebViewerWindow_StatusLabel.Text" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="WebViewerWindow_StartButton.Content" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
+    <value>Beim Start von MediaDeck starten</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
+    <value>Wenn aktiviert, startet der Server automatisch, ohne dass Sie dieses Fenster öffnen</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
+    <value>Verbindungseinstellungen</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
+    <value>Wenn Sie Portnummer, HTTPS oder Zertifikat bei laufendem Server ändern, wird der Server neu gestartet</value>
+  </data>
+  <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
+    <value>Portnummer</value>
+  </data>
+  <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
+    <value>Ändern Sie diesen Wert, wenn der Server nicht starten kann, weil eine andere App den Port verwendet (80, 443, 1024–65535)</value>
+  </data>
+  <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
+    <value>Domänenname</value>
+  </data>
+  <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
+    <value>Wenn Sie diesem PC über einen eigenen DNS-Server oder die hosts-Datei einen Namen gegeben haben, geben Sie ihn ein, um ihn in URL und QR-Code zu verwenden</value>
+  </data>
+  <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
+    <value>Beispiel: mediadeck.home</value>
+  </data>
+  <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
+    <value>Geben Sie nur einen Domänennamen oder eine IPv4-Adresse ein (ohne http:// und Portnummer).</value>
+  </data>
+  <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
+    <value>Dieser PC konnte den Domainnamen nicht auflösen. Das ist kein Problem, wenn Ihr Smartphone oder Tablet ihn auflösen kann.</value>
+  </data>
+  <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
+    <value>Der Domainname verweist auf {0} und stimmt nicht mit den IP-Adressen dieses PCs überein. Wenn Sie einen Reverse-Proxy verwenden, ist das kein Problem.</value>
+  </data>
+  <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
+    <value>Der Domainname wird zur IP-Adresse dieses PCs ({0}) aufgelöst.</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
+    <value>PIN erforderlich</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
+    <value>Wenn aktiviert, können nur Geräte die Bibliothek ansehen, die den QR-Code öffnen oder nach Eingabe der URL die PIN eingeben</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
+    <value>Keine PIN erforderlich</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
+    <value>Jeder im selben LAN, der die URL kennt, kann Ihre Bibliothek ansehen.</value>
+  </data>
+  <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
+    <value>HTTPS verwenden</value>
+  </data>
+  <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
+    <value>Verschlüsselt die Verbindung. Ein Zertifikat ist erforderlich</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
+    <value>HTTPS-Zertifikat</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionDescription.Text" xml:space="preserve">
+    <value>Das Zertifikat und sein privater Schlüssel werden im Windows-Zertifikatspeicher des aktuellen Benutzers gespeichert.</value>
+  </data>
+  <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
+    <value>Es ist kein Zertifikat festgelegt. Erstellen Sie eines oder importieren Sie eines aus einer Datei.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
+    <value>Ausgestellt für</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
+    <value>Gültig</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSelfSigned.Text" xml:space="preserve">
+    <value>Dies ist ein selbstsigniertes Zertifikat. Browser zeigen eine Warnung an.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateExpired.Text" xml:space="preserve">
+    <value>Das Zertifikat ist abgelaufen. Erstellen Sie ein neues oder importieren Sie ein neues Zertifikat.</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateLabel.Text" xml:space="preserve">
+    <value>Mit MediaDeck erstellen</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
+    <value>Erstellt ein selbstsigniertes Zertifikat für den Namen dieses PCs, den Domänennamen und die aktuellen IP-Adressen. Da es selbstsigniert ist, zeigen Browser eine Warnung an, solange Sie es nicht auf Ihrem Gerät als vertrauenswürdig installieren. Um die Warnung zu vermeiden, importieren Sie stattdessen ein für Ihren Domänennamen ausgestelltes Zertifikat. Erstellen Sie es neu, wenn sich IP-Adressen oder Domänenname ändern.</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
+    <value>Erstellen</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateLabel.Text" xml:space="preserve">
+    <value>Aus Datei importieren</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateDescription.Text" xml:space="preserve">
+    <value>Importiert ein PFX- (.pfx / .p12) oder PEM-Zertifikat (.pem / .crt / .cer) mit privatem Schlüssel. Enthält die PEM-Datei keinen privaten Schlüssel, wählen Sie anschließend die Schlüsseldatei.</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
+    <value>Importieren…</value>
+  </data>
+  <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
+    <value>Kennwort (falls vorhanden)</value>
+  </data>
+  <data name="WebViewerWindow_CertificateGenerated" xml:space="preserve">
+    <value>Das Zertifikat wurde erstellt.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateImported" xml:space="preserve">
+    <value>Das Zertifikat wurde importiert.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
+    <value>Das Zertifikat konnte nicht festgelegt werden: {0}</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
+    <value>Verbindung herstellen</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
+    <value>Scannen Sie den QR-Code mit der Kamera Ihres Smartphones oder geben Sie die URL in einem Browser ein</value>
+  </data>
+  <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
+    <value>Starten Sie den Server, um hier den QR-Code und die URL zum Verbinden anzuzeigen.</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
+    <value>Keine LAN-IP-Adresse gefunden</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Message" xml:space="preserve">
+    <value>Prüfen Sie, ob dieser PC mit WLAN oder einem kabelgebundenen LAN verbunden ist.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
+    <value>Das Zertifikat gilt nicht für die Adresse des QR-Codes</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
+    <value>Browser zeigen einen Fehler an. Erstellen Sie das Zertifikat neu oder ändern Sie die Adresse des QR-Codes.</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
+    <value>QR-Code</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
+    <value>Ist eine PIN erforderlich, wird der Viewer nach dem Scannen bereits angemeldet geöffnet. Zeigen Sie ihn niemandem.</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
+    <value>Adresse im QR-Code</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
+    <value>Ist dieser PC mit mehreren Netzwerken verbunden, wählen Sie die Adresse im selben Netzwerk wie Ihr Smartphone</value>
+  </data>
+  <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
+    <value>Ihr Smartphone muss mit demselben Netzwerk verbunden sein</value>
+  </data>
+  <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="WebViewerWindow_PinLabel.Text" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateLabel.Text" xml:space="preserve">
+    <value>QR-Code und PIN neu ausstellen</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
+    <value>Alle verbundenen Geräte werden abgemeldet. Sie werden auch bei jedem Neustart der App neu ausgestellt.</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
+    <value>Neu ausstellen</value>
+  </data>
+  <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
+    <value>Das HTTPS-Zertifikat ist nicht festgelegt oder wurde nicht gefunden. Erstellen Sie ein Zertifikat oder importieren Sie eines aus einer Datei.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
+    <value>Die Datei ist zu groß. Wählen Sie eine Zertifikatsdatei.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateInvalid" xml:space="preserve">
+    <value>Das Zertifikat konnte nicht gelesen werden. Prüfen Sie Dateiformat und Kennwort.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateNoPrivateKey" xml:space="preserve">
+    <value>Der private Schlüssel fehlt. Wählen Sie eine PFX-Datei mit privatem Schlüssel oder eine PEM-Datei mit dem privaten Schlüssel.</value>
+  </data>
+  <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
+    <value>Der private Schlüssel ist verschlüsselt. Geben Sie das Kennwort ein und importieren Sie erneut.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
+    <value>Das Zertifikat konnte nicht im Windows-Zertifikatspeicher gespeichert werden: {0}</value>
+  </data>
+  <data name="WebViewer_Status_Stopped" xml:space="preserve">
+    <value>Beendet</value>
+  </data>
+  <data name="WebViewer_Status_Starting" xml:space="preserve">
+    <value>Wird gestartet…</value>
+  </data>
+  <data name="WebViewer_Status_Running" xml:space="preserve">
+    <value>Wird ausgeführt</value>
+  </data>
+  <data name="WebViewer_Status_Failed" xml:space="preserve">
+    <value>Start fehlgeschlagen</value>
+  </data>
+  <data name="WebViewer_Error_InvalidPort" xml:space="preserve">
+    <value>Geben Sie 80, 443 oder eine Portnummer von {0} bis {1} an.</value>
+  </data>
+  <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
+    <value>Port {0} wird von einer anderen App verwendet oder ist von Windows reserviert. Geben Sie eine andere Portnummer an.</value>
+  </data>
+  <data name="WebViewer_Error_StartFailed" xml:space="preserve">
+    <value>Der Web-Viewer konnte nicht gestartet werden: {0}</value>
+  </data>
 </root>

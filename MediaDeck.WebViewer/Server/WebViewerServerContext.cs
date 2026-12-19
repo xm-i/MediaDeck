@@ -1,0 +1,22 @@
+using MediaDeck.WebViewer.Media;
+using MediaDeck.WebViewer.Security;
+using Microsoft.Extensions.Logging;
+
+namespace MediaDeck.WebViewer.Server;
+
+/// <summary>
+/// Web サーバーの各エンドポイントが使う、アプリ本体側のサービスと設定をまとめたもの
+/// </summary>
+/// <param name="AccessControl">アクセス制御</param>
+/// <param name="Repository">メディアアイテムのリポジトリ</param>
+/// <param name="ImageConverter">ブラウザ向けの画像変換</param>
+/// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
+/// <param name="Strings">画面で使う文言（名前と文言の対応表）</param>
+/// <param name="LoggerFactory">アプリ本体のロガーファクトリー</param>
+internal sealed record WebViewerServerContext(
+	WebViewerAccessControl AccessControl,
+	WebViewerMediaRepository Repository,
+	BrowserImageConverter ImageConverter,
+	IFilePathService FilePathService,
+	IReadOnlyDictionary<string, string> Strings,
+	ILoggerFactory LoggerFactory);

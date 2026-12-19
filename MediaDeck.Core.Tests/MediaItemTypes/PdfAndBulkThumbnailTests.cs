@@ -73,6 +73,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();

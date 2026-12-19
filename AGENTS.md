@@ -23,7 +23,7 @@
 
 ## 3. コーディング規約とアーキテクチャルール
 ### プロジェクト構成とファイル定義
-ソリューションは以下のマルチプロジェクト構成（14プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
+ソリューションは以下のマルチプロジェクト構成（15プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
 
 #### アプリケーション本体
 - **`MediaDeck/`** (メインアプリケーション / WinUI 3):
@@ -44,6 +44,9 @@
 - **`MediaDeck.Common/`** (共通基盤):
   - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）とその基底インターフェース（`IDisposableBase`, `IModelBase`, `IViewModelBase`, `IServiceBase`）、共通ヘルパー、拡張メソッド。
   - 他の MediaDeck プロジェクトを参照しない最下層のプロジェクト。`Composition` 以上のプロジェクトから参照される側であり、`Composition`（DB 層を含む）への参照を追加しないこと。
+- **`MediaDeck.WebViewer/`** (LAN 内 Web ビューア):
+  - スマートフォン・タブレットのブラウザからライブラリを閲覧する、アプリのプロセス内で動く HTTP サーバー（ASP.NET Core Minimal API / Kestrel）。アクセス制御（トークン・PIN）、HTTPS 用の証明書（自己署名の作成・ファイルからの読み込み）、一覧・サムネイル・画像変換・ファイル配信の API、埋め込みリソースの画面（`wwwroot/`）を配置。
+  - `Core` / `Composition` / `MediaItemTypes` を参照し、アプリ本体からは `IWebViewerService`（`Composition`）経由で利用する。画面の文言も `MediaDeck/Strings/` の `.resw`（`WebViewerWeb_` プレフィックス）で管理する。
 - **`MediaDeck.Core.Tests/`** (ユニットテスト):
   - `MediaDeck.Core` を対象とした xUnit 単体テスト。
 

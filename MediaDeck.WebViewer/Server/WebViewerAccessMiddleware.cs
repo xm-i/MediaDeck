@@ -1,0 +1,100 @@
+using MediaDeck.WebViewer.Network;
+using MediaDeck.WebViewer.Security;
+using Microsoft.AspNetCore.Http;
+
+namespace MediaDeck.WebViewer.Server;
+
+/// <summary>
+/// Web サーバーへのすべての要求に対し、接続元の制限・セキュリティ関連のヘッダー付与・認証を行うミドルウェア
+/// </summary>
+internal static class WebViewerAccessMiddleware {
+	/// <summary>
+	/// セッション Cookie の有効期間。セッション自体はアプリの再起動や PIN の再発行で無効になる
+	/// </summary>
+	private static readonly TimeSpan SessionCookieMaxAge = TimeSpan.FromDays(30);
+
+	/// <summary>
+	/// 画面と API の Content-Security-Policy。自分自身以外からのスクリプト・画像等の読み込みを禁止する
+	/// </summary>
+	private const string ContentSecurityPolicy = "default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+
+	/// <summary>
+	/// 要求を処理します。
+	/// </summary>
+	/// <param name="context">HTTP コンテキスト</param>
+	/// <param name="next">次の処理</param>
+	/// <param name="accessControl">アクセス制御</param>
+	/// <returns>処理を表すタスク</returns>
+	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl) {
+		// ルーターのポート開放などでインターネット側から届いた接続は、認証の前に拒否する
+		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress)) {
+			context.Response.StatusCode = StatusCodes.Status403Forbidden;
+			return;
+		}
+
+		ApplySecurityHeaders(context.Response);
+
+		var request = context.Request;
+		// QR コードの URL で開かれた場合は、トークンを照合してセッションを発行し、トークンを含まない URL へ移動させる
+		if (request.Path == "/" && request.Query.TryGetValue(WebViewerRoutes.TokenQueryName, out var token)) {
+			if (accessControl.TryCreateSessionWithToken(token.ToString(), out var sessionId)) {
+				AppendSessionCookie(context.Response, sessionId!);
+				context.Response.Redirect("/");
+				return;
+			}
+		}
+
+		// PIN を必須にしない設定の場合は、LAN 内からの要求をすべて通す
+		if (!accessControl.IsPinRequired
+			|| WebViewerRoutes.IsPublicPath(request.Path)
+			|| accessControl.IsValidSession(request.Cookies[WebViewerAccessControl.SessionCookieName])
+			|| IsSignedFileRequest(request, accessControl)) {
+			await next(context).ConfigureAwait(false);
+			return;
+		}
+
+		context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+	}
+
+	/// <summary>
+	/// セッション ID を保持する Cookie を設定します。
+	/// </summary>
+	/// <param name="response">HTTP レスポンス</param>
+	/// <param name="sessionId">セッション ID</param>
+	public static void AppendSessionCookie(HttpResponse response, string sessionId) {
+		response.Cookies.Append(WebViewerAccessControl.SessionCookieName, sessionId, new CookieOptions {
+			HttpOnly = true,
+			// QR コードの読み取りアプリなど外部から開かれた直後のリダイレクトでも Cookie が送られるよう Lax にする
+			SameSite = SameSiteMode.Lax,
+			// 平文 HTTP では Secure の Cookie をブラウザが保存しないため、HTTPS で受けた場合だけ付ける（現状は HTTP のみで待ち受ける）
+			Secure = response.HttpContext.Request.IsHttps,
+			Path = "/",
+			IsEssential = true,
+			MaxAge = SessionCookieMaxAge
+		});
+	}
+
+	/// <summary>
+	/// 外部プレイヤー向けの、署名付きのファイルの要求かどうかを判定します。
+	/// </summary>
+	/// <param name="request">HTTP リクエスト</param>
+	/// <param name="accessControl">アクセス制御</param>
+	/// <returns>署名が正しいファイルの要求であれば true</returns>
+	private static bool IsSignedFileRequest(HttpRequest request, WebViewerAccessControl accessControl) {
+		return (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+			&& WebViewerRoutes.TryParseItemFilePath(request.Path, out var mediaItemId)
+			&& accessControl.IsValidItemSignature(mediaItemId, request.Query[WebViewerRoutes.SignatureQueryName].ToString());
+	}
+
+	/// <summary>
+	/// セキュリティ関連のヘッダーを付与します。
+	/// </summary>
+	/// <param name="response">HTTP レスポンス</param>
+	private static void ApplySecurityHeaders(HttpResponse response) {
+		var headers = response.Headers;
+		headers.XContentTypeOptions = "nosniff";
+		headers.XFrameOptions = "DENY";
+		headers["Referrer-Policy"] = "no-referrer";
+		headers.ContentSecurityPolicy = ContentSecurityPolicy;
+	}
+}

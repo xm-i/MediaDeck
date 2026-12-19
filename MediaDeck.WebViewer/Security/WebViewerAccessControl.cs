@@ -1,0 +1,273 @@
+using System.Buffers.Text;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace MediaDeck.WebViewer.Security;
+
+/// <summary>
+/// LAN 内 Web ビューアへの簡易アクセス制御。
+/// </summary>
+/// <remarks>
+/// <para>QR コードの URL に含めるアクセストークン、または設定画面に表示する PIN を照合できた端末にセッションを発行します。
+/// トークン・PIN・セッションはメモリ上にだけ保持し、<see cref="Regenerate"/> またはアプリの再起動で無効になります。</para>
+/// <para>PIN の総当たりを防ぐため、照合の失敗が続いた場合は一定時間すべての端末からの照合を受け付けません。</para>
+/// <para>外部プレイヤー（VLC 等）はブラウザの Cookie を持たないため、ファイルごとの署名を付けた URL でも配信を許可します。</para>
+/// </remarks>
+internal sealed class WebViewerAccessControl {
+	/// <summary>
+	/// セッション ID を保持する Cookie の名前
+	/// </summary>
+	public const string SessionCookieName = "mediadeck_session";
+
+	/// <summary>
+	/// PIN の桁数
+	/// </summary>
+	public const int PinLength = 6;
+
+	/// <summary>
+	/// PIN の値の上限（この値は含まない）。<see cref="PinLength"/> 桁で表せる数
+	/// </summary>
+	private const int PinUpperBound = 1_000_000;
+
+	/// <summary>
+	/// PIN を <see cref="PinLength"/> 桁のゼロ埋めで表す書式
+	/// </summary>
+	private const string PinFormat = "D6";
+
+	/// <summary>
+	/// 照合の受け付けを止めるまでに許す、連続した失敗の回数
+	/// </summary>
+	public const int MaxFailedAttempts = 5;
+
+	/// <summary>
+	/// 失敗が続いた場合に照合を受け付けない時間
+	/// </summary>
+	public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(1);
+
+	/// <summary>
+	/// 同時に保持するセッション数の上限。超えた場合は古いものから破棄する
+	/// </summary>
+	public const int MaxSessions = 64;
+
+	/// <summary>
+	/// アクセストークン・セッション ID・署名鍵の乱数のバイト数
+	/// </summary>
+	private const int SecretByteLength = 32;
+
+	/// <summary>
+	/// ファイルごとの署名に使うバイト数（HMAC-SHA256 の先頭部分）
+	/// </summary>
+	private const int SignatureByteLength = 16;
+
+	private readonly TimeProvider _timeProvider;
+	private readonly Lock _lock = new();
+
+	/// <summary>
+	/// 発行済みのセッション ID。発行順を保ち、上限を超えたときに古いものから破棄する
+	/// </summary>
+	private readonly LinkedList<string> _sessionOrder = new();
+	private readonly Dictionary<string, LinkedListNode<string>> _sessions = new(StringComparer.Ordinal);
+
+	private byte[] _accessToken = [];
+	private byte[] _pin = [];
+	private byte[] _signingKey = [];
+	private int _failedAttempts;
+	private DateTimeOffset? _lockedUntil;
+	private bool _isPinRequired = true;
+
+	/// <summary>
+	/// <see cref="WebViewerAccessControl"/> クラスの新しいインスタンスを初期化し、アクセストークンと PIN を生成します。
+	/// </summary>
+	/// <param name="timeProvider">現在時刻の取得に使う <see cref="TimeProvider"/>。省略時はシステム時刻</param>
+	public WebViewerAccessControl(TimeProvider? timeProvider = null) {
+		this._timeProvider = timeProvider ?? TimeProvider.System;
+		this.Regenerate();
+	}
+
+	/// <summary>
+	/// QR コードの URL に含めるアクセストークン
+	/// </summary>
+	public string AccessToken {
+		get {
+			lock (this._lock) {
+				return Encoding.ASCII.GetString(this._accessToken);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 閲覧に PIN（または QR コードによるログイン）を必須にするかどうか。無効の場合は LAN 内の端末から認証なしで閲覧できる
+	/// </summary>
+	public bool IsPinRequired {
+		get {
+			return Volatile.Read(ref this._isPinRequired);
+		}
+		set {
+			Volatile.Write(ref this._isPinRequired, value);
+		}
+	}
+
+	/// <summary>
+	/// 手入力で接続する場合の PIN
+	/// </summary>
+	public string Pin {
+		get {
+			lock (this._lock) {
+				return Encoding.ASCII.GetString(this._pin);
+			}
+		}
+	}
+
+	/// <summary>
+	/// アクセストークン・PIN・署名鍵を作り直し、発行済みのセッションと照合の失敗回数をすべて破棄します。
+	/// </summary>
+	public void Regenerate() {
+		lock (this._lock) {
+			this._accessToken = Encoding.ASCII.GetBytes(CreateRandomString());
+			this._pin = Encoding.ASCII.GetBytes(RandomNumberGenerator.GetInt32(0, PinUpperBound).ToString(PinFormat, CultureInfo.InvariantCulture));
+			this._signingKey = RandomNumberGenerator.GetBytes(SecretByteLength);
+			this._sessions.Clear();
+			this._sessionOrder.Clear();
+			this._failedAttempts = 0;
+			this._lockedUntil = null;
+		}
+	}
+
+	/// <summary>
+	/// アクセストークンを照合し、一致した場合はセッションを発行します。
+	/// </summary>
+	/// <param name="token">照合するアクセストークン</param>
+	/// <param name="sessionId">発行したセッション ID。一致しなかった場合は <c>null</c></param>
+	/// <returns>一致した場合は true</returns>
+	public bool TryCreateSessionWithToken(string? token, out string? sessionId) {
+		lock (this._lock) {
+			if (!FixedTimeEquals(this._accessToken, token)) {
+				sessionId = null;
+				return false;
+			}
+			sessionId = this.CreateSessionCore();
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// PIN を照合し、一致した場合はセッションを発行します。
+	/// </summary>
+	/// <param name="pin">照合する PIN</param>
+	/// <returns>照合結果</returns>
+	public PinVerificationResult VerifyPin(string? pin) {
+		lock (this._lock) {
+			var now = this._timeProvider.GetUtcNow();
+			if (this._lockedUntil is { } lockedUntil) {
+				if (now < lockedUntil) {
+					return PinVerificationResult.LockedOut(lockedUntil - now);
+				}
+				this._lockedUntil = null;
+			}
+
+			if (FixedTimeEquals(this._pin, pin?.Trim())) {
+				this._failedAttempts = 0;
+				return PinVerificationResult.Success(this.CreateSessionCore());
+			}
+
+			this._failedAttempts++;
+			if (this._failedAttempts >= MaxFailedAttempts) {
+				this._failedAttempts = 0;
+				this._lockedUntil = now + LockoutDuration;
+			}
+			return PinVerificationResult.Invalid();
+		}
+	}
+
+	/// <summary>
+	/// 発行済みのセッションかどうかを判定します。
+	/// </summary>
+	/// <param name="sessionId">セッション ID</param>
+	/// <returns>有効なセッションであれば true</returns>
+	public bool IsValidSession(string? sessionId) {
+		if (string.IsNullOrEmpty(sessionId)) {
+			return false;
+		}
+		lock (this._lock) {
+			return this._sessions.ContainsKey(sessionId);
+		}
+	}
+
+	/// <summary>
+	/// 外部プレイヤーへ渡す URL に付ける、ファイルごとの署名を作成します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <returns>署名（URL にそのまま含められる文字列）</returns>
+	public string CreateItemSignature(long mediaItemId) {
+		lock (this._lock) {
+			return Base64Url.EncodeToString(this.ComputeItemSignature(mediaItemId));
+		}
+	}
+
+	/// <summary>
+	/// ファイルごとの署名を照合します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <param name="signature">照合する署名</param>
+	/// <returns>一致した場合は true</returns>
+	public bool IsValidItemSignature(long mediaItemId, string? signature) {
+		if (string.IsNullOrEmpty(signature)) {
+			return false;
+		}
+		byte[] actual;
+		try {
+			actual = Base64Url.DecodeFromChars(signature);
+		} catch (FormatException) {
+			return false;
+		}
+		lock (this._lock) {
+			return CryptographicOperations.FixedTimeEquals(this.ComputeItemSignature(mediaItemId), actual);
+		}
+	}
+
+	/// <summary>
+	/// ファイルごとの署名を計算します。ロックを取得した状態で呼び出します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <returns>署名のバイト列</returns>
+	private byte[] ComputeItemSignature(long mediaItemId) {
+		var message = Encoding.ASCII.GetBytes(string.Create(CultureInfo.InvariantCulture, $"item:{mediaItemId}"));
+		return HMACSHA256.HashData(this._signingKey, message)[..SignatureByteLength];
+	}
+
+	/// <summary>
+	/// セッションを発行します。上限を超えた場合は古いセッションを破棄します。ロックを取得した状態で呼び出します。
+	/// </summary>
+	/// <returns>発行したセッション ID</returns>
+	private string CreateSessionCore() {
+		var sessionId = CreateRandomString();
+		this._sessions[sessionId] = this._sessionOrder.AddLast(sessionId);
+		while (this._sessionOrder.Count > MaxSessions && this._sessionOrder.First is { } oldest) {
+			this._sessions.Remove(oldest.Value);
+			this._sessionOrder.RemoveFirst();
+		}
+		return sessionId;
+	}
+
+	/// <summary>
+	/// URL や Cookie にそのまま含められる、推測困難なランダム文字列を生成します。
+	/// </summary>
+	/// <returns>ランダム文字列</returns>
+	private static string CreateRandomString() {
+		return Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(SecretByteLength));
+	}
+
+	/// <summary>
+	/// 保持している秘密値と入力値を、処理時間から一致した長さを推測されないよう比較します。
+	/// </summary>
+	/// <param name="expected">保持している秘密値</param>
+	/// <param name="actual">入力値</param>
+	/// <returns>一致した場合は true</returns>
+	private static bool FixedTimeEquals(byte[] expected, string? actual) {
+		if (string.IsNullOrEmpty(actual) || actual.Length > 256) {
+			return false;
+		}
+		return CryptographicOperations.FixedTimeEquals(expected, Encoding.UTF8.GetBytes(actual));
+	}
+}

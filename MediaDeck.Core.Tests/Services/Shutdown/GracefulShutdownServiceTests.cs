@@ -38,6 +38,7 @@ public sealed class GracefulShutdownServiceTests {
 		(await first.WaitAsync(WaitLimit)).ShouldBeTrue();
 		sut.PreHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.FullHashWorker.Verify(x => x.StopAsync(), Times.Once);
+		sut.WebViewer.Verify(x => x.StopAsync(), Times.Once);
 		await Should.ThrowAsync<OperationCanceledException>(() => sut.Coordinator.ExecuteAsync(_ => Task.CompletedTask));
 		sut.Registrar.EnqueueRange(["late"]);
 		sut.Registrar.Worker.IsIdle.ShouldBeTrue();
@@ -122,6 +123,13 @@ public sealed class GracefulShutdownServiceTests {
 		} = CreateWorkerMock("FullHash");
 
 		/// <summary>
+		/// LAN 内 Web ビューアのサービスのモック
+		/// </summary>
+		public Mock<IWebViewerService> WebViewer {
+			get;
+		} = CreateWebViewerMock();
+
+		/// <summary>
 		/// テスト対象と依存オブジェクトを生成します。
 		/// </summary>
 		/// <param name="onRegister">ファイル登録が始まったときの処理</param>
@@ -172,6 +180,7 @@ public sealed class GracefulShutdownServiceTests {
 				hashUpdater.Object,
 				this.Metadata,
 				this.Coordinator,
+				this.WebViewer.Object,
 				NullLogger<GracefulShutdownService>.Instance);
 		}
 
@@ -194,6 +203,16 @@ public sealed class GracefulShutdownServiceTests {
 		private static Mock<IBackgroundWorker> CreateWorkerMock(string name) {
 			var mock = new Mock<IBackgroundWorker>();
 			mock.SetupGet(x => x.Name).Returns(name);
+			mock.Setup(x => x.StopAsync()).Returns(Task.CompletedTask);
+			return mock;
+		}
+
+		/// <summary>
+		/// すぐに停止する Web ビューアのサービスのモックを生成します。
+		/// </summary>
+		/// <returns>モック</returns>
+		private static Mock<IWebViewerService> CreateWebViewerMock() {
+			var mock = new Mock<IWebViewerService>();
 			mock.Setup(x => x.StopAsync()).Returns(Task.CompletedTask);
 			return mock;
 		}

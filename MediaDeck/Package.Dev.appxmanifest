@@ -60,6 +60,8 @@
   </Applications>
 
   <Capabilities>
+    <!-- LAN 内 Web ビューア（実験機能）で、同じ LAN の端末からの接続を受け付けるため -->
+    <Capability Name="privateNetworkClientServer" />
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 </Package>
