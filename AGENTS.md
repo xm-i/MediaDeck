@@ -8,6 +8,9 @@
 - **Git操作の制限 (重要)**: ユーザーからの明示的な指示がない限り、リポジトリの状態や履歴を変更するGit操作（`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git switch`, `git reset`, `git revert`, `git rebase`, `git merge`, `git stash`, ブランチ・タグの作成/削除/変更、および GitKraken MCP 等の Git 関連ツールによる変更操作など）を勝手に行わないこと。
   - **参照系操作の許可**: `git status`, `git diff`, `git log`, `git show`, `git blame`, 一覧確認のみの `git branch` / `git tag` などの読み取り専用の参照操作（および対応する読み取り専用ツール）は、事前の許可なく実行してよい。
   - **明示的指示がある場合**: ユーザーが明示的に指示した場合は、指示された範囲のGit操作に限り実行してよい。
+- **事前承認が必要な変更 (重要)**: 以下の変更を行う場合は、コードやプロジェクトファイルを編集する前に、**実施内容をユーザーへ提示し、明示的な実施承認を得てから**着手すること。
+  - **DBマイグレーションが発生する変更**: スキーマ変更（テーブル・カラム・インデックス・制約の追加/変更/削除）およびマイグレーション処理の追加・変更。特に、変更内容（対象テーブル・カラム・インデックス・DDL 等）、既存 DB からの移行方針、データ保持・ロールバック上の注意点、影響範囲を提示して承認を得ること。
+  - **参照ライブラリの追加**: 新規 NuGet パッケージ、プロジェクト参照、外部バイナリ/DLL 等の参照追加。追加するライブラリ名（およびバージョン）、追加先のプロジェクト、追加理由・用途、既存ライブラリでの代替可否、ライセンスや配布サイズ・対応プラットフォーム（`win-x64` / `win-arm64`）への影響などを提示して承認を得ること。
 
 ## 2. 技術スタック
 - **言語・フレームワーク**: C#, .NET 11, WinUI 3 (Windows App SDK)
@@ -62,7 +65,7 @@
 - **TabState拡張時の必須更新 (重要)**: `TabStateModel` / `SearchStateModel` / `ViewerStateModel` に新しい状態プロパティを追加した場合、必ず次の2箇所も同時に更新すること。
   - `TabStateModel.ApplyDefaultState`: `AppState.DefaultTabState` から新規 `tabState` へ初期値をコピーする処理を追加する（※新規タブ作成時に `MainWindowViewModel.AddTab` や `WindowManager` から本メソッドが呼ばれます）。
   - `TabViewModel.SubscribeDefaultTabStateSync`: タブ側変更を `AppState.DefaultTabState` へ反映する購読処理を追加する。
-- **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
+- **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、**事前に実施内容をユーザーへ提示して実施承認を得た上で**、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
 - **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
   - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`lgpl-shared` の `win64` / `winarm64`）を指定すること。
