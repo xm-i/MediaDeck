@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image;
@@ -83,5 +84,68 @@ public class BaseMediaItemTypeProviderExecuteTests {
 
 		program.Args.Value = "{path} --loop";
 		program.BuildArguments(filePath, TimeSpan.FromSeconds(10)).ShouldBe($"\"{filePath}\" --loop");
+	}
+
+	/// <summary>
+	/// 通常の起動引数が設定されているのに <c>{path}</c> がない場合、起動引数を組み立てずに例外を送出し、
+	/// 例外にプログラムの名前が入ることを検証します。名前が空の場合はプログラムのファイル名を使います。
+	/// </summary>
+	/// <param name="name">プログラムの名前。</param>
+	/// <param name="expectedName">例外に入る名前。</param>
+	[Theory]
+	[InlineData("mpv", "mpv")]
+	[InlineData("", "mpv.exe")]
+	public void BuildArguments_ArgsWithoutPath_ThrowsMissingPathPlaceholderException(string name, string expectedName) {
+		var filePath = Path.Combine(Path.GetTempPath(), "movie.mp4");
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Name.Value = name;
+		program.Path.Value = Path.Combine(Path.GetTempPath(), "mpv.exe");
+		program.Args.Value = "--fullscreen";
+
+		var ex = Should.Throw<MissingPathPlaceholderException>(() => program.BuildArguments(filePath, null));
+
+		ex.ProgramName.ShouldBe(expectedName);
+	}
+
+	/// <summary>
+	/// 位置を指定して開くときの引数に <c>{path}</c> がない場合、開始位置を指定したときだけ例外を送出し、
+	/// 通常どおり開くときは通常の起動引数を使えることを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildArguments_PositionArgsWithoutPath_ThrowsOnlyWithStartTime() {
+		var filePath = Path.Combine(Path.GetTempPath(), "movie.mp4");
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Args.Value = "--fullscreen {path}";
+		program.PositionArgs.Value = "--start={seconds}";
+
+		program.BuildArguments(filePath, null).ShouldBe($"--fullscreen \"{filePath}\"");
+		Should.Throw<MissingPathPlaceholderException>(() => program.BuildArguments(filePath, TimeSpan.FromSeconds(10)));
+	}
+
+	/// <summary>
+	/// 起動引数に <c>{path}</c> がない場合、実行対象のファイルが存在しても外部プログラムを起動せずに例外を送出することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteAsync_WhenArgsMissingPath_ThrowsWithoutLaunching() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var sp = services.BuildServiceProvider();
+		var config = sp.GetRequiredService<MediaDeck.Composition.Stores.Config.Model.ConfigModel>();
+		var provider = new ImageMediaItemTypeProvider(config);
+		var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.jpg");
+		await File.WriteAllBytesAsync(filePath, []);
+		try {
+			var program = new DefaultExecutionProgramObjectModel();
+			program.Name.Value = "viewer";
+			program.Path.Value = Path.Combine(Path.GetTempPath(), "viewer.exe");
+			program.Args.Value = "/fullscreen";
+
+			var ex = await Should.ThrowAsync<MissingPathPlaceholderException>(async () => await provider.ExecuteAsync(filePath, sp, program));
+
+			ex.ProgramName.ShouldBe("viewer");
+		} finally {
+			File.Delete(filePath);
+		}
 	}
 }

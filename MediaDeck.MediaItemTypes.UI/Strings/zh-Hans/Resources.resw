@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>启动参数（可选）。留空时将自动传入 "{path}"（文件的完整路径）。</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>缺少 {path}，文件不会传给程序。请在参数中加入 {path}。</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

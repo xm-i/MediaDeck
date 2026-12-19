@@ -2182,6 +2182,9 @@
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>An error occurred while opening the file.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>The arguments for "{0}" do not include {1}, so the file cannot be passed to it. Add {1} to the arguments under "External programs" in Settings.</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Error</value>
   </data>

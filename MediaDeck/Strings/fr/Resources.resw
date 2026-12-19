@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>Une erreur s’est produite lors de l’ouverture du fichier.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>Les arguments de « {0} » ne contiennent pas {1} : le fichier ne peut pas être transmis. Ajoutez {1} aux arguments dans Paramètres, section « Programmes externes ».</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Erreur</value>
   </data>

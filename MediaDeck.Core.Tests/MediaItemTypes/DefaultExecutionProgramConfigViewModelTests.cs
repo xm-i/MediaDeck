@@ -64,4 +64,43 @@ public class DefaultExecutionProgramConfigViewModelTests {
 
 		viewModel.SupportsPositionArgs.ShouldBe(expected);
 	}
+
+	/// <summary>
+	/// 起動引数が設定されているのに <c>{path}</c> がない場合だけエラー表示の状態になり、書き換えると追従することを検証します。
+	/// 空欄の場合はパスが自動的に渡されるため、エラーにしません。
+	/// </summary>
+	[Fact]
+	public void IsArgsMissingPath_FollowsArgs() {
+		using var sp = new ServiceCollection().BuildServiceProvider();
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
+		model.Args.Value = "--fullscreen";
+		viewModel.Initialize(model);
+
+		viewModel.IsArgsMissingPath.Value.ShouldBeTrue();
+
+		viewModel.Args.Value = "--fullscreen {path}";
+		viewModel.IsArgsMissingPath.Value.ShouldBeFalse();
+
+		viewModel.Args.Value = string.Empty;
+		viewModel.IsArgsMissingPath.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 位置を指定して開くときの引数も、設定されているのに <c>{path}</c> がない場合だけエラー表示の状態になることを検証します。
+	/// </summary>
+	[Fact]
+	public void IsPositionArgsMissingPath_FollowsPositionArgs() {
+		using var sp = new ServiceCollection().BuildServiceProvider();
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		viewModel.Initialize(new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video });
+
+		viewModel.IsPositionArgsMissingPath.Value.ShouldBeFalse();
+
+		viewModel.PositionArgs.Value = "--start={seconds}";
+		viewModel.IsPositionArgsMissingPath.Value.ShouldBeTrue();
+
+		viewModel.PositionArgs.Value = "--start={seconds} {path}";
+		viewModel.IsPositionArgsMissingPath.Value.ShouldBeFalse();
+	}
 }

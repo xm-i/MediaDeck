@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>При открытии файла произошла ошибка.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>Аргументы «{0}» не содержат {1}, поэтому файл нельзя передать. Добавьте {1} в аргументы в разделе «Внешние программы» в параметрах.</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Ошибка</value>
   </data>

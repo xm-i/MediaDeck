@@ -23,14 +23,30 @@
         <TextBox Grid.Row="1" Grid.Column="1" MinWidth="200" Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay}" x:Uid="ExecConfig_FilePath" />
 
         <TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <TextBox Grid.Row="2" Grid.Column="1" MinWidth="200" Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}" x:Uid="ExecConfig_Args" />
+        <!-- 起動引数。設定しているのに {path} がない場合は、ファイルが渡らないことをエラーとして表示する -->
+        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+            <TextBox MinWidth="200" Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}" x:Uid="ExecConfig_Args" />
+            <TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                       TextWrapping="Wrap"
+                       Visibility="{x:Bind ViewModel.IsArgsMissingPath.Value, Mode=OneWay}" />
+        </StackPanel>
 
         <!-- 位置を指定して開くときの引数。空のときは通常の引数を見本として薄く表示する -->
         <TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_PositionArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0"
                    Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" />
-        <TextBox Grid.Row="3" Grid.Column="1" MinWidth="200" Text="{x:Bind ViewModel.PositionArgs.Value, Mode=TwoWay}"
-                 PlaceholderText="{x:Bind ViewModel.PositionArgsPlaceholder.Value, Mode=OneWay}"
-                 Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" x:Uid="ExecConfig_PositionArgs" />
+        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4"
+                    Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}">
+            <TextBox MinWidth="200" Text="{x:Bind ViewModel.PositionArgs.Value, Mode=TwoWay}"
+                     PlaceholderText="{x:Bind ViewModel.PositionArgsPlaceholder.Value, Mode=OneWay}"
+                     x:Uid="ExecConfig_PositionArgs" />
+            <TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                       TextWrapping="Wrap"
+                       Visibility="{x:Bind ViewModel.IsPositionArgsMissingPath.Value, Mode=OneWay}" />
+        </StackPanel>
 
         <TextBlock Grid.Row="4" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
         <ToggleSwitch Grid.Row="4" Grid.Column="1" IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" x:Uid="ExecConfig_IsDefault" />

@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>Se ha producido un error al abrir el archivo.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>Los argumentos de "{0}" no incluyen {1}, por lo que no se puede pasar el archivo. Agregue {1} a los argumentos en "Programas externos" de Configuración.</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Error</value>
   </data>

@@ -75,6 +75,9 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>Аргументы запуска (необязательно). Если поле пустое, автоматически передается "{path}" (полный путь к файлу).</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>Нет {path}, поэтому файл не передается программе. Добавьте {path} в аргументы.</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">

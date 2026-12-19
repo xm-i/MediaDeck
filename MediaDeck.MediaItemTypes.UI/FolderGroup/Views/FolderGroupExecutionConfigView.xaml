@@ -49,10 +49,18 @@
         <TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0"
                    Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         <Grid Grid.Row="3" Grid.Column="1">
-            <TextBox MinWidth="200" Padding="0" Margin="0,0,0,8"
-                     Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}"
-                     x:Uid="ExecConfig_Args"
-                     Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <!-- 起動引数。設定しているのに {path} がない場合は、フォルダーが渡らないことをエラーとして表示する -->
+            <StackPanel Margin="0,0,0,8" Spacing="4"
+                        Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <TextBox MinWidth="200" Padding="0"
+                         Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}"
+                         x:Uid="ExecConfig_Args" />
+                <TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                           TextWrapping="Wrap"
+                           Visibility="{x:Bind ViewModel.IsArgsMissingPath.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            </StackPanel>
 
             <TextBlock x:Uid="ExecConfig_InternalDescription"
                        Style="{StaticResource CaptionTextBlockStyle}"

@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>Beim Öffnen der Datei ist ein Fehler aufgetreten.</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>Die Argumente für "{0}" enthalten kein {1}, daher kann die Datei nicht übergeben werden. Fügen Sie {1} in den Einstellungen unter "Externe Programme" zu den Argumenten hinzu.</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Fehler</value>
   </data>

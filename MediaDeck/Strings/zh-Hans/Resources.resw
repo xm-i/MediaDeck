@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>打开文件时出错。</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>“{0}”的启动参数中没有 {1}，无法传递文件。请在设置的“外部程序”中为参数加入 {1}。</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>错误</value>
   </data>

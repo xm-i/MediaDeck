@@ -2185,6 +2185,9 @@ Switch display language</value>
   <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
     <value>開啟檔案時發生錯誤。</value>
   </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>「{0}」的啟動引數中沒有 {1}，無法傳遞檔案。請在設定的「外部程式」中為引數加入 {1}。</value>
+  </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>錯誤</value>
   </data>
