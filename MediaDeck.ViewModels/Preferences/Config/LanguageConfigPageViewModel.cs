@@ -43,6 +43,9 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		new LanguageOption { Tag = "zh-CN", DisplayName = "简体中文 (zh-CN)" },
 		new LanguageOption { Tag = "zh-TW", DisplayName = "繁體中文 (zh-TW)" },
 		new LanguageOption { Tag = "ko-KR", DisplayName = "한국어 (ko-KR)" },
+		new LanguageOption { Tag = "de-DE", DisplayName = "Deutsch (de-DE)" },
+		new LanguageOption { Tag = "es-ES", DisplayName = "Español (es-ES)" },
+		new LanguageOption { Tag = "fr-FR", DisplayName = "Français (fr-FR)" },
 	];
 
 	/// <summary>

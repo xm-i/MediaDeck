@@ -11,7 +11,9 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | 簡体字中国語 | `zh-CN` | `Strings/zh-Hans` | 第 1 段階で対応 |
 | 繁体字中国語 | `zh-TW` | `Strings/zh-Hant` | 第 1 段階で対応 |
 | 韓国語 | `ko-KR` | `Strings/ko` | 第 1 段階で対応 |
-| ドイツ語・スペイン語・フランス語 | `de-DE` / `es-ES` / `fr-FR` | — | 第 2 段階（ドイツ語でのレイアウト崩れ検証を含む） |
+| ドイツ語 | `de-DE` | `Strings/de` | 第 2 段階で対応（レイアウト崩れの実機確認が必要） |
+| スペイン語 | `es-ES` | `Strings/es` | 第 2 段階で対応 |
+| フランス語 | `fr-FR` | `Strings/fr` | 第 2 段階で対応 |
 | ポルトガル語（ブラジル）・ロシア語・イタリア語 | `pt-BR` / `ru-RU` / `it-IT` | — | 第 3 段階 |
 
 - アラビア語・ヘブライ語などの RTL 言語は当面対象外とする。
@@ -54,27 +56,30 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | `zh-Hans` | `“…”` | `“…”` | 全角 `（）` | 全角 `：` | 文章中のライセンス名等の括弧も全角で統一する（例: `v3.0（GPL-3.0-only）发布`） |
 | `zh-Hant` | `[…]` | `「…」` | 全角 `（）` | 半角 `: ` | ボタンと値・オプション名で括弧を使い分け、混在させない |
 | `ko` | `[…]` | `'…'` | 半角 `()` | 半角 `: ` | 助数詞（`개` 等）は原則スペースを置かず数値に直結させる（例: `{0}개`） |
+| `de` | `„…“` | `„…“` | 半角 `()` | 半角 `: ` | 名詞は大文字で始める。指示文は Sie 形 |
+| `es` | `«…»` | `«…»` | 半角 `()` | 半角 `: ` | usted 形。疑問・感嘆は `¿…?` / `¡…!` |
+| `fr` | `« … »`（内側に U+00A0） | `« … »`（同左） | 半角 `()` | ` : `（コロンの前に U+00A0。`;` `?` `!` の前も同様） | vous 形。アポストロフィは `’` |
 
 ※ `{path}` やキー名（`F2` 等）、ショートカット併記（`(F5)` / `(Space)`）、コード寄りの書式表記（`SearchToken_ToolTipFormat` 等）は視認性を優先して半角のままとする。
 
-### 主要用語集（第 1 段階）
+### 主要用語集（第 1・第 2 段階）
 
-| 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) |
-| --- | --- | --- | --- | --- | --- |
-| フォルダ | フォルダ / フォルダー | Folder | 文件夹 | 資料夾 | 폴더 |
-| タグ | タグ | Tag | 标签 | 標籤 | 태그 |
-| アルバム | アルバム | Album | 相册 | 相簿 | 앨범 |
-| サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 |
-| アーカイブ | アーカイブ | Archive | 压缩文件 | 封存檔 | 압축 파일 |
-| 評価（星 0〜5） | 評価 | Rating | 评分 | 評等 | 등급 |
-| グリッド表示 | グリッド | Grid | 网格 | 網格 | 그리드 |
-| トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 |
-| 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 |
-| 未分類タグのカテゴリ | カテゴリなし | No category | 无类别 | 無類別 | 범주 없음 |
-| タグの読み仮名 | 読み / ふりがな | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） |
-| 登録（ライブラリ等へ追加） | 登録 | Register / Add | 添加 | 登錄 | 등록 |
-| 更新内容（Release Notes） | 更新内容 | Release Notes | 更新内容 | 版本資訊 | 릴리스 정보 |
-| アプリ情報（About） | MediaDeck について | About MediaDeck | 关于 MediaDeck | 關於 MediaDeck | MediaDeck 정보 |
+| 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) | ドイツ語 (`de`) | スペイン語 (`es`) | フランス語 (`fr`) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| フォルダ | フォルダ / フォルダー | Folder | 文件夹 | 資料夾 | 폴더 | Ordner | Carpeta | Dossier |
+| タグ | タグ | Tag | 标签 | 標籤 | 태그 | Tag | Etiqueta | Étiquette |
+| アルバム | アルバム | Album | 相册 | 相簿 | 앨범 | Album | Álbum | Album |
+| サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 | Miniaturansicht | Miniatura | Miniature |
+| アーカイブ | アーカイブ | Archive | 压缩文件 | 封存檔 | 압축 파일 | Archiv | Archivo comprimido | Archive |
+| 評価（星 0〜5） | 評価 | Rating | 评分 | 評等 | 등급 | Bewertung | Clasificación | Classement |
+| グリッド表示 | グリッド | Grid | 网格 | 網格 | 그리드 | Raster | Cuadrícula | Grille |
+| トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 | Spur | Pista | Piste |
+| 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 | Stichwort | Palabra clave | Mot clé |
+| 未分類タグのカテゴリ | カテゴリなし | No category | 无类别 | 無類別 | 범주 없음 | Keine Kategorie | Sin categoría | Sans catégorie |
+| タグの読み仮名 | 読み / ふりがな | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） | Aussprache（要ネイティブ確認） | Pronunciación（要ネイティブ確認） | Prononciation（要ネイティブ確認） |
+| 登録（ライブラリ等へ追加） | 登録 | Register / Add | 添加 | 登錄 | 등록 | Hinzufügen | Registrar | Ajouter |
+| 更新内容（Release Notes） | 更新内容 | Release Notes | 更新内容 | 版本資訊 | 릴리스 정보 | Versionshinweise | Notas de la versión | Notes de publication |
+| アプリ情報（About） | MediaDeck について | About MediaDeck | 关于 MediaDeck | 關於 MediaDeck | MediaDeck 정보 | Info zu MediaDeck | Acerca de MediaDeck | À propos de MediaDeck |
 
 ### 翻訳・更新後のレビュー観点
 
@@ -91,7 +96,7 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
 4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表に追加する。
-5. README の対応言語の記述を更新する。第 2 段階のドイツ語などは、長い単語でボタンやラベルが切れないかを実機で確認する。
+5. README と `AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
 ## ドキュメント類
 
