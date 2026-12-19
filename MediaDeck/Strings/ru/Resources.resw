@@ -3597,6 +3597,27 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
     <value>Тип медиа</value>
   </data>
+  <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
+    <value>Подсказки</value>
+  </data>
+  <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
+    <value>Тег</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
+    <value>Убрать фильтр «{0}»</value>
+  </data>
+  <data name="WebViewerWeb_SortLabel" xml:space="preserve">
+    <value>Сортировка</value>
+  </data>
+  <data name="WebViewerWeb_SortDefault" xml:space="preserve">
+    <value>Дата добавления</value>
+  </data>
+  <data name="WebViewerWeb_SortReverse" xml:space="preserve">
+    <value>Обратный порядок</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>

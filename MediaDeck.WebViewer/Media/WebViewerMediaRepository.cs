@@ -1,8 +1,11 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Files.Sort;
+using MediaDeck.Core.Models.Tags;
 
 namespace MediaDeck.WebViewer.Media;
 
@@ -29,6 +32,16 @@ internal sealed class WebViewerMediaRepository {
 	/// </summary>
 	public const int MaxKeywordLength = 100;
 
+	/// <summary>
+	/// 絞り込みに使うタグの数の上限
+	/// </summary>
+	public const int MaxTagCount = 10;
+
+	/// <summary>
+	/// 並べ替えのキーの数の上限
+	/// </summary>
+	public const int MaxSortKeyCount = 10;
+
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 
 	/// <summary>
@@ -40,7 +53,7 @@ internal sealed class WebViewerMediaRepository {
 	}
 
 	/// <summary>
-	/// 条件に一致するメディアアイテムを、登録日時の新しい順に取得します。
+	/// 条件に一致するメディアアイテムを、指定した並べ替えの順（既定は登録日時の新しい順）に取得します。
 	/// </summary>
 	/// <remarks>
 	/// ブラウザで開けないフォルダグループと、存在しないファイルは対象外にします。
@@ -64,11 +77,15 @@ internal sealed class WebViewerMediaRepository {
 		if (request.MediaType is { } mediaType) {
 			query = query.Where(x => x.MediaType == mediaType);
 		}
+		if (!string.IsNullOrEmpty(request.FolderPath)) {
+			query = query.Where(new FolderSearchCondition { FolderPath = request.FolderPath, IncludeSubDirectories = true }.WherePredicate!);
+		}
+		foreach (var tagIds in await GetTagConditionsAsync(db, request.TagIds, cancellationToken).ConfigureAwait(false)) {
+			query = query.Where(x => x.MediaItemTags.Any(t => tagIds.Contains(t.TagId)));
+		}
 
 		var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
-		var items = await SelectRecords(query
-				.OrderByDescending(x => x.RegisteredTime)
-				.ThenByDescending(x => x.MediaItemId)
+		var items = await SelectRecords(ApplySort(query, request)
 				.Skip(Math.Max(0, request.Skip))
 				.Take(Math.Clamp(request.Take, 1, MaxTake)))
 			.ToListAsync(cancellationToken)
@@ -106,6 +123,54 @@ internal sealed class WebViewerMediaRepository {
 			.Take(MaxKeywordCount)
 			.Select(ISearchCondition (x) => new WordSearchCondition { Word = x })
 			.ToArray();
+	}
+
+	/// <summary>
+	/// 絞り込むタグごとに、そのタグ自身と子孫タグの ID の一覧を求めます。
+	/// </summary>
+	/// <remarks>
+	/// アプリ本体のタグ検索と同じく、子孫タグ（子・孫…）が付いたものも対象にします。
+	/// </remarks>
+	/// <param name="db">DB コンテキスト</param>
+	/// <param name="tagIds">絞り込むタグの ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>タグごとの ID の一覧（AND で結ぶ）</returns>
+	private static async Task<List<int[]>> GetTagConditionsAsync(MediaDeckDbContext db, IReadOnlyList<int> tagIds, CancellationToken cancellationToken) {
+		var targets = tagIds.Distinct().Take(MaxTagCount).ToArray();
+		if (targets.Length == 0) {
+			return [];
+		}
+		var parentIds = await db.Tags
+			.AsNoTracking()
+			.Select(x => new { x.TagId, x.ParentTagId })
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+		var pairs = parentIds.Select(x => (x.TagId, x.ParentTagId)).ToArray();
+		return [.. targets.Select(x => TagHierarchy.GetSelfAndDescendantIds(pairs, x).ToArray())];
+	}
+
+	/// <summary>
+	/// 並べ替えを適用します。最後にメディアアイテム ID で並べ、同じ値どうしでもページをまたいで並びが変わらないようにします。
+	/// </summary>
+	/// <param name="query">メディアアイテムのクエリ</param>
+	/// <param name="request">検索条件</param>
+	/// <returns>並べ替えたクエリ</returns>
+	internal static IOrderedQueryable<MediaItem> ApplySort(IQueryable<MediaItem> query, WebViewerSearchRequest request) {
+		var reverse = request.Reverse;
+		var sortItems = request.Sort
+			.Take(MaxSortKeyCount)
+			.Select(x => SortItemFactory.Create(new SortItemObject { SortItemKey = x.Key, Direction = x.Direction }, request.Seed))
+			.ToArray();
+		if (sortItems.Length == 0) {
+			return reverse
+				? query.OrderBy(x => x.RegisteredTime).ThenBy(x => x.MediaItemId)
+				: query.OrderByDescending(x => x.RegisteredTime).ThenByDescending(x => x.MediaItemId);
+		}
+		var ordered = sortItems[0].ApplySort(query, reverse);
+		foreach (var sortItem in sortItems.Skip(1)) {
+			ordered = sortItem.ApplyThenBySort(ordered, reverse);
+		}
+		return reverse ? ordered.ThenByDescending(x => x.MediaItemId) : ordered.ThenBy(x => x.MediaItemId);
 	}
 
 	/// <summary>

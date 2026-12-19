@@ -3597,6 +3597,27 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
     <value>Medientyp</value>
   </data>
+  <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
+    <value>Vorschläge</value>
+  </data>
+  <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
+    <value>Filter „{0}“ entfernen</value>
+  </data>
+  <data name="WebViewerWeb_SortLabel" xml:space="preserve">
+    <value>Sortieren nach</value>
+  </data>
+  <data name="WebViewerWeb_SortDefault" xml:space="preserve">
+    <value>Hinzugefügt am</value>
+  </data>
+  <data name="WebViewerWeb_SortReverse" xml:space="preserve">
+    <value>Umgekehrte Reihenfolge</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web-Viewer</value>
   </data>

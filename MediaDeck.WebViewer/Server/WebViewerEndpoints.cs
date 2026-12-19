@@ -78,20 +78,16 @@ internal static class WebViewerEndpoints {
 		// 認証はミドルウェアで済んでいるため、ここまで届いた場合はログイン済み
 		endpoints.MapGet(WebViewerRoutes.SessionPath, () => Results.NoContent());
 
-		endpoints.MapGet(WebViewerRoutes.ItemsPath, async (string? q, string? type, int? skip, int? take, long? maxId, CancellationToken cancellationToken) => {
-			MediaType? mediaType = null;
-			if (!string.IsNullOrEmpty(type)) {
-				if (!MediaTypeNames.TryGetValue(type, out var parsed)) {
-					return Results.BadRequest();
-				}
-				mediaType = parsed;
-			}
-			var result = await context.Repository.SearchAsync(
-				new WebViewerSearchRequest(q, mediaType, skip ?? 0, take ?? DefaultTake, maxId),
-				cancellationToken).ConfigureAwait(false);
-			var items = result.Items.Select(x => ToDto(x, context)).ToList();
-			return Results.Json(new WebViewerItemsResponse(result.TotalCount, result.MaxMediaItemId, items), JsonOptions);
+		endpoints.MapGet(WebViewerRoutes.ItemsPath, ([AsParameters] WebViewerItemsQuery query, CancellationToken cancellationToken) =>
+			SearchItemsAsync(query, context, cancellationToken));
+
+		endpoints.MapGet(WebViewerRoutes.SuggestPath, async (string? q, CancellationToken cancellationToken) => {
+			var suggestions = await context.Suggestions.SuggestAsync(q, cancellationToken).ConfigureAwait(false);
+			return Results.Json(suggestions.Select(ToDto).ToList(), JsonOptions);
 		});
+
+		endpoints.MapGet(WebViewerRoutes.SortsPath, () =>
+			Results.Json(context.SortCatalog.GetOptions().Select(x => new WebViewerSortDto(x.Id, x.Name)).ToList(), JsonOptions));
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/thumbnail", async (HttpContext http, long id, bool? large, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
@@ -140,6 +136,34 @@ internal static class WebViewerEndpoints {
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.HlsSegment}/{{fileName}}", (HttpContext http, long id, string fileName, CancellationToken cancellationToken) =>
 			GetHlsSegmentAsync(http, id, fileName, context, logger, cancellationToken));
+	}
+
+	/// <summary>
+	/// 条件に一致するメディアアイテムの一覧を返します。
+	/// </summary>
+	/// <param name="query">一覧・検索 API のクエリ文字列</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答。メディアの種別が不正な場合は 400</returns>
+	private static async Task<IResult> SearchItemsAsync(WebViewerItemsQuery query, WebViewerServerContext context, CancellationToken cancellationToken) {
+		MediaType? mediaType = null;
+		if (!string.IsNullOrEmpty(query.Type)) {
+			if (!MediaTypeNames.TryGetValue(query.Type, out var parsed)) {
+				return Results.BadRequest();
+			}
+			mediaType = parsed;
+		}
+		var request = new WebViewerSearchRequest(query.Q, mediaType, query.Skip ?? 0, query.Take ?? DefaultTake, query.MaxId) {
+			TagIds = query.Tag ?? [],
+			FolderPath = string.IsNullOrWhiteSpace(query.Folder) ? null : query.Folder,
+			// アプリ本体で削除されたソート条件が指定された場合は、既定の並び順にする
+			Sort = query.Sort is { } sortId ? context.SortCatalog.FindKeys(sortId) : [],
+			Reverse = query.Reverse == true,
+			Seed = query.Seed ?? 1,
+		};
+		var result = await context.Repository.SearchAsync(request, cancellationToken).ConfigureAwait(false);
+		var items = result.Items.Select(x => ToDto(x, context)).ToList();
+		return Results.Json(new WebViewerItemsResponse(result.TotalCount, result.MaxMediaItemId, items), JsonOptions);
 	}
 
 	/// <summary>
@@ -235,6 +259,19 @@ internal static class WebViewerEndpoints {
 			default:
 				return Results.Json(new WebViewerErrorResponse("invalid"), JsonOptions, statusCode: StatusCodes.Status401Unauthorized);
 		}
+	}
+
+	/// <summary>
+	/// 検索欄の候補を API の項目に変換します。
+	/// </summary>
+	/// <param name="suggestion">候補</param>
+	/// <returns>API の項目</returns>
+	internal static WebViewerSuggestionDto ToDto(WebViewerSuggestion suggestion) {
+		var kind = suggestion.Kind switch {
+			WebViewerSuggestionKind.Tag => "tag",
+			_ => "folder",
+		};
+		return new WebViewerSuggestionDto(kind, suggestion.Value, suggestion.Label, suggestion.Detail, suggestion.Count);
 	}
 
 	/// <summary>

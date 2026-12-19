@@ -9,6 +9,8 @@ namespace MediaDeck.WebViewer.Server;
 /// </summary>
 /// <param name="AccessControl">アクセス制御</param>
 /// <param name="Repository">メディアアイテムのリポジトリ</param>
+/// <param name="Suggestions">検索欄の候補のリポジトリ</param>
+/// <param name="SortCatalog">画面で選べる並べ替えの条件</param>
 /// <param name="ImageConverter">ブラウザ向けの画像変換</param>
 /// <param name="VideoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 /// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
@@ -17,6 +19,8 @@ namespace MediaDeck.WebViewer.Server;
 internal sealed record WebViewerServerContext(
 	WebViewerAccessControl AccessControl,
 	WebViewerMediaRepository Repository,
+	WebViewerSuggestionRepository Suggestions,
+	WebViewerSortCatalog SortCatalog,
 	BrowserImageConverter ImageConverter,
 	HlsTranscoder VideoTranscoder,
 	IFilePathService FilePathService,

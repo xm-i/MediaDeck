@@ -28,6 +28,16 @@ internal static class WebViewerRoutes {
 	public const string ItemsPath = "/api/items";
 
 	/// <summary>
+	/// 検索欄に出すタグとフォルダーの候補を返す API のパス
+	/// </summary>
+	public const string SuggestPath = "/api/suggest";
+
+	/// <summary>
+	/// 画面で選べる並べ替えの条件を返す API のパス
+	/// </summary>
+	public const string SortsPath = "/api/sorts";
+
+	/// <summary>
 	/// ファイルそのものを返す API の末尾のパス
 	/// </summary>
 	public const string FileSegment = "file";

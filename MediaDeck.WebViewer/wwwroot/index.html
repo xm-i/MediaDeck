@@ -26,7 +26,12 @@
   <section id="main" class="main" hidden>
     <header class="toolbar">
       <form id="search-form" class="search-form" role="search">
-        <input id="search-input" class="search-input" type="search" enterkeyhint="search" aria-label="Search">
+        <div class="search-box">
+          <input id="search-input" class="search-input" type="search" enterkeyhint="search" aria-label="Search"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest-list" autocomplete="off">
+          <!-- 入力中の語に一致するタグ・フォルダーの候補 -->
+          <ul id="suggest-list" class="suggest-list" role="listbox" hidden></ul>
+        </div>
         <select id="type-select" class="type-select" aria-label="Media type">
           <option value="" data-string="TypeAll"></option>
           <option value="image" data-string="TypeImage"></option>
@@ -36,7 +41,15 @@
         </select>
         <button id="search-button" class="icon-button" type="submit"></button>
       </form>
-      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <!-- 候補から選んだタグ・フォルダーの絞り込み -->
+      <ul id="filter-chips" class="filter-chips" hidden></ul>
+      <div class="list-bar">
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <select id="sort-select" class="sort-select" aria-label="Sort">
+          <option value="" data-string="SortDefault"></option>
+        </select>
+        <button id="sort-reverse" class="icon-button sort-reverse" type="button" aria-pressed="false">&#x21C5;</button>
+      </div>
     </header>
     <ul id="grid" class="grid"></ul>
     <p id="list-message" class="list-message" hidden></p>
