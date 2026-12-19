@@ -73,7 +73,7 @@
     <value>Ex. : --fullscreen {path}</value>
   </data>
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Arguments de lancement (facultatifs). Si ce champ est vide, « {path} » (chemin complet du fichier) est transmis automatiquement.</value>
+    <value>Arguments de lancement (facultatifs). Si ce champ est vide, "{path}" (chemin complet du fichier) est transmis automatiquement.</value>
   </data>
 
 

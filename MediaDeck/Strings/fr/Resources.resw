@@ -911,7 +911,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Ex. : --fullscreen {path}</value>
   </data>
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Arguments de lancement (facultatifs). Si ce champ est vide, « {path} » (chemin complet du fichier) est transmis automatiquement.</value>
+    <value>Arguments de lancement (facultatifs). Si ce champ est vide, "{path}" (chemin complet du fichier) est transmis automatiquement.</value>
   </data>
   <data name="ExecConfig_IsDefault.Header" xml:space="preserve">
     <value>Outil par défaut</value>
@@ -944,7 +944,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Extension du fichier, point compris (ex. : .jpg)</value>
   </data>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>* Si les arguments de lancement sont vides, « {path} » est transmis automatiquement.</value>
+    <value>* Si les arguments de lancement sont vides, "{path}" est transmis automatiquement.</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -1676,7 +1676,7 @@ Switch display language</value>
     <value>Suppression</value>
   </data>
   <data name="FileChangeFilter_Renamed" xml:space="preserve">
-    <value>Modification</value>
+    <value>Renommage</value>
   </data>
   <data name="FileChangeFilter_Added" xml:space="preserve">
     <value>Ajout</value>
@@ -2325,7 +2325,7 @@ Switch display language</value>
     <value>Catégorie</value>
   </data>
   <data name="Feedback_Category_BugReport" xml:space="preserve">
-    <value>Signaler un bogue</value>
+    <value>Rapport de bogue</value>
   </data>
   <data name="Feedback_Category_FeatureRequest" xml:space="preserve">
     <value>Demande de fonctionnalité</value>
@@ -2454,7 +2454,7 @@ Switch display language</value>
     <value>Impossible d’installer la mise à jour, car l’espace disque disponible est insuffisant. Libérez de l’espace et réessayez.</value>
   </data>
   <data name="UpdateResult_AppliedFormat" xml:space="preserve">
-    <value>MediaDeck a été mis à jour vers la version v{0}.</value>
+    <value>MediaDeck a été mis à jour vers v{0}.</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
     <value>La mise à jour précédente (v{0}) n’a pas pu être installée. Réessayez depuis la notification de mise à jour ou effectuez la mise à jour manuellement depuis la page de téléchargement.</value>
@@ -3463,7 +3463,7 @@ Switch display language</value>
     <value>Copier la sélection</value>
   </data>
   <data name="LogConsole_CopyFilteredButton.Text" xml:space="preserve">
-    <value>Copier tous les éléments affichés</value>
+    <value>Copier tout l’affichage</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>Effacer</value>

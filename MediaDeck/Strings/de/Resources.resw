@@ -1409,7 +1409,7 @@ Switch display language</value>
     <value>Sanftes Indigo</value>
   </data>
   <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
-    <value>Keine</value>
+    <value>Keiner</value>
   </data>
   <data name="Config_Environment_SystemBackdrop_Mica" xml:space="preserve">
     <value>Mica</value>
@@ -1676,7 +1676,7 @@ Switch display language</value>
     <value>Gelöscht</value>
   </data>
   <data name="FileChangeFilter_Renamed" xml:space="preserve">
-    <value>Geändert</value>
+    <value>Umbenannt</value>
   </data>
   <data name="FileChangeFilter_Added" xml:space="preserve">
     <value>Hinzugefügt</value>
@@ -2723,7 +2723,7 @@ Switch display language</value>
     <value>Vorlagen:</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
-    <value>Löschen</value>
+    <value>Zurücksetzen</value>
   </data>
   <data name="FilterCreator_Duration_MinPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Min. (z. B. 1:00)</value>
@@ -2753,7 +2753,7 @@ Switch display language</value>
     <value>Ab 1 Std.</value>
   </data>
   <data name="FilterCreator_Duration_Clear.Content" xml:space="preserve">
-    <value>Löschen</value>
+    <value>Zurücksetzen</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Sie können auch nur Minimum oder Maximum angeben und Formate wie „10:00“, „10m“ oder „600“ verwenden.</value>
@@ -3022,7 +3022,7 @@ Switch display language</value>
     <value>Gesamte Datei (genau)</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>Erste 1 MB (schnell)</value>
+    <value>Erstes 1 MB (schnell)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>Datei aus der Datenbank entfernt</value>
@@ -3211,7 +3211,7 @@ Switch display language</value>
     <value>Filter aufheben</value>
   </data>
   <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
-    <value>Suchbedingungen löschen</value>
+    <value>Suche zurücksetzen</value>
   </data>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
     <value>Suche läuft…</value>
@@ -3391,7 +3391,7 @@ Switch display language</value>
     <value>Dateien mit identischem Inhalt suchen</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Wählen Sie eine Vergleichsmethode aus, und klicken Sie auf „Suche starten“. „Erste 1 MB“ ist schneller, kann aber gelegentlich unterschiedliche Dateien gruppieren.</value>
+    <value>Wählen Sie eine Vergleichsmethode aus, und klicken Sie auf „Suche starten“. „Erstes 1 MB“ ist schneller, kann aber gelegentlich unterschiedliche Dateien gruppieren.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>Keine Duplikate gefunden</value>
@@ -3448,7 +3448,7 @@ Switch display language</value>
     <value>Keine Protokolle vorhanden</value>
   </data>
   <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
-    <value>Wählen Sie einen Protokolleintrag aus, um hier die Details einschließlich Ausnahmemeldung und Stapelüberwachung anzuzeigen</value>
+    <value>Wählen Sie einen Protokolleintrag aus, um hier die Details einschließlich Ausnahmemeldung und Stacktrace anzuzeigen</value>
   </data>
   <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Details des ausgewählten Protokolleintrags</value>
@@ -3466,7 +3466,7 @@ Switch display language</value>
     <value>Alle angezeigten kopieren</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
-    <value>Löschen</value>
+    <value>Leeren</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>Protokollordner öffnen</value>

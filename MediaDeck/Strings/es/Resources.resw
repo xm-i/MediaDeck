@@ -997,7 +997,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>No se puede mover un álbum dentro de sí mismo.</value>
   </data>
   <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
-    <value>Ya existe un álbum con el mismo nombre.</value>
+    <value>Ya existe un álbum con la misma ruta.</value>
   </data>
   <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
     <value>No se encontró el álbum de destino.</value>
@@ -2454,7 +2454,7 @@ Switch display language</value>
     <value>No se puede aplicar la actualización porque no hay suficiente espacio libre en el disco. Libere espacio e inténtelo de nuevo.</value>
   </data>
   <data name="UpdateResult_AppliedFormat" xml:space="preserve">
-    <value>MediaDeck se actualizó a la versión v{0}.</value>
+    <value>MediaDeck se actualizó a v{0}.</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
     <value>No se pudo aplicar la actualización anterior (v{0}). Inténtelo de nuevo desde la notificación de actualización o actualice manualmente desde la página de descarga.</value>
@@ -2720,7 +2720,7 @@ Switch display language</value>
     <value>También puede especificar solo el ancho o solo el alto</value>
   </data>
   <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
-    <value>Valores preestablecidos:</value>
+    <value>Preajustes:</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>Borrar</value>
@@ -2735,7 +2735,7 @@ Switch display language</value>
     <value>-</value>
   </data>
   <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
-    <value>Valores preestablecidos:</value>
+    <value>Preajustes:</value>
   </data>
   <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
     <value>&lt; 1 min</value>

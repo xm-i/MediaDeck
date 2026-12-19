@@ -223,7 +223,7 @@
     <value>Videovorschau</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Wählen Sie eine Position aus, und klicken Sie auf „Neu erstellen“ (, . = 1 Frame, Shift+←/→ = 1 s)</value>
+    <value>Wählen Sie eine Position aus, und klicken Sie auf „Neu erstellen“ (, . = 1 Frame, Umschalt+←/→ = 1 s)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Position</value>
