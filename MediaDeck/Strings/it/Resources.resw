@@ -129,10 +129,10 @@
     <value>Presentazione</value>
   </data>
   <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Pausa (Space)</value>
+    <value>Pausa (Barra spaziatrice)</value>
   </data>
   <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Riprendi (Space)</value>
+    <value>Riprendi (Barra spaziatrice)</value>
   </data>
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>Intervallo (secondi)</value>
@@ -171,7 +171,7 @@
     <value>Imposta qui la posizione</value>
   </data>
   <data name="MapViewer_LocationSetFormat" xml:space="preserve">
-    <value>Posizione impostata per {0} elementi</value>
+    <value>Elementi con posizione impostata: {0}</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>Filtra tag</value>
@@ -218,7 +218,7 @@
     <value>Gestione cartelle</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
-    <value>Ricerca file duplicati</value>
+    <value>Rilevamento file duplicati</value>
   </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>Statistiche</value>
@@ -524,7 +524,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Filtro</value>
   </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Impostazioni filtro</value>
+    <value>Impostazioni dei filtri</value>
   </data>
 
   <!-- 詳細パネル -->
@@ -586,7 +586,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Selezionati: {0} / {1} elementi</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
-    <value>Utilizzo totale: {0} elementi</value>
+    <value>Utilizzo totale: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>Doppio clic per cercare / Clic con il pulsante destro per il menu</value>
@@ -851,23 +851,23 @@ Restart the app after saving for the change to take effect.</value>
     <value>Visualizzati {0} di {1}</value>
   </data>
   <data name="Viewer_LoadMoreSummaryWithRemainingFormat" xml:space="preserve">
-    <value>Visualizzati {0} di {1} ({2} rimanenti)</value>
+    <value>Visualizzati {0} di {1} (rimanenti: {2})</value>
   </data>
   <data name="Viewer_RemainingCountFormat" xml:space="preserve">
-    <value>{0} rimanenti</value>
+    <value>Rimanenti: {0}</value>
   </data>
   <data name="Viewer_LoadMoreToolTipPartialFormat" xml:space="preserve">
     <value>Carica altri {0} dei {1} rimanenti</value>
   </data>
   <data name="Viewer_LoadMoreToolTipAllFormat" xml:space="preserve">
-    <value>Carica i {0} rimanenti</value>
+    <value>Carica i rimanenti ({0})</value>
   </data>
   <!-- メディアタイプ別 -->
   <data name="Archive_FilesCountFormat" xml:space="preserve">
     <value>{0} file</value>
   </data>
   <data name="Pdf_PagesCountFormat" xml:space="preserve">
-    <value>{0} pagine</value>
+    <value>{0} pag.</value>
   </data>
   <!-- 実行プログラム設定 -->
   <data name="Execution_Header.Text" xml:space="preserve">
@@ -1077,7 +1077,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Annulla</value>
   </data>
   <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>In questa finestra sono aperte {0} schede. Spostarle in un'altra finestra? In caso contrario, le schede verranno chiuse.</value>
+    <value>Schede aperte in questa finestra: {0}. Spostarle in un'altra finestra? In caso contrario, le schede verranno chiuse.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Finestra di destinazione:</value>
@@ -1099,16 +1099,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>Valore</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
-    <value>Es.: 400MB, 1.5GB, 512KB</value>
+    <value>Es.: 400MB; 1,5GB; 512KB</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
-    <value>Immettere una dimensione come “400MB” o “1.5GB” (senza unità si intendono byte).</value>
+    <value>Immettere una dimensione come “400MB” o “1,5GB” (senza unità si intendono byte).</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
     <value>Valore</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>Es.: 600, 10:00, 10m, 1h30m</value>
+    <value>Es.: 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
     <value>Immettere una durata come “600”, “10:00”, “10m” o “1h30m” (senza unità si intendono secondi).</value>
@@ -1132,7 +1132,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Tempo di esposizione (s)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
-    <value>Es.: 1/250, 0.5, 2</value>
+    <value>Es.: 1/250; 0,5; 2</value>
   </data>
   <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
     <value>Data</value>
@@ -1147,7 +1147,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Immettere un numero valido.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
-    <value>Immettere un tempo di esposizione come “1/250”, “0.5” o “2”.</value>
+    <value>Immettere un tempo di esposizione come “1/250”, “0,5” o “2”.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Selezionare una data.</value>
@@ -1517,7 +1517,7 @@ Switch display language</value>
     <value>Nuova finestra</value>
   </data>
   <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} e altre {1} schede</value>
+    <value>{0} e altre schede ({1})</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Rinomina scheda</value>
@@ -2126,10 +2126,10 @@ Switch display language</value>
     <value>Aggiungi ad album</value>
   </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
-    <value>Crea nuovo album</value>
+    <value>Crea nuovo album...</value>
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
-    <value>Rigenera miniatura</value>
+    <value>Rigenera miniatura...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Aggiorna metadati</value>
@@ -2144,7 +2144,7 @@ Switch display language</value>
     <value>Sposta nel Cestino</value>
   </data>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
-    <value>Rinomina</value>
+    <value>Rinomina...</value>
   </data>
   <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
     <value>F2</value>
@@ -2153,7 +2153,7 @@ Switch display language</value>
     <value>Sposta in...</value>
   </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
+    <value>Canc</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Impossibile aprire il file</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>Immettere un valore.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Impossibile interpretare il valore come {0}.</value>
+    <value>Impossibile interpretare il valore. Verificare il formato.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2657,7 +2657,7 @@ Switch display language</value>
     <value>Durata</value>
   </data>
   <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
-    <value>Posizione</value>
+    <value>Coordinate</value>
   </data>
   <data name="FilterCreator_FolderGroup_ShortTitle" xml:space="preserve">
     <value>Gruppo di cartelle</value>
@@ -2832,7 +2832,7 @@ Switch display language</value>
     <value>Mese scorso</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}/{0}</value>
+    <value>{1:D2}/{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Nessuna cartella</value>
@@ -3064,7 +3064,7 @@ Switch display language</value>
     <value>È possibile ripristinare i file dal Cestino, ma le informazioni salvate in MediaDeck, come tag e descrizioni, andranno perse.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>{0} file spostati nel Cestino</value>
+    <value>File spostati nel Cestino: {0}</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Impossibile spostare nel Cestino</value>
@@ -3091,13 +3091,13 @@ Switch display language</value>
     <value>Impossibile aggiungere {0} file, tra cui “{1}”. Per i dettagli, vedere il log.</value>
   </data>
   <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>{0} file spostati</value>
+    <value>File spostati: {0}</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Alcuni file non sono stati spostati</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>{0} file non sono stati spostati perché nella destinazione esiste già un file con lo stesso nome o perché si trovano già nella destinazione.</value>
+    <value>File non spostati: {0}. Nella destinazione esiste già un file con lo stesso nome oppure i file si trovano già nella destinazione.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Impossibile spostare i file</value>
@@ -3274,7 +3274,7 @@ Switch display language</value>
     <value>Impossibile rielaborare {0} file.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>{0} file sono stati rielaborati, ma {1} file presentano ancora errori di lettura.</value>
+    <value>File rielaborati: {0}. File con errori di lettura ancora presenti: {1}.</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>File</value>
@@ -3478,7 +3478,7 @@ Switch display language</value>
     <value>Invia feedback</value>
   </data>
   <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>{0} log selezionati copiati</value>
+    <value>Log selezionati copiati: {0}</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Copia</value>
@@ -3493,7 +3493,7 @@ Switch display language</value>
     <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>{0} log copiati</value>
+    <value>Log copiati: {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
     <value>Impossibile copiare negli Appunti. Attendere qualche istante e riprovare</value>

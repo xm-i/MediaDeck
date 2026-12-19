@@ -73,7 +73,7 @@
     <value>e.g. --fullscreen {path}</value>
   </data>
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Command-line arguments (optional). If left empty, "{path}" (full file path) is passed automatically.</value>
+    <value>Optional startup arguments. If left empty, "{path}" (the full file path) is passed automatically.</value>
   </data>
 
 
@@ -94,7 +94,7 @@
     <value>Default</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Execution type</value>
+    <value>Open with</value>
   </data>
 
   <!-- Bulk Thumbnail Regeneration Configurations -->
@@ -223,7 +223,7 @@
     <value>Video preview</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>Seek to a frame and select Regenerate (, . = 1 frame, Shift+←/→ = 1 s)</value>
+    <value>Seek to a frame and select "Regenerate" (, . = 1 frame, Shift+←/→ = 1 sec)</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>Position</value>

@@ -132,7 +132,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 			errorMessage = this.Descriptor.InputKind switch {
 				MediaItemPropertyInputKind.FileSize => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseFileSize"),
 				MediaItemPropertyInputKind.Duration => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseDuration"),
-				_ => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue", this.Descriptor.ValueType.Name),
+				_ => this._stringProvider.GetString("PropertyComparisonDialog_Error_CannotParseValue"),
 			};
 			return false;
 		}
@@ -171,7 +171,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 			SearchTypeComparison.Equal => $"{this._stringProvider.GetString("FilterCreator_Comparison_Equal")} (=)",
 			SearchTypeComparison.LessThanOrEqual => $"{this._stringProvider.GetString("FilterCreator_Comparison_LessThanOrEqual")} (<=)",
 			SearchTypeComparison.LessThan => $"{this._stringProvider.GetString("FilterCreator_Comparison_LessThan")} (<)",
-			SearchTypeComparison.Contains => $"{this._stringProvider.GetString("FilterCreator_Comparison_Contains")} (Contains)",
+			SearchTypeComparison.Contains => $"{this._stringProvider.GetString("FilterCreator_Comparison_Contains")}",
 			_ => op.ToString()
 		};
 	}

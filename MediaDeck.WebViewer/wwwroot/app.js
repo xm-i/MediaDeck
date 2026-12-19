@@ -59,6 +59,21 @@
     return text.replace(/\{(\d+)\}/g, (match, index) => (args[index] !== undefined ? String(args[index]) : match));
   }
 
+  /**
+   * 数値を、ブラウザーではなくアプリの表示言語の書式で文字列にする。
+   * 文言はアプリの言語で表示されるため、桁区切りもそれに合わせる。
+   * @param {number} value 数値
+   * @returns {string} 書式化した数値
+   */
+  function formatNumber(value) {
+    const tag = state.strings.LanguageTag;
+    try {
+      return value.toLocaleString(tag || undefined);
+    } catch {
+      return value.toLocaleString();
+    }
+  }
+
   /** ログインが必要な応答を受け取ったことを表すエラー */
   class UnauthorizedError extends Error {}
 
@@ -216,7 +231,7 @@
       state.items.push(...result.items);
       state.completed = result.items.length === 0 || state.items.length >= state.totalCount;
       appendTiles(result.items, startIndex);
-      $('result-count').textContent = t('ResultCountFormat', state.totalCount.toLocaleString());
+      $('result-count').textContent = t('ResultCountFormat', formatNumber(state.totalCount));
       setListMessage(state.totalCount === 0 ? t('NoResults') : '');
     } catch (e) {
       if (generation !== state.generation) {
@@ -535,7 +550,7 @@
     }
     const count = document.createElement('span');
     count.className = 'suggest-count';
-    count.textContent = suggestion.count.toLocaleString();
+    count.textContent = formatNumber(suggestion.count);
     item.append(kind, text, count);
     // 押したときに検索欄からフォーカスが外れて候補が閉じないようにする
     item.addEventListener('mousedown', (event) => event.preventDefault());

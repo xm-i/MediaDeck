@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Открыть эту папку в окне библиотеки MediaDeck.</value>
+    <value>Папка будет открыта в окне библиотеки MediaDeck.</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">

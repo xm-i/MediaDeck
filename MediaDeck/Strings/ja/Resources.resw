@@ -248,7 +248,7 @@
     <value>整理状況</value>
   </data>
   <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
-    <value>種類別の件数と容量</value>
+    <value>メディアタイプ別の件数と容量</value>
   </data>
   <data name="Statistics_YearHeader.Text" xml:space="preserve">
     <value>撮影年別の件数</value>
@@ -350,7 +350,7 @@
     <value>検索</value>
   </data>
   <data name="SearchConfigPage_Description" xml:space="preserve">
-    <value>検索結果の読み込み件数等を設定します</value>
+    <value>検索結果の読み込み件数などを設定します</value>
   </data>
   <data name="SearchConfigPage_CountSettingsHeader.Text" xml:space="preserve">
     <value>件数設定</value>
@@ -890,7 +890,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>ツール名</value>
   </data>
   <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>ツール名 (例: VLC)</value>
+    <value>ツール名（例: VLC）</value>
   </data>
   <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
     <value>設定画面やメニューに表示されるツールの名前です。</value>
@@ -1033,7 +1033,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>元のファイルが見つかりません。</value>
   </data>
   <data name="RenameFileDialog_Error_Failed" xml:space="preserve">
-    <value>名前を変更できませんでした。ほかのアプリで開いていないか確認してください。</value>
+    <value>名前を変更できませんでした。他のアプリで開いていないか確認してください。</value>
   </data>
   <data name="MoveFilesDialog.Title" xml:space="preserve">
     <value>移動</value>
@@ -1554,7 +1554,7 @@ Switch display language</value>
     <value>追加</value>
   </data>
   <data name="SortManager_RemoveConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>選択中のソート条件を削除</value>
+    <value>選択中の並べ替え条件を削除</value>
   </data>
   <data name="SortManager_RemoveConditionButton_Text.Text" xml:space="preserve">
     <value>削除</value>
@@ -1718,10 +1718,10 @@ Switch display language</value>
     <value>ファイルが存在しない</value>
   </data>
   <data name="FilterCreator_FolderGroup_Include" xml:space="preserve">
-    <value>配下</value>
+    <value>内</value>
   </data>
   <data name="FilterCreator_FolderGroup_Exclude" xml:space="preserve">
-    <value>配下外</value>
+    <value>外</value>
   </data>
   <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
     <value>位置情報を含む</value>
@@ -1804,10 +1804,10 @@ Switch display language</value>
     <value>ファイルパスに「{0}」を含まない</value>
   </data>
   <data name="FilterItem_FolderGroup_Include" xml:space="preserve">
-    <value>フォルダグループの配下</value>
+    <value>フォルダグループ内</value>
   </data>
   <data name="FilterItem_FolderGroup_Exclude" xml:space="preserve">
-    <value>フォルダグループの配下外</value>
+    <value>フォルダグループ外</value>
   </data>
   <data name="FilterItem_Location_Text" xml:space="preserve">
     <value>地名に「{0}」を含む</value>
@@ -2105,7 +2105,7 @@ Switch display language</value>
     <value>外部プログラムで開く</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
-    <value>{0}で開く</value>
+    <value>{0} で開く</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value>（既定）</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>値を入力してください。</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>値を {0} として解釈できません。</value>
+    <value>値を解釈できません。入力形式を確認してください。</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2505,7 +2505,7 @@ Switch display language</value>
     <value>新しいバージョン（v{0}）を利用できます。</value>
   </data>
   <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
-    <value>現在の実行環境（開発ビルド等）ではアップデートの確認を利用できません。</value>
+    <value>現在の実行環境（開発ビルドなど）ではアップデートの確認を利用できません。</value>
   </data>
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
     <value>アップデートの確認に失敗しました。ネットワーク接続を確認してください。</value>
@@ -2552,49 +2552,49 @@ Switch display language</value>
     <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
   </data>
   <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
-    <value>ソート条件の設定</value>
+    <value>並べ替え条件の設定</value>
   </data>
   <data name="SortManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>このソート条件を削除</value>
+    <value>この並べ替え条件を削除</value>
   </data>
   <data name="SortManager_DeleteConditionButton_Text.Text" xml:space="preserve">
     <value>この条件を削除</value>
   </data>
   <data name="SortManager_NoSortItemsSummary" xml:space="preserve">
-    <value>ソート項目が未設定</value>
+    <value>並べ替え項目が未設定</value>
   </data>
   <data name="SortManager_EmptyConditionsTitle.Text" xml:space="preserve">
-    <value>ソート条件がありません</value>
+    <value>並べ替え条件がありません</value>
   </data>
   <data name="SortManager_EmptyConditionsDescription.Text" xml:space="preserve">
     <value>よく使う並べ替えの組み合わせを作成して、すばやく切り替えられます。</value>
   </data>
   <data name="SortManager_CreateFirstCondition.Text" xml:space="preserve">
-    <value>新しいソート条件を作成</value>
+    <value>新しい並べ替え条件を作成</value>
   </data>
   <data name="SortManager_SelectConditionMessage.Text" xml:space="preserve">
-    <value>左の一覧からソート条件を選択してください</value>
+    <value>左の一覧から並べ替え条件を選択してください</value>
   </data>
   <data name="SortManager_PriorityHint.Text" xml:space="preserve">
     <value>上から順に優先して並べ替えます</value>
   </data>
   <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
-    <value>ソート項目がまだありません。上の欄から追加してください。</value>
+    <value>並べ替え項目がまだありません。上の欄から追加してください。</value>
   </data>
   <data name="SortManager_ToggleItemDirection.ToolTipService.ToolTip" xml:space="preserve">
     <value>クリックして昇順/降順を切り替え</value>
   </data>
   <data name="SortManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
-    <value>優先順位を1 つ上げる</value>
+    <value>優先順位を 1 つ上げる</value>
   </data>
   <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
-    <value>優先順位を1 つ下げる</value>
+    <value>優先順位を 1 つ下げる</value>
   </data>
   <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ上へ移動</value>
+    <value>表示順を 1 つ上へ移動</value>
   </data>
   <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ下へ移動</value>
+    <value>表示順を 1 つ下へ移動</value>
   </data>
   <data name="FilterManager_FooterHint.Text" xml:space="preserve">
     <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
@@ -2633,10 +2633,10 @@ Switch display language</value>
     <value>フィルター項目がまだありません。上のカテゴリを選んで追加してください。</value>
   </data>
   <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ上へ移動</value>
+    <value>表示順を 1 つ上へ移動</value>
   </data>
   <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ下へ移動</value>
+    <value>表示順を 1 つ下へ移動</value>
   </data>
   <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
     <value>タグ</value>
@@ -2645,7 +2645,7 @@ Switch display language</value>
     <value>ファイルパス</value>
   </data>
   <data name="FilterCreator_MediaType_ShortTitle" xml:space="preserve">
-    <value>種別</value>
+    <value>メディアタイプ</value>
   </data>
   <data name="FilterCreator_Rate_ShortTitle" xml:space="preserve">
     <value>評価</value>
@@ -2672,7 +2672,7 @@ Switch display language</value>
     <value>ファイルパスやフォルダ名に含まれる文字列で絞り込みます。</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>メディアの種別（画像または動画）で絞り込みます。</value>
+    <value>メディアタイプ（画像または動画）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>星評価（0～5）の比較条件で絞り込みます。</value>
@@ -2687,10 +2687,10 @@ Switch display language</value>
     <value>GPS などの位置情報（座標）の有無で絞り込みます。</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
-    <value>登録されたフォルダグループの配下かどうかで絞り込みます。</value>
+    <value>フォルダグループ内のファイルかどうかで絞り込みます。</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>実ファイルがディスク上に存在するか（リンク切れ等）で絞り込みます。</value>
+    <value>実ファイルがディスク上に存在するか（リンク切れなど）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>追加</value>
@@ -2790,7 +2790,7 @@ Switch display language</value>
     <value>フォルダ</value>
   </data>
   <data name="GroupKey_MediaType" xml:space="preserve">
-    <value>メディア種別</value>
+    <value>メディアタイプ</value>
   </data>
   <data name="GroupKey_Rate" xml:space="preserve">
     <value>評価</value>
@@ -3004,10 +3004,10 @@ Switch display language</value>
     <value>初期状態に戻す</value>
   </data>
   <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ上へ移動</value>
+    <value>表示順を 1 つ上へ移動</value>
   </data>
   <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
-    <value>表示順を1 つ下へ移動</value>
+    <value>表示順を 1 つ下へ移動</value>
   </data>
   <data name="GroupManager_FooterHint.Text" xml:space="preserve">
     <value>変更はすぐに反映され、ウィンドウを閉じると保存されます</value>
@@ -3388,7 +3388,7 @@ Switch display language</value>
     <value>検出中...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} グループ · {1} ファイル · 重複分 {2}</value>
+    <value>{0} グループ・{1} ファイル・重複分 {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>同じ内容のファイルを探します</value>
@@ -3406,7 +3406,7 @@ Switch display language</value>
     <value>重複グループ</value>
   </data>
   <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
-    <value> 件 · 各 </value>
+    <value> 件・各 </value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
     <value>更新日時</value>
@@ -3598,7 +3598,7 @@ Switch display language</value>
     <value>画像を表示できませんでした。</value>
   </data>
   <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
-    <value>メディアの種類</value>
+    <value>メディアタイプ</value>
   </data>
   <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
     <value>検索候補</value>

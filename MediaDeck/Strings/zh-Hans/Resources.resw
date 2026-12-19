@@ -112,13 +112,13 @@
     <value>添加并扫描</value>
   </data>
   <data name="Viewer_DropToRegister_Caption" xml:space="preserve">
-    <value>添加到库</value>
+    <value>添加到媒体库</value>
   </data>
   <data name="Viewer_AddFolderDialog_Title" xml:space="preserve">
-    <value>是否将文件夹添加到库？</value>
+    <value>是否将文件夹添加到媒体库？</value>
   </data>
   <data name="Viewer_AddFolderDialog_Content" xml:space="preserve">
-    <value>这些位置不在库中，将添加并扫描以下文件夹。
+    <value>这些位置不在媒体库中，将添加并扫描以下文件夹。
 
 {0}</value>
   </data>
@@ -177,7 +177,7 @@
     <value>筛选标签</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>单击可切换到此标签，Ctrl+单击可将其添加为 AND 条件。将项目拖放到此处可为其添加此标签</value>
+    <value>单击可切换到此标签，Ctrl+单击可将其添加为 AND 条件。将项目拖放到此处可为其添加此标签。</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>没有匹配的标签</value>
@@ -218,7 +218,7 @@
     <value>文件夹管理</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
-    <value>重复文件查找</value>
+    <value>重复文件检测</value>
   </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>统计信息</value>
@@ -266,7 +266,7 @@
     <value>找不到文件</value>
   </data>
   <data name="Statistics_NoTakenTime" xml:space="preserve">
-    <value>无拍摄日期</value>
+    <value>无拍摄时间</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>设置 / Settings</value>
@@ -293,7 +293,7 @@
     <value>官方网站</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、压缩文件等）。</value>
+    <value>适用于 Windows 的媒体管理应用（集中管理图像、视频、PDF、压缩文件等）。</value>
   </data>
   <data name="About_VersionLabel.Text" xml:space="preserve">
     <value>版本</value>
@@ -379,7 +379,7 @@
 
   <!-- 設定ページ: 実行プログラム -->
   <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>执行程序</value>
+    <value>外部程序</value>
   </data>
   <data name="ExecutionConfigPage_Description" xml:space="preserve">
     <value>设置各媒体类型的关联和默认应用</value>
@@ -571,7 +571,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>打开标签管理</value>
   </data>
   <data name="Details_DeleteTag.Text" xml:space="preserve">
-    <value>删除</value>
+    <value>移除标签</value>
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>添加标签...</value>
@@ -595,7 +595,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>创建时间</value>
   </data>
   <data name="Details_Property_TakenTime" xml:space="preserve">
-    <value>拍摄日期</value>
+    <value>拍摄时间</value>
   </data>
   <data name="Details_Property_Camera" xml:space="preserve">
     <value>相机</value>
@@ -765,7 +765,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>添加时间</value>
   </data>
   <data name="SearchProperty_TakenTime" xml:space="preserve">
-    <value>拍摄日期</value>
+    <value>拍摄时间</value>
   </data>
   <data name="SearchProperty_MediaType" xml:space="preserve">
     <value>媒体类型</value>
@@ -920,7 +920,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>执行方式</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>在 MediaDeck 的库视图中打开此文件夹。</value>
+    <value>在 MediaDeck 的媒体库视图中打开此文件夹。</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>启动参数（可选）设置帮助</value>
@@ -1200,7 +1200,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>正在准备后台任务...</value>
   </data>
   <data name="Splash_CleaningUpStates" xml:space="preserve">
-    <value>正在清理应用程序状态...</value>
+    <value>正在清理应用状态...</value>
   </data>
   <data name="Splash_Ready" xml:space="preserve">
     <value>准备就绪...</value>
@@ -1209,7 +1209,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>无法启动 MediaDeck</value>
   </data>
   <data name="App_StartupError_Message" xml:space="preserve">
-    <value>启动过程中发生错误，应用程序将关闭：{0}</value>
+    <value>启动过程中发生错误，应用将关闭：{0}</value>
   </data>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>数据库已由更高版本的 MediaDeck 更新，此版本无法打开（数据库版本：{0}，支持的版本：{1}）。请将 MediaDeck 更新到最新版本。</value>
@@ -1253,10 +1253,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>删除</value>
   </data>
   <data name="TagManager_Detail.Text" xml:space="preserve">
-    <value>详细信息</value>
+    <value>说明</value>
   </data>
   <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
-    <value>输入详细信息</value>
+    <value>输入说明</value>
   </data>
   <data name="TagManager_Tags.Text" xml:space="preserve">
     <value>标签</value>
@@ -1385,7 +1385,7 @@ Switch display language</value>
     <value>设置主题等应用环境选项</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
-    <value>跟随系统设置</value>
+    <value>使用 Windows 设置</value>
   </data>
   <data name="Config_Environment_Theme_Light" xml:space="preserve">
     <value>浅色主题</value>
@@ -1421,7 +1421,7 @@ Switch display language</value>
     <value>外观</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>选择应用程序的主题和系统背景</value>
+    <value>选择应用的主题和背景效果</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>主题：</value>
@@ -1433,7 +1433,7 @@ Switch display language</value>
     <value>背景效果：</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>应用程序数据：</value>
+    <value>应用数据：</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>打开数据文件夹</value>
@@ -1532,7 +1532,7 @@ Switch display language</value>
     <value>MediaDeck</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>适用于 Windows 的媒体管理应用程序（集中管理图像、视频、PDF、压缩文件等）。</value>
+    <value>适用于 Windows 的媒体管理应用（集中管理图像、视频、PDF、压缩文件等）。</value>
   </data>
   <data name="PublisherDisplayName" xml:space="preserve">
     <value>xmi</value>
@@ -1645,7 +1645,7 @@ Switch display language</value>
     <value>文件大小</value>
   </data>
   <data name="SortItemKey_Location" xml:space="preserve">
-    <value>坐标</value>
+    <value>位置信息</value>
   </data>
   <data name="SortItemKey_Rate" xml:space="preserve">
     <value>评分</value>
@@ -1663,7 +1663,7 @@ Switch display language</value>
     <value>时长</value>
   </data>
   <data name="SortItemKey_TakenTime" xml:space="preserve">
-    <value>拍摄日期</value>
+    <value>拍摄时间</value>
   </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>文件夹组筛选器</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>坐标筛选器</value>
+    <value>位置信息筛选器</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>媒体类型筛选器</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>分辨率筛选器</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>时长</value>
+    <value>时长筛选器</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>标签筛选器</value>
@@ -1819,7 +1819,7 @@ Switch display language</value>
     <value>不包含坐标信息</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>在 [{0}] ～ [{1}] 范围内</value>
+    <value>在 [{0}]～[{1}] 范围内</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>视频文件</value>
@@ -1888,7 +1888,7 @@ Switch display language</value>
     <value>分辨率小于 {0}</value>
   </data>
   <data name="FilterItem_Duration_Range" xml:space="preserve">
-    <value>时长为 {0} ～ {1}</value>
+    <value>时长为 {0}～{1}</value>
   </data>
   <data name="FilterItem_Duration_Min" xml:space="preserve">
     <value>时长为 {0} 及以上</value>
@@ -2126,10 +2126,10 @@ Switch display language</value>
     <value>添加到相册</value>
   </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
-    <value>新建相册</value>
+    <value>新建相册...</value>
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
-    <value>重新生成缩略图</value>
+    <value>重新生成缩略图...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>更新元数据</value>
@@ -2144,7 +2144,7 @@ Switch display language</value>
     <value>移到回收站</value>
   </data>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
-    <value>重命名</value>
+    <value>重命名...</value>
   </data>
   <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
     <value>F2</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>请输入值。</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>无法将该值解析为 {0}。</value>
+    <value>无法解析该值。请检查输入格式。</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2270,16 +2270,16 @@ Switch display language</value>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
-    <value>应用程序设置文件已损坏。将使用默认设置。</value>
+    <value>应用设置文件已损坏。将使用默认设置。</value>
   </data>
   <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
-    <value>应用程序设置文件已损坏。将使用默认设置。原始文件已备份到 {0}。</value>
+    <value>应用设置文件已损坏。将使用默认设置。原始文件已备份到 {0}。</value>
   </data>
   <data name="ConfigStore_LoadError_Title" xml:space="preserve">
     <value>设置加载错误</value>
   </data>
   <data name="ConfigStore_SaveError_Message" xml:space="preserve">
-    <value>无法保存应用程序设置。</value>
+    <value>无法保存应用设置。</value>
   </data>
   <data name="ConfigStore_SaveError_Title" xml:space="preserve">
     <value>保存错误</value>
@@ -2520,7 +2520,7 @@ Switch display language</value>
     <value>更新</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>设置应用程序更新检查相关选项</value>
+    <value>设置应用更新检查相关选项</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>自动检查新版本</value>
@@ -2663,7 +2663,7 @@ Switch display language</value>
     <value>文件夹组</value>
   </data>
   <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
-    <value>存在</value>
+    <value>文件是否存在</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
     <value>按是否带有指定标签筛选文件。</value>
@@ -2808,7 +2808,7 @@ Switch display language</value>
     <value>时长</value>
   </data>
   <data name="GroupKey_TakenTime" xml:space="preserve">
-    <value>拍摄日期</value>
+    <value>拍摄时间</value>
   </data>
   <data name="Group_Date_Future" xml:space="preserve">
     <value>未来</value>
@@ -2868,40 +2868,40 @@ Switch display language</value>
     <value>100 KB 以内</value>
   </data>
   <data name="Group_FileSize_100KBTo1MB" xml:space="preserve">
-    <value>100 KB ～ 1 MB</value>
+    <value>100 KB～1 MB</value>
   </data>
   <data name="Group_FileSize_1MBTo10MB" xml:space="preserve">
-    <value>1 MB ～ 10 MB</value>
+    <value>1 MB～10 MB</value>
   </data>
   <data name="Group_FileSize_10MBTo50MB" xml:space="preserve">
-    <value>10 MB ～ 50 MB</value>
+    <value>10 MB～50 MB</value>
   </data>
   <data name="Group_FileSize_50MBTo100MB" xml:space="preserve">
-    <value>50 MB ～ 100 MB</value>
+    <value>50 MB～100 MB</value>
   </data>
   <data name="Group_FileSize_100MBTo500MB" xml:space="preserve">
-    <value>100 MB ～ 500 MB</value>
+    <value>100 MB～500 MB</value>
   </data>
   <data name="Group_FileSize_500MBTo1GB" xml:space="preserve">
-    <value>500 MB ～ 1 GB</value>
+    <value>500 MB～1 GB</value>
   </data>
   <data name="Group_FileSize_1GBTo5GB" xml:space="preserve">
-    <value>1 GB ～ 5 GB</value>
+    <value>1 GB～5 GB</value>
   </data>
   <data name="Group_FileSize_5GBTo10GB" xml:space="preserve">
-    <value>5 GB ～ 10 GB</value>
+    <value>5 GB～10 GB</value>
   </data>
   <data name="Group_FileSize_10GBTo20GB" xml:space="preserve">
-    <value>10 GB ～ 20 GB</value>
+    <value>10 GB～20 GB</value>
   </data>
   <data name="Group_FileSize_20GBTo30GB" xml:space="preserve">
-    <value>20 GB ～ 30 GB</value>
+    <value>20 GB～30 GB</value>
   </data>
   <data name="Group_FileSize_30GBTo40GB" xml:space="preserve">
-    <value>30 GB ～ 40 GB</value>
+    <value>30 GB～40 GB</value>
   </data>
   <data name="Group_FileSize_40GBTo50GB" xml:space="preserve">
-    <value>40 GB ～ 50 GB</value>
+    <value>40 GB～50 GB</value>
   </data>
   <data name="Group_FileSize_50GBPlus" xml:space="preserve">
     <value>50 GB 以上</value>
@@ -2937,43 +2937,43 @@ Switch display language</value>
     <value>无时长</value>
   </data>
   <data name="Group_TakenTime_None" xml:space="preserve">
-    <value>无拍摄日期</value>
+    <value>无拍摄时间</value>
   </data>
   <data name="Group_Duration_Under1Min" xml:space="preserve">
     <value>1 分钟以内</value>
   </data>
   <data name="Group_Duration_1MinTo5Min" xml:space="preserve">
-    <value>1 分钟 ～ 5 分钟</value>
+    <value>1～5 分钟</value>
   </data>
   <data name="Group_Duration_5MinTo10Min" xml:space="preserve">
-    <value>5 分钟 ～ 10 分钟</value>
+    <value>5～10 分钟</value>
   </data>
   <data name="Group_Duration_10MinTo30Min" xml:space="preserve">
-    <value>10 分钟 ～ 30 分钟</value>
+    <value>10～30 分钟</value>
   </data>
   <data name="Group_Duration_30MinTo1Hour" xml:space="preserve">
-    <value>30 分钟 ～ 1 小时</value>
+    <value>30 分钟～1 小时</value>
   </data>
   <data name="Group_Duration_1HourTo2Hours" xml:space="preserve">
-    <value>1 小时 ～ 2 小时</value>
+    <value>1～2 小时</value>
   </data>
   <data name="Group_Duration_2HoursTo3Hours" xml:space="preserve">
-    <value>2 小时 ～ 3 小时</value>
+    <value>2～3 小时</value>
   </data>
   <data name="Group_Duration_3HoursTo4Hours" xml:space="preserve">
-    <value>3 小时 ～ 4 小时</value>
+    <value>3～4 小时</value>
   </data>
   <data name="Group_Duration_4HoursTo6Hours" xml:space="preserve">
-    <value>4 小时 ～ 6 小时</value>
+    <value>4～6 小时</value>
   </data>
   <data name="Group_Duration_6HoursTo8Hours" xml:space="preserve">
-    <value>6 小时 ～ 8 小时</value>
+    <value>6～8 小时</value>
   </data>
   <data name="Group_Duration_8HoursTo12Hours" xml:space="preserve">
-    <value>8 小时 ～ 12 小时</value>
+    <value>8～12 小时</value>
   </data>
   <data name="Group_Duration_12HoursTo24Hours" xml:space="preserve">
-    <value>12 小时 ～ 24 小时</value>
+    <value>12～24 小时</value>
   </data>
   <data name="Group_Duration_24HoursPlus" xml:space="preserve">
     <value>24 小时以上</value>
@@ -3496,13 +3496,13 @@ Switch display language</value>
     <value>已复制 {0} 条日志</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>无法复制到剪贴板。请稍后再试</value>
+    <value>无法复制到剪贴板。请稍后再试。</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>日志文件夹尚不存在</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>已记录 {0} 个错误。单击打开日志控制台</value>
+    <value>已记录 {0} 个错误。单击打开日志控制台。</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>打开日志控制台</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>使用 HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>加密通信。需要证书</value>
+    <value>加密通信。需要证书。</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>HTTPS 证书</value>
@@ -3718,7 +3718,7 @@ Switch display language</value>
     <value>有效期</value>
   </data>
   <data name="WebViewerWindow_CertificateValidityFormat" xml:space="preserve">
-    <value>{0} ～ {1}</value>
+    <value>{0}～{1}</value>
   </data>
   <data name="WebViewerWindow_CertificateSelfSigned.Text" xml:space="preserve">
     <value>这是自签名证书。浏览器会显示警告。</value>

@@ -177,7 +177,7 @@
     <value>Filtrar marcas</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Clique para mudar para esta marca ou use Ctrl+clique para adicioná-la como condição AND. Solte itens aqui para marcá-los</value>
+    <value>Clique para mudar para esta marca ou use Ctrl+clique para adicioná-la como condição AND. Solte itens aqui para marcá-los.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Nenhuma marca correspondente</value>
@@ -218,7 +218,7 @@
     <value>Gerenciador de pastas</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
-    <value>Localizar arquivos duplicados</value>
+    <value>Detector de arquivos duplicados</value>
   </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>Estatísticas</value>
@@ -469,7 +469,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Salvar como álbum inteligente</value>
   </data>
   <data name="AlbumRepository_SmartAlbumNoConditions" xml:space="preserve">
-    <value>Não há condições de pesquisa para salvar. Insira condições na caixa de pesquisa antes de salvar.</value>
+    <value>Não há condições de pesquisa para salvar. Adicione condições na caixa de pesquisa antes de salvar.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDuplicate" xml:space="preserve">
     <value>Já existe um álbum chamado “{0}”.</value>
@@ -571,7 +571,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Abrir o Gerenciador de marcas</value>
   </data>
   <data name="Details_DeleteTag.Text" xml:space="preserve">
-    <value>Remover</value>
+    <value>Remover marca</value>
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Adicionar marcas...</value>
@@ -583,7 +583,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Categoria: {0}</value>
   </data>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
-    <value>Selecionados: {0} de {1} itens</value>
+    <value>Atribuída a {0} de {1} itens selecionados</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
     <value>Uso total: {0} itens</value>
@@ -920,7 +920,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Método de execução</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Abre esta pasta no modo de exibição de biblioteca do MediaDeck.</value>
+    <value>Abre esta pasta na biblioteca do MediaDeck.</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Ajuda sobre os argumentos de inicialização (opcional)</value>
@@ -1108,7 +1108,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Valor</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>Ex.: 600, 10:00, 10m, 1h30m</value>
+    <value>Ex.: 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
     <value>Insira uma duração como “600”, “10:00”, “10m” ou “1h30m” (sem unidade, o valor é interpretado em segundos).</value>
@@ -1253,10 +1253,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>Excluir</value>
   </data>
   <data name="TagManager_Detail.Text" xml:space="preserve">
-    <value>Detalhes</value>
+    <value>Descrição</value>
   </data>
   <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
-    <value>Insira os detalhes</value>
+    <value>Insira uma descrição</value>
   </data>
   <data name="TagManager_Tags.Text" xml:space="preserve">
     <value>Marcas</value>
@@ -1335,7 +1335,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Selecione uma pasta</value>
   </data>
   <data name="FolderManager_EmptyFoldersMessage.Text" xml:space="preserve">
-    <value>Clique no botão “Adicionar” para adicionar uma configuração de verificação de pasta.</value>
+    <value>Clique no botão “Adicionar” para adicionar uma pasta a ser verificada.</value>
   </data>
   <data name="FolderManager_FolderSettings.Text" xml:space="preserve">
     <value>Configurações da pasta</value>
@@ -1385,7 +1385,7 @@ Switch display language</value>
     <value>Configurar o ambiente do aplicativo, como o tema</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
-    <value>Usar a configuração do sistema</value>
+    <value>Usar a configuração do Windows</value>
   </data>
   <data name="Config_Environment_Theme_Light" xml:space="preserve">
     <value>Tema claro</value>
@@ -1421,7 +1421,7 @@ Switch display language</value>
     <value>Aparência</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Selecione o tema do aplicativo e o efeito de fundo</value>
+    <value>Selecione o tema do aplicativo, a cor de destaque e o efeito de fundo</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>Tema:</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Abrir pasta de dados</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>As alterações de tema, cor de destaque e efeito de fundo são aplicadas imediatamente</value>
+    <value>As alterações de tema, cor de destaque e efeito de fundo são aplicadas imediatamente.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Interface</value>
@@ -1475,7 +1475,7 @@ Switch display language</value>
     <value>Pesquisa</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Configurações de desempenho da pesquisa e do carregamento de dados</value>
+    <value>Configurar o desempenho da pesquisa e do carregamento de dados</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>Miniaturas</value>
@@ -1645,7 +1645,7 @@ Switch display language</value>
     <value>Tamanho do arquivo</value>
   </data>
   <data name="SortItemKey_Location" xml:space="preserve">
-    <value>Coordenadas</value>
+    <value>Localização</value>
   </data>
   <data name="SortItemKey_Rate" xml:space="preserve">
     <value>Classificação</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>Filtro de grupo de pastas</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>Filtro de coordenadas</value>
+    <value>Filtro de localização</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>Filtro de tipo de mídia</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>Filtro de resolução</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>Duração</value>
+    <value>Filtro de duração</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Filtro de marcas</value>
@@ -1724,10 +1724,10 @@ Switch display language</value>
     <value>Fora</value>
   </data>
   <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
-    <value>Com informações de coordenadas</value>
+    <value>Com informações de localização</value>
   </data>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
-    <value>Sem informações de coordenadas</value>
+    <value>Sem informações de localização</value>
   </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Imagem</value>
@@ -1813,10 +1813,10 @@ Switch display language</value>
     <value>O nome do local contém “{0}”</value>
   </data>
   <data name="FilterItem_Location_Contains_True" xml:space="preserve">
-    <value>Com informações de coordenadas</value>
+    <value>Com informações de localização</value>
   </data>
   <data name="FilterItem_Location_Contains_False" xml:space="preserve">
-    <value>Sem informações de coordenadas</value>
+    <value>Sem informações de localização</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
     <value>No intervalo de [{0}] a [{1}]</value>
@@ -2126,10 +2126,10 @@ Switch display language</value>
     <value>Adicionar ao álbum</value>
   </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
-    <value>Criar novo álbum</value>
+    <value>Criar novo álbum...</value>
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
-    <value>Regenerar miniatura</value>
+    <value>Regenerar miniatura...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Atualizar metadados</value>
@@ -2144,7 +2144,7 @@ Switch display language</value>
     <value>Mover para a Lixeira</value>
   </data>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
-    <value>Renomear</value>
+    <value>Renomear...</value>
   </data>
   <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
     <value>F2</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>Insira um valor.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Não é possível interpretar o valor como {0}.</value>
+    <value>Não é possível interpretar o valor. Verifique o formato.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2256,7 +2256,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>O monitoramento de alterações de arquivos não conseguiu acompanhar todas as alterações. Para refletir o estado mais recente, recarregue as pastas manualmente.</value>
+    <value>O monitoramento de alterações de arquivos não conseguiu acompanhar todas as alterações. Para refletir o estado mais recente, verifique as pastas novamente no “Gerenciador de pastas”.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Erro de monitoramento</value>
@@ -2466,10 +2466,10 @@ Switch display language</value>
     <value>Atualização disponível</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>O MediaDeck v{0} está disponível. Use o botão de atualização na barra de título para atualizar.</value>
+    <value>O MediaDeck v{0} está disponível. Use o botão “Atualização” na barra de título para atualizar.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>Uma nova versão do MediaDeck está disponível. Use o botão de atualização na barra de título para atualizar.</value>
+    <value>Uma nova versão do MediaDeck está disponível. Use o botão “Atualização” na barra de título para atualizar.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Fechar</value>
@@ -2609,13 +2609,13 @@ Switch display language</value>
     <value>Excluir condição</value>
   </data>
   <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
-    <value>Nenhuma regra</value>
+    <value>Nenhum critério de filtro</value>
   </data>
   <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
     <value>Nenhuma condição de filtro</value>
   </data>
   <data name="FilterManager_EmptyConditionsDescription.Text" xml:space="preserve">
-    <value>Combine regras como marcas, classificação e resolução para filtrar suas mídias.</value>
+    <value>Combine critérios como marcas, classificação e resolução para filtrar suas mídias.</value>
   </data>
   <data name="FilterManager_CreateFirstCondition.Text" xml:space="preserve">
     <value>Criar nova condição de filtro</value>
@@ -2627,10 +2627,10 @@ Switch display language</value>
     <value>AND</value>
   </data>
   <data name="FilterManager_AndHint.Text" xml:space="preserve">
-    <value>São exibidos os arquivos que atendem a todas as regras</value>
+    <value>São exibidos os arquivos que atendem a todos os critérios</value>
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
-    <value>Ainda não há regras. Escolha uma categoria acima para adicionar uma.</value>
+    <value>Ainda não há critérios de filtro. Escolha uma categoria acima para adicionar um.</value>
   </data>
   <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mover para cima</value>
@@ -2663,7 +2663,7 @@ Switch display language</value>
     <value>Grupo de pastas</value>
   </data>
   <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
-    <value>Existência</value>
+    <value>Existência do arquivo</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
     <value>Filtra os arquivos que têm (ou não têm) a marca especificada.</value>
@@ -2832,7 +2832,7 @@ Switch display language</value>
     <value>Mês passado</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}/{0}</value>
+    <value>{1:D2}/{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Sem pasta</value>
@@ -3496,13 +3496,13 @@ Switch display language</value>
     <value>{0} logs foram copiados</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>Não foi possível copiar para a Área de Transferência. Aguarde um momento e tente novamente</value>
+    <value>Não foi possível copiar para a Área de Transferência. Aguarde um momento e tente novamente.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>A pasta de logs ainda não existe</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>{0} erros foram registrados. Clique para abrir o console de log</value>
+    <value>{0} erros foram registrados. Clique para abrir o console de log.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Abrir o console de log</value>
@@ -3547,10 +3547,10 @@ Switch display language</value>
     <value>Não foi possível carregar. Verifique se o MediaDeck está em execução no PC.</value>
   </data>
   <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
-    <value>Digite o PIN</value>
+    <value>Insira o PIN</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>Digite o PIN de 6 dígitos exibido nas configurações do MediaDeck (Visualizador web) no PC.</value>
+    <value>Insira o PIN de 6 dígitos exibido na janela “Visualizador web” do MediaDeck no PC.</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 dígitos</value>
@@ -3667,13 +3667,13 @@ Switch display language</value>
     <value>Nome de domínio</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Se você atribuiu um nome a este PC no seu próprio servidor DNS ou no arquivo hosts, digite esse nome para usá-lo na URL e no código QR</value>
+    <value>Se você atribuiu um nome a este PC no seu próprio servidor DNS ou no arquivo hosts, insira esse nome para usá-lo na URL e no código QR</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>Ex.: mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
-    <value>Digite apenas um nome de domínio ou um endereço IPv4 (sem http:// nem número da porta).</value>
+    <value>Insira apenas um nome de domínio ou um endereço IPv4 (sem http:// nem número da porta).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
     <value>Este PC não conseguiu resolver o nome de domínio. Não há problema se o celular ou tablet conseguir resolvê-lo.</value>
@@ -3688,7 +3688,7 @@ Switch display language</value>
     <value>Exigir um PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Quando ativado, somente os dispositivos que lerem o código QR ou que digitarem o PIN após inserir a URL poderão navegar</value>
+    <value>Quando ativado, somente os dispositivos que lerem o código QR ou que inserirem o PIN após acessar a URL poderão navegar</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Nenhum PIN é exigido</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>Usar HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Criptografa a conexão. É necessário um certificado</value>
+    <value>Criptografa a conexão. É necessário um certificado.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>Certificado HTTPS</value>
@@ -3760,7 +3760,7 @@ Switch display language</value>
     <value>Como conectar</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Leia o código QR com a câmera do celular ou digite a URL em um navegador</value>
+    <value>Leia o código QR com a câmera do celular ou insira a URL em um navegador</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>Ao iniciar o servidor, o código QR e a URL de conexão serão exibidos aqui.</value>
@@ -3805,7 +3805,7 @@ Switch display language</value>
     <value>Gerar novamente o código QR e o PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Todos os dispositivos conectados serão desconectados. O código QR e o PIN também são gerados novamente sempre que o aplicativo reinicia.</value>
+    <value>Ao gerar novamente, a sessão de todos os dispositivos conectados será encerrada. O código QR e o PIN também são gerados novamente sempre que o aplicativo reinicia.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Gerar novamente</value>
@@ -3823,7 +3823,7 @@ Switch display language</value>
     <value>A chave privada está faltando. Escolha um arquivo PFX que inclua a chave privada ou um arquivo PEM da chave privada.</value>
   </data>
   <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
-    <value>A chave privada está criptografada. Digite a senha e importe novamente.</value>
+    <value>A chave privada está criptografada. Insira a senha e importe novamente.</value>
   </data>
   <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
     <value>Não foi possível salvar o certificado no repositório de certificados do Windows: {0}</value>
@@ -3841,10 +3841,10 @@ Switch display language</value>
     <value>Não foi possível iniciar</value>
   </data>
   <data name="WebViewer_Error_InvalidPort" xml:space="preserve">
-    <value>Informe 80, 443 ou um número de porta entre {0} e {1}.</value>
+    <value>Insira 80, 443 ou um número de porta entre {0} e {1}.</value>
   </data>
   <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
-    <value>A porta {0} está em uso por outro aplicativo ou reservada pelo Windows. Informe outro número de porta.</value>
+    <value>A porta {0} está em uso por outro aplicativo ou reservada pelo Windows. Insira outro número de porta.</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Não foi possível iniciar o visualizador web: {0}</value>

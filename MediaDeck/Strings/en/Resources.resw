@@ -177,7 +177,7 @@
     <value>Filter tags</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Click to switch to this tag. Ctrl+click to add it as an AND condition. Drop items here to tag them.</value>
+    <value>Select to switch to this tag. Ctrl+click to add it as an AND condition. Drop items here to tag them.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>No matching tags</value>
@@ -237,13 +237,13 @@
     <value>Refresh</value>
   </data>
   <data name="Statistics_Error.Title" xml:space="preserve">
-    <value>Couldn't calculate statistics</value>
+    <value>Could not calculate statistics</value>
   </data>
   <data name="Statistics_Error.Message" xml:space="preserve">
     <value>Wait a moment, then select "Refresh".</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Click an item to replace the search in the current tab of the main window with that condition. Select Back to return to the previous search.</value>
+    <value>Select an item to replace the search in the current tab of the main window with that condition. Select "Back" to return to the previous search.</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Items to organize</value>
@@ -276,7 +276,7 @@
     <value>File changes ({0})</value>
   </data>
   <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
-    <value>Pending file changes: {0}. Click to review.</value>
+    <value>Pending file changes: {0}. Select to review.</value>
   </data>
 
   <!-- Settings window -->
@@ -485,7 +485,7 @@
     <value>Delete album "{0}"?</value>
   </data>
   <data name="AlbumRepository_DeleteConfirmation_Content" xml:space="preserve">
-    <value>This can't be undone. The media files in the album won't be deleted.</value>
+    <value>This action cannot be undone. The media files in the album won't be deleted.</value>
   </data>
 
   <!-- Sort -->
@@ -1075,7 +1075,7 @@
     <value>Cancel</value>
   </data>
   <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>There are {0} tabs open in this window. Do you want to move these tabs to another window? If not, these tabs will be closed.</value>
+    <value>This window has {0} open tab(s). Do you want to move them to another window? If not, they will be closed.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Destination window:</value>
@@ -1155,7 +1155,7 @@
     <value>Enter a number to compare</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.Header" xml:space="preserve">
-    <value>Shutter speed (sec)</value>
+    <value>Shutter speed (seconds)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
     <value>e.g. 1/250, 0.5, 2</value>
@@ -1220,7 +1220,7 @@
     <value>Duplicate File Finder</value>
   </data>
   <data name="Duplicate_StartDetection.Content" xml:space="preserve">
-    <value>Find duplicates</value>
+    <value>Start detection</value>
   </data>
   <data name="Duplicate_Groups.Text" xml:space="preserve">
     <value>Duplicate groups</value>
@@ -1254,7 +1254,7 @@
     <value>Description</value>
   </data>
   <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
-    <value>Enter a description</value>
+    <value>Enter description</value>
   </data>
   <data name="TagManager_Tags.Text" xml:space="preserve">
     <value>Tags</value>
@@ -1472,7 +1472,7 @@
     <value>Search</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Settings for search and data loading performance</value>
+    <value>Configure search and data loading performance</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>Thumbnails</value>
@@ -2209,13 +2209,13 @@
 
   <!-- PropertyComparison Dialog -->
   <data name="PropertyComparisonDialog_Error_SelectOperator" xml:space="preserve">
-    <value>Please select an operator.</value>
+    <value>Select an operator.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_EnterValue" xml:space="preserve">
-    <value>Please enter a value.</value>
+    <value>Enter a value.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Cannot interpret the value as {0}.</value>
+    <value>Could not interpret the value. Check the format and try again.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2256,7 +2256,7 @@
     <value>File monitoring error</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>Failed to apply some file changes to the database. If there are conflicting changes (such as deletions), please apply them together or verify the file state.</value>
+    <value>Failed to apply some file changes to the database. If there are conflicting changes (such as deletions), apply them together or verify the file state.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Sync error</value>
@@ -2382,7 +2382,7 @@
     <value>Your feedback has been sent. Thank you for your help.</value>
   </data>
   <data name="Feedback_SubmitError_Message" xml:space="preserve">
-    <value>Failed to send feedback. Please check your network connection and try again later.</value>
+    <value>Failed to send feedback. Check your network connection and try again later.</value>
   </data>
   <data name="NavMenu_UpdateAvailable" xml:space="preserve">
     <value>Update</value>
@@ -2436,13 +2436,13 @@
     <value>Applying update and restarting...</value>
   </data>
   <data name="UpdateNotification_Status_Failed" xml:space="preserve">
-    <value>Failed to install the update. Please try again later, or update manually from the download page.</value>
+    <value>Failed to install the update. Try again later, or update manually from the download page.</value>
   </data>
   <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
     <value>The update has been installed. Restart MediaDeck to finish updating.</value>
   </data>
   <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
-    <value>Failed to download the update. Please check your network connection and try again, or update manually from the download page.</value>
+    <value>Failed to download the update. Check your network connection and try again, or update manually from the download page.</value>
   </data>
   <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
     <value>The update cannot be installed because MediaDeck's folder is not writable. Move MediaDeck to a folder you can write to, or update manually from the download page.</value>
@@ -2454,7 +2454,7 @@
     <value>MediaDeck has been updated to v{0}.</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
-    <value>The previous update (v{0}) could not be installed. Please try again from the update notification, or update manually from the download page.</value>
+    <value>The previous update (v{0}) could not be installed. Try again from the update notification, or update manually from the download page.</value>
   </data>
   <data name="UpdateAvailableNotification_Title" xml:space="preserve">
     <value>Update available</value>
@@ -2499,16 +2499,16 @@
     <value>A new version (v{0}) is available.</value>
   </data>
   <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
-    <value>Checking for updates is not available in the current environment (e.g., a development build).</value>
+    <value>Checking for updates is not available in the current environment (e.g. a development build).</value>
   </data>
   <data name="About_UpdateStatus_Failed" xml:space="preserve">
-    <value>Failed to check for updates. Please check your network connection.</value>
+    <value>Failed to check for updates. Check your network connection.</value>
   </data>
   <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
-    <value>Could not check for updates because too many requests were sent to GitHub. Please try again later.</value>
+    <value>Could not check for updates because too many requests were sent to GitHub. Try again later.</value>
   </data>
   <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
-    <value>Failed to check for updates. Please try again later.</value>
+    <value>Failed to check for updates. Try again later.</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
     <value>Updates</value>
@@ -2983,7 +2983,7 @@
   </data>
   <!-- GroupManager -->
   <data name="GroupManager_WindowTitle" xml:space="preserve">
-    <value>Group manager</value>
+    <value>Group Manager</value>
   </data>
   <data name="GroupManager_ListTitle.Text" xml:space="preserve">
     <value>Display order of grouping options</value>
@@ -3040,10 +3040,10 @@
     <value>Copy failed</value>
   </data>
   <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
-    <value>Could not copy to the clipboard. Another app may be using it. Please try again.</value>
+    <value>Could not copy to the clipboard. Another app may be using it. Try again.</value>
   </data>
   <data name="Clipboard_FileCopyFailed_Message" xml:space="preserve">
-    <value>The file could not be found or read, or another app may be using the clipboard. Please try again.</value>
+    <value>The file could not be found or read, or another app may be using the clipboard. Try again.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
     <value>The files themselves are not deleted. Tags, descriptions, and other information added in MediaDeck will be lost.</value>
@@ -3058,13 +3058,13 @@
     <value>You can restore the files from the Recycle Bin, but tags, descriptions, and other information added in MediaDeck will be lost.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>{0} files moved to the Recycle Bin</value>
+    <value>{0} file(s) moved to the Recycle Bin</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Could not move to the Recycle Bin</value>
   </data>
   <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>{0} files could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
+    <value>{0} file(s) could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Some files could not be read</value>
@@ -3085,19 +3085,19 @@
     <value>Could not add {0} files, including "{1}". See the log for details.</value>
   </data>
   <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>{0} files moved</value>
+    <value>{0} file(s) moved</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Some files were not moved</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>{0} files were not moved because a file with the same name exists in the destination, or they are already there.</value>
+    <value>Skipped {0} file(s) because a file with the same name already exists in the destination, or the file is already there.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Could not move files</value>
   </data>
   <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>{0} files could not be moved. Make sure they are not open in another app.</value>
+    <value>{0} file(s) could not be moved. Make sure they are not open in another app.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Set point A</value>
@@ -3160,7 +3160,7 @@
     <value>Another tag already has this name, so the name has not been saved.</value>
   </data>
   <data name="TagManager_NoTagSelected.Text" xml:space="preserve">
-    <value>Select a tag, or choose Add to create a new one.</value>
+    <value>Select a tag, or select "Add" to create a new one.</value>
   </data>
   <data name="TagManager_NewTagName" xml:space="preserve">
     <value>New tag</value>
@@ -3250,7 +3250,7 @@
     <value>Reanalyze</value>
   </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
-    <value>Open folder</value>
+    <value>Open file location</value>
   </data>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>The file was reanalyzed and is back to normal.</value>
@@ -3268,7 +3268,7 @@
     <value>Failed to reanalyze {0} files.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>Reanalyzed {0} files, but {1} files still have read errors.</value>
+    <value>Reanalyzed {0} file(s), but read errors remain in {1} file(s).</value>
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
@@ -3385,13 +3385,13 @@
     <value>Detecting...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} groups · {1} files · {2} reclaimable</value>
+    <value>Groups: {0} · Files: {1} · Reclaimable: {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Find files with identical content</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Choose a comparison method and select Start detection. "First 1 MB" is faster but may occasionally group different files.</value>
+    <value>Choose a comparison method and select "Start detection". "First 1 MB" is faster but may occasionally group different files.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>No duplicates found</value>
@@ -3406,7 +3406,7 @@
     <value> files · each </value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
-    <value>Modified</value>
+    <value>Date modified</value>
   </data>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>File comparison</value>
@@ -3475,7 +3475,7 @@
     <value>Send feedback</value>
   </data>
   <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>Copied {0} selected logs</value>
+    <value>Copied {0} selected log(s)</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Copy</value>
@@ -3490,16 +3490,16 @@
     <value>Ctrl+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>Copied {0} logs</value>
+    <value>Copied {0} log(s)</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>Could not copy to the clipboard. Please wait a moment and try again.</value>
+    <value>Could not copy to the clipboard. Wait a moment and try again.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>The log folder does not exist yet</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>{0} errors were logged. Select to open the log console.</value>
+    <value>Errors logged: {0}. Select to open the log console.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Open log console</value>
@@ -3547,7 +3547,7 @@
     <value>Enter PIN</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>Enter the 6-digit PIN shown in MediaDeck settings (Web viewer) on your PC.</value>
+    <value>Enter the 6-digit PIN shown in the "Web viewer" window of MediaDeck on your PC.</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 digits</value>
@@ -3697,7 +3697,7 @@
     <value>Use HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Encrypts the connection. A certificate is required</value>
+    <value>Encrypts the connection. A certificate is required.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>HTTPS certificate</value>

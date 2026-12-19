@@ -177,7 +177,7 @@
     <value>Tags filtern</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Klicken, um zu diesem Tag zu wechseln; Strg+Klick, um ihn mit AND hinzuzufügen. Elemente hier ablegen, um sie mit dem Tag zu versehen</value>
+    <value>Klicken, um zu diesem Tag zu wechseln. Strg+Klick, um ihn als AND-Bedingung hinzuzufügen. Elemente hier ablegen, um sie mit dem Tag zu versehen.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Keine passenden Tags</value>
@@ -571,7 +571,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Tag-Verwaltung öffnen</value>
   </data>
   <data name="Details_DeleteTag.Text" xml:space="preserve">
-    <value>Löschen</value>
+    <value>Tag entfernen</value>
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Tags hinzufügen...</value>
@@ -994,7 +994,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Geben Sie einen Albumnamen ein.</value>
   </data>
   <data name="RenameAlbumDialog_Error_UnderSource" xml:space="preserve">
-    <value>Ein Album kann nicht in sich selbst verschoben werden.</value>
+    <value>Ein Album kann nicht in sich selbst oder eines seiner Unteralben verschoben werden.</value>
   </data>
   <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
     <value>Ein Album mit demselben Pfad ist bereits vorhanden.</value>
@@ -1108,7 +1108,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Wert</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>z. B. 600, 10:00, 10m, 1h30m</value>
+    <value>z. B. 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
     <value>Geben Sie eine Dauer wie „600“, „10:00“, „10m“ oder „1h30m“ ein (Werte ohne Einheit gelten als Sekunden).</value>
@@ -1235,7 +1235,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Tag-Verwaltung</value>
   </data>
   <data name="TagManager_Category.Text" xml:space="preserve">
-    <value>Tag-Kategorie</value>
+    <value>Tag-Kategorien</value>
   </data>
   <data name="TagManager_AddTagCategory.ToolTipService.ToolTip" xml:space="preserve">
     <value>Neue Tag-Kategorie hinzufügen</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Datenordner öffnen</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Änderungen an Design, Akzentfarbe und Hintergrundeffekt werden sofort übernommen</value>
+    <value>Änderungen an Design, Akzentfarbe und Hintergrundeffekt werden sofort übernommen.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Benutzeroberfläche</value>
@@ -1478,7 +1478,7 @@ Switch display language</value>
     <value>Einstellungen zur Leistung beim Suchen und Laden von Daten</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
-    <value>Miniaturansicht</value>
+    <value>Miniaturansichten</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
     <value>Erstellungsgröße und weitere Einstellungen für Miniaturansichten konfigurieren</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>Ordnergruppenfilter</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>Koordinatenfilter</value>
+    <value>Standortfilter</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>Medientypfilter</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>Auflösungsfilter</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>Dauer</value>
+    <value>Filter nach Dauer</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Tag-Filter</value>
@@ -1807,7 +1807,7 @@ Switch display language</value>
     <value>In Ordnergruppe</value>
   </data>
   <data name="FilterItem_FolderGroup_Exclude" xml:space="preserve">
-    <value>Außerhalb von Ordnergruppen</value>
+    <value>Nicht in Ordnergruppe</value>
   </data>
   <data name="FilterItem_Location_Text" xml:space="preserve">
     <value>Ortsname enthält „{0}“</value>
@@ -2047,7 +2047,7 @@ Switch display language</value>
 
   <!-- FileChangeSyncWindow -->
   <data name="FileChangeSync_Title" xml:space="preserve">
-    <value>Dateisynchronisierung bestätigen</value>
+    <value>Dateiänderungen überprüfen</value>
   </data>
   <data name="FileChangeSync_Header.Text" xml:space="preserve">
     <value>Unverarbeitete Dateiänderungen</value>
@@ -2126,10 +2126,10 @@ Switch display language</value>
     <value>Zu Album hinzufügen</value>
   </data>
   <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
-    <value>Neues Album erstellen</value>
+    <value>Neues Album erstellen...</value>
   </data>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
-    <value>Miniaturansicht neu erstellen</value>
+    <value>Miniaturansicht neu erstellen...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Metadaten aktualisieren</value>
@@ -2144,7 +2144,7 @@ Switch display language</value>
     <value>In den Papierkorb verschieben</value>
   </data>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
-    <value>Umbenennen</value>
+    <value>Umbenennen...</value>
   </data>
   <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
     <value>F2</value>
@@ -2189,7 +2189,7 @@ Switch display language</value>
     <value>Einige Ordner konnten nicht gescannt werden</value>
   </data>
   <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
-    <value>Die folgenden Ordner konnten nicht gescannt werden. Prüfen Sie, ob das Laufwerk verbunden ist und der Ordner existiert.
+    <value>Die folgenden Ordner konnten nicht gescannt werden. Prüfen Sie, ob das Laufwerk verbunden ist und die Ordner vorhanden sind.
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>Geben Sie einen Wert ein.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Der Wert kann nicht als {0} interpretiert werden.</value>
+    <value>Der Wert kann nicht interpretiert werden. Überprüfen Sie das Format.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2832,7 +2832,7 @@ Switch display language</value>
     <value>Letzter Monat</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}/{0}</value>
+    <value>{1:D2}.{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Kein Ordner</value>
@@ -3064,13 +3064,13 @@ Switch display language</value>
     <value>Sie können die Dateien aus dem Papierkorb wiederherstellen, aber Tags, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>{0} Dateien in den Papierkorb verschoben</value>
+    <value>{0} Datei(en) in den Papierkorb verschoben</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Verschieben in den Papierkorb nicht möglich</value>
   </data>
   <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>{0} Dateien konnten nicht in den Papierkorb verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
+    <value>Dateien, die nicht in den Papierkorb verschoben werden konnten: {0}. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Einige Dateien konnten nicht gelesen werden</value>
@@ -3091,19 +3091,19 @@ Switch display language</value>
     <value>{0} Dateien, darunter „{1}“, konnten nicht hinzugefügt werden. Details finden Sie im Protokoll.</value>
   </data>
   <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>{0} Dateien verschoben</value>
+    <value>{0} Datei(en) verschoben</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Einige Dateien wurden nicht verschoben</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>{0} Dateien wurden nicht verschoben, da am Ziel eine Datei mit demselben Namen vorhanden ist oder sie sich bereits dort befinden.</value>
+    <value>Übersprungene Dateien: {0}. Am Ziel ist bereits eine Datei mit demselben Namen vorhanden, oder die Dateien befinden sich bereits dort.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Dateien konnten nicht verschoben werden</value>
   </data>
   <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>{0} Dateien konnten nicht verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
+    <value>Dateien, die nicht verschoben werden konnten: {0}. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Punkt A setzen</value>
@@ -3220,16 +3220,16 @@ Switch display language</value>
     <value>Suche läuft...</value>
   </data>
   <data name="StatusBar_ItemCountFormat" xml:space="preserve">
-    <value>{0} Elemente</value>
+    <value>{0} Element(e)</value>
   </data>
   <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
-    <value>{0} / {1} Elemente</value>
+    <value>{0} / {1} Element(e)</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>Suche läuft...</value>
   </data>
   <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>{0} Elemente (Suche läuft...)</value>
+    <value>{0} Element(e) (Suche läuft...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Suchdauer: {0} ms</value>
@@ -3274,7 +3274,7 @@ Switch display language</value>
     <value>Die erneute Analyse von {0} Dateien ist fehlgeschlagen.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>{0} Dateien wurden erneut analysiert, aber bei {1} Dateien bestehen weiterhin Lesefehler.</value>
+    <value>{0} Datei(en) erneut analysiert. Bei {1} Datei(en) bestehen weiterhin Lesefehler.</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>Datei</value>
@@ -3388,7 +3388,7 @@ Switch display language</value>
     <value>Suche läuft...</value>
   </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} Gruppen · {1} Dateien · {2} einsparbar</value>
+    <value>{0} Gruppe(n) · {1} Dateien · {2} einsparbar</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Dateien mit identischem Inhalt suchen</value>
@@ -3478,7 +3478,7 @@ Switch display language</value>
     <value>Feedback senden</value>
   </data>
   <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>{0} ausgewählte Protokolleinträge kopiert</value>
+    <value>Ausgewählte Protokolleinträge kopiert: {0}</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Kopieren</value>
@@ -3493,16 +3493,16 @@ Switch display language</value>
     <value>Strg+A</value>
   </data>
   <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>{0} Protokolleinträge kopiert</value>
+    <value>Protokolleinträge kopiert: {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>In die Zwischenablage konnte nicht kopiert werden. Warten Sie einen Moment, und versuchen Sie es erneut</value>
+    <value>In die Zwischenablage konnte nicht kopiert werden. Warten Sie einen Moment, und versuchen Sie es erneut.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Der Protokollordner ist noch nicht vorhanden</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Es wurden {0} Fehler protokolliert. Klicken Sie, um die Protokollkonsole zu öffnen</value>
+    <value>Protokollierte Fehler: {0}. Klicken Sie, um die Protokollkonsole zu öffnen.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Protokollkonsole öffnen</value>
@@ -3535,7 +3535,7 @@ Switch display language</value>
     <value>Archive</value>
   </data>
   <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
-    <value>{0} Elemente</value>
+    <value>{0} Element(e)</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">
     <value>Keine passenden Dateien</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>HTTPS verwenden</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Verschlüsselt die Verbindung. Ein Zertifikat ist erforderlich</value>
+    <value>Verschlüsselt die Verbindung. Ein Zertifikat ist erforderlich.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>HTTPS-Zertifikat</value>

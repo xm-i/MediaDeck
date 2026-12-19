@@ -45,10 +45,17 @@
 
 								<!-- メディアタイプ選択 -->
 								<ComboBox Grid.Column="1"
-									Width="130"
+									MinWidth="130"
 									VerticalAlignment="Center"
 									ItemsSource="{x:Bind MediaTypeConditions}"
-									SelectedItem="{x:Bind MediaType.Value, Mode=TwoWay}" />
+									SelectedItem="{x:Bind MediaType.Value, Mode=TwoWay}" >
+									<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+									<ComboBox.ItemTemplate>
+										<DataTemplate>
+											<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
 
 								<!-- 拡張子入力 -->
 								<TextBox Grid.Column="2"

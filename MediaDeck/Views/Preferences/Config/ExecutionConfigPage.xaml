@@ -133,7 +133,7 @@
 											FontSize="{StaticResource IconSizeSmall}"
 											Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 											VerticalAlignment="Center" />
-										<TextBlock Text="{x:Bind MediaType}" />
+										<TextBlock Text="{x:Bind MediaType, Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
 									</StackPanel>
 
 									<!-- 削除ボタン -->
@@ -177,7 +177,14 @@
 				HorizontalAlignment="Stretch"
 				x:Uid="Execution_AddMediaTypeHeader"
 				ItemsSource="{x:Bind ViewModel.AvailableMediaTypes}"
-				SelectedItem="{x:Bind ViewModel.SelectedMediaType.Value, Mode=TwoWay}" />
+				SelectedItem="{x:Bind ViewModel.SelectedMediaType.Value, Mode=TwoWay}" >
+				<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+				<ComboBox.ItemTemplate>
+					<DataTemplate>
+						<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
 			<Button Grid.Column="1"
 				VerticalAlignment="Bottom"
 				Command="{x:Bind ViewModel.AddExecutionProgramCommand}">

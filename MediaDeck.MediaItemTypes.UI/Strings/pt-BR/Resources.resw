@@ -94,7 +94,7 @@
     <value>Padrão</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Tipo de execução</value>
+    <value>Método de execução</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->

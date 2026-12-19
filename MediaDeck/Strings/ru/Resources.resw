@@ -177,7 +177,7 @@
     <value>Найти тег</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Щелкните, чтобы переключиться на этот тег; Ctrl+щелчок — добавить его с условием AND. Перетащите сюда элементы, чтобы назначить им тег</value>
+    <value>Щелкните, чтобы переключиться на этот тег; Ctrl+щелчок — добавить его с условием AND. Перетащите сюда элементы, чтобы назначить им тег.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Подходящих тегов нет</value>
@@ -1099,16 +1099,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>Значение</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 400MB, 1.5GB, 512KB</value>
+    <value>Например: 400MB; 1,5GB; 512KB</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
-    <value>Введите размер в формате «400MB» или «1.5GB» (без единицы измерения — в байтах).</value>
+    <value>Введите размер в формате «400MB» или «1,5GB» (без единицы измерения — в байтах).</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
     <value>Значение</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 600, 10:00, 10m, 1h30m</value>
+    <value>Например: 600; 10:00; 10m; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
     <value>Введите продолжительность в формате «600», «10:00», «10m» или «1h30m» (без единицы измерения — в секундах).</value>
@@ -1132,7 +1132,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Выдержка (с)</value>
   </data>
   <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
-    <value>Например: 1/250, 0.5, 2</value>
+    <value>Например: 1/250; 0,5; 2</value>
   </data>
   <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
     <value>Дата</value>
@@ -1147,7 +1147,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Введите число.</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
-    <value>Введите выдержку в формате «1/250», «0.5» или «2».</value>
+    <value>Введите выдержку в формате «1/250», «0,5» или «2».</value>
   </data>
   <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
     <value>Выберите дату.</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Открыть папку данных</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Изменения темы, цвета элементов и эффекта фона применяются сразу</value>
+    <value>Изменения темы, цвета элементов и эффекта фона применяются сразу.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Интерфейс</value>
@@ -1578,7 +1578,7 @@ Switch display language</value>
     <value>Добавить</value>
   </data>
   <data name="SortManager_ActiveSortItemsLabel.Text" xml:space="preserve">
-    <value>Применяемые поля сортировки</value>
+    <value>Активные поля сортировки</value>
   </data>
   <data name="SortManager_RemoveSortItemButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить это поле сортировки</value>
@@ -1619,7 +1619,7 @@ Switch display language</value>
     <value>Выберите элемент фильтра</value>
   </data>
   <data name="FilterManager_ActiveFilterItemsLabel.Text" xml:space="preserve">
-    <value>Применяемые элементы фильтра</value>
+    <value>Активные элементы фильтра</value>
   </data>
   <data name="FilterManager_RemoveFilterItemButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить этот элемент фильтра</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>Фильтр по группе папок</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>Фильтр по координатам</value>
+    <value>Фильтр по местоположению</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>Фильтр по типу медиа</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>Фильтр по разрешению</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>Продолжительность</value>
+    <value>Фильтр по продолжительности</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>Фильтр по тегам</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>Введите значение.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Не удается интерпретировать значение как {0}.</value>
+    <value>Не удается интерпретировать значение. Проверьте формат.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2609,7 +2609,7 @@ Switch display language</value>
     <value>Удалить условие</value>
   </data>
   <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
-    <value>Правила не заданы</value>
+    <value>Элементы фильтра не заданы</value>
   </data>
   <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
     <value>Условий фильтра нет</value>
@@ -2627,10 +2627,10 @@ Switch display language</value>
     <value>AND</value>
   </data>
   <data name="FilterManager_AndHint.Text" xml:space="preserve">
-    <value>Показывать файлы, соответствующие всем правилам</value>
+    <value>Показывать файлы, соответствующие всем элементам фильтра</value>
   </data>
   <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
-    <value>Правил пока нет. Выберите категорию выше, чтобы добавить правило.</value>
+    <value>Элементов фильтра пока нет. Выберите категорию выше, чтобы добавить элемент.</value>
   </data>
   <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
     <value>Переместить вверх</value>
@@ -2832,7 +2832,7 @@ Switch display language</value>
     <value>В прошлом месяце</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}.{0}</value>
+    <value>{1:D2}.{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Без папки</value>
@@ -3496,13 +3496,13 @@ Switch display language</value>
     <value>Скопировано записей журнала: {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>Не удалось скопировать в буфер обмена. Подождите немного и повторите попытку</value>
+    <value>Не удалось скопировать в буфер обмена. Подождите немного и повторите попытку.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Папка журналов еще не создана</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Зарегистрировано ошибок: {0}. Щелкните, чтобы открыть консоль журнала</value>
+    <value>Зарегистрировано ошибок: {0}. Щелкните, чтобы открыть консоль журнала.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Открыть консоль журнала</value>
@@ -3550,7 +3550,7 @@ Switch display language</value>
     <value>Введите PIN-код</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>Введите 6-значный PIN-код, показанный в настройках MediaDeck (Веб-просмотр) на компьютере.</value>
+    <value>Введите 6-значный PIN-код, показанный в окне «Веб-просмотр» MediaDeck на компьютере.</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 цифр</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>Использовать HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Шифрует соединение. Требуется сертификат</value>
+    <value>Шифрует соединение. Требуется сертификат.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>Сертификат HTTPS</value>

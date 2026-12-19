@@ -177,7 +177,7 @@
     <value>篩選標籤</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>按一下可切換至此標籤，Ctrl+按一下可加入 AND 條件。將項目拖放到這裡即可加上標籤</value>
+    <value>按一下可切換至此標籤，Ctrl+按一下可加入 AND 條件。將項目拖放到這裡即可加上標籤。</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>沒有符合的標籤</value>
@@ -941,7 +941,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>不含副檔名的檔案名稱（例如: photo）</value>
   </data>
   <data name="Execution_Help_Ext.Text" xml:space="preserve">
-    <value>副檔名（含點號。例如: .jpg）</value>
+    <value>副檔名（含點號，例如: .jpg）</value>
   </data>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>※ 若將啟動引數保留空白，會自動視為已指定 "{path}" 來執行。</value>
@@ -963,7 +963,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>花蓮</value>
   </data>
   <data name="NewAlbumDialog_PathLabel.Text" xml:space="preserve">
-    <value>相簿路徑（選填。例如: 旅行/2024）</value>
+    <value>相簿路徑（選填，例如: 旅行/2024）</value>
   </data>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
@@ -985,7 +985,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>花蓮</value>
   </data>
   <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
-    <value>相簿路徑（選填。例如: 旅行/2024）</value>
+    <value>相簿路徑（選填，例如: 旅行/2024）</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>開啟資料儲存位置</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>佈景主題、輔色與背景效果的變更會立即套用</value>
+    <value>佈景主題、輔色與背景效果的變更會立即套用。</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>
@@ -1693,7 +1693,7 @@ Switch display language</value>
     <value>資料夾群組篩選</value>
   </data>
   <data name="FilterCreator_Location_Title" xml:space="preserve">
-    <value>座標篩選</value>
+    <value>位置資訊篩選</value>
   </data>
   <data name="FilterCreator_MediaType_Title" xml:space="preserve">
     <value>媒體類型篩選</value>
@@ -1705,7 +1705,7 @@ Switch display language</value>
     <value>解析度篩選</value>
   </data>
   <data name="FilterCreator_Duration_Title" xml:space="preserve">
-    <value>播放時間</value>
+    <value>播放時間篩選</value>
   </data>
   <data name="FilterCreator_Tag_Title" xml:space="preserve">
     <value>標籤篩選</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>請輸入值。</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>無法將值解譯為 {0}。</value>
+    <value>無法解譯此值。請檢查輸入格式。</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2352,7 +2352,7 @@ Switch display language</value>
     <value>聯絡方式（選填）</value>
   </data>
   <data name="Feedback_ContactTextBox.PlaceholderText" xml:space="preserve">
-    <value>電子郵件地址、X (Twitter)/GitHub 帳戶等</value>
+    <value>電子郵件地址、X（Twitter）/GitHub 帳戶等</value>
   </data>
   <data name="Feedback_ScreenshotLabel.Text" xml:space="preserve">
     <value>螢幕擷取畫面（選填）</value>
@@ -2394,13 +2394,13 @@ Switch display language</value>
     <value>更新</value>
   </data>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
-    <value>更新 (v{0})</value>
+    <value>更新（v{0}）</value>
   </data>
   <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
     <value>有新版本可用。按一下即可查看詳細資料。</value>
   </data>
   <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>有新版本 (v{0}) 可用。按一下即可查看詳細資料。</value>
+    <value>有新版本（v{0}）可用。按一下即可查看詳細資料。</value>
   </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>新版本通知</value>
@@ -2436,7 +2436,7 @@ Switch display language</value>
     <value>取消</value>
   </data>
   <data name="UpdateNotification_Status_DownloadingFormat" xml:space="preserve">
-    <value>正在下載更新... ({0}%)</value>
+    <value>正在下載更新...（{0}%）</value>
   </data>
   <data name="UpdateNotification_Status_Applying" xml:space="preserve">
     <value>正在套用更新並重新啟動...</value>
@@ -2460,7 +2460,7 @@ Switch display language</value>
     <value>MediaDeck 已更新至 v{0}。</value>
   </data>
   <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
-    <value>無法套用上次的更新 (v{0})。請從更新通知再試一次，或從下載頁面手動更新。</value>
+    <value>無法套用上次的更新（v{0}）。請從更新通知再試一次，或從下載頁面手動更新。</value>
   </data>
   <data name="UpdateAvailableNotification_Title" xml:space="preserve">
     <value>有可用的更新</value>
@@ -2502,7 +2502,7 @@ Switch display language</value>
     <value>有新版本可用。</value>
   </data>
   <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
-    <value>有新版本 (v{0}) 可用。</value>
+    <value>有新版本（v{0}）可用。</value>
   </data>
   <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
     <value>目前的執行環境（例如開發組建）無法使用更新檢查。</value>
@@ -2702,7 +2702,7 @@ Switch display language</value>
     <value>輸入路徑或檔案名稱的一部分</value>
   </data>
   <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
-    <value>未評等 (0)</value>
+    <value>未評等（0）</value>
   </data>
   <data name="FilterCreator_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
@@ -2714,10 +2714,10 @@ Switch display language</value>
     <value>將評等設為 0（未評等）</value>
   </data>
   <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
-    <value>寬度 (px)</value>
+    <value>寬度（px）</value>
   </data>
   <data name="FilterCreator_Resolution_HeightPlaceholder.PlaceholderText" xml:space="preserve">
-    <value>高度 (px)</value>
+    <value>高度（px）</value>
   </data>
   <data name="FilterCreator_Resolution_Hint.Text" xml:space="preserve">
     <value>也可以只指定寬度或只指定高度</value>
@@ -2856,7 +2856,7 @@ Switch display language</value>
     <value>未知</value>
   </data>
   <data name="Group_Rate_Unrated" xml:space="preserve">
-    <value>未評等 (0)</value>
+    <value>未評等（0）</value>
   </data>
   <data name="Group_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
@@ -3496,13 +3496,13 @@ Switch display language</value>
     <value>已複製 {0} 筆記錄</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>無法複製到剪貼簿。請稍候再試一次</value>
+    <value>無法複製到剪貼簿。請稍後再試一次。</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>記錄資料夾尚不存在</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>已記錄 {0} 個錯誤。按一下即可開啟記錄主控台</value>
+    <value>已記錄 {0} 個錯誤。按一下即可開啟記錄主控台。</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>開啟記錄主控台</value>
@@ -3550,7 +3550,7 @@ Switch display language</value>
     <value>輸入 PIN</value>
   </data>
   <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
-    <value>請輸入電腦上 MediaDeck 設定（Web 檢視器）中顯示的 6 位數 PIN。</value>
+    <value>請輸入電腦上 MediaDeck「Web 檢視器」視窗中顯示的 6 位數 PIN。</value>
   </data>
   <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
     <value>6 位數字</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>使用 HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>加密通訊。需要憑證</value>
+    <value>加密通訊。需要憑證。</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>HTTPS 憑證</value>

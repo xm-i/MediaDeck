@@ -129,10 +129,10 @@
     <value>Diaporama</value>
   </data>
   <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Pause (Space)</value>
+    <value>Pause (Espace)</value>
   </data>
   <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Reprendre (Space)</value>
+    <value>Reprendre (Espace)</value>
   </data>
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>Intervalle (secondes)</value>
@@ -144,7 +144,7 @@
     <value>Ordre aléatoire</value>
   </data>
   <data name="Slideshow_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Quitter le diaporama (Esc)</value>
+    <value>Quitter le diaporama (Échap)</value>
   </data>
   <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
     <value>Ajouter à « {0} »</value>
@@ -177,7 +177,7 @@
     <value>Filtrer les étiquettes</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cliquez pour basculer vers cette étiquette, Ctrl+clic pour l’ajouter comme condition AND. Déposez des éléments ici pour leur attribuer cette étiquette</value>
+    <value>Cliquez pour basculer vers cette étiquette, Ctrl+clic pour l’ajouter comme condition AND. Déposez des éléments ici pour leur attribuer cette étiquette.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Aucune étiquette correspondante</value>
@@ -227,7 +227,7 @@
     <value>Statistiques</value>
   </data>
   <data name="Statistics_Summary" xml:space="preserve">
-    <value>{0} éléments, {1}</value>
+    <value>{0} élément(s), {1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
     <value>Recalculer</value>
@@ -571,7 +571,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Ouvrir la gestion des étiquettes</value>
   </data>
   <data name="Details_DeleteTag.Text" xml:space="preserve">
-    <value>Supprimer</value>
+    <value>Retirer l’étiquette</value>
   </data>
   <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
     <value>Ajouter des étiquettes...</value>
@@ -920,7 +920,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Méthode d’exécution</value>
   </data>
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Ouvrir ce dossier dans la bibliothèque de MediaDeck.</value>
+    <value>Ouvre ce dossier dans la bibliothèque de MediaDeck.</value>
   </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Aide sur les arguments de lancement</value>
@@ -1108,7 +1108,7 @@ Restart the app after saving for the change to take effect.</value>
     <value>Valeur</value>
   </data>
   <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
-    <value>Ex. : 600, 10:00, 10m, 1h30m</value>
+    <value>Ex. : 600 ; 10:00 ; 10m ; 1h30m</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
     <value>Entrez une durée comme « 600 », « 10:00 », « 10m » ou « 1h30m » (sans unité, la valeur est en secondes).</value>
@@ -1421,7 +1421,7 @@ Switch display language</value>
     <value>Apparence</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Sélectionnez le thème de l’application et l’effet d’arrière-plan</value>
+    <value>Sélectionner le thème, la couleur d’accentuation et l’effet d’arrière-plan de l’application</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>Thème :</value>
@@ -1439,7 +1439,7 @@ Switch display language</value>
     <value>Ouvrir le dossier des données</value>
   </data>
   <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Les modifications du thème, de la couleur d’accentuation et de l’effet d’arrière-plan s’appliquent immédiatement</value>
+    <value>Les modifications du thème, de la couleur d’accentuation et de l’effet d’arrière-plan s’appliquent immédiatement.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Interface</value>
@@ -1499,7 +1499,7 @@ Switch display language</value>
     <value>Créer de grandes miniatures (médias autres que les images)</value>
   </data>
   <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
-    <value>Générer de grandes miniatures haute résolution pour les vues agrandies et les aperçus détaillés des vidéos, PDF, archives, etc. Les images utilisent toujours le fichier d’origine.</value>
+    <value>Génère de grandes miniatures haute résolution pour les vues agrandies et les aperçus détaillés des vidéos, PDF, archives, etc. Les images utilisent toujours le fichier d’origine.</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
     <value>Taille des grandes miniatures (px)</value>
@@ -1991,7 +1991,7 @@ Switch display language</value>
     <value>Les paramètres ne peuvent pas être modifiés pendant l’exécution</value>
   </data>
   <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
-    <value>{0} éléments</value>
+    <value>{0} élément(s)</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Prêt à exécuter</value>
@@ -2056,10 +2056,10 @@ Switch display language</value>
     <value>Des déplacements ou suppressions de fichiers effectués en dehors de l’application ont été détectés.</value>
   </data>
   <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
-    <value>Affichés :</value>
+    <value>Affichage :</value>
   </data>
   <data name="FileChangeSync_ShowingSuffix.Text" xml:space="preserve">
-    <value>éléments</value>
+    <value>élément(s)</value>
   </data>
   <data name="FileChangeSync_FilterRadioButtons.Header" xml:space="preserve">
     <value>Filtre d’affichage</value>
@@ -2153,7 +2153,7 @@ Switch display language</value>
     <value>Déplacer vers...</value>
   </data>
   <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
+    <value>Suppr</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Impossible d’ouvrir le fichier</value>
@@ -2221,7 +2221,7 @@ Switch display language</value>
     <value>Entrez une valeur.</value>
   </data>
   <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
-    <value>Impossible d’interpréter la valeur comme {0}.</value>
+    <value>Impossible d’interpréter la valeur. Vérifiez le format.</value>
   </data>
 
   <!-- BulkThumbnail Status -->
@@ -2832,7 +2832,7 @@ Switch display language</value>
     <value>Le mois dernier</value>
   </data>
   <data name="Group_Date_YearMonthFormat" xml:space="preserve">
-    <value>{1}/{0}</value>
+    <value>{1:D2}/{0}</value>
   </data>
   <data name="Group_Folder_Unknown" xml:space="preserve">
     <value>Sans dossier</value>
@@ -3025,7 +3025,7 @@ Switch display language</value>
     <value>Fichier entier (précis)</value>
   </data>
   <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
-    <value>Premier Mo (rapide)</value>
+    <value>Premier MB (rapide)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>Fichier supprimé de la base de données</value>
@@ -3394,7 +3394,7 @@ Switch display language</value>
     <value>Rechercher les fichiers au contenu identique</value>
   </data>
   <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
-    <value>Choisissez une méthode de comparaison, puis cliquez sur « Lancer la détection ». « Premier Mo » est plus rapide, mais peut parfois regrouper des fichiers différents.</value>
+    <value>Choisissez une méthode de comparaison, puis cliquez sur « Lancer la détection ». « Premier MB » est plus rapide, mais peut parfois regrouper des fichiers différents.</value>
   </data>
   <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
     <value>Aucun doublon trouvé</value>
@@ -3496,13 +3496,13 @@ Switch display language</value>
     <value>Entrées copiées : {0}</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
-    <value>Impossible de copier dans le Presse-papiers. Patientez un instant et réessayez</value>
+    <value>Impossible de copier dans le Presse-papiers. Patientez un instant et réessayez.</value>
   </data>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Le dossier des journaux n’existe pas encore</value>
   </data>
   <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Erreurs journalisées : {0}. Cliquez pour ouvrir la console de journalisation</value>
+    <value>Erreurs journalisées : {0}. Cliquez pour ouvrir la console de journalisation.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Ouvrir la console de journalisation</value>
@@ -3700,7 +3700,7 @@ Switch display language</value>
     <value>Utiliser HTTPS</value>
   </data>
   <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
-    <value>Chiffre la connexion. Un certificat est nécessaire</value>
+    <value>Chiffre la connexion. Un certificat est nécessaire.</value>
   </data>
   <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
     <value>Certificat HTTPS</value>

@@ -59,14 +59,14 @@
     <value>ツール名（例: VLC）</value>
   </data>
   <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>設定画面やメニューで表示されるツールの名前です。</value>
+    <value>設定画面やメニューに表示されるツールの名前です。</value>
   </data>
 
   <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
     <value>例: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
   </data>
   <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>実行プログラムの絶対パスです。</value>
+    <value>実行ファイルの絶対パスです。</value>
   </data>
 
   <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">

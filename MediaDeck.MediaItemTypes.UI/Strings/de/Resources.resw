@@ -78,7 +78,7 @@
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Diesen Ordner in der Bibliotheksansicht von MediaDeck öffnen.</value>
+    <value>Öffnet diesen Ordner in der Bibliotheksansicht von MediaDeck.</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -94,7 +94,7 @@
     <value>Standard</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Ausführungstyp</value>
+    <value>Ausführungsmethode</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
