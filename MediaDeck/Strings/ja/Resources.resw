@@ -3582,6 +3582,9 @@ Switch display language</value>
   <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
     <value>画像を表示できませんでした。</value>
   </data>
+  <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
+    <value>メディアの種類</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web ビューア</value>
   </data>

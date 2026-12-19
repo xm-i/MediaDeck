@@ -29,6 +29,7 @@ internal static class WebViewerWebStrings {
 		"TypeVideo",
 		"TypePdf",
 		"TypeArchive",
+		"TypeLabel",
 		"ResultCountFormat",
 		"NoResults",
 		"Loading",

@@ -156,7 +156,7 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	/// </summary>
 	/// <param name="directory">フォルダー</param>
 	/// <returns>セグメントのパス</returns>
-	private static IEnumerable<string> EnumerateSegmentFiles(string directory) {
+	private static string[] EnumerateSegmentFiles(string directory) {
 		try {
 			return System.IO.Directory.Exists(directory) ? System.IO.Directory.GetFiles(directory, "*.ts") : [];
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {

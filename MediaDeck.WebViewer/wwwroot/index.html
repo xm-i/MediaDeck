@@ -14,9 +14,9 @@
   <section id="login" class="login" hidden>
     <form id="login-form" class="login-card" autocomplete="off">
       <h1 class="app-title">MediaDeck</h1>
-      <h2 id="login-title" class="login-title"></h2>
+      <h2 id="login-title" class="login-title">Enter PIN</h2>
       <p id="login-description" class="login-description"></p>
-      <input id="login-pin" class="login-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required>
+      <input id="login-pin" class="login-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-labelledby="login-title" required>
       <p id="login-error" class="login-error" role="alert" hidden></p>
       <button id="login-button" class="primary-button" type="submit"></button>
     </form>
@@ -26,8 +26,8 @@
   <section id="main" class="main" hidden>
     <header class="toolbar">
       <form id="search-form" class="search-form" role="search">
-        <input id="search-input" class="search-input" type="search" enterkeyhint="search">
-        <select id="type-select" class="type-select">
+        <input id="search-input" class="search-input" type="search" enterkeyhint="search" aria-label="Search">
+        <select id="type-select" class="type-select" aria-label="Media type">
           <option value="" data-string="TypeAll"></option>
           <option value="image" data-string="TypeImage"></option>
           <option value="video" data-string="TypeVideo"></option>
@@ -47,7 +47,7 @@
   <section id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
     <header class="viewer-header">
       <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
-      <h2 id="viewer-title" class="viewer-title"></h2>
+      <h2 id="viewer-title" class="viewer-title">Media viewer</h2>
     </header>
     <div id="viewer-body" class="viewer-body"></div>
     <footer class="viewer-footer">

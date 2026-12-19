@@ -65,6 +65,8 @@
     $('login-pin').placeholder = t('LoginPinPlaceholder');
     $('login-button').textContent = t('LoginButton');
     $('search-input').placeholder = t('SearchPlaceholder');
+    $('search-input').setAttribute('aria-label', t('SearchPlaceholder'));
+    $('type-select').setAttribute('aria-label', t('TypeLabel'));
     $('search-button').textContent = t('SearchButton');
     for (const option of document.querySelectorAll('[data-string]')) {
       option.textContent = t(option.dataset.string);
@@ -138,7 +140,7 @@
     state.generation++;
     $('grid').replaceChildren();
     $('result-count').textContent = '';
-    loadMore();
+    void loadMore();
   }
 
   /** 次のページを読み込む。 */
@@ -190,7 +192,7 @@
     }
     // 画面が埋まらない場合は続けて読み込む
     if (generation === state.generation && !state.completed && isSentinelVisible()) {
-      loadMore();
+      void loadMore();
     }
   }
 
@@ -587,7 +589,7 @@
       const dx = event.changedTouches[0].clientX - startX;
       const dy = event.changedTouches[0].clientY - startY;
       if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        move(dx < 0 ? 1 : -1);
+        void move(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
   }
@@ -621,15 +623,15 @@
       if (event.key === 'Escape') {
         closeViewer(false);
       } else if (event.key === 'ArrowLeft') {
-        move(-1);
+        void move(-1);
       } else if (event.key === 'ArrowRight') {
-        move(1);
+        void move(1);
       }
     });
     setupSwipe();
     new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
-        loadMore();
+        void loadMore();
       }
     }, { rootMargin: '600px 0px' }).observe($('sentinel'));
 
@@ -647,5 +649,5 @@
     }
   }
 
-  initialize();
+  void initialize();
 })();

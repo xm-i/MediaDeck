@@ -62,16 +62,17 @@ internal static class WebViewerAccessMiddleware {
 	/// <param name="response">HTTP レスポンス</param>
 	/// <param name="sessionId">セッション ID</param>
 	public static void AppendSessionCookie(HttpResponse response, string sessionId) {
+#pragma warning disable S2092 // 平文 HTTP で待ち受ける設定では Secure の Cookie をブラウザが保存しないため、HTTPS で受けた場合だけ付ける
 		response.Cookies.Append(WebViewerAccessControl.SessionCookieName, sessionId, new CookieOptions {
 			HttpOnly = true,
 			// QR コードの読み取りアプリなど外部から開かれた直後のリダイレクトでも Cookie が送られるよう Lax にする
 			SameSite = SameSiteMode.Lax,
-			// 平文 HTTP では Secure の Cookie をブラウザが保存しないため、HTTPS で受けた場合だけ付ける（現状は HTTP のみで待ち受ける）
 			Secure = response.HttpContext.Request.IsHttps,
 			Path = "/",
 			IsEssential = true,
 			MaxAge = SessionCookieMaxAge
 		});
+#pragma warning restore S2092
 	}
 
 	/// <summary>

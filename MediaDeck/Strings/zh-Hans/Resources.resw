@@ -3582,6 +3582,9 @@ Switch display language</value>
   <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
     <value>无法显示图片。</value>
   </data>
+  <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
+    <value>媒体类型</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 查看器</value>
   </data>
