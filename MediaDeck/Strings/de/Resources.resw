@@ -3640,7 +3640,7 @@ Switch display language</value>
     <value>Starten</value>
   </data>
   <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
-    <value>Beenden</value>
+    <value>Anhalten</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
     <value>Beim Start von MediaDeck starten</value>
@@ -3673,13 +3673,13 @@ Switch display language</value>
     <value>Geben Sie nur einen Domänennamen oder eine IPv4-Adresse ein (ohne http:// und Portnummer).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>Dieser PC konnte den Domainnamen nicht auflösen. Das ist kein Problem, wenn Ihr Smartphone oder Tablet ihn auflösen kann.</value>
+    <value>Dieser PC konnte den Domänennamen nicht auflösen. Das ist kein Problem, wenn Ihr Smartphone oder Tablet ihn auflösen kann.</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
-    <value>Der Domainname verweist auf {0} und stimmt nicht mit den IP-Adressen dieses PCs überein. Wenn Sie einen Reverse-Proxy verwenden, ist das kein Problem.</value>
+    <value>Der Domänenname verweist auf {0} und stimmt nicht mit den IP-Adressen dieses PCs überein. Wenn Sie einen Reverse-Proxy verwenden, ist das kein Problem.</value>
   </data>
   <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
-    <value>Der Domainname wird zur IP-Adresse dieses PCs ({0}) aufgelöst.</value>
+    <value>Der Domänenname wird zur IP-Adresse dieses PCs ({0}) aufgelöst.</value>
   </data>
   <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
     <value>PIN erforderlich</value>
@@ -3772,7 +3772,7 @@ Switch display language</value>
     <value>Das Zertifikat gilt nicht für die Adresse des QR-Codes</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
-    <value>Browser zeigen einen Fehler an. Erstellen Sie das Zertifikat neu oder ändern Sie die Adresse des QR-Codes.</value>
+    <value>Browser zeigen einen Fehler an. Erstellen Sie das Zertifikat neu oder ändern Sie die Adresse im QR-Code.</value>
   </data>
   <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
     <value>QR-Code</value>
@@ -3802,7 +3802,7 @@ Switch display language</value>
     <value>QR-Code und PIN neu ausstellen</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Alle verbundenen Geräte werden abgemeldet. Sie werden auch bei jedem Neustart der App neu ausgestellt.</value>
+    <value>Alle verbundenen Geräte werden abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu ausgestellt.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Neu ausstellen</value>
@@ -3826,7 +3826,7 @@ Switch display language</value>
     <value>Das Zertifikat konnte nicht im Windows-Zertifikatspeicher gespeichert werden: {0}</value>
   </data>
   <data name="WebViewer_Status_Stopped" xml:space="preserve">
-    <value>Beendet</value>
+    <value>Angehalten</value>
   </data>
   <data name="WebViewer_Status_Starting" xml:space="preserve">
     <value>Wird gestartet…</value>

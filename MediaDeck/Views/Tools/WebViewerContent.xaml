@@ -43,10 +43,10 @@
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<StackPanel Spacing="4" >
 							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
-								<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
-									<TextBlock x:Uid="WebViewerWindow_StatusLabel" Style="{StaticResource WebViewerLabelStyle}" />
-									<TextBlock Text="{x:Bind ViewModel.StatusText.Value, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
-								</StackPanel>
+								<Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center" >
+									<TextBlock Grid.Column="0" x:Uid="WebViewerWindow_StatusLabel" Style="{StaticResource WebViewerLabelStyle}" />
+									<TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StatusText.Value, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+								</Grid>
 								<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" >
 									<Button x:Uid="WebViewerWindow_StartButton" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.StartCommand}" />
 									<Button x:Uid="WebViewerWindow_StopButton" Command="{x:Bind ViewModel.StopCommand}" />
@@ -80,16 +80,18 @@
 								<!-- 読み取りやすいよう、テーマにかかわらず白地に表示する -->
 								<Border Grid.Column="0" Background="White" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8" VerticalAlignment="Top" >
 									<Image Width="200" Height="200"
+										AutomationProperties.LabeledBy="{x:Bind QrCodeLabelText}"
 										Source="{x:Bind ViewModel.QrCodePng.Value, Mode=OneWay, Converter={StaticResource BinaryToImageSourceConverter}}" />
 								</Border>
 								<StackPanel Grid.Column="1" Spacing="8" >
 									<StackPanel Spacing="2" >
-										<TextBlock x:Uid="WebViewerWindow_QrCodeLabel" Style="{StaticResource WebViewerLabelStyle}" />
+										<TextBlock x:Name="QrCodeLabelText" x:Uid="WebViewerWindow_QrCodeLabel" Style="{StaticResource WebViewerLabelStyle}" />
 										<TextBlock x:Uid="WebViewerWindow_QrCodeDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 									</StackPanel>
 									<StackPanel Spacing="4" >
-										<TextBlock x:Uid="WebViewerWindow_QrCodeHostLabel" Style="{StaticResource WebViewerLabelStyle}" />
-										<ComboBox MinWidth="240"
+										<TextBlock x:Name="QrCodeHostLabelText" x:Uid="WebViewerWindow_QrCodeHostLabel" Style="{StaticResource WebViewerLabelStyle}" />
+										<ComboBox HorizontalAlignment="Stretch"
+											AutomationProperties.LabeledBy="{x:Bind QrCodeHostLabelText}"
 											ItemsSource="{x:Bind ViewModel.QrCodeHosts.Value, Mode=OneWay}"
 											SelectedItem="{x:Bind ViewModel.SelectedQrCodeHost.Value, Mode=TwoWay}" />
 										<TextBlock x:Uid="WebViewerWindow_QrCodeHostDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
@@ -141,34 +143,35 @@
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
 							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-								<TextBlock x:Uid="WebViewerWindow_StartOnLaunchLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Name="StartOnLaunchLabelText" x:Uid="WebViewerWindow_StartOnLaunchLabel" Style="{StaticResource WebViewerLabelStyle}" />
 								<TextBlock x:Uid="WebViewerWindow_StartOnLaunchDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 							</StackPanel>
 							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
+								AutomationProperties.LabeledBy="{x:Bind StartOnLaunchLabelText}"
 								IsOn="{x:Bind ViewModel.StartOnLaunch.Value, Mode=TwoWay}" />
 						</Grid>
 					</Border>
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
 							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-								<TextBlock x:Uid="WebViewerWindow_PortLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Name="PortLabelText" x:Uid="WebViewerWindow_PortLabel" Style="{StaticResource WebViewerLabelStyle}" />
 								<TextBlock x:Uid="WebViewerWindow_PortDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 							</StackPanel>
 							<NumberBox Grid.Column="1" VerticalAlignment="Center" Width="160"
+								AutomationProperties.LabeledBy="{x:Bind PortLabelText}"
 								Value="{x:Bind ViewModel.Port.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=5288}"
 								Minimum="80" Maximum="65535" SpinButtonPlacementMode="Compact" />
 						</Grid>
 					</Border>
 					<Border Style="{StaticResource WebViewerCardStyle}" >
-						<StackPanel Spacing="4" >
-							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
-								<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-									<TextBlock x:Uid="WebViewerWindow_HostNameLabel" Style="{StaticResource WebViewerLabelStyle}" />
-									<TextBlock x:Uid="WebViewerWindow_HostNameDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
-								</StackPanel>
-								<TextBox x:Uid="WebViewerWindow_HostNameBox" Grid.Column="1" VerticalAlignment="Center" Width="240"
-									Text="{x:Bind ViewModel.HostName.Value, Mode=TwoWay}" />
-							</Grid>
+						<StackPanel Spacing="8" >
+							<StackPanel Spacing="2" >
+								<TextBlock x:Name="HostNameLabelText" x:Uid="WebViewerWindow_HostNameLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Uid="WebViewerWindow_HostNameDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
+							</StackPanel>
+							<TextBox x:Uid="WebViewerWindow_HostNameBox" HorizontalAlignment="Stretch"
+								AutomationProperties.LabeledBy="{x:Bind HostNameLabelText}"
+								Text="{x:Bind ViewModel.HostName.Value, Mode=TwoWay}" />
 							<TextBlock Text="{x:Bind ViewModel.HostNameError.Value, Mode=OneWay}"
 								Visibility="{x:Bind ViewModel.HostNameError.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
 								Style="{StaticResource CaptionTextBlockStyle}"
@@ -195,10 +198,11 @@
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
 							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-								<TextBlock x:Uid="WebViewerWindow_PinRequiredLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Name="PinRequiredLabelText" x:Uid="WebViewerWindow_PinRequiredLabel" Style="{StaticResource WebViewerLabelStyle}" />
 								<TextBlock x:Uid="WebViewerWindow_PinRequiredDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 							</StackPanel>
 							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
+								AutomationProperties.LabeledBy="{x:Bind PinRequiredLabelText}"
 								IsOn="{x:Bind ViewModel.IsPinRequired.Value, Mode=TwoWay}" />
 						</Grid>
 					</Border>
@@ -208,10 +212,11 @@
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
 							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
-								<TextBlock x:Uid="WebViewerWindow_HttpsLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Name="HttpsLabelText" x:Uid="WebViewerWindow_HttpsLabel" Style="{StaticResource WebViewerLabelStyle}" />
 								<TextBlock x:Uid="WebViewerWindow_HttpsDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 							</StackPanel>
 							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
+								AutomationProperties.LabeledBy="{x:Bind HttpsLabelText}"
 								IsOn="{x:Bind ViewModel.UseHttps.Value, Mode=TwoWay}" />
 						</Grid>
 					</Border>
@@ -261,7 +266,7 @@
 									<TextBlock x:Uid="WebViewerWindow_ImportCertificateDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 								</StackPanel>
 								<Button Grid.Row="0" Grid.Column="1" x:Uid="WebViewerWindow_ImportCertificateButton" VerticalAlignment="Center" Command="{x:Bind ViewModel.ImportCertificateCommand}" />
-								<PasswordBox Grid.Row="1" Grid.Column="0" x:Uid="WebViewerWindow_CertificatePasswordBox" MaxWidth="320" HorizontalAlignment="Left"
+								<PasswordBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" x:Uid="WebViewerWindow_CertificatePasswordBox" HorizontalAlignment="Stretch"
 									Password="{x:Bind ViewModel.CertificatePassword.Value, Mode=TwoWay}" />
 							</Grid>
 						</Border>

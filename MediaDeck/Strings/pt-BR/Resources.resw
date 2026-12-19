@@ -3658,7 +3658,7 @@ Switch display language</value>
     <value>Número da porta</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Altere se o servidor não puder iniciar porque outro app usa a porta (80, 443, 1024–65535)</value>
+    <value>Altere se o servidor não puder iniciar porque outro aplicativo usa a porta (80, 443, 1024–65535)</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Nome de domínio</value>
@@ -3685,7 +3685,7 @@ Switch display language</value>
     <value>Exigir um PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Quando ativado, somente dispositivos que abrirem o código QR, ou digitarem o PIN depois da URL, podem navegar</value>
+    <value>Quando ativado, somente dispositivos que lerem o código QR, ou digitarem o PIN depois da URL, podem navegar</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Nenhum PIN é exigido</value>
@@ -3802,7 +3802,7 @@ Switch display language</value>
     <value>Gerar novamente o código QR e o PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Todos os dispositivos conectados serão desconectados. Eles também são gerados novamente sempre que o app reinicia.</value>
+    <value>Todos os dispositivos conectados serão desconectados. O código QR e o PIN também são gerados novamente sempre que o aplicativo reinicia.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Gerar novamente</value>

@@ -3673,19 +3673,19 @@ Switch display language</value>
     <value>Escriba solo un nombre de dominio o una dirección IPv4 (sin http:// ni número de puerto).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>Este equipo no pudo resolver el nombre de dominio. No hay problema si el teléfono o la tableta pueden resolverlo.</value>
+    <value>Este PC no pudo resolver el nombre de dominio. No hay problema si el teléfono o la tableta pueden resolverlo.</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
-    <value>El nombre de dominio apunta a {0}, que no coincide con las direcciones IP de este equipo. No hay problema si usa un proxy inverso.</value>
+    <value>El nombre de dominio apunta a {0}, que no coincide con las direcciones IP de este PC. No hay problema si usa un proxy inverso.</value>
   </data>
   <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
-    <value>El nombre de dominio se resuelve en la dirección IP de este equipo ({0}).</value>
+    <value>El nombre de dominio se resuelve en la dirección IP de este PC ({0}).</value>
   </data>
   <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
     <value>Requerir un PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Si se activa, solo pueden ver la biblioteca los dispositivos que abran el código QR o escriban el PIN después de la URL</value>
+    <value>Si se activa, solo pueden ver la biblioteca los dispositivos que escaneen el código QR o escriban el PIN después de la URL</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>No se requiere PIN</value>
@@ -3802,7 +3802,7 @@ Switch display language</value>
     <value>Volver a emitir el código QR y el PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Se cerrará la sesión de todos los dispositivos conectados. También se vuelven a emitir cada vez que se reinicia la aplicación.</value>
+    <value>Se cerrará la sesión de todos los dispositivos conectados. El código QR y el PIN también se vuelven a emitir cada vez que se reinicia la aplicación.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Volver a emitir</value>

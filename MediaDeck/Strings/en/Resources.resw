@@ -3664,13 +3664,13 @@
     <value>If you name this PC with your own DNS server or hosts file, enter that name to use it in the URL and QR code</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>Example: mediadeck.home</value>
+    <value>e.g. mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
     <value>Enter only a domain name or an IPv4 address (without http:// or a port number).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>This PC could not resolve the domain name. This is fine if your phone or tablet can resolve it.</value>
+    <value>This PC could not resolve the domain name. This is fine if your smartphone or tablet can resolve it.</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
     <value>The domain name points to {0}, which does not match this PC's IP addresses. This is fine if you use a reverse proxy.</value>
@@ -3682,7 +3682,7 @@
     <value>Require a PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>When turned on, only devices that open the QR code, or enter the PIN after entering the URL, can browse</value>
+    <value>When turned on, only devices that scan the QR code, or enter the PIN after entering the URL, can browse</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>No PIN is required</value>
@@ -3775,7 +3775,7 @@
     <value>QR code</value>
   </data>
   <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
-    <value>When a PIN is required, scanning it opens the viewer already signed in. Do not show it to others.</value>
+    <value>When a PIN is required, scanning the QR code opens the viewer already signed in. Do not show it to others.</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
     <value>QR code address</value>
@@ -3799,7 +3799,7 @@
     <value>Reissue the QR code and PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>All connected devices are signed out. They are also reissued each time the app restarts.</value>
+    <value>All connected devices are signed out. The QR code and PIN are also reissued each time the app restarts.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Reissue</value>

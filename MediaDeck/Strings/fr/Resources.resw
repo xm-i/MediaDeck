@@ -3667,13 +3667,13 @@ Switch display language</value>
     <value>Si vous avez nommé ce PC avec votre propre serveur DNS ou le fichier hosts, saisissez ce nom pour l’utiliser dans l’URL et le code QR</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>Exemple : mediadeck.home</value>
+    <value>Exemple : mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
     <value>Saisissez uniquement un nom de domaine ou une adresse IPv4 (sans http:// ni numéro de port).</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>Ce PC n’a pas pu résoudre le nom de domaine. Ce n’est pas un problème si votre téléphone ou votre tablette peut le résoudre.</value>
+    <value>Ce PC n’a pas pu résoudre le nom de domaine. Ce n’est pas un problème si votre smartphone ou votre tablette peut le résoudre.</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
     <value>Le nom de domaine pointe vers {0}, qui ne correspond pas aux adresses IP de ce PC. Ce n’est pas un problème si vous utilisez un proxy inverse.</value>
@@ -3685,7 +3685,7 @@ Switch display language</value>
     <value>Exiger un code PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Si cette option est activée, seuls les appareils qui ouvrent le code QR, ou saisissent le code PIN après l’URL, peuvent consulter la bibliothèque</value>
+    <value>Si cette option est activée, seuls les appareils qui scannent le code QR, ou saisissent le code PIN après l’URL, peuvent consulter la bibliothèque</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Aucun code PIN n’est exigé</value>
@@ -3751,7 +3751,7 @@ Switch display language</value>
     <value>Le certificat a été importé.</value>
   </data>
   <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
-    <value>Impossible de définir le certificat : {0}</value>
+    <value>Impossible de définir le certificat : {0}</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
     <value>Comment se connecter</value>
@@ -3802,7 +3802,7 @@ Switch display language</value>
     <value>Régénérer le code QR et le code PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tous les appareils connectés sont déconnectés. Ils sont aussi régénérés à chaque redémarrage de l’application.</value>
+    <value>Tous les appareils connectés sont déconnectés. Le code QR et le code PIN sont aussi régénérés à chaque redémarrage de l’application.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Régénérer</value>
@@ -3823,7 +3823,7 @@ Switch display language</value>
     <value>La clé privée est chiffrée. Saisissez le mot de passe, puis importez de nouveau.</value>
   </data>
   <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
-    <value>Impossible d’enregistrer le certificat dans le magasin de certificats Windows : {0}</value>
+    <value>Impossible d’enregistrer le certificat dans le magasin de certificats Windows : {0}</value>
   </data>
   <data name="WebViewer_Status_Stopped" xml:space="preserve">
     <value>Arrêté</value>

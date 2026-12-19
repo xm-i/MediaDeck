@@ -3664,19 +3664,19 @@ Switch display language</value>
     <value>網域名稱</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>如果你透過自架 DNS 伺服器或 hosts 檔案為這台電腦命名，輸入該名稱後會用它產生 URL 和 QR 碼</value>
+    <value>如果您透過自架 DNS 伺服器或 hosts 檔案為這台電腦命名，輸入該名稱後會用它產生 URL 和 QR 碼</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
-    <value>例如：mediadeck.home</value>
+    <value>例如: mediadeck.home</value>
   </data>
   <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
     <value>請只輸入網域名稱或 IPv4 位址（不需要 http:// 或連接埠號碼）。</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>此電腦無法解析該網域名稱。如果手機或平板電腦可以解析，則沒有問題。</value>
+    <value>此電腦無法解析該網域名稱。如果智慧型手機或平板電腦可以解析，則沒有問題。</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
-    <value>該網域名稱指向的 IP 位址（{0}）與此電腦的 IP 位址不一致。如果使用了反向 Proxy，則沒有問題。</value>
+    <value>該網域名稱指向的 IP 位址（{0}）與此電腦的 IP 位址不一致。如果使用了反向代理，則沒有問題。</value>
   </data>
   <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
     <value>該網域名稱已解析為此電腦的 IP 位址（{0}）。</value>
@@ -3691,7 +3691,7 @@ Switch display language</value>
     <value>無需 PIN 即可存取</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
-    <value>同一區域網路內知道 URL 的任何人都可以瀏覽你的媒體庫。</value>
+    <value>同一區域網路內知道 URL 的任何人都可以瀏覽您的媒體庫。</value>
   </data>
   <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
     <value>使用 HTTPS</value>
@@ -3727,7 +3727,7 @@ Switch display language</value>
     <value>使用 MediaDeck 建立</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>為這台電腦的名稱、網域名稱和目前的 IP 位址建立自我簽署憑證。由於是自我簽署憑證，除非在裝置上將其安裝為受信任的憑證，否則瀏覽器會顯示警告。若要避免警告，請匯入為你的網域名稱核發的憑證。如果 IP 位址或網域名稱變更，請重新建立。</value>
+    <value>為這台電腦的名稱、網域名稱和目前的 IP 位址建立自我簽署憑證。由於是自我簽署憑證，除非在裝置上將其安裝為受信任的憑證，否則瀏覽器會顯示警告。若要避免警告，請匯入為您的網域名稱核發的憑證。如果 IP 位址或網域名稱變更，請重新建立。</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>建立</value>
@@ -3751,7 +3751,7 @@ Switch display language</value>
     <value>已匯入憑證。</value>
   </data>
   <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
-    <value>無法設定憑證：{0}</value>
+    <value>無法設定憑證: {0}</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
     <value>連線方式</value>
@@ -3823,7 +3823,7 @@ Switch display language</value>
     <value>私密金鑰已加密。請輸入密碼後再匯入。</value>
   </data>
   <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
-    <value>無法將憑證儲存到 Windows 憑證存放區：{0}</value>
+    <value>無法將憑證儲存到 Windows 憑證存放區: {0}</value>
   </data>
   <data name="WebViewer_Status_Stopped" xml:space="preserve">
     <value>已停止</value>

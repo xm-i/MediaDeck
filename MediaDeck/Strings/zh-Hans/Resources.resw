@@ -3664,7 +3664,7 @@ Switch display language</value>
     <value>域名</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>如果你通过自建 DNS 服务器或 hosts 文件为这台电脑命名，输入该名称后会用它生成 URL 和二维码</value>
+    <value>如果您通过自建 DNS 服务器或 hosts 文件为这台电脑命名，输入该名称后会用它生成 URL 和二维码</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>例如：mediadeck.home</value>
@@ -3673,7 +3673,7 @@ Switch display language</value>
     <value>请只输入域名或 IPv4 地址（无需 http:// 或端口号）。</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>此电脑无法解析该域名。如果手机或平板电脑可以解析，则没有问题。</value>
+    <value>此电脑无法解析该域名。如果智能手机或平板电脑可以解析，则没有问题。</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
     <value>该域名指向的 IP 地址（{0}）与此电脑的 IP 地址不一致。如果使用了反向代理，则没有问题。</value>
@@ -3691,7 +3691,7 @@ Switch display language</value>
     <value>无需 PIN 即可访问</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
-    <value>同一局域网内知道 URL 的任何人都可以浏览你的媒体库。</value>
+    <value>同一局域网内知道 URL 的任何人都可以浏览您的媒体库。</value>
   </data>
   <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
     <value>使用 HTTPS</value>
@@ -3727,7 +3727,7 @@ Switch display language</value>
     <value>使用 MediaDeck 创建</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>为这台电脑的名称、域名和当前 IP 地址创建自签名证书。由于是自签名证书，除非在设备上将其安装为受信任证书，否则浏览器会显示警告。若要避免警告，请导入为你的域名签发的证书。如果 IP 地址或域名发生变化，请重新创建。</value>
+    <value>为这台电脑的名称、域名和当前 IP 地址创建自签名证书。由于是自签名证书，除非在设备上将其安装为受信任证书，否则浏览器会显示警告。若要避免警告，请导入为您的域名签发的证书。如果 IP 地址或域名发生变化，请重新创建。</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>创建</value>

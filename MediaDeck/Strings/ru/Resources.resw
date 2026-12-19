@@ -3772,7 +3772,7 @@ Switch display language</value>
     <value>Сертификат не охватывает адрес QR-кода</value>
   </data>
   <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
-    <value>Браузер покажет ошибку. Создайте сертификат заново или измените адрес QR-кода.</value>
+    <value>Браузер покажет ошибку. Создайте сертификат заново или измените адрес в QR-коде.</value>
   </data>
   <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
     <value>QR-код</value>
@@ -3802,7 +3802,7 @@ Switch display language</value>
     <value>Перевыпустить QR-код и PIN-код</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Все подключенные устройства выйдут из системы. Они также перевыпускаются при каждом перезапуске приложения.</value>
+    <value>Все подключенные устройства выйдут из системы. QR-код и PIN-код также перевыпускаются при каждом перезапуске приложения.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Перевыпустить</value>
