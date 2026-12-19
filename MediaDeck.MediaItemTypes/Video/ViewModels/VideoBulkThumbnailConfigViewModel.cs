@@ -65,7 +65,9 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 			: null;
 		var result = await this._videoOperator.CreateThumbnailsAsync(target.FileModel, this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, time).ConfigureAwait(false);
-		return result with { ThumbnailTime = time.TotalSeconds };
+		return result with {
+			ThumbnailTime = time.TotalSeconds
+		};
 	}
 
 	private async Task<TimeSpan> ResolveTimeAsync(string filePath) {

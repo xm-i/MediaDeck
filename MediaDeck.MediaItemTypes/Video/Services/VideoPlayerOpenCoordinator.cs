@@ -276,7 +276,12 @@ public sealed class VideoPlayerOpenCoordinator {
 
 		if (this.State == VideoPlayerLoadState.Standby && !string.IsNullOrEmpty(this.FilePath)) {
 			var request = this.BeginOpen(this.FilePath, autoPlay: true, postAction: VideoPostOpenActionKind.SeekAndPlay, targetTicks: clamped);
-			return request is { } r ? r with { AutoPlay = false } : null;
+			if (request is not { } r) {
+				return null;
+			}
+			return r with {
+				AutoPlay = false
+			};
 		}
 
 		if (this.State == VideoPlayerLoadState.Opening) {

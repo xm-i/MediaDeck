@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Tables;
 
 using Microsoft.Extensions.Logging;
 
