@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using MediaDeck.ViewModels.Preferences.Config;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Repository;
@@ -23,6 +24,128 @@ public partial class RepositoryConsistencyTests {
 
 		japaneseKeys.Except(englishKeys).ShouldBeEmpty("英語のリソースにないキー");
 		englishKeys.Except(japaneseKeys).ShouldBeEmpty("日本語のリソースにないキー");
+	}
+
+	/// <summary>
+	/// 言語設定で選べる言語タグと、リソースフォルダの対応表。
+	/// 言語を追加した場合はここにも追加する（docs/localization.md を参照）。
+	/// </summary>
+	private static readonly Dictionary<string, string> _languageResourceFolders = new(StringComparer.Ordinal) {
+		["ja-JP"] = "ja",
+		["en-US"] = "en",
+		["zh-CN"] = "zh-Hans",
+		["zh-TW"] = "zh-Hant",
+		["ko-KR"] = "ko",
+	};
+
+	/// <summary>
+	/// 日本語・英語以外の翻訳リソースの (Strings ディレクトリ, 言語フォルダ) の組。
+	/// </summary>
+	public static TheoryData<string, string> TranslatedResourceFolders {
+		get {
+			var data = new TheoryData<string, string>();
+			foreach (var stringsDirectory in new[] { "MediaDeck/Strings", "MediaDeck.MediaItemTypes.UI/Strings" }) {
+				foreach (var folder in new[] { "zh-Hans", "zh-Hant", "ko" }) {
+					data.Add(stringsDirectory, folder);
+				}
+			}
+			return data;
+		}
+	}
+
+	/// <summary>
+	/// 翻訳リソースが日本語リソースと同じキーを持ち、各値のプレースホルダーと改行数が日本語リソースと一致することを検証します。
+	/// </summary>
+	/// <param name="stringsDirectory">リポジトリのルートからの Strings ディレクトリのパス</param>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	[Theory]
+	[MemberData(nameof(TranslatedResourceFolders))]
+	public void Resw_TranslatedLanguage_MatchesJapaneseKeysPlaceholdersAndLines(string stringsDirectory, string folder) {
+		var root = FindRepositoryRoot();
+		var japaneseValues = LoadReswValues(Path.Combine(root, stringsDirectory, "ja", "Resources.resw"));
+		var translatedValues = LoadReswValues(Path.Combine(root, stringsDirectory, folder, "Resources.resw"));
+
+		japaneseValues.Keys.Except(translatedValues.Keys).ShouldBeEmpty($"{folder} のリソースにないキー");
+		translatedValues.Keys.Except(japaneseValues.Keys).ShouldBeEmpty($"日本語のリソースにない {folder} のキー");
+
+		foreach (var (key, japanese) in japaneseValues) {
+			var translated = translatedValues[key];
+			if (japanese.Length > 0) {
+				translated.Trim().ShouldNotBeEmpty($"{folder} の {key} が空です。");
+			}
+			ExtractPlaceholders(translated).ShouldBe(ExtractPlaceholders(japanese), $"{folder} の {key} のプレースホルダーが日本語と一致しません。");
+			translated.Count(x => x == '\n').ShouldBe(japanese.Count(x => x == '\n'), $"{folder} の {key} の改行数が日本語と一致しません。");
+		}
+	}
+
+	/// <summary>
+	/// 翻訳リソースの言語変更ルート上の文言に、日本語リソースと同じ英語表記が残っていることを検証します。
+	/// 読めない言語で起動しても言語設定にたどり着けるようにするためのもの。
+	/// </summary>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	[Theory]
+	[InlineData("zh-Hans")]
+	[InlineData("zh-Hant")]
+	[InlineData("ko")]
+	public void Resw_TranslatedLanguageChangeRoute_KeepsEnglishGuidance(string folder) {
+		var root = FindRepositoryRoot();
+		var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", folder, "Resources.resw"));
+
+		var exactEnglishKeys = new[] {
+			"NavMenu_MoreButtonLabel.Text",
+			"NavMenu_MoreButton.ToolTipService.ToolTip",
+			"NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name",
+		};
+		foreach (var key in exactEnglishKeys) {
+			values.ShouldContainKey(key);
+			values[key].ShouldBe("Menu", $"{folder} の {key} は英語表記のみである必要があります。");
+		}
+
+		var expectedEnglishSubstrings = new Dictionary<string, string>(StringComparer.Ordinal) {
+			["NavMenu_Config.Text"] = "Settings",
+			["Config_Language_Name"] = "Language",
+			["Config_Language_Description"] = "Switch display language",
+			["Config_Language_SystemDefault"] = "System Default",
+			["LanguageConfigPage_SectionHeader.Text"] = "Display language",
+			["LanguageConfigPage_SectionDescription.Text"] = "The selected language takes effect after restarting the app.",
+			["LanguageConfigPage_LanguageLabel.Text"] = "Language",
+			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app after saving for the change to take effect.",
+		};
+		foreach (var (key, expectedEnglish) in expectedEnglishSubstrings) {
+			values.ShouldContainKey(key);
+			values[key].ShouldContain(expectedEnglish, Case.Sensitive, $"{folder} の {key} に英語表記が含まれていません。");
+		}
+	}
+
+	/// <summary>
+	/// 言語設定の選択肢、パッケージマニフェストの対応言語、リソースフォルダが一致していることを検証します。
+	/// </summary>
+	[Fact]
+	public void SupportedLanguages_MatchPackageManifestsAndResourceFolders() {
+		var root = FindRepositoryRoot();
+		var supportedTags = LanguageConfigPageViewModel.SupportedLanguages
+			.Select(x => x.Tag)
+			.ToList();
+
+		supportedTags.ShouldBeUnique();
+		supportedTags.ShouldBe(_languageResourceFolders.Keys, ignoreOrder: true);
+
+		foreach (var manifest in new[] { "Package.appxmanifest", "Package.Dev.appxmanifest" }) {
+			var document = XDocument.Load(Path.Combine(root, "MediaDeck", manifest));
+			var manifestLanguages = document.Descendants()
+				.Where(x => x.Name.LocalName == "Resource")
+				.Select(x => x.Attribute("Language")?.Value ?? string.Empty)
+				.ToList();
+			manifestLanguages.ShouldBe(supportedTags, ignoreOrder: true, $"{manifest} の Resources");
+		}
+
+		var expectedFolders = _languageResourceFolders.Values.ToList();
+		foreach (var stringsDirectory in new[] { "MediaDeck/Strings", "MediaDeck.MediaItemTypes.UI/Strings" }) {
+			var folders = Directory.GetDirectories(Path.Combine(root, stringsDirectory))
+				.Select(x => Path.GetFileName(x))
+				.ToList();
+			folders.ShouldBe(expectedFolders, ignoreOrder: true, $"{stringsDirectory} の言語フォルダ");
+		}
 	}
 
 	/// <summary>
@@ -144,6 +267,17 @@ public partial class RepositoryConsistencyTests {
 		}
 	}
 
+	/// <summary>
+	/// 文字列から書式プレースホルダー（{0}、{0:N0} など）を取り出し、並べ替えて連結した文字列を返します。
+	/// </summary>
+	/// <param name="value">リソースの値</param>
+	/// <returns>並べ替えたプレースホルダーを空白区切りで連結した文字列</returns>
+	private static string ExtractPlaceholders(string value) {
+		return string.Join(' ', PlaceholderRegex().Matches(value)
+			.Select(x => x.Value)
+			.Order(StringComparer.Ordinal));
+	}
+
 	private static HashSet<string> LoadReswKeys(string path) {
 		return LoadReswValues(path).Keys.ToHashSet(StringComparer.Ordinal);
 	}
@@ -176,6 +310,9 @@ public partial class RepositoryConsistencyTests {
 		}
 		throw new DirectoryNotFoundException("リポジトリのルートが見つかりません。");
 	}
+
+	[GeneratedRegex(@"\{\d+(?:[,:][^}]*)?\}")]
+	private static partial Regex PlaceholderRegex();
 
 	[GeneratedRegex(@"ffmpeg_url:\s*(?<url>\S+)")]
 	private static partial Regex FfmpegUrlRegex();

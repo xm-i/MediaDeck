@@ -28,6 +28,24 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// アプリが対応している表示言語の一覧。
+	/// </summary>
+	/// <remarks>
+	/// 表示名はどの言語で表示中でも読めるよう、各言語自身の表記で記述する。
+	/// 言語を追加する場合は、<c>Strings/&lt;言語&gt;/Resources.resw</c>（MediaDeck と MediaDeck.MediaItemTypes.UI の両方）と
+	/// パッケージマニフェストの <c>Resources</c> もあわせて追加すること（RepositoryConsistencyTests で検証される）。
+	/// </remarks>
+	public static IReadOnlyList<LanguageOption> SupportedLanguages {
+		get;
+	} = [
+		new LanguageOption { Tag = "ja-JP", DisplayName = "日本語 (ja-JP)" },
+		new LanguageOption { Tag = "en-US", DisplayName = "English (en-US)" },
+		new LanguageOption { Tag = "zh-CN", DisplayName = "简体中文 (zh-CN)" },
+		new LanguageOption { Tag = "zh-TW", DisplayName = "繁體中文 (zh-TW)" },
+		new LanguageOption { Tag = "ko-KR", DisplayName = "한국어 (ko-KR)" },
+	];
+
+	/// <summary>
 	/// 言語選択肢 (Tag = BCP-47 タグ、空文字でシステム既定)
 	/// </summary>
 	public LanguageOption[] LanguageOptions {
@@ -47,8 +65,7 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 
 		this.LanguageOptions = [
 			new LanguageOption { Tag = string.Empty, DisplayName = stringProvider.GetString("Config_Language_SystemDefault") },
-			new LanguageOption { Tag = "ja-JP", DisplayName = "日本語 (ja-JP)" },
-			new LanguageOption { Tag = "en-US", DisplayName = "English (en-US)" },
+			..SupportedLanguages,
 		];
 
 		var currentTag = languageConfig.Language.Value;
