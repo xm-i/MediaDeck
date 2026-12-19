@@ -146,12 +146,16 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task SearchAsync_FiltersByFolderIncludingSubfolders() {
+		var root = Path.DirectorySeparatorChar.ToString();
+		var photosDir = Path.Combine(root, "photos");
+		var photos2026Dir = Path.Combine(photosDir, "2026");
+		var photos2Dir = Path.Combine(root, "photos2");
 		await this.AddAsync(
-			CreateItem(1, "/photos/a.jpg", MediaType.Image),
-			CreateItem(2, "/photos/2026/b.jpg", MediaType.Image),
-			CreateItem(3, "/photos2/c.jpg", MediaType.Image));
+			CreateItem(1, Path.Combine(photosDir, "a.jpg"), MediaType.Image),
+			CreateItem(2, Path.Combine(photos2026Dir, "b.jpg"), MediaType.Image),
+			CreateItem(3, Path.Combine(photos2Dir, "c.jpg"), MediaType.Image));
 
-		var result = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { FolderPath = "/photos" }, CancellationToken.None);
+		var result = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { FolderPath = photosDir }, CancellationToken.None);
 
 		result.Items.Select(x => x.Id).ShouldBe([2, 1]);
 	}
@@ -247,7 +251,7 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 		return new MediaItem {
 			MediaItemId = id,
 			FilePath = path,
-			DirectoryPath = Path.GetDirectoryName(path) ?? "/",
+			DirectoryPath = Path.GetDirectoryName(path) ?? Path.DirectorySeparatorChar.ToString(),
 			MediaType = mediaType,
 			Description = "",
 			IsUnderFolderGroup = false,

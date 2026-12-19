@@ -57,16 +57,20 @@ public sealed class WebViewerSuggestionRepositoryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task SuggestAsync_ReturnsFoldersIncludingParents() {
+		var root = Path.DirectorySeparatorChar.ToString();
+		var photosDir = Path.Combine(root, "photos");
+		var tripDir = Path.Combine(photosDir, "trip");
+		var homeDir = Path.Combine(photosDir, "home");
 		await this.AddAsync(
-			WebViewerMediaRepositoryTests.CreateItem(1, "/photos/trip/a.jpg", MediaType.Image),
-			WebViewerMediaRepositoryTests.CreateItem(2, "/photos/trip/b.jpg", MediaType.Image),
-			WebViewerMediaRepositoryTests.CreateItem(3, "/photos/home/c.jpg", MediaType.Image),
-			WebViewerMediaRepositoryTests.CreateItem(4, "/photos/home/missing.jpg", MediaType.Image, exists: false));
+			WebViewerMediaRepositoryTests.CreateItem(1, Path.Combine(tripDir, "a.jpg"), MediaType.Image),
+			WebViewerMediaRepositoryTests.CreateItem(2, Path.Combine(tripDir, "b.jpg"), MediaType.Image),
+			WebViewerMediaRepositoryTests.CreateItem(3, Path.Combine(homeDir, "c.jpg"), MediaType.Image),
+			WebViewerMediaRepositoryTests.CreateItem(4, Path.Combine(homeDir, "missing.jpg"), MediaType.Image, exists: false));
 
 		var photos = await this._sut.SuggestAsync("photo", CancellationToken.None);
 		var folder = photos.ShouldHaveSingleItem();
 		folder.Kind.ShouldBe(WebViewerSuggestionKind.Folder);
-		folder.Value.ShouldBe("/photos");
+		folder.Value.ShouldBe(photosDir);
 		folder.Label.ShouldBe("photos");
 		folder.Count.ShouldBe(3);
 
@@ -79,10 +83,11 @@ public sealed class WebViewerSuggestionRepositoryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task SuggestAsync_CachesFoldersForAWhile() {
-		await this.AddAsync(WebViewerMediaRepositoryTests.CreateItem(1, "/photos/a.jpg", MediaType.Image));
+		var photosDir = Path.Combine(Path.DirectorySeparatorChar.ToString(), "photos");
+		await this.AddAsync(WebViewerMediaRepositoryTests.CreateItem(1, Path.Combine(photosDir, "a.jpg"), MediaType.Image));
 		(await this._sut.SuggestAsync("photos", CancellationToken.None)).Single().Count.ShouldBe(1);
 
-		await this.AddAsync(WebViewerMediaRepositoryTests.CreateItem(2, "/photos/b.jpg", MediaType.Image));
+		await this.AddAsync(WebViewerMediaRepositoryTests.CreateItem(2, Path.Combine(photosDir, "b.jpg"), MediaType.Image));
 		(await this._sut.SuggestAsync("photos", CancellationToken.None)).Single().Count.ShouldBe(1);
 
 		this._timeProvider.Now += TimeSpan.FromMinutes(1);
@@ -106,14 +111,15 @@ public sealed class WebViewerSuggestionRepositoryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void SuggestFolders_LimitsAndOrders() {
+		var rootDir = Path.Combine(Path.DirectorySeparatorChar.ToString(), "root");
 		var folders = WebViewerSuggestionRepository.AggregateFolders(
-			Enumerable.Range(1, 20).Select(i => ($"/root/my{i:D2}", i)).Append(("/root/m", 1)));
+			Enumerable.Range(1, 20).Select(i => (Path.Combine(rootDir, $"my{i:D2}"), i)).Append((Path.Combine(rootDir, "m"), 1)));
 
 		var result = WebViewerSuggestionRepository.SuggestFolders(folders, "m").ToList();
 
 		result.Count.ShouldBe(WebViewerSuggestionRepository.MaxSuggestionsPerKind);
-		result[0].Value.ShouldBe("/root/my20");
-		result[1].Value.ShouldBe("/root/my19");
+		result[0].Value.ShouldBe(Path.Combine(rootDir, "my20"));
+		result[1].Value.ShouldBe(Path.Combine(rootDir, "my19"));
 	}
 
 	/// <summary>
@@ -121,13 +127,17 @@ public sealed class WebViewerSuggestionRepositoryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void AggregateFolders_AddsCountsToParents() {
-		var folders = WebViewerSuggestionRepository.AggregateFolders([("/a/b", 2), ("/a/c", 3), ("/a", 1)])
+		var root = Path.DirectorySeparatorChar.ToString();
+		var dirA = Path.Combine(root, "a");
+		var dirAB = Path.Combine(dirA, "b");
+		var dirAC = Path.Combine(dirA, "c");
+		var folders = WebViewerSuggestionRepository.AggregateFolders([(dirAB, 2), (dirAC, 3), (dirA, 1)])
 			.ToDictionary(x => x.Path, x => x.Count);
 
-		folders["/a/b"].ShouldBe(2);
-		folders["/a/c"].ShouldBe(3);
-		folders["/a"].ShouldBe(6);
-		folders["/"].ShouldBe(6);
+		folders[dirAB].ShouldBe(2);
+		folders[dirAC].ShouldBe(3);
+		folders[dirA].ShouldBe(6);
+		folders[root].ShouldBe(6);
 	}
 
 	/// <summary>
