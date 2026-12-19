@@ -90,6 +90,12 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>Аргументы</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>Аргументы с позицией</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Аргументы для открытия с начальной позиции воспроизведения (например, «Открыть с позиции миниатюры»). {seconds}, {ms} и {time} заменяются начальной позицией. Если поле пустое, программа не отображается в меню открытия с позиции. Пример: --start={seconds} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>По умолчанию</value>
   </data>

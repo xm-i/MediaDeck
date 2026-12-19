@@ -46,6 +46,9 @@
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
 							</Grid.RowDefinitions>
 							<!-- {path} -->
 							<TextBlock Grid.Row="0" Grid.Column="0"
@@ -96,9 +99,43 @@
 								x:Uid="Execution_Help_Ext"
 								TextWrapping="Wrap"
 								Margin="0,0,0,4"/>
+
+							<!-- {seconds} -->
+							<TextBlock Grid.Row="5" Grid.Column="0"
+								Text="{}{seconds}"
+								FontWeight="SemiBold"
+								Margin="0,0,16,4"/>
+							<TextBlock Grid.Row="5" Grid.Column="1"
+								x:Uid="Execution_Help_Seconds"
+								TextWrapping="Wrap"
+								Margin="0,0,0,4"/>
+
+							<!-- {ms} -->
+							<TextBlock Grid.Row="6" Grid.Column="0"
+								Text="{}{ms}"
+								FontWeight="SemiBold"
+								Margin="0,0,16,4"/>
+							<TextBlock Grid.Row="6" Grid.Column="1"
+								x:Uid="Execution_Help_Ms"
+								TextWrapping="Wrap"
+								Margin="0,0,0,4"/>
+
+							<!-- {time} -->
+							<TextBlock Grid.Row="7" Grid.Column="0"
+								Text="{}{time}"
+								FontWeight="SemiBold"
+								Margin="0,0,16,4"/>
+							<TextBlock Grid.Row="7" Grid.Column="1"
+								x:Uid="Execution_Help_Time"
+								TextWrapping="Wrap"
+								Margin="0,0,0,4"/>
 						</Grid>
 						<TextBlock x:Uid="Execution_Help_Note"
 							Margin="0,8,0,0"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<TextBlock x:Uid="Execution_Help_StartTimeNote"
+							TextWrapping="Wrap"
 							Style="{StaticResource CaptionTextBlockStyle}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 					</StackPanel>

@@ -117,8 +117,8 @@ public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewU
 		})
 		.AddTo(disposables);
 
-		// ViewModel の Time 変更を Player に同期（シーク）
-		newViewModel.Time.Subscribe(time => {
+		// ViewModel の Time 変更（プレイヤー自身の通知を除く）を Player に同期（シーク）
+		newViewModel.SeekRequested.Subscribe(time => {
 			this.PlayerControl.Seek(time);
 		}).AddTo(disposables);
 	}

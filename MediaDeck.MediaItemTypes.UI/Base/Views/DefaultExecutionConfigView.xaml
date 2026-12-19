@@ -13,6 +13,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Grid.Column="0" x:Uid="ExecConfig_ToolNameLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -24,7 +25,14 @@
         <TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
         <TextBox Grid.Row="2" Grid.Column="1" MinWidth="200" Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}" x:Uid="ExecConfig_Args" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ToggleSwitch Grid.Row="3" Grid.Column="1" IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" x:Uid="ExecConfig_IsDefault" />
+        <!-- 位置を指定して開くときの引数。空のときは通常の引数を見本として薄く表示する -->
+        <TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_PositionArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0"
+                   Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" />
+        <TextBox Grid.Row="3" Grid.Column="1" MinWidth="200" Text="{x:Bind ViewModel.PositionArgs.Value, Mode=TwoWay}"
+                 PlaceholderText="{x:Bind ViewModel.PositionArgsPlaceholder.Value, Mode=OneWay}"
+                 Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" x:Uid="ExecConfig_PositionArgs" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ToggleSwitch Grid.Row="4" Grid.Column="1" IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" x:Uid="ExecConfig_IsDefault" />
     </Grid>
 </local:DefaultExecutionConfigViewUserControl>

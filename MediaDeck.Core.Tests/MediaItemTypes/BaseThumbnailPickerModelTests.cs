@@ -136,6 +136,121 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 動画のサムネイルを再生位置付きで更新すると DB とモデルに再生位置が記録され、
+	/// 再生位置なし（外部の画像など）で更新し直すと記録が消えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_Video_RecordsAndClearsThumbnailTime() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 20,
+				MediaType = MediaType.Video,
+				DirectoryPath = @"C:\videos",
+				FilePath = @"C:\videos\clip.mp4",
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false,
+				VideoFile = new VideoFile { Duration = 120, Rotation = 0, ThumbnailTime = 24 }
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 20,
+			MediaType = MediaType.Video,
+			DirectoryPath = @"C:\videos",
+			FilePath = @"C:\videos\clip.mp4",
+			ThumbnailSize = 300,
+			ThumbnailTime = 24
+		};
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [1, 2, 3], 300, thumbnailTime: 83.5);
+
+		fileModel.ThumbnailTime.ShouldBe(83.5);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var videoFile = await db.VideoFiles.SingleAsync(x => x.MediaItemId == 20);
+			videoFile.ThumbnailTime.ShouldBe(83.5);
+			// 再生位置以外の動画情報は変わらないこと
+			videoFile.Duration.ShouldBe(120);
+		}
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [4, 5, 6], 300);
+
+		fileModel.ThumbnailTime.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.VideoFiles.SingleAsync(x => x.MediaItemId == 20)).ThumbnailTime.ShouldBeNull();
+		}
+	}
+
+	/// <summary>
+	/// 動画情報の行がない動画を再生位置付きで更新すると行が作られ、再生位置なしの場合は行を作らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_VideoWithoutVideoFileRow_CreatesRowOnlyWhenTimeIsGiven() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 21,
+				MediaType = MediaType.Video,
+				DirectoryPath = @"C:\videos",
+				FilePath = @"C:\videos\norow.mp4",
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 21,
+			MediaType = MediaType.Video,
+			DirectoryPath = @"C:\videos",
+			FilePath = @"C:\videos\norow.mp4",
+			ThumbnailSize = 300
+		};
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [1], 300);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.VideoFiles.AnyAsync(x => x.MediaItemId == 21)).ShouldBeFalse();
+		}
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [2], 300, thumbnailTime: 5);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.VideoFiles.SingleAsync(x => x.MediaItemId == 21)).ThumbnailTime.ShouldBe(5);
+		}
+	}
+
+	/// <summary>
+	/// 動画以外のメディアでは、再生位置を渡しても記録せず、モデルの値も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_NonVideo_IgnoresThumbnailTime() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 22,
+				MediaType = MediaType.Image,
+				DirectoryPath = @"C:\images",
+				FilePath = @"C:\images\photo.jpg",
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 22,
+			MediaType = MediaType.Image,
+			DirectoryPath = @"C:\images",
+			FilePath = @"C:\images\photo.jpg",
+			ThumbnailSize = 300
+		};
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [1], 300, thumbnailTime: 10);
+
+		fileModel.ThumbnailTime.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.VideoFiles.AnyAsync()).ShouldBeFalse();
+		}
+	}
+
+	/// <summary>
 	/// <see cref="BaseThumbnailPickerModel.LoadThumbnailAsync"/> が大きいサムネイルを優先して読み込み、
 	/// 未設定または存在しない場合は小さいサムネイルへフォールバックし、両方存在しない場合は <c>null</c> を返すことを検証します。
 	/// </summary>

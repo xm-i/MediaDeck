@@ -516,13 +516,16 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				mediaItem.ErrorMessage = null;
 
 				if (analysis.VideoFile != null) {
+					// 再解析ではサムネイルも作り直すため、サムネイルの再生位置も解析結果で置き換える
 					if (mediaItem.VideoFile != null) {
 						mediaItem.VideoFile.Duration = analysis.VideoFile.Duration;
 						mediaItem.VideoFile.Rotation = analysis.VideoFile.Rotation;
+						mediaItem.VideoFile.ThumbnailTime = analysis.VideoFile.ThumbnailTime;
 					} else {
 						mediaItem.VideoFile = new VideoFile {
 							Duration = analysis.VideoFile.Duration,
-							Rotation = analysis.VideoFile.Rotation
+							Rotation = analysis.VideoFile.Rotation,
+							ThumbnailTime = analysis.VideoFile.ThumbnailTime
 						};
 					}
 				}

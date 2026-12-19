@@ -17,8 +17,19 @@ public interface IMediaItemTypeProvider {
 	/// </summary>
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。ない場合は null</param>
 	/// <returns>非同期タスク</returns>
-	public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, Models.IExecutionProgramObjectModel? program = null);
+	public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, Models.IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null);
+
+	/// <summary>
+	/// 指定した実行プログラムに再生の開始位置を渡せるかどうかを判定します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定</param>
+	/// <returns>開始位置を渡せる場合は <c>true</c>。既定では渡せない</returns>
+	public bool CanPassStartTime(Models.IExecutionProgramObjectModel program) {
+		return false;
+	}
 }
 
 public readonly struct MediaItemPathStatus {

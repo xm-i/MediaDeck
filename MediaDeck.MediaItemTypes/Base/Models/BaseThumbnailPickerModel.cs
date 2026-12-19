@@ -1,9 +1,12 @@
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Tables;
 
 using Microsoft.Extensions.Logging;
 
@@ -30,7 +33,11 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 	/// <param name="size">小さいサムネイルサイズ。</param>
 	/// <param name="largeThumbnail">大きいサムネイルのバイナリデータ（未生成または不要時は null）。</param>
 	/// <param name="largeSize">大きいサムネイルサイズ（未生成または不要時は null）。</param>
-	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null) {
+	/// <param name="thumbnailTime">
+	/// 動画のサムネイルに使ったフレームの再生位置（秒）。外部の画像など再生位置がない場合は null。
+	/// 動画のときだけ記録し、それ以外のメディア種別では無視します。
+	/// </param>
+	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null, double? thumbnailTime = null) {
 		var oldThumbPath = fileModel.ThumbnailFilePath;
 		var oldLargeThumbPath = fileModel.LargeThumbnailFilePath;
 		string thumbRelativePath;
@@ -61,6 +68,10 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 		fileModel.ThumbnailFilePath = thumbPath;
 		fileModel.LargeThumbnailSize = effectiveLargeSize;
 		fileModel.LargeThumbnailFilePath = largeThumbPath;
+		var isVideo = fileModel.MediaType == MediaType.Video;
+		if (isVideo) {
+			fileModel.ThumbnailTime = thumbnailTime;
+		}
 
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
@@ -70,6 +81,9 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			mf.ThumbnailSize = size;
 			mf.LargeThumbnailSize = effectiveLargeSize;
 			db.MediaItems.Update(mf);
+			if (isVideo) {
+				await UpdateVideoThumbnailTimeAsync(db, fileModel.Id, thumbnailTime, ct);
+			}
 
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
@@ -78,6 +92,22 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 		// サイズの変更や大きいサムネイルの無効化で参照されなくなった古いファイルを削除する
 		this.DeleteIfReplaced(oldThumbPath, thumbPath);
 		this.DeleteIfReplaced(oldLargeThumbPath, largeThumbPath);
+	}
+
+	/// <summary>
+	/// 動画のサムネイルの再生位置を記録します。動画情報の行がない場合は、記録する再生位置があるときだけ行を作ります。
+	/// </summary>
+	/// <param name="db">データベースコンテキスト。</param>
+	/// <param name="mediaItemId">メディアアイテム ID。</param>
+	/// <param name="thumbnailTime">サムネイルの再生位置（秒）。不明な場合は null。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	private static async Task UpdateVideoThumbnailTimeAsync(MediaDeckDbContext db, long mediaItemId, double? thumbnailTime, CancellationToken cancellationToken) {
+		var videoFile = await db.VideoFiles.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, cancellationToken);
+		if (videoFile != null) {
+			videoFile.ThumbnailTime = thumbnailTime;
+		} else if (thumbnailTime != null) {
+			await db.VideoFiles.AddAsync(new VideoFile { MediaItemId = mediaItemId, ThumbnailTime = thumbnailTime }, cancellationToken);
+		}
 	}
 
 	/// <summary>

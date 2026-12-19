@@ -47,6 +47,35 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		}
 	}
 
+	private BindableReactiveProperty<string>? _positionArgs;
+	/// <summary>
+	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」など）に使う起動引数。
+	/// </summary>
+	public BindableReactiveProperty<string> PositionArgs {
+		get {
+			return this._positionArgs ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<string>? _positionArgsPlaceholder;
+	/// <summary>
+	/// 位置を指定して開くときの引数が空のときに薄く表示する見本。通常の起動引数と同じ内容にする。
+	/// </summary>
+	public BindableReactiveProperty<string> PositionArgsPlaceholder {
+		get {
+			return this._positionArgsPlaceholder ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	/// <summary>
+	/// 位置を指定して開くときの引数を設定できるメディア種別かどうか。今は動画だけが対象。
+	/// </summary>
+	public bool SupportsPositionArgs {
+		get {
+			return this.MediaType == MediaType.Video;
+		}
+	}
+
 	public ReactiveCommand RemoveCommand {
 		get;
 	} = new();
@@ -61,6 +90,11 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		this._isDefault = model.IsDefault.ToTwoWayBindableReactiveProperty(false, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 		this._path = model.Path.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 		this._args = model.Args.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this._positionArgs = model.PositionArgs.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this._positionArgsPlaceholder = this._args
+			.Select(CreatePositionArgsPlaceholder)
+			.ToBindableReactiveProperty(CreatePositionArgsPlaceholder(this._args.Value))
+			.AddTo(this.CompositeDisposable);
 
 		this.RemoveCommand.Subscribe(_ => {
 			this._executionConfig.RemoveExecutionProgram(model);
@@ -71,6 +105,15 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 				this._executionConfig.SetDefaultProgram(model);
 			}
 		}).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 通常の起動引数から、位置を指定して開くときの引数の見本を作ります。空の場合はパスだけを渡すことを表す <c>{path}</c> にします。
+	/// </summary>
+	/// <param name="args">通常の起動引数。</param>
+	/// <returns>見本の文字列。</returns>
+	public static string CreatePositionArgsPlaceholder(string? args) {
+		return string.IsNullOrWhiteSpace(args) ? "{path}" : args;
 	}
 
 	private InvalidOperationException CreateNotInitializedException() {

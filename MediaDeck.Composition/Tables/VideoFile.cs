@@ -37,4 +37,13 @@ public class VideoFile {
 		get;
 		set;
 	}
+
+	/// <summary>
+	/// サムネイルに使ったフレームの再生位置（秒）。
+	/// 外部の画像をサムネイルにした場合や、記録する前に登録した動画では <c>null</c>。
+	/// </summary>
+	public double? ThumbnailTime {
+		get;
+		set;
+	}
 }

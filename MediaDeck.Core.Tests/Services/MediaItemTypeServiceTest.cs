@@ -303,7 +303,7 @@ public class MediaItemTypeServiceTest {
 			return new(true, 0, DateTime.MinValue, DateTime.MinValue, DateTime.MinValue);
 		}
 
-		public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null) {
+		public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
 			return Task.CompletedTask;
 		}
 	}
@@ -405,6 +405,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public double? ThumbnailTime {
+			get;
+			set;
+		}
+
 		public DateTime? TakenTime {
 			get;
 			set;
@@ -499,6 +504,10 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
+			return Task.CompletedTask;
+		}
+
+		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
 			return Task.CompletedTask;
 		}
 
@@ -624,6 +633,10 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
+			return Task.CompletedTask;
+		}
+
+		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
 			return Task.CompletedTask;
 		}
 

@@ -148,4 +148,67 @@ public sealed class VideoPlayerOpenCoordinatorTests {
 		coordinator.HasDeferredMedia.ShouldBeFalse();
 		coordinator.TryCompleteOpen(request.Version, videoPath, success: true, out _).ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// 待機中に指定位置から再生する要求を出すと、自動再生を指定しないオープンが発行され、
+	/// 開き終えたら総再生時間にクランプした位置へシークして再生する後処理になることを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestPlayFrom_FromStandby_OpensWithoutAutoPlayAndSeeksThenPlays() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "thumbnail.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(30));
+
+		var request = coordinator.RequestPlayFrom(TimeSpan.FromSeconds(45).Ticks);
+
+		request.ShouldNotBeNull();
+		// 先頭から再生が始まらないよう、プレイヤーには自動再生を指定しない
+		request.Value.AutoPlay.ShouldBeFalse();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Opening);
+		coordinator.IsOpeningForPlayback.ShouldBeTrue();
+		coordinator.DeferredCurTimeTicks.ShouldBe(TimeSpan.FromSeconds(30).Ticks);
+
+		coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand).ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.SeekAndPlay);
+		postCommand.TargetTicks.ShouldBe(TimeSpan.FromSeconds(30).Ticks);
+	}
+
+	/// <summary>
+	/// オープン中に指定位置から再生する要求を出すと、新しいオープンは発行せず、
+	/// 先に出していたシーク要求を「指定位置へシークして再生」で置き換えることを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestPlayFrom_WhileOpening_ReplacesPostActionWithoutNewOpen() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "opening.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromSeconds(60));
+		var request = coordinator.RequestSeek(TimeSpan.FromSeconds(5).Ticks);
+		request.ShouldNotBeNull();
+
+		coordinator.RequestPlayFrom(TimeSpan.FromSeconds(12).Ticks).ShouldBeNull();
+
+		coordinator.AutoPlayRequested.ShouldBeTrue();
+		coordinator.DeferredCurTimeTicks.ShouldBe(TimeSpan.FromSeconds(12).Ticks);
+		coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand).ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.SeekAndPlay);
+		postCommand.TargetTicks.ShouldBe(TimeSpan.FromSeconds(12).Ticks);
+	}
+
+	/// <summary>
+	/// 対象の動画がない（アイドル状態）場合や開き終えている場合は、指定位置から再生する要求を受け付けず null を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestPlayFrom_WhenIdleOrOpened_ReturnsNull() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		coordinator.RequestPlayFrom(TimeSpan.FromSeconds(3).Ticks).ShouldBeNull();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Idle);
+
+		var videoPath = Path.Combine("videos", "opened.mp4");
+		var request = coordinator.BeginOpen(videoPath, autoPlay: false);
+		request.ShouldNotBeNull();
+		coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out _).ShouldBeTrue();
+
+		coordinator.RequestPlayFrom(TimeSpan.FromSeconds(3).Ticks).ShouldBeNull();
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Opened);
+	}
 }

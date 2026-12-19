@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Image;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -26,5 +27,61 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		var ex = await Should.ThrowAsync<FileNotFoundException>(async () => await provider.ExecuteAsync(missingPath, sp));
 
 		ex.FileName.ShouldBe(missingPath);
+	}
+
+	/// <summary>
+	/// 起動するプログラムが指定されていて、位置を指定して開くときの引数が設定されている場合だけ、開始位置を渡せると判定することを検証します。
+	/// </summary>
+	/// <param name="path">起動するプログラムのパス。</param>
+	/// <param name="positionArgs">位置を指定して開くときの引数。</param>
+	/// <param name="expected">期待する判定結果。</param>
+	[Theory]
+	[InlineData(@"C:\Tools\mpv.exe", "--start={seconds} {path}", true)]
+	[InlineData(@"C:\Tools\mpc-hc64.exe", "{path} /start {ms}", true)]
+	[InlineData(@"C:\Tools\mpv.exe", "", false)]
+	[InlineData(@"C:\Tools\mpv.exe", "   ", false)]
+	[InlineData("", "--start={seconds} {path}", false)]
+	public async Task CanPassStartTime_RequiresProgramPathAndPositionArgs(string path, string positionArgs, bool expected) {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var sp = services.BuildServiceProvider();
+		var config = sp.GetRequiredService<MediaDeck.Composition.Stores.Config.Model.ConfigModel>();
+		var provider = new MediaDeck.MediaItemTypes.Video.VideoMediaItemTypeProvider(config);
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Path.Value = path;
+		program.Args.Value = "--start={seconds} {path}";
+		program.PositionArgs.Value = positionArgs;
+
+		provider.CanPassStartTime(program).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 開始位置を指定した場合は位置を指定して開くときの引数を、指定しない場合は通常の起動引数を使うことを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildArguments_UsesPositionArgsOnlyWithStartTime() {
+		var filePath = Path.Combine(Path.GetTempPath(), "movie.mp4");
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Args.Value = "--fullscreen {path}";
+		program.PositionArgs.Value = "--fullscreen --start={seconds} {path}";
+
+		program.BuildArguments(filePath, null).ShouldBe($"--fullscreen \"{filePath}\"");
+		program.BuildArguments(filePath, TimeSpan.FromSeconds(83.5)).ShouldBe($"--fullscreen --start=83.5 \"{filePath}\"");
+	}
+
+	/// <summary>
+	/// 位置を指定して開くときの引数が空の場合は、開始位置があっても通常の起動引数を使うことを検証します。
+	/// 古い設定ファイルのように通常の起動引数が null の場合も、ファイルのパスだけを渡すことを検証します。
+	/// </summary>
+	[Fact]
+	public void BuildArguments_WithoutPositionArgs_FallsBackToArgs() {
+		var filePath = Path.Combine(Path.GetTempPath(), "movie.mp4");
+		var program = new DefaultExecutionProgramObjectModel();
+
+		program.BuildArguments(filePath, TimeSpan.FromSeconds(10)).ShouldBe($"\"{filePath}\"");
+
+		program.Args.Value = "{path} --loop";
+		program.BuildArguments(filePath, TimeSpan.FromSeconds(10)).ShouldBe($"\"{filePath}\" --loop");
 	}
 }

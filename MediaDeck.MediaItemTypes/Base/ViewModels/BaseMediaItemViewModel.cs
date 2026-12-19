@@ -211,6 +211,11 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		await this.FileModel.ExecuteFileAsync(program);
 	}
 
+	/// <inheritdoc />
+	public virtual async Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
+		await this.FileModel.ExecuteFileAsync(program, startTime);
+	}
+
 	/// <summary>
 	/// モデルの変更通知を受信した際に、公開しているリアクティブプロパティおよびサムネイルを同期更新します。
 	/// </summary>

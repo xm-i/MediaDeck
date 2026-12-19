@@ -116,6 +116,14 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
+	/// サムネイルに使ったフレームの再生位置（秒）。動画以外、または不明な場合は <c>null</c>。
+	/// </summary>
+	public double? ThumbnailTime {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 評価
 	/// </summary>
 	public int Rate {
@@ -243,6 +251,23 @@ public interface IMediaItemModel : IDisposable {
 
 	public Task ExecuteFileAsync();
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program);
+
+	/// <summary>
+	/// 指定した実行プログラムで、再生の開始位置を渡してファイルを開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。</param>
+	/// <returns>非同期タスク。</returns>
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime);
+
+	/// <summary>
+	/// 指定した実行プログラムに再生の開始位置を渡せるかどうかを判定します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <returns>開始位置を渡せる場合は <c>true</c>。既定では渡せない。</returns>
+	public bool CanPassStartTime(IExecutionProgramObjectModel program) {
+		return false;
+	}
 
 	/// <summary>
 	/// モデルのプロパティ変更を購読者へ通知します。

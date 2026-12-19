@@ -946,6 +946,18 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_Note.Text" xml:space="preserve">
     <value>* Si les arguments de lancement sont vides, "{path}" est transmis automatiquement.</value>
   </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>Position de début de lecture en secondes (ex. : 83.5)</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>Position de début de lecture en millisecondes (ex. : 83500)</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>Position de début de lecture en heures:minutes:secondes (ex. : 00:01:23.500)</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>* {seconds}, {ms} et {time} ne peuvent être utilisés que dans « Arguments avec position ». Les programmes qui définissent ces arguments sont utilisés pour ouvrir à une position de début (par exemple « Ouvrir à la position de la miniature » dans le menu contextuel d'une vidéo). Exemples : mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Créer un album</value>
@@ -2109,6 +2121,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
     <value> (par défaut)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>Lire à partir de la position de la miniature</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>Ouvrir avec un programme externe à partir de la position de la miniature</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>Ouvrir avec {0} à partir de la position de la miniature</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Ouvrir le dossier</value>

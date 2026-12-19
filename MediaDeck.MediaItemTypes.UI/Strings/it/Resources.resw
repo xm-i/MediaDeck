@@ -90,6 +90,12 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>Argomenti</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>Argomenti con posizione</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Argomenti usati per aprire da una posizione di inizio riproduzione (ad esempio "Apri dalla posizione della miniatura"). {seconds}, {ms} e {time} vengono sostituiti con la posizione di inizio. Se vuoto, questo programma non compare nei menu che aprono da una posizione. Esempio: --start={seconds} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Predefinito</value>
   </data>
