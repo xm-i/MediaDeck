@@ -521,7 +521,7 @@
     state.suggestions = suggestions;
     state.suggestIndex = -1;
     const list = $('suggest-list');
-    list.replaceChildren(...suggestions.map(createSuggestionItem));
+    list.replaceChildren(...suggestions.map((suggestion, index) => createSuggestionItem(suggestion, index)));
     const visible = suggestions.length > 0 && document.activeElement === $('search-input');
     list.hidden = !visible;
     $('search-input').setAttribute('aria-expanded', String(visible));

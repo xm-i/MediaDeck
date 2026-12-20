@@ -367,9 +367,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			DateTime.Now);
 		try {
 			await Task.Run(() => {
-				if (player.IsDisposed) {
-					throw new ObjectDisposedException(nameof(player));
-				}
+				ObjectDisposedException.ThrowIf(player.IsDisposed, player);
 				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 				player.TakeSnapshotToFile(path);
 			});

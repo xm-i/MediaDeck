@@ -53,7 +53,7 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 	/// <param name="filePath">実行ファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <param name="startPosition">開始位置。フォルダーには再生位置やページがないため使わない</param>
+	/// <param name="startPosition">開始位置。外部プログラムで開く場合は基底実装へ引き継ぐ（フォルダーでは通常 null）</param>
 	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 		var epo = program as FolderGroupExecutionProgramObjectModel;
@@ -76,7 +76,7 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 		}
 
 		// それ以外（External または設定なし）はベースクラスのロジック（外部起動）を使用
-		return base.ExecuteAsync(filePath, scopedServiceProvider, program);
+		return base.ExecuteAsync(filePath, scopedServiceProvider, program, startPosition);
 	}
 
 	public override IQueryable<MediaItem> IncludeTables(IQueryable<MediaItem> MediaItems) {

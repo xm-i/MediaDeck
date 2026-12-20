@@ -12,7 +12,7 @@ namespace MediaDeck.Core.Tests.Services.Database;
 /// <summary>
 /// <see cref="Migration010AddPdfAndArchiveFiles"/> の単体テスト。
 /// </summary>
-public sealed class Migration010AddPdfAndArchiveFilesTests : IDisposable {
+public sealed partial class Migration010AddPdfAndArchiveFilesTests : IDisposable {
 	private readonly SqliteConnection _connection;
 	private readonly DbContextOptions<MediaDeckDbContext> _options;
 
@@ -113,8 +113,15 @@ public sealed class Migration010AddPdfAndArchiveFilesTests : IDisposable {
 	/// <param name="sql">SQL。</param>
 	/// <returns>まとめた SQL。null の場合は null。</returns>
 	private static string? NormalizeSql(string? sql) {
-		return sql is null ? null : Regex.Replace(sql, @"\s+", " ").Trim();
+		return sql is null ? null : WhitespaceRegex().Replace(sql, " ").Trim();
 	}
+
+	/// <summary>
+	/// 連続する空白文字に一致する正規表現を返します。
+	/// </summary>
+	/// <returns>連続する空白文字に一致する正規表現。</returns>
+	[GeneratedRegex(@"\s+")]
+	private static partial Regex WhitespaceRegex();
 
 	/// <summary>
 	/// <c>sqlite_master</c> からテーブルの定義 SQL を取得します。
