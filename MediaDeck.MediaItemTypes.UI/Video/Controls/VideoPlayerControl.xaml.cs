@@ -1,14 +1,7 @@
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.DependencyInjection;
-using FlyleafLib.MediaFramework.MediaStream;
 using FlyleafLib.MediaPlayer;
-using MediaDeck.Composition.Interfaces;
-using MediaDeck.Composition.Interfaces.Services;
-using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
@@ -16,7 +9,6 @@ using MediaDeck.MediaItemTypes.Video.Services;
 using MediaDeck.MediaItemTypes.Video.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -31,8 +23,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </summary>
 	public static readonly TimeSpan SkipButtonStep = TimeSpan.FromSeconds(10);
 
-	private const string VolumeGlyph = "\uE767";
-	private const string MuteGlyph = "\uE74F";
+	private const string VolumeIconGlyph = "\uE767";
+	private const string MuteIconGlyph = "\uE74F";
 	private static readonly TimeSpan IdlePlayerReleaseDelay = TimeSpan.FromSeconds(60);
 	private static readonly TimeSpan ThumbnailResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
 
@@ -44,8 +36,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		int? SourceWidth,
 		int? SourceHeight);
 
-	private readonly SymbolIcon _iconPlay = new(Symbol.Play);
-	private readonly SymbolIcon _iconPause = new(Symbol.Pause);
 	private readonly VideoPlayerAudioSyncCoordinator _audioSyncCoordinator;
 	private readonly VideoPlayerOpenCoordinator _openCoordinator = new();
 	private Microsoft.UI.Dispatching.DispatcherQueueTimer? _idleReleaseTimer;
@@ -73,9 +63,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private bool _isUnloaded;
 	private bool _isDisposed;
 	private string? _currentFilePath;
-	private long? _repeatStartTicks;
-	private long? _repeatEndTicks;
-	private bool _isRepeatSeeking;
 
 	/// <summary>
 	/// プロパティ変更通知イベント。
@@ -86,31 +73,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// プレイヤーの現在再生位置が変更されたときに発生します。
 	/// </summary>
 	public event EventHandler<TimeSpan>? CurTimeChanged;
-
-	/// <summary>
-	/// 「現在のフレームをサムネイルに設定」が選ばれたときに、その再生位置を通知します。
-	/// </summary>
-	public event EventHandler<TimeSpan>? SetThumbnailRequested;
-
-	/// <summary>
-	/// 拡張操作（スキップ・再生速度・「…」メニュー）を表示するかどうかの依存関係プロパティ。
-	/// </summary>
-	public static readonly DependencyProperty ShowExtendedControlsProperty =
-		DependencyProperty.Register(
-			nameof(ShowExtendedControls),
-			typeof(bool),
-			typeof(VideoPlayerControl),
-			new PropertyMetadata(false, (d, e) => ((VideoPlayerControl)d).UpdateExtendedControlsVisibility()));
-
-	/// <summary>
-	/// コマ送り・コマ戻しとスキップのボタンを表示するかどうかの依存関係プロパティ。
-	/// </summary>
-	public static readonly DependencyProperty ShowFrameControlsProperty =
-		DependencyProperty.Register(
-			nameof(ShowFrameControls),
-			typeof(bool),
-			typeof(VideoPlayerControl),
-			new PropertyMetadata(false, (d, e) => ((VideoPlayerControl)d).UpdateExtendedControlsVisibility()));
 
 	/// <summary>
 	/// プレイヤープロパティの依存関係プロパティ。
@@ -169,32 +131,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			typeof(VideoPlayerAudioStateModel),
 			typeof(VideoPlayerControl),
 			new PropertyMetadata(null, (d, e) => ((VideoPlayerControl)d).OnAudioStateChanged(e.NewValue as VideoPlayerAudioStateModel)));
-
-	/// <summary>
-	/// 拡張操作（スキップ・再生速度・「…」メニュー）を表示するかどうかを取得または設定します。
-	/// </summary>
-	public bool ShowExtendedControls {
-		get {
-			return (bool)this.GetValue(ShowExtendedControlsProperty);
-		}
-
-		set {
-			this.SetValue(ShowExtendedControlsProperty, value);
-		}
-	}
-
-	/// <summary>
-	/// コマ送り・コマ戻しとスキップのボタンを表示するかどうかを取得または設定します（サムネイル作成画面向け）。
-	/// </summary>
-	public bool ShowFrameControls {
-		get {
-			return (bool)this.GetValue(ShowFrameControlsProperty);
-		}
-
-		set {
-			this.SetValue(ShowFrameControlsProperty, value);
-		}
-	}
 
 	/// <summary>
 	/// 再生プレイヤーを取得または設定します。
@@ -344,6 +280,90 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 現在の動画がオープン済みかどうかを取得します。
+	/// </summary>
+	public bool IsOpened {
+		get {
+			return this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false };
+		}
+	}
+
+	/// <summary>
+	/// 現在開いている（または遅延待機中の）動画ファイルパスを取得します。
+	/// </summary>
+	public string? CurrentFilePath {
+		get {
+			return this._currentFilePath;
+		}
+	}
+
+	/// <summary>
+	/// 再生/一時停止ボタンに表示するシンボルを取得します。
+	/// </summary>
+	public Symbol PlayPauseSymbol {
+		get {
+			return (this.Player?.Status == Status.Playing || this._openCoordinator.IsOpeningForPlayback) ? Symbol.Pause : Symbol.Play;
+		}
+	}
+
+	/// <summary>
+	/// ミュート状態に応じた音量アイコンのグリフを取得します。
+	/// </summary>
+	public string MuteGlyph {
+		get {
+			return this.IsMuted ? MuteIconGlyph : VolumeIconGlyph;
+		}
+	}
+
+	/// <summary>
+	/// 再生速度を取得または設定します。未オープン時に設定された値はオープン完了後に適用されます。
+	/// </summary>
+	public double Speed {
+		get {
+			return this.IsOpened ? this.Player!.Speed : this._pendingSpeed;
+		}
+
+		set {
+			if (this.IsOpened) {
+				this.Player!.Speed = value;
+			} else {
+				this._pendingSpeed = value;
+				this._hasPendingSpeed = true;
+			}
+			this.RaisePropertyChanged(nameof(this.Speed));
+			this.RaisePropertyChanged(nameof(this.SpeedLabel));
+		}
+	}
+
+	/// <summary>
+	/// 表示用の再生速度ラベルを取得します。
+	/// </summary>
+	public string SpeedLabel {
+		get {
+			return VideoPlaybackHelper.FormatSpeed(this.Speed);
+		}
+	}
+
+	/// <summary>
+	/// ループ再生を行うかどうかを取得または設定します。未オープン時に設定された値はオープン完了後に適用されます。
+	/// </summary>
+	public bool LoopPlayback {
+		get {
+			return this.IsOpened ? this.Player!.LoopPlayback : this._pendingLoopPlayback;
+		}
+
+		set {
+			if (this.IsOpened) {
+				this.Player!.LoopPlayback = value;
+			} else {
+				this._pendingLoopPlayback = value;
+				this._hasPendingLoopPlayback = true;
+			}
+			this.RaisePropertyChanged(nameof(this.LoopPlayback));
+		}
+	}
+
+	/// <summary>
 	/// <see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public VideoPlayerControl() {
@@ -352,17 +372,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			this.OnAudioDisplayValuesChanged,
 			this.InvokeOnUiThread);
 		this.InitializeComponent();
-		this.rootGrid.DataContext = this;
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
-		this.UpdateButtonState();
-		this.UpdateMuteIcon();
-		this.UpdateSpeedLabel();
-		this.UpdateExtendedControlsVisibility();
-
-		this.sliderProgress.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
-		this.sliderProgress.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
-		this.sliderProgress.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(this.OnSliderKeyAction), handledEventsToo: true);
 	}
 
 	/// <summary>
@@ -738,7 +749,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		}
 
 		this.CancelPendingLoad();
-		this.ClearRepeatRange();
 		this.ResetPendingPlaybackOptions();
 		this._isUserInteractingWithSlider = false;
 		this._isThumbnailDismissedForPlayback = false;
@@ -765,7 +775,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		}
 
 		this.CancelPendingLoad();
-		this.ClearRepeatRange();
 		this.ResetPendingPlaybackOptions();
 		this._isUserInteractingWithSlider = false;
 		this._isThumbnailDismissedForPlayback = false;
@@ -873,7 +882,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this._isThumbnailDismissedForPlayback = false;
 		this.ResetPendingPlaybackOptions();
 		this.CancelPendingLoad();
-		this.ClearRepeatRange();
+		this.ResetPendingPlaybackOptions();
 
 		if (this.Player is { IsDisposed: false } player && player.Status != Status.Stopped) {
 			player.Stop();
@@ -1170,7 +1179,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void OnAudioDisplayValuesChanged(int volume, bool isMuted) {
 		this.RaisePropertyChanged(nameof(this.Volume));
 		this.RaisePropertyChanged(nameof(this.IsMuted));
-		this.UpdateMuteIcon();
+		this.RaisePropertyChanged(nameof(this.MuteGlyph));
 	}
 
 	/// <summary>
@@ -1213,7 +1222,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 
 			case nameof(FlyleafLib.MediaPlayer.Player.CurTime):
 				this.CurTimeChanged?.Invoke(this, TimeSpan.FromTicks(player.CurTime));
-				this.RepeatIfPastEnd(player);
 				if (Interlocked.Exchange(ref this._curTimeNotifyPending, 1) == 0) {
 					this.InvokeOnUiThread(() => {
 						Interlocked.Exchange(ref this._curTimeNotifyPending, 0);
@@ -1241,33 +1249,29 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				break;
 
 			case nameof(FlyleafLib.MediaPlayer.Player.Speed):
-				this.InvokeOnUiThread(this.UpdateSpeedLabel);
+				this.InvokeOnUiThread(() => {
+					if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
+						this.RaisePropertyChanged(nameof(this.Speed));
+						this.RaisePropertyChanged(nameof(this.SpeedLabel));
+					}
+				});
 				break;
 		}
 	}
 
 	/// <summary>
-	/// 再生状態や表示時刻に関わる UI バインディングおよびボタン状態を一括更新します。
+	/// 再生状態や表示時刻に関わる UI バインディングを一括更新します。
 	/// </summary>
 	private void NotifyPlaybackPropertiesChanged() {
 		this.RaisePropertyChanged(nameof(this.CanInteractWithPlayback));
+		this.RaisePropertyChanged(nameof(this.IsOpened));
 		this.RaisePropertyChanged(nameof(this.DisplayDurationTicks));
 		this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
-		this.UpdateButtonState();
+		this.RaisePropertyChanged(nameof(this.PlayPauseSymbol));
+		this.RaisePropertyChanged(nameof(this.Speed));
+		this.RaisePropertyChanged(nameof(this.SpeedLabel));
+		this.RaisePropertyChanged(nameof(this.LoopPlayback));
 		this.UpdateThumbnailVisibility();
-		this.UpdateSpeedLabel();
-	}
-
-	/// <summary>
-	/// 再生状態に応じて再生/一時停止ボタンのアイコンを更新します。
-	/// </summary>
-	private void UpdateButtonState() {
-		if (this.btnPlayback == null) {
-			return;
-		}
-
-		var isPlayingOrStarting = this.Player?.Status == Status.Playing || this._openCoordinator.IsOpeningForPlayback;
-		this.btnPlayback.Content = isPlayingOrStarting ? this._iconPause : this._iconPlay;
 	}
 
 	/// <summary>
@@ -1284,9 +1288,9 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
-	/// 再生/一時停止ボタンがクリックされたときの処理。待機中なら遅延オープンして再生を開始します。
+	/// 再生と一時停止を切り替えます。待機中の場合は遅延オープンして再生を開始します。
 	/// </summary>
-	private void PlaybackButton_Click(object sender, RoutedEventArgs e) {
+	public void TogglePlayPause() {
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened
 			&& this.Player is { IsDisposed: false, CanPlay: true } player) {
 			player.TogglePlayPause();
@@ -1303,23 +1307,16 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
-	/// シークバーのポインター操作（クリック・ドラッグ・ホイール操作）時の処理。サムネイルを非表示にします。
+	/// ミュート状態を切り替えます。
 	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">ポインターイベント引数。</param>
-	private void OnSliderPointerAction(object sender, PointerRoutedEventArgs e) {
-		this._isUserInteractingWithSlider = true;
-		if (this._openCoordinator.State == VideoPlayerLoadState.Opened) {
-			this.DismissThumbnailForPlayback();
-		}
+	public void ToggleMute() {
+		this.IsMuted = !this.IsMuted;
 	}
 
 	/// <summary>
-	/// シークバーのキー操作時の処理。サムネイルを非表示にします。
+	/// シークバーの操作開始を通知します。オープン済みの場合はサムネイルを非表示にします。
 	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">キーイベント引数。</param>
-	private void OnSliderKeyAction(object sender, KeyRoutedEventArgs e) {
+	public void NotifySeekInteraction() {
 		this._isUserInteractingWithSlider = true;
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened) {
 			this.DismissThumbnailForPlayback();
@@ -1352,44 +1349,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
-	/// 拡張操作の表示状態を更新します。
-	/// </summary>
-	private void UpdateExtendedControlsVisibility() {
-		if (this.skipPanel == null) {
-			return;
-		}
-		var visibility = this.ShowExtendedControls ? Visibility.Visible : Visibility.Collapsed;
-		this.skipPanel.Visibility = this.ShowExtendedControls || this.ShowFrameControls ? Visibility.Visible : Visibility.Collapsed;
-		this.framePanel.Visibility = this.ShowFrameControls ? Visibility.Visible : Visibility.Collapsed;
-		this.btnSpeed.Visibility = visibility;
-		this.btnMore.Visibility = visibility;
-	}
-
-	/// <summary>
-	/// ミュート状態に応じてミュートボタンのアイコンを更新します。
-	/// </summary>
-	private void UpdateMuteIcon() {
-		if (this.iconMute == null) {
-			return;
-		}
-		this.iconMute.Glyph = this.IsMuted ? MuteGlyph : VolumeGlyph;
-	}
-
-	/// <summary>
-	/// 再生速度ボタンの表示を現在の再生速度に合わせます。
-	/// </summary>
-	private void UpdateSpeedLabel() {
-		if (this.btnSpeed == null) {
-			return;
-		}
-		var player = this.Player;
-		var speed = player != null && !player.IsDisposed && this._openCoordinator.State == VideoPlayerLoadState.Opened
-			? player.Speed
-			: this._pendingSpeed;
-		this.btnSpeed.Content = VideoPlaybackHelper.FormatSpeed(speed);
-	}
-
-	/// <summary>
 	/// 待機中に設定された再生速度とループ設定を既定値へ戻します。
 	/// </summary>
 	private void ResetPendingPlaybackOptions() {
@@ -1397,62 +1356,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this._hasPendingSpeed = false;
 		this._pendingLoopPlayback = false;
 		this._hasPendingLoopPlayback = false;
-	}
-
-	/// <summary>
-	/// A-B リピートの範囲を解除します。
-	/// </summary>
-	private void ClearRepeatRange() {
-		this._repeatStartTicks = null;
-		this._repeatEndTicks = null;
-	}
-
-	/// <summary>
-	/// A-B リピートの範囲が決まっていて再生位置が B 地点を過ぎたら、A 地点へ戻します。
-	/// </summary>
-	/// <param name="player">再生中のプレイヤー。</param>
-	private void RepeatIfPastEnd(Player player) {
-		if (this._isRepeatSeeking || !VideoPlaybackHelper.ShouldRepeat(this._repeatStartTicks, this._repeatEndTicks, player.CurTime)) {
-			return;
-		}
-		var start = this._repeatStartTicks!.Value;
-		this._isRepeatSeeking = true;
-		this.InvokeOnUiThread(() => {
-			try {
-				if (!player.IsDisposed && ReferenceEquals(this.Player, player)) {
-					player.CurTime = start;
-				}
-			} finally {
-				this._isRepeatSeeking = false;
-			}
-		});
-	}
-
-	/// <summary>
-	/// 文字列リソースを取得します。
-	/// </summary>
-	/// <param name="key">リソースキー。</param>
-	/// <param name="args">書式の引数。</param>
-	/// <returns>文字列。取得できない場合はキー。</returns>
-	private static string GetString(string key, params object?[] args) {
-		var provider = Ioc.Default.GetService<IStringProvider>();
-		return provider?.GetString(key, args) ?? key;
-	}
-
-	private void SkipBackButton_Click(object sender, RoutedEventArgs e) {
-		this.SkipBy(-SkipButtonStep);
-	}
-
-	private void SkipForwardButton_Click(object sender, RoutedEventArgs e) {
-		this.SkipBy(SkipButtonStep);
-	}
-
-	private void FramePrevButton_Click(object sender, RoutedEventArgs e) {
-		this.StepFrame(false);
-	}
-
-	private void FrameNextButton_Click(object sender, RoutedEventArgs e) {
-		this.StepFrame(true);
 	}
 
 	/// <summary>
@@ -1482,233 +1385,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		}
 
 		return false;
-	}
-
-	private void MuteButton_Click(object sender, RoutedEventArgs e) {
-		this.IsMuted = !this.IsMuted;
-	}
-
-	/// <summary>
-	/// 再生速度メニューを開くときに、選べる速度を現在の速度に印を付けて並べます。
-	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">イベント引数。</param>
-	private void SpeedFlyout_Opening(object sender, object e) {
-		this.speedFlyout.Items.Clear();
-		var player = this.Player;
-		var isOpened = player != null && !player.IsDisposed && this._openCoordinator.State == VideoPlayerLoadState.Opened;
-		var current = isOpened ? player!.Speed : this._pendingSpeed;
-		foreach (var speed in VideoPlaybackHelper.SpeedOptions) {
-			var item = new RadioMenuFlyoutItem {
-				Text = VideoPlaybackHelper.FormatSpeed(speed),
-				GroupName = "VideoPlayerSpeed",
-				IsChecked = Math.Abs(current - speed) < 0.001,
-			};
-			var captured = speed;
-			item.Click += (_, _) => {
-				if (this.Player is { IsDisposed: false } target && this._openCoordinator.State == VideoPlayerLoadState.Opened) {
-					target.Speed = captured;
-				} else {
-					this._pendingSpeed = captured;
-					this._hasPendingSpeed = true;
-				}
-				this.UpdateSpeedLabel();
-			};
-			this.speedFlyout.Items.Add(item);
-		}
-	}
-
-	/// <summary>
-	/// 「…」メニューを開くときに、ループ・A-B リピート・トラックの状態を反映します。
-	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">イベント引数。</param>
-	private void MoreFlyout_Opening(object sender, object e) {
-		var player = this.Player;
-		var isOpened = player != null && !player.IsDisposed && this._openCoordinator.State == VideoPlayerLoadState.Opened;
-		this.menuLoop.IsChecked = isOpened ? player!.LoopPlayback : this._pendingLoopPlayback;
-		this.menuSetA.Text = this._repeatStartTicks is { } start
-			? GetString("VideoPlayer_SetPointAWithTime", VideoPlaybackHelper.FormatTime(start))
-			: GetString("VideoPlayer_SetPointA");
-		this.menuSetB.Text = this._repeatEndTicks is { } end
-			? GetString("VideoPlayer_SetPointBWithTime", VideoPlaybackHelper.FormatTime(end))
-			: GetString("VideoPlayer_SetPointB");
-		this.menuClearAB.IsEnabled = this._repeatStartTicks.HasValue || this._repeatEndTicks.HasValue;
-		this.menuSetThumbnail.IsEnabled = isOpened && player!.CanPlay;
-
-		this.menuAudioTracks.Items.Clear();
-		this.menuSubtitleTracks.Items.Clear();
-		if (!isOpened) {
-			this.menuAudioTracks.Items.Add(CreateNoTrackItem());
-			this.menuSubtitleTracks.Items.Add(CreateNoTrackItem());
-			return;
-		}
-		this.AddAudioTrackItems(player!);
-		this.AddSubtitleTrackItems(player!);
-	}
-
-	/// <summary>
-	/// 音声トラックの選択項目を追加します。
-	/// </summary>
-	/// <param name="player">再生中のプレイヤー。</param>
-	private void AddAudioTrackItems(Player player) {
-		var streams = player.Audio?.Streams;
-		if (streams == null || streams.Count == 0) {
-			this.menuAudioTracks.Items.Add(CreateNoTrackItem());
-			return;
-		}
-		var number = 0;
-		foreach (var stream in streams) {
-			number++;
-			var item = new RadioMenuFlyoutItem {
-				Text = DescribeStream(stream, number),
-				GroupName = "VideoPlayerAudioTrack",
-				IsChecked = player.Audio!.IsOpened && player.Audio.StreamIndex == stream.StreamIndex,
-			};
-			StreamBase captured = stream;
-			item.Click += (_, _) => {
-				if (!player.IsDisposed) {
-					player.OpenAsync(captured);
-				}
-			};
-			this.menuAudioTracks.Items.Add(item);
-		}
-	}
-
-	/// <summary>
-	/// 字幕トラックの選択項目（オフを含む）を追加します。
-	/// </summary>
-	/// <param name="player">再生中のプレイヤー。</param>
-	private void AddSubtitleTrackItems(Player player) {
-		var subtitles = player.Subtitles;
-		var streams = subtitles?.Streams;
-		if (subtitles == null || streams == null || streams.Count == 0) {
-			this.menuSubtitleTracks.Items.Add(CreateNoTrackItem());
-			return;
-		}
-		var isShowing = subtitles.Enabled && subtitles.IsOpened;
-		var offItem = new RadioMenuFlyoutItem {
-			Text = GetString("VideoPlayer_SubtitleOff"),
-			GroupName = "VideoPlayerSubtitleTrack",
-			IsChecked = !isShowing,
-		};
-		offItem.Click += (_, _) => {
-			if (!player.IsDisposed) {
-				subtitles.Enabled = false;
-			}
-		};
-		this.menuSubtitleTracks.Items.Add(offItem);
-
-		var number = 0;
-		foreach (var stream in streams) {
-			number++;
-			var item = new RadioMenuFlyoutItem {
-				Text = DescribeStream(stream, number),
-				GroupName = "VideoPlayerSubtitleTrack",
-				IsChecked = isShowing && subtitles.StreamIndex == stream.StreamIndex,
-			};
-			StreamBase captured = stream;
-			item.Click += (_, _) => {
-				if (player.IsDisposed) {
-					return;
-				}
-				subtitles.Enabled = true;
-				player.OpenAsync(captured);
-			};
-			this.menuSubtitleTracks.Items.Add(item);
-		}
-	}
-
-	/// <summary>
-	/// 選べるトラックが無いことを示す項目を作ります。
-	/// </summary>
-	/// <returns>押せない項目。</returns>
-	private static MenuFlyoutItem CreateNoTrackItem() {
-		return new MenuFlyoutItem {
-			Text = GetString("VideoPlayer_NoTracks"),
-			IsEnabled = false,
-		};
-	}
-
-	/// <summary>
-	/// トラックの表示名を作ります。タイトルと言語があれば添えます。
-	/// </summary>
-	/// <param name="stream">トラック。</param>
-	/// <param name="number">1 から始まるトラック番号。</param>
-	/// <returns>表示名。</returns>
-	private static string DescribeStream(StreamBase stream, int number) {
-		var details = new[] { stream.Title, stream.Language?.ToString() }
-			.Where(x => !string.IsNullOrWhiteSpace(x))
-			.Distinct(StringComparer.OrdinalIgnoreCase)
-			.ToArray();
-		var name = GetString("VideoPlayer_TrackFormat", number);
-		return details.Length == 0 ? name : $"{name} ({string.Join(", ", details)})";
-	}
-
-	private void LoopMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is { IsDisposed: false } player && this._openCoordinator.State == VideoPlayerLoadState.Opened) {
-			player.LoopPlayback = this.menuLoop.IsChecked;
-		} else {
-			this._pendingLoopPlayback = this.menuLoop.IsChecked;
-			this._hasPendingLoopPlayback = true;
-		}
-	}
-
-	private void SetAMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is { IsDisposed: false, CanPlay: true } player) {
-			this._repeatStartTicks = player.CurTime;
-			if (this._repeatEndTicks is { } end && end <= player.CurTime) {
-				this._repeatEndTicks = null;
-			}
-		}
-	}
-
-	private void SetBMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is not { IsDisposed: false, CanPlay: true } player) {
-			return;
-		}
-		// A 地点が無ければ先頭から B 地点までを繰り返す
-		this._repeatStartTicks ??= 0;
-		if (player.CurTime > this._repeatStartTicks) {
-			this._repeatEndTicks = player.CurTime;
-		}
-	}
-
-	private void ClearABMenuItem_Click(object sender, RoutedEventArgs e) {
-		this.ClearRepeatRange();
-	}
-
-	private void SetThumbnailMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is { IsDisposed: false, CanPlay: true } player) {
-			this.SetThumbnailRequested?.Invoke(this, TimeSpan.FromTicks(player.CurTime));
-		}
-	}
-
-	/// <summary>
-	/// 今のフレームを PNG で「ピクチャ\MediaDeck」へ保存し、保存先を通知します。
-	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">イベント引数。</param>
-	private async void SaveSnapshotMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (this.Player is not { IsDisposed: false, CanPlay: true } player) {
-			return;
-		}
-		var notificationService = Ioc.Default.GetService<IAppNotificationService>();
-		var path = VideoPlaybackHelper.CreateSnapshotPath(
-			Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-			this._currentFilePath,
-			TimeSpan.FromTicks(player.CurTime),
-			DateTime.Now);
-		var cancellationToken = this._loadCts?.Token ?? CancellationToken.None;
-		try {
-			await Task.Run(() => {
-				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-				player.TakeSnapshotToFile(path);
-			}, cancellationToken);
-			notificationService?.Notify(AppNotification.Success(GetString("VideoPlayer_SnapshotSaved", path)));
-		} catch (Exception) {
-			notificationService?.Notify(AppNotification.Error(GetString("VideoPlayer_SnapshotFailed")));
-		}
 	}
 
 	/// <summary>

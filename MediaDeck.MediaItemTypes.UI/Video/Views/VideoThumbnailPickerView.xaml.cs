@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Constants;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.UI.Video.Controls;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.UI.Xaml;
@@ -121,6 +122,48 @@ public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewU
 		newViewModel.SeekRequested.Subscribe(time => {
 			this.PlayerControl.Seek(time);
 		}).AddTo(disposables);
+	}
+
+	/// <summary>
+	/// 再生/一時停止ボタンがクリックされたときに再生状態を切り替えます。
+	/// </summary>
+	private void PlaybackButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.TogglePlayPause();
+	}
+
+	/// <summary>
+	/// 10 秒戻すボタンがクリックされたときに再生位置を戻します。
+	/// </summary>
+	private void SkipBackButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.SkipBy(-VideoPlayerControl.SkipButtonStep);
+	}
+
+	/// <summary>
+	/// 1 コマ戻すボタンがクリックされたときに 1 コマ戻します。
+	/// </summary>
+	private void FramePrevButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.StepFrame(false);
+	}
+
+	/// <summary>
+	/// 1 コマ進めるボタンがクリックされたときに 1 コマ進めます。
+	/// </summary>
+	private void FrameNextButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.StepFrame(true);
+	}
+
+	/// <summary>
+	/// 10 秒進めるボタンがクリックされたときに再生位置を進めます。
+	/// </summary>
+	private void SkipForwardButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.SkipBy(VideoPlayerControl.SkipButtonStep);
+	}
+
+	/// <summary>
+	/// ミュートボタンがクリックされたときにミュート状態を切り替えます。
+	/// </summary>
+	private void MuteButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.ToggleMute();
 	}
 
 	/// <summary>

@@ -3,21 +3,11 @@
 	x:Class="MediaDeck.MediaItemTypes.UI.Video.Controls.VideoPlayerControl"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:local="using:MediaDeck.MediaItemTypes.UI.Video.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:flyleaf="using:FlyleafLib.Controls.WinUI"
 	mc:Ignorable="d">
-	<UserControl.Resources>
-		<flyleaf:TicksToTimeConverter x:Key="TicksToTime" />
-		<flyleaf:TicksToSecondsConverter x:Key="TicksToSeconds" />
-	</UserControl.Resources>
 	<Grid x:Name="rootGrid">
-		<Grid.RowDefinitions>
-			<RowDefinition Height="*" />
-			<RowDefinition Height="Auto" />
-		</Grid.RowDefinitions>
-
 		<flyleaf:FlyleafHost x:Name="flyleafHost" Player="{x:Bind Player, Mode=OneWay}" />
 		<Grid x:Name="thumbnailHost"
 			Visibility="{x:Bind ThumbnailVisibility, Mode=OneWay}"
@@ -33,106 +23,6 @@
 				HorizontalAlignment="Center"
 				VerticalAlignment="Center"
 				Visibility="Collapsed" />
-		</Grid>
-		<Grid Grid.Row="1" VerticalAlignment="Bottom" Background="#1000">
-			<Grid.RowDefinitions>
-				<RowDefinition />
-				<RowDefinition />
-			</Grid.RowDefinitions>
-
-			<Grid Grid.Row="1" Margin="8">
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-
-				<StackPanel Orientation="Horizontal" Spacing="4">
-					<Button x:Name="btnPlayback" x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Click="PlaybackButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}" />
-					<StackPanel x:Name="skipPanel" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
-						<!-- 10 秒戻す・進めるは、前後のファイルへ移るボタンと見分けられるよう円形の矢印にする（戻すは左右反転） -->
-						<Button x:Uid="VideoPlayer_SkipBack" AllowFocusOnInteraction="False" Click="SkipBackButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" RenderTransformOrigin="0.5,0.5">
-								<FontIcon.RenderTransform>
-									<ScaleTransform ScaleX="-1" />
-								</FontIcon.RenderTransform>
-							</FontIcon>
-						</Button>
-						<StackPanel x:Name="framePanel" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
-							<Button x:Uid="VideoPlayer_FramePrev" AllowFocusOnInteraction="False" Click="FramePrevButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-								<FontIcon Glyph="&#xE76B;" FontSize="{StaticResource IconSizeSmall}" />
-							</Button>
-							<Button x:Uid="VideoPlayer_FrameNext" AllowFocusOnInteraction="False" Click="FrameNextButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-								<FontIcon Glyph="&#xE76C;" FontSize="{StaticResource IconSizeSmall}" />
-							</Button>
-						</StackPanel>
-						<Button x:Uid="VideoPlayer_SkipForward" AllowFocusOnInteraction="False" Click="SkipForwardButton_Click" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
-						</Button>
-					</StackPanel>
-				</StackPanel>
-
-				<Grid Margin="8,0,8,0" Grid.Column="1">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
-
-					<Slider x:Name="sliderProgress"
-						x:Uid="VideoPlayer_Seek"
-						AllowFocusOnInteraction="False" Grid.Column="0" Margin="12,0,12,0"
-						VerticalAlignment="Center"
-						IsThumbToolTipEnabled="False"
-						IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}"
-						Value="{Binding DisplayCurTimeTicks, Mode=TwoWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}"
-						Maximum="{x:Bind DisplayDurationTicks, Mode=OneWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}" />
-
-					<TextBlock Grid.Column="1"
-						HorizontalAlignment="Left"
-						VerticalAlignment="Center">
-						<Run Text="{x:Bind DisplayCurTimeTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
-						<Run Text=" / " />
-						<Run Text="{x:Bind DisplayDurationTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />
-					</TextBlock>
-				</Grid>
-
-				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-					<DropDownButton x:Name="btnSpeed" x:Uid="VideoPlayer_Speed" AllowFocusOnInteraction="False" Content="1x" MinWidth="64" Visibility="Collapsed" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-						<DropDownButton.Flyout>
-							<MenuFlyout x:Name="speedFlyout" Placement="Top" Opening="SpeedFlyout_Opening" />
-						</DropDownButton.Flyout>
-					</DropDownButton>
-					<Button x:Name="btnMute" x:Uid="VideoPlayer_Mute" AllowFocusOnInteraction="False" Click="MuteButton_Click" IsEnabled="{x:Bind CanControlAudio, Mode=OneWay}">
-						<FontIcon x:Name="iconMute" Glyph="&#xE767;" FontSize="{StaticResource IconSizeSmall}" />
-					</Button>
-					<Slider x:Name="sliderVolume" x:Uid="VideoPlayer_Volume" AllowFocusOnInteraction="False" VerticalAlignment="Center" IsEnabled="{x:Bind CanControlAudio, Mode=OneWay}" Maximum="100" Value="{x:Bind Volume, Mode=TwoWay}" Width="100" />
-					<Button x:Name="btnMore" x:Uid="VideoPlayer_More" AllowFocusOnInteraction="False" Visibility="Collapsed" IsEnabled="{x:Bind CanInteractWithPlayback, Mode=OneWay}">
-						<FontIcon Glyph="&#xE712;" FontSize="{StaticResource IconSizeSmall}" />
-						<Button.Flyout>
-							<MenuFlyout x:Name="moreFlyout" Placement="TopEdgeAlignedRight" Opening="MoreFlyout_Opening">
-								<ToggleMenuFlyoutItem x:Name="menuLoop" x:Uid="VideoPlayer_Loop" Click="LoopMenuItem_Click" />
-								<MenuFlyoutItem x:Name="menuSetA" Click="SetAMenuItem_Click" />
-								<MenuFlyoutItem x:Name="menuSetB" Click="SetBMenuItem_Click" />
-								<MenuFlyoutItem x:Name="menuClearAB" x:Uid="VideoPlayer_ClearAB" Click="ClearABMenuItem_Click" />
-								<MenuFlyoutSeparator />
-								<MenuFlyoutSubItem x:Name="menuAudioTracks" x:Uid="VideoPlayer_AudioTracks" />
-								<MenuFlyoutSubItem x:Name="menuSubtitleTracks" x:Uid="VideoPlayer_SubtitleTracks" />
-								<MenuFlyoutSeparator />
-								<MenuFlyoutItem x:Name="menuSetThumbnail" x:Uid="VideoPlayer_SetThumbnail" Click="SetThumbnailMenuItem_Click">
-									<MenuFlyoutItem.Icon>
-										<FontIcon Glyph="&#xE8B9;" />
-									</MenuFlyoutItem.Icon>
-								</MenuFlyoutItem>
-								<MenuFlyoutItem x:Uid="VideoPlayer_SaveSnapshot" Click="SaveSnapshotMenuItem_Click">
-									<MenuFlyoutItem.Icon>
-										<FontIcon Glyph="&#xE722;" />
-									</MenuFlyoutItem.Icon>
-								</MenuFlyoutItem>
-							</MenuFlyout>
-						</Button.Flyout>
-					</Button>
-				</StackPanel>
-			</Grid>
 		</Grid>
 	</Grid>
 </UserControl>

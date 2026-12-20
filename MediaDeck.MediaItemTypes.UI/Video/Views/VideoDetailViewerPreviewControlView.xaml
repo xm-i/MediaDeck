@@ -9,6 +9,75 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Grid>
-		<controls:VideoPlayerControl x:Name="PlayerControl" ShowExtendedControls="True" />
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<controls:VideoPlayerControl x:Name="PlayerControl" Grid.Row="0" />
+
+		<Grid Grid.Row="1" Background="#1000" Padding="8" ColumnSpacing="12">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+				<Button x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Click="PlaybackButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<SymbolIcon Symbol="{x:Bind PlayerControl.PlayPauseSymbol, Mode=OneWay}" />
+				</Button>
+				<!-- 10 秒戻す・進めるは、前後のファイルへ移るボタンと見分けられるよう円形の矢印にする（戻すは左右反転） -->
+				<Button x:Uid="VideoPlayer_SkipBack" AllowFocusOnInteraction="False" Click="SkipBackButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" RenderTransformOrigin="0.5,0.5">
+						<FontIcon.RenderTransform>
+							<ScaleTransform ScaleX="-1" />
+						</FontIcon.RenderTransform>
+					</FontIcon>
+				</Button>
+				<Button x:Uid="VideoPlayer_SkipForward" AllowFocusOnInteraction="False" Click="SkipForwardButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</StackPanel>
+
+			<controls:VideoSeekBar Grid.Column="1" Margin="8,0" PlayerControl="{x:Bind PlayerControl, Mode=OneWay}" />
+
+			<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+				<DropDownButton x:Name="btnSpeed" x:Uid="VideoPlayer_Speed" AllowFocusOnInteraction="False" Content="{x:Bind PlayerControl.SpeedLabel, Mode=OneWay}" MinWidth="64" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<DropDownButton.Flyout>
+						<MenuFlyout x:Name="speedFlyout" Placement="Top" Opening="SpeedFlyout_Opening" />
+					</DropDownButton.Flyout>
+				</DropDownButton>
+				<Button x:Uid="VideoPlayer_Mute" AllowFocusOnInteraction="False" Click="MuteButton_Click" IsEnabled="{x:Bind PlayerControl.CanControlAudio, Mode=OneWay}">
+					<FontIcon Glyph="{x:Bind PlayerControl.MuteGlyph, Mode=OneWay}" FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+				<Slider x:Uid="VideoPlayer_Volume" AllowFocusOnInteraction="False" VerticalAlignment="Center" IsEnabled="{x:Bind PlayerControl.CanControlAudio, Mode=OneWay}" Maximum="100" Value="{x:Bind PlayerControl.Volume, Mode=TwoWay}" Width="100" />
+				<Button x:Uid="VideoPlayer_More" AllowFocusOnInteraction="False" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<FontIcon Glyph="&#xE712;" FontSize="{StaticResource IconSizeSmall}" />
+					<Button.Flyout>
+						<MenuFlyout x:Name="moreFlyout" Placement="TopEdgeAlignedRight" Opening="MoreFlyout_Opening">
+							<ToggleMenuFlyoutItem x:Name="menuLoop" x:Uid="VideoPlayer_Loop" Click="LoopMenuItem_Click" />
+							<MenuFlyoutItem x:Name="menuSetA" Click="SetAMenuItem_Click" />
+							<MenuFlyoutItem x:Name="menuSetB" Click="SetBMenuItem_Click" />
+							<MenuFlyoutItem x:Name="menuClearAB" x:Uid="VideoPlayer_ClearAB" Click="ClearABMenuItem_Click" />
+							<MenuFlyoutSeparator />
+							<MenuFlyoutSubItem x:Name="menuAudioTracks" x:Uid="VideoPlayer_AudioTracks" />
+							<MenuFlyoutSubItem x:Name="menuSubtitleTracks" x:Uid="VideoPlayer_SubtitleTracks" />
+							<MenuFlyoutSeparator />
+							<MenuFlyoutItem x:Name="menuSetThumbnail" x:Uid="VideoPlayer_SetThumbnail" Click="SetThumbnailMenuItem_Click">
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE8B9;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="VideoPlayer_SaveSnapshot" Click="SaveSnapshotMenuItem_Click">
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE722;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+						</MenuFlyout>
+					</Button.Flyout>
+				</Button>
+			</StackPanel>
+		</Grid>
 	</Grid>
 </local:VideoDetailViewerPreviewControlViewUserControl>
