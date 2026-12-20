@@ -1920,7 +1920,7 @@ Switch display language</value>
     <value>以与当前缩略图相同的方式重新生成</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>视频播放位置、PDF 页面和压缩包中的图片将使用与当前缩略图相同的内容。从其他图片文件指定的缩略图和文件夹组将跳过，不重新生成。但是，在 v1.2.0 及更早版本中生成的缩略图，即使是从其他图片文件或手动选择的帧、页面生成的，也会以与添加文件时相同的方式重新生成。</value>
+    <value>视频播放位置、PDF 页面、压缩包中的图片和文件夹组中的项目将使用与当前缩略图相同的内容。从其他图片文件指定的缩略图将跳过，不重新生成。但是，在 v1.2.0 及更早版本中生成的缩略图，即使是从其他图片文件或手动选择的帧、页面、项目生成的，也会以与添加文件时相同的方式重新生成。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>运行期间无法更改设置</value>

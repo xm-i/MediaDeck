@@ -121,6 +121,14 @@ public sealed record MediaItemAnalysisResult {
 	}
 
 	/// <summary>
+	/// フォルダグループ情報
+	/// </summary>
+	public FolderGroupFile? FolderGroupFile {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 撮影情報（カメラ・レンズ・撮影日時）をメタデータから適用するかどうか
 	/// </summary>
 	public bool ApplyCaptureInfo {
@@ -392,6 +400,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			VideoFile = analysis.VideoFile,
 			PdfFile = analysis.PdfFile,
 			ArchiveFile = analysis.ArchiveFile,
+			FolderGroupFile = analysis.FolderGroupFile,
 			HealthStatus = FileHealthStatus.Normal,
 			ErrorMessage = null
 		};
@@ -466,6 +475,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 					.Include(x => x.VideoFile)
 					.Include(x => x.PdfFile)
 					.Include(x => x.ArchiveFile)
+					.Include(x => x.FolderGroupFile)
 					.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 				if (mediaItem == null) {
 					return null;
@@ -508,6 +518,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 					.Include(x => x.VideoFile)
 					.Include(x => x.PdfFile)
 					.Include(x => x.ArchiveFile)
+					.Include(x => x.FolderGroupFile)
 					.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 				if (mediaItem == null) {
 					return null;
@@ -574,6 +585,17 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 					}
 				}
 
+				// 同様に、フォルダグループのサムネイルに使ったアイテムも解析結果で置き換える
+				if (analysis.FolderGroupFile != null) {
+					if (mediaItem.FolderGroupFile != null) {
+						mediaItem.FolderGroupFile.ThumbnailItemPath = analysis.FolderGroupFile.ThumbnailItemPath;
+					} else {
+						mediaItem.FolderGroupFile = new FolderGroupFile {
+							ThumbnailItemPath = analysis.FolderGroupFile.ThumbnailItemPath
+						};
+					}
+				}
+
 				if (analysis.ApplyCaptureInfo) {
 					MediaCaptureInfoReader.ApplyTo(mediaItem);
 				}
@@ -621,6 +643,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				.Include(x => x.VideoFile)
 				.Include(x => x.PdfFile)
 				.Include(x => x.ArchiveFile)
+				.Include(x => x.FolderGroupFile)
 				.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 			if (mediaItem == null) {
 				return null;

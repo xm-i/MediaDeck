@@ -1956,7 +1956,7 @@ Switch display language</value>
     <value>Recriar da mesma forma que as miniaturas atuais</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Usa a mesma posição do vídeo, página do PDF ou imagem do arquivo compactado de cada miniatura atual. Miniaturas definidas a partir de outro arquivo de imagem e grupos de pastas são ignorados. Observação: miniaturas criadas na v1.2.0 ou anteriores são recriadas da mesma forma que quando os arquivos foram adicionados, mesmo que tenham sido definidas a partir de outro arquivo de imagem ou de um quadro ou página que você escolheu.</value>
+    <value>Usa a mesma posição do vídeo, página do PDF, imagem do arquivo compactado ou item do grupo de pastas de cada miniatura atual. Miniaturas definidas a partir de outro arquivo de imagem são ignoradas. Observação: miniaturas criadas na v1.2.0 ou anteriores são recriadas da mesma forma que quando os arquivos foram adicionados, mesmo que tenham sido definidas a partir de outro arquivo de imagem ou de um quadro, página ou item que você escolheu.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Não é possível alterar as configurações durante a execução</value>

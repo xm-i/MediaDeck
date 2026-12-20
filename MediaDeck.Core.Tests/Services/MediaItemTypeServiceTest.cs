@@ -430,6 +430,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public string? ThumbnailItemPath {
+			get;
+			set;
+		}
+
 		public DateTime? TakenTime {
 			get;
 			set;

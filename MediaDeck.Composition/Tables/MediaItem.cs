@@ -329,6 +329,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// フォルダグループ
+	/// </summary>
+	public virtual FolderGroupFile? FolderGroupFile {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 位置情報
 	/// </summary>
 	public virtual Position? Position {

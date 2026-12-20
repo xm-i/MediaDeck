@@ -99,11 +99,11 @@ public sealed partial class Migration010AddPdfAndArchiveFilesTests : IDisposable
 	}
 
 	/// <summary>
-	/// レジストリにバージョン 10 として登録され、最新バージョンになっていることを検証します。
+	/// レジストリにバージョン 10 として登録されていることを検証します。
 	/// </summary>
 	[Fact]
-	public void Registry_IncludesMigration010AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(10);
+	public void Registry_IncludesMigration010() {
+		DatabaseMigrationRegistry.LatestVersion.ShouldBeGreaterThanOrEqualTo(10);
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration010AddPdfAndArchiveFiles && x.TargetVersion == 10);
 	}
 

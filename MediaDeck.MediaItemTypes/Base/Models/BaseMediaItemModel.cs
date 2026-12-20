@@ -188,6 +188,15 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// フォルダグループのサムネイルに使ったフォルダ内のアイテムのパス（フォルダグループのフォルダからの相対パス）。
+	/// フォルダグループ以外、または不明な場合は <c>null</c>。
+	/// </summary>
+	public string? ThumbnailItemPath {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// サムネイルを登録時と同じ既定の方法で作ったかどうか。
 	/// 動画のフレームやページをユーザーが選んだ場合や、別の画像ファイルを指定した場合は <c>false</c>。
 	/// </summary>
