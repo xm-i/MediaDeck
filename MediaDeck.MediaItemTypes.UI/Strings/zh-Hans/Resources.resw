@@ -107,14 +107,8 @@
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>压缩文件（Archive）</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>指定使用压缩文件中第几个图像条目作为代表缩略图。</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>条目编号（从 1 开始）</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>条目编号</value>
@@ -123,14 +117,8 @@
     <value>压缩文件中图像的编号（从 1 开始）</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>文件夹组（FolderGroup）</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>指定使用文件夹中第几个项目作为代表缩略图。</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>项目编号（从 1 开始）</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>项目编号</value>
@@ -142,21 +130,12 @@
     <value>文件夹组会在其他媒体项目更新完成后自动放在最后处理。</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>图像（Image）</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>此媒体类型没有其他设置。将根据每个文件的第一张图像重新生成缩略图。</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>请指定要提取为缩略图的页码。</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>页码（从 1 开始）</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>页码</value>
@@ -169,14 +148,8 @@
     <value>此媒体类型不受支持，批量重新生成时将自动跳过。</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>视频（Video）</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>请选择缩略图提取位置的指定方式。</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>提取方式</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>提取方式</value>
@@ -187,17 +160,11 @@
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
     <value>按占总时长的百分比指定</value>
   </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>位置（秒）</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>提取位置</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>秒</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>位置（%）</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>提取位置</value>

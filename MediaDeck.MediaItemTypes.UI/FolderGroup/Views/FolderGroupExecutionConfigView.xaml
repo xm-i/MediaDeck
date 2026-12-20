@@ -28,14 +28,12 @@
         <ComboBox Grid.Row="0" Grid.Column="1"
                   HorizontalAlignment="Stretch"
                   ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
-                  SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}"
-                  x:Uid="ExecConfig_ExecutionType" />
+                  SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" />
 
         <!-- IsDefault -->
         <TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
         <ToggleSwitch Grid.Row="1" Grid.Column="1"
-                      IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}"
-                      x:Uid="ExecConfig_IsDefault" />
+                      IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" />
 
         <!-- File Path (外部実行時のみ表示) -->
         <TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_FilePathLabel" VerticalAlignment="Center" Margin="0,0,8,0"

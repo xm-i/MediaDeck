@@ -135,6 +135,38 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
+	/// XAML の <c>x:Uid</c> のキーが、その XAML と同じプロジェクトの <c>.resw</c> にあることを検証します。
+	/// </summary>
+	/// <remarks>
+	/// <c>x:Uid</c> は XAML と同じプロジェクトのリソースから引かれるため、別のプロジェクトに置いたキーは使われません。
+	/// 同じプロジェクトのどの <c>x:Uid</c> にも当たらない <c>Uid.プロパティ</c> 形式のキーが、別のプロジェクトの XAML の <c>x:Uid</c> と一致する場合も、置き場所の誤りとして検出します。
+	/// </remarks>
+	[Fact]
+	public void Resw_XamlUids_HaveKeysInSameProject() {
+		var root = FindRepositoryRoot();
+		string[] projects = ["MediaDeck", "MediaDeck.MediaItemTypes.UI"];
+		var uidsByProject = projects.ToDictionary(x => x, x => LoadXamlUids(Path.Combine(root, x)), StringComparer.Ordinal);
+		uidsByProject["MediaDeck"].ShouldContain("Common_CancelButton");
+		uidsByProject["MediaDeck.MediaItemTypes.UI"].ShouldContain("ExecConfig_ToolNameLabel");
+
+		foreach (var project in projects) {
+			var uidKeyBases = LoadReswValues(Path.Combine(root, project, "Strings", "ja", "Resources.resw")).Keys
+				.Where(x => x.Contains('.', StringComparison.Ordinal))
+				.Select(x => x[..x.IndexOf('.', StringComparison.Ordinal)])
+				.ToHashSet(StringComparer.Ordinal);
+			var ownUids = uidsByProject[project];
+			var otherUids = projects.Where(x => x != project).SelectMany(x => uidsByProject[x]).ToHashSet(StringComparer.Ordinal);
+
+			foreach (var uid in ownUids) {
+				uidKeyBases.ShouldContain(uid, $"{project} の XAML の x:Uid=\"{uid}\" のキーが {project}/Strings にありません。");
+			}
+			foreach (var uidKeyBase in uidKeyBases.Where(x => !ownUids.Contains(x))) {
+				otherUids.ShouldNotContain(uidKeyBase, $"{project}/Strings の {uidKeyBase}.* は別のプロジェクトの XAML の x:Uid のキーです（そのプロジェクトの Strings に置いてください）。");
+			}
+		}
+	}
+
+	/// <summary>
 	/// 全 11 言語の <c>WebViewerWeb_LanguageTag</c> がリソースフォルダ名と一致し、
 	/// <see cref="WebViewerWebStrings.Names"/> と <see cref="WebViewerWebStrings.PluralNames"/> のキーが揃っていることを検証します。
 	/// </summary>
@@ -489,6 +521,25 @@ public partial class RepositoryConsistencyTests {
 				StringComparer.Ordinal);
 	}
 
+	/// <summary>
+	/// プロジェクトの XAML（bin / obj を除く）から <c>x:Uid</c> の値を集めます。
+	/// </summary>
+	/// <param name="projectDirectory">プロジェクトのディレクトリ</param>
+	/// <returns><c>x:Uid</c> の値の集合</returns>
+	private static HashSet<string> LoadXamlUids(string projectDirectory) {
+		var result = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.xaml", SearchOption.AllDirectories)) {
+			var normalized = file.Replace('\\', '/');
+			if (normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)) {
+				continue;
+			}
+			foreach (Match match in XamlUidRegex().Matches(File.ReadAllText(file))) {
+				result.Add(match.Groups["uid"].Value);
+			}
+		}
+		return result;
+	}
+
 	private static List<string> LoadFfmpegUrls(string path) {
 		return FfmpegUrlRegex().Matches(File.ReadAllText(path))
 			.Select(x => x.Groups["url"].Value)
@@ -510,6 +561,9 @@ public partial class RepositoryConsistencyTests {
 
 	[GeneratedRegex(@"\{(?<index>\d+)(?:[,:][^}]*)?\}")]
 	private static partial Regex PlaceholderRegex();
+
+	[GeneratedRegex(@"x:Uid=""(?<uid>[^""]+)""")]
+	private static partial Regex XamlUidRegex();
 
 	[GeneratedRegex(@"ffmpeg_url:\s*(?<url>\S+)")]
 	private static partial Regex FfmpegUrlRegex();

@@ -107,14 +107,8 @@
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Arquivo compactado</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Especifica qual entrada de imagem do arquivo compactado será usada como miniatura representativa.</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>Número da entrada (começa em 1)</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Número da entrada</value>
@@ -123,14 +117,8 @@
     <value>Número da imagem no arquivo compactado, começando em 1</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Grupo de pastas</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Especifica qual item da pasta será usado como miniatura representativa.</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>Número do item (começa em 1)</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Número do item</value>
@@ -142,21 +130,12 @@
     <value>Os grupos de pastas são processados automaticamente por último, depois que os outros itens de mídia são atualizados.</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Imagem</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Este tipo de mídia não tem configurações adicionais. As miniaturas são regeneradas a partir da primeira imagem de cada arquivo.</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Especifique o número da página a ser extraída como miniatura.</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>Número da página (começa em 1)</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Número da página</value>
@@ -169,14 +148,8 @@
     <value>Tipo de mídia sem suporte. Estes itens serão ignorados automaticamente durante a regeneração em massa.</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Vídeo</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Selecione como especificar a posição de extração da miniatura.</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>Método de extração</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>Método de extração</value>
@@ -187,17 +160,11 @@
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
     <value>Porcentagem da duração total</value>
   </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>Posição (segundos)</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>Posição de extração</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>s</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>Posição (%)</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>Posição de extração</value>

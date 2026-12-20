@@ -63,17 +63,11 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Cancel.Text" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="Common_Add.Text" xml:space="preserve">
     <value>Add</value>
   </data>
   <data name="Common_Add_Button.Content" xml:space="preserve">
     <value>Add</value>
-  </data>
-  <data name="Common_Delete.Content" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Common_ReRun.ToolTipService.ToolTip" xml:space="preserve">
     <value>Run again</value>
@@ -218,9 +212,6 @@
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>Exit</value>
   </data>
-  <data name="NavMenu_View.Title" xml:space="preserve">
-    <value>View</value>
-  </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Tag Manager</value>
   </data>
@@ -339,12 +330,6 @@
   </data>
 
   <!-- Settings page: Scan -->
-  <data name="ScanConfigPage_Name" xml:space="preserve">
-    <value>Scan</value>
-  </data>
-  <data name="ScanConfigPage_Description" xml:space="preserve">
-    <value>Configure target file extensions and scanning behavior</value>
-  </data>
   <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
     <value>File extensions to scan</value>
   </data>
@@ -362,12 +347,6 @@
   </data>
 
   <!-- Settings page: Search -->
-  <data name="SearchConfigPage_Name" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="SearchConfigPage_Description" xml:space="preserve">
-    <value>Configure batch sizes used while loading search results</value>
-  </data>
   <data name="SearchConfigPage_CountSettingsHeader.Text" xml:space="preserve">
     <value>Item count settings</value>
   </data>
@@ -393,21 +372,8 @@
     <value>Maximum number of items to display</value>
   </data>
 
-  <!-- Settings page: Execution programs -->
-  <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>External programs</value>
-  </data>
-  <data name="ExecutionConfigPage_Description" xml:space="preserve">
-    <value>Configure default applications for each media type</value>
-  </data>
 
   <!-- Language settings -->
-  <data name="LanguageConfigPage_Name" xml:space="preserve">
-    <value>Language</value>
-  </data>
-  <data name="LanguageConfigPage_Description" xml:space="preserve">
-    <value>Switch the application's display language</value>
-  </data>
   <data name="LanguageConfigPage_SectionHeader.Text" xml:space="preserve">
     <value>Display language</value>
   </data>
@@ -419,9 +385,6 @@
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Restart the app after saving for the change to take effect.</value>
-  </data>
-  <data name="LanguageConfigPage_SystemDefault" xml:space="preserve">
-    <value>System default</value>
   </data>
   <!-- Repository -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -513,9 +476,6 @@
   <data name="Sort_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>Sort settings</value>
   </data>
-  <data name="Sort_ToggleDirection.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Switch between ascending and descending</value>
-  </data>
   <data name="Sort_FilePath" xml:space="preserve">
     <value>File path</value>
   </data>
@@ -559,9 +519,6 @@
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>Usage count</value>
   </data>
-  <data name="Details_FilePath.Text" xml:space="preserve">
-    <value>File path</value>
-  </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>(Multiple values)</value>
   </data>
@@ -576,9 +533,6 @@
   </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>Tags</value>
-  </data>
-  <data name="Details_AddTagsPlaceholder.PlaceholderText" xml:space="preserve">
-    <value>Add tags...</value>
   </data>
   <data name="Details_CopyTagName.Text" xml:space="preserve">
     <value>Copy tag name</value>
@@ -902,9 +856,6 @@
   <data name="Viewer_ColumnRate.Text" xml:space="preserve">
     <value>Rating</value>
   </data>
-  <data name="Viewer_LoadMore.Content" xml:space="preserve">
-    <value>Load more</value>
-  </data>
   <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
     <value>Load more</value>
   </data>
@@ -956,42 +907,6 @@
     <value>Add program</value>
   </data>
   <!-- Individual Execution Program Config -->
-  <data name="ExecConfig_ToolName.Header" xml:space="preserve">
-    <value>Tool name</value>
-  </data>
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>Tool name (e.g. VLC)</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The name of the tool displayed in settings and menus.</value>
-  </data>
-  <data name="ExecConfig_FilePath.Header" xml:space="preserve">
-    <value>Executable path</value>
-  </data>
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>e.g. C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The absolute path to the executable file.</value>
-  </data>
-  <data name="ExecConfig_Args.Header" xml:space="preserve">
-    <value>Startup arguments</value>
-  </data>
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>e.g. --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Optional startup arguments. If left empty, "{path}" (the full file path) is passed automatically.</value>
-  </data>
-  <data name="ExecConfig_IsDefault.Header" xml:space="preserve">
-    <value>Default tool</value>
-  </data>
-  <data name="ExecConfig_ExecutionType.Header" xml:space="preserve">
-    <value>Open with</value>
-  </data>
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Open this folder in the MediaDeck library view.</value>
-  </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Startup arguments help</value>
   </data>
@@ -1185,9 +1100,6 @@
   </data>
   <data name="PropertyComparisonDialog_Value.PlaceholderText" xml:space="preserve">
     <value>Enter a value to compare</value>
-  </data>
-  <data name="PropertyComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
-    <value>Enter a number to compare</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.Header" xml:space="preserve">
     <value>Value</value>
@@ -1504,9 +1416,6 @@
   <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
     <value>Soft indigo</value>
   </data>
-  <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
-    <value>None</value>
-  </data>
   <data name="Config_Environment_SystemBackdrop_Mica" xml:space="preserve">
     <value>Mica</value>
   </data>
@@ -1652,12 +1561,6 @@
   <data name="SortManager_AddConditionButton_Text.Text" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="SortManager_RemoveConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Delete selected sort condition</value>
-  </data>
-  <data name="SortManager_RemoveConditionButton_Text.Text" xml:space="preserve">
-    <value>Delete</value>
-  </data>
   <data name="SortManager_ConditionNameLabel.Text" xml:space="preserve">
     <value>Condition name</value>
   </data>
@@ -1666,9 +1569,6 @@
   </data>
   <data name="SortManager_AddSortItemLabel.Text" xml:space="preserve">
     <value>Add sort item</value>
-  </data>
-  <data name="SortManager_SortDirectionToggle.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Switch between ascending and descending</value>
   </data>
   <data name="SortManager_SortItemComboBox.PlaceholderText" xml:space="preserve">
     <value>Select sort item</value>
@@ -1699,12 +1599,6 @@
   <data name="FilterManager_AddConditionButton_Text.Text" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="FilterManager_RemoveConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Delete selected filter condition</value>
-  </data>
-  <data name="FilterManager_RemoveConditionButton_Text.Text" xml:space="preserve">
-    <value>Delete</value>
-  </data>
   <data name="FilterManager_ConditionNameLabel.Text" xml:space="preserve">
     <value>Condition name</value>
   </data>
@@ -1713,9 +1607,6 @@
   </data>
   <data name="FilterManager_AddFilterItemLabel.Text" xml:space="preserve">
     <value>Add filter item</value>
-  </data>
-  <data name="FilterManager_FilterItemComboBox.PlaceholderText" xml:space="preserve">
-    <value>Select filter item</value>
   </data>
   <data name="FilterManager_ActiveFilterItemsLabel.Text" xml:space="preserve">
     <value>Active filter items</value>
@@ -1816,12 +1707,6 @@
   <data name="FilterCreator_Exists_False" xml:space="preserve">
     <value>File does not exist</value>
   </data>
-  <data name="FilterCreator_FolderGroup_Include" xml:space="preserve">
-    <value>Include</value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Exclude" xml:space="preserve">
-    <value>Exclude</value>
-  </data>
   <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
     <value>Has coordinates</value>
   </data>
@@ -1860,36 +1745,6 @@
   </data>
   <data name="FilterCreator_OperatorFirst" xml:space="preserve">
     <value>true</value>
-  </data>
-  <data name="FilterCreator_AddFilter.Content" xml:space="preserve">
-    <value>Add filter</value>
-  </data>
-  <data name="FilterCreator_FilePath_Prefix.Text" xml:space="preserve">
-    <value>File path contains </value>
-  </data>
-  <data name="FilterCreator_FilePath_Suffix.Text" xml:space="preserve">
-    <value> </value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Prefix.Text" xml:space="preserve">
-    <value>Folder group </value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Suffix.Text" xml:space="preserve">
-    <value> files</value>
-  </data>
-  <data name="FilterCreator_Rate_Prefix.Text" xml:space="preserve">
-    <value>Rating is </value>
-  </data>
-  <data name="FilterCreator_Resolution_Width.Text" xml:space="preserve">
-    <value>Width</value>
-  </data>
-  <data name="FilterCreator_Resolution_Height.Text" xml:space="preserve">
-    <value>Height</value>
-  </data>
-  <data name="FilterCreator_Tag_Prefix.Text" xml:space="preserve">
-    <value>Tag contains </value>
-  </data>
-  <data name="FilterCreator_Tag_Suffix.Text" xml:space="preserve">
-    <value> </value>
   </data>
 
   <!-- FilterItemObject DisplayName Formats -->
@@ -2127,12 +1982,6 @@
   </data>
   <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Skipped</value>
-  </data>
-  <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
-    <value>Media type: </value>
-  </data>
-  <data name="BulkThumbnailRegeneration_CountPrefix.Text" xml:space="preserve">
-    <value>Count: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
     <value>Regenerate</value>
