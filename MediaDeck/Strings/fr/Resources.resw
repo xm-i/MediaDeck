@@ -2352,6 +2352,12 @@ Switch display language</value>
   <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>Inclure les informations sur l’environnement (version de l’application, système d’exploitation, etc.)</value>
   </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>Inclure les statistiques (nombre de fichiers, taille de la base de données, etc.)</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>Seules des statistiques numériques sont envoyées. Aucune information permettant d’identifier une personne ou un contenu, telle que les chemins de fichiers, les noms de dossiers ou les noms d’étiquettes, n’est incluse.</value>
+  </data>
   <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
     <value>Inclure les journaux récents (100 lignes max.)</value>
   </data>

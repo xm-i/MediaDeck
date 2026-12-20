@@ -2307,6 +2307,12 @@ Switch display language</value>
   <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>환경 정보 첨부(앱 버전, OS 등)</value>
   </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>통계 정보 첨부(파일 수, DB 크기 등)</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>수치 통계 정보만 전송됩니다. 파일 경로, 폴더 이름, 태그 이름 등 개인이나 콘텐츠를 식별할 수 있는 정보는 포함되지 않습니다.</value>
+  </data>
   <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
     <value>최근 로그 첨부(최대 100줄)</value>
   </data>

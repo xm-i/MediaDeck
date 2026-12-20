@@ -24,15 +24,7 @@ public class LibraryStatisticsService(IDbContextFactory<MediaDeckDbContext> dbFa
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 		var items = db.MediaItems.AsNoTracking();
 
-		var mediaTypes = (await items
-				.GroupBy(x => x.MediaType)
-				.Select(g => new { MediaType = g.Key, Count = g.LongCount(), FileSize = g.Sum(x => x.FileSize) })
-				.ToListAsync(cancellationToken)
-				.ConfigureAwait(false))
-			.Select(x => new MediaTypeStatistics(x.MediaType, x.Count, x.FileSize))
-			.OrderByDescending(x => x.Count)
-			.ThenBy(x => x.MediaType)
-			.ToArray();
+		var (mediaTypes, missingCount) = await GetMediaTypeBreakdownAsync(db, cancellationToken).ConfigureAwait(false);
 
 		var takenYears = (await items
 				.Where(x => x.TakenTime != null)
@@ -58,7 +50,6 @@ public class LibraryStatisticsService(IDbContextFactory<MediaDeckDbContext> dbFa
 
 		var untaggedCount = await items.LongCountAsync(x => !x.MediaItemTags.Any(), cancellationToken).ConfigureAwait(false);
 		var unratedCount = await items.LongCountAsync(x => x.Rate == 0, cancellationToken).ConfigureAwait(false);
-		var missingCount = await items.LongCountAsync(x => !x.IsExists, cancellationToken).ConfigureAwait(false);
 
 		return new LibraryStatistics(
 			mediaTypes.Sum(x => x.Count),
@@ -70,5 +61,65 @@ public class LibraryStatisticsService(IDbContextFactory<MediaDeckDbContext> dbFa
 			untaggedCount,
 			unratedCount,
 			missingCount);
+	}
+
+	/// <summary>
+	/// プライバシーに配慮したライブラリ概要統計（数値のみ）を軽量なクエリで集計します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>ライブラリ概要統計。</returns>
+	public async Task<LibraryOverviewStatistics> GetOverviewAsync(CancellationToken cancellationToken = default) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+		var (mediaTypes, missingCount) = await GetMediaTypeBreakdownAsync(db, cancellationToken).ConfigureAwait(false);
+		var tagCount = await db.Tags.AsNoTracking().LongCountAsync(cancellationToken).ConfigureAwait(false);
+		var tagCategoryCount = await db.TagCategories.AsNoTracking().LongCountAsync(cancellationToken).ConfigureAwait(false);
+		var albumCounts = await db.Albums.AsNoTracking()
+			.GroupBy(x => x.SmartSearchConditionJson != null)
+			.Select(g => new { IsSmart = g.Key, Count = g.LongCount() })
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+		var albumCount = albumCounts.Sum(x => x.Count);
+		var smartAlbumCount = albumCounts.Where(x => x.IsSmart).Sum(x => x.Count);
+
+		return new LibraryOverviewStatistics(
+			mediaTypes.Sum(x => x.Count),
+			mediaTypes.Sum(x => x.FileSize),
+			mediaTypes,
+			missingCount,
+			tagCount,
+			tagCategoryCount,
+			albumCount,
+			smartAlbumCount);
+	}
+
+	/// <summary>
+	/// メディア種別ごとの件数・合計容量と、実ファイルが見つからないアイテム数を 1 クエリで集計します。
+	/// </summary>
+	/// <param name="db">DB コンテキスト。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>種類別の統計配列と、実ファイル欠損件数。</returns>
+	private static async Task<(MediaTypeStatistics[] MediaTypes, long MissingCount)> GetMediaTypeBreakdownAsync(
+		MediaDeckDbContext db,
+		CancellationToken cancellationToken) {
+		var rows = await db.MediaItems.AsNoTracking()
+			.GroupBy(x => x.MediaType)
+			.Select(g => new {
+				MediaType = g.Key,
+				Count = g.LongCount(),
+				FileSize = g.Sum(x => x.FileSize),
+				MissingCount = g.Sum(x => x.IsExists ? 0L : 1L),
+			})
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+
+		var mediaTypes = rows
+			.Select(x => new MediaTypeStatistics(x.MediaType, x.Count, x.FileSize))
+			.OrderByDescending(x => x.Count)
+			.ThenBy(x => x.MediaType)
+			.ToArray();
+		var missingCount = rows.Sum(x => x.MissingCount);
+
+		return (mediaTypes, missingCount);
 	}
 }

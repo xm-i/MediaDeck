@@ -2352,6 +2352,12 @@ Switch display language</value>
   <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>Anexar informações do ambiente (versão do aplicativo, sistema operacional etc.)</value>
   </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>Anexar estatísticas (número de arquivos, tamanho do banco de dados etc.)</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>Apenas estatísticas numéricas são enviadas. Informações que possam identificar pessoas ou conteúdos, como caminhos de arquivo, nomes de pasta ou nomes de marca, não são incluídas.</value>
+  </data>
   <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
     <value>Anexar os logs recentes (até 100 linhas)</value>
   </data>

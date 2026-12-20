@@ -45,6 +45,14 @@ public record FeedbackPayload {
 	}
 
 	/// <summary>
+	/// ライブラリ統計情報
+	/// </summary>
+	public string? StatisticsInfo {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 直近のログ内容
 	/// </summary>
 	public string? LogContent {

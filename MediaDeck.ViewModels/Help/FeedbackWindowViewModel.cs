@@ -16,6 +16,9 @@ public class FeedbackWindowViewModel : ViewModelBase {
 	private readonly IFilePickerService _filePickerService;
 	private readonly IAppNotificationService _appNotificationService;
 	private readonly IStringProvider _stringProvider;
+	private readonly CancellationTokenSource _statisticsLoadCts;
+	private Task<string>? _loadingStatisticsTask;
+	private bool _hasLoadedStatistics;
 
 	/// <summary>
 	/// <see cref="FeedbackWindowViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -46,6 +49,14 @@ public class FeedbackWindowViewModel : ViewModelBase {
 		this.Contact = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.IncludeEnvironmentInfo = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.EnvironmentInfo = feedbackService.GetEnvironmentInfo();
+		// 統計情報はファイルパスやタグ名などの識別情報を含まない数値のみのため、既定で添付する
+		this.IncludeStatisticsInfo = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
+		this.StatisticsPreview = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.IsLoadingStatistics = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this._statisticsLoadCts = new CancellationTokenSource().AddTo(this.CompositeDisposable);
+		this.OnDisposed.Subscribe(_ => {
+			this._statisticsLoadCts.Cancel();
+		}).AddTo(this.CompositeDisposable);
 		// ログにはファイル名など個人に関わる情報が含まれうるため、同梱は利用者が明示的に選んだときだけにする
 		this.IncludeLogs = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.LogPreview = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
@@ -120,6 +131,12 @@ public class FeedbackWindowViewModel : ViewModelBase {
 		}).AddTo(this.CompositeDisposable);
 
 		this.RefreshLogsCommand.Execute(Unit.Default);
+
+		Observable.Return(Unit.Default)
+			.SubscribeAwait(async (_, ct) => {
+				await this.EnsureStatisticsLoadedAsync(ct);
+			}, AwaitOperation.Drop)
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -168,6 +185,27 @@ public class FeedbackWindowViewModel : ViewModelBase {
 	/// 取得された環境情報テキスト
 	/// </summary>
 	public string EnvironmentInfo {
+		get;
+	}
+
+	/// <summary>
+	/// ライブラリ統計情報を添付するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IncludeStatisticsInfo {
+		get;
+	}
+
+	/// <summary>
+	/// ライブラリ統計情報のプレビューテキスト
+	/// </summary>
+	public BindableReactiveProperty<string> StatisticsPreview {
+		get;
+	}
+
+	/// <summary>
+	/// ライブラリ統計情報を読み込み中かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsLoadingStatistics {
 		get;
 	}
 
@@ -263,6 +301,51 @@ public class FeedbackWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// ライブラリ統計情報がまだ読み込まれていない場合は読み込み、完了を待機して結果を返します。
+	/// すでに読み込み中の場合はそのタスクを共有します。
+	/// </summary>
+	/// <param name="cancellationToken">待機を中断するキャンセルトークン</param>
+	/// <returns>取得された統計情報テキスト</returns>
+	private async Task<string> EnsureStatisticsLoadedAsync(CancellationToken cancellationToken) {
+		if (this._hasLoadedStatistics) {
+			return this.StatisticsPreview.Value;
+		}
+
+		this._loadingStatisticsTask ??= this.FetchStatisticsCoreAsync();
+		return await this._loadingStatisticsTask.WaitAsync(cancellationToken);
+	}
+
+	/// <summary>
+	/// ライブラリ統計情報をサービスから取得してプレビューへ反映します。
+	/// </summary>
+	/// <returns>取得された統計情報テキスト。取得失敗・キャンセル時は空文字列</returns>
+	private async Task<string> FetchStatisticsCoreAsync() {
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return string.Empty;
+		}
+
+		var ct = this._statisticsLoadCts.Token;
+		this.IsLoadingStatistics.Value = true;
+		try {
+			var stats = await this._feedbackService.GetStatisticsInfoAsync(ct);
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this.StatisticsPreview.Value = stats;
+				this._hasLoadedStatistics = !string.IsNullOrWhiteSpace(stats);
+			}
+			return stats;
+		} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+			return string.Empty;
+		} catch {
+			return string.Empty;
+		} finally {
+			this._loadingStatisticsTask = null;
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this.IsLoadingStatistics.Value = false;
+			}
+		}
+	}
+
+	/// <summary>
 	/// フィードバックを送信します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>
@@ -271,6 +354,17 @@ public class FeedbackWindowViewModel : ViewModelBase {
 		this.IsSubmitting.Value = true;
 
 		try {
+			string? statisticsInfo = null;
+			if (this.IncludeStatisticsInfo.Value) {
+				var loadedStatistics = await this.EnsureStatisticsLoadedAsync(cancellationToken);
+				if (this.DisposeState != DisposeState.NotDisposed) {
+					return;
+				}
+				if (!string.IsNullOrWhiteSpace(loadedStatistics)) {
+					statisticsInfo = loadedStatistics;
+				}
+			}
+
 			var screenshot = this.ScreenshotBytes.Value;
 			var contactText = this.Contact.Value.Trim();
 			var payload = new FeedbackPayload {
@@ -279,6 +373,7 @@ public class FeedbackWindowViewModel : ViewModelBase {
 				Description = this.Description.Value.Trim(),
 				Contact = string.IsNullOrEmpty(contactText) ? null : contactText,
 				EnvironmentInfo = this.IncludeEnvironmentInfo.Value ? this.EnvironmentInfo : null,
+				StatisticsInfo = statisticsInfo,
 				LogContent = (this.IncludeLogs.Value && (!string.IsNullOrWhiteSpace(this.LogPreview.Value))) ? this.LogPreview.Value : null,
 				ScreenshotBase64 = screenshot is { Length: > 0 } ? Convert.ToBase64String(screenshot) : null,
 				SubmittedAt = DateTimeOffset.UtcNow

@@ -2307,6 +2307,12 @@ Switch display language</value>
   <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>環境情報を添付する（アプリのバージョン、OS など）</value>
   </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>統計情報を添付する（ファイル数、DB サイズなど）</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>数値情報のみが送信されます。ファイルパス、フォルダ名、タグ名など個人やコンテンツを特定する情報は含まれません。</value>
+  </data>
   <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
     <value>直近のログを添付する（最大 100 行）</value>
   </data>

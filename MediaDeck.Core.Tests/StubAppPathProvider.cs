@@ -40,6 +40,13 @@ public class StubAppPathProvider : IAppPathProvider {
 		}
 	}
 
+	/// <inheritdoc />
+	public string DatabaseFilePath {
+		get {
+			return Path.Combine(this._tempBaseDir, "pix.db");
+		}
+	}
+
 	/// <summary>
 	/// テスト終了時に一時ディレクトリを削除します。
 	/// </summary>

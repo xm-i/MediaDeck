@@ -102,6 +102,36 @@
 						Text="{x:Bind ViewModel.EnvironmentInfo, Mode=OneWay}" />
 				</Expander>
 
+				<!-- 統計情報 -->
+				<Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" >
+					<Expander.Header>
+						<CheckBox x:Uid="Feedback_IncludeStatisticsCheckBox"
+							IsChecked="{x:Bind ViewModel.IncludeStatisticsInfo.Value, Mode=TwoWay}" />
+					</Expander.Header>
+					<StackPanel Spacing="8" >
+						<TextBlock x:Uid="Feedback_StatisticsPrivacyNote"
+							TextWrapping="Wrap"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<Grid>
+							<TextBox IsReadOnly="True"
+								AcceptsReturn="True"
+								TextWrapping="Wrap"
+								FontFamily="Consolas, 'Courier New', monospace"
+								FontSize="{StaticResource CaptionFontSize}"
+								MaxHeight="200"
+								ScrollViewer.VerticalScrollBarVisibility="Auto"
+								Text="{x:Bind ViewModel.StatisticsPreview.Value, Mode=OneWay}" />
+							<ProgressRing IsActive="{x:Bind ViewModel.IsLoadingStatistics.Value, Mode=OneWay}"
+								Visibility="{x:Bind ViewModel.IsLoadingStatistics.Value, Mode=OneWay}"
+								Width="24"
+								Height="24"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+						</Grid>
+					</StackPanel>
+				</Expander>
+
 				<!-- 直近のログ -->
 				<Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" >
 					<Expander.Header>

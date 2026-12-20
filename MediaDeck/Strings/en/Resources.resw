@@ -2347,6 +2347,12 @@
   <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>Include environment info (app version, OS, etc.)</value>
   </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>Include statistics (file count, DB size, etc.)</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>Only numeric statistics are sent. Personally identifiable or content-identifying information such as file paths, folder names, or tag names is not included.</value>
+  </data>
   <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
     <value>Include recent logs (up to 100 lines)</value>
   </data>

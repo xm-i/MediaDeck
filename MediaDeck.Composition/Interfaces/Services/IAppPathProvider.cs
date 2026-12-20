@@ -32,4 +32,11 @@ public interface IAppPathProvider {
 	public string NoThumbnailFilePath {
 		get;
 	}
+
+	/// <summary>
+	/// データベースファイルのパス
+	/// </summary>
+	public string DatabaseFilePath {
+		get;
+	}
 }
