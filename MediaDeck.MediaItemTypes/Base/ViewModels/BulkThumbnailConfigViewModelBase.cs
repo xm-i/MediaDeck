@@ -42,7 +42,9 @@ public abstract class BulkThumbnailConfigViewModelBase : ViewModelBase, IBulkThu
 			this._config.ThumbnailConfig.ThumbnailSize.Value,
 			result.Value.Large,
 			largeSize,
-			result.Value.ThumbnailTime);
+			result.Value.ThumbnailTime,
+			result.Value.ThumbnailPage,
+			result.Value.ThumbnailEntry);
 		target.RefreshThumbnail();
 	}
 

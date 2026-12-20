@@ -53,31 +53,31 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <param name="startTime">再生の開始位置。指定した場合は「位置を指定して開くときの引数」を使う。関連付けで開く場合は渡せないため使わない</param>
+	/// <param name="startPosition">開始位置（動画の再生位置、PDF・アーカイブのページ）。指定した場合は「位置を指定して開くときの引数」を使う。関連付けで開く場合は渡せないため使わない</param>
 	/// <returns>非同期タスク</returns>
 	/// <exception cref="FileNotFoundException">実行対象のファイル（またはフォルダー）が存在しない場合。</exception>
 	/// <exception cref="Composition.Exceptions.MissingPathPlaceholderException">使う起動引数が設定されているのに <c>{path}</c> を含まない場合。</exception>
-	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
+	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
 		if (program is not Models.DefaultExecutionProgramObjectModel defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {
-			var arguments = defaultProgram.BuildArguments(filePath, startTime);
+			var arguments = defaultProgram.BuildArguments(filePath, startPosition);
 			ShellUtility.ShellExecute(defaultProgram.Path.Value, arguments);
 		}
 		return Task.CompletedTask;
 	}
 
 	/// <summary>
-	/// 指定した実行プログラムに再生の開始位置を渡せるかどうかを判定します。
+	/// 指定した実行プログラムに開始位置（動画の再生位置、PDF・アーカイブのページ）を渡せるかどうかを判定します。
 	/// 起動するプログラムが指定されていて、「位置を指定して開くときの引数」が設定されている場合だけ渡せます。
 	/// 関連付けで開く場合は開始位置を渡す手段がありません。
 	/// </summary>
 	/// <param name="program">実行プログラム設定</param>
 	/// <returns>開始位置を渡せる場合は <c>true</c>。</returns>
-	public virtual bool CanPassStartTime(IExecutionProgramObjectModel program) {
+	public virtual bool CanPassStartPosition(IExecutionProgramObjectModel program) {
 		return program is Models.DefaultExecutionProgramObjectModel defaultProgram
 			&& !string.IsNullOrWhiteSpace(defaultProgram.Path.Value)
 			&& defaultProgram.HasPositionArgs;

@@ -13,4 +13,20 @@ public readonly record struct ThumbnailGenerationResult(byte[] Small, byte[]? La
 		get;
 		init;
 	}
+
+	/// <summary>
+	/// PDF のページから作った場合はそのページ番号（1 始まり）。それ以外は null。
+	/// </summary>
+	public int? ThumbnailPage {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// アーカイブの中の画像から作った場合はそのエントリ名。それ以外は null。
+	/// </summary>
+	public string? ThumbnailEntry {
+		get;
+		init;
+	}
 }

@@ -286,17 +286,69 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 詳細ビューアに切り替え、動画をサムネイルの位置から再生します。
+	/// サムネイルに使った位置を取得します。動画は再生位置、PDF はページ番号、アーカイブはエントリ名です。
 	/// </summary>
-	/// <param name="file">対象の動画。</param>
-	/// <returns>要求を受け付けた場合は <c>true</c>。サムネイルの位置が分からない場合は <c>false</c>。</returns>
-	public bool PlayFromThumbnailTime(IMediaItemViewModel file) {
-		if (GetThumbnailTime(file) is not { } position) {
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>サムネイルの位置。位置を持たないメディア種別の場合や記録がない場合は null。</returns>
+	public static StartPosition? GetThumbnailPosition(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		switch (file.MediaType) {
+			case MediaType.Video:
+				return GetThumbnailTime(file) is { } time ? StartPosition.FromTime(time) : null;
+			case MediaType.Pdf:
+				return file.FileModel.ThumbnailPage is { } page && page >= 1 ? StartPosition.FromPage(page) : null;
+			case MediaType.Archive:
+				return file.FileModel.ThumbnailEntry is { Length: > 0 } entry ? StartPosition.FromEntry(entry) : null;
+			default:
+				return null;
+		}
+	}
+
+	/// <summary>
+	/// サムネイルの位置が分からないときに使う開始位置を取得します。動画は先頭、PDF とアーカイブは 1 ページ目です。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>開始位置。位置を持たないメディア種別の場合は null。</returns>
+	public static StartPosition? GetDefaultStartPosition(MediaType mediaType) {
+		return mediaType switch {
+			MediaType.Video => StartPosition.FromTime(TimeSpan.Zero),
+			MediaType.Pdf or MediaType.Archive => StartPosition.FromPage(1),
+			_ => null
+		};
+	}
+
+	/// <summary>
+	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）かどうかを判定します。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>サムネイルの位置を持つ場合は <c>true</c>。</returns>
+	public static bool HasThumbnailPosition(MediaType mediaType) {
+		return GetDefaultStartPosition(mediaType) is not null;
+	}
+
+	/// <summary>
+	/// 詳細ビューアでサムネイルの位置から表示できるメディア種別かどうかを判定します。
+	/// 動画は再生位置へ、アーカイブはページへ移動できます。PDF の詳細ビューアはページを送れないため対象外です。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。</returns>
+	public static bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
+		return mediaType is MediaType.Video or MediaType.Archive;
+	}
+
+	/// <summary>
+	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、アーカイブはそのページを表示します。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、サムネイルの位置が分からない場合は <c>false</c>。</returns>
+	public bool OpenFromThumbnailPosition(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		if (!CanOpenFromThumbnailPositionInViewer(file.MediaType) || GetThumbnailPosition(file) is not { } position) {
 			return false;
 		}
 		// 選択より先に要求を置き、詳細ビューアが選択の変化でプレビューを表示したときに要求を拾えるようにする
 		var library = this.MediaContentLibraryViewModel;
-		library.PendingPlaybackStart.Value = new PlaybackStartRequest(file, position);
+		library.PendingPreviewStart.Value = new PreviewStartRequest(file, position);
 		library.SelectedFiles.Value = [file];
 		library.SelectedFile.Value = file;
 		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
@@ -304,14 +356,20 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 指定した実行プログラムで、各ファイルをサムネイルの位置から順次開きます。サムネイルの位置が分からないファイルは先頭から開きます。
+	/// 指定した実行プログラムで、各ファイルをサムネイルの位置から順次開きます。
+	/// サムネイルの位置が分からないファイルは、動画は先頭から、PDF とアーカイブは 1 ページ目から開きます。
+	/// 位置を持たない種別のファイルは、位置を指定せずに開きます。
 	/// </summary>
 	/// <param name="program">実行プログラム設定。</param>
 	/// <param name="files">対象ファイル一覧。</param>
 	/// <returns>非同期タスク。</returns>
-	public async Task ExecuteFilesFromThumbnailTimeAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
+	public async Task ExecuteFilesFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
 		foreach (var file in files) {
-			await file.ExecuteFileAsync(program, GetThumbnailTime(file) ?? TimeSpan.Zero);
+			if ((GetThumbnailPosition(file) ?? GetDefaultStartPosition(file.MediaType)) is { } position) {
+				await file.ExecuteFileAsync(program, position);
+			} else {
+				await file.ExecuteFileAsync(program);
+			}
 		}
 	}
 

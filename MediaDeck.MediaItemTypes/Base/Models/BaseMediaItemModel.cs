@@ -172,6 +172,22 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// PDF のサムネイルに使ったページの番号（1 始まり）。PDF 以外、または不明な場合は <c>null</c>。
+	/// </summary>
+	public int? ThumbnailPage {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// アーカイブのサムネイルに使った画像のエントリ名。アーカイブ以外、または不明な場合は <c>null</c>。
+	/// </summary>
+	public string? ThumbnailEntry {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 評価
 	/// </summary>
 	public int Rate {
@@ -339,13 +355,13 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <inheritdoc />
-	public bool CanPassStartTime(IExecutionProgramObjectModel program) {
-		return this._mediaItemTypeProvider.CanPassStartTime(program);
+	public bool CanPassStartPosition(IExecutionProgramObjectModel program) {
+		return this._mediaItemTypeProvider.CanPassStartPosition(program);
 	}
 
 	/// <inheritdoc />
-	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
-		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startTime);
+	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
+		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startPosition);
 		await this.IncrementUsageCountAsync();
 	}
 

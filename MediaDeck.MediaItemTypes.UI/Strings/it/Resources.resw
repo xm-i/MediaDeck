@@ -97,7 +97,7 @@
     <value>Argomenti con posizione</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argomenti usati per aprire da una posizione di inizio riproduzione (ad esempio "Apri dalla posizione della miniatura"). {seconds}, {ms} e {time} vengono sostituiti con la posizione di inizio. Se vuoto, questo programma non compare nei menu che aprono da una posizione. Esempio: --start={seconds} {path}</value>
+    <value>Argomenti usati per aprire da una posizione (ad esempio "Apri dalla posizione della miniatura" o "Apri dalla pagina della miniatura"). Per i video, {seconds}, {ms} e {time} vengono sostituiti con la posizione di inizio riproduzione; per PDF e archivi compressi, {page} viene sostituito con la pagina iniziale. Se vuoto, questo programma non compare nei menu che aprono da una posizione. Esempi: --start={seconds} {path}, -page {page} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Predefinito</value>

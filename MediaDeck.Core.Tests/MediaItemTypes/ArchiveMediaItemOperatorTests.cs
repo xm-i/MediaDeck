@@ -186,6 +186,11 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName!)).ShouldBeTrue();
 		registered.Metadata.ShouldNotBeNull();
 		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "3");
+		// サムネイルにした自然順先頭のエントリ名が記録されること
+		registered.ArchiveFile.ShouldNotBeNull();
+		registered.ArchiveFile.ThumbnailEntry.ShouldBe("m1.jpg");
+		await using var db = new MediaDeckDbContext(this._dbOptions);
+		(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == registered.MediaItemId)).ThumbnailEntry.ShouldBe("m1.jpg");
 	}
 
 	/// <summary>

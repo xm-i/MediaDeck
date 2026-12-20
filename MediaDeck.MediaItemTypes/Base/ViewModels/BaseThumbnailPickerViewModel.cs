@@ -48,6 +48,8 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	private byte[]? _candidateSmallThumbnail;
 	private byte[]? _candidateLargeThumbnail;
 	private double? _candidateThumbnailTime;
+	private int? _candidateThumbnailPage;
+	private string? _candidateThumbnailEntry;
 	private int _busyCount;
 
 	/// <summary>
@@ -172,18 +174,24 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	/// <param name="small">小さいサムネイルのバイト配列。</param>
 	/// <param name="large">大きいサムネイルのバイト配列。</param>
 	/// <param name="thumbnailTime">動画のフレームから作った場合はその再生位置（秒）。外部の画像などから作った場合は null。</param>
-	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null, double? thumbnailTime = null) {
+	/// <param name="thumbnailPage">PDF のページから作った場合はそのページ番号（1 始まり）。外部の画像などから作った場合は null。</param>
+	/// <param name="thumbnailEntry">アーカイブの中の画像から作った場合はそのエントリ名。外部の画像などから作った場合は null。</param>
+	protected void SetCandidateThumbnails(byte[]? small, byte[]? large = null, double? thumbnailTime = null, int? thumbnailPage = null, string? thumbnailEntry = null) {
 		this.IsSaved.Value = false;
 		if (small is null) {
 			this._candidateSmallThumbnail = null;
 			this._candidateLargeThumbnail = null;
 			this._candidateThumbnailTime = null;
+			this._candidateThumbnailPage = null;
+			this._candidateThumbnailEntry = null;
 			this.CandidateThumbnail.Value = null;
 			return;
 		}
 		this._candidateSmallThumbnail = small;
 		this._candidateLargeThumbnail = large;
 		this._candidateThumbnailTime = thumbnailTime;
+		this._candidateThumbnailPage = thumbnailPage;
+		this._candidateThumbnailEntry = thumbnailEntry;
 		this.CandidateThumbnail.Value = large is { Length: > 0 } ? large : small;
 	}
 
@@ -197,6 +205,8 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		var smallThumbnail = this._candidateSmallThumbnail;
 		var largeThumbnail = this._candidateLargeThumbnail;
 		var thumbnailTime = this._candidateThumbnailTime;
+		var thumbnailPage = this._candidateThumbnailPage;
+		var thumbnailEntry = this._candidateThumbnailEntry;
 		if (smallThumbnail is null) {
 			return;
 		}
@@ -209,7 +219,9 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 			this._config.ThumbnailConfig.ThumbnailSize.Value,
 			largeThumbnail,
 			largeSize,
-			thumbnailTime);
+			thumbnailTime,
+			thumbnailPage,
+			thumbnailEntry);
 		this.targetFileViewModel.RefreshThumbnail();
 		this.OriginalThumbnail.Value = largeThumbnail is { Length: > 0 } ? largeThumbnail : smallThumbnail;
 		this.IsSaved.Value = true;

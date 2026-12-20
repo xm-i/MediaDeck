@@ -48,16 +48,17 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	}
 
 	/// <summary>
-	/// 位置を指定して開くときの引数を設定できるのは動画だけであることを検証します。
+	/// 位置を指定して開くときの引数を設定できるのは、サムネイルの位置を持つ動画・PDF・アーカイブだけであることを検証します。
 	/// </summary>
 	/// <param name="mediaType">メディア種別。</param>
 	/// <param name="expected">期待する結果。</param>
 	[Theory]
 	[InlineData(MediaType.Video, true)]
+	[InlineData(MediaType.Pdf, true)]
+	[InlineData(MediaType.Archive, true)]
 	[InlineData(MediaType.Image, false)]
-	[InlineData(MediaType.Pdf, false)]
-	[InlineData(MediaType.Archive, false)]
-	public void SupportsPositionArgs_OnlyForVideo(MediaType mediaType, bool expected) {
+	[InlineData(MediaType.FolderGroup, false)]
+	public void SupportsPositionArgs_OnlyForVideoPdfAndArchive(MediaType mediaType, bool expected) {
 		using var sp = new ServiceCollection().BuildServiceProvider();
 		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
 		viewModel.Initialize(new DefaultExecutionProgramObjectModel { MediaType = mediaType });

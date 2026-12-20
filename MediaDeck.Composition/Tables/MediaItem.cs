@@ -313,6 +313,22 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// PDF ファイル
+	/// </summary>
+	public virtual PdfFile? PdfFile {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// アーカイブファイル
+	/// </summary>
+	public virtual ArchiveFile? ArchiveFile {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 位置情報
 	/// </summary>
 	public virtual Position? Position {

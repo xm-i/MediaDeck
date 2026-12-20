@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Objects;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -303,7 +304,7 @@ public class MediaItemTypeServiceTest {
 			return new(true, 0, DateTime.MinValue, DateTime.MinValue, DateTime.MinValue);
 		}
 
-		public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
+		public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 			return Task.CompletedTask;
 		}
 	}
@@ -410,6 +411,16 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public int? ThumbnailPage {
+			get;
+			set;
+		}
+
+		public string? ThumbnailEntry {
+			get;
+			set;
+		}
+
 		public DateTime? TakenTime {
 			get;
 			set;
@@ -507,7 +518,7 @@ public class MediaItemTypeServiceTest {
 			return Task.CompletedTask;
 		}
 
-		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
+		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
 			return Task.CompletedTask;
 		}
 
@@ -636,7 +647,7 @@ public class MediaItemTypeServiceTest {
 			return Task.CompletedTask;
 		}
 
-		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
+		public Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
 			return Task.CompletedTask;
 		}
 

@@ -98,6 +98,36 @@ public class ArgumentPlaceholderResolverTests {
 	}
 
 	/// <summary>
+	/// 開始ページを指定すると <c>{page}</c> がページ番号に置き換わり、開始位置に含まれない時刻のプレースホルダーは残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Resolve_PagePlaceholder_ReplacesOnlyPage() {
+		ArgumentPlaceholderResolver.Resolve("-page {page} --start={seconds} {path}", _filePath, StartPosition.FromPage(12))
+			.ShouldBe($"-page 12 --start={{seconds}} \"{_filePath}\"");
+	}
+
+	/// <summary>
+	/// 1 より小さいページ番号は 1 ページ目にすることを検証します。
+	/// </summary>
+	/// <param name="page">指定するページ番号。</param>
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-3)]
+	public void Resolve_PageBelowOne_UsesFirstPage(int page) {
+		ArgumentPlaceholderResolver.Resolve("{page}", _filePath, StartPosition.FromPage(page)).ShouldBe("1");
+	}
+
+	/// <summary>
+	/// 開始位置を指定しない呼び出しや、再生位置だけを指定した呼び出しでは、<c>{page}</c> を置き換えずに残すことを検証します。
+	/// </summary>
+	[Fact]
+	public void Resolve_WithoutPage_LeavesPagePlaceholder() {
+		ArgumentPlaceholderResolver.Resolve("-page {page} {path}", _filePath).ShouldBe($"-page {{page}} \"{_filePath}\"");
+		ArgumentPlaceholderResolver.Resolve("-page {page} {seconds} {path}", _filePath, TimeSpan.FromSeconds(5))
+			.ShouldBe($"-page {{page}} 5 \"{_filePath}\"");
+	}
+
+	/// <summary>
 	/// 起動引数が空でなく <c>{path}</c> を含まない場合だけ、<c>{path}</c> が足りないと判定することを検証します。
 	/// 空の場合はフルパスだけを渡すため足りないとはみなさず、置き換えと同じく大文字小文字を区別します。
 	/// </summary>

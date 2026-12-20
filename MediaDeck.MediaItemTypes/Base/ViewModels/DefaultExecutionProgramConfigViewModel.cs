@@ -50,7 +50,7 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 
 	private BindableReactiveProperty<string>? _positionArgs;
 	/// <summary>
-	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」など）に使う起動引数。
+	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」、PDF・アーカイブの「サムネイルのページから開く」など）に使う起動引数。
 	/// </summary>
 	public BindableReactiveProperty<string> PositionArgs {
 		get {
@@ -89,11 +89,12 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 	}
 
 	/// <summary>
-	/// 位置を指定して開くときの引数を設定できるメディア種別かどうか。今は動画だけが対象。
+	/// 位置を指定して開くときの引数を設定できるメディア種別かどうか。
+	/// 動画（再生位置）と、PDF・アーカイブ（ページ）が対象。
 	/// </summary>
 	public bool SupportsPositionArgs {
 		get {
-			return this.MediaType == MediaType.Video;
+			return this.MediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive;
 		}
 	}
 

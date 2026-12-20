@@ -958,6 +958,12 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>※{seconds}, {ms}, {time}은 "위치 지정 인수"에서만 사용할 수 있습니다. 위치 지정 인수를 설정한 프로그램은 재생 시작 위치를 지정해 열 때(동영상 오른쪽 클릭 메뉴의 "썸네일 위치부터 열기" 등) 사용됩니다. 예: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>시작 페이지 번호(1부터 셈. 예: 12)</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>※{page}는 "위치 지정 인수"에서만 사용할 수 있습니다. PDF나 압축 파일의 오른쪽 클릭 메뉴에서 "썸네일 페이지부터 열기"를 선택하면 썸네일의 페이지 번호가 들어갑니다. 압축 파일은 이미지를 이름순으로 정렬했을 때의 번호입니다. 예: SumatraPDF: -page {page} {path}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>새 앨범 만들기</value>
@@ -2130,6 +2136,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>{0}(으)로 썸네일 위치부터 열기</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>썸네일 페이지부터 표시</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>외부 프로그램으로 썸네일 페이지부터 열기</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>{0}(으)로 썸네일 페이지부터 열기</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>폴더 열기</value>

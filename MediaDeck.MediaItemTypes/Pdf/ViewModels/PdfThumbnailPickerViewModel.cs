@@ -67,16 +67,20 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 		get;
 	}
 
-	/// <inheritdoc />
+	/// <summary>
+	/// 対象の PDF を読み込み、記録済みのサムネイルのページがあればそのページを初期値にします。
+	/// </summary>
+	/// <param name="fileViewModel">対象メディアアイテムの ViewModel。</param>
 	public override async Task LoadAsync(IMediaItemViewModel fileViewModel) {
 		await base.LoadAsync(fileViewModel);
-		this.PageNumber.Value = 1;
+		this.PageNumber.Value = GetInitialPageNumber(fileViewModel.FileModel.ThumbnailPage, null);
 		try {
 			var props = await this._pdfDocumentOperator.GetPdfPropertiesAsync(fileViewModel.FilePath);
 			if (props is { PageCount: > 0 }) {
 				this.PageCount.Value = props.PageCount;
 				this.MaxPageNumber.Value = props.PageCount;
 				this.HasPageCount.Value = true;
+				this.PageNumber.Value = GetInitialPageNumber(fileViewModel.FileModel.ThumbnailPage, props.PageCount);
 			} else {
 				this.PageCount.Value = 0;
 				this.MaxPageNumber.Value = int.MaxValue;
@@ -95,6 +99,8 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 		if (this.targetFileViewModel is null) {
 			return;
 		}
+		// 生成中にページ番号が変わっても、記録するページと画像が食い違わないよう先に取り出す
+		var pageNumber = this.PageNumber.Value;
 		try {
 			int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
@@ -103,12 +109,27 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 				this.targetFileViewModel.FilePath,
 				this._config.ThumbnailConfig.ThumbnailSize.Value,
 				largeSize,
-				this.PageNumber.Value);
-			this.SetCandidateThumbnails(result.Small, result.Large);
+				pageNumber);
+			this.SetCandidateThumbnails(result.Small, result.Large, thumbnailPage: pageNumber);
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to recreate pdf thumbnail for file {FilePath} at page {PageNumber}", this.targetFileViewModel.FilePath, this.PageNumber.Value);
+			this._logger.LogError(ex, "Failed to recreate pdf thumbnail for file {FilePath} at page {PageNumber}", this.targetFileViewModel.FilePath, pageNumber);
 			this.SetCandidateThumbnails(null);
 			this.HasError.Value = true;
 		}
+	}
+
+	/// <summary>
+	/// ピッカーを開いたときのページ番号を求めます。記録済みのページがあればそのページにし、
+	/// 総ページ数が分かっている場合はその範囲に収めます。記録がない場合は 1 ページ目にします。
+	/// </summary>
+	/// <param name="thumbnailPage">記録済みのサムネイルのページ番号（1 始まり）。ない場合は null。</param>
+	/// <param name="pageCount">総ページ数。分からない場合は null。</param>
+	/// <returns>ページ番号（1 始まり）。</returns>
+	public static int GetInitialPageNumber(int? thumbnailPage, int? pageCount) {
+		var page = thumbnailPage is { } p && p >= 1 ? p : 1;
+		if (pageCount is { } count && count >= 1) {
+			page = Math.Min(page, count);
+		}
+		return page;
 	}
 }

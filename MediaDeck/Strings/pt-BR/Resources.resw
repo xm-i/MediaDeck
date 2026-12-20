@@ -958,6 +958,12 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>* {seconds}, {ms} e {time} só podem ser usados em "Argumentos com posição". Programas com esses argumentos são usados ao abrir a partir de uma posição inicial (como "Abrir a partir da posição da miniatura" no menu de contexto de um vídeo). Exemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>Número da página inicial, contando a partir de 1 (ex.: 12)</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>* {page} só pode ser usado em "Argumentos com posição". Ele é substituído pelo número da página da miniatura ao escolher "Abrir com ... a partir da página da miniatura" no menu de contexto de um PDF ou arquivo compactado. Em arquivos compactados, é a posição da imagem quando ordenada por nome. Exemplo: SumatraPDF: -page {page} {path}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Criar novo álbum</value>
@@ -2130,6 +2136,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>Abrir com {0} a partir da posição da miniatura</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>Mostrar a partir da página da miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>Abrir com um programa externo a partir da página da miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>Abrir com {0} a partir da página da miniatura</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Abrir pasta</value>

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.Archive;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
@@ -40,6 +41,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	private int _pageIndex;
 	private int _lastPageDelta = 1;
 	private int _pendingPageDelta;
+	private string? _pendingEntry;
 	private int _wheelDeltaAccumulator;
 	private bool _isLoaded;
 	private bool _deferArchiveOpenOnNextViewModelChange;
@@ -114,6 +116,29 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		var index = ArchivePageReader.MovePage(this._pageIndex, delta, this._pages.Count);
 		if (index != this._pageIndex) {
 			this._lastPageDelta = delta < 0 ? -1 : 1;
+			this._pageIndex = index;
+			_ = this.ShowPageAsync(session, index, this.RestartLoading());
+		}
+		return true;
+	}
+
+	/// <inheritdoc/>
+	public bool ShowEntry(string entryName) {
+		ArgumentNullException.ThrowIfNull(entryName);
+		if (this._filePath is null) {
+			return false;
+		}
+		if (this._isArchiveOpenDeferred || this._isOpeningArchive || this._session is not { } session || this._pages.Count == 0) {
+			// ページの一覧を読み込み終えてから表示する。それまでのページ送りの指定は、このエントリの指定で置き換える
+			this._pendingEntry = entryName;
+			this._pendingPageDelta = 0;
+			this.PromotePreview();
+			return true;
+		}
+
+		var index = ArchiveMediaItemTypeProvider.FindEntryPage(this._pages, entryName) - 1;
+		if (index != this._pageIndex) {
+			this._lastPageDelta = index < this._pageIndex ? -1 : 1;
 			this._pageIndex = index;
 			_ = this.ShowPageAsync(session, index, this.RestartLoading());
 		}
@@ -195,6 +220,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		this._pageIndex = 0;
 		this._lastPageDelta = 1;
 		this._pendingPageDelta = 0;
+		this._pendingEntry = null;
 		this._wheelDeltaAccumulator = 0;
 		this._isOpeningArchive = false;
 		this._isArchiveOpenDeferred = item != null && !startArchiveOpenImmediately;
@@ -247,21 +273,13 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 				return;
 			}
 
-			if (this._pendingPageDelta != 0) {
-				var targetIndex = ArchivePageReader.MovePage(0, this._pendingPageDelta, this._pages.Count);
-				this._lastPageDelta = this._pendingPageDelta < 0 ? -1 : 1;
-				this._pendingPageDelta = 0;
-				this._pageIndex = targetIndex;
-				if (targetIndex == 0) {
-					this.UpdatePageIndicator();
-					await this.DisplayPageBytesAsync(session, 0, result.Pages[0], result.FirstPageBytes, token);
-				} else {
-					await this.ShowPageAsync(session, targetIndex, token);
-				}
-			} else {
-				this._pageIndex = 0;
+			var targetIndex = this.TakePendingPageIndex(result.Pages);
+			this._pageIndex = targetIndex;
+			if (targetIndex == 0) {
 				this.UpdatePageIndicator();
 				await this.DisplayPageBytesAsync(session, 0, result.Pages[0], result.FirstPageBytes, token);
+			} else {
+				await this.ShowPageAsync(session, targetIndex, token);
 			}
 
 			if (!token.IsCancellationRequested && ReferenceEquals(this._session, session)) {
@@ -280,6 +298,29 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			}
 			this._logger?.LogWarning(ex, "Failed to read archive pages: {FilePath}", session.FilePath);
 		}
+	}
+
+	/// <summary>
+	/// 読み込み中に受け付けたエントリの指定とページ送りを、読み込んだページの一覧に当てはめて最初に表示するページを決めます。
+	/// エントリの指定があればそのページから、さらにページ送りの指定があればそこから送ったページにします。
+	/// 受け付けた指定はここで消します。
+	/// </summary>
+	/// <param name="pages">読み込んだページ（画像エントリ）の一覧。</param>
+	/// <returns>最初に表示するページの位置（0 始まり）。</returns>
+	private int TakePendingPageIndex(IReadOnlyList<string> pages) {
+		var entry = this._pendingEntry;
+		var delta = this._pendingPageDelta;
+		this._pendingEntry = null;
+		this._pendingPageDelta = 0;
+
+		var index = entry is null ? 0 : ArchiveMediaItemTypeProvider.FindEntryPage(pages, entry) - 1;
+		if (delta != 0) {
+			index = ArchivePageReader.MovePage(index, delta, pages.Count);
+			this._lastPageDelta = delta < 0 ? -1 : 1;
+		} else if (index > 0) {
+			this._lastPageDelta = 1;
+		}
+		return index;
 	}
 
 	/// <summary>

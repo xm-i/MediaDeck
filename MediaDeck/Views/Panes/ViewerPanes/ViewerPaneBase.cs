@@ -397,39 +397,46 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// 動画のとき、「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」のメニュー項目を追加します。
+	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）のとき、サムネイルの位置から開くメニュー項目を追加します。
+	/// 動画は「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」、
+	/// アーカイブは「サムネイルのページから表示」と「〈プログラム名〉でサムネイルのページから開く」、
+	/// PDF は詳細ビューアでページを送れないため「〈プログラム名〉でサムネイルのページから開く」だけを追加します。
 	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
-	/// サムネイルの位置が記録されていない動画では、項目を無効にします。
+	/// サムネイルの位置が記録されていない場合は、項目を無効にします。
 	/// </summary>
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	/// <param name="programs">対象のメディア種別の外部プログラム一覧。</param>
 	private void AddPlayFromThumbnailItems(MenuFlyout menuFlyout, IMediaItemViewModel targetFile, IReadOnlyList<IExecutionProgramObjectModel> programs) {
-		if (targetFile.MediaType != MediaType.Video) {
+		var mediaType = targetFile.MediaType;
+		if (!ViewerPaneViewModelBase.HasThumbnailPosition(mediaType)) {
 			return;
 		}
-		var hasThumbnailTime = ViewerPaneViewModelBase.GetThumbnailTime(targetFile) is not null;
+		var isVideo = mediaType == MediaType.Video;
+		var hasThumbnailPosition = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
 
-		var playItem = CreateMenuItem(
-			this._stringProvider.GetString("Viewer_ContextPlayFromThumbnail"),
-			PlayFromThumbnailIconGlyph,
-			(_, _) => this.ViewModel?.PlayFromThumbnailTime(targetFile));
-		playItem.IsEnabled = hasThumbnailTime;
-		menuFlyout.Items.Add(playItem);
+		if (ViewerPaneViewModelBase.CanOpenFromThumbnailPositionInViewer(mediaType)) {
+			var playItem = CreateMenuItem(
+				this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
+				PlayFromThumbnailIconGlyph,
+				(_, _) => this.ViewModel?.OpenFromThumbnailPosition(targetFile));
+			playItem.IsEnabled = hasThumbnailPosition;
+			menuFlyout.Items.Add(playItem);
+		}
 
 		foreach (var program in programs) {
-			if (!targetFile.FileModel.CanPassStartTime(program)) {
+			if (!targetFile.FileModel.CanPassStartPosition(program)) {
 				continue;
 			}
 			var text = string.IsNullOrWhiteSpace(program.Name.Value)
-				? this._stringProvider.GetString("Viewer_ContextOpenWithExternalFromThumbnail")
-				: this._stringProvider.GetString("Viewer_ContextOpenWithFromThumbnailFormat", program.Name.Value);
+				? this._stringProvider.GetString(isVideo ? "Viewer_ContextOpenWithExternalFromThumbnail" : "Viewer_ContextOpenWithExternalFromThumbnailPage")
+				: this._stringProvider.GetString(isVideo ? "Viewer_ContextOpenWithFromThumbnailFormat" : "Viewer_ContextOpenWithFromThumbnailPageFormat", program.Name.Value);
 			var capturedProgram = program;
 			var openItem = CreateMenuItem(
 				text,
 				OpenWithIconGlyph,
-				async (_, _) => await this.ExecuteExternalProgramFromThumbnailTimeAsync(capturedProgram, targetFile));
-			openItem.IsEnabled = hasThumbnailTime;
+				async (_, _) => await this.ExecuteExternalProgramFromThumbnailPositionAsync(capturedProgram, targetFile));
+			openItem.IsEnabled = hasThumbnailPosition;
 			menuFlyout.Items.Add(openItem);
 		}
 	}
@@ -616,19 +623,21 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 	/// <summary>
 	/// 指定した外部プログラムで、対象ファイル群をサムネイルの位置から開きます。
+	/// 外部プログラムはメディア種別ごとに設定するため、右クリックしたファイルと同じ種別のファイルだけを対象にします。
 	/// </summary>
 	/// <param name="program">実行プログラム設定。</param>
 	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
 	/// <returns>非同期タスク。</returns>
-	private async Task ExecuteExternalProgramFromThumbnailTimeAsync(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
+	private async Task ExecuteExternalProgramFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
 		if (this.ViewModel is null) {
 			return;
 		}
 		var viewModel = this.ViewModel;
+		var mediaType = targetFile.MediaType;
 		await FileExecutionHelper.ExecuteSafelyAsync(() => {
 			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile)
-				.Where(file => file.MediaType == MediaType.Video);
-			return viewModel.ExecuteFilesFromThumbnailTimeAsync(program, targetFiles);
+				.Where(file => file.MediaType == mediaType);
+			return viewModel.ExecuteFilesFromThumbnailPositionAsync(program, targetFiles);
 		});
 	}
 

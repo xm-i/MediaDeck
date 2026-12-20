@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -42,7 +43,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 	[InlineData(@"C:\Tools\mpv.exe", "", false)]
 	[InlineData(@"C:\Tools\mpv.exe", "   ", false)]
 	[InlineData("", "--start={seconds} {path}", false)]
-	public async Task CanPassStartTime_RequiresProgramPathAndPositionArgs(string path, string positionArgs, bool expected) {
+	public async Task CanPassStartPosition_RequiresProgramPathAndPositionArgs(string path, string positionArgs, bool expected) {
 		var services = new ServiceCollection();
 		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
 		services.AddSingleton<IStringProvider, StubStringProvider>();
@@ -54,7 +55,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		program.Args.Value = "--start={seconds} {path}";
 		program.PositionArgs.Value = positionArgs;
 
-		provider.CanPassStartTime(program).ShouldBe(expected);
+		provider.CanPassStartPosition(program).ShouldBe(expected);
 	}
 
 	/// <summary>
@@ -68,7 +69,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		program.PositionArgs.Value = "--fullscreen --start={seconds} {path}";
 
 		program.BuildArguments(filePath, null).ShouldBe($"--fullscreen \"{filePath}\"");
-		program.BuildArguments(filePath, TimeSpan.FromSeconds(83.5)).ShouldBe($"--fullscreen --start=83.5 \"{filePath}\"");
+		program.BuildArguments(filePath, StartPosition.FromTime(TimeSpan.FromSeconds(83.5))).ShouldBe($"--fullscreen --start=83.5 \"{filePath}\"");
 	}
 
 	/// <summary>
@@ -80,10 +81,10 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		var filePath = Path.Combine(Path.GetTempPath(), "movie.mp4");
 		var program = new DefaultExecutionProgramObjectModel();
 
-		program.BuildArguments(filePath, TimeSpan.FromSeconds(10)).ShouldBe($"\"{filePath}\"");
+		program.BuildArguments(filePath, StartPosition.FromTime(TimeSpan.FromSeconds(10))).ShouldBe($"\"{filePath}\"");
 
 		program.Args.Value = "{path} --loop";
-		program.BuildArguments(filePath, TimeSpan.FromSeconds(10)).ShouldBe($"\"{filePath}\" --loop");
+		program.BuildArguments(filePath, StartPosition.FromTime(TimeSpan.FromSeconds(10))).ShouldBe($"\"{filePath}\" --loop");
 	}
 
 	/// <summary>
@@ -119,7 +120,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		program.PositionArgs.Value = "--start={seconds}";
 
 		program.BuildArguments(filePath, null).ShouldBe($"--fullscreen \"{filePath}\"");
-		Should.Throw<MissingPathPlaceholderException>(() => program.BuildArguments(filePath, TimeSpan.FromSeconds(10)));
+		Should.Throw<MissingPathPlaceholderException>(() => program.BuildArguments(filePath, StartPosition.FromTime(TimeSpan.FromSeconds(10))));
 	}
 
 	/// <summary>

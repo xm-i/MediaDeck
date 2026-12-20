@@ -212,18 +212,18 @@ public sealed partial class DetailViewer {
 				} else {
 					selectedFileChangedDisposable.Disposable = null;
 				}
-				// 別のファイルに移ったら、そのファイル向けでない「指定位置から再生」の要求は取り下げる
+				// 別のファイルに移ったら、そのファイル向けでない「指定位置から表示」の要求は取り下げる
 				var library = viewModel.MediaContentLibraryViewModel;
-				if (library.PendingPlaybackStart.Value is { } pending && !ReferenceEquals(pending.File, file)) {
-					library.PendingPlaybackStart.Value = null;
+				if (library.PendingPreviewStart.Value is { } pending && !ReferenceEquals(pending.File, file)) {
+					library.PendingPreviewStart.Value = null;
 				}
 				this.UpdatePreview(file);
-				this.TryStartPendingPlayback();
+				this.TryStartPendingPreview();
 			})
 			.AddTo(cd);
 
-		viewModel.MediaContentLibraryViewModel.PendingPlaybackStart
-			.Subscribe(_ => this.TryStartPendingPlayback())
+		viewModel.MediaContentLibraryViewModel.PendingPreviewStart
+			.Subscribe(_ => this.TryStartPendingPreview())
 			.AddTo(cd);
 
 		viewModel.Slideshow.AdvanceRequested
@@ -732,27 +732,42 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 「指定位置から再生」の要求があり、その動画を選択中であれば、プレビューで指定位置から再生を始めます。
-	/// 対象をまだ選択していない場合は、選択されてプレビューを表示したときに改めて呼ばれるまで要求を残します。
+	/// 「指定位置から表示」の要求があり、その対象を選択中であれば、プレビューを指定位置から表示します。
+	/// 動画は指定した再生位置から再生し、アーカイブは指定したエントリのページを表示します。
+	/// 対象をまだ選択していない場合や、対象のプレビューをまだ表示していない場合は、
+	/// 選択されてプレビューを表示したときに改めて呼ばれるまで要求を残します。
 	/// </summary>
-	private void TryStartPendingPlayback() {
+	private void TryStartPendingPreview() {
 		if (this.ViewModel is not { } viewModel
-			|| viewModel.MediaContentLibraryViewModel.PendingPlaybackStart.Value is not { } request
+			|| viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value is not { } request
 			|| !ReferenceEquals(viewModel.SelectedFile.Value, request.File)) {
 			return;
 		}
-		// 高速送り用の仮表示のままだと再生できないため、すぐに本表示へ切り替える
+		// 高速送り用の仮表示のままだと再生やページ移動ができないため、すぐに本表示へ切り替える
 		if (this._stagingCoordinator.IsStaging && ReferenceEquals(this._stagingCoordinator.CurrentItem, request.File)) {
 			this.PromotePreviewImmediately();
 		}
 		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
-		if (activePool.ActiveView is not ISeekablePreview seekable
-			|| activePool.ActiveView is not MediaItemUserControlBase activeControl
+		if (activePool.ActiveView is not MediaItemUserControlBase activeControl
 			|| !ReferenceEquals(activeControl.ViewModel, request.File)) {
 			return;
 		}
-		viewModel.MediaContentLibraryViewModel.PendingPlaybackStart.Value = null;
-		seekable.PlayFrom(request.Position);
+		if (request.Position.Time is { } time) {
+			if (activePool.ActiveView is not ISeekablePreview seekable) {
+				return;
+			}
+			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
+			seekable.PlayFrom(time);
+		} else if (request.Position.Entry is { } entry) {
+			if (activePool.ActiveView is not IPagedPreview paged) {
+				return;
+			}
+			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
+			paged.ShowEntry(entry);
+		} else {
+			// プレビューで扱える位置がない要求は、残しておいても実行できないため取り下げる
+			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
+		}
 	}
 
 	/// <summary>

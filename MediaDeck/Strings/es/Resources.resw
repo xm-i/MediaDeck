@@ -958,6 +958,12 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>* {seconds}, {ms} y {time} solo se pueden usar en "Argumentos con posición". Los programas con estos argumentos se usan al abrir desde una posición de inicio (como "Abrir desde la posición de la miniatura" en el menú contextual de un vídeo). Ejemplos: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>Número de la página inicial, contando desde 1 (p. ej., 12)</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>* {page} solo se puede usar en "Argumentos con posición". Se reemplaza por el número de página de la miniatura al elegir "Abrir con ... desde la página de la miniatura" en el menú contextual de un PDF o un archivo comprimido. En los archivos comprimidos, es la posición de la imagen al ordenarlas por nombre. Ejemplo: SumatraPDF: -page {page} {path}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Crear álbum nuevo</value>
@@ -2130,6 +2136,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>Abrir con {0} desde la posición de la miniatura</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>Mostrar desde la página de la miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>Abrir con un programa externo desde la página de la miniatura</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>Abrir con {0} desde la página de la miniatura</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Abrir carpeta</value>

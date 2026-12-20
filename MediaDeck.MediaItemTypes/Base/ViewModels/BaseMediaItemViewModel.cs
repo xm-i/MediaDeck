@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Objects;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -212,8 +213,8 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	}
 
 	/// <inheritdoc />
-	public virtual async Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
-		await this.FileModel.ExecuteFileAsync(program, startTime);
+	public virtual async Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
+		await this.FileModel.ExecuteFileAsync(program, startPosition);
 	}
 
 	/// <summary>
