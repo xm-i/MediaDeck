@@ -78,7 +78,7 @@ public class WordSearchCondition : IExcludableSearchCondition {
 	}
 
 	/// <summary>
-	/// 入力中の文字列が単語に含まれるかどうかを、大文字小文字・全角半角・ひらがなカタカナの違いを無視して判定します。
+	/// 入力中の文字列が単語に含まれるかどうかを、大文字小文字・全角半角の違いを無視して判定します。
 	/// </summary>
 	/// <param name="searchWord">入力中の文字列。</param>
 	/// <returns>含む場合は <see langword="true"/>。</returns>

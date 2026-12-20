@@ -37,18 +37,19 @@ public class WordSearchConditionTests {
 	}
 
 	/// <summary>
-	/// 入力中の文字列の候補の判定で、大文字小文字・全角半角・ひらがなカタカナの違いを無視することを検証します。
+	/// 入力中の文字列の候補の判定で、大文字小文字・全角半角の違いを無視し、ひらがなとカタカナは区別することを検証します。
 	/// </summary>
 	/// <param name="word">条件の単語</param>
 	/// <param name="searchWord">入力中の文字列</param>
 	[Theory]
-	[InlineData("Sunset", "sun")]
-	[InlineData("МОСКВА", "москва")]
-	[InlineData("カメラ", "かめ")]
-	[InlineData("ＰＨＯＴＯ", "photo")]
-	public void IsMatchForSuggest_IgnoresCaseWidthAndKana(string word, string searchWord) {
+	[InlineData("Sunset", "sun", true)]
+	[InlineData("МОСКВА", "москва", true)]
+	[InlineData("ＰＨＯＴＯ", "photo", true)]
+	[InlineData("カメラ", "ｶﾒ", true)]
+	[InlineData("カメラ", "かめ", false)]
+	public void IsMatchForSuggest_IgnoresCaseAndWidth(string word, string searchWord, bool expected) {
 		var condition = new WordSearchCondition { Word = word };
-		condition.IsMatchForSuggest(searchWord).ShouldBeTrue();
+		condition.IsMatchForSuggest(searchWord).ShouldBe(expected);
 	}
 
 	/// <summary>

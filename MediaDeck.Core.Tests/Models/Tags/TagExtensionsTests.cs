@@ -42,16 +42,15 @@ public class TagExtensionsTests {
 	}
 
 	/// <summary>
-	/// タグ名・ルビ・別名の一致で、大文字小文字（キリル文字を含む）・全角半角・ひらがなカタカナの違いを無視することを検証します。
+	/// タグ名・ルビ・別名の一致で、大文字小文字（キリル文字を含む）・全角半角の違いを無視することを検証します。
 	/// </summary>
 	/// <param name="searchText">検索テキスト</param>
 	/// <param name="expectedRepresentativeText">一致した別名（タグ名・ルビで一致した場合は null）</param>
 	[Theory]
-	[InlineData("ねこ", null)] // ルビ「ネコ」とひらがなで一致
-	[InlineData("ﾈｺ", null)] // 半角カタカナで一致
+	[InlineData("ﾈｺ", null)] // 半角カタカナでルビ「ネコ」に一致
 	[InlineData("ＣＡＴ", null)] // 全角英字でタグ名「Cat」に一致
 	[InlineData("кошка", "КОШКА")] // キリル文字の大文字小文字を無視して別名に一致
-	public void MatchesFilter_IgnoresCaseWidthAndKana(string searchText, string? expectedRepresentativeText) {
+	public void MatchesFilter_IgnoresCaseAndWidth(string searchText, string? expectedRepresentativeText) {
 		var tagMock = new Mock<ITagModel>();
 		tagMock.SetupGet(x => x.TagName).Returns("Cat");
 		tagMock.SetupGet(x => x.Ruby).Returns("ネコ");
@@ -61,5 +60,18 @@ public class TagExtensionsTests {
 
 		tagMock.Object.MatchesFilter(searchText, out var representativeText).ShouldBeTrue();
 		representativeText.ShouldBe(expectedRepresentativeText);
+	}
+
+	/// <summary>
+	/// ひらがなとカタカナは区別し、ひらがなの入力ではカタカナのルビに一致しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void MatchesFilter_DistinguishesHiraganaAndKatakana() {
+		var tagMock = new Mock<ITagModel>();
+		tagMock.SetupGet(x => x.TagName).Returns("Cat");
+		tagMock.SetupGet(x => x.Ruby).Returns("ネコ");
+		tagMock.SetupGet(x => x.TagAliases).Returns([]);
+
+		tagMock.Object.MatchesFilter("ねこ", out _).ShouldBeFalse();
 	}
 }

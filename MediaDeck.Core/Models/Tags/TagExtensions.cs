@@ -9,7 +9,7 @@ namespace MediaDeck.Core.Models.Tags;
 public static class TagExtensions {
 	/// <summary>
 	/// タグが指定された検索テキストのフィルタ条件に一致するかどうかを判定します。
-	/// 大文字小文字・全角半角・ひらがなカタカナの違いは無視します（<see cref="SearchTextNormalizer"/>）。
+	/// 大文字小文字・全角半角の違いは無視します（ひらがなとカタカナは区別します）（<see cref="SearchTextNormalizer"/>）。
 	/// </summary>
 	/// <param name="tag">判定対象のタグ</param>
 	/// <param name="text">検索テキスト</param>

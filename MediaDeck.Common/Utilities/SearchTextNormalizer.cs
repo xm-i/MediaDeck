@@ -10,27 +10,12 @@ namespace MediaDeck.Common.Utilities;
 /// <list type="bullet">
 /// <item><description>大文字と小文字（ASCII だけでなく、アクセント付きのラテン文字・キリル文字・ギリシャ文字も含む）。</description></item>
 /// <item><description>全角と半角（英数字・記号・カタカナ）。Unicode の互換分解（NFKC）でそろえる。</description></item>
-/// <item><description>ひらがなとカタカナ。カタカナをひらがなにそろえる。</description></item>
 /// </list>
-/// アクセントの有無（<c>e</c> と <c>é</c>）は区別する。アクセントを取り除くと、日本語の濁点・半濁点（<c>が</c> と <c>か</c>）まで同一視してしまうため。
-/// SQLite のカスタム関数とメモリ上の判定の両方で使い、どちらでも同じ結果にする。
+/// ひらがなとカタカナは区別する（日本語では使い分けており、同一視すると意図しない候補が増えるため）。
+/// アクセントの有無（<c>e</c> と <c>é</c>）も区別する。アクセントを取り除くと、日本語の濁点・半濁点（<c>が</c> と <c>か</c>）まで同一視してしまうため。
+/// メモリ上の候補の絞り込みで使う。データベースのキーワード検索は SQLite の <c>LIKE</c> で比べるため、この変換は使わない。
 /// </remarks>
 public static class SearchTextNormalizer {
-	/// <summary>カタカナ「ァ」の文字コード。</summary>
-	private const char KatakanaFirst = '\u30A1';
-
-	/// <summary>ひらがなに対応するカタカナの最後の文字「ヶ」の文字コード。</summary>
-	private const char KatakanaLast = '\u30F6';
-
-	/// <summary>カタカナの繰り返し記号「ヽ」の文字コード。</summary>
-	private const char KatakanaIterationMark = '\u30FD';
-
-	/// <summary>カタカナの濁点付き繰り返し記号「ヾ」の文字コード。</summary>
-	private const char KatakanaVoicedIterationMark = '\u30FE';
-
-	/// <summary>カタカナとひらがなの文字コードの差。</summary>
-	private const int KatakanaToHiraganaOffset = 0x60;
-
 	/// <summary>
 	/// 検索で比べるために、表記の揺れをそろえた文字列を返します。
 	/// </summary>
@@ -41,16 +26,12 @@ public static class SearchTextNormalizer {
 			return text;
 		}
 		if (IsAscii(text)) {
-			// ASCII だけなら互換分解・かなの変換は不要（ファイルパスの大半はこちら）
+			// ASCII だけなら互換分解は不要（ファイルパスの大半はこちら）
 			return text.ToLowerInvariant();
 		}
 
 		var normalized = text.IsNormalized(NormalizationForm.FormKC) ? text : text.Normalize(NormalizationForm.FormKC);
-		return string.Create(normalized.Length, normalized, static (span, source) => {
-			for (var i = 0; i < source.Length; i++) {
-				span[i] = char.ToLowerInvariant(ToHiragana(source[i]));
-			}
-		});
+		return normalized.ToLowerInvariant();
 	}
 
 	/// <summary>
@@ -77,17 +58,6 @@ public static class SearchTextNormalizer {
 			return false;
 		}
 		return Normalize(source)!.StartsWith(Normalize(value)!, StringComparison.Ordinal);
-	}
-
-	/// <summary>
-	/// カタカナをひらがなにします。カタカナ以外はそのまま返します。
-	/// </summary>
-	/// <param name="c">対象の文字。</param>
-	/// <returns>ひらがなにした文字。</returns>
-	private static char ToHiragana(char c) {
-		return c is (>= KatakanaFirst and <= KatakanaLast) or KatakanaIterationMark or KatakanaVoicedIterationMark
-			? (char)(c - KatakanaToHiraganaOffset)
-			: c;
 	}
 
 	/// <summary>
