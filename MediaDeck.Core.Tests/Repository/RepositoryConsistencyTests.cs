@@ -219,6 +219,7 @@ public partial class RepositoryConsistencyTests {
 
 		supportedTags.ShouldBeUnique();
 		supportedTags.ShouldBe(_languageResourceFolders.Keys, ignoreOrder: true);
+		WebViewerLanguageNegotiator.SupportedLanguageTags.ShouldBe(supportedTags, ignoreOrder: true, "Web ビューアの対応言語");
 
 		foreach (var manifest in new[] { "Package.appxmanifest", "Package.Dev.appxmanifest" }) {
 			var document = XDocument.Load(Path.Combine(root, "MediaDeck", manifest));

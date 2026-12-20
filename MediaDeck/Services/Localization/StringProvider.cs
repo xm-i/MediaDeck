@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Threading;
 
@@ -21,6 +22,7 @@ namespace MediaDeck.Services.Localization;
 [Inject(InjectServiceLifetime.Singleton, typeof(IStringProvider))]
 public class StringProvider : IStringProvider {
 	private readonly Lock _lock = new();
+	private readonly ConcurrentDictionary<string, IStringProvider> _languageProviders = new(StringComparer.OrdinalIgnoreCase);
 	private volatile ResourceState? _resources;
 
 	/// <summary>
@@ -164,5 +166,63 @@ public class StringProvider : IStringProvider {
 
 		var state = this.GetResourceState();
 		return PluralRules.FormatPlural(baseKey, state.LanguageTag, count, key => TryGetString(state, key), args);
+	}
+
+	/// <inheritdoc />
+	public IStringProvider ForLanguage(string languageTag) {
+		if (string.IsNullOrWhiteSpace(languageTag)) {
+			return this;
+		}
+		return this._languageProviders.GetOrAdd(languageTag, static tag => new FixedLanguageStringProvider(CreateResources(tag)));
+	}
+
+	/// <summary>
+	/// 指定した言語のリソースから文字列を返す <see cref="IStringProvider"/>（<see cref="ForLanguage"/> で作る）。
+	/// </summary>
+	/// <param name="state">指定した言語で作ったリソース状態。</param>
+	private sealed class FixedLanguageStringProvider(ResourceState state) : IStringProvider {
+		/// <inheritdoc />
+		public string GetString(string key) {
+			return string.IsNullOrEmpty(key) ? string.Empty : TryGetString(state, key) ?? key;
+		}
+
+		/// <inheritdoc />
+		public string GetString(string key, params object?[] args) {
+			var format = this.GetString(key);
+			if (args == null || args.Length == 0) {
+				return format;
+			}
+			try {
+				return string.Format(GetFormatCulture(state.LanguageTag), format, args);
+			} catch (FormatException) {
+				return format;
+			}
+		}
+
+		/// <inheritdoc />
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			if (string.IsNullOrEmpty(baseKey)) {
+				return string.Empty;
+			}
+			return PluralRules.FormatPlural(baseKey, state.LanguageTag, count, key => TryGetString(state, key), args);
+		}
+
+		/// <inheritdoc />
+		public IStringProvider ForLanguage(string languageTag) {
+			return this;
+		}
+
+		/// <summary>
+		/// 書式に使うカルチャを取得します。言語タグからカルチャを作れない場合はインバリアントカルチャを使います。
+		/// </summary>
+		/// <param name="languageTag">言語タグ。</param>
+		/// <returns>書式に使うカルチャ。</returns>
+		private static CultureInfo GetFormatCulture(string languageTag) {
+			try {
+				return CultureInfo.GetCultureInfo(languageTag);
+			} catch (CultureNotFoundException) {
+				return CultureInfo.InvariantCulture;
+			}
+		}
 	}
 }

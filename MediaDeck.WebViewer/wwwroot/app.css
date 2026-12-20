@@ -12,8 +12,25 @@
   --danger: #c42b1c;
   --radius: 8px;
   --control-radius: 4px;
-  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
   font-size: 16px;
+}
+
+/* 漢字は言語ごとに字形が違うため、日本語・中国語・韓国語はその言語向けのフォントを先に指定する（html の lang で切り替わる） */
+:root:lang(ja) {
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+}
+
+:root:lang(zh-Hans) {
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+}
+
+:root:lang(zh-Hant) {
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
+}
+
+:root:lang(ko) {
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -4,9 +4,11 @@ using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
 using MediaDeck.WebViewer.Server;
@@ -69,7 +71,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._imageConverter,
 			this._videoTranscoder,
 			Mock.Of<IFilePathService>(),
-			new Dictionary<string, string> { ["WebViewerWeb_LanguageTag"] = "ja" },
+			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
 		this._server = await WebViewerServer.StartAsync(port, null, this._context, CancellationToken.None);
 		this._baseUri = new Uri($"http://127.0.0.1:{port}/");
@@ -104,11 +106,40 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 
 		var strings = await client.GetFromJsonAsync<Dictionary<string, string>>("/api/strings");
 		strings.ShouldNotBeNull();
-		strings["WebViewerWeb_LanguageTag"].ShouldBe("ja");
+		strings["LanguageTag"].ShouldBe("ja");
 
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items/1/file")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+	}
+
+	/// <summary>
+	/// 画面の HTML と文言は、ブラウザーの Accept-Language に対応言語があればその言語に、なければアプリの表示言語にし、
+	/// HTML には言語タグと文言（HTML として安全にエスケープしたもの）を埋め込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task PageAndStrings_FollowAcceptLanguage() {
+		using var client = this.CreateClient(out _);
+
+		using var frenchPage = new HttpRequestMessage(HttpMethod.Get, "/");
+		frenchPage.Headers.TryAddWithoutValidation("Accept-Language", "xx,fr-CA;q=0.9,en;q=0.5");
+		var page = await client.SendAsync(frenchPage);
+		var html = await page.Content.ReadAsStringAsync();
+		html.ShouldContain("<html lang=\"fr-FR\">");
+		html.ShouldNotContain("__MEDIADECK_STRINGS__");
+		html.ShouldContain("fr-FR:WebViewerWeb_SearchPlaceholder");
+		html.ShouldNotContain("</script><b>");
+		page.Headers.Vary.ShouldContain("Accept-Language");
+
+		using var chinese = new HttpRequestMessage(HttpMethod.Get, "/api/strings");
+		chinese.Headers.TryAddWithoutValidation("Accept-Language", "zh-HK");
+		var strings = await (await client.SendAsync(chinese)).Content.ReadFromJsonAsync<Dictionary<string, string>>();
+		strings.ShouldNotBeNull();
+		strings["LanguageTag"].ShouldBe("zh-TW");
+
+		var fallback = await client.GetFromJsonAsync<Dictionary<string, string>>("/api/strings");
+		fallback.ShouldNotBeNull();
+		fallback["LanguageTag"].ShouldBe("ja");
 	}
 
 	/// <summary>
@@ -425,5 +456,36 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		using var listener = new TcpListener(IPAddress.Loopback, 0);
 		listener.Start();
 		return ((IPEndPoint)listener.LocalEndpoint).Port;
+	}
+
+	/// <summary>
+	/// 言語タグを返し、ほかの文言は「言語タグ:キー」を返すテスト用の文字列プロバイダー。
+	/// 文言の 1 つには HTML のタグを含め、HTML に埋め込むときのエスケープを確認できるようにする。
+	/// </summary>
+	/// <param name="languageTag">言語タグ</param>
+	private sealed class LanguageStubStringProvider(string languageTag) : IStringProvider {
+		/// <inheritdoc />
+		public string GetString(string key) {
+			return key switch {
+				"WebViewerWeb_LanguageTag" => languageTag,
+				"WebViewerWeb_LoginTitle" => "</script><b>",
+				_ => $"{languageTag}:{key}",
+			};
+		}
+
+		/// <inheritdoc />
+		public string GetString(string key, params object?[] args) {
+			return this.GetString(key);
+		}
+
+		/// <inheritdoc />
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			return baseKey;
+		}
+
+		/// <inheritdoc />
+		public IStringProvider ForLanguage(string languageTag) {
+			return new LanguageStubStringProvider(languageTag);
+		}
 	}
 }

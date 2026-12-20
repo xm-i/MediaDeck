@@ -388,7 +388,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._imageConverter,
 				this._videoTranscoder,
 				this._filePathService,
-				WebViewerWebStrings.Resolve(this._stringProvider),
+				new WebViewerLocalizedStrings(this._stringProvider),
 				this._loggerFactory);
 			this._imageConverter.ClearCache();
 			this._videoTranscoder.ClearCache();

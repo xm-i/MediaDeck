@@ -123,6 +123,19 @@
     return response.json();
   }
 
+  /**
+   * サーバーが HTML に埋め込んだ文言を読む。
+   * @returns {Object<string, string>|null} 文言。埋め込まれていない場合は null
+   */
+  function readEmbeddedStrings() {
+    try {
+      const strings = JSON.parse($('app-strings')?.textContent ?? '');
+      return strings && typeof strings === 'object' && typeof strings.LanguageTag === 'string' ? strings : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** 文言を画面に反映する。 */
   function applyStrings() {
     document.documentElement.lang = t('LanguageTag');
@@ -998,10 +1011,13 @@
 
   /** 画面を初期化する。 */
   async function initialize() {
-    try {
-      state.strings = await fetchJson('/api/strings');
-    } catch {
-      state.strings = {};
+    state.strings = readEmbeddedStrings();
+    if (!state.strings) {
+      try {
+        state.strings = await fetchJson('/api/strings');
+      } catch {
+        state.strings = {};
+      }
     }
     applyStrings();
 

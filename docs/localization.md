@@ -150,12 +150,19 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 - **音声・字幕トラックの言語**: 英語名や ISO のコードではなく、`CultureInfo.DisplayName`（起動時に表示言語へ合わせた UI カルチャの言語）で表示する。
 - **XAML の文言**: 製品名を含むボタン（解像度のプリセットなど）も `x:Uid` でリソースにする。コードで書式を使う場合は `string.Format(GetString(key), …)` ではなく `GetString(key, args)` を使う（訳のプレースホルダーが壊れていても例外にしない）。
 
+## Web ビューア
+
+- **ブラウザーの言語で表示する**: 画面の文言は、ブラウザーの `Accept-Language` に対応言語があればその言語、なければアプリの表示言語で返す（`WebViewerLanguageNegotiator` / `WebViewerLocalizedStrings`）。同じ言語の別の地域（`fr-CA` → `fr-FR` など）や中国語の簡体字・繁体字（`zh-HK` / `zh-Hant` → 繁体字）もそろえる。指定した言語の文言は `IStringProvider.ForLanguage(languageTag)` で取得する。
+- **文言は HTML に埋め込む**: `/api/strings` の取得に失敗しても画面に英語やキーが出ないよう、サーバーが `index.html` の `lang` 属性と `<script id="app-strings">` に文言を埋め込む（`app.js` は埋め込みがない場合だけ `/api/strings` を読む）。`index.html` には特定の言語の文を書かない。
+- **言語ごとの書体**: `app.css` で `:lang(ja)` / `:lang(zh-Hans)` / `:lang(zh-Hant)` / `:lang(ko)` ごとに書体の候補を指定し、漢字が別の言語の字形で表示されないようにする。
+- **対応言語を追加するとき**: `WebViewerLanguageNegotiator.SupportedLanguageTags` にも言語タグを追加する（`RepositoryConsistencyTests` で言語設定の選択肢との一致を確認する）。
+
 ## 言語を追加する手順
 
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
-4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表に追加する。
+4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
 5. README と `AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
 ## ドキュメント類

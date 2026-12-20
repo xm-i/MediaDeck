@@ -7,7 +7,7 @@ namespace MediaDeck.WebViewer.Localization;
 /// スマートフォン向け画面で使う文言のリソースキー
 /// </summary>
 /// <remarks>
-/// 画面の文言もアプリ本体と同じ .resw で管理し、サーバーの開始時にアプリの表示言語で解決して画面へ渡します。
+/// 画面の文言もアプリ本体と同じ .resw で管理し、ブラウザーの言語（対応していなければアプリの表示言語）で解決して画面へ渡します（<see cref="WebViewerLocalizedStrings"/>）。
 /// 画面（app.js）では、キーから接頭辞 <see cref="KeyPrefix"/> を除いた名前で参照します。
 /// </remarks>
 internal static class WebViewerWebStrings {

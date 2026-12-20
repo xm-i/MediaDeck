@@ -67,11 +67,20 @@ internal static class WebViewerEndpoints {
 					return Results.NotFound();
 				}
 				http.Response.Headers.CacheControl = "no-cache";
+				if (path == WebViewerStaticAssets.IndexPath) {
+					// 文言の取得に失敗しても画面に文言が出るよう、ブラウザーの言語の文言を HTML に埋め込む
+					http.Response.Headers.Vary = "Accept-Language";
+					var strings = context.Strings.Get(http.Request.Headers.AcceptLanguage.ToString());
+					content = WebViewerStaticAssets.RenderIndex(content, strings, JsonSerializer.Serialize(strings, JsonOptions));
+				}
 				return Results.Bytes(content, contentType);
 			});
 		}
 
-		endpoints.MapGet(WebViewerRoutes.StringsPath, () => Results.Json(context.Strings, JsonOptions));
+		endpoints.MapGet(WebViewerRoutes.StringsPath, (HttpContext http) => {
+			http.Response.Headers.Vary = "Accept-Language";
+			return Results.Json(context.Strings.Get(http.Request.Headers.AcceptLanguage.ToString()), JsonOptions);
+		});
 
 		endpoints.MapPost(WebViewerRoutes.LoginPath, (HttpContext http, CancellationToken cancellationToken) => LoginAsync(http, context.AccessControl, cancellationToken));
 
