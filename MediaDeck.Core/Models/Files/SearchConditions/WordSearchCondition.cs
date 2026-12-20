@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
 using MediaDeck.Common.Utilities;
-using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables;
 
@@ -39,26 +38,43 @@ public class WordSearchCondition : IExcludableSearchCondition {
 	}
 
 	/// <summary>
+	/// <c>LIKE</c> のパターンで、ワイルドカードをそのままの文字として扱うためのエスケープ文字
+	/// </summary>
+	private const string LikeEscapeCharacter = "\\";
+
+	/// <summary>
 	/// ファイルパスまたは場所の表示名に単語を含むメディアを絞り込む条件を取得します。
 	/// </summary>
 	/// <remarks>
-	/// SQLite の <c>LIKE</c> は ASCII の大文字小文字しか同一視しないため、両辺を <see cref="MediaDeckDbContext.NormalizeSearchText"/> でそろえてから比べる
-	/// （キリル文字・アクセント付き文字の大文字小文字、全角半角、ひらがなカタカナの違いを無視する）。
-	/// <c>LIKE</c> と違い、単語中の <c>%</c> や <c>_</c> もそのままの文字として探す。
+	/// 行ごとにアプリの関数を呼ばないよう、SQLite の <c>LIKE</c> だけで比べる。
+	/// そのため大文字小文字は ASCII（英字）だけを同一視し、キリル文字・アクセント付き文字の大文字小文字、全角半角、ひらがなカタカナは区別する。
+	/// 単語中の <c>%</c> や <c>_</c> は、ワイルドカードではなくそのままの文字として探す。
 	/// </remarks>
 	public Expression<Func<MediaItem, bool>>? WherePredicate {
 		get {
-			var normalizedWord = MediaDeckDbContext.NormalizeSearchText(this.Word) ?? string.Empty;
+			var pattern = $"%{EscapeLikePattern(this.Word)}%";
 			Expression<Func<MediaItem, bool>> exp1 =
 				MediaItem =>
-					MediaDeckDbContext.NormalizeSearchText(MediaItem.FilePath)!.Contains(normalizedWord) ||
-					MediaDeckDbContext.NormalizeSearchText(MediaItem.Position!.DisplayName)!.Contains(normalizedWord);
+					EF.Functions.Like(MediaItem.FilePath, pattern, LikeEscapeCharacter) ||
+					EF.Functions.Like(MediaItem.Position!.DisplayName!, pattern, LikeEscapeCharacter);
 			var exp = exp1.Body;
 			var visitor = new ParameterVisitor(exp1.Parameters);
 
 			return Expression.Lambda<Func<MediaItem, bool>>(exp,
 				visitor.Parameters);
 		}
+	}
+
+	/// <summary>
+	/// <c>LIKE</c> のワイルドカード（<c>%</c>、<c>_</c>）とエスケープ文字を、そのままの文字として扱うようにエスケープします。
+	/// </summary>
+	/// <param name="word">単語。</param>
+	/// <returns>エスケープした単語。</returns>
+	private static string EscapeLikePattern(string word) {
+		return word
+			.Replace(LikeEscapeCharacter, LikeEscapeCharacter + LikeEscapeCharacter, StringComparison.Ordinal)
+			.Replace("%", LikeEscapeCharacter + "%", StringComparison.Ordinal)
+			.Replace("_", LikeEscapeCharacter + "_", StringComparison.Ordinal);
 	}
 
 	/// <summary>

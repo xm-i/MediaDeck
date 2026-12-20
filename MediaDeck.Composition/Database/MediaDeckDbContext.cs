@@ -1,6 +1,5 @@
 using System.Data.Common;
 using System.Runtime.CompilerServices;
-using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
@@ -20,7 +19,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	private const string GetFileExtensionFunctionName = "GET_FILE_EXTENSION";
 	private const string ParseMetadataNumberFunctionName = "PARSE_METADATA_NUMBER";
 	private const string ParseMetadataDateTicksFunctionName = "PARSE_METADATA_DATE_TICKS";
-	private const string NormalizeSearchTextFunctionName = "NORMALIZE_SEARCH_TEXT";
 	private static readonly SqliteCustomFunctionsInterceptor CustomFunctionsInterceptor = new();
 
 	/// <summary>
@@ -42,19 +40,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	/// <returns>解析できた日時の Ticks。解析できない場合は <c>null</c>。</returns>
 	public static long? ParseMetadataDateTicks(string? value) {
 		return MetadataValueParser.TryParseDateTicks(value);
-	}
-
-	/// <summary>
-	/// 検索で比べるために、大文字小文字・全角半角・ひらがなカタカナの違いをそろえた文字列を返します。
-	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
-	/// </summary>
-	/// <remarks>
-	/// SQLite の <c>LIKE</c> や <c>NOCASE</c> は ASCII の大文字小文字しか同一視しないため、キーワード検索ではこの関数でそろえてから比べる。
-	/// </remarks>
-	/// <param name="text">対象の文字列。</param>
-	/// <returns>そろえた文字列。<paramref name="text"/> が <see langword="null"/> の場合は <see langword="null"/>。</returns>
-	public static string? NormalizeSearchText(string? text) {
-		return SearchTextNormalizer.Normalize(text);
 	}
 
 	/// <summary>
@@ -350,13 +335,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.HasDbFunction(parseMetadataDateTicksMethod)
 			.HasName(ParseMetadataDateTicksFunctionName)
 			.IsBuiltIn(false);
-
-		var normalizeSearchTextMethod = typeof(MediaDeckDbContext).GetMethod(
-			nameof(NormalizeSearchText),
-			[typeof(string)])!;
-		modelBuilder.HasDbFunction(normalizeSearchTextMethod)
-			.HasName(NormalizeSearchTextFunctionName)
-			.IsBuiltIn(false);
 	}
 
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
@@ -445,10 +423,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			sqliteConnection.CreateFunction<string?, long?>(
 				ParseMetadataDateTicksFunctionName,
 				static value => ParseMetadataDateTicks(value),
-				isDeterministic: true);
-			sqliteConnection.CreateFunction<string?, string?>(
-				NormalizeSearchTextFunctionName,
-				static value => NormalizeSearchText(value),
 				isDeterministic: true);
 			this._registeredConnections.AddOrUpdate(sqliteConnection, Marker);
 		}

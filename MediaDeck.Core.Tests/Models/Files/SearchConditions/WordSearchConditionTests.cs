@@ -52,22 +52,27 @@ public class WordSearchConditionTests {
 	}
 
 	/// <summary>
-	/// SQLite で実行したキーワード検索が、大文字小文字（キリル文字・アクセント付き文字を含む）・全角半角・ひらがなカタカナの違いを無視し、
-	/// 単語中の <c>%</c> や <c>_</c> をそのままの文字として探すことを検証します。
+	/// SQLite で実行したキーワード検索が、SQLite の <c>LIKE</c> の範囲で ASCII の大文字小文字だけを同一視し、
+	/// 単語中の <c>%</c>、<c>_</c>、<c>\</c> をそのままの文字として探すことを検証します。
+	/// キリル文字・アクセント付き文字の大文字小文字、全角半角、ひらがなカタカナは区別する（行ごとにアプリの関数を呼ばないため）。
 	/// </summary>
 	/// <param name="word">検索する単語</param>
 	/// <param name="expectedIds">一致するメディアの ID</param>
 	[Theory]
-	[InlineData("москва", new long[] { 1 })]
-	[InlineData("CAFÉ", new long[] { 2 })]
-	[InlineData("cafe", new long[0])]
-	[InlineData("photo", new long[] { 3 })]
-	[InlineData("かめら", new long[] { 3 })]
-	[InlineData("ｶﾒﾗ", new long[] { 3 })]
+	[InlineData("pictures", new long[] { 1, 2, 4, 5, 6, 7 })]
+	[InlineData("Москва", new long[] { 1 })]
+	[InlineData("москва", new long[0])]
+	[InlineData("Café", new long[] { 2 })]
+	[InlineData("CAFÉ", new long[0])]
+	[InlineData("ＰＨＯＴＯ", new long[] { 3 })]
+	[InlineData("photo", new long[0])]
+	[InlineData("カメラ", new long[] { 3 })]
+	[InlineData("かめら", new long[0])]
 	[InlineData("100%", new long[] { 4 })]
 	[InlineData("a_b", new long[] { 6 })]
-	[InlineData("とうきょう", new long[] { 5 })]
-	public async Task WherePredicate_OnSqlite_IgnoresCaseWidthAndKana(string word, long[] expectedIds) {
+	[InlineData(@"Pictures\a", new long[] { 6, 7 })]
+	[InlineData("ウキョウ", new long[] { 5 })]
+	public async Task WherePredicate_OnSqlite_MatchesWithLikeAndEscapesWildcards(string word, long[] expectedIds) {
 		using var factory = new SqliteTestDbFactory();
 		await using (var context = factory.CreateDbContext()) {
 			context.MediaItems.AddRange(
