@@ -420,6 +420,47 @@ public sealed class FeedbackServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ビルド構成に応じたデフォルトの送信先エンドポイントURLへ送信されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SendFeedbackAsync_UsesDefaultEndpointUrlForBuildConfiguration() {
+		// Arrange
+#if DEBUG
+		const string expectedUrl = "http://mediadeck-dev.internal/api/feedback";
+#else
+		const string expectedUrl = "https://mediadeck.xm-i.net/api/feedback";
+#endif
+		FeedbackService.DefaultEndpointUrl.ShouldBe(expectedUrl);
+
+		Uri? capturedUri = null;
+		using var handler = new StubHttpMessageHandler((request, _) => {
+			capturedUri = request.RequestUri;
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+		});
+
+		using var service = new FeedbackService(
+			this._appPathProvider,
+			this._statisticsService,
+			this._folderManagerConfig,
+			NullLogger<FeedbackService>.Instance,
+			handler);
+
+		var payload = new FeedbackPayload {
+			Category = "Other",
+			Title = "Default endpoint check",
+			Description = "Verify default endpoint URL.",
+			SubmittedAt = DateTimeOffset.UtcNow
+		};
+
+		// Act
+		var result = await service.SendFeedbackAsync(payload);
+
+		// Assert
+		result.ShouldBeTrue();
+		capturedUri.ShouldBe(new Uri(expectedUrl));
+	}
+
+	/// <summary>
 	/// テスト対象の <see cref="FeedbackService"/> を生成します。
 	/// </summary>
 	/// <returns>生成されたサービスインスタンス</returns>

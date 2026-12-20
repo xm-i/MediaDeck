@@ -21,7 +21,11 @@ public class FeedbackService : ServiceBase, IFeedbackService {
 	/// <summary>
 	/// デフォルトのフィードバック送信先エンドポイントURL
 	/// </summary>
+#if DEBUG
+	public const string DefaultEndpointUrl = "http://mediadeck-dev.internal/api/feedback";
+#else
 	public const string DefaultEndpointUrl = "https://mediadeck.xm-i.net/api/feedback";
+#endif
 
 	private readonly IAppPathProvider _appPathProvider;
 	private readonly LibraryStatisticsService _libraryStatisticsService;
