@@ -78,7 +78,7 @@ jobs:
         shell: pwsh
 
       - name: Restore dependencies
-        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Platform=${{ matrix.platform }}
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release -p:Platform=${{ matrix.platform }}
 
       - name: Publish MSIX Package for Store
         run: |

@@ -31,7 +31,8 @@
     <DefineConstants>$(DefineConstants);UNPACKAGED</DefineConstants>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(Packaged)' != 'true'">
+  <!-- NuGet の設計時復元や構成未指定の restore はデフォルト構成（Debug）で評価されるため、Store 向け Release 構成のみ Velopack を除外する -->
+  <ItemGroup Condition="!('$(Packaged)' == 'true' And '$(Configuration)' == 'Release')">
     <PackageReference Include="Velopack" />
   </ItemGroup>
 

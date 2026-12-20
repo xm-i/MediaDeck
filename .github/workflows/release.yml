@@ -70,7 +70,7 @@ jobs:
         shell: pwsh
 
       - name: Restore dependencies
-        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Platform=${{ matrix.platform }}
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=${{ matrix.platform }}
 
       - name: Publish
         run: dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }} -o publish/
