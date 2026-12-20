@@ -80,6 +80,7 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 	}
 
 	public override IQueryable<MediaItem> IncludeTables(IQueryable<MediaItem> MediaItems) {
-		return MediaItems;
+		return MediaItems
+			.Include(mf => mf.FolderGroupFile);
 	}
 }

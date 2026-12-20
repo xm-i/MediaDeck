@@ -97,6 +97,14 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	} = null!;
 
 	/// <summary>
+	/// フォルダグループテーブル
+	/// </summary>
+	public DbSet<FolderGroupFile> FolderGroupFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
 	/// 位置情報テーブル
 	/// </summary>
 	public DbSet<Position> Positions {
@@ -187,6 +195,7 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<VideoFile>().HasKey(v => v.MediaItemId);
 		modelBuilder.Entity<PdfFile>().HasKey(p => p.MediaItemId);
 		modelBuilder.Entity<ArchiveFile>().HasKey(a => a.MediaItemId);
+		modelBuilder.Entity<FolderGroupFile>().HasKey(f => f.MediaItemId);
 		modelBuilder.Entity<Position>().HasKey(p => new { p.Latitude, p.Longitude });
 		modelBuilder.Entity<PositionAddress>().HasKey(pa => new { pa.Latitude, pa.Longitude, pa.Type });
 		modelBuilder.Entity<PositionNameDetail>().HasKey(pnd => new { pnd.Latitude, pnd.Longitude, pnd.Desc });
@@ -239,6 +248,11 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<ArchiveFile>()
 			.HasOne(a => a.MediaItem)
 			.WithOne(m => m.ArchiveFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<FolderGroupFile>()
+			.HasOne(f => f.MediaItem)
+			.WithOne(m => m.FolderGroupFile)
 			.OnDelete(DeleteBehavior.Cascade);
 
 		modelBuilder.Entity<Position>()

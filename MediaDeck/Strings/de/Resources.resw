@@ -1952,6 +1952,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>Dateien mit Lesefehlern erneut versuchen</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>Auf die gleiche Weise wie die aktuellen Miniaturansichten neu erstellen</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>Verwendet dieselbe Videoposition, PDF-Seite, dasselbe Archivbild bzw. dasselbe Element der Ordnergruppe wie die aktuelle Miniaturansicht. Miniaturansichten aus einer anderen Bilddatei werden übersprungen. Hinweis: Miniaturansichten, die in v1.2.0 oder früher erstellt wurden, werden wie beim Hinzufügen der Dateien neu erstellt, auch wenn sie aus einer anderen Bilddatei oder einem selbst gewählten Frame, einer Seite oder einem Element stammen.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Einstellungen können während der Ausführung nicht geändert werden</value>
   </data>

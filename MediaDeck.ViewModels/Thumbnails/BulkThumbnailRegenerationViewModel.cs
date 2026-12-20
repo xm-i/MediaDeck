@@ -95,6 +95,11 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.CurrentProcessingItem = new BindableReactiveProperty<BulkThumbnailItemViewModel?>().AddTo(this.CompositeDisposable);
 		this.IncludeReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.UseCurrentMethod = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
+		this.CanEditConfigs = this.IsNotRunning
+			.CombineLatest(this.UseCurrentMethod, (notRunning, useCurrent) => notRunning && !useCurrent)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 		this.TargetCountText = this.TotalCount
 			.Select(count => this._stringProvider.GetPluralString("BulkThumbnailRegeneration_ItemCountFormat", count))
 			.ToBindableReactiveProperty(this._stringProvider.GetPluralString("BulkThumbnailRegeneration_ItemCountFormat", 0))
@@ -265,6 +270,22 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 種別ごとの設定を使わず、今のサムネイルと同じ方法（動画の再生位置・PDF のページ・アーカイブの画像）で作り直すかどうか。
+	/// サムネイルのサイズ設定を変えたあとの作り直しを想定し、既定で有効にする。
+	/// 別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せないアイテムはスキップする。
+	/// </summary>
+	public BindableReactiveProperty<bool> UseCurrentMethod {
+		get;
+	}
+
+	/// <summary>
+	/// 種別ごとの設定を編集できるかどうか（実行中でなく、今と同じ方法で作り直す設定でない場合）。
+	/// </summary>
+	public BindableReactiveProperty<bool> CanEditConfigs {
+		get;
+	}
+
+	/// <summary>
 	/// 一括再生成実行コマンド。
 	/// </summary>
 	public ReactiveCommand ExecuteCommand {
@@ -302,6 +323,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.CurrentProcessingItem.Value = null;
 		this.IncludeReadErrorItems.Value = false;
 		this.HasReadErrorItems.Value = false;
+		this.UseCurrentMethod.Value = true;
 		if (selectedItems.Count == 0) {
 			return;
 		}
@@ -370,6 +392,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		var runItems = this._items.ToList();
 		var runConfigs = this._configViewModels.ToList();
 		var runConfigMap = new Dictionary<MediaType, IBulkThumbnailConfigViewModel>(this._configViewModelMap);
+		var useCurrentMethod = this.UseCurrentMethod.Value;
 
 		this.IsRunning.Value = true;
 		this.CompletedCount.Value = 0;
@@ -409,11 +432,18 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 
 					this.CurrentProcessingItem.Value = item;
 					item.Status.Value = BulkRegenerationStatus.Processing;
-					await config.ApplyToAsync(item.Target, token);
+					var applied = await ApplyAsync(config, item.Target, useCurrentMethod, token);
 					if (generation != this._generation) {
 						// 処理中に初期化・破棄された場合は、新しい状態の件数を書き換えない
 						wasCanceled = true;
 						break;
+					}
+					if (!applied) {
+						// 別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せないアイテム
+						item.Status.Value = BulkRegenerationStatus.Skipped;
+						this.SkippedCount.Value++;
+						this.CompletedCount.Value++;
+						continue;
 					}
 					item.RefreshPreviewThumbnail();
 					item.Status.Value = BulkRegenerationStatus.Completed;
@@ -446,6 +476,22 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 				DisposeItemsAndConfigs(runItems, runConfigs);
 			}
 		}
+	}
+
+	/// <summary>
+	/// 1 件のサムネイルを作り直します。
+	/// </summary>
+	/// <param name="config">対象のメディアタイプの設定。</param>
+	/// <param name="target">対象メディアアイテム。</param>
+	/// <param name="useCurrentMethod">今のサムネイルと同じ方法で作り直す場合は true、設定の値で作り直す場合は false。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>作り直した場合は true。同じ方法で作り直せずスキップした場合は false。</returns>
+	private static async Task<bool> ApplyAsync(IBulkThumbnailConfigViewModel config, IMediaItemViewModel target, bool useCurrentMethod, CancellationToken cancellationToken) {
+		if (useCurrentMethod) {
+			return await config.ApplyCurrentMethodAsync(target, cancellationToken);
+		}
+		await config.ApplyToAsync(target, cancellationToken);
+		return true;
 	}
 
 	private string GetRunStatusDisplayText(BulkRegenerationRunState state) {

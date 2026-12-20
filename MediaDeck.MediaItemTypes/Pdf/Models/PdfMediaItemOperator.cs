@@ -19,6 +19,11 @@ namespace MediaDeck.MediaItemTypes.Pdf.Models;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public partial class PdfMediaItemOperator : BaseMediaItemOperator {
+	/// <summary>
+	/// 登録時に既定でサムネイルにするページの番号（1 始まり）。
+	/// </summary>
+	public const int DefaultThumbnailPage = 1;
+
 	private readonly IFilePathService _filePathService;
 	private readonly ILogger<PdfMediaItemOperator> _logger;
 	private readonly IPdfDocumentOperator _pdfDocumentOperator;
@@ -95,7 +100,7 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 			int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 				: null;
-			var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, 1);
+			var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, DefaultThumbnailPage);
 			new FileInfo(thumbPath).Directory?.Create();
 			await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
 			if (thumbnails.Large != null && largeSize is { } ls) {
@@ -151,7 +156,7 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 			Metadata = pdfDocument == null ? null : CreateMetadata(pdfDocument),
 			// 登録時は 1 ページ目をサムネイルにする。作れなかった場合はページを記録しない
 			PdfFile = new PdfFile {
-				ThumbnailPage = thumbRelativePath != null ? 1 : null
+				ThumbnailPage = thumbRelativePath != null ? DefaultThumbnailPage : null
 			}
 		};
 	}

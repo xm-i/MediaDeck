@@ -1952,6 +1952,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>Riprova anche i file con errori di lettura</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>Ricrea nello stesso modo delle miniature attuali</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>Usa la stessa posizione del video, pagina del PDF, immagine dell’archivio o elemento del gruppo di cartelle di ogni miniatura attuale. Le miniature impostate da un altro file immagine vengono saltate. Nota: le miniature create nella v1.2.0 o precedenti vengono ricreate come quando i file sono stati aggiunti, anche se erano state impostate da un altro file immagine o da un fotogramma, una pagina o un elemento scelti da te.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Le impostazioni non possono essere modificate durante l'esecuzione</value>
   </data>

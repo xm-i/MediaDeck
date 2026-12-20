@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Database;
@@ -76,6 +77,29 @@ public class FolderGroupThumbnailPickerModel(
 
 		this.Items.Clear();
 		this.Items.AddRange(items);
+	}
+
+	/// <summary>
+	/// サムネイルに使ったアイテムを記録するためのパス（フォルダグループのフォルダからの相対パス）を求めます。
+	/// </summary>
+	/// <param name="folderPath">フォルダグループのフォルダのパス。</param>
+	/// <param name="itemPath">サムネイルに使ったアイテムのパス。</param>
+	/// <returns>フォルダからの相対パス。</returns>
+	public static string GetThumbnailItemPath(string folderPath, string itemPath) {
+		return Path.GetRelativePath(folderPath, itemPath);
+	}
+
+	/// <summary>
+	/// 記録したパス（フォルダグループのフォルダからの相対パス）のアイテムを探します。大文字・小文字は区別しません。
+	/// </summary>
+	/// <param name="items">フォルダ内のアイテム一覧。</param>
+	/// <param name="folderPath">フォルダグループのフォルダのパス。</param>
+	/// <param name="thumbnailItemPath">記録したアイテムの相対パス。</param>
+	/// <returns>見つかったアイテム。ない場合は null。</returns>
+	public static IMediaItemViewModel? FindItemByThumbnailItemPath(IEnumerable<IMediaItemViewModel> items, string folderPath, string thumbnailItemPath) {
+		ArgumentNullException.ThrowIfNull(items);
+		var fullPath = Path.GetFullPath(Path.Combine(folderPath, thumbnailItemPath));
+		return items.FirstOrDefault(x => string.Equals(Path.GetFullPath(x.FilePath), fullPath, StringComparison.OrdinalIgnoreCase));
 	}
 
 	/// <summary>

@@ -378,8 +378,19 @@
 							IsChecked="{x:Bind ViewModel.IncludeReadErrorItems.Value, Mode=TwoWay}"
 							IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
 							Visibility="{x:Bind local:BulkThumbnailUiHelper.BoolToVisibility(ViewModel.HasReadErrorItems.Value), Mode=OneWay}" />
+						<StackPanel Spacing="4">
+							<CheckBox
+								x:Uid="BulkThumbnailRegeneration_UseCurrentMethod"
+								IsChecked="{x:Bind ViewModel.UseCurrentMethod.Value, Mode=TwoWay}"
+								IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}" />
+							<TextBlock
+								x:Uid="BulkThumbnailRegeneration_UseCurrentMethodDescription"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								TextWrapping="Wrap" />
+						</StackPanel>
 						<ItemsControl
-							IsEnabled="{x:Bind ViewModel.IsNotRunning.Value, Mode=OneWay}"
+							IsEnabled="{x:Bind ViewModel.CanEditConfigs.Value, Mode=OneWay}"
 							ItemsSource="{x:Bind ViewModel.ConfigSections}" >
 						<ItemsControl.ItemTemplate>
 							<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >

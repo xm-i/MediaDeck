@@ -76,6 +76,15 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
+	/// 登録時に既定でサムネイルにするフレームの再生位置を求めます（全体の長さの 20% の位置）。
+	/// </summary>
+	/// <param name="duration">動画の長さ。</param>
+	/// <returns>サムネイルにするフレームの再生位置。</returns>
+	public static TimeSpan GetDefaultThumbnailTime(TimeSpan duration) {
+		return duration / 5;
+	}
+
+	/// <summary>
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
@@ -115,7 +124,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 					? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 					: null;
-				var snapshotTime = metadata.Duration / 5;
+				var snapshotTime = GetDefaultThumbnailTime(metadata.Duration);
 				var thumbnails = await this.CreateThumbnailsAsync(
 					filePath,
 					videoStream.Width.GetValueOrDefault(),

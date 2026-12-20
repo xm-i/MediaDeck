@@ -1916,6 +1916,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>同時重試讀取錯誤的檔案</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>以與目前縮圖相同的方式重新產生</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>影片播放位置、PDF 頁面、壓縮檔中的圖片和資料夾群組中的項目會使用與目前縮圖相同的內容。從其他圖片檔案指定的縮圖會略過，不重新產生。但是，在 v1.2.0 及更早版本中產生的縮圖，即使是從其他圖片檔案或手動選擇的畫面、頁面、項目產生的，也會以與加入檔案時相同的方式重新產生。</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>執行期間無法變更設定</value>
   </data>

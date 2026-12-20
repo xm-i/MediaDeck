@@ -1947,6 +1947,12 @@
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>Retry files with read errors</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>Recreate the same way as the current thumbnails</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>Uses the same video position, PDF page, archive image, or folder group item as each current thumbnail. Thumbnails set from another image file are skipped. Note that thumbnails created in v1.2.0 or earlier are recreated the same way as when the files were added, even if they were set from another image file or from a frame, page, or item you chose.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Settings by media type</value>
   </data>

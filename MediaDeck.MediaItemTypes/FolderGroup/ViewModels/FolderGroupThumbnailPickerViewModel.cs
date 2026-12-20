@@ -102,7 +102,11 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 			if (cancellationToken.IsCancellationRequested || !ReferenceEquals(this.SelectedItem.Value, selectedItem)) {
 				return;
 			}
-			this.SetCandidateThumbnails(smallBytes, largeBytes);
+			// サイズ変更などで同じアイテムから作り直せるよう、選んだアイテムを記録する
+			var thumbnailItemPath = this.targetFileViewModel is { } target
+				? FolderGroupThumbnailPickerModel.GetThumbnailItemPath(target.FilePath, selectedItem.FilePath)
+				: null;
+			this.SetCandidateThumbnails(smallBytes, largeBytes, thumbnailItemPath: thumbnailItemPath);
 		} catch (OperationCanceledException) {
 			return;
 		}

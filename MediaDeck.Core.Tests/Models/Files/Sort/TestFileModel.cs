@@ -77,6 +77,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public string? ThumbnailEntry {
 		get; set;
 	}
+	public string? ThumbnailItemPath {
+		get; set;
+	}
 	public new int Rate {
 		get {
 			return base.Rate;
