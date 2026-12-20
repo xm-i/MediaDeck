@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:services="using:MediaDeck.Core.Services.FileChangeMonitor"
 	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:viewmodels="using:MediaDeck.ViewModels" >
 	<Window.SystemBackdrop>
 		<DesktopAcrylicBackdrop/>
@@ -42,7 +43,7 @@
 				<TextBlock Grid.Column="1"
 					VerticalAlignment="Bottom"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					Text="{x:Bind ViewModel.FilteredCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}, ConverterParameter=FileChangeSync_ShowingFormat}" />
+					Text="{x:Bind helpers:LocalizedTextHelper.FileChangeShowingCount(ViewModel.FilteredCount.Value), Mode=OneWay}" />
 			</Grid>
 
 			<RadioButtons x:Uid="FileChangeSync_FilterRadioButtons"

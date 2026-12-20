@@ -34,6 +34,18 @@ public static class LocalizedTextHelper {
 	}
 
 	/// <summary>
+	/// ファイルの同期確認で表示中の変更の件数（例: <c>Showing: 10 items</c>）を作ります。
+	/// </summary>
+	/// <remarks>
+	/// Window の XAML では <c>x:Bind</c> にコンバーターを指定できない（生成コードがエラーになる）ため、関数バインディングで使う。
+	/// </remarks>
+	/// <param name="count">表示中の件数。</param>
+	/// <returns>表示用の文字列。</returns>
+	public static string FileChangeShowingCount(int count) {
+		return GetPluralString("FileChangeSync_ShowingFormat", count, FormatNumber(count));
+	}
+
+	/// <summary>
 	/// 重複ファイルのグループの件数と合計サイズ（例: <c>3 files · 1.50 MB</c>）を作ります。
 	/// </summary>
 	/// <param name="fileCount">ファイル数。</param>
