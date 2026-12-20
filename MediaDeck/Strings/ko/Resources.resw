@@ -1916,6 +1916,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>읽기 오류가 발생한 파일도 다시 시도</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>현재 썸네일과 같은 방법으로 다시 만들기</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>동영상 재생 위치, PDF 페이지, 압축 파일의 이미지는 현재 썸네일과 같은 것을 사용합니다. 다른 이미지 파일로 지정한 썸네일과 폴더 그룹은 다시 만들지 않고 건너뜁니다.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>실행 중에는 설정을 변경할 수 없습니다</value>
   </data>

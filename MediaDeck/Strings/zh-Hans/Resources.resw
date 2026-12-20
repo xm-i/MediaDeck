@@ -1916,6 +1916,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>同时重试读取出错的文件</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>以与当前缩略图相同的方式重新生成</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>视频播放位置、PDF 页面和压缩包中的图片将使用与当前缩略图相同的内容。从其他图片文件指定的缩略图和文件夹组将跳过，不重新生成。</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>运行期间无法更改设置</value>
   </data>

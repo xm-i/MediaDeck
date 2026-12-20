@@ -2024,6 +2024,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>Повторить попытку для файлов с ошибками чтения</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>Пересоздать тем же способом, что и текущие миниатюры</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>Используются та же позиция видео, страница PDF или изображение из архива, что и у текущей миниатюры. Миниатюры, заданные из другого файла изображения, и группы папок пропускаются.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Во время выполнения параметры изменить нельзя</value>
   </data>

@@ -38,6 +38,16 @@ public class FolderGroupBulkThumbnailConfigViewModel : ViewModelBase, IBulkThumb
 		get;
 	} = new(1);
 
+	/// <summary>
+	/// フォルダーグループはどのアイテムのサムネイルを使ったかを記録していないため、同じ方法では作り直しません。
+	/// </summary>
+	/// <param name="target">対象メディアアイテム ViewModel。</param>
+	/// <param name="cancellationToken">処理中断トークン。</param>
+	/// <returns>常に false。</returns>
+	public Task<bool> ApplyCurrentMethodAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
+		return Task.FromResult(false);
+	}
+
 	public async Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
 		cancellationToken.ThrowIfCancellationRequested();
 		await this._model.LoadItemsInFolderAsync(target.FilePath);

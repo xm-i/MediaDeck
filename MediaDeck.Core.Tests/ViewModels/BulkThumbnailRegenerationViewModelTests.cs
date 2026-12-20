@@ -642,6 +642,68 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.SkippedCount.Value.ShouldBe(0);
 	}
 
+	/// <summary>
+	/// 既定では今と同じ方法で作り直し、作り直せなかったアイテムはスキップとして数え、
+	/// 無効にすると種別ごとの設定の値で作り直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteCommand_UseCurrentMethod_SwitchesBetweenCurrentMethodAndConfig() {
+		var configs = new Dictionary<MediaType, TestBulkThumbnailConfigViewModel>();
+		var typeService = CreateTypeServiceMock(mt => {
+			var config = new TestBulkThumbnailConfigViewModel(mt) {
+				// PDF は別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せない想定
+				CurrentMethodResult = mt != MediaType.Pdf
+			};
+			configs[mt] = config;
+			return config;
+		});
+
+		var video = CreateMediaItem("a.mp4", MediaType.Video);
+		var pdf = CreateMediaItem("b.pdf", MediaType.Pdf);
+
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.Initialize([video, pdf]);
+		vm.UseCurrentMethod.Value.ShouldBeTrue();
+		vm.CanEditConfigs.Value.ShouldBeFalse();
+
+		await ExecuteAndWaitAsync(vm);
+
+		configs[MediaType.Video].CurrentMethodTargets.ShouldBe([video]);
+		configs[MediaType.Pdf].CurrentMethodTargets.ShouldBe([pdf]);
+		configs[MediaType.Video].ConfigAppliedTargets.ShouldBeEmpty();
+		configs[MediaType.Pdf].ConfigAppliedTargets.ShouldBeEmpty();
+		vm.SucceededCount.Value.ShouldBe(1);
+		vm.SkippedCount.Value.ShouldBe(1);
+		vm.CompletedCount.Value.ShouldBe(2);
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		vm.Items.Single(x => x.Target == pdf).Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
+
+		vm.UseCurrentMethod.Value = false;
+		vm.CanEditConfigs.Value.ShouldBeTrue();
+		await ExecuteAndWaitAsync(vm);
+
+		configs[MediaType.Video].ConfigAppliedTargets.ShouldBe([video]);
+		configs[MediaType.Pdf].ConfigAppliedTargets.ShouldBe([pdf]);
+		configs[MediaType.Video].CurrentMethodTargets.Count.ShouldBe(1);
+		configs[MediaType.Pdf].CurrentMethodTargets.Count.ShouldBe(1);
+		vm.SucceededCount.Value.ShouldBe(2);
+		vm.SkippedCount.Value.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 初期化すると、今と同じ方法で作り直す設定が既定の有効に戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_ResetsUseCurrentMethodToDefault() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		vm.UseCurrentMethod.Value = false;
+
+		vm.Initialize([CreateMediaItem("a.jpg", MediaType.Image)]);
+
+		vm.UseCurrentMethod.Value.ShouldBeTrue();
+	}
+
 	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType, FileHealthStatus healthStatus = FileHealthStatus.Normal) {
 		var mock = new Mock<IMediaItemViewModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
@@ -698,11 +760,43 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 			private set;
 		}
 
+		/// <summary>
+		/// <see cref="ApplyCurrentMethodAsync"/> で作り直したと返すかどうか。false の場合は作り直せずスキップした扱いになる。
+		/// </summary>
+		public bool CurrentMethodResult {
+			get;
+			set;
+		} = true;
+
+		/// <summary>
+		/// 設定の値で作り直した（<see cref="ApplyToAsync"/> が呼ばれた）対象。
+		/// </summary>
+		public List<IMediaItemViewModel> ConfigAppliedTargets {
+			get;
+		} = [];
+
+		/// <summary>
+		/// 今と同じ方法で作り直した（<see cref="ApplyCurrentMethodAsync"/> が呼ばれた）対象。
+		/// </summary>
+		public List<IMediaItemViewModel> CurrentMethodTargets {
+			get;
+		} = [];
+
 		public async Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
+			this.ConfigAppliedTargets.Add(target);
 			this.AppliedTargets.Add(target);
 			if (this._applyFunc is not null) {
 				await this._applyFunc(target, cancellationToken);
 			}
+		}
+
+		public async Task<bool> ApplyCurrentMethodAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
+			this.CurrentMethodTargets.Add(target);
+			this.AppliedTargets.Add(target);
+			if (this._applyFunc is not null) {
+				await this._applyFunc(target, cancellationToken);
+			}
+			return this.CurrentMethodResult;
 		}
 
 		public void Dispose() {

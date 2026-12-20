@@ -21,4 +21,15 @@ public interface IBulkThumbnailConfigViewModel {
 	/// <param name="target">対象メディアアイテム ViewModel。</param>
 	/// <param name="cancellationToken">処理中断トークン。</param>
 	public Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken);
+
+	/// <summary>
+	/// 設定値は使わず、今のサムネイルと同じ方法（動画の再生位置・PDF のページ・アーカイブのエントリなど）で
+	/// 現在のサイズ設定のサムネイルを作り直し、永続化する。
+	/// </summary>
+	/// <param name="target">対象メディアアイテム ViewModel。</param>
+	/// <param name="cancellationToken">処理中断トークン。</param>
+	/// <returns>
+	/// 作り直した場合は true。別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せない場合は何もせず false。
+	/// </returns>
+	public Task<bool> ApplyCurrentMethodAsync(IMediaItemViewModel target, CancellationToken cancellationToken);
 }

@@ -1952,6 +1952,12 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
     <value>Inclure les fichiers en erreur de lecture</value>
   </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>Recréer de la même manière que les miniatures actuelles</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>Utilise la même position de la vidéo, la même page du PDF ou la même image de l’archive que chaque miniature actuelle. Les miniatures définies à partir d’un autre fichier image et les groupes de dossiers sont ignorés.</value>
+  </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Les paramètres ne peuvent pas être modifiés pendant l’exécution</value>
   </data>
