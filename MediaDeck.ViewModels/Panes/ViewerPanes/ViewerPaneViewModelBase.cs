@@ -363,7 +363,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="program">実行プログラム設定。</param>
 	/// <param name="files">対象ファイル一覧。</param>
 	/// <returns>非同期タスク。</returns>
-	public async Task ExecuteFilesFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
+	public static async Task ExecuteFilesFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
 		foreach (var file in files) {
 			if ((GetThumbnailPosition(file) ?? GetDefaultStartPosition(file.MediaType)) is { } position) {
 				await file.ExecuteFileAsync(program, position);

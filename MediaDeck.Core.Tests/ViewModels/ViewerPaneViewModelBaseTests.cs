@@ -319,8 +319,6 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteFilesFromThumbnailPositionAsync_PassesThumbnailTimeOrZero() {
-		using var env = new TestEnvironment();
-		using var vm = env.CreateViewModel();
 		var program = new Mock<IExecutionProgramObjectModel>().Object;
 		var withTime = new Mock<IMediaItemViewModel>();
 		withTime.SetupGet(x => x.MediaType).Returns(MediaType.Video);
@@ -329,7 +327,7 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		withoutTime.SetupGet(x => x.MediaType).Returns(MediaType.Video);
 		withoutTime.SetupGet(x => x.FileModel).Returns(CreateFileModel(null));
 
-		await vm.ExecuteFilesFromThumbnailPositionAsync(program, [withTime.Object, withoutTime.Object]);
+		await ViewerPaneViewModelBase.ExecuteFilesFromThumbnailPositionAsync(program, [withTime.Object, withoutTime.Object]);
 
 		withTime.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromTime(TimeSpan.FromSeconds(12.25))), Times.Once);
 		withoutTime.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromTime(TimeSpan.Zero)), Times.Once);
@@ -392,15 +390,13 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteFilesFromThumbnailPositionAsync_PassesPageOrEntryOrFirstPage() {
-		using var env = new TestEnvironment();
-		using var vm = env.CreateViewModel();
 		var program = new Mock<IExecutionProgramObjectModel>().Object;
 		var pdfWithPage = CreatePagedMediaItemMock(MediaType.Pdf, 7, null);
 		var pdfWithoutPage = CreatePagedMediaItemMock(MediaType.Pdf, null, null);
 		var archiveWithEntry = CreatePagedMediaItemMock(MediaType.Archive, null, "c.jpg");
 		var archiveWithoutEntry = CreatePagedMediaItemMock(MediaType.Archive, null, null);
 
-		await vm.ExecuteFilesFromThumbnailPositionAsync(program, [pdfWithPage.Object, pdfWithoutPage.Object, archiveWithEntry.Object, archiveWithoutEntry.Object]);
+		await ViewerPaneViewModelBase.ExecuteFilesFromThumbnailPositionAsync(program, [pdfWithPage.Object, pdfWithoutPage.Object, archiveWithEntry.Object, archiveWithoutEntry.Object]);
 
 		pdfWithPage.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(7)), Times.Once);
 		pdfWithoutPage.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(1)), Times.Once);
