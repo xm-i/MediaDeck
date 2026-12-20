@@ -124,8 +124,23 @@ public static class SearchConditionDisplayHelper {
 		var centerLatitude = (bounds.North + bounds.South) / 2;
 		var centerLongitude = GeoBoundsSearchCondition.NormalizeLongitude(west + (Math.Min(width, 360) / 2));
 		var value = string.Create(CultureInfo.InvariantCulture, $"{centerLatitude:0.###}, {centerLongitude:0.###}");
-		var range = string.Create(CultureInfo.InvariantCulture, $"N {bounds.North:0.####} / S {bounds.South:0.####} / W {bounds.West:0.####} / E {bounds.East:0.####}");
+		// 座標の数値は表示言語にかかわらず小数点を「.」にし、方位の文字だけをリソースで切り替える
+		var range = stringProvider.GetString(
+			"SearchToken_GeoBoundsRangeFormat",
+			FormatCoordinate(bounds.North),
+			FormatCoordinate(bounds.South),
+			FormatCoordinate(bounds.West),
+			FormatCoordinate(bounds.East));
 		return new(SearchConditionKind.GeoBounds, kind, value, $"{Join(stringProvider, kind, value)} ({range})", string.Empty, false);
+	}
+
+	/// <summary>
+	/// 地図の範囲の境界の座標を、表示言語にかかわらず小数点を「.」にした文字列にします。
+	/// </summary>
+	/// <param name="value">緯度または経度。</param>
+	/// <returns>表示用の文字列。</returns>
+	private static string FormatCoordinate(double value) {
+		return value.ToString("0.####", CultureInfo.InvariantCulture);
 	}
 
 	/// <summary>

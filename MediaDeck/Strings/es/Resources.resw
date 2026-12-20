@@ -701,6 +701,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Área del mapa</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>N {0} / S {1} / O {2} / E {3}</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Propiedad</value>
   </data>

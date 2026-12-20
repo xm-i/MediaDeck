@@ -701,6 +701,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Kartenausschnitt</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>N {0} / S {1} / W {2} / O {3}</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Eigenschaft</value>
   </data>

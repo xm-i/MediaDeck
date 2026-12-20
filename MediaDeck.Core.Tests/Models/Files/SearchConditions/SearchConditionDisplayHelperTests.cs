@@ -11,6 +11,24 @@ namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
 public class SearchConditionDisplayHelperTests {
 	private readonly StubStringProvider _strings = new();
 
+	/// <summary>
+	/// 地図の範囲の境界は方位の文字をリソースで切り替え、座標の小数点は地域設定にかかわらず「.」にすることを検証します。
+	/// </summary>
+	[Fact]
+	public void GeoBounds_FormatsRangeWithResourceAndInvariantNumbers() {
+		using var _ = new TestCultureScope("de-DE");
+		var strings = new Mock<MediaDeck.Composition.Interfaces.IStringProvider>();
+		strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
+		strings.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
+			.Returns<string, object?[]>((key, args) => $"{key}[{string.Join("|", args)}]");
+		var condition = new GeoBoundsSearchCondition { North = 35.75, South = 35.5, West = 139.25, East = 139.875 };
+
+		var display = SearchConditionDisplayHelper.Format(condition, strings.Object);
+
+		display.Value.ShouldBe("35.625, 139.563");
+		display.ToolTip.ShouldContain("SearchToken_GeoBoundsRangeFormat[35.75|35.5|139.25|139.875]");
+	}
+
 	[Fact]
 	public void Word_ShowsWordOnly() {
 		var display = SearchConditionDisplayHelper.Format(new WordSearchCondition { Word = "sunset" }, this._strings);

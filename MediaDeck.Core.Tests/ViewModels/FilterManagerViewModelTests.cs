@@ -475,7 +475,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("FilterItem_Tag_Include:TagA Common_AndMoreCount:2");
 		FilterItemDisplayHelper.FormatDetailTooltip(items, sp)
-			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920x1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
+			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920×1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
 	}
 
 	private static ITagModel CreateTagMock(string tagName, int usageCount, params string[] aliases) {

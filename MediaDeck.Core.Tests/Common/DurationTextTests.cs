@@ -35,6 +35,63 @@ public sealed class DurationTextTests {
 	}
 
 	/// <summary>
+	/// 対応言語の単位で書いた入力が秒数に変換されることを検証します。
+	/// </summary>
+	/// <param name="text">入力文字列</param>
+	/// <param name="expectedSeconds">期待する秒数</param>
+	[Theory]
+	[InlineData("1分30秒", 90d)]
+	[InlineData("1時間30分", 5400d)]
+	[InlineData("2小时", 7200d)]
+	[InlineData("5分钟", 300d)]
+	[InlineData("3分鐘 20秒", 200d)]
+	[InlineData("1시간 30분", 5400d)]
+	[InlineData("45초", 45d)]
+	[InlineData("1 Std. 30 Min.", 5400d)]
+	[InlineData("2 Stunden", 7200d)]
+	[InlineData("10 Sek.", 10d)]
+	[InlineData("1 hora 5 minutos", 3900d)]
+	[InlineData("2 heures 30 minutes", 9000d)]
+	[InlineData("1 ora 10 minuti", 4200d)]
+	[InlineData("2 ч 5 мин", 7500d)]
+	[InlineData("10 сек", 10d)]
+	public void TryParse_LocalizedUnit_ReturnsExpectedSeconds(string text, double expectedSeconds) {
+		DurationText.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out var seconds).ShouldBeTrue();
+		seconds.ShouldBe(expectedSeconds, 1e-6);
+	}
+
+	/// <summary>
+	/// カンマを小数点に使う地域では、カンマの小数点を読み取れることを検証します。
+	/// </summary>
+	/// <param name="text">入力文字列</param>
+	/// <param name="expectedSeconds">期待する秒数</param>
+	[Theory]
+	[InlineData("1,5 min", 90d)]
+	[InlineData("1,5", 1.5d)]
+	[InlineData("1,200", 1.2d)]
+	[InlineData("1:02:03,5", 3723.5d)]
+	[InlineData("1,5 мин", 90d)]
+	[InlineData("90.5", 90.5d)]
+	public void TryParse_CommaDecimalCulture_ReadsCommaAsDecimal(string text, double expectedSeconds) {
+		DurationText.TryParse(text, new System.Globalization.CultureInfo("de-DE"), out var seconds).ShouldBeTrue();
+		seconds.ShouldBe(expectedSeconds, 1e-6);
+	}
+
+	/// <summary>
+	/// ピリオドを小数点に使う地域でも、桁区切りとみなせないカンマは小数点として読み、3 桁が続くカンマは桁区切りとして読むことを検証します。
+	/// </summary>
+	/// <param name="text">入力文字列</param>
+	/// <param name="expectedSeconds">期待する秒数</param>
+	[Theory]
+	[InlineData("1,5", 1.5d)]
+	[InlineData("1,5 min", 90d)]
+	[InlineData("1,200", 1200d)]
+	public void TryParse_DotDecimalCulture_ReadsAmbiguousCommaByCulture(string text, double expectedSeconds) {
+		DurationText.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out var seconds).ShouldBeTrue();
+		seconds.ShouldBe(expectedSeconds, 1e-6);
+	}
+
+	/// <summary>
 	/// 空文字・負数・範囲外・重複単位などの不正入力で <c>false</c> を返すことを検証します。
 	/// </summary>
 	[Theory]
@@ -43,8 +100,6 @@ public sealed class DurationTextTests {
 	[InlineData("   ")]
 	[InlineData("-1")]
 	[InlineData("-10m")]
-	[InlineData("1,5")]
-	[InlineData("1,200")]
 	[InlineData("1e3")]
 	[InlineData("abc")]
 	[InlineData("1:60")]
@@ -58,6 +113,9 @@ public sealed class DurationTextTests {
 	[InlineData("10m30")]
 	[InlineData("10d")]
 	[InlineData("10MB")]
+	[InlineData("1分1分")]
+	[InlineData("1分30")]
+	[InlineData("1 Tag")]
 	public void TryParse_InvalidInput_ReturnsFalse(string? text) {
 		DurationText.TryParse(text, out _).ShouldBeFalse();
 	}

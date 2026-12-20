@@ -146,6 +146,8 @@ public partial class App {
 #endif
 		if (Ioc.Default.GetService<IStringProvider>() is Services.Localization.StringProvider stringProvider) {
 			stringProvider.ResetResources();
+			// 日付・数値の書式やファイルサイズの単位が文言の言語と食い違わないよう、.NET のカルチャを表示言語に合わせる
+			Common.Utilities.AppCultureResolver.Apply(stringProvider.LanguageTag);
 		}
 		this.InitializeComponent();
 		// 最後のウィンドウが閉じただけでは終了させず、すべての終了経路で終了処理を通す

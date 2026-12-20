@@ -109,8 +109,12 @@ public class MediaDeckLocation : global::MapControl.Location, ILocation {
 		}
 		return gl > gl2;
 	}
+	/// <summary>
+	/// 緯度・経度を表示用の文字列にします（<see cref="GpsLocationExtensions.ToCoordinateText"/>）。
+	/// </summary>
+	/// <returns>表示用の文字列。</returns>
 	public override string ToString() {
-		return $"{this.Latitude} {this.Longitude} {this.Altitude}";
+		return this.ToCoordinateText();
 	}
 
 	/// <inheritdoc/>

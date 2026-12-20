@@ -45,4 +45,13 @@ public class ComparableSizeTests {
 		a.Equals(b).ShouldBeTrue();
 		a.GetHashCode().ShouldBe(b.GetHashCode());
 	}
+
+	/// <summary>
+	/// 解像度の表示は乗算記号「×」を使い、地域設定にかかわらず桁区切りを入れないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ToString_UsesMultiplicationSignWithoutGroupSeparator() {
+		using var _ = new TestCultureScope("de-DE");
+		new ComparableSize(3840, 2160).ToString().ShouldBe("3840×2160");
+	}
 }

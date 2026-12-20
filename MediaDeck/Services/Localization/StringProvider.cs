@@ -33,6 +33,11 @@ public class StringProvider : IStringProvider {
 	private sealed record ResourceState(ResourceMap Map, ResourceContext Context, string LanguageTag, string LanguageOverride);
 
 	/// <summary>
+	/// 実際に読み込まれたリソースの言語タグ（<c>ja</c>、<c>zh-Hans</c> など）を取得します。
+	/// </summary>
+	public string LanguageTag => this.GetResourceState().LanguageTag;
+
+	/// <summary>
 	/// キャッシュ済みのリソースコンテキストと言語タグを破棄し、次回取得時に現在の言語設定で再構築させます。
 	/// </summary>
 	public void ResetResources() {

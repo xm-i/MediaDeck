@@ -686,6 +686,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>地图范围</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>北 {0} / 南 {1} / 西 {2} / 东 {3}</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>属性</value>
   </data>

@@ -699,6 +699,9 @@
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Map area</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>N {0} / S {1} / W {2} / E {3}</value>
+  </data>
   <data name="SearchToken_Kind_Metadata" xml:space="preserve">
     <value>Metadata</value>
   </data>

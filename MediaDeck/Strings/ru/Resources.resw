@@ -731,6 +731,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Область карты</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>С {0} / Ю {1} / З {2} / В {3}</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Свойство</value>
   </data>

@@ -6,6 +6,9 @@ namespace MediaDeck.Common.Utilities;
 /// <summary>
 /// 「600」「10:00」「1h30m」のような再生時間表記のパースとフォーマットを行うユーティリティ。
 /// </summary>
+/// <remarks>
+/// 入力では、カンマの小数点（<c>1,5 min</c>）と、対応言語の単位（<c>1分30秒</c>、<c>1 Std. 30 Min.</c>、<c>2 ч 5 мин</c> など）も受け付ける。
+/// </remarks>
 public static partial class DurationText {
 	private enum UnitCategory {
 		Hour,
@@ -29,24 +32,94 @@ public static partial class DurationText {
 		["secs"] = (UnitCategory.Second, 1d),
 		["second"] = (UnitCategory.Second, 1d),
 		["seconds"] = (UnitCategory.Second, 1d),
+		// 日本語・中国語・韓国語
+		["時間"] = (UnitCategory.Hour, 3600d),
+		["時"] = (UnitCategory.Hour, 3600d),
+		["小时"] = (UnitCategory.Hour, 3600d),
+		["小時"] = (UnitCategory.Hour, 3600d),
+		["分"] = (UnitCategory.Minute, 60d),
+		["分钟"] = (UnitCategory.Minute, 60d),
+		["分鐘"] = (UnitCategory.Minute, 60d),
+		["秒"] = (UnitCategory.Second, 1d),
+		["秒钟"] = (UnitCategory.Second, 1d),
+		["秒鐘"] = (UnitCategory.Second, 1d),
+		["시간"] = (UnitCategory.Hour, 3600d),
+		["분"] = (UnitCategory.Minute, 60d),
+		["초"] = (UnitCategory.Second, 1d),
+		// ドイツ語
+		["std"] = (UnitCategory.Hour, 3600d),
+		["stunde"] = (UnitCategory.Hour, 3600d),
+		["stunden"] = (UnitCategory.Hour, 3600d),
+		["minuten"] = (UnitCategory.Minute, 60d),
+		["sek"] = (UnitCategory.Second, 1d),
+		["sekunde"] = (UnitCategory.Second, 1d),
+		["sekunden"] = (UnitCategory.Second, 1d),
+		// スペイン語・ポルトガル語・イタリア語・フランス語
+		["hora"] = (UnitCategory.Hour, 3600d),
+		["horas"] = (UnitCategory.Hour, 3600d),
+		["ora"] = (UnitCategory.Hour, 3600d),
+		["ore"] = (UnitCategory.Hour, 3600d),
+		["heure"] = (UnitCategory.Hour, 3600d),
+		["heures"] = (UnitCategory.Hour, 3600d),
+		["mn"] = (UnitCategory.Minute, 60d),
+		["minuto"] = (UnitCategory.Minute, 60d),
+		["minutos"] = (UnitCategory.Minute, 60d),
+		["minuti"] = (UnitCategory.Minute, 60d),
+		["seg"] = (UnitCategory.Second, 1d),
+		["segundo"] = (UnitCategory.Second, 1d),
+		["segundos"] = (UnitCategory.Second, 1d),
+		["secondo"] = (UnitCategory.Second, 1d),
+		["secondi"] = (UnitCategory.Second, 1d),
+		["seconde"] = (UnitCategory.Second, 1d),
+		["secondes"] = (UnitCategory.Second, 1d),
+		// ロシア語
+		["ч"] = (UnitCategory.Hour, 3600d),
+		["час"] = (UnitCategory.Hour, 3600d),
+		["часа"] = (UnitCategory.Hour, 3600d),
+		["часов"] = (UnitCategory.Hour, 3600d),
+		["мин"] = (UnitCategory.Minute, 60d),
+		["минута"] = (UnitCategory.Minute, 60d),
+		["минуты"] = (UnitCategory.Minute, 60d),
+		["минут"] = (UnitCategory.Minute, 60d),
+		["с"] = (UnitCategory.Second, 1d),
+		["сек"] = (UnitCategory.Second, 1d),
+		["секунда"] = (UnitCategory.Second, 1d),
+		["секунды"] = (UnitCategory.Second, 1d),
+		["секунд"] = (UnitCategory.Second, 1d),
 	};
 
-	[GeneratedRegex(@"\G\s*(?<num>(?:\d+(?:\.\d+)?|\.\d+))\s*(?<unit>[A-Za-z]+)", RegexOptions.CultureInvariant)]
+	/// <summary>
+	/// 単位付きの数値を 1 つずつ読み取る正規表現。単位の直後の省略記号（<c>Std.</c>、<c>мин.</c> など）は読み飛ばす。
+	/// </summary>
+	/// <returns>正規表現。</returns>
+	[GeneratedRegex(@"\G\s*(?<num>(?:\d+(?:\.\d+)?|\.\d+))\s*(?<unit>\p{L}+)(?:\.(?!\d))?", RegexOptions.CultureInvariant)]
 	private static partial Regex UnitTokenRegex();
 
 	/// <summary>
 	/// 再生時間表記を秒数に変換します。単位が無い数値のみの場合は秒とみなします。
 	/// </summary>
-	/// <param name="text">入力文字列（例: <c>600</c>、<c>10:00</c>、<c>1:30:00</c>、<c>10m</c>、<c>1h30m</c>）。</param>
+	/// <param name="text">入力文字列（例: <c>600</c>、<c>10:00</c>、<c>1:30:00</c>、<c>10m</c>、<c>1h30m</c>、<c>1,5 min</c>、<c>1分30秒</c>）。</param>
 	/// <param name="seconds">変換後の秒数。</param>
 	/// <returns>変換できた場合は <c>true</c>。</returns>
+	/// <remarks>小数点・桁区切りは現在のカルチャ（Windows の地域設定）を手がかりに判定する。</remarks>
 	public static bool TryParse(string? text, out double seconds) {
+		return TryParse(text, CultureInfo.CurrentCulture, out seconds);
+	}
+
+	/// <summary>
+	/// 再生時間表記を、指定した書式プロバイダーの小数点記号を手がかりに秒数へ変換します。単位が無い数値のみの場合は秒とみなします。
+	/// </summary>
+	/// <param name="text">入力文字列。</param>
+	/// <param name="provider">小数点記号の判定に使う書式プロバイダー。判定規則は <see cref="DecimalSeparatorNormalizer"/> を参照。</param>
+	/// <param name="seconds">変換後の秒数。</param>
+	/// <returns>変換できた場合は <c>true</c>。</returns>
+	public static bool TryParse(string? text, IFormatProvider? provider, out double seconds) {
 		seconds = 0d;
 		if (string.IsNullOrWhiteSpace(text)) {
 			return false;
 		}
 
-		var trimmed = text.Trim();
+		var trimmed = DecimalSeparatorNormalizer.Normalize(text.Trim(), provider);
 
 		if (trimmed.Contains(':', StringComparison.Ordinal)) {
 			return TryParseColonFormat(trimmed, out seconds);

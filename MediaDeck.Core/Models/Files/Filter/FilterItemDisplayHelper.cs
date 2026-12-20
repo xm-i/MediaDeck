@@ -2,6 +2,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 
 namespace MediaDeck.Core.Models.Files.Filter;
@@ -43,7 +44,7 @@ public static class FilterItemDisplayHelper {
 						: stringProvider.GetString("FilterItem_Location_Contains_False");
 				}
 				if (lf.LeftTop != null && lf.RightBottom != null) {
-					return stringProvider.GetString("FilterItem_Location_Range", lf.LeftTop, lf.RightBottom);
+					return stringProvider.GetString("FilterItem_Location_Range", lf.LeftTop.ToCoordinateText(), lf.RightBottom.ToCoordinateText());
 				}
 				return "Error";
 

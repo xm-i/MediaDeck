@@ -686,6 +686,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>지도 범위</value>
   </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>북 {0} / 남 {1} / 서 {2} / 동 {3}</value>
+  </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>속성</value>
   </data>
