@@ -136,6 +136,12 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 - **比較と値の語順**: 評価・解像度のフィルターでは、比較（以上・以下など）を値の前に置くか後に置くかを `FilterCreator_OperatorFirst`（`true` / `false`。画面には表示しない）で切り替える。日本語・韓国語は値が先（`★3 以上`）、それ以外は比較が先（`at least ★3`）。
 - **言語に依存しない記号はそのまま使ってよい**: 並べ替えの順序の矢印 ` → ` や、ツールチップの行頭の `•` は全言語共通。
 
+## 検索・入力の正規化
+
+- **文字列の検索は `SearchTextNormalizer` でそろえてから比べる**: 大文字小文字（アクセント付きのラテン文字・キリル文字・ギリシャ文字を含む）、全角半角（NFKC）、ひらがなカタカナの違いを無視する。アクセントの有無（`e` と `é`）と濁点の有無（`か` と `が`）は区別する。候補の絞り込み（タグ・フォルダ・アルバム・場所・メタデータなど）では `StringComparison.CurrentCultureIgnoreCase` ではなく `SearchTextNormalizer.Contains` / `StartsWith` を使う。
+- **データベースのキーワード検索**: SQLite の `LIKE` / `NOCASE` は ASCII の大文字小文字しか同一視しないため、カスタム関数 `NORMALIZE_SEARCH_TEXT`（`MediaDeckDbContext.NormalizeSearchText`）で両辺をそろえてから部分一致を調べる。列は追加していないため、DB マイグレーションは不要。
+- **IME の全角入力**: 検索欄では、除外の印として全角の `－` とマイナス記号 `−` も受け付け、区切りとして `,` に加えて `、` `､` `，` も受け付ける。
+
 ## 言語を追加する手順
 
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。

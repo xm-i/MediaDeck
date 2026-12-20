@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
 using MediaDeck.Composition.Enum;
@@ -76,7 +77,7 @@ public class PropertySearchCondition : IExcludableSearchCondition {
 	}
 
 	public bool IsMatchForSuggest(string searchWord) {
-		return $"prop.{this.PropertyName}".Contains(searchWord, StringComparison.OrdinalIgnoreCase);
+		return SearchTextNormalizer.Contains($"prop.{this.PropertyName}", searchWord);
 	}
 
 	private static string OperatorToSymbol(SearchTypeComparison op) {

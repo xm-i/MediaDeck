@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -87,7 +88,7 @@ internal sealed class WebViewerSuggestionRepository {
 			}
 		}
 		return matches
-			.OrderByDescending(x => x.Tag.TagName.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+			.OrderByDescending(x => SearchTextNormalizer.StartsWith(x.Tag.TagName, text))
 			.ThenByDescending(x => x.Tag.UsageCount.Value)
 			.ThenBy(x => x.Tag.TagName, StringComparer.CurrentCultureIgnoreCase)
 			.Take(MaxSuggestionsPerKind)
@@ -107,8 +108,8 @@ internal sealed class WebViewerSuggestionRepository {
 	/// <returns>フォルダーの候補</returns>
 	internal static IEnumerable<WebViewerSuggestion> SuggestFolders(IReadOnlyList<FolderCount> folders, string text) {
 		return folders
-			.Where(x => x.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
-			.OrderByDescending(x => x.Name.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+			.Where(x => SearchTextNormalizer.Contains(x.Name, text))
+			.OrderByDescending(x => SearchTextNormalizer.StartsWith(x.Name, text))
 			.ThenByDescending(x => x.Count)
 			.ThenBy(x => x.Path, StringComparer.CurrentCultureIgnoreCase)
 			.Take(MaxSuggestionsPerKind)

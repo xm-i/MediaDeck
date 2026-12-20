@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
 using MediaDeck.Composition.Interfaces.Files;
@@ -45,6 +46,6 @@ public class FolderSearchCondition : ISearchCondition, IFolderSearchCondition, I
 	}
 
 	public bool IsMatchForSuggest(string searchWord) {
-		return this.FolderPath.Contains(searchWord, StringComparison.CurrentCultureIgnoreCase);
+		return SearchTextNormalizer.Contains(this.FolderPath, searchWord);
 	}
 }

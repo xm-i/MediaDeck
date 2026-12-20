@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
@@ -190,9 +191,9 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			// プロパティは内部名（prop.Rate など）に加えて、表示名（評価など）でも探せるようにする
 			var matched = model.IsMatchForSuggest(word)
 				|| (model is PropertySearchCondition property
-					&& SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider).Contains(word, StringComparison.CurrentCultureIgnoreCase))
+					&& SearchTextNormalizer.Contains(SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider), word))
 				|| (model is MetadataSearchCondition { IsConfigured: false }
-					&& metadataKindName.Contains(word, StringComparison.CurrentCultureIgnoreCase));
+					&& SearchTextNormalizer.Contains(metadataKindName, word));
 			if (matched) {
 				vm.RefreshDisplayText();
 			}
@@ -372,7 +373,18 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 単語検索条件を指定した行に追加します。先頭が「-」の単語は、その単語を含まないものを探す除外の条件にします。
+	/// 除外の条件を表す先頭の記号。IME で入力される全角のハイフンマイナス「－」とマイナス記号「−」も受け付ける。
+	/// </summary>
+	private static readonly char[] ExclusionPrefixes = ['-', '\uFF0D', '\u2212'];
+
+	/// <summary>
+	/// 検索欄の区切り（半角の「,」はツールキット側で扱う）に加えて受け付ける、日本語・中国語の IME で入力される区切り。
+	/// 読点「、」、半角の読点「､」、全角のカンマ「，」。
+	/// </summary>
+	private static readonly char[] ExtraTokenDelimiters = ['\u3001', '\uFF64', '\uFF0C'];
+
+	/// <summary>
+	/// 単語検索条件を指定した行に追加します。先頭が「-」（全角の「－」も可）の単語は、その単語を含まないものを探す除外の条件にします。
 	/// </summary>
 	/// <param name="word">検索する単語。</param>
 	/// <param name="row">追加先の行（省略時は先頭の行）。</param>
@@ -381,10 +393,46 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			return;
 		}
 		var trimmed = word.Trim();
-		var isExcluded = trimmed.Length > 1 && trimmed[0] == '-';
-		var condition = new WordSearchCondition { Word = isExcluded ? trimmed[1..] : trimmed, IsExcluded = isExcluded };
+		var isExcluded = trimmed.Length > 1 && Array.IndexOf(ExclusionPrefixes, trimmed[0]) >= 0;
+		var condition = new WordSearchCondition { Word = isExcluded ? trimmed[1..].TrimStart() : trimmed, IsExcluded = isExcluded };
 		var rowIndex = this.ResolveRowIndex(row);
 		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => SearchConditionRows.AddToRow(list, rowIndex, condition));
+	}
+
+	/// <summary>
+	/// 検索欄の入力に IME の区切り（「、」「，」など）が含まれていれば、区切りまでの単語を単語検索条件として追加します。
+	/// </summary>
+	/// <param name="text">検索欄の入力。</param>
+	/// <param name="row">追加先の行（省略時は先頭の行）。</param>
+	/// <param name="remainder">最後の区切りより後ろの、入力中の文字列。区切りがない場合は <paramref name="text"/> のまま。</param>
+	/// <returns>区切りが含まれていた場合は <see langword="true"/>。</returns>
+	public bool TryAddDelimitedWordConditions(string text, SearchConditionRowViewModel? row, out string remainder) {
+		var words = SplitByExtraDelimiters(text, out remainder);
+		if (words is null) {
+			return false;
+		}
+		foreach (var word in words) {
+			this.AddWordCondition(word, row);
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 入力を IME の区切り（「、」「，」など）で分け、確定した単語と入力中の残りを返します。
+	/// </summary>
+	/// <param name="text">検索欄の入力。</param>
+	/// <param name="remainder">最後の区切りより後ろの、入力中の文字列。区切りがない場合は <paramref name="text"/> のまま。</param>
+	/// <returns>区切りまでの空でない単語。区切りがない場合は <see langword="null"/>。</returns>
+	internal static IReadOnlyList<string>? SplitByExtraDelimiters(string? text, out string remainder) {
+		remainder = text ?? string.Empty;
+		var lastIndex = remainder.LastIndexOfAny(ExtraTokenDelimiters);
+		if (lastIndex < 0) {
+			return null;
+		}
+		var words = remainder[..lastIndex]
+			.Split(ExtraTokenDelimiters, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		remainder = remainder[(lastIndex + 1)..];
+		return words;
 	}
 
 	/// <summary>

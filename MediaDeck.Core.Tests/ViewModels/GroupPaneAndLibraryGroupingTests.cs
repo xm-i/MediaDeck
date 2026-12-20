@@ -700,6 +700,38 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// IME で入力した全角の「－」やマイナス記号「−」で始まる単語も除外の条件になり、
+	/// 「、」で区切った入力はそれぞれの単語の条件になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_AcceptsFullWidthExclusionAndDelimiters() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.AddWordCondition("－猫");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+		var fullWidth = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		fullWidth.Word.ShouldBe("猫");
+		fullWidth.IsExcluded.ShouldBeTrue();
+
+		manager.AddWordCondition("\u2212dog");
+		await WaitForConditionAsync(() => conditions.Count == 2);
+		var minusSign = conditions[1].ShouldBeOfType<WordSearchCondition>();
+		minusSign.Word.ShouldBe("dog");
+		minusSign.IsExcluded.ShouldBeTrue();
+
+		manager.TryAddDelimitedWordConditions("犬、鳥、う", null, out var remainder).ShouldBeTrue();
+		remainder.ShouldBe("う");
+		await WaitForConditionAsync(() => conditions.Count == 4);
+		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("犬");
+		conditions[3].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("鳥");
+
+		manager.TryAddDelimitedWordConditions("うさぎ", null, out remainder).ShouldBeFalse();
+		remainder.ShouldBe("うさぎ");
+	}
+
+	/// <summary>
 	/// 「＋ OR」で足した行に条件を入れると区切りで分かれた 2 行目になり、行を消すと区切りごと消えることと、
 	/// 先頭が「-」の単語が除外の条件になることを検証します。
 	/// </summary>
