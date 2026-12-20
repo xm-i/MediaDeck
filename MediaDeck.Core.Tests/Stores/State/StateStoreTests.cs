@@ -316,6 +316,110 @@ public sealed class StateStoreTests : IDisposable {
 		}
 	}
 
+	/// <summary>
+	/// <see cref="AppStateModel.GetOrCreateSubWindowPlacement"/> が同じキーでは同じインスタンスを返し、未知のキーでは未保存の状態を追加し、
+	/// 空白のキーでは例外を送出することを確認します。
+	/// </summary>
+	[Fact]
+	public void AppStateModel_GetOrCreateSubWindowPlacement_CachesByKey() {
+		var appState = new AppStateModel(new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel()));
+		appState.SubWindowPlacements.Count.ShouldBe(0);
+
+		var first = appState.GetOrCreateSubWindowPlacement("ConfigWindow");
+		first.Key.ShouldBe("ConfigWindow");
+		first.HasSize.ShouldBeFalse();
+		first.Width = 1200;
+		first.Height = 800;
+		first.HasSize.ShouldBeTrue();
+
+		appState.GetOrCreateSubWindowPlacement("ConfigWindow").ShouldBeSameAs(first);
+		appState.GetOrCreateSubWindowPlacement("TagManagerWindow").ShouldNotBeSameAs(first);
+		appState.SubWindowPlacements.Count.ShouldBe(2);
+
+		Should.Throw<ArgumentException>(() => appState.GetOrCreateSubWindowPlacement(string.Empty));
+		Should.Throw<ArgumentException>(() => appState.GetOrCreateSubWindowPlacement("   "));
+	}
+
+	/// <summary>
+	/// <see cref="StateStore"/> の保存および別コンテナでの再読み込みにより、メインウィンドウとサブウィンドウの位置・大きさ・最大化状態が復元されることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_SaveAndLoad_RestoresWindowPlacements() {
+		var pathProvider = new StubAppPathProvider();
+		try {
+			Guid windowId;
+			var saveServices = CreateStateStoreServiceCollection(pathProvider);
+			using (var saveSp = saveServices.BuildServiceProvider()) {
+				var stateStore = saveSp.GetRequiredService<IStateStore>();
+				var windowState = saveSp.GetRequiredService<WindowStateModel>();
+				windowId = windowState.WindowId;
+				windowState.Placement.X = -1500;
+				windowState.Placement.Y = 40;
+				windowState.Placement.Width = 1400;
+				windowState.Placement.Height = 900;
+				windowState.Placement.IsMaximized = true;
+				stateStore.RootState.Windows.Add(windowState);
+
+				var sub = stateStore.RootState.AppState.GetOrCreateSubWindowPlacement("ConfigWindow");
+				sub.Width = 1300;
+				sub.Height = 850;
+
+				stateStore.Save();
+			}
+
+			var loadServices = CreateStateStoreServiceCollection(pathProvider);
+			using var loadSp = loadServices.BuildServiceProvider();
+			var loadedStore = loadSp.GetRequiredService<IStateStore>();
+
+			var restoredWindow = loadedStore.RootState.Windows.ShouldHaveSingleItem();
+			restoredWindow.WindowId.ShouldBe(windowId);
+			restoredWindow.Placement.X.ShouldBe(-1500);
+			restoredWindow.Placement.Y.ShouldBe(40);
+			restoredWindow.Placement.Width.ShouldBe(1400);
+			restoredWindow.Placement.Height.ShouldBe(900);
+			restoredWindow.Placement.IsMaximized.ShouldBeTrue();
+
+			var restoredSub = loadedStore.RootState.AppState.GetOrCreateSubWindowPlacement("ConfigWindow");
+			restoredSub.Width.ShouldBe(1300);
+			restoredSub.Height.ShouldBe(850);
+			loadedStore.RootState.AppState.SubWindowPlacements.Count.ShouldBe(1);
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
+	/// ウィンドウの位置・大きさを持たない旧形式の状態ファイルを読み込んだ場合、未保存の状態（復元しない）になることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_LoadLegacyJsonWithoutWindowPlacement_HasNoSize() {
+		var pathProvider = new StubAppPathProvider();
+		try {
+			Directory.CreateDirectory(Path.GetDirectoryName(pathProvider.StateFilePath)!);
+			File.WriteAllText(pathProvider.StateFilePath, """
+			{
+			  "Version": 1,
+			  "AppState": {},
+			  "Tabs": [],
+			  "Windows": [
+			    { "WindowId": "6f1f7a2e-4f43-4a0a-9a51-3a1b5d1c2e11", "TabIds": [] }
+			  ]
+			}
+			""");
+
+			var services = CreateStateStoreServiceCollection(pathProvider);
+			using var sp = services.BuildServiceProvider();
+			var stateStore = sp.GetRequiredService<IStateStore>();
+
+			var window = stateStore.RootState.Windows.ShouldHaveSingleItem();
+			window.Placement.HasSize.ShouldBeFalse();
+			window.Placement.IsMaximized.ShouldBeFalse();
+			stateStore.RootState.AppState.SubWindowPlacements.Count.ShouldBe(0);
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
 	private static ServiceCollection CreateStateStoreServiceCollection(IAppPathProvider pathProvider) {
 		var services = new ServiceCollection();
 		services.AddLogging();
