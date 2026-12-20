@@ -204,6 +204,9 @@
   <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
     <value>Category</value>
   </data>
+  <data name="TagRepository_ContextOpenTagManager.Text" xml:space="preserve">
+    <value>Open Tag Manager</value>
+  </data>
 
   <!-- Navigation menu -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
@@ -435,6 +438,9 @@
   </data>
   <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
     <value>Open Folder Manager</value>
+  </data>
+  <data name="FolderRepository_ContextOpenInExplorer.Text" xml:space="preserve">
+    <value>Open in File Explorer</value>
   </data>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>Include subalbums</value>

@@ -20,10 +20,22 @@
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:FolderObject" >
 					<TreeViewItem AutomationProperties.Name="{x:Bind FolderName}"
+						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildFolders}"
 						DoubleTapped="TreeViewItem_DoubleTapped"
 						HorizontalContentAlignment="Stretch"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
+						<TreeViewItem.ContextFlyout>
+							<MenuFlyout Opening="FolderContextMenu_Opening" >
+								<MenuFlyoutItem x:Uid="FolderRepository_ContextOpenInExplorer"
+									Tag="{x:Bind}"
+									Click="OpenInExplorerMenuItem_Click" >
+									<MenuFlyoutItem.Icon>
+										<FontIcon Glyph="&#xE838;" />
+									</MenuFlyoutItem.Icon>
+								</MenuFlyoutItem>
+							</MenuFlyout>
+						</TreeViewItem.ContextFlyout>
 						<Grid ColumnSpacing="8" >
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="Auto" />

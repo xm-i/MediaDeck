@@ -425,6 +425,38 @@ public sealed class TagRepositoryTests : IDisposable {
 		listChangedCount.ShouldBe(2);
 	}
 
+	/// <summary>
+	/// タグ管理を開く要求メソッドが <see cref="TagRepositoryViewModel.OpenTagManagerRequested"/> へ期待通りのリクエストを通知することを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewModel_RequestOpenTagManager_EmitsExpectedRequests() {
+		var category = CreateCategory(3, "People");
+		var tag = CreateTag(42, "Alice", category, 5);
+		var tags = new ObservableList<ITagModel> { tag };
+		using var tagChanged = new Subject<ITagModel>();
+		var tabState = CreateTabState();
+		using var vm = CreateViewModel(tags, tagChanged, tabState);
+
+		var received = new List<TagManagerOpenRequest>();
+		using var sub = vm.OpenTagManagerRequested.Subscribe(received.Add);
+
+		vm.RequestOpenTagManager();
+		vm.RequestOpenTagManagerForTag(new TagRepositoryItem(tag, "Alice", 5));
+		vm.RequestOpenTagManagerForTag(null);
+		vm.RequestOpenTagManagerForCategory(new TagRepositoryGroup("People", [], 3));
+		vm.RequestOpenTagManagerForCategory(new TagRepositoryGroup("Unassigned", [], null));
+		vm.RequestOpenTagManagerForCategory(null);
+
+		received.ShouldBe([
+			TagManagerOpenRequest.Default,
+			TagManagerOpenRequest.ForTag(42),
+			TagManagerOpenRequest.Default,
+			TagManagerOpenRequest.ForCategory(3),
+			TagManagerOpenRequest.ForCategory(null),
+			TagManagerOpenRequest.Default,
+		]);
+	}
+
 	private static TabStateModel CreateTabState() {
 		return new TabStateModel(new Mock<IServiceProvider>().Object, new SearchStateModel(), new ViewerStateModel());
 	}

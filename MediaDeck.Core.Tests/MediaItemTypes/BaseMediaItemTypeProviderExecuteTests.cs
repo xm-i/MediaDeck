@@ -1,7 +1,10 @@
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.FolderGroup;
+using MediaDeck.MediaItemTypes.FolderGroup.Models;
 using MediaDeck.MediaItemTypes.Image;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -147,6 +150,37 @@ public class BaseMediaItemTypeProviderExecuteTests {
 			ex.ProgramName.ShouldBe("viewer");
 		} finally {
 			File.Delete(filePath);
+		}
+	}
+
+	/// <summary>
+	/// フォルダグループの外部起動で開始位置が指定された場合、基底の <see cref="MediaDeck.MediaItemTypes.Base.BaseMediaItemTypeProvider.ExecuteAsync"/> へ
+	/// 開始位置が引き継がれることを検証します（<c>{path}</c> を含まない位置指定引数で外部起動前に例外となることで確認します）。
+	/// </summary>
+	[Fact]
+	public async Task FolderGroupExecuteAsync_WhenExternal_ForwardsStartPositionToBase() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var sp = services.BuildServiceProvider();
+		var config = sp.GetRequiredService<MediaDeck.Composition.Stores.Config.Model.ConfigModel>();
+		var provider = new FolderGroupMediaItemTypeProvider(config, sp);
+		var dirPath = Path.Combine(Path.GetTempPath(), $"MediaDeck_FolderGroupExecute_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(dirPath);
+		try {
+			var program = new FolderGroupExecutionProgramObjectModel();
+			program.Name.Value = "folder-viewer";
+			program.Path.Value = Path.Combine(Path.GetTempPath(), "folder-viewer.exe");
+			program.Args.Value = "--open {path}";
+			program.PositionArgs.Value = "--page={page}";
+			program.ExecutionType.Value = ExecutionType.External;
+
+			var ex = await Should.ThrowAsync<MissingPathPlaceholderException>(async () =>
+				await provider.ExecuteAsync(dirPath, sp, program, StartPosition.FromPage(2)));
+
+			ex.ProgramName.ShouldBe("folder-viewer");
+		} finally {
+			Directory.Delete(dirPath, recursive: true);
 		}
 	}
 }

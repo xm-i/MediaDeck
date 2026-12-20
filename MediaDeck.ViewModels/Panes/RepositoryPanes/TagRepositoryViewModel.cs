@@ -12,6 +12,41 @@ using MediaDeck.ViewModels.Panes.ViewerPanes;
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
+/// タグリポジトリからタグ管理画面を開く際の初期選択リクエストを表します。
+/// </summary>
+/// <param name="TagId">初期選択するタグ ID（未指定の場合は <c>null</c>）。</param>
+/// <param name="CategoryId">初期選択するカテゴリ ID（未分類カテゴリを選択する場合は <c>null</c>）。</param>
+/// <param name="SelectCategory">カテゴリ選択を行う場合は <c>true</c>。</param>
+public sealed record TagManagerOpenRequest(int? TagId = null, int? CategoryId = null, bool SelectCategory = false) {
+	/// <summary>
+	/// 初期選択を指定せずにタグ管理画面を開くリクエストを取得します。
+	/// </summary>
+	public static TagManagerOpenRequest Default {
+		get {
+			return new();
+		}
+	}
+
+	/// <summary>
+	/// 指定したタグを初期選択してタグ管理画面を開くリクエストを生成します。
+	/// </summary>
+	/// <param name="tagId">タグ ID。</param>
+	/// <returns>生成されたリクエスト。</returns>
+	public static TagManagerOpenRequest ForTag(int tagId) {
+		return new(TagId: tagId);
+	}
+
+	/// <summary>
+	/// 指定したカテゴリを初期選択してタグ管理画面を開くリクエストを生成します。
+	/// </summary>
+	/// <param name="categoryId">カテゴリ ID（未分類の場合は <c>null</c>）。</param>
+	/// <returns>生成されたリクエスト。</returns>
+	public static TagManagerOpenRequest ForCategory(int? categoryId) {
+		return new(CategoryId: categoryId, SelectCategory: true);
+	}
+}
+
+/// <summary>
 /// 左サイドバーの「タグ」タブの ViewModel。カテゴリ別/フラットなタグ一覧、並び順切り替え、名前による絞り込みを提供します。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
@@ -20,6 +55,7 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	private readonly IStringProvider _stringProvider;
 	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 	private readonly Subject<Unit> _listChanged = new();
+	private readonly Subject<TagManagerOpenRequest> _openTagManagerRequested = new();
 	private Dictionary<TagRepositoryItem, TagRepositoryGroup> _itemGroupMap = new(ReferenceEqualityComparer.Instance);
 	private bool? _lastRenderedIsGrouped;
 
@@ -39,6 +75,7 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		this._stringProvider = stringProvider;
 		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._listChanged.AddTo(this.CompositeDisposable);
+		this._openTagManagerRequested.AddTo(this.CompositeDisposable);
 
 		this.FilterText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.SortOrder = tabState.TagRepositorySortOrder
@@ -155,6 +192,15 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	public Observable<Unit> ListChanged {
 		get {
 			return this._listChanged;
+		}
+	}
+
+	/// <summary>
+	/// タグ管理ウィンドウを開くリクエストを通知するストリームを取得します。
+	/// </summary>
+	public Observable<TagManagerOpenRequest> OpenTagManagerRequested {
+		get {
+			return this._openTagManagerRequested;
 		}
 	}
 
@@ -337,6 +383,38 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		var count = await this._tagRepository.AddTagToItemsAsync(item.Model, mediaItemIds);
 		if (count > 0) {
 			this.Refresh();
+		}
+	}
+
+	/// <summary>
+	/// 指定した初期選択リクエストでタグ管理ウィンドウを開くよう通知します。
+	/// </summary>
+	/// <param name="request">初期選択リクエスト（省略時は指定なし）。</param>
+	public void RequestOpenTagManager(TagManagerOpenRequest? request = null) {
+		this._openTagManagerRequested.OnNext(request ?? TagManagerOpenRequest.Default);
+	}
+
+	/// <summary>
+	/// 指定したタグを初期選択した状態でタグ管理ウィンドウを開くよう通知します。
+	/// </summary>
+	/// <param name="item">初期選択するタグ（<c>null</c> の場合は指定なし）。</param>
+	public void RequestOpenTagManagerForTag(TagRepositoryItem? item) {
+		if (item is not null) {
+			this.RequestOpenTagManager(TagManagerOpenRequest.ForTag(item.Model.TagId));
+		} else {
+			this.RequestOpenTagManager();
+		}
+	}
+
+	/// <summary>
+	/// 指定したカテゴリを初期選択した状態でタグ管理ウィンドウを開くよう通知します。
+	/// </summary>
+	/// <param name="group">初期選択するカテゴリ（<c>null</c> の場合は指定なし）。</param>
+	public void RequestOpenTagManagerForCategory(TagRepositoryGroup? group) {
+		if (group is not null) {
+			this.RequestOpenTagManager(TagManagerOpenRequest.ForCategory(group.CategoryId));
+		} else {
+			this.RequestOpenTagManager();
 		}
 	}
 

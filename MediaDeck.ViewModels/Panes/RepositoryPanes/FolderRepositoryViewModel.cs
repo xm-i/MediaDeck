@@ -1,4 +1,5 @@
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.Filter;
@@ -113,6 +114,28 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="target">適用先ターゲット。</param>
 	public void ApplyFolderCondition(FolderObject folder, SearchConditionRowTarget? target = null) {
 		this._folderRepository.SetRepositoryCandidate(folder, this.IncludeSubDirectories.Value, target);
+	}
+
+	/// <summary>
+	/// 指定したフォルダがエクスプローラーで開く操作の対象となるパス形式を持つかどうかを判定します。
+	/// UI スレッドをブロックしないよう、ファイルシステム I/O は行いません。
+	/// </summary>
+	/// <param name="folder">判定対象のフォルダ。</param>
+	/// <returns>開く操作を有効にできる場合は <c>true</c>。</returns>
+	public static bool CanOpenInExplorer(FolderObject? folder) {
+		return folder is not null && ShellUtility.NormalizeFolderPathForExplorer(folder.FolderPath) is not null;
+	}
+
+	/// <summary>
+	/// 指定したフォルダをエクスプローラーで開きます。
+	/// </summary>
+	/// <param name="folder">開く対象のフォルダ。</param>
+	/// <returns>起動に成功した場合は <c>true</c>。</returns>
+	public bool OpenInExplorer(FolderObject? folder) {
+		if (folder is null) {
+			return false;
+		}
+		return ShellUtility.OpenFolderInExplorer(folder.FolderPath);
 	}
 
 	/// <summary>

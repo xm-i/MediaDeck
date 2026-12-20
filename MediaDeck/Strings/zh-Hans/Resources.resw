@@ -203,6 +203,9 @@
   <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
     <value>类别</value>
   </data>
+  <data name="TagRepository_ContextOpenTagManager.Text" xml:space="preserve">
+    <value>打开标签管理</value>
+  </data>
 
   <!-- ナビゲーションメニュー -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
@@ -437,6 +440,9 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
     <value>打开文件夹管理</value>
+  </data>
+  <data name="FolderRepository_ContextOpenInExplorer.Text" xml:space="preserve">
+    <value>在资源管理器中打开</value>
   </data>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>包含子相册</value>

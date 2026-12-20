@@ -3,11 +3,16 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.Views.Helpers;
+using MediaDeck.Views.Tags;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.UI.Core;
@@ -64,6 +69,9 @@ public sealed partial class TagRepository {
 		this._lastSyncedFirstVisibleIndex = -1;
 		this._isGroupJumpFlyoutOpen = false;
 		this.GroupJumpFlyout.Hide();
+		if (this.TagContentGrid.Resources["TagContextMenu"] is MenuFlyout flyout) {
+			flyout.Hide();
+		}
 		this.DetachListScrollViewer();
 		this._itemsStackPanel = null;
 		this._viewModelDisposable.Disposable = null;
@@ -121,6 +129,9 @@ public sealed partial class TagRepository {
 		viewModel.ShowGroupJumpButton
 			.Where(show => !show)
 			.Subscribe(_ => this.GroupJumpFlyout.Hide())
+			.AddTo(disposables);
+		viewModel.OpenTagManagerRequested
+			.Subscribe(this.OpenTagManagerWindow)
 			.AddTo(disposables);
 		this._viewModelDisposable.Disposable = disposables;
 
@@ -423,6 +434,112 @@ public sealed partial class TagRepository {
 			null,
 			vm.GetSearchRowOptions(),
 			target => vm.SelectTag(item, isCtrlDown, target));
+	}
+
+	/// <summary>
+	/// タグ一覧・カテゴリヘッダー・空白領域でコンテキストメニューが要求されたときに、対象に応じた初期選択情報を持たせてメニューを表示します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のコンテナ要素。</param>
+	/// <param name="args">イベント引数。</param>
+	private void TagContentGrid_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		if (this.TagContentGrid.Resources["TagContextMenu"] is not MenuFlyout flyout
+			|| flyout.Items.OfType<MenuFlyoutItem>().FirstOrDefault() is not { } openMenuItem) {
+			return;
+		}
+		if (!this.TryResolveContextTarget(args.OriginalSource as DependencyObject, sender, out var request, out var anchor)) {
+			return;
+		}
+
+		openMenuItem.Tag = request;
+		if (args.TryGetPosition(sender, out var point)) {
+			flyout.ShowAt(sender, new FlyoutShowOptions { Position = point });
+		} else {
+			flyout.ShowAt(anchor);
+		}
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// コンテキストメニューの操作元要素からタグ管理の初期選択リクエストと表示アンカーを解決します。
+	/// ボタンやスクロールバー上の場合は <c>false</c> を返してメニュー表示を抑止します。
+	/// </summary>
+	/// <param name="source">イベント発生元のビジュアル要素。</param>
+	/// <param name="root">探索を打ち切る親要素。</param>
+	/// <param name="request">解決された初期選択リクエスト。</param>
+	/// <param name="anchor">キーボード起動時などに用いる表示基準要素。</param>
+	/// <returns>コンテキストメニューを表示する場合は <c>true</c>。</returns>
+	private bool TryResolveContextTarget(
+		DependencyObject? source,
+		DependencyObject root,
+		out TagManagerOpenRequest request,
+		out FrameworkElement anchor) {
+		TagManagerOpenRequest? resolvedRequest = null;
+		FrameworkElement? resolvedAnchor = null;
+		var current = source;
+		while (current is not null && !ReferenceEquals(current, root)) {
+			if (current is ButtonBase or ScrollBar) {
+				request = TagManagerOpenRequest.Default;
+				anchor = this.TagContentGrid;
+				return false;
+			}
+			if (current is ListViewItem listViewItem) {
+				if (resolvedRequest is null && this.TagListView.ItemFromContainer(listViewItem) is TagRepositoryItem containerItem) {
+					resolvedRequest = TagManagerOpenRequest.ForTag(containerItem.Model.TagId);
+				}
+				resolvedAnchor = listViewItem;
+				break;
+			}
+			if (current is ListViewHeaderItem headerItem) {
+				var headerGroup = headerItem.Content as TagRepositoryGroup ?? headerItem.DataContext as TagRepositoryGroup;
+				if (resolvedRequest is null && headerGroup is not null) {
+					resolvedRequest = TagManagerOpenRequest.ForCategory(headerGroup.CategoryId);
+				}
+				resolvedAnchor = headerItem;
+				break;
+			}
+			if (resolvedRequest is null && current is FrameworkElement element) {
+				if (element.Tag is TagRepositoryItem tagItem) {
+					resolvedRequest = TagManagerOpenRequest.ForTag(tagItem.Model.TagId);
+					resolvedAnchor ??= element;
+				} else if (element.Tag is TagRepositoryGroup tagGroup) {
+					resolvedRequest = TagManagerOpenRequest.ForCategory(tagGroup.CategoryId);
+					resolvedAnchor ??= element;
+				}
+			}
+			current = VisualTreeHelper.GetParent(current);
+		}
+
+		request = resolvedRequest ?? TagManagerOpenRequest.Default;
+		anchor = resolvedAnchor ?? this.TagContentGrid;
+		return true;
+	}
+
+	/// <summary>
+	/// コンテキストメニューから「タグ管理を開く」が選択されたときに、ViewModel へ要求を通知します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のメニュー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OpenTagManagerMenuItem_Click(object sender, RoutedEventArgs e) {
+		var request = (sender as FrameworkElement)?.Tag as TagManagerOpenRequest;
+		this.ViewModel?.RequestOpenTagManager(request);
+	}
+
+	/// <summary>
+	/// リクエストされたタグまたはカテゴリを初期選択した状態でタグ管理ウィンドウを開きます。
+	/// </summary>
+	/// <param name="request">初期選択リクエスト。</param>
+	private void OpenTagManagerWindow(TagManagerOpenRequest request) {
+		var windowService = Ioc.Default.GetRequiredService<IWindowService>();
+		windowService.ActivateCentered<TagManagerWindow>(this, window => {
+			if (request.TagId is { } tagId) {
+				window.ViewModel.SelectTag(tagId);
+			} else if (request.SelectCategory) {
+				window.ViewModel.SelectTagCategory(request.CategoryId);
+			}
+		});
 	}
 
 	/// <summary>

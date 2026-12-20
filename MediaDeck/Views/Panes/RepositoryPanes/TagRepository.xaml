@@ -56,201 +56,214 @@
 					FontSize="{StaticResource IconSizeSmall}" />
 			</ToggleButton>
 		</Grid>
-		<ListView x:Name="TagListView"
+		<Grid x:Name="TagContentGrid"
 			Grid.Row="1"
-			SelectionMode="None"
-			IsItemClickEnabled="True"
-			ItemClick="TagListView_ItemClick"
-			ScrollViewer.HorizontalScrollMode="Disabled"
-			ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<ListView.ItemsPanel>
-				<ItemsPanelTemplate>
-					<ItemsStackPanel Orientation="Vertical"
-						GroupHeaderPlacement="Top"
-						AreStickyGroupHeadersEnabled="True"
-						Loaded="TagItemsStackPanel_Loaded" />
-				</ItemsPanelTemplate>
-			</ListView.ItemsPanel>
-			<ListView.ItemContainerStyle>
-				<Style TargetType="ListViewItem" >
-					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-					<Setter Property="VerticalContentAlignment" Value="Stretch" />
-					<Setter Property="Padding" Value="0" />
-					<Setter Property="Margin" Value="0" />
-					<Setter Property="MinHeight" Value="32" />
-				</Style>
-			</ListView.ItemContainerStyle>
-			<ListView.GroupStyle>
-				<GroupStyle HidesIfEmpty="True" >
-					<GroupStyle.HeaderContainerStyle>
-						<Style TargetType="ListViewHeaderItem" >
-							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-							<Setter Property="VerticalContentAlignment" Value="Center" />
-							<Setter Property="Padding" Value="0" />
-							<Setter Property="Margin" Value="0" />
-							<Setter Property="MinHeight" Value="36" />
-							<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
-						</Style>
-					</GroupStyle.HeaderContainerStyle>
-					<GroupStyle.HeaderTemplate>
-						<DataTemplate x:DataType="vm:TagRepositoryGroup" >
-							<Border HorizontalAlignment="Stretch"
-								Padding="8,8,8,8"
-								Background="{ThemeResource GroupHeaderBackgroundBrush}"
-								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-								BorderThickness="0,0,0,1" >
-								<TextBlock Text="{x:Bind CategoryName}"
-									Style="{StaticResource BodyStrongTextBlockStyle}"
-									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-									TextTrimming="CharacterEllipsis"
-									MaxLines="1"
-									ToolTipService.ToolTip="{x:Bind CategoryName}" />
-							</Border>
-						</DataTemplate>
-					</GroupStyle.HeaderTemplate>
-				</GroupStyle>
-			</ListView.GroupStyle>
-			<ListView.ItemTemplate>
-				<DataTemplate x:DataType="vm:TagRepositoryItem" >
-					<Grid x:Uid="TagRepository_TagButton"
-						Padding="8,4,8,4"
-						ColumnSpacing="8"
-						Background="Transparent"
-						Tag="{x:Bind}"
-						AllowDrop="True"
-						DragOver="TagItem_DragOver"
-						Drop="TagItem_Drop" >
+			Background="Transparent"
+			ContextRequested="TagContentGrid_ContextRequested" >
+			<Grid.Resources>
+				<MenuFlyout x:Key="TagContextMenu" >
+					<MenuFlyoutItem x:Uid="TagRepository_ContextOpenTagManager"
+						Click="OpenTagManagerMenuItem_Click" >
+						<MenuFlyoutItem.Icon>
+							<FontIcon Glyph="&#xE713;" />
+						</MenuFlyoutItem.Icon>
+					</MenuFlyoutItem>
+				</MenuFlyout>
+			</Grid.Resources>
+			<ListView x:Name="TagListView"
+				SelectionMode="None"
+				IsItemClickEnabled="True"
+				ItemClick="TagListView_ItemClick"
+				ScrollViewer.HorizontalScrollMode="Disabled"
+				ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+				Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+				<ListView.ItemsPanel>
+					<ItemsPanelTemplate>
+						<ItemsStackPanel Orientation="Vertical"
+							GroupHeaderPlacement="Top"
+							AreStickyGroupHeadersEnabled="True"
+							Loaded="TagItemsStackPanel_Loaded" />
+					</ItemsPanelTemplate>
+				</ListView.ItemsPanel>
+				<ListView.ItemContainerStyle>
+					<Style TargetType="ListViewItem" >
+						<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						<Setter Property="VerticalContentAlignment" Value="Stretch" />
+						<Setter Property="Padding" Value="0" />
+						<Setter Property="Margin" Value="0" />
+						<Setter Property="MinHeight" Value="32" />
+					</Style>
+				</ListView.ItemContainerStyle>
+				<ListView.GroupStyle>
+					<GroupStyle HidesIfEmpty="True" >
+						<GroupStyle.HeaderContainerStyle>
+							<Style TargetType="ListViewHeaderItem" >
+								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+								<Setter Property="VerticalContentAlignment" Value="Center" />
+								<Setter Property="Padding" Value="0" />
+								<Setter Property="Margin" Value="0" />
+								<Setter Property="MinHeight" Value="36" />
+								<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+							</Style>
+						</GroupStyle.HeaderContainerStyle>
+						<GroupStyle.HeaderTemplate>
+							<DataTemplate x:DataType="vm:TagRepositoryGroup" >
+								<Border HorizontalAlignment="Stretch"
+									Padding="8,8,8,8"
+									Tag="{x:Bind}"
+									Background="{ThemeResource GroupHeaderBackgroundBrush}"
+									BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+									BorderThickness="0,0,0,1" >
+									<TextBlock Text="{x:Bind CategoryName}"
+										Style="{StaticResource BodyStrongTextBlockStyle}"
+										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+										TextTrimming="CharacterEllipsis"
+										MaxLines="1"
+										ToolTipService.ToolTip="{x:Bind CategoryName}" />
+								</Border>
+							</DataTemplate>
+						</GroupStyle.HeaderTemplate>
+					</GroupStyle>
+				</ListView.GroupStyle>
+				<ListView.ItemTemplate>
+					<DataTemplate x:DataType="vm:TagRepositoryItem" >
+						<Grid x:Uid="TagRepository_TagButton"
+							Padding="8,4,8,4"
+							ColumnSpacing="8"
+							Background="Transparent"
+							Tag="{x:Bind}"
+							AllowDrop="True"
+							DragOver="TagItem_DragOver"
+							Drop="TagItem_Drop" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<FontIcon Grid.Column="0"
+								Glyph="&#xE8EC;"
+								FontSize="{StaticResource IconSizeSmall}"
+								VerticalAlignment="Center" />
+							<TextBlock Grid.Column="1"
+								Text="{x:Bind TagName}"
+								VerticalAlignment="Center"
+								TextTrimming="CharacterEllipsis" />
+							<TextBlock Grid.Column="2"
+								Text="{x:Bind UsageCount, Mode=OneWay}"
+								VerticalAlignment="Center"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						</Grid>
+					</DataTemplate>
+				</ListView.ItemTemplate>
+			</ListView>
+			<!-- グループ化 ON 時のみ、Sticky ヘッダーの右上へ幅 50% でカテゴリ遷移ガイドを浮かせる -->
+			<Grid Margin="0,2,16,0"
+				VerticalAlignment="Top"
+				Visibility="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<DropDownButton x:Name="GroupJumpButton"
+					x:Uid="TagRepository_GroupJumpButton"
+					Grid.Column="1"
+					HorizontalAlignment="Stretch"
+					HorizontalContentAlignment="Stretch"
+					MinHeight="32"
+					Padding="8,4"
+					Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" >
+					<Grid ColumnSpacing="4" >
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<FontIcon Grid.Column="0"
-							Glyph="&#xE8EC;"
+							Glyph="&#xE8FD;"
 							FontSize="{StaticResource IconSizeSmall}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							VerticalAlignment="Center" />
 						<TextBlock Grid.Column="1"
-							Text="{x:Bind TagName}"
+							Text="{x:Bind ViewModel.ActiveGroup.Value.CategoryName, Mode=OneWay}"
 							VerticalAlignment="Center"
-							TextTrimming="CharacterEllipsis" />
-						<TextBlock Grid.Column="2"
-							Text="{x:Bind UsageCount, Mode=OneWay}"
-							VerticalAlignment="Center"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							TextTrimming="CharacterEllipsis"
+							MaxLines="1" />
 					</Grid>
-				</DataTemplate>
-			</ListView.ItemTemplate>
-		</ListView>
-		<!-- グループ化 ON 時のみ、Sticky ヘッダーの右上へ幅 50% でカテゴリ遷移ガイドを浮かせる -->
-		<Grid Grid.Row="1"
-			Margin="0,2,16,0"
-			VerticalAlignment="Top"
-			Visibility="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-			<DropDownButton x:Name="GroupJumpButton"
-				x:Uid="TagRepository_GroupJumpButton"
-				Grid.Column="1"
-				HorizontalAlignment="Stretch"
-				HorizontalContentAlignment="Stretch"
-				MinHeight="32"
-				Padding="8,4"
-				Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" >
-				<Grid ColumnSpacing="4" >
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="Auto" />
-						<ColumnDefinition Width="*" />
-					</Grid.ColumnDefinitions>
-					<FontIcon Grid.Column="0"
-						Glyph="&#xE8FD;"
-						FontSize="{StaticResource IconSizeSmall}"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-						VerticalAlignment="Center" />
-					<TextBlock Grid.Column="1"
-						Text="{x:Bind ViewModel.ActiveGroup.Value.CategoryName, Mode=OneWay}"
-						VerticalAlignment="Center"
-						TextTrimming="CharacterEllipsis"
-						MaxLines="1" />
-				</Grid>
-				<DropDownButton.Flyout>
-					<Flyout x:Name="GroupJumpFlyout"
-						Placement="BottomEdgeAlignedRight"
-						Opened="GroupJumpFlyout_Opened"
-						Closed="GroupJumpFlyout_Closed" >
-						<Flyout.FlyoutPresenterStyle>
-							<Style TargetType="FlyoutPresenter" >
-								<Setter Property="Padding" Value="0" />
-								<Setter Property="ScrollViewer.VerticalScrollMode" Value="Disabled" />
-								<Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-							</Style>
-						</Flyout.FlyoutPresenterStyle>
-						<Grid Width="220"
-							MaxHeight="400" >
-							<Grid.RowDefinitions>
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="*" />
-							</Grid.RowDefinitions>
-							<TextBlock Grid.Row="0"
-								x:Uid="TagRepository_GroupJumpHeader"
-								Margin="24,8,8,0"
-								Style="{StaticResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-								TextTrimming="CharacterEllipsis"
-								MaxLines="1" />
-							<ListView x:Name="GroupJumpListView"
-								Grid.Row="1"
-								Padding="8"
-								ItemsSource="{x:Bind ViewModel.Groups.Value, Mode=OneWay}"
-								SelectionMode="Single"
-								IsItemClickEnabled="True"
-								ItemClick="GroupJumpListView_ItemClick"
-								ItemContainerStyle="{StaticResource GroupJumpItemStyle}" >
-								<ListView.ItemTemplate>
-									<DataTemplate x:DataType="vm:TagRepositoryGroup" >
-										<Grid ColumnSpacing="8"
-											ToolTipService.ToolTip="{x:Bind CategoryName}" >
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="*" />
-												<ColumnDefinition Width="Auto" />
-											</Grid.ColumnDefinitions>
-											<TextBlock Grid.Column="0"
-												Text="{x:Bind CategoryName}"
-												FontSize="{StaticResource BodyFontSize}"
-												VerticalAlignment="Center"
-												TextTrimming="CharacterEllipsis"
-												MaxLines="1" />
-											<TextBlock Grid.Column="1"
-												Text="{x:Bind TagCountText}"
-												Style="{StaticResource CaptionTextBlockStyle}"
-												FontWeight="Normal"
-												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-												VerticalAlignment="Center" />
-										</Grid>
-									</DataTemplate>
-								</ListView.ItemTemplate>
-							</ListView>
-						</Grid>
-					</Flyout>
-				</DropDownButton.Flyout>
-			</DropDownButton>
+					<DropDownButton.Flyout>
+						<Flyout x:Name="GroupJumpFlyout"
+							Placement="BottomEdgeAlignedRight"
+							Opened="GroupJumpFlyout_Opened"
+							Closed="GroupJumpFlyout_Closed" >
+							<Flyout.FlyoutPresenterStyle>
+								<Style TargetType="FlyoutPresenter" >
+									<Setter Property="Padding" Value="0" />
+									<Setter Property="ScrollViewer.VerticalScrollMode" Value="Disabled" />
+									<Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+								</Style>
+							</Flyout.FlyoutPresenterStyle>
+							<Grid Width="220"
+								MaxHeight="400" >
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="*" />
+								</Grid.RowDefinitions>
+								<TextBlock Grid.Row="0"
+									x:Uid="TagRepository_GroupJumpHeader"
+									Margin="24,8,8,0"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+									TextTrimming="CharacterEllipsis"
+									MaxLines="1" />
+								<ListView x:Name="GroupJumpListView"
+									Grid.Row="1"
+									Padding="8"
+									ItemsSource="{x:Bind ViewModel.Groups.Value, Mode=OneWay}"
+									SelectionMode="Single"
+									IsItemClickEnabled="True"
+									ItemClick="GroupJumpListView_ItemClick"
+									ItemContainerStyle="{StaticResource GroupJumpItemStyle}" >
+									<ListView.ItemTemplate>
+										<DataTemplate x:DataType="vm:TagRepositoryGroup" >
+											<Grid ColumnSpacing="8"
+												ToolTipService.ToolTip="{x:Bind CategoryName}" >
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="*" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+												<TextBlock Grid.Column="0"
+													Text="{x:Bind CategoryName}"
+													FontSize="{StaticResource BodyFontSize}"
+													VerticalAlignment="Center"
+													TextTrimming="CharacterEllipsis"
+													MaxLines="1" />
+												<TextBlock Grid.Column="1"
+													Text="{x:Bind TagCountText}"
+													Style="{StaticResource CaptionTextBlockStyle}"
+													FontWeight="Normal"
+													Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+													VerticalAlignment="Center" />
+											</Grid>
+										</DataTemplate>
+									</ListView.ItemTemplate>
+								</ListView>
+							</Grid>
+						</Flyout>
+					</DropDownButton.Flyout>
+				</DropDownButton>
+			</Grid>
+			<StackPanel Spacing="8"
+				Padding="8"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<FontIcon Glyph="&#xE8EC;"
+					FontSize="{StaticResource IconSizeXLarge}"
+					HorizontalAlignment="Center" />
+				<TextBlock x:Uid="TagRepository_EmptyTitle"
+					FontWeight="SemiBold"
+					TextWrapping="Wrap"
+					TextAlignment="Center"
+					HorizontalAlignment="Center" />
+			</StackPanel>
 		</Grid>
-		<StackPanel Grid.Row="1"
-			Spacing="8"
-			Padding="8"
-			HorizontalAlignment="Center"
-			VerticalAlignment="Center"
-			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-			<FontIcon Glyph="&#xE8EC;"
-				FontSize="{StaticResource IconSizeXLarge}"
-				HorizontalAlignment="Center" />
-			<TextBlock x:Uid="TagRepository_EmptyTitle"
-				FontWeight="SemiBold"
-				TextWrapping="Wrap"
-				TextAlignment="Center"
-				HorizontalAlignment="Center" />
-		</StackPanel>
 	</Grid>
 </local:TagRepositoryUserControl>

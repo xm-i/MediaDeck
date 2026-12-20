@@ -203,6 +203,9 @@
   <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
     <value>Catégorie</value>
   </data>
+  <data name="TagRepository_ContextOpenTagManager.Text" xml:space="preserve">
+    <value>Ouvrir la gestion des étiquettes</value>
+  </data>
 
   <!-- ナビゲーションメニュー -->
   <data name="NavMenu_Exit.Text" xml:space="preserve">
@@ -437,6 +440,9 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
     <value>Ouvrir la gestion des dossiers</value>
+  </data>
+  <data name="FolderRepository_ContextOpenInExplorer.Text" xml:space="preserve">
+    <value>Ouvrir dans l’Explorateur de fichiers</value>
   </data>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>Inclure les sous-albums</value>
