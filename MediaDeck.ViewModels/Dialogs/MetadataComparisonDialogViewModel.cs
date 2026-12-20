@@ -1,6 +1,6 @@
-using MediaDeck.Common.Utilities;
 using System.Globalization;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Tables.Metadata;

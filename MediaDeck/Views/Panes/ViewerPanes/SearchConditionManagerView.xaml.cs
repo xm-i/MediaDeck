@@ -211,7 +211,8 @@ public sealed partial class SearchConditionManagerView {
 		if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput || this.ViewModel is not { } viewModel) {
 			return;
 		}
-		var row = GetRow(sender as TokenizingTextBox ?? sender.FindAscendant<TokenizingTextBox>());
+		// sender は TokenizingTextBox の中の入力欄なので、親の TokenizingTextBox から行を取得する
+		var row = GetRow(sender.FindAscendant<TokenizingTextBox>());
 		if (viewModel.TryAddDelimitedWordConditions(sender.Text, row, out var remainder)) {
 			sender.Text = remainder;
 		}
