@@ -26,7 +26,8 @@ public interface IMediaItemOperator {
 	public Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// 指定されたメディアアイテムのファイルを再解析し、状態・メタデータ・サムネイルを更新します。
+	/// 指定されたメディアアイテムのファイルを再解析し、状態・メタデータ等を更新します。
+	/// サムネイルおよびサムネイルに関する情報は変更しません。
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテムID</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
