@@ -45,9 +45,7 @@
 								<TextBlock Text="{x:Bind PageDescription}"
 									FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextWrapping="WrapWholeWords"
-									MaxLines="2"
-									TextTrimming="CharacterEllipsis" />
+									TextWrapping="WrapWholeWords" />
 							</StackPanel>
 						</NavigationViewItem.Content>
 					</NavigationViewItem>

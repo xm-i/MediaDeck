@@ -27,7 +27,7 @@
 				VerticalAlignment="Center" />
 			<ComboBox
 				Grid.Column="1"
-				Width="220"
+				MinWidth="220"
 				SelectedIndex="{x:Bind ModeIndex, Mode=TwoWay}" >
 				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModeSeconds" />
 				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModePercentage" />
