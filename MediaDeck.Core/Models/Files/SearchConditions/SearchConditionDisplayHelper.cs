@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.Maps;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
 
@@ -100,12 +101,28 @@ public static class SearchConditionDisplayHelper {
 	/// <returns>表示情報。</returns>
 	private static SearchConditionDisplay FormatAddress(AddressSearchCondition address, IStringProvider stringProvider) {
 		var kind = stringProvider.GetString("SearchToken_Kind_Address");
-		var name = address.Address.Name ?? string.Empty;
+		var name = GetAddressDisplayName(address.Address, stringProvider);
 		var toolTip = Join(stringProvider, kind, name);
 		if (address.IncludeSubDirectories) {
 			toolTip = stringProvider.GetString("SearchToken_IncludeSubAreasFormat", toolTip);
 		}
 		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
+	}
+
+	/// <summary>
+	/// 場所の表示名を取得します。住所が未取得・取得不可の座標をまとめた要素（名前なし）は、表示言語の文言にします。
+	/// </summary>
+	/// <param name="address">場所。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示名。</returns>
+	private static string GetAddressDisplayName(Address address, IStringProvider stringProvider) {
+		if (address.Name is { } name) {
+			return name;
+		}
+		if (address.IsYet) {
+			return stringProvider.GetString("SearchToken_Address_NotAcquired");
+		}
+		return address.IsFailure ? stringProvider.GetString("SearchToken_Address_Unavailable") : string.Empty;
 	}
 
 	/// <summary>
@@ -203,7 +220,7 @@ public static class SearchConditionDisplayHelper {
 		}
 		var name = string.IsNullOrWhiteSpace(metadata.Key)
 			? stringProvider.GetString("SearchToken_MetadataAnyKey")
-			: metadata.Key.Trim();
+			: MetadataKeyDisplayHelper.GetDisplayName(metadata.Key.Trim(), stringProvider);
 		var descriptor = MetadataKeyCatalog.GetDescriptor(metadata.Key);
 		var displayValue = descriptor.ValueKind == MetadataValueKind.DateTime
 			&& MetadataValueParser.TryParseDate(metadata.Value) is { } date

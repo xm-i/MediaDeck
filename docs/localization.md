@@ -142,6 +142,14 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 - **データベースのキーワード検索**: SQLite の `LIKE` / `NOCASE` は ASCII の大文字小文字しか同一視しないため、カスタム関数 `NORMALIZE_SEARCH_TEXT`（`MediaDeckDbContext.NormalizeSearchText`）で両辺をそろえてから部分一致を調べる。列は追加していないため、DB マイグレーションは不要。
 - **IME の全角入力**: 検索欄では、除外の印として全角の `－` とマイナス記号 `−` も受け付け、区切りとして `,` に加えて `、` `､` `，` も受け付ける。
 
+## 固定文字列と例外メッセージ
+
+- **`IStringProvider` がないときの代わりの文言に、特定の言語の文を書かない**: テストなどで文字列プロバイダーがない場合は、空文字かリソースキーをそのまま返す。表示名（「未取得」など）を処理の判定に使わず、フラグで判定して表示名は表示する側で決める。
+- **例外のメッセージは開発者向け（ログ用）の英語にする**: 利用者に見せる文言は、例外の種類やエラーの理由からリソースで決める。`ex.Message`（OS や FFmpeg の言語）を画面に埋め込む場合は、`IStringProvider.GetErrorMessage(ex)`（`ExceptionMessageExtensions`）を通し、アクセス拒否・ファイルが見つからない・使用中・空き容量不足・タイムアウトなどの、よくある例外を表示言語の文言にする。
+- **メタデータのキー**: データベースと検索条件はアプリが付けた英語のキー（`Format`、`BitRate` など）のままにし、表示するときだけ `MetadataKeyDisplayHelper`（XAML では `MetadataKeyToDisplayNameConverter`）で `Metadata_Key_*` の名前にする。カメラなどが付けたキー（Exif など）はそのまま表示する。
+- **音声・字幕トラックの言語**: 英語名や ISO のコードではなく、`CultureInfo.DisplayName`（起動時に表示言語へ合わせた UI カルチャの言語）で表示する。
+- **XAML の文言**: 製品名を含むボタン（解像度のプリセットなど）も `x:Uid` でリソースにする。コードで書式を使う場合は `string.Format(GetString(key), …)` ではなく `GetString(key, args)` を使う（訳のプレースホルダーが壊れていても例外にしない）。
+
 ## 言語を追加する手順
 
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。

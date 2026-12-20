@@ -80,6 +80,20 @@ public class SearchConditionDisplayHelperTests {
 		display.Value.ShouldBe("Tokyo");
 	}
 
+	/// <summary>
+	/// 住所が未取得・取得不可の座標をまとめた場所（名前なし）は、表示言語の文言を表示することを検証します。
+	/// </summary>
+	/// <param name="isYet">未取得の座標か</param>
+	/// <param name="isFailure">取得できなかった座標か</param>
+	/// <param name="expectedKey">表示するリソースキー</param>
+	[Theory]
+	[InlineData(true, false, "SearchToken_Address_NotAcquired")]
+	[InlineData(false, true, "SearchToken_Address_Unavailable")]
+	public void Address_WithoutName_ShowsLocalizedStatus(bool isYet, bool isFailure, string expectedKey) {
+		var display = SearchConditionDisplayHelper.Format(new AddressSearchCondition { Address = new Address([]) { IsYet = isYet, IsFailure = isFailure } }, this._strings);
+		display.Value.ShouldBe(expectedKey);
+	}
+
 	[Fact]
 	public void Tag_DoesNotIncludeRepresentativeTextInValue() {
 		var tag = new Mock<ITagModel>();

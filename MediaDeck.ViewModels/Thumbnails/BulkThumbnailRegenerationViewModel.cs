@@ -429,7 +429,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 						break;
 					}
 					item.Status.Value = BulkRegenerationStatus.Failed;
-					item.ErrorMessage.Value = ex.Message;
+					item.ErrorMessage.Value = this._stringProvider.GetErrorMessage(ex);
 					this.FailedCount.Value++;
 					this.CompletedCount.Value++;
 				}

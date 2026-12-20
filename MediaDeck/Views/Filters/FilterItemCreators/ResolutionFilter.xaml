@@ -71,17 +71,17 @@
 					Style="{StaticResource CaptionTextBlockStyle}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 					VerticalAlignment="Center" />
-				<Button Content="HD (1280×720)"
+				<Button x:Uid="FilterCreator_Resolution_PresetHd"
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="HD"
 					Padding="8,2"
 					FontSize="{StaticResource CaptionFontSize}" />
-				<Button Content="Full HD (1920×1080)"
+				<Button x:Uid="FilterCreator_Resolution_PresetFullHd"
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="FHD"
 					Padding="8,2"
 					FontSize="{StaticResource CaptionFontSize}" />
-				<Button Content="4K (3840×2160)"
+				<Button x:Uid="FilterCreator_Resolution_Preset4K"
 					Command="{x:Bind ViewModel.ApplyPresetCommand, Mode=OneWay}"
 					CommandParameter="4K"
 					Padding="8,2"

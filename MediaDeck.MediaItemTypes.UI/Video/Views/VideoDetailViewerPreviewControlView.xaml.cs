@@ -223,13 +223,30 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	}
 
 	/// <summary>
+	/// トラックの言語を、表示言語での言語名（日本語表示なら「英語」など）にします。
+	/// </summary>
+	/// <remarks>
+	/// <c>Language.ToString()</c> は英語名（<c>English</c>）や ISO のコードを返すため使わない。
+	/// .NET の <see cref="System.Globalization.CultureInfo.DisplayName"/> は、起動時に表示言語へ合わせた UI カルチャの言語で返る。
+	/// 言語が判別できないトラックは、元のコードがあればそれを、なければ何も添えない。
+	/// </remarks>
+	/// <param name="language">トラックの言語。</param>
+	/// <returns>言語名。添えるものがない場合は <see langword="null"/>。</returns>
+	private static string? DescribeLanguage(FlyleafLib.Language? language) {
+		if (language is null) {
+			return null;
+		}
+		return language.TopCulture is { } culture ? culture.DisplayName : language.OriginalInput;
+	}
+
+	/// <summary>
 	/// トラックの表示名を作ります。タイトルと言語があれば添えます。
 	/// </summary>
 	/// <param name="stream">トラック。</param>
 	/// <param name="number">1 から始まるトラック番号。</param>
 	/// <returns>表示名。</returns>
 	private static string DescribeStream(StreamBase stream, int number) {
-		var details = new[] { stream.Title, stream.Language?.ToString() }
+		var details = new[] { stream.Title, DescribeLanguage(stream.Language) }
 			.Where(x => !string.IsNullOrWhiteSpace(x))
 			.Distinct(StringComparer.OrdinalIgnoreCase)
 			.ToArray();

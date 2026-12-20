@@ -142,7 +142,7 @@ internal sealed class HlsTranscoder : ServiceBase {
 				}
 			}
 			if (Stopwatch.GetElapsedTime(startTimestamp) > this._options.SegmentTimeout) {
-				throw new TimeoutException($"HLS のセグメントの変換が時間内に終わりませんでした。MediaItemId={record.Id}, Segment={segmentIndex}");
+				throw new TimeoutException($"The HLS segment was not transcoded in time. MediaItemId={record.Id}, Segment={segmentIndex}");
 			}
 			await Task.Delay(this._options.PollInterval, cancellationToken).ConfigureAwait(false);
 		}

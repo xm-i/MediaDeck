@@ -165,8 +165,10 @@
 								<ColumnDefinition Width="96" />
 								<ColumnDefinition Width="*" />
 							</Grid.ColumnDefinitions>
+							<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
 							<TextBlock Grid.Column="0"
-								Text="{x:Bind Key}"
+								Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
+								ToolTipService.ToolTip="{x:Bind Key}"
 								Style="{ThemeResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								IsTextSelectionEnabled="True"

@@ -17,8 +17,8 @@ public class TagCategoryModelTests {
 		using var model = new TagCategoryModel(null, factoryMock.Object);
 
 		model.TagCategoryId.ShouldBeNull();
-		model.TagCategoryName.ShouldBe("未設定");
-		model.Detail.ShouldBe("カテゴリーが設定されていないタグ");
+		model.TagCategoryName.ShouldBeEmpty();
+		model.Detail.ShouldBeEmpty();
 		model.Tags.Count.ShouldBe(0);
 	}
 

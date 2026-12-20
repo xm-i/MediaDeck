@@ -58,7 +58,8 @@ public class DatabaseWriteCoordinator : ServiceBase, IDatabaseWriteCoordinator {
 	private void Accept() {
 		lock (this._stateLock) {
 			if (this._isStopping) {
-				throw new OperationCanceledException("アプリの終了処理中のため、データベースへの書き込みを受け付けません。");
+				// 例外のメッセージは開発者向け（ログ用）のため英語にする。画面には出さない
+				throw new OperationCanceledException("Database writes are not accepted because the app is shutting down.");
 			}
 			this._acceptedCount++;
 		}

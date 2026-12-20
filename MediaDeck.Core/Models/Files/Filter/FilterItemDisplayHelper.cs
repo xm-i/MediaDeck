@@ -46,7 +46,7 @@ public static class FilterItemDisplayHelper {
 				if (lf.LeftTop != null && lf.RightBottom != null) {
 					return stringProvider.GetString("FilterItem_Location_Range", lf.LeftTop.ToCoordinateText(), lf.RightBottom.ToCoordinateText());
 				}
-				return "Error";
+				return stringProvider.GetString("FilterItem_Invalid");
 
 			case MediaTypeFilterItemObject mtf:
 				return mtf.IsVideo
@@ -83,7 +83,7 @@ public static class FilterItemDisplayHelper {
 				if (resolutionFilter.Resolution is { } r) {
 					return stringProvider.GetString($"FilterItem_Resolution_Area_{resOp}", r);
 				}
-				return "Error";
+				return stringProvider.GetString("FilterItem_Invalid");
 
 			case DurationFilterItemObject df:
 				if (df.MinSeconds is { } min && df.MaxSeconds is { } max) {
@@ -95,7 +95,7 @@ public static class FilterItemDisplayHelper {
 				if (df.MaxSeconds is { } maxOnly) {
 					return stringProvider.GetString("FilterItem_Duration_Max", DurationText.Format(maxOnly));
 				}
-				return "Error";
+				return stringProvider.GetString("FilterItem_Invalid");
 
 			case TagFilterItemObject tf:
 				return tf.SearchType == SearchTypeInclude.Include
@@ -103,7 +103,8 @@ public static class FilterItemDisplayHelper {
 					: stringProvider.GetString("FilterItem_Tag_Exclude", tf.TagName);
 
 			default:
-				return filterItem.DisplayName;
+				// IFilterItemObject.DisplayName はログ用の英語の説明のため、画面には出さない
+				return stringProvider.GetString("FilterItem_Unknown");
 		}
 	}
 

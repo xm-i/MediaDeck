@@ -103,7 +103,7 @@ public sealed partial class TagManagerView {
 			var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 			var dialog = new ContentDialog {
 				XamlRoot = xamlRoot,
-				Title = string.Format(stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Title"), target.TagCategoryName.Value),
+				Title = stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Title", target.TagCategoryName.Value),
 				Content = stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Content"),
 				PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
 				CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
@@ -187,7 +187,7 @@ public sealed partial class TagManagerView {
 		e.Handled = true;
 		if (this._draggingTag is { } dragging && sender is FrameworkElement { Tag: TagViewModel target } && target.CanAcceptChild(dragging)) {
 			e.AcceptedOperation = DataPackageOperation.Move;
-			e.DragUIOverride.Caption = string.Format(Ioc.Default.GetRequiredService<IStringProvider>().GetString("TagManager_DropAsChild"), target.TagName.Value);
+			e.DragUIOverride.Caption = Ioc.Default.GetRequiredService<IStringProvider>().GetString("TagManager_DropAsChild", target.TagName.Value);
 		} else {
 			e.AcceptedOperation = DataPackageOperation.None;
 		}

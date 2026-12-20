@@ -683,6 +683,48 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_Kind_Address" xml:space="preserve">
     <value>地點</value>
   </data>
+  <data name="SearchToken_Address_NotAcquired" xml:space="preserve">
+    <value>尚未取得地址</value>
+  </data>
+  <data name="SearchToken_Address_Unavailable" xml:space="preserve">
+    <value>無法取得地址</value>
+  </data>
+  <data name="Metadata_Key_Format" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="Metadata_Key_Duration" xml:space="preserve">
+    <value>時長</value>
+  </data>
+  <data name="Metadata_Key_BitRate" xml:space="preserve">
+    <value>位元速率</value>
+  </data>
+  <data name="Metadata_Key_VideoCodec" xml:space="preserve">
+    <value>視訊轉碼器</value>
+  </data>
+  <data name="Metadata_Key_Resolution" xml:space="preserve">
+    <value>解析度</value>
+  </data>
+  <data name="Metadata_Key_FrameRate" xml:space="preserve">
+    <value>畫面更新率</value>
+  </data>
+  <data name="Metadata_Key_AudioCodec" xml:space="preserve">
+    <value>音訊轉碼器</value>
+  </data>
+  <data name="Metadata_Key_Channels" xml:space="preserve">
+    <value>聲道數</value>
+  </data>
+  <data name="Metadata_Key_SubtitleCount" xml:space="preserve">
+    <value>字幕數</value>
+  </data>
+  <data name="Metadata_Key_PageCount" xml:space="preserve">
+    <value>頁數</value>
+  </data>
+  <data name="Metadata_Key_SubtitleFormat" xml:space="preserve">
+    <value>字幕 {0}</value>
+  </data>
+  <data name="Metadata_Key_SubtitleTagFormat" xml:space="preserve">
+    <value>字幕 {0} 的 {1}</value>
+  </data>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>地圖範圍</value>
   </data>
@@ -1929,6 +1971,12 @@ Switch display language</value>
   <data name="FilterItem_Tag_Exclude" xml:space="preserve">
     <value>標籤不包含「{0}」</value>
   </data>
+  <data name="FilterItem_Invalid" xml:space="preserve">
+    <value>條件無效</value>
+  </data>
+  <data name="FilterItem_Unknown" xml:space="preserve">
+    <value>未知條件</value>
+  </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
     <value>無類別</value>
   </data>
@@ -2590,6 +2638,27 @@ Switch display language</value>
   <data name="Common_CountSuffixFormat" xml:space="preserve">
     <value>（{0}）</value>
   </data>
+  <data name="Common_Error_AccessDenied" xml:space="preserve">
+    <value>存取遭拒。</value>
+  </data>
+  <data name="Common_Error_FileNotFound" xml:space="preserve">
+    <value>找不到檔案或資料夾。</value>
+  </data>
+  <data name="Common_Error_FileInUse" xml:space="preserve">
+    <value>檔案正由其他程式使用中。</value>
+  </data>
+  <data name="Common_Error_DiskFull" xml:space="preserve">
+    <value>磁碟空間不足。</value>
+  </data>
+  <data name="Common_Error_PathTooLong" xml:space="preserve">
+    <value>路徑太長。</value>
+  </data>
+  <data name="Common_Error_Timeout" xml:space="preserve">
+    <value>作業逾時。</value>
+  </data>
+  <data name="Common_Error_OutOfMemory" xml:space="preserve">
+    <value>記憶體不足。</value>
+  </data>
   <data name="Common_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} 個項目</value>
   </data>
@@ -2784,6 +2853,15 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
     <value>預設集:</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetHd.Content" xml:space="preserve">
+    <value>高畫質（1280×720）</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetFullHd.Content" xml:space="preserve">
+    <value>全高畫質（1920×1080）</value>
+  </data>
+  <data name="FilterCreator_Resolution_Preset4K.Content" xml:space="preserve">
+    <value>4K（3840×2160）</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>清除</value>
