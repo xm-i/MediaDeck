@@ -2197,7 +2197,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>同时发生的文件更改过多，部分更改未能检测到，正在重新将文件夹与媒体库进行比对。找到的更改将显示在“文件同步确认”中。</value>
+    <value>同时发生的文件更改过多，部分更改未能检测到。若要添加新文件，请在“文件夹管理”中单击“全部扫描”。</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>监视错误</value>

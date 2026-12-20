@@ -18,29 +18,13 @@ public sealed class FileSystemWatcherManager : IDisposable {
 	public static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(30);
 
 	private readonly ConcurrentDictionary<string, FileSystemWatcher> _watchers = new();
-
-	/// <summary>
-	/// 再試行待ちのフォルダー。値は、監視の途中で止まった（再開までの変更を取りこぼした）場合に <see cref="StoppedWhileWatching"/>
-	/// </summary>
 	private readonly ConcurrentDictionary<string, byte> _pendingPaths = new();
-
-	/// <summary>
-	/// 再試行待ちのフォルダーのうち、起動時から監視できていないもの
-	/// </summary>
-	private const byte NotStartedYet = 0;
-
-	/// <summary>
-	/// 再試行待ちのフォルダーのうち、監視の途中で止まったもの
-	/// </summary>
-	private const byte StoppedWhileWatching = 1;
-
 	private readonly Lock _lock = new();
 	private readonly ILogger _logger;
 	private readonly Action<string> _onFileDeleted;
 	private readonly Action<string, string> _onFileRenamed;
 	private readonly Action<string> _onFileCreated;
 	private readonly Action<string> _onFileChanged;
-	private readonly Action<string> _onEventsLost;
 	private readonly Action<Exception> _onError;
 	private readonly Timer _retryTimer;
 	private bool _disposed;
@@ -53,7 +37,6 @@ public sealed class FileSystemWatcherManager : IDisposable {
 	/// <param name="onFileRenamed">ファイルリネーム時のコールバック</param>
 	/// <param name="onFileCreated">ファイル作成時のコールバック</param>
 	/// <param name="onFileChanged">ファイル変更時のコールバック</param>
-	/// <param name="onEventsLost">変更の通知を取りこぼしたフォルダー（バッファーのあふれ、監視の停止からの再開）を受け取るコールバック</param>
 	/// <param name="onError">エラー発生時のコールバック</param>
 	public FileSystemWatcherManager(
 		ILogger logger,
@@ -61,14 +44,12 @@ public sealed class FileSystemWatcherManager : IDisposable {
 		Action<string, string> onFileRenamed,
 		Action<string> onFileCreated,
 		Action<string> onFileChanged,
-		Action<string> onEventsLost,
 		Action<Exception> onError) {
 		this._logger = logger;
 		this._onFileDeleted = onFileDeleted;
 		this._onFileRenamed = onFileRenamed;
 		this._onFileCreated = onFileCreated;
 		this._onFileChanged = onFileChanged;
-		this._onEventsLost = onEventsLost;
 		this._onError = onError;
 		this._retryTimer = new Timer(_ => this.RetryPendingWatchers(), null, RetryInterval, RetryInterval);
 	}
@@ -86,7 +67,7 @@ public sealed class FileSystemWatcherManager : IDisposable {
 				return;
 			}
 			if (!this.TryStartWatcher(path)) {
-				this._pendingPaths.TryAdd(path, NotStartedYet);
+				this._pendingPaths.TryAdd(path, 0);
 			}
 		}
 	}
@@ -124,70 +105,41 @@ public sealed class FileSystemWatcherManager : IDisposable {
 
 	/// <summary>
 	/// 再試行待ちのフォルダーについて、監視の再開を試みます。
-	/// 監視の途中で止まっていたフォルダーは、止まっていた間の変更を取りこぼしているため、再開後に <c>onEventsLost</c> へ通知します。
 	/// </summary>
 	internal void RetryPendingWatchers() {
-		var resumedAfterStop = new List<string>();
 		try {
 			lock (this._lock) {
 				if (this._disposed) {
 					return;
 				}
-				foreach (var (path, state) in this._pendingPaths) {
+				foreach (var path in this._pendingPaths.Keys) {
 					if (this.TryStartWatcher(path)) {
 						this._pendingPaths.TryRemove(path, out _);
 						this._logger.LogInformation("Resumed watching {Path}", path);
-						if (state == StoppedWhileWatching) {
-							resumedAfterStop.Add(path);
-						}
 					}
 				}
 			}
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to retry file system watchers");
 		}
-
-		// コールバックはロックの外で呼び、監視の追加・削除と互いに待たないようにする
-		foreach (var path in resumedAfterStop) {
-			this.NotifyEventsLost(path);
-		}
 	}
 
 	/// <summary>
 	/// 監視のエラーを処理します。バッファオーバーフロー以外のエラーでは監視が止まるため、破棄して再試行待ちにします。
-	/// バッファオーバーフローでは変更の通知を取りこぼしているため、<c>onEventsLost</c> へフォルダーを通知します。
 	/// </summary>
 	/// <param name="path">エラーが発生した監視のパス</param>
 	/// <param name="ex">発生した例外</param>
 	internal void HandleWatcherFailure(string path, Exception ex) {
-		if (ex is InternalBufferOverflowException) {
-			this._logger.LogWarning(ex, "File system watcher buffer overflowed. Reconciling the folder: {Path}", path);
-			this.NotifyEventsLost(path);
-		} else {
+		if (ex is not InternalBufferOverflowException) {
 			this._logger.LogWarning(ex, "File system watcher stopped. Will retry: {Path}", path);
 			lock (this._lock) {
 				if (!this._disposed && this._watchers.TryRemove(path, out var watcher)) {
 					this.DisposeWatcher(watcher);
-					this._pendingPaths[path] = StoppedWhileWatching;
+					this._pendingPaths.TryAdd(path, 0);
 				}
 			}
 		}
 		this._onError(ex);
-	}
-
-	/// <summary>
-	/// 変更の通知を取りこぼしたフォルダーを通知します。破棄後や、監視を外したフォルダーは通知しません。
-	/// </summary>
-	/// <param name="path">監視のパス</param>
-	private void NotifyEventsLost(string path) {
-		if (this._disposed || !this._watchers.ContainsKey(path)) {
-			return;
-		}
-		try {
-			this._onEventsLost(path);
-		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to handle lost file system events: {Path}", path);
-		}
 	}
 
 	/// <summary>

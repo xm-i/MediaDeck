@@ -10,7 +10,6 @@ namespace MediaDeck.Core.Tests.Services.FileChangeMonitor;
 public sealed class FileSystemWatcherManagerTests : IDisposable {
 	private readonly string _rootDir;
 	private readonly List<Exception> _errors = [];
-	private readonly List<string> _eventsLost = [];
 	private readonly FileSystemWatcherManager _sut;
 
 	/// <summary>
@@ -25,7 +24,6 @@ public sealed class FileSystemWatcherManagerTests : IDisposable {
 			(_, _) => { },
 			_ => { },
 			_ => { },
-			this._eventsLost.Add,
 			this._errors.Add);
 	}
 
@@ -58,8 +56,6 @@ public sealed class FileSystemWatcherManagerTests : IDisposable {
 
 		this._sut.IsWatching(path).ShouldBeTrue();
 		this._sut.IsPending(path).ShouldBeFalse();
-		// 一度も監視していないフォルダーは取りこぼしの通知をしない
-		this._eventsLost.ShouldBeEmpty();
 	}
 
 	/// <summary>
@@ -76,15 +72,9 @@ public sealed class FileSystemWatcherManagerTests : IDisposable {
 		this._sut.IsWatching(this._rootDir).ShouldBeFalse();
 		this._sut.IsPending(this._rootDir).ShouldBeTrue();
 		this._errors.ShouldHaveSingleItem().ShouldBeSameAs(error);
-		this._eventsLost.ShouldBeEmpty();
 
 		this._sut.RetryPendingWatchers();
 		this._sut.IsWatching(this._rootDir).ShouldBeTrue();
-		// 止まっていた間の変更を取りこぼしているため、再開したフォルダーを通知する
-		this._eventsLost.ShouldBe([this._rootDir]);
-
-		this._sut.RetryPendingWatchers();
-		this._eventsLost.Count.ShouldBe(1);
 	}
 
 	/// <summary>
@@ -99,42 +89,6 @@ public sealed class FileSystemWatcherManagerTests : IDisposable {
 		this._sut.IsWatching(this._rootDir).ShouldBeTrue();
 		this._sut.IsPending(this._rootDir).ShouldBeFalse();
 		this._errors.Count.ShouldBe(1);
-		// 取りこぼした変更を突き合わせ直せるよう、フォルダーを通知する
-		this._eventsLost.ShouldBe([this._rootDir]);
-	}
-
-	/// <summary>
-	/// 監視していないフォルダーや破棄後は、取りこぼしを通知しないことを検証します。
-	/// </summary>
-	[Fact]
-	public void HandleWatcherFailure_WhenNotWatchingOrDisposed_DoesNotNotifyEventsLost() {
-		this._sut.HandleWatcherFailure(Path.Combine(this._rootDir, "unknown"), new InternalBufferOverflowException());
-		this._eventsLost.ShouldBeEmpty();
-
-		this._sut.AddWatcher(this._rootDir);
-		this._sut.Dispose();
-		this._sut.HandleWatcherFailure(this._rootDir, new InternalBufferOverflowException());
-		this._eventsLost.ShouldBeEmpty();
-	}
-
-	/// <summary>
-	/// 取りこぼしの通知の処理で例外が起きても、エラーの通知は続けることを検証します。
-	/// </summary>
-	[Fact]
-	public void HandleWatcherFailure_WhenEventsLostHandlerThrows_StillReportsError() {
-		var errors = new List<Exception>();
-		using var sut = new FileSystemWatcherManager(
-			NullLogger.Instance,
-			_ => { },
-			(_, _) => { },
-			_ => { },
-			_ => { },
-			_ => throw new InvalidOperationException("handler failed"),
-			errors.Add);
-		sut.AddWatcher(this._rootDir);
-
-		Should.NotThrow(() => sut.HandleWatcherFailure(this._rootDir, new InternalBufferOverflowException()));
-		errors.ShouldHaveSingleItem().ShouldBeOfType<InternalBufferOverflowException>();
 	}
 
 	/// <summary>

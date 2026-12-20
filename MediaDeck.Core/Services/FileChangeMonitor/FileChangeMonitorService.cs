@@ -62,7 +62,6 @@ public class FileChangeMonitorService : ModelBase {
 			onFileRenamed: (oldPath, newPath) => this.Tracker.OnRenamed(oldPath, newPath),
 			onFileCreated: path => this.Tracker.OnCreated(path),
 			onFileChanged: path => this.Tracker.OnChanged(path),
-			onEventsLost: path => this.Tracker.OnEventsLost(path),
 			onError: this.HandleWatcherError)
 			.AddTo(this.CompositeDisposable);
 
@@ -102,7 +101,6 @@ public class FileChangeMonitorService : ModelBase {
 
 	/// <summary>
 	/// Watcherエラーを処理します。バッファオーバーフロー時にユーザーへ通知します。
-	/// 取りこぼした変更は、フォルダー全体を DB と突き合わせ直して未処理の変更に出す（<see cref="FileChangeTracker.OnEventsLost"/>）ため、通知ではその旨を伝えます。
 	/// </summary>
 	/// <param name="ex">発生した例外</param>
 	private void HandleWatcherError(Exception ex) {
