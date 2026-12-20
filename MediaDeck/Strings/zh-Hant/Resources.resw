@@ -445,6 +445,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
     <value>已將「{0}」的搜尋條件更新為目前的搜尋條件。</value>
   </data>
+  <data name="AlbumRepository_SmartAlbumSaved" xml:space="preserve">
+    <value>已將目前的搜尋條件儲存為智慧相簿「{0}」。</value>
+  </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>重新命名...</value>
   </data>
@@ -607,6 +610,12 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>下一頁</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的搜尋條件儲存為智慧相簿</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>將目前的搜尋條件儲存為智慧相簿</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>第 {0} 列（{1}）</value>

@@ -7,15 +7,22 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	mc:Ignorable="d"
 	x:Uid="NewAlbumDialog"
+	MinWidth="340"
 	DefaultButton="Primary"
+	IsPrimaryButtonEnabled="{x:Bind CanCreate.Value, Mode=OneWay}"
 	PrimaryButtonClick="ContentDialog_PrimaryButtonClick" >
 	<StackPanel Spacing="8">
 		<TextBlock x:Uid="NewAlbumDialog_NameLabel" />
 		<TextBox x:Name="AlbumNameTextBox"
-			Text="{x:Bind AlbumName, Mode=TwoWay}"
+			Text="{x:Bind AlbumName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 			x:Uid="NewAlbumDialog_NamePlaceholder"
 			Loaded="AlbumNameTextBox_Loaded" />
 		<TextBlock x:Uid="NewAlbumDialog_PathLabel" />
-		<TextBox Text="{x:Bind AlbumPath, Mode=TwoWay}" x:Uid="NewAlbumDialog_PathPlaceholder" />
+		<TextBox Text="{x:Bind AlbumPath.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+			x:Uid="NewAlbumDialog_PathPlaceholder" />
+		<TextBlock Text="{x:Bind ErrorMessage.Value, Mode=OneWay}"
+			Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+			TextWrapping="Wrap"
+			Visibility="{x:Bind ErrorMessage.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
 	</StackPanel>
 </ContentDialog>

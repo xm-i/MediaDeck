@@ -22,7 +22,7 @@ public sealed partial class TabContentPane {
 	/// <summary>
 	/// ツールバーを検索欄と同じ行に置くときに、検索欄に確保する最小の幅。
 	/// </summary>
-	private const double SearchBoxMinWidth = 320;
+	private const double SearchBoxMinWidth = 360;
 
 	private readonly SerialDisposable _layoutSubscription = new();
 

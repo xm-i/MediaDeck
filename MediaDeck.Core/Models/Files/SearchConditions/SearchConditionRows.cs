@@ -223,6 +223,45 @@ public static class SearchConditionRows {
 	}
 
 	/// <summary>
+	/// スマートアルバム等へ保存できる実条件かどうかを判定します。
+	/// </summary>
+	/// <remarks>
+	/// OR 区切りおよびダイアログ確定前の未確定スタブは保存対象外とします。
+	/// </remarks>
+	/// <param name="condition">判定対象の検索条件。</param>
+	/// <returns>保存できる条件であれば <see langword="true"/>。</returns>
+	public static bool IsSaveableCondition(ISearchCondition condition) {
+		return condition is not OrSeparatorSearchCondition
+			and not PropertySearchCondition { IsConfigured: false }
+			and not MetadataSearchCondition { IsConfigured: false };
+	}
+
+	/// <summary>
+	/// 保存できる検索条件が 1 件以上含まれているかどうかを判定します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <returns>保存できる条件が 1 件以上あれば <see langword="true"/>。</returns>
+	public static bool HasSaveableConditions(IEnumerable<ISearchCondition> conditions) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		return conditions.Any(IsSaveableCondition);
+	}
+
+	/// <summary>
+	/// 未確定スタブを除外し、不要な OR 区切りを取り除いた保存用の検索条件スナップショットを作成します。
+	/// </summary>
+	/// <param name="conditions">元の検索条件の一覧。</param>
+	/// <returns>正規化済みの保存用検索条件一覧。保存できる条件がない場合は空リスト。</returns>
+	public static List<ISearchCondition> CreateSaveableSnapshot(IEnumerable<ISearchCondition> conditions) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		var snapshot = conditions
+			.Where(x => x is not PropertySearchCondition { IsConfigured: false }
+				and not MetadataSearchCondition { IsConfigured: false })
+			.ToList();
+		Normalize(snapshot);
+		return snapshot;
+	}
+
+	/// <summary>
 	/// 先頭の行にある条件のうち、指定した条件に合うものを取得します。
 	/// </summary>
 	/// <param name="conditions">検索条件の一覧</param>

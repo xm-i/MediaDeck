@@ -457,6 +457,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
     <value>Se han actualizado las condiciones de búsqueda de «{0}» con la búsqueda actual.</value>
   </data>
+  <data name="AlbumRepository_SmartAlbumSaved" xml:space="preserve">
+    <value>Se ha guardado la búsqueda actual como álbum inteligente «{0}».</value>
+  </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>Cambiar nombre...</value>
   </data>
@@ -622,6 +625,12 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Adelante</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Guardar la búsqueda actual como álbum inteligente</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Guardar la búsqueda actual como álbum inteligente</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Fila {0} ({1})</value>

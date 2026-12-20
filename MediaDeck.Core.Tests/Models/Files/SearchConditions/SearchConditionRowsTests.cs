@@ -348,4 +348,79 @@ public class SearchConditionRowsTests {
 		excluded.DisplayText.ShouldBe("NOT Word=cat");
 		word.IsExcluded.ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// 空・OR 区切りのみ・未確定スタブのみの場合に HasSaveableConditions が false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void HasSaveableConditions_ReturnsFalse_WhenEmptyOrOnlySeparatorsOrUnconfiguredStubs() {
+		SearchConditionRows.HasSaveableConditions([]).ShouldBeFalse();
+		SearchConditionRows.HasSaveableConditions([new OrSeparatorSearchCondition()]).ShouldBeFalse();
+		SearchConditionRows.HasSaveableConditions([
+			new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false },
+			new OrSeparatorSearchCondition(),
+			new MetadataSearchCondition { IsConfigured = false },
+		]).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 確定済みの検索条件やフォルダ条件が含まれる場合に HasSaveableConditions が true を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void HasSaveableConditions_ReturnsTrue_WhenSaveableConditionExists() {
+		SearchConditionRows.HasSaveableConditions([
+			new FolderSearchCondition { FolderPath = Path.Combine("media", "photos") },
+		]).ShouldBeTrue();
+		SearchConditionRows.HasSaveableConditions([
+			new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false },
+			new WordSearchCondition { Word = "cat" },
+		]).ShouldBeTrue();
+		SearchConditionRows.HasSaveableConditions([
+			new PropertySearchCondition { PropertyName = "Rate", Operator = MediaDeck.Composition.Enum.SearchTypeComparison.Equal, Value = "5", IsConfigured = true },
+		]).ShouldBeTrue();
+		SearchConditionRows.HasSaveableConditions([
+			new MetadataSearchCondition { Key = "Camera", Operator = MediaDeck.Composition.Enum.SearchTypeComparison.Contains, Value = "Sony", IsConfigured = true },
+		]).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// CreateSaveableSnapshot が複数行の OR 構造を保持しつつ、未確定スタブと不要な OR 区切りを取り除くことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateSaveableSnapshot_PreservesOrStructureAndRemovesUnconfiguredStubs() {
+		var cat = new WordSearchCondition { Word = "cat" };
+		var dog = new WordSearchCondition { Word = "dog" };
+		var unconfiguredProperty = new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false };
+		var unconfiguredMetadata = new MetadataSearchCondition { IsConfigured = false };
+
+		var snapshot = SearchConditionRows.CreateSaveableSnapshot([
+			unconfiguredProperty,
+			new OrSeparatorSearchCondition(),
+			cat,
+			new OrSeparatorSearchCondition(),
+			unconfiguredMetadata,
+			new OrSeparatorSearchCondition(),
+			dog,
+			new OrSeparatorSearchCondition(),
+		]);
+
+		snapshot.Count.ShouldBe(3);
+		snapshot[0].ShouldBeSameAs(cat);
+		snapshot[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		snapshot[2].ShouldBeSameAs(dog);
+	}
+
+	/// <summary>
+	/// 未確定スタブと OR 区切りしかない場合に CreateSaveableSnapshot が空リストを返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateSaveableSnapshot_ReturnsEmpty_WhenOnlyUnconfiguredStubsAndSeparators() {
+		var snapshot = SearchConditionRows.CreateSaveableSnapshot([
+			new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false },
+			new OrSeparatorSearchCondition(),
+			new MetadataSearchCondition { IsConfigured = false },
+		]);
+
+		snapshot.ShouldBeEmpty();
+	}
 }

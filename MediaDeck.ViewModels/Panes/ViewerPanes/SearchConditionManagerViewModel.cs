@@ -8,9 +8,12 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Repositories;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -25,6 +28,12 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 
 	/// <summary>多言語リソースプロバイダー（検索条件の表示文言の生成に使う）</summary>
 	private readonly IStringProvider _stringProvider;
+
+	/// <summary>アルバムリポジトリ（現在の検索条件をスマートアルバムとして保存するために使う）</summary>
+	private readonly AlbumRepository _albumRepository;
+
+	/// <summary>アプリケーション通知サービス（スマートアルバム保存完了通知に使う）</summary>
+	private readonly IAppNotificationService _appNotificationService;
 
 	/// <summary>適用中の検索条件のモデル一覧（検索欄から選んだ候補を直接追加する）</summary>
 	private readonly ObservableList<ISearchCondition> _conditionModels;
@@ -46,13 +55,19 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="tagsManager">タグマネージャー。</param>
 	/// <param name="navigationHistory">このタブの戻る・進むの履歴。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="albumRepository">アルバムリポジトリ。</param>
+	/// <param name="appNotificationService">アプリケーション通知サービス。</param>
 	public SearchConditionManagerViewModel(
 		MediaContentLibrary mediaContentLibrary,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		ITagsManager tagsManager,
 		SearchNavigationHistory navigationHistory,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		AlbumRepository albumRepository,
+		IAppNotificationService appNotificationService) {
 		this._stringProvider = stringProvider;
+		this._albumRepository = albumRepository;
+		this._appNotificationService = appNotificationService;
 		this._conditionModels = mediaContentLibrary.SearchConditions;
 		this._synchronizationContext = SynchronizationContext.Current;
 		this.SearchConditions =
@@ -74,7 +89,13 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			this._conditionViewModels.Clear();
 		}).AddTo(this.CompositeDisposable);
 
-		// OR の行: 条件の一覧を区切りで分けて行ごとに表示する
+		// OR の行: 条件の一覧を区切りで分けて行ごとに表示する（SyncRows より前に行へ渡すプロパティを初期化する）
+		var conditions = mediaContentLibrary.SearchConditions;
+		this.HasSearchConditionsToSave = conditions.ObserveChanged()
+			.Select(_ => SearchConditionRows.HasSaveableConditions(conditions))
+			.ObserveOnCurrentSynchronizationContext()
+			.ToBindableReactiveProperty(SearchConditionRows.HasSaveableConditions(conditions))
+			.AddTo(this.CompositeDisposable);
 		this.SearchConditions.CollectionChanged += (_, _) => this.ScheduleRowSync();
 		Disposable.Create(() => {
 			foreach (var row in this.Rows) {
@@ -100,7 +121,6 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this.RefreshCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RefreshCommand.Subscribe(_ => this.Reload()).AddTo(this.CompositeDisposable);
 
-		var conditions = mediaContentLibrary.SearchConditions;
 		this.HasRemovableConditions = conditions.ObserveChanged()
 			.Select(_ => HasRemovableCondition(conditions))
 			.ObserveOnCurrentSynchronizationContext()
@@ -220,7 +240,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="isPending">まだ条件に反映していない行かどうか。</param>
 	/// <returns>生成した行。</returns>
 	private SearchConditionRowViewModel CreateRow(bool isPending) {
-		var row = new SearchConditionRowViewModel(isPending);
+		var row = new SearchConditionRowViewModel(isPending, this.HasSearchConditionsToSave);
 		row.Items.CollectionChanged += (_, e) => this.OnRowItemsChanged(row, e);
 		return row;
 	}
@@ -623,6 +643,33 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<bool> HasRemovableConditions {
 		get;
+	}
+
+	/// <summary>
+	/// スマートアルバムとして保存できる検索条件（OR 区切りおよび未確定スタブ以外）があるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasSearchConditionsToSave {
+		get;
+	}
+
+	/// <summary>
+	/// 現在の検索条件をスマートアルバムとして保存し、成功時は対象ウィンドウへ通知します。
+	/// </summary>
+	/// <param name="path">作成するスマートアルバムのパス。</param>
+	/// <returns>保存処理の結果。</returns>
+	public async Task<SmartAlbumSaveResult> SaveCurrentSearchAsSmartAlbumAsync(string path) {
+		var snapshot = SearchConditionRows.CreateSaveableSnapshot(this._conditionModels);
+		if (snapshot.Count == 0) {
+			return SmartAlbumSaveResult.NoConditions;
+		}
+		var created = await this._albumRepository.CreateSmartAlbumAsync(path, snapshot);
+		if (!created) {
+			return SmartAlbumSaveResult.DuplicatePath;
+		}
+		var displayPath = AlbumRepository.NormalizePath(path);
+		this._appNotificationService.Notify(AppNotification.Success(
+			this._stringProvider.GetString("AlbumRepository_SmartAlbumSaved", displayPath)));
+		return SmartAlbumSaveResult.Created;
 	}
 
 	/// <summary>

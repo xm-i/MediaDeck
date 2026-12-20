@@ -456,6 +456,9 @@
   <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
     <value>Updated the conditions of "{0}" with the current search.</value>
   </data>
+  <data name="AlbumRepository_SmartAlbumSaved" xml:space="preserve">
+    <value>Saved the current search as smart album "{0}".</value>
+  </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>Rename...</value>
   </data>
@@ -621,6 +624,12 @@
   </data>
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Forward</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Save current search as smart album</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Save current search as smart album</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Row {0} ({1})</value>

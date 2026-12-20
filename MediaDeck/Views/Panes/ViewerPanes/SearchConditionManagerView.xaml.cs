@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Controls;
 
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -24,11 +25,15 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// 検索条件マネージャの View 実装。
 /// </summary>
 public sealed partial class SearchConditionManagerView {
+	private readonly IStringProvider _stringProvider;
+	private bool _isDialogOpen;
+
 	/// <summary>
 	/// <see cref="SearchConditionManagerView"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public SearchConditionManagerView() {
 		this.InitializeComponent();
+		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 		// キーボードの戻る・進むキーは XAML の文字列からは VirtualKey に変換できないため、ここで追加する
 		this.GoBackButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoBack });
 		this.GoForwardButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoForward });
@@ -276,6 +281,42 @@ public sealed partial class SearchConditionManagerView {
 
 	private void TokenizingTextBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
 		this.ViewModel?.RefreshCommand.Execute(Unit.Default);
+	}
+
+	/// <summary>
+	/// 行が先頭かどうかに応じて、左端の保存ボタン分の余白を含めた検索欄のパディングを返します。
+	/// </summary>
+	/// <param name="isFirst">先頭の行かどうか。</param>
+	/// <returns>検索欄に適用するパディング。</returns>
+	public static Thickness GetTextBoxPadding(bool isFirst) {
+		return isFirst ? new Thickness(36, 2, 3, 2) : new Thickness(3, 2, 3, 2);
+	}
+
+	/// <summary>
+	/// 現在の検索条件をスマートアルバムとして保存するボタンのクリックを処理します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void SaveAsSmartAlbumButton_Click(object sender, RoutedEventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.SaveAsSmartAlbumAsync, "スマートアルバムの保存");
+	}
+
+	/// <summary>
+	/// スマートアルバム作成ダイアログを表示し、現在の検索条件を保存します。
+	/// </summary>
+	private async Task SaveAsSmartAlbumAsync() {
+		if (this.ViewModel is not { HasSearchConditionsToSave.Value: true } vm || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			await SmartAlbumDialogHelper.ShowCreateDialogAsync(
+				this.XamlRoot,
+				this._stringProvider,
+				vm.SaveCurrentSearchAsSmartAlbumAsync);
+		} finally {
+			this._isDialogOpen = false;
+		}
 	}
 }
 

@@ -181,9 +181,17 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// このタブの今の検索条件を、指定したパスのスマートアルバムとして保存します。
 	/// </summary>
 	/// <param name="path">スマートアルバムのパス。</param>
-	/// <returns>保存できた場合は <c>true</c>、同じパスのアルバムが既にある場合は <c>false</c>。</returns>
-	public Task<bool> CreateSmartAlbumAsync(string path) {
-		return this.AlbumRepository.CreateSmartAlbumAsync(path, this._mediaContentLibrary.SearchConditions.ToArray());
+	/// <returns>保存処理の結果。</returns>
+	public async Task<SmartAlbumSaveResult> SaveCurrentSearchAsSmartAlbumAsync(string path) {
+		if (this._searchConditionManagerViewModel is { } scm) {
+			return await scm.SaveCurrentSearchAsSmartAlbumAsync(path);
+		}
+		var snapshot = SearchConditionRows.CreateSaveableSnapshot(this._mediaContentLibrary.SearchConditions);
+		if (snapshot.Count == 0) {
+			return SmartAlbumSaveResult.NoConditions;
+		}
+		var created = await this.AlbumRepository.CreateSmartAlbumAsync(path, snapshot);
+		return created ? SmartAlbumSaveResult.Created : SmartAlbumSaveResult.DuplicatePath;
 	}
 
 	/// <summary>
@@ -192,15 +200,19 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="album">対象のスマートアルバム。</param>
 	/// <returns>置き換えた場合は <c>true</c>。</returns>
 	public Task<bool> UpdateSmartAlbumConditionsAsync(AlbumObject album) {
-		return this.AlbumRepository.UpdateSmartAlbumConditionsAsync(album.AlbumPath, this._mediaContentLibrary.SearchConditions.ToArray());
+		var snapshot = SearchConditionRows.CreateSaveableSnapshot(this._mediaContentLibrary.SearchConditions);
+		if (snapshot.Count == 0) {
+			return Task.FromResult(false);
+		}
+		return this.AlbumRepository.UpdateSmartAlbumConditionsAsync(album.AlbumPath, snapshot);
 	}
 
 	/// <summary>
-	/// このタブに、スマートアルバムとして保存できる検索条件（区切り以外の条件）があるかどうかを取得します。
+	/// このタブに、スマートアルバムとして保存できる検索条件（OR 区切りおよび未確定スタブ以外）があるかどうかを取得します。
 	/// </summary>
 	public bool HasSearchConditionsToSave {
 		get {
-			return this._mediaContentLibrary.SearchConditions.Any(x => x is not OrSeparatorSearchCondition);
+			return SearchConditionRows.HasSaveableConditions(this._mediaContentLibrary.SearchConditions);
 		}
 	}
 

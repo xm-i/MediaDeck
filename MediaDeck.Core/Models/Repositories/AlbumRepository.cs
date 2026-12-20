@@ -586,7 +586,13 @@ public class AlbumRepository : RepositoryBase {
 			.ToListAsync();
 	}
 
-	private static string NormalizePath(string path) {
+	/// <summary>
+	/// アルバムパスを正規化します（前後の空白・区切り文字を除去し、バックスラッシュを区切り文字へ統一します）。
+	/// </summary>
+	/// <param name="path">正規化対象のアルバムパス。</param>
+	/// <returns>正規化されたアルバムパス。</returns>
+	/// <exception cref="ArgumentException">正規化後のパスが空の場合にスローされます。</exception>
+	public static string NormalizePath(string path) {
 		path = (path ?? "").Trim().Replace('\\', AlbumObject.Separator);
 		path = path.Trim(AlbumObject.Separator);
 		if (string.IsNullOrEmpty(path)) {

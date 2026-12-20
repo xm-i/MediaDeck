@@ -11,8 +11,10 @@ public class SearchConditionRowViewModel : ViewModelBase {
 	/// <see cref="SearchConditionRowViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="isPending">「＋ OR」で追加したばかりで、まだ条件がない行かどうか。</param>
-	public SearchConditionRowViewModel(bool isPending) {
+	/// <param name="hasSearchConditionsToSave">スマートアルバムとして保存できる検索条件があるかどうか（親が所有するため本クラスでは破棄しない）。</param>
+	public SearchConditionRowViewModel(bool isPending, BindableReactiveProperty<bool> hasSearchConditionsToSave) {
 		this.IsPending = isPending;
+		this.HasSearchConditionsToSave = hasSearchConditionsToSave;
 		this.IsFirst = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.IsNotFirst = this.IsFirst.Select(x => !x).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 	}
@@ -43,6 +45,13 @@ public class SearchConditionRowViewModel : ViewModelBase {
 	/// 先頭以外の行（前に「または」を表示する行）かどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> IsNotFirst {
+		get;
+	}
+
+	/// <summary>
+	/// スマートアルバムとして保存できる検索条件があるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasSearchConditionsToSave {
 		get;
 	}
 }

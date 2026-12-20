@@ -445,6 +445,9 @@ Restart the app after saving for the change to take effect.</value>
   <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
     <value>「{0}」の検索条件を現在の検索条件で更新しました。</value>
   </data>
+  <data name="AlbumRepository_SmartAlbumSaved" xml:space="preserve">
+    <value>現在の検索条件をスマートアルバム「{0}」として保存しました。</value>
+  </data>
   <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
     <value>名前を変更...</value>
   </data>
@@ -607,6 +610,12 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>進む</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>現在の検索条件をスマートアルバムとして保存</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>現在の検索条件をスマートアルバムとして保存</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>{0} 行目（{1}）</value>

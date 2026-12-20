@@ -147,7 +147,80 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 		(await db.MediaItemAlbums.CountAsync()).ShouldBe(0);
 	}
 
+	/// <summary>
+	/// <see cref="AlbumRepositoryViewModel.HasSearchConditionsToSave"/> が OR 区切りおよび未確定スタブを除外して判定することを確認します。
+	/// </summary>
+	[Fact]
+	public Task HasSearchConditionsToSave_IgnoresSeparatorsAndUnconfiguredStubs() {
+		var dbFactory = new SqliteTestDbFactory();
+		this._disposables.Add(dbFactory);
+
+		var (vm, _, mediaContentLibrary) = this.CreateSutCore(dbFactory);
+
+		vm.HasSearchConditionsToSave.ShouldBeFalse();
+
+		mediaContentLibrary.SearchConditions.Add(new OrSeparatorSearchCondition());
+		mediaContentLibrary.SearchConditions.Add(new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false });
+		mediaContentLibrary.SearchConditions.Add(new MetadataSearchCondition { IsConfigured = false });
+		vm.HasSearchConditionsToSave.ShouldBeFalse();
+
+		mediaContentLibrary.SearchConditions.Add(new WordSearchCondition { Word = "cat" });
+		vm.HasSearchConditionsToSave.ShouldBeTrue();
+
+		// void テストだと xUnit の AsyncTestSyncContext が Dispose() 前に R3 の SubscribeAwait 購読終了を待ち続けてハングするため Task を返す
+		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// <see cref="AlbumRepositoryViewModel.SaveCurrentSearchAsSmartAlbumAsync"/> が空条件・作成成功・重複パスを区別し、未確定スタブを除外して保存することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SaveCurrentSearchAsSmartAlbumAsync_ReturnsExpectedResultsAndFiltersStubs() {
+		var dbFactory = new SqliteTestDbFactory();
+		this._disposables.Add(dbFactory);
+
+		var (vm, albumRepository, mediaContentLibrary) = this.CreateSutCore(dbFactory);
+
+		(await vm.SaveCurrentSearchAsSmartAlbumAsync("Smart/Test")).ShouldBe(SmartAlbumSaveResult.NoConditions);
+
+		mediaContentLibrary.SearchConditions.Add(new PropertySearchCondition { PropertyName = "Rate", IsConfigured = false });
+		mediaContentLibrary.SearchConditions.Add(new OrSeparatorSearchCondition());
+		mediaContentLibrary.SearchConditions.Add(new WordSearchCondition { Word = "cat" });
+
+		(await vm.SaveCurrentSearchAsSmartAlbumAsync("Smart/Test")).ShouldBe(SmartAlbumSaveResult.Created);
+		(await vm.SaveCurrentSearchAsSmartAlbumAsync("Smart/Test")).ShouldBe(SmartAlbumSaveResult.DuplicatePath);
+
+		var saved = await albumRepository.GetSmartAlbumConditionsAsync("Smart/Test");
+		saved.ShouldNotBeNull();
+		saved.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
+	}
+
+	/// <summary>
+	/// <see cref="AlbumRepositoryViewModel.UpdateSmartAlbumConditionsAsync"/> が保存可能な条件が空の場合に更新を行わないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateSmartAlbumConditionsAsync_WhenOnlyUnconfiguredStubs_DoesNotOverwrite() {
+		var dbFactory = new SqliteTestDbFactory();
+		this._disposables.Add(dbFactory);
+
+		var (vm, albumRepository, mediaContentLibrary) = this.CreateSutCore(dbFactory);
+		await albumRepository.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "initial" }]);
+		var smartAlbum = vm.RootAlbum.Value.ChildAlbums.ShouldHaveSingleItem();
+
+		mediaContentLibrary.SearchConditions.Add(new MetadataSearchCondition { IsConfigured = false });
+
+		(await vm.UpdateSmartAlbumConditionsAsync(smartAlbum)).ShouldBeFalse();
+		var saved = await albumRepository.GetSmartAlbumConditionsAsync("Smart");
+		saved.ShouldNotBeNull();
+		saved.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("initial");
+	}
+
 	private (AlbumRepositoryViewModel ViewModel, AlbumRepository AlbumRepository) CreateSut(IDbContextFactory<MediaDeckDbContext> dbFactory) {
+		var (vm, albumRepository, _) = this.CreateSutCore(dbFactory);
+		return (vm, albumRepository);
+	}
+
+	private (AlbumRepositoryViewModel ViewModel, AlbumRepository AlbumRepository, MediaContentLibrary MediaContentLibrary) CreateSutCore(IDbContextFactory<MediaDeckDbContext> dbFactory) {
 		var services = new ServiceCollection();
 		services.AddLogging();
 		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
@@ -207,7 +280,7 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 		var vm = new AlbumRepositoryViewModel(albumRepository, mediaContentLibrary);
 		this._disposables.Add(vm);
 
-		return (vm, albumRepository);
+		return (vm, albumRepository, mediaContentLibrary);
 	}
 
 	private static async Task SeedMediaItemsAsync(IDbContextFactory<MediaDeckDbContext> dbFactory, params long[] ids) {

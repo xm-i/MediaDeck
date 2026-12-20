@@ -404,24 +404,13 @@ public sealed partial class AlbumRepository {
 			return;
 		}
 		this._isDialogOpen = true;
-		string? duplicatePath = null;
 		try {
-			var dialog = Ioc.Default.GetRequiredService<NewAlbumDialog>();
-			dialog.XamlRoot = this.XamlRoot;
-			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-			dialog.Title = this._stringProvider.GetString("AlbumRepository_SmartAlbumDialogTitle");
-			var result = await ContentDialogGuard.ShowAsync(dialog);
-			if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(dialog.FullAlbumPath)) {
-				return;
-			}
-			if (!await vm.CreateSmartAlbumAsync(dialog.FullAlbumPath)) {
-				duplicatePath = dialog.FullAlbumPath;
-			}
+			await SmartAlbumDialogHelper.ShowCreateDialogAsync(
+				this.XamlRoot,
+				this._stringProvider,
+				vm.SaveCurrentSearchAsSmartAlbumAsync);
 		} finally {
 			this._isDialogOpen = false;
-		}
-		if (duplicatePath != null) {
-			await this.ShowMessageAsync(this._stringProvider.GetString("AlbumRepository_SmartAlbumDuplicate", duplicatePath));
 		}
 	}
 

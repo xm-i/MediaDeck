@@ -72,9 +72,11 @@
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							VerticalAlignment="Center"
 							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" />
-						<controls:TokenizingTextBox Grid.Column="1"
-							ItemsSource="{x:Bind Items}"
-							TextChanged="TokenizingTextBox_TextChanged"
+						<Grid Grid.Column="1" >
+							<controls:TokenizingTextBox
+								ItemsSource="{x:Bind Items}"
+								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
+								TextChanged="TokenizingTextBox_TextChanged"
 							TokenItemAdding="TokenizingTextBox_TokenItemAdding"
 							TokenItemAdded="TokenizingTextBox_TokenItemAdded"
 							TokenItemRemoving="TokenizingTextBox_TokenItemRemoving"
@@ -144,7 +146,25 @@
 									</Grid>
 								</DataTemplate>
 							</controls:TokenizingTextBox.SuggestedItemTemplate>
-						</controls:TokenizingTextBox>
+							</controls:TokenizingTextBox>
+							<!-- 先頭の行のみ、テキストボックス内の左端にスマートアルバム保存ボタンを配置 -->
+							<Button x:Uid="Search_SaveAsSmartAlbum"
+								Style="{StaticResource SubtleButtonStyle}"
+								Width="32"
+								Height="28"
+								MinWidth="0"
+								MinHeight="0"
+								Margin="2,2,0,0"
+								Padding="0"
+								HorizontalAlignment="Left"
+								VerticalAlignment="Top"
+								IsEnabled="{x:Bind HasSearchConditionsToSave.Value, Mode=OneWay}"
+								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
+								Click="SaveAsSmartAlbumButton_Click" >
+								<FontIcon Glyph="&#xE74E;"
+									FontSize="{StaticResource IconSizeSmall}" />
+							</Button>
+						</Grid>
 						<!-- 先頭の行は「＋ OR」、2 行目以降は行を消すボタン -->
 						<Button Grid.Column="2"
 							x:Uid="Search_AddOrRow"
