@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -83,8 +84,8 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(1)
 			.AddTo(this.CompositeDisposable);
 		this.ProgressPercentageText = this.CompletedCount
-			.CombineLatest(this.TotalCount, (completed, total) => total > 0 ? $"{(int)Math.Round(completed * 100.0 / total)}%" : "0%")
-			.ToBindableReactiveProperty("0%")
+			.CombineLatest(this.TotalCount, FormatProgressPercentage)
+			.ToBindableReactiveProperty(FormatProgressPercentage(0, 0))
 			.AddTo(this.CompositeDisposable);
 		this.RunState = new BindableReactiveProperty<BulkRegenerationRunState>(BulkRegenerationRunState.Ready).AddTo(this.CompositeDisposable);
 		this.RunStatusText = this.RunState
@@ -312,7 +313,9 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.HasReadErrorItems.Value = selectedItems.Any(x => x.HasReadError);
 
 		var groups = selectedItems.GroupBy(x => x.MediaType).OrderBy(g => g.Key).ToList();
-		this.TargetMediaTypesSummary.Value = string.Join(", ", groups.Select(g => $"{BulkThumbnailMediaTypeHelper.GetDisplayName(g.Key, this._stringProvider)} ({g.Count()})"));
+		this.TargetMediaTypesSummary.Value = this._stringProvider.JoinList(groups.Select(g => this._stringProvider.FormatParenthesized(
+			BulkThumbnailMediaTypeHelper.GetDisplayName(g.Key, this._stringProvider),
+			g.Count().ToString("N0", CultureInfo.CurrentCulture))));
 
 		foreach (var group in groups) {
 			var config = this._mediaItemTypeService.CreateBulkThumbnailConfigViewModel(group.Key);
@@ -477,5 +480,16 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 			}
 		}
 		base.Dispose(disposing);
+	}
+
+	/// <summary>
+	/// 進捗率を表示用の文字列にします。% の位置と空白は現在のカルチャに従います（英語・日本語は <c>45%</c>、フランス語・ドイツ語は <c>45 %</c>）。
+	/// </summary>
+	/// <param name="completed">完了した件数。</param>
+	/// <param name="total">全体の件数。</param>
+	/// <returns>表示用の文字列。</returns>
+	internal static string FormatProgressPercentage(int completed, int total) {
+		var percent = total > 0 ? (int)Math.Round(completed * 100.0 / total) : 0;
+		return (percent / 100d).ToString("P0", CultureInfo.CurrentCulture);
 	}
 }

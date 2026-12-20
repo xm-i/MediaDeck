@@ -126,6 +126,16 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 - **座標**: 緯度・経度は地図サービスなどへそのまま貼り付けられるよう、表示言語にかかわらず小数点を `.`、区切りを `, ` にする（`GpsLocationExtensions.ToCoordinateText`）。方位の文字（北・南・西・東）はリソース（`SearchToken_GeoBoundsRangeFormat`）で切り替える。
 - **解像度**: 表示は乗算記号 `×` で統一する（`1920×1080`）。動画のメタデータとして保存する値は従来どおり `x` のまま。
 
+## 文字列の組み立て（連結しない）
+
+語順・記号・複数形は言語ごとに異なるため、翻訳済みの断片をコードや XAML の `Run` でつなげて文を作らない。
+
+- **文は 1 つの書式キーにまとめる**: 「`{0}` 件中 `{1}` 件を表示」のような文は、前後の断片（`…Prefix` / `…Suffix`）に分けず、プレースホルダー付きの 1 キー（`FileChangeSync_ShowingFormat` など）にする。件数で語形が変わる場合は複数形キー（`GetPluralString`）にする。XAML では件数の複数形を `PluralCountConverter`（`ConverterParameter` に基本キー）で、引数が 2 つ以上の場合は `Views/Helpers/LocalizedTextHelper` の関数バインドで表示する。
+- **括弧・区切りの記号はリソースから取る**: 補足の括弧（`Common_ParenthesizedFormat`: `{0} ({1})` / `{0}（{1}）`）、一覧の区切り（`Common_ListSeparator`: `, ` / `、`）、件数の括弧（`Common_ParenthesizedCountFormat`、名前の直後に添える場合は前の空白を含む `Common_CountSuffixFormat`）は、コードでは `StringProviderFormatExtensions`（`FormatParenthesized` / `JoinList` / `FormatParenthesizedCount` / `FormatCountSuffix`）、XAML では `ParenthesizedCountConverter` / `CountSuffixConverter` を使う。日本語・中国語は全角の括弧と読点、韓国語は半角の括弧。
+- **「ほか N 件」も書式に含める**: 先頭の項目と残りの件数は `Common_TextAndMoreCountFormat`（`{0} 他 {1} 件` など）で 1 つの文にする。サブフォルダーを含むなどの補足も、本文を `{0}` に含めた書式キー（`SearchToken_IncludeSubFoldersFormat` など）にする。
+- **比較と値の語順**: 評価・解像度のフィルターでは、比較（以上・以下など）を値の前に置くか後に置くかを `FilterCreator_OperatorFirst`（`true` / `false`。画面には表示しない）で切り替える。日本語・韓国語は値が先（`★3 以上`）、それ以外は比較が先（`at least ★3`）。
+- **言語に依存しない記号はそのまま使ってよい**: 並べ替えの順序の矢印 ` → ` や、ツールチップの行頭の `•` は全言語共通。
+
 ## 言語を追加する手順
 
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。

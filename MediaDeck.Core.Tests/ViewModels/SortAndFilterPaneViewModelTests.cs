@@ -123,7 +123,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		condVm1.DetailTooltip.Value.ShouldBe("• FilterItem_Rate_GreaterThanOrEqual:4");
 
 		condVm2.ItemCount.Value.ShouldBe(2);
-		condVm2.SummaryText.Value.ShouldBe("FilterItem_MediaType_Image Common_AndMoreCount:1");
+		condVm2.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:FilterItem_MediaType_Image,1");
 		condVm2.DetailTooltip.Value.ShouldBe($"• FilterItem_MediaType_Image{Environment.NewLine}• FilterItem_Exists_True");
 
 		// 複数選択

@@ -78,10 +78,13 @@ public static class SortDisplayHelper {
 
 		var head = items
 			.Take(2)
-			.Select(item => $"{GetKeyDisplayName(item.SortItemKey, stringProvider)} ({GetDirectionDisplayName(item.Direction, stringProvider)})");
+			.Select(item => stringProvider.FormatParenthesized(
+				GetKeyDisplayName(item.SortItemKey, stringProvider),
+				GetDirectionDisplayName(item.Direction, stringProvider)));
+		// 矢印は優先順位を表す記号で、言語によらず同じものを使う
 		var text = string.Join(" → ", head);
 		if (items.Count > 2) {
-			text = $"{text} {stringProvider.GetString("Common_AndMoreCount", items.Count - 2)}";
+			text = stringProvider.GetString("Common_TextAndMoreCountFormat", text, items.Count - 2);
 		}
 
 		return text;

@@ -261,9 +261,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Для этого типа файлов автоматическое создание эскизов не поддерживается. Нажмите «Выбрать другое изображение...», чтобы задать эскиз из любого изображения.</value>
   </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>шт.</value>
-  </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Папка</value>
   </data>

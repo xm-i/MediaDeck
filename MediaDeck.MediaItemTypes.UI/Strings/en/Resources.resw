@@ -261,9 +261,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Automatic thumbnail generation is not supported for this file type. Use "Browse for image..." to select a custom image.</value>
   </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>items</value>
-  </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Folder</value>
   </data>

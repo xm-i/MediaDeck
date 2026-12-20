@@ -749,14 +749,14 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_ToolTipFormat" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="SearchToken_IncludeSubFolders" xml:space="preserve">
-    <value> (включая вложенные папки)</value>
+  <data name="SearchToken_IncludeSubFoldersFormat" xml:space="preserve">
+    <value>{0} (включая вложенные папки)</value>
   </data>
-  <data name="SearchToken_IncludeSubAlbums" xml:space="preserve">
-    <value> (включая вложенные альбомы)</value>
+  <data name="SearchToken_IncludeSubAlbumsFormat" xml:space="preserve">
+    <value>{0} (включая вложенные альбомы)</value>
   </data>
-  <data name="SearchToken_IncludeSubAreas" xml:space="preserve">
-    <value> (включая вложенные области)</value>
+  <data name="SearchToken_IncludeSubAreasFormat" xml:space="preserve">
+    <value>{0} (включая вложенные области)</value>
   </data>
   <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
     <value>Совпадает с «{0}»</value>
@@ -1335,8 +1335,17 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Duplicate_Groups.Text" xml:space="preserve">
     <value>Группы дубликатов</value>
   </data>
-  <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> шт. · </value>
+  <data name="Duplicate_FileCountAndSizeFormat_One" xml:space="preserve">
+    <value>{0} файл · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Few" xml:space="preserve">
+    <value>{0} файла · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Many" xml:space="preserve">
+    <value>{0} файлов · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Other" xml:space="preserve">
+    <value>{0} файлов · {1}</value>
   </data>
   <!-- タグマネージャー -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
@@ -1433,8 +1442,17 @@ Restart the app after saving for the change to take effect.</value>
   <data name="FolderManager_RegisteredFolders.Text" xml:space="preserve">
     <value>Добавленные папки</value>
   </data>
-  <data name="FolderManager_ScanCompleteSuffix.Text" xml:space="preserve">
-    <value>выполнено</value>
+  <data name="FolderManager_ScanProgressFormat_One" xml:space="preserve">
+    <value>Выполнено: {0}/{1}</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Few" xml:space="preserve">
+    <value>Выполнено: {0}/{1}</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Many" xml:space="preserve">
+    <value>Выполнено: {0}/{1}</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Other" xml:space="preserve">
+    <value>Выполнено: {0}/{1}</value>
   </data>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>Сканировать все</value>
@@ -1462,9 +1480,6 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="FolderManager_ScanStatus.Text" xml:space="preserve">
     <value>Ход сканирования</value>
-  </data>
-  <data name="FolderManager_ItemCountSuffix.Text" xml:space="preserve">
-    <value> шт.</value>
   </data>
   <data name="FolderManager_Scanning.Text" xml:space="preserve">
     <value>Сканирование...</value>
@@ -1876,6 +1891,9 @@ Switch display language</value>
   <data name="FilterCreator_Comparison_Contains" xml:space="preserve">
     <value>Содержит</value>
   </data>
+  <data name="FilterCreator_OperatorFirst" xml:space="preserve">
+    <value>true</value>
+  </data>
   <data name="FilterCreator_AddFilter.Content" xml:space="preserve">
     <value>Добавить фильтр</value>
   </data>
@@ -2181,11 +2199,17 @@ Switch display language</value>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
     <value>Обнаружено, что файлы были перемещены или удалены вне MediaDeck.</value>
   </data>
-  <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
-    <value>Показано:</value>
+  <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
+    <value>Показан {0} элемент</value>
   </data>
-  <data name="FileChangeSync_ShowingSuffix.Text" xml:space="preserve">
-    <value>шт.</value>
+  <data name="FileChangeSync_ShowingFormat_Few" xml:space="preserve">
+    <value>Показано {0} элемента</value>
+  </data>
+  <data name="FileChangeSync_ShowingFormat_Many" xml:space="preserve">
+    <value>Показано {0} элементов</value>
+  </data>
+  <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
+    <value>Показано {0} элементов</value>
   </data>
   <data name="FileChangeSync_FilterRadioButtons.Header" xml:space="preserve">
     <value>Фильтр отображения</value>
@@ -2233,8 +2257,8 @@ Switch display language</value>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Открыть с помощью {0}</value>
   </data>
-  <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
-    <value> (по умолчанию)</value>
+  <data name="Viewer_ContextDefaultFormat" xml:space="preserve">
+    <value>{0} (по умолчанию)</value>
   </data>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Воспроизвести с позиции эскиза</value>
@@ -2686,8 +2710,32 @@ Switch display language</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
-  <data name="Common_AndMoreCount" xml:space="preserve">
-    <value>и еще {0}</value>
+  <data name="Common_TextAndMoreCountFormat" xml:space="preserve">
+    <value>{0} и еще {1}</value>
+  </data>
+  <data name="Common_ParenthesizedFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Common_ParenthesizedCountFormat" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Common_CountSuffixFormat" xml:space="preserve">
+    <value> ({0})</value>
+  </data>
+  <data name="Common_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} элемент</value>
+  </data>
+  <data name="Common_ItemCountFormat_Few" xml:space="preserve">
+    <value>{0} элемента</value>
+  </data>
+  <data name="Common_ItemCountFormat_Many" xml:space="preserve">
+    <value>{0} элементов</value>
+  </data>
+  <data name="Common_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0} элементов</value>
   </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>По возрастанию</value>
@@ -3747,8 +3795,17 @@ Switch display language</value>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Группы дубликатов</value>
   </data>
-  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
-    <value> шт. · по </value>
+  <data name="Duplicate_FileCountAndEachSizeFormat_One" xml:space="preserve">
+    <value>{0} файл · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Few" xml:space="preserve">
+    <value>{0} файла · по {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Many" xml:space="preserve">
+    <value>{0} файлов · по {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Other" xml:space="preserve">
+    <value>{0} файлов · по {1}</value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
     <value>Дата изменения</value>

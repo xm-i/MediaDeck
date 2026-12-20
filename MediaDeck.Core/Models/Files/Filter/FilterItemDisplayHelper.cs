@@ -164,7 +164,7 @@ public static class FilterItemDisplayHelper {
 			return firstText;
 		}
 
-		return $"{firstText} {stringProvider.GetString("Common_AndMoreCount", items.Count - 1)}";
+		return stringProvider.GetString("Common_TextAndMoreCountFormat", firstText, items.Count - 1);
 	}
 
 	/// <summary>

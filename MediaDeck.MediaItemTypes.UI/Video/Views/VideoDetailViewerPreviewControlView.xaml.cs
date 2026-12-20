@@ -234,7 +234,13 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			.Distinct(StringComparer.OrdinalIgnoreCase)
 			.ToArray();
 		var name = GetString("VideoPlayer_TrackFormat", number);
-		return details.Length == 0 ? name : $"{name} ({string.Join(", ", details)})";
+		if (details.Length == 0) {
+			return name;
+		}
+		var provider = Ioc.Default.GetService<IStringProvider>();
+		return provider is null
+			? $"{name} ({string.Join(", ", details)})"
+			: provider.FormatParenthesized(name, provider.JoinList(details));
 	}
 
 	/// <summary>

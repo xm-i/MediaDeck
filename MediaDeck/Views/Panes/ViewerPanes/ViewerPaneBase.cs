@@ -361,7 +361,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
 				: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
 			var displayText = program.IsDefault.Value
-				? $"{name}{this._stringProvider.GetString("Viewer_ContextDefaultSuffix")}"
+				? this._stringProvider.GetString("Viewer_ContextDefaultFormat", name)
 				: name;
 			var capturedProgram = program;
 			menuFlyout.Items.Add(CreateMenuItem(

@@ -41,11 +41,8 @@
 				</StackPanel>
 				<TextBlock Grid.Column="1"
 					VerticalAlignment="Bottom"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
-					<Run x:Uid="FileChangeSync_ShowingPrefix" />
-					<Run Text="{x:Bind ViewModel.FilteredCount.Value, Mode=OneWay}" />
-					<Run x:Uid="FileChangeSync_ShowingSuffix" />
-				</TextBlock>
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Text="{x:Bind ViewModel.FilteredCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}, ConverterParameter=FileChangeSync_ShowingFormat}" />
 			</Grid>
 
 			<RadioButtons x:Uid="FileChangeSync_FilterRadioButtons"

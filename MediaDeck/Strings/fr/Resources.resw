@@ -719,14 +719,14 @@ Restart the app after saving for the change to take effect.</value>
   <data name="SearchToken_ToolTipFormat" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="SearchToken_IncludeSubFolders" xml:space="preserve">
-    <value> (sous-dossiers inclus)</value>
+  <data name="SearchToken_IncludeSubFoldersFormat" xml:space="preserve">
+    <value>{0} (sous-dossiers inclus)</value>
   </data>
-  <data name="SearchToken_IncludeSubAlbums" xml:space="preserve">
-    <value> (sous-albums inclus)</value>
+  <data name="SearchToken_IncludeSubAlbumsFormat" xml:space="preserve">
+    <value>{0} (sous-albums inclus)</value>
   </data>
-  <data name="SearchToken_IncludeSubAreas" xml:space="preserve">
-    <value> (sous-zones incluses)</value>
+  <data name="SearchToken_IncludeSubAreasFormat" xml:space="preserve">
+    <value>{0} (sous-zones incluses)</value>
   </data>
   <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
     <value>Correspond à « {0} »</value>
@@ -1281,8 +1281,11 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Duplicate_Groups.Text" xml:space="preserve">
     <value>Groupes de doublons</value>
   </data>
-  <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> fichiers · </value>
+  <data name="Duplicate_FileCountAndSizeFormat_One" xml:space="preserve">
+    <value>{0} fichier · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Other" xml:space="preserve">
+    <value>{0} fichiers · {1}</value>
   </data>
   <!-- タグマネージャー -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
@@ -1379,8 +1382,11 @@ Restart the app after saving for the change to take effect.</value>
   <data name="FolderManager_RegisteredFolders.Text" xml:space="preserve">
     <value>Dossiers ajoutés</value>
   </data>
-  <data name="FolderManager_ScanCompleteSuffix.Text" xml:space="preserve">
-    <value> terminés</value>
+  <data name="FolderManager_ScanProgressFormat_One" xml:space="preserve">
+    <value>{0}/{1} terminé</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Other" xml:space="preserve">
+    <value>{0}/{1} terminés</value>
   </data>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>Tout analyser</value>
@@ -1408,9 +1414,6 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="FolderManager_ScanStatus.Text" xml:space="preserve">
     <value>État de l’analyse</value>
-  </data>
-  <data name="FolderManager_ItemCountSuffix.Text" xml:space="preserve">
-    <value> éléments</value>
   </data>
   <data name="FolderManager_Scanning.Text" xml:space="preserve">
     <value>Analyse en cours...</value>
@@ -1816,6 +1819,9 @@ Switch display language</value>
   <data name="FilterCreator_Comparison_Contains" xml:space="preserve">
     <value>Contient</value>
   </data>
+  <data name="FilterCreator_OperatorFirst" xml:space="preserve">
+    <value>true</value>
+  </data>
   <data name="FilterCreator_AddFilter.Content" xml:space="preserve">
     <value>Ajouter le filtre</value>
   </data>
@@ -2115,11 +2121,11 @@ Switch display language</value>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
     <value>Des déplacements ou suppressions de fichiers effectués en dehors de l’application ont été détectés.</value>
   </data>
-  <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
-    <value>Affichage :</value>
+  <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
+    <value>Affichage : {0} élément</value>
   </data>
-  <data name="FileChangeSync_ShowingSuffix.Text" xml:space="preserve">
-    <value>élément(s)</value>
+  <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
+    <value>Affichage : {0} éléments</value>
   </data>
   <data name="FileChangeSync_FilterRadioButtons.Header" xml:space="preserve">
     <value>Filtre d’affichage</value>
@@ -2167,8 +2173,8 @@ Switch display language</value>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Ouvrir avec {0}</value>
   </data>
-  <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
-    <value> (par défaut)</value>
+  <data name="Viewer_ContextDefaultFormat" xml:space="preserve">
+    <value>{0} (par défaut)</value>
   </data>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Lire à partir de la position de la miniature</value>
@@ -2614,8 +2620,26 @@ Switch display language</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
-  <data name="Common_AndMoreCount" xml:space="preserve">
-    <value>+{0}</value>
+  <data name="Common_TextAndMoreCountFormat" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="Common_ParenthesizedFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Common_ParenthesizedCountFormat" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Common_CountSuffixFormat" xml:space="preserve">
+    <value> ({0})</value>
+  </data>
+  <data name="Common_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} élément</value>
+  </data>
+  <data name="Common_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0} éléments</value>
   </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Croissant</value>
@@ -3561,8 +3585,11 @@ Switch display language</value>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Groupes de doublons</value>
   </data>
-  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
-    <value> fichiers de </value>
+  <data name="Duplicate_FileCountAndEachSizeFormat_One" xml:space="preserve">
+    <value>{0} fichier de {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Other" xml:space="preserve">
+    <value>{0} fichiers de {1}</value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
     <value>Date de modification</value>

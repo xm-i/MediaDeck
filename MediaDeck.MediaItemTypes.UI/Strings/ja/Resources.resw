@@ -261,9 +261,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>このファイル形式は自動生成に対応していません。「別の画像を参照...」から任意の画像を選択してサムネイルを設定できます。</value>
   </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>件</value>
-  </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>フォルダ</value>
   </data>

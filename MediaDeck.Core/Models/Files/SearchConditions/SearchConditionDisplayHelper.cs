@@ -72,7 +72,7 @@ public static class SearchConditionDisplayHelper {
 		var kind = stringProvider.GetString("SearchToken_Kind_Folder");
 		var toolTip = Join(stringProvider, kind, folder.FolderPath);
 		if (folder.IncludeSubDirectories) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubFolders");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubFoldersFormat", toolTip);
 		}
 		return new(SearchConditionKind.Folder, kind, GetLastSegment(folder.FolderPath), toolTip, GetParent(folder.FolderPath) ?? string.Empty, folder.IncludeSubDirectories);
 	}
@@ -87,7 +87,7 @@ public static class SearchConditionDisplayHelper {
 		var kind = stringProvider.GetString("SearchToken_Kind_Album");
 		var toolTip = Join(stringProvider, kind, album.AlbumPath);
 		if (album.IncludeSubAlbums) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubAlbums");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubAlbumsFormat", toolTip);
 		}
 		return new(SearchConditionKind.Album, kind, GetLastSegment(album.AlbumPath), toolTip, GetParent(album.AlbumPath) ?? string.Empty, album.IncludeSubAlbums);
 	}
@@ -103,7 +103,7 @@ public static class SearchConditionDisplayHelper {
 		var name = address.Address.Name ?? string.Empty;
 		var toolTip = Join(stringProvider, kind, name);
 		if (address.IncludeSubDirectories) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubAreasFormat", toolTip);
 		}
 		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
 	}
@@ -131,7 +131,7 @@ public static class SearchConditionDisplayHelper {
 			FormatCoordinate(bounds.South),
 			FormatCoordinate(bounds.West),
 			FormatCoordinate(bounds.East));
-		return new(SearchConditionKind.GeoBounds, kind, value, $"{Join(stringProvider, kind, value)} ({range})", string.Empty, false);
+		return new(SearchConditionKind.GeoBounds, kind, value, stringProvider.FormatParenthesized(Join(stringProvider, kind, value), range), string.Empty, false);
 	}
 
 	/// <summary>

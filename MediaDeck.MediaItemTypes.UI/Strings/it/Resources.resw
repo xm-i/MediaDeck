@@ -261,9 +261,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Questo formato di file non supporta la generazione automatica. Per impostare la miniatura, è possibile scegliere qualsiasi immagine con “Sfoglia un'altra immagine...”.</value>
   </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>elementi</value>
-  </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Cartella</value>
   </data>

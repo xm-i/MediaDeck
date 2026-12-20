@@ -7,6 +7,7 @@
 	xmlns:local="using:MediaDeck.Views.Thumbnails"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:vm="using:MediaDeck.ViewModels.Thumbnails"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
@@ -562,14 +563,8 @@
 							<TextBlock
 								Style="{StaticResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								VerticalAlignment="Center" >
-								<Run Text="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}" />
-								<Run Text=" / " />
-								<Run Text="{x:Bind ViewModel.TotalCount.Value, Mode=OneWay}" />
-								<Run Text=" (" />
-								<Run Text="{x:Bind ViewModel.ProgressPercentageText.Value, Mode=OneWay}" />
-								<Run Text=")" />
-							</TextBlock>
+								VerticalAlignment="Center"
+								Text="{x:Bind helpers:LocalizedTextHelper.ProgressWithPercentage(ViewModel.CompletedCount.Value, ViewModel.TotalCount.Value, ViewModel.ProgressPercentageText.Value), Mode=OneWay}" />
 						</StackPanel>
 					</Grid>
 

@@ -612,7 +612,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			var row = this.Rows[i];
 			var label = row.Items.Count == 0
 				? this._stringProvider.GetString("SearchRowMenu_EmptyRowFormat", i + 1)
-				: this._stringProvider.GetString("SearchRowMenu_RowFormat", i + 1, FormatRowSummary(row.Items));
+				: this._stringProvider.GetString("SearchRowMenu_RowFormat", i + 1, FormatRowSummary(row.Items, this._stringProvider));
 			options.Add(new SearchConditionRowOption(SearchConditionRowTarget.ForRow(i), label));
 		}
 
@@ -633,8 +633,9 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// メニュー表示用に、行内の条件を短い要約文字列へ整形します。
 	/// </summary>
 	/// <param name="items">行内の条件 ViewModel 一覧。</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー（一覧の区切りの取得に使う）。</param>
 	/// <returns>要約文字列。</returns>
-	private static string FormatRowSummary(ObservableCollection<SearchConditionViewModel> items) {
+	private static string FormatRowSummary(ObservableCollection<SearchConditionViewModel> items, IStringProvider stringProvider) {
 		const int maxTokens = 3;
 		const int maxLength = 36;
 		var parts = new List<string>(Math.Min(items.Count, maxTokens));
@@ -648,9 +649,10 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			}
 			parts.Add(token);
 		}
-		var summary = string.Join(", ", parts);
+		var separator = stringProvider.GetListSeparator();
+		var summary = string.Join(separator, parts);
 		if (items.Count > maxTokens) {
-			summary = $"{summary}, …";
+			summary = $"{summary}{separator}…";
 		}
 		return summary.Length > maxLength ? $"{summary[..(maxLength - 1)]}…" : summary;
 	}

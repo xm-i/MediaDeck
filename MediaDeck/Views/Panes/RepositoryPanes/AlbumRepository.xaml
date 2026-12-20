@@ -100,11 +100,8 @@
 									Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 								<TextBlock Margin="0,0,12,0" />
 								<TextBlock Text="{x:Bind AlbumName}" />
-								<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-									<Run Text=" (" />
-									<Run Text="{x:Bind FileCount, Mode=OneWay}" />
-									<Run Text=")" />
-								</TextBlock>
+								<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+									Text="{x:Bind FileCount, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" />
 							</StackPanel>
 						</Grid>
 					</TreeViewItem>

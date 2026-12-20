@@ -214,7 +214,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.GroupedFiles.Count.ShouldBe(3);
 		env.LibraryVm.GroupedFiles[0].Title.ShouldBe(@"C:\FolderA");
 		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
-		env.LibraryVm.GroupedFiles[0].ItemCountText.Value.ShouldBe("(2)");
+		env.LibraryVm.GroupedFiles[0].ItemCountNumberText.Value.ShouldBe("2");
 		env.LibraryVm.GroupedFiles[0].IsExpanded.Value.ShouldBeTrue();
 		env.LibraryVm.GroupedFiles[1].Title.ShouldBe(@"C:\FolderB");
 		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(2);
