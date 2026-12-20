@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model.Objects;
 
 namespace MediaDeck.WebViewer.Media;
 
@@ -26,12 +27,24 @@ internal sealed class WebViewerSortCatalog {
 	/// <returns>並べ替えの条件の一覧（アプリ本体での並び順）</returns>
 	public IReadOnlyList<WebViewerSortOption> GetOptions() {
 		// アプリ本体の UI スレッドで変更される一覧のため、先に複製してから読む
-		return [.. this._searchDefinitions.SortConditions.ToArray()
+		var sortConditions = this._searchDefinitions.SortConditions.ToArray();
+		return [.. sortConditions
 			.Select(x => new WebViewerSortOption(
 				x.Id,
 				x.DisplayName.Value ?? string.Empty,
-				[.. x.SortItemObjects.ToArray().Select(k => new WebViewerSortKey(k.SortItemKey, k.Direction))]))
+				CreateKeys(x)))
 			.Where(x => x.Keys.Count > 0)];
+	}
+
+	/// <summary>
+	/// ソート条件から並べ替えのキーの一覧を作ります。
+	/// </summary>
+	/// <param name="sortCondition">ソート条件</param>
+	/// <returns>並べ替えのキーの一覧（ソート条件での並び順）</returns>
+	private static WebViewerSortKey[] CreateKeys(SortObject sortCondition) {
+		// ソート条件と同じく UI スレッドで変更される一覧のため、先に複製してから読む
+		var sortItems = sortCondition.SortItemObjects.ToArray();
+		return [.. sortItems.Select(k => new WebViewerSortKey(k.SortItemKey, k.Direction))];
 	}
 
 	/// <summary>

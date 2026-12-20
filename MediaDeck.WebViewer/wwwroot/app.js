@@ -196,32 +196,8 @@
     const generation = state.generation;
     setListMessage(t('Loading'));
 
-    const params = new URLSearchParams({ skip: String(state.items.length), take: String(PAGE_SIZE) });
-    if (state.keyword) {
-      params.set('q', state.keyword);
-    }
-    if (state.type) {
-      params.set('type', state.type);
-    }
-    for (const tag of state.tags) {
-      params.append('tag', tag.value);
-    }
-    if (state.folder) {
-      params.set('folder', state.folder.value);
-    }
-    if (state.sort) {
-      params.set('sort', state.sort);
-      params.set('seed', String(state.seed));
-    }
-    if (state.reverse) {
-      params.set('reverse', 'true');
-    }
-    if (state.maxId !== null) {
-      params.set('maxId', String(state.maxId));
-    }
-
     try {
-      const result = await fetchJson(`/api/items?${params}`);
+      const result = await fetchJson(`/api/items?${buildItemsQuery()}`);
       if (generation !== state.generation) {
         return;
       }
@@ -251,6 +227,37 @@
     if (generation === state.generation && !state.completed && isSentinelVisible()) {
       void loadMore();
     }
+  }
+
+  /**
+   * 現在の検索条件から、次のページを読み込む一覧 API のクエリを作る。
+   * @returns {URLSearchParams} 一覧 API のクエリ
+   */
+  function buildItemsQuery() {
+    const params = new URLSearchParams({ skip: String(state.items.length), take: String(PAGE_SIZE) });
+    if (state.keyword) {
+      params.set('q', state.keyword);
+    }
+    if (state.type) {
+      params.set('type', state.type);
+    }
+    for (const tag of state.tags) {
+      params.append('tag', tag.value);
+    }
+    if (state.folder) {
+      params.set('folder', state.folder.value);
+    }
+    if (state.sort) {
+      params.set('sort', state.sort);
+      params.set('seed', String(state.seed));
+    }
+    if (state.reverse) {
+      params.set('reverse', 'true');
+    }
+    if (state.maxId !== null) {
+      params.set('maxId', String(state.maxId));
+    }
+    return params;
   }
 
   /**

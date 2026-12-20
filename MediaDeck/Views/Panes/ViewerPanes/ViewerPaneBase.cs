@@ -428,9 +428,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			if (!targetFile.FileModel.CanPassStartPosition(program)) {
 				continue;
 			}
-			var text = string.IsNullOrWhiteSpace(program.Name.Value)
-				? this._stringProvider.GetString(isVideo ? "Viewer_ContextOpenWithExternalFromThumbnail" : "Viewer_ContextOpenWithExternalFromThumbnailPage")
-				: this._stringProvider.GetString(isVideo ? "Viewer_ContextOpenWithFromThumbnailFormat" : "Viewer_ContextOpenWithFromThumbnailPageFormat", program.Name.Value);
+			var text = this.GetOpenFromThumbnailPositionText(program, isVideo);
 			var capturedProgram = program;
 			var openItem = CreateMenuItem(
 				text,
@@ -439,6 +437,22 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			openItem.IsEnabled = hasThumbnailPosition;
 			menuFlyout.Items.Add(openItem);
 		}
+	}
+
+	/// <summary>
+	/// 外部プログラムでサムネイルの位置から開くメニュー項目の表示文字列を取得します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="isVideo">動画（時刻で開く）かどうか。false の場合はページで開く文言にします。</param>
+	/// <returns>メニュー項目の表示文字列。</returns>
+	private string GetOpenFromThumbnailPositionText(IExecutionProgramObjectModel program, bool isVideo) {
+		var name = program.Name.Value;
+		if (string.IsNullOrWhiteSpace(name)) {
+			var key = isVideo ? "Viewer_ContextOpenWithExternalFromThumbnail" : "Viewer_ContextOpenWithExternalFromThumbnailPage";
+			return this._stringProvider.GetString(key);
+		}
+		var formatKey = isVideo ? "Viewer_ContextOpenWithFromThumbnailFormat" : "Viewer_ContextOpenWithFromThumbnailPageFormat";
+		return this._stringProvider.GetString(formatKey, name);
 	}
 
 	/// <summary>
@@ -637,7 +651,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		await FileExecutionHelper.ExecuteSafelyAsync(() => {
 			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile)
 				.Where(file => file.MediaType == mediaType);
-			return viewModel.ExecuteFilesFromThumbnailPositionAsync(program, targetFiles);
+			return ViewerPaneViewModelBase.ExecuteFilesFromThumbnailPositionAsync(program, targetFiles);
 		});
 	}
 
