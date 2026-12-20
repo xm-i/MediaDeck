@@ -1920,7 +1920,7 @@ Switch display language</value>
     <value>今のサムネイルと同じ方法で作り直す</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>動画の再生位置、PDF のページ、アーカイブの画像は、今のサムネイルと同じものを使います。別の画像ファイルを指定したサムネイルとフォルダグループは作り直さずにスキップします。</value>
+    <value>動画の再生位置、PDF のページ、アーカイブの画像は、今のサムネイルと同じものを使います。別の画像ファイルを指定したサムネイルとフォルダグループは作り直さずにスキップします。ただし、v1.2.0 以前に作ったサムネイルは、別の画像ファイルや手で選んだフレーム・ページから作ったものでも、登録時と同じ方法で作り直されます。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>実行中は設定を変更できません</value>
