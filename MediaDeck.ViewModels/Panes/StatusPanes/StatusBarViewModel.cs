@@ -158,12 +158,13 @@ public class StatusBarViewModel : ViewModelBase {
 		if (isSearching && total is null) {
 			return loaded == 0
 				? stringProvider.GetString("StatusBar_Searching")
-				: stringProvider.GetString("StatusBar_SearchingItemCountFormat", $"{loaded:#,0}");
+				: stringProvider.GetPluralString("StatusBar_SearchingItemCountFormat", loaded, $"{loaded:#,0}");
 		}
 		if (total is not { } totalCount || loaded >= totalCount) {
-			return stringProvider.GetString("StatusBar_ItemCountFormat", $"{total ?? loaded:#,0}");
+			var count = total ?? loaded;
+			return stringProvider.GetPluralString("StatusBar_ItemCountFormat", count, $"{count:#,0}");
 		}
-		return stringProvider.GetString("StatusBar_PartialItemCountFormat", $"{loaded:#,0}", $"{totalCount:#,0}");
+		return stringProvider.GetPluralString("StatusBar_PartialItemCountFormat", totalCount, $"{loaded:#,0}", $"{totalCount:#,0}");
 	}
 
 	/// <summary>

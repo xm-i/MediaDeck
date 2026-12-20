@@ -164,13 +164,13 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>以清單檢視此範圍</value>
   </data>
-  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>將選取的 {0} 個項目位置設在這裡</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>將位置設在這裡</value>
   </data>
-  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
     <value>已設定 {0} 個項目的位置</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
@@ -229,7 +229,7 @@
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>統計資料</value>
   </data>
-  <data name="Statistics_Summary" xml:space="preserve">
+  <data name="Statistics_Summary_Other" xml:space="preserve">
     <value>共 {0} 個項目，{1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
@@ -277,7 +277,7 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>檔案變更（{0}）</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
     <value>有 {0} 個尚未處理的檔案變更。按一下即可查看。</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
@@ -591,7 +591,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
     <value>已選取: {0} / {1} 個項目</value>
   </data>
-  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
     <value>總使用次數: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
@@ -869,10 +869,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>載入剩餘的 {0} 個</value>
   </data>
   <!-- メディアタイプ別 -->
-  <data name="Archive_FilesCountFormat" xml:space="preserve">
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
     <value>{0} 個檔案</value>
   </data>
-  <data name="Pdf_PagesCountFormat" xml:space="preserve">
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
     <value>{0} 頁</value>
   </data>
   <!-- 実行プログラム設定 -->
@@ -1068,7 +1068,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
     <value>取消</value>
   </data>
-  <data name="MoveFilesDialog_Description" xml:space="preserve">
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
     <value>請選擇 {0} 個檔案的目的地資料夾。可從已登錄的資料夾中選擇。</value>
   </data>
   <!-- タブ名変更ダイアログ -->
@@ -1100,7 +1100,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>取消</value>
   </data>
-  <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
     <value>此視窗中開啟了 {0} 個索引標籤。要將這些索引標籤移至其他視窗嗎？若不移動，這些索引標籤將會關閉。</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
@@ -1540,7 +1540,7 @@ Switch display language</value>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
     <value>新視窗</value>
   </data>
-  <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
     <value>{0} 和其他 {1} 個索引標籤</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
@@ -2014,7 +2014,7 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>執行期間無法變更設定</value>
   </data>
-  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} 個項目</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
@@ -2218,7 +2218,7 @@ Switch display language</value>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>要將檔案從 MediaDeck 資料庫移除嗎？</value>
   </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
     <value>要將 {0} 個檔案從 MediaDeck 資料庫移除嗎？</value>
   </data>
 
@@ -3075,7 +3075,7 @@ Switch display language</value>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>已從資料庫移除檔案</value>
   </data>
-  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
     <value>已從資料庫移除 {0} 個檔案</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
@@ -3102,19 +3102,19 @@ Switch display language</value>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>要將此檔案移至資源回收筒嗎？</value>
   </data>
-  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
     <value>要將 {0} 個檔案移至資源回收筒嗎？</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
     <value>檔案可從資源回收筒還原，但在 MediaDeck 中登錄的標籤、描述等資訊將會遺失。</value>
   </data>
-  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>已將 {0} 個檔案移至資源回收筒</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>無法移至資源回收筒</value>
   </data>
-  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>無法將 {0} 個檔案移至資源回收筒。請確認檔案未在其他應用程式中開啟。</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
@@ -3123,7 +3123,7 @@ Switch display language</value>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>無法讀取「{0}」的內容，因此已將其登錄為錯誤狀態。</value>
   </data>
-  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
     <value>無法讀取「{1}」等 {0} 個檔案的內容，因此已將這些檔案登錄為錯誤狀態。</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
@@ -3132,22 +3132,22 @@ Switch display language</value>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>無法登錄「{0}」。詳細資訊請查看記錄。</value>
   </data>
-  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
     <value>無法登錄「{1}」等 {0} 個檔案。詳細資訊請查看記錄。</value>
   </data>
-  <data name="FileRelocator_Moved" xml:space="preserve">
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
     <value>已移動 {0} 個檔案</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>有未移動的檔案</value>
   </data>
-  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
     <value>由於目的地已有相同名稱的檔案，或檔案已在目的地中，因此未移動 {0} 個檔案。</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>無法移動檔案</value>
   </data>
-  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
     <value>無法移動 {0} 個檔案。請確認檔案未在其他應用程式中開啟。</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
@@ -3264,16 +3264,16 @@ Switch display language</value>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
     <value>正在搜尋...</value>
   </data>
-  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} 個項目</value>
   </data>
-  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
     <value>{0} / {1} 個項目</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>正在搜尋...</value>
   </data>
-  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
     <value>{0} 個項目（正在搜尋...）</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
@@ -3291,7 +3291,7 @@ Switch display language</value>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>讀取錯誤</value>
   </data>
-  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
     <value>有 {0} 個檔案發生讀取錯誤</value>
   </data>
   <data name="Details_ReadError_UnknownReason" xml:space="preserve">
@@ -3306,7 +3306,7 @@ Switch display language</value>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>已重新分析檔案並恢復為正常狀態。</value>
   </data>
-  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
     <value>已重新分析 {0} 個檔案並恢復為正常狀態。</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
@@ -3315,11 +3315,17 @@ Switch display language</value>
   <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
     <value>無法重新分析檔案。</value>
   </data>
-  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
     <value>無法重新分析 {0} 個檔案。</value>
   </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>已重新分析 {0} 個檔案</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>但仍有 {0} 個檔案發生錯誤。</value>
+  </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>已重新分析 {0} 個檔案，但仍有 {1} 個檔案發生錯誤。</value>
+    <value>{0}，{1}</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>檔案</value>
@@ -3432,8 +3438,17 @@ Switch display language</value>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>正在偵測...</value>
   </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>{0} 個群組</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>{0} 個檔案</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>可釋放 {0}</value>
+  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>{0} 個群組 · {1} 個檔案 · 可釋放 {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>尋找內容相同的檔案</value>
@@ -3489,7 +3504,7 @@ Switch display language</value>
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>自動捲動</value>
   </data>
-  <data name="LogConsole_CountFormat" xml:space="preserve">
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
     <value>{0} / {1} 筆</value>
   </data>
   <data name="LogConsole_EmptyText.Text" xml:space="preserve">
@@ -3522,7 +3537,7 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>傳送意見反應</value>
   </data>
-  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
     <value>已複製 {0} 筆選取的記錄</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
@@ -3537,7 +3552,7 @@ Switch display language</value>
   <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
     <value>Ctrl+A</value>
   </data>
-  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
     <value>已複製 {0} 筆記錄</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
@@ -3546,7 +3561,7 @@ Switch display language</value>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>記錄資料夾尚不存在</value>
   </data>
-  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
     <value>已記錄 {0} 個錯誤。按一下即可開啟記錄主控台。</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
@@ -3579,7 +3594,7 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
     <value>封存檔</value>
   </data>
-  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
     <value>{0} 個項目</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">

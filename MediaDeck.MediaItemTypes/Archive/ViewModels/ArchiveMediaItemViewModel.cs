@@ -47,6 +47,6 @@ public class ArchiveMediaItemViewModel(IStringProvider stringProvider) : BaseMed
 	}
 
 	private string FormatFileCountText() {
-		return this.FileCount is { } c ? this._stringProvider.GetString("Archive_FilesCountFormat", c) : string.Empty;
+		return this.FileCount is { } c ? this._stringProvider.GetPluralString("Archive_FilesCountFormat", c) : string.Empty;
 	}
 }

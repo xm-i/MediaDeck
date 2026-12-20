@@ -127,8 +127,8 @@ public partial class App {
 		this._stateStore = Ioc.Default.GetRequiredService<IStateStore>();
 
 		// 言語設定を UI 初期化よりも前に適用する。
-		// IStringProvider は ConfigStore の生成時に既にインスタンス化されているが、
-		// リソースの読み込みは最初の文字列取得まで遅延されるため、ここで設定した言語が反映される。
+		// ConfigStore の初期化（SearchDefinitionsConfigModel 等）で既に文字列取得が走っている可能性があるため、
+		// 言語設定の適用直後に StringProvider のリソースキャッシュをリセットする。
 		var language = this._configStore.Config.LanguageConfig.Language.Value;
 #if UNPACKAGED
 		// Unpackaged では上書きを空にできないため、「システム既定」のときは OS の表示言語に近い対応言語を選ぶ
@@ -144,6 +144,9 @@ public partial class App {
 			Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
 		}
 #endif
+		if (Ioc.Default.GetService<IStringProvider>() is Services.Localization.StringProvider stringProvider) {
+			stringProvider.ResetResources();
+		}
 		this.InitializeComponent();
 		// 最後のウィンドウが閉じただけでは終了させず、すべての終了経路で終了処理を通す
 		this.DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;

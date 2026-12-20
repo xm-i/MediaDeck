@@ -34,8 +34,8 @@ public class LogErrorIndicatorViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(FormatCount(this.ErrorCount.Value))
 			.AddTo(this.CompositeDisposable);
 		this.ToolTip = this.ErrorCount
-			.Select(count => stringProvider.GetString("StatusBar_LogErrors_ToolTipFormat", count))
-			.ToBindableReactiveProperty(stringProvider.GetString("StatusBar_LogErrors_ToolTipFormat", this.ErrorCount.Value))
+			.Select(count => stringProvider.GetPluralString("StatusBar_LogErrors_ToolTipFormat", count))
+			.ToBindableReactiveProperty(stringProvider.GetPluralString("StatusBar_LogErrors_ToolTipFormat", this.ErrorCount.Value))
 			.AddTo(this.CompositeDisposable);
 	}
 

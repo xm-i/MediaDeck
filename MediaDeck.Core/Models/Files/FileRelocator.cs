@@ -276,16 +276,16 @@ public class FileRelocator {
 	private void Notify(FileMoveResult result) {
 		if (result.MovedCount > 0) {
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Success(
-				this._stringProvider.GetString("FileRelocator_Moved", result.MovedCount)));
+				this._stringProvider.GetPluralString("FileRelocator_Moved", result.MovedCount)));
 		}
 		if (result.SkippedCount > 0) {
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Warning(
-				this._stringProvider.GetString("FileRelocator_MoveSkipped_Message", result.SkippedCount),
+				this._stringProvider.GetPluralString("FileRelocator_MoveSkipped_Message", result.SkippedCount),
 				this._stringProvider.GetString("FileRelocator_MoveSkipped_Title")));
 		}
 		if (result.FailedCount > 0) {
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Error(
-				this._stringProvider.GetString("FileRelocator_MoveFailed_Message", result.FailedCount),
+				this._stringProvider.GetPluralString("FileRelocator_MoveFailed_Message", result.FailedCount),
 				this._stringProvider.GetString("FileRelocator_MoveFailed_Title")));
 		}
 	}

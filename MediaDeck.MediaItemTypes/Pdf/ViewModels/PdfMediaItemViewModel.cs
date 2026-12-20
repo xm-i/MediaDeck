@@ -47,6 +47,6 @@ public class PdfMediaItemViewModel(IStringProvider stringProvider) : BaseMediaIt
 	}
 
 	private string FormatFileCountText() {
-		return this.FileCount is { } c ? this._stringProvider.GetString("Pdf_PagesCountFormat", c) : string.Empty;
+		return this.FileCount is { } c ? this._stringProvider.GetPluralString("Pdf_PagesCountFormat", c) : string.Empty;
 	}
 }

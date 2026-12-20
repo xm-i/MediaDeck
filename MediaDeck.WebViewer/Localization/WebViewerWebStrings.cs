@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Localization;
 
 namespace MediaDeck.WebViewer.Localization;
 
@@ -37,7 +38,6 @@ internal static class WebViewerWebStrings {
 		"SortLabel",
 		"SortDefault",
 		"SortReverse",
-		"ResultCountFormat",
 		"NoResults",
 		"Loading",
 		"LoadFailed",
@@ -61,11 +61,30 @@ internal static class WebViewerWebStrings {
 	];
 
 	/// <summary>
+	/// 画面で使う複数形文言のベース名（接頭辞および <c>_One</c> / <c>_Other</c> などのサフィックスを除いたもの）
+	/// </summary>
+	public static IReadOnlyList<string> PluralNames {
+		get;
+	} = [
+		"ResultCountFormat",
+	];
+
+	/// <summary>
 	/// 現在の表示言語で文言を解決します。
+	/// 複数形の文言は現在の表示言語で必須のサフィックスのみを問い合わせ、他言語へのフォールバックによる混在を防ぎます。
 	/// </summary>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <returns>名前（接頭辞を除いたもの）と文言の対応表</returns>
 	public static IReadOnlyDictionary<string, string> Resolve(IStringProvider stringProvider) {
-		return Names.ToDictionary(x => x, x => stringProvider.GetString(KeyPrefix + x), StringComparer.Ordinal);
+		var result = Names.ToDictionary(x => x, x => stringProvider.GetString(KeyPrefix + x), StringComparer.Ordinal);
+		var languageTag = result.TryGetValue("LanguageTag", out var tag) ? tag : null;
+		foreach (var category in PluralRules.GetRequiredCategories(languageTag)) {
+			var suffix = PluralRules.GetSuffix(category);
+			foreach (var name in PluralNames) {
+				var resolvedName = name + suffix;
+				result[resolvedName] = stringProvider.GetString(KeyPrefix + resolvedName);
+			}
+		}
+		return result;
 	}
 }

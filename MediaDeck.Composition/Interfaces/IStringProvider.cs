@@ -17,4 +17,14 @@ public interface IStringProvider {
 	/// <see cref="string.Format(System.IFormatProvider, string, object?[])"/> 互換のフォーマット適用版。
 	/// </summary>
 	public string GetString(string key, params object?[] args);
+
+	/// <summary>
+	/// 指定した件数に応じて CLDR の複数形規則でリソースキー（例: <c>{baseKey}_One</c> / <c>{baseKey}_Other</c>）を選び、
+	/// フォーマットを適用したローカライズ文字列を取得する。
+	/// </summary>
+	/// <param name="baseKey">サフィックス（<c>_One</c> 等）を除いたベースキー（例: "Archive_FilesCountFormat"）。</param>
+	/// <param name="count">複数形カテゴリの判定に使う整数件数。</param>
+	/// <param name="args">フォーマット引数。省略または空の場合は <paramref name="count"/> が <c>{0}</c> として渡される。</param>
+	/// <returns>ローカライズされた文字列。</returns>
+	public string GetPluralString(string baseKey, long count, params object?[] args);
 }

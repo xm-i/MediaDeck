@@ -95,8 +95,8 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.IncludeReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasReadErrorItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.TargetCountText = this.TotalCount
-			.Select(count => this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", count))
-			.ToBindableReactiveProperty(this._stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", 0))
+			.Select(count => this._stringProvider.GetPluralString("BulkThumbnailRegeneration_ItemCountFormat", count))
+			.ToBindableReactiveProperty(this._stringProvider.GetPluralString("BulkThumbnailRegeneration_ItemCountFormat", 0))
 			.AddTo(this.CompositeDisposable);
 
 		this.ExecuteCommand = this.IsNotRunning

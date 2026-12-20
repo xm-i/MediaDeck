@@ -232,6 +232,11 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
 		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
+		}
 	}
 
 	private sealed class InlineSynchronizationContext : SynchronizationContext {

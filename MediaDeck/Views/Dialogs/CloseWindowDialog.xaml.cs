@@ -46,16 +46,14 @@ public sealed partial class CloseWindowDialog : ContentDialog {
 	/// <param name="tabCount">現在のウィンドウのタブ数</param>
 	/// <param name="otherWindows">移動先候補となる他のウィンドウ情報 (WindowId, TabName, TabCount)</param>
 	public void Initialize(int tabCount, IReadOnlyList<(Guid WindowId, string TabName, int TabCount)> otherWindows) {
-		var format = this._stringProvider.GetString("CloseWindowDialog_MessageFormat");
-		this.MessageTextBlock.Text = string.Format(format, tabCount);
+		this.MessageTextBlock.Text = this._stringProvider.GetPluralString("CloseWindowDialog_MessageFormat", tabCount);
 
 		var items = otherWindows.Select(w => {
 			string name;
 			if (w.TabCount <= 1) {
 				name = w.TabName;
 			} else {
-				var otherTabsFormat = this._stringProvider.GetString("TabViewModel_OtherTabsFormat");
-				name = string.Format(otherTabsFormat, w.TabName, w.TabCount - 1);
+				name = this._stringProvider.GetPluralString("TabViewModel_OtherTabsFormat", w.TabCount - 1, w.TabName, w.TabCount - 1);
 			}
 			return new TargetWindowItem(w.WindowId, name);
 		}).ToList();

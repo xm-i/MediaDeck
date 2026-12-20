@@ -164,14 +164,32 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>Показать эту область списком</value>
   </data>
-  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
-    <value>Задать здесь местоположение выбранных элементов ({0})</value>
+  <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
+    <value>Задать здесь местоположение {0} выбранного элемента</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Few" xml:space="preserve">
+    <value>Задать здесь местоположение {0} выбранных элементов</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Many" xml:space="preserve">
+    <value>Задать здесь местоположение {0} выбранных элементов</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
+    <value>Задать здесь местоположение {0} выбранных элементов</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>Задать местоположение здесь</value>
   </data>
-  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
-    <value>Задано местоположение для элементов: {0}</value>
+  <data name="MapViewer_LocationSetFormat_One" xml:space="preserve">
+    <value>Задано местоположение для {0} элемента</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Few" xml:space="preserve">
+    <value>Задано местоположение для {0} элементов</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Many" xml:space="preserve">
+    <value>Задано местоположение для {0} элементов</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
+    <value>Задано местоположение для {0} элементов</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>Найти тег</value>
@@ -229,8 +247,17 @@
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>Статистика</value>
   </data>
-  <data name="Statistics_Summary" xml:space="preserve">
-    <value>Всего элементов: {0} ({1})</value>
+  <data name="Statistics_Summary_One" xml:space="preserve">
+    <value>Всего {0} элемент ({1})</value>
+  </data>
+  <data name="Statistics_Summary_Few" xml:space="preserve">
+    <value>Всего {0} элемента ({1})</value>
+  </data>
+  <data name="Statistics_Summary_Many" xml:space="preserve">
+    <value>Всего {0} элементов ({1})</value>
+  </data>
+  <data name="Statistics_Summary_Other" xml:space="preserve">
+    <value>Всего {0} элементов ({1})</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
     <value>Пересчитать</value>
@@ -277,8 +304,17 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>Изменения файлов ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
-    <value>Необработанных изменений файлов: {0}. Щелкните, чтобы просмотреть.</value>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
+    <value>Есть {0} необработанное изменение файлов. Щелкните, чтобы просмотреть.</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Few" xml:space="preserve">
+    <value>Есть {0} необработанных изменения файлов. Щелкните, чтобы просмотреть.</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Many" xml:space="preserve">
+    <value>Есть {0} необработанных изменений файлов. Щелкните, чтобы просмотреть.</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
+    <value>Есть {0} необработанных изменений файлов. Щелкните, чтобы просмотреть.</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>О программе MediaDeck</value>
@@ -591,7 +627,16 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
     <value>Выбрано: {0} из {1}</value>
   </data>
-  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+  <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
+    <value>Всего использований: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Few" xml:space="preserve">
+    <value>Всего использований: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Many" xml:space="preserve">
+    <value>Всего использований: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
     <value>Всего использований: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
@@ -869,11 +914,29 @@ Restart the app after saving for the change to take effect.</value>
     <value>Загрузить все оставшиеся: {0}</value>
   </data>
   <!-- メディアタイプ別 -->
-  <data name="Archive_FilesCountFormat" xml:space="preserve">
-    <value>Файлов: {0}</value>
+  <data name="Archive_FilesCountFormat_One" xml:space="preserve">
+    <value>{0} файл</value>
   </data>
-  <data name="Pdf_PagesCountFormat" xml:space="preserve">
-    <value>Страниц: {0}</value>
+  <data name="Archive_FilesCountFormat_Few" xml:space="preserve">
+    <value>{0} файла</value>
+  </data>
+  <data name="Archive_FilesCountFormat_Many" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_One" xml:space="preserve">
+    <value>{0} страница</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Few" xml:space="preserve">
+    <value>{0} страницы</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Many" xml:space="preserve">
+    <value>{0} страниц</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
+    <value>{0} страниц</value>
   </data>
   <!-- 実行プログラム設定 -->
   <data name="Execution_Header.Text" xml:space="preserve">
@@ -1068,8 +1131,17 @@ Restart the app after saving for the change to take effect.</value>
   <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Выберите папку, в которую нужно переместить файлы (выбрано: {0}). Можно выбрать любую папку внутри добавленных папок.</value>
+  <data name="MoveFilesDialog_Description_One" xml:space="preserve">
+    <value>Выберите папку назначения для {0} файла. Можно выбрать любую папку внутри добавленных папок.</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Few" xml:space="preserve">
+    <value>Выберите папку назначения для {0} файлов. Можно выбрать любую папку внутри добавленных папок.</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Many" xml:space="preserve">
+    <value>Выберите папку назначения для {0} файлов. Можно выбрать любую папку внутри добавленных папок.</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
+    <value>Выберите папку назначения для {0} файлов. Можно выбрать любую папку внутри добавленных папок.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1100,8 +1172,17 @@ Restart the app after saving for the change to take effect.</value>
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>Открытых вкладок в этом окне: {0}. Переместить эти вкладки в другое окно? Если нет, они будут закрыты.</value>
+  <data name="CloseWindowDialog_MessageFormat_One" xml:space="preserve">
+    <value>В этом окне открыта {0} вкладка. Переместить в другое окно? Если нет, неперемещенные вкладки будут закрыты.</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Few" xml:space="preserve">
+    <value>В этом окне открыты {0} вкладки. Переместить их в другое окно? Если нет, они будут закрыты.</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Many" xml:space="preserve">
+    <value>В этом окне открыто {0} вкладок. Переместить их в другое окно? Если нет, они будут закрыты.</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
+    <value>В этом окне открыто {0} вкладок. Переместить их в другое окно? Если нет, они будут закрыты.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Окно назначения:</value>
@@ -1540,8 +1621,17 @@ Switch display language</value>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
     <value>Новое окно</value>
   </data>
-  <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} и еще вкладок: {1}</value>
+  <data name="TabViewModel_OtherTabsFormat_One" xml:space="preserve">
+    <value>{0} и еще {1} вкладка</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Few" xml:space="preserve">
+    <value>{0} и еще {1} вкладки</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Many" xml:space="preserve">
+    <value>{0} и еще {1} вкладок</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
+    <value>{0} и еще {1} вкладок</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Переименовать вкладку</value>
@@ -2014,8 +2104,17 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Во время выполнения параметры изменить нельзя</value>
   </data>
-  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
-    <value>Элементов: {0}</value>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} элемент</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Few" xml:space="preserve">
+    <value>{0} элемента</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Many" xml:space="preserve">
+    <value>{0} элементов</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0} элементов</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Готово к запуску</value>
@@ -2218,8 +2317,17 @@ Switch display language</value>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>Удалить файл из базы данных MediaDeck?</value>
   </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
-    <value>Удалить файлы из базы данных MediaDeck (количество: {0})?</value>
+  <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
+    <value>Удалить {0} файл из базы данных MediaDeck?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Few" xml:space="preserve">
+    <value>Удалить {0} файла из базы данных MediaDeck?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Many" xml:space="preserve">
+    <value>Удалить {0} файлов из базы данных MediaDeck?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
+    <value>Удалить {0} файлов из базы данных MediaDeck?</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -3075,8 +3183,17 @@ Switch display language</value>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>Файл удален из базы данных</value>
   </data>
-  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
-    <value>Файлов удалено из базы данных: {0}</value>
+  <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
+    <value>Удален {0} файл из базы данных</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Few" xml:space="preserve">
+    <value>Удалены {0} файла из базы данных</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Many" xml:space="preserve">
+    <value>Удалено {0} файлов из базы данных</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
+    <value>Удалено {0} файлов из базы данных</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>Не удалось создать эскиз</value>
@@ -3102,20 +3219,47 @@ Switch display language</value>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Переместить этот файл в корзину?</value>
   </data>
-  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
-    <value>Переместить файлы в корзину (количество: {0})?</value>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_One" xml:space="preserve">
+    <value>Переместить {0} файл в корзину?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Few" xml:space="preserve">
+    <value>Переместить {0} файла в корзину?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Many" xml:space="preserve">
+    <value>Переместить {0} файлов в корзину?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
+    <value>Переместить {0} файлов в корзину?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
     <value>Файлы можно восстановить из корзины, но сведения, добавленные в MediaDeck, например теги и описания, будут потеряны.</value>
   </data>
-  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>Файлов перемещено в корзину: {0}</value>
+  <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
+    <value>Перемещен в корзину {0} файл</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Few" xml:space="preserve">
+    <value>Перемещены в корзину {0} файла</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Many" xml:space="preserve">
+    <value>Перемещено в корзину {0} файлов</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
+    <value>Перемещено в корзину {0} файлов</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Не удалось переместить в корзину</value>
   </data>
-  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>Не удалось переместить файлы в корзину (количество: {0}). Убедитесь, что они не открыты в другом приложении.</value>
+  <data name="FileRecycler_MoveFailed_Message_One" xml:space="preserve">
+    <value>Не удалось переместить в корзину {0} файл. Убедитесь, что файл не открыт в другом приложении.</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Few" xml:space="preserve">
+    <value>Не удалось переместить в корзину {0} файла. Убедитесь, что они не открыты в другом приложении.</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Many" xml:space="preserve">
+    <value>Не удалось переместить в корзину {0} файлов. Убедитесь, что они не открыты в другом приложении.</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
+    <value>Не удалось переместить в корзину {0} файлов. Убедитесь, что они не открыты в другом приложении.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Не удалось прочитать некоторые файлы</value>
@@ -3123,8 +3267,17 @@ Switch display language</value>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>Не удалось прочитать содержимое «{0}», поэтому файл добавлен с состоянием ошибки.</value>
   </data>
-  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
-    <value>Не удалось прочитать содержимое файлов (количество: {0}), включая «{1}», поэтому они добавлены с состоянием ошибки.</value>
+  <data name="FileReadProblem_Unreadable_Multiple_One" xml:space="preserve">
+    <value>Не удалось прочитать содержимое {0} файла, включая «{1}», поэтому файлы добавлены с состоянием ошибки.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Few" xml:space="preserve">
+    <value>Не удалось прочитать содержимое {0} файлов, включая «{1}», поэтому они добавлены с состоянием ошибки.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Many" xml:space="preserve">
+    <value>Не удалось прочитать содержимое {0} файлов, включая «{1}», поэтому они добавлены с состоянием ошибки.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
+    <value>Не удалось прочитать содержимое {0} файлов, включая «{1}», поэтому они добавлены с состоянием ошибки.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
     <value>Не удалось добавить некоторые файлы</value>
@@ -3132,23 +3285,59 @@ Switch display language</value>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>Не удалось добавить «{0}». Подробности см. в журнале.</value>
   </data>
-  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
-    <value>Не удалось добавить файлы (количество: {0}), включая «{1}». Подробности см. в журнале.</value>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_One" xml:space="preserve">
+    <value>Не удалось добавить {0} файл, включая «{1}». Подробности см. в журнале.</value>
   </data>
-  <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>Файлов перемещено: {0}</value>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Few" xml:space="preserve">
+    <value>Не удалось добавить {0} файла, включая «{1}». Подробности см. в журнале.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Many" xml:space="preserve">
+    <value>Не удалось добавить {0} файлов, включая «{1}». Подробности см. в журнале.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
+    <value>Не удалось добавить {0} файлов, включая «{1}». Подробности см. в журнале.</value>
+  </data>
+  <data name="FileRelocator_Moved_One" xml:space="preserve">
+    <value>Перемещен {0} файл</value>
+  </data>
+  <data name="FileRelocator_Moved_Few" xml:space="preserve">
+    <value>Перемещены {0} файла</value>
+  </data>
+  <data name="FileRelocator_Moved_Many" xml:space="preserve">
+    <value>Перемещено {0} файлов</value>
+  </data>
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
+    <value>Перемещено {0} файлов</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Некоторые файлы не перемещены</value>
   </data>
-  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>Не перемещено файлов: {0}. В папке назначения уже есть файл с таким именем, или файлы уже находятся там.</value>
+  <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
+    <value>Не перемещен {0} файл: в папке назначения уже есть файл с таким именем или файл уже находится там.</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Few" xml:space="preserve">
+    <value>Не перемещены {0} файла: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Many" xml:space="preserve">
+    <value>Не перемещено {0} файлов: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
+    <value>Не перемещено {0} файлов: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Не удалось переместить файлы</value>
   </data>
-  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>Не удалось переместить файлы (количество: {0}). Убедитесь, что они не открыты в другом приложении.</value>
+  <data name="FileRelocator_MoveFailed_Message_One" xml:space="preserve">
+    <value>Не удалось переместить {0} файл. Убедитесь, что файл не открыт в другом приложении.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Few" xml:space="preserve">
+    <value>Не удалось переместить {0} файла. Убедитесь, что они не открыты в другом приложении.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Many" xml:space="preserve">
+    <value>Не удалось переместить {0} файлов. Убедитесь, что они не открыты в другом приложении.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
+    <value>Не удалось переместить {0} файлов. Убедитесь, что они не открыты в другом приложении.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Задать точку A</value>
@@ -3264,17 +3453,44 @@ Switch display language</value>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
     <value>Поиск...</value>
   </data>
-  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
-    <value>Элементов: {0}</value>
+  <data name="StatusBar_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} элемент</value>
   </data>
-  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_ItemCountFormat_Few" xml:space="preserve">
+    <value>{0} элемента</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat_Many" xml:space="preserve">
+    <value>{0} элементов</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0} элементов</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_One" xml:space="preserve">
+    <value>Элементов: {0} из {1}</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Few" xml:space="preserve">
+    <value>Элементов: {0} из {1}</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Many" xml:space="preserve">
+    <value>Элементов: {0} из {1}</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
     <value>Элементов: {0} из {1}</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>Поиск...</value>
   </data>
-  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
-    <value>Элементов: {0} (поиск...)</value>
+  <data name="StatusBar_SearchingItemCountFormat_One" xml:space="preserve">
+    <value>{0} элемент (поиск...)</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Few" xml:space="preserve">
+    <value>{0} элемента (поиск...)</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Many" xml:space="preserve">
+    <value>{0} элементов (поиск...)</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
+    <value>{0} элементов (поиск...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
     <value>Время поиска: {0} мс</value>
@@ -3291,8 +3507,17 @@ Switch display language</value>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Ошибка чтения</value>
   </data>
-  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
-    <value>Файлов с ошибками чтения: {0}</value>
+  <data name="Details_ReadError_MultipleFormat_One" xml:space="preserve">
+    <value>У {0} файла возникла ошибка чтения</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Few" xml:space="preserve">
+    <value>У {0} файлов возникли ошибки чтения</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Many" xml:space="preserve">
+    <value>У {0} файлов возникли ошибки чтения</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
+    <value>У {0} файлов возникли ошибки чтения</value>
   </data>
   <data name="Details_ReadError_UnknownReason" xml:space="preserve">
     <value>Возможно, файл поврежден или имеет неподдерживаемый формат.</value>
@@ -3306,8 +3531,17 @@ Switch display language</value>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>Файл повторно проанализирован и возвращен в нормальное состояние.</value>
   </data>
-  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
-    <value>Файлов повторно проанализировано и возвращено в нормальное состояние: {0}.</value>
+  <data name="FileReanalyzer_SucceededMultiple_One" xml:space="preserve">
+    <value>Повторно проанализирован {0} файл, нормальное состояние восстановлено.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Few" xml:space="preserve">
+    <value>Повторно проанализированы {0} файла, нормальное состояние восстановлено.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Many" xml:space="preserve">
+    <value>Повторно проанализировано {0} файлов, нормальное состояние восстановлено.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
+    <value>Повторно проанализировано {0} файлов, нормальное состояние восстановлено.</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
     <value>Не удалось загрузить файл</value>
@@ -3315,11 +3549,44 @@ Switch display language</value>
   <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
     <value>Не удалось повторно проанализировать файл.</value>
   </data>
-  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
-    <value>Не удалось повторно проанализировать файлы (количество: {0}).</value>
+  <data name="FileReanalyzer_FailedMultiple_One" xml:space="preserve">
+    <value>Не удалось повторно проанализировать {0} файл.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Few" xml:space="preserve">
+    <value>Не удалось повторно проанализировать {0} файла.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Many" xml:space="preserve">
+    <value>Не удалось повторно проанализировать {0} файлов.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
+    <value>Не удалось повторно проанализировать {0} файлов.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
+    <value>Повторно проанализирован {0} файл.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Few" xml:space="preserve">
+    <value>Повторно проанализированы {0} файла.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Many" xml:space="preserve">
+    <value>Повторно проанализировано {0} файлов.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>Повторно проанализировано {0} файлов.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
+    <value>У {0} файла остались ошибки чтения.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Few" xml:space="preserve">
+    <value>У {0} файлов остались ошибки чтения.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Many" xml:space="preserve">
+    <value>У {0} файлов остались ошибки чтения.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>У {0} файлов остались ошибки чтения.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>Файлов повторно проанализировано: {0}. Ошибки чтения остались у файлов: {1}.</value>
+    <value>{0} {1}</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>Файл</value>
@@ -3432,8 +3699,35 @@ Switch display language</value>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Поиск...</value>
   </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_One" xml:space="preserve">
+    <value>{0} группа</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Few" xml:space="preserve">
+    <value>{0} группы</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Many" xml:space="preserve">
+    <value>{0} групп</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>{0} групп</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_One" xml:space="preserve">
+    <value>{0} файл</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Few" xml:space="preserve">
+    <value>{0} файла</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Many" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>Можно освободить: {0}</value>
+  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>Групп: {0} · Файлов: {1} · Можно освободить: {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Поиск файлов с одинаковым содержимым</value>
@@ -3489,7 +3783,16 @@ Switch display language</value>
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>Автопрокрутка</value>
   </data>
-  <data name="LogConsole_CountFormat" xml:space="preserve">
+  <data name="LogConsole_CountFormat_One" xml:space="preserve">
+    <value>Записей: {0} из {1}</value>
+  </data>
+  <data name="LogConsole_CountFormat_Few" xml:space="preserve">
+    <value>Записей: {0} из {1}</value>
+  </data>
+  <data name="LogConsole_CountFormat_Many" xml:space="preserve">
+    <value>Записей: {0} из {1}</value>
+  </data>
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
     <value>Записей: {0} из {1}</value>
   </data>
   <data name="LogConsole_EmptyText.Text" xml:space="preserve">
@@ -3522,8 +3825,17 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Отправить отзыв</value>
   </data>
-  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>Скопировано выбранных записей: {0}</value>
+  <data name="LogConsole_CopiedSelectedFormat_One" xml:space="preserve">
+    <value>Скопирована {0} выбранная запись</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Few" xml:space="preserve">
+    <value>Скопированы {0} выбранные записи</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Many" xml:space="preserve">
+    <value>Скопировано {0} выбранных записей</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
+    <value>Скопировано {0} выбранных записей</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Копировать</value>
@@ -3537,8 +3849,17 @@ Switch display language</value>
   <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
     <value>Ctrl+A</value>
   </data>
-  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>Скопировано записей журнала: {0}</value>
+  <data name="LogConsole_CopiedFilteredFormat_One" xml:space="preserve">
+    <value>Скопирована {0} запись журнала</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Few" xml:space="preserve">
+    <value>Скопированы {0} записи журнала</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Many" xml:space="preserve">
+    <value>Скопировано {0} записей журнала</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
+    <value>Скопировано {0} записей журнала</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
     <value>Не удалось скопировать в буфер обмена. Подождите немного и повторите попытку.</value>
@@ -3546,8 +3867,17 @@ Switch display language</value>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>Папка журналов еще не создана</value>
   </data>
-  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Зарегистрировано ошибок: {0}. Щелкните, чтобы открыть консоль журнала.</value>
+  <data name="StatusBar_LogErrors_ToolTipFormat_One" xml:space="preserve">
+    <value>Зарегистрирована {0} ошибка. Щелкните, чтобы открыть консоль журнала.</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Few" xml:space="preserve">
+    <value>Зарегистрировано {0} ошибки. Щелкните, чтобы открыть консоль журнала.</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Many" xml:space="preserve">
+    <value>Зарегистрировано {0} ошибок. Щелкните, чтобы открыть консоль журнала.</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
+    <value>Зарегистрировано {0} ошибок. Щелкните, чтобы открыть консоль журнала.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Открыть консоль журнала</value>
@@ -3579,8 +3909,17 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
     <value>Архивы</value>
   </data>
-  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
-    <value>Найдено: {0}</value>
+  <data name="WebViewerWeb_ResultCountFormat_One" xml:space="preserve">
+    <value>{0} элемент</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Few" xml:space="preserve">
+    <value>{0} элемента</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Many" xml:space="preserve">
+    <value>{0} элементов</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
+    <value>{0} элементов</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">
     <value>Подходящих файлов нет</value>

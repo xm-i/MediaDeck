@@ -164,13 +164,13 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>이 범위를 목록으로 보기</value>
   </data>
-  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>선택한 항목 {0}개의 위치를 여기로 설정</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>여기로 위치 설정</value>
   </data>
-  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
     <value>항목 {0}개의 위치를 설정했습니다</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
@@ -229,7 +229,7 @@
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>통계</value>
   </data>
-  <data name="Statistics_Summary" xml:space="preserve">
+  <data name="Statistics_Summary_Other" xml:space="preserve">
     <value>전체 {0}개 · {1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
@@ -277,7 +277,7 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>파일 변경({0}개)</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
     <value>처리되지 않은 파일 변경이 {0}개 있습니다. 클릭하여 확인하세요.</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
@@ -591,7 +591,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
     <value>선택: {0} / {1}개</value>
   </data>
-  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
     <value>전체 사용 횟수: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
@@ -869,10 +869,10 @@ Restart the app after saving for the change to take effect.</value>
     <value>남은 항목 {0}개 더 불러오기</value>
   </data>
   <!-- メディアタイプ別 -->
-  <data name="Archive_FilesCountFormat" xml:space="preserve">
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
     <value>파일 {0}개</value>
   </data>
-  <data name="Pdf_PagesCountFormat" xml:space="preserve">
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
     <value>{0}페이지</value>
   </data>
   <!-- 実行プログラム設定 -->
@@ -1068,7 +1068,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
     <value>취소</value>
   </data>
-  <data name="MoveFilesDialog_Description" xml:space="preserve">
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
     <value>파일 {0}개를 이동할 폴더를 선택하세요. 등록된 폴더 안에서 선택할 수 있습니다.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
@@ -1100,7 +1100,7 @@ Restart the app after saving for the change to take effect.</value>
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>취소</value>
   </data>
-  <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
     <value>이 창에 탭 {0}개가 열려 있습니다. 이 탭들을 다른 창으로 이동하시겠습니까? 이동하지 않으면 이 탭들은 닫힙니다.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
@@ -1540,7 +1540,7 @@ Switch display language</value>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
     <value>새 창</value>
   </data>
-  <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
     <value>{0} 외 탭 {1}개</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
@@ -2014,7 +2014,7 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>실행 중에는 설정을 변경할 수 없습니다</value>
   </data>
-  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
     <value>{0}개</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
@@ -2218,7 +2218,7 @@ Switch display language</value>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>MediaDeck 데이터베이스에서 파일을 제거하시겠습니까?</value>
   </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
     <value>MediaDeck 데이터베이스에서 파일 {0}개를 제거하시겠습니까?</value>
   </data>
 
@@ -3075,7 +3075,7 @@ Switch display language</value>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>데이터베이스에서 파일을 제거했습니다</value>
   </data>
-  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
     <value>데이터베이스에서 파일 {0}개를 제거했습니다</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
@@ -3102,19 +3102,19 @@ Switch display language</value>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>이 파일을 휴지통으로 이동하시겠습니까?</value>
   </data>
-  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
     <value>파일 {0}개를 휴지통으로 이동하시겠습니까?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
     <value>파일은 휴지통에서 복원할 수 있지만 MediaDeck에 등록한 태그, 설명 등의 정보는 손실됩니다.</value>
   </data>
-  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>파일 {0}개를 휴지통으로 이동했습니다</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>휴지통으로 이동할 수 없습니다</value>
   </data>
-  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>파일 {0}개를 휴지통으로 이동할 수 없습니다. 다른 앱에서 열려 있지 않은지 확인하세요.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
@@ -3123,7 +3123,7 @@ Switch display language</value>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>'{0}'의 내용을 읽을 수 없어 오류 상태로 등록했습니다.</value>
   </data>
-  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
     <value>'{1}' 등 파일 {0}개의 내용을 읽을 수 없어 오류 상태로 등록했습니다.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
@@ -3132,22 +3132,22 @@ Switch display language</value>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>'{0}' 파일을 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
   </data>
-  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
     <value>'{1}' 등 파일 {0}개를 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
   </data>
-  <data name="FileRelocator_Moved" xml:space="preserve">
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
     <value>파일 {0}개를 이동했습니다</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>이동하지 않은 파일이 있습니다</value>
   </data>
-  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
     <value>파일 {0}개는 대상 위치에 같은 이름의 파일이 있거나 이미 대상 위치에 있으므로 이동하지 않았습니다.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>이동할 수 없습니다</value>
   </data>
-  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
     <value>파일 {0}개를 이동할 수 없습니다. 다른 앱에서 열려 있지 않은지 확인하세요.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
@@ -3264,16 +3264,16 @@ Switch display language</value>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
     <value>검색하는 중...</value>
   </data>
-  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
     <value>{0}개</value>
   </data>
-  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
     <value>{0} / {1}개</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>검색하는 중...</value>
   </data>
-  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
     <value>{0}개(검색하는 중...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
@@ -3291,7 +3291,7 @@ Switch display language</value>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>읽기 오류</value>
   </data>
-  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
     <value>파일 {0}개에서 읽기 오류가 발생했습니다</value>
   </data>
   <data name="Details_ReadError_UnknownReason" xml:space="preserve">
@@ -3306,7 +3306,7 @@ Switch display language</value>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>파일을 다시 분석하여 정상 상태로 복구했습니다.</value>
   </data>
-  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
     <value>파일 {0}개를 다시 분석하여 정상 상태로 복구했습니다.</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
@@ -3315,11 +3315,17 @@ Switch display language</value>
   <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
     <value>파일을 다시 분석하지 못했습니다.</value>
   </data>
-  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
     <value>파일 {0}개를 다시 분석하지 못했습니다.</value>
   </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>파일 {0}개를 다시 분석했지만</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>{0}개에서 계속 오류가 발생했습니다.</value>
+  </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>파일 {0}개를 다시 분석했지만 {1}개에서 계속 오류가 발생했습니다.</value>
+    <value>{0} {1}</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>파일</value>
@@ -3432,8 +3438,17 @@ Switch display language</value>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>검출하는 중...</value>
   </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>그룹 {0}개</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>파일 {0}개</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>중복 용량 {0}</value>
+  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>그룹 {0}개 · 파일 {1}개 · 중복 용량 {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>내용이 같은 파일을 찾습니다</value>
@@ -3489,7 +3504,7 @@ Switch display language</value>
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>자동 스크롤</value>
   </data>
-  <data name="LogConsole_CountFormat" xml:space="preserve">
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
     <value>{0} / {1}개</value>
   </data>
   <data name="LogConsole_EmptyText.Text" xml:space="preserve">
@@ -3522,7 +3537,7 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>피드백 보내기</value>
   </data>
-  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
     <value>선택한 로그 {0}개를 복사했습니다</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
@@ -3537,7 +3552,7 @@ Switch display language</value>
   <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
     <value>Ctrl+A</value>
   </data>
-  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
     <value>로그 {0}개를 복사했습니다</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
@@ -3546,7 +3561,7 @@ Switch display language</value>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>로그 폴더가 아직 없습니다</value>
   </data>
-  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
     <value>오류가 {0}개 기록되었습니다. 클릭하면 로그 콘솔이 열립니다.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
@@ -3579,7 +3594,7 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
     <value>압축 파일</value>
   </data>
-  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
     <value>{0}개</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">

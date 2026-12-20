@@ -110,7 +110,7 @@ public class NavigationMenuViewModel : ViewModelBase {
 		if (count > 0) {
 			this.HasUnprocessedChanges.Value = true;
 			this.SyncNotificationLabel.Value = this._stringProvider.GetString("NavMenu_SyncNotificationFormat", count);
-			this.SyncNotificationToolTip.Value = this._stringProvider.GetString("NavMenu_SyncNotification_ToolTipFormat", count);
+			this.SyncNotificationToolTip.Value = this._stringProvider.GetPluralString("NavMenu_SyncNotification_ToolTipFormat", count);
 		} else {
 			this.HasUnprocessedChanges.Value = false;
 			this.SyncNotificationLabel.Value = string.Empty;

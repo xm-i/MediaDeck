@@ -164,13 +164,19 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>Ver esta área en lista</value>
   </data>
-  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
-    <value>Establecer aquí la ubicación de los elementos seleccionados ({0})</value>
+  <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
+    <value>Establecer aquí la ubicación de {0} elemento seleccionado</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
+    <value>Establecer aquí la ubicación de {0} elementos seleccionados</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>Establecer la ubicación aquí</value>
   </data>
-  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
+  <data name="MapViewer_LocationSetFormat_One" xml:space="preserve">
+    <value>Se ha establecido la ubicación de {0} elemento</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
     <value>Se ha establecido la ubicación de {0} elementos</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
@@ -229,7 +235,10 @@
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>Estadísticas</value>
   </data>
-  <data name="Statistics_Summary" xml:space="preserve">
+  <data name="Statistics_Summary_One" xml:space="preserve">
+    <value>{0} elemento en total, {1}</value>
+  </data>
+  <data name="Statistics_Summary_Other" xml:space="preserve">
     <value>{0} elementos en total, {1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
@@ -277,8 +286,11 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>Cambios en archivos ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
-    <value>Cambios de archivos sin procesar: {0}. Haga clic para revisarlos.</value>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
+    <value>Hay {0} cambio de archivo sin procesar. Haga clic para revisarlo.</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
+    <value>Hay {0} cambios de archivos sin procesar. Haga clic para revisarlos.</value>
   </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>Acerca de MediaDeck</value>
@@ -591,7 +603,10 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
     <value>Seleccionados: {0} / {1} elementos</value>
   </data>
-  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+  <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
+    <value>Uso total: {0} elemento</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
     <value>Uso total: {0} elementos</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
@@ -869,10 +884,16 @@ Restart the app after saving for the change to take effect.</value>
     <value>Cargar los restantes ({0})</value>
   </data>
   <!-- メディアタイプ別 -->
-  <data name="Archive_FilesCountFormat" xml:space="preserve">
+  <data name="Archive_FilesCountFormat_One" xml:space="preserve">
+    <value>{0} archivo</value>
+  </data>
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
     <value>{0} archivos</value>
   </data>
-  <data name="Pdf_PagesCountFormat" xml:space="preserve">
+  <data name="Pdf_PagesCountFormat_One" xml:space="preserve">
+    <value>{0} página</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
     <value>{0} páginas</value>
   </data>
   <!-- 実行プログラム設定 -->
@@ -1068,8 +1089,11 @@ Restart the app after saving for the change to take effect.</value>
   <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Elija la carpeta a la que desea mover los archivos ({0}). Puede elegir una carpeta dentro de las carpetas registradas.</value>
+  <data name="MoveFilesDialog_Description_One" xml:space="preserve">
+    <value>Elija la carpeta de destino para {0} archivo. Puede elegir una carpeta dentro de las carpetas registradas.</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
+    <value>Elija la carpeta de destino para {0} archivos. Puede elegir una carpeta dentro de las carpetas registradas.</value>
   </data>
   <!-- タブ名変更ダイアログ -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1100,8 +1124,11 @@ Restart the app after saving for the change to take effect.</value>
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>Pestañas abiertas en esta ventana: {0}. ¿Desea moverlas a otra ventana? Si no las mueve, se cerrarán.</value>
+  <data name="CloseWindowDialog_MessageFormat_One" xml:space="preserve">
+    <value>Esta ventana tiene {0} pestaña abierta. ¿Desea moverla a otra ventana? Si no la mueve, se cerrará.</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
+    <value>Esta ventana tiene {0} pestañas abiertas. ¿Desea moverlas a otra ventana? Si no las mueve, se cerrarán.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Ventana de destino:</value>
@@ -1540,8 +1567,11 @@ Switch display language</value>
   <data name="TabViewModel_NewWindow" xml:space="preserve">
     <value>Nueva ventana</value>
   </data>
-  <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} y {1} más</value>
+  <data name="TabViewModel_OtherTabsFormat_One" xml:space="preserve">
+    <value>{0} y {1} pestaña más</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
+    <value>{0} y {1} pestañas más</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Cambiar nombre de la pestaña</value>
@@ -2014,7 +2044,10 @@ Switch display language</value>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>La configuración no se puede cambiar durante la ejecución</value>
   </data>
-  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} elemento</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} elementos</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
@@ -2218,7 +2251,10 @@ Switch display language</value>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>¿Desea quitar el archivo de la base de datos de MediaDeck?</value>
   </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+  <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
+    <value>¿Desea quitar {0} archivo de la base de datos de MediaDeck?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
     <value>¿Desea quitar {0} archivos de la base de datos de MediaDeck?</value>
   </data>
 
@@ -3075,7 +3111,10 @@ Switch display language</value>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>Se ha quitado el archivo de la base de datos</value>
   </data>
-  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+  <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
+    <value>Se ha quitado {0} archivo de la base de datos</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
     <value>Se han quitado {0} archivos de la base de datos</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
@@ -3102,20 +3141,29 @@ Switch display language</value>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>¿Desea mover este archivo a la papelera de reciclaje?</value>
   </data>
-  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_One" xml:space="preserve">
+    <value>¿Desea mover {0} archivo a la papelera de reciclaje?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
     <value>¿Desea mover {0} archivos a la papelera de reciclaje?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
     <value>Puede restaurar los archivos desde la papelera de reciclaje, pero se perderá la información registrada en MediaDeck, como las etiquetas y las descripciones.</value>
   </data>
-  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>Archivos movidos a la papelera de reciclaje: {0}</value>
+  <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
+    <value>Se ha movido {0} archivo a la papelera de reciclaje</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
+    <value>Se han movido {0} archivos a la papelera de reciclaje</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>No se pudo mover a la papelera de reciclaje</value>
   </data>
-  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>Archivos que no se pudieron mover a la papelera de reciclaje: {0}. Compruebe que no estén abiertos en otra aplicación.</value>
+  <data name="FileRecycler_MoveFailed_Message_One" xml:space="preserve">
+    <value>No se pudo mover {0} archivo a la papelera de reciclaje. Compruebe que no esté abierto en otra aplicación.</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
+    <value>No se pudieron mover {0} archivos a la papelera de reciclaje. Compruebe que no estén abiertos en otra aplicación.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Hay archivos que no se pudieron leer</value>
@@ -3123,7 +3171,10 @@ Switch display language</value>
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>No se pudo leer el contenido de «{0}», por lo que se ha registrado con estado de error.</value>
   </data>
-  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_Unreadable_Multiple_One" xml:space="preserve">
+    <value>No se pudo leer el contenido de {0} archivo, incluido «{1}», por lo que se ha registrado con estado de error.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
     <value>No se pudo leer el contenido de {0} archivos, entre ellos «{1}», por lo que se han registrado con estado de error.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
@@ -3132,23 +3183,35 @@ Switch display language</value>
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>No se pudo registrar «{0}». Consulte el registro para obtener más información.</value>
   </data>
-  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_RegistrationFailed_Multiple_One" xml:space="preserve">
+    <value>No se pudo registrar {0} archivo, incluido «{1}». Consulte el registro para obtener más información.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
     <value>No se pudieron registrar {0} archivos, entre ellos «{1}». Consulte el registro para obtener más información.</value>
   </data>
-  <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>Archivos movidos: {0}</value>
+  <data name="FileRelocator_Moved_One" xml:space="preserve">
+    <value>Se ha movido {0} archivo</value>
+  </data>
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
+    <value>Se han movido {0} archivos</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Hay archivos que no se han movido</value>
   </data>
-  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>Archivos no movidos: {0}. Ya existe un archivo con el mismo nombre en el destino o ya se encuentran allí.</value>
+  <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
+    <value>No se ha movido {0} archivo porque ya existe un archivo con el mismo nombre en el destino o ya se encuentra allí.</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
+    <value>No se han movido {0} archivos porque ya existe un archivo con el mismo nombre en el destino o ya se encuentran allí.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>No se pudieron mover los archivos</value>
   </data>
-  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>Archivos que no se pudieron mover: {0}. Compruebe que no estén abiertos en otra aplicación.</value>
+  <data name="FileRelocator_MoveFailed_Message_One" xml:space="preserve">
+    <value>No se pudo mover {0} archivo. Compruebe que no esté abierto en otra aplicación.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
+    <value>No se pudieron mover {0} archivos. Compruebe que no estén abiertos en otra aplicación.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Establecer punto A</value>
@@ -3264,16 +3327,25 @@ Switch display language</value>
   <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
     <value>Buscando...</value>
   </data>
-  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} elemento</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} elementos</value>
   </data>
-  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_PartialItemCountFormat_One" xml:space="preserve">
+    <value>{0} / {1} elemento</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
     <value>{0} / {1} elementos</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>Buscando...</value>
   </data>
-  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_SearchingItemCountFormat_One" xml:space="preserve">
+    <value>{0} elemento (buscando...)</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
     <value>{0} elementos (buscando...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
@@ -3291,7 +3363,10 @@ Switch display language</value>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Error de lectura</value>
   </data>
-  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
+  <data name="Details_ReadError_MultipleFormat_One" xml:space="preserve">
+    <value>Hay {0} archivo con errores de lectura</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
     <value>Hay {0} archivos con errores de lectura</value>
   </data>
   <data name="Details_ReadError_UnknownReason" xml:space="preserve">
@@ -3306,7 +3381,10 @@ Switch display language</value>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>Se ha vuelto a analizar el archivo y se ha restaurado su estado normal.</value>
   </data>
-  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_SucceededMultiple_One" xml:space="preserve">
+    <value>Se ha vuelto a analizar {0} archivo y se ha restaurado su estado normal.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
     <value>Se han vuelto a analizar {0} archivos y se ha restaurado su estado normal.</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
@@ -3315,11 +3393,26 @@ Switch display language</value>
   <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
     <value>No se pudo volver a analizar el archivo.</value>
   </data>
-  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_FailedMultiple_One" xml:space="preserve">
+    <value>No se pudo volver a analizar {0} archivo.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
     <value>No se pudieron volver a analizar {0} archivos.</value>
   </data>
+  <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
+    <value>Se ha vuelto a analizar {0} archivo.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>Se han vuelto a analizar {0} archivos.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
+    <value>Los errores de lectura persisten en {0} archivo.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>Los errores de lectura persisten en {0} archivos.</value>
+  </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>Archivos analizados de nuevo: {0}. Archivos que siguen con errores: {1}.</value>
+    <value>{0} {1}</value>
   </data>
   <data name="Details_SectionFile.Text" xml:space="preserve">
     <value>Archivo</value>
@@ -3432,8 +3525,23 @@ Switch display language</value>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Detectando...</value>
   </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_One" xml:space="preserve">
+    <value>{0} grupo</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>{0} grupos</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_One" xml:space="preserve">
+    <value>{0} archivo</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>{0} archivos</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>Espacio liberable: {0}</value>
+  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>Grupos: {0} · Archivos: {1} · Espacio liberable: {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Buscar archivos con el mismo contenido</value>
@@ -3489,7 +3597,10 @@ Switch display language</value>
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>Desplazamiento automático</value>
   </data>
-  <data name="LogConsole_CountFormat" xml:space="preserve">
+  <data name="LogConsole_CountFormat_One" xml:space="preserve">
+    <value>{0} / {1} entrada</value>
+  </data>
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
     <value>{0} / {1} entradas</value>
   </data>
   <data name="LogConsole_EmptyText.Text" xml:space="preserve">
@@ -3522,8 +3633,11 @@ Switch display language</value>
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Enviar comentarios</value>
   </data>
-  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>Registros seleccionados copiados: {0}</value>
+  <data name="LogConsole_CopiedSelectedFormat_One" xml:space="preserve">
+    <value>Se ha copiado {0} registro seleccionado</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
+    <value>Se han copiado {0} registros seleccionados</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Copiar</value>
@@ -3537,8 +3651,11 @@ Switch display language</value>
   <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
     <value>Ctrl+A</value>
   </data>
-  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>Registros copiados: {0}</value>
+  <data name="LogConsole_CopiedFilteredFormat_One" xml:space="preserve">
+    <value>Se ha copiado {0} registro</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
+    <value>Se han copiado {0} registros</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
     <value>No se pudo copiar en el Portapapeles. Espere un momento e inténtelo de nuevo</value>
@@ -3546,8 +3663,11 @@ Switch display language</value>
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>La carpeta de registros todavía no existe</value>
   </data>
-  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Errores registrados: {0}. Haga clic para abrir la consola de registro.</value>
+  <data name="StatusBar_LogErrors_ToolTipFormat_One" xml:space="preserve">
+    <value>Se ha registrado {0} error. Haga clic para abrir la consola de registro.</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
+    <value>Se han registrado {0} errores. Haga clic para abrir la consola de registro.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Abrir la consola de registro</value>
@@ -3579,7 +3699,10 @@ Switch display language</value>
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
     <value>Archivos comprimidos</value>
   </data>
-  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+  <data name="WebViewerWeb_ResultCountFormat_One" xml:space="preserve">
+    <value>{0} elemento</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
     <value>{0} elementos</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">

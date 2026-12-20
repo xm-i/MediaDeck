@@ -20,6 +20,7 @@
   /** 画面の状態 */
   const state = {
     strings: {},
+    pluralRules: null,
     keyword: '',
     type: '',
     // 候補から選んだ絞り込み（タグは AND、フォルダーは 1 つだけ）
@@ -60,6 +61,35 @@
   }
 
   /**
+   * 件数に応じた複数形の文言を取得する。
+   * 現在の表示言語の CLDR 規則でサフィックス（_One / _Few / _Many / _Other）を選び、見つからない場合は _Other へフォールバックする。
+   * @param {string} baseName サフィックスを除いた文言の名前
+   * @param {number} count 複数形の判定に使う整数件数
+   * @param {...(string|number)} args {0} などに埋め込む値（省略時は書式化した count）
+   * @returns {string} 文言
+   */
+  function tPlural(baseName, count, ...args) {
+    const absCount = Math.abs(count);
+    let category = 'other';
+    if (state.pluralRules) {
+      try {
+        category = state.pluralRules.select(absCount);
+      } catch {
+        category = 'other';
+      }
+    }
+    const suffix = `_${category.charAt(0).toUpperCase()}${category.slice(1)}`;
+    const key =
+      state.strings[`${baseName}${suffix}`] !== undefined
+        ? `${baseName}${suffix}`
+        : state.strings[`${baseName}_Other`] !== undefined
+          ? `${baseName}_Other`
+          : baseName;
+    const effectiveArgs = args.length > 0 ? args : [formatNumber(count)];
+    return t(key, ...effectiveArgs);
+  }
+
+  /**
    * 数値を、ブラウザーではなくアプリの表示言語の書式で文字列にする。
    * 文言はアプリの言語で表示されるため、桁区切りもそれに合わせる。
    * @param {number} value 数値
@@ -96,6 +126,14 @@
   /** 文言を画面に反映する。 */
   function applyStrings() {
     document.documentElement.lang = t('LanguageTag');
+    try {
+      state.pluralRules =
+        typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function'
+          ? new Intl.PluralRules(state.strings.LanguageTag || undefined)
+          : null;
+    } catch {
+      state.pluralRules = null;
+    }
     $('login-title').textContent = t('LoginTitle');
     $('login-description').textContent = t('LoginDescription');
     $('login-pin').placeholder = t('LoginPinPlaceholder');
@@ -207,7 +245,7 @@
       state.items.push(...result.items);
       state.completed = result.items.length === 0 || state.items.length >= state.totalCount;
       appendTiles(result.items, startIndex);
-      $('result-count').textContent = t('ResultCountFormat', formatNumber(state.totalCount));
+      $('result-count').textContent = tPlural('ResultCountFormat', state.totalCount, formatNumber(state.totalCount));
       setListMessage(state.totalCount === 0 ? t('NoResults') : '');
     } catch (e) {
       if (generation !== state.generation) {
