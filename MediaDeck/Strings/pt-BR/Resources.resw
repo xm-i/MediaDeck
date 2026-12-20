@@ -2242,7 +2242,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Ocorreram alterações demais nos arquivos ao mesmo tempo e algumas não foram detectadas. Para adicionar os novos arquivos, clique em “Verificar tudo” no “Gerenciador de pastas”.</value>
+    <value>Ocorreram alterações demais nos arquivos ao mesmo tempo e algumas não foram detectadas. A pasta está sendo comparada novamente com a biblioteca. As alterações encontradas aparecerão em “Confirmação de sincronização de arquivos”.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Erro de monitoramento</value>

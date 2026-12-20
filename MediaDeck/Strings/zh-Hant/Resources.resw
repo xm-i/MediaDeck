@@ -2197,7 +2197,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>同時發生的檔案變更過多，部分變更未能偵測到。若要新增檔案，請在「資料夾管理」中按一下 [全部掃描]。</value>
+    <value>同時發生的檔案變更過多，部分變更未能偵測到，正在重新將資料夾與媒體櫃進行比對。找到的變更會顯示在「檔案同步確認」中。</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>監視錯誤</value>

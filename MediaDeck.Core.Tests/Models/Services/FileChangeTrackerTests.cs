@@ -324,6 +324,53 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == null && x.ChangeType == FileChangeType.Added && x.OldPath == string.Empty && x.NewPath == newUntracked);
 	}
 
+	/// <summary>
+	/// 変更の通知を取りこぼしたフォルダを通知すると、フォルダ配下全体を DB と突き合わせ、
+	/// 取りこぼした削除・移動・追加を未処理の変更に出し、変わっていないファイルは出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OnEventsLost_ReconcilesWholeFolderAndDetectsMissedChanges() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var unchanged = this.CreateRealFile("keep.jpg", "keep-content");
+		var deleted = Path.Combine(this._tempRoot, "gone.jpg");
+		var movedFrom = Path.Combine(this._tempRoot, "Old", "photo.jpg");
+		var movedTo = this.CreateRealFile(Path.Combine("New", "Deep", "photo.jpg"), "moved-content");
+		var added = this.CreateRealFile(Path.Combine("New", "added.png"), "added-content");
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				CreateMediaItemEntity(1, unchanged, preHash: FileHashUtility.ComputeFileHash(unchanged), fileSize: new FileInfo(unchanged).Length),
+				CreateMediaItemEntity(2, deleted, preHash: "gone-hash"),
+				CreateMediaItemEntity(3, movedFrom, preHash: FileHashUtility.ComputeFileHash(movedTo), fileSize: new FileInfo(movedTo).Length));
+			await db.SaveChangesAsync();
+		}
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+		tracker.OnEventsLost(this._tempRoot);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Count.ShouldBe(3);
+		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == 2 && x.ChangeType == FileChangeType.Deleted && x.OldPath == deleted);
+		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == 3 && x.ChangeType == FileChangeType.Moved && x.OldPath == movedFrom && x.NewPath == movedTo);
+		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == null && x.ChangeType == FileChangeType.Added && x.NewPath == added);
+		tracker.UnprocessedChanges.ShouldNotContain(x => x.MediaItemId == 1);
+	}
+
+	/// <summary>
+	/// 空のパスや破棄後の通知は無視することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OnEventsLost_IgnoresEmptyPathAndAfterDispose() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+		tracker.OnEventsLost(string.Empty);
+		await tracker.ProcessPendingChangesAsync();
+		tracker.UnprocessedChanges.Count.ShouldBe(0);
+
+		tracker.Dispose();
+		Should.NotThrow(() => tracker.OnEventsLost(this._tempRoot));
+	}
+
 	[Fact]
 	public async Task FolderDeleted_DetectsAllNestedRegisteredFilesAsDeleted() {
 		var dbFactory = this.CreateSqliteDbFactory();

@@ -2197,7 +2197,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>파일 변경이 한꺼번에 너무 많이 발생하여 일부를 감지하지 못했습니다. 새 파일을 추가하려면 '폴더 관리'에서 [모두 스캔]을 클릭하세요.</value>
+    <value>파일 변경이 한꺼번에 너무 많이 발생하여 일부를 감지하지 못했으므로, 폴더를 라이브러리와 다시 대조하고 있습니다. 찾은 변경 사항은 '파일 동기화 확인'에 표시됩니다.</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>모니터링 오류</value>

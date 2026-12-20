@@ -2197,7 +2197,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>ファイルの変更が多すぎて、一部を検出できませんでした。追加されたファイルを登録するには、「フォルダ管理」で「すべてスキャン」を押してください。</value>
+    <value>ファイルの変更が多すぎて一部を検出できなかったため、フォルダの内容をライブラリと照合し直しています。見つかった変更は「ファイルの同期確認」に表示されます。</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>監視エラー</value>

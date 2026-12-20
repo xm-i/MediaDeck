@@ -2242,7 +2242,7 @@ Switch display language</value>
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Se han producido demasiados cambios de archivos a la vez y algunos no se han detectado. Para agregar los archivos nuevos, haga clic en «Escanear todo» en el Administrador de carpetas.</value>
+    <value>Se han producido demasiados cambios de archivos a la vez y algunos no se han detectado. Se está volviendo a comparar la carpeta con la biblioteca. Los cambios encontrados aparecerán en «Confirmación de sincronización de archivos».</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>Error de supervisión</value>

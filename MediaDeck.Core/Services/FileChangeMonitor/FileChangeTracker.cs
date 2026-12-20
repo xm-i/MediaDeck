@@ -130,6 +130,32 @@ public class FileChangeTracker : ServiceBase {
 	}
 
 	/// <summary>
+	/// 変更の通知を取りこぼしたフォルダを通知します（監視のバッファーがあふれた場合や、止まっていた監視を再開した場合）。
+	/// フォルダ配下全体を変更候補とし、DB とディスクの実態を突き合わせ直して、取りこぼした追加・削除・移動・名前変更を未処理の変更に出します。
+	/// </summary>
+	/// <remarks>
+	/// 取りこぼしは大量の変更が続いているときに起きるため、新規作成と同じく安定待機時間を待ってから突き合わせます。
+	/// </remarks>
+	/// <param name="folderPath">監視しているフォルダのパス</param>
+	public void OnEventsLost(string folderPath) {
+		var normPath = FileChangePathUtility.NormalizePath(folderPath);
+		if (string.IsNullOrEmpty(normPath)) {
+			return;
+		}
+
+		this._logger.LogInformation("File system events were lost. Reconciling the whole folder: {Path}", normPath);
+		lock (this._lock) {
+			if (this._isDisposed) {
+				return;
+			}
+			this._dirtyPaths.Add(normPath);
+			this._lastWriteTimes[normPath] = DateTime.UtcNow;
+			this._retryCounts.Remove(normPath);
+		}
+		this.ScheduleReconcile();
+	}
+
+	/// <summary>
 	/// ファイル・フォルダ名変更（同一ドライブ内移動）イベントを通知します。
 	/// </summary>
 	/// <param name="oldPath">変更前のパス</param>

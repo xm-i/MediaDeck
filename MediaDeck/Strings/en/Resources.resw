@@ -2237,7 +2237,7 @@
 
   <!-- FileChangeMonitor -->
   <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
-    <value>Too many file changes occurred at once, so some were not detected. To add any new files, select "Scan all" in Folder Manager.</value>
+    <value>Too many file changes occurred at once, so some were not detected. The folder is being checked against the library again. Any changes found will appear in "Review file changes".</value>
   </data>
   <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
     <value>File monitoring error</value>

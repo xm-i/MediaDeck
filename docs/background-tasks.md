@@ -362,7 +362,8 @@ sequenceDiagram
 
 ### 6.3 エラー処理
 
-- `InternalBufferOverflowException`（Watcher のバッファ溢れ）は警告通知（`FileChangeMonitor_BufferOverflow_*`）を表示。
+- `InternalBufferOverflowException`（Watcher のバッファ溢れ）は変更を取りこぼしているため、`FileSystemWatcherManager` が監視フォルダを `onEventsLost` で通知し、`Tracker.OnEventsLost` がフォルダ配下全体を変更候補にして DB と突き合わせ直す（取りこぼした追加・削除・移動・名前変更が未処理一覧に出る）。あわせて警告通知（`FileChangeMonitor_BufferOverflow_*`）を表示。
+- ネットワークドライブの切断などで止まった監視を再開したときも、止まっていた間の変更を取りこぼしているため、同じくフォルダ全体を突き合わせ直す（起動時から見つからなかったフォルダは対象外）。
 - 反映時の例外はログ出力＋エラー通知（`FileChangeMonitor_ApplyError_*`）。トランザクションはロールバックされます。
 - 差分計算中の例外はログ出力（`Error while reconciling file changes`）。デバウンスによるキャンセルや破棄との競合は無視します。
 
