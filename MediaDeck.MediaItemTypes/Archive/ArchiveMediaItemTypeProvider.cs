@@ -42,7 +42,9 @@ public class ArchiveMediaItemTypeProvider : BaseMediaItemTypeProvider {
 		if (startPosition is { Page: null, Entry: { } entry } position) {
 			var mediaItemTypeService = scopedServiceProvider.GetRequiredService<IMediaItemTypeService>();
 			var page = await Task.Run(() => ReadEntryPage(filePath, entry, mediaItemTypeService));
-			startPosition = position with { Page = page };
+			startPosition = position with {
+				Page = page
+			};
 		}
 		await base.ExecuteAsync(filePath, scopedServiceProvider, program, startPosition);
 	}

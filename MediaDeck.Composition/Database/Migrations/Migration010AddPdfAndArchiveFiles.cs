@@ -26,7 +26,7 @@ public sealed class Migration010AddPdfAndArchiveFiles : IDatabaseMigration {
 	private const string CreateArchiveFilesSql = """
 		CREATE TABLE IF NOT EXISTS "ArchiveFiles" (
 		    "MediaItemId" INTEGER NOT NULL CONSTRAINT "PK_ArchiveFiles" PRIMARY KEY,
-		    "ThumbnailEntry" TEXT COLLATE NOCASE NULL,
+		    "ThumbnailEntry" TEXT COLLATE "NOCASE" NULL,
 		    CONSTRAINT "FK_ArchiveFiles_MediaItems_MediaItemId" FOREIGN KEY ("MediaItemId") REFERENCES "MediaItems" ("MediaItemId") ON DELETE CASCADE
 		);
 		""";

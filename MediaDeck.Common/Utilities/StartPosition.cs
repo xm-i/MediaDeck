@@ -37,7 +37,9 @@ public readonly record struct StartPosition {
 	/// <param name="time">再生の開始位置。</param>
 	/// <returns>開始位置。</returns>
 	public static StartPosition FromTime(TimeSpan time) {
-		return new() { Time = time };
+		return new() {
+			Time = time
+		};
 	}
 
 	/// <summary>
@@ -46,7 +48,9 @@ public readonly record struct StartPosition {
 	/// <param name="page">開始ページの番号（1 始まり）。</param>
 	/// <returns>開始位置。</returns>
 	public static StartPosition FromPage(int page) {
-		return new() { Page = page };
+		return new() {
+			Page = page
+		};
 	}
 
 	/// <summary>
@@ -55,6 +59,8 @@ public readonly record struct StartPosition {
 	/// <param name="entry">アーカイブの中のエントリ名。</param>
 	/// <returns>開始位置。</returns>
 	public static StartPosition FromEntry(string entry) {
-		return new() { Entry = entry };
+		return new() {
+			Entry = entry
+		};
 	}
 }

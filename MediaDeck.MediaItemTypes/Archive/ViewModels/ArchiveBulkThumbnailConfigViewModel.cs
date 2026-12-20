@@ -45,7 +45,9 @@ public class ArchiveBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelB
 			}
 			var index = Math.Clamp(entryIndex - 1, 0, images.Count - 1);
 			var entry = images[index];
-			return this._archiveOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, entry) with { ThumbnailEntry = entry };
+			return this._archiveOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, entry) with {
+				ThumbnailEntry = entry
+			};
 		});
 	}
 }

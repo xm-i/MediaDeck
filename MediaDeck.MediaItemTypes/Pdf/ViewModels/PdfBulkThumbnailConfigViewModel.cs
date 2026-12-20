@@ -33,6 +33,8 @@ public class PdfBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase 
 			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 			: null;
 		var result = await this._pdfDocumentOperator.CreateThumbnailsAsync(target.FilePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, page);
-		return result with { ThumbnailPage = page };
+		return result with {
+			ThumbnailPage = page
+		};
 	}
 }
