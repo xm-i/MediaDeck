@@ -28,6 +28,26 @@ internal sealed class WebViewerStaticAssets {
 	public const string LanguagePlaceholder = "__MEDIADECK_LANG__";
 
 	/// <summary>
+	/// 画面の HTML で、ログイン画面の見出しに置き換える目印
+	/// </summary>
+	public const string LoginTitlePlaceholder = "__MEDIADECK_LOGIN_TITLE__";
+
+	/// <summary>
+	/// 画面の HTML で、検索入力欄のラベルに置き換える目印
+	/// </summary>
+	public const string SearchLabelPlaceholder = "__MEDIADECK_SEARCH_LABEL__";
+
+	/// <summary>
+	/// 画面の HTML で、種別選択欄のラベルに置き換える目印
+	/// </summary>
+	public const string TypeLabelPlaceholder = "__MEDIADECK_TYPE_LABEL__";
+
+	/// <summary>
+	/// 画面の HTML で、並べ替え選択欄のラベルに置き換える目印
+	/// </summary>
+	public const string SortLabelPlaceholder = "__MEDIADECK_SORT_LABEL__";
+
+	/// <summary>
 	/// 画面の HTML で、文言の JSON に置き換える目印
 	/// </summary>
 	public const string StringsPlaceholder = "__MEDIADECK_STRINGS__";
@@ -81,11 +101,25 @@ internal sealed class WebViewerStaticAssets {
 	/// <param name="stringsJson">文言の JSON。HTML の中に置くため、<c>&lt;</c> などがエスケープされた JSON にすること</param>
 	/// <returns>埋め込んだ HTML</returns>
 	public static byte[] RenderIndex(byte[] template, IReadOnlyDictionary<string, string> strings, string stringsJson) {
-		var languageTag = strings.TryGetValue("LanguageTag", out var tag) ? tag : string.Empty;
 		var html = Encoding.UTF8.GetString(template)
-			.Replace(LanguagePlaceholder, WebUtility.HtmlEncode(languageTag), StringComparison.Ordinal)
+			.Replace(LanguagePlaceholder, EncodeString(strings, "LanguageTag"), StringComparison.Ordinal)
+			.Replace(LoginTitlePlaceholder, EncodeString(strings, "LoginTitle"), StringComparison.Ordinal)
+			.Replace(SearchLabelPlaceholder, EncodeString(strings, "SearchPlaceholder"), StringComparison.Ordinal)
+			.Replace(TypeLabelPlaceholder, EncodeString(strings, "TypeLabel"), StringComparison.Ordinal)
+			.Replace(SortLabelPlaceholder, EncodeString(strings, "SortLabel"), StringComparison.Ordinal)
+			// 文言 JSON 内にプレースホルダー文字列が含まれる場合に誤置換されないよう最後に置き換える
 			.Replace(StringsPlaceholder, stringsJson, StringComparison.Ordinal);
 		return Encoding.UTF8.GetBytes(html);
+	}
+
+	/// <summary>
+	/// 指定した文言キーの値を HTML エスケープして返します。
+	/// </summary>
+	/// <param name="strings">文言辞書。</param>
+	/// <param name="key">取得するキー。</param>
+	/// <returns>HTML エスケープ済みの文字列。</returns>
+	private static string EncodeString(IReadOnlyDictionary<string, string> strings, string key) {
+		return strings.TryGetValue(key, out var value) ? WebUtility.HtmlEncode(value) : string.Empty;
 	}
 
 	/// <summary>

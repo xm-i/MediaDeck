@@ -126,7 +126,15 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var page = await client.SendAsync(frenchPage);
 		var html = await page.Content.ReadAsStringAsync();
 		html.ShouldContain("<html lang=\"fr-FR\">");
+		html.ShouldNotContain("__MEDIADECK_LOGIN_TITLE__");
+		html.ShouldNotContain("__MEDIADECK_SEARCH_LABEL__");
+		html.ShouldNotContain("__MEDIADECK_TYPE_LABEL__");
+		html.ShouldNotContain("__MEDIADECK_SORT_LABEL__");
 		html.ShouldNotContain("__MEDIADECK_STRINGS__");
+		html.ShouldContain("<h2 id=\"login-title\" class=\"login-title\">&lt;/script&gt;&lt;b&gt;</h2>");
+		html.ShouldContain("aria-label=\"fr-FR:WebViewerWeb_SearchPlaceholder\"");
+		html.ShouldContain("aria-label=\"fr-FR:WebViewerWeb_TypeLabel\"");
+		html.ShouldContain("aria-label=\"fr-FR:WebViewerWeb_SortLabel\"");
 		html.ShouldContain("fr-FR:WebViewerWeb_SearchPlaceholder");
 		html.ShouldNotContain("</script><b>");
 		page.Headers.Vary.ShouldContain("Accept-Language");

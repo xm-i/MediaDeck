@@ -247,6 +247,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// <returns>表示名。</returns>
 	private static string DescribeStream(StreamBase stream, int number) {
 		var details = new[] { stream.Title, DescribeLanguage(stream.Language) }
+			.OfType<string>()
 			.Where(x => !string.IsNullOrWhiteSpace(x))
 			.Distinct(StringComparer.OrdinalIgnoreCase)
 			.ToArray();
