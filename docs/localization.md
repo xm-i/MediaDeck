@@ -165,10 +165,17 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
 4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
-5. README と `AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
+5. `docs/readme/README.<フォルダ>.md` を日本語版から翻訳して作り、すべての README の言語切り替えリンク・対応言語の一覧・言語数と、`AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
 ## ドキュメント類
 
-- **README**: 日本語版を正とする。当面は英語・日本語の併記を維持し、対応言語の一覧を明記する。他言語版を作る場合は別ファイルに分け、冒頭に言語切り替えリンクを置く。
+- **README**: アプリ本体と同じ 11 言語で、言語ごとに 1 ファイルを用意する（Issue #266）。
+  - **配置**: 英語版はルートの `README.md`（GitHub のトップに表示される）、他の言語は `docs/readme/README.<リソースフォルダ名>.md`（`README.ja.md`、`README.zh-Hans.md` など）に置く。
+  - **マスター**: 日本語版（`docs/readme/README.ja.md`）を正とし、英語版を含む他の言語は日本語版から AI で翻訳・差分同期する。内容を変えるときは、同じ変更で 11 言語すべてを更新する。
+  - **言語切り替え**: すべての README の冒頭に 11 言語の一覧を同じ順序で置く。言語名はその言語自身の表記にし、表示中の言語は太字（リンクなし）にする。
+  - **構成**: 見出し・箇条書き・表・画像・外部リンクの並びを全言語で揃える。画像は Wiki の同じファイル（英語 UI）を共用し、`alt` だけ翻訳する。LICENSE などリポジトリ内のファイルへは相対リンクにする。
+  - **開発者向け情報**: 技術スタック・プロジェクト構成・ビルド手順は英語版だけに書き、他の言語からは `README.md#development` へリンクする。
+  - **表記**: 上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」を適用し、ウィンドウ名や機能名は各言語の `.resw` の訳に合わせる。`prop.Rate` などの入力例と、`--base <path>` などの起動オプションは翻訳しない。
+  - ファイルの過不足、構成の食い違い、切り替えリンクの漏れ、相対リンク切れは `RepositoryConsistencyTests` が CI で検出する。文章の更新漏れは検出できないため、差分を見て確認する。
 - **CHANGELOG / GitHub Releases**: 日本語の内容を正として英語版を AI で同期生成する（`AGENTS.md` のとおり英語 → 日本語の順で併記）。Releases の本文は英語のみ、または英語＋日本語の折りたたみ（`<details>`）に絞る。
 - **Microsoft Store**: アプリ本体の多言語化とストア掲載言語（Store Listing）は分けて扱い、まずは英語・日本語のみ維持する。必要に応じて Partner Center の CSV 一括インポートや `msstore` CLI で拡張し、スクリーンショットは英語 UI を流用する。

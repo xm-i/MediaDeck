@@ -84,6 +84,7 @@
 - **国際化 (i18n) の遵守 (重要)**:
   - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ずリソースファイル（`.resw`）に定義すること。
   - 対応言語は日本語 (`ja`)、英語 (`en`)、簡体字中国語 (`zh-Hans`)、繁体字中国語 (`zh-Hant`)、韓国語 (`ko`)、ドイツ語 (`de`)、スペイン語 (`es`)、フランス語 (`fr`)、ポルトガル語（ブラジル） (`pt-BR`)、ロシア語 (`ru`)、イタリア語 (`it`)。キーを追加・変更・削除した場合は、日本語リソースを正として他のすべての言語の `Resources.resw` も同時に更新すること（`MediaDeck` と `MediaDeck.MediaItemTypes.UI` の両方）。キー・プレースホルダー・改行数の食い違いは `RepositoryConsistencyTests` で検出される。手順と運用方針は `docs/localization.md` を参照すること。
+  - README も同じ 11 言語で用意している（英語は `README.md`、他の言語は `docs/readme/README.<言語>.md`。日本語版が正）。内容を変える場合は、すべての言語を同時に更新すること。
   - XAML要素のローカライズには `x:Uid` を使用すること。リソースキーは `Uid名.プロパティ名` （例: `MyButton.Content`, `MyControl.ToolTipService.ToolTip`）の形式で定義する。
   - **Windowクラスの注意点**: WinUI 3の `Window` 要素は `x:Uid` による `Title` プロパティの設定をネイティブにサポートしていない（ビルドエラーの原因となる）。ウィンドウタイトルをローカライズする場合は、コードビハインドで `IStringProvider` を使用して `this.Title` に直接代入すること。
   - ViewModelやビジネスロジック内で文字列が必要な場合は、`IStringProvider` をコンストラクタで注入して使用すること。

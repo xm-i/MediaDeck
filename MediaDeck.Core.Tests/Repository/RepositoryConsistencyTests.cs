@@ -377,17 +377,121 @@ public partial class RepositoryConsistencyTests {
 		var props = XDocument.Load(Path.Combine(root, "Directory.Build.props"));
 		props.Descendants("PackageLicenseExpression").Single().Value.ShouldBe("GPL-3.0-only");
 
-		var readme = File.ReadAllText(Path.Combine(root, "README.md"));
-		readme.ShouldContain("License-GPLv3");
-		readme.ShouldContain("[GNU General Public License v3.0](LICENSE) (GPL-3.0-only)");
-		readme.ShouldContain("[GNU General Public License v3.0](LICENSE)（GPL-3.0-only）");
-		readme.ShouldNotContain("[MIT License](LICENSE)");
+		foreach (var folder in _languageResourceFolders.Values) {
+			var readmePath = GetReadmePath(folder);
+			var licenseLink = folder == "en" ? "LICENSE" : "../../LICENSE";
+			var readme = File.ReadAllText(Path.Combine(root, readmePath));
+			readme.ShouldContain("License-GPLv3", Case.Sensitive, readmePath);
+			readme.ShouldContain($"[GNU General Public License v3.0]({licenseLink})", Case.Sensitive, readmePath);
+			readme.ShouldContain("GPL-3.0-only", Case.Sensitive, readmePath);
+			readme.ShouldNotContain($"[MIT License]({licenseLink})", Case.Sensitive, readmePath);
+		}
 
 		foreach (var language in new[] { "ja", "en" }) {
 			var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", language, "Resources.resw"));
 			values.ShouldContainKey("About_License.Text");
 			values["About_License.Text"].ShouldContain("GPL-3.0-only", Case.Sensitive, $"{language} のライセンス表記");
 		}
+	}
+
+	/// <summary>
+	/// 対応言語ごとに README があり、余分な翻訳版が残っていないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Readme_TranslatedFiles_MatchSupportedLanguages() {
+		var root = FindRepositoryRoot();
+		var expected = _languageResourceFolders.Values
+			.Where(x => x != "en")
+			.Select(x => $"README.{x}.md")
+			.ToList();
+
+		File.Exists(Path.Combine(root, "README.md")).ShouldBeTrue();
+		Directory.GetFiles(Path.Combine(root, "docs", "readme"))
+			.Select(x => Path.GetFileName(x))
+			.ShouldBe(expected, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 各言語の README の構成（見出し・箇条書き・表・画像・コードブロック・外部リンク）が日本語版と一致し、
+	/// 他のすべての言語版への切り替えリンクがあり、相対リンクの参照先が存在することを検証します。
+	/// </summary>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	[Theory]
+	[MemberData(nameof(ReadmeLanguages))]
+	public void Readme_EachLanguage_MatchesJapaneseStructureAndLinks(string folder) {
+		var root = FindRepositoryRoot();
+		var readmePath = GetReadmePath(folder);
+		var readmeFullPath = Path.Combine(root, readmePath);
+		var readmeDirectory = Path.GetDirectoryName(readmeFullPath)!;
+		var readme = File.ReadAllText(readmeFullPath);
+		var japanese = File.ReadAllText(Path.Combine(root, GetReadmePath("ja")));
+
+		ExtractReadmeStructure(readme).ShouldBe(ExtractReadmeStructure(japanese), $"{readmePath} の構成");
+
+		var linkTargets = ReadmeLinkRegex().Matches(readme)
+			.Select(x => x.Groups["url"].Value)
+			.ToList();
+		var relativeTargets = linkTargets
+			.Where(x => !x.StartsWith("https://", StringComparison.Ordinal))
+			.Select(x => Path.GetFullPath(Path.Combine(readmeDirectory, x.Split('#')[0])))
+			.ToList();
+		foreach (var target in relativeTargets) {
+			File.Exists(target).ShouldBeTrue($"{readmePath} のリンク先がありません: {target}");
+		}
+		foreach (var other in _languageResourceFolders.Values.Where(x => x != folder)) {
+			relativeTargets.ShouldContain(Path.GetFullPath(Path.Combine(root, GetReadmePath(other))), $"{readmePath} に {other} への切り替えリンクがありません。");
+		}
+	}
+
+	/// <summary>
+	/// README を用意する言語のリソースフォルダ名。
+	/// </summary>
+	public static TheoryData<string> ReadmeLanguages {
+		get {
+			return [.. _languageResourceFolders.Values];
+		}
+	}
+
+	/// <summary>
+	/// 言語ごとの README の、リポジトリのルートからのパスを返します。英語だけはルートの README.md を使います。
+	/// </summary>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	/// <returns>README のパス</returns>
+	private static string GetReadmePath(string folder) {
+		return folder == "en" ? "README.md" : $"docs/readme/README.{folder}.md";
+	}
+
+	/// <summary>
+	/// README から、言語に依存しない構成要素を出現順に取り出します。
+	/// 英語版だけが本文を持つ開発者向けの節（最後の見出し以降）は、見出しだけを対象にします。
+	/// </summary>
+	/// <param name="readme">README の内容</param>
+	/// <returns>構成要素の一覧</returns>
+	private static List<string> ExtractReadmeStructure(string readme) {
+		var result = new List<string>();
+		var lines = readme.ReplaceLineEndings("\n").Split('\n');
+		var lastSectionIndex = Array.FindLastIndex(lines, x => x.StartsWith("## ", StringComparison.Ordinal));
+		var isInCodeBlock = false;
+
+		foreach (var line in lines.Take(lastSectionIndex + 1)) {
+			if (line.StartsWith("```", StringComparison.Ordinal)) {
+				isInCodeBlock = !isInCodeBlock;
+				result.Add(line);
+				continue;
+			}
+			if (isInCodeBlock) {
+				result.Add(line);
+				continue;
+			}
+			var marker = ReadmeLineMarkerRegex().Match(line);
+			if (marker.Success) {
+				result.Add(marker.Value.Trim());
+			}
+			result.AddRange(ReadmeLinkRegex().Matches(line)
+				.Select(x => x.Groups["url"].Value)
+				.Where(x => x.StartsWith("https://", StringComparison.Ordinal)));
+		}
+		return result;
 	}
 
 	/// <summary>
@@ -561,6 +665,12 @@ public partial class RepositoryConsistencyTests {
 
 	[GeneratedRegex(@"\{(?<index>\d+)(?:[,:][^}]*)?\}")]
 	private static partial Regex PlaceholderRegex();
+
+	[GeneratedRegex(@"^(?:#{1,6} |- |\d+\. |\|)")]
+	private static partial Regex ReadmeLineMarkerRegex();
+
+	[GeneratedRegex(@"(?:\]\(|(?:href|src)="")(?<url>[^"")]+)")]
+	private static partial Regex ReadmeLinkRegex();
 
 	[GeneratedRegex(@"x:Uid=""(?<uid>[^""]+)""")]
 	private static partial Regex XamlUidRegex();
