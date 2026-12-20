@@ -7,6 +7,7 @@ using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.ViewModels.Tabs;
 using MediaDeck.Views;
+using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
@@ -270,6 +271,10 @@ public partial class WindowManager : DisposableBase {
 		if (Application.Current is App app) {
 			SessionEndingHook.Attach(window, app.HandleSessionEnding);
 		}
+
+		// 前回閉じたときの位置・大きさ・最大化状態を復元し、以降の変化を保存する
+		WindowPlacementHelper.Restore(window, windowState.Placement);
+		WindowPlacementHelper.Track(window, windowState.Placement);
 
 		this._windows.Add(windowContext);
 		this._logger.LogInformation("ウィンドウを開きました (WindowId={WindowId})", windowState.WindowId);

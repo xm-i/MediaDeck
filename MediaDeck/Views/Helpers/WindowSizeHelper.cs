@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Core.Stores.State;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 
@@ -21,6 +23,7 @@ public static class WindowSizeHelper {
 
 	/// <summary>
 	/// ウィンドウの初期サイズを設定し、最小サイズを既定値（初期サイズより大きい場合は初期サイズ）に設定します。
+	/// 前回閉じたときの大きさが保存されている場合はその大きさにし、以降は大きさが変わるたびにウィンドウの種類ごとに保存します。
 	/// </summary>
 	/// <param name="window">対象のウィンドウ</param>
 	/// <param name="width">初期の幅（ピクセル）</param>
@@ -28,6 +31,11 @@ public static class WindowSizeHelper {
 	public static void SetInitialSize(Window window, int width, int height) {
 		window.AppWindow.Resize(new(width, height));
 		SetMinimumSize(window, Math.Min(DefaultMinimumWidth, width), Math.Min(DefaultMinimumHeight, height));
+
+		// サブウィンドウは親ウィンドウの中央に開くため、大きさだけを復元する
+		var placement = Ioc.Default.GetRequiredService<IStateStore>().RootState.AppState.GetOrCreateSubWindowPlacement(window.GetType().Name);
+		WindowPlacementHelper.RestoreSize(window, placement);
+		WindowPlacementHelper.Track(window, placement);
 	}
 
 	/// <summary>
