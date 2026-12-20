@@ -303,4 +303,10 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Guardar imagen fija</value>
   </data>
+  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
+    <value>Examinar...</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Seleccionar archivo ejecutable</value>
+  </data>
 </root>

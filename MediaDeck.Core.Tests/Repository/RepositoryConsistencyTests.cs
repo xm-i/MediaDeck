@@ -231,7 +231,7 @@ public partial class RepositoryConsistencyTests {
 			["LanguageConfigPage_SectionHeader.Text"] = "Display language",
 			["LanguageConfigPage_SectionDescription.Text"] = "The selected language takes effect after restarting the app.",
 			["LanguageConfigPage_LanguageLabel.Text"] = "Language",
-			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app after saving for the change to take effect.",
+			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app for the change to take effect.",
 		};
 		foreach (var (key, expectedEnglish) in expectedEnglishSubstrings) {
 			values.ShouldContainKey(key);
@@ -333,7 +333,7 @@ public partial class RepositoryConsistencyTests {
 			["LanguageConfigPage_SectionHeader.Text"] = "Display language",
 			["LanguageConfigPage_SectionDescription.Text"] = "The selected language takes effect after restarting the app.",
 			["LanguageConfigPage_LanguageLabel.Text"] = "Language",
-			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app after saving for the change to take effect.",
+			["LanguageConfigPage_RestartNotice.Message"] = "Restart the app for the change to take effect.",
 		};
 
 		foreach (var (key, expectedEnglish) in expectedEnglishSubstrings) {

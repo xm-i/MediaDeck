@@ -61,9 +61,21 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 画面初期化時点の言語設定タグ
+	/// </summary>
+	private readonly string _initialTag;
+
+	/// <summary>
 	/// 選択中の言語オプション
 	/// </summary>
 	public BindableReactiveProperty<LanguageOption> SelectedLanguage {
+		get;
+	}
+
+	/// <summary>
+	/// 初期状態から言語が変更され、再起動が必要かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsRestartRequired {
 		get;
 	}
 
@@ -76,15 +88,20 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			..SupportedLanguages,
 		];
 
-		var currentTag = languageConfig.Language.Value;
-		var initial = Array.Find(this.LanguageOptions, x => x.Tag == currentTag)
+		this._initialTag = languageConfig.Language.Value;
+		var initial = Array.Find(this.LanguageOptions, x => x.Tag == this._initialTag)
 					  ?? this.LanguageOptions[0];
 
 		this.SelectedLanguage = new BindableReactiveProperty<LanguageOption>(initial).AddTo(this.CompositeDisposable);
+		this.IsRestartRequired = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 
-		// ViewModel の選択変更を Model に反映
+		// ViewModel の選択変更を Model に反映し、初期値から変わっていれば再起動案内を表示する
 		this.SelectedLanguage
-			.Subscribe(opt => languageConfig.Language.Value = opt?.Tag ?? string.Empty)
+			.Subscribe(opt => {
+				var tag = opt?.Tag ?? string.Empty;
+				languageConfig.Language.Value = tag;
+				this.IsRestartRequired.Value = !string.Equals(tag, this._initialTag, StringComparison.Ordinal);
+			})
 			.AddTo(this.CompositeDisposable);
 	}
 

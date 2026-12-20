@@ -30,8 +30,8 @@ public class FolderGroupExecutionProgramConfigViewModel : DefaultExecutionProgra
 		private set;
 	} = null!;
 
-	public FolderGroupExecutionProgramConfigViewModel(ExecutionConfigModel executionConfig)
-		: base(executionConfig) {
+	public FolderGroupExecutionProgramConfigViewModel(ExecutionConfigModel executionConfig, IFilePickerService filePickerService)
+		: base(executionConfig, filePickerService) {
 	}
 
 	public void Initialize(FolderGroupExecutionProgramObjectModel model) {

@@ -1,4 +1,6 @@
 using MediaDeck.ViewModels.Preferences.Config;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace MediaDeck.Views.Preferences.Config;
 
@@ -11,6 +13,13 @@ public sealed partial class ScanConfigPage : ScanConfigPageBase {
 	/// </summary>
 	public ScanConfigPage() {
 		this.InitializeComponent();
+	}
+
+	private void ExtensionTextBox_KeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Key == VirtualKey.Enter && this.ViewModel is not null) {
+			this.ViewModel.AddExtensionCommand.Execute(Unit.Default);
+			e.Handled = true;
+		}
 	}
 }
 

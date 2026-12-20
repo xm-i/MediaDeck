@@ -1,8 +1,11 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Base.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.MediaItemTypes;
@@ -17,7 +20,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	[Fact]
 	public void PositionArgsPlaceholder_FollowsArgs() {
 		using var sp = new ServiceCollection().BuildServiceProvider();
-		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
 		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
 		model.Args.Value = "--fullscreen {path}";
 		viewModel.Initialize(model);
@@ -37,7 +40,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	[Fact]
 	public void PositionArgs_WritesBackToModel() {
 		using var sp = new ServiceCollection().BuildServiceProvider();
-		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
 		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
 		viewModel.Initialize(model);
 
@@ -60,7 +63,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	[InlineData(MediaType.FolderGroup, false)]
 	public void SupportsPositionArgs_OnlyForVideoPdfAndArchive(MediaType mediaType, bool expected) {
 		using var sp = new ServiceCollection().BuildServiceProvider();
-		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
 		viewModel.Initialize(new DefaultExecutionProgramObjectModel { MediaType = mediaType });
 
 		viewModel.SupportsPositionArgs.ShouldBe(expected);
@@ -73,7 +76,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	[Fact]
 	public void IsArgsMissingPath_FollowsArgs() {
 		using var sp = new ServiceCollection().BuildServiceProvider();
-		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
 		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
 		model.Args.Value = "--fullscreen";
 		viewModel.Initialize(model);
@@ -93,7 +96,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	[Fact]
 	public void IsPositionArgsMissingPath_FollowsPositionArgs() {
 		using var sp = new ServiceCollection().BuildServiceProvider();
-		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp));
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
 		viewModel.Initialize(new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video });
 
 		viewModel.IsPositionArgsMissingPath.Value.ShouldBeFalse();
@@ -103,5 +106,79 @@ public class DefaultExecutionProgramConfigViewModelTests {
 
 		viewModel.PositionArgs.Value = "--start={seconds} {path}";
 		viewModel.IsPositionArgsMissingPath.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 実行ファイル選択でパスが返されたとき、ツール名が空ならファイル名（拡張子なし）が自動補完されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task BrowseFileCommand_SetsPathAndFillsEmptyName() {
+		var selectedPath = Path.Combine("tools", "vlc", "vlc.exe");
+		var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var picker = new Mock<IFilePickerService>();
+		picker.Setup(x => x.PickFileAsync(It.IsAny<IReadOnlyList<string>>(), null))
+			.Returns(tcs.Task);
+
+		using var sp = new ServiceCollection().BuildServiceProvider();
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), picker.Object);
+		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
+		viewModel.Initialize(model);
+
+		var pathUpdated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = viewModel.Path.Subscribe(value => {
+			if (!string.IsNullOrEmpty(value)) {
+				pathUpdated.TrySetResult(value);
+			}
+		});
+
+		viewModel.BrowseFileCommand.Execute(Unit.Default);
+		tcs.SetResult(selectedPath);
+		await pathUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		viewModel.Path.Value.ShouldBe(selectedPath);
+		viewModel.Name.Value.ShouldBe("vlc");
+		model.Path.Value.ShouldBe(selectedPath);
+		model.Name.Value.ShouldBe("vlc");
+	}
+
+	/// <summary>
+	/// 既にツール名が入力されている場合はファイル選択後も名前を上書きせず、キャンセル時は既存値を保持することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task BrowseFileCommand_PreservesExistingNameAndHandlesCancel() {
+		var selectedPath = Path.Combine("tools", "mpv", "mpv.exe");
+		var firstPick = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var secondPick = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var callCount = 0;
+		var picker = new Mock<IFilePickerService>();
+		picker.Setup(x => x.PickFileAsync(It.IsAny<IReadOnlyList<string>>(), null))
+			.Returns(() => Interlocked.Increment(ref callCount) == 1 ? firstPick.Task : secondPick.Task);
+
+		using var sp = new ServiceCollection().BuildServiceProvider();
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), picker.Object);
+		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
+		model.Name.Value = "Custom Player";
+		viewModel.Initialize(model);
+
+		var pathUpdated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = viewModel.Path.Subscribe(value => {
+			if (!string.IsNullOrEmpty(value)) {
+				pathUpdated.TrySetResult(value);
+			}
+		});
+
+		viewModel.BrowseFileCommand.Execute(Unit.Default);
+		firstPick.SetResult(selectedPath);
+		await pathUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		viewModel.Path.Value.ShouldBe(selectedPath);
+		viewModel.Name.Value.ShouldBe("Custom Player");
+
+		viewModel.BrowseFileCommand.Execute(Unit.Default);
+		secondPick.SetResult(null);
+		await secondPick.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+		viewModel.Path.Value.ShouldBe(selectedPath);
+		viewModel.Name.Value.ShouldBe("Custom Player");
 	}
 }

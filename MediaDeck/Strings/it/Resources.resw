@@ -335,9 +335,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>Consente di gestire le estensioni dei file e i tipi di media da includere nell'analisi.</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>Aggiungi estensione</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Es.: .mp4</value>
   </data>
@@ -384,8 +381,8 @@ The selected language takes effect after restarting the app.</value>
     <value>Lingua / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Per applicare la modifica, riavviare l'app dopo aver salvato.
-Restart the app after saving for the change to take effect.</value>
+    <value>Per applicare la modifica, riavviare l'app.
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -909,9 +906,6 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Rimuovi questo programma</value>
-  </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>Tipo di media da aggiungere</value>
   </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Aggiungi programma</value>
@@ -1437,25 +1431,22 @@ Switch display language</value>
     <value>Aspetto</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Seleziona il tema dell'applicazione e l'effetto di sfondo</value>
+    <value>Seleziona il tema, il colore principale e l'effetto di sfondo dell'applicazione. Le modifiche vengono applicate immediatamente.</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>Tema:</value>
+    <value>Tema</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>Colore principale:</value>
+    <value>Colore principale</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>Effetto di sfondo:</value>
+    <value>Effetto di sfondo</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>Dati dell'applicazione:</value>
+    <value>Dati dell'applicazione</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>Apri cartella dati</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Le modifiche al tema, al colore principale e all'effetto di sfondo vengono applicate immediatamente</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Interfaccia</value>
@@ -3981,5 +3972,62 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Impossibile avviare il visualizzatore web: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>Passa tra tema chiaro e scuro.</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>Scegli il colore principale usato per selezioni e pulsanti primari.</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>Scegli l'effetto di trasparenza per lo sfondo delle finestre.</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>Dati</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>Visualizza la cartella in cui vengono salvati impostazioni e database.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>Aggiungi estensione</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>Specifica un'estensione di file e un tipo di media da includere nella scansione.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>Aggiungi</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>Nessuna estensione registrata.</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>Questa estensione è già registrata.</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>Inserire un'estensione valida (es.: .mp4).</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_One" xml:space="preserve">
+    <value>{0} estensione</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} estensioni</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>Aggiungi programma</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>Scegli un tipo di media e aggiungi una voce di programma esterno.</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>Predefinito</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>Nessun programma esterno registrato</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>Usare “Aggiungi programma” sopra per registrare un programma esterno per aprire i file multimediali.</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>Visualizza l'elenco dei segnaposto utilizzabili negli argomenti di avvio.</value>
   </data>
 </root>

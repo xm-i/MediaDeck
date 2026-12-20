@@ -1,71 +1,75 @@
 <local:FolderGroupExecutionConfigViewUserControl
-    x:Class="MediaDeck.MediaItemTypes.UI.FolderGroup.Views.FolderGroupExecutionConfigView"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:MediaDeck.MediaItemTypes.UI.FolderGroup.Views"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:enum="using:MediaDeck.Composition.Enum"
-    xmlns:ctConverters="using:CommunityToolkit.WinUI.Converters"
-    x:DataType="local:FolderGroupExecutionConfigView"
-    mc:Ignorable="d">
+	x:Class="MediaDeck.MediaItemTypes.UI.FolderGroup.Views.FolderGroupExecutionConfigView"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.MediaItemTypes.UI.FolderGroup.Views"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:ctConverters="using:CommunityToolkit.WinUI.Converters"
+	x:DataType="local:FolderGroupExecutionConfigView"
+	mc:Ignorable="d" >
 
-    <UserControl.Resources>
-        <ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-        
-    </UserControl.Resources>
+	<UserControl.Resources>
+		<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+	</UserControl.Resources>
 
-    <Grid Margin="0,12,0,0" RowSpacing="8" ColumnDefinitions="Auto,*">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+	<Grid RowSpacing="12" ColumnSpacing="16" ColumnDefinitions="Auto,*" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
 
-        <!-- Execution type -->
-        <TextBlock Grid.Row="0" Grid.Column="0" x:Uid="ExecConfig_ExecutionTypeLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ComboBox Grid.Row="0" Grid.Column="1"
-                  HorizontalAlignment="Stretch"
-                  ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
-                  SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" />
+		<!-- Execution type -->
+		<TextBlock Grid.Row="0" Grid.Column="0" x:Uid="ExecConfig_ExecutionTypeLabel" VerticalAlignment="Center" />
+		<ComboBox Grid.Row="0" Grid.Column="1"
+			HorizontalAlignment="Stretch"
+			ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" />
 
-        <!-- IsDefault -->
-        <TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ToggleSwitch Grid.Row="1" Grid.Column="1"
-                      IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" />
+		<!-- IsDefault -->
+		<TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
+		<ToggleSwitch Grid.Row="1" Grid.Column="1"
+			MinWidth="0"
+			OnContent=""
+			OffContent=""
+			VerticalAlignment="Center"
+			IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" />
 
-        <!-- File Path (外部実行時のみ表示) -->
-        <TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_FilePathLabel" VerticalAlignment="Center" Margin="0,0,8,0"
-                   Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-        <TextBox Grid.Row="2" Grid.Column="1" MinWidth="200" Padding="0" Margin="0,0,0,8"
-                 Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay}"
-                 x:Uid="ExecConfig_FilePath"
-                 Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<!-- File Path (外部実行時のみ表示) -->
+		<TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_FilePathLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<TextBox Grid.Column="0" MinWidth="160"
+				Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay}"
+				x:Uid="ExecConfig_FilePath" />
+			<Button Grid.Column="1" x:Uid="ExecConfig_BrowseFileButton" Command="{x:Bind ViewModel.BrowseFileCommand}" VerticalAlignment="Center" />
+		</Grid>
 
-        <!-- Arguments / Internal description -->
-        <TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center" Margin="0,0,8,0"
-                   Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-        <Grid Grid.Row="3" Grid.Column="1">
-            <!-- 起動引数。設定しているのに {path} がない場合は、フォルダーが渡らないことをエラーとして表示する -->
-            <StackPanel Margin="0,0,0,8" Spacing="4"
-                        Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <TextBox MinWidth="200" Padding="0"
-                         Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}"
-                         x:Uid="ExecConfig_Args" />
-                <TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                           TextWrapping="Wrap"
-                           Visibility="{x:Bind ViewModel.IsArgsMissingPath.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-            </StackPanel>
+		<!-- Arguments / Internal description -->
+		<TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<Grid Grid.Row="3" Grid.Column="1" >
+			<!-- 起動引数。設定しているのに {path} がない場合は、フォルダーが渡らないことをエラーとして表示する -->
+			<StackPanel Spacing="4"
+				Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<TextBox MinWidth="160"
+					Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}"
+					x:Uid="ExecConfig_Args" />
+				<TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+					TextWrapping="Wrap"
+					Visibility="{x:Bind ViewModel.IsArgsMissingPath.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+			</StackPanel>
 
-            <TextBlock x:Uid="ExecConfig_InternalDescription"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       TextWrapping="Wrap"
-                       Visibility="{x:Bind ViewModel.IsInternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-        </Grid>
-    </Grid>
+			<TextBlock x:Uid="ExecConfig_InternalDescription"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap"
+				Visibility="{x:Bind ViewModel.IsInternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		</Grid>
+	</Grid>
 </local:FolderGroupExecutionConfigViewUserControl>
-

@@ -323,9 +323,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>スキャン対象とするファイルの拡張子とメディアタイプを管理します。</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>拡張子を追加</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>例: .mp4</value>
   </data>
@@ -372,8 +369,8 @@ The selected language takes effect after restarting the app.</value>
     <value>言語 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>変更を反映するには、保存後にアプリを再起動してください。
-Restart the app after saving for the change to take effect.</value>
+    <value>変更を反映するには、アプリを再起動してください。
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -889,9 +886,6 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>このプログラムを削除</value>
   </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>追加するメディアタイプ</value>
-  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>プログラムを追加</value>
   </data>
@@ -1404,25 +1398,22 @@ Switch display language</value>
     <value>外観</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>アプリケーションのテーマ、アクセント色、背景効果を選択します</value>
+    <value>アプリケーションのテーマ、アクセント色、背景効果を選択します。変更はすぐに適用されます。</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>テーマ:</value>
+    <value>テーマ</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>アクセント色:</value>
+    <value>アクセント色</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>背景効果:</value>
+    <value>背景効果</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>アプリケーションデータ:</value>
+    <value>アプリケーションデータ</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>データフォルダを開く</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>テーマ、アクセント色、背景効果の変更はすぐに適用されます。</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>
@@ -3858,5 +3849,59 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Web ビューアを開始できませんでした: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>アプリのライト・ダークテーマを切り替えます。</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>選択状態や強調ボタンに使用するアクセント色を選択します。</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>ウィンドウ背景の透過効果を選択します。</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>データ</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>設定やデータベースが保存されているフォルダを確認します。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>拡張子を追加</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>スキャン対象に加える拡張子とメディアタイプを指定します。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>登録されている拡張子はありません。</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>この拡張子はすでに登録されています。</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>有効な拡張子を入力してください（例: .mp4）。</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>プログラムを追加</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>メディアタイプを指定して外部プログラムの設定を追加します。</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>外部プログラムは登録されていません</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>上の「プログラムを追加」から、メディアを開く外部プログラムを登録できます。</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>起動引数で使用できるプレースホルダーの一覧を確認できます。</value>
   </data>
 </root>

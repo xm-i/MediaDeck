@@ -4,12 +4,8 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-	xmlns:config="using:MediaDeck.ViewModels.Preferences.Config"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	mc:Ignorable="d" >
-	<Window.SystemBackdrop>
-		<DesktopAcrylicBackdrop/>
-	</Window.SystemBackdrop>
 	<Grid Background="Transparent"
 		Loaded="Window_Loaded" >
 		<Grid.RowDefinitions>
@@ -25,35 +21,38 @@
 			IsBackButtonVisible="Collapsed"
 			IsSettingsVisible="False"
 			AlwaysShowHeader="False"
-			PaneDisplayMode="Left"
-			OpenPaneLength="320"
-			MenuItemsSource="{x:Bind ViewModel.ConfigPageViewModels}"
-			SelectedItem="{x:Bind ViewModel.SelectedPageViewModel.Value, Mode=TwoWay}" >
-
-			<!-- ナビゲーションメニュー項目のテンプレート -->
-			<NavigationView.MenuItemTemplate>
-				<DataTemplate x:DataType="config:IConfigPageViewModel" >
-					<NavigationViewItem>
-						<NavigationViewItem.Icon>
-							<FontIcon Glyph="{x:Bind PageIconGlyph}" />
-						</NavigationViewItem.Icon>
-						<NavigationViewItem.Content>
-							<StackPanel Spacing="2" >
-								<TextBlock Text="{x:Bind PageName}"
-									FontSize="{StaticResource BodyFontSize}"
-									FontWeight="SemiBold" />
-								<TextBlock Text="{x:Bind PageDescription}"
-									FontSize="{StaticResource CaptionFontSize}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextWrapping="WrapWholeWords" />
-							</StackPanel>
-						</NavigationViewItem.Content>
-					</NavigationViewItem>
-				</DataTemplate>
-			</NavigationView.MenuItemTemplate>
+			PaneDisplayMode="Auto"
+			OpenPaneLength="248"
+			CompactModeThresholdWidth="720"
+			ExpandedModeThresholdWidth="900"
+			SelectionChanged="SettingsNavView_SelectionChanged" >
 
 			<!-- コンテンツ領域（変更は即時反映され、ウィンドウを閉じるときに保存する） -->
-			<Frame x:Name="ContentFrame" />
+			<Grid>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+
+				<!-- 共通ページヘッダー -->
+				<Grid Grid.Row="0" Padding="36,20,36,12" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" MaxWidth="840" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<StackPanel Grid.Column="0" Spacing="4" >
+						<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageName, Mode=OneWay}"
+							Style="{StaticResource TitleTextBlockStyle}"
+							TextWrapping="Wrap" />
+						<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageDescription, Mode=OneWay}"
+							Style="{StaticResource ConfigSectionDescriptionStyle}" />
+					</StackPanel>
+				</Grid>
+
+				<Frame x:Name="ContentFrame"
+					Grid.Row="1"
+					CacheSize="10" />
+			</Grid>
 		</NavigationView>
 	</Grid>
 </Window>

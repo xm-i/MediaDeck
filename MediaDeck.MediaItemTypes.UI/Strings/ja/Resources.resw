@@ -303,4 +303,10 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>静止画を保存</value>
   </data>
+  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>実行ファイルを選択</value>
+  </data>
 </root>

@@ -4,106 +4,150 @@
 	xmlns:local="using:MediaDeck.Views.Preferences.Config"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	xmlns:config="using:MediaDeck.ViewModels.Preferences.Config"
+	NavigationCacheMode="Enabled"
 	mc:Ignorable="d"
 	Background="Transparent"
 	x:Name="PageRoot" >
 
-	<Grid MaxWidth="800" Margin="36,24,36,36">
-		<ScrollViewer VerticalScrollBarVisibility="Auto">
-			<StackPanel Spacing="4">
+	<ScrollViewer VerticalScrollBarVisibility="Auto" >
+		<Grid Padding="36,8,36,36" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" MaxWidth="840" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" Spacing="4" >
 
-			<!-- セクションヘッダー -->
-			<StackPanel Spacing="4"
-				Margin="0,0,0,16" >
-				<TextBlock x:Uid="ScanConfigPage_TargetExtensionsHeader"
-					Style="{StaticResource BodyStrongTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="ScanConfigPage_TargetExtensionsDescription"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<!-- 拡張子を追加 -->
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}"
+				ContentAlignment="Vertical" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE710;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="AddExtensionHeaderText"
+						x:Uid="ScanConfigPage_AddExtensionHeader"
+						TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="ScanConfigPage_AddExtensionDescription"
+						Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<StackPanel Spacing="8" >
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" >
+						<ComboBox Grid.Column="0"
+							MinWidth="140"
+							VerticalAlignment="Center"
+							AutomationProperties.LabeledBy="{x:Bind AddExtensionHeaderText}"
+							ItemsSource="{x:Bind ViewModel.AvailableMediaTypes}"
+							SelectedItem="{x:Bind ViewModel.SelectedMediaType.Value, Mode=TwoWay}" >
+							<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+
+						<TextBox Grid.Column="1"
+							x:Uid="ScanConfigPage_ExtensionPlaceholder"
+							VerticalAlignment="Center"
+							Text="{x:Bind ViewModel.NewExtensionText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							KeyDown="ExtensionTextBox_KeyDown" />
+
+						<Button Grid.Column="2"
+							VerticalAlignment="Center"
+							Style="{StaticResource AccentButtonStyle}"
+							Command="{x:Bind ViewModel.AddExtensionCommand}" >
+							<StackPanel Orientation="Horizontal" Spacing="8" >
+								<FontIcon Glyph="&#xE710;" FontSize="{StaticResource IconSizeSmall}" />
+								<TextBlock x:Uid="ScanConfigPage_AddExtensionButton" FontWeight="SemiBold" />
+							</StackPanel>
+						</Button>
+					</Grid>
+
+					<TextBlock Text="{x:Bind ViewModel.InputErrorMessage.Value, Mode=OneWay}"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						TextWrapping="Wrap"
+						Visibility="{x:Bind ViewModel.InputErrorMessage.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+				</StackPanel>
+			</toolkit:SettingsCard>
+
+			<!-- 対象拡張子（メディア種別ごとのチップ一覧） -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="ScanConfigPage_TargetExtensionsHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="ScanConfigPage_TargetExtensionsDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 			</StackPanel>
 
-			<!-- 拡張子リスト -->
-			<ItemsControl ItemsSource="{x:Bind ViewModel.TargetExtensions}" >
+			<ItemsControl ItemsSource="{x:Bind ViewModel.ExtensionGroups}" >
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Spacing="4" />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
 				<ItemsControl.ItemTemplate>
-					<DataTemplate x:DataType="config:ExtensionConfigViewModel" >
-						<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-							BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-							BorderThickness="1"
-							CornerRadius="{StaticResource ControlCornerRadius}"
-							Padding="16,12,12,12"
-							Margin="0,0,0,2" >
-							<Grid ColumnDefinitions="Auto,Auto,*,Auto" >
-								<!-- メディアタイプアイコン -->
-								<FontIcon Grid.Column="0"
-									Glyph="&#xE8A5;"
-									FontSize="{StaticResource IconSizeSmall}"
-									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-									VerticalAlignment="Center"
-									Margin="0,0,12,0" />
+					<DataTemplate x:DataType="config:ScanExtensionGroupViewModel" >
+						<toolkit:SettingsExpander Style="{StaticResource ConfigSettingsExpanderStyle}"
+							IsExpanded="{x:Bind IsExpanded.Value, Mode=TwoWay}" >
+							<toolkit:SettingsExpander.HeaderIcon>
+								<FontIcon Glyph="{x:Bind IconGlyph}" />
+							</toolkit:SettingsExpander.HeaderIcon>
+							<toolkit:SettingsExpander.Header>
+								<TextBlock Text="{x:Bind DisplayName}" TextWrapping="Wrap" />
+							</toolkit:SettingsExpander.Header>
+							<TextBlock Text="{x:Bind CountText.Value, Mode=OneWay}"
+								Style="{StaticResource ConfigSectionDescriptionStyle}"
+								VerticalAlignment="Center" />
+							<toolkit:SettingsExpander.Items>
+								<toolkit:SettingsCard ContentAlignment="Left"
+									HorizontalContentAlignment="Stretch" >
+									<Grid>
+										<TextBlock x:Uid="ScanConfigPage_EmptyGroup"
+											Style="{StaticResource ConfigSectionDescriptionStyle}"
+											Visibility="{x:Bind HasExtensions.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 
-								<!-- メディアタイプ選択 -->
-								<ComboBox Grid.Column="1"
-									MinWidth="130"
-									VerticalAlignment="Center"
-									ItemsSource="{x:Bind MediaTypeConditions}"
-									SelectedItem="{x:Bind MediaType.Value, Mode=TwoWay}" >
-									<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
-									<ComboBox.ItemTemplate>
-										<DataTemplate>
-											<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
-										</DataTemplate>
-									</ComboBox.ItemTemplate>
-								</ComboBox>
-
-								<!-- 拡張子入力 -->
-								<TextBox Grid.Column="2"
-									x:Uid="ScanConfigPage_ExtensionPlaceholder"
-									Margin="8,0,8,0"
-									VerticalAlignment="Center"
-									Text="{x:Bind Extension.Value, Mode=TwoWay}" />
-
-								<!-- 削除ボタン -->
-								<Button Grid.Column="3"
-									x:Uid="ScanConfigPage_RemoveExtension"
-									VerticalAlignment="Center"
-									Command="{x:Bind RemoveCommand}"
-									Style="{StaticResource SubtleButtonStyle}"
-									Padding="8"
-									BorderThickness="0" >
-									<FontIcon Glyph="&#xE74D;"
-										FontSize="{StaticResource IconSizeSmall}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								</Button>
-							</Grid>
-						</Border>
+										<ItemsControl ItemsSource="{x:Bind Extensions}"
+											Visibility="{x:Bind HasExtensions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<toolkit:WrapPanel HorizontalSpacing="8" VerticalSpacing="8" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="config:ExtensionChipViewModel" >
+													<Border Style="{StaticResource ConfigExtensionChipStyle}" >
+														<StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" >
+															<TextBlock Text="{x:Bind Extension.Value, Mode=OneWay}"
+																FontFamily="Consolas"
+																FontSize="{StaticResource CaptionFontSize}"
+																VerticalAlignment="Center" />
+															<Button x:Uid="ScanConfigPage_RemoveExtension"
+																Command="{x:Bind RemoveCommand}"
+																Style="{StaticResource SubtleButtonStyle}"
+																Padding="4"
+																MinWidth="0"
+																MinHeight="0"
+																CornerRadius="10" >
+																<FontIcon Glyph="&#xE711;"
+																	FontSize="{StaticResource IconSizeXSmall}"
+																	Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+															</Button>
+														</StackPanel>
+													</Border>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</Grid>
+								</toolkit:SettingsCard>
+							</toolkit:SettingsExpander.Items>
+						</toolkit:SettingsExpander>
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<!-- 追加ボタン -->
-			<Button Command="{x:Bind ViewModel.AddExtensionCommand}"
-				HorizontalAlignment="Stretch"
-				Margin="0,4,0,0"
-				Padding="12"
-				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-				BorderThickness="1"
-				CornerRadius="{StaticResource ControlCornerRadius}"
-				HorizontalContentAlignment="Center" >
-				<StackPanel Orientation="Horizontal"
-					Spacing="8" >
-					<FontIcon Glyph="&#xE710;"
-						FontSize="{StaticResource IconSizeSmall}"
-						Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-					<TextBlock x:Uid="ScanConfigPage_AddExtension"
-						Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-						FontWeight="SemiBold" />
-				</StackPanel>
-			</Button>
-
 			</StackPanel>
-		</ScrollViewer>
-	</Grid>
+		</Grid>
+	</ScrollViewer>
 </local:ScanConfigPageBase>

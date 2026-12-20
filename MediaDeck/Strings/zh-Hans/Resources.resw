@@ -323,9 +323,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>管理要扫描的文件扩展名和媒体类型。</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>添加扩展名</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>例如：.mp4</value>
   </data>
@@ -372,8 +369,8 @@ The selected language takes effect after restarting the app.</value>
     <value>语言 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>若要应用更改，请在保存后重启应用。
-Restart the app after saving for the change to take effect.</value>
+    <value>若要应用更改，请重启应用。
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -889,9 +886,6 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程序</value>
   </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>要添加的媒体类型</value>
-  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>添加程序</value>
   </data>
@@ -1404,25 +1398,22 @@ Switch display language</value>
     <value>外观</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>选择应用的主题和背景效果</value>
+    <value>选择应用的主题、主题色和背景效果。更改会立即生效。</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>主题：</value>
+    <value>主题</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>主题色：</value>
+    <value>主题色</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>背景效果：</value>
+    <value>背景效果</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>应用数据：</value>
+    <value>应用数据</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>打开数据文件夹</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>主题、主题色和背景效果的更改会立即生效</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>界面</value>
@@ -3858,5 +3849,59 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>无法启动 Web 查看器：{0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>切换应用的浅色或深色主题。</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>选择用于选中状态和主要按钮的主题色。</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>选择窗口背景的透明效果。</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>数据</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>查看存储设置和数据库的文件夹。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>添加扩展名</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>指定要加入扫描范围的扩展名和媒体类型。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>没有已添加的扩展名。</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>此扩展名已存在。</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>请输入有效的扩展名（例如：.mp4）。</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>添加程序</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>选择媒体类型并添加外部程序设置。</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>尚未添加外部程序</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>可通过上方的“添加程序”来添加用于打开媒体的外部程序。</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>查看可用于启动参数的占位符列表。</value>
   </data>
 </root>

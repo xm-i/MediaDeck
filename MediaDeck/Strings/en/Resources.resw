@@ -336,9 +336,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>Manage file extensions and media types to be scanned.</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>Add extension</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>e.g. .mp4</value>
   </data>
@@ -384,7 +381,7 @@
     <value>Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Restart the app after saving for the change to take effect.</value>
+    <value>Restart the app for the change to take effect.</value>
   </data>
   <!-- Repository -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -909,9 +906,6 @@
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Remove this program</value>
   </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>Media type to add</value>
-  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Add program</value>
   </data>
@@ -1435,25 +1429,22 @@
     <value>Appearance</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Select the app theme and background effect</value>
+    <value>Select the app theme, accent color, and background effect. Changes are applied immediately.</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>Theme:</value>
+    <value>Theme</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>Accent color:</value>
+    <value>Accent color</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>Background effect:</value>
+    <value>Background effect</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>Application data:</value>
+    <value>Application data</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>Open data folder</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Changes to the theme, accent color, and background effect are applied immediately.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>
@@ -3979,5 +3970,62 @@
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Could not start the web viewer: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>Switch between light and dark themes.</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>Choose the accent color used for selections and primary buttons.</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>Choose the transparency effect for window backgrounds.</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>View the folder where settings and the database are stored.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>Add extension</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>Specify a file extension and media type to include in scans.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>No extensions registered.</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>This extension is already registered.</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>Enter a valid extension (e.g. .mp4).</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_One" xml:space="preserve">
+    <value>{0} extension</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} extensions</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>Add program</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>Choose a media type and add an external program entry.</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>No external programs registered</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>Use "Add program" above to register an external program for opening media.</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>View the placeholders you can use in launch arguments.</value>
   </data>
 </root>

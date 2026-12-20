@@ -4,38 +4,76 @@
 	xmlns:local="using:MediaDeck.Views.Preferences.Config"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	xmlns:config="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
+	NavigationCacheMode="Enabled"
 	mc:Ignorable="d"
 	Background="Transparent"
 	x:Name="PageRoot" >
 
-	<Grid MaxWidth="800" Margin="36,24,36,36">
-		<Grid.RowDefinitions>
-			<RowDefinition Height="*" />
-			<RowDefinition Height="Auto" />
-		</Grid.RowDefinitions>
+	<ScrollViewer VerticalScrollBarVisibility="Auto" >
+		<Grid Padding="36,8,36,36" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" MaxWidth="840" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" Spacing="4" >
 
-		<ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Margin="0,0,0,8">
-			<StackPanel Spacing="4">
-				<!-- セクションヘッダー -->
-				<StackPanel Spacing="4"
-					Margin="0,0,0,16" >
-					<TextBlock x:Uid="Execution_Header"
-						Style="{StaticResource BodyStrongTextBlockStyle}"
-						Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-					<TextBlock x:Uid="Execution_Description"
-						Style="{StaticResource CaptionTextBlockStyle}"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<!-- プログラムを追加 -->
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE710;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="AddProgramHeaderText"
+						x:Uid="Execution_AddSectionHeader"
+						TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="Execution_AddSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<ComboBox MinWidth="160"
+						VerticalAlignment="Center"
+						AutomationProperties.LabeledBy="{x:Bind AddProgramHeaderText}"
+						ItemsSource="{x:Bind ViewModel.AvailableMediaTypes}"
+						SelectedItem="{x:Bind ViewModel.SelectedMediaType.Value, Mode=TwoWay}" >
+						<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+						<ComboBox.ItemTemplate>
+							<DataTemplate>
+								<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<Button VerticalAlignment="Center"
+						Style="{StaticResource AccentButtonStyle}"
+						Command="{x:Bind ViewModel.AddExecutionProgramCommand}" >
+						<StackPanel Orientation="Horizontal" Spacing="8" >
+							<FontIcon Glyph="&#xE710;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="Execution_AddProgramButton" FontWeight="SemiBold" />
+						</StackPanel>
+					</Button>
 				</StackPanel>
+			</toolkit:SettingsCard>
 
-				<!-- 起動引数の説明ヘルプ -->
-				<Expander x:Uid="Execution_Help_Expander"
-					HorizontalAlignment="Stretch"
-					Margin="0,0,0,16" >
-					<StackPanel Spacing="8" Padding="16">
+			<!-- 起動引数の説明ヘルプ -->
+			<toolkit:SettingsExpander x:Uid="Execution_Help_Expander"
+				Style="{StaticResource ConfigSettingsExpanderStyle}"
+				Margin="0,8,0,0" >
+				<toolkit:SettingsExpander.HeaderIcon>
+					<FontIcon Glyph="&#xE946;" />
+				</toolkit:SettingsExpander.HeaderIcon>
+				<toolkit:SettingsExpander.Description>
+					<TextBlock x:Uid="Execution_Help_ExpanderDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsExpander.Description>
+				<toolkit:SettingsExpander.Items>
+					<toolkit:SettingsCard ContentAlignment="Left"
+						HorizontalContentAlignment="Stretch" >
+						<StackPanel Spacing="8" >
 						<TextBlock x:Uid="Execution_Help_Intro"
+							Style="{StaticResource BodyTextBlockStyle}"
 							TextWrapping="Wrap" />
-						<Grid Margin="0,8,0,0">
+						<Grid Margin="0,4,0,0" ColumnSpacing="16" RowSpacing="8" >
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="Auto" />
 								<ColumnDefinition Width="*" />
@@ -51,203 +89,159 @@
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
 							</Grid.RowDefinitions>
+
 							<!-- {path} -->
-							<TextBlock Grid.Row="0" Grid.Column="0"
-								Text="{}{path}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="0" Grid.Column="1"
-								x:Uid="Execution_Help_Path"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
-							
+							<Border Grid.Row="0" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{path}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="0" Grid.Column="1" x:Uid="Execution_Help_Path" VerticalAlignment="Center" TextWrapping="Wrap" />
+
 							<!-- {dir} -->
-							<TextBlock Grid.Row="1" Grid.Column="0"
-								Text="{}{dir}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="1" Grid.Column="1"
-								x:Uid="Execution_Help_Dir"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
-							
+							<Border Grid.Row="1" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{dir}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="1" Grid.Column="1" x:Uid="Execution_Help_Dir" VerticalAlignment="Center" TextWrapping="Wrap" />
+
 							<!-- {name} -->
-							<TextBlock Grid.Row="2" Grid.Column="0"
-								Text="{}{name}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="2" Grid.Column="1"
-								x:Uid="Execution_Help_Name"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
-							
+							<Border Grid.Row="2" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{name}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="2" Grid.Column="1" x:Uid="Execution_Help_Name" VerticalAlignment="Center" TextWrapping="Wrap" />
+
 							<!-- {namenoext} -->
-							<TextBlock Grid.Row="3" Grid.Column="0"
-								Text="{}{namenoext}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="3" Grid.Column="1"
-								x:Uid="Execution_Help_NameNoExt"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
-							
+							<Border Grid.Row="3" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{namenoext}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="3" Grid.Column="1" x:Uid="Execution_Help_NameNoExt" VerticalAlignment="Center" TextWrapping="Wrap" />
+
 							<!-- {ext} -->
-							<TextBlock Grid.Row="4" Grid.Column="0"
-								Text="{}{ext}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="4" Grid.Column="1"
-								x:Uid="Execution_Help_Ext"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
+							<Border Grid.Row="4" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{ext}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="4" Grid.Column="1" x:Uid="Execution_Help_Ext" VerticalAlignment="Center" TextWrapping="Wrap" />
 
 							<!-- {seconds} -->
-							<TextBlock Grid.Row="5" Grid.Column="0"
-								Text="{}{seconds}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="5" Grid.Column="1"
-								x:Uid="Execution_Help_Seconds"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
+							<Border Grid.Row="5" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{seconds}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="5" Grid.Column="1" x:Uid="Execution_Help_Seconds" VerticalAlignment="Center" TextWrapping="Wrap" />
 
 							<!-- {ms} -->
-							<TextBlock Grid.Row="6" Grid.Column="0"
-								Text="{}{ms}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="6" Grid.Column="1"
-								x:Uid="Execution_Help_Ms"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
+							<Border Grid.Row="6" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{ms}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="6" Grid.Column="1" x:Uid="Execution_Help_Ms" VerticalAlignment="Center" TextWrapping="Wrap" />
 
 							<!-- {time} -->
-							<TextBlock Grid.Row="7" Grid.Column="0"
-								Text="{}{time}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="7" Grid.Column="1"
-								x:Uid="Execution_Help_Time"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
+							<Border Grid.Row="7" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{time}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="7" Grid.Column="1" x:Uid="Execution_Help_Time" VerticalAlignment="Center" TextWrapping="Wrap" />
 
 							<!-- {page} -->
-							<TextBlock Grid.Row="8" Grid.Column="0"
-								Text="{}{page}"
-								FontWeight="SemiBold"
-								Margin="0,0,16,4"/>
-							<TextBlock Grid.Row="8" Grid.Column="1"
-								x:Uid="Execution_Help_Page"
-								TextWrapping="Wrap"
-								Margin="0,0,0,4"/>
+							<Border Grid.Row="8" Grid.Column="0" Style="{StaticResource ConfigPlaceholderBadgeStyle}" >
+								<TextBlock Text="{}{page}" FontFamily="Consolas" FontSize="{StaticResource CaptionFontSize}" />
+							</Border>
+							<TextBlock Grid.Row="8" Grid.Column="1" x:Uid="Execution_Help_Page" VerticalAlignment="Center" TextWrapping="Wrap" />
 						</Grid>
 						<TextBlock x:Uid="Execution_Help_Note"
-							Margin="0,8,0,0"
-							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							Margin="0,4,0,0"
+							Style="{StaticResource ConfigSectionDescriptionStyle}" />
 						<TextBlock x:Uid="Execution_Help_StartTimeNote"
-							TextWrapping="Wrap"
-							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-						<TextBlock x:Uid="Execution_Help_PageNote"
-							TextWrapping="Wrap"
-							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-					</StackPanel>
-				</Expander>
+							Style="{StaticResource ConfigSectionDescriptionStyle}" />
+							<TextBlock x:Uid="Execution_Help_PageNote"
+								Style="{StaticResource ConfigSectionDescriptionStyle}" />
+						</StackPanel>
+					</toolkit:SettingsCard>
+				</toolkit:SettingsExpander.Items>
+			</toolkit:SettingsExpander>
 
-				<!-- プログラムリスト -->
-				<ItemsControl ItemsSource="{x:Bind ViewModel.ExecutionPrograms}" >
-					<ItemsControl.ItemTemplate>
-						<DataTemplate x:DataType="config:IExecutionProgramConfigViewModel" >
-							<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-								BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-								BorderThickness="1"
-								CornerRadius="{StaticResource ControlCornerRadius}"
-								Padding="16,12"
-								Margin="0,0,0,2" >
-								<Grid>
-									<Grid.RowDefinitions>
-										<RowDefinition Height="Auto" />
-										<RowDefinition Height="Auto" />
-									</Grid.RowDefinitions>
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="*" />
-										<ColumnDefinition Width="Auto" />
-									</Grid.ColumnDefinitions>
-									<!-- 上段: メディアタイプ選択 -->
-									<StackPanel Grid.Row="0"
-										Grid.Column="0"
-										Orientation="Horizontal"
-										Spacing="12"
-										VerticalAlignment="Center" >
-										<FontIcon Glyph="&#xE756;"
-											FontSize="{StaticResource IconSizeSmall}"
-											Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-											VerticalAlignment="Center" />
-										<TextBlock Text="{x:Bind MediaType, Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
-									</StackPanel>
+			<!-- 登録済みプログラム一覧 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="Execution_Header" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="Execution_Description" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
 
-									<!-- 削除ボタン -->
-									<Button Grid.Row="0"
-										Grid.Column="1"
-										VerticalAlignment="Center"
-										Command="{x:Bind RemoveCommand}"
-										Style="{StaticResource SubtleButtonStyle}"
-										x:Uid="Execution_RemoveProgram"
-										Padding="8"
-										BorderThickness="0" >
-										<FontIcon Glyph="&#xE74D;"
-											FontSize="{StaticResource IconSizeSmall}"
-											Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-									</Button>
+			<!-- 空状態 -->
+			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+				BorderThickness="1"
+				CornerRadius="{StaticResource OverlayCornerRadius}"
+				Padding="24"
+				Visibility="{x:Bind ViewModel.HasPrograms.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+				<StackPanel Spacing="8" HorizontalAlignment="Center" >
+					<FontIcon Glyph="&#xE756;"
+						FontSize="{StaticResource IconSizeXLarge}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						HorizontalAlignment="Center" />
+					<TextBlock x:Uid="Execution_EmptyStateTitle"
+						Style="{StaticResource ConfigSectionHeaderStyle}"
+						HorizontalAlignment="Center"
+						HorizontalTextAlignment="Center" />
+					<TextBlock x:Uid="Execution_EmptyStateDescription"
+						Style="{StaticResource ConfigSectionDescriptionStyle}"
+						HorizontalAlignment="Center"
+						HorizontalTextAlignment="Center" />
+				</StackPanel>
+			</Border>
 
-									<!-- 下段: 動的な設定UI -->
-									<ContentControl Grid.Row="1"
-										Grid.Column="0"
-										Grid.ColumnSpan="2"
+			<!-- プログラムリスト -->
+			<ItemsControl ItemsSource="{x:Bind ViewModel.ExecutionPrograms}"
+				Visibility="{x:Bind ViewModel.HasPrograms.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Spacing="4" />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+				<ItemsControl.ItemTemplate>
+					<DataTemplate x:DataType="config:IExecutionProgramConfigViewModel" >
+						<toolkit:SettingsExpander Style="{StaticResource ConfigSettingsExpanderStyle}"
+							IsExpanded="{x:Bind IsExpanded.Value, Mode=TwoWay}" >
+							<toolkit:SettingsExpander.HeaderIcon>
+								<FontIcon Glyph="{x:Bind MediaType, Converter={StaticResource MediaTypeToIconGlyphConverter}}" />
+							</toolkit:SettingsExpander.HeaderIcon>
+							<toolkit:SettingsExpander.Header>
+								<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
+									<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramTitle(Name.Value, Path.Value, MediaType), Mode=OneWay}"
+										TextWrapping="Wrap"
+										VerticalAlignment="Center" />
+									<Border Style="{StaticResource ConfigDefaultBadgeStyle}"
+										Visibility="{x:Bind IsDefault.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+										<TextBlock x:Uid="Execution_DefaultBadge"
+											FontSize="{StaticResource CaptionFontSize}"
+											FontWeight="SemiBold"
+											Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+									</Border>
+								</StackPanel>
+							</toolkit:SettingsExpander.Header>
+							<toolkit:SettingsExpander.Description>
+								<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramSubtitle(Path.Value, MediaType), Mode=OneWay}"
+									Style="{StaticResource ConfigSectionDescriptionStyle}" />
+							</toolkit:SettingsExpander.Description>
+							<Button VerticalAlignment="Center"
+								Command="{x:Bind RemoveCommand}"
+								Style="{StaticResource SubtleButtonStyle}"
+								x:Uid="Execution_RemoveProgram"
+								Padding="8"
+								BorderThickness="0" >
+								<FontIcon Glyph="&#xE74D;"
+									FontSize="{StaticResource IconSizeSmall}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							</Button>
+							<toolkit:SettingsExpander.Items>
+								<toolkit:SettingsCard ContentAlignment="Left"
+									HorizontalContentAlignment="Stretch" >
+									<ContentControl HorizontalContentAlignment="Stretch"
 										Content="{x:Bind}"
 										ContentTemplateSelector="{StaticResource MediaItemExecutionConfigTplSel}" />
-								</Grid>
-							</Border>
-						</DataTemplate>
-					</ItemsControl.ItemTemplate>
-				</ItemsControl>
-			</StackPanel>
-		</ScrollViewer>
-
-		<!-- 追加セクション -->
-		<Grid Grid.Row="1"
-			Margin="0,8,0,0"
-			ColumnSpacing="8"
-			VerticalAlignment="Bottom" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
-			</Grid.ColumnDefinitions>
-			<ComboBox Grid.Column="0"
-				HorizontalAlignment="Stretch"
-				x:Uid="Execution_AddMediaTypeHeader"
-				ItemsSource="{x:Bind ViewModel.AvailableMediaTypes}"
-				SelectedItem="{x:Bind ViewModel.SelectedMediaType.Value, Mode=TwoWay}" >
-				<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
-				<ComboBox.ItemTemplate>
-					<DataTemplate>
-						<TextBlock Text="{Binding Converter={StaticResource MediaTypeToDisplayNameConverter}}" />
+								</toolkit:SettingsCard>
+							</toolkit:SettingsExpander.Items>
+						</toolkit:SettingsExpander>
 					</DataTemplate>
-				</ComboBox.ItemTemplate>
-			</ComboBox>
-			<Button Grid.Column="1"
-				VerticalAlignment="Bottom"
-				Command="{x:Bind ViewModel.AddExecutionProgramCommand}">
-				<StackPanel Orientation="Horizontal"
-					Spacing="8" >
-					<FontIcon Glyph="&#xE710;"
-						FontSize="{StaticResource IconSizeSmall}" />
-					<TextBlock x:Uid="Execution_AddProgramButton"
-						FontWeight="SemiBold" />
-				</StackPanel>
-			</Button>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+
+			</StackPanel>
 		</Grid>
-	</Grid>
+	</ScrollViewer>
 </local:ExecutionConfigPageBase>

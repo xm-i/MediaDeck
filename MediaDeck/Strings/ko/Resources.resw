@@ -323,9 +323,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>스캔 대상 파일의 확장자와 미디어 유형을 관리합니다.</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>확장자 추가</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>예: .mp4</value>
   </data>
@@ -372,8 +369,8 @@ The selected language takes effect after restarting the app.</value>
     <value>언어 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>변경 내용을 적용하려면 저장한 후 앱을 다시 시작하세요.
-Restart the app after saving for the change to take effect.</value>
+    <value>변경 내용을 적용하려면 앱을 다시 시작하세요.
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -889,9 +886,6 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>이 프로그램 삭제</value>
   </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>추가할 미디어 유형</value>
-  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>프로그램 추가</value>
   </data>
@@ -1404,25 +1398,22 @@ Switch display language</value>
     <value>모양</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>애플리케이션 테마와 시스템 배경을 선택합니다</value>
+    <value>애플리케이션 테마, 강조 색 및 배경 효과를 선택합니다. 변경 내용은 즉시 적용됩니다.</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>테마:</value>
+    <value>테마</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>강조 색:</value>
+    <value>강조 색</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>배경 효과:</value>
+    <value>배경 효과</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>애플리케이션 데이터:</value>
+    <value>애플리케이션 데이터</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>데이터 폴더 열기</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>테마, 강조 색, 배경 효과 변경 내용은 즉시 적용됩니다.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>
@@ -3858,5 +3849,59 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>웹 뷰어를 시작할 수 없습니다: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>앱의 밝은 테마와 어두운 테마를 전환합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>선택 상태와 강조 버튼에 사용할 강조 색을 선택합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>창 배경의 투명 효과를 선택합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>데이터</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>설정과 데이터베이스가 저장된 폴더를 확인합니다.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>확장자 추가</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>스캔 대상에 추가할 확장자와 미디어 유형을 지정합니다.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>등록된 확장자가 없습니다.</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>이미 등록된 확장자입니다.</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>유효한 확장자를 입력하세요(예: .mp4).</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>프로그램 추가</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>미디어 유형을 선택해 외부 프로그램 설정을 추가합니다.</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>기본값</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>등록된 외부 프로그램이 없습니다</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>위의 '프로그램 추가'에서 미디어를 열 외부 프로그램을 등록할 수 있습니다.</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>실행 인자에 사용할 수 있는 자리 표시자 목록을 확인합니다.</value>
   </data>
 </root>

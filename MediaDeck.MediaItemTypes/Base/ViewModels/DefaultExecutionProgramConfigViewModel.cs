@@ -13,7 +13,9 @@ namespace MediaDeck.MediaItemTypes.Base.ViewModels;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionProgramConfigViewModel {
+	private static readonly string[] _executableFileTypes = [".exe", ".bat", ".cmd", ".com", "*"];
 	private readonly ExecutionConfigModel _executionConfig;
+	private readonly IFilePickerService _filePickerService;
 
 	public MediaType MediaType {
 		get;
@@ -39,6 +41,13 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		get {
 			return this._isDefault ?? throw this.CreateNotInitializedException();
 		}
+	}
+
+	/// <summary>
+	/// 設定画面で詳細を展開表示しているかどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsExpanded {
+		get;
 	}
 
 	private BindableReactiveProperty<string>? _args;
@@ -98,12 +107,31 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		}
 	}
 
+	/// <summary>
+	/// このプログラム設定を削除するコマンド。
+	/// </summary>
 	public ReactiveCommand RemoveCommand {
 		get;
-	} = new();
+	}
 
-	public DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executionConfig) {
+	/// <summary>
+	/// 実行ファイルを選択するダイアログを開くコマンド。
+	/// </summary>
+	public ReactiveCommand BrowseFileCommand {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="DefaultExecutionProgramConfigViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="executionConfig">実行設定モデル。</param>
+	/// <param name="filePickerService">ファイル選択サービス。</param>
+	public DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executionConfig, IFilePickerService filePickerService) {
 		this._executionConfig = executionConfig;
+		this._filePickerService = filePickerService;
+		this.IsExpanded = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.RemoveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.BrowseFileCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 	}
 
 	public void Initialize(DefaultExecutionProgramObjectModel model) {
@@ -129,6 +157,22 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		this.RemoveCommand.Subscribe(_ => {
 			this._executionConfig.RemoveExecutionProgram(model);
 		}).AddTo(this.CompositeDisposable);
+
+		this.BrowseFileCommand.SubscribeAwait(async (_, _) => {
+			try {
+				var selectedPath = await this._filePickerService.PickFileAsync(_executableFileTypes);
+				if (this.DisposeState != DisposeState.NotDisposed || string.IsNullOrWhiteSpace(selectedPath)) {
+					return;
+				}
+
+				this.Path.Value = selectedPath;
+				if (string.IsNullOrWhiteSpace(this.Name.Value)) {
+					this.Name.Value = System.IO.Path.GetFileNameWithoutExtension(selectedPath);
+				}
+			} catch {
+				// ダイアログ呼び出し失敗時にアプリを落とさないよう握りつぶす
+			}
+		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 
 		this._isDefault.Subscribe(isDefault => {
 			if (isDefault) {

@@ -53,6 +53,7 @@
 	<converters:NumberToGroupedStringConverter x:Key="NumberToGroupedStringConverter" />
 	<converters:ViewerTypeToDisplayNameConverter x:Key="ViewerTypeToDisplayNameConverter" />
 	<converters:MediaTypeToDisplayNameConverter x:Key="MediaTypeToDisplayNameConverter" />
+	<converters:MediaTypeToIconGlyphConverter x:Key="MediaTypeToIconGlyphConverter" />
 	<converters:FilterItemToDisplayNameConverter x:Key="FilterItemToDisplayNameConverter" />
 	<converters:StringNullOrEmptyToDefaultConverter x:Key="StringNullOrEmptyToDefaultConverter" />
 

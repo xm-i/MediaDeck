@@ -1,11 +1,12 @@
 using System.Globalization;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.ViewModels.Preferences.Config;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels.Preferences;
 
 /// <summary>
-/// <see cref="LanguageConfigPageViewModel.ResolveSystemDefaultLanguage"/> の単体テスト。
+/// <see cref="LanguageConfigPageViewModel"/> の単体テスト。
 /// </summary>
 public sealed class LanguageConfigPageViewModelTests {
 	/// <summary>
@@ -40,5 +41,27 @@ public sealed class LanguageConfigPageViewModelTests {
 	[Fact]
 	public void ResolveSystemDefaultLanguage_InvariantCulture_ReturnsEnglish() {
 		LanguageConfigPageViewModel.ResolveSystemDefaultLanguage(CultureInfo.InvariantCulture).ShouldBe("en-US");
+	}
+
+	/// <summary>
+	/// 初期設定から別の言語へ変更したときだけ再起動案内フラグが true になり、元に戻すと false に戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void IsRestartRequired_TrueOnlyWhenChangedFromInitialLanguage() {
+		var model = new LanguageConfigModel();
+		model.Language.Value = "ja-JP";
+		using var vm = new LanguageConfigPageViewModel(model, new StubStringProvider());
+
+		vm.IsRestartRequired.Value.ShouldBeFalse();
+
+		var englishOption = vm.LanguageOptions.Single(x => x.Tag == "en-US");
+		vm.SelectedLanguage.Value = englishOption;
+		vm.IsRestartRequired.Value.ShouldBeTrue();
+		model.Language.Value.ShouldBe("en-US");
+
+		var japaneseOption = vm.LanguageOptions.Single(x => x.Tag == "ja-JP");
+		vm.SelectedLanguage.Value = japaneseOption;
+		vm.IsRestartRequired.Value.ShouldBeFalse();
+		model.Language.Value.ShouldBe("ja-JP");
 	}
 }

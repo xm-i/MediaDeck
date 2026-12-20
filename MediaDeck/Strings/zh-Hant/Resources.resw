@@ -323,9 +323,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>管理要掃描的檔案副檔名與媒體類型。</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>新增副檔名</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>例如: .mp4</value>
   </data>
@@ -372,8 +369,8 @@ The selected language takes effect after restarting the app.</value>
     <value>語言 / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>若要套用變更，請在儲存後重新啟動應用程式。
-Restart the app after saving for the change to take effect.</value>
+    <value>若要套用變更，請重新啟動應用程式。
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -889,9 +886,6 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程式</value>
   </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>要新增的媒體類型</value>
-  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>新增程式</value>
   </data>
@@ -1404,25 +1398,22 @@ Switch display language</value>
     <value>外觀</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>選擇應用程式的佈景主題、輔色與背景效果</value>
+    <value>選擇應用程式的佈景主題、輔色與背景效果。變更會立即套用。</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>佈景主題:</value>
+    <value>佈景主題</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>輔色:</value>
+    <value>輔色</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>背景效果:</value>
+    <value>背景效果</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>應用程式資料:</value>
+    <value>應用程式資料</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>開啟資料儲存位置</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>佈景主題、輔色與背景效果的變更會立即套用。</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>UI</value>
@@ -3858,5 +3849,59 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>無法啟動 Web 檢視器: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>切換應用程式的淺色或深色佈景主題。</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>選擇用於選取狀態與主要按鈕的輔色。</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>選擇視窗背景的透明效果。</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>資料</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>檢視儲存設定與資料庫的資料夾。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>新增副檔名</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>指定要加入掃描範圍的副檔名與媒體類型。</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>尚未登錄副檔名。</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>此副檔名已經登錄。</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>請輸入有效的副檔名（例如: .mp4）。</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} 個</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>新增程式</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>選擇媒體類型並新增外部程式設定。</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>預設</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>尚未登錄外部程式</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>可從上方的「新增程式」登錄用來開啟媒體的外部程式。</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>檢視可用於啟動參數的預留位置清單。</value>
   </data>
 </root>

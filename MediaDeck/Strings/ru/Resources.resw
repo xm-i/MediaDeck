@@ -359,9 +359,6 @@
   <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
     <value>Управление расширениями файлов и типами медиа для сканирования.</value>
   </data>
-  <data name="ScanConfigPage_AddExtension.Text" xml:space="preserve">
-    <value>Добавить расширение</value>
-  </data>
   <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Например: .mp4</value>
   </data>
@@ -408,8 +405,8 @@ The selected language takes effect after restarting the app.</value>
     <value>Язык / Language</value>
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Чтобы применить изменение, перезапустите приложение после сохранения.
-Restart the app after saving for the change to take effect.</value>
+    <value>Чтобы применить изменение, перезапустите приложение.
+Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -951,9 +948,6 @@ Restart the app after saving for the change to take effect.</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту программу</value>
-  </data>
-  <data name="Execution_AddMediaTypeHeader.Header" xml:space="preserve">
-    <value>Добавляемый тип медиа</value>
   </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Добавить программу</value>
@@ -1503,25 +1497,22 @@ Switch display language</value>
     <value>Внешний вид</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>Выберите тему приложения и эффект фона</value>
+    <value>Выберите тему, цвет элементов и эффект фона приложения. Изменения применяются сразу.</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
-    <value>Тема:</value>
+    <value>Тема</value>
   </data>
   <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
-    <value>Цвет элементов:</value>
+    <value>Цвет элементов</value>
   </data>
   <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
-    <value>Эффект фона:</value>
+    <value>Эффект фона</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>Данные приложения:</value>
+    <value>Данные приложения</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>Открыть папку данных</value>
-  </data>
-  <data name="EnvironmentConfigPage_RestartNotice.Message" xml:space="preserve">
-    <value>Изменения темы, цвета элементов и эффекта фона применяются сразу.</value>
   </data>
   <data name="Config_Ui_Name" xml:space="preserve">
     <value>Интерфейс</value>
@@ -4227,5 +4218,68 @@ Switch display language</value>
   </data>
   <data name="WebViewer_Error_StartFailed" xml:space="preserve">
     <value>Не удалось запустить веб-просмотр: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>Переключение между светлой и темной темой приложения.</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>Выбор цвета элементов для выделения и основных кнопок.</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>Выбор эффекта прозрачности фона окон.</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>Просмотр папки, в которой хранятся настройки и база данных.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>Добавить расширение</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>Укажите расширение файла и тип медиа для включения в сканирование.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>Расширения не добавлены.</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>Это расширение уже добавлено.</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>Введите допустимое расширение (например: .mp4).</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_One" xml:space="preserve">
+    <value>{0} расширение</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Few" xml:space="preserve">
+    <value>{0} расширения</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Many" xml:space="preserve">
+    <value>{0} расширений</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0} расширений</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>Добавить программу</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>Выберите тип медиа и добавьте настройку внешней программы.</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>Внешние программы не добавлены</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>Используйте «Добавить программу» выше, чтобы добавить внешнюю программу для открытия медиафайлов.</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>Просмотр списка заполнителей, доступных в аргументах запуска.</value>
   </data>
 </root>

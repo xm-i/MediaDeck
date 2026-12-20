@@ -36,7 +36,6 @@ public class ScanConfigModel {
 			(".asf", MediaType.Video),
 			(".flv", MediaType.Video),
 			(".f4v", MediaType.Video),
-			(".wmv", MediaType.Video),
 			(".webm", MediaType.Video),
 			(".ogm", MediaType.Video),
 			(".pdf", MediaType.Pdf),
@@ -58,6 +57,20 @@ public class ScanConfigModel {
 	public void AddTargetExtension() {
 		var config = this._serviceProvider.GetRequiredService<ExtensionObjectModel>();
 		this.TargetExtensions.Add(config);
+	}
+
+	/// <summary>
+	/// 拡張子とメディアタイプを指定してスキャン対象拡張子を追加します。
+	/// </summary>
+	/// <param name="extension">正規化済みの拡張子（先頭にドットを含む）。</param>
+	/// <param name="mediaType">対応するメディアタイプ。</param>
+	/// <returns>追加された拡張子設定モデル。</returns>
+	public ExtensionObjectModel AddTargetExtension(string extension, MediaType mediaType) {
+		var config = this._serviceProvider.GetRequiredService<ExtensionObjectModel>();
+		config.Extension.Value = extension;
+		config.MediaType.Value = mediaType;
+		this.TargetExtensions.Add(config);
+		return config;
 	}
 
 	public void RemoveTargetExtension(ExtensionObjectModel config) {

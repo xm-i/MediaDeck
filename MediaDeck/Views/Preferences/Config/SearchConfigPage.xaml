@@ -4,45 +4,77 @@
 	xmlns:local="using:MediaDeck.Views.Preferences.Config"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+	NavigationCacheMode="Enabled"
 	mc:Ignorable="d"
 	Background="Transparent"
 	x:Name="PageRoot" >
 
-	<Grid MaxWidth="800" Margin="36,24,36,36">
-		<ScrollViewer VerticalScrollBarVisibility="Auto">
-			<StackPanel Spacing="4">
+	<ScrollViewer VerticalScrollBarVisibility="Auto" >
+		<Grid Padding="36,8,36,36" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" MaxWidth="840" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" Spacing="4" >
 
-			<StackPanel Spacing="4" Margin="0,0,0,16" >
-				<TextBlock x:Uid="SearchConfigPage_CountSettingsHeader"
-					Style="{StaticResource BodyStrongTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="SearchConfigPage_CountSettingsDescription"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<StackPanel Spacing="2" Margin="0,0,0,8" >
+				<TextBlock x:Uid="SearchConfigPage_CountSettingsHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="SearchConfigPage_CountSettingsDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 			</StackPanel>
 
-			<!-- 初期ロード件数 -->
-			<StackPanel Spacing="8" Margin="0,0,0,16">
-				<TextBlock x:Uid="SearchConfigPage_InitialLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="SearchConfigPage_InitialLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.InitialLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
-			</StackPanel>
+			<!-- 初期読み込み件数 -->
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE8A9;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Uid="SearchConfigPage_InitialLoadCount" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="SearchConfigPage_InitialLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+					Value="{x:Bind ViewModel.InitialLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
+					Minimum="1"
+					Maximum="100000" />
+			</toolkit:SettingsCard>
 
 			<!-- 増分読み込み件数 -->
-			<StackPanel Spacing="8" Margin="0,0,0,16">
-				<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.IncrementalLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="100000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
-			</StackPanel>
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE72C;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCount" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+					Value="{x:Bind ViewModel.IncrementalLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
+					Minimum="1"
+					Maximum="100000" />
+			</toolkit:SettingsCard>
 
-			<!-- 最大ロード件数 -->
-			<StackPanel Spacing="8" Margin="0,0,0,16">
-				<TextBlock x:Uid="SearchConfigPage_MaxLoadCount" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-				<TextBlock x:Uid="SearchConfigPage_MaxLoadCountDesc" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<NumberBox Value="{x:Bind ViewModel.MaxLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}" Minimum="1" Maximum="500000" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200" />
-			</StackPanel>
+			<!-- 最大読み込み件数 -->
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE9D9;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Uid="SearchConfigPage_MaxLoadCount" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="SearchConfigPage_MaxLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+					Value="{x:Bind ViewModel.MaxLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
+					Minimum="1"
+					Maximum="500000" />
+			</toolkit:SettingsCard>
 
 			</StackPanel>
-		</ScrollViewer>
-	</Grid>
+		</Grid>
+	</ScrollViewer>
 </local:SearchConfigPageBase>
