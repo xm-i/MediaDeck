@@ -336,23 +336,12 @@ public static class StringUtility {
 		return result;
 	}
 
+	/// <summary>
+	/// バイト数を表示用のファイルサイズの文字列にします。単位は UI の言語に合わせます（<see cref="FileSizeText.Format(long)"/>）。
+	/// </summary>
+	/// <param name="value">バイト数。</param>
+	/// <returns>表示用の文字列。</returns>
 	public static string LongToFileSize(long value) {
-		var _suffix = new string[] { "", "K", "M", "G", "T" };
-		var _unit = 1024d;
-		var size = (double)value;
-		var i = 0;
-		for (; i < _suffix.Length - 1; i++) {
-			if (size < _unit) {
-				break;
-			}
-			size /= _unit;
-		}
-
-		if (i == 0) {
-			// SI接頭辞が付かない場合は小数点を表示しない。
-			return $"{size:0} B";
-		}
-
-		return $"{size:0.00} {_suffix[i]}B";
+		return FileSizeText.Format(value);
 	}
 }

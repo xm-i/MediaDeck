@@ -11,6 +11,24 @@ namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
 public class SearchConditionDisplayHelperTests {
 	private readonly StubStringProvider _strings = new();
 
+	/// <summary>
+	/// 地図の範囲の境界は方位の文字をリソースで切り替え、座標の小数点は地域設定にかかわらず「.」にすることを検証します。
+	/// </summary>
+	[Fact]
+	public void GeoBounds_FormatsRangeWithResourceAndInvariantNumbers() {
+		using var _ = new TestCultureScope("de-DE");
+		var strings = new Mock<MediaDeck.Composition.Interfaces.IStringProvider>();
+		strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
+		strings.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
+			.Returns<string, object?[]>((key, args) => $"{key}[{string.Join("|", args)}]");
+		var condition = new GeoBoundsSearchCondition { North = 35.75, South = 35.5, West = 139.25, East = 139.875 };
+
+		var display = SearchConditionDisplayHelper.Format(condition, strings.Object);
+
+		display.Value.ShouldBe("35.625, 139.563");
+		display.ToolTip.ShouldContain("SearchToken_GeoBoundsRangeFormat[35.75|35.5|139.25|139.875]");
+	}
+
 	[Fact]
 	public void Word_ShowsWordOnly() {
 		var display = SearchConditionDisplayHelper.Format(new WordSearchCondition { Word = "sunset" }, this._strings);
@@ -60,6 +78,20 @@ public class SearchConditionDisplayHelperTests {
 		var display = SearchConditionDisplayHelper.Format(new AddressSearchCondition { Address = new Address([]) { Name = "Tokyo" } }, this._strings);
 		display.Kind.ShouldBe(SearchConditionKind.Address);
 		display.Value.ShouldBe("Tokyo");
+	}
+
+	/// <summary>
+	/// 住所が未取得・取得不可の座標をまとめた場所（名前なし）は、表示言語の文言を表示することを検証します。
+	/// </summary>
+	/// <param name="isYet">未取得の座標か</param>
+	/// <param name="isFailure">取得できなかった座標か</param>
+	/// <param name="expectedKey">表示するリソースキー</param>
+	[Theory]
+	[InlineData(true, false, "SearchToken_Address_NotAcquired")]
+	[InlineData(false, true, "SearchToken_Address_Unavailable")]
+	public void Address_WithoutName_ShowsLocalizedStatus(bool isYet, bool isFailure, string expectedKey) {
+		var display = SearchConditionDisplayHelper.Format(new AddressSearchCondition { Address = new Address([]) { IsYet = isYet, IsFailure = isFailure } }, this._strings);
+		display.Value.ShouldBe(expectedKey);
 	}
 
 	[Fact]

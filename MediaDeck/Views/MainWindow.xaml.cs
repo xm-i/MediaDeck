@@ -480,7 +480,7 @@ public sealed partial class MainWindow : Window {
 						if (tabCount <= 1) {
 							itemText = tabName;
 						} else {
-							itemText = string.Format(this._stringProvider.GetString("TabViewModel_OtherTabsFormat"), tabName, tabCount - 1);
+							itemText = this._stringProvider.GetPluralString("TabViewModel_OtherTabsFormat", tabCount - 1, tabName, tabCount - 1);
 						}
 
 						var item = new MenuFlyoutItem {

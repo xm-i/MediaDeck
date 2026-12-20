@@ -145,8 +145,9 @@ public class StatisticsViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="statistics">集計結果。</param>
 	private void Apply(LibraryStatistics statistics) {
-		this.SummaryText.Value = this._stringProvider.GetString(
+		this.SummaryText.Value = this._stringProvider.GetPluralString(
 			"Statistics_Summary",
+			statistics.TotalCount,
 			FormatCount(statistics.TotalCount),
 			StringUtility.LongToFileSize(statistics.TotalFileSize));
 		this.MediaTypeRows.Value = BuildMediaTypeRows(statistics, this._stringProvider);

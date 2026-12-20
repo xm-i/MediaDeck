@@ -25,10 +25,6 @@ public class MediaItemGroupViewModel : ViewModelBase {
 		this.ShortTitle = string.IsNullOrEmpty(shortTitle) ? title : shortTitle;
 		this.Context = context ?? string.Empty;
 		this.ItemCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
-		this.ItemCountText = this.ItemCount
-			.Select(c => $"({c:N0})")
-			.ToBindableReactiveProperty("(0)")
-			.AddTo(this.CompositeDisposable);
 		this.ItemCountNumberText = this.ItemCount
 			.Select(c => $"{c:N0}")
 			.ToBindableReactiveProperty("0")
@@ -78,13 +74,6 @@ public class MediaItemGroupViewModel : ViewModelBase {
 	/// グループに属するアイテム件数を取得します。
 	/// </summary>
 	public BindableReactiveProperty<int> ItemCount {
-		get;
-	}
-
-	/// <summary>
-	/// 件数の表示用フォーマット済み文字列を取得します。
-	/// </summary>
-	public BindableReactiveProperty<string> ItemCountText {
 		get;
 	}
 

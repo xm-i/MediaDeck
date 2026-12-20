@@ -91,7 +91,7 @@ public sealed class BulkThumbnailConfigSectionViewModel {
 		this.Config = config;
 		this.MediaIconGlyph = BulkThumbnailMediaTypeHelper.GetIconGlyph(mediaType);
 		this.MediaTypeDisplayName = BulkThumbnailMediaTypeHelper.GetDisplayName(mediaType, stringProvider);
-		this.ItemCountText = stringProvider.GetString("BulkThumbnailRegeneration_ItemCountFormat", itemCount);
+		this.ItemCountText = stringProvider.GetPluralString("BulkThumbnailRegeneration_ItemCountFormat", itemCount);
 	}
 
 	/// <summary>

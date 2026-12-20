@@ -81,7 +81,7 @@ public sealed partial class LogConsoleWindow : Window {
 	/// <param name="totalCount">保持している件数</param>
 	/// <returns>表示用の文字列</returns>
 	public string FormatCount(int filteredCount, int totalCount) {
-		return this._stringProvider.GetString("LogConsole_CountFormat", filteredCount, totalCount);
+		return this._stringProvider.GetPluralString("LogConsole_CountFormat", totalCount, filteredCount, totalCount);
 	}
 
 	/// <summary>

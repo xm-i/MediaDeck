@@ -421,7 +421,7 @@ public sealed partial class AlbumRepository {
 			this._isDialogOpen = false;
 		}
 		if (duplicatePath != null) {
-			await this.ShowMessageAsync(string.Format(this._stringProvider.GetString("AlbumRepository_SmartAlbumDuplicate"), duplicatePath));
+			await this.ShowMessageAsync(this._stringProvider.GetString("AlbumRepository_SmartAlbumDuplicate", duplicatePath));
 		}
 	}
 
@@ -438,7 +438,7 @@ public sealed partial class AlbumRepository {
 			return;
 		}
 		if (await vm.UpdateSmartAlbumConditionsAsync(album)) {
-			await this.ShowMessageAsync(string.Format(this._stringProvider.GetString("AlbumRepository_SmartAlbumUpdated"), album.AlbumPath));
+			await this.ShowMessageAsync(this._stringProvider.GetString("AlbumRepository_SmartAlbumUpdated", album.AlbumPath));
 		}
 	}
 
@@ -499,7 +499,7 @@ public sealed partial class AlbumRepository {
 			var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 			var dialog = new ContentDialog {
 				XamlRoot = this.XamlRoot,
-				Title = string.Format(stringProvider.GetString("AlbumRepository_DeleteConfirmation_Title"), album.AlbumPath),
+				Title = stringProvider.GetString("AlbumRepository_DeleteConfirmation_Title", album.AlbumPath),
 				Content = stringProvider.GetString("AlbumRepository_DeleteConfirmation_Content"),
 				PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
 				CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),

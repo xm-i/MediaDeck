@@ -47,7 +47,7 @@ public class FilesManager {
 
 		var message = removedCount == 1
 			? this._stringProvider.GetString("FilesManager_RemovedSingle")
-			: this._stringProvider.GetString("FilesManager_RemovedMultiple", removedCount);
+			: this._stringProvider.GetPluralString("FilesManager_RemovedMultiple", removedCount);
 		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
 	}
 

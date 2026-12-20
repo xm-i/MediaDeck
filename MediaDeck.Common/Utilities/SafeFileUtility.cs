@@ -87,7 +87,7 @@ public static class SafeFileUtility {
 	/// <returns>保存先のフルパスと、一時ファイルのパス。</returns>
 	private static (string FullPath, string TempPath) PrepareTemporaryPath(string path) {
 		var fullPath = Path.GetFullPath(path);
-		var directory = Path.GetDirectoryName(fullPath) ?? throw new ArgumentException("保存先のディレクトリを特定できません。", nameof(path));
+		var directory = Path.GetDirectoryName(fullPath) ?? throw new ArgumentException("The destination directory cannot be determined.", nameof(path));
 		Directory.CreateDirectory(directory);
 		return (fullPath, Path.Combine(directory, $"{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp"));
 	}

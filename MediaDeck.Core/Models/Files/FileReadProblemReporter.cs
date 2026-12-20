@@ -119,6 +119,6 @@ public class FileReadProblemReporter : IFileReadProblemReporter {
 		var firstName = Path.GetFileName(paths[0]);
 		return paths.Count == 1
 			? this._stringProvider.GetString(singleKey, firstName)
-			: this._stringProvider.GetString(multipleKey, paths.Count, firstName);
+			: this._stringProvider.GetPluralString(multipleKey, paths.Count, paths.Count, firstName);
 	}
 }

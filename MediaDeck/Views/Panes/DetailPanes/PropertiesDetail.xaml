@@ -87,7 +87,7 @@
 			</Grid>
 			<Grid>
 				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="96" />
+					<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
 					<ColumnDefinition Width="*" />
 				</Grid.ColumnDefinitions>
 				<TextBlock Grid.Column="0"
@@ -115,7 +115,7 @@
 					<Grid Margin="0,2">
 						<Grid Visibility="{x:Bind HasMultipleValues, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="96" />
+								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
 								<ColumnDefinition Width="*" />
 							</Grid.ColumnDefinitions>
 							<TextBlock Grid.Column="0"
@@ -132,7 +132,7 @@
 						</Grid>
 						<Grid Visibility="{x:Bind HasMultipleValues, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="96" />
+								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
 								<ColumnDefinition Width="*" />
 							</Grid.ColumnDefinitions>
 							<TextBlock Grid.Column="0"
@@ -162,11 +162,13 @@
 					<DataTemplate x:DataType="metadata:MediaMetadataEntry">
 						<Grid Margin="0,2">
 							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="96" />
+								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
 								<ColumnDefinition Width="*" />
 							</Grid.ColumnDefinitions>
+							<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
 							<TextBlock Grid.Column="0"
-								Text="{x:Bind Key}"
+								Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
+								ToolTipService.ToolTip="{x:Bind Key}"
 								Style="{ThemeResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								IsTextSelectionEnabled="True"

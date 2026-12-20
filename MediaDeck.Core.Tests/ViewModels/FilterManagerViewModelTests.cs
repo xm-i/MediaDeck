@@ -442,7 +442,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		condition.FilterItemCount.Value.ShouldBe(4);
 		condition.HasFilterItems.Value.ShouldBeTrue();
 		condition.IsEmpty.Value.ShouldBeFalse();
-		condition.SummaryText.Value.ShouldBe("FilterItem_MediaType_Video Common_AndMoreCount:3");
+		condition.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:FilterItem_MediaType_Video,3");
 
 		// FilterItemDisplayViewModel の RemoveCommand で削除できること
 		var filterItems = (IList<FilterItemDisplayViewModel>)condition.FilterItems;
@@ -473,9 +473,9 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		FilterItemDisplayHelper.GetCategoryTitle(items[2], sp).ShouldBe("FilterCreator_Duration_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[2]).ShouldBe("\uE916");
 
-		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("FilterItem_Tag_Include:TagA Common_AndMoreCount:2");
+		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("Common_TextAndMoreCountFormat:FilterItem_Tag_Include:TagA,2");
 		FilterItemDisplayHelper.FormatDetailTooltip(items, sp)
-			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920x1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
+			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920×1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
 	}
 
 	private static ITagModel CreateTagMock(string tagName, int usageCount, params string[] aliases) {
@@ -550,6 +550,11 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 

@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using MediaDeck.Composition.Localization;
 using MediaDeck.ViewModels.Preferences.Config;
+using MediaDeck.WebViewer.Localization;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Repository;
@@ -11,7 +13,8 @@ namespace MediaDeck.Core.Tests.Repository;
 /// </summary>
 public partial class RepositoryConsistencyTests {
 	/// <summary>
-	/// 日本語と英語のリソースファイルが同じキーを持つことを検証します。
+	/// 日本語と英語のリソースファイルが同じキー（複数形は言語ごとの必須サフィックス）を持ち、
+	/// 全キーのプレースホルダー一致および複数形キーの非空・改行数一致を検証します。
 	/// </summary>
 	/// <param name="stringsDirectory">リポジトリのルートからの Strings ディレクトリのパス</param>
 	[Theory]
@@ -19,11 +22,12 @@ public partial class RepositoryConsistencyTests {
 	[InlineData("MediaDeck.MediaItemTypes.UI/Strings")]
 	public void Resw_JapaneseAndEnglish_HaveSameKeys(string stringsDirectory) {
 		var root = FindRepositoryRoot();
-		var japaneseKeys = LoadReswKeys(Path.Combine(root, stringsDirectory, "ja", "Resources.resw"));
-		var englishKeys = LoadReswKeys(Path.Combine(root, stringsDirectory, "en", "Resources.resw"));
+		var pluralBaseKeys = GetPluralBaseKeys(root, stringsDirectory);
+		var japaneseValues = LoadReswValues(Path.Combine(root, stringsDirectory, "ja", "Resources.resw"));
+		var englishValues = LoadReswValues(Path.Combine(root, stringsDirectory, "en", "Resources.resw"));
 
-		japaneseKeys.Except(englishKeys).ShouldBeEmpty("英語のリソースにないキー");
-		englishKeys.Except(japaneseKeys).ShouldBeEmpty("日本語のリソースにないキー");
+		ValidatePluralKeys(japaneseValues, pluralBaseKeys, "ja");
+		ValidateLanguageValues(japaneseValues, englishValues, pluralBaseKeys, "en", validateNonPluralEmptyAndLines: false);
 	}
 
 	/// <summary>
@@ -60,7 +64,8 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
-	/// 翻訳リソースが日本語リソースと同じキーを持ち、各値のプレースホルダーと改行数が日本語リソースと一致することを検証します。
+	/// 翻訳リソースが日本語リソースと同じキー（複数形は言語ごとの必須サフィックス）を持ち、
+	/// 各値のプレースホルダーと改行数が日本語リソースと一致することを検証します。
 	/// </summary>
 	/// <param name="stringsDirectory">リポジトリのルートからの Strings ディレクトリのパス</param>
 	/// <param name="folder">言語のリソースフォルダ名</param>
@@ -68,19 +73,124 @@ public partial class RepositoryConsistencyTests {
 	[MemberData(nameof(TranslatedResourceFolders))]
 	public void Resw_TranslatedLanguage_MatchesJapaneseKeysPlaceholdersAndLines(string stringsDirectory, string folder) {
 		var root = FindRepositoryRoot();
+		var pluralBaseKeys = GetPluralBaseKeys(root, stringsDirectory);
 		var japaneseValues = LoadReswValues(Path.Combine(root, stringsDirectory, "ja", "Resources.resw"));
 		var translatedValues = LoadReswValues(Path.Combine(root, stringsDirectory, folder, "Resources.resw"));
 
-		japaneseValues.Keys.Except(translatedValues.Keys).ShouldBeEmpty($"{folder} のリソースにないキー");
-		translatedValues.Keys.Except(japaneseValues.Keys).ShouldBeEmpty($"日本語のリソースにない {folder} のキー");
+		ValidatePluralKeys(japaneseValues, pluralBaseKeys, "ja");
+		ValidateLanguageValues(japaneseValues, translatedValues, pluralBaseKeys, folder);
+	}
 
-		foreach (var (key, japanese) in japaneseValues) {
-			var translated = translatedValues[key];
-			if (japanese.Length > 0) {
-				translated.Trim().ShouldNotBeEmpty($"{folder} の {key} が空です。");
+	/// <summary>
+	/// <see cref="MediaDeck.Composition.Interfaces.IStringProvider.GetPluralString"/> の呼び出し元と
+	/// <see cref="WebViewerWebStrings.PluralNames"/> が、すべて <c>MediaDeck/Strings</c> の複数形キー集合に存在することを検証します。
+	/// </summary>
+	[Fact]
+	public void Resw_GetPluralStringCallSites_HaveMatchingPluralKeys() {
+		var root = FindRepositoryRoot();
+		var pluralBaseKeys = GetPluralBaseKeys(root, "MediaDeck/Strings");
+		var japaneseValues = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", "ja", "Resources.resw"));
+		var referencedKeys = new HashSet<string>(StringComparer.Ordinal);
+
+		string[] projectDirs = [
+			"MediaDeck",
+			"MediaDeck.Composition",
+			"MediaDeck.Core",
+			"MediaDeck.MediaItemTypes",
+			"MediaDeck.MediaItemTypes.UI",
+			"MediaDeck.Store",
+			"MediaDeck.ViewModels",
+			"MediaDeck.WebViewer",
+		];
+
+		foreach (var projectDir in projectDirs) {
+			var fullDir = Path.Combine(root, projectDir);
+			foreach (var file in Directory.EnumerateFiles(fullDir, "*.cs", SearchOption.AllDirectories)) {
+				var normalized = file.Replace('\\', '/');
+				if (normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)) {
+					continue;
+				}
+				var content = File.ReadAllText(file);
+				foreach (Match match in GetPluralStringCallRegex().Matches(content)) {
+					referencedKeys.Add(match.Groups["key"].Value);
+				}
+				foreach (Match match in CreateMessageMultipleKeyRegex().Matches(content)) {
+					referencedKeys.Add(match.Groups["key"].Value);
+				}
 			}
-			ExtractPlaceholders(translated).ShouldBe(ExtractPlaceholders(japanese), $"{folder} の {key} のプレースホルダーが日本語と一致しません。");
-			translated.Count(x => x == '\n').ShouldBe(japanese.Count(x => x == '\n'), $"{folder} の {key} の改行数が日本語と一致しません。");
+		}
+
+		foreach (var name in WebViewerWebStrings.PluralNames) {
+			referencedKeys.Add(WebViewerWebStrings.KeyPrefix + name);
+		}
+
+		referencedKeys.ShouldContain("Archive_FilesCountFormat");
+		referencedKeys.ShouldContain(WebViewerWebStrings.KeyPrefix + "ResultCountFormat");
+
+		foreach (var key in referencedKeys) {
+			pluralBaseKeys.ShouldContain(key, $"複数形キー（_One 等）が定義されていない GetPluralString ベースキー: {key}");
+			japaneseValues.ShouldContainKey($"{key}_Other", $"日本語リソースに {key}_Other がありません。");
+			japaneseValues.ShouldNotContainKey(key, $"複数形ベースキー {key} がサフィックス無しで残っています。");
+		}
+	}
+
+	/// <summary>
+	/// XAML の <c>x:Uid</c> のキーが、その XAML と同じプロジェクトの <c>.resw</c> にあることを検証します。
+	/// </summary>
+	/// <remarks>
+	/// <c>x:Uid</c> は XAML と同じプロジェクトのリソースから引かれるため、別のプロジェクトに置いたキーは使われません。
+	/// 同じプロジェクトのどの <c>x:Uid</c> にも当たらない <c>Uid.プロパティ</c> 形式のキーが、別のプロジェクトの XAML の <c>x:Uid</c> と一致する場合も、置き場所の誤りとして検出します。
+	/// </remarks>
+	[Fact]
+	public void Resw_XamlUids_HaveKeysInSameProject() {
+		var root = FindRepositoryRoot();
+		string[] projects = ["MediaDeck", "MediaDeck.MediaItemTypes.UI"];
+		var uidsByProject = projects.ToDictionary(x => x, x => LoadXamlUids(Path.Combine(root, x)), StringComparer.Ordinal);
+		uidsByProject["MediaDeck"].ShouldContain("Common_CancelButton");
+		uidsByProject["MediaDeck.MediaItemTypes.UI"].ShouldContain("ExecConfig_ToolNameLabel");
+
+		foreach (var project in projects) {
+			var uidKeyBases = LoadReswValues(Path.Combine(root, project, "Strings", "ja", "Resources.resw")).Keys
+				.Where(x => x.Contains('.', StringComparison.Ordinal))
+				.Select(x => x[..x.IndexOf('.', StringComparison.Ordinal)])
+				.ToHashSet(StringComparer.Ordinal);
+			var ownUids = uidsByProject[project];
+			var otherUids = projects.Where(x => x != project).SelectMany(x => uidsByProject[x]).ToHashSet(StringComparer.Ordinal);
+
+			foreach (var uid in ownUids) {
+				uidKeyBases.ShouldContain(uid, $"{project} の XAML の x:Uid=\"{uid}\" のキーが {project}/Strings にありません。");
+			}
+			foreach (var uidKeyBase in uidKeyBases.Where(x => !ownUids.Contains(x))) {
+				otherUids.ShouldNotContain(uidKeyBase, $"{project}/Strings の {uidKeyBase}.* は別のプロジェクトの XAML の x:Uid のキーです（そのプロジェクトの Strings に置いてください）。");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 全 11 言語の <c>WebViewerWeb_LanguageTag</c> がリソースフォルダ名と一致し、
+	/// <see cref="WebViewerWebStrings.Names"/> と <see cref="WebViewerWebStrings.PluralNames"/> のキーが揃っていることを検証します。
+	/// </summary>
+	[Fact]
+	public void Resw_WebViewerLanguageTag_MatchesResourceFolder() {
+		var root = FindRepositoryRoot();
+		WebViewerWebStrings.Names.Intersect(WebViewerWebStrings.PluralNames, StringComparer.Ordinal).ShouldBeEmpty();
+
+		foreach (var folder in _languageResourceFolders.Values) {
+			var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", folder, "Resources.resw"));
+			values.ShouldContainKey("WebViewerWeb_LanguageTag");
+			values["WebViewerWeb_LanguageTag"].ShouldBe(folder, $"{folder} の WebViewerWeb_LanguageTag");
+
+			foreach (var name in WebViewerWebStrings.Names) {
+				values.ShouldContainKey(WebViewerWebStrings.KeyPrefix + name, $"{folder} に {WebViewerWebStrings.KeyPrefix + name} がありません。");
+			}
+
+			foreach (var category in PluralRules.GetRequiredCategories(folder)) {
+				var suffix = PluralRules.GetSuffix(category);
+				foreach (var name in WebViewerWebStrings.PluralNames) {
+					var key = WebViewerWebStrings.KeyPrefix + name + suffix;
+					values.ShouldContainKey(key, $"{folder} に {key} がありません。");
+				}
+			}
 		}
 	}
 
@@ -141,6 +251,7 @@ public partial class RepositoryConsistencyTests {
 
 		supportedTags.ShouldBeUnique();
 		supportedTags.ShouldBe(_languageResourceFolders.Keys, ignoreOrder: true);
+		WebViewerLanguageNegotiator.SupportedLanguageTags.ShouldBe(supportedTags, ignoreOrder: true, "Web ビューアの対応言語");
 
 		foreach (var manifest in new[] { "Package.appxmanifest", "Package.Dev.appxmanifest" }) {
 			var document = XDocument.Load(Path.Combine(root, "MediaDeck", manifest));
@@ -293,8 +404,111 @@ public partial class RepositoryConsistencyTests {
 			.Order(StringComparer.Ordinal));
 	}
 
-	private static HashSet<string> LoadReswKeys(string path) {
-		return LoadReswValues(path).Keys.ToHashSet(StringComparer.Ordinal);
+	private static readonly string[] _allPluralSuffixes = ["_One", "_Few", "_Many", "_Other"];
+	private static readonly string[] _nonOtherPluralSuffixes = ["_One", "_Few", "_Many"];
+
+	/// <summary>
+	/// 全言語のリソースファイルから、<c>_One</c> / <c>_Few</c> / <c>_Many</c> のいずれかが定義されている複数形ベースキーの集合を抽出します。
+	/// <c>Feedback_Category_Other</c> のような <c>_Other</c> 単独の通常キーは除外されます。
+	/// </summary>
+	/// <param name="root">リポジトリルート。</param>
+	/// <param name="stringsDirectory">リポジトリルートからの Strings ディレクトリのパス。</param>
+	/// <returns>複数形ベースキー集合。</returns>
+	private static HashSet<string> GetPluralBaseKeys(string root, string stringsDirectory) {
+		var baseKeys = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var folder in _languageResourceFolders.Values) {
+			var values = LoadReswValues(Path.Combine(root, stringsDirectory, folder, "Resources.resw"));
+			foreach (var key in values.Keys) {
+				foreach (var suffix in _nonOtherPluralSuffixes) {
+					if (key.EndsWith(suffix, StringComparison.Ordinal)) {
+						baseKeys.Add(key[..^suffix.Length]);
+						break;
+					}
+				}
+			}
+		}
+		return baseKeys;
+	}
+
+	/// <summary>
+	/// 指定言語のリソースファイルにおいて、複数形ベースキーに対応する必須サフィックスが過不足なく定義され、サフィックス無しキーが残っていないことを検証します。
+	/// </summary>
+	/// <param name="values">検証対象言語のリソース辞書。</param>
+	/// <param name="pluralBaseKeys">複数形ベースキー集合。</param>
+	/// <param name="folder">リソースフォルダ名。</param>
+	private static void ValidatePluralKeys(Dictionary<string, string> values, HashSet<string> pluralBaseKeys, string folder) {
+		var requiredSuffixes = PluralRules.GetRequiredCategories(folder)
+			.Select(PluralRules.GetSuffix)
+			.ToHashSet(StringComparer.Ordinal);
+
+		foreach (var baseKey in pluralBaseKeys) {
+			values.ShouldNotContainKey(baseKey, $"{folder} に複数形ベースキー {baseKey} がサフィックス無しで残っています。");
+			foreach (var suffix in _allPluralSuffixes) {
+				var fullKey = baseKey + suffix;
+				if (requiredSuffixes.Contains(suffix)) {
+					values.ShouldContainKey(fullKey, $"{folder} に必須の複数形キー {fullKey} がありません。");
+				} else {
+					values.ShouldNotContainKey(fullKey, $"{folder} に不要な複数形キー {fullKey} が含まれています。");
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// 指定言語のリソースが日本語リソースとキー（複数形は言語別サフィックス）・プレースホルダー・改行数で一致することを検証します。
+	/// </summary>
+	/// <param name="japaneseValues">日本語リソース辞書。</param>
+	/// <param name="translatedValues">検証対象言語のリソース辞書。</param>
+	/// <param name="pluralBaseKeys">複数形ベースキー集合。</param>
+	/// <param name="folder">リソースフォルダ名。</param>
+	/// <param name="validateNonPluralEmptyAndLines">非複数形キーの非空・改行数一致を検証するかどうか（英語では言語変更導線の 2 行目英語併記なし・日本語助詞に対応する空 Suffix キーが存在するため false）。</param>
+	private static void ValidateLanguageValues(
+		Dictionary<string, string> japaneseValues,
+		Dictionary<string, string> translatedValues,
+		HashSet<string> pluralBaseKeys,
+		string folder,
+		bool validateNonPluralEmptyAndLines = true) {
+		ValidatePluralKeys(translatedValues, pluralBaseKeys, folder);
+
+		var pluralKeySetJapanese = pluralBaseKeys.Select(x => $"{x}_Other").ToHashSet(StringComparer.Ordinal);
+		var pluralKeySetTranslated = new HashSet<string>(StringComparer.Ordinal);
+		var requiredSuffixes = PluralRules.GetRequiredCategories(folder).Select(PluralRules.GetSuffix).ToArray();
+		foreach (var baseKey in pluralBaseKeys) {
+			foreach (var suffix in requiredSuffixes) {
+				pluralKeySetTranslated.Add(baseKey + suffix);
+			}
+		}
+
+		var japaneseNonPluralKeys = japaneseValues.Keys.Except(pluralKeySetJapanese, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+		var translatedNonPluralKeys = translatedValues.Keys.Except(pluralKeySetTranslated, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+
+		japaneseNonPluralKeys.Except(translatedNonPluralKeys).ShouldBeEmpty($"{folder} のリソースにないキー");
+		translatedNonPluralKeys.Except(japaneseNonPluralKeys).ShouldBeEmpty($"日本語のリソースにない {folder} のキー");
+
+		foreach (var key in japaneseNonPluralKeys) {
+			var japanese = japaneseValues[key];
+			var translated = translatedValues[key];
+			ExtractPlaceholders(translated).ShouldBe(ExtractPlaceholders(japanese), $"{folder} の {key} のプレースホルダーが日本語と一致しません。");
+			if (validateNonPluralEmptyAndLines) {
+				if (japanese.Length > 0) {
+					translated.Trim().ShouldNotBeEmpty($"{folder} の {key} が空です。");
+				}
+				translated.Count(x => x == '\n').ShouldBe(japanese.Count(x => x == '\n'), $"{folder} の {key} の改行数が日本語と一致しません。");
+			}
+		}
+
+		foreach (var baseKey in pluralBaseKeys) {
+			var japanese = japaneseValues[$"{baseKey}_Other"];
+			foreach (var suffix in requiredSuffixes) {
+				var key = baseKey + suffix;
+				var translated = translatedValues[key];
+				if (japanese.Length > 0) {
+					translated.Trim().ShouldNotBeEmpty($"{folder} の {key} が空です。");
+				}
+				ExtractPlaceholders(translated).ShouldBe(ExtractPlaceholders(japanese), $"{folder} の {key} のプレースホルダーが日本語の {baseKey}_Other と一致しません。");
+				translated.Count(x => x == '\n').ShouldBe(japanese.Count(x => x == '\n'), $"{folder} の {key} の改行数が日本語の {baseKey}_Other と一致しません。");
+			}
+		}
 	}
 
 	private static Dictionary<string, string> LoadReswValues(string path) {
@@ -305,6 +519,25 @@ public partial class RepositoryConsistencyTests {
 				x => x.Attribute("name")!.Value,
 				x => x.Element("value")?.Value ?? string.Empty,
 				StringComparer.Ordinal);
+	}
+
+	/// <summary>
+	/// プロジェクトの XAML（bin / obj を除く）から <c>x:Uid</c> の値を集めます。
+	/// </summary>
+	/// <param name="projectDirectory">プロジェクトのディレクトリ</param>
+	/// <returns><c>x:Uid</c> の値の集合</returns>
+	private static HashSet<string> LoadXamlUids(string projectDirectory) {
+		var result = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.xaml", SearchOption.AllDirectories)) {
+			var normalized = file.Replace('\\', '/');
+			if (normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)) {
+				continue;
+			}
+			foreach (Match match in XamlUidRegex().Matches(File.ReadAllText(file))) {
+				result.Add(match.Groups["uid"].Value);
+			}
+		}
+		return result;
 	}
 
 	private static List<string> LoadFfmpegUrls(string path) {
@@ -329,6 +562,15 @@ public partial class RepositoryConsistencyTests {
 	[GeneratedRegex(@"\{(?<index>\d+)(?:[,:][^}]*)?\}")]
 	private static partial Regex PlaceholderRegex();
 
+	[GeneratedRegex(@"x:Uid=""(?<uid>[^""]+)""")]
+	private static partial Regex XamlUidRegex();
+
 	[GeneratedRegex(@"ffmpeg_url:\s*(?<url>\S+)")]
 	private static partial Regex FfmpegUrlRegex();
+
+	[GeneratedRegex(@"GetPluralString\(\s*""(?<key>[^""]+)""")]
+	private static partial Regex GetPluralStringCallRegex();
+
+	[GeneratedRegex(@"CreateMessage\(\s*[^,]+,\s*""[^""]+""\s*,\s*""(?<key>[^""]+)""")]
+	private static partial Regex CreateMessageMultipleKeyRegex();
 }

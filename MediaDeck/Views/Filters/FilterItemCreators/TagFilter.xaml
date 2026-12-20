@@ -49,11 +49,8 @@
 						<TextBlock Grid.Column="1"
 							VerticalAlignment="Center"
 							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
-							<Run Text="(" />
-							<Run Text="{x:Bind UsageCount}" />
-							<Run Text=")" />
-						</TextBlock>
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							Text="{x:Bind UsageCount, Converter={StaticResource ParenthesizedCountConverter}}" />
 					</Grid>
 				</DataTemplate>
 			</AutoSuggestBox.ItemTemplate>

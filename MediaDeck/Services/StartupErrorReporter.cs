@@ -54,7 +54,7 @@ internal static partial class StartupErrorReporter {
 	private static string BuildMessage(Exception exception, IStringProvider stringProvider) {
 		var detail = exception is DatabaseVersionTooNewException tooNew
 			? stringProvider.GetString("App_StartupError_DatabaseTooNew", tooNew.DatabaseVersion, tooNew.SupportedVersion)
-			: stringProvider.GetString("App_StartupError_Message", exception.Message);
+			: stringProvider.GetString("App_StartupError_Message", stringProvider.GetErrorMessage(exception));
 		var logHint = stringProvider.GetString("App_StartupError_LogHint", Path.Combine(FilePathConstants.BaseDirectory, "log"));
 		return $"{detail}\n\n{logHint}";
 	}

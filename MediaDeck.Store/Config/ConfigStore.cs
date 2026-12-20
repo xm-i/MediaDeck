@@ -122,8 +122,8 @@ public class ConfigStore : DisposableBase, IConfigStore {
 			this._logger.LogInformation("アプリケーション設定を保存しました: {FilePath}", this.ConfigFilePath);
 		} catch (Exception e) {
 			this._logger.LogError(e, "アプリケーション設定ファイルの保存に失敗しました: {FilePath}", this.ConfigFilePath);
-			var message = this._stringProvider?.GetString("ConfigStore_SaveError_Message") ?? "アプリケーション設定を保存できません。";
-			var title = this._stringProvider?.GetString("ConfigStore_SaveError_Title") ?? "保存エラー";
+			var message = this.GetLocalizedString("ConfigStore_SaveError_Message");
+			var title = this.GetLocalizedString("ConfigStore_SaveError_Title");
 			this._notificationDispatcher.Notify.OnNext(
 				AppNotification.Error(message, title));
 		}
@@ -153,10 +153,23 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	/// <param name="backupPath">退避先のパス。退避できなかった場合は <c>null</c>。</param>
 	private void NotifyCorrupted(string? backupPath) {
 		var message = backupPath != null
-			? this._stringProvider?.GetString("ConfigStore_LoadError_CorruptedWithBackup", backupPath) ?? $"アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。元のファイルは {backupPath} に退避しました。"
-			: this._stringProvider?.GetString("ConfigStore_LoadError_Corrupted") ?? "アプリケーション設定ファイルが破損しています。デフォルト設定を使用します。";
-		var title = this._stringProvider?.GetString("ConfigStore_LoadError_Title") ?? "設定読み込みエラー";
+			? this.GetLocalizedString("ConfigStore_LoadError_CorruptedWithBackup", backupPath)
+			: this.GetLocalizedString("ConfigStore_LoadError_Corrupted");
+		var title = this.GetLocalizedString("ConfigStore_LoadError_Title");
 		this._notificationDispatcher.Notify.OnNext(
 			AppNotification.Error(message, title, 0));
+	}
+
+	/// <summary>
+	/// 利用者に知らせる文言をリソースから取得します。
+	/// </summary>
+	/// <remarks>
+	/// 文字列プロバイダーがない場合（テストなど）は、特定の言語の文言を入れず、リソースキーをそのまま返す。
+	/// </remarks>
+	/// <param name="key">リソースキー。</param>
+	/// <param name="args">書式の引数。</param>
+	/// <returns>文言。</returns>
+	private string GetLocalizedString(string key, params object?[] args) {
+		return this._stringProvider?.GetString(key, args) ?? key;
 	}
 }

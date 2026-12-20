@@ -52,7 +52,7 @@ public sealed partial class MoveFilesDialog : ContentDialog {
 	public void Initialize(IEnumerable<string> registeredFolders, int fileCount) {
 		this.Roots = MoveDestinationFolderNode.CreateRoots(registeredFolders);
 		this.FolderTree.ItemsSource = this.Roots;
-		this.DescriptionTextBlock.Text = this._stringProvider.GetString("MoveFilesDialog_Description", fileCount);
+		this.DescriptionTextBlock.Text = this._stringProvider.GetPluralString("MoveFilesDialog_Description", fileCount);
 	}
 
 	/// <summary>

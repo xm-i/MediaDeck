@@ -388,7 +388,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._imageConverter,
 				this._videoTranscoder,
 				this._filePathService,
-				WebViewerWebStrings.Resolve(this._stringProvider),
+				new WebViewerLocalizedStrings(this._stringProvider),
 				this._loggerFactory);
 			this._imageConverter.ClearCache();
 			this._videoTranscoder.ClearCache();
@@ -407,7 +407,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			this.SetFailed(this._stringProvider.GetString("WebViewer_Error_PortUnavailable", port.ToString(CultureInfo.InvariantCulture)));
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Web ビューアを開始できませんでした。Port={Port}", port);
-			this.SetFailed(this._stringProvider.GetString("WebViewer_Error_StartFailed", ex.Message));
+			this.SetFailed(this._stringProvider.GetString("WebViewer_Error_StartFailed", this._stringProvider.GetErrorMessage(ex)));
 		} finally {
 			// 開始に失敗した場合は、使わなかった証明書をここで破棄する
 			certificate?.Dispose();
@@ -610,7 +610,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			return this._certificateStore.Install(certificate);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Web ビューアの証明書を証明書ストアに保存できませんでした。");
-			throw new InvalidOperationException(this._stringProvider.GetString("WebViewer_Error_CertificateStoreFailed", ex.Message), ex);
+			throw new InvalidOperationException(this._stringProvider.GetString("WebViewer_Error_CertificateStoreFailed", this._stringProvider.GetErrorMessage(ex)), ex);
 		}
 	}
 

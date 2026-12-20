@@ -1,5 +1,6 @@
 using System.Globalization;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Tables.Metadata;
@@ -457,7 +458,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 		var text = this._keyFilterText;
 		IEnumerable<MetadataKeyCount> filtered = string.IsNullOrWhiteSpace(text)
 			? this._allKeys
-			: this._allKeys.Where(x => x.Key.Contains(text, StringComparison.OrdinalIgnoreCase));
+			: this._allKeys.Where(x => SearchTextNormalizer.Contains(x.Key, text));
 
 		this.KeySuggestions.Value = filtered
 			.Take(MaxSuggestions)
@@ -472,7 +473,7 @@ public class MetadataComparisonDialogViewModel : ViewModelBase {
 		var text = this._valueFilterText;
 		IEnumerable<MetadataValueCount> filtered = string.IsNullOrWhiteSpace(text)
 			? this._allValues
-			: this._allValues.Where(x => x.Value.Contains(text, StringComparison.OrdinalIgnoreCase));
+			: this._allValues.Where(x => SearchTextNormalizer.Contains(x.Value, text));
 
 		this.ValueSuggestions.Value = filtered
 			.Take(MaxSuggestions)

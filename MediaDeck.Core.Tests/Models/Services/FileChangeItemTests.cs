@@ -29,9 +29,6 @@ public class FileChangeItemTests {
 		Assert.Equal(0, item.FileSize);
 		Assert.Equal(string.Empty, item.OldHash);
 		Assert.Equal(string.Empty, item.NewHash);
-
-		// デフォルトの ChangeType は 0 (Deleted) になるため、対応するテキストを検証
-		Assert.Equal("削除", item.ChangeTypeText);
 	}
 
 	/// <summary>
@@ -69,45 +66,7 @@ public class FileChangeItemTests {
 	}
 
 	/// <summary>
-	/// <see cref="FileChangeType"/> に応じて正しい <see cref="FileChangeItem.ChangeTypeText"/> が返されるかをテストします。
-	/// </summary>
-	[Theory]
-	[InlineData(FileChangeType.Deleted, "削除")]
-	[InlineData(FileChangeType.Renamed, "変更")]
-	[InlineData(FileChangeType.Moved, "移動")]
-	[InlineData(FileChangeType.Added, "追加")]
-	public void ChangeTypeText_ReturnsExpectedText(FileChangeType changeType, string expectedText) {
-		// Arrange
-		var item = new FileChangeItem {
-			ChangeType = changeType
-		};
-
-		// Act
-		var result = item.ChangeTypeText;
-
-		// Assert
-		Assert.Equal(expectedText, result);
-	}
-
-	/// <summary>
-	/// 定義されていない <see cref="FileChangeType"/> の場合、"不明" が返されるかをテストします。
-	/// </summary>
-	[Fact]
-	public void ChangeTypeText_WithInvalidChangeType_ReturnsUnknown() {
-		// Arrange
-		var item = new FileChangeItem {
-			ChangeType = (FileChangeType)999
-		};
-
-		// Act
-		var result = item.ChangeTypeText;
-
-		// Assert
-		Assert.Equal("不明", result);
-	}
-
-	/// <summary>
-	/// <see cref="IStringProvider"/> が注入された場合、リソースキー経由でローカライズされたテキストが返されるかをテストします。
+	/// <see cref="FileChangeItem.GetChangeTypeText"/> が変更種別に応じたリソースキーでローカライズされたテキストを返すかをテストします。
 	/// </summary>
 	[Theory]
 	[InlineData(FileChangeType.Deleted, "FileChangeType_Deleted")]
@@ -115,15 +74,15 @@ public class FileChangeItemTests {
 	[InlineData(FileChangeType.Moved, "FileChangeType_Moved")]
 	[InlineData(FileChangeType.Added, "FileChangeType_Added")]
 	[InlineData((FileChangeType)999, "FileChangeType_Unknown")]
-	public void ChangeTypeText_WithStringProvider_ReturnsLocalizedKey(FileChangeType changeType, string expectedKey) {
+	public void GetChangeTypeText_ReturnsLocalizedKey(FileChangeType changeType, string expectedKey) {
 		// Arrange
 		var stringProvider = new StubStringProvider();
-		var item = new FileChangeItem(stringProvider) {
+		var item = new FileChangeItem {
 			ChangeType = changeType
 		};
 
 		// Act
-		var result = item.ChangeTypeText;
+		var result = item.GetChangeTypeText(stringProvider);
 
 		// Assert
 		Assert.Equal(expectedKey, result);

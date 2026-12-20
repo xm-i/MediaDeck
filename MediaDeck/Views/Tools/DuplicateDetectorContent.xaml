@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="using:MediaDeck.Views.Tools"
 	xmlns:vm="using:MediaDeck.ViewModels.Tools"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:tools="using:MediaDeck.Core.Services.DuplicateFileDetector"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -170,9 +171,8 @@
 										ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
 									<TextBlock FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextTrimming="CharacterEllipsis" >
-										<Run Text="{x:Bind Group.FileCount}" /><Run x:Uid="Duplicate_FileCountSuffix" /><Run Text="{x:Bind Group.FileSize, Converter={StaticResource FileSizeConverter}}" />
-									</TextBlock>
+										TextTrimming="CharacterEllipsis"
+										Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndSize(Group.FileCount, Group.FileSize)}" />
 								</StackPanel>
 							</Grid>
 						</DataTemplate>
@@ -203,9 +203,8 @@
 					<TextBlock VerticalAlignment="Center"
 						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-						Visibility="{x:Bind ViewModel.SelectedGroup.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
-						<Run Text="{x:Bind ViewModel.SelectedGroup.Value.Group.FileCount, Mode=OneWay, FallbackValue=''}" /><Run x:Uid="Duplicate_FileCountEachSuffix" /><Run Text="{x:Bind ViewModel.SelectedGroup.Value.Group.FileSize, Mode=OneWay, Converter={StaticResource FileSizeConverter}, FallbackValue=''}" />
-					</TextBlock>
+						Visibility="{x:Bind ViewModel.SelectedGroup.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+						Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndEachSize(ViewModel.SelectedGroup.Value.Group.FileCount, ViewModel.SelectedGroup.Value.Group.FileSize), Mode=OneWay, FallbackValue=''}" />
 				</StackPanel>
 				<GridView Grid.Row="1"
 					x:Uid="Duplicate_FileCards"

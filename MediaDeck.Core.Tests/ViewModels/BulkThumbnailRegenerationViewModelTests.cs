@@ -348,11 +348,44 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 進捗率は件数から四捨五入した整数の割合で、現在のカルチャの百分率の書式で表示することを検証します。
+	/// </summary>
+	/// <param name="completed">完了件数</param>
+	/// <param name="total">全件数</param>
+	/// <param name="expected">期待する表示</param>
+	[Theory]
+	[InlineData(0, 0, "0%")]
+	[InlineData(1, 3, "33%")]
+	[InlineData(2, 3, "67%")]
+	[InlineData(199, 200, "100%")]
+	[InlineData(5, 5, "100%")]
+	public void FormatProgressPercentage_EnglishCulture(int completed, int total, string expected) {
+		using var _ = new TestCultureScope("en-US");
+
+		BulkThumbnailRegenerationViewModel.FormatProgressPercentage(completed, total).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 百分率の記号の前に空白を入れる言語（ドイツ語など）では、その書式で表示することを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatProgressPercentage_GermanCulture_UsesSpaceBeforePercentSign() {
+		using var _ = new TestCultureScope("de-DE");
+
+		var text = BulkThumbnailRegenerationViewModel.FormatProgressPercentage(1, 2);
+		text.ShouldStartWith("50");
+		text.ShouldEndWith("%");
+		text.ShouldNotBe("50%");
+	}
+
+	/// <summary>
 	/// <see cref="BulkThumbnailRegenerationViewModel.ConfigSections"/> がメディアタイプ昇順で
 	/// 件数・アイコングリフ・表示名・設定 ViewModel を保持することを検証します。
 	/// </summary>
 	[Fact]
 	public void Initialize_MultipleMediaTypes_PopulatesConfigSectionsWithExpectedMetadata() {
+		// 進捗率の表示（"0%"）はカルチャで変わるため、英語の書式に固定する
+		using var culture = new TestCultureScope("en-US");
 		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
 		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
 
@@ -425,6 +458,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_MixedResultsAndRerun_UpdatesAndResetsCountersAndRunState() {
+		// 進捗率の表示（"100%"）はカルチャで変わるため、英語の書式に固定する
+		using var culture = new TestCultureScope("en-US");
 		var shouldFail = true;
 		BulkThumbnailItemViewModel? observedProcessingItem = null;
 		BulkRegenerationRunState observedStateDuringRun = BulkRegenerationRunState.Ready;

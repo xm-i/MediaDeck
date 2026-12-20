@@ -205,10 +205,7 @@
 										<Run Text=" ›" />
 									</TextBlock>
 									<TextBlock TextTrimming="CharacterEllipsis" >
-										<Run Text="{x:Bind TagName.Value, Mode=OneWay}" />
-										<Run Text=" (" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-										<Run Text="{x:Bind UsageCount.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-										<Run Text=")" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+										<Run Text="{x:Bind TagName.Value, Mode=OneWay}" /><Run Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 									</TextBlock>
 									<TextBlock
 										Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"

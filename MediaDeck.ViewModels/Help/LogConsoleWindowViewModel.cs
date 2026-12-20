@@ -100,7 +100,7 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 		this.CopySelectedCommand.Subscribe(_ => {
 			var entries = SortBySequence(this.SelectedEntries.Value);
 			if (entries.Length > 0) {
-				this.CopyToClipboard(entries, this._stringProvider.GetString("LogConsole_CopiedSelectedFormat", entries.Length));
+				this.CopyToClipboard(entries, this._stringProvider.GetPluralString("LogConsole_CopiedSelectedFormat", entries.Length));
 			}
 		}).AddTo(this.CompositeDisposable);
 
@@ -111,7 +111,7 @@ public class LogConsoleWindowViewModel : ViewModelBase {
 		this.CopyFilteredCommand.Subscribe(_ => {
 			var entries = this._view.ToArray();
 			if (entries.Length > 0) {
-				this.CopyToClipboard(entries, this._stringProvider.GetString("LogConsole_CopiedFilteredFormat", entries.Length));
+				this.CopyToClipboard(entries, this._stringProvider.GetPluralString("LogConsole_CopiedFilteredFormat", entries.Length));
 			}
 		}).AddTo(this.CompositeDisposable);
 

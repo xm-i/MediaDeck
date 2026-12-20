@@ -16,6 +16,8 @@ public sealed class GroupKeyHelperTests {
 
 	[Fact]
 	public void GetGroupDescriptor_CreationTime_ClassifiesAllRelativeBuckets() {
+		// 週の始まりが日曜日の地域設定で検証する
+		using var _ = new TestCultureScope("en-US");
 		// 2026-12-16 (水) を基準日とする (DayOfWeek = 3 -> ThisWeekStart = 12/13, LastWeekStart = 12/06, ThisMonth = 12/01, LastMonth = 11/01)
 		var referenceDate = new DateTime(2026, 12, 16);
 
@@ -31,6 +33,7 @@ public sealed class GroupKeyHelperTests {
 
 	[Fact]
 	public void GetGroupDescriptor_CreationTime_HandlesMonthBoundaryInsideWeek() {
+		using var _ = new TestCultureScope("en-US");
 		// 2026-05-01 (金) -> ThisWeekStart = 04/26, LastWeekStart = 04/19, ThisMonthStart = 05/01, LastMonthStart = 04/01
 		var referenceDate = new DateTime(2026, 5, 1);
 
@@ -40,6 +43,41 @@ public sealed class GroupKeyHelperTests {
 		this.AssertDateBucket(new DateTime(2026, 4, 20, 10, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
 		this.AssertDateBucket(new DateTime(2026, 4, 5, 10, 0, 0), referenceDate, "date:lastmonth", "Group_Date_LastMonth");
 		this.AssertDateBucket(new DateTime(2026, 3, 25, 10, 0, 0), referenceDate, "date:2026-03", "Group_Date_YearMonthFormat:2026,3");
+	}
+
+	/// <summary>
+	/// 週の始まりが月曜日の地域設定では、「今週」「先週」の境界が月曜日になることを検証します。
+	/// </summary>
+	[Fact]
+	public void GetGroupDescriptor_CreationTime_UsesCultureFirstDayOfWeek() {
+		using var _ = new TestCultureScope("de-DE");
+		// 2026-12-16 (水) -> ThisWeekStart = 12/14 (月), LastWeekStart = 12/07 (月)
+		var referenceDate = new DateTime(2026, 12, 16);
+
+		this.AssertDateBucket(new DateTime(2026, 12, 14, 0, 0, 0), referenceDate, "date:thisweek", "Group_Date_ThisWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 13, 23, 59, 59), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 7, 0, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 6, 23, 59, 59), referenceDate, "date:thismonth", "Group_Date_ThisMonth");
+	}
+
+	/// <summary>
+	/// 週の最初の日が、週の始まりの曜日に応じて求められることを検証します。
+	/// </summary>
+	/// <param name="date">日付</param>
+	/// <param name="firstDayOfWeek">週の始まりの曜日</param>
+	/// <param name="expected">期待する週の最初の日</param>
+	[Theory]
+	[InlineData("2026-12-16", DayOfWeek.Sunday, "2026-12-13")]
+	[InlineData("2026-12-16", DayOfWeek.Monday, "2026-12-14")]
+	[InlineData("2026-12-13", DayOfWeek.Sunday, "2026-12-13")]
+	[InlineData("2026-12-13", DayOfWeek.Monday, "2026-12-07")]
+	[InlineData("2026-12-14", DayOfWeek.Monday, "2026-12-14")]
+	[InlineData("2026-12-18", DayOfWeek.Saturday, "2026-12-12")]
+	[InlineData("2026-12-19", DayOfWeek.Saturday, "2026-12-19")]
+	public void GetWeekStart_ReturnsFirstDayOfWeek(string date, DayOfWeek firstDayOfWeek, string expected) {
+		var parsed = DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture);
+		GroupKeyHelper.GetWeekStart(parsed, firstDayOfWeek)
+			.ShouldBe(DateTime.Parse(expected, System.Globalization.CultureInfo.InvariantCulture));
 	}
 
 	[Theory]
@@ -288,6 +326,11 @@ public sealed class GroupKeyHelperTests {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 }

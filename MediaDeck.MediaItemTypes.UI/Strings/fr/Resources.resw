@@ -107,14 +107,8 @@
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Archive</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Spécifie la position de l’image de l’archive à utiliser comme miniature représentative.</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>Numéro d’entrée (à partir de 1)</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Numéro d’entrée</value>
@@ -123,14 +117,8 @@
     <value>Numéro des images de l’archive, à partir de 1</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Groupe de dossiers</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Spécifie la position de l’élément du dossier à utiliser comme miniature représentative.</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>Numéro d’élément (à partir de 1)</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Numéro d’élément</value>
@@ -142,21 +130,12 @@
     <value>Les groupes de dossiers sont traités automatiquement en dernier, après la mise à jour des autres éléments multimédias.</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Image</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Aucun paramètre supplémentaire pour ce type de média. Les miniatures seront régénérées à partir de la première image de chaque fichier.</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Spécifiez le numéro de la page à extraire comme miniature.</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>Numéro de page (à partir de 1)</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Numéro de page</value>
@@ -169,14 +148,8 @@
     <value>Type de média non pris en charge. Ces éléments seront automatiquement ignorés lors de la régénération.</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Vidéo</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Choisissez comment spécifier la position d’extraction de la miniature.</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>Méthode d’extraction</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>Méthode d’extraction</value>
@@ -187,17 +160,11 @@
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
     <value>Pourcentage de la durée totale</value>
   </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>Position (secondes)</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>Position</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>s</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>Position (%)</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>Position</value>
@@ -260,9 +227,6 @@
   </data>
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>La génération automatique de miniatures n’est pas prise en charge pour ce type de fichier. Utilisez « Choisir une image... » pour sélectionner une image personnalisée.</value>
-  </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>élément(s)</value>
   </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Dossier</value>

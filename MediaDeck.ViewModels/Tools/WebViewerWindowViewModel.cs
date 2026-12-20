@@ -430,7 +430,7 @@ public class WebViewerWindowViewModel : ViewModelBase {
 			}
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Web ビューアの証明書のファイルを選択できませんでした。");
-			this.ShowCertificateMessage(this._stringProvider.GetString("WebViewerWindow_CertificateFailed", ex.Message), true);
+			this.ShowCertificateMessage(this._stringProvider.GetString("WebViewerWindow_CertificateFailed", this._stringProvider.GetErrorMessage(ex)), true);
 			return;
 		}
 
@@ -456,9 +456,9 @@ public class WebViewerWindowViewModel : ViewModelBase {
 			await operation();
 			this.ShowCertificateMessage(this._stringProvider.GetString(successKey), false);
 		} catch (Exception ex) {
-			// サービスが表示用に翻訳したメッセージを付けて送出する
+			// サービスは表示用に翻訳したメッセージを付けて送出する。それ以外のよくある例外は表示言語の文言にする
 			this._logger.LogWarning(ex, "Web ビューアの証明書を設定できませんでした。");
-			this.ShowCertificateMessage(this._stringProvider.GetString("WebViewerWindow_CertificateFailed", ex.Message), true);
+			this.ShowCertificateMessage(this._stringProvider.GetString("WebViewerWindow_CertificateFailed", this._stringProvider.GetErrorMessage(ex)), true);
 		} finally {
 			this.IsCertificateBusy.Value = false;
 		}

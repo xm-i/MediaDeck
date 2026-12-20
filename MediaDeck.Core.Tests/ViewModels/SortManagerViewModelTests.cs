@@ -329,7 +329,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		condition.SummaryText.Value.ShouldBe("SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending)");
 
 		condition.AddSortItemByKeyCommand.Execute(SortItemKey.FilePath);
-		condition.SummaryText.Value.ShouldBe("SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending) Common_AndMoreCount:1");
+		condition.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending),1");
 	}
 
 	/// <summary>
@@ -461,6 +461,11 @@ public sealed class SortManagerViewModelTests : IDisposable {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 

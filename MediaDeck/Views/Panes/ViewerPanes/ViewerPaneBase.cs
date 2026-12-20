@@ -361,7 +361,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
 				: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
 			var displayText = program.IsDefault.Value
-				? $"{name}{this._stringProvider.GetString("Viewer_ContextDefaultSuffix")}"
+				? this._stringProvider.GetString("Viewer_ContextDefaultFormat", name)
 				: name;
 			var capturedProgram = program;
 			menuFlyout.Items.Add(CreateMenuItem(
@@ -869,7 +869,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
 			var message = targetFiles.Length == 1
 				? this._stringProvider.GetString("Viewer_ContextRemoveFileSingle")
-				: this._stringProvider.GetString("Viewer_ContextRemoveFileMultiple", targetFiles.Length);
+				: this._stringProvider.GetPluralString("Viewer_ContextRemoveFileMultiple", targetFiles.Length);
 			var confirmed = await this.ShowDeleteConfirmationAsync(
 				message,
 				this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
@@ -902,7 +902,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			}
 			var message = targetFiles.Length == 1
 				? this._stringProvider.GetString("Viewer_RecycleFileDialog_TitleSingle")
-				: this._stringProvider.GetString("Viewer_RecycleFileDialog_TitleMultiple", targetFiles.Length);
+				: this._stringProvider.GetPluralString("Viewer_RecycleFileDialog_TitleMultiple", targetFiles.Length);
 			var confirmed = await this.ShowDeleteConfirmationAsync(
 				message,
 				this._stringProvider.GetString("Viewer_RecycleFileDialog_Content"),

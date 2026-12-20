@@ -72,7 +72,7 @@
 										MaxLines="1"
 										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
 									<TextBlock Grid.Column="1"
-										Text="{x:Bind ItemCountText.Value, Mode=OneWay}"
+										Text="{x:Bind ItemCount.Value, Mode=OneWay, Converter={StaticResource ParenthesizedCountConverter}}"
 										Style="{StaticResource CaptionTextBlockStyle}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										VerticalAlignment="Center" />

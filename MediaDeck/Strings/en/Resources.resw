@@ -63,17 +63,11 @@
   <data name="App_Title" xml:space="preserve">
     <value>MediaDeck</value>
   </data>
-  <data name="Common_Cancel.Text" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="Common_Add.Text" xml:space="preserve">
     <value>Add</value>
   </data>
   <data name="Common_Add_Button.Content" xml:space="preserve">
     <value>Add</value>
-  </data>
-  <data name="Common_Delete.Content" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Common_ReRun.ToolTipService.ToolTip" xml:space="preserve">
     <value>Run again</value>
@@ -164,14 +158,20 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>List items in this area</value>
   </data>
-  <data name="MapViewer_SetLocationHereFormat" xml:space="preserve">
-    <value>Set location of {0} selected item(s) here</value>
+  <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
+    <value>Set location of {0} selected item here</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
+    <value>Set location of {0} selected items here</value>
   </data>
   <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
     <value>Set location here</value>
   </data>
-  <data name="MapViewer_LocationSetFormat" xml:space="preserve">
-    <value>Location set for {0} item(s)</value>
+  <data name="MapViewer_LocationSetFormat_One" xml:space="preserve">
+    <value>Location set for {0} item</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
+    <value>Location set for {0} items</value>
   </data>
   <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
     <value>Filter tags</value>
@@ -212,9 +212,6 @@
   <data name="NavMenu_Exit.Text" xml:space="preserve">
     <value>Exit</value>
   </data>
-  <data name="NavMenu_View.Title" xml:space="preserve">
-    <value>View</value>
-  </data>
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Tag Manager</value>
   </data>
@@ -230,7 +227,10 @@
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>Statistics</value>
   </data>
-  <data name="Statistics_Summary" xml:space="preserve">
+  <data name="Statistics_Summary_One" xml:space="preserve">
+    <value>{0} item, {1}</value>
+  </data>
+  <data name="Statistics_Summary_Other" xml:space="preserve">
     <value>{0} items, {1}</value>
   </data>
   <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
@@ -278,8 +278,11 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>File changes ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat" xml:space="preserve">
-    <value>Pending file changes: {0}. Select to review.</value>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
+    <value>{0} pending file change. Select to review.</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
+    <value>{0} pending file changes. Select to review.</value>
   </data>
 
   <!-- Settings window -->
@@ -327,12 +330,6 @@
   </data>
 
   <!-- Settings page: Scan -->
-  <data name="ScanConfigPage_Name" xml:space="preserve">
-    <value>Scan</value>
-  </data>
-  <data name="ScanConfigPage_Description" xml:space="preserve">
-    <value>Configure target file extensions and scanning behavior</value>
-  </data>
   <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
     <value>File extensions to scan</value>
   </data>
@@ -350,12 +347,6 @@
   </data>
 
   <!-- Settings page: Search -->
-  <data name="SearchConfigPage_Name" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="SearchConfigPage_Description" xml:space="preserve">
-    <value>Configure batch sizes used while loading search results</value>
-  </data>
   <data name="SearchConfigPage_CountSettingsHeader.Text" xml:space="preserve">
     <value>Item count settings</value>
   </data>
@@ -381,21 +372,8 @@
     <value>Maximum number of items to display</value>
   </data>
 
-  <!-- Settings page: Execution programs -->
-  <data name="ExecutionConfigPage_Name" xml:space="preserve">
-    <value>External programs</value>
-  </data>
-  <data name="ExecutionConfigPage_Description" xml:space="preserve">
-    <value>Configure default applications for each media type</value>
-  </data>
 
   <!-- Language settings -->
-  <data name="LanguageConfigPage_Name" xml:space="preserve">
-    <value>Language</value>
-  </data>
-  <data name="LanguageConfigPage_Description" xml:space="preserve">
-    <value>Switch the application's display language</value>
-  </data>
   <data name="LanguageConfigPage_SectionHeader.Text" xml:space="preserve">
     <value>Display language</value>
   </data>
@@ -407,9 +385,6 @@
   </data>
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Restart the app after saving for the change to take effect.</value>
-  </data>
-  <data name="LanguageConfigPage_SystemDefault" xml:space="preserve">
-    <value>System default</value>
   </data>
   <!-- Repository -->
   <data name="Repository_Header.Text" xml:space="preserve">
@@ -501,9 +476,6 @@
   <data name="Sort_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>Sort settings</value>
   </data>
-  <data name="Sort_ToggleDirection.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Switch between ascending and descending</value>
-  </data>
   <data name="Sort_FilePath" xml:space="preserve">
     <value>File path</value>
   </data>
@@ -547,9 +519,6 @@
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>Usage count</value>
   </data>
-  <data name="Details_FilePath.Text" xml:space="preserve">
-    <value>File path</value>
-  </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>(Multiple values)</value>
   </data>
@@ -564,9 +533,6 @@
   </data>
   <data name="Details_Tags.Text" xml:space="preserve">
     <value>Tags</value>
-  </data>
-  <data name="Details_AddTagsPlaceholder.PlaceholderText" xml:space="preserve">
-    <value>Add tags...</value>
   </data>
   <data name="Details_CopyTagName.Text" xml:space="preserve">
     <value>Copy tag name</value>
@@ -589,7 +555,10 @@
   <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
     <value>Assigned to {0} of {1} selected items</value>
   </data>
-  <data name="Details_TagToolTip_UsageCountFormat" xml:space="preserve">
+  <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
+    <value>Total usage: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
     <value>Total usage: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
@@ -681,8 +650,53 @@
   <data name="SearchToken_Kind_Address" xml:space="preserve">
     <value>Place</value>
   </data>
+  <data name="SearchToken_Address_NotAcquired" xml:space="preserve">
+    <value>Address not yet retrieved</value>
+  </data>
+  <data name="SearchToken_Address_Unavailable" xml:space="preserve">
+    <value>Address unavailable</value>
+  </data>
+  <data name="Metadata_Key_Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Metadata_Key_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Metadata_Key_BitRate" xml:space="preserve">
+    <value>Bit rate</value>
+  </data>
+  <data name="Metadata_Key_VideoCodec" xml:space="preserve">
+    <value>Video codec</value>
+  </data>
+  <data name="Metadata_Key_Resolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="Metadata_Key_FrameRate" xml:space="preserve">
+    <value>Frame rate</value>
+  </data>
+  <data name="Metadata_Key_AudioCodec" xml:space="preserve">
+    <value>Audio codec</value>
+  </data>
+  <data name="Metadata_Key_Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Metadata_Key_SubtitleCount" xml:space="preserve">
+    <value>Subtitle tracks</value>
+  </data>
+  <data name="Metadata_Key_PageCount" xml:space="preserve">
+    <value>Page count</value>
+  </data>
+  <data name="Metadata_Key_SubtitleFormat" xml:space="preserve">
+    <value>Subtitle {0}</value>
+  </data>
+  <data name="Metadata_Key_SubtitleTagFormat" xml:space="preserve">
+    <value>Subtitle {0} {1}</value>
+  </data>
   <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
     <value>Map area</value>
+  </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>N {0} / S {1} / W {2} / E {3}</value>
   </data>
   <data name="SearchToken_Kind_Metadata" xml:space="preserve">
     <value>Metadata</value>
@@ -699,14 +713,14 @@
   <data name="SearchToken_ToolTipFormat" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="SearchToken_IncludeSubFolders" xml:space="preserve">
-    <value> (including subfolders)</value>
+  <data name="SearchToken_IncludeSubFoldersFormat" xml:space="preserve">
+    <value>{0} (including subfolders)</value>
   </data>
-  <data name="SearchToken_IncludeSubAlbums" xml:space="preserve">
-    <value> (including subalbums)</value>
+  <data name="SearchToken_IncludeSubAlbumsFormat" xml:space="preserve">
+    <value>{0} (including subalbums)</value>
   </data>
-  <data name="SearchToken_IncludeSubAreas" xml:space="preserve">
-    <value> (including sub-areas)</value>
+  <data name="SearchToken_IncludeSubAreasFormat" xml:space="preserve">
+    <value>{0} (including sub-areas)</value>
   </data>
   <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
     <value>Matched &quot;{0}&quot;</value>
@@ -842,9 +856,6 @@
   <data name="Viewer_ColumnRate.Text" xml:space="preserve">
     <value>Rating</value>
   </data>
-  <data name="Viewer_LoadMore.Content" xml:space="preserve">
-    <value>Load more</value>
-  </data>
   <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
     <value>Load more</value>
   </data>
@@ -867,10 +878,16 @@
     <value>Load {0} remaining</value>
   </data>
   <!-- Media Types -->
-  <data name="Archive_FilesCountFormat" xml:space="preserve">
+  <data name="Archive_FilesCountFormat_One" xml:space="preserve">
+    <value>{0} file</value>
+  </data>
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
     <value>{0} files</value>
   </data>
-  <data name="Pdf_PagesCountFormat" xml:space="preserve">
+  <data name="Pdf_PagesCountFormat_One" xml:space="preserve">
+    <value>{0} page</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
     <value>{0} pages</value>
   </data>
   <!-- Execution Program Settings -->
@@ -890,42 +907,6 @@
     <value>Add program</value>
   </data>
   <!-- Individual Execution Program Config -->
-  <data name="ExecConfig_ToolName.Header" xml:space="preserve">
-    <value>Tool name</value>
-  </data>
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>Tool name (e.g. VLC)</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The name of the tool displayed in settings and menus.</value>
-  </data>
-  <data name="ExecConfig_FilePath.Header" xml:space="preserve">
-    <value>Executable path</value>
-  </data>
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>e.g. C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The absolute path to the executable file.</value>
-  </data>
-  <data name="ExecConfig_Args.Header" xml:space="preserve">
-    <value>Startup arguments</value>
-  </data>
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>e.g. --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Optional startup arguments. If left empty, "{path}" (the full file path) is passed automatically.</value>
-  </data>
-  <data name="ExecConfig_IsDefault.Header" xml:space="preserve">
-    <value>Default tool</value>
-  </data>
-  <data name="ExecConfig_ExecutionType.Header" xml:space="preserve">
-    <value>Open with</value>
-  </data>
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Open this folder in the MediaDeck library view.</value>
-  </data>
   <data name="Execution_Help_Expander.Header" xml:space="preserve">
     <value>Startup arguments help</value>
   </data>
@@ -1066,8 +1047,11 @@
   <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="MoveFilesDialog_Description" xml:space="preserve">
-    <value>Choose a destination folder for {0} file(s). You can choose any folder within your library folders.</value>
+  <data name="MoveFilesDialog_Description_One" xml:space="preserve">
+    <value>Choose a destination folder for {0} file. You can choose any folder within your library folders.</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
+    <value>Choose a destination folder for {0} files. You can choose any folder within your library folders.</value>
   </data>
   <!-- Tab Rename Dialog -->
   <data name="TabRenameDialog.Title" xml:space="preserve">
@@ -1098,8 +1082,11 @@
   <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="CloseWindowDialog_MessageFormat" xml:space="preserve">
-    <value>This window has {0} open tab(s). Do you want to move them to another window? If not, they will be closed.</value>
+  <data name="CloseWindowDialog_MessageFormat_One" xml:space="preserve">
+    <value>This window has {0} open tab. Do you want to move it to another window? If not, it will be closed.</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
+    <value>This window has {0} open tabs. Do you want to move them to another window? If not, they will be closed.</value>
   </data>
   <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
     <value>Destination window:</value>
@@ -1113,9 +1100,6 @@
   </data>
   <data name="PropertyComparisonDialog_Value.PlaceholderText" xml:space="preserve">
     <value>Enter a value to compare</value>
-  </data>
-  <data name="PropertyComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
-    <value>Enter a number to compare</value>
   </data>
   <data name="PropertyComparisonDialog_FileSizeValue.Header" xml:space="preserve">
     <value>Value</value>
@@ -1249,8 +1233,11 @@
   <data name="Duplicate_Groups.Text" xml:space="preserve">
     <value>Duplicate groups</value>
   </data>
-  <data name="Duplicate_FileCountSuffix.Text" xml:space="preserve">
-    <value> files · </value>
+  <data name="Duplicate_FileCountAndSizeFormat_One" xml:space="preserve">
+    <value>{0} file · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Other" xml:space="preserve">
+    <value>{0} files · {1}</value>
   </data>
   <!-- Tag Manager -->
   <data name="TagManager_WindowTitle" xml:space="preserve">
@@ -1347,8 +1334,11 @@
   <data name="FolderManager_RegisteredFolders.Text" xml:space="preserve">
     <value>Library folders</value>
   </data>
-  <data name="FolderManager_ScanCompleteSuffix.Text" xml:space="preserve">
-    <value>items completed</value>
+  <data name="FolderManager_ScanProgressFormat_One" xml:space="preserve">
+    <value>{0}/{1} item completed</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Other" xml:space="preserve">
+    <value>{0}/{1} items completed</value>
   </data>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>Scan all</value>
@@ -1376,9 +1366,6 @@
   </data>
   <data name="FolderManager_ScanStatus.Text" xml:space="preserve">
     <value>Scan status</value>
-  </data>
-  <data name="FolderManager_ItemCountSuffix.Text" xml:space="preserve">
-    <value> items</value>
   </data>
   <data name="FolderManager_Scanning.Text" xml:space="preserve">
     <value>Scanning...</value>
@@ -1428,9 +1415,6 @@
   </data>
   <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
     <value>Soft indigo</value>
-  </data>
-  <data name="Config_Environment_SystemBackdrop_None" xml:space="preserve">
-    <value>None</value>
   </data>
   <data name="Config_Environment_SystemBackdrop_Mica" xml:space="preserve">
     <value>Mica</value>
@@ -1537,8 +1521,11 @@
   <data name="TabViewModel_NewWindow" xml:space="preserve">
     <value>New window</value>
   </data>
-  <data name="TabViewModel_OtherTabsFormat" xml:space="preserve">
-    <value>{0} and {1} more</value>
+  <data name="TabViewModel_OtherTabsFormat_One" xml:space="preserve">
+    <value>{0} and {1} other tab</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
+    <value>{0} and {1} other tabs</value>
   </data>
   <data name="TabViewModel_RenameTab" xml:space="preserve">
     <value>Rename tab</value>
@@ -1574,12 +1561,6 @@
   <data name="SortManager_AddConditionButton_Text.Text" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="SortManager_RemoveConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Delete selected sort condition</value>
-  </data>
-  <data name="SortManager_RemoveConditionButton_Text.Text" xml:space="preserve">
-    <value>Delete</value>
-  </data>
   <data name="SortManager_ConditionNameLabel.Text" xml:space="preserve">
     <value>Condition name</value>
   </data>
@@ -1588,9 +1569,6 @@
   </data>
   <data name="SortManager_AddSortItemLabel.Text" xml:space="preserve">
     <value>Add sort item</value>
-  </data>
-  <data name="SortManager_SortDirectionToggle.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Switch between ascending and descending</value>
   </data>
   <data name="SortManager_SortItemComboBox.PlaceholderText" xml:space="preserve">
     <value>Select sort item</value>
@@ -1621,12 +1599,6 @@
   <data name="FilterManager_AddConditionButton_Text.Text" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="FilterManager_RemoveConditionButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Delete selected filter condition</value>
-  </data>
-  <data name="FilterManager_RemoveConditionButton_Text.Text" xml:space="preserve">
-    <value>Delete</value>
-  </data>
   <data name="FilterManager_ConditionNameLabel.Text" xml:space="preserve">
     <value>Condition name</value>
   </data>
@@ -1635,9 +1607,6 @@
   </data>
   <data name="FilterManager_AddFilterItemLabel.Text" xml:space="preserve">
     <value>Add filter item</value>
-  </data>
-  <data name="FilterManager_FilterItemComboBox.PlaceholderText" xml:space="preserve">
-    <value>Select filter item</value>
   </data>
   <data name="FilterManager_ActiveFilterItemsLabel.Text" xml:space="preserve">
     <value>Active filter items</value>
@@ -1738,12 +1707,6 @@
   <data name="FilterCreator_Exists_False" xml:space="preserve">
     <value>File does not exist</value>
   </data>
-  <data name="FilterCreator_FolderGroup_Include" xml:space="preserve">
-    <value>Include</value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Exclude" xml:space="preserve">
-    <value>Exclude</value>
-  </data>
   <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
     <value>Has coordinates</value>
   </data>
@@ -1780,35 +1743,8 @@
   <data name="FilterCreator_Comparison_Contains" xml:space="preserve">
     <value>Contains</value>
   </data>
-  <data name="FilterCreator_AddFilter.Content" xml:space="preserve">
-    <value>Add filter</value>
-  </data>
-  <data name="FilterCreator_FilePath_Prefix.Text" xml:space="preserve">
-    <value>File path contains </value>
-  </data>
-  <data name="FilterCreator_FilePath_Suffix.Text" xml:space="preserve">
-    <value> </value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Prefix.Text" xml:space="preserve">
-    <value>Folder group </value>
-  </data>
-  <data name="FilterCreator_FolderGroup_Suffix.Text" xml:space="preserve">
-    <value> files</value>
-  </data>
-  <data name="FilterCreator_Rate_Prefix.Text" xml:space="preserve">
-    <value>Rating is </value>
-  </data>
-  <data name="FilterCreator_Resolution_Width.Text" xml:space="preserve">
-    <value>Width</value>
-  </data>
-  <data name="FilterCreator_Resolution_Height.Text" xml:space="preserve">
-    <value>Height</value>
-  </data>
-  <data name="FilterCreator_Tag_Prefix.Text" xml:space="preserve">
-    <value>Tag contains </value>
-  </data>
-  <data name="FilterCreator_Tag_Suffix.Text" xml:space="preserve">
-    <value> </value>
+  <data name="FilterCreator_OperatorFirst" xml:space="preserve">
+    <value>true</value>
   </data>
 
   <!-- FilterItemObject DisplayName Formats -->
@@ -1923,6 +1859,12 @@
   <data name="FilterItem_Tag_Exclude" xml:space="preserve">
     <value>Doesn't have tag "{0}"</value>
   </data>
+  <data name="FilterItem_Invalid" xml:space="preserve">
+    <value>Invalid condition</value>
+  </data>
+  <data name="FilterItem_Unknown" xml:space="preserve">
+    <value>Unknown condition</value>
+  </data>
   <data name="TagCategory_Unassigned_Name" xml:space="preserve">
     <value>No category</value>
   </data>
@@ -2011,7 +1953,10 @@
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Settings can't be changed while regeneration is running</value>
   </data>
-  <data name="BulkThumbnailRegeneration_ItemCountFormat" xml:space="preserve">
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} items</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
@@ -2037,12 +1982,6 @@
   </data>
   <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Skipped</value>
-  </data>
-  <data name="BulkThumbnailRegeneration_MediaTypePrefix.Text" xml:space="preserve">
-    <value>Media type: </value>
-  </data>
-  <data name="BulkThumbnailRegeneration_CountPrefix.Text" xml:space="preserve">
-    <value>Count: </value>
   </data>
   <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
     <value>Regenerate</value>
@@ -2076,11 +2015,11 @@
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
     <value>Files were moved or deleted outside MediaDeck.</value>
   </data>
-  <data name="FileChangeSync_ShowingPrefix.Text" xml:space="preserve">
-    <value>Showing:</value>
+  <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
+    <value>Showing: {0} item</value>
   </data>
-  <data name="FileChangeSync_ShowingSuffix.Text" xml:space="preserve">
-    <value>items</value>
+  <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
+    <value>Showing: {0} items</value>
   </data>
   <data name="FileChangeSync_FilterRadioButtons.Header" xml:space="preserve">
     <value>Show</value>
@@ -2128,8 +2067,8 @@
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Open with {0}</value>
   </data>
-  <data name="Viewer_ContextDefaultSuffix" xml:space="preserve">
-    <value> (default)</value>
+  <data name="Viewer_ContextDefaultFormat" xml:space="preserve">
+    <value>{0} (default)</value>
   </data>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Play from thumbnail position</value>
@@ -2215,7 +2154,10 @@
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
     <value>Remove this file from the MediaDeck database?</value>
   </data>
-  <data name="Viewer_ContextRemoveFileMultiple" xml:space="preserve">
+  <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
+    <value>Remove {0} file from the MediaDeck database?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
     <value>Remove {0} files from the MediaDeck database?</value>
   </data>
 
@@ -2569,8 +2511,47 @@
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->
-  <data name="Common_AndMoreCount" xml:space="preserve">
-    <value>+{0} more</value>
+  <data name="Common_TextAndMoreCountFormat" xml:space="preserve">
+    <value>{0} +{1} more</value>
+  </data>
+  <data name="Common_ParenthesizedFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Common_ParenthesizedCountFormat" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Common_CountSuffixFormat" xml:space="preserve">
+    <value> ({0})</value>
+  </data>
+  <data name="Common_Error_AccessDenied" xml:space="preserve">
+    <value>Access denied.</value>
+  </data>
+  <data name="Common_Error_FileNotFound" xml:space="preserve">
+    <value>The file or folder was not found.</value>
+  </data>
+  <data name="Common_Error_FileInUse" xml:space="preserve">
+    <value>The file is being used by another program.</value>
+  </data>
+  <data name="Common_Error_DiskFull" xml:space="preserve">
+    <value>There is not enough free disk space.</value>
+  </data>
+  <data name="Common_Error_PathTooLong" xml:space="preserve">
+    <value>The path is too long.</value>
+  </data>
+  <data name="Common_Error_Timeout" xml:space="preserve">
+    <value>The operation timed out.</value>
+  </data>
+  <data name="Common_Error_OutOfMemory" xml:space="preserve">
+    <value>There is not enough memory.</value>
+  </data>
+  <data name="Common_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="Common_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0} items</value>
   </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Ascending</value>
@@ -2763,6 +2744,15 @@
   </data>
   <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
     <value>Presets:</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetHd.Content" xml:space="preserve">
+    <value>HD (1280×720)</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetFullHd.Content" xml:space="preserve">
+    <value>Full HD (1920×1080)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Preset4K.Content" xml:space="preserve">
+    <value>4K (3840×2160)</value>
   </data>
   <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
     <value>Clear</value>
@@ -3069,7 +3059,10 @@
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
     <value>File removed from the database</value>
   </data>
-  <data name="FilesManager_RemovedMultiple" xml:space="preserve">
+  <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
+    <value>{0} file removed from the database</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
     <value>{0} files removed from the database</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
@@ -3096,20 +3089,29 @@
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Move this file to the Recycle Bin?</value>
   </data>
-  <data name="Viewer_RecycleFileDialog_TitleMultiple" xml:space="preserve">
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_One" xml:space="preserve">
+    <value>Move {0} file to the Recycle Bin?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
     <value>Move {0} files to the Recycle Bin?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
     <value>You can restore the files from the Recycle Bin, but tags, descriptions, and other information added in MediaDeck will be lost.</value>
   </data>
-  <data name="FileRecycler_MovedToRecycleBin" xml:space="preserve">
-    <value>{0} file(s) moved to the Recycle Bin</value>
+  <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
+    <value>{0} file moved to the Recycle Bin</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
+    <value>{0} files moved to the Recycle Bin</value>
   </data>
   <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
     <value>Could not move to the Recycle Bin</value>
   </data>
-  <data name="FileRecycler_MoveFailed_Message" xml:space="preserve">
-    <value>{0} file(s) could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
+  <data name="FileRecycler_MoveFailed_Message_One" xml:space="preserve">
+    <value>{0} file could not be moved to the Recycle Bin. Make sure it is not open in another app.</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
+    <value>{0} files could not be moved to the Recycle Bin. Make sure they are not open in another app.</value>
   </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Some files could not be read</value>
@@ -3117,7 +3119,10 @@
   <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
     <value>Could not read the contents of "{0}", so it was added with a read error.</value>
   </data>
-  <data name="FileReadProblem_Unreadable_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_Unreadable_Multiple_One" xml:space="preserve">
+    <value>Could not read the contents of {0} file, including "{1}", so it was added with a read error.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
     <value>Could not read the contents of {0} files, including "{1}", so they were added with a read error.</value>
   </data>
   <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
@@ -3126,23 +3131,35 @@
   <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
     <value>Could not add "{0}". See the log for details.</value>
   </data>
-  <data name="FileReadProblem_RegistrationFailed_Multiple" xml:space="preserve">
+  <data name="FileReadProblem_RegistrationFailed_Multiple_One" xml:space="preserve">
+    <value>Could not add {0} file, including "{1}". See the log for details.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
     <value>Could not add {0} files, including "{1}". See the log for details.</value>
   </data>
-  <data name="FileRelocator_Moved" xml:space="preserve">
-    <value>{0} file(s) moved</value>
+  <data name="FileRelocator_Moved_One" xml:space="preserve">
+    <value>{0} file moved</value>
+  </data>
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
+    <value>{0} files moved</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
     <value>Some files were not moved</value>
   </data>
-  <data name="FileRelocator_MoveSkipped_Message" xml:space="preserve">
-    <value>Skipped {0} file(s) because a file with the same name already exists in the destination, or the file is already there.</value>
+  <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
+    <value>Skipped {0} file because a file with the same name already exists in the destination, or the file is already there.</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
+    <value>Skipped {0} files because a file with the same name already exists in the destination, or the files are already there.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Could not move files</value>
   </data>
-  <data name="FileRelocator_MoveFailed_Message" xml:space="preserve">
-    <value>{0} file(s) could not be moved. Make sure they are not open in another app.</value>
+  <data name="FileRelocator_MoveFailed_Message_One" xml:space="preserve">
+    <value>{0} file could not be moved. Make sure it is not open in another app.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
+    <value>{0} files could not be moved. Make sure they are not open in another app.</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
     <value>Set point A</value>
@@ -3261,16 +3278,25 @@
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>Remove</value>
   </data>
-  <data name="StatusBar_ItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_ItemCountFormat_One" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} items</value>
   </data>
-  <data name="StatusBar_PartialItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_PartialItemCountFormat_One" xml:space="preserve">
+    <value>{0} / {1} item</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
     <value>{0} / {1} items</value>
   </data>
   <data name="StatusBar_Searching" xml:space="preserve">
     <value>Searching...</value>
   </data>
-  <data name="StatusBar_SearchingItemCountFormat" xml:space="preserve">
+  <data name="StatusBar_SearchingItemCountFormat_One" xml:space="preserve">
+    <value>{0} item (searching...)</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
     <value>{0} items (searching...)</value>
   </data>
   <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
@@ -3285,7 +3311,10 @@
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Read error</value>
   </data>
-  <data name="Details_ReadError_MultipleFormat" xml:space="preserve">
+  <data name="Details_ReadError_MultipleFormat_One" xml:space="preserve">
+    <value>{0} file has a read error</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
     <value>{0} files have read errors</value>
   </data>
   <data name="Details_ReadError_UnknownReason" xml:space="preserve">
@@ -3300,7 +3329,10 @@
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
     <value>The file was reanalyzed and is back to normal.</value>
   </data>
-  <data name="FileReanalyzer_SucceededMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_SucceededMultiple_One" xml:space="preserve">
+    <value>{0} file was reanalyzed and is back to normal.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
     <value>{0} files were reanalyzed and are back to normal.</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
@@ -3309,11 +3341,26 @@
   <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
     <value>Failed to reanalyze the file.</value>
   </data>
-  <data name="FileReanalyzer_FailedMultiple" xml:space="preserve">
+  <data name="FileReanalyzer_FailedMultiple_One" xml:space="preserve">
+    <value>Failed to reanalyze {0} file.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
     <value>Failed to reanalyze {0} files.</value>
   </data>
+  <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
+    <value>Reanalyzed {0} file</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>Reanalyzed {0} files</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
+    <value>but read errors remain in {0} file.</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>but read errors remain in {0} files.</value>
+  </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
-    <value>Reanalyzed {0} file(s), but read errors remain in {1} file(s).</value>
+    <value>{0}, {1}</value>
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
@@ -3429,8 +3476,23 @@
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Detecting...</value>
   </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_One" xml:space="preserve">
+    <value>{0} group</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>{0} groups</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_One" xml:space="preserve">
+    <value>{0} file</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>{0} reclaimable</value>
+  </data>
   <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
-    <value>Groups: {0} · Files: {1} · Reclaimable: {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
     <value>Find files with identical content</value>
@@ -3447,8 +3509,11 @@
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Duplicate groups</value>
   </data>
-  <data name="Duplicate_FileCountEachSuffix.Text" xml:space="preserve">
-    <value> files · each </value>
+  <data name="Duplicate_FileCountAndEachSizeFormat_One" xml:space="preserve">
+    <value>{0} file · {1}</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Other" xml:space="preserve">
+    <value>{0} files · {1} each</value>
   </data>
   <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
     <value>Date modified</value>
@@ -3486,7 +3551,10 @@
   <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
     <value>Auto-scroll</value>
   </data>
-  <data name="LogConsole_CountFormat" xml:space="preserve">
+  <data name="LogConsole_CountFormat_One" xml:space="preserve">
+    <value>{0} / {1} entry</value>
+  </data>
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
     <value>{0} / {1} entries</value>
   </data>
   <data name="LogConsole_EmptyText.Text" xml:space="preserve">
@@ -3519,8 +3587,11 @@
   <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
     <value>Send feedback</value>
   </data>
-  <data name="LogConsole_CopiedSelectedFormat" xml:space="preserve">
-    <value>Copied {0} selected log(s)</value>
+  <data name="LogConsole_CopiedSelectedFormat_One" xml:space="preserve">
+    <value>Copied {0} selected log</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
+    <value>Copied {0} selected logs</value>
   </data>
   <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
     <value>Copy</value>
@@ -3534,8 +3605,11 @@
   <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
     <value>Ctrl+A</value>
   </data>
-  <data name="LogConsole_CopiedFilteredFormat" xml:space="preserve">
-    <value>Copied {0} log(s)</value>
+  <data name="LogConsole_CopiedFilteredFormat_One" xml:space="preserve">
+    <value>Copied {0} log</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
+    <value>Copied {0} logs</value>
   </data>
   <data name="LogConsole_CopyFailed" xml:space="preserve">
     <value>Could not copy to the clipboard. Wait a moment and try again.</value>
@@ -3543,8 +3617,11 @@
   <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
     <value>The log folder does not exist yet</value>
   </data>
-  <data name="StatusBar_LogErrors_ToolTipFormat" xml:space="preserve">
-    <value>Errors logged: {0}. Select to open the log console.</value>
+  <data name="StatusBar_LogErrors_ToolTipFormat_One" xml:space="preserve">
+    <value>{0} error logged. Select to open the log console.</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
+    <value>{0} errors logged. Select to open the log console.</value>
   </data>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Open log console</value>
@@ -3576,7 +3653,10 @@
   <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
     <value>Archives</value>
   </data>
-  <data name="WebViewerWeb_ResultCountFormat" xml:space="preserve">
+  <data name="WebViewerWeb_ResultCountFormat_One" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
     <value>{0} items</value>
   </data>
   <data name="WebViewerWeb_NoResults" xml:space="preserve">

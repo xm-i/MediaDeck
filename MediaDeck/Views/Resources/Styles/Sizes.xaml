@@ -25,6 +25,13 @@
 	<x:Double x:Key="IconSizeHero">48</x:Double>
 
 	<!--
+		===== Layout =====
+		詳細ペインなどの「ラベル: 値」の行で、ラベルの列に使う幅。
+		ドイツ語・フランス語・ロシア語などの長いラベルが折り返しすぎないよう、少し広めにしている。
+	-->
+	<GridLength x:Key="DetailLabelColumnWidth">120</GridLength>
+
+	<!--
 		===== Corner radius =====
 		角丸は Fluent 標準のリソース（XamlControlsResources が定義）を StaticResource で参照する。
 		- ControlCornerRadius (4): ボタン・入力欄・小さなアイコンタイルなどのコントロール

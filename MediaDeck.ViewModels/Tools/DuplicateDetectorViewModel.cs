@@ -161,7 +161,11 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 				this._detector.DuplicateFileCount,
 				this._detector.ReclaimableSize,
 				(completed, groups, files, size) => completed && groups > 0
-					? stringProvider.GetString("DuplicateDetector_SummaryFormat", groups, files, StringUtility.LongToFileSize(size))
+					? stringProvider.GetString(
+						"DuplicateDetector_SummaryFormat",
+						stringProvider.GetPluralString("DuplicateDetector_SummaryGroupsFormat", groups),
+						stringProvider.GetPluralString("DuplicateDetector_SummaryFilesFormat", files),
+						stringProvider.GetString("DuplicateDetector_SummaryReclaimableFormat", StringUtility.LongToFileSize(size)))
 					: string.Empty)
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);

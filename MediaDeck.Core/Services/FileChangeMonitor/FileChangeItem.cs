@@ -6,15 +6,6 @@ namespace MediaDeck.Core.Services.FileChangeMonitor;
 /// 未処理のファイル変更を保持するアイテムクラスです。
 /// </summary>
 public class FileChangeItem {
-	private readonly IStringProvider? _stringProvider;
-
-	/// <summary>
-	/// <see cref="FileChangeItem"/> クラスの新しいインスタンスを初期化します。
-	/// </summary>
-	/// <param name="stringProvider">文字列プロバイダー（省略可能）</param>
-	public FileChangeItem(IStringProvider? stringProvider = null) {
-		this._stringProvider = stringProvider;
-	}
 	/// <summary>
 	/// 既存のメディアアイテムID（新規追加の場合はnull）
 	/// </summary>
@@ -94,24 +85,6 @@ public class FileChangeItem {
 		get;
 		set;
 	} = string.Empty;
-
-	/// <summary>
-	/// UI表示用の変更種別テキスト
-	/// </summary>
-	public string ChangeTypeText {
-		get {
-			if (this._stringProvider != null) {
-				return this.GetChangeTypeText(this._stringProvider);
-			}
-			return this.ChangeType switch {
-				FileChangeType.Deleted => "削除",
-				FileChangeType.Renamed => "変更",
-				FileChangeType.Moved => "移動",
-				FileChangeType.Added => "追加",
-				_ => "不明"
-			};
-		}
-	}
 
 	/// <summary>
 	/// 指定した <see cref="IStringProvider"/> を使用してUI表示用の変更種別テキストを取得します。

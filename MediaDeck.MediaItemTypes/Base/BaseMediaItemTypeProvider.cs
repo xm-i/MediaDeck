@@ -91,7 +91,8 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <exception cref="FileNotFoundException">パスが存在しない場合。</exception>
 	protected static void EnsureTargetExists(string path) {
 		if (!File.Exists(path) && !Directory.Exists(path)) {
-			throw new FileNotFoundException("実行対象のファイルが見つかりません。", path);
+			// 例外のメッセージは開発者向け（ログ用）のため英語にする。画面には呼び出し側がリソースの文言を出す
+			throw new FileNotFoundException("The file to execute was not found.", path);
 		}
 	}
 }

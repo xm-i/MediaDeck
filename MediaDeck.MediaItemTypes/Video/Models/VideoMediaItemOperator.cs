@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -285,7 +286,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		if (mediaAnalysis.PrimaryVideoStream is { } video) {
 			AddEntryIfNotNull(entries, "VideoCodec", video.CodecName);
 			AddEntryIfNotNull(entries, "Resolution", $"{video.Width}x{video.Height}");
-			AddEntryIfNotNull(entries, "FrameRate", $"{video.AverageFrameRate} fps");
+			// データベースに保存する値のため、スキャン時の地域設定に左右されないよう小数点を「.」にする
+			AddEntryIfNotNull(entries, "FrameRate", string.Create(CultureInfo.InvariantCulture, $"{video.AverageFrameRate} fps"));
 		}
 
 		if (mediaAnalysis.PrimaryAudioStream is { } audio) {

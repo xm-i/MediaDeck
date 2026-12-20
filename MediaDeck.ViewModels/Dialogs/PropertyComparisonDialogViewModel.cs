@@ -151,7 +151,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 			MediaItemPropertyInputKind.FileSize => this.StringValue.Value?.Trim() ?? string.Empty,
 			MediaItemPropertyInputKind.Duration => this.StringValue.Value?.Trim() ?? string.Empty,
 			MediaItemPropertyInputKind.Enum => this.EnumValue.Value?.ToString() ?? string.Empty,
-			MediaItemPropertyInputKind.DateTime => this.DateTimeValue.Value?.ToString("yyyy-MM-dd") ?? string.Empty,
+			MediaItemPropertyInputKind.DateTime => this.DateTimeValue.Value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
 			MediaItemPropertyInputKind.Number => double.IsNaN(this.NumberValue.Value)
 				? string.Empty
 				: this.NumberValue.Value.ToString(CultureInfo.InvariantCulture),

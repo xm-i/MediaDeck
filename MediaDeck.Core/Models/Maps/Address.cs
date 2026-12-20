@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Maps;
@@ -23,7 +24,8 @@ public class Address {
 	}
 
 	/// <summary>
-	/// 場所の名前
+	/// 場所の名前。住所が未取得・取得不可の座標をまとめた要素では <see langword="null"/>（表示名は表示する側で
+	/// <see cref="IsYet"/> / <see cref="IsFailure"/> から言語に合わせて決める）。
 	/// </summary>
 	public string? Name {
 		get;
@@ -99,10 +101,10 @@ public class Address {
 			.Select(x => new Address(this, x.Key.Type, x.Key.Name, [.. x]));
 
 		if (positionsArray.Any(x => x.Addresses.Count == 0 && !x.IsAcquired)) {
-			children = children.Union([new Address(this, true, false, "未取得", positionsArray.Where(x => x.Addresses.Count == 0 && !x.IsAcquired).ToArray())]);
+			children = children.Union([new Address(this, true, false, null, positionsArray.Where(x => x.Addresses.Count == 0 && !x.IsAcquired).ToArray())]);
 		}
 		if (positionsArray.Any(x => x.Addresses.Count == 0 && x.IsAcquired)) {
-			children = children.Union([new Address(this, false, true, "取得不可", positionsArray.Where(x => x.Addresses.Count == 0 && x.IsAcquired).ToArray())]);
+			children = children.Union([new Address(this, false, true, null, positionsArray.Where(x => x.Addresses.Count == 0 && x.IsAcquired).ToArray())]);
 		}
 		this.Children = children.ToArray();
 	}
@@ -113,21 +115,22 @@ public class Address {
 	/// <param name="parent">親要素</param>
 	/// <param name="isFailure">未取得レコードか否か</param>
 	/// <param name="isYet">取得失敗レコードか否か</param>
-	/// <param name="name">場所の名前</param>
+	/// <param name="name">場所の名前。未取得・取得不可の座標をまとめる要素では <see langword="null"/>、その下の座標の要素では緯度・経度。</param>
 	/// <param name="positions">この場所に含まれるPositionテーブルのデータ</param>
-	private Address(Address parent, bool isYet, bool isFailure, string name, IEnumerable<Position> positions) {
+	private Address(Address parent, bool isYet, bool isFailure, string? name, IEnumerable<Position> positions) {
 		this.Parent = parent;
 		this.Name = name;
 		this.Count = positions.Count();
 		this.IsYet = isYet;
 		this.IsFailure = isFailure;
 
-		// 未取得、取得不可の座標一覧を出力する。
-		if (name is "未取得" or "取得不可") {
+		// 未取得、取得不可の座標をまとめる要素（名前なし）の下に、座標の一覧を出力する。
+		// 座標は表示言語にかかわらず小数点を「.」にする。
+		if (name is null) {
 			this.Children =
 				positions
 					.GroupBy(x => (x.Latitude, x.Longitude))
-					.Select(x => new Address(this, isYet, isFailure, $"{x.Key.Latitude} {x.Key.Longitude}", [.. x]))
+					.Select(x => new Address(this, isYet, isFailure, string.Create(CultureInfo.InvariantCulture, $"{x.Key.Latitude:0.######}, {x.Key.Longitude:0.######}"), [.. x]))
 					.ToArray();
 		} else {
 			this.Children = [];

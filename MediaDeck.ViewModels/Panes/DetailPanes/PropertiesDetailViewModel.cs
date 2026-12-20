@@ -188,7 +188,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.ReadErrorMessage = model.ReadErrorCount
 			.CombineLatest(model.ErrorMessage, (count, msg) => {
 				if (count > 1) {
-					return this._stringProvider.GetString("Details_ReadError_MultipleFormat", count);
+					return this._stringProvider.GetPluralString("Details_ReadError_MultipleFormat", count);
 				}
 				if (!string.IsNullOrWhiteSpace(msg)) {
 					return msg;

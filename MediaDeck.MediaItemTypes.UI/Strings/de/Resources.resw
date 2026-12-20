@@ -107,14 +107,8 @@
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Archiv</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Gibt an, welcher Bildeintrag im Archiv als repräsentative Miniaturansicht verwendet wird.</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>Eintragsnummer (ab 1)</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Eintragsnummer</value>
@@ -123,14 +117,8 @@
     <value>Nummer der Bildeinträge im Archiv, beginnend bei 1</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Ordnergruppe</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Gibt an, welches Element im Ordner als repräsentative Miniaturansicht verwendet wird.</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>Elementnummer (ab 1)</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Elementnummer</value>
@@ -142,21 +130,12 @@
     <value>Ordnergruppen werden automatisch zuletzt verarbeitet, nachdem die anderen Medienelemente aktualisiert wurden.</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Bild</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Für diesen Medientyp gibt es keine weiteren Einstellungen. Miniaturansichten werden aus dem ersten Bild jeder Datei neu erstellt.</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Geben Sie die Seitennummer an, die als Miniaturansicht extrahiert werden soll.</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>Seitennummer (ab 1)</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Seitennummer</value>
@@ -169,14 +148,8 @@
     <value>Nicht unterstützter Medientyp. Diese Elemente werden bei der Neuerstellung automatisch übersprungen.</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Video</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Wählen Sie aus, wie die Position für die Miniaturansicht angegeben wird.</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>Extraktionsmethode</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>Extraktionsmethode</value>
@@ -187,17 +160,11 @@
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
     <value>Prozent der Gesamtlänge angeben</value>
   </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>Position (Sekunden)</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>Position</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>Sek.</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>Position (%)</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>Position</value>
@@ -260,9 +227,6 @@
   </data>
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Für diesen Dateityp wird die automatische Erstellung von Miniaturansichten nicht unterstützt. Über „Anderes Bild auswählen...“ können Sie ein beliebiges Bild als Miniaturansicht festlegen.</value>
-  </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>Elemente</value>
   </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Ordner</value>

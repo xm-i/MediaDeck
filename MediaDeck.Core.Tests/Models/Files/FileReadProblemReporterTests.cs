@@ -126,6 +126,12 @@ public sealed class FileReadProblemReporterTests : IDisposable {
 		stringProvider
 			.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
 			.Returns<string, object?[]>((key, args) => $"{key}:{string.Join(",", args)}");
+		stringProvider
+			.Setup(x => x.GetPluralString(It.IsAny<string>(), It.IsAny<long>(), It.IsAny<object?[]>()))
+			.Returns<string, long, object?[]>((key, count, args) => {
+				var effectiveArgs = args is { Length: > 0 } ? args : [count];
+				return $"{key}:{string.Join(",", effectiveArgs)}";
+			});
 		return stringProvider.Object;
 	}
 }

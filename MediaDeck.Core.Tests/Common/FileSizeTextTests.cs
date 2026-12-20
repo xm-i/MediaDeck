@@ -62,6 +62,57 @@ public sealed class FileSizeTextTests {
 	}
 
 	/// <summary>
+	/// フランス語・ロシア語の単位の表記もバイト数に変換できることを検証します。
+	/// </summary>
+	/// <param name="text">入力文字列</param>
+	/// <param name="expected">期待するバイト数</param>
+	[Theory]
+	[InlineData("1,5 Mo", 1536L * 1024)]
+	[InlineData("2 Go", 2L * 1024 * 1024 * 1024)]
+	[InlineData("512 Ko", 512L * 1024)]
+	[InlineData("100 o", 100L)]
+	[InlineData("2 ГБ", 2L * 1024 * 1024 * 1024)]
+	[InlineData("1,5 МБ", 1536L * 1024)]
+	[InlineData("300 кб", 300L * 1024)]
+	[InlineData("100 Б", 100L)]
+	public void TryParse_LocalizedUnit_ReturnsBytes(string text, long expected) {
+		var commaDecimal = new NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "\u00a0" };
+		FileSizeText.TryParse(text, commaDecimal, out var bytes).ShouldBeTrue();
+		bytes.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 表示の単位が UI の言語に、小数点が書式のカルチャに合わせられることを検証します。
+	/// </summary>
+	/// <param name="bytes">バイト数</param>
+	/// <param name="uiCulture">UI のカルチャ</param>
+	/// <param name="formatCulture">書式のカルチャ</param>
+	/// <param name="expected">期待する文字列</param>
+	[Theory]
+	[InlineData(0L, "en-US", "en-US", "0 B")]
+	[InlineData(1023L, "en-US", "en-US", "1023 B")]
+	[InlineData(1536L, "en-US", "en-US", "1.50 KB")]
+	[InlineData(1572864L, "ja-JP", "ja-JP", "1.50 MB")]
+	[InlineData(1572864L, "fr-FR", "fr-FR", "1,50 Mo")]
+	[InlineData(100L, "fr-FR", "fr-FR", "100 o")]
+	[InlineData(1610612736L, "ru-RU", "ru-RU", "1,50 ГБ")]
+	[InlineData(1572864L, "de-DE", "de-DE", "1,50 MB")]
+	[InlineData(1572864L, "fr-FR", "en-US", "1.50 Mo")]
+	public void Format_UsesUnitOfUiLanguageAndNumberFormatOfCulture(long bytes, string uiCulture, string formatCulture, string expected) {
+		FileSizeText.Format(bytes, new CultureInfo(uiCulture), new CultureInfo(formatCulture)).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 引数なしの表示は現在の UI のカルチャと書式のカルチャを使うことを検証します。
+	/// </summary>
+	[Fact]
+	public void Format_UsesCurrentCultures() {
+		using var _ = new TestCultureScope("fr-FR");
+		FileSizeText.Format(2048).ShouldBe("2,00 Ko");
+		StringUtility.LongToFileSize(2048).ShouldBe("2,00 Ko");
+	}
+
+	/// <summary>
 	/// 解釈できない表記は失敗することを検証します。
 	/// </summary>
 	[Theory]

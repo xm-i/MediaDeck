@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.Maps;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
 
@@ -72,7 +73,7 @@ public static class SearchConditionDisplayHelper {
 		var kind = stringProvider.GetString("SearchToken_Kind_Folder");
 		var toolTip = Join(stringProvider, kind, folder.FolderPath);
 		if (folder.IncludeSubDirectories) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubFolders");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubFoldersFormat", toolTip);
 		}
 		return new(SearchConditionKind.Folder, kind, GetLastSegment(folder.FolderPath), toolTip, GetParent(folder.FolderPath) ?? string.Empty, folder.IncludeSubDirectories);
 	}
@@ -87,7 +88,7 @@ public static class SearchConditionDisplayHelper {
 		var kind = stringProvider.GetString("SearchToken_Kind_Album");
 		var toolTip = Join(stringProvider, kind, album.AlbumPath);
 		if (album.IncludeSubAlbums) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubAlbums");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubAlbumsFormat", toolTip);
 		}
 		return new(SearchConditionKind.Album, kind, GetLastSegment(album.AlbumPath), toolTip, GetParent(album.AlbumPath) ?? string.Empty, album.IncludeSubAlbums);
 	}
@@ -100,12 +101,28 @@ public static class SearchConditionDisplayHelper {
 	/// <returns>表示情報。</returns>
 	private static SearchConditionDisplay FormatAddress(AddressSearchCondition address, IStringProvider stringProvider) {
 		var kind = stringProvider.GetString("SearchToken_Kind_Address");
-		var name = address.Address.Name ?? string.Empty;
+		var name = GetAddressDisplayName(address.Address, stringProvider);
 		var toolTip = Join(stringProvider, kind, name);
 		if (address.IncludeSubDirectories) {
-			toolTip += stringProvider.GetString("SearchToken_IncludeSubAreas");
+			toolTip = stringProvider.GetString("SearchToken_IncludeSubAreasFormat", toolTip);
 		}
 		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
+	}
+
+	/// <summary>
+	/// 場所の表示名を取得します。住所が未取得・取得不可の座標をまとめた要素（名前なし）は、表示言語の文言にします。
+	/// </summary>
+	/// <param name="address">場所。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示名。</returns>
+	private static string GetAddressDisplayName(Address address, IStringProvider stringProvider) {
+		if (address.Name is { } name) {
+			return name;
+		}
+		if (address.IsYet) {
+			return stringProvider.GetString("SearchToken_Address_NotAcquired");
+		}
+		return address.IsFailure ? stringProvider.GetString("SearchToken_Address_Unavailable") : string.Empty;
 	}
 
 	/// <summary>
@@ -124,8 +141,23 @@ public static class SearchConditionDisplayHelper {
 		var centerLatitude = (bounds.North + bounds.South) / 2;
 		var centerLongitude = GeoBoundsSearchCondition.NormalizeLongitude(west + (Math.Min(width, 360) / 2));
 		var value = string.Create(CultureInfo.InvariantCulture, $"{centerLatitude:0.###}, {centerLongitude:0.###}");
-		var range = string.Create(CultureInfo.InvariantCulture, $"N {bounds.North:0.####} / S {bounds.South:0.####} / W {bounds.West:0.####} / E {bounds.East:0.####}");
-		return new(SearchConditionKind.GeoBounds, kind, value, $"{Join(stringProvider, kind, value)} ({range})", string.Empty, false);
+		// 座標の数値は表示言語にかかわらず小数点を「.」にし、方位の文字だけをリソースで切り替える
+		var range = stringProvider.GetString(
+			"SearchToken_GeoBoundsRangeFormat",
+			FormatCoordinate(bounds.North),
+			FormatCoordinate(bounds.South),
+			FormatCoordinate(bounds.West),
+			FormatCoordinate(bounds.East));
+		return new(SearchConditionKind.GeoBounds, kind, value, stringProvider.FormatParenthesized(Join(stringProvider, kind, value), range), string.Empty, false);
+	}
+
+	/// <summary>
+	/// 地図の範囲の境界の座標を、表示言語にかかわらず小数点を「.」にした文字列にします。
+	/// </summary>
+	/// <param name="value">緯度または経度。</param>
+	/// <returns>表示用の文字列。</returns>
+	private static string FormatCoordinate(double value) {
+		return value.ToString("0.####", CultureInfo.InvariantCulture);
 	}
 
 	/// <summary>
@@ -188,7 +220,7 @@ public static class SearchConditionDisplayHelper {
 		}
 		var name = string.IsNullOrWhiteSpace(metadata.Key)
 			? stringProvider.GetString("SearchToken_MetadataAnyKey")
-			: metadata.Key.Trim();
+			: MetadataKeyDisplayHelper.GetDisplayName(metadata.Key.Trim(), stringProvider);
 		var descriptor = MetadataKeyCatalog.GetDescriptor(metadata.Key);
 		var displayValue = descriptor.ValueKind == MetadataValueKind.DateTime
 			&& MetadataValueParser.TryParseDate(metadata.Value) is { } date

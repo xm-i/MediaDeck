@@ -88,12 +88,12 @@ public class FileRecycler(
 	private void Notify(int removedCount, int failedCount) {
 		if (removedCount > 0) {
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Success(
-				this._stringProvider.GetString("FileRecycler_MovedToRecycleBin", removedCount)));
+				this._stringProvider.GetPluralString("FileRecycler_MovedToRecycleBin", removedCount)));
 		}
 		if (failedCount > 0) {
 			this._logger.LogWarning("ごみ箱へ移動できなかったファイルがあります。Count={Count}", failedCount);
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Error(
-				this._stringProvider.GetString("FileRecycler_MoveFailed_Message", failedCount),
+				this._stringProvider.GetPluralString("FileRecycler_MoveFailed_Message", failedCount),
 				this._stringProvider.GetString("FileRecycler_MoveFailed_Title")));
 		}
 	}

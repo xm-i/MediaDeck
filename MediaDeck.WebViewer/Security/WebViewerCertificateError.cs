@@ -26,12 +26,13 @@ internal enum WebViewerCertificateError {
 }
 
 /// <summary>
-/// 証明書を HTTPS で使えなかったことを表す例外
+/// 証明書を HTTPS で使えなかったことを表す例外。メッセージは開発者向け（ログ用）の英語で、
+/// 画面には <see cref="Error"/> からリソースの文言を出す。
 /// </summary>
 /// <param name="error">理由</param>
 /// <param name="innerException">原因の例外</param>
 internal sealed class WebViewerCertificateException(WebViewerCertificateError error, Exception? innerException = null)
-	: Exception($"Web ビューアの証明書を使用できません: {error}", innerException) {
+	: Exception($"The Web viewer certificate cannot be used: {error}", innerException) {
 	/// <summary>
 	/// 理由
 	/// </summary>

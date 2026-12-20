@@ -188,7 +188,7 @@ public sealed partial class MapViewer {
 		var selectedCount = vm.SelectedCount;
 
 		var setLocationItem = new MenuFlyoutItem {
-			Text = this._stringProvider.GetString("MapViewer_SetLocationHereFormat", selectedCount),
+			Text = this._stringProvider.GetPluralString("MapViewer_SetLocationHereFormat", selectedCount),
 			Icon = new FontIcon { Glyph = "\uE707" },
 			IsEnabled = selectedCount > 0
 		};

@@ -97,7 +97,7 @@ public class MediaItemLocationEditor {
 		}
 
 		if (updated > 0) {
-			this._notificationDispatcher.Notify.OnNext(AppNotification.Success(this._stringProvider.GetString("MapViewer_LocationSetFormat", updated)));
+			this._notificationDispatcher.Notify.OnNext(AppNotification.Success(this._stringProvider.GetPluralString("MapViewer_LocationSetFormat", updated)));
 		}
 		return updated;
 	}

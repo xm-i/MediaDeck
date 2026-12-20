@@ -25,6 +25,8 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 
 - 日本語の `Strings/ja/Resources.resw` を正（マスター）とし、他の言語は日本語版から AI で翻訳・差分同期して生成・更新する。意味が曖昧な箇所は英語版で補う。
 - リソースは `MediaDeck/Strings/` と `MediaDeck.MediaItemTypes.UI/Strings/` の 2 か所にある。キーを追加・変更・削除したら、両方のすべての言語を同時に更新する。
+- XAML の `x:Uid` のキーは、その XAML と同じプロジェクトの `Strings` に置く（別のプロジェクトに置いたキーは引かれない）。コードから `IStringProvider` で使うキーは `MediaDeck/Strings` に置く。
+- 画面やコードから使わなくなったキーは、すべての言語から削除する。
 - 翻訳時に守ること:
   - キーは日本語版と完全に一致させる。
   - `{0}` などの書式プレースホルダーと改行の数を日本語版と揃える。引数番号は揃える必要があるが、書式指定（`{1:D2}` の `:D2` など）は言語の慣習に合わせて変えてよい（例: 年月のグループ見出しは `ja` が `{0}年{1}月`、`de` が `{1:D2}.{0}`）。
@@ -59,9 +61,15 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
   - 「一覧から外す」操作（フォルダの登録解除、タグを外す等）を「削除」と訳さない。ディスク上のファイルやフォルダが消えると誤解されるため、`Remove` / `Entfernen` / `Retirer` / `移除` / `제거` 等を使い、確認ダイアログのボタンも同じ語にする。
   - ラテン文字の言語でボタン・ラベルが長くなる箇所に注意し、XAML 側でテキスト要素に固定 `Width` を付けない（`MinWidth` または `Auto` を使う）。
 
-- **数と名詞を組み合わせる文言は、どの数でも正しく読める形にする（ロシア語）**
-  - ロシア語の名詞は数によって 3 つの形に変わる（`1 файл` / `2 файла` / `5 файлов`）が、アプリには複数形を切り替える仕組みがない。`{0} файлов` のように形を固定せず、`Файлов: {0}`、`Выбрано: {0} из {1}` のように名詞を前に出してコロンで数を続ける。数と接尾辞が別のコントロールに分かれている箇所（`*_CountSuffix` 等）は `шт.` を使う。単位（`МБ` / `px` / `%` 等）や前置詞（`из` 等）が数に続くのは問題ない。
-  - ポルトガル語・イタリア語は英語と同じく複数形の固定（`{0} arquivos` / `{0} file`）を許容する。
+- **数と名詞を組み合わせる文言は複数形の仕組み（CLDR 規則）を使う**
+  - 件数に応じて語形が変わる文言は `IStringProvider.GetPluralString(baseKey, count, args)`（Web ビューアは `WebViewerWebStrings.PluralNames` と `app.js` の `tPlural`）を使い、リソースキーを `{BaseKey}_One` / `{BaseKey}_Few` / `{BaseKey}_Many` / `{BaseKey}_Other` のサフィックス付きで定義する（サフィックス無しのベースキーは置かない）。
+  - 言語ごとに必須のサフィックスが異なる（規則は `MediaDeck.Composition.Localization.PluralRules` で定義）:
+    - `ja` / `zh-Hans` / `zh-Hant` / `ko`: `_Other` のみ
+    - `en` / `de` / `es` / `fr` / `pt-BR` / `it`: `_One` と `_Other`
+    - `ru`: `_One` / `_Few` / `_Many` / `_Other`（`_Other` は `_Many` と同じ文言）
+  - `fr` / `pt-BR` では `0`、`ru` では `21`・`31` なども `_One` に選ばれるため、`_One` でも必ず数値プレースホルダー（`{0}` 等）を含め、「1 件だけ」を前提とした固定文言にしない。
+  - サフィックスの過不足・プレースホルダー・改行数、`GetPluralString` 呼び出し元のベースキーの存在は `RepositoryConsistencyTests` が CI で検証する。
+  - 単数・複数と関係ない通常キー（例: `Feedback_Category_Other`）と紛れないよう、複数形グループは `_One` / `_Few` / `_Many` のいずれかが存在するベースキーとして判定される。
 
 - **対応する概念がない日本語特有の語は用語集で固定する**
   - 例: タグの「読み / ふりがな」は韓国語等に直接の対応概念がない。「읽기（ファイル読み込み等と紛らわしい）」等を避け、採用した訳語（`발음`）を用語集に明記して全箇所で統一する。
@@ -110,12 +118,53 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 3. **同語衝突・用語集・重複表現の確認**: 同一ウィンドウ内で同じ訳語が別の意味になっていないか、上の主要用語集から外れた訳や `Clear` / `Delete` の混同、`version v{0}` のような重複がないかを確認する。
 4. **記号・括弧・全角半角・レイアウトの機械チェック**: 各言語でボタン引用括弧・補足括弧・コロン・修飾キー表記の混在がないか、コマンドライン文字列リテラル（`"{path}"` 等）の引用符が変わっていないか、仮名や別文字体系の混入がないか、助数詞サフィックスの前後空白が適切か、XAML でテキストに固定 `Width` が付いていないかを確認する。
 
+## 書式・カルチャ
+
+- **.NET のカルチャは表示言語に合わせる**: 起動時に `AppCultureResolver.Apply` で、`CultureInfo.CurrentUICulture` を実際に読み込まれたリソースの言語にする。`CultureInfo.CurrentCulture`（日付・数値の書式）は、Windows の地域設定の言語が表示言語と同じならその地域設定を尊重し（英語表示で英国の日付書式など）、異なる場合は表示言語の既定の地域の書式にする。言語設定の変更はアプリの再起動後に反映されるため、起動時の 1 回だけでよい。
+- **表示用の書式は現在のカルチャを使い、保存・受け渡し用の値は `InvariantCulture` で作る**: 検索条件やデータベースに保存する日付（`yyyy-MM-dd`）・数値（フレームレートなど）は、地域設定に左右されないよう `CultureInfo.InvariantCulture` を明示する（タイの仏暦や、カンマ小数点で保存されるのを防ぐ）。
+- **ファイルサイズ**: 表示は `FileSizeText.Format`（`StringUtility.LongToFileSize` も同じ）を使う。単位は UI の言語に合わせ（`fr` は `o` / `Ko` / `Mo` / `Go`、`ru` は `Б` / `КБ` / `МБ` / `ГБ`、それ以外は `B` / `KB` / `MB` / `GB`）、入力ではどの言語の単位も受け付ける。
+- **再生時間の入力**: `DurationText.TryParse` はカンマの小数点（`1,5 min`）と、対応言語の単位（`1分30秒`、`1 Std. 30 Min.`、`2 ч 5 мин` など）を受け付ける。単位を追加する場合は `DurationText` の単位表に追加する。
+- **週の始まり**: 「今週」「先週」のグループは `CurrentCulture.DateTimeFormat.FirstDayOfWeek` に従う（欧州などでは月曜日）。
+- **座標**: 緯度・経度は地図サービスなどへそのまま貼り付けられるよう、表示言語にかかわらず小数点を `.`、区切りを `, ` にする（`GpsLocationExtensions.ToCoordinateText`）。方位の文字（北・南・西・東）はリソース（`SearchToken_GeoBoundsRangeFormat`）で切り替える。
+- **解像度**: 表示は乗算記号 `×` で統一する（`1920×1080`）。動画のメタデータとして保存する値は従来どおり `x` のまま。
+
+## 文字列の組み立て（連結しない）
+
+語順・記号・複数形は言語ごとに異なるため、翻訳済みの断片をコードや XAML の `Run` でつなげて文を作らない。
+
+- **文は 1 つの書式キーにまとめる**: 「`{0}` 件中 `{1}` 件を表示」のような文は、前後の断片（`…Prefix` / `…Suffix`）に分けず、プレースホルダー付きの 1 キー（`FileChangeSync_ShowingFormat` など）にする。件数で語形が変わる場合は複数形キー（`GetPluralString`）にする。XAML では件数の複数形を `PluralCountConverter`（`ConverterParameter` に基本キー）で、引数が 2 つ以上の場合は `Views/Helpers/LocalizedTextHelper` の関数バインドで表示する。
+- **括弧・区切りの記号はリソースから取る**: 補足の括弧（`Common_ParenthesizedFormat`: `{0} ({1})` / `{0}（{1}）`）、一覧の区切り（`Common_ListSeparator`: `, ` / `、`）、件数の括弧（`Common_ParenthesizedCountFormat`、名前の直後に添える場合は前の空白を含む `Common_CountSuffixFormat`）は、コードでは `StringProviderFormatExtensions`（`FormatParenthesized` / `JoinList` / `FormatParenthesizedCount` / `FormatCountSuffix`）、XAML では `ParenthesizedCountConverter` / `CountSuffixConverter` を使う。日本語・中国語は全角の括弧と読点、韓国語は半角の括弧。
+- **「ほか N 件」も書式に含める**: 先頭の項目と残りの件数は `Common_TextAndMoreCountFormat`（`{0} 他 {1} 件` など）で 1 つの文にする。サブフォルダーを含むなどの補足も、本文を `{0}` に含めた書式キー（`SearchToken_IncludeSubFoldersFormat` など）にする。
+- **比較と値の語順**: 評価・解像度のフィルターでは、比較（以上・以下など）を値の前に置くか後に置くかを `FilterCreator_OperatorFirst`（`true` / `false`。画面には表示しない）で切り替える。日本語・韓国語は値が先（`★3 以上`）、それ以外は比較が先（`at least ★3`）。
+- **言語に依存しない記号はそのまま使ってよい**: 並べ替えの順序の矢印 ` → ` や、ツールチップの行頭の `•` は全言語共通。
+
+## 検索・入力の正規化
+
+- **文字列の検索は `SearchTextNormalizer` でそろえてから比べる**: 大文字小文字（アクセント付きのラテン文字・キリル文字・ギリシャ文字を含む）と全角半角（NFKC）の違いを無視する。ひらがなとカタカナ（日本語では使い分けているため）、アクセントの有無（`e` と `é`）、濁点の有無（`か` と `が`）は区別する。候補の絞り込み（タグ・フォルダ・アルバム・場所・メタデータなど）では `StringComparison.CurrentCultureIgnoreCase` ではなく `SearchTextNormalizer.Contains` / `StartsWith` を使う。
+- **データベースのキーワード検索**: 行ごとにアプリの関数（C#）を呼ぶと件数に比例して重くなるため、SQLite の `LIKE` だけで部分一致を調べる。そのため大文字小文字は ASCII（英字）だけを同一視し、キリル文字・アクセント付き文字の大文字小文字、全角半角、ひらがなカタカナは区別する（同梱の SQLite は ICU なしのため、`lower()` や `NOCASE` も ASCII だけ）。単語中の `%` `_` はエスケープしてそのままの文字として探す。英字以外の大文字小文字も同一視したい場合は、FTS5 の trigram（`MATCH`）が候補になるが、2 文字以下の語を探せないことと DB マイグレーションが必要なことに注意する。
+- **IME の全角入力**: 検索欄では、除外の印として全角の `－` とマイナス記号 `−` も受け付け、区切りとして `,` に加えて `、` `､` `，` も受け付ける。
+
+## 固定文字列と例外メッセージ
+
+- **`IStringProvider` がないときの代わりの文言に、特定の言語の文を書かない**: テストなどで文字列プロバイダーがない場合は、空文字かリソースキーをそのまま返す。表示名（「未取得」など）を処理の判定に使わず、フラグで判定して表示名は表示する側で決める。
+- **例外のメッセージは開発者向け（ログ用）の英語にする**: 利用者に見せる文言は、例外の種類やエラーの理由からリソースで決める。`ex.Message`（OS や FFmpeg の言語）を画面に埋め込む場合は、`IStringProvider.GetErrorMessage(ex)`（`ExceptionMessageExtensions`）を通し、アクセス拒否・ファイルが見つからない・使用中・空き容量不足・タイムアウトなどの、よくある例外を表示言語の文言にする。
+- **メタデータのキー**: データベースと検索条件はアプリが付けた英語のキー（`Format`、`BitRate` など）のままにし、表示するときだけ `MetadataKeyDisplayHelper`（XAML では `MetadataKeyToDisplayNameConverter`）で `Metadata_Key_*` の名前にする。カメラなどが付けたキー（Exif など）はそのまま表示する。
+- **音声・字幕トラックの言語**: 英語名や ISO のコードではなく、`CultureInfo.DisplayName`（起動時に表示言語へ合わせた UI カルチャの言語）で表示する。
+- **XAML の文言**: 製品名を含むボタン（解像度のプリセットなど）も `x:Uid` でリソースにする。コードで書式を使う場合は `string.Format(GetString(key), …)` ではなく `GetString(key, args)` を使う（訳のプレースホルダーが壊れていても例外にしない）。
+
+## Web ビューア
+
+- **ブラウザーの言語で表示する**: 画面の文言は、ブラウザーの `Accept-Language` に対応言語があればその言語、なければアプリの表示言語で返す（`WebViewerLanguageNegotiator` / `WebViewerLocalizedStrings`）。同じ言語の別の地域（`fr-CA` → `fr-FR` など）や中国語の簡体字・繁体字（`zh-HK` / `zh-Hant` → 繁体字）もそろえる。指定した言語の文言は `IStringProvider.ForLanguage(languageTag)` で取得する。
+- **文言は HTML に埋め込む**: `/api/strings` の取得に失敗しても画面に英語やキーが出ないよう、サーバーが `index.html` の `lang` 属性と `<script id="app-strings">` に文言を埋め込む（`app.js` は埋め込みがない場合だけ `/api/strings` を読む）。`index.html` には特定の言語の文を書かない。
+- **言語ごとの書体**: `app.css` で `:lang(ja)` / `:lang(zh-Hans)` / `:lang(zh-Hant)` / `:lang(ko)` ごとに書体の候補を指定し、漢字が別の言語の字形で表示されないようにする。
+- **対応言語を追加するとき**: `WebViewerLanguageNegotiator.SupportedLanguageTags` にも言語タグを追加する（`RepositoryConsistencyTests` で言語設定の選択肢との一致を確認する）。
+
 ## 言語を追加する手順
 
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
-4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表に追加する。
+4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
 5. README と `AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
 ## ドキュメント類

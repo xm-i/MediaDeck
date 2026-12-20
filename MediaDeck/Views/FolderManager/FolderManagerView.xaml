@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:folderManagerVm="using:MediaDeck.ViewModels.FolderManager"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
@@ -74,12 +75,8 @@
 										Height="2" />
 									<TextBlock FontSize="{StaticResource CaptionFontSize}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										Margin="0,2,0,0" >
-										<Run Text="{x:Bind ProcessedCount.Value, Mode=OneWay}" />
-										<Run Text="/" />
-										<Run Text="{x:Bind TotalCount.Value, Mode=OneWay}" />
-										<Run x:Uid="FolderManager_ScanCompleteSuffix" />
-									</TextBlock>
+										Margin="0,2,0,0"
+										Text="{x:Bind helpers:LocalizedTextHelper.ScanProgress(ProcessedCount.Value, TotalCount.Value), Mode=OneWay}" />
 								</StackPanel>
 							</Grid>
 						</DataTemplate>
@@ -212,14 +209,9 @@
 										<TextBlock Text=" / "
 											VerticalAlignment="Bottom"
 											Margin="4,0,4,2" />
-										<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay}"
+										<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}}"
 											VerticalAlignment="Bottom"
 											Margin="0,0,0,2" />
-										<TextBlock x:Uid="FolderManager_ItemCountSuffix"
-											VerticalAlignment="Bottom"
-											Margin="4,0,0,2"
-											FontSize="{StaticResource CaptionFontSize}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 									</StackPanel>
 								</Grid>
 								<ProgressBar

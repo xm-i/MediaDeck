@@ -67,7 +67,7 @@ public class AddressSearchCondition : IExcludableSearchCondition {
 	}
 
 	public bool IsMatchForSuggest(string searchWord) {
-		return this.Address.Name?.Contains(searchWord) ?? false;
+		return SearchTextNormalizer.Contains(this.Address.Name, searchWord);
 	}
 
 	/// <inheritdoc />

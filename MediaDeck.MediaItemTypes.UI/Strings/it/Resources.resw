@@ -107,14 +107,8 @@
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Archivio compresso</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifica quale immagine dell'archivio compresso usare come miniatura rappresentativa.</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>Numero voce (a partire da 1)</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Numero voce</value>
@@ -123,14 +117,8 @@
     <value>Numero dell'immagine nell'archivio compresso, a partire da 1</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Gruppo di cartelle</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifica quale elemento della cartella usare come miniatura rappresentativa.</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>Numero elemento (a partire da 1)</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Numero elemento</value>
@@ -142,21 +130,12 @@
     <value>I gruppi di cartelle vengono elaborati automaticamente per ultimi, dopo l'aggiornamento degli altri elementi multimediali.</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Immagine</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Questo tipo di media non ha impostazioni aggiuntive. Le miniature vengono rigenerate dalla prima immagine di ogni file.</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specificare il numero della pagina da estrarre come miniatura.</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>Numero pagina (a partire da 1)</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Numero pagina</value>
@@ -169,14 +148,8 @@
     <value>Tipo di media non supportato. Questi elementi vengono ignorati automaticamente durante la rigenerazione in blocco.</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>Video</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Selezionare come specificare la posizione di estrazione della miniatura.</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>Metodo di estrazione</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>Metodo di estrazione</value>
@@ -187,17 +160,11 @@
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
     <value>Percentuale della durata totale</value>
   </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>Posizione (secondi)</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>Posizione di estrazione</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>s</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>Posizione (%)</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>Posizione di estrazione</value>
@@ -260,9 +227,6 @@
   </data>
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Questo formato di file non supporta la generazione automatica. Per impostare la miniatura, è possibile scegliere qualsiasi immagine con “Sfoglia un'altra immagine...”.</value>
-  </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>elementi</value>
   </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Cartella</value>

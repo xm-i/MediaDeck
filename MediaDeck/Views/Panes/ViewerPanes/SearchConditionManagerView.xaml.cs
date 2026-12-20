@@ -171,7 +171,7 @@ public sealed partial class SearchConditionManagerView {
 	/// </summary>
 	/// <param name="sender">行の検索欄。</param>
 	/// <returns>行。見つからなければ null。</returns>
-	private static SearchConditionRowViewModel? GetRow(object sender) {
+	private static SearchConditionRowViewModel? GetRow(object? sender) {
 		return (sender as FrameworkElement)?.DataContext as SearchConditionRowViewModel;
 	}
 
@@ -201,11 +201,22 @@ public sealed partial class SearchConditionManagerView {
 		this.ViewModel?.RemoveCondition(condition);
 	}
 
+	/// <summary>
+	/// 入力の変更: 候補を絞り込みます。日本語・中国語の IME で入力される区切り（「、」「，」など）は、
+	/// 半角の「,」と同じように区切りまでの単語を条件にします（ツールキットの区切りは 1 種類しか指定できないため）。
+	/// </summary>
+	/// <param name="sender">入力中の検索欄。</param>
+	/// <param name="args">イベント引数。</param>
 	private void TokenizingTextBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
-		if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) {
+		if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput || this.ViewModel is not { } viewModel) {
 			return;
 		}
-		this.ViewModel?.RefreshSearchTokenCandidates(sender.Text);
+		// sender は TokenizingTextBox の中の入力欄なので、親の TokenizingTextBox から行を取得する
+		var row = GetRow(sender.FindAscendant<TokenizingTextBox>());
+		if (viewModel.TryAddDelimitedWordConditions(sender.Text, row, out var remainder)) {
+			sender.Text = remainder;
+		}
+		viewModel.RefreshSearchTokenCandidates(sender.Text);
 	}
 
 	private void TokenizingTextBox_TokenItemAdded(TokenizingTextBox sender, object args) {

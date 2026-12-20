@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq.Expressions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -405,11 +406,22 @@ public static class GroupKeyHelper {
 		var today = referenceDate.Date;
 		var tomorrow = today.AddDays(1);
 		var yesterday = today.AddDays(-1);
-		var thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+		var thisWeekStart = GetWeekStart(today, CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
 		var lastWeekStart = thisWeekStart.AddDays(-7);
 		var thisMonthStart = new DateTime(today.Year, today.Month, 1);
 		var lastMonthStart = thisMonthStart.AddMonths(-1);
 		return (tomorrow, today, yesterday, thisWeekStart, lastWeekStart, thisMonthStart, lastMonthStart);
+	}
+
+	/// <summary>
+	/// 指定した日を含む週の最初の日を取得します。
+	/// </summary>
+	/// <param name="date">日付（時刻を含まないもの）。</param>
+	/// <param name="firstDayOfWeek">週の始まりの曜日（地域設定の <see cref="DateTimeFormatInfo.FirstDayOfWeek"/>。欧州などでは月曜日）。</param>
+	/// <returns>週の最初の日。</returns>
+	internal static DateTime GetWeekStart(DateTime date, DayOfWeek firstDayOfWeek) {
+		var offset = ((int)date.DayOfWeek - (int)firstDayOfWeek + 7) % 7;
+		return date.AddDays(-offset);
 	}
 
 	/// <summary>

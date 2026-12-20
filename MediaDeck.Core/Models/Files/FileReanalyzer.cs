@@ -80,18 +80,20 @@ public class FileReanalyzer(
 		if (succeededCount > 0 && failedCount == 0) {
 			var message = succeededCount == 1
 				? this._stringProvider.GetString("FileReanalyzer_SucceededSingle")
-				: this._stringProvider.GetString("FileReanalyzer_SucceededMultiple", succeededCount);
+				: this._stringProvider.GetPluralString("FileReanalyzer_SucceededMultiple", succeededCount);
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
 		} else if (succeededCount == 0 && failedCount > 0) {
 			var message = failedCount == 1
 				? this._stringProvider.GetString("FileReanalyzer_FailedSingle")
-				: this._stringProvider.GetString("FileReanalyzer_FailedMultiple", failedCount);
+				: this._stringProvider.GetPluralString("FileReanalyzer_FailedMultiple", failedCount);
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Error(
 				message,
 				this._stringProvider.GetString("FileReanalyzer_FailedTitle")));
 		} else if (succeededCount > 0 && failedCount > 0) {
+			var succeededPart = this._stringProvider.GetPluralString("FileReanalyzer_PartialSucceeded", succeededCount);
+			var failedPart = this._stringProvider.GetPluralString("FileReanalyzer_PartialFailed", failedCount);
 			this._notificationDispatcher.Notify.OnNext(AppNotification.Warning(
-				this._stringProvider.GetString("FileReanalyzer_PartialResult", succeededCount, failedCount),
+				this._stringProvider.GetString("FileReanalyzer_PartialResult", succeededPart, failedPart),
 				this._stringProvider.GetString("FileReanalyzer_FailedTitle")));
 		}
 	}

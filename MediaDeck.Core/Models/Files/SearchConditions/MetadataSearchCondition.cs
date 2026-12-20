@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -221,10 +222,10 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 	/// <inheritdoc />
 	public bool IsMatchForSuggest(string searchWord) {
 		if (!this.IsConfigured) {
-			return Prefix.Contains(searchWord, StringComparison.OrdinalIgnoreCase)
-				|| searchWord.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
+			return SearchTextNormalizer.Contains(Prefix, searchWord)
+				|| SearchTextNormalizer.StartsWith(searchWord, Prefix);
 		}
-		return this.DisplayText.Contains(searchWord, StringComparison.OrdinalIgnoreCase);
+		return SearchTextNormalizer.Contains(this.DisplayText, searchWord);
 	}
 
 	/// <inheritdoc />
