@@ -958,6 +958,12 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>※{seconds}、{ms}、{time} 只能用於「指定位置參數」。設定了指定位置參數的程式會在指定播放起始位置開啟時使用（例如影片右鍵選單中的「從縮圖位置開啟」）。範例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>起始頁碼（從 1 開始計數。例: 12）</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>※{page} 只能用於「指定位置參數」。在 PDF 或封存檔的右鍵選單中選擇「從縮圖頁開啟」時，會替換為縮圖的頁碼。封存檔的頁碼是圖片依名稱排序後的序號。範例: SumatraPDF: -page {page} {path}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>新增相簿</value>
@@ -2130,6 +2136,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>以 {0} 從縮圖位置開啟</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>從縮圖頁顯示</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>以外部程式從縮圖頁開啟</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>以 {0} 從縮圖頁開啟</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>開啟資料夾</value>

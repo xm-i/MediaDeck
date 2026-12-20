@@ -97,7 +97,7 @@
     <value>Arguments with position</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Arguments used when opening at a playback start position (such as "Open from thumbnail position"). {seconds}, {ms}, and {time} are replaced with the start position. If left empty, this program does not appear in menus that open at a position. Example: --start={seconds} {path}</value>
+    <value>Arguments used when opening at a position (such as "Open from thumbnail position" or "Open from thumbnail page"). For videos, {seconds}, {ms}, and {time} are replaced with the playback start position; for PDFs and archives, {page} is replaced with the start page. If left empty, this program does not appear in menus that open at a position. Examples: --start={seconds} {path}, -page {page} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Default</value>

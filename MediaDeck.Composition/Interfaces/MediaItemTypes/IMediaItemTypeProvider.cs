@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 
@@ -18,16 +19,16 @@ public interface IMediaItemTypeProvider {
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。ない場合は null</param>
+	/// <param name="startPosition">開始位置（動画の再生位置、PDF・アーカイブのページ）。起動引数の開始位置のプレースホルダーに渡す。ない場合は null</param>
 	/// <returns>非同期タスク</returns>
-	public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, Models.IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null);
+	public Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, Models.IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null);
 
 	/// <summary>
-	/// 指定した実行プログラムに再生の開始位置を渡せるかどうかを判定します。
+	/// 指定した実行プログラムに開始位置（動画の再生位置、PDF・アーカイブのページ）を渡せるかどうかを判定します。
 	/// </summary>
 	/// <param name="program">実行プログラム設定</param>
 	/// <returns>開始位置を渡せる場合は <c>true</c>。既定では渡せない</returns>
-	public bool CanPassStartTime(Models.IExecutionProgramObjectModel program) {
+	public bool CanPassStartPosition(Models.IExecutionProgramObjectModel program) {
 		return false;
 	}
 }

@@ -2,7 +2,7 @@ namespace MediaDeck.MediaItemTypes.UI.Base.Views;
 
 /// <summary>
 /// ページをめくれるプレビュー（アーカイブなど）が実装するインターフェース。
-/// 詳細ビューアは PageUp / PageDown をこのインターフェースに渡します。
+/// 詳細ビューアは PageUp / PageDown と「サムネイルのページから表示」をこのインターフェースに渡します。
 /// </summary>
 public interface IPagedPreview {
 	/// <summary>
@@ -11,4 +11,12 @@ public interface IPagedPreview {
 	/// <param name="delta">進めるページ数。</param>
 	/// <returns>めくれるページがあり、操作を受け付けた場合は true。</returns>
 	public bool MovePage(int delta);
+
+	/// <summary>
+	/// 指定したエントリのページを表示します（アーカイブの「サムネイルのページから表示」など）。
+	/// ページの一覧をまだ読み込んでいない場合は、読み込み終えてから表示します。
+	/// </summary>
+	/// <param name="entryName">表示するエントリ名。見つからない場合は先頭のページのままにする。</param>
+	/// <returns>操作を受け付けた場合は true。</returns>
+	public bool ShowEntry(string entryName);
 }

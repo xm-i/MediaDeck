@@ -956,6 +956,12 @@
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>* {seconds}, {ms}, and {time} can only be used in "Arguments with position". Programs with these arguments set are used when opening at a playback start position (such as "Open with ... from thumbnail position" in a video's context menu). Examples: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>Start page number, counting from 1 (e.g. 12)</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>* {page} can only be used in "Arguments with position". It is replaced with the thumbnail's page number when you choose "Open with ... from thumbnail page" in the context menu of a PDF or archive. For archives, the number is the image's position when sorted by name. Example: SumatraPDF: -page {page} {path}</value>
+  </data>
   <!-- New Album Dialog -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>Create new album</value>
@@ -2127,6 +2133,15 @@
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>Open with {0} from thumbnail position</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>Show from thumbnail page</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>Open with external program from thumbnail page</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>Open with {0} from thumbnail page</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Open file location</value>

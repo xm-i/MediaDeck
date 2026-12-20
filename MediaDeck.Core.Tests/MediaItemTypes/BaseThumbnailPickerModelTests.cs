@@ -251,6 +251,99 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// PDF のサムネイルをページ付きで更新すると、行がない PDF にも行が作られてページが記録され、
+	/// ページなし（外部の画像など）で更新し直すと記録が消えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_Pdf_RecordsAndClearsThumbnailPage() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 30,
+				MediaType = MediaType.Pdf,
+				DirectoryPath = @"C:\docs",
+				FilePath = @"C:\docs\manual.pdf",
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 30,
+			MediaType = MediaType.Pdf,
+			DirectoryPath = @"C:\docs",
+			FilePath = @"C:\docs\manual.pdf",
+			ThumbnailSize = 300
+		};
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [1], 300, thumbnailPage: 4, thumbnailEntry: "ignored.jpg");
+
+		fileModel.ThumbnailPage.ShouldBe(4);
+		// PDF ではエントリ名を記録しない
+		fileModel.ThumbnailEntry.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.PdfFiles.SingleAsync(x => x.MediaItemId == 30)).ThumbnailPage.ShouldBe(4);
+			(await db.ArchiveFiles.AnyAsync()).ShouldBeFalse();
+		}
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [2], 300);
+
+		fileModel.ThumbnailPage.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.PdfFiles.SingleAsync(x => x.MediaItemId == 30)).ThumbnailPage.ShouldBeNull();
+		}
+	}
+
+	/// <summary>
+	/// アーカイブのサムネイルをエントリ付きで更新すると、行がないアーカイブにも行が作られてエントリが記録され、
+	/// エントリなし（外部の画像など）で更新し直すと記録が消えることを検証します。エントリなしで行がない場合は行を作りません。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_Archive_RecordsAndClearsThumbnailEntry() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 31,
+				MediaType = MediaType.Archive,
+				DirectoryPath = @"C:\books",
+				FilePath = @"C:\books\comic.zip",
+				ThumbnailSize = 300,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 31,
+			MediaType = MediaType.Archive,
+			DirectoryPath = @"C:\books",
+			FilePath = @"C:\books\comic.zip",
+			ThumbnailSize = 300
+		};
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [1], 300);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.ArchiveFiles.AnyAsync(x => x.MediaItemId == 31)).ShouldBeFalse();
+		}
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [2], 300, thumbnailPage: 9, thumbnailEntry: "ch1/Page 003.png");
+
+		fileModel.ThumbnailEntry.ShouldBe("ch1/Page 003.png");
+		// アーカイブではページ番号を記録しない
+		fileModel.ThumbnailPage.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == 31)).ThumbnailEntry.ShouldBe("ch1/Page 003.png");
+			(await db.PdfFiles.AnyAsync()).ShouldBeFalse();
+		}
+
+		await this._sut.UpdateThumbnailAsync(fileModel, [3], 300);
+
+		fileModel.ThumbnailEntry.ShouldBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == 31)).ThumbnailEntry.ShouldBeNull();
+		}
+	}
+
+	/// <summary>
 	/// <see cref="BaseThumbnailPickerModel.LoadThumbnailAsync"/> が大きいサムネイルを優先して読み込み、
 	/// 未設定または存在しない場合は小さいサムネイルへフォールバックし、両方存在しない場合は <c>null</c> を返すことを検証します。
 	/// </summary>

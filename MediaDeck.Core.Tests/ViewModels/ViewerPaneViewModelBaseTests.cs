@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -273,24 +274,24 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// サムネイルの位置から再生すると、再生要求を置いてから対象を選択し、詳細ビューアへ切り替えることを検証します。
 	/// </summary>
 	[Fact]
-	public void PlayFromThumbnailTime_SetsPendingRequestSelectsFileAndSwitchesToDetail() {
+	public void OpenFromThumbnailPosition_Video_SetsPendingRequestSelectsFileAndSwitchesToDetail() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
 		var other = CreateMediaItem(@"C:\media\other.jpg");
 		vm.MediaContentLibraryViewModel.SelectedFiles.Value = [other];
 		vm.MediaContentLibraryViewModel.SelectedFile.Value = other;
 		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, 42);
-		PlaybackStartRequest? requestWhenSelected = null;
+		PreviewStartRequest? requestWhenSelected = null;
 		using var subscription = vm.MediaContentLibraryViewModel.SelectedFile
 			.Where(x => ReferenceEquals(x, item))
-			.Subscribe(_ => requestWhenSelected = vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value);
+			.Subscribe(_ => requestWhenSelected = vm.MediaContentLibraryViewModel.PendingPreviewStart.Value);
 
-		var accepted = vm.PlayFromThumbnailTime(item);
+		var accepted = vm.OpenFromThumbnailPosition(item);
 
 		accepted.ShouldBeTrue();
 		// 選択が変わった時点で要求が置かれていること（詳細ビューアが選択の変化で要求を拾うため）
-		requestWhenSelected.ShouldBe(new PlaybackStartRequest(item, TimeSpan.FromSeconds(42)));
-		vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value.ShouldBe(new PlaybackStartRequest(item, TimeSpan.FromSeconds(42)));
+		requestWhenSelected.ShouldBe(new PreviewStartRequest(item, StartPosition.FromTime(TimeSpan.FromSeconds(42))));
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(item, StartPosition.FromTime(TimeSpan.FromSeconds(42))));
 		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(item);
 		vm.MediaContentLibraryViewModel.SelectedFiles.Value.ShouldBe([item]);
 		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
@@ -300,15 +301,15 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// サムネイルの位置が分からない動画では、要求も選択も表示も変えずに false を返すことを検証します。
 	/// </summary>
 	[Fact]
-	public void PlayFromThumbnailTime_WithoutThumbnailTime_ReturnsFalseAndChangesNothing() {
+	public void OpenFromThumbnailPosition_WithoutThumbnailTime_ReturnsFalseAndChangesNothing() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
 		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
 		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, null);
 
-		vm.PlayFromThumbnailTime(item).ShouldBeFalse();
+		vm.OpenFromThumbnailPosition(item).ShouldBeFalse();
 
-		vm.MediaContentLibraryViewModel.PendingPlaybackStart.Value.ShouldBeNull();
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
 		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeNull();
 		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
 	}
@@ -317,7 +318,7 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// 外部プログラムでサムネイルの位置から開くと、各ファイルにサムネイルの再生位置を渡し、分からないファイルは 0 を渡すことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ExecuteFilesFromThumbnailTimeAsync_PassesThumbnailTimeOrZero() {
+	public async Task ExecuteFilesFromThumbnailPositionAsync_PassesThumbnailTimeOrZero() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
 		var program = new Mock<IExecutionProgramObjectModel>().Object;
@@ -328,10 +329,98 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		withoutTime.SetupGet(x => x.MediaType).Returns(MediaType.Video);
 		withoutTime.SetupGet(x => x.FileModel).Returns(CreateFileModel(null));
 
-		await vm.ExecuteFilesFromThumbnailTimeAsync(program, [withTime.Object, withoutTime.Object]);
+		await vm.ExecuteFilesFromThumbnailPositionAsync(program, [withTime.Object, withoutTime.Object]);
 
-		withTime.Verify(x => x.ExecuteFileAsync(program, TimeSpan.FromSeconds(12.25)), Times.Once);
-		withoutTime.Verify(x => x.ExecuteFileAsync(program, TimeSpan.Zero), Times.Once);
+		withTime.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromTime(TimeSpan.FromSeconds(12.25))), Times.Once);
+		withoutTime.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromTime(TimeSpan.Zero)), Times.Once);
+	}
+
+	/// <summary>
+	/// PDF はサムネイルのページ番号を、アーカイブはサムネイルのエントリ名をサムネイルの位置として返し、
+	/// 記録がない場合や 1 より小さいページ番号、空のエントリ名では null を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void GetThumbnailPosition_ReturnsPageForPdfAndEntryForArchive() {
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Pdf, 5, null)).ShouldBe(StartPosition.FromPage(5));
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Pdf, null, null)).ShouldBeNull();
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Pdf, 0, null)).ShouldBeNull();
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Archive, null, "b/002.jpg")).ShouldBe(StartPosition.FromEntry("b/002.jpg"));
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Archive, null, null)).ShouldBeNull();
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Archive, null, string.Empty)).ShouldBeNull();
+		// 種別に合わない記録は使わない
+		ViewerPaneViewModelBase.GetThumbnailPosition(CreatePagedMediaItem(MediaType.Image, 3, "a.jpg")).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// サムネイルの位置が分からないときの開始位置が、動画は先頭、PDF とアーカイブは 1 ページ目で、それ以外の種別にはないことを検証します。
+	/// </summary>
+	[Fact]
+	public void GetDefaultStartPosition_DependsOnMediaType() {
+		ViewerPaneViewModelBase.GetDefaultStartPosition(MediaType.Video).ShouldBe(StartPosition.FromTime(TimeSpan.Zero));
+		ViewerPaneViewModelBase.GetDefaultStartPosition(MediaType.Pdf).ShouldBe(StartPosition.FromPage(1));
+		ViewerPaneViewModelBase.GetDefaultStartPosition(MediaType.Archive).ShouldBe(StartPosition.FromPage(1));
+		ViewerPaneViewModelBase.GetDefaultStartPosition(MediaType.Image).ShouldBeNull();
+		ViewerPaneViewModelBase.HasThumbnailPosition(MediaType.Pdf).ShouldBeTrue();
+		ViewerPaneViewModelBase.HasThumbnailPosition(MediaType.Image).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// アーカイブはサムネイルのエントリを詳細ビューアで表示する要求を置き、
+	/// PDF は詳細ビューアでページを送れないため要求を置かずに false を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void OpenFromThumbnailPosition_ArchiveSetsEntryRequest_PdfIsNotSupported() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
+		var pdf = CreatePagedMediaItem(MediaType.Pdf, 3, null);
+
+		vm.OpenFromThumbnailPosition(pdf).ShouldBeFalse();
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
+
+		var archive = CreatePagedMediaItem(MediaType.Archive, null, "page010.png");
+		vm.OpenFromThumbnailPosition(archive).ShouldBeTrue();
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(archive, StartPosition.FromEntry("page010.png")));
+		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(archive);
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
+	}
+
+	/// <summary>
+	/// 外部プログラムでサムネイルの位置から開くと、PDF にはページ番号を、アーカイブにはエントリ名を渡し、
+	/// 記録がないファイルには 1 ページ目を渡すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteFilesFromThumbnailPositionAsync_PassesPageOrEntryOrFirstPage() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var program = new Mock<IExecutionProgramObjectModel>().Object;
+		var pdfWithPage = CreatePagedMediaItemMock(MediaType.Pdf, 7, null);
+		var pdfWithoutPage = CreatePagedMediaItemMock(MediaType.Pdf, null, null);
+		var archiveWithEntry = CreatePagedMediaItemMock(MediaType.Archive, null, "c.jpg");
+		var archiveWithoutEntry = CreatePagedMediaItemMock(MediaType.Archive, null, null);
+
+		await vm.ExecuteFilesFromThumbnailPositionAsync(program, [pdfWithPage.Object, pdfWithoutPage.Object, archiveWithEntry.Object, archiveWithoutEntry.Object]);
+
+		pdfWithPage.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(7)), Times.Once);
+		pdfWithoutPage.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(1)), Times.Once);
+		archiveWithEntry.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromEntry("c.jpg")), Times.Once);
+		archiveWithoutEntry.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(1)), Times.Once);
+	}
+
+	private static IMediaItemViewModel CreatePagedMediaItem(MediaType mediaType, int? thumbnailPage, string? thumbnailEntry) {
+		return CreatePagedMediaItemMock(mediaType, thumbnailPage, thumbnailEntry).Object;
+	}
+
+	private static Mock<IMediaItemViewModel> CreatePagedMediaItemMock(MediaType mediaType, int? thumbnailPage, string? thumbnailEntry) {
+		var model = new Mock<IMediaItemModel>();
+		model.SetupGet(x => x.ThumbnailPage).Returns(thumbnailPage);
+		model.SetupGet(x => x.ThumbnailEntry).Returns(thumbnailEntry);
+		var mock = new Mock<IMediaItemViewModel>();
+		mock.SetupGet(x => x.FilePath).Returns(@"C:\media\book.zip");
+		mock.SetupGet(x => x.MediaType).Returns(mediaType);
+		mock.SetupGet(x => x.FileModel).Returns(model.Object);
+		return mock;
 	}
 
 	private static IMediaItemViewModel CreateMediaItemWithThumbnailTime(string filePath, MediaType mediaType, double? thumbnailTime) {

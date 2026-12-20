@@ -166,7 +166,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFiles = new BindableReactiveProperty<IMediaItemViewModel[]>([]).AddTo(this.CompositeDisposable);
-		this.PendingPlaybackStart = new ReactiveProperty<PlaybackStartRequest?>(null).AddTo(this.CompositeDisposable);
+		this.PendingPreviewStart = new ReactiveProperty<PreviewStartRequest?>(null).AddTo(this.CompositeDisposable);
 
 		this.Files.CollectionChanged += this.OnFilesCollectionChanged;
 		this._filesView.ViewChanged += this.OnFilesViewChanged;
@@ -335,10 +335,10 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 詳細ビューアがまだ処理していない「指定位置から再生」の要求を取得します。
-	/// 詳細ビューアは対象の動画をプレビューに表示したときにこの要求を実行し、null に戻します。
+	/// 詳細ビューアがまだ処理していない「指定位置から表示」の要求（動画の再生位置、アーカイブのページ）を取得します。
+	/// 詳細ビューアは対象のメディアアイテムをプレビューに表示したときにこの要求を実行し、null に戻します。
 	/// </summary>
-	public ReactiveProperty<PlaybackStartRequest?> PendingPlaybackStart {
+	public ReactiveProperty<PreviewStartRequest?> PendingPreviewStart {
 		get;
 	}
 

@@ -1,4 +1,5 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -126,12 +127,12 @@ public interface IMediaItemViewModel {
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program);
 
 	/// <summary>
-	/// 指定した実行プログラムで、再生の開始位置を渡してファイルを開きます。
+	/// 指定した実行プログラムで、開始位置（動画の再生位置、PDF・アーカイブのページ）を渡してファイルを開きます。
 	/// </summary>
 	/// <param name="program">実行プログラム設定。</param>
-	/// <param name="startTime">再生の開始位置。起動引数の時刻のプレースホルダーに渡す。</param>
+	/// <param name="startPosition">開始位置。起動引数の開始位置のプレースホルダーに渡す。</param>
 	/// <returns>非同期タスク。</returns>
-	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime);
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition);
 
 	public void RefreshThumbnail();
 }

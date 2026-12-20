@@ -1,6 +1,7 @@
 using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -37,11 +38,11 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 
 
 	/// <summary>
-	/// フォルダーには再生位置がないため、開始位置は渡せません。
+	/// フォルダーには再生位置やページがないため、開始位置は渡せません。
 	/// </summary>
 	/// <param name="program">実行プログラム設定</param>
 	/// <returns>常に <c>false</c>。</returns>
-	public override bool CanPassStartTime(IExecutionProgramObjectModel program) {
+	public override bool CanPassStartPosition(IExecutionProgramObjectModel program) {
 		return false;
 	}
 
@@ -52,8 +53,8 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 	/// <param name="filePath">実行ファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <param name="startTime">再生の開始位置。フォルダーには再生位置がないため使わない</param>
-	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, TimeSpan? startTime = null) {
+	/// <param name="startPosition">開始位置。フォルダーには再生位置やページがないため使わない</param>
+	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 		var epo = program as FolderGroupExecutionProgramObjectModel;
 

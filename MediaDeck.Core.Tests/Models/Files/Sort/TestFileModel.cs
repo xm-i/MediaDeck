@@ -1,4 +1,5 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -68,6 +69,12 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 		get; set;
 	}
 	public double? ThumbnailTime {
+		get; set;
+	}
+	public int? ThumbnailPage {
+		get; set;
+	}
+	public string? ThumbnailEntry {
 		get; set;
 	}
 	public new int Rate {
@@ -155,7 +162,7 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 		return Task.CompletedTask;
 	}
 
-	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, TimeSpan startTime) {
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
 		return Task.CompletedTask;
 	}
 

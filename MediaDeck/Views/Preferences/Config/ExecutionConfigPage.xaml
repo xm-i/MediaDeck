@@ -49,6 +49,7 @@
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
 							</Grid.RowDefinitions>
 							<!-- {path} -->
 							<TextBlock Grid.Row="0" Grid.Column="0"
@@ -129,12 +130,26 @@
 								x:Uid="Execution_Help_Time"
 								TextWrapping="Wrap"
 								Margin="0,0,0,4"/>
+
+							<!-- {page} -->
+							<TextBlock Grid.Row="8" Grid.Column="0"
+								Text="{}{page}"
+								FontWeight="SemiBold"
+								Margin="0,0,16,4"/>
+							<TextBlock Grid.Row="8" Grid.Column="1"
+								x:Uid="Execution_Help_Page"
+								TextWrapping="Wrap"
+								Margin="0,0,0,4"/>
 						</Grid>
 						<TextBlock x:Uid="Execution_Help_Note"
 							Margin="0,8,0,0"
 							Style="{StaticResource CaptionTextBlockStyle}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						<TextBlock x:Uid="Execution_Help_StartTimeNote"
+							TextWrapping="Wrap"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<TextBlock x:Uid="Execution_Help_PageNote"
 							TextWrapping="Wrap"
 							Style="{StaticResource CaptionTextBlockStyle}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

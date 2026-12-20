@@ -958,6 +958,12 @@ Restart the app after saving for the change to take effect.</value>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
     <value>※{seconds}・{ms}・{time} は「位置指定の引数」でだけ使えます。位置指定の引数を設定したプログラムは、再生開始位置を指定して開くとき（動画の右クリックメニューの「サムネイルの位置から開く」など）に使われます。例: mpv は --start={seconds} {path}、VLC は --start-time={seconds} {path}、MPC-HC は {path} /start {ms}</value>
   </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>開始ページ（1 から数えたページ番号。例: 12）</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>※{page} は「位置指定の引数」でだけ使えます。PDF やアーカイブの右クリックメニューで「サムネイルのページから開く」を選ぶと、サムネイルのページ番号が入ります。アーカイブでは、画像を名前順に並べたときの番号です。例: SumatraPDF は -page {page} {path}</value>
+  </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
     <value>アルバムを新規作成</value>
@@ -2130,6 +2136,15 @@ Switch display language</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
     <value>{0}でサムネイルの位置から開く</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>サムネイルのページから表示</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>外部プログラムでサムネイルのページから開く</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>{0}でサムネイルのページから開く</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>フォルダを開く</value>

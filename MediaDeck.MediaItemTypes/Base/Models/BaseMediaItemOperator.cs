@@ -105,6 +105,22 @@ public sealed record MediaItemAnalysisResult {
 	}
 
 	/// <summary>
+	/// PDF ファイル情報
+	/// </summary>
+	public PdfFile? PdfFile {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// アーカイブファイル情報
+	/// </summary>
+	public ArchiveFile? ArchiveFile {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 撮影情報（カメラ・レンズ・撮影日時）をメタデータから適用するかどうか
 	/// </summary>
 	public bool ApplyCaptureInfo {
@@ -374,6 +390,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			Altitude = analysis.Altitude,
 			Metadata = analysis.Metadata,
 			VideoFile = analysis.VideoFile,
+			PdfFile = analysis.PdfFile,
+			ArchiveFile = analysis.ArchiveFile,
 			HealthStatus = FileHealthStatus.Normal,
 			ErrorMessage = null
 		};
@@ -446,6 +464,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				using var transaction = await db.Database.BeginTransactionAsync(ct);
 				var mediaItem = await db.MediaItems
 					.Include(x => x.VideoFile)
+					.Include(x => x.PdfFile)
+					.Include(x => x.ArchiveFile)
 					.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 				if (mediaItem == null) {
 					return null;
@@ -486,6 +506,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				using var transaction = await db.Database.BeginTransactionAsync(ct);
 				var mediaItem = await db.MediaItems
 					.Include(x => x.VideoFile)
+					.Include(x => x.PdfFile)
+					.Include(x => x.ArchiveFile)
 					.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 				if (mediaItem == null) {
 					return null;
@@ -526,6 +548,28 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 							Duration = analysis.VideoFile.Duration,
 							Rotation = analysis.VideoFile.Rotation,
 							ThumbnailTime = analysis.VideoFile.ThumbnailTime
+						};
+					}
+				}
+
+				// 再解析ではサムネイルも作り直すため、PDF のサムネイルのページも解析結果で置き換える
+				if (analysis.PdfFile != null) {
+					if (mediaItem.PdfFile != null) {
+						mediaItem.PdfFile.ThumbnailPage = analysis.PdfFile.ThumbnailPage;
+					} else {
+						mediaItem.PdfFile = new PdfFile {
+							ThumbnailPage = analysis.PdfFile.ThumbnailPage
+						};
+					}
+				}
+
+				// 同様に、アーカイブのサムネイルのエントリも解析結果で置き換える
+				if (analysis.ArchiveFile != null) {
+					if (mediaItem.ArchiveFile != null) {
+						mediaItem.ArchiveFile.ThumbnailEntry = analysis.ArchiveFile.ThumbnailEntry;
+					} else {
+						mediaItem.ArchiveFile = new ArchiveFile {
+							ThumbnailEntry = analysis.ArchiveFile.ThumbnailEntry
 						};
 					}
 				}
@@ -575,6 +619,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			using var transaction = await db.Database.BeginTransactionAsync(ct);
 			var mediaItem = await db.MediaItems
 				.Include(x => x.VideoFile)
+				.Include(x => x.PdfFile)
+				.Include(x => x.ArchiveFile)
 				.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, ct);
 			if (mediaItem == null) {
 				return null;

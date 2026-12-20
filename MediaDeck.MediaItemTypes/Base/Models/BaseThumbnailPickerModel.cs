@@ -37,7 +37,15 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 	/// 動画のサムネイルに使ったフレームの再生位置（秒）。外部の画像など再生位置がない場合は null。
 	/// 動画のときだけ記録し、それ以外のメディア種別では無視します。
 	/// </param>
-	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null, double? thumbnailTime = null) {
+	/// <param name="thumbnailPage">
+	/// PDF のサムネイルに使ったページの番号（1 始まり）。外部の画像などページがない場合は null。
+	/// PDF のときだけ記録し、それ以外のメディア種別では無視します。
+	/// </param>
+	/// <param name="thumbnailEntry">
+	/// アーカイブのサムネイルに使った画像のエントリ名。外部の画像などエントリがない場合は null。
+	/// アーカイブのときだけ記録し、それ以外のメディア種別では無視します。
+	/// </param>
+	public async Task UpdateThumbnailAsync(IMediaItemModel fileModel, byte[] thumbnail, int size, byte[]? largeThumbnail = null, int? largeSize = null, double? thumbnailTime = null, int? thumbnailPage = null, string? thumbnailEntry = null) {
 		var oldThumbPath = fileModel.ThumbnailFilePath;
 		var oldLargeThumbPath = fileModel.LargeThumbnailFilePath;
 		string thumbRelativePath;
@@ -72,6 +80,14 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 		if (isVideo) {
 			fileModel.ThumbnailTime = thumbnailTime;
 		}
+		var isPdf = fileModel.MediaType == MediaType.Pdf;
+		if (isPdf) {
+			fileModel.ThumbnailPage = thumbnailPage;
+		}
+		var isArchive = fileModel.MediaType == MediaType.Archive;
+		if (isArchive) {
+			fileModel.ThumbnailEntry = thumbnailEntry;
+		}
 
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
@@ -83,6 +99,12 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			db.MediaItems.Update(mf);
 			if (isVideo) {
 				await UpdateVideoThumbnailTimeAsync(db, fileModel.Id, thumbnailTime, ct);
+			}
+			if (isPdf) {
+				await UpdatePdfThumbnailPageAsync(db, fileModel.Id, thumbnailPage, ct);
+			}
+			if (isArchive) {
+				await UpdateArchiveThumbnailEntryAsync(db, fileModel.Id, thumbnailEntry, ct);
 			}
 
 			await db.SaveChangesAsync(ct);
@@ -107,6 +129,38 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			videoFile.ThumbnailTime = thumbnailTime;
 		} else if (thumbnailTime != null) {
 			await db.VideoFiles.AddAsync(new VideoFile { MediaItemId = mediaItemId, ThumbnailTime = thumbnailTime }, cancellationToken);
+		}
+	}
+
+	/// <summary>
+	/// PDF のサムネイルのページを記録します。PDF 情報の行がない場合は、記録するページがあるときだけ行を作ります。
+	/// </summary>
+	/// <param name="db">データベースコンテキスト。</param>
+	/// <param name="mediaItemId">メディアアイテム ID。</param>
+	/// <param name="thumbnailPage">サムネイルのページ番号（1 始まり）。不明な場合は null。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	private static async Task UpdatePdfThumbnailPageAsync(MediaDeckDbContext db, long mediaItemId, int? thumbnailPage, CancellationToken cancellationToken) {
+		var pdfFile = await db.PdfFiles.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, cancellationToken);
+		if (pdfFile != null) {
+			pdfFile.ThumbnailPage = thumbnailPage;
+		} else if (thumbnailPage != null) {
+			await db.PdfFiles.AddAsync(new PdfFile { MediaItemId = mediaItemId, ThumbnailPage = thumbnailPage }, cancellationToken);
+		}
+	}
+
+	/// <summary>
+	/// アーカイブのサムネイルのエントリを記録します。アーカイブ情報の行がない場合は、記録するエントリがあるときだけ行を作ります。
+	/// </summary>
+	/// <param name="db">データベースコンテキスト。</param>
+	/// <param name="mediaItemId">メディアアイテム ID。</param>
+	/// <param name="thumbnailEntry">サムネイルのエントリ名。不明な場合は null。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	private static async Task UpdateArchiveThumbnailEntryAsync(MediaDeckDbContext db, long mediaItemId, string? thumbnailEntry, CancellationToken cancellationToken) {
+		var archiveFile = await db.ArchiveFiles.FirstOrDefaultAsync(x => x.MediaItemId == mediaItemId, cancellationToken);
+		if (archiveFile != null) {
+			archiveFile.ThumbnailEntry = thumbnailEntry;
+		} else if (thumbnailEntry != null) {
+			await db.ArchiveFiles.AddAsync(new ArchiveFile { MediaItemId = mediaItemId, ThumbnailEntry = thumbnailEntry }, cancellationToken);
 		}
 	}
 

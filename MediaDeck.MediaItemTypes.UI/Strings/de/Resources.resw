@@ -97,7 +97,7 @@
     <value>Argumente mit Position</value>
   </data>
   <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argumente zum Öffnen ab einer Startposition der Wiedergabe (z. B. "Ab Miniaturbildposition öffnen"). {seconds}, {ms} und {time} werden durch die Startposition ersetzt. Wenn leer, erscheint dieses Programm nicht in Menüs, die ab einer Position öffnen. Beispiel: --start={seconds} {path}</value>
+    <value>Argumente zum Öffnen ab einer Position (z. B. "Ab Position der Miniaturansicht öffnen" oder "Ab Seite der Miniaturansicht öffnen"). Bei Videos werden {seconds}, {ms} und {time} durch die Startposition der Wiedergabe ersetzt, bei PDFs und Archiven wird {page} durch die Startseite ersetzt. Wenn leer, erscheint dieses Programm nicht in Menüs, die ab einer Position öffnen. Beispiele: --start={seconds} {path}, -page {page} {path}</value>
   </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>Standard</value>

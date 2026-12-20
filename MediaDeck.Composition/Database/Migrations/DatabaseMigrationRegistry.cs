@@ -17,7 +17,7 @@ public static class DatabaseMigrationRegistry {
 	/// <summary>
 	/// 現在の最新データベースバージョン。
 	/// </summary>
-	public const int LatestVersion = 9;
+	public const int LatestVersion = 10;
 
 	/// <summary>
 	/// 登録されているマイグレーションステップ一覧を取得します。
@@ -32,6 +32,7 @@ public static class DatabaseMigrationRegistry {
 		new Migration006AddParentTag(),
 		new Migration007AddSmartAlbum(),
 		new Migration008AddFileHealthStatus(),
-		new Migration009AddVideoThumbnailTime()
+		new Migration009AddVideoThumbnailTime(),
+		new Migration010AddPdfAndArchiveFiles()
 	];
 }

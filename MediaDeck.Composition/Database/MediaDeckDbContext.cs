@@ -81,6 +81,22 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	} = null!;
 
 	/// <summary>
+	/// PDF ファイルテーブル
+	/// </summary>
+	public DbSet<PdfFile> PdfFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// アーカイブファイルテーブル
+	/// </summary>
+	public DbSet<ArchiveFile> ArchiveFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
 	/// 位置情報テーブル
 	/// </summary>
 	public DbSet<Position> Positions {
@@ -169,6 +185,8 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItem>().HasKey(mf => mf.MediaItemId);
 		modelBuilder.Entity<ImageFile>().HasKey(i => i.MediaItemId);
 		modelBuilder.Entity<VideoFile>().HasKey(v => v.MediaItemId);
+		modelBuilder.Entity<PdfFile>().HasKey(p => p.MediaItemId);
+		modelBuilder.Entity<ArchiveFile>().HasKey(a => a.MediaItemId);
 		modelBuilder.Entity<Position>().HasKey(p => new { p.Latitude, p.Longitude });
 		modelBuilder.Entity<PositionAddress>().HasKey(pa => new { pa.Latitude, pa.Longitude, pa.Type });
 		modelBuilder.Entity<PositionNameDetail>().HasKey(pnd => new { pnd.Latitude, pnd.Longitude, pnd.Desc });
@@ -211,6 +229,16 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<VideoFile>()
 			.HasOne(v => v.MediaItem)
 			.WithOne(m => m.VideoFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<PdfFile>()
+			.HasOne(p => p.MediaItem)
+			.WithOne(m => m.PdfFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<ArchiveFile>()
+			.HasOne(a => a.MediaItem)
+			.WithOne(m => m.ArchiveFile)
 			.OnDelete(DeleteBehavior.Cascade);
 
 		modelBuilder.Entity<Position>()

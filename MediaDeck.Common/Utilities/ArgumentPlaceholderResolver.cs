@@ -18,6 +18,7 @@ namespace MediaDeck.Common.Utilities;
 /// <item><c>{seconds}</c> – 開始位置の秒数（例: <c>83.5</c>）。開始位置を指定した場合だけ置き換える</item>
 /// <item><c>{ms}</c> – 開始位置のミリ秒数（例: <c>83500</c>）。同上</item>
 /// <item><c>{time}</c> – 開始位置の時刻（例: <c>00:01:23.500</c>）。同上</item>
+/// <item><c>{page}</c> – 開始ページの番号（1 始まり。例: <c>12</c>）。開始ページを指定した場合だけ置き換える</item>
 /// </list>
 /// テンプレート側ですでに <c>"{path}"</c> のように引用符で囲まれている場合は、引用符を二重に付けない。
 /// 置き換えは 1 回の走査で行うため、ファイル名に <c>{dir}</c> などの文字列が含まれていても再度置き換えられない。
@@ -30,13 +31,13 @@ public static partial class ArgumentPlaceholderResolver {
 
 	/// <summary>
 	/// テンプレートのプレースホルダーをファイルの情報に置き換えた起動引数を返します。
-	/// 開始位置のプレースホルダー（<c>{seconds}</c> など）は置き換えずにそのまま残します。
+	/// 開始位置のプレースホルダー（<c>{seconds}</c>・<c>{page}</c> など）は置き換えずにそのまま残します。
 	/// </summary>
 	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
 	/// <param name="filePath">対象ファイルのフルパス</param>
 	/// <returns>起動引数</returns>
 	public static string Resolve(string template, string filePath) {
-		return ResolveCore(template, filePath, null);
+		return ResolveCore(template, filePath, default);
 	}
 
 	/// <summary>
@@ -47,7 +48,19 @@ public static partial class ArgumentPlaceholderResolver {
 	/// <param name="startTime">再生の開始位置。負の値は 0 にする。</param>
 	/// <returns>起動引数</returns>
 	public static string Resolve(string template, string filePath, TimeSpan startTime) {
-		return ResolveCore(template, filePath, startTime);
+		return ResolveCore(template, filePath, StartPosition.FromTime(startTime));
+	}
+
+	/// <summary>
+	/// テンプレートのプレースホルダーをファイルの情報と開始位置に置き換えた起動引数を返します。
+	/// 開始位置に含まれない種類のプレースホルダー（ページだけを指定したときの <c>{seconds}</c> など）は、そのまま残します。
+	/// </summary>
+	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
+	/// <param name="filePath">対象ファイルのフルパス</param>
+	/// <param name="startPosition">開始位置。負の再生位置は 0 に、1 より小さいページ番号は 1 にする。</param>
+	/// <returns>起動引数</returns>
+	public static string Resolve(string template, string filePath, StartPosition startPosition) {
+		return ResolveCore(template, filePath, startPosition);
 	}
 
 	/// <summary>
@@ -61,13 +74,13 @@ public static partial class ArgumentPlaceholderResolver {
 	}
 
 	/// <summary>
-	/// テンプレートのプレースホルダーを置き換えます。開始位置がない場合、開始位置のプレースホルダーはそのまま残します。
+	/// テンプレートのプレースホルダーを置き換えます。開始位置に含まれない種類の開始位置のプレースホルダーはそのまま残します。
 	/// </summary>
 	/// <param name="template">起動引数のテンプレート。空の場合はファイルのフルパスだけを渡す。</param>
 	/// <param name="filePath">対象ファイルのフルパス</param>
-	/// <param name="startTime">再生の開始位置。ない場合は null。</param>
+	/// <param name="startPosition">開始位置。通常どおり開く場合は既定値（どれも null）。</param>
 	/// <returns>起動引数</returns>
-	private static string ResolveCore(string template, string filePath, TimeSpan? startTime) {
+	private static string ResolveCore(string template, string filePath, StartPosition startPosition) {
 		if (string.IsNullOrWhiteSpace(template)) {
 			return Quote(filePath);
 		}
@@ -76,12 +89,16 @@ public static partial class ArgumentPlaceholderResolver {
 		var name = Path.GetFileName(filePath);
 		var nameNoExt = Path.GetFileNameWithoutExtension(filePath);
 		var ext = Path.GetExtension(filePath);
-		var time = startTime.HasValue ? NormalizeStartTime(startTime.Value) : (TimeSpan?)null;
+		var time = startPosition.Time is { } startTime ? NormalizeStartTime(startTime) : (TimeSpan?)null;
+		var page = startPosition.Page is { } startPage ? Math.Max(1, startPage) : (int?)null;
 
 		return PlaceholderRegex().Replace(template, match => {
 			var key = match.Groups["key"].Value;
 			// 開始位置を指定していない場合、開始位置のプレースホルダーは置き換えない
 			if (time is null && key is "seconds" or "ms" or "time") {
+				return match.Value;
+			}
+			if (page is null && key is "page") {
 				return match.Value;
 			}
 			var t = time.GetValueOrDefault();
@@ -93,6 +110,7 @@ public static partial class ArgumentPlaceholderResolver {
 				"seconds" => FormatSeconds(t),
 				"ms" => FormatMilliseconds(t),
 				"time" => FormatClock(t),
+				"page" => page.GetValueOrDefault().ToString(CultureInfo.InvariantCulture),
 				_ => ext,
 			};
 			var isQuotedByTemplate = match.Groups["open"].Success && match.Groups["close"].Success;
@@ -180,6 +198,6 @@ public static partial class ArgumentPlaceholderResolver {
 		return value.Length == 0 || value.Any(c => char.IsWhiteSpace(c) || c == '"') ? Quote(value) : value;
 	}
 
-	[GeneratedRegex(@"(?<open>"")?\{(?<key>path|dir|namenoext|name|ext|seconds|ms|time)\}(?<close>"")?")]
+	[GeneratedRegex(@"(?<open>"")?\{(?<key>path|dir|namenoext|name|ext|seconds|ms|time|page)\}(?<close>"")?")]
 	private static partial Regex PlaceholderRegex();
 }

@@ -62,11 +62,11 @@ public sealed class Migration009AddVideoThumbnailTimeTests : IDisposable {
 	}
 
 	/// <summary>
-	/// レジストリにバージョン 9 として登録され、最新バージョンになっていることを検証します。
+	/// レジストリにバージョン 9 として登録されていることを検証します。
 	/// </summary>
 	[Fact]
-	public void Registry_IncludesMigration009AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(9);
+	public void Registry_IncludesMigration009() {
+		DatabaseMigrationRegistry.LatestVersion.ShouldBeGreaterThanOrEqualTo(9);
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration009AddVideoThumbnailTime && x.TargetVersion == 9);
 	}
 

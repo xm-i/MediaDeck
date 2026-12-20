@@ -311,6 +311,54 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// バージョン 9 データベース（<c>PdfFiles</c>・<c>ArchiveFiles</c> テーブル未作成）をバージョン 10 へマイグレーションした際、
+	/// 既存の PDF・アーカイブのメディアアイテムが保持されてサムネイルの位置は不明（行なし）のままになり、
+	/// テーブルのカラムが <c>EnsureCreatedAsync()</c> と一致し、再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion9_AddsPdfAndArchiveTablesMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedPdfColumns = await GetTableColumnsAsync(referenceConnection, "PdfFiles");
+		var expectedArchiveColumns = await GetTableColumnsAsync(referenceConnection, "ArchiveFiles");
+		expectedPdfColumns.ShouldNotBeEmpty();
+		expectedArchiveColumns.ShouldNotBeEmpty();
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 9 });
+			var pdf = CreateMediaItem(1, @"C:\Docs", @"C:\Docs\manual.pdf");
+			pdf.MediaType = MediaType.Pdf;
+			var archive = CreateMediaItem(2, @"C:\Docs", @"C:\Docs\comic.zip");
+			archive.MediaType = MediaType.Archive;
+			setupDb.MediaItems.AddRange(pdf, archive);
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""DROP TABLE "PdfFiles"; DROP TABLE "ArchiveFiles";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			(await verifyDb.MediaItems.CountAsync()).ShouldBe(2);
+			(await verifyDb.PdfFiles.AnyAsync()).ShouldBeFalse();
+			(await verifyDb.ArchiveFiles.AnyAsync()).ShouldBeFalse();
+			var loadedPdf = await verifyDb.MediaItems.Include(x => x.PdfFile).SingleAsync(x => x.MediaItemId == 1);
+			loadedPdf.PdfFile.ShouldBeNull();
+		}
+
+		(await GetTableColumnsAsync(this._connection, "PdfFiles")).ShouldBe(expectedPdfColumns, ignoreOrder: true);
+		(await GetTableColumnsAsync(this._connection, "ArchiveFiles")).ShouldBe(expectedArchiveColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
 	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
 	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。

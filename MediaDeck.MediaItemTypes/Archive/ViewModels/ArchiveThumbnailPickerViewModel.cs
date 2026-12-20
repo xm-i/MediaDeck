@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
@@ -126,7 +127,7 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 			if (cancellationToken.IsCancellationRequested || !string.Equals(this.FileName.Value, fileName, StringComparison.Ordinal)) {
 				return;
 			}
-			this.SetCandidateThumbnails(result?.Small, result?.Large);
+			this.SetCandidateThumbnails(result?.Small, result?.Large, thumbnailEntry: fileName);
 		} catch (OperationCanceledException) {
 			return;
 		} catch (Exception ex) {
@@ -138,6 +139,10 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		}
 	}
 
+	/// <summary>
+	/// 対象のアーカイブの画像エントリを読み込み、記録済みのサムネイルのエントリがあればそれを選んだ状態にします。
+	/// </summary>
+	/// <param name="fileViewModel">対象メディアアイテムの ViewModel。</param>
 	public override async Task LoadAsync(IMediaItemViewModel fileViewModel) {
 		await base.LoadAsync(fileViewModel);
 		var filePath = fileViewModel.FileModel.FilePath;
@@ -149,5 +154,21 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		this._entries.AddRange(entries);
 		this.EntryCount.Value = entries.Count;
 		this.HasEntries.Value = entries.Count > 0;
+		this.SelectedEntry.Value = FindInitialEntry(entries, fileViewModel.FileModel.ThumbnailEntry);
+	}
+
+	/// <summary>
+	/// ピッカーを開いたときに選ぶエントリを求めます。記録済みのエントリが一覧にあればそれを返し、
+	/// 記録がない場合や、アーカイブの中身が変わって見つからない場合は何も選びません。
+	/// </summary>
+	/// <param name="entries">画像エントリの一覧。</param>
+	/// <param name="thumbnailEntry">記録済みのサムネイルのエントリ名。ない場合は null。</param>
+	/// <returns>選ぶエントリ名。選ばない場合は null。</returns>
+	public static string? FindInitialEntry(IReadOnlyList<string> entries, string? thumbnailEntry) {
+		ArgumentNullException.ThrowIfNull(entries);
+		if (thumbnailEntry is null) {
+			return null;
+		}
+		return entries.FirstOrDefault(x => string.Equals(x, thumbnailEntry, StringComparison.Ordinal));
 	}
 }

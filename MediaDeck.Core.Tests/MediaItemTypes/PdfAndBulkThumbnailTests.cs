@@ -188,6 +188,9 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		reg1.ShouldNotBeNull();
 		reg1.LargeThumbnailSize.ShouldBe(1920);
 		reg1.ThumbnailFileName.ShouldNotBeNull();
+		// 登録時は 1 ページ目をサムネイルにしたことが記録されること
+		reg1.PdfFile.ShouldNotBeNull();
+		reg1.PdfFile.ThumbnailPage.ShouldBe(1);
 		File.Exists(this._filePathService.Object.GetThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
 		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
 		hashMock.Verify(x => x.EnqueueHashUpdate(reg1.MediaItemId), Times.Once);
@@ -207,6 +210,9 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		reg3.ShouldNotBeNull();
 		reg3.ThumbnailFileName.ShouldBeNull();
 		reg3.LargeThumbnailSize.ShouldBeNull();
+		// サムネイルを作れなかった場合はページを記録しないこと
+		reg3.PdfFile.ShouldNotBeNull();
+		reg3.PdfFile.ThumbnailPage.ShouldBeNull();
 
 		// 4. UpdateMetadata（正常・FileNotFoundException）
 		await op.UpdateMetadata(reg1);
@@ -314,12 +320,15 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		pdfBulkVm.PageNumber.Value = 0; // 1 にクランプされること
 		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
 		pdfModel.LargeThumbnailSize.ShouldBe(1920);
+		// サムネイルにしたページ（クランプ後の 1）が記録されること
+		pdfModel.ThumbnailPage.ShouldBe(1);
 		pdfTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 		pdfBulkVm.PageNumber.Value = 2;
 		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
 		pdfModel.LargeThumbnailSize.ShouldBeNull();
+		pdfModel.ThumbnailPage.ShouldBe(2);
 
 		using (var cts = new CancellationTokenSource()) {
 			await cts.CancelAsync();
@@ -351,6 +360,8 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		archiveBulkVm.EntryIndex.Value = 2;
 		await archiveBulkVm.ApplyToAsync(archiveTarget.Object, CancellationToken.None);
 		archiveModel.LargeThumbnailSize.ShouldBe(1920);
+		// 画像の 2 番目（自然順）のエントリ名が記録されること
+		archiveModel.ThumbnailEntry.ShouldBe("02.jpg");
 		archiveTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
@@ -364,6 +375,13 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		emptyTarget.SetupGet(x => x.FilePath).Returns(emptyZip);
 		await archiveBulkVm.ApplyToAsync(emptyTarget.Object, CancellationToken.None);
 		emptyTarget.Verify(x => x.RefreshThumbnail(), Times.Never);
+		emptyModel.ThumbnailEntry.ShouldBeNull();
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.PdfFiles.SingleAsync(x => x.MediaItemId == 101)).ThumbnailPage.ShouldBe(2);
+			(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == 102)).ThumbnailEntry.ShouldBe("02.jpg");
+			(await db.ArchiveFiles.AnyAsync(x => x.MediaItemId == 103)).ShouldBeFalse();
+		}
 
 		// 3. ImageBulkThumbnailConfigViewModel
 		var imageOp = new ImageMediaItemOperator(
