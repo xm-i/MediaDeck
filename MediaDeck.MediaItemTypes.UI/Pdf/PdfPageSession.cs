@@ -182,16 +182,15 @@ public sealed class PdfPageSession : IDisposable {
 			FileShare.ReadWrite | FileShare.Delete,
 			bufferSize: 4096,
 			FileOptions.Asynchronous | FileOptions.RandomAccess);
-		IRandomAccessStream? randomAccessStream = null;
+		var randomAccessStream = fileStream.AsRandomAccessStream();
 		try {
-			randomAccessStream = fileStream.AsRandomAccessStream();
 			var document = await PdfDocument.LoadFromStreamAsync(randomAccessStream).AsTask(cancellationToken).ConfigureAwait(false);
 			this._fileStream = fileStream;
 			this._randomAccessStream = randomAccessStream;
 			this._document = document;
 			return document;
 		} catch {
-			randomAccessStream?.Dispose();
+			randomAccessStream.Dispose();
 			await fileStream.DisposeAsync().ConfigureAwait(false);
 			throw;
 		}
