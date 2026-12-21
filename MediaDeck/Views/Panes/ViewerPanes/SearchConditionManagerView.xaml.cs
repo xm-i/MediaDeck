@@ -200,27 +200,54 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// トークンの右クリック: 除外に切り替えられる条件なら、除外の切り替えメニューを出します。
+	/// トークンが表示されたときに、トークンの右クリックメニューを本アプリのメニュー（除外の切り替え・削除）に差し替えます。
 	/// </summary>
-	/// <param name="sender">トークン。</param>
-	/// <param name="args">イベント引数。</param>
-	private void Token_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
-		if (sender is not FrameworkElement { DataContext: SearchConditionViewModel { CanToggleExcluded: true } condition } element) {
+	/// <remarks>
+	/// ツールキットの TokenizingTextBox は、トークンの入れ物（TokenizingTextBoxItem）ごとに英語固定の「Remove / Select all」の
+	/// メニューを ContextFlyout に設定し、右クリック（RightTapped）でそれを開く。トークンの中身で ContextRequested を処理しても
+	/// その後にツールキットのメニューが開いてしまうため、入れ物の ContextFlyout そのものを差し替える。
+	/// トークンの並びは仮想化しない WrapPanel のため入れ物は再利用されず、表示時に差し替えれば足りる。
+	/// </remarks>
+	/// <param name="sender">トークンの中身。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Token_Loaded(object sender, RoutedEventArgs e) {
+		if ((sender as FrameworkElement)?.FindAscendant<TokenizingTextBoxItem>() is not { } container) {
 			return;
 		}
-		var item = new MenuFlyoutItem {
-			Text = condition.ToggleExcludedText,
-			Icon = new FontIcon { Glyph = "\uE738" },
-		};
-		item.Click += (_, _) => this.ViewModel?.ToggleExcluded(condition);
 		var flyout = new MenuFlyout();
-		flyout.Items.Add(item);
-		if (args.TryGetPosition(element, out var point)) {
-			flyout.ShowAt(element, point);
-		} else {
-			flyout.ShowAt(element);
+		// 除外を切り替えると条件が置き換わるため、メニューは開くたびにその時点の条件から作る
+		flyout.Opening += (_, _) => this.BuildTokenMenu(flyout, container);
+		container.ContextFlyout = flyout;
+	}
+
+	/// <summary>
+	/// トークンの右クリックメニューの項目を作ります。除外に切り替えられる条件なら除外の切り替えを、どの条件にも削除を出します。
+	/// </summary>
+	/// <param name="flyout">トークンの右クリックメニュー。</param>
+	/// <param name="container">トークンの入れ物。</param>
+	private void BuildTokenMenu(MenuFlyout flyout, TokenizingTextBoxItem container) {
+		flyout.Items.Clear();
+		if (container.Content is not SearchConditionViewModel condition) {
+			return;
 		}
-		args.Handled = true;
+		if (condition.CanToggleExcluded) {
+			var toggleItem = new MenuFlyoutItem {
+				Text = condition.ToggleExcludedText,
+				Icon = new FontIcon { Glyph = "\uE738" },
+			};
+			toggleItem.Click += (_, _) => this.ViewModel?.ToggleExcluded(condition);
+			flyout.Items.Add(toggleItem);
+		}
+		var removeItem = new MenuFlyoutItem {
+			Text = this._stringProvider.GetString("SearchToken_Remove"),
+			Icon = new FontIcon { Glyph = "\uE711" },
+		};
+		removeItem.Click += (_, _) => {
+			// キーボードでの削除と同じく、選択からも外しておく（TokenizingTextBox_TokenItemRemoving を参照）
+			container.FindAscendant<TokenizingTextBox>()?.SelectedItems.Remove(condition);
+			this.ViewModel?.RemoveCondition(condition);
+		};
+		flyout.Items.Add(removeItem);
 	}
 
 	/// <summary>

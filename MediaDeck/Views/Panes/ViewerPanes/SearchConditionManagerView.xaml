@@ -60,7 +60,8 @@
 								<DataTemplate x:DataType="vm:SearchConditionViewModel">
 									<StackPanel Orientation="Horizontal"
 										Spacing="4"
-										ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}" >
+										ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
+										Loaded="Token_Loaded" >
 										<FontIcon Glyph="&#xE738;"
 											FontSize="{StaticResource IconSizeXSmall}"
 											Foreground="{ThemeResource SystemFillColorCriticalBrush}"

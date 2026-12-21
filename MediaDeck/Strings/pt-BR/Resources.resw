@@ -726,6 +726,9 @@ Restart the app for the change to take effect.</value>
   <data name="SearchToken_Include" xml:space="preserve">
     <value>Deixar de omitir</value>
   </data>
+  <data name="SearchToken_Remove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
   <data name="SearchToken_ContainsFormat" xml:space="preserve">
     <value>contém “{0}”</value>
   </data>
