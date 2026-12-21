@@ -15,8 +15,7 @@
 	mc:Ignorable="d" >
 
 	<Grid x:Name="RootGrid"
-		Padding="2"
-		SizeChanged="RootGrid_SizeChanged" >
+		Padding="2" >
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="{x:Bind ViewModel.LeftPaneWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="100" />
 			<ColumnDefinition Width="Auto" />
@@ -27,7 +26,8 @@
 		<Grid.RowDefinitions>
 			<RowDefinition x:Name="RepositoryPaneRow" Height="{x:Bind ViewModel.RepositoryPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinHeight="100" />
 			<RowDefinition Height="Auto" />
-			<RowDefinition x:Name="SortFilterPaneRow" Height="*" MinHeight="280" />
+			<!-- MinHeight は初回レイアウト前に左ペイン項目の有無に応じてコードビハインドで設定する -->
+			<RowDefinition x:Name="SortFilterPaneRow" Height="*" />
 		</Grid.RowDefinitions>
 		<!-- 並べ替え・グループ・フィルターをすべてツールバーに置いたときは、リポジトリが左ペイン全体を使う -->
 		<repositoryPanes:RepositorySelector x:Name="RepositorySelectorPane"
@@ -38,7 +38,8 @@
 			Height="4"
 			ResizeDirection="Rows"
 			ResizeBehavior="BasedOnAlignment"
-			HorizontalAlignment="Stretch" />
+			HorizontalAlignment="Stretch"
+			SizeChanged="RepositoryRowSplitter_SizeChanged" />
 		<!-- 左ペインに置く並べ替え・グループ・フィルター（設定でツールバーに置いたものは読み込まない） -->
 		<Grid x:Name="LeftSortFilterHost"
 			Grid.Column="0" Grid.Row="2"

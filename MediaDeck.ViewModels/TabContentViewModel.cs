@@ -162,9 +162,57 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 並べ替え・グループ・フィルターを左ペインに置くときの、それらの領域の最小の高さ。
+	/// </summary>
+	public const double SortFilterPaneMinHeight = 280;
+
+	/// <summary>
 	/// メディアライブラリのデータを再読み込みします。
 	/// </summary>
 	public virtual void Reload() {
 		this.ViewerSelectorViewModel.MediaContentLibraryViewModel.Reload();
+	}
+
+	/// <summary>
+	/// 並べ替え・グループ・フィルターのうち、左ペインに置くものがあるかどうかを返します。
+	/// </summary>
+	/// <param name="sortInToolbar">並べ替えをツールバーに置くかどうか。</param>
+	/// <param name="groupInToolbar">グループをツールバーに置くかどうか。</param>
+	/// <param name="filterInToolbar">フィルターをツールバーに置くかどうか。</param>
+	/// <returns>左ペインに置くものがある場合は <c>true</c>。</returns>
+	public static bool HasLeftPaneItems(bool sortInToolbar, bool groupInToolbar, bool filterInToolbar) {
+		return !(sortInToolbar && groupInToolbar && filterInToolbar);
+	}
+
+	/// <summary>
+	/// コンテナ高さと各制約から、上段リポジトリ領域の最大高さを算出します。
+	/// </summary>
+	/// <param name="containerHeight">親から割り当てられたコンテナの高さ。</param>
+	/// <param name="verticalPadding">ルートグリッドの上下パディング合計。</param>
+	/// <param name="splitterHeight">リポジトリ行スプリッターの高さ。</param>
+	/// <param name="minRepositoryHeight">リポジトリ領域の最小高さ。</param>
+	/// <param name="minSortFilterHeight">下段の並べ替え・グループ・フィルター領域の最小高さ。</param>
+	/// <param name="hasLeftPaneItems">左ペインに並べ替え・グループ・フィルターが置かれているかどうか。</param>
+	/// <returns>上段リポジトリ領域に設定する最大高さ。コンテナ高さが不正な場合は <see cref="double.PositiveInfinity"/>。</returns>
+	public static double CalculateRepositoryPaneMaxHeight(
+		double containerHeight,
+		double verticalPadding,
+		double splitterHeight,
+		double minRepositoryHeight,
+		double minSortFilterHeight,
+		bool hasLeftPaneItems) {
+		if (!double.IsFinite(containerHeight) || containerHeight <= 0) {
+			return double.PositiveInfinity;
+		}
+		var safeVerticalPadding = double.IsFinite(verticalPadding) && verticalPadding > 0 ? verticalPadding : 0;
+		var safeSplitterHeight = double.IsFinite(splitterHeight) && splitterHeight > 0 ? splitterHeight : 0;
+		var safeMinRepositoryHeight = double.IsFinite(minRepositoryHeight) && minRepositoryHeight > 0 ? minRepositoryHeight : 0;
+		var safeMinSortFilterHeight = double.IsFinite(minSortFilterHeight) && minSortFilterHeight > 0 ? minSortFilterHeight : 0;
+
+		var availableHeight = containerHeight - safeVerticalPadding;
+		if (!hasLeftPaneItems) {
+			return Math.Max(safeMinRepositoryHeight, availableHeight);
+		}
+		return Math.Max(safeMinRepositoryHeight, availableHeight - safeSplitterHeight - safeMinSortFilterHeight);
 	}
 }

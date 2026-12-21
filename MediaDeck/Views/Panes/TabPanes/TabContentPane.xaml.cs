@@ -12,12 +12,15 @@ namespace MediaDeck.Views.Panes.TabPanes;
 /// </summary>
 public sealed partial class TabContentPane {
 	/// <summary>
-	/// <see cref="TabContentPane"/> クラスの新しいインスタンスを初期化します。
+	/// 左ペインに項目があるときの、リポジトリ行スプリッターの既定高さ。
+	/// CommunityToolkit の GridSplitter は既定の最小寸法により 8 DIP で配置される。
 	/// </summary>
+	private const double DefaultRepositorySplitterHeight = 8.0;
+
 	/// <summary>
-	/// 並べ替え・グループ・フィルターを左ペインに置くときの、それらの領域の最小の高さ。
+	/// レイアウト値更新の不要な再適用を避けるための許容誤差。
 	/// </summary>
-	private const double SortFilterPaneMinHeight = 280;
+	private const double LayoutChangeTolerance = 1e-3;
 
 	/// <summary>
 	/// ツールバーを検索欄と同じ行に置くときに、検索欄に確保する最小の幅。
@@ -25,16 +28,52 @@ public sealed partial class TabContentPane {
 	private const double SearchBoxMinWidth = 360;
 
 	private readonly SerialDisposable _layoutSubscription = new();
+	private bool _isAttached;
 
+	/// <summary>
+	/// <see cref="TabContentPane"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
 	public TabContentPane() {
 		this.InitializeComponent();
-		this.Loaded += (_, _) => {
-			this.SubscribeLayout(this.ViewModel);
-			this.UpdateRepositoryPaneMaxHeight(this.RootGrid.ActualHeight);
-		};
-		this.Unloaded += (_, _) => this._layoutSubscription.Disposable = null;
+		this.Loading += this.TabContentPane_Loading;
+		this.Loaded += this.TabContentPane_Loaded;
+		this.Unloaded += this.TabContentPane_Unloaded;
+		this.SizeChanged += this.TabContentPane_SizeChanged;
 		// 子要素が処理済みにしたクリックでも、マウスの戻る・進むボタンは受け取る
 		this.AddHandler(PointerPressedEvent, new PointerEventHandler(this.OnPointerPressed), handledEventsToo: true);
+	}
+
+	/// <summary>
+	/// ビジュアルツリー接続開始時にレイアウト設定を購読し、初回レイアウト前に左ペイン構成を確定します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void TabContentPane_Loading(FrameworkElement sender, object args) {
+		this._isAttached = true;
+		this.SubscribeLayout(this.ViewModel);
+	}
+
+	/// <summary>
+	/// コントロールの読み込み完了時に、未購読なら購読を開始した上でリポジトリ領域の最大高さを同期します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TabContentPane_Loaded(object sender, RoutedEventArgs e) {
+		if (!this._isAttached) {
+			this._isAttached = true;
+			this.SubscribeLayout(this.ViewModel);
+		}
+		this.UpdateRepositoryPaneMaxHeight(this.ActualHeight);
+	}
+
+	/// <summary>
+	/// コントロールのアンロード時にレイアウト設定の購読を解除します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TabContentPane_Unloaded(object sender, RoutedEventArgs e) {
+		this._isAttached = false;
+		this._layoutSubscription.Disposable = null;
 	}
 
 	/// <summary>
@@ -64,8 +103,11 @@ public sealed partial class TabContentPane {
 	/// <inheritdoc />
 	protected override void OnViewModelChanged(TabContentViewModel? oldViewModel, TabContentViewModel? newViewModel) {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
-		if (this.IsLoaded) {
+		if (this._isAttached || this.IsLoaded) {
+			this._isAttached = true;
 			this.SubscribeLayout(newViewModel);
+		} else {
+			this._layoutSubscription.Disposable = null;
 		}
 	}
 
@@ -92,8 +134,8 @@ public sealed partial class TabContentPane {
 	/// <param name="hasLeftPaneItems">左ペインに置く項目があるかどうか。</param>
 	private void ApplyLeftPaneLayout(bool hasLeftPaneItems) {
 		Grid.SetRowSpan(this.RepositorySelectorPane, hasLeftPaneItems ? 1 : 3);
-		this.SortFilterPaneRow.MinHeight = hasLeftPaneItems ? SortFilterPaneMinHeight : 0;
-		this.UpdateRepositoryPaneMaxHeight(this.RootGrid.ActualHeight);
+		this.SortFilterPaneRow.MinHeight = hasLeftPaneItems ? TabContentViewModel.SortFilterPaneMinHeight : 0;
+		this.UpdateRepositoryPaneMaxHeight(this.ActualHeight, hasLeftPaneItems);
 	}
 
 	/// <summary>
@@ -104,7 +146,21 @@ public sealed partial class TabContentPane {
 	/// <param name="filterInToolbar">フィルターをツールバーに置くかどうか。</param>
 	/// <returns>左ペインに置くものがある場合は <c>true</c>。</returns>
 	private bool HasLeftPaneItems(bool sortInToolbar, bool groupInToolbar, bool filterInToolbar) {
-		return !(sortInToolbar && groupInToolbar && filterInToolbar);
+		return TabContentViewModel.HasLeftPaneItems(sortInToolbar, groupInToolbar, filterInToolbar);
+	}
+
+	/// <summary>
+	/// 現在の状態において、左ペインに並べ替え・グループ・フィルターが置かれているかどうかを返します。
+	/// </summary>
+	/// <returns>左ペインに置く項目がある場合は <c>true</c>。</returns>
+	private bool HasCurrentLeftPaneItems() {
+		if (this.ViewModel is { } viewModel) {
+			return TabContentViewModel.HasLeftPaneItems(
+				viewModel.ShowSortInToolbar.Value,
+				viewModel.ShowGroupInToolbar.Value,
+				viewModel.ShowFilterInToolbar.Value);
+		}
+		return this.SortFilterPaneRow.MinHeight > 0;
 	}
 
 	/// <summary>
@@ -147,25 +203,55 @@ public sealed partial class TabContentPane {
 		return !value;
 	}
 
-	private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e) {
+	/// <summary>
+	/// 親から割り当てられたコンテナの高さ変更時に、上段リポジトリ領域の最大高さを更新します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TabContentPane_SizeChanged(object sender, SizeChangedEventArgs e) {
 		this.UpdateRepositoryPaneMaxHeight(e.NewSize.Height);
+	}
+
+	/// <summary>
+	/// リポジトリ行スプリッターの高さが変化したときに、上段リポジトリ領域の最大高さを更新します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void RepositoryRowSplitter_SizeChanged(object sender, SizeChangedEventArgs e) {
+		if (Math.Abs(e.NewSize.Height - e.PreviousSize.Height) <= LayoutChangeTolerance) {
+			return;
+		}
+		this.UpdateRepositoryPaneMaxHeight(this.ActualHeight);
 	}
 
 	/// <summary>
 	/// ウィンドウ縮小時にソート・フィルター領域が最小高さを下回らないよう、上段リポジトリ領域の最大高さを制限します。
 	/// </summary>
-	/// <param name="containerHeight">ルートグリッドの現在の高さ。</param>
-	private void UpdateRepositoryPaneMaxHeight(double containerHeight) {
-		if (double.IsNaN(containerHeight) || containerHeight <= 0) {
+	/// <param name="containerHeight">親から割り当てられたコンテナの高さ。</param>
+	/// <param name="hasLeftPaneItemsOverride">左ペイン項目の有無を明示指定する場合の値。</param>
+	private void UpdateRepositoryPaneMaxHeight(double containerHeight, bool? hasLeftPaneItemsOverride = null) {
+		if (!double.IsFinite(containerHeight) || containerHeight <= 0) {
 			return;
 		}
-		var availableHeight = containerHeight - this.RootGrid.Padding.Top - this.RootGrid.Padding.Bottom;
+		var hasLeftPaneItems = hasLeftPaneItemsOverride ?? this.HasCurrentLeftPaneItems();
+		var verticalPadding = this.RootGrid.Padding.Top + this.RootGrid.Padding.Bottom;
 		// スプリッターは左ペインに項目がないときは読み込まれない（null）
 		var splitter = this.RepositoryRowSplitter;
-		var splitterHeight = splitter is { ActualHeight: > 0 } ? splitter.ActualHeight : 4.0;
-		var minRepositoryHeight = this.RepositoryPaneRow.MinHeight;
-		var minSortFilterHeight = this.SortFilterPaneRow.MinHeight;
-		this.RepositoryPaneRow.MaxHeight = Math.Max(minRepositoryHeight, availableHeight - splitterHeight - minSortFilterHeight);
+		var splitterHeight = hasLeftPaneItems
+			? (splitter is { ActualHeight: > 0 } ? splitter.ActualHeight : DefaultRepositorySplitterHeight)
+			: 0.0;
+		var minSortFilterHeight = hasLeftPaneItems ? TabContentViewModel.SortFilterPaneMinHeight : 0.0;
+		var targetMaxHeight = TabContentViewModel.CalculateRepositoryPaneMaxHeight(
+			containerHeight,
+			verticalPadding,
+			splitterHeight,
+			this.RepositoryPaneRow.MinHeight,
+			minSortFilterHeight,
+			hasLeftPaneItems);
+		var currentMaxHeight = this.RepositoryPaneRow.MaxHeight;
+		if (!double.IsFinite(currentMaxHeight) || Math.Abs(currentMaxHeight - targetMaxHeight) > LayoutChangeTolerance) {
+			this.RepositoryPaneRow.MaxHeight = targetMaxHeight;
+		}
 	}
 }
 
