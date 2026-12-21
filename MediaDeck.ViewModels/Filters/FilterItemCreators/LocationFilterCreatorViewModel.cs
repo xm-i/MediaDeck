@@ -64,7 +64,7 @@ public class LocationFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewM
 				this.NorthText.Select(_ => Unit.Default),
 				this.WestText.Select(_ => Unit.Default),
 				this.EastText.Select(_ => Unit.Default))
-			.Select(_ => this.TryCreateFilter(out _))
+			.Select(_ => this.CanCreateFilter())
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.AddFilterCommand.Subscribe(_ => {
@@ -195,6 +195,14 @@ public class LocationFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewM
 	/// </summary>
 	public BindableReactiveProperty<bool> CrossesAntimeridian {
 		get;
+	}
+
+	/// <summary>
+	/// 現在の入力からフィルターアイテムオブジェクトを作成できるかどうかを判定します。
+	/// </summary>
+	/// <returns>作成できる場合は <see langword="true"/>。</returns>
+	private bool CanCreateFilter() {
+		return this.TryCreateFilter(out _);
 	}
 
 	/// <summary>
