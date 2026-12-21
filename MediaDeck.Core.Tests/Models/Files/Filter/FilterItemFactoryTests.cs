@@ -239,4 +239,85 @@ public class FilterItemFactoryTests {
 			ids.ShouldBe([2L]);
 		}
 	}
+
+	/// <summary>
+	/// MediaTypeFilterItemObject で指定したメディアタイプのファイルだけに一致することを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Image)]
+	[InlineData(MediaType.Video)]
+	[InlineData(MediaType.Pdf)]
+	[InlineData(MediaType.Archive)]
+	[InlineData(MediaType.FolderGroup)]
+	public void Create_WithMediaTypeFilterItemObject_MatchesOnlySpecifiedMediaType(MediaType mediaType) {
+		var filterItem = FilterItemFactory.Create(new MediaTypeFilterItemObject { MediaType = mediaType });
+		var func = filterItem.Condition.Compile();
+
+		foreach (var candidate in new[] { MediaType.Image, MediaType.Video, MediaType.Pdf, MediaType.Archive, MediaType.FolderGroup }) {
+			var mediaItem = CreateDummyMediaItem();
+			mediaItem.MediaType = candidate;
+			func(mediaItem).ShouldBe(candidate == mediaType);
+		}
+	}
+
+	/// <summary>
+	/// 古い設定の「画像」（IsVideo = false）は画像だけに一致し、PDF などには一致しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Create_WithLegacyImageMediaTypeFilter_MatchesOnlyImages() {
+		var filterItem = FilterItemFactory.Create(new MediaTypeFilterItemObject { IsVideo = false });
+		var func = filterItem.Condition.Compile();
+
+		var image = CreateDummyMediaItem();
+		image.MediaType = MediaType.Image;
+		func(image).ShouldBeTrue();
+
+		var pdf = CreateDummyMediaItem();
+		pdf.MediaType = MediaType.Pdf;
+		func(pdf).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// MediaTypeFilterItemObject で生成された式ツリーが EF Core SQLite クエリで正しく翻訳・実行されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Create_WithMediaTypeFilterItemObject_ExecutesAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				CreateSqliteMediaItem(1, MediaType.Image, "/m/1.jpg"),
+				CreateSqliteMediaItem(2, MediaType.Video, "/m/2.mp4"),
+				CreateSqliteMediaItem(3, MediaType.Pdf, "/m/3.pdf"),
+				CreateSqliteMediaItem(4, MediaType.Archive, "/m/4.zip"),
+				CreateSqliteMediaItem(5, MediaType.FolderGroup, "/m/5"),
+				CreateSqliteMediaItem(6, MediaType.Pdf, "/m/6.pdf"));
+			await db.SaveChangesAsync();
+		}
+
+		var pdfFilter = FilterItemFactory.Create(new MediaTypeFilterItemObject { MediaType = MediaType.Pdf });
+		var legacyVideoFilter = FilterItemFactory.Create(new MediaTypeFilterItemObject { IsVideo = true });
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Where(pdfFilter.Condition).Select(x => x.MediaItemId).OrderBy(x => x).ToList().ShouldBe([3L, 6L]);
+			db.MediaItems.Where(legacyVideoFilter.Condition).Select(x => x.MediaItemId).ToList().ShouldBe([2L]);
+		}
+	}
+
+	/// <summary>
+	/// SQLite に登録するための最低限の項目を持つ <see cref="MediaItem"/> を作成します。
+	/// </summary>
+	/// <param name="id">メディアアイテム ID。</param>
+	/// <param name="mediaType">メディアタイプ。</param>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <returns>作成した <see cref="MediaItem"/>。</returns>
+	private static MediaItem CreateSqliteMediaItem(long id, MediaType mediaType, string filePath) {
+		return new MediaItem {
+			MediaItemId = id,
+			MediaType = mediaType,
+			DirectoryPath = "/m",
+			FilePath = filePath,
+			Description = "",
+			IsUnderFolderGroup = false
+		};
+	}
 }

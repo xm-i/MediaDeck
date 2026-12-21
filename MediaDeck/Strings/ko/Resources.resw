@@ -1673,6 +1673,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>동영상</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>폴더 그룹</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>포함</value>
   </data>
@@ -1737,6 +1746,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>이미지 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>폴더 그룹</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>등급이 '{0}' 초과</value>
@@ -2649,7 +2667,7 @@ Switch display language</value>
     <value>파일 경로나 폴더 이름에 포함된 문자열로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>미디어 유형(이미지 또는 동영상)으로 필터링합니다.</value>
+    <value>미디어 유형(이미지, 동영상, PDF, 압축 파일 또는 폴더 그룹)으로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>별 등급(0~5) 비교 조건으로 필터링합니다.</value>

@@ -97,9 +97,9 @@ public class FilteringConditionEditor : ModelBase {
 	/// <summary>
 	/// メディアタイプフィルター追加
 	/// </summary>
-	/// <param name="isVideo">動画か否か</param>
-	public void AddMediaTypeFilter(bool isVideo) {
-		this.FilterItemObjects.Add(new MediaTypeFilterItemObject { IsVideo = isVideo });
+	/// <param name="mediaType">絞り込むメディアタイプ</param>
+	public void AddMediaTypeFilter(MediaType mediaType) {
+		this.FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = mediaType });
 	}
 
 	/// <summary>

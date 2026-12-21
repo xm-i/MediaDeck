@@ -1709,6 +1709,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>Vídeo</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>Archivo comprimido</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>Grupo de carpetas</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>Contiene</value>
   </data>
@@ -1773,6 +1782,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>Archivo de imagen</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>Archivo PDF</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>Archivo comprimido</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>Grupo de carpetas</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>Clasificación mayor que {0}</value>
@@ -2697,7 +2715,7 @@ Switch display language</value>
     <value>Filtra por el texto contenido en la ruta de archivo o en el nombre de carpeta.</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>Filtra por tipo multimedia (imagen o vídeo).</value>
+    <value>Filtra por tipo multimedia (imagen, vídeo, PDF, archivo comprimido o grupo de carpetas).</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>Filtra comparando la clasificación por estrellas (de 0 a 5).</value>

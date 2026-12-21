@@ -1709,6 +1709,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>Archiv</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>Ordnergruppe</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>Enthält</value>
   </data>
@@ -1773,6 +1782,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>Bilddatei</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF-Datei</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>Archivdatei</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>Ordnergruppe</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>Bewertung größer als {0}</value>
@@ -2697,7 +2715,7 @@ Switch display language</value>
     <value>Dateien filtern, deren Pfad oder Ordnername den angegebenen Text enthält (oder nicht enthält).</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>Dateien nach Medientyp (Bild oder Video) filtern.</value>
+    <value>Dateien nach Medientyp (Bild, Video, PDF, Archiv oder Ordnergruppe) filtern.</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>Dateien nach Sternbewertung (0 bis 5) filtern.</value>

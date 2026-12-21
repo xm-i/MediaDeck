@@ -108,7 +108,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		var filter2 = env.SearchDefinitions.AddFilteringCondition();
 		filter2.DisplayName.Value = "Photos";
-		filter2.FilterItemObjects.Add(new MediaTypeFilterItemObject { IsVideo = false });
+		filter2.FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = MediaType.Image });
 		filter2.FilterItemObjects.Add(new ExistsFilterItemObject { Exists = true });
 
 		var filteringConditions = (IList<FilteringConditionViewModel>)vm.FilteringConditions;

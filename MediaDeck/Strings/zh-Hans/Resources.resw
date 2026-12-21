@@ -1673,6 +1673,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>视频</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>压缩文件</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>文件夹组</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>包含</value>
   </data>
@@ -1737,6 +1746,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>图像文件</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF 文件</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>压缩文件</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>文件夹组</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>评分大于 {0}</value>
@@ -2649,7 +2667,7 @@ Switch display language</value>
     <value>按文件路径或文件夹名称中包含的文本筛选文件。</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>按媒体类型（图像或视频）筛选文件。</value>
+    <value>按媒体类型（图像、视频、PDF、压缩文件或文件夹组）筛选文件。</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>按星级评分（0～5）的比较条件筛选文件。</value>

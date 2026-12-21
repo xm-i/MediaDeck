@@ -1673,6 +1673,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>動画</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>アーカイブ</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>フォルダグループ</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>含む</value>
   </data>
@@ -1737,6 +1746,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>画像ファイル</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDFファイル</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>アーカイブファイル</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>フォルダグループ</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>評価が {0} を超える</value>
@@ -2649,7 +2667,7 @@ Switch display language</value>
     <value>ファイルパスやフォルダ名に含まれる文字列で絞り込みます。</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>メディアタイプ（画像または動画）で絞り込みます。</value>
+    <value>メディアタイプ（画像・動画・PDF・アーカイブ・フォルダグループ）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>星評価（0～5）の比較条件で絞り込みます。</value>

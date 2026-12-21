@@ -1707,6 +1707,15 @@
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>Folder group</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>Include</value>
   </data>
@@ -1771,6 +1780,15 @@
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>Image file</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF file</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>Archive file</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>Folder group</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>Rating is greater than {0}</value>
@@ -2692,7 +2710,7 @@
     <value>Filter files whose path includes or excludes the specified text.</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>Filter files by media type (image or video).</value>
+    <value>Filter files by media type (image, video, PDF, archive, or folder group).</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>Filter files by star rating (0 to 5).</value>

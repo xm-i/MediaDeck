@@ -49,9 +49,14 @@ public static class FilterItemDisplayHelper {
 				return stringProvider.GetString("FilterItem_Invalid");
 
 			case MediaTypeFilterItemObject mtf:
-				return mtf.IsVideo
-					? stringProvider.GetString("FilterItem_MediaType_Video")
-					: stringProvider.GetString("FilterItem_MediaType_Image");
+				return mtf.MediaType switch {
+					MediaType.Image => stringProvider.GetString("FilterItem_MediaType_Image"),
+					MediaType.Video => stringProvider.GetString("FilterItem_MediaType_Video"),
+					MediaType.Pdf => stringProvider.GetString("FilterItem_MediaType_Pdf"),
+					MediaType.Archive => stringProvider.GetString("FilterItem_MediaType_Archive"),
+					MediaType.FolderGroup => stringProvider.GetString("FilterItem_MediaType_FolderGroup"),
+					_ => stringProvider.GetString("FilterItem_Invalid")
+				};
 
 			case RateFilterItemObject rf:
 				var rateKey = rf.SearchType switch {

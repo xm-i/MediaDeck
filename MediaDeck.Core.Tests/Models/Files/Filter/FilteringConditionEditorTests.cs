@@ -164,19 +164,23 @@ public class FilteringConditionEditorTests {
 	/// <summary>
 	/// AddMediaTypeFilterメソッドが正しいプロパティを持つMediaTypeFilterItemObjectを追加することを検証する
 	/// </summary>
-	[Fact]
-	public void AddMediaTypeFilter_ShouldAddMediaTypeFilterItemObject() {
+	[Theory]
+	[InlineData(MediaType.Image)]
+	[InlineData(MediaType.Video)]
+	[InlineData(MediaType.Pdf)]
+	[InlineData(MediaType.Archive)]
+	[InlineData(MediaType.FolderGroup)]
+	public void AddMediaTypeFilter_ShouldAddMediaTypeFilterItemObject(MediaType mediaType) {
 		// Arrange
 		using var editor = new FilteringConditionEditor(new FilterObject());
-		var isVideo = true;
 
 		// Act
-		editor.AddMediaTypeFilter(isVideo);
+		editor.AddMediaTypeFilter(mediaType);
 
 		// Assert
 		editor.FilterItemObjects.Count.ShouldBe(1);
 		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>();
-		addedFilter.IsVideo.ShouldBe(isVideo);
+		addedFilter.MediaType.ShouldBe(mediaType);
 	}
 
 	/// <summary>

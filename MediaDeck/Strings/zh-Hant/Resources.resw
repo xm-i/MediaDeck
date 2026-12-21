@@ -1673,6 +1673,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>影片</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>封存檔</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>資料夾群組</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>包含</value>
   </data>
@@ -1737,6 +1746,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>圖片檔</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF 檔</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>封存檔</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>資料夾群組</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>評等大於「{0}」</value>
@@ -2649,7 +2667,7 @@ Switch display language</value>
     <value>依檔案路徑或資料夾名稱中包含的文字來篩選。</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>依媒體類型（圖片或影片）篩選。</value>
+    <value>依媒體類型（圖片、影片、PDF、封存檔或資料夾群組）篩選。</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>依星級評等（0～5）的比較條件篩選。</value>
