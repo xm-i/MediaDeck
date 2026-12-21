@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using MediaTypeEnum = MediaDeck.Composition.Enum.MediaType;
 
 namespace MediaDeck.ViewModels.Filters.FilterItemCreators;
 
@@ -20,9 +21,13 @@ public class MediaTypeFilterCreatorViewModel : ViewModelBase, IFilterCreatorView
 		this.IsSelected = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.MediaType = new BindableReactiveProperty<MediaTypeOption?>().AddTo(this.CompositeDisposable);
 
+		// 不明（Unknown）は登録されないため候補に含めない
 		this.MediaTypeList = [
-			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Image"), false, "\uE8B9"),
-			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Video"), true, "\uE714")
+			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Image"), MediaTypeEnum.Image, "\uE8B9"),
+			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Video"), MediaTypeEnum.Video, "\uE714"),
+			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Pdf"), MediaTypeEnum.Pdf, "\uEA90"),
+			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_Archive"), MediaTypeEnum.Archive, "\uF012"),
+			new MediaTypeOption(this._stringProvider.GetString("FilterCreator_MediaType_FolderGroup"), MediaTypeEnum.FolderGroup, "\uE8B7")
 		];
 		this.MediaType.Value = this.MediaTypeList.First();
 
@@ -35,7 +40,7 @@ public class MediaTypeFilterCreatorViewModel : ViewModelBase, IFilterCreatorView
 				return;
 			}
 			var filter = new MediaTypeFilterItemObject {
-				IsVideo = mediaType.Value
+				MediaType = mediaType.Value
 			};
 			target.Value?.AddFilter(filter);
 		}).AddTo(this.CompositeDisposable);

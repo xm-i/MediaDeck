@@ -44,7 +44,8 @@ public static class FilterItemFactory {
 				}
 				return new FilterItem(x => false);
 			case MediaTypeFilterItemObject mtf:
-				return new FilterItem(x => (x.VideoFile != null) == mtf.IsVideo);
+				var mediaType = mtf.MediaType;
+				return new FilterItem(x => x.MediaType == mediaType);
 			case RateFilterItemObject rf:
 				return new FilterItem(SearchTypeConverters.BuildComparisonExpression<MediaItem, int>(rf.SearchType, x => x.Rate, rf.Rate));
 			case ResolutionFilterItemObject resolutionFilter:

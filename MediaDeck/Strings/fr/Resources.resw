@@ -1709,6 +1709,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>Vidéo</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>Groupe de dossiers</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>Contient</value>
   </data>
@@ -1773,6 +1782,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>Fichier image</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>Fichier PDF</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>Fichier d'archive</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>Groupe de dossiers</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>Classement supérieur à {0}</value>
@@ -2697,7 +2715,7 @@ Switch display language</value>
     <value>Filtrer les fichiers dont le chemin contient ou ne contient pas le texte spécifié.</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>Filtrer les fichiers par type de média (image ou vidéo).</value>
+    <value>Filtrer les fichiers par type de média (image, vidéo, PDF, archive ou groupe de dossiers).</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>Filtrer les fichiers par classement en étoiles (de 0 à 5).</value>

@@ -1781,6 +1781,15 @@ Switch display language</value>
   <data name="FilterCreator_MediaType_Video" xml:space="preserve">
     <value>Видео</value>
   </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>Архив</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>Группа папок</value>
+  </data>
   <data name="FilterCreator_Include" xml:space="preserve">
     <value>Содержит</value>
   </data>
@@ -1845,6 +1854,15 @@ Switch display language</value>
   </data>
   <data name="FilterItem_MediaType_Image" xml:space="preserve">
     <value>Файл изображения</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF-файл</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>Архив</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>Группа папок</value>
   </data>
   <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
     <value>Оценка больше {0}</value>
@@ -2793,7 +2811,7 @@ Switch display language</value>
     <value>Отбор по тексту, содержащемуся в пути к файлу или имени папки.</value>
   </data>
   <data name="FilterCreator_MediaType_Description" xml:space="preserve">
-    <value>Отбор по типу медиа (изображение или видео).</value>
+    <value>Отбор по типу медиа (изображение, видео, PDF, архив или группа папок).</value>
   </data>
   <data name="FilterCreator_Rate_Description" xml:space="preserve">
     <value>Отбор по условию сравнения оценки в звездах (от 0 до 5).</value>

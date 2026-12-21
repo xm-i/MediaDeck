@@ -21,11 +21,61 @@ public class FilterItemObjectTests {
 	// ─── MediaTypeFilterItemObject ───
 
 	[Theory]
-	[InlineData(true, "Video file")]
-	[InlineData(false, "Image file")]
-	public void MediaTypeFilterItemObject_DisplayName_ReflectsIsVideo(bool isVideo, string expected) {
-		var obj = new MediaTypeFilterItemObject { IsVideo = isVideo };
+	[InlineData(MediaType.Image, "Image file")]
+	[InlineData(MediaType.Video, "Video file")]
+	[InlineData(MediaType.Pdf, "PDF file")]
+	[InlineData(MediaType.Archive, "Archive file")]
+	[InlineData(MediaType.FolderGroup, "Folder group")]
+	public void MediaTypeFilterItemObject_DisplayName_ReflectsMediaType(MediaType mediaType, string expected) {
+		var obj = new MediaTypeFilterItemObject { MediaType = mediaType };
 		obj.DisplayName.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 何も指定しない場合は画像として扱われることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterItemObject_Default_IsImage() {
+		var obj = new MediaTypeFilterItemObject();
+		obj.MediaType.ShouldBe(MediaType.Image);
+		obj.IsVideo.ShouldBe(false);
+	}
+
+	/// <summary>
+	/// 古い設定の IsVideo だけが指定された場合に、メディアタイプへ読み替えられることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(true, MediaType.Video)]
+	[InlineData(false, MediaType.Image)]
+	public void MediaTypeFilterItemObject_LegacyIsVideo_MapsToMediaType(bool isVideo, MediaType expected) {
+		var obj = new MediaTypeFilterItemObject { IsVideo = isVideo };
+		obj.MediaType.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// MediaType が指定されていれば、設定の順番によらず IsVideo より優先されることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterItemObject_MediaType_TakesPrecedenceOverLegacyIsVideo() {
+		var mediaTypeFirst = new MediaTypeFilterItemObject { MediaType = MediaType.Pdf, IsVideo = true };
+		mediaTypeFirst.MediaType.ShouldBe(MediaType.Pdf);
+
+		var isVideoFirst = new MediaTypeFilterItemObject { IsVideo = true, MediaType = MediaType.Archive };
+		isVideoFirst.MediaType.ShouldBe(MediaType.Archive);
+	}
+
+	/// <summary>
+	/// IsVideo は画像・動画のときだけ値を持ち、以前の版でも読める形で保存されることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Image, false)]
+	[InlineData(MediaType.Video, true)]
+	[InlineData(MediaType.Pdf, null)]
+	[InlineData(MediaType.Archive, null)]
+	[InlineData(MediaType.FolderGroup, null)]
+	public void MediaTypeFilterItemObject_IsVideo_ReflectsMediaType(MediaType mediaType, bool? expected) {
+		var obj = new MediaTypeFilterItemObject { MediaType = mediaType };
+		obj.IsVideo.ShouldBe(expected);
 	}
 
 	// ─── FolderGroupFilterItemObject ───

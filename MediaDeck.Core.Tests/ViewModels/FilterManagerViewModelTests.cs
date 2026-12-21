@@ -414,6 +414,26 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// メディアタイプフィルター作成VMで、画像・動画以外を含むすべてのメディアタイプを選んで追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterCreator_OffersAllRegisteredMediaTypes() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+
+		var expected = new[] { MediaType.Image, MediaType.Video, MediaType.Pdf, MediaType.Archive, MediaType.FolderGroup };
+		vm.MediaTypeFilterCreator.MediaTypeList.Select(x => x.Value).ShouldBe(expected);
+
+		for (var i = 0; i < expected.Length; i++) {
+			vm.MediaTypeFilterCreator.MediaType.Value = vm.MediaTypeFilterCreator.MediaTypeList[i];
+			((ICommand)vm.MediaTypeFilterCreator.AddFilterCommand).Execute(null);
+			condition.Model.FilterItemObjects[i].ShouldBeOfType<MediaTypeFilterItemObject>().MediaType.ShouldBe(expected[i]);
+		}
+	}
+
+	/// <summary>
 	/// メディアタイプ・座標・フォルダグループ・存在フィルター作成VMが期待するフィルターを追加することを検証します。
 	/// </summary>
 	[Fact]
@@ -425,7 +445,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		vm.MediaTypeFilterCreator.MediaType.Value = vm.MediaTypeFilterCreator.MediaTypeList[1];
 		((ICommand)vm.MediaTypeFilterCreator.AddFilterCommand).Execute(null);
-		condition.Model.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>().IsVideo.ShouldBeTrue();
+		condition.Model.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>().MediaType.ShouldBe(MediaType.Video);
 
 		vm.LocationFilterCreator.HasLocation.Value = vm.LocationFilterCreator.HasLocationList[1];
 		((ICommand)vm.LocationFilterCreator.AddFilterCommand).Execute(null);
