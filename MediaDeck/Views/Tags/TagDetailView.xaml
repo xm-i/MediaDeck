@@ -1,6 +1,7 @@
 <local:TagDetailViewUserControl x:Class="MediaDeck.Views.Tags.TagDetailView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tags"
 	xmlns:tags="using:MediaDeck.ViewModels.Tags"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -149,7 +150,7 @@
 					BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 					BorderThickness="1"
 					CornerRadius="{StaticResource ControlCornerRadius}" >
-					<ScrollViewer>
+					<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True">
 						<ItemsControl
 							ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
 							<ItemsControl.ItemTemplate>

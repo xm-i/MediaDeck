@@ -2,6 +2,7 @@
 <local:WrapViewerUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.WrapViewer"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -21,6 +22,7 @@
 			<ColumnDefinition x:Name="GroupJumpColumn" Width="0" />
 		</Grid.ColumnDefinitions>
 		<GridView x:Name="List"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Grid.Column="0"
 			SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}"
 			SelectionMode="Extended"

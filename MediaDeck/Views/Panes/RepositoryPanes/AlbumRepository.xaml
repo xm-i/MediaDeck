@@ -2,6 +2,7 @@
 <local:AlbumRepositoryUserControl x:Class="MediaDeck.Views.Panes.RepositoryPanes.AlbumRepository"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.RepositoryPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -33,6 +34,7 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 		<TreeView x:Name="AlbumTreeView"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Grid.Row="0"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.RootAlbum.Value.ChildAlbums, Mode=OneWay}"
@@ -121,6 +123,7 @@
 				IsChecked="{x:Bind ViewModel.IncludeSubAlbums.Value,Mode=TwoWay}" />
 		</Border>
 		<ScrollViewer Grid.Row="0"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Grid.RowSpan="2"
 			VerticalScrollBarVisibility="Auto"
 			HorizontalScrollBarVisibility="Disabled"

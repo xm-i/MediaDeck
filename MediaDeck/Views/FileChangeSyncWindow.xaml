@@ -61,6 +61,7 @@
 		</StackPanel>
 
 		<ListView Grid.Row="1"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			ItemsSource="{x:Bind ViewModel.FileChangeItems.Value, Mode=OneWay}"
 			Margin="16,0"
 			SelectionMode="None" >

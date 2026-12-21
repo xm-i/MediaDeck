@@ -12,7 +12,7 @@
 	mc:Ignorable="d"
 	Background="Transparent" >
 
-	<ScrollViewer VerticalScrollBarVisibility="Auto" >
+	<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" VerticalScrollBarVisibility="Auto" >
 		<Grid Padding="36,8,36,36" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" MaxWidth="840" />

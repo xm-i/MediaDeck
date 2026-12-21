@@ -2,6 +2,7 @@
 <Window x:Class="MediaDeck.Views.Tools.StatisticsWindow"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:vm="using:MediaDeck.ViewModels.Tools"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -97,6 +98,7 @@
 		</Grid>
 
 		<ScrollViewer Grid.Row="2"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Padding="16,0,16,16"
 			VerticalScrollBarVisibility="Auto" >
 			<StackPanel Spacing="12" >

@@ -78,4 +78,43 @@
 		</Setter>
 	</Style>
 
+	<!-- スクロールできる方向の端に出す影。ScrollEdgeShadow がスクロール領域に重ねて表示する。
+	     ThemeResource で色を引くため、テーマを切り替えても追従する。 -->
+	<DataTemplate x:Key="ScrollEdgeShadowTemplate" >
+		<Grid IsHitTestVisible="False" >
+			<Rectangle x:Name="TopShadow" Height="16" VerticalAlignment="Top" Opacity="0" >
+				<Rectangle.Fill>
+					<LinearGradientBrush StartPoint="0,0" EndPoint="0,1" >
+						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+						<GradientStop Offset="1" Color="#00000000" />
+					</LinearGradientBrush>
+				</Rectangle.Fill>
+			</Rectangle>
+			<Rectangle x:Name="BottomShadow" Height="16" VerticalAlignment="Bottom" Opacity="0" >
+				<Rectangle.Fill>
+					<LinearGradientBrush StartPoint="0,1" EndPoint="0,0" >
+						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+						<GradientStop Offset="1" Color="#00000000" />
+					</LinearGradientBrush>
+				</Rectangle.Fill>
+			</Rectangle>
+			<Rectangle x:Name="LeftShadow" Width="16" HorizontalAlignment="Left" Opacity="0" >
+				<Rectangle.Fill>
+					<LinearGradientBrush StartPoint="0,0" EndPoint="1,0" >
+						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+						<GradientStop Offset="1" Color="#00000000" />
+					</LinearGradientBrush>
+				</Rectangle.Fill>
+			</Rectangle>
+			<Rectangle x:Name="RightShadow" Width="16" HorizontalAlignment="Right" Opacity="0" >
+				<Rectangle.Fill>
+					<LinearGradientBrush StartPoint="1,0" EndPoint="0,0" >
+						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+						<GradientStop Offset="1" Color="#00000000" />
+					</LinearGradientBrush>
+				</Rectangle.Fill>
+			</Rectangle>
+		</Grid>
+	</DataTemplate>
+
 </ResourceDictionary>

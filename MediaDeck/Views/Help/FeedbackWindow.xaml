@@ -2,6 +2,7 @@
 <Window x:Class="MediaDeck.Views.Help.FeedbackWindow"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Help"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -22,7 +23,7 @@
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
 		<!-- メインフォーム領域 -->
-		<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" >
+		<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" Grid.Row="1" VerticalScrollBarVisibility="Auto" >
 			<StackPanel Padding="24,16,24,24" Spacing="16" >
 				<TextBlock x:Uid="Feedback_HeaderDescription"
 					TextWrapping="Wrap"

@@ -58,6 +58,9 @@
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FF555555" />
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="#FFFFFFFF" />
 
+			<!-- スクロールできる方向の端に出す影 (ScrollEdgeShadow) -->
+			<Color x:Key="ScrollEdgeShadowColor">#66000000</Color>
+
 			<!-- Window border -->
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FF555555" />
 
@@ -120,6 +123,9 @@
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FFCCCCCC" />
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="#FF000000" />
 
+			<!-- スクロールできる方向の端に出す影 (ScrollEdgeShadow) -->
+			<Color x:Key="ScrollEdgeShadowColor">#26000000</Color>
+
 			<!-- Window border -->
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FFCCCCCC" />
 
@@ -130,6 +136,8 @@
 		<!-- ===== High Contrast Brush Overrides ===== -->
 		<!-- 半透明の白や固定色はハイコントラスト（特に白背景のテーマ）で見えなくなるため、システムのハイコントラスト色に置き換える -->
 		<ResourceDictionary x:Key="HighContrast">
+			<!-- ハイコントラストでは影を出さない -->
+			<Color x:Key="ScrollEdgeShadowColor">#00000000</Color>
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TabViewBackground" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="{ThemeResource SystemColorWindowColor}" />
