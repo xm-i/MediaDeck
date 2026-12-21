@@ -114,12 +114,14 @@ public sealed class BaseMediaItemViewModelTests {
 		vm.DisposeState.ShouldBe(DisposeState.NotDisposed);
 		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();
 		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();
+		vm.DisplayTime.IsCompletedOrDisposed.ShouldBeFalse();
 
 		vm.Dispose();
 
 		vm.DisposeState.ShouldBe(DisposeState.Disposed);
 		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
 		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeTrue();
+		vm.DisplayTime.IsCompletedOrDisposed.ShouldBeTrue();
 	}
 
 	/// <summary>
@@ -143,5 +145,99 @@ public sealed class BaseMediaItemViewModelTests {
 
 		model.ThumbnailFilePath = Path.Combine(Path.GetTempPath(), "thumbs", "300", "new.jpg");
 		Should.NotThrow(() => vm.RefreshThumbnail());
+	}
+
+	/// <summary>
+	/// 撮影日時が設定されている場合、<c>DisplayTime</c> は撮影日時を優先し、
+	/// <c>CreationTime</c> はファイルの作成日時を維持することを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_WhenTakenTimeIsSet_DisplayTimePrefersTakenTime() {
+		var creationTime = new DateTime(2026, 2, 3, 4, 5, 6);
+		var takenTime = new DateTime(2024, 5, 1, 12, 34, 56);
+		var model = new TestFileModel {
+			Id = 5,
+			MediaType = MediaType.Image,
+			FilePath = Path.Combine(Path.GetTempPath(), "images", "photo.jpg"),
+			CreationTime = creationTime,
+			TakenTime = takenTime,
+			Exists = true
+		};
+
+		using var vm = new TestMediaItemViewModel(MediaType.Image);
+		vm.Initialize(model);
+
+		vm.DisplayTime.Value.ShouldBe(takenTime);
+		vm.CreationTime.Value.ShouldBe(creationTime);
+	}
+
+	/// <summary>
+	/// 撮影日時が <c>null</c> または既定値（<see cref="DateTime.MinValue"/>）の場合、
+	/// <c>DisplayTime</c> はファイルの作成日時にフォールバックすることを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_WhenTakenTimeIsNullOrDefault_DisplayTimeFallsBackToCreationTime() {
+		var creationTime = new DateTime(2026, 2, 3, 4, 5, 6);
+		var nullModel = new TestFileModel {
+			Id = 6,
+			MediaType = MediaType.Image,
+			FilePath = Path.Combine(Path.GetTempPath(), "images", "no-taken.jpg"),
+			CreationTime = creationTime,
+			TakenTime = null,
+			Exists = true
+		};
+		var defaultModel = new TestFileModel {
+			Id = 7,
+			MediaType = MediaType.Image,
+			FilePath = Path.Combine(Path.GetTempPath(), "images", "default-taken.jpg"),
+			CreationTime = creationTime,
+			TakenTime = default(DateTime),
+			Exists = true
+		};
+
+		using var nullVm = new TestMediaItemViewModel(MediaType.Image);
+		nullVm.Initialize(nullModel);
+		using var defaultVm = new TestMediaItemViewModel(MediaType.Image);
+		defaultVm.Initialize(defaultModel);
+
+		nullVm.DisplayTime.Value.ShouldBe(creationTime);
+		defaultVm.DisplayTime.Value.ShouldBe(creationTime);
+	}
+
+	/// <summary>
+	/// モデルの変更通知時に、撮影日時の設定・解除および作成日時の変更へ
+	/// <c>DisplayTime</c> が正しく追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void OnModelChanged_UpdatesDisplayTimeAccordingToTakenAndCreationTime() {
+		using var sp = CreateScopedProvider();
+		var op = new Mock<IMediaItemOperator>().Object;
+		var provider = new Mock<IMediaItemTypeProvider>().Object;
+		var initialCreationTime = new DateTime(2026, 1, 10, 9, 0, 0);
+		var updatedCreationTime = new DateTime(2026, 3, 20, 15, 30, 0);
+		var takenTime = new DateTime(2024, 8, 14, 18, 45, 0);
+		var model = new TestMediaItemModel(op, MediaType.Image, provider, sp);
+		model.Initialize(11, Path.Combine(Path.GetTempPath(), "images", "sync.jpg"));
+		model.CreationTime = initialCreationTime;
+		model.TakenTime = null;
+		model.Exists = true;
+
+		using var vm = new TestMediaItemViewModel(MediaType.Image);
+		vm.Initialize(model);
+		vm.DisplayTime.Value.ShouldBe(initialCreationTime);
+
+		model.TakenTime = takenTime;
+		model.NotifyChanged();
+		vm.DisplayTime.Value.ShouldBe(takenTime);
+		vm.CreationTime.Value.ShouldBe(initialCreationTime);
+
+		model.TakenTime = null;
+		model.NotifyChanged();
+		vm.DisplayTime.Value.ShouldBe(initialCreationTime);
+
+		model.CreationTime = updatedCreationTime;
+		model.NotifyChanged();
+		vm.CreationTime.Value.ShouldBe(updatedCreationTime);
+		vm.DisplayTime.Value.ShouldBe(updatedCreationTime);
 	}
 }

@@ -102,6 +102,13 @@ public interface IMediaItemViewModel {
 	}
 
 	/// <summary>
+	/// 情報表示用の日時（撮影日時を優先し、無い場合は作成日時）のリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<DateTime> DisplayTime {
+		get;
+	}
+
+	/// <summary>
 	/// 評価のリアクティブプロパティ
 	/// </summary>
 	public BindableReactiveProperty<int> Rate {

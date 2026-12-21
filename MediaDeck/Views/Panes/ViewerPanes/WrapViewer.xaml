@@ -147,8 +147,8 @@
 
 							<!-- メタデータ行 -->
 							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,2,0,0" >
-								<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時と解像度を出す -->
-								<TextBlock Text="{x:Bind CreationTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}"
+								<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す -->
+								<TextBlock Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}"
 									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									TextTrimming="CharacterEllipsis" MaxLines="1" />
 								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}"
