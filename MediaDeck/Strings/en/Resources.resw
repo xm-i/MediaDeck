@@ -4028,4 +4028,37 @@
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>View the placeholders you can use in launch arguments.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Set the locations of folders the app uses</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Used to play videos, create thumbnails, and convert videos for the web viewer.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>FFmpeg folder</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Specify the folder that contains ffmpeg.exe, ffprobe.exe, and the DLLs. The DLLs must be the same version as the included ones. Leave it empty to use the FFmpeg included with the app.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Reset to default</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>This folder doesn't contain all the FFmpeg files</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Missing files: {0}. The FFmpeg included with the app will be used instead.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Restart the app for the change to take effect.</value>
+  </data>
 </root>

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Utils;
 using MediaDeck.MediaItemTypes.Video.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -90,7 +91,7 @@ public sealed class FlyleafEngineService : ServiceBase, IMediaEngineService {
 	/// </summary>
 	/// <returns>ディレクトリが有効な場合は true、無効または存在しない場合は false。</returns>
 	private bool ValidateFFmpegDirectory() {
-		var ffmpegPath = this._pathConfig.FFMpegFolderPath.Value;
+		var ffmpegPath = this.ResolveFFmpegDirectory();
 		if (string.IsNullOrWhiteSpace(ffmpegPath) || !Directory.Exists(ffmpegPath)) {
 			this._logger.LogError("FFmpeg ディレクトリが見つからないため、メディアエンジンを初期化できません。Path={FFmpegPath}", ffmpegPath);
 			return false;
@@ -129,8 +130,22 @@ public sealed class FlyleafEngineService : ServiceBase, IMediaEngineService {
 	/// </summary>
 	private void StartFlyleafEngineOnUiThread() {
 		this._hasStarted = true;
-		var ffmpegPath = this._pathConfig.FFMpegFolderPath.Value;
+		var ffmpegPath = this.ResolveFFmpegDirectory();
 		FlyleafNativeBridge.StartAsync(ffmpegPath);
+	}
+
+	/// <summary>
+	/// 設定から実際に使う FFmpeg ライブラリ格納ディレクトリを決めます。
+	/// 指定したフォルダに FFmpeg が無い場合は、アプリに付属の FFmpeg を使います。
+	/// </summary>
+	/// <returns>使用する FFmpeg ディレクトリのパス。</returns>
+	private string ResolveFFmpegDirectory() {
+		var configuredPath = this._pathConfig.FFMpegFolderPath.Value;
+		var resolution = FFMpegFolderPathResolver.Resolve(configuredPath);
+		if (resolution.IsFallback) {
+			this._logger.LogWarning("指定された FFmpeg フォルダが使えないため、付属の FFmpeg を使います。Path={FFmpegPath}", configuredPath);
+		}
+		return resolution.FolderPath;
 	}
 
 	/// <inheritdoc />

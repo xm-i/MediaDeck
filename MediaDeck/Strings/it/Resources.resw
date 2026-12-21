@@ -4030,4 +4030,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Visualizza l'elenco dei segnaposto utilizzabili negli argomenti di avvio.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Cartelle</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Imposta la posizione delle cartelle usate dall'app</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Usato per riprodurre i video, creare le miniature e convertire i video per il visualizzatore web.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>Cartella di FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Specifica la cartella che contiene ffmpeg.exe, ffprobe.exe e le DLL. Le DLL devono avere la stessa versione di quelle incluse. Lascia vuoto per usare FFmpeg incluso nell'app.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Sfoglia</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Ripristina predefinito</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>In questa cartella mancano file di FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>File mancanti: {0}. Verrà usato invece FFmpeg incluso nell'app.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Per applicare la modifica, riavviare l'app.</value>
+  </data>
 </root>

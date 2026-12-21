@@ -76,6 +76,11 @@ public class ConfigWindowViewModel : ViewModelBase {
 				stringProvider.GetString("Config_Execution_Name"),
 				stringProvider.GetString("Config_Execution_Description"),
 				"\uE756"),
+			new ConfigPageDescriptor(
+				ConfigPageKind.Folder,
+				stringProvider.GetString("Config_Folder_Name"),
+				stringProvider.GetString("Config_Folder_Description"),
+				"\uE8B7"),
 		];
 
 		var initialDescriptor = this.Pages[0];
@@ -129,6 +134,7 @@ public class ConfigWindowViewModel : ViewModelBase {
 			ConfigPageKind.Thumbnail => this._serviceProvider.GetRequiredService<ThumbnailConfigPageViewModel>(),
 			ConfigPageKind.Search => this._serviceProvider.GetRequiredService<SearchConfigPageViewModel>(),
 			ConfigPageKind.Execution => this._serviceProvider.GetRequiredService<ExecutionConfigPageViewModel>(),
+			ConfigPageKind.Folder => this._serviceProvider.GetRequiredService<FolderConfigPageViewModel>(),
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unsupported config page kind."),
 		};
 

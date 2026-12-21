@@ -5,6 +5,7 @@ using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Preferences;
 using MediaDeck.ViewModels.Preferences.Config;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 
@@ -43,6 +44,7 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 			ConfigPageKind.Thumbnail,
 			ConfigPageKind.Search,
 			ConfigPageKind.Execution,
+			ConfigPageKind.Folder,
 		]);
 		vm.Pages.Where(x => x.StartsNewGroup).Select(x => x.Kind).ShouldBe([ConfigPageKind.Scan]);
 
@@ -99,6 +101,7 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 		services.AddSingleton<ThumbnailConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<ExecutionConfigModel>();
+		services.AddSingleton<PathConfigModel>();
 
 		services.AddTransient(sp => {
 			Increment(creationCounts, ConfigPageKind.Environment);
@@ -143,6 +146,14 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 				sp.GetRequiredService<ExecutionConfigModel>(),
 				new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.IMediaItemTypeService>().Object,
 				sp.GetRequiredService<IStringProvider>());
+		});
+		services.AddTransient(sp => {
+			Increment(creationCounts, ConfigPageKind.Folder);
+			return new FolderConfigPageViewModel(
+				sp.GetRequiredService<PathConfigModel>(),
+				new Mock<IFilePickerService>().Object,
+				sp.GetRequiredService<IStringProvider>(),
+				NullLogger<FolderConfigPageViewModel>.Instance);
 		});
 
 		return services.BuildServiceProvider();

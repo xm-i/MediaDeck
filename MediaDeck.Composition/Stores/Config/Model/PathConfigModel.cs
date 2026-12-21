@@ -23,10 +23,10 @@ public class PathConfigModel {
 	} = new(Path.Combine(FilePathConstants.BaseDirectory, "temp"));
 
 	/// <summary>
-	/// FFMpegフォルダパス
+	/// FFMpegフォルダパス。空欄のときはアプリに付属の FFmpeg を使う。
 	/// </summary>
-
+	/// <remarks>実際に使うフォルダは <see cref="Utils.FFMpegFolderPathResolver"/> で決める。</remarks>
 	public ReactiveProperty<string> FFMpegFolderPath {
 		get;
-	} = new(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets"));
+	} = new(string.Empty);
 }

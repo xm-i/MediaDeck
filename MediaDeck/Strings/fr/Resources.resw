@@ -4030,4 +4030,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Consultez la liste des espaces réservés utilisables dans les arguments de lancement.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Dossiers</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Définissez l’emplacement des dossiers utilisés par l’application</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Utilisé pour lire les vidéos, créer les miniatures et convertir les vidéos pour la visionneuse web.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>Dossier FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Indiquez le dossier qui contient ffmpeg.exe, ffprobe.exe et les DLL. Les DLL doivent être de la même version que celles fournies. Laissez vide pour utiliser le FFmpeg fourni avec l’application.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Parcourir</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Rétablir la valeur par défaut</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>Il manque des fichiers FFmpeg dans ce dossier</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Fichiers manquants : {0}. Le FFmpeg fourni avec l’application sera utilisé à la place.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Redémarrez l’application pour appliquer la modification.</value>
+  </data>
 </root>

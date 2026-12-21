@@ -4030,4 +4030,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Veja os marcadores disponíveis para uso nos argumentos de inicialização.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Pastas</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Defina o local das pastas usadas pelo aplicativo</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Usado para reproduzir vídeos, criar miniaturas e converter vídeos para o visualizador web.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>Pasta do FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Indique a pasta que contém o ffmpeg.exe, o ffprobe.exe e as DLLs. As DLLs devem ser da mesma versão das incluídas. Deixe em branco para usar o FFmpeg incluído no aplicativo.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Procurar</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Restaurar padrão</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>Faltam arquivos do FFmpeg nesta pasta</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Arquivos ausentes: {0}. Em vez disso, será usado o FFmpeg incluído no aplicativo.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Para aplicar a alteração, reinicie o aplicativo.</value>
+  </data>
 </root>
