@@ -91,7 +91,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 - Vues Grille, Liste, Détails et Carte, interchangeables à tout moment.
 - Des onglets et plusieurs fenêtres, comme dans un navigateur web. Chaque onglet conserve sa recherche, son tri et sa disposition.
 - Visionneuses intégrées pour les images, les vidéos et les PDF, ou ouverture dans l’application de votre choix.
-- Commencez directement à la miniature : lisez une vidéo à partir de l’instant montré par sa miniature, ou ouvrez une archive à la page utilisée pour celle-ci. Les programmes externes qui acceptent une position de départ peuvent en faire autant, y compris pour les PDF.
+- Commencez directement à la miniature : lisez une vidéo à partir de l’instant montré par sa miniature, ou ouvrez un PDF ou une archive à la page utilisée pour celle-ci. Les programmes externes qui acceptent une position de départ peuvent en faire autant.
 
 ### Parcourez depuis votre téléphone ou votre tablette
 
@@ -151,7 +151,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 | `Maj+←` / `Maj+→` | Reculer / avancer de 5 secondes dans une vidéo dans la visionneuse de détails |
 | `F11` | Aperçu en plein écran dans la visionneuse de détails (`F11` ou `Échap` pour quitter) |
 | `F5` | Diaporama à partir du fichier actuel dans la visionneuse de détails (`Espace` pour mettre en pause, `Échap` pour quitter) |
-| `PageUp` / `PageDown` | Tourner les pages d’une archive ZIP / 7z / RAR dans la visionneuse de détails (la molette de la souris fonctionne aussi) |
+| `PageUp` / `PageDown` | Tourner les pages d’un PDF ou d’une archive ZIP / 7z / RAR dans la visionneuse de détails (la molette de la souris fonctionne aussi) |
 
 ## Paramètres et options de ligne de commande
 

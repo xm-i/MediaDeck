@@ -363,19 +363,24 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
-	/// アーカイブはサムネイルのエントリを詳細ビューアで表示する要求を置き、
-	/// PDF は詳細ビューアでページを送れないため要求を置かずに false を返すことを検証します。
+	/// PDF はサムネイルのページを、アーカイブはサムネイルのエントリを詳細ビューアで表示する要求を置き、
+	/// サムネイルのページが記録されていない PDF では要求を置かないことを検証します。
 	/// </summary>
 	[Fact]
-	public void OpenFromThumbnailPosition_ArchiveSetsEntryRequest_PdfIsNotSupported() {
+	public void OpenFromThumbnailPosition_PdfSetsPageRequest_ArchiveSetsEntryRequest() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
 		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
-		var pdf = CreatePagedMediaItem(MediaType.Pdf, 3, null);
-
-		vm.OpenFromThumbnailPosition(pdf).ShouldBeFalse();
+		// サムネイルのページが記録されていない PDF は要求を置かない
+		vm.OpenFromThumbnailPosition(CreatePagedMediaItem(MediaType.Pdf, null, null)).ShouldBeFalse();
 		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
 		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
+
+		var pdf = CreatePagedMediaItem(MediaType.Pdf, 3, null);
+		vm.OpenFromThumbnailPosition(pdf).ShouldBeTrue();
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(pdf, StartPosition.FromPage(3)));
+		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(pdf);
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
 
 		var archive = CreatePagedMediaItem(MediaType.Archive, null, "page010.png");
 		vm.OpenFromThumbnailPosition(archive).ShouldBeTrue();
