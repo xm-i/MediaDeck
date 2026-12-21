@@ -1,7 +1,5 @@
 using MediaDeck.Composition.Enum;
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 
 namespace MediaDeck.Views.Help;
 
@@ -10,35 +8,36 @@ namespace MediaDeck.Views.Help;
 /// Window はリソースを持たず、<c>x:Bind</c> でコンバーターを参照できないため、静的関数で変換する。
 /// </summary>
 public static class LogConsoleUiHelper {
-	private static readonly SolidColorBrush _errorFallbackBrush = new(Colors.IndianRed);
-	private static readonly SolidColorBrush _warningFallbackBrush = new(Colors.Goldenrod);
-	private static readonly SolidColorBrush _defaultFallbackBrush = new(Colors.Gray);
-
 	/// <summary>
-	/// ログレベルに応じた文字色のブラシを返します。
+	/// ログレベルに応じたレベル表示用の <see cref="Style"/> を返します。
 	/// エラー以上は赤、警告は黄、それ以外は控えめな色にして、問題のある行を見つけやすくする。
 	/// </summary>
+	/// <remarks>
+	/// 色はスタイルの <c>ThemeResource</c> で指定する。ブラシをアプリのリソースから直接取り出すと、
+	/// ウィンドウのテーマ（RequestedTheme）ではなくアプリ全体（Windows）のテーマの色になり、
+	/// ダークモードでも黒い文字になるため。スタイルなら適用先の要素のテーマで色が決まり、テーマの切り替えにも追従する。
+	/// </remarks>
 	/// <param name="level">ログレベル</param>
-	/// <returns>文字色のブラシ</returns>
-	public static Brush LevelToBrush(AppLogLevel level) {
-		return level switch {
-			AppLogLevel.Error or AppLogLevel.Fatal => GetBrush("SystemFillColorCriticalBrush", _errorFallbackBrush),
-			AppLogLevel.Warning => GetBrush("SystemFillColorCautionBrush", _warningFallbackBrush),
-			_ => GetBrush("TextFillColorSecondaryBrush", _defaultFallbackBrush)
+	/// <returns>レベル表示用のスタイル。見つからない場合は <see langword="null"/>（既定の文字色になる）</returns>
+	public static Style? LevelToStyle(AppLogLevel level) {
+		var key = level switch {
+			AppLogLevel.Error or AppLogLevel.Fatal => "LogLevelErrorTextBlockStyle",
+			AppLogLevel.Warning => "LogLevelWarningTextBlockStyle",
+			_ => "LogLevelDefaultTextBlockStyle"
 		};
+		return GetStyle(key);
 	}
 
 	/// <summary>
-	/// アプリのリソースからブラシを取得します。取得できない場合は代わりのブラシを返します。
+	/// アプリのリソースからスタイルを取得します。
 	/// </summary>
 	/// <param name="key">リソースのキー</param>
-	/// <param name="fallback">取得できない場合のブラシ</param>
-	/// <returns>ブラシ</returns>
-	private static Brush GetBrush(string key, Brush fallback) {
-		if (Application.Current?.Resources.TryGetValue(key, out var resource) == true && resource is Brush brush) {
-			return brush;
+	/// <returns>スタイル。取得できない場合は <see langword="null"/></returns>
+	private static Style? GetStyle(string key) {
+		if (Application.Current?.Resources.TryGetValue(key, out var resource) == true && resource is Style style) {
+			return style;
 		}
 
-		return fallback;
+		return null;
 	}
 }

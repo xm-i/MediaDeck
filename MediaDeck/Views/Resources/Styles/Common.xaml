@@ -130,4 +130,17 @@
 		</Grid>
 	</DataTemplate>
 
+	<!-- ===== ログコンソールのレベル表示 =====
+	     色はテーマごとに変わるため ThemeResource で指定し、LogConsoleUiHelper.LevelToStyle から参照する。
+	     コードでブラシを取り出すとウィンドウのテーマに追従しないため、スタイルにしている。 -->
+	<Style x:Key="LogLevelDefaultTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+	</Style>
+	<Style x:Key="LogLevelWarningTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+	</Style>
+	<Style x:Key="LogLevelErrorTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+	</Style>
+
 </ResourceDictionary>
