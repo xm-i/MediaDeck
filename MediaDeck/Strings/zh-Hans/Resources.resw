@@ -711,6 +711,9 @@ Restart the app for the change to take effect.</value>
   <data name="SearchToken_Include" xml:space="preserve">
     <value>取消排除</value>
   </data>
+  <data name="SearchToken_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
   <data name="SearchToken_ContainsFormat" xml:space="preserve">
     <value>包含“{0}”</value>
   </data>

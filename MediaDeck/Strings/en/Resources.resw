@@ -725,6 +725,9 @@
   <data name="SearchToken_Include" xml:space="preserve">
     <value>Stop excluding</value>
   </data>
+  <data name="SearchToken_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
   <data name="SearchToken_ContainsFormat" xml:space="preserve">
     <value>contains &quot;{0}&quot;</value>
   </data>
