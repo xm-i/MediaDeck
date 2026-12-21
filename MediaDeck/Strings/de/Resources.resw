@@ -1703,6 +1703,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>Ohne Koordinaten</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>Mit/ohne Standort</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>Koordinatenbereich</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Bild</value>
   </data>
@@ -1775,7 +1781,7 @@ Switch display language</value>
     <value>Ohne Koordinaten</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>Im Bereich [{0}] bis [{1}]</value>
+    <value>Breitengrad {0} bis {1}, Längengrad {2} bis {3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>Videodatei</value>
@@ -2727,7 +2733,7 @@ Switch display language</value>
     <value>Videos nach Wiedergabedauer filtern (Mindest- und/oder Höchstdauer).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>Dateien danach filtern, ob sie Standortkoordinaten (z. B. GPS) enthalten.</value>
+    <value>Dateien danach filtern, ob sie Standortkoordinaten (z. B. GPS) enthalten, oder nach einem Bereich von Breiten- und Längengrad.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>Dateien danach filtern, ob sie zu einer Ordnergruppe gehören.</value>
@@ -2812,6 +2818,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Sie können auch nur Minimum oder Maximum angeben und Formate wie „10:00“, „10m“ oder „600“ verwenden.</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>Breitengrad</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>Längengrad</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Süden (z. B. 35,5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Norden (z. B. 35,9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Westen (z. B. 139,5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Osten (z. B. 139,9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>Geben Sie Grad ein: Breitengrad von -90 bis 90, Längengrad von -180 bis 180 (südlich und westlich negativ). Koordinaten auf der Grenze werden eingeschlossen.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>Der westliche Wert ist größer als der östliche, daher wird der Bereich als über den 180. Längengrad hinweg behandelt.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>In Ordnergruppe</value>

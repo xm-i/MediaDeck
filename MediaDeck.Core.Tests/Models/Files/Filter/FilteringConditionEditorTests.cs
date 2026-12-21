@@ -202,6 +202,25 @@ public class FilteringConditionEditorTests {
 	}
 
 	/// <summary>
+	/// AddLocationRangeFilterメソッドが座標範囲を持つLocationFilterItemObjectを追加することを検証する
+	/// </summary>
+	[Fact]
+	public void AddLocationRangeFilter_ShouldAddLocationFilterItemObjectWithRange() {
+		using var editor = new FilteringConditionEditor(new FilterObject());
+
+		editor.AddLocationRangeFilter(35.5, 35.9, 139.5, 139.9);
+
+		editor.FilterItemObjects.Count.ShouldBe(1);
+		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		addedFilter.Contains.ShouldBeNull();
+		addedFilter.Text.ShouldBeNull();
+		addedFilter.South.ShouldBe(35.5);
+		addedFilter.North.ShouldBe(35.9);
+		addedFilter.West.ShouldBe(139.5);
+		addedFilter.East.ShouldBe(139.9);
+	}
+
+	/// <summary>
 	/// AddExistsFilterメソッドが正しいプロパティを持つExistsFilterItemObjectを追加することを検証する
 	/// </summary>
 	[Fact]

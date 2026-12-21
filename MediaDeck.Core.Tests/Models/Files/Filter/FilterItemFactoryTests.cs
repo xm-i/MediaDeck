@@ -304,6 +304,85 @@ public class FilterItemFactoryTests {
 	}
 
 	/// <summary>
+	/// 座標範囲フィルターが範囲内（境界を含む）の座標だけに一致し、位置情報のないファイルには一致しないことを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(35.7, 139.7, true)]
+	[InlineData(35.5, 139.5, true)]
+	[InlineData(35.9, 139.9, true)]
+	[InlineData(35.4, 139.7, false)]
+	[InlineData(36.0, 139.7, false)]
+	[InlineData(35.7, 139.4, false)]
+	[InlineData(35.7, 140.0, false)]
+	public void Create_WithLocationRangeFilter_MatchesCoordinatesInRange(double latitude, double longitude, bool expected) {
+		var filterItem = FilterItemFactory.Create(new LocationFilterItemObject { South = 35.5, North = 35.9, West = 139.5, East = 139.9 });
+		var func = filterItem.Condition.Compile();
+
+		var mediaItem = CreateDummyMediaItem();
+		mediaItem.Latitude = latitude;
+		mediaItem.Longitude = longitude;
+		func(mediaItem).ShouldBe(expected);
+
+		func(CreateDummyMediaItem()).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 西端が東端より大きい座標範囲は、経度 180 度の線をまたぐ範囲として扱われることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(175.0, true)]
+	[InlineData(180.0, true)]
+	[InlineData(-180.0, true)]
+	[InlineData(-175.0, true)]
+	[InlineData(0.0, false)]
+	[InlineData(160.0, false)]
+	[InlineData(-160.0, false)]
+	public void Create_WithLocationRangeFilterCrossingAntimeridian_MatchesBothSides(double longitude, bool expected) {
+		var filterItem = FilterItemFactory.Create(new LocationFilterItemObject { South = -20, North = -10, West = 170, East = -170 });
+		var func = filterItem.Condition.Compile();
+
+		var mediaItem = CreateDummyMediaItem();
+		mediaItem.Latitude = -15;
+		mediaItem.Longitude = longitude;
+		func(mediaItem).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 座標範囲フィルターの式ツリーが EF Core SQLite クエリで正しく翻訳・実行されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Create_WithLocationRangeFilter_ExecutesAgainstSqlite() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var points = new (long Id, double? Latitude, double? Longitude)[] {
+				(1, 35.68, 139.76),
+				(2, 34.69, 135.50),
+				(3, -17.7, 178.0),
+				(4, -17.7, -179.0),
+				(5, null, null)
+			};
+			foreach (var (id, latitude, longitude) in points) {
+				var item = CreateSqliteMediaItem(id, MediaType.Image, $"/m/{id}.jpg");
+				if (latitude is { } lat && longitude is { } lon) {
+					// MediaItem の緯度・経度は Position への外部キーのため、先に Position を用意する
+					db.Positions.Add(new Position { Latitude = lat, Longitude = lon });
+					item.Latitude = lat;
+					item.Longitude = lon;
+				}
+				db.MediaItems.Add(item);
+			}
+			await db.SaveChangesAsync();
+		}
+
+		var tokyoArea = FilterItemFactory.Create(new LocationFilterItemObject { South = 35, North = 36, West = 139, East = 140 });
+		var acrossAntimeridian = FilterItemFactory.Create(new LocationFilterItemObject { South = -20, North = -15, West = 170, East = -170 });
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Where(tokyoArea.Condition).Select(x => x.MediaItemId).ToList().ShouldBe([1L]);
+			db.MediaItems.Where(acrossAntimeridian.Condition).Select(x => x.MediaItemId).OrderBy(x => x).ToList().ShouldBe([3L, 4L]);
+		}
+	}
+	/// <summary>
 	/// SQLite に登録するための最低限の項目を持つ <see cref="MediaItem"/> を作成します。
 	/// </summary>
 	/// <param name="id">メディアアイテム ID。</param>

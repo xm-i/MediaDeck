@@ -1667,6 +1667,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>좌표 정보 미포함</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>위치 정보 유무</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>좌표 범위</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>이미지</value>
   </data>
@@ -1739,7 +1745,7 @@ Switch display language</value>
     <value>좌표 정보 미포함</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>범위 [{0}] ~ [{1}] 내</value>
+    <value>위도 {0}~{1}, 경도 {2}~{3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>동영상 파일</value>
@@ -2679,7 +2685,7 @@ Switch display language</value>
     <value>동영상 재생 시간 범위(최소/최대)로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>GPS 등 위치 정보(좌표) 유무로 필터링합니다.</value>
+    <value>GPS 등 위치 정보(좌표) 유무나 위도·경도 범위로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>등록된 폴더 그룹의 하위인지 여부로 필터링합니다.</value>
@@ -2764,6 +2770,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>최소만 또는 최대만 지정하거나 '10:00', '10m', '600' 형식으로 입력할 수도 있습니다</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>위도</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>경도</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>남단(예: 35.5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>북단(예: 35.9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>서단(예: 139.5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>동단(예: 139.9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>위도는 -90~90, 경도는 -180~180 범위의 도 단위로 입력합니다(남위·서경은 음수). 경계 위의 좌표도 포함됩니다.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>서단이 동단보다 크므로 경도 180도 선을 넘는 범위로 처리합니다.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>폴더 그룹 하위</value>

@@ -471,6 +471,75 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 位置情報フィルター作成VMの座標範囲モードで、正しい入力のときだけ座標範囲フィルターを追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterCreator_RangeMode_AddsRangeFilterOnlyForValidInput() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		var creator = vm.LocationFilterCreator;
+
+		creator.ModeList.Select(x => x.Value).ShouldBe([LocationFilterMode.Contains, LocationFilterMode.Range]);
+		creator.IsContainsMode.Value.ShouldBeTrue();
+		creator.Mode.Value = creator.ModeList[1];
+		creator.IsRangeMode.Value.ShouldBeTrue();
+		creator.IsContainsMode.Value.ShouldBeFalse();
+
+		// 入力が揃うまでは追加できない
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+		creator.SouthText.Value = "35.5";
+		creator.NorthText.Value = "35.9";
+		creator.WestText.Value = "139.5";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 範囲外の経度は追加できない
+		creator.EastText.Value = "181";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		creator.EastText.Value = "139.9";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		creator.CrossesAntimeridian.Value.ShouldBeFalse();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var added = condition.Model.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		added.Contains.ShouldBeNull();
+		added.South.ShouldBe(35.5);
+		added.North.ShouldBe(35.9);
+		added.West.ShouldBe(139.5);
+		added.East.ShouldBe(139.9);
+
+		// 南端が北端より大きい場合は追加できない
+		creator.SouthText.Value = "36";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 西端が東端より大きい経度を入力すると、経度 180 度の線をまたぐ範囲として案内し、そのまま追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterCreator_RangeMode_AllowsRangeCrossingAntimeridian() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		var creator = vm.LocationFilterCreator;
+		creator.Mode.Value = creator.ModeList[1];
+
+		creator.SouthText.Value = "-20";
+		creator.NorthText.Value = "-15";
+		creator.WestText.Value = "170";
+		creator.EastText.Value = "-170";
+
+		creator.CrossesAntimeridian.Value.ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+		var added = condition.Model.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		added.West.ShouldBe(170);
+		added.East.ShouldBe(-170);
+	}
+
+	/// <summary>
 	/// <see cref="FilterItemDisplayHelper"/> が各フィルター種別の表示名・カテゴリ・アイコン・要約・詳細ツールチップを正しく生成することを検証します。
 	/// </summary>
 	[Fact]

@@ -1775,6 +1775,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>Нет координат</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>Наличие координат</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>Диапазон координат</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Изображение</value>
   </data>
@@ -1847,7 +1853,7 @@ Switch display language</value>
     <value>Нет координат</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>В пределах [{0}] – [{1}]</value>
+    <value>Широта от {0} до {1}, долгота от {2} до {3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>Видеофайл</value>
@@ -2823,7 +2829,7 @@ Switch display language</value>
     <value>Отбор видео по диапазону продолжительности (минимум, максимум или оба значения).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>Отбор по наличию сведений о местоположении (координат), например GPS.</value>
+    <value>Отбор по наличию сведений о местоположении (координат), например GPS, или по диапазону широты и долготы.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>Отбор по принадлежности к добавленной группе папок.</value>
@@ -2908,6 +2914,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Можно указать только нижнюю или только верхнюю границу, а также использовать форматы «10:00», «10m» или «600»</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>Широта</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>Долгота</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Юг (например: 35,5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Север (например: 35,9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Запад (например: 139,5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Восток (например: 139,9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>Вводите градусы: широта от -90 до 90, долгота от -180 до 180 (южная широта и западная долгота — отрицательные). Координаты на границе включаются.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>Западная граница больше восточной, поэтому диапазон считается пересекающим 180-й меридиан.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>В группе папок</value>

@@ -1703,6 +1703,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>Sem informações de localização</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>Com ou sem localização</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>Intervalo de coordenadas</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Imagem</value>
   </data>
@@ -1775,7 +1781,7 @@ Switch display language</value>
     <value>Sem informações de localização</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>No intervalo de [{0}] a [{1}]</value>
+    <value>Latitude {0} a {1}, longitude {2} a {3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>Arquivo de vídeo</value>
@@ -2727,7 +2733,7 @@ Switch display language</value>
     <value>Filtra os vídeos por intervalo de duração (mínimo e máximo).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>Filtra conforme os arquivos tenham ou não informações de localização (coordenadas), como GPS.</value>
+    <value>Filtra conforme os arquivos tenham ou não informações de localização (coordenadas), como GPS, ou por um intervalo de latitude e longitude.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>Filtra conforme os arquivos estejam ou não dentro de um grupo de pastas adicionado.</value>
@@ -2812,6 +2818,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Você pode especificar só o mínimo ou só o máximo e usar formatos como “10:00”, “10m” ou “600”</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Sul (ex.: 35,5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Norte (ex.: 35,9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Oeste (ex.: 139,5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Leste (ex.: 139,9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>Informe graus: latitude de -90 a 90 e longitude de -180 a 180 (negativo para sul e oeste). Coordenadas no limite são incluídas.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>O valor oeste é maior que o leste, então o intervalo é tratado como cruzando o meridiano de 180°.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>Dentro do grupo de pastas</value>

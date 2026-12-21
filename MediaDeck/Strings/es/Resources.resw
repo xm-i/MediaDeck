@@ -1703,6 +1703,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>Sin información de ubicación</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>Con o sin ubicación</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>Rango de coordenadas</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Imagen</value>
   </data>
@@ -1775,7 +1781,7 @@ Switch display language</value>
     <value>Sin información de ubicación</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>Dentro del intervalo de [{0}] a [{1}]</value>
+    <value>Latitud {0} a {1}, longitud {2} a {3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>Archivo de vídeo</value>
@@ -2727,7 +2733,7 @@ Switch display language</value>
     <value>Filtra los vídeos por intervalo de duración (mínimo y máximo).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>Filtra según si tienen información de ubicación (coordenadas), por ejemplo, de GPS.</value>
+    <value>Filtra según si tienen información de ubicación (coordenadas), por ejemplo, de GPS, o por un rango de latitud y longitud.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>Filtra según si están dentro de un grupo de carpetas registrado.</value>
@@ -2812,6 +2818,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Puede especificar solo el mínimo o solo el máximo, y usar formatos como «10:00», «10m» o «600»</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>Latitud</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>Longitud</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Sur (ej.: 35,5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Norte (ej.: 35,9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Oeste (ej.: 139,5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Este (ej.: 139,9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>Introduzca grados: latitud de -90 a 90 y longitud de -180 a 180 (negativo para sur y oeste). Se incluyen las coordenadas del límite.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>El valor oeste es mayor que el este, por lo que el rango se trata como si cruzara el meridiano de 180°.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>Dentro del grupo de carpetas</value>

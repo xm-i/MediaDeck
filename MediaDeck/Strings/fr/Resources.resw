@@ -1703,6 +1703,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>Ne contient pas de coordonnées</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>Présence de coordonnées</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>Zone de coordonnées</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>Image</value>
   </data>
@@ -1775,7 +1781,7 @@ Switch display language</value>
     <value>Ne contient pas de coordonnées</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>Dans la zone [{0}] – [{1}]</value>
+    <value>Latitude {0} à {1}, longitude {2} à {3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>Fichier vidéo</value>
@@ -2727,7 +2733,7 @@ Switch display language</value>
     <value>Filtrer les vidéos par plage de durée (minimum et/ou maximum).</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>Filtrer les fichiers selon qu’ils contiennent ou non des coordonnées géographiques.</value>
+    <value>Filtrer les fichiers selon qu’ils contiennent ou non des coordonnées géographiques, ou selon une zone de latitude et de longitude.</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>Filtrer les fichiers selon qu’ils appartiennent ou non à un groupe de dossiers.</value>
@@ -2812,6 +2818,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>Vous pouvez spécifier uniquement le minimum ou le maximum, et utiliser des formats comme « 10:00 », « 10m » ou « 600 ».</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Sud (ex. : 35,5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Nord (ex. : 35,9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Ouest (ex. : 139,5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Est (ex. : 139,9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>Saisissez des degrés : latitude de -90 à 90 et longitude de -180 à 180 (négatif pour le sud et l’ouest). Les coordonnées situées sur la limite sont incluses.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>La valeur ouest est supérieure à la valeur est : la zone est donc considérée comme traversant le méridien de 180°.</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>Dans un groupe de dossiers</value>

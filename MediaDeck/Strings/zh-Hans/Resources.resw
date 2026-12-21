@@ -1667,6 +1667,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>不包含坐标信息</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>有无位置信息</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>坐标范围</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>图像</value>
   </data>
@@ -1739,7 +1745,7 @@ Switch display language</value>
     <value>不包含坐标信息</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>在 [{0}]～[{1}] 范围内</value>
+    <value>纬度 {0}～{1}，经度 {2}～{3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>视频文件</value>
@@ -2679,7 +2685,7 @@ Switch display language</value>
     <value>按视频时长范围（下限/上限）筛选视频。</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>按是否包含 GPS 等位置信息（坐标）筛选文件。</value>
+    <value>按是否包含 GPS 等位置信息（坐标），或按纬度、经度范围筛选文件。</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>按是否属于已添加的文件夹组筛选文件。</value>
@@ -2764,6 +2770,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>可以只指定下限或上限，也可以使用“10:00”“10m”“600”格式输入</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>纬度</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>经度</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>南端（例如：35.5）</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>北端（例如：35.9）</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>西端（例如：139.5）</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>东端（例如：139.9）</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>～</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>以度数输入，纬度为 -90～90，经度为 -180～180（南纬、西经为负数）。包含边界上的坐标。</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>西端大于东端，因此视为跨越经度 180 度线的范围。</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>在文件夹组之内</value>
