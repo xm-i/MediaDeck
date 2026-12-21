@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -12,11 +13,20 @@ public class SearchConditionRowViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="isPending">「＋ OR」で追加したばかりで、まだ条件がない行かどうか。</param>
 	/// <param name="hasSearchConditionsToSave">スマートアルバムとして保存できる検索条件があるかどうか（親が所有するため本クラスでは破棄しない）。</param>
-	public SearchConditionRowViewModel(bool isPending, BindableReactiveProperty<bool> hasSearchConditionsToSave) {
+	/// <param name="emptyPlaceholderText">行にトークンがないときに表示するプレースホルダ文字列。</param>
+	public SearchConditionRowViewModel(bool isPending, BindableReactiveProperty<bool> hasSearchConditionsToSave, string emptyPlaceholderText) {
 		this.IsPending = isPending;
 		this.HasSearchConditionsToSave = hasSearchConditionsToSave;
 		this.IsFirst = new BindableReactiveProperty<bool>(true).AddTo(this.CompositeDisposable);
 		this.IsNotFirst = this.IsFirst.Select(x => !x).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+
+		var defaultPlaceholder = emptyPlaceholderText ?? string.Empty;
+		this.PlaceholderText = new BindableReactiveProperty<string>(defaultPlaceholder).AddTo(this.CompositeDisposable);
+		void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+			this.PlaceholderText.Value = this.Items.Count == 0 ? defaultPlaceholder : string.Empty;
+		}
+		this.Items.CollectionChanged += OnItemsChanged;
+		Disposable.Create(() => this.Items.CollectionChanged -= OnItemsChanged).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -52,6 +62,13 @@ public class SearchConditionRowViewModel : ViewModelBase {
 	/// スマートアルバムとして保存できる検索条件があるかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> HasSearchConditionsToSave {
+		get;
+	}
+
+	/// <summary>
+	/// 検索欄に表示するプレースホルダ文字列を取得します。トークンが 1 件以上あるときは空文字列になります。
+	/// </summary>
+	public BindableReactiveProperty<string> PlaceholderText {
 		get;
 	}
 }

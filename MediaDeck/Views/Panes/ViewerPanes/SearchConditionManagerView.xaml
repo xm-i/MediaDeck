@@ -76,14 +76,14 @@
 							<controls:TokenizingTextBox
 								ItemsSource="{x:Bind Items}"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
+								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
 								TextChanged="TokenizingTextBox_TextChanged"
 							TokenItemAdding="TokenizingTextBox_TokenItemAdding"
 							TokenItemAdded="TokenizingTextBox_TokenItemAdded"
 							TokenItemRemoving="TokenizingTextBox_TokenItemRemoving"
 							VerticalAlignment="Stretch"
 							QuerySubmitted="TokenizingTextBox_QuerySubmitted"
-							Loaded="TokenizingTextBox_Loaded"
-							x:Uid="Search_AddTokens">
+							Loaded="TokenizingTextBox_Loaded">
 							<controls:TokenizingTextBox.Resources>
 								<!-- TokenizingTextBox の既定テンプレートは Header 未設定時でも TextBoxTopHeaderMargin 分の上余白を確保するため、0 にして右側ツールバーと垂直位置を揃える -->
 								<Thickness x:Key="TextBoxTopHeaderMargin">0</Thickness>

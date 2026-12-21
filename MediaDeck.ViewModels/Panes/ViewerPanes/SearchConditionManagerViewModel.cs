@@ -240,7 +240,10 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="isPending">まだ条件に反映していない行かどうか。</param>
 	/// <returns>生成した行。</returns>
 	private SearchConditionRowViewModel CreateRow(bool isPending) {
-		var row = new SearchConditionRowViewModel(isPending, this.HasSearchConditionsToSave);
+		var row = new SearchConditionRowViewModel(
+			isPending,
+			this.HasSearchConditionsToSave,
+			this._stringProvider.GetString("Search_AddTokens.PlaceholderText"));
 		row.Items.CollectionChanged += (_, e) => this.OnRowItemsChanged(row, e);
 		return row;
 	}
