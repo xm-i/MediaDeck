@@ -245,7 +245,7 @@
     <value>Réessayez plus tard en cliquant sur « Recalculer ».</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Cliquez sur un élément pour remplacer par celui-ci la recherche de l’onglet actuel dans la fenêtre principale (utilisez « Précédent » pour revenir).</value>
+    <value>Cliquez sur un élément pour remplacer par celui-ci la recherche de l’onglet actuel dans la fenêtre principale (appuyez sur Alt+← ou sur le bouton Précédent de la souris pour revenir).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Éléments à organiser</value>
@@ -596,12 +596,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Ajouter des conditions de recherche...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Précédent</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Précédent</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ajouter une ligne OR (les conditions d’une même ligne sont combinées par AND, les lignes entre elles par OR)</value>
   </data>
@@ -613,12 +607,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Supprimer cette ligne</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Suivant</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Suivant</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Enregistrer la recherche actuelle comme album intelligent</value>

@@ -245,7 +245,7 @@
     <value>Klicken Sie später erneut auf „Neu berechnen“.</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Klicken Sie auf einen Eintrag, um im Hauptfenster die Suche der aktuellen Registerkarte durch diese Bedingung zu ersetzen (mit „Zurück“ gelangen Sie zur vorherigen Suche).</value>
+    <value>Klicken Sie auf einen Eintrag, um im Hauptfenster die Suche der aktuellen Registerkarte durch diese Bedingung zu ersetzen (mit Alt+← oder der Zurück-Taste der Maus gelangen Sie zur vorherigen Suche).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Noch nicht organisiert</value>
@@ -596,12 +596,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Suchbedingungen hinzufügen...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Zurück</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Zurück</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>OR-Zeile hinzufügen (Bedingungen in einer Zeile werden mit AND, Zeilen untereinander mit OR verknüpft)</value>
   </data>
@@ -613,12 +607,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Diese Zeile entfernen</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Vorwärts</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Vorwärts</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Aktuelle Suche als intelligentes Album speichern</value>

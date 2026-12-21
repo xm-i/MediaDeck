@@ -245,7 +245,7 @@
     <value>Espere un momento y haga clic en «Volver a contar».</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Al hacer clic en un elemento, la búsqueda de la pestaña actual de la ventana principal se reemplaza por esa condición (puede deshacerlo con «Atrás»).</value>
+    <value>Al hacer clic en un elemento, la búsqueda de la pestaña actual de la ventana principal se reemplaza por esa condición (puede volver a la búsqueda anterior con Alt+← o el botón Atrás del ratón).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Estado de organización</value>
@@ -596,12 +596,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Agregar condiciones de búsqueda...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Atrás</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Atrás</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Agregar una fila OR (las condiciones de una fila se combinan con AND; las filas, con OR)</value>
   </data>
@@ -613,12 +607,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Quitar esta fila</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Adelante</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Adelante</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Guardar la búsqueda actual como álbum inteligente</value>

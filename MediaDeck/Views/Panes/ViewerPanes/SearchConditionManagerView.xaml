@@ -8,50 +8,20 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
-	<Grid Margin="8,4"
-		ColumnSpacing="4" >
-		<!-- Ctrl+F で先頭の行の検索欄にフォーカスする -->
+	<Grid x:Name="RootGrid"
+		Margin="8,4"
+		KeyboardAcceleratorPlacementMode="Hidden" >
+		<!-- Ctrl+F で先頭の行の検索欄にフォーカス、Alt+← / Alt+→ で検索条件の履歴をたどる。
+			マウスの戻る・進むボタンは TabContentPane で受け取る。
+			キーボードの戻る・進むキー（VirtualKey.GoBack / GoForward）は XAML では指定できない（解析エラーになる）ため、コードビハインドで追加する -->
 		<Grid.KeyboardAccelerators>
 			<KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearchAccelerator_Invoked" />
+			<KeyboardAccelerator Modifiers="Menu" Key="Left" Invoked="GoBackAccelerator_Invoked" />
+			<KeyboardAccelerator Modifiers="Menu" Key="Right" Invoked="GoForwardAccelerator_Invoked" />
 		</Grid.KeyboardAccelerators>
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="*" />
-		</Grid.ColumnDefinitions>
-
-		<!-- 戻る・進む: 検索条件の履歴をたどる。マウスの戻る・進むボタンは TabContentPane で受け取る。
-			キーボードの戻る・進むキー（VirtualKey.GoBack / GoForward）は XAML では指定できない（解析エラーになる）ため、コードビハインドで追加する -->
-		<Button x:Name="GoBackButton"
-			Grid.Column="0"
-			x:Uid="Search_GoBack"
-			Style="{StaticResource SubtleButtonStyle}"
-			Padding="8"
-			VerticalAlignment="Top"
-			Command="{x:Bind ViewModel.GoBackCommand, Mode=OneWay}" >
-			<Button.KeyboardAccelerators>
-				<KeyboardAccelerator Modifiers="Menu" Key="Left" />
-			</Button.KeyboardAccelerators>
-			<FontIcon Glyph="&#xE72B;"
-				FontSize="{StaticResource IconSizeSmall}" />
-		</Button>
-		<Button x:Name="GoForwardButton"
-			Grid.Column="1"
-			x:Uid="Search_GoForward"
-			Style="{StaticResource SubtleButtonStyle}"
-			Padding="8"
-			VerticalAlignment="Top"
-			Command="{x:Bind ViewModel.GoForwardCommand, Mode=OneWay}" >
-			<Button.KeyboardAccelerators>
-				<KeyboardAccelerator Modifiers="Menu" Key="Right" />
-			</Button.KeyboardAccelerators>
-			<FontIcon Glyph="&#xE72A;"
-				FontSize="{StaticResource IconSizeSmall}" />
-		</Button>
 
 		<!-- 検索欄: 行の中の条件は AND、行同士は OR で結ぶ。「＋ OR」で行を足す -->
-		<ItemsControl Grid.Column="2"
-			ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+		<ItemsControl ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
 			IsTabStop="False" >
 			<ItemsControl.ItemsPanel>
 				<ItemsPanelTemplate>

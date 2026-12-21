@@ -236,7 +236,7 @@
     <value>請稍後再按 [重新統計]。</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>按一下項目，即會在主視窗中以該條件取代目前索引標籤的搜尋條件並進行搜尋（可按 [上一頁] 復原）。</value>
+    <value>按一下項目，即會在主視窗中以該條件取代目前索引標籤的搜尋條件並進行搜尋（可按 Alt+← 或滑鼠上一頁按鈕復原）。</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>整理狀態</value>
@@ -581,12 +581,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>新增搜尋條件...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>上一頁</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>上一頁</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>新增 OR 條件列（列內為 AND，列與列之間為 OR）</value>
   </data>
@@ -598,12 +592,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除此列</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>下一頁</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>下一頁</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>將目前的搜尋條件儲存為智慧相簿</value>

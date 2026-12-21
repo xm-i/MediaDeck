@@ -245,7 +245,7 @@
     <value>Aguarde um pouco e clique em “Recontar”.</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Clique em um item para substituir a pesquisa da guia atual na janela principal por essa condição (use “Voltar” para desfazer).</value>
+    <value>Clique em um item para substituir a pesquisa da guia atual na janela principal por essa condição (pressione Alt+← ou o botão Voltar do mouse para retornar).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Organização</value>
@@ -596,12 +596,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Adicionar condições de pesquisa...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Voltar</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Voltar</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Adicionar uma linha OR (as condições de uma linha são combinadas com AND; as linhas, com OR)</value>
   </data>
@@ -613,12 +607,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remover esta linha</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Avançar</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Avançar</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Salvar a pesquisa atual como álbum inteligente</value>

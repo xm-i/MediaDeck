@@ -236,7 +236,7 @@
     <value>请稍后单击“重新统计”重试。</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>单击某一项，将在主窗口中用该条件替换当前选项卡的搜索条件（可使用“后退”恢复）。</value>
+    <value>单击某一项，将在主窗口中用该条件替换当前选项卡的搜索条件（可按 Alt+← 或鼠标后退键恢复）。</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>整理情况</value>
@@ -581,12 +581,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>添加搜索条件...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>后退</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>后退</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>添加 OR 条件行（行内为 AND，行之间为 OR）</value>
   </data>
@@ -598,12 +592,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>删除此行</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>前进</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>前进</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>将当前搜索条件另存为智能相册</value>

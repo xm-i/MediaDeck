@@ -35,8 +35,13 @@ public sealed partial class SearchConditionManagerView {
 		this.InitializeComponent();
 		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 		// キーボードの戻る・進むキーは XAML の文字列からは VirtualKey に変換できないため、ここで追加する
-		this.GoBackButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoBack });
-		this.GoForwardButton.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.GoForward });
+		var goBackAccelerator = new KeyboardAccelerator { Key = VirtualKey.GoBack };
+		goBackAccelerator.Invoked += this.GoBackAccelerator_Invoked;
+		this.RootGrid.KeyboardAccelerators.Add(goBackAccelerator);
+
+		var goForwardAccelerator = new KeyboardAccelerator { Key = VirtualKey.GoForward };
+		goForwardAccelerator.Invoked += this.GoForwardAccelerator_Invoked;
+		this.RootGrid.KeyboardAccelerators.Add(goForwardAccelerator);
 	}
 
 	/// <summary>
@@ -115,6 +120,53 @@ public sealed partial class SearchConditionManagerView {
 	private void FocusSearchAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
 		var firstBox = this.FindDescendants().OfType<TokenizingTextBox>().FirstOrDefault();
 		if (firstBox != null && FocusInput(firstBox)) {
+			args.Handled = true;
+		}
+	}
+
+	/// <summary>
+	/// 戻る・進むのキーボードショートカットを今受け付けてよいかどうかを判定します。
+	/// アンロード中、または全画面表示・ダイアログ・メニュー等のポップアップ表示中は対象外とします。
+	/// </summary>
+	/// <returns>ショートカットを受け付けてよい場合は <c>true</c>。</returns>
+	private bool CanHandleNavigationShortcut() {
+		if (!this.IsLoaded || this.XamlRoot is not { } xamlRoot) {
+			return false;
+		}
+		foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot)) {
+			if (popup.Child is not ToolTip) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// Alt+← / 戻るキー: 検索条件の履歴を 1 つ戻ります。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void GoBackAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (!this.CanHandleNavigationShortcut()) {
+			return;
+		}
+		if (this.ViewModel?.GoBackCommand is { } command && command.CanExecute()) {
+			command.Execute(Unit.Default);
+			args.Handled = true;
+		}
+	}
+
+	/// <summary>
+	/// Alt+→ / 進むキー: 検索条件の履歴を 1 つ進みます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="args">イベント引数。</param>
+	private void GoForwardAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		if (!this.CanHandleNavigationShortcut()) {
+			return;
+		}
+		if (this.ViewModel?.GoForwardCommand is { } command && command.CanExecute()) {
+			command.Execute(Unit.Default);
 			args.Handled = true;
 		}
 	}

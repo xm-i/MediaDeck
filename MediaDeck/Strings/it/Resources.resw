@@ -245,7 +245,7 @@
     <value>Attendere qualche istante e fare clic su “Ricalcola”.</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Fare clic su un elemento per sostituire la ricerca della scheda corrente nella finestra principale con quella condizione (con “Indietro” si torna alla ricerca precedente).</value>
+    <value>Fare clic su un elemento per sostituire la ricerca della scheda corrente nella finestra principale con quella condizione (con Alt+← o il pulsante Indietro del mouse si torna alla ricerca precedente).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Stato di organizzazione</value>
@@ -596,12 +596,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Aggiungi condizioni di ricerca...</value>
   </data>
-  <data name="Search_GoBack.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Indietro</value>
-  </data>
-  <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Indietro</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Aggiungi una riga OR (le condizioni di una riga sono combinate con AND, le righe con OR)</value>
   </data>
@@ -613,12 +607,6 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rimuovi questa riga</value>
-  </data>
-  <data name="Search_GoForward.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Avanti</value>
-  </data>
-  <data name="Search_GoForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Avanti</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Salva la ricerca corrente come album intelligente</value>
