@@ -25,7 +25,7 @@ public sealed class CoordinateTextTests {
 	[InlineData("en-US", "\u221233.5", -33.5)]
 	[InlineData("ja-JP", "３５．５", 35.5)]
 	public void TryParseLatitude_ParsesDegrees(string culture, string text, double expected) {
-		using var _ = new TestCultureScope(culture);
+		using var cultureScope = new TestCultureScope(culture);
 
 		CoordinateText.TryParseLatitude(text, out var latitude).ShouldBeTrue();
 		latitude.ShouldBe(expected, 1e-9);
@@ -45,7 +45,7 @@ public sealed class CoordinateTextTests {
 	[InlineData("NaN")]
 	[InlineData("1e2")]
 	public void TryParseLatitude_RejectsInvalidInput(string? text) {
-		using var _ = new TestCultureScope("en-US");
+		using var cultureScope = new TestCultureScope("en-US");
 
 		CoordinateText.TryParseLatitude(text, out _).ShouldBeFalse();
 	}
@@ -62,7 +62,7 @@ public sealed class CoordinateTextTests {
 	[InlineData("180.5", false)]
 	[InlineData("-181", false)]
 	public void TryParseLongitude_ChecksRange(string text, bool expected) {
-		using var _ = new TestCultureScope("en-US");
+		using var cultureScope = new TestCultureScope("en-US");
 
 		CoordinateText.TryParseLongitude(text, out _).ShouldBe(expected);
 	}
