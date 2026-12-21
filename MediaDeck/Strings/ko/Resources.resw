@@ -587,9 +587,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>뒤로</value>
   </data>
-  <data name="Search_OrLabel.Text" xml:space="preserve">
-    <value>또는</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>OR 조건 행 추가(행 안은 AND, 행끼리는 OR)</value>
   </data>

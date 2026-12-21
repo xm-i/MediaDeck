@@ -62,17 +62,10 @@
 				<DataTemplate x:DataType="vm:SearchConditionRowViewModel">
 					<Grid ColumnSpacing="4" >
 						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
-						<!-- 2 行目以降の前に「または」を出す -->
-						<TextBlock Grid.Column="0"
-							x:Uid="Search_OrLabel"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-							VerticalAlignment="Center"
-							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" />
-						<Grid Grid.Column="1" >
+						<Grid Grid.Column="0" >
 							<controls:TokenizingTextBox
 								ItemsSource="{x:Bind Items}"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
@@ -166,7 +159,7 @@
 							</Button>
 						</Grid>
 						<!-- 先頭の行は「＋ OR」、2 行目以降は行を消すボタン -->
-						<Button Grid.Column="2"
+						<Button Grid.Column="1"
 							x:Uid="Search_AddOrRow"
 							Style="{StaticResource SubtleButtonStyle}"
 							Padding="8,4"
@@ -180,7 +173,7 @@
 								<TextBlock Text="OR" />
 							</StackPanel>
 						</Button>
-						<Button Grid.Column="2"
+						<Button Grid.Column="1"
 							x:Uid="Search_RemoveOrRow"
 							Style="{StaticResource SubtleButtonStyle}"
 							Padding="8"

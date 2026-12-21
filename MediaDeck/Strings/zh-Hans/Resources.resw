@@ -587,9 +587,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>后退</value>
   </data>
-  <data name="Search_OrLabel.Text" xml:space="preserve">
-    <value>或</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>添加 OR 条件行（行内为 AND，行之间为 OR）</value>
   </data>

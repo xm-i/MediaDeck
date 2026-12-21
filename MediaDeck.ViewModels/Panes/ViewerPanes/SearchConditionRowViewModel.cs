@@ -52,7 +52,7 @@ public class SearchConditionRowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 先頭以外の行（前に「または」を表示する行）かどうかを取得します。
+	/// 先頭以外の行（行削除ボタンを表示する OR 追加行）かどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> IsNotFirst {
 		get;

@@ -587,9 +587,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_GoBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>戻る</value>
   </data>
-  <data name="Search_OrLabel.Text" xml:space="preserve">
-    <value>または</value>
-  </data>
   <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>OR 条件の行を追加（行の中は AND、行同士は OR）</value>
   </data>
