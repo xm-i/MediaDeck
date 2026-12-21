@@ -78,42 +78,55 @@
 		</Setter>
 	</Style>
 
-	<!-- スクロールできる方向の端に出す影。ScrollEdgeShadow がスクロール領域に重ねて表示する。
-	     ThemeResource で色を引くため、テーマを切り替えても追従する。 -->
+	<!-- スクロールできる方向の端に出す影と三角。ScrollEdgeShadow がスクロール領域に重ねて表示し、
+	     各方向の Grid (TopEdge など) の Opacity を端までの距離に応じて変える。
+	     三角は見えている間だけ、スクロールできる方向へゆっくり揺れる (アニメーションは ScrollEdgeShadow が制御)。色は ThemeResource で引くため、テーマを切り替えても追従する。 -->
 	<DataTemplate x:Key="ScrollEdgeShadowTemplate" >
 		<Grid IsHitTestVisible="False" >
-			<Rectangle x:Name="TopShadow" Height="16" VerticalAlignment="Top" Opacity="0" >
-				<Rectangle.Fill>
-					<LinearGradientBrush StartPoint="0,0" EndPoint="0,1" >
-						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
-						<GradientStop Offset="1" Color="#00000000" />
-					</LinearGradientBrush>
-				</Rectangle.Fill>
-			</Rectangle>
-			<Rectangle x:Name="BottomShadow" Height="16" VerticalAlignment="Bottom" Opacity="0" >
-				<Rectangle.Fill>
-					<LinearGradientBrush StartPoint="0,1" EndPoint="0,0" >
-						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
-						<GradientStop Offset="1" Color="#00000000" />
-					</LinearGradientBrush>
-				</Rectangle.Fill>
-			</Rectangle>
-			<Rectangle x:Name="LeftShadow" Width="16" HorizontalAlignment="Left" Opacity="0" >
-				<Rectangle.Fill>
-					<LinearGradientBrush StartPoint="0,0" EndPoint="1,0" >
-						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
-						<GradientStop Offset="1" Color="#00000000" />
-					</LinearGradientBrush>
-				</Rectangle.Fill>
-			</Rectangle>
-			<Rectangle x:Name="RightShadow" Width="16" HorizontalAlignment="Right" Opacity="0" >
-				<Rectangle.Fill>
-					<LinearGradientBrush StartPoint="1,0" EndPoint="0,0" >
-						<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
-						<GradientStop Offset="1" Color="#00000000" />
-					</LinearGradientBrush>
-				</Rectangle.Fill>
-			</Rectangle>
+			<Grid x:Name="TopEdge" VerticalAlignment="Top" Height="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,0" EndPoint="0,1" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polygon x:Name="TopEdgeArrow" Points="0,10 10,0 20,10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+			</Grid>
+			<Grid x:Name="BottomEdge" VerticalAlignment="Bottom" Height="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,1" EndPoint="0,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polygon x:Name="BottomEdgeArrow" Points="0,0 20,0 10,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+			</Grid>
+			<Grid x:Name="LeftEdge" HorizontalAlignment="Left" Width="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,0" EndPoint="1,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polygon x:Name="LeftEdgeArrow" Points="10,0 10,20 0,10" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+			</Grid>
+			<Grid x:Name="RightEdge" HorizontalAlignment="Right" Width="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="1,0" EndPoint="0,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polygon x:Name="RightEdgeArrow" Points="0,0 10,10 0,20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+			</Grid>
 		</Grid>
 	</DataTemplate>
 

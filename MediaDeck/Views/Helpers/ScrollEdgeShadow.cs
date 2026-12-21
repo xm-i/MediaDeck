@@ -1,26 +1,38 @@
 using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Shapes;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 
 namespace MediaDeck.Views.Helpers;
 
 /// <summary>
-/// スクロールできる方向の端に、ふわっとした影を出すための添付プロパティ。
+/// スクロールできる方向の端に、ふわっとした影と揺れる三角を出すための添付プロパティ。
 /// </summary>
 /// <remarks>
 /// <see cref="ScrollViewer"/> 自身、または内部に <see cref="ScrollViewer"/> を持つコントロール
 /// (<see cref="ListView"/> / <see cref="GridView"/> / <see cref="TreeView"/> など) に
-/// <c>helpers:ScrollEdgeShadow.IsEnabled="True"</c> を付けると、まだ先にスクロールできる方向の端に影を表示する。
-/// 影はスクロール領域の中 (スクロールバーの下) に重ねて置き、クリックなどの操作は通す。
-/// 影の濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
-/// 影の見た目は <c>Common.xaml</c> の <c>ScrollEdgeShadowTemplate</c> で定義する。
+/// <c>helpers:ScrollEdgeShadow.IsEnabled="True"</c> を付けると、まだ先にスクロールできる方向の端に影と三角を表示する。
+/// 影と三角はスクロール領域の中 (スクロールバーの下) に重ねて置き、クリックなどの操作は通す。
+/// 濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
+/// 三角は見えている間だけ揺らし、見えない方向ではアニメーションを止める。
+/// 見た目は <c>Common.xaml</c> の <c>ScrollEdgeShadowTemplate</c> で定義する。
 /// </remarks>
 public static class ScrollEdgeShadow {
 	/// <summary>
 	/// 影の濃さが最大になるまでのスクロール量 (px)。
 	/// </summary>
-	private const double RampDistance = 32;
+	private const double RampDistance = 48;
+
+	/// <summary>
+	/// 三角が揺れる幅 (px)。
+	/// </summary>
+	private const double ArrowBobDistance = 3;
+
+	/// <summary>
+	/// 三角が片道を揺れる時間。
+	/// </summary>
+	private static readonly TimeSpan _arrowBobDuration = TimeSpan.FromMilliseconds(900);
 
 	/// <summary>
 	/// 影の表示テンプレートのリソースキー。
@@ -93,6 +105,94 @@ public static class ScrollEdgeShadow {
 	}
 
 	/// <summary>
+	/// 1 方向の端 (影と三角のまとまり) を管理するクラス。
+	/// </summary>
+	private sealed class Edge {
+		private readonly FrameworkElement _root;
+		private readonly Storyboard? _arrowStoryboard;
+		private bool _isAnimating;
+
+		/// <summary>
+		/// <see cref="Edge"/> クラスの新しいインスタンスを初期化します。
+		/// </summary>
+		/// <param name="root">端の要素 (影と三角を含む Grid)。</param>
+		/// <param name="arrow">揺らす三角。見つからない場合は <see langword="null"/>。</param>
+		/// <param name="bobProperty">三角を揺らす方向のプロパティ (<c>X</c> または <c>Y</c>)。</param>
+		/// <param name="bobTo">三角を揺らす先の座標。</param>
+		public Edge(FrameworkElement root, UIElement? arrow, string bobProperty, double bobTo) {
+			this._root = root;
+			if (arrow is not null) {
+				this._arrowStoryboard = CreateArrowStoryboard(arrow, bobProperty, bobTo);
+			}
+		}
+
+		/// <summary>
+		/// 端の濃さを設定し、見えているかどうかに合わせて三角のアニメーションを開始・停止します。
+		/// </summary>
+		/// <param name="opacity">不透明度。</param>
+		public void SetOpacity(double opacity) {
+			this._root.Opacity = opacity;
+			var visible = opacity > 0;
+			if (visible == this._isAnimating || this._arrowStoryboard is null) {
+				return;
+			}
+			this._isAnimating = visible;
+			if (visible) {
+				this._arrowStoryboard.Begin();
+			} else {
+				this._arrowStoryboard.Stop();
+			}
+		}
+
+		/// <summary>
+		/// 三角のアニメーションを止めます。
+		/// </summary>
+		public void Stop() {
+			this._arrowStoryboard?.Stop();
+			this._isAnimating = false;
+		}
+
+		/// <summary>
+		/// 三角を揺らし、明滅させるストーリーボードを作ります。
+		/// </summary>
+		/// <param name="arrow">対象の三角。</param>
+		/// <param name="bobProperty">揺らす方向のプロパティ (<c>X</c> または <c>Y</c>)。</param>
+		/// <param name="bobTo">揺らす先の座標。</param>
+		/// <returns>作成したストーリーボード。</returns>
+		private static Storyboard CreateArrowStoryboard(UIElement arrow, string bobProperty, double bobTo) {
+			var transform = new TranslateTransform();
+			arrow.RenderTransform = transform;
+
+			var bob = new DoubleAnimation {
+				From = 0,
+				To = bobTo,
+				Duration = _arrowBobDuration,
+				AutoReverse = true,
+				RepeatBehavior = RepeatBehavior.Forever,
+				EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+			};
+			Storyboard.SetTarget(bob, transform);
+			Storyboard.SetTargetProperty(bob, bobProperty);
+
+			var fade = new DoubleAnimation {
+				From = 0.5,
+				To = 1,
+				Duration = _arrowBobDuration,
+				AutoReverse = true,
+				RepeatBehavior = RepeatBehavior.Forever,
+				EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+			};
+			Storyboard.SetTarget(fade, arrow);
+			Storyboard.SetTargetProperty(fade, nameof(UIElement.Opacity));
+
+			var storyboard = new Storyboard();
+			storyboard.Children.Add(bob);
+			storyboard.Children.Add(fade);
+			return storyboard;
+		}
+	}
+
+	/// <summary>
 	/// 1 つの要素に対する影の接続状態を管理するクラス。
 	/// </summary>
 	private sealed class Attachment : IDisposable {
@@ -100,10 +200,10 @@ public static class ScrollEdgeShadow {
 		private ScrollViewer? _scrollViewer;
 		private Grid? _overlayParent;
 		private FrameworkElement? _overlay;
-		private Rectangle? _top;
-		private Rectangle? _bottom;
-		private Rectangle? _left;
-		private Rectangle? _right;
+		private Edge? _top;
+		private Edge? _bottom;
+		private Edge? _left;
+		private Edge? _right;
 		private long _scrollableHeightToken;
 		private long _scrollableWidthToken;
 		private bool _isWaitingLayout;
@@ -206,10 +306,10 @@ public static class ScrollEdgeShadow {
 			Grid.SetColumnSpan(overlay, Grid.GetColumnSpan(presenter));
 			parent.Children.Insert(parent.Children.IndexOf(presenter) + 1, overlay);
 
-			this._top = FindShadow(overlay, "TopShadow");
-			this._bottom = FindShadow(overlay, "BottomShadow");
-			this._left = FindShadow(overlay, "LeftShadow");
-			this._right = FindShadow(overlay, "RightShadow");
+			this._top = CreateEdge(overlay, "TopEdge", nameof(TranslateTransform.Y), -ArrowBobDistance);
+			this._bottom = CreateEdge(overlay, "BottomEdge", nameof(TranslateTransform.Y), ArrowBobDistance);
+			this._left = CreateEdge(overlay, "LeftEdge", nameof(TranslateTransform.X), -ArrowBobDistance);
+			this._right = CreateEdge(overlay, "RightEdge", nameof(TranslateTransform.X), ArrowBobDistance);
 			this._overlay = overlay;
 			this._overlayParent = parent;
 			this._scrollViewer = scrollViewer;
@@ -230,6 +330,10 @@ public static class ScrollEdgeShadow {
 				scrollViewer.UnregisterPropertyChangedCallback(ScrollViewer.ScrollableHeightProperty, this._scrollableHeightToken);
 				scrollViewer.UnregisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, this._scrollableWidthToken);
 			}
+			this._top?.Stop();
+			this._bottom?.Stop();
+			this._left?.Stop();
+			this._right?.Stop();
 			if (this._overlay is { } overlay) {
 				this._overlayParent?.Children.Remove(overlay);
 			}
@@ -267,29 +371,26 @@ public static class ScrollEdgeShadow {
 			if (this._scrollViewer is not { } sv) {
 				return;
 			}
-			SetOpacity(this._top, ToOpacity(sv.VerticalOffset));
-			SetOpacity(this._bottom, ToOpacity(sv.ScrollableHeight - sv.VerticalOffset));
-			SetOpacity(this._left, ToOpacity(sv.HorizontalOffset));
-			SetOpacity(this._right, ToOpacity(sv.ScrollableWidth - sv.HorizontalOffset));
+			this._top?.SetOpacity(ToOpacity(sv.VerticalOffset));
+			this._bottom?.SetOpacity(ToOpacity(sv.ScrollableHeight - sv.VerticalOffset));
+			this._left?.SetOpacity(ToOpacity(sv.HorizontalOffset));
+			this._right?.SetOpacity(ToOpacity(sv.ScrollableWidth - sv.HorizontalOffset));
 		}
 
 		/// <summary>
-		/// 影のテンプレートから指定した名前の影を探します。
+		/// 影のテンプレートから指定した名前の端を探し、管理用の <see cref="Edge"/> を作ります。
 		/// </summary>
 		/// <param name="overlay">影のテンプレートのルート。</param>
-		/// <param name="name">影の名前。</param>
-		/// <returns>見つかった影。見つからない場合は <see langword="null"/>。</returns>
-		private static Rectangle? FindShadow(Grid overlay, string name) {
-			return overlay.Children.OfType<Rectangle>().FirstOrDefault(x => x.Name == name);
-		}
-
-		/// <summary>
-		/// 影の不透明度を設定します。
-		/// </summary>
-		/// <param name="shadow">対象の影。</param>
-		/// <param name="opacity">不透明度。</param>
-		private static void SetOpacity(Rectangle? shadow, double opacity) {
-			shadow?.Opacity = opacity;
+		/// <param name="name">端の名前。三角は「名前 + Arrow」で探す。</param>
+		/// <param name="bobProperty">三角を揺らす方向のプロパティ。</param>
+		/// <param name="bobTo">三角を揺らす先の座標。</param>
+		/// <returns>作成した <see cref="Edge"/>。端が見つからない場合は <see langword="null"/>。</returns>
+		private static Edge? CreateEdge(Grid overlay, string name, string bobProperty, double bobTo) {
+			if (overlay.Children.OfType<Panel>().FirstOrDefault(x => x.Name == name) is not { } root) {
+				return null;
+			}
+			var arrow = root.Children.OfType<FrameworkElement>().FirstOrDefault(x => x.Name == name + "Arrow");
+			return new Edge(root, arrow, bobProperty, bobTo);
 		}
 	}
 }
