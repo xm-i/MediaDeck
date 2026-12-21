@@ -2,6 +2,7 @@
 <local:WebViewerContentUserControl x:Class="MediaDeck.Views.Tools.WebViewerContent"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tools"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -35,7 +36,7 @@
 
 		<Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8" >
 			<!-- 左: サーバーの操作と、接続に必要な情報 -->
-			<ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" >
+			<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" Grid.Column="0" VerticalScrollBarVisibility="Auto" >
 				<StackPanel Padding="0,0,16,24" Spacing="4" >
 					<!-- サーバー -->
 					<TextBlock x:Uid="WebViewerWindow_ServerSectionHeader" Style="{StaticResource WebViewerSectionHeaderStyle}" Margin="0" />
@@ -135,7 +136,7 @@
 			</ScrollViewer>
 
 			<!-- 右: 接続の設定と HTTPS の証明書 -->
-			<ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" >
+			<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" Grid.Column="1" VerticalScrollBarVisibility="Auto" >
 				<StackPanel Padding="0,0,16,24" Spacing="4" >
 					<!-- 接続の設定 -->
 					<TextBlock x:Uid="WebViewerWindow_SettingsSectionHeader" Style="{StaticResource WebViewerSectionHeaderStyle}" Margin="0" />

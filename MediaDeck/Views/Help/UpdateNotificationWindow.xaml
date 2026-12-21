@@ -2,6 +2,7 @@
 <Window x:Class="MediaDeck.Views.Help.UpdateNotificationWindow"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -86,7 +87,7 @@
 					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 					BorderThickness="1"
 					CornerRadius="{StaticResource OverlayCornerRadius}" >
-					<ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16" >
+					<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" VerticalScrollBarVisibility="Auto" Padding="16" >
 						<TextBlock Text="{x:Bind ViewModel.ReleaseNotes.Value, Mode=OneWay}"
 							TextWrapping="Wrap"
 							IsTextSelectionEnabled="True"

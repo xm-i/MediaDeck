@@ -3,6 +3,7 @@
 	x:Class="MediaDeck.Views.Dialogs.MoveFilesDialog"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:dialogs="using:MediaDeck.ViewModels.Dialogs"
@@ -25,6 +26,7 @@
 			CornerRadius="{StaticResource ControlCornerRadius}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
 			<TreeView x:Name="FolderTree"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
 				SelectionMode="Single"
 				Expanding="FolderTree_Expanding"
 				SelectionChanged="FolderTree_SelectionChanged" >

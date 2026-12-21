@@ -143,6 +143,7 @@
 					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<ListView Grid.Row="1"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
 					x:Uid="Duplicate_GroupList"
 					ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
@@ -207,6 +208,7 @@
 						Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndEachSize(ViewModel.SelectedGroup.Value.Group.FileCount, ViewModel.SelectedGroup.Value.Group.FileSize), Mode=OneWay, FallbackValue=''}" />
 				</StackPanel>
 				<GridView Grid.Row="1"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
 					x:Uid="Duplicate_FileCards"
 					Padding="16,12,4,4"
 					SelectionMode="None"

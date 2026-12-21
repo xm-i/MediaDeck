@@ -2,6 +2,7 @@
 <local:TagManagerViewUserControl x:Class="MediaDeck.Views.Tags.TagManagerView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tags"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -162,6 +163,7 @@
 				CornerRadius="{StaticResource ControlCornerRadius}" >
 				<!-- タグ一覧（親の下に子を字下げして表示）。タグを別のタグへドラッグすると子に、空白部分へドラッグすると最上位に付け替える -->
 				<ListView x:Name="TagList"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
 					ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}"
 					SelectionMode="Single"

@@ -2,6 +2,7 @@
 <local:DetailViewerUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.DetailViewer"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -80,6 +81,7 @@
 				BorderThickness="0,1,0,0"
 				Padding="0,8,0,8">
 			<ListView x:Name="List"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
 				ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.Files, Mode=OneWay}"
 				SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}"
 				SelectionMode="Single"
