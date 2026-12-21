@@ -91,7 +91,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 - Raster-, Listen-, Detail- und Kartenansicht, jederzeit umschaltbar.
 - Registerkarten und mehrere Fenster wie im Webbrowser. Jede Registerkarte merkt sich ihre eigene Suche, ihre Sortierung und ihr Layout.
 - Integrierte Anzeige für Bilder, Videos und PDFs, oder öffnen Sie Dateien in der App Ihrer Wahl.
-- Direkt bei der Miniaturansicht einsteigen: Spielen Sie ein Video ab dem Moment ab, den die Miniaturansicht zeigt, oder öffnen Sie ein Archiv auf der dafür verwendeten Seite. Das geht auch mit externen Programmen, die eine Startposition unterstützen, sogar bei PDFs.
+- Direkt bei der Miniaturansicht einsteigen: Spielen Sie ein Video ab dem Moment ab, den die Miniaturansicht zeigt, oder öffnen Sie ein PDF oder Archiv auf der dafür verwendeten Seite. Das geht auch mit externen Programmen, die eine Startposition unterstützen.
 
 ### Auf dem Smartphone oder Tablet ansehen
 
@@ -151,7 +151,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `Umschalt+←` / `Umschalt+→` | Video in der Detailanzeige 5 Sekunden zurück / vor |
 | `F11` | Vollbildvorschau in der Detailanzeige (Beenden mit `F11` oder `Esc`) |
 | `F5` | Diashow ab der aktuellen Datei in der Detailanzeige (`Leertaste` zum Anhalten, `Esc` zum Beenden) |
-| `PageUp` / `PageDown` | Seiten eines ZIP-/7z-/RAR-Archivs in der Detailanzeige umblättern (auch mit dem Mausrad) |
+| `PageUp` / `PageDown` | Seiten eines PDFs oder ZIP-/7z-/RAR-Archivs in der Detailanzeige umblättern (auch mit dem Mausrad) |
 
 ## Einstellungen und Befehlszeilenoptionen
 

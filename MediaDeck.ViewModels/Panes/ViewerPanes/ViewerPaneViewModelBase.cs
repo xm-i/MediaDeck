@@ -328,16 +328,16 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 
 	/// <summary>
 	/// 詳細ビューアでサムネイルの位置から表示できるメディア種別かどうかを判定します。
-	/// 動画は再生位置へ、アーカイブはページへ移動できます。PDF の詳細ビューアはページを送れないため対象外です。
+	/// 動画は再生位置へ、アーカイブと PDF はページへ移動できます。
 	/// </summary>
 	/// <param name="mediaType">メディア種別。</param>
 	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。</returns>
 	public static bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
-		return mediaType is MediaType.Video or MediaType.Archive;
+		return mediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive;
 	}
 
 	/// <summary>
-	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、アーカイブはそのページを表示します。
+	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、PDF とアーカイブはそのページを表示します。
 	/// </summary>
 	/// <param name="file">対象のメディアアイテム。</param>
 	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、サムネイルの位置が分からない場合は <c>false</c>。</returns>

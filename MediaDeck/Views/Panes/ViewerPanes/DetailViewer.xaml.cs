@@ -636,7 +636,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブのページをめくります。
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくります。
 	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
@@ -733,7 +733,7 @@ public sealed partial class DetailViewer {
 
 	/// <summary>
 	/// 「指定位置から表示」の要求があり、その対象を選択中であれば、プレビューを指定位置から表示します。
-	/// 動画は指定した再生位置から再生し、アーカイブは指定したエントリのページを表示します。
+	/// 動画は指定した再生位置から再生し、アーカイブは指定したエントリのページを、PDF は指定したページを表示します。
 	/// 対象をまだ選択していない場合や、対象のプレビューをまだ表示していない場合は、
 	/// 選択されてプレビューを表示したときに改めて呼ばれるまで要求を残します。
 	/// </summary>
@@ -764,6 +764,12 @@ public sealed partial class DetailViewer {
 			}
 			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
 			paged.ShowEntry(entry);
+		} else if (request.Position.Page is { } page) {
+			if (activePool.ActiveView is not IPagedPreview paged) {
+				return;
+			}
+			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
+			paged.ShowPage(page);
 		} else {
 			// プレビューで扱える位置がない要求は、残しておいても実行できないため取り下げる
 			viewModel.MediaContentLibraryViewModel.PendingPreviewStart.Value = null;
@@ -799,12 +805,12 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// ページをめくれるプレビュー（アーカイブなど）を表示中なら、ページを進めます（負なら戻します）。
+	/// ページをめくれるプレビュー（アーカイブ・PDF）を表示中なら、ページを進めます（負なら戻します）。
 	/// </summary>
 	/// <param name="delta">進めるページ数。</param>
 	/// <returns>ページをめくれるプレビューが操作を受け付けた場合は true。</returns>
 	private bool MovePreviewPage(int delta) {
-		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Archive) {
+		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType is MediaType.Archive or MediaType.Pdf) {
 			this.PromotePreviewImmediately();
 		}
 		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
@@ -812,7 +818,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブのページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {

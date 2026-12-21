@@ -91,7 +91,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Grid, list, detail and map views, switchable at any time.
 - Tabs and multiple windows like a web browser. Each tab remembers its own search, sort and layout.
 - Built-in viewers for images, videos and PDFs, or open files in the app of your choice.
-- Start right at the thumbnail: play a video from the moment shown in its thumbnail, or open an archive at the page used for it. External programs that accept a start position can do the same, for PDFs too.
+- Start right at the thumbnail: play a video from the moment shown in its thumbnail, or open a PDF or an archive at the page used for it. External programs that accept a start position can do the same.
 
 ### Browse from your phone or tablet
 
@@ -151,7 +151,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `Shift+←` / `Shift+→` | Back / forward 5 seconds in a video in the detail viewer |
 | `F11` | Full screen preview in the detail viewer (`F11` or `Esc` to exit) |
 | `F5` | Slideshow from the current file in the detail viewer (`Space` to pause, `Esc` to end) |
-| `PageUp` / `PageDown` | Turn the pages of a ZIP / 7z / RAR archive in the detail viewer (the mouse wheel works too) |
+| `PageUp` / `PageDown` | Turn the pages of a PDF or a ZIP / 7z / RAR archive in the detail viewer (the mouse wheel works too) |
 
 ## Settings and command-line options
 

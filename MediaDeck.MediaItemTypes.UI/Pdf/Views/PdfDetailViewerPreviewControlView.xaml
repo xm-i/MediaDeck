@@ -8,5 +8,27 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<controls:ProgressiveThumbnailPreviewControl x:Name="ThumbnailPreview" />
+	<Grid Background="Transparent"
+		PointerWheelChanged="Root_PointerWheelChanged"
+		SizeChanged="Root_SizeChanged" >
+		<!-- ページを描画するまでは段階的サムネイルを表示する -->
+		<controls:ProgressiveThumbnailPreviewControl x:Name="FallbackThumbnailPreview" />
+		<Image x:Name="PageImage"
+			Stretch="Uniform"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			Visibility="Collapsed" />
+		<Border x:Name="PageIndicator"
+			Visibility="Collapsed"
+			HorizontalAlignment="Right"
+			VerticalAlignment="Bottom"
+			Margin="12"
+			Padding="8,4,8,4"
+			CornerRadius="{StaticResource ControlCornerRadius}"
+			Background="{ThemeResource SmokeFillColorDefaultBrush}" >
+			<TextBlock x:Name="PageIndicatorText"
+				FontSize="{StaticResource CaptionFontSize}"
+				Foreground="White" />
+		</Border>
+	</Grid>
 </local:PdfDetailViewerPreviewControlViewUserControl>

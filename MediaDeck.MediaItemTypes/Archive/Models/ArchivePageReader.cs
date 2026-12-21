@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.MediaItemTypes.Base.Models;
 
 namespace MediaDeck.MediaItemTypes.Archive.Models;
 
@@ -63,10 +64,7 @@ public class ArchivePageReader {
 	/// <param name="pageCount">ページ数。</param>
 	/// <returns>移動後のページ番号。ページがない場合は 0。</returns>
 	public static int MovePage(int currentIndex, int delta, int pageCount) {
-		if (pageCount <= 0) {
-			return 0;
-		}
-		return Math.Clamp(currentIndex + delta, 0, pageCount - 1);
+		return PagedPreviewNavigation.MovePage(currentIndex, delta, pageCount);
 	}
 
 	/// <summary>
@@ -88,24 +86,6 @@ public class ArchivePageReader {
 	/// <param name="pageCount">総ページ数。</param>
 	/// <returns>先読み対象のページ番号一覧。</returns>
 	public static IReadOnlyList<int> GetPrefetchPageIndices(int currentIndex, int lastDelta, int pageCount) {
-		if (pageCount <= 1 || currentIndex < 0 || currentIndex >= pageCount) {
-			return [];
-		}
-
-		var primaryStep = lastDelta < 0 ? -1 : 1;
-		var secondaryStep = -primaryStep;
-		var result = new List<int>(2);
-
-		var primary = currentIndex + primaryStep;
-		if (primary >= 0 && primary < pageCount) {
-			result.Add(primary);
-		}
-
-		var secondary = currentIndex + secondaryStep;
-		if (secondary >= 0 && secondary < pageCount) {
-			result.Add(secondary);
-		}
-
-		return result;
+		return PagedPreviewNavigation.GetPrefetchPageIndices(currentIndex, lastDelta, pageCount);
 	}
 }

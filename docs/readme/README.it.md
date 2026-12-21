@@ -91,7 +91,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 - Viste griglia, elenco, dettagli e mappa, da cambiare in qualsiasi momento.
 - Schede e più finestre come in un browser web. Ogni scheda ricorda la propria ricerca, l'ordinamento e il layout.
 - Visualizzatori integrati per immagini, video e PDF, oppure apertura dei file nell'app preferita.
-- Si può partire direttamente dalla miniatura: riprodurre un video dal momento mostrato nella miniatura o aprire un archivio alla pagina usata per crearla. Lo stesso vale per i programmi esterni che accettano una posizione iniziale, anche per i PDF.
+- Si può partire direttamente dalla miniatura: riprodurre un video dal momento mostrato nella miniatura o aprire un PDF o un archivio alla pagina usata per crearla. Lo stesso vale per i programmi esterni che accettano una posizione iniziale.
 
 ### Sfogliare la raccolta da telefono o tablet
 
@@ -151,7 +151,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 | `Maiusc+←` / `Maiusc+→` | Indietro / avanti di 5 secondi in un video nel visualizzatore dettagli |
 | `F11` | Anteprima a schermo intero nel visualizzatore dettagli (`F11` o `Esc` per uscire) |
 | `F5` | Presentazione dal file corrente nel visualizzatore dettagli (`Barra spaziatrice` per la pausa, `Esc` per terminare) |
-| `PageUp` / `PageDown` | Sfoglia le pagine di un archivio ZIP / 7z / RAR nel visualizzatore dettagli (anche con la rotellina del mouse) |
+| `PageUp` / `PageDown` | Sfoglia le pagine di un PDF o di un archivio ZIP / 7z / RAR nel visualizzatore dettagli (anche con la rotellina del mouse) |
 
 ## Impostazioni e opzioni della riga di comando
 
