@@ -111,6 +111,17 @@ public class FilteringConditionEditor : ModelBase {
 	}
 
 	/// <summary>
+	/// 座標範囲フィルター追加
+	/// </summary>
+	/// <param name="south">南端の緯度（度）</param>
+	/// <param name="north">北端の緯度（度）</param>
+	/// <param name="west">西端の経度（度）。東端より大きい場合は経度 180 度の線をまたぐ範囲になる</param>
+	/// <param name="east">東端の経度（度）</param>
+	public void AddLocationRangeFilter(double south, double north, double west, double east) {
+		this.FilterItemObjects.Add(new LocationFilterItemObject { South = south, North = north, West = west, East = east });
+	}
+
+	/// <summary>
 	///ファイル存在フィルター追加
 	/// </summary>
 	/// <param name="exists">ファイルが存在するか否か</param>

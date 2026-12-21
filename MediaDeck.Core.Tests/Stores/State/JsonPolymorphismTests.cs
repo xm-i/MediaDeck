@@ -36,6 +36,7 @@ public class JsonPolymorphismTests {
 		services.AddTransient<TagFilterItemObject>();
 		services.AddTransient<RateFilterItemObject>();
 		services.AddTransient<MediaTypeFilterItemObject>();
+		services.AddTransient<LocationFilterItemObject>();
 		services.AddSingleton(this._tagsManagerMock.Object);
 		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
 		this._serviceProvider = services.BuildServiceProvider();
@@ -158,6 +159,38 @@ public class JsonPolymorphismTests {
 		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<MediaTypeFilterItemObject>();
 
 		restored.MediaType.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 座標範囲の位置情報フィルターが保存・読み込みで範囲を保つことを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterItemObject_RoundTrip_KeepsRange() {
+		var filter = new LocationFilterItemObject { South = -20, North = -15.5, West = 170, East = -170 };
+
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<LocationFilterItemObject>();
+
+		restored.Contains.ShouldBeNull();
+		restored.South.ShouldBe(-20);
+		restored.North.ShouldBe(-15.5);
+		restored.West.ShouldBe(170);
+		restored.East.ShouldBe(-170);
+	}
+
+	/// <summary>
+	/// 以前の形式（LeftTop / RightBottom を含む）で保存された位置情報フィルターも読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterItemObject_Deserialize_LegacyJsonWithLeftTop() {
+		const string json = "{\"___Type\":\"location\",\"Text\":null,\"Contains\":true,\"LeftTop\":null,\"RightBottom\":null}";
+
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<LocationFilterItemObject>();
+
+		restored.Contains.ShouldBe(true);
+		restored.TryGetRange(out _, out _, out _, out _).ShouldBeFalse();
 	}
 
 	private void VerifyRoundTrip<TInterface, TConcrete>(TInterface original, string expectedTypeId)

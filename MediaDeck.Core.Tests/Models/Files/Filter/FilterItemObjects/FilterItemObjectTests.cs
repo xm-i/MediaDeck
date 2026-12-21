@@ -163,6 +163,36 @@ public class FilterItemObjectTests {
 		obj.DisplayName.ShouldBe("Does not contain coordinate information");
 	}
 
+	[Fact]
+	public void LocationFilterItemObject_DisplayName_Range() {
+		var obj = new LocationFilterItemObject { South = 35.5, North = 35.9, West = 139.5, East = 139.9 };
+		obj.DisplayName.ShouldBe("Latitude 35.5 to 35.9, longitude 139.5 to 139.9");
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_DisplayName_IncompleteRange_IsError() {
+		var obj = new LocationFilterItemObject { South = 35.5, North = 35.9, West = 139.5 };
+		obj.DisplayName.ShouldBe("Error");
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_TryGetRange_SwapsSouthAndNorth() {
+		var obj = new LocationFilterItemObject { South = 36, North = 35, West = 170, East = -170 };
+
+		obj.TryGetRange(out var south, out var north, out var west, out var east).ShouldBeTrue();
+
+		south.ShouldBe(35);
+		north.ShouldBe(36);
+		// 西端・東端は 180 度の線をまたぐ範囲を表すため入れ替えない
+		west.ShouldBe(170);
+		east.ShouldBe(-170);
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_TryGetRange_ReturnsFalseWhenIncomplete() {
+		new LocationFilterItemObject { Contains = true }.TryGetRange(out _, out _, out _, out _).ShouldBeFalse();
+	}
+
 	// ─── ResolutionFilterItemObject ───
 
 	[Fact]

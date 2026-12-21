@@ -43,8 +43,13 @@ public static class FilterItemDisplayHelper {
 						? stringProvider.GetString("FilterItem_Location_Contains_True")
 						: stringProvider.GetString("FilterItem_Location_Contains_False");
 				}
-				if (lf.LeftTop != null && lf.RightBottom != null) {
-					return stringProvider.GetString("FilterItem_Location_Range", lf.LeftTop.ToCoordinateText(), lf.RightBottom.ToCoordinateText());
+				if (lf.TryGetRange(out var south, out var north, out var west, out var east)) {
+					return stringProvider.GetString(
+						"FilterItem_Location_Range",
+						GpsLocationExtensions.ToDegreeText(south),
+						GpsLocationExtensions.ToDegreeText(north),
+						GpsLocationExtensions.ToDegreeText(west),
+						GpsLocationExtensions.ToDegreeText(east));
 				}
 				return stringProvider.GetString("FilterItem_Invalid");
 

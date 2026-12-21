@@ -29,20 +29,7 @@ public static class FilterItemFactory {
 			case FilePathFilterItemObject fpf:
 				return new FilterItem(x => x.FilePath.Contains(fpf.Text) == (fpf.SearchType == SearchTypeInclude.Include));
 			case LocationFilterItemObject lf:
-				if (lf.Text != null) {
-					return new FilterItem(x => x.Position!.DisplayName!.Contains(lf.Text));
-				}
-				if (lf.Contains is { } b) {
-					return new FilterItem(x => (x.Latitude == null && x.Longitude == null) != b);
-				}
-				if (lf.LeftTop != null && lf.RightBottom != null) {
-					return new FilterItem(x =>
-						lf.LeftTop.Latitude > x.Latitude &&
-						x.Latitude > lf.RightBottom.Latitude &&
-						lf.LeftTop.Longitude < x.Longitude &&
-						lf.RightBottom.Longitude > x.Longitude);
-				}
-				return new FilterItem(x => false);
+				return CreateLocationFilter(lf);
 			case MediaTypeFilterItemObject mtf:
 				var mediaType = mtf.MediaType;
 				return new FilterItem(x => x.MediaType == mediaType);
@@ -74,6 +61,34 @@ public static class FilterItemFactory {
 			default:
 				throw new ArgumentException("undefined filter", nameof(filterItemObject));
 		}
+	}
+
+	/// <summary>
+	/// 位置情報フィルターの条件を作ります。
+	/// </summary>
+	/// <remarks>
+	/// 座標範囲は境界を含む。西端が東端より大きい場合は、経度 180 度の線をまたぐ範囲として扱う。
+	/// </remarks>
+	/// <param name="lf">位置情報フィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateLocationFilter(LocationFilterItemObject lf) {
+		if (lf.Text is { } text) {
+			return new FilterItem(x => x.Position!.DisplayName!.Contains(text));
+		}
+		if (lf.Contains is { } b) {
+			return new FilterItem(x => (x.Latitude == null && x.Longitude == null) != b);
+		}
+		if (lf.TryGetRange(out var south, out var north, out var west, out var east)) {
+			if (west <= east) {
+				return new FilterItem(x =>
+					x.Latitude >= south && x.Latitude <= north &&
+					x.Longitude >= west && x.Longitude <= east);
+			}
+			return new FilterItem(x =>
+				x.Latitude >= south && x.Latitude <= north &&
+				(x.Longitude >= west || x.Longitude <= east));
+		}
+		return new FilterItem(x => false);
 	}
 
 	/// <summary>

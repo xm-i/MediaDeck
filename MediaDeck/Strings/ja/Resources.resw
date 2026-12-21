@@ -1667,6 +1667,12 @@ Switch display language</value>
   <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
     <value>位置情報を含まない</value>
   </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>位置情報の有無</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>座標範囲</value>
+  </data>
   <data name="FilterCreator_MediaType_Image" xml:space="preserve">
     <value>画像</value>
   </data>
@@ -1739,7 +1745,7 @@ Switch display language</value>
     <value>位置情報を含まない</value>
   </data>
   <data name="FilterItem_Location_Range" xml:space="preserve">
-    <value>範囲 [{0}] ～ [{1}] 内</value>
+    <value>緯度 {0}～{1}、経度 {2}～{3}</value>
   </data>
   <data name="FilterItem_MediaType_Video" xml:space="preserve">
     <value>動画ファイル</value>
@@ -2679,7 +2685,7 @@ Switch display language</value>
     <value>動画の再生時間の範囲（下限・上限）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Location_Description" xml:space="preserve">
-    <value>GPS などの位置情報（座標）の有無で絞り込みます。</value>
+    <value>GPS などの位置情報（座標）の有無や、緯度・経度の範囲で絞り込みます。</value>
   </data>
   <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
     <value>フォルダグループ内のファイルかどうかで絞り込みます。</value>
@@ -2764,6 +2770,33 @@ Switch display language</value>
   </data>
   <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
     <value>下限のみ・上限のみの指定や「10:00」「10m」「600」形式での入力も可能です</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>緯度</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>経度</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>南端（例: 35.5）</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>北端（例: 35.9）</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>西端（例: 139.5）</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>東端（例: 139.9）</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>～</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>緯度は -90～90、経度は -180～180 の度数で入力します（南緯・西経はマイナス）。境界上の座標も含みます。</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>西端が東端より大きいため、経度 180 度の線をまたぐ範囲として扱います。</value>
   </data>
   <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
     <value>フォルダグループ内</value>
