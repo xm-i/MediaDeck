@@ -92,7 +92,7 @@
 						</LinearGradientBrush>
 					</Rectangle.Fill>
 				</Rectangle>
-				<Polygon x:Name="TopEdgeArrow" Points="0,10 10,0 20,10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+				<Polyline x:Name="TopEdgeArrow" Points="1,9 10,1 19,9" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
 			</Grid>
 			<Grid x:Name="BottomEdge" VerticalAlignment="Bottom" Height="40" Opacity="0" >
 				<Rectangle>
@@ -103,7 +103,7 @@
 						</LinearGradientBrush>
 					</Rectangle.Fill>
 				</Rectangle>
-				<Polygon x:Name="BottomEdgeArrow" Points="0,0 20,0 10,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+				<Polyline x:Name="BottomEdgeArrow" Points="1,1 10,9 19,1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
 			</Grid>
 			<Grid x:Name="LeftEdge" HorizontalAlignment="Left" Width="40" Opacity="0" >
 				<Rectangle>
@@ -114,7 +114,7 @@
 						</LinearGradientBrush>
 					</Rectangle.Fill>
 				</Rectangle>
-				<Polygon x:Name="LeftEdgeArrow" Points="10,0 10,20 0,10" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+				<Polyline x:Name="LeftEdgeArrow" Points="9,1 1,10 9,19" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
 			</Grid>
 			<Grid x:Name="RightEdge" HorizontalAlignment="Right" Width="40" Opacity="0" >
 				<Rectangle>
@@ -125,7 +125,7 @@
 						</LinearGradientBrush>
 					</Rectangle.Fill>
 				</Rectangle>
-				<Polygon x:Name="RightEdgeArrow" Points="0,0 10,10 0,20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Fill="{ThemeResource ScrollEdgeArrowBrush}" />
+				<Polyline x:Name="RightEdgeArrow" Points="1,1 9,10 1,19" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
 			</Grid>
 		</Grid>
 	</DataTemplate>
