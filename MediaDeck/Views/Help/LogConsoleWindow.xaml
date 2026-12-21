@@ -130,7 +130,7 @@
 									FontFamily="Consolas, 'Courier New', monospace"
 									FontSize="{StaticResource CaptionFontSize}"
 									VerticalAlignment="Center"
-									Foreground="{x:Bind local:LogConsoleUiHelper.LevelToBrush(Level)}"
+									Style="{x:Bind local:LogConsoleUiHelper.LevelToStyle(Level)}"
 									Text="{x:Bind LevelText}" />
 								<TextBlock Grid.Column="2"
 									FontFamily="Consolas, 'Courier New', monospace"
