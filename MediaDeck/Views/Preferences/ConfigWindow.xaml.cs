@@ -125,6 +125,7 @@ public sealed partial class ConfigWindow : Window {
 			ThumbnailConfigPageViewModel => typeof(ThumbnailConfigPage),
 			SearchConfigPageViewModel => typeof(SearchConfigPage),
 			ExecutionConfigPageViewModel => typeof(ExecutionConfigPage),
+			FolderConfigPageViewModel => typeof(FolderConfigPage),
 			_ => null,
 		};
 	}

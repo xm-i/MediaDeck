@@ -4282,4 +4282,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Просмотр списка заполнителей, доступных в аргументах запуска.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Папки</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Настройка расположения папок, которые использует приложение</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Используется для воспроизведения видео, создания миниатюр и преобразования видео для веб-просмотра.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>Папка FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Укажите папку, в которой находятся ffmpeg.exe, ffprobe.exe и DLL. Версия DLL должна совпадать с входящими в состав приложения. Оставьте поле пустым, чтобы использовать FFmpeg, входящий в состав приложения.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>В этой папке не хватает файлов FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Отсутствующие файлы: {0}. Вместо них будет использоваться FFmpeg, входящий в состав приложения.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Чтобы применить изменение, перезапустите приложение.</value>
+  </data>
 </root>

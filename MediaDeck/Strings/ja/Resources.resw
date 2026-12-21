@@ -3904,4 +3904,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>起動引数で使用できるプレースホルダーの一覧を確認できます。</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>アプリが使うフォルダの場所を設定します</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>動画の再生、サムネイルの作成、Web ビューアでの動画の変換に使います。</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>FFmpeg フォルダ</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>ffmpeg.exe、ffprobe.exe と DLL があるフォルダを指定します。DLL は付属のものと同じバージョンが必要です。空欄のときはアプリに付属の FFmpeg を使います。</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>このフォルダには FFmpeg のファイルがそろっていません</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>見つからないファイル: {0}。代わりにアプリに付属の FFmpeg を使います。</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>変更を反映するには、アプリを再起動してください。</value>
+  </data>
 </root>

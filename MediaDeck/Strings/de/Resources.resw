@@ -4030,4 +4030,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Liste der verfügbaren Platzhalter für Startargumente anzeigen.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Legen Sie fest, wo sich die von der App verwendeten Ordner befinden</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Wird zum Abspielen von Videos, zum Erstellen von Miniaturansichten und zum Konvertieren von Videos für den Web-Viewer verwendet.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>FFmpeg-Ordner</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Geben Sie den Ordner an, der ffmpeg.exe, ffprobe.exe und die DLLs enthält. Die DLLs müssen dieselbe Version wie die mitgelieferten haben. Lassen Sie das Feld leer, um das mit der App gelieferte FFmpeg zu verwenden.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Durchsuchen</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Auf Standard zurücksetzen</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>In diesem Ordner fehlen FFmpeg-Dateien</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Fehlende Dateien: {0}. Stattdessen wird das mit der App gelieferte FFmpeg verwendet.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Starten Sie die App neu, damit die Änderung wirksam wird.</value>
+  </data>
 </root>

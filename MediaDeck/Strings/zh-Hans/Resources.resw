@@ -3904,4 +3904,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>查看可用于启动参数的占位符列表。</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>设置应用使用的文件夹位置</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>用于播放视频、生成缩略图以及为 Web 查看器转换视频。</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>FFmpeg 文件夹</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>指定包含 ffmpeg.exe、ffprobe.exe 及 DLL 的文件夹。DLL 需与应用自带的版本相同。留空则使用应用自带的 FFmpeg。</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>浏览</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>此文件夹中的 FFmpeg 文件不完整</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>缺少的文件：{0}。将改用应用自带的 FFmpeg。</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>若要应用更改，请重启应用。</value>
+  </data>
 </root>

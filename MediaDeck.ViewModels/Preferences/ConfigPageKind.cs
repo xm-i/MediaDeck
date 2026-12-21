@@ -38,4 +38,9 @@ public enum ConfigPageKind {
 	/// 外部プログラム
 	/// </summary>
 	Execution,
+
+	/// <summary>
+	/// フォルダ（FFmpeg など）
+	/// </summary>
+	Folder,
 }

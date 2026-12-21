@@ -4030,4 +4030,37 @@ Switch display language</value>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Consulte los marcadores de posición disponibles para los argumentos de inicio.</value>
   </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>Configure la ubicación de las carpetas que usa la aplicación</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>Se usa para reproducir vídeos, crear miniaturas y convertir vídeos para el visor web.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>Carpeta de FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>Indique la carpeta que contiene ffmpeg.exe, ffprobe.exe y las DLL. Las DLL deben ser de la misma versión que las incluidas. Déjelo vacío para usar el FFmpeg incluido con la aplicación.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>Examinar</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>Restablecer valor predeterminado</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>En esta carpeta faltan archivos de FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>Archivos que faltan: {0}. En su lugar se usará el FFmpeg incluido con la aplicación.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>Para aplicar el cambio, reinicie la aplicación.</value>
+  </data>
 </root>

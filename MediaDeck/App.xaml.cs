@@ -14,6 +14,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Startup;
+using MediaDeck.Composition.Utils;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.Database;
@@ -386,6 +387,31 @@ public partial class App {
 	}
 
 	/// <summary>
+	/// サムネイル作成などに使う FFMpegCore へ、実際に使う FFmpeg フォルダを設定します。
+	/// </summary>
+	/// <remarks>
+	/// 古いバージョンが自動で保存した絶対パスの既定値は空欄（付属の FFmpeg を使う）へ戻し、
+	/// アプリのフォルダを移動したあとも付属の FFmpeg を見つけられるようにする。
+	/// </remarks>
+	private void ConfigureFFMpeg() {
+		var ffmpegFolderPath = this._configStore.Config.PathConfig.FFMpegFolderPath;
+		if (FFMpegFolderPathResolver.IsLegacyDefaultPath(ffmpegFolderPath.Value)) {
+			this._logger.LogInformation("自動保存されていた FFmpeg フォルダの既定値を空欄に戻します。Path={FFmpegPath}", ffmpegFolderPath.Value);
+			ffmpegFolderPath.Value = string.Empty;
+			this._configStore.Save();
+		}
+
+		var resolution = FFMpegFolderPathResolver.Resolve(ffmpegFolderPath.Value);
+		if (resolution.IsFallback) {
+			this._logger.LogWarning("指定された FFmpeg フォルダに必要なファイルがそろっていないため、付属の FFmpeg を使います。Path={FFmpegPath}, Missing={MissingFiles}", ffmpegFolderPath.Value, string.Join(", ", FFMpegFolderPathResolver.GetMissingFiles(ffmpegFolderPath.Value)));
+		}
+
+		GlobalFFOptions.Configure(options => {
+			options.BinaryFolder = resolution.FolderPath;
+		});
+	}
+
+	/// <summary>
 	/// 終了処理を実行し、すぐに終わらない場合は処理中であることを表示します。
 	/// </summary>
 	/// <param name="optimizeDatabase">DB の最適化を行うかどうか</param>
@@ -697,9 +723,7 @@ public partial class App {
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_LoadingConfig"));
 			Directory.CreateDirectory(this._configStore.Config.PathConfig.TemporaryFolderPath.Value);
 
-			GlobalFFOptions.Configure(options => {
-				options.BinaryFolder = Path.Combine(this._configStore.Config.PathConfig.FFMpegFolderPath.Value);
-			});
+			this.ConfigureFFMpeg();
 
 			// 巨大な画像 1 枚でメモリやディスクを使い切らないよう、ImageMagick のリソース上限を設定する
 			ImageMagickResourceLimiter.Apply();
