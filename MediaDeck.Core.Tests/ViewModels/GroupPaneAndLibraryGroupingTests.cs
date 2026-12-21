@@ -348,11 +348,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 評価の変更などでグループ分けに使う値が変わったアイテムが、並び順どおりの位置の新しいグループへ移り、
-	/// 空になったグループが取り除かれることを検証します。
+	/// 評価の変更などでグループ分けに使う値が変わっても、アイテムは次の検索まで元のグループに留まり、
+	/// 一覧から消えないことを検証します。検索をやり直すと新しい値のグループに入ります。
 	/// </summary>
 	[Fact]
-	public async Task MediaContentLibraryViewModel_Grouping_MovesItemWhenGroupValueChanges() {
+	public async Task MediaContentLibraryViewModel_Grouping_KeepsItemInGroupUntilNextSearch() {
 		using var env = new TestEnvironment();
 		await env.SeedMediaItemsAsync([
 			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
@@ -368,19 +368,29 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
 			&& env.LibraryVm.GroupedFiles.Count == 1);
 
-		var item = env.LibraryVm.GroupedFiles[0].Items[0];
+		var group = env.LibraryVm.GroupedFiles[0];
+		var item = group.Items[0];
 		await item.FileModel.UpdateRateAsync(3);
-		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 2);
 
-		// 降順のため、評価 3 のグループは評価なしのグループより前に入る
+		// 評価は変わるが、アイテムは元のグループ（評価なし）に残り、一覧からも消えない
+		item.FileModel.Rate.ShouldBe(3);
+		env.LibraryVm.Files.Count.ShouldBe(2);
+		env.LibraryVm.GroupedFiles.Count.ShouldBe(1);
+		env.LibraryVm.GroupedFiles[0].ShouldBeSameAs(group);
+		group.GroupId.ShouldBe("rate:0");
+		group.Items.ShouldContain(item);
+		group.ItemCount.Value.ShouldBe(2);
+		env.LibraryVm.FindGroupForItem(item).ShouldBeSameAs(group);
+
+		// 検索をやり直すと、新しい評価のグループに入る（降順のため評価 3 のグループが先）
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 2
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& env.LibraryVm.GroupedFiles.Count == 2);
 		env.LibraryVm.GroupedFiles.Select(g => g.GroupId).ToArray().ShouldBe(["rate:3", "rate:0"]);
-		env.LibraryVm.GroupedFiles[0].Items.ToArray().ShouldBe(new[] { item });
+		env.LibraryVm.GroupedFiles[0].Items.Select(x => x.FileModel.Id).ToArray().ShouldBe([item.FileModel.Id]);
 		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(1);
-
-		await item.FileModel.UpdateRateAsync(0);
-		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 1);
-		env.LibraryVm.GroupedFiles[0].GroupId.ShouldBe("rate:0");
-		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
 	}
 
 	[Fact]
