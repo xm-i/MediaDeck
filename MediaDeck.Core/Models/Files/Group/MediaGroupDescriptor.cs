@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Core.Models.Files.Group;
@@ -29,6 +30,6 @@ public readonly record struct GroupSortKey(long Number, string Text) : IComparab
 	/// <inheritdoc />
 	public int CompareTo(GroupSortKey other) {
 		var result = this.Number.CompareTo(other.Number);
-		return result != 0 ? result : string.CompareOrdinal(this.Text, other.Text);
+		return result != 0 ? result : SqliteNoCaseComparer.Instance.Compare(this.Text, other.Text);
 	}
 }
