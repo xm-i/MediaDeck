@@ -128,6 +128,14 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 - **座標**: 緯度・経度は地図サービスなどへそのまま貼り付けられるよう、表示言語にかかわらず小数点を `.`、区切りを `, ` にする（`GpsLocationExtensions.ToCoordinateText`）。方位の文字（北・南・西・東）はリソース（`SearchToken_GeoBoundsRangeFormat`）で切り替える。
 - **解像度**: 表示は乗算記号 `×` で統一する（`1920×1080`）。動画のメタデータとして保存する値は従来どおり `x` のまま。
 
+## WinUI に内蔵された文言
+
+`ToggleSwitch` の「オン」「オフ」など、WinUI のコントロールが既定で表示する文言は、アプリの `.resw` ではなく `Microsoft.ui.xaml.dll` の言語別ファイル（`.mui`）から、プロセスの UI 言語に従って読み込まれる。
+
+- **Packaged 版**: `PrimaryLanguageOverride` が OS 側に保存され、WinUI がプロセスの UI 言語へ反映するため、対応は不要。
+- **Unpackaged 版**: `PrimaryLanguageOverride` はリソース（`.resw`）の読み込みにしか効かないため、起動時に `ProcessUILanguageUtility.TrySet` でプロセスの UI 言語にも同じ言語を設定する。
+- **言語タグは地域まで含める**: 内蔵の文言は `en-us` や `zh-CN` のような地域付きの名前で用意されており、`en` のような言語だけのタグでは見つからず OS の言語になる。`LanguageConfigPageViewModel.SupportedLanguages` のタグは必ず地域付きにする（`RepositoryConsistencyTests` で検証される）。
+
 ## 文字列の組み立て（連結しない）
 
 語順・記号・複数形は言語ごとに異なるため、翻訳済みの断片をコードや XAML の `Run` でつなげて文を作らない。

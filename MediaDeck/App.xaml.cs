@@ -133,9 +133,14 @@ public partial class App {
 		var language = this._configStore.Config.LanguageConfig.Language.Value;
 #if UNPACKAGED
 		// Unpackaged では上書きを空にできないため、「システム既定」のときは OS の表示言語に近い対応言語を選ぶ
-		Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.IsNullOrEmpty(language)
+		var displayLanguage = string.IsNullOrEmpty(language)
 			? ViewModels.Preferences.Config.LanguageConfigPageViewModel.ResolveSystemDefaultLanguage(System.Globalization.CultureInfo.CurrentUICulture)
 			: language;
+		Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = displayLanguage;
+		// Unpackaged では上書きが WinUI に内蔵された文言（スイッチの「オン」「オフ」など）に反映されないため、プロセスの UI 言語にも設定する
+		if (!Common.Utilities.ProcessUILanguageUtility.TrySet(displayLanguage)) {
+			this._logger.LogWarning("プロセスの UI 言語を設定できませんでした。一部の文言が OS の言語で表示されます。Language={Language}", displayLanguage);
+		}
 #else
 		if (string.IsNullOrEmpty(language)) {
 			// 空文字は言語タグとして受け付けられないため、OS 側の API で上書きを解除する
