@@ -39,7 +39,9 @@
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
 				CornerRadius="{StaticResource ControlCornerRadius}" >
+				<!-- 隣のタグ一覧 (ListView) と同じく背景を透明にし、ウィンドウの背景に揃える -->
 				<ListBox helpers:ScrollEdgeShadow.IsEnabled="True"
+					Background="Transparent"
 					ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=TwoWay}" >
 					<ListBox.ItemContainerStyle>

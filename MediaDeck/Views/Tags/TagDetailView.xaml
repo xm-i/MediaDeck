@@ -21,11 +21,13 @@
 			</Grid.RowDefinitions>
 
 			<!-- 入力エリア。ウィンドウが小さく収まらないときは縦にスクロールする。
-			     スクロールバーが入力欄に重ならないよう、カードの右の余白の中に出す -->
+			     スクロールバーが入力欄に重ならないよう、カードの右の余白の中に出す。
+			     カードはウィンドウの背景より明るく、既定の濃さの影だと背景より暗い帯に見えるため、影を薄くする -->
 			<ScrollViewer x:Name="InputScrollViewer"
 				Grid.Row="0"
 				Margin="0,0,-12,0"
 				helpers:ScrollEdgeShadow.IsEnabled="True"
+				helpers:ScrollEdgeShadow.ShadowOpacity="0.35"
 				VerticalScrollBarVisibility="Auto" >
 				<!-- 表示領域に余裕があるときはエイリアス一覧を残りの高さいっぱいに広げるため、最小の高さを表示領域に合わせる -->
 				<Grid Padding="0,0,12,0"

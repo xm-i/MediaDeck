@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Shapes;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -14,7 +15,8 @@ namespace MediaDeck.Views.Helpers;
 /// (<see cref="ListView"/> / <see cref="GridView"/> / <see cref="TreeView"/> など) に
 /// <c>helpers:ScrollEdgeShadow.IsEnabled="True"</c> を付けると、まだ先にスクロールできる方向の端に影と三角を表示する。
 /// 影と三角はスクロール領域の中 (スクロールバーの下) に重ねて置き、クリックなどの操作は通す。
-/// 濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
+/// 影の濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
+/// 三角は、まだ先にスクロールできる間はどの一覧でも同じ濃さで出し、端の直前でだけ消す。
 /// 三角は見えている間だけ揺らし、見えない方向ではアニメーションを止める。
 /// 見た目は <c>Common.xaml</c> の <c>ScrollEdgeShadowTemplate</c> で定義する。
 /// </remarks>
@@ -23,6 +25,15 @@ public static class ScrollEdgeShadow {
 	/// 影の濃さが最大になるまでのスクロール量 (px)。
 	/// </summary>
 	private const double RampDistance = 48;
+
+	/// <summary>
+	/// 三角の濃さが最大になるまでのスクロール量 (px)。
+	/// </summary>
+	/// <remarks>
+	/// 影と同じ距離で薄くすると、端の近くまでスクロールした一覧だけ三角がほとんど見えなくなり、
+	/// 一覧ごとに三角の濃さが違って見えるため、端の直前でだけ消す。
+	/// </remarks>
+	private const double ArrowRampDistance = 8;
 
 	/// <summary>
 	/// 三角が揺れる幅 (px)。
@@ -48,6 +59,19 @@ public static class ScrollEdgeShadow {
 			typeof(bool),
 			typeof(ScrollEdgeShadow),
 			new PropertyMetadata(false, OnIsEnabledChanged));
+
+	/// <summary>
+	/// 影 (グラデーション) の濃さの倍率 (0〜1) を示す添付プロパティ。三角の濃さは変えない。
+	/// </summary>
+	/// <remarks>
+	/// 背景より明るいカードの上など、既定の濃さでは影がまわりの背景より暗く見える場所で小さくする。
+	/// </remarks>
+	public static readonly DependencyProperty ShadowOpacityProperty =
+		DependencyProperty.RegisterAttached(
+			"ShadowOpacity",
+			typeof(double),
+			typeof(ScrollEdgeShadow),
+			new PropertyMetadata(1d, OnShadowOpacityChanged));
 
 	/// <summary>
 	/// 要素ごとの接続状態を保持する添付プロパティ。
@@ -78,6 +102,35 @@ public static class ScrollEdgeShadow {
 	}
 
 	/// <summary>
+	/// 影の濃さの倍率を取得します。
+	/// </summary>
+	/// <param name="element">対象の要素。</param>
+	/// <returns>影の濃さの倍率 (0〜1)。</returns>
+	public static double GetShadowOpacity(DependencyObject element) {
+		return (double)element.GetValue(ShadowOpacityProperty);
+	}
+
+	/// <summary>
+	/// 影の濃さの倍率を設定します。
+	/// </summary>
+	/// <param name="element">対象の要素。</param>
+	/// <param name="value">影の濃さの倍率 (0〜1)。</param>
+	public static void SetShadowOpacity(DependencyObject element, double value) {
+		element.SetValue(ShadowOpacityProperty, value);
+	}
+
+	/// <summary>
+	/// <see cref="ShadowOpacityProperty"/> の変更時に、取り付け済みの影へ濃さを反映します。
+	/// </summary>
+	/// <param name="d">対象の要素。</param>
+	/// <param name="e">変更内容。</param>
+	private static void OnShadowOpacityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d.GetValue(AttachmentProperty) is Attachment attachment) {
+			attachment.ApplyShadowOpacity();
+		}
+	}
+
+	/// <summary>
 	/// <see cref="IsEnabledProperty"/> の変更時に、影の接続と解除を行います。
 	/// </summary>
 	/// <param name="d">対象の要素。</param>
@@ -96,12 +149,13 @@ public static class ScrollEdgeShadow {
 	}
 
 	/// <summary>
-	/// 端からの距離を影の不透明度 (0〜1) に変換します。
+	/// 端までのスクロール量を、指定した距離で最大になる不透明度 (0〜1) に変換します。
 	/// </summary>
 	/// <param name="distance">端までのスクロール量 (px)。</param>
-	/// <returns>影の不透明度。</returns>
-	private static double ToOpacity(double distance) {
-		return Math.Clamp(distance / RampDistance, 0, 1);
+	/// <param name="rampDistance">不透明度が最大になるスクロール量 (px)。</param>
+	/// <returns>不透明度。</returns>
+	private static double ToOpacity(double distance, double rampDistance) {
+		return Math.Clamp(distance / rampDistance, 0, 1);
 	}
 
 	/// <summary>
@@ -109,29 +163,38 @@ public static class ScrollEdgeShadow {
 	/// </summary>
 	private sealed class Edge {
 		private readonly FrameworkElement _root;
+		private readonly UIElement? _shadow;
 		private readonly Storyboard? _arrowStoryboard;
 		private bool _isAnimating;
+		private double _shadowRampOpacity;
+		private double _shadowScale = 1;
 
 		/// <summary>
 		/// <see cref="Edge"/> クラスの新しいインスタンスを初期化します。
 		/// </summary>
 		/// <param name="root">端の要素 (影と三角を含む Grid)。</param>
+		/// <param name="shadow">影 (グラデーション)。見つからない場合は <see langword="null"/>。</param>
 		/// <param name="arrow">揺らす三角。見つからない場合は <see langword="null"/>。</param>
 		/// <param name="bobProperty">三角を揺らす方向のプロパティ (<c>X</c> または <c>Y</c>)。</param>
 		/// <param name="bobTo">三角を揺らす先の座標。</param>
-		public Edge(FrameworkElement root, UIElement? arrow, string bobProperty, double bobTo) {
+		public Edge(FrameworkElement root, UIElement? shadow, UIElement? arrow, string bobProperty, double bobTo) {
 			this._root = root;
+			this._shadow = shadow;
 			if (arrow is not null) {
 				this._arrowStoryboard = CreateArrowStoryboard(arrow, bobProperty, bobTo);
 			}
 		}
 
 		/// <summary>
-		/// 端の濃さを設定し、見えているかどうかに合わせて三角のアニメーションを開始・停止します。
+		/// 端までのスクロール量から影と三角の濃さを設定し、見えているかどうかに合わせて三角のアニメーションを開始・停止します。
 		/// </summary>
-		/// <param name="opacity">不透明度。</param>
-		public void SetOpacity(double opacity) {
+		/// <param name="distance">端までのスクロール量 (px)。</param>
+		public void SetDistance(double distance) {
+			// 端全体 (三角を含む) は端の直前でだけ消し、影はさらに長い距離で薄くする
+			var opacity = ToOpacity(distance, ArrowRampDistance);
 			this._root.Opacity = opacity;
+			this._shadowRampOpacity = ToOpacity(distance, RampDistance);
+			this.UpdateShadowOpacity();
 			var visible = opacity > 0;
 			if (visible == this._isAnimating || this._arrowStoryboard is null) {
 				return;
@@ -142,6 +205,22 @@ public static class ScrollEdgeShadow {
 			} else {
 				this._arrowStoryboard.Stop();
 			}
+		}
+
+		/// <summary>
+		/// 影 (グラデーション) だけの濃さの倍率を設定します。三角の濃さは変えません。
+		/// </summary>
+		/// <param name="scale">影の濃さの倍率 (0〜1)。</param>
+		public void SetShadowOpacity(double scale) {
+			this._shadowScale = scale;
+			this.UpdateShadowOpacity();
+		}
+
+		/// <summary>
+		/// 端までの距離による濃さと倍率から、影の不透明度を反映します。
+		/// </summary>
+		private void UpdateShadowOpacity() {
+			this._shadow?.Opacity = this._shadowRampOpacity * this._shadowScale;
 		}
 
 		/// <summary>
@@ -313,12 +392,24 @@ public static class ScrollEdgeShadow {
 			this._overlay = overlay;
 			this._overlayParent = parent;
 			this._scrollViewer = scrollViewer;
+			this.ApplyShadowOpacity();
 
 			scrollViewer.ViewChanged += this.ScrollViewer_ViewChanged;
 			this._scrollableHeightToken = scrollViewer.RegisterPropertyChangedCallback(ScrollViewer.ScrollableHeightProperty, this.ScrollViewer_ScrollableChanged);
 			this._scrollableWidthToken = scrollViewer.RegisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, this.ScrollViewer_ScrollableChanged);
 			this.UpdateShadows();
 			return true;
+		}
+
+		/// <summary>
+		/// 添付プロパティで指定した影の濃さの倍率を、各方向の影に反映します。
+		/// </summary>
+		public void ApplyShadowOpacity() {
+			var opacity = Math.Clamp(GetShadowOpacity(this._host), 0, 1);
+			this._top?.SetShadowOpacity(opacity);
+			this._bottom?.SetShadowOpacity(opacity);
+			this._left?.SetShadowOpacity(opacity);
+			this._right?.SetShadowOpacity(opacity);
 		}
 
 		/// <summary>
@@ -371,17 +462,17 @@ public static class ScrollEdgeShadow {
 			if (this._scrollViewer is not { } sv) {
 				return;
 			}
-			this._top?.SetOpacity(ToOpacity(sv.VerticalOffset));
-			this._bottom?.SetOpacity(ToOpacity(sv.ScrollableHeight - sv.VerticalOffset));
-			this._left?.SetOpacity(ToOpacity(sv.HorizontalOffset));
-			this._right?.SetOpacity(ToOpacity(sv.ScrollableWidth - sv.HorizontalOffset));
+			this._top?.SetDistance(sv.VerticalOffset);
+			this._bottom?.SetDistance(sv.ScrollableHeight - sv.VerticalOffset);
+			this._left?.SetDistance(sv.HorizontalOffset);
+			this._right?.SetDistance(sv.ScrollableWidth - sv.HorizontalOffset);
 		}
 
 		/// <summary>
 		/// 影のテンプレートから指定した名前の端を探し、管理用の <see cref="Edge"/> を作ります。
 		/// </summary>
 		/// <param name="overlay">影のテンプレートのルート。</param>
-		/// <param name="name">端の名前。三角は「名前 + Arrow」で探す。</param>
+		/// <param name="name">端の名前。三角は「名前 + Arrow」で探し、影は端の中の <see cref="Rectangle"/> を使う。</param>
 		/// <param name="bobProperty">三角を揺らす方向のプロパティ。</param>
 		/// <param name="bobTo">三角を揺らす先の座標。</param>
 		/// <returns>作成した <see cref="Edge"/>。端が見つからない場合は <see langword="null"/>。</returns>
@@ -389,8 +480,9 @@ public static class ScrollEdgeShadow {
 			if (overlay.Children.OfType<Panel>().FirstOrDefault(x => x.Name == name) is not { } root) {
 				return null;
 			}
+			var shadow = root.Children.OfType<Rectangle>().FirstOrDefault();
 			var arrow = root.Children.OfType<FrameworkElement>().FirstOrDefault(x => x.Name == name + "Arrow");
-			return new Edge(root, arrow, bobProperty, bobTo);
+			return new Edge(root, shadow, arrow, bobProperty, bobTo);
 		}
 	}
 }
