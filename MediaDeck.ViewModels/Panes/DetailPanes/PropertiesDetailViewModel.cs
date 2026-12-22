@@ -225,12 +225,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.Subscribe(_ => this._model.Refresh(this.TargetFileModels))
 			.AddTo(this.CompositeDisposable);
 
-		this.UpdateRateCommand.SubscribeAwait(async (x, ct) => {
-			if (!double.IsInteger(x) || this.TargetFiles.Value is null) {
-				return;
-			}
-			await model.UpdateRateAsync(this.TargetFileModels, (int)x);
-		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
+		// 保存中も操作を続けられるため、続けて変更した場合も順に保存する。
+		// 保存を待つ間に選択が変わることがあるため、対象のファイルは操作した時点のものに固定する
+		this.UpdateRateCommand
+			.Where(x => double.IsInteger(x) && this.TargetFiles.Value is not null)
+			.Select(x => (Files: this.TargetFileModels, Rate: (int)x))
+			.SubscribeAwait(async (x, ct) => {
+				await model.UpdateRateAsync(x.Files, x.Rate);
+			}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 
 		this.UpdateDescriptionCommand.SubscribeAwait(async (x, ct) => {
 			await model.UpdateDescriptionAsync(x.File, x.Description);

@@ -145,10 +145,6 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	}
 	public Attributes<string> Properties { get; } = new();
 
-	public Task UpdateRateAsync(int rate) {
-		return Task.CompletedTask;
-	}
-
 	public Task IncrementUsageCountAsync() {
 		return Task.CompletedTask;
 	}

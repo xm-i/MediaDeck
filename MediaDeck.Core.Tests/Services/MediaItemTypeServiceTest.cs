@@ -509,11 +509,6 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
-		public Task UpdateRateAsync(int rate) {
-			this.Rate = rate;
-			return Task.CompletedTask;
-		}
-
 		public Task IncrementUsageCountAsync() {
 			this.UsageCount++;
 			return Task.CompletedTask;
@@ -772,10 +767,6 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default) {
-			return Task.FromResult<MediaItem?>(null);
-		}
-
-		public Task<MediaItem?> UpdateRateAsync(long MediaItemId, int rate) {
 			return Task.FromResult<MediaItem?>(null);
 		}
 

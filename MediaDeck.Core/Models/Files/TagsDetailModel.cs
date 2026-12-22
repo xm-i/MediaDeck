@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Primitives;
@@ -130,6 +131,7 @@ public class TagsDetailModel : ModelBase {
 				.Where(m => m.Changed != null)
 				.Select(m => m.Changed)
 				.Merge()
+				.CoalesceOnCurrentContext()
 				.Subscribe(_ => {
 					this.Refresh(files);
 				});

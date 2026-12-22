@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables.Metadata;
@@ -12,6 +13,7 @@ namespace MediaDeck.Core.Models.Files;
 [Inject(InjectServiceLifetime.Scoped)]
 public class PropertiesDetailModel : ModelBase {
 	private readonly SerialDisposable _propertyChangedSubscription = new();
+	private readonly MediaItemRateEditor _rateEditor;
 
 	/// <summary>
 	/// プロパティ一覧
@@ -79,7 +81,9 @@ public class PropertiesDetailModel : ModelBase {
 	/// <summary>
 	/// <see cref="PropertiesDetailModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public PropertiesDetailModel() {
+	/// <param name="rateEditor">評価をまとめて変更するクラス</param>
+	public PropertiesDetailModel(MediaItemRateEditor rateEditor) {
+		this._rateEditor = rateEditor;
 		this._propertyChangedSubscription.AddTo(this.CompositeDisposable);
 		this.Properties.AddTo(this.CompositeDisposable);
 		this.Rate.AddTo(this.CompositeDisposable);
@@ -137,6 +141,7 @@ public class PropertiesDetailModel : ModelBase {
 				.Where(m => m.Changed != null)
 				.Select(m => m.Changed)
 				.Merge()
+				.CoalesceOnCurrentContext()
 				.Subscribe(_ => {
 					this.Refresh(files);
 				});
@@ -157,8 +162,6 @@ public class PropertiesDetailModel : ModelBase {
 	/// <param name="files">対象ファイル群</param>
 	/// <param name="rate">新しい評価値</param>
 	public async Task UpdateRateAsync(IMediaItemModel[] files, int rate) {
-		foreach (var file in files) {
-			await file.UpdateRateAsync(rate);
-		}
+		await this._rateEditor.SetRateAsync(files, rate);
 	}
 }

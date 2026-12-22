@@ -344,12 +344,6 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 		set;
 	}
 
-	public async Task UpdateRateAsync(int rate) {
-		await this.FileOperator.UpdateRateAsync(this.Id, rate);
-		this.Rate = rate;
-		this._changed.OnNext(Unit.Default);
-	}
-
 	public async Task IncrementUsageCountAsync() {
 		await this.FileOperator.IncrementUsageCountAsync(this.Id);
 		this.UsageCount++;
