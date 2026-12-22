@@ -50,7 +50,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// プロパティ一覧
+	/// プロパティ一覧（値のない項目を除き、末尾に使用回数を加えたもの）
 	/// </summary>
 	public BindableReactiveProperty<FileProperty[]> Properties {
 		get;
@@ -74,13 +74,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// 説明文
 	/// </summary>
 	public BindableReactiveProperty<string> Description {
-		get;
-	}
-
-	/// <summary>
-	/// 使用回数
-	/// </summary>
-	public BindableReactiveProperty<double> UsageCount {
 		get;
 	}
 
@@ -175,14 +168,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
-		this.Properties = model.Properties.ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
+		this.Properties = model.Properties.Select(this.ToDisplayProperties).ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
 		this.Rate = model.Rate.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.RateCaption = this.Rate
 			.Select(RateDisplayUtility.ToCaptionText)
 			.ToBindableReactiveProperty(RateDisplayUtility.ToCaptionText(this.Rate.Value))
 			.AddTo(this.CompositeDisposable);
 		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
-		this.UsageCount = model.UsageCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.HasReadError = model.HasReadError.ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.ReadErrorMessage = model.ReadErrorCount
@@ -243,6 +235,25 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.UpdateDescriptionCommand.SubscribeAwait(async (x, ct) => {
 			await model.UpdateDescriptionAsync(x.File, x.Description);
 		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// モデルのプロパティ一覧を表示用に変換します。値のない項目を除き、末尾に使用回数（複数選択時は平均）を加えます。
+	/// </summary>
+	/// <param name="properties">モデルのプロパティ一覧</param>
+	/// <returns>表示用のプロパティ一覧</returns>
+	private FileProperty[] ToDisplayProperties(FileProperty[] properties) {
+		if (properties.Length == 0) {
+			return [];
+		}
+		// モデルは Properties より先に UsageCount を更新するため、ここでは最新の値を読める
+		var usageCount = new FileProperty(
+			this._stringProvider.GetString("Details_Property_UsageCount"),
+			[new ValueCountPair<string?>(this._model.UsageCount.Value.ToString("0.##"), 1)]);
+		return [
+			.. properties.Where(x => x.HasMultipleValues || !string.IsNullOrEmpty(x.RepresentativeValue.Value)),
+			usageCount
+		];
 	}
 
 	/// <summary>

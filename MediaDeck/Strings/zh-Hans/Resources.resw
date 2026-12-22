@@ -577,6 +577,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_Resolution" xml:space="preserve">
     <value>分辨率</value>
   </data>
+  <data name="Details_Property_UsageCount" xml:space="preserve">
+    <value>使用次数</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>添加搜索条件...</value>
@@ -3318,12 +3321,6 @@ Switch display language</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
     <value>{0}，{1}</value>
-  </data>
-  <data name="Details_SectionFile.Text" xml:space="preserve">
-    <value>文件</value>
-  </data>
-  <data name="Details_SectionProperties.Text" xml:space="preserve">
-    <value>属性</value>
   </data>
   <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
     <value>复制路径</value>

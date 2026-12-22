@@ -591,6 +591,9 @@
   <data name="Details_Property_Resolution" xml:space="preserve">
     <value>Resolution</value>
   </data>
+  <data name="Details_Property_UsageCount" xml:space="preserve">
+    <value>Usage count</value>
+  </data>
   <!-- Search bar -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Add search conditions...</value>
@@ -3415,12 +3418,6 @@
   </data>
   <data name="MissingFile_Label.Text" xml:space="preserve">
     <value>Not found</value>
-  </data>
-  <data name="Details_SectionFile.Text" xml:space="preserve">
-    <value>File</value>
-  </data>
-  <data name="Details_SectionProperties.Text" xml:space="preserve">
-    <value>Properties</value>
   </data>
   <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
     <value>Copy path</value>

@@ -577,6 +577,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_Resolution" xml:space="preserve">
     <value>해상도</value>
   </data>
+  <data name="Details_Property_UsageCount" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>검색 조건 추가...</value>
@@ -3318,12 +3321,6 @@ Switch display language</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
     <value>{0} {1}</value>
-  </data>
-  <data name="Details_SectionFile.Text" xml:space="preserve">
-    <value>파일</value>
-  </data>
-  <data name="Details_SectionProperties.Text" xml:space="preserve">
-    <value>속성</value>
   </data>
   <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
     <value>경로 복사</value>
