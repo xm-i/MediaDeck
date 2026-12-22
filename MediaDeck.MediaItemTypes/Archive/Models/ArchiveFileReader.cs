@@ -18,7 +18,7 @@ public sealed class ArchiveFileReader : IDisposable {
 	/// 1 つのエントリから読み出せる量の上限（バイト）。漫画や写真のページ 1 枚には十分大きく、
 	/// 極端に圧縮率の高いエントリ（いわゆる zip 爆弾）でメモリを使い切らない値にする。
 	/// </summary>
-	public const long MaxEntryBytes = 256L * 1024 * 1024;
+	public const long MaxEntryBytes = 1024L * 1024 * 1024;
 
 	private readonly ZipArchive? _zipArchive;
 	private readonly IArchive? _archive;

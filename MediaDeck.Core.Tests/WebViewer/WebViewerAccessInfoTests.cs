@@ -292,15 +292,15 @@ public sealed class WebViewerAccessInfoTests {
 	}
 
 	/// <summary>
-	/// 受け付ける Host の名前に、設定したドメイン名・PC 名・<c>PC 名.local</c>・localhost と DNS 上のホスト名が入ることを検証します。
+	/// 受け付ける Host の名前に、設定したドメイン名・PC 名・<c>PC 名.local</c>・localhost と、Windows の設定で付けた PC 名（15 文字を超えて NetBIOS 名と異なる場合）が入ることを検証します。
 	/// </summary>
 	[Fact]
-	public void CreateAllowedHostNames_IncludesConfiguredNameMachineNameAndDnsHostName() {
+	public void CreateAllowedHostNames_IncludesConfiguredNameMachineNameAndWindowsHostName() {
 		WebViewerService.CreateAllowedHostNames("mediadeck.home", "MY-PC", "my-long-pc-name")
 			.ShouldBe(["mediadeck.home", "my-pc", "my-pc.local", "localhost", "my-long-pc-name", "my-long-pc-name.local"]);
 		WebViewerService.CreateAllowedHostNames(string.Empty, "MY-PC", null)
 			.ShouldBe(["my-pc", "my-pc.local", "localhost"]);
-		// DNS 上のホスト名が PC 名と同じ場合は重複させない
+		// 設定で付けた PC 名が NetBIOS 名と同じ場合は重複させない
 		WebViewerService.CreateAllowedHostNames(string.Empty, "MY-PC", "my-pc")
 			.ShouldBe(["my-pc", "my-pc.local", "localhost"]);
 	}
