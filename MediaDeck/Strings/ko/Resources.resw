@@ -3631,6 +3631,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>파일 비교</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>색이 칠해진 행은 그룹에서 수정한 날짜가 가장 오래되었거나, 등급이 가장 높거나, 태그 수 또는 사용 횟수가 가장 많다는 뜻입니다. 남길 파일을 고를 때 참고하세요.</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>로그 콘솔</value>
   </data>
@@ -4131,6 +4134,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>실행 인자에 사용할 수 있는 자리 표시자 목록을 확인합니다.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>외부 프로그램으로 열기</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>MediaDeck에서 열기</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>폴더</value>

@@ -3739,6 +3739,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Comparação de arquivos</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>As linhas coloridas indicam a data de modificação mais antiga, a classificação mais alta, o maior número de marcas e o maior número de usos do grupo. Use-as como referência para escolher qual arquivo manter.</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>Console de log</value>
   </data>
@@ -4257,6 +4260,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Veja os marcadores disponíveis para uso nos argumentos de inicialização.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>Abrir com um programa externo</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>Abrir no MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Pastas</value>

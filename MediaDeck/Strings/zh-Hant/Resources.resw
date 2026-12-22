@@ -3631,6 +3631,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>檔案比較</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>標示底色的項目代表此群組中最早的修改日期、最高的評等、最多的標籤數和最多的使用次數。選擇要保留的檔案時可作為參考。</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>記錄主控台</value>
   </data>
@@ -4131,6 +4134,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>檢視可用於啟動參數的預留位置清單。</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>使用外部程式開啟</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>在 MediaDeck 中開啟</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>資料夾</value>

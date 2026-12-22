@@ -3737,6 +3737,9 @@
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>File comparison</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>Highlighted rows show the oldest modified date, the highest rating, the most tags, and the highest usage count in the group. Use them as a guide when choosing which file to keep.</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>Log console</value>
   </data>
@@ -4255,6 +4258,12 @@
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>View the placeholders you can use in launch arguments.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>External program</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Folders</value>

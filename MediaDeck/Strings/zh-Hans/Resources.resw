@@ -3631,6 +3631,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>文件比较</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>带底色的行表示该组中最早的修改时间、最高的评分、最多的标签数和最多的使用次数。选择要保留的文件时可作参考。</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>日志控制台</value>
   </data>
@@ -4131,6 +4134,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>查看可用于启动参数的占位符列表。</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>使用外部程序打开</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>在 MediaDeck 中打开</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>文件夹</value>

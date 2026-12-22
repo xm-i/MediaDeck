@@ -3955,6 +3955,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Сравнение файлов</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>Цветом выделены самая ранняя дата изменения, самая высокая оценка, наибольшее число тегов и наибольшее число использований в группе. Это поможет выбрать, какой файл оставить.</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>Консоль журнала</value>
   </data>
@@ -4509,6 +4512,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Просмотр списка заполнителей, доступных в аргументах запуска.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>Открыть во внешней программе</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>Открыть в MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Папки</value>

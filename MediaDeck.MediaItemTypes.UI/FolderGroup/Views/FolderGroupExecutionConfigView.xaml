@@ -6,11 +6,13 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:ctConverters="using:CommunityToolkit.WinUI.Converters"
+	xmlns:converters="using:MediaDeck.MediaItemTypes.UI.Base.Converters"
 	x:DataType="local:FolderGroupExecutionConfigView"
 	mc:Ignorable="d" >
 
 	<UserControl.Resources>
 		<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+		<converters:ExecutionTypeToDisplayNameConverter x:Key="ExecutionTypeToDisplayNameConverter" />
 	</UserControl.Resources>
 
 	<Grid RowSpacing="12" ColumnSpacing="16" ColumnDefinitions="Auto,*" >
@@ -26,7 +28,14 @@
 		<ComboBox Grid.Row="0" Grid.Column="1"
 			HorizontalAlignment="Stretch"
 			ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
-			SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" />
+			SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" >
+			<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+			<ComboBox.ItemTemplate>
+				<DataTemplate>
+					<TextBlock Text="{Binding Converter={StaticResource ExecutionTypeToDisplayNameConverter}}" />
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
 
 		<!-- IsDefault -->
 		<TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />

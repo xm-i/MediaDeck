@@ -3739,6 +3739,9 @@ Switch display language</value>
   <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Confronto dei file</value>
   </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>Le righe colorate indicano la data di modifica meno recente, la classificazione più alta, il maggior numero di tag e il maggior numero di utilizzi nel gruppo. Possono aiutare a scegliere quale file conservare.</value>
+  </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>Console log</value>
   </data>
@@ -4257,6 +4260,12 @@ Switch display language</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Visualizza l'elenco dei segnaposto utilizzabili negli argomenti di avvio.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>Apri con un programma esterno</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>Apri in MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Cartelle</value>
