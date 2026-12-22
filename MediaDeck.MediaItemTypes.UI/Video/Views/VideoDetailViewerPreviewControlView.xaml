@@ -57,8 +57,8 @@
 					<Button.Flyout>
 						<MenuFlyout x:Name="moreFlyout" Placement="TopEdgeAlignedRight" Opening="MoreFlyout_Opening">
 							<ToggleMenuFlyoutItem x:Name="menuLoop" x:Uid="VideoPlayer_Loop" Click="LoopMenuItem_Click" />
-							<MenuFlyoutItem x:Name="menuSetA" Click="SetAMenuItem_Click" />
-							<MenuFlyoutItem x:Name="menuSetB" Click="SetBMenuItem_Click" />
+							<MenuFlyoutItem x:Name="menuSetA" x:Uid="VideoPlayer_PointAMenuItem" Click="SetAMenuItem_Click" />
+							<MenuFlyoutItem x:Name="menuSetB" x:Uid="VideoPlayer_PointBMenuItem" Click="SetBMenuItem_Click" />
 							<MenuFlyoutItem x:Name="menuClearAB" x:Uid="VideoPlayer_ClearAB" Click="ClearABMenuItem_Click" />
 							<MenuFlyoutSeparator />
 							<MenuFlyoutSubItem x:Name="menuAudioTracks" x:Uid="VideoPlayer_AudioTracks" />

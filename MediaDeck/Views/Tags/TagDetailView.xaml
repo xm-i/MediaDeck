@@ -214,7 +214,8 @@
 				</Grid.ColumnDefinitions>
 
 				<!-- エイリアス追加ボタン -->
-				<Button Grid.Column="0"
+				<Button x:Uid="TagManager_AddAliasButton"
+					Grid.Column="0"
 					Command="{x:Bind ViewModel.AddTagAliasCommand, Mode=OneWay}" >
 					<StackPanel Orientation="Horizontal"
 						Spacing="8" >

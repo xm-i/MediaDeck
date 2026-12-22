@@ -7,6 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	mc:Ignorable="d" >
 
 	<Grid BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
@@ -144,7 +145,7 @@
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
 								FontSize="{StaticResource IconSizeSmall}"
-								ToolTipService.ToolTip="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
+								ToolTipService.ToolTip="{x:Bind helpers:LocalizedTextHelper.ViewerTypeToolTip(ViewerType)}"
 								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>

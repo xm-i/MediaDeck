@@ -131,6 +131,9 @@
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>顯示間隔（秒）</value>
   </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>切換到下一個檔案的秒數（1～600）。影片經過此秒數後，即使尚未播放完也會切換。</value>
+  </data>
   <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
     <value>秒</value>
   </data>
@@ -208,14 +211,26 @@
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>標籤管理</value>
   </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>編輯標籤的名稱、類別、上層標籤、別名等。</value>
+  </data>
   <data name="NavMenu_FolderManager.Text" xml:space="preserve">
     <value>資料夾管理</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>新增要在 MediaDeck 中使用的資料夾，並透過掃描登錄其中的檔案。</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>尋找重複檔案</value>
   </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>尋找內容相同的檔案，比較後可將不需要的檔案移至資源回收筒。</value>
+  </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>統計資料</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>彙總顯示各類型的檔案數量與大小、拍攝年份、常用標籤等。</value>
   </data>
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>統計資料</value>
@@ -382,8 +397,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>包含子資料夾</value>
   </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同時顯示所選資料夾的子資料夾中的檔案。關閉時，只會顯示直接位於所選資料夾中的檔案。</value>
+  </data>
   <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
     <value>同時顯示資料夾群組的內容</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在清單中逐一顯示資料夾群組（合併為一個項目的子資料夾）中的檔案。關閉時只會顯示群組，開啟群組後才會顯示其中的檔案。</value>
   </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>尚未登錄任何資料夾</value>
@@ -406,6 +427,9 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>包含子相簿</value>
   </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同時顯示所選相簿的子相簿中的檔案。關閉時，只會顯示直接加入所選相簿的檔案。</value>
+  </data>
   <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
     <value>尚無相簿</value>
   </data>
@@ -421,11 +445,20 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
     <value>將目前的搜尋條件儲存為智慧相簿...</value>
   </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的搜尋條件儲存為「智慧相簿」。每次開啟時都會以該條件重新搜尋，因此之後新增且符合條件的檔案也會自動納入。</value>
+  </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>儲存目前的搜尋條件</value>
   </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的搜尋條件儲存為「智慧相簿」。每次開啟時都會以該條件重新搜尋，因此之後新增且符合條件的檔案也會自動納入。</value>
+  </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>以目前的搜尋條件更新</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將此智慧相簿中儲存的條件，取代為搜尋方塊中目前的條件。</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>智慧相簿（每次開啟時都會以儲存的搜尋條件搜尋）</value>
@@ -488,6 +521,9 @@ Restart the app for the change to take effect.</value>
   <data name="Filter_Header.Text" xml:space="preserve">
     <value>篩選</value>
   </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用已儲存的條件進一步縮小搜尋結果範圍。選取多個時，只會顯示符合所有條件的檔案。</value>
+  </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>篩選設定</value>
   </data>
@@ -507,6 +543,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>使用次數</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從 MediaDeck 開啟此檔案的次數。</value>
   </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>（多個值）</value>
@@ -580,6 +619,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_UsageCount" xml:space="preserve">
     <value>使用次數</value>
   </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>從 MediaDeck 開啟此檔案的次數。選取多個檔案時會顯示平均值。</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>新增搜尋條件...</value>
@@ -621,10 +663,13 @@ Restart the app for the change to take effect.</value>
     <value>隱藏詳細資料窗格</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>將目前的搜尋條件儲存為智慧相簿</value>
+    <value>將目前的搜尋條件儲存為「智慧相簿」。每次開啟時都會以該條件重新搜尋，因此之後新增且符合條件的檔案也會自動納入。</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>將目前的搜尋條件儲存為智慧相簿</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>輸入時會顯示標籤、資料夾、相簿、地點、評等、日期等建議。輸入字詞後按 Enter 可依字詞搜尋。在字詞前加上 - 可將其排除。也可以在已加入的條件上按一下滑鼠右鍵，將其設為排除。(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>第 {0} 列（{1}）</value>
@@ -838,6 +883,9 @@ Restart the app for the change to take effect.</value>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>背景工作</value>
   </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示背景處理的進度，例如登錄檔案和更新中繼資料。也可以在此取消或重新執行。</value>
+  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>載入更多</value>
   </data>
@@ -969,6 +1017,9 @@ Restart the app for the change to take effect.</value>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
   </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>指定要將此相簿放入哪個相簿。層級之間以 / 分隔，例如「旅行/2024」。留空則放在最上層。</value>
+  </data>
   <!-- アルバム名変更ダイアログ -->
   <data name="RenameAlbumDialog.Title" xml:space="preserve">
     <value>重新命名相簿</value>
@@ -990,6 +1041,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>指定要將此相簿放入哪個相簿。層級之間以 / 分隔，例如「旅行/2024」。留空則放在最上層。</value>
   </data>
   <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
     <value>請輸入相簿名稱。</value>
@@ -1277,6 +1331,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
     <value>輸入讀音</value>
   </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>標籤名稱的讀音。搜尋或加上標籤時，輸入讀音也會建議此標籤。</value>
+  </data>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>所屬類別</value>
   </data>
@@ -1310,6 +1367,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>新增別名</value>
   </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>別名是標籤的另一種稱呼。搜尋或加上標籤時，輸入別名也會建議此標籤。</value>
+  </data>
   <data name="TagManager_DeleteTag.Text" xml:space="preserve">
     <value>刪除標籤</value>
   </data>
@@ -1329,6 +1389,9 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>全部掃描</value>
   </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>檢查所有已登錄的資料夾，並將尚未登錄的檔案加入媒體櫃。已登錄的檔案會維持不變。</value>
+  </data>
   <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
     <value>請選取資料夾</value>
   </data>
@@ -1344,8 +1407,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>將子資料夾分組</value>
   </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將直接位於此資料夾下的各個子資料夾，分別合併為一個項目（資料夾群組）顯示在清單中。適合漫畫、連號圖片等每個資料夾自成一組的情況。開啟後請按 [掃描此資料夾]。</value>
+  </data>
   <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
     <value>啟動時自動掃描</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>下次啟動時，自動登錄在 MediaDeck 關閉期間放入此資料夾的檔案。即使關閉此選項，也會偵測 MediaDeck 執行期間的變更。</value>
   </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>狀態</value>
@@ -1359,8 +1428,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
     <value>移除此資料夾</value>
   </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>不再掃描此資料夾，也不再偵測其中的變更。磁碟上的檔案不會被刪除，已登錄到媒體櫃的檔案也會保留。</value>
+  </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>掃描此資料夾</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>只檢查此資料夾，並將尚未登錄的檔案加入媒體櫃。已登錄的檔案會維持不變。</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
@@ -1897,6 +1972,9 @@ Switch display language</value>
   <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
     <value>輸入讀音</value>
   </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>標籤名稱的讀音。搜尋或加上標籤時，輸入讀音也會建議此標籤。</value>
+  </data>
   <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
     <value>類別</value>
   </data>
@@ -2000,17 +2078,32 @@ Switch display language</value>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>更新檔案狀態</value>
   </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>檢查已登錄的檔案是否仍然存在，以及大小和日期是否有變更。啟動時會自動執行。</value>
+  </data>
   <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
     <value>登錄檔案</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>讀取透過掃描等方式找到的檔案，建立縮圖並登錄到媒體櫃。</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>更新檔案雜湊</value>
   </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>根據檔案的前 1 MB 計算用於尋找重複檔案的值（雜湊）。重新執行時會重新計算所有檔案。</value>
+  </data>
   <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
     <value>更新完整雜湊</value>
   </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>對於前 1 MB 相同的檔案，再根據整個檔案計算值（雜湊），以便確認內容是否真的相同。大型檔案需要較長時間。</value>
+  </data>
   <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
     <value>更新中繼資料</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>重新讀取拍攝日期、相機、播放時間等中繼資料。重新執行時會重新讀取所有檔案。</value>
   </data>
 
   <!-- FileChangeSyncWindow -->
@@ -2038,14 +2131,26 @@ Switch display language</value>
   <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
     <value>套用</value>
   </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將此變更套用到媒體櫃。移動或重新命名的檔案會保留標籤和評等。已刪除的檔案會連同標籤和評等一起從媒體櫃移除。</value>
+  </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
     <value>忽略</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>不將此變更套用到媒體櫃，只從清單中移除。磁碟上的檔案不受影響。</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>套用所有顯示的項目</value>
   </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將清單中目前顯示的所有變更一併套用到媒體櫃。「已刪除」的項目會連同標籤和評等一起從媒體櫃移除。</value>
+  </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>忽略所有顯示的項目</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>不將目前顯示的變更套用到媒體櫃，而是全部從清單中移除。磁碟上的檔案不受影響。</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2114,11 +2219,20 @@ Switch display language</value>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>重新產生縮圖</value>
   </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>開啟用來重新製作縮圖的視窗。也可以選擇要作為縮圖的內容，例如影片畫面或 PDF 頁面。</value>
+  </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>僅更新中繼資料</value>
   </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>只重新讀取拍攝日期、相機、播放時間等中繼資料。不會更新檔案大小和讀取錯誤狀態。</value>
+  </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>重新分析</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>重新讀取檔案，並一併更新大小、日期、解析度、位置資訊和中繼資料。發生讀取錯誤的檔案若能讀取，也會恢復正常。標籤、評等和縮圖不會變更。</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>從資料庫移除</value>
@@ -3250,6 +3364,9 @@ Switch display language</value>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>新增別名</value>
   </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>別名是標籤的另一種稱呼。搜尋或加上標籤時，輸入別名也會建議此標籤。</value>
+  </data>
   <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>建立新的標籤類別</value>
   </data>
@@ -3319,6 +3436,9 @@ Switch display language</value>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>重新分析</value>
   </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>重新讀取檔案，並一併更新大小、日期、解析度、位置資訊和中繼資料。發生讀取錯誤的檔案若能讀取，也會恢復正常。標籤、評等和縮圖不會變更。</value>
+  </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>開啟資料夾</value>
   </data>
@@ -3355,6 +3475,9 @@ Switch display language</value>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>評等</value>
   </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再按一下目前的星級，即可清除評等。</value>
+  </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>檢視</value>
   </data>
@@ -3367,20 +3490,38 @@ Switch display language</value>
   <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
     <value>覆疊</value>
   </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在縮圖上覆疊顯示副檔名、播放時間、頁數等資訊。</value>
+  </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>詳細資訊</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在縮圖下方顯示檔案名稱、日期和解析度。</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>網格</value>
   </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>網格: 並排顯示縮圖。</value>
+  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>清單</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>清單: 每列顯示一個檔案，並附有大小、建立日期等欄位。</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>詳細資料</value>
   </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>詳細資料: 放大顯示所選檔案。也可以播放影片和放映投影片。</value>
+  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>地圖</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>地圖: 在地圖上顯示含有位置資訊的檔案。</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -3419,7 +3560,7 @@ Switch display language</value>
     <value>關閉時會顯示在左窗格中。在工具列中，可從按鈕開啟清單進行選擇，套用中的篩選會以方塊顯示。</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>選擇篩選</value>
+    <value>使用已儲存的條件進一步縮小搜尋結果範圍。選取多個時，只會顯示符合所有條件的檔案。</value>
   </data>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>篩選</value>
@@ -3447,6 +3588,9 @@ Switch display language</value>
   </data>
   <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>比較方式</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>「前 1 MB」只比較檔案的開頭部分，速度快，但偶爾會混入不同的檔案。「整個檔案」會比較全部內容，因此結果精確。</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>正在偵測...</value>
@@ -3493,6 +3637,9 @@ Switch display language</value>
   <data name="NavMenu_LogConsole.Text" xml:space="preserve">
     <value>記錄主控台</value>
   </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示應用程式的運作記錄和錯誤。可用來查明運作異常的原因。</value>
+  </data>
   <data name="LogConsole_LevelFilter_All" xml:space="preserve">
     <value>全部</value>
   </data>
@@ -3532,6 +3679,9 @@ Switch display language</value>
   <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
     <value>隱藏路徑中的使用者名稱</value>
   </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>複製記錄時，將路徑中的 Windows 使用者名稱取代為其他文字。要給他人看或張貼到網路上時，請保持開啟。</value>
+  </data>
   <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>包含環境資訊</value>
   </data>
@@ -3543,6 +3693,9 @@ Switch display language</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>清除</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>清除此視窗中的記錄。儲存在記錄資料夾中的檔案會保留。</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>開啟記錄資料夾</value>
@@ -3696,6 +3849,9 @@ Switch display language</value>
   </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>讓同一區域網路內的智慧型手機或平板電腦可以透過瀏覽器檢視媒體櫃。</value>
   </data>
   <data name="WebViewerWindow_Title" xml:space="preserve">
     <value>Web 檢視器</value>

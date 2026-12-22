@@ -131,6 +131,9 @@
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>Интервал (с)</value>
   </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Через сколько секунд переходить к следующему файлу (1–600). Видео тоже сменяется по истечении этого времени, даже если еще не закончилось.</value>
+  </data>
   <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
     <value>с</value>
   </data>
@@ -226,14 +229,26 @@
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Управление тегами</value>
   </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Изменение названий, категорий, родительских тегов, псевдонимов и других свойств тегов.</value>
+  </data>
   <data name="NavMenu_FolderManager.Text" xml:space="preserve">
     <value>Управление папками</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Добавление папок для работы в MediaDeck и их сканирование, чтобы добавить файлы.</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Поиск дубликатов файлов</value>
   </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Поиск файлов с одинаковым содержимым: их можно сравнить и переместить ненужные в корзину.</value>
+  </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>Статистика</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сводка: количество и размер файлов по типам, годы съемки, часто используемые теги и другое.</value>
   </data>
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>Статистика</value>
@@ -418,8 +433,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Включать вложенные папки</value>
   </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать также файлы из папок, вложенных в выбранную. Если выключено, показываются только файлы, лежащие непосредственно в выбранной папке.</value>
+  </data>
   <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
     <value>Показывать содержимое групп папок</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать в списке и отдельные файлы из групп папок (вложенных папок, объединенных в один элемент). Если выключено, показываются только группы, а их файлы появляются при открытии группы.</value>
   </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>Нет добавленных папок</value>
@@ -442,6 +463,9 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>Включать вложенные альбомы</value>
   </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать также файлы из альбомов, вложенных в выбранный. Если выключено, показываются только файлы, добавленные непосредственно в выбранный альбом.</value>
+  </data>
   <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Альбомов пока нет</value>
   </data>
@@ -457,11 +481,20 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
     <value>Сохранить текущий поиск как смарт-альбом...</value>
   </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сохраняет текущий поиск как «смарт-альбом». При каждом открытии поиск выполняется заново, поэтому подходящие файлы, добавленные позже, попадают в него автоматически.</value>
+  </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>Сохранить текущий поиск</value>
   </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сохраняет текущий поиск как «смарт-альбом». При каждом открытии поиск выполняется заново, поэтому подходящие файлы, добавленные позже, попадают в него автоматически.</value>
+  </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>Обновить по текущему поиску</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Заменяет сохраненные в этом смарт-альбоме условия теми, что сейчас указаны в поле поиска.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>Смарт-альбом (при каждом открытии выполняет поиск по сохраненным условиям)</value>
@@ -524,6 +557,9 @@ Restart the app for the change to take effect.</value>
   <data name="Filter_Header.Text" xml:space="preserve">
     <value>Фильтр</value>
   </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>
+  </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>Параметры фильтра</value>
   </data>
@@ -543,6 +579,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>Число использований</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сколько раз этот файл открывали из MediaDeck.</value>
   </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>(Несколько значений)</value>
@@ -625,6 +664,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_UsageCount" xml:space="preserve">
     <value>Число использований</value>
   </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>Сколько раз этот файл открывали из MediaDeck. Если выбрано несколько файлов, показывается среднее значение.</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Добавить условия поиска...</value>
@@ -666,10 +708,13 @@ Restart the app for the change to take effect.</value>
     <value>Скрыть область сведений</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Сохранить текущий поиск как смарт-альбом</value>
+    <value>Сохраняет текущий поиск как «смарт-альбом». При каждом открытии поиск выполняется заново, поэтому подходящие файлы, добавленные позже, попадают в него автоматически.</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Сохранить текущий поиск как смарт-альбом</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>При вводе появляются подсказки: теги, папки, альбомы, места, оценки, даты и т. д. Введите слово и нажмите Enter, чтобы искать по ключевому слову. Слово, начинающееся с -, исключается. Добавленное условие тоже можно сделать исключающим, щелкнув его правой кнопкой мыши. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Строка {0} ({1})</value>
@@ -883,6 +928,9 @@ Restart the app for the change to take effect.</value>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Фоновые задачи</value>
   </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывает ход фоновых операций, например добавления файлов и обновления метаданных. Здесь же их можно отменить или запустить повторно.</value>
+  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Загрузить еще</value>
   </data>
@@ -1032,6 +1080,9 @@ Restart the app for the change to take effect.</value>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Путешествия/2024</value>
   </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Указывает, в какой альбом поместить этот. Уровни разделяются знаком /, например «Путешествия/2024». Если оставить поле пустым, альбом окажется на верхнем уровне.</value>
+  </data>
   <!-- アルバム名変更ダイアログ -->
   <data name="RenameAlbumDialog.Title" xml:space="preserve">
     <value>Переименование альбома</value>
@@ -1053,6 +1104,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Путешествия/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Указывает, в какой альбом поместить этот. Уровни разделяются знаком /, например «Путешествия/2024». Если оставить поле пустым, альбом окажется на верхнем уровне.</value>
   </data>
   <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
     <value>Введите имя альбома.</value>
@@ -1367,6 +1421,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
     <value>Введите произношение</value>
   </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Как произносится название тега. При поиске и добавлении тегов этот тег предлагается и тогда, когда вы вводите его произношение.</value>
+  </data>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>Категория тега</value>
   </data>
@@ -1400,6 +1457,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>Добавить псевдоним</value>
   </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Псевдоним — это другое название тега. При поиске и добавлении тегов этот тег предлагается и тогда, когда вы вводите псевдоним.</value>
+  </data>
   <data name="TagManager_DeleteTag.Text" xml:space="preserve">
     <value>Удалить тег</value>
   </data>
@@ -1428,6 +1488,9 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>Сканировать все</value>
   </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Проверяет все добавленные папки и добавляет в библиотеку файлы, которых в ней еще нет. Уже добавленные файлы не изменяются.</value>
+  </data>
   <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
     <value>Выберите папку</value>
   </data>
@@ -1443,8 +1506,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Группировать вложенные папки</value>
   </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывает каждую папку, вложенную непосредственно в эту, как один элемент (группу папок). Удобно, когда каждая папка — единое целое, например комикс или пронумерованные изображения. После включения нажмите «Сканировать эту папку».</value>
+  </data>
   <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
     <value>Автоматически сканировать при запуске</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Файлы, появившиеся в этой папке, пока программа MediaDeck была закрыта, автоматически добавляются при следующем запуске. Изменения во время работы обнаруживаются, даже если параметр выключен.</value>
   </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>Состояние</value>
@@ -1458,8 +1527,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
     <value>Убрать папку из списка</value>
   </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Папка больше не сканируется, и изменения в ней не отслеживаются. Файлы на диске не удаляются, а уже добавленные в библиотеку остаются в ней.</value>
+  </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>Сканировать эту папку</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Проверяет только эту папку и добавляет в библиотеку файлы, которых в ней еще нет. Уже добавленные файлы не изменяются.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
@@ -2005,6 +2080,9 @@ Switch display language</value>
   <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
     <value>Введите произношение</value>
   </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Как произносится название тега. При поиске и добавлении тегов этот тег предлагается и тогда, когда вы вводите его произношение.</value>
+  </data>
   <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
     <value>Категория</value>
   </data>
@@ -2117,17 +2195,32 @@ Switch display language</value>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>Обновление состояния файлов</value>
   </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>Проверяет, существуют ли добавленные файлы и не изменились ли их размер и даты. Выполняется автоматически при запуске.</value>
+  </data>
   <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
     <value>Добавление файлов</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>Считывает файлы, найденные при сканировании и другими способами, создает эскизы и добавляет файлы в библиотеку.</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>Обновление хеша файлов</value>
   </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>Вычисляет по первому 1 MB каждого файла значение (хеш), по которому ищутся дубликаты. При повторном запуске пересчитываются все файлы.</value>
+  </data>
   <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
     <value>Обновление полного хеша</value>
   </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>Для файлов, у которых совпал первый 1 MB, вычисляет значение (хеш) по всему файлу, чтобы подтвердить, что они действительно одинаковы. Для больших файлов это занимает время.</value>
+  </data>
   <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
     <value>Обновление метаданных</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>Заново считывает метаданные, например дату съемки, камеру и продолжительность. При повторном запуске считываются все файлы.</value>
   </data>
 
   <!-- FileChangeSyncWindow -->
@@ -2164,14 +2257,26 @@ Switch display language</value>
   <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
     <value>Применить</value>
   </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Применяет это изменение к библиотеке. У перемещенных и переименованных файлов теги и оценка сохраняются. Удаленные файлы убираются из библиотеки вместе с тегами и оценкой.</value>
+  </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
     <value>Игнорировать</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Убирает это изменение из списка, не применяя его к библиотеке. Файлы на диске не меняются.</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>Применить все показанные</value>
   </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Применяет к библиотеке все изменения, показанные в списке. Элементы с пометкой «Удаление» убираются из библиотеки вместе с тегами и оценкой.</value>
+  </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>Игнорировать все показанные</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Убирает из списка все показанные изменения, не применяя их к библиотеке. Файлы на диске не меняются.</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2240,11 +2345,20 @@ Switch display language</value>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>Пересоздать эскиз</value>
   </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>Открывает окно для создания эскиза заново. Там же можно выбрать, что на нем будет: например, сцену видео или страницу PDF.</value>
+  </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Обновить только метаданные</value>
   </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>Заново считывает только метаданные, например дату съемки, камеру и продолжительность. Размер файла и состояние ошибки чтения не обновляются.</value>
+  </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Повторить анализ</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>Заново считывает файл и обновляет сразу размер, даты, разрешение, местоположение и метаданные. Если файл с ошибкой чтения теперь читается, он снова становится обычным. Теги, оценка и эскиз не меняются.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Удалить из базы данных</value>
@@ -3475,6 +3589,9 @@ Switch display language</value>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>Добавить псевдоним</value>
   </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Псевдоним — это другое название тега. При поиске и добавлении тегов этот тег предлагается и тогда, когда вы вводите псевдоним.</value>
+  </data>
   <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Создать категорию тегов</value>
   </data>
@@ -3580,6 +3697,9 @@ Switch display language</value>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>Повторить анализ</value>
   </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Заново считывает файл и обновляет сразу размер, даты, разрешение, местоположение и метаданные. Если файл с ошибкой чтения теперь читается, он снова становится обычным. Теги, оценка и эскиз не меняются.</value>
+  </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>Открыть папку</value>
   </data>
@@ -3652,6 +3772,9 @@ Switch display language</value>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Оценка</value>
   </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Щелкните текущую звезду еще раз, чтобы сбросить оценку.</value>
+  </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>Вид</value>
   </data>
@@ -3664,20 +3787,38 @@ Switch display language</value>
   <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
     <value>Наложение</value>
   </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать расширение, продолжительность, число страниц и т. п. поверх эскиза.</value>
+  </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>Подробные сведения</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать имя файла, дату и разрешение под эскизом.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Сетка</value>
   </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>Сетка: эскизы располагаются рядами.</value>
+  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>Список</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>Список: по одному файлу в строке, со столбцами «Размер», «Дата создания» и другими.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>Подробно</value>
   </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>Подробно: выбранный файл показывается крупно. Здесь же можно воспроизводить видео и запускать слайд-шоу.</value>
+  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Карта</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>Карта: файлы с данными о местоположении показываются на карте.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -3716,7 +3857,7 @@ Switch display language</value>
     <value>Если выключено, фильтры отображаются на левой панели. На панели инструментов список открывается кнопкой, а активные фильтры отображаются в виде чипов.</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Выбрать фильтры</value>
+    <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>
   </data>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>Фильтр</value>
@@ -3744,6 +3885,9 @@ Switch display language</value>
   </data>
   <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Способ сравнения</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>«Первый 1 MB» сравнивает только начало файлов: это быстро, но иногда в группу могут попасть разные файлы. «Весь файл» сравнивает содержимое целиком, поэтому результат точный.</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Поиск...</value>
@@ -3817,6 +3961,9 @@ Switch display language</value>
   <data name="NavMenu_LogConsole.Text" xml:space="preserve">
     <value>Консоль журнала</value>
   </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывает записи о работе приложения и ошибках. Помогает выяснить, почему что-то не работает.</value>
+  </data>
   <data name="LogConsole_LevelFilter_All" xml:space="preserve">
     <value>Все</value>
   </data>
@@ -3865,6 +4012,9 @@ Switch display language</value>
   <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
     <value>Скрывать имена пользователей в путях</value>
   </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>При копировании журнала заменяет имя пользователя Windows в путях другим текстом. Не выключайте параметр, если собираетесь показывать журнал другим или публиковать его в интернете.</value>
+  </data>
   <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>Включать сведения о среде</value>
   </data>
@@ -3876,6 +4026,9 @@ Switch display language</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>Очистить</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Очищает журнал в этом окне. Файлы, сохраненные в папке журналов, остаются.</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>Открыть папку журналов</value>
@@ -4065,6 +4218,9 @@ Switch display language</value>
   </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Позволяет просматривать библиотеку в браузере смартфона или планшета в той же локальной сети.</value>
   </data>
   <data name="WebViewerWindow_Title" xml:space="preserve">
     <value>Веб-просмотр</value>

@@ -132,7 +132,7 @@
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
-			<Button Command="{x:Bind ViewModel.AddTagAliasCommand}" >
+			<Button x:Uid="NewTagDialog_AddAliasButton" Command="{x:Bind ViewModel.AddTagAliasCommand}" >
 				<StackPanel Orientation="Horizontal"
 					Spacing="8" >
 					<FontIcon Glyph="&#xF8AA;"

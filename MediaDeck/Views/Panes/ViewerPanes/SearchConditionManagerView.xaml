@@ -37,6 +37,7 @@
 						</Grid.ColumnDefinitions>
 						<Grid Grid.Column="0" >
 							<controls:TokenizingTextBox
+								x:Uid="Search_TokenBox"
 								ItemsSource="{x:Bind Items}"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
 								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"

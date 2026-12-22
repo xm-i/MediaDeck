@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>再生成</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを作り直して、「新しいサムネイル」に表示します。「保存」を押すまで、今のサムネイルは変わりません。</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>別の画像を参照...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>別の画像ファイルをサムネイルに使います。選んだ画像は「新しいサムネイル」に表示され、「保存」を押すと置き換わります。</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>保存</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>静止画を保存</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いま表示している場面を PNG 画像にして、「ピクチャ」フォルダの中の「MediaDeck」フォルダに保存します。</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いまの再生位置を、繰り返す区間の始まり（A 地点）にします。続けて B 地点を設定すると、その間を繰り返し再生します。</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いまの再生位置を、繰り返す区間の終わり（B 地点）にします。A 地点を設定していないときは、動画の先頭からここまでを繰り返します。</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>参照...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>実行ファイルを選択</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ダブルクリックや Enter キーで開くときに、この設定を使います。既定にできるのは、メディアタイプごとに 1 つだけです。</value>
   </data>
 </root>

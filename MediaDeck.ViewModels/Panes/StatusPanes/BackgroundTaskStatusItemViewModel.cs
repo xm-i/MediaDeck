@@ -17,6 +17,7 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 		var runningText = stringProvider.GetString("BackgroundTask_StatusRunning");
 		var idleText = stringProvider.GetString("BackgroundTask_StatusIdle");
 		this.DisplayName = model.DisplayName;
+		this.Description = model.Description;
 		this.CompletedCount = model.CompletedCount
 			.ThrottleLast(TimeSpan.FromMilliseconds(100))
 			.ObserveOnCurrentSynchronizationContext()
@@ -71,6 +72,13 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 	/// 表示名
 	/// </summary>
 	public string DisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// 何をするタスクかの説明。タスク名のツールチップに表示する（説明が無いタスクは <see langword="null"/>）
+	/// </summary>
+	public string? Description {
 		get;
 	}
 

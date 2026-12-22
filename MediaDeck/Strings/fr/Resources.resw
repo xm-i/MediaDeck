@@ -131,6 +131,9 @@
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>Intervalle (secondes)</value>
   </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nombre de secondes avant de passer au fichier suivant (1 à 600). Les vidéos passent aussi à la suite après ce délai, même si leur lecture n’est pas terminée.</value>
+  </data>
   <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
     <value>s</value>
   </data>
@@ -214,14 +217,26 @@
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>Gestion des étiquettes</value>
   </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modifier le nom, la catégorie, l’étiquette parente, les alias, etc. des étiquettes.</value>
+  </data>
   <data name="NavMenu_FolderManager.Text" xml:space="preserve">
     <value>Gestion des dossiers</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ajouter les dossiers à utiliser dans MediaDeck et les analyser pour ajouter leurs fichiers.</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Recherche de doublons</value>
   </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Rechercher les fichiers au contenu identique, les comparer et déplacer ceux qui sont inutiles vers la Corbeille.</value>
+  </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>Statistiques</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Afficher des totaux : nombre et taille des fichiers par type, années de prise de vue, étiquettes les plus utilisées, etc.</value>
   </data>
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>Statistiques</value>
@@ -394,8 +409,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Inclure les sous-dossiers</value>
   </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche aussi les fichiers des sous-dossiers du dossier sélectionné. Si cette option est désactivée, seuls les fichiers situés directement dans le dossier sélectionné sont affichés.</value>
+  </data>
   <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
     <value>Afficher le contenu des groupes de dossiers</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche aussi un par un les fichiers des groupes de dossiers (sous-dossiers réunis en un seul élément). Si cette option est désactivée, seuls les groupes sont affichés ; leurs fichiers apparaissent lorsque vous ouvrez un groupe.</value>
   </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>Aucun dossier ajouté</value>
@@ -418,6 +439,9 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>Inclure les sous-albums</value>
   </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche aussi les fichiers des sous-albums de l’album sélectionné. Si cette option est désactivée, seuls les fichiers ajoutés directement à l’album sélectionné sont affichés.</value>
+  </data>
   <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Aucun album</value>
   </data>
@@ -433,11 +457,20 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
     <value>Enregistrer la recherche actuelle comme album intelligent...</value>
   </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Enregistre la recherche actuelle comme « album intelligent ». La recherche est relancée à chaque ouverture : les fichiers correspondants ajoutés plus tard sont donc inclus automatiquement.</value>
+  </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>Enregistrer la recherche actuelle</value>
   </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Enregistre la recherche actuelle comme « album intelligent ». La recherche est relancée à chaque ouverture : les fichiers correspondants ajoutés plus tard sont donc inclus automatiquement.</value>
+  </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>Mettre à jour avec la recherche actuelle</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remplace les conditions enregistrées dans cet album intelligent par celles qui figurent actuellement dans la zone de recherche.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>Album intelligent (relance la recherche avec ses conditions enregistrées à chaque ouverture)</value>
@@ -500,6 +533,9 @@ Restart the app for the change to take effect.</value>
   <data name="Filter_Header.Text" xml:space="preserve">
     <value>Filtre</value>
   </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affine les résultats de la recherche à l’aide des conditions que vous avez enregistrées. Si vous en sélectionnez plusieurs, seuls les fichiers qui les remplissent toutes sont affichés.</value>
+  </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>Paramètres de filtre</value>
   </data>
@@ -519,6 +555,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>Nombre d’utilisations</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nombre de fois où ce fichier a été ouvert depuis MediaDeck.</value>
   </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>(Valeurs multiples)</value>
@@ -595,6 +634,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_UsageCount" xml:space="preserve">
     <value>Nombre d’utilisations</value>
   </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>Nombre de fois où ce fichier a été ouvert depuis MediaDeck. Si plusieurs fichiers sont sélectionnés, la moyenne est affichée.</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Ajouter des conditions de recherche...</value>
@@ -636,10 +678,13 @@ Restart the app for the change to take effect.</value>
     <value>Masquer le volet de détails</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Enregistrer la recherche actuelle comme album intelligent</value>
+    <value>Enregistre la recherche actuelle comme « album intelligent ». La recherche est relancée à chaque ouverture : les fichiers correspondants ajoutés plus tard sont donc inclus automatiquement.</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Enregistrer la recherche actuelle comme album intelligent</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Des suggestions s’affichent pendant la saisie : étiquettes, dossiers, albums, lieux, classements, dates, etc. Saisissez un mot et appuyez sur Entrée pour rechercher par mot clé. Un mot précédé de - est exclu. Vous pouvez aussi exclure une condition ajoutée en cliquant dessus avec le bouton droit. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Ligne {0} ({1})</value>
@@ -853,6 +898,9 @@ Restart the app for the change to take effect.</value>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>Tâches en arrière-plan</value>
   </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche la progression des opérations en arrière-plan, comme l’ajout de fichiers ou la mise à jour des métadonnées. Vous pouvez aussi les annuler ou les réexécuter ici.</value>
+  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>Charger plus</value>
   </data>
@@ -990,6 +1038,9 @@ Restart the app for the change to take effect.</value>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Voyages/2024</value>
   </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Indique dans quel album placer celui-ci. Séparez les niveaux par /, comme dans « Voyages/2024 ». Laissez ce champ vide pour placer l’album au premier niveau.</value>
+  </data>
   <!-- アルバム名変更ダイアログ -->
   <data name="RenameAlbumDialog.Title" xml:space="preserve">
     <value>Renommer l’album</value>
@@ -1011,6 +1062,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Voyages/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Indique dans quel album placer celui-ci. Séparez les niveaux par /, comme dans « Voyages/2024 ». Laissez ce champ vide pour placer l’album au premier niveau.</value>
   </data>
   <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
     <value>Entrez un nom d’album.</value>
@@ -1307,6 +1361,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
     <value>Entrez la prononciation</value>
   </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Prononciation du nom de l’étiquette. Lorsque vous recherchez ou ajoutez des étiquettes, celle-ci est aussi proposée si vous saisissez sa prononciation.</value>
+  </data>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>Catégorie parente</value>
   </data>
@@ -1340,6 +1397,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>Ajouter un alias</value>
   </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Un alias est un autre nom de l’étiquette. Lorsque vous recherchez ou ajoutez des étiquettes, celle-ci est aussi proposée si vous saisissez un alias.</value>
+  </data>
   <data name="TagManager_DeleteTag.Text" xml:space="preserve">
     <value>Supprimer l’étiquette</value>
   </data>
@@ -1362,6 +1422,9 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>Tout analyser</value>
   </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Parcourt tous les dossiers ajoutés et ajoute à la bibliothèque les fichiers qui n’y figurent pas encore. Les fichiers déjà présents restent inchangés.</value>
+  </data>
   <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
     <value>Sélectionnez un dossier</value>
   </data>
@@ -1377,8 +1440,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Grouper les sous-dossiers</value>
   </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche chaque sous-dossier situé directement dans ce dossier comme un seul élément (groupe de dossiers). Pratique lorsque chaque dossier forme un ensemble, comme une bande dessinée ou des images numérotées. Après l’activation, cliquez sur « Analyser ce dossier ».</value>
+  </data>
   <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
     <value>Analyser automatiquement au démarrage</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Les fichiers ajoutés à ce dossier pendant que MediaDeck était fermé sont ajoutés automatiquement au démarrage suivant. Les modifications effectuées pendant son exécution sont détectées même si cette option est désactivée.</value>
   </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>État</value>
@@ -1392,8 +1461,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
     <value>Retirer ce dossier</value>
   </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ce dossier n’est plus analysé et ses modifications ne sont plus détectées. Les fichiers sur le disque ne sont pas supprimés, et ceux déjà présents dans la bibliothèque sont conservés.</value>
+  </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>Analyser ce dossier</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Parcourt uniquement ce dossier et ajoute à la bibliothèque les fichiers qui n’y figurent pas encore. Les fichiers déjà présents restent inchangés.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
@@ -1933,6 +2008,9 @@ Switch display language</value>
   <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
     <value>Entrez la prononciation</value>
   </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Prononciation du nom de l’étiquette. Lorsque vous recherchez ou ajoutez des étiquettes, celle-ci est aussi proposée si vous saisissez sa prononciation.</value>
+  </data>
   <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
     <value>Catégorie</value>
   </data>
@@ -2039,17 +2117,32 @@ Switch display language</value>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>Mettre à jour l’état des fichiers</value>
   </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>Vérifie si les fichiers ajoutés existent toujours et si leur taille ou leurs dates ont changé. S’exécute automatiquement au démarrage.</value>
+  </data>
   <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
     <value>Ajouter des fichiers</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>Lit les fichiers trouvés lors d’une analyse ou autrement, crée leurs miniatures et les ajoute à la bibliothèque.</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>Mettre à jour le hachage des fichiers</value>
   </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>Calcule la valeur (hachage) utilisée pour rechercher les doublons à partir du premier MB de chaque fichier. Une réexécution recalcule tous les fichiers.</value>
+  </data>
   <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
     <value>Mettre à jour le hachage complet</value>
   </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>Pour les fichiers dont le premier MB est identique, calcule une valeur (hachage) sur le fichier entier afin de confirmer qu’ils sont réellement identiques. Cela prend du temps pour les fichiers volumineux.</value>
+  </data>
   <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
     <value>Mettre à jour les métadonnées</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>Relit les métadonnées, comme la date de prise de vue, l’appareil photo et la durée. Une réexécution relit tous les fichiers.</value>
   </data>
 
   <!-- FileChangeSyncWindow -->
@@ -2080,14 +2173,26 @@ Switch display language</value>
   <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
     <value>Appliquer</value>
   </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Applique cette modification à la bibliothèque. Les fichiers déplacés ou renommés conservent leurs étiquettes et leur classement. Les fichiers supprimés sont retirés de la bibliothèque avec leurs étiquettes et leur classement.</value>
+  </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
     <value>Ignorer</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Retire cette modification de la liste sans l’appliquer à la bibliothèque. Les fichiers sur le disque ne sont pas modifiés.</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>Appliquer tous les éléments affichés</value>
   </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Applique à la bibliothèque toutes les modifications affichées dans la liste. Les éléments marqués « Supprimé » sont retirés de la bibliothèque avec leurs étiquettes et leur classement.</value>
+  </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>Ignorer tous les éléments affichés</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Retire de la liste toutes les modifications affichées sans les appliquer à la bibliothèque. Les fichiers sur le disque ne sont pas modifiés.</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2156,11 +2261,20 @@ Switch display language</value>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>Régénérer la miniature</value>
   </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>Ouvre une fenêtre pour recréer la miniature. Vous pouvez aussi choisir ce qu’elle représente, par exemple une scène de la vidéo ou une page du PDF.</value>
+  </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>Mettre à jour uniquement les métadonnées</value>
   </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>Relit uniquement les métadonnées, comme la date de prise de vue, l’appareil photo et la durée. La taille du fichier et l’état d’erreur de lecture ne sont pas mis à jour.</value>
+  </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Réanalyser</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>Relit le fichier et met à jour en une fois sa taille, ses dates, sa résolution, sa localisation et ses métadonnées. Un fichier illisible redevient normal s’il peut de nouveau être lu. Les étiquettes, le classement et la miniature ne changent pas.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Supprimer de la base de données</value>
@@ -3325,6 +3439,9 @@ Switch display language</value>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>Ajouter un alias</value>
   </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Un alias est un autre nom de l’étiquette. Lorsque vous recherchez ou ajoutez des étiquettes, celle-ci est aussi proposée si vous saisissez un alias.</value>
+  </data>
   <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Créer une catégorie d’étiquettes</value>
   </data>
@@ -3406,6 +3523,9 @@ Switch display language</value>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>Réanalyser</value>
   </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Relit le fichier et met à jour en une fois sa taille, ses dates, sa résolution, sa localisation et ses métadonnées. Un fichier illisible redevient normal s’il peut de nouveau être lu. Les étiquettes, le classement et la miniature ne changent pas.</value>
+  </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>Ouvrir le dossier</value>
   </data>
@@ -3454,6 +3574,9 @@ Switch display language</value>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Classement</value>
   </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cliquez de nouveau sur l’étoile actuelle pour retirer le classement.</value>
+  </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>Affichage</value>
   </data>
@@ -3466,20 +3589,38 @@ Switch display language</value>
   <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
     <value>Superposition</value>
   </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche l’extension, la durée, le nombre de pages, etc. par-dessus la miniature.</value>
+  </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>Informations</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche le nom, la date et la résolution du fichier sous la miniature.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Grille</value>
   </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>Grille : affiche les miniatures côte à côte.</value>
+  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>Liste</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>Liste : affiche un fichier par ligne, avec des colonnes comme la taille et la date de création.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>Visionneuse</value>
   </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>Visionneuse : affiche le fichier sélectionné en grand. Vous pouvez aussi y lire des vidéos et lancer un diaporama.</value>
+  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Carte</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>Carte : affiche sur une carte les fichiers qui contiennent des informations de localisation.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -3518,7 +3659,7 @@ Switch display language</value>
     <value>Si cette option est désactivée, ils apparaissent dans le volet gauche. Dans la barre d’outils, ouvrez la liste à partir du bouton ; les filtres actifs sont affichés sous forme de puces.</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Choisir des filtres</value>
+    <value>Affine les résultats de la recherche à l’aide des conditions que vous avez enregistrées. Si vous en sélectionnez plusieurs, seuls les fichiers qui les remplissent toutes sont affichés.</value>
   </data>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>Filtre</value>
@@ -3546,6 +3687,9 @@ Switch display language</value>
   </data>
   <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Méthode de comparaison</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>« Premier MB » compare uniquement le début des fichiers : c’est rapide, mais des fichiers différents peuvent parfois être regroupés. « Fichier entier » compare tout le contenu : le résultat est précis.</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>Détection...</value>
@@ -3601,6 +3745,9 @@ Switch display language</value>
   <data name="NavMenu_LogConsole.Text" xml:space="preserve">
     <value>Console de journalisation</value>
   </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche l’historique des opérations et des erreurs de l’application. Utile pour comprendre l’origine d’un problème.</value>
+  </data>
   <data name="LogConsole_LevelFilter_All" xml:space="preserve">
     <value>Tout</value>
   </data>
@@ -3643,6 +3790,9 @@ Switch display language</value>
   <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
     <value>Masquer les noms d’utilisateur dans les chemins</value>
   </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Lors de la copie des journaux, remplace le nom d’utilisateur Windows dans les chemins par un autre texte. Laissez cette option activée si vous partagez les journaux ou les publiez en ligne.</value>
+  </data>
   <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>Inclure les informations sur l’environnement</value>
   </data>
@@ -3654,6 +3804,9 @@ Switch display language</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>Effacer</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Efface les journaux de cette fenêtre. Les fichiers enregistrés dans le dossier des journaux sont conservés.</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>Ouvrir le dossier des journaux</value>
@@ -3819,6 +3972,9 @@ Switch display language</value>
   </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visionneuse web</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Permet de consulter la bibliothèque depuis le navigateur d’un smartphone ou d’une tablette du même réseau local.</value>
   </data>
   <data name="WebViewerWindow_Title" xml:space="preserve">
     <value>Visionneuse web</value>

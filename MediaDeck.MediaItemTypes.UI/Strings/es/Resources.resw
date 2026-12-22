@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Regenerar</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Vuelve a crear la miniatura y la muestra en «Miniatura nueva». La miniatura actual no cambia hasta que haga clic en «Guardar».</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Examinar otra imagen...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usa otro archivo de imagen como miniatura. La imagen elegida aparece en «Miniatura nueva» y reemplaza a la actual al hacer clic en «Guardar».</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Guardar</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Guardar imagen fija</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Guarda la escena que se muestra como imagen PNG en la carpeta «MediaDeck», dentro de la carpeta «Imágenes».</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Establece la posición actual como inicio del tramo que se repetirá (punto A). A continuación, establezca el punto B para repetir el tramo entre ambos.</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Establece la posición actual como final del tramo que se repetirá (punto B). Si no se ha establecido el punto A, se repite desde el principio del vídeo hasta aquí.</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>Examinar...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Seleccionar archivo ejecutable</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Se usa al abrir un elemento con doble clic o con la tecla Entrar. Solo puede haber uno predeterminado por tipo multimedia.</value>
   </data>
 </root>

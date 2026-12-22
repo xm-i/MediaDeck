@@ -131,6 +131,9 @@
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>表示間隔（秒）</value>
   </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>次のファイルに進むまでの秒数（1～600）。動画も、この秒数がたつと再生の途中で次に進みます。</value>
+  </data>
   <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
     <value>秒</value>
   </data>
@@ -208,14 +211,26 @@
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>タグ管理</value>
   </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>タグの名前・カテゴリ・親タグ・エイリアスなどを編集します。</value>
+  </data>
   <data name="NavMenu_FolderManager.Text" xml:space="preserve">
     <value>フォルダ管理</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck に取り込むフォルダを追加し、スキャンしてファイルを登録します。</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>重複ファイル検出</value>
   </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同じ内容のファイルを探し、見比べて、いらないものをごみ箱へ移動できます。</value>
+  </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>統計</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>種類ごとの件数と容量、撮影年、よく使うタグなどを集計して表示します。</value>
   </data>
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>統計</value>
@@ -382,8 +397,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>サブフォルダを含める</value>
   </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>選んだフォルダの中にある、サブフォルダのファイルも表示します。オフにすると、選んだフォルダの直下にあるファイルだけを表示します。</value>
+  </data>
   <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
     <value>フォルダグループの中身も表示</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>フォルダグループ（1 つのアイテムにまとめたサブフォルダ）の中のファイルも、1 件ずつ一覧に表示します。オフにするとグループだけを表示し、中のファイルはグループを開くと表示します。</value>
   </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>フォルダが登録されていません</value>
@@ -406,6 +427,9 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>サブアルバムを含める</value>
   </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>選んだアルバムの中にある、サブアルバムのファイルも表示します。オフにすると、選んだアルバムに直接入れたファイルだけを表示します。</value>
+  </data>
   <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
     <value>アルバムがありません</value>
   </data>
@@ -421,11 +445,20 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
     <value>現在の検索条件をスマートアルバムとして保存...</value>
   </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+  </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>現在の検索条件を保存</value>
   </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+  </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>現在の検索条件で更新</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このスマートアルバムに保存してある条件を、いま検索欄にある条件に置き換えます。</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>スマートアルバム（開くたびに保存した検索条件で検索）</value>
@@ -488,6 +521,9 @@ Restart the app for the change to take effect.</value>
   <data name="Filter_Header.Text" xml:space="preserve">
     <value>フィルター</value>
   </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>登録しておいた条件で、検索結果をさらに絞り込みます。複数選ぶと、すべてに一致するファイルだけを表示します。</value>
+  </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>フィルター設定</value>
   </data>
@@ -507,6 +543,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>使用回数</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck からこのファイルを開いた回数です。</value>
   </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>（複数の値）</value>
@@ -580,6 +619,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_UsageCount" xml:space="preserve">
     <value>使用回数</value>
   </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>MediaDeck からこのファイルを開いた回数です。複数のファイルを選んでいるときは、平均を表示します。</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>検索条件を追加...</value>
@@ -621,10 +663,13 @@ Restart the app for the change to take effect.</value>
     <value>詳細ペインを隠す</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>現在の検索条件をスマートアルバムとして保存</value>
+    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>現在の検索条件をスマートアルバムとして保存</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>入力すると、タグ・フォルダ・アルバム・場所・評価や日時などの候補が出ます。単語を入力して Enter を押すと、キーワードで検索します。先頭に - を付けた単語は除外の条件になります。追加した条件も、右クリックで除外に切り替えられます。(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>{0} 行目（{1}）</value>
@@ -838,6 +883,9 @@ Restart the app for the change to take effect.</value>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>バックグラウンドタスク</value>
   </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ファイルの登録やメタデータの更新など、裏で進んでいる処理の状況を表示します。中止や再実行もここからできます。</value>
+  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>追加読み込み</value>
   </data>
@@ -969,6 +1017,9 @@ Restart the app for the change to take effect.</value>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
   </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>どのアルバムの中に入れるかを指定します。深い場所は「旅行/2024」のように / で区切ります。空欄にすると、いちばん上に置きます。</value>
+  </data>
   <!-- アルバム名変更ダイアログ -->
   <data name="RenameAlbumDialog.Title" xml:space="preserve">
     <value>アルバム名の変更</value>
@@ -990,6 +1041,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>旅行/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>どのアルバムの中に入れるかを指定します。深い場所は「旅行/2024」のように / で区切ります。空欄にすると、いちばん上に置きます。</value>
   </data>
   <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
     <value>アルバム名を入力してください。</value>
@@ -1277,6 +1331,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
     <value>読みを入力</value>
   </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>タグ名の読み仮名です。検索やタグ付けのときに、読みを入力してもこのタグが候補に出ます。</value>
+  </data>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>所属カテゴリ</value>
   </data>
@@ -1310,6 +1367,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>エイリアスを追加</value>
   </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>エイリアスは、タグの別の呼び方です。検索やタグ付けのときに、エイリアスを入力してもこのタグが候補に出ます。</value>
+  </data>
   <data name="TagManager_DeleteTag.Text" xml:space="preserve">
     <value>タグを削除</value>
   </data>
@@ -1329,6 +1389,9 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>すべてスキャン</value>
   </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>登録してあるすべてのフォルダを調べて、まだ登録していないファイルをライブラリに追加します。登録済みのファイルはそのままです。</value>
+  </data>
   <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
     <value>フォルダを選択してください</value>
   </data>
@@ -1344,8 +1407,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>サブフォルダをグループ化</value>
   </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフォルダのすぐ下にあるサブフォルダを、それぞれ 1 つのアイテム（フォルダグループ）にまとめて一覧に出します。漫画や連番の画像など、フォルダごとにひとまとまりのときに便利です。オンにしたら「このフォルダをスキャン」を押してください。</value>
+  </data>
   <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
     <value>起動時に自動でスキャンする</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck を閉じている間にこのフォルダへ追加されたファイルを、次に起動したときに自動で登録します。起動中の変更は、オフのままでも検出されます。</value>
   </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>ステータス</value>
@@ -1359,8 +1428,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
     <value>このフォルダの登録を解除</value>
   </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフォルダを、スキャンと変更検出の対象から外します。ディスク上のファイルは削除されず、すでにライブラリに登録したファイルも残ります。</value>
+  </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>このフォルダをスキャン</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフォルダだけを調べて、まだ登録していないファイルをライブラリに追加します。登録済みのファイルはそのままです。</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
@@ -1897,6 +1972,9 @@ Switch display language</value>
   <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
     <value>読みを入力</value>
   </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>タグ名の読み仮名です。検索やタグ付けのときに、読みを入力してもこのタグが候補に出ます。</value>
+  </data>
   <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
     <value>カテゴリ</value>
   </data>
@@ -2000,17 +2078,32 @@ Switch display language</value>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>ファイル状態を更新</value>
   </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>登録済みのファイルが今もあるか、サイズや日時が変わっていないかを確認します。起動時に自動で行います。</value>
+  </data>
   <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
     <value>ファイルを登録</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>スキャンなどで見つかったファイルを読み込み、サムネイルを作ってライブラリに登録します。</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>ファイルハッシュを更新</value>
   </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>重複ファイル検出に使う値（ハッシュ）を、ファイルの先頭 1MB から計算します。再実行すると、すべてのファイルを計算し直します。</value>
+  </data>
   <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
     <value>フルハッシュを更新</value>
   </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>先頭 1MB が同じだったファイルについて、ファイル全体からも値（ハッシュ）を計算し、本当に同じ内容かを確かめられるようにします。大きいファイルでは時間がかかります。</value>
+  </data>
   <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
     <value>メタデータを更新</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>撮影日時やカメラ、再生時間などのメタデータを読み直します。再実行すると、すべてのファイルを読み直します。</value>
   </data>
 
   <!-- FileChangeSyncWindow -->
@@ -2038,14 +2131,26 @@ Switch display language</value>
   <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
     <value>反映</value>
   </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この変更をライブラリに反映します。移動や名前変更では、タグや評価はそのまま残ります。削除では、タグや評価も含めてライブラリから消えます。</value>
+  </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
     <value>無視</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この変更をライブラリに反映せず、一覧から消します。ディスク上のファイルは変わりません。</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>表示中の項目をすべて反映</value>
   </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いま一覧に出ている変更を、まとめてライブラリに反映します。「削除」の項目は、タグや評価も含めてライブラリから消えます。</value>
+  </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>表示中の項目をすべて無視</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いま一覧に出ている変更を、ライブラリに反映せずまとめて一覧から消します。ディスク上のファイルは変わりません。</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2114,11 +2219,20 @@ Switch display language</value>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>サムネイルを再生成...</value>
   </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>サムネイルを作り直す画面を開きます。動画の場面や PDF のページなど、どこをサムネイルにするかも選べます。</value>
+  </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>メタデータのみ更新</value>
   </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>撮影日時やカメラ、再生時間などのメタデータだけを読み直します。ファイルのサイズや、読み込みエラーの状態は更新しません。</value>
+  </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>再解析</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>ファイルを読み直して、サイズ・日時・解像度・位置情報・メタデータをまとめて更新します。読み込みエラーのファイルも、読み込めれば正常に戻ります。タグ・評価・サムネイルは変わりません。</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>データベースから削除</value>
@@ -3250,6 +3364,9 @@ Switch display language</value>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>エイリアスを追加</value>
   </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>エイリアスは、タグの別の呼び方です。検索やタグ付けのときに、エイリアスを入力してもこのタグが候補に出ます。</value>
+  </data>
   <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>新しいタグカテゴリを作成</value>
   </data>
@@ -3319,6 +3436,9 @@ Switch display language</value>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>再解析</value>
   </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ファイルを読み直して、サイズ・日時・解像度・位置情報・メタデータをまとめて更新します。読み込みエラーのファイルも、読み込めれば正常に戻ります。タグ・評価・サムネイルは変わりません。</value>
+  </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>フォルダを開く</value>
   </data>
@@ -3355,6 +3475,9 @@ Switch display language</value>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>評価</value>
   </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>いま付いている星をもう一度クリックすると、評価なしに戻ります。</value>
+  </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>表示</value>
   </data>
@@ -3367,20 +3490,38 @@ Switch display language</value>
   <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
     <value>オーバーレイ</value>
   </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>拡張子や再生時間、ページ数などを、サムネイルの上に重ねて表示します。</value>
+  </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>詳細情報</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ファイル名・日時・解像度を、サムネイルの下に表示します。</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>グリッド</value>
   </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>グリッド: サムネイルを並べて表示します。</value>
+  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>リスト</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>リスト: 1 行に 1 件ずつ、サイズや作成日時などの列と一緒に表示します。</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>詳細</value>
   </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>詳細: 選んだファイルを大きく表示します。動画の再生やスライドショーもできます。</value>
+  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>地図</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>地図: 位置情報のあるファイルを、地図の上に表示します。</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -3419,7 +3560,7 @@ Switch display language</value>
     <value>オフにすると左ペインに表示します。ツールバーでは、ボタンから一覧を開いて選び、適用中のフィルターをチップで表示します。</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>フィルターを選ぶ</value>
+    <value>登録しておいた条件で、検索結果をさらに絞り込みます。複数選ぶと、すべてに一致するファイルだけを表示します。</value>
   </data>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>フィルター</value>
@@ -3447,6 +3588,9 @@ Switch display language</value>
   </data>
   <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>比較方法</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>「先頭 1MB」は、ファイルの先頭だけを比べるので速いですが、まれに別のファイルが混ざります。「ファイル全体」は、中身をすべて比べるので正確です。</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>検出中...</value>
@@ -3493,6 +3637,9 @@ Switch display language</value>
   <data name="NavMenu_LogConsole.Text" xml:space="preserve">
     <value>ログコンソール</value>
   </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>アプリの動作やエラーの記録を表示します。うまく動かないときの原因調べに使います。</value>
+  </data>
   <data name="LogConsole_LevelFilter_All" xml:space="preserve">
     <value>すべて</value>
   </data>
@@ -3532,6 +3679,9 @@ Switch display language</value>
   <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
     <value>パス中のユーザー名を伏せる</value>
   </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ログをコピーするときに、パスに含まれる Windows のユーザー名を別の文字に置き換えます。人に見せたり、Web に貼ったりするときはオンのままにしてください。</value>
+  </data>
   <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>環境情報を含める</value>
   </data>
@@ -3543,6 +3693,9 @@ Switch display language</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>クリア</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この画面のログを消します。ログフォルダに保存されたファイルは残ります。</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>ログフォルダを開く</value>
@@ -3696,6 +3849,9 @@ Switch display language</value>
   </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web ビューア</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同じ LAN にあるスマートフォンやタブレットのブラウザから、ライブラリを見られるようにします。</value>
   </data>
   <data name="WebViewerWindow_Title" xml:space="preserve">
     <value>Web ビューア</value>

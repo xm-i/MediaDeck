@@ -157,7 +157,8 @@
 						<TextBlock x:Uid="AlbumRepository_CreateAlbum" />
 					</StackPanel>
 				</Button>
-				<Button HorizontalAlignment="Center"
+				<Button x:Uid="AlbumRepository_CreateSmartAlbumButton"
+					HorizontalAlignment="Center"
 					Click="CreateSmartAlbum_Click" >
 					<StackPanel Orientation="Horizontal"
 						Spacing="8" >

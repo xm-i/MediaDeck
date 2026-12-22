@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>重新產生</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>重新製作縮圖並顯示在「新的縮圖」中。在按 [儲存] 之前，目前的縮圖不會變更。</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>瀏覽其他圖片...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用其他圖片檔案作為縮圖。所選圖片會顯示在「新的縮圖」中，按 [儲存] 後即會取代。</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>儲存</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>儲存靜態影像</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前顯示的畫面儲存為 PNG 圖片，存放在「圖片」資料夾內的「MediaDeck」資料夾中。</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的播放位置設為重複區間的起點（A 點）。接著設定 B 點後，會重複播放兩點之間的部分。</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的播放位置設為重複區間的終點（B 點）。如果未設定 A 點，則會從影片開頭重複播放到此處。</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>瀏覽...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>選取可執行檔</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>按兩下或按 Enter 鍵開啟時會使用此設定。每種媒體類型只能有一個預設設定。</value>
   </data>
 </root>

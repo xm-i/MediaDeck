@@ -249,7 +249,8 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		// モデルは Properties より先に UsageCount を更新するため、ここでは最新の値を読める
 		var usageCount = new FileProperty(
 			this._stringProvider.GetString("Details_Property_UsageCount"),
-			[new ValueCountPair<string?>(this._model.UsageCount.Value.ToString("0.##"), 1)]);
+			[new ValueCountPair<string?>(this._model.UsageCount.Value.ToString("0.##"), 1)],
+			this._stringProvider.GetString("Details_Property_UsageCount_ToolTip"));
 		return [
 			.. properties.Where(x => x.HasMultipleValues || !string.IsNullOrEmpty(x.RepresentativeValue.Value)),
 			usageCount

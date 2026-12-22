@@ -31,6 +31,7 @@
 		<!-- IsDefault -->
 		<TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
 		<ToggleSwitch Grid.Row="1" Grid.Column="1"
+			x:Uid="ExecConfig_IsDefault"
 			MinWidth="0"
 			OnContent=""
 			OffContent=""

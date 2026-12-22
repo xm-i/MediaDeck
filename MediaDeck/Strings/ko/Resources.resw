@@ -131,6 +131,9 @@
   <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
     <value>표시 간격(초)</value>
   </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>다음 파일로 넘어갈 때까지의 시간(1~600초)입니다. 동영상도 이 시간이 지나면 재생 중이라도 다음으로 넘어갑니다.</value>
+  </data>
   <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
     <value>초</value>
   </data>
@@ -208,14 +211,26 @@
   <data name="NavMenu_TagManager.Text" xml:space="preserve">
     <value>태그 관리</value>
   </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름, 범주, 상위 태그, 별칭 등을 편집합니다.</value>
+  </data>
   <data name="NavMenu_FolderManager.Text" xml:space="preserve">
     <value>폴더 관리</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 사용할 폴더를 추가하고 스캔하여 파일을 등록합니다.</value>
   </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>중복 파일 찾기</value>
   </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>내용이 같은 파일을 찾아 비교하고, 필요 없는 파일을 휴지통으로 옮길 수 있습니다.</value>
+  </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>통계</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>유형별 파일 수와 용량, 촬영 연도, 자주 쓰는 태그 등을 집계해 표시합니다.</value>
   </data>
   <data name="Statistics_WindowTitle" xml:space="preserve">
     <value>통계</value>
@@ -382,8 +397,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>하위 디렉터리 포함</value>
   </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 폴더의 하위 폴더에 있는 파일도 표시합니다. 끄면 선택한 폴더 바로 아래에 있는 파일만 표시합니다.</value>
+  </data>
   <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
     <value>폴더 그룹 내용도 표시</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>폴더 그룹(하나의 항목으로 묶은 하위 폴더) 안의 파일도 목록에 하나씩 표시합니다. 끄면 그룹만 표시하고, 그룹을 열면 안의 파일을 표시합니다.</value>
   </data>
   <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
     <value>등록된 폴더가 없습니다</value>
@@ -406,6 +427,9 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
     <value>하위 앨범 포함</value>
   </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 앨범의 하위 앨범에 있는 파일도 표시합니다. 끄면 선택한 앨범에 직접 추가한 파일만 표시합니다.</value>
+  </data>
   <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
     <value>앨범이 없습니다</value>
   </data>
@@ -421,11 +445,20 @@ Restart the app for the change to take effect.</value>
   <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
     <value>현재 검색 조건을 스마트 앨범으로 저장...</value>
   </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+  </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>현재 검색 조건 저장</value>
   </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+  </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>현재 검색 조건으로 업데이트</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 스마트 앨범에 저장된 조건을 현재 검색란에 있는 조건으로 바꿉니다.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>스마트 앨범(열 때마다 저장된 검색 조건으로 검색)</value>
@@ -488,6 +521,9 @@ Restart the app for the change to take effect.</value>
   <data name="Filter_Header.Text" xml:space="preserve">
     <value>필터</value>
   </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
+  </data>
   <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
     <value>필터 설정</value>
   </data>
@@ -507,6 +543,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Details_UsageCount.Text" xml:space="preserve">
     <value>사용 횟수</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 이 파일을 연 횟수입니다.</value>
   </data>
   <data name="Details_MultipleValues.Text" xml:space="preserve">
     <value>(여러 값)</value>
@@ -580,6 +619,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_UsageCount" xml:space="preserve">
     <value>사용 횟수</value>
   </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 이 파일을 연 횟수입니다. 여러 파일을 선택하면 평균을 표시합니다.</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>검색 조건 추가...</value>
@@ -621,10 +663,13 @@ Restart the app for the change to take effect.</value>
     <value>세부 정보 창 숨기기</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>현재 검색 조건을 스마트 앨범으로 저장</value>
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>현재 검색 조건을 스마트 앨범으로 저장</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>입력하면 태그, 폴더, 앨범, 장소, 등급, 날짜 등의 후보가 표시됩니다. 단어를 입력하고 Enter를 누르면 키워드로 검색합니다. 단어 앞에 -를 붙이면 제외 조건이 됩니다. 추가한 조건도 마우스 오른쪽 버튼으로 클릭해 제외로 바꿀 수 있습니다.(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>{0}행({1})</value>
@@ -838,6 +883,9 @@ Restart the app for the change to take effect.</value>
   <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
     <value>백그라운드 작업</value>
   </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일 등록, 메타데이터 업데이트 등 백그라운드에서 진행 중인 작업의 상태를 표시합니다. 여기에서 취소하거나 다시 실행할 수도 있습니다.</value>
+  </data>
   <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
     <value>더 불러오기</value>
   </data>
@@ -969,6 +1017,9 @@ Restart the app for the change to take effect.</value>
   <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>여행/2024</value>
   </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>어느 앨범 안에 넣을지 지정합니다. 단계는 '여행/2024'처럼 /로 구분합니다. 비워 두면 맨 위에 놓입니다.</value>
+  </data>
   <!-- アルバム名変更ダイアログ -->
   <data name="RenameAlbumDialog.Title" xml:space="preserve">
     <value>앨범 이름 바꾸기</value>
@@ -990,6 +1041,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
     <value>여행/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>어느 앨범 안에 넣을지 지정합니다. 단계는 '여행/2024'처럼 /로 구분합니다. 비워 두면 맨 위에 놓입니다.</value>
   </data>
   <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
     <value>앨범 이름을 입력하세요.</value>
@@ -1277,6 +1331,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
     <value>발음 입력</value>
   </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름의 발음입니다. 검색하거나 태그를 추가할 때 발음을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
   <data name="TagManager_ParentCategory.Text" xml:space="preserve">
     <value>소속 범주</value>
   </data>
@@ -1310,6 +1367,9 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>별칭 추가</value>
   </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>별칭은 태그의 다른 이름입니다. 검색하거나 태그를 추가할 때 별칭을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
   <data name="TagManager_DeleteTag.Text" xml:space="preserve">
     <value>태그 삭제</value>
   </data>
@@ -1329,6 +1389,9 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_ScanAll.Text" xml:space="preserve">
     <value>모두 스캔</value>
   </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>등록된 모든 폴더를 확인하여 아직 등록되지 않은 파일을 라이브러리에 추가합니다. 이미 등록된 파일은 그대로 둡니다.</value>
+  </data>
   <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
     <value>폴더를 선택하세요</value>
   </data>
@@ -1344,8 +1407,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>하위 폴더 그룹화</value>
   </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더 바로 아래에 있는 하위 폴더를 각각 하나의 항목(폴더 그룹)으로 묶어 목록에 표시합니다. 만화나 번호가 매겨진 이미지처럼 폴더마다 한 묶음일 때 편리합니다. 켠 다음에는 [이 폴더 스캔]을 누르세요.</value>
+  </data>
   <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
     <value>시작 시 자동으로 스캔</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck이 닫혀 있는 동안 이 폴더에 추가된 파일을 다음에 시작할 때 자동으로 등록합니다. 실행 중에 생긴 변경은 이 옵션이 꺼져 있어도 감지됩니다.</value>
   </data>
   <data name="FolderManager_Status.Text" xml:space="preserve">
     <value>상태</value>
@@ -1359,8 +1428,14 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
     <value>이 폴더 제거</value>
   </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더를 스캔 및 변경 감지 대상에서 제외합니다. 디스크의 파일은 삭제되지 않으며, 이미 라이브러리에 등록된 파일도 남습니다.</value>
+  </data>
   <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
     <value>이 폴더 스캔</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더만 확인하여 아직 등록되지 않은 파일을 라이브러리에 추가합니다. 이미 등록된 파일은 그대로 둡니다.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
@@ -1897,6 +1972,9 @@ Switch display language</value>
   <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
     <value>발음 입력</value>
   </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름의 발음입니다. 검색하거나 태그를 추가할 때 발음을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
   <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
     <value>범주</value>
   </data>
@@ -2000,17 +2078,32 @@ Switch display language</value>
   <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
     <value>파일 상태 업데이트</value>
   </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>등록된 파일이 아직 있는지, 크기나 날짜가 바뀌지 않았는지 확인합니다. 시작할 때 자동으로 실행됩니다.</value>
+  </data>
   <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
     <value>파일 등록</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>스캔 등으로 찾은 파일을 읽고 썸네일을 만들어 라이브러리에 등록합니다.</value>
   </data>
   <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
     <value>파일 해시 업데이트</value>
   </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>중복 파일 찾기에 쓰는 값(해시)을 파일의 처음 1MB에서 계산합니다. 다시 실행하면 모든 파일을 다시 계산합니다.</value>
+  </data>
   <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
     <value>전체 해시 업데이트</value>
   </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>처음 1MB가 같은 파일에 대해 파일 전체에서도 값(해시)을 계산하여 내용이 정말 같은지 확인할 수 있게 합니다. 큰 파일은 시간이 걸립니다.</value>
+  </data>
   <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
     <value>메타데이터 업데이트</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>찍은 날짜, 카메라, 재생 시간 등의 메타데이터를 다시 읽습니다. 다시 실행하면 모든 파일을 다시 읽습니다.</value>
   </data>
 
   <!-- FileChangeSyncWindow -->
@@ -2038,14 +2131,26 @@ Switch display language</value>
   <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
     <value>적용</value>
   </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 변경을 라이브러리에 적용합니다. 이동하거나 이름을 바꾼 파일은 태그와 등급이 유지됩니다. 삭제된 파일은 태그와 등급까지 함께 라이브러리에서 제거됩니다.</value>
+  </data>
   <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
     <value>무시</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 변경을 라이브러리에 적용하지 않고 목록에서 제거합니다. 디스크의 파일은 바뀌지 않습니다.</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
     <value>표시된 항목 모두 적용</value>
   </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 목록에 표시된 변경을 한꺼번에 라이브러리에 적용합니다. '삭제됨' 항목은 태그와 등급까지 함께 라이브러리에서 제거됩니다.</value>
+  </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>표시된 항목 모두 무시</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 목록에 표시된 변경을 라이브러리에 적용하지 않고 한꺼번에 목록에서 제거합니다. 디스크의 파일은 바뀌지 않습니다.</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2114,11 +2219,20 @@ Switch display language</value>
   <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
     <value>썸네일 다시 생성</value>
   </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>썸네일을 다시 만드는 창을 엽니다. 동영상의 장면이나 PDF 페이지 등 무엇을 썸네일로 쓸지도 선택할 수 있습니다.</value>
+  </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
     <value>메타데이터만 업데이트</value>
   </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>찍은 날짜, 카메라, 재생 시간 등의 메타데이터만 다시 읽습니다. 파일 크기와 읽기 오류 상태는 업데이트하지 않습니다.</value>
+  </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>다시 분석</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>파일을 다시 읽어 크기, 날짜, 해상도, 위치 정보, 메타데이터를 한꺼번에 업데이트합니다. 읽기 오류가 난 파일도 읽을 수 있으면 정상으로 돌아옵니다. 태그, 등급, 썸네일은 바뀌지 않습니다.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>데이터베이스에서 제거</value>
@@ -3250,6 +3364,9 @@ Switch display language</value>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>별칭 추가</value>
   </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>별칭은 태그의 다른 이름입니다. 검색하거나 태그를 추가할 때 별칭을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
   <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>새 태그 범주 만들기</value>
   </data>
@@ -3319,6 +3436,9 @@ Switch display language</value>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>다시 분석</value>
   </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일을 다시 읽어 크기, 날짜, 해상도, 위치 정보, 메타데이터를 한꺼번에 업데이트합니다. 읽기 오류가 난 파일도 읽을 수 있으면 정상으로 돌아옵니다. 태그, 등급, 썸네일은 바뀌지 않습니다.</value>
+  </data>
   <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
     <value>폴더 열기</value>
   </data>
@@ -3355,6 +3475,9 @@ Switch display language</value>
   <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>등급</value>
   </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 지정된 별을 다시 클릭하면 등급이 지워집니다.</value>
+  </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>보기</value>
   </data>
@@ -3367,20 +3490,38 @@ Switch display language</value>
   <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
     <value>오버레이</value>
   </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>확장자, 재생 시간, 페이지 수 등을 썸네일 위에 겹쳐 표시합니다.</value>
+  </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>세부 정보</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일 이름, 날짜, 해상도를 썸네일 아래에 표시합니다.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>그리드</value>
   </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>그리드: 썸네일을 나란히 표시합니다.</value>
+  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>목록</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>목록: 한 줄에 파일 하나씩, 크기와 만든 날짜 등의 열과 함께 표시합니다.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>상세 보기</value>
   </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>상세 보기: 선택한 파일을 크게 표시합니다. 동영상 재생과 슬라이드 쇼도 할 수 있습니다.</value>
+  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>지도</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>지도: 위치 정보가 있는 파일을 지도 위에 표시합니다.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -3419,7 +3560,7 @@ Switch display language</value>
     <value>끄면 왼쪽 창에 표시합니다. 도구 모음에서는 단추로 목록을 열어 선택하며, 적용 중인 필터를 칩으로 표시합니다.</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>필터 선택</value>
+    <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
   </data>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>필터</value>
@@ -3447,6 +3588,9 @@ Switch display language</value>
   </data>
   <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>비교 방법</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>'처음 1MB'는 파일의 앞부분만 비교하므로 빠르지만 드물게 다른 파일이 섞일 수 있습니다. '파일 전체'는 내용을 모두 비교하므로 정확합니다.</value>
   </data>
   <data name="Duplicate_Detecting.Text" xml:space="preserve">
     <value>검출하는 중...</value>
@@ -3493,6 +3637,9 @@ Switch display language</value>
   <data name="NavMenu_LogConsole.Text" xml:space="preserve">
     <value>로그 콘솔</value>
   </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>앱의 동작과 오류 기록을 표시합니다. 제대로 작동하지 않을 때 원인을 찾는 데 사용합니다.</value>
+  </data>
   <data name="LogConsole_LevelFilter_All" xml:space="preserve">
     <value>모두</value>
   </data>
@@ -3532,6 +3679,9 @@ Switch display language</value>
   <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
     <value>경로의 사용자 이름 숨기기</value>
   </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>로그를 복사할 때 경로에 포함된 Windows 사용자 이름을 다른 문자로 바꿉니다. 다른 사람에게 보여 주거나 웹에 올릴 때는 켜 두세요.</value>
+  </data>
   <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
     <value>환경 정보 포함</value>
   </data>
@@ -3543,6 +3693,9 @@ Switch display language</value>
   </data>
   <data name="LogConsole_ClearButton.Text" xml:space="preserve">
     <value>지우기</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 창의 로그를 지웁니다. 로그 폴더에 저장된 파일은 남습니다.</value>
   </data>
   <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
     <value>로그 폴더 열기</value>
@@ -3696,6 +3849,9 @@ Switch display language</value>
   </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>같은 LAN에 있는 스마트폰이나 태블릿의 브라우저에서 라이브러리를 볼 수 있게 합니다.</value>
   </data>
   <data name="WebViewerWindow_Title" xml:space="preserve">
     <value>웹 뷰어</value>
