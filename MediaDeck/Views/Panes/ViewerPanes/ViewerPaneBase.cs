@@ -182,6 +182,20 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// リストコントロールのダブルタップハンドラ。アイテムの余白も含めて、ダブルタップされたファイルを既定のプログラムまたは関連付けで実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	protected async void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		if (sender is not DependencyObject parentControl
+			|| FindMediaItem(e.OriginalSource as DependencyObject, parentControl) is not { } target) {
+			return;
+		}
+		e.Handled = true;
+		await FileExecutionHelper.ExecuteSafelyAsync(target.Item.ExecuteFileAsync);
+	}
+
+	/// <summary>
 	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除）を登録します。
 	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
 	/// </summary>
@@ -298,29 +312,32 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			return;
 		}
 
-		var targetElement = FindMediaItemElement(e.OriginalSource as DependencyObject, parentControl);
-		if (targetElement?.DataContext is not IMediaItemViewModel fileViewModel) {
+		if (FindMediaItem(e.OriginalSource as DependencyObject, parentControl) is not { } target) {
 			return;
 		}
 
-		var menuFlyout = this.CreateFileContextMenu(fileViewModel);
-		menuFlyout.ShowAt(targetElement, new FlyoutShowOptions {
-			Position = e.GetPosition(targetElement),
+		var menuFlyout = this.CreateFileContextMenu(target.Item);
+		menuFlyout.ShowAt(target.Element, new FlyoutShowOptions {
+			Position = e.GetPosition(target.Element),
 		});
 		e.Handled = true;
 	}
 
 	/// <summary>
-	/// ビジュアルツリーを親方向へ遡り、<see cref="IMediaItemViewModel"/> を DataContext に持つ要素を検索します。
+	/// ビジュアルツリーを親方向へ遡り、操作されたメディアアイテムとその要素を検索します。
+	/// アイテムの余白はコンテナーが入力を受け取り、その DataContext はアイテムではないため、コンテナーの Content も確認します。
 	/// </summary>
 	/// <param name="source">探索開始要素。</param>
 	/// <param name="root">探索を打ち切る親要素。</param>
-	/// <returns>見つかった要素。存在しない場合は <c>null</c>。</returns>
-	private static FrameworkElement? FindMediaItemElement(DependencyObject? source, DependencyObject root) {
+	/// <returns>見つかった要素とメディアアイテム。存在しない場合は <c>null</c>。</returns>
+	private static (FrameworkElement Element, IMediaItemViewModel Item)? FindMediaItem(DependencyObject? source, DependencyObject root) {
 		var current = source;
 		while (current != null && !ReferenceEquals(current, root)) {
-			if (current is FrameworkElement { DataContext: IMediaItemViewModel } fe) {
-				return fe;
+			if (current is FrameworkElement { DataContext: IMediaItemViewModel dataContextItem } element) {
+				return (element, dataContextItem);
+			}
+			if (current is SelectorItem { Content: IMediaItemViewModel contentItem } container) {
+				return (container, contentItem);
 			}
 			current = VisualTreeHelper.GetParent(current);
 		}
