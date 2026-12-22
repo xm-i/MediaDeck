@@ -130,7 +130,7 @@ public sealed class SortQueryTests : IDisposable {
 	/// <summary>
 	/// 大文字と小文字が混ざったフォルダ名でも、データベースと画面側のグループの並び順が一致することを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #344")]
+	[Fact]
 	public async Task GroupOrder_Folder_MixedCase_MatchesInMemorySortKey() {
 		MediaItem[] items = [TestMediaItems.Create(1, "/apple/1.jpg"), TestMediaItems.Create(2, "/Zoo/2.jpg")];
 		await TestMediaItems.SeedAsync(this._dbFactory, items);
