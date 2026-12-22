@@ -5,14 +5,17 @@
 	xmlns:local="using:MediaDeck.Views.Panes.DetailPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:metadata="using:MediaDeck.Composition.Tables.Metadata"
 	xmlns:primitives="using:MediaDeck.Core.Primitives"
 	mc:Ignorable="d" >
 
 	<StackPanel Spacing="12" >
-		<!-- 見出し: ファイル名と評価（ファイル名は省略せず、長い場合は折り返して全体を表示する） -->
+		<!-- 見出し: ファイル名・評価・パス（ファイル名は省略せず、長い場合は折り返して全体を表示する。
+		     ファイル名とパスは 1 件だけ選択しているときに表示する） -->
 		<StackPanel Spacing="4" >
-			<TextBlock Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
+			<TextBlock Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+				Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
 				Style="{ThemeResource BodyStrongTextBlockStyle}"
 				TextWrapping="Wrap"
 				IsTextSelectionEnabled="True"
@@ -23,6 +26,32 @@
 				IsClearEnabled="True"
 				Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
 				ValueChanged="RatingControl_ValueChanged"/>
+			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
+			<Grid ColumnSpacing="4"
+				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+					Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsTextSelectionEnabled="True"
+					TextWrapping="NoWrap"
+					TextTrimming="CharacterEllipsis"
+					MaxLines="1"
+					VerticalAlignment="Center" />
+				<Button Grid.Column="1"
+					x:Uid="Details_CopyFilePath"
+					Style="{StaticResource SubtleButtonStyle}"
+					Padding="4"
+					VerticalAlignment="Center"
+					Command="{x:Bind ViewModel.CopyFilePathCommand}" >
+					<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
+				</Button>
+			</Grid>
 		</StackPanel>
 
 		<!-- 読み込みエラー セクション -->
@@ -57,128 +86,60 @@
 			</StackPanel>
 		</Border>
 
-		<!-- ファイル セクション -->
-		<StackPanel Spacing="4" >
-			<TextBlock x:Uid="Details_SectionFile"
-				Style="{ThemeResource CaptionTextBlockStyle}"
-				FontWeight="SemiBold"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
-			<Grid ColumnSpacing="4" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
-					ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
-					IsTextSelectionEnabled="True"
-					TextTrimming="CharacterEllipsis"
-					MaxLines="1"
-					VerticalAlignment="Center" />
-				<Button Grid.Column="1"
-					x:Uid="Details_CopyFilePath"
-					Style="{StaticResource SubtleButtonStyle}"
-					Padding="4"
-					VerticalAlignment="Center"
-					Command="{x:Bind ViewModel.CopyFilePathCommand}" >
-					<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
-				</Button>
-			</Grid>
-			<Grid>
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
-					<ColumnDefinition Width="*" />
-				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					x:Uid="Details_UsageCount"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					VerticalAlignment="Center" />
-				<TextBlock Grid.Column="1"
-					Text="{x:Bind ViewModel.UsageCount.Value, Mode=OneWay}"
-					IsTextSelectionEnabled="True"
-					VerticalAlignment="Center" />
-			</Grid>
-		</StackPanel>
+		<Border Height="1"
+			Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
-		<!-- プロパティ セクション -->
-		<TextBlock x:Uid="Details_SectionProperties"
-			Margin="0,0,0,-8"
-			Style="{ThemeResource CaptionTextBlockStyle}"
-			FontWeight="SemiBold"
-			Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-		<!-- Dynamic Properties -->
+		<!-- プロパティ: 項目名を値の上に置き、ペインの幅に応じて 1〜2 列に並べる -->
 		<ItemsRepeater ItemsSource="{x:Bind ViewModel.Properties.Value, Mode=OneWay}" >
+			<ItemsRepeater.Layout>
+				<controls:AdaptiveTileLayout MinColumnWidth="148"
+					MaxColumns="2"
+					ColumnSpacing="12"
+					RowSpacing="8" />
+			</ItemsRepeater.Layout>
 			<ItemsRepeater.ItemTemplate>
 				<DataTemplate x:DataType="primitives:FileProperty">
-					<Grid Margin="0,2">
-						<Grid Visibility="{x:Bind HasMultipleValues, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
-								<ColumnDefinition Width="*" />
-							</Grid.ColumnDefinitions>
-							<TextBlock Grid.Column="0"
-								Text="{x:Bind Title}"
-								Style="{ThemeResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								IsTextSelectionEnabled="True"
-								VerticalAlignment="Center" />
-							<TextBlock Grid.Column="1"
-								Text="{x:Bind RepresentativeValue.Value}"
-								IsTextSelectionEnabled="True"
-								VerticalAlignment="Center"
-								TextWrapping="Wrap" />
-						</Grid>
-						<Grid Visibility="{x:Bind HasMultipleValues, Converter={StaticResource BoolToVisibilityConverter}}" >
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
-								<ColumnDefinition Width="*" />
-							</Grid.ColumnDefinitions>
-							<TextBlock Grid.Column="0"
-								Text="{x:Bind Title}"
-								Style="{ThemeResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								IsTextSelectionEnabled="True"
-								VerticalAlignment="Center" />
-							<TextBlock Grid.Column="1"
-								x:Uid="Details_MultipleValues"
-								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-								FontStyle="Italic"
-								VerticalAlignment="Center" />
-						</Grid>
-					</Grid>
+					<StackPanel>
+						<TextBlock Text="{x:Bind Title}"
+							Style="{ThemeResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							IsTextSelectionEnabled="True" />
+						<TextBlock Text="{x:Bind RepresentativeValue.Value}"
+							Visibility="{x:Bind HasMultipleValues, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+							IsTextSelectionEnabled="True"
+							TextWrapping="Wrap" />
+						<TextBlock x:Uid="Details_MultipleValues"
+							Visibility="{x:Bind HasMultipleValues, Converter={StaticResource BoolToVisibilityConverter}}"
+							Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+							FontStyle="Italic"
+							TextWrapping="Wrap" />
+					</StackPanel>
 				</DataTemplate>
 			</ItemsRepeater.ItemTemplate>
 		</ItemsRepeater>
-		
+
 		<!-- Metadata Section -->
 		<Expander x:Uid="Details_Metadata" 
 				  HorizontalAlignment="Stretch" 
 				  HorizontalContentAlignment="Stretch"
 				  Visibility="{x:Bind ViewModel.Metadata.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}">
 			<ItemsRepeater ItemsSource="{x:Bind ViewModel.Metadata.Value.Entries, Mode=OneWay}">
+				<ItemsRepeater.Layout>
+					<StackLayout Spacing="8" />
+				</ItemsRepeater.Layout>
 				<ItemsRepeater.ItemTemplate>
 					<DataTemplate x:DataType="metadata:MediaMetadataEntry">
-						<Grid Margin="0,2">
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="{StaticResource DetailLabelColumnWidth}" />
-								<ColumnDefinition Width="*" />
-							</Grid.ColumnDefinitions>
+						<StackPanel>
 							<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
-							<TextBlock Grid.Column="0"
-								Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
+							<TextBlock Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
 								ToolTipService.ToolTip="{x:Bind Key}"
 								Style="{ThemeResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								IsTextSelectionEnabled="True" />
+							<TextBlock Text="{x:Bind Value}"
 								IsTextSelectionEnabled="True"
-								VerticalAlignment="Center" />
-							<TextBlock Grid.Column="1"
-								Text="{x:Bind Value}"
-								IsTextSelectionEnabled="True"
-								VerticalAlignment="Center"
 								TextWrapping="Wrap" />
-						</Grid>
+						</StackPanel>
 					</DataTemplate>
 				</ItemsRepeater.ItemTemplate>
 			</ItemsRepeater>

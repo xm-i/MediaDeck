@@ -592,6 +592,9 @@ Restart the app for the change to take effect.</value>
   <data name="Details_Property_Resolution" xml:space="preserve">
     <value>Resolución</value>
   </data>
+  <data name="Details_Property_UsageCount" xml:space="preserve">
+    <value>Número de usos</value>
+  </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
     <value>Agregar condiciones de búsqueda...</value>
@@ -3417,12 +3420,6 @@ Switch display language</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
     <value>{0} {1}</value>
-  </data>
-  <data name="Details_SectionFile.Text" xml:space="preserve">
-    <value>Archivo</value>
-  </data>
-  <data name="Details_SectionProperties.Text" xml:space="preserve">
-    <value>Propiedades</value>
   </data>
   <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
     <value>Copiar ruta</value>

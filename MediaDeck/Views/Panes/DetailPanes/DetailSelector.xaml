@@ -7,6 +7,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
 	<Grid>
@@ -24,15 +25,34 @@
 		<Border Grid.Row="1"
 			Background="{ThemeResource LayerFillColorDefaultBrush}" >
 			<Grid>
-				<!-- 選択時: 詳細情報 -->
-				<ScrollViewer Padding="12"
-					helpers:ScrollEdgeShadow.IsEnabled="True"
+				<!-- 選択時: 詳細情報。上段のプロパティと下段のタグは別々にスクロールし、境目をドラッグで動かせる -->
+				<Grid x:Name="DetailContentGrid"
+					SizeChanged="DetailContentGrid_SizeChanged"
 					Visibility="{x:Bind ViewModel.HasSelectedFiles.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-					<StackPanel Spacing="16" >
+					<Grid.RowDefinitions>
+						<!-- 各段の MinHeight はコードビハインドで設定する -->
+						<RowDefinition x:Name="PropertiesPaneRow" Height="*" />
+						<RowDefinition Height="Auto" />
+						<RowDefinition x:Name="TagsPaneRow" Height="{x:Bind ViewModel.TagsPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" />
+					</Grid.RowDefinitions>
+					<ScrollViewer Grid.Row="0"
+						Padding="12"
+						helpers:ScrollEdgeShadow.IsEnabled="True" >
 						<local:PropertiesDetail ViewModel="{x:Bind ViewModel.PropertiesViewModel, Mode=OneWay}" />
+					</ScrollViewer>
+					<toolkit:GridSplitter x:Name="TagsPaneSplitter"
+						Grid.Row="1"
+						Height="4"
+						ResizeDirection="Rows"
+						ResizeBehavior="BasedOnAlignment"
+						HorizontalAlignment="Stretch"
+						SizeChanged="DetailContentGrid_SizeChanged" />
+					<Border Grid.Row="2"
+						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+						BorderThickness="0,1,0,0" >
 						<local:TagsDetail ViewModel="{x:Bind ViewModel.TagsViewModel, Mode=OneWay}" />
-					</StackPanel>
-				</ScrollViewer>
+					</Border>
+				</Grid>
 
 				<!-- 未選択時: プレースホルダー表示 -->
 				<StackPanel HorizontalAlignment="Center"

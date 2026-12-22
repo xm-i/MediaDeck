@@ -74,6 +74,14 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(250);
 
 	/// <summary>
+	/// 詳細ペインの下段（タグ）の高さ
+	/// </summary>
+	public ReactiveProperty<double> DetailTagsPaneHeight {
+		get;
+		set;
+	} = new(260);
+
+	/// <summary>
 	/// フォルダリポジトリのツリーで展開しているフォルダのパス一覧
 	/// </summary>
 	public ObservableList<string> ExpandedFolderPaths {
@@ -115,6 +123,7 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.LeftPaneWidth.Value = defaultTab.LeftPaneWidth.Value;
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
+		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;
 		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;
 		this.IsTagRepositoryGrouped.Value = defaultTab.IsTagRepositoryGrouped.Value;
 	}

@@ -140,5 +140,6 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.LeftPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.LeftPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.RightPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.RightPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.RepositoryPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.RepositoryPaneHeight.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.DetailTagsPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.DetailTagsPaneHeight.Value = v).AddTo(this.CompositeDisposable);
 	}
 }

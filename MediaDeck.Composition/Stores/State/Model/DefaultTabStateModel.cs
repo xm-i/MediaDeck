@@ -58,6 +58,14 @@ public class DefaultTabStateModel(SearchStateModel searchState, ViewerStateModel
 	} = new(250);
 
 	/// <summary>
+	/// 詳細ペインの下段（タグ）の高さ
+	/// </summary>
+	public ReactiveProperty<double> DetailTagsPaneHeight {
+		get;
+		set;
+	} = new(260);
+
+	/// <summary>
 	/// タグリポジトリのタグ一覧の並び順
 	/// </summary>
 	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {

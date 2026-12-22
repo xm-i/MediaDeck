@@ -98,6 +98,8 @@ public class PropertiesDetailModel : ModelBase {
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
 		if (files.Length > 0) {
+			// 表示側は Properties の通知を受けて使用回数も読むため、使用回数を先に更新する
+			this.UsageCount.Value = files.Average(x => x.UsageCount);
 			this.Properties.Value =
 				files
 					.SelectMany(x => x.Properties)
@@ -106,11 +108,10 @@ public class PropertiesDetailModel : ModelBase {
 						x.GroupBy(g => g.Value).Select(g => new ValueCountPair<string?>(g.Key, g.Count()))))
 					.ToArray();
 			this.Rate.Value = files.Average(x => x.Rate);
-			this.UsageCount.Value = files.Average(x => x.UsageCount);
 		} else {
+			this.UsageCount.Value = 0;
 			this.Properties.Value = [];
 			this.Rate.Value = 0;
-			this.UsageCount.Value = 0;
 		}
 
 		var errorCount = files.Count(x => x.HealthStatus == FileHealthStatus.ReadError);
