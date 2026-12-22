@@ -230,7 +230,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 次回の追加読み込み件数を表す表示用テキスト（例: "+50,000"）を取得します。
+	/// 次回の追加読み込み件数を表す表示用テキスト（例: "+3,000"）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<string> NextLoadCountText {
 		get;
