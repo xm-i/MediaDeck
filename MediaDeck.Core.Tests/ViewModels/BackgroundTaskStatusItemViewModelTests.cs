@@ -6,7 +6,7 @@ using Shouldly;
 namespace MediaDeck.Core.Tests.ViewModels;
 
 /// <summary>
-/// <see cref="BackgroundTaskStatusItemViewModel"/> の再実行可否に関する単体テストです。
+/// <see cref="BackgroundTaskStatusItemViewModel"/> の単体テストです。
 /// </summary>
 public class BackgroundTaskStatusItemViewModelTests {
 	/// <summary>
@@ -41,5 +41,50 @@ public class BackgroundTaskStatusItemViewModelTests {
 		vm.ReRunCommand.Execute(Unit.Default);
 
 		reRunCalled.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 件数に応じて、待機中・実行中・完了のどれか 1 つだけになることを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(0, 0, "BackgroundTask_StatusIdle")]
+	[InlineData(3, 10, "BackgroundTask_StatusRunning")]
+	[InlineData(10, 10, "BackgroundTask_StatusCompleted")]
+	public async Task StatusText_ReflectsCounts(long completedCount, long targetCount, string expected) {
+		using var completed = new ReactiveProperty<long>(completedCount);
+		using var target = new ReactiveProperty<long>(targetCount);
+		using var model = new BackgroundTaskStatusItemModel("タスク", completed, target, null);
+		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
+
+		// 件数は間引いて反映されるため、反映されるまで待つ
+		var deadline = DateTime.UtcNow.AddSeconds(5);
+		while ((vm.StatusText.Value != expected || vm.TargetCount.Value != targetCount) && DateTime.UtcNow < deadline) {
+			await Task.Delay(20);
+		}
+
+		vm.StatusText.Value.ShouldBe(expected);
+		new[] { vm.IsIdle.Value, vm.IsRunning.Value, vm.IsCompleted.Value }.Count(x => x).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 件数の表示が、対象なし・実行中・完了で切り替わることを確認します。
+	/// </summary>
+	[Fact]
+	public void FormatProgress_ReflectsCounts() {
+		BackgroundTaskStatusItemViewModel.FormatProgress(0, 0).ShouldBe(string.Empty);
+		BackgroundTaskStatusItemViewModel.FormatProgress(1234, 5678).ShouldBe($"{1234:N0} / {5678:N0}");
+		BackgroundTaskStatusItemViewModel.FormatProgress(5678, 5678).ShouldBe($"{5678:N0}");
+	}
+
+	/// <summary>
+	/// 進捗率は切り捨てで、終わる前に 100% にならず、範囲外の件数でも 0〜100% に収まることを確認します。
+	/// </summary>
+	[Theory]
+	[InlineData(0, 0, 0)]
+	[InlineData(999, 1000, 99)]
+	[InlineData(1000, 1000, 100)]
+	[InlineData(10, 3, 100)]
+	public void FormatPercent_FloorsAndClamps(long completed, long target, int expected) {
+		BackgroundTaskStatusItemViewModel.FormatPercent(completed, target).ShouldBe($"{expected / 100d:P0}");
 	}
 }

@@ -113,6 +113,8 @@ flowchart TD
   - `CompletedCount` / `TargetCount`（各サービスの `ReactiveProperty<long>` をそのまま共有）
   - `ReRun`（再実行）/ `Cancel`（キャンセル）
 - UI 側は `BackgroundTasksViewModel` / `BackgroundTaskStatusItemViewModel`（`MediaDeck.ViewModels/Panes/StatusPanes/`）がこれを表示します。
+  - ステータスバーには、実行中のタスク名（複数あれば残りの件数も）と、実行中タスク全体の進捗率を表示します。
+  - 一覧の各タスクは「実行中」「完了」「待機中」のいずれかです。件数は次の処理が始まるまで残るため、全件終わったタスクは「完了」、対象が無い（またはキャンセルされた）タスクは「待機中」になります。
 
 | 項目 | ReRun の動作 | Cancel の動作 |
 | --- | --- | --- |

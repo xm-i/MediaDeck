@@ -3236,6 +3236,9 @@
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>Running</value>
   </data>
+  <data name="BackgroundTask_StatusCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
   <data name="BackgroundTask_StatusIdle" xml:space="preserve">
     <value>Idle</value>
   </data>
