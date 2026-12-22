@@ -53,11 +53,12 @@ public class WebViewerConfigModel {
 	} = new(DefaultPort);
 
 	/// <summary>
-	/// 閲覧に PIN（または QR コードによるログイン）を必須にするかどうか。無効の場合は URL を知っている LAN 内の端末から閲覧できる
+	/// 閲覧に PIN（または QR コードによるログイン）を必須にするかどうか。無効の場合は URL を知っている LAN 内の端末から閲覧できる。
+	/// 既定では安全側として有効にする（既存の設定ファイルに保存された値はそのまま使われる）
 	/// </summary>
 	public ReactiveProperty<bool> IsPinRequired {
 		get;
-	} = new(false);
+	} = new(true);
 
 	/// <summary>
 	/// HTTPS で待ち受けるかどうか

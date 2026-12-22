@@ -148,4 +148,34 @@ public sealed class WebViewerAccessControlTests {
 		sut.IsValidItemSignature(10, "!!not-base64!!").ShouldBeFalse();
 		sut.IsValidItemSignature(10, signature[..^2]).ShouldBeFalse();
 	}
+
+	/// <summary>
+	/// IP アドレスの Host と localhost は常に受け付け、名前は設定したものだけを大文字小文字と末尾のドットを無視して受け付けることを検証します。
+	/// </summary>
+	[Fact]
+	public void IsAllowedHost_AcceptsIpAddressesAndConfiguredNamesOnly() {
+		var sut = new WebViewerAccessControl();
+
+		sut.IsAllowedHost("192.168.1.10").ShouldBeTrue();
+		sut.IsAllowedHost("[fe80::1]").ShouldBeTrue();
+		sut.IsAllowedHost("::1").ShouldBeTrue();
+		sut.IsAllowedHost("localhost").ShouldBeTrue();
+		sut.IsAllowedHost("attacker.example").ShouldBeFalse();
+		sut.IsAllowedHost("mypc").ShouldBeFalse();
+		sut.IsAllowedHost("").ShouldBeFalse();
+		sut.IsAllowedHost(null).ShouldBeFalse();
+
+		sut.SetAllowedHostNames(["mypc", "mypc.local", " media.home. ", ""]);
+
+		sut.IsAllowedHost("MyPC").ShouldBeTrue();
+		sut.IsAllowedHost("mypc.local.").ShouldBeTrue();
+		sut.IsAllowedHost("media.home").ShouldBeTrue();
+		sut.IsAllowedHost("localhost").ShouldBeTrue();
+		sut.IsAllowedHost("mypc.attacker.example").ShouldBeFalse();
+
+		// 設定を変えると、前の名前は受け付けなくなる
+		sut.SetAllowedHostNames(["otherpc"]);
+		sut.IsAllowedHost("mypc").ShouldBeFalse();
+		sut.IsAllowedHost("otherpc").ShouldBeTrue();
+	}
 }

@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Globalization;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -13,6 +14,8 @@ namespace MediaDeck.WebViewer.Security;
 /// トークン・PIN・セッションはメモリ上にだけ保持し、<see cref="Regenerate"/> またはアプリの再起動で無効になります。</para>
 /// <para>PIN の総当たりを防ぐため、照合の失敗が続いた場合は一定時間すべての端末からの照合を受け付けません。</para>
 /// <para>外部プレイヤー（VLC 等）はブラウザの Cookie を持たないため、ファイルごとの署名を付けた URL でも配信を許可します。</para>
+/// <para>DNS rebinding（外部のドメイン名を後から LAN 内のアドレスへ向け直し、ブラウザに同じサイトとして読ませる攻撃）を防ぐため、
+/// 要求の Host が IP アドレスか <see cref="SetAllowedHostNames"/> で設定した名前の場合だけ受け付けます。</para>
 /// </remarks>
 internal sealed class WebViewerAccessControl {
 	/// <summary>
@@ -77,6 +80,11 @@ internal sealed class WebViewerAccessControl {
 	private bool _isPinRequired = true;
 
 	/// <summary>
+	/// 受け付ける Host の名前（IP アドレス以外）。小文字・末尾のドットなしで保持する
+	/// </summary>
+	private HashSet<string> _allowedHostNames = new(StringComparer.OrdinalIgnoreCase) { "localhost" };
+
+	/// <summary>
 	/// <see cref="WebViewerAccessControl"/> クラスの新しいインスタンスを初期化し、アクセストークンと PIN を生成します。
 	/// </summary>
 	/// <param name="timeProvider">現在時刻の取得に使う <see cref="TimeProvider"/>。省略時はシステム時刻</param>
@@ -106,6 +114,45 @@ internal sealed class WebViewerAccessControl {
 		set {
 			Volatile.Write(ref this._isPinRequired, value);
 		}
+	}
+
+	/// <summary>
+	/// 受け付ける Host の名前（ドメイン名）を設定します。IP アドレスの Host は設定にかかわらず受け付けます。
+	/// </summary>
+	/// <remarks>
+	/// HTTPS の自己署名証明書と同じく、設定したドメイン名・PC 名・<c>PC 名.local</c>・<c>localhost</c> を渡します。
+	/// </remarks>
+	/// <param name="hostNames">受け付ける名前</param>
+	public void SetAllowedHostNames(IEnumerable<string> hostNames) {
+		var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "localhost" };
+		foreach (var hostName in hostNames) {
+			var normalized = NormalizeHostName(hostName);
+			if (normalized.Length > 0) {
+				names.Add(normalized);
+			}
+		}
+		Volatile.Write(ref this._allowedHostNames, names);
+	}
+
+	/// <summary>
+	/// 要求の Host を受け付けるかどうかを判定します。
+	/// </summary>
+	/// <remarks>
+	/// DNS rebinding は攻撃者のドメイン名を使うため、IP アドレスの Host は受け付け、名前の場合は設定した名前だけを受け付けます。
+	/// </remarks>
+	/// <param name="host">要求の Host（ポート番号を除いたもの。IPv6 アドレスは角かっこ付きでもよい）</param>
+	/// <returns>受け付ける場合は true</returns>
+	public bool IsAllowedHost(string? host) {
+		if (string.IsNullOrWhiteSpace(host)) {
+			return false;
+		}
+		var trimmed = host.Trim();
+		var addressText = trimmed.StartsWith('[') && trimmed.EndsWith(']') ? trimmed[1..^1] : trimmed;
+		if (IPAddress.TryParse(addressText, out _)) {
+			return true;
+		}
+		var normalized = NormalizeHostName(trimmed);
+		return normalized.Length > 0 && Volatile.Read(ref this._allowedHostNames).Contains(normalized);
 	}
 
 	/// <summary>
@@ -256,6 +303,15 @@ internal sealed class WebViewerAccessControl {
 	/// <returns>ランダム文字列</returns>
 	private static string CreateRandomString() {
 		return Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(SecretByteLength));
+	}
+
+	/// <summary>
+	/// Host の名前を比較用に整えます（前後の空白と末尾のドットを除き、小文字にする）。
+	/// </summary>
+	/// <param name="hostName">Host の名前</param>
+	/// <returns>整えた名前。空の場合は空文字</returns>
+	private static string NormalizeHostName(string? hostName) {
+		return string.IsNullOrWhiteSpace(hostName) ? string.Empty : hostName.Trim().TrimEnd('.').ToLowerInvariant();
 	}
 
 	/// <summary>
