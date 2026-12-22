@@ -20,7 +20,7 @@ public sealed class DetailSelectorModelTests : IDisposable {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
-		this._propertiesModel = new PropertiesDetailModel();
+		this._propertiesModel = new PropertiesDetailModel(null!);
 		this._tagsModel = new TagsDetailModel(tagsManagerMock.Object);
 		this._sut = new DetailSelectorModel(this._propertiesModel, this._tagsModel);
 	}

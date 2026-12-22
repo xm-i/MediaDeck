@@ -278,8 +278,6 @@ public interface IMediaItemModel : IDisposable {
 		set;
 	}
 
-	public Task UpdateRateAsync(int rate);
-
 	public Task IncrementUsageCountAsync();
 
 	public Task UpdateDescriptionAsync(string description);

@@ -189,28 +189,6 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	}
 
 	/// <summary>
-	/// 評価値を更新します。
-	/// </summary>
-	/// <param name="MediaItemId">メディアアイテムID</param>
-	/// <param name="rate">評価値</param>
-	/// <returns>更新されたメディアアイテム</returns>
-	public virtual async Task<MediaItem?> UpdateRateAsync(long MediaItemId, int rate) {
-		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
-			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
-			using var transaction = await db.Database.BeginTransactionAsync(ct);
-			var file = await db.MediaItems.FirstOrDefaultAsync(x => x.MediaItemId == MediaItemId, ct);
-			if (file is not { } mediaItem) {
-				return null;
-			}
-			mediaItem.Rate = rate;
-			db.Update(mediaItem);
-			await db.SaveChangesAsync(ct);
-			await transaction.CommitAsync(ct);
-			return mediaItem;
-		});
-	}
-
-	/// <summary>
 	/// 使用回数をインクリメントします。
 	/// </summary>
 	/// <param name="MediaItemId">メディアアイテムID</param>

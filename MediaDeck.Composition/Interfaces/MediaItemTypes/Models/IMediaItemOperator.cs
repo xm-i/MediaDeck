@@ -44,8 +44,6 @@ public interface IMediaItemOperator {
 	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c>。</returns>
 	public Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default);
 
-	public Task<MediaItem?> UpdateRateAsync(long MediaItemId, int rate);
-
 	public Task<MediaItem?> IncrementUsageCountAsync(long MediaItemId);
 
 	public Task<MediaItem?> UpdateDescriptionAsync(long MediaItemId, string description);

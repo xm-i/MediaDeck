@@ -1,9 +1,11 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.Panes.DetailPanes;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using R3;
 using Shouldly;
@@ -45,14 +47,42 @@ public sealed class PropertiesDetailViewModelTests {
 		sut.Properties.Value[2].RepresentativeValue.Value.ShouldBe(1.33.ToString("0.##"));
 	}
 
-	private static PropertiesDetailViewModel CreateViewModel() {
+	/// <summary>
+	/// 前の評価の保存を待つ間に選択を変えて別の評価を付けた場合、それぞれ操作した時点のファイルに保存することを検証します。
+	/// </summary>
+	[Fact]
+	public void UpdateRateCommand_SelectionChangedWhileSaving_AppliesToFilesSelectedAtThatTime() {
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
+			.Returns(gate.Task);
+		using var sut = CreateViewModel(new MediaItemRateEditor(Mock.Of<IDbContextFactory<MediaDeckDbContext>>(), coordinator.Object));
+		var first = CreateFile(0, "");
+		var second = CreateFile(0, "");
+		var third = CreateFile(0, "");
+
+		sut.TargetFiles.Value = [first];
+		sut.UpdateRateCommand.Execute(3);
+		sut.TargetFiles.Value = [second];
+		sut.UpdateRateCommand.Execute(5);
+		sut.TargetFiles.Value = [third];
+		gate.SetResult();
+
+		SpinWait.SpinUntil(() => second.Rate == 5, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		first.Rate.ShouldBe(3);
+		third.Rate.ShouldBe(0);
+	}
+
+	private static PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
-		return new PropertiesDetailViewModel(new PropertiesDetailModel(), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
+		return new PropertiesDetailViewModel(new PropertiesDetailModel(rateEditor!), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
 	}
 
 	private static IMediaItemModel CreateFile(int usageCount, string resolution) {
 		var file = new Mock<IMediaItemModel>();
+		file.SetupProperty(x => x.Rate, 0);
 		file.SetupGet(x => x.UsageCount).Returns(usageCount);
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		file.SetupGet(x => x.Description).Returns(string.Empty);
