@@ -39,7 +39,8 @@
 				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 				BorderThickness="1"
 				CornerRadius="{StaticResource ControlCornerRadius}" >
-				<ListBox ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
+				<ListBox helpers:ScrollEdgeShadow.IsEnabled="True"
+					ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
 					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=TwoWay}" >
 					<ListBox.ItemContainerStyle>
 						<Style TargetType="ListBoxItem" >

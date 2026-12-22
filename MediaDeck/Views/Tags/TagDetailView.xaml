@@ -15,180 +15,196 @@
 		CornerRadius="{StaticResource OverlayCornerRadius}" >
 		<Grid>
 			<Grid.RowDefinitions>
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="16" />
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="16" />
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="16" />
 				<RowDefinition Height="*" />
 				<RowDefinition Height="8" />
 				<RowDefinition Height="Auto" />
 			</Grid.RowDefinitions>
 
-			<!-- タグ名入力 -->
-			<StackPanel Grid.Row="0"
-				Spacing="8" >
-				<TextBlock x:Uid="TagManager_TagName"
-					FontWeight="SemiBold" />
-				<TextBox
-					Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					x:Uid="TagManager_TagNameInput" />
-				<TextBlock x:Uid="TagManager_TagNameEmptyError"
-					Visibility="{x:Bind ViewModel.IsTagNameEmpty.Value, Mode=OneWay, FallbackValue=Collapsed}"
-					TextWrapping="Wrap"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-				<TextBlock x:Uid="TagManager_TagNameDuplicateError"
-					Visibility="{x:Bind ViewModel.IsTagNameDuplicate.Value, Mode=OneWay, FallbackValue=Collapsed}"
-					TextWrapping="Wrap"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+			<!-- 入力エリア。ウィンドウが小さく収まらないときは縦にスクロールする。
+			     スクロールバーが入力欄に重ならないよう、カードの右の余白の中に出す -->
+			<ScrollViewer x:Name="InputScrollViewer"
+				Grid.Row="0"
+				Margin="0,0,-12,0"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
+				VerticalScrollBarVisibility="Auto" >
+				<!-- 表示領域に余裕があるときはエイリアス一覧を残りの高さいっぱいに広げるため、最小の高さを表示領域に合わせる -->
+				<Grid Padding="0,0,12,0"
+					MinHeight="{x:Bind InputScrollViewer.ViewportHeight, Mode=OneWay}" >
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="16" />
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="16" />
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="16" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
 
-				<TextBlock x:Uid="TagManager_Ruby"
-					FontWeight="SemiBold"
-					Margin="0,8,0,0" />
-				<TextBox
-					Text="{x:Bind ViewModel.Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					x:Uid="TagManager_RubyInput" />
-			</StackPanel>
+					<!-- タグ名入力 -->
+					<StackPanel Grid.Row="0"
+						Spacing="8" >
+						<TextBlock x:Uid="TagManager_TagName"
+							FontWeight="SemiBold" />
+						<TextBox
+							Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							x:Uid="TagManager_TagNameInput" />
+						<TextBlock x:Uid="TagManager_TagNameEmptyError"
+							Visibility="{x:Bind ViewModel.IsTagNameEmpty.Value, Mode=OneWay, FallbackValue=Collapsed}"
+							TextWrapping="Wrap"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+						<TextBlock x:Uid="TagManager_TagNameDuplicateError"
+							Visibility="{x:Bind ViewModel.IsTagNameDuplicate.Value, Mode=OneWay, FallbackValue=Collapsed}"
+							TextWrapping="Wrap"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 
-			<!-- カテゴリ選択 -->
-			<StackPanel Grid.Row="2"
-				Spacing="8" >
-				<TextBlock x:Uid="TagManager_ParentCategory"
-					FontWeight="SemiBold" />
-				<ComboBox HorizontalAlignment="Stretch"
-					ItemsSource="{x:Bind Categories, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.TagCategory.Value, Mode=TwoWay}" >
-					<ComboBox.ItemTemplate>
-						<DataTemplate x:DataType="tags:TagCategoryViewModel" >
-							<TextBlock Text="{x:Bind TagCategoryName.Value, Mode=OneWay}" />
-						</DataTemplate>
-					</ComboBox.ItemTemplate>
-				</ComboBox>
+						<TextBlock x:Uid="TagManager_Ruby"
+							FontWeight="SemiBold"
+							Margin="0,8,0,0" />
+						<TextBox
+							Text="{x:Bind ViewModel.Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							x:Uid="TagManager_RubyInput" />
+					</StackPanel>
 
-				<!-- 親タグ選択 -->
-				<TextBlock x:Uid="TagManager_ParentTag"
-					FontWeight="SemiBold"
-					Margin="0,8,0,0" />
-				<Grid ColumnSpacing="8" >
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
-					<AutoSuggestBox x:Name="ParentTagSuggestBox"
-						Grid.Column="0"
-						HorizontalAlignment="Stretch"
-						x:Uid="TagManager_ParentTagInput"
-						Text="{x:Bind ViewModel.ParentTagName.Value, Mode=OneWay}"
-						GotFocus="ParentTagSuggestBox_GotFocus"
-						LostFocus="ParentTagSuggestBox_LostFocus"
-						TextChanged="ParentTagSuggestBox_TextChanged"
-						SuggestionChosen="ParentTagSuggestBox_SuggestionChosen"
-						QuerySubmitted="ParentTagSuggestBox_QuerySubmitted" >
-						<AutoSuggestBox.QueryIcon>
-							<FontIcon Glyph="&#xE721;"
-								FontSize="{StaticResource IconSizeXSmall}" />
-						</AutoSuggestBox.QueryIcon>
-						<AutoSuggestBox.ItemTemplate>
-							<DataTemplate x:DataType="tags:ParentTagCandidate" >
-								<StackPanel Padding="2,4"
-									Spacing="1" >
-									<TextBlock Text="{x:Bind TagName}"
-										TextTrimming="CharacterEllipsis" />
-									<TextBlock Text="{x:Bind PathText}"
-										Visibility="{x:Bind HasPathText, Converter={StaticResource BoolToVisibilityConverter}}"
-										Style="{StaticResource CaptionTextBlockStyle}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextTrimming="CharacterEllipsis" />
-								</StackPanel>
-							</DataTemplate>
-						</AutoSuggestBox.ItemTemplate>
-					</AutoSuggestBox>
-					<Button Grid.Column="1"
-						x:Uid="TagManager_ClearParentTag"
-						Command="{x:Bind ViewModel.ClearParentTagCommand, Mode=OneWay}"
-						IsEnabled="{x:Bind ViewModel.HasParentTag.Value, Mode=OneWay, FallbackValue=False}"
-						Padding="8" >
-						<FontIcon Glyph="&#xE711;"
-							FontSize="{StaticResource IconSizeXSmall}" />
-					</Button>
-				</Grid>
-				<TextBlock x:Uid="TagManager_ParentTagHint"
-					TextWrapping="Wrap"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			</StackPanel>
-
-			<!-- 詳細説明 -->
-			<StackPanel Grid.Row="4"
-				Spacing="8" >
-				<TextBlock x:Uid="TagManager_Detail"
-					FontWeight="SemiBold" />
-				<TextBox
-					Text="{x:Bind ViewModel.Detail.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					x:Uid="TagManager_DetailInput"
-					AcceptsReturn="True"
-					TextWrapping="Wrap"
-					Height="60" />
-			</StackPanel>
-
-			<!-- エイリアス一覧 -->
-			<Grid Grid.Row="6" >
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="8" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
-
-				<TextBlock Grid.Row="0"
-					x:Uid="TagManager_Aliases"
-					FontWeight="SemiBold" />
-
-				<Border Grid.Row="2"
-					BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-					BorderThickness="1"
-					CornerRadius="{StaticResource ControlCornerRadius}" >
-					<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True">
-						<ItemsControl
-							ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
-							<ItemsControl.ItemTemplate>
-								<DataTemplate x:DataType="tags:TagAliasViewModel" >
-									<Grid Padding="8"
-										BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-										BorderThickness="0,0,0,1" >
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="8" />
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="8" />
-											<ColumnDefinition Width="Auto" />
-										</Grid.ColumnDefinitions>
-										<TextBox Grid.Column="0"
-											Text="{x:Bind Alias.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-											x:Uid="TagManager_AliasInput" />
-										<TextBox Grid.Column="2"
-											Text="{x:Bind Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-											x:Uid="TagManager_RubyInputShort" />
-										<Button Grid.Column="4"
-											Command="{x:Bind Parent.RemoveTagAliasCommand, Mode=OneWay}"
-											CommandParameter="{x:Bind Mode=OneWay}"
-											x:Uid="Common_Delete_ToolTip"
-											Padding="8" >
-											<FontIcon Glyph="&#xF78A;"
-												FontSize="{StaticResource IconSizeXSmall}" />
-										</Button>
-									</Grid>
+					<!-- カテゴリ選択 -->
+					<StackPanel Grid.Row="2"
+						Spacing="8" >
+						<TextBlock x:Uid="TagManager_ParentCategory"
+							FontWeight="SemiBold" />
+						<ComboBox HorizontalAlignment="Stretch"
+							ItemsSource="{x:Bind Categories, Mode=OneWay}"
+							SelectedItem="{x:Bind ViewModel.TagCategory.Value, Mode=TwoWay}" >
+							<ComboBox.ItemTemplate>
+								<DataTemplate x:DataType="tags:TagCategoryViewModel" >
+									<TextBlock Text="{x:Bind TagCategoryName.Value, Mode=OneWay}" />
 								</DataTemplate>
-							</ItemsControl.ItemTemplate>
-						</ItemsControl>
-					</ScrollViewer>
-				</Border>
-			</Grid>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+
+						<!-- 親タグ選択 -->
+						<TextBlock x:Uid="TagManager_ParentTag"
+							FontWeight="SemiBold"
+							Margin="0,8,0,0" />
+						<Grid ColumnSpacing="8" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<AutoSuggestBox x:Name="ParentTagSuggestBox"
+								Grid.Column="0"
+								HorizontalAlignment="Stretch"
+								x:Uid="TagManager_ParentTagInput"
+								Text="{x:Bind ViewModel.ParentTagName.Value, Mode=OneWay}"
+								GotFocus="ParentTagSuggestBox_GotFocus"
+								LostFocus="ParentTagSuggestBox_LostFocus"
+								TextChanged="ParentTagSuggestBox_TextChanged"
+								SuggestionChosen="ParentTagSuggestBox_SuggestionChosen"
+								QuerySubmitted="ParentTagSuggestBox_QuerySubmitted" >
+								<AutoSuggestBox.QueryIcon>
+									<FontIcon Glyph="&#xE721;"
+										FontSize="{StaticResource IconSizeXSmall}" />
+								</AutoSuggestBox.QueryIcon>
+								<AutoSuggestBox.ItemTemplate>
+									<DataTemplate x:DataType="tags:ParentTagCandidate" >
+										<StackPanel Padding="2,4"
+											Spacing="1" >
+											<TextBlock Text="{x:Bind TagName}"
+												TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{x:Bind PathText}"
+												Visibility="{x:Bind HasPathText, Converter={StaticResource BoolToVisibilityConverter}}"
+												Style="{StaticResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												TextTrimming="CharacterEllipsis" />
+										</StackPanel>
+									</DataTemplate>
+								</AutoSuggestBox.ItemTemplate>
+							</AutoSuggestBox>
+							<Button Grid.Column="1"
+								x:Uid="TagManager_ClearParentTag"
+								Command="{x:Bind ViewModel.ClearParentTagCommand, Mode=OneWay}"
+								IsEnabled="{x:Bind ViewModel.HasParentTag.Value, Mode=OneWay, FallbackValue=False}"
+								Padding="8" >
+								<FontIcon Glyph="&#xE711;"
+									FontSize="{StaticResource IconSizeXSmall}" />
+							</Button>
+						</Grid>
+						<TextBlock x:Uid="TagManager_ParentTagHint"
+							TextWrapping="Wrap"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</StackPanel>
+
+					<!-- 詳細説明 -->
+					<StackPanel Grid.Row="4"
+						Spacing="8" >
+						<TextBlock x:Uid="TagManager_Detail"
+							FontWeight="SemiBold" />
+						<TextBox
+							Text="{x:Bind ViewModel.Detail.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							x:Uid="TagManager_DetailInput"
+							AcceptsReturn="True"
+							TextWrapping="Wrap"
+							Height="60" />
+					</StackPanel>
+
+					<!-- エイリアス一覧 -->
+					<Grid Grid.Row="6" >
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="8" />
+							<RowDefinition Height="*" />
+						</Grid.RowDefinitions>
+
+						<TextBlock Grid.Row="0"
+							x:Uid="TagManager_Aliases"
+							FontWeight="SemiBold" />
+
+						<!-- スクロールは入力エリア全体で行うため、一覧自身はスクロールさせない -->
+						<Border Grid.Row="2"
+							MinHeight="48"
+							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+							BorderThickness="1"
+							CornerRadius="{StaticResource ControlCornerRadius}" >
+							<ItemsControl
+								ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="tags:TagAliasViewModel" >
+										<Grid Padding="8"
+											BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+											BorderThickness="0,0,0,1" >
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="8" />
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="8" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
+											<TextBox Grid.Column="0"
+												Text="{x:Bind Alias.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+												x:Uid="TagManager_AliasInput" />
+											<TextBox Grid.Column="2"
+												Text="{x:Bind Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+												x:Uid="TagManager_RubyInputShort" />
+											<Button Grid.Column="4"
+												Command="{x:Bind Parent.RemoveTagAliasCommand, Mode=OneWay}"
+												CommandParameter="{x:Bind Mode=OneWay}"
+												x:Uid="Common_Delete_ToolTip"
+												Padding="8" >
+												<FontIcon Glyph="&#xF78A;"
+													FontSize="{StaticResource IconSizeXSmall}" />
+											</Button>
+										</Grid>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+						</Border>
+					</Grid>
+				</Grid>
+			</ScrollViewer>
 
 			<!-- ボタンエリア -->
-			<Grid Grid.Row="8">
+			<Grid Grid.Row="2" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
