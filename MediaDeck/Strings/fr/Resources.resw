@@ -559,8 +559,47 @@ Restart the app for the change to take effect.</value>
   <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
     <value>Nombre de fois où ce fichier a été ouvert depuis MediaDeck.</value>
   </data>
-  <data name="Details_MultipleValues.Text" xml:space="preserve">
-    <value>(Valeurs multiples)</value>
+  <data name="Details_Summary_SelectedCountFormat_One" xml:space="preserve">
+    <value>{0} élément sélectionné</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>{0} éléments sélectionnés</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>Total : {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>Total : {0}</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>Moyenne : {0}</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>Moyenne : {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>Sans classement : {0}</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>Non renseigné</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>Non renseigné : {0}</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>Autres valeurs : {0}</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>Sélectionnez un seul élément pour modifier sa description.</value>
   </data>
   <data name="Details_Metadata.Header" xml:space="preserve">
     <value>Métadonnées</value>
@@ -635,7 +674,7 @@ Restart the app for the change to take effect.</value>
     <value>Nombre d’utilisations</value>
   </data>
   <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
-    <value>Nombre de fois où ce fichier a été ouvert depuis MediaDeck. Si plusieurs fichiers sont sélectionnés, la moyenne est affichée.</value>
+    <value>Nombre de fois où ce fichier a été ouvert depuis MediaDeck. Si plusieurs fichiers sont sélectionnés, le total et la moyenne sont affichés.</value>
   </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">

@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
@@ -43,6 +44,27 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 複数のファイルを選択しているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsMultipleSelection {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の件数の表示（複数選択時のみ。それ以外は空文字列）
+	/// </summary>
+	public BindableReactiveProperty<string> SelectedCountText {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルの種別ごとの件数の表示（複数選択時のみ。それ以外は空文字列）
+	/// </summary>
+	public BindableReactiveProperty<string> MediaTypeSummary {
+		get;
+	}
+
+	/// <summary>
 	/// 代表ファイルパス
 	/// </summary>
 	public BindableReactiveProperty<string> RepresentativeFilePath {
@@ -50,21 +72,21 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// プロパティ一覧（値のない項目を除き、末尾に使用回数を加えたもの）
+	/// プロパティ一覧（値のない項目を除いたもの。複数選択時は合計・範囲・内訳などの要約）
 	/// </summary>
 	public BindableReactiveProperty<FileProperty[]> Properties {
 		get;
 	}
 
 	/// <summary>
-	/// 評価値
+	/// 評価値（複数選択時は評価済みのファイルの平均）
 	/// </summary>
 	public BindableReactiveProperty<double> Rate {
 		get;
 	}
 
 	/// <summary>
-	/// 評価コントロールに表示するキャプション（複数選択時は平均値。未評価の場合は空文字列）
+	/// 評価コントロールに表示するキャプション（評価が混ざっている場合は平均と未評価の件数。未評価の場合は空文字列）
 	/// </summary>
 	public BindableReactiveProperty<string> RateCaption {
 		get;
@@ -168,11 +190,25 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
-		this.Properties = model.Properties.Select(this.ToDisplayProperties).ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
-		this.Rate = model.Rate.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
-		this.RateCaption = this.Rate
-			.Select(RateDisplayUtility.ToCaptionText)
-			.ToBindableReactiveProperty(RateDisplayUtility.ToCaptionText(this.Rate.Value))
+		this.Properties = model.Properties.ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
+		this.Rate = model.RateSummary.Select(x => x.Average).ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.RateCaption = model.RateSummary
+			.Select(this.CreateRateCaption)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.IsMultipleSelection = this.TargetFiles
+			.Select(x => x is { Length: > 1 })
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.SelectedCountText = this.TargetFiles
+			.Select(x => x is { Length: > 1 }
+				? this._stringProvider.GetPluralString("Details_Summary_SelectedCountFormat", x.Length, x.Length.ToString("N0", CultureInfo.CurrentCulture))
+				: string.Empty)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.MediaTypeSummary = this.TargetFiles
+			.Select(x => x is { Length: > 1 } ? this.CreateMediaTypeSummary(x) : string.Empty)
+			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
 		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
@@ -240,30 +276,74 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// モデルのプロパティ一覧を表示用に変換します。値のない項目を除き、末尾に使用回数（複数選択時は平均）を加えます。
+	/// 評価コントロールに表示するキャプションを作ります。評価が混ざっている場合は、平均と未評価の件数を示します。
 	/// </summary>
-	/// <param name="properties">モデルのプロパティ一覧</param>
-	/// <returns>表示用のプロパティ一覧</returns>
-	private FileProperty[] ToDisplayProperties(FileProperty[] properties) {
-		if (properties.Length == 0) {
-			return [];
+	/// <param name="summary">評価の集計結果</param>
+	/// <returns>キャプション（未評価の場合は空文字列）</returns>
+	private string CreateRateCaption(MediaItemRateSummary summary) {
+		var rate = RateDisplayUtility.ToCaptionText(summary.Average);
+		if (!summary.IsMixed) {
+			return rate;
 		}
-		// モデルは Properties より先に UsageCount を更新するため、ここでは最新の値を読める
-		var usageCount = new FileProperty(
-			this._stringProvider.GetString("Details_Property_UsageCount"),
-			[new ValueCountPair<string?>(this._model.UsageCount.Value.ToString("0.##"), 1)],
-			this._stringProvider.GetString("Details_Property_UsageCount_ToolTip"));
-		return [
-			.. properties.Where(x => x.HasMultipleValues || !string.IsNullOrEmpty(x.RepresentativeValue.Value)),
-			usageCount
-		];
+		var average = this._stringProvider.GetString("Details_Summary_RateAverageFormat", rate);
+		return summary.UnratedCount == 0
+			? average
+			: this._stringProvider.FormatParenthesized(
+				average,
+				this._stringProvider.GetString("Details_Summary_UnratedCountFormat", summary.UnratedCount.ToString("N0", CultureInfo.CurrentCulture)));
+	}
+
+	/// <summary>
+	/// 選択中のファイルの種別ごとの件数（例: <c>画像 10、動画 2</c>）を作ります。
+	/// </summary>
+	/// <param name="files">選択中のファイル</param>
+	/// <returns>表示用の文字列</returns>
+	private string CreateMediaTypeSummary(IMediaItemModel[] files) {
+		return this._stringProvider.JoinList(files
+			.GroupBy(x => x.MediaType)
+			.OrderBy(x => x.Key)
+			.Select(x => this._stringProvider.GetString(
+				"Details_Summary_MediaTypeCountFormat",
+				this.GetMediaTypeName(x.Key),
+				x.Count().ToString("N0", CultureInfo.CurrentCulture))));
+	}
+
+	/// <summary>
+	/// メディア種別の表示名を取得します。
+	/// </summary>
+	/// <param name="mediaType">メディア種別</param>
+	/// <returns>表示名</returns>
+	private string GetMediaTypeName(MediaType mediaType) {
+		return this._stringProvider.GetString(mediaType switch {
+			MediaType.Image => "FilterCreator_MediaType_Image",
+			MediaType.Video => "FilterCreator_MediaType_Video",
+			MediaType.Pdf => "FilterCreator_MediaType_Pdf",
+			MediaType.Archive => "FilterCreator_MediaType_Archive",
+			MediaType.FolderGroup => "FilterCreator_MediaType_FolderGroup",
+			_ => "Details_Summary_OtherMediaType",
+		});
+	}
+
+	/// <summary>
+	/// 評価コントロールの操作結果から、保存する評価を決めます。
+	/// </summary>
+	/// <remarks>
+	/// 評価コントロールは、表示中の値と同じ星を押すと評価なしに戻す。
+	/// 評価が混ざっているときは平均を表示しているだけなので、平均と同じ星を押した場合は、その評価にそろえる操作とみなす。
+	/// </remarks>
+	/// <param name="value">操作後の評価コントロールの値</param>
+	/// <returns>保存する評価</returns>
+	public double ResolveInputRate(double value) {
+		var summary = this._model.RateSummary.Value;
+		return value < 1 && summary.IsMixed && double.IsInteger(summary.Average) ? summary.Average : value;
 	}
 
 	/// <summary>
 	/// 説明文の編集を開始します。編集対象のファイルと、開始時点の内容を記録します。
+	/// 説明文はファイルごとの内容のため、複数選択しているときは編集の対象にしません。
 	/// </summary>
 	public void BeginDescriptionEdit() {
-		this._descriptionEditTarget = this.TargetFileModels.FirstOrDefault();
+		this._descriptionEditTarget = this.TargetFileModels is [var file] ? file : null;
 		this._descriptionAtEditStart = this.Description.Value ?? string.Empty;
 	}
 

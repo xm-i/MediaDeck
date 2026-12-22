@@ -558,8 +558,47 @@
   <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
     <value>The number of times this file has been opened from MediaDeck.</value>
   </data>
-  <data name="Details_MultipleValues.Text" xml:space="preserve">
-    <value>(Multiple values)</value>
+  <data name="Details_Summary_SelectedCountFormat_One" xml:space="preserve">
+    <value>{0} item selected</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>{0} items selected</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>Total: {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>Total: {0}</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>Average: {0}</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>Average: {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>Unrated: {0}</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>Not recorded</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>Not recorded: {0}</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>Other values: {0}</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>Select a single item to edit its description.</value>
   </data>
   <data name="Details_Metadata.Header" xml:space="preserve">
     <value>Metadata</value>
@@ -634,7 +673,7 @@
     <value>Usage count</value>
   </data>
   <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
-    <value>The number of times this file has been opened from MediaDeck. When multiple files are selected, the average is shown.</value>
+    <value>The number of times this file has been opened from MediaDeck. When multiple files are selected, the total and average are shown.</value>
   </data>
   <!-- Search bar -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">

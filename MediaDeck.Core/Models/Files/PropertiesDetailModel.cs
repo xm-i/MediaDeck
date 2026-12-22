@@ -17,26 +17,20 @@ public class PropertiesDetailModel : ModelBase {
 	private readonly Subject<long?> _metadataTarget = new();
 	private readonly MediaItemMetadataReader _metadataReader;
 	private readonly MediaItemRateEditor _rateEditor;
+	private readonly FilePropertyListBuilder _propertyListBuilder;
 	private readonly ILogger<PropertiesDetailModel> _logger;
 
 	/// <summary>
-	/// プロパティ一覧
+	/// 表示用のプロパティ一覧（複数選択時は要約）
 	/// </summary>
 	public ReactiveProperty<FileProperty[]> Properties {
 		get;
 	} = new([]);
 
 	/// <summary>
-	/// 評価
+	/// 評価の集計結果
 	/// </summary>
-	public ReactiveProperty<double> Rate {
-		get;
-	} = new();
-
-	/// <summary>
-	/// 使用回数
-	/// </summary>
-	public ReactiveProperty<double> UsageCount {
+	public ReactiveProperty<MediaItemRateSummary> RateSummary {
 		get;
 	} = new();
 
@@ -87,15 +81,16 @@ public class PropertiesDetailModel : ModelBase {
 	/// </summary>
 	/// <param name="metadataReader">メタデータを読み込むクラス</param>
 	/// <param name="rateEditor">評価をまとめて変更するクラス</param>
+	/// <param name="propertyListBuilder">表示用のプロパティ一覧を作るクラス</param>
 	/// <param name="logger">ロガー</param>
-	public PropertiesDetailModel(MediaItemMetadataReader metadataReader, MediaItemRateEditor rateEditor, ILogger<PropertiesDetailModel> logger) {
+	public PropertiesDetailModel(MediaItemMetadataReader metadataReader, MediaItemRateEditor rateEditor, FilePropertyListBuilder propertyListBuilder, ILogger<PropertiesDetailModel> logger) {
 		this._metadataReader = metadataReader;
 		this._rateEditor = rateEditor;
+		this._propertyListBuilder = propertyListBuilder;
 		this._logger = logger;
 		this._propertyChangedSubscription.AddTo(this.CompositeDisposable);
 		this.Properties.AddTo(this.CompositeDisposable);
-		this.Rate.AddTo(this.CompositeDisposable);
-		this.UsageCount.AddTo(this.CompositeDisposable);
+		this.RateSummary.AddTo(this.CompositeDisposable);
 		this.RepresentativeFilePath.AddTo(this.CompositeDisposable);
 		this.Description.AddTo(this.CompositeDisposable);
 		this.Metadata.AddTo(this.CompositeDisposable);
@@ -115,22 +110,8 @@ public class PropertiesDetailModel : ModelBase {
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
-		if (files.Length > 0) {
-			// 表示側は Properties の通知を受けて使用回数も読むため、使用回数を先に更新する
-			this.UsageCount.Value = files.Average(x => x.UsageCount);
-			this.Properties.Value =
-				files
-					.SelectMany(x => x.Properties)
-					.GroupBy(x => x.Title)
-					.Select(x => new FileProperty(x.Key,
-						x.GroupBy(g => g.Value).Select(g => new ValueCountPair<string?>(g.Key, g.Count()))))
-					.ToArray();
-			this.Rate.Value = files.Average(x => x.Rate);
-		} else {
-			this.UsageCount.Value = 0;
-			this.Properties.Value = [];
-			this.Rate.Value = 0;
-		}
+		this.Properties.Value = this._propertyListBuilder.Build(files);
+		this.RateSummary.Value = MediaItemRateSummary.Create(files);
 
 		var errorCount = files.Count(x => x.HealthStatus == FileHealthStatus.ReadError);
 		this.ReadErrorCount.Value = errorCount;

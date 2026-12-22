@@ -309,7 +309,7 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 			if (this.TakenTime is { } takenTime) {
 				properties.Add(this._stringProvider.GetString("Details_Property_TakenTime"), $"{takenTime}");
 			}
-			var camera = string.Join(' ', new[] { this.CameraMake, this.CameraModel }.Where(x => !string.IsNullOrEmpty(x)));
+			var camera = CameraNameUtility.ToDisplayText(this.CameraMake, this.CameraModel);
 			if (camera.Length > 0) {
 				properties.Add(this._stringProvider.GetString("Details_Property_Camera"), camera);
 			}

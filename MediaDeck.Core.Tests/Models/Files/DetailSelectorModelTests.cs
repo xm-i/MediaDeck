@@ -22,7 +22,7 @@ public sealed class DetailSelectorModelTests : IDisposable {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
-		this._propertiesModel = new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), null!, NullLogger<PropertiesDetailModel>.Instance);
+		this._propertiesModel = new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), null!, new FilePropertyListBuilder(new StubStringProvider()), NullLogger<PropertiesDetailModel>.Instance);
 		this._tagsModel = new TagsDetailModel(tagsManagerMock.Object);
 		this._sut = new DetailSelectorModel(this._propertiesModel, this._tagsModel);
 	}
@@ -36,8 +36,7 @@ public sealed class DetailSelectorModelTests : IDisposable {
 	public void Refresh_EmptyArray_ClearsBothSubModels() {
 		this._sut.Refresh([]);
 		this._sut.PropertiesModel.Properties.Value.ShouldBeEmpty();
-		this._sut.PropertiesModel.Rate.Value.ShouldBe(0);
-		this._sut.PropertiesModel.UsageCount.Value.ShouldBe(0);
+		this._sut.PropertiesModel.RateSummary.Value.Average.ShouldBe(0);
 		this._sut.TagsModel.Tags.ShouldBeEmpty();
 	}
 
@@ -57,8 +56,7 @@ public sealed class DetailSelectorModelTests : IDisposable {
 
 		this._sut.Refresh([fileMock.Object]);
 
-		this._sut.PropertiesModel.Rate.Value.ShouldBe(4);
-		this._sut.PropertiesModel.UsageCount.Value.ShouldBe(10);
+		this._sut.PropertiesModel.RateSummary.Value.Average.ShouldBe(4);
 		this._sut.PropertiesModel.RepresentativeFilePath.Value.ShouldBe("/test.jpg");
 		this._sut.PropertiesModel.Description.Value.ShouldBe("desc");
 		this._sut.TagsModel.Tags.Count.ShouldBe(1);

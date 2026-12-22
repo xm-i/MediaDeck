@@ -583,8 +583,53 @@ Restart the app for the change to take effect.</value>
   <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сколько раз этот файл открывали из MediaDeck.</value>
   </data>
-  <data name="Details_MultipleValues.Text" xml:space="preserve">
-    <value>(Несколько значений)</value>
+  <data name="Details_Summary_SelectedCountFormat_One" xml:space="preserve">
+    <value>Выбран {0} элемент</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Few" xml:space="preserve">
+    <value>Выбрано {0} элемента</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Many" xml:space="preserve">
+    <value>Выбрано {0} элементов</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>Выбрано {0} элементов</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>Всего: {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>Всего: {0}</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>В среднем: {0}</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>В среднем: {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>Без оценки: {0}</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>Другое</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>Нет данных</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>Нет данных: {0}</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>Другие значения: {0}</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>Чтобы изменить описание, выберите один элемент.</value>
   </data>
   <data name="Details_Metadata.Header" xml:space="preserve">
     <value>Метаданные</value>
@@ -665,7 +710,7 @@ Restart the app for the change to take effect.</value>
     <value>Число использований</value>
   </data>
   <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
-    <value>Сколько раз этот файл открывали из MediaDeck. Если выбрано несколько файлов, показывается среднее значение.</value>
+    <value>Сколько раз этот файл открывали из MediaDeck. Если выбрано несколько файлов, показываются общее число и среднее значение.</value>
   </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">

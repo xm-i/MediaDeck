@@ -12,8 +12,17 @@
 
 	<StackPanel Spacing="12" >
 		<!-- 見出し: ファイル名・評価・パス（ファイル名は省略せず、長い場合は折り返して全体を表示する。
-		     ファイル名とパスは 1 件だけ選択しているときに表示する） -->
+		     ファイル名とパスは 1 件だけ選択しているときに表示し、複数選択時は件数と種別の内訳を表示する） -->
 		<StackPanel Spacing="4" >
+			<StackPanel Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<TextBlock Text="{x:Bind ViewModel.SelectedCountText.Value, Mode=OneWay}"
+					Style="{ThemeResource BodyStrongTextBlockStyle}"
+					TextWrapping="Wrap" />
+				<TextBlock Text="{x:Bind ViewModel.MediaTypeSummary.Value, Mode=OneWay}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap" />
+			</StackPanel>
 			<TextBlock Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 				Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
 				Style="{ThemeResource BodyStrongTextBlockStyle}"
@@ -105,15 +114,37 @@
 							Style="{ThemeResource CaptionTextBlockStyle}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							IsTextSelectionEnabled="True" />
-						<TextBlock Text="{x:Bind RepresentativeValue.Value}"
-							Visibility="{x:Bind HasMultipleValues, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+						<TextBlock Text="{x:Bind Text}"
+							Visibility="{x:Bind Text, Converter={StaticResource NullToCollapseConverter}}"
 							IsTextSelectionEnabled="True"
 							TextWrapping="Wrap" />
-						<TextBlock x:Uid="Details_MultipleValues"
-							Visibility="{x:Bind HasMultipleValues, Converter={StaticResource BoolToVisibilityConverter}}"
-							Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-							FontStyle="Italic"
+						<TextBlock Text="{x:Bind SubText}"
+							Visibility="{x:Bind SubText, Converter={StaticResource NullToCollapseConverter}}"
+							Style="{ThemeResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							IsTextSelectionEnabled="True"
 							TextWrapping="Wrap" />
+						<!-- 複数選択時に値が分かれている項目は、値ごとの件数を並べる -->
+						<ItemsControl ItemsSource="{x:Bind Breakdown}"
+							IsTabStop="False" >
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem">
+									<Grid ColumnSpacing="8" >
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+										</Grid.ColumnDefinitions>
+										<TextBlock Grid.Column="0"
+											Text="{x:Bind Label}"
+											IsTextSelectionEnabled="True"
+											TextWrapping="Wrap" />
+										<TextBlock Grid.Column="1"
+											Text="{x:Bind CountText}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</StackPanel>
 				</DataTemplate>
 			</ItemsRepeater.ItemTemplate>
@@ -153,6 +184,7 @@
 				FontWeight="SemiBold"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			<TextBox x:Uid="Details_DescriptionInput"
+				Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 				Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay}"
 				AcceptsReturn="True"
 				MinHeight="80"
@@ -160,6 +192,12 @@
 				GotFocus="DescriptionTextBox_GotFocus"
 				LostFocus="DescriptionTextBox_LostFocus"
 				Unloaded="DescriptionTextBox_LostFocus" />
+			<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
+			<TextBlock x:Uid="Details_DescriptionMultipleSelection"
+				Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+				Style="{ThemeResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap" />
 		</StackPanel>
 	</StackPanel>
 </local:PropertiesDetailUserControl>
