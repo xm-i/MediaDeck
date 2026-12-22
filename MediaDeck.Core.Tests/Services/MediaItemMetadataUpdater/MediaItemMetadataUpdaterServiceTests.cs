@@ -285,6 +285,82 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ファイルを読み取っている間に利用者が評価を変えても、読み取り結果の保存で評価が元に戻らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_WhenRateIsChangedWhileReading_KeepsNewRate() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, ct) => {
+				await using var other = await dbFactory.CreateDbContextAsync(ct);
+				await other.MediaItems.ExecuteUpdateAsync(x => x.SetProperty(m => m.Rate, 5), ct);
+				item.Width = 640;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1]);
+		await WaitUntilIdleAsync(service);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var saved = await db.MediaItems.SingleAsync();
+		saved.Rate.ShouldBe(5);
+		saved.Width.ShouldBe(640);
+	}
+
+	/// <summary>
+	/// ファイルを読み取っている間に登録が削除されても、登録が復活せず、残りのファイルの処理が続くことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_WhenItemIsDeletedWhileReading_ContinuesWithoutRestoringItem() {
+		var dbFactory = await this.CreateDbWithItemsAsync(2);
+		var operatorMock = CreateOperatorMock();
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, ct) => {
+				await using var other = await dbFactory.CreateDbContextAsync(ct);
+				await other.MediaItems.Where(x => x.MediaItemId == 1).ExecuteDeleteAsync(ct);
+				item.Width = 640;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1, 2]);
+		await WaitUntilIdleAsync(service);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var remaining = await db.MediaItems.SingleAsync();
+		remaining.MediaItemId.ShouldBe(2);
+		remaining.Width.ShouldBe(640);
+	}
+
+	/// <summary>
+	/// 読み取りの途中でキャンセルすると、途中までの結果が保存されないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task WorkerCancel_WhileReading_DoesNotSavePartialResult() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		var reading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, _) => {
+				item.Width = 640;
+				reading.TrySetResult();
+				await resume.Task;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1]);
+		await reading.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		service.Worker.Cancel();
+		resume.SetResult();
+		// 処理ループが終わるまで待てば、保存されるならその時点で終わっている
+		await service.Worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.SingleAsync()).Width.ShouldBe(0);
+	}
+
+	/// <summary>
 	/// <see cref="MediaItemMetadataUpdaterService.EnqueueAllAsync"/> が読み込みエラー状態のアイテムをスキップし、
 	/// 明示的な <see cref="MediaItemMetadataUpdaterService.Enqueue"/> では処理できることを検証します。
 	/// </summary>
