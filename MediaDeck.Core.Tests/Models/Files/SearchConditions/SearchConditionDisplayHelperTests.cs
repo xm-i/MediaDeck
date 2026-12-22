@@ -3,7 +3,6 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Maps;
 using Moq;
-using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
@@ -100,7 +99,7 @@ public class SearchConditionDisplayHelperTests {
 		tag.Setup(x => x.TagId).Returns(1);
 		tag.Setup(x => x.TagName).Returns("風景");
 		var tagsManager = new Mock<ITagsManager>();
-		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>([tag.Object]));
+		tagsManager.Setup(x => x.FindTagById(1)).Returns(tag.Object);
 		var condition = new TagSearchCondition(tagsManager.Object) { TagId = 1, RepresentativeText = "fukei" };
 
 		var display = SearchConditionDisplayHelper.Format(condition, this._strings);
@@ -113,7 +112,6 @@ public class SearchConditionDisplayHelperTests {
 	[Fact]
 	public void Tag_NotFound_ShowsId() {
 		var tagsManager = new Mock<ITagsManager>();
-		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		var display = SearchConditionDisplayHelper.Format(new TagSearchCondition(tagsManager.Object) { TagId = 9 }, this._strings);
 		display.Value.ShouldBe("#9");
 	}

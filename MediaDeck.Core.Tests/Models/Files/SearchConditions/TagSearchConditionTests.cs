@@ -3,7 +3,6 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using Moq;
-using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
@@ -18,7 +17,7 @@ public class TagSearchConditionTests {
 		tagModelMock.Setup(x => x.TagAliases).Returns(new List<ITagAliasModel>());
 
 		var tagsManagerMock = new Mock<ITagsManager>();
-		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>([tagModelMock.Object]));
+		tagsManagerMock.Setup(x => x.FindTagById(tagId)).Returns(tagModelMock.Object);
 		tagsManagerMock.Setup(x => x.GetSelfAndDescendantTagIds(tagId)).Returns([tagId]);
 
 		var condition = new TagSearchCondition(tagsManagerMock.Object) { TagId = tagId };
@@ -41,7 +40,6 @@ public class TagSearchConditionTests {
 	[Fact]
 	public void DisplayText_TagNotFound_ReturnsTagId() {
 		var tagsManagerMock = new Mock<ITagsManager>();
-		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		var condition = new TagSearchCondition(tagsManagerMock.Object) { TagId = 999 };
 
 		condition.DisplayText.ShouldBe("TagId=999");

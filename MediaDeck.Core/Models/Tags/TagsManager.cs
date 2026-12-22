@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -20,6 +21,12 @@ public class TagsManager : ModelBase, ITagsManager {
 
 	private readonly ObservableList<ITagCategoryModel> _tagCategories = [];
 	private readonly ObservableList<ITagModel> _tags = [];
+
+	/// <summary>
+	/// <see cref="_tags"/> を ID で引くための辞書。一覧の読み込みではファイルごとにバックグラウンドのスレッドから引くため、全件を探さずに済むようにする。
+	/// <see cref="_tags"/> の変更通知を受けた側が引いても食い違わないよう、必ず <see cref="_tags"/> より先に更新する。
+	/// </summary>
+	private readonly ConcurrentDictionary<int, ITagModel> _tagsById = new();
 
 	/// <summary>
 	/// <see cref="TagsManager"/> クラスの新しいインスタンスを初期化します。
@@ -71,9 +78,8 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <inheritdoc />
 	public IReadOnlyList<ITagModel> GetAncestorTags(ITagModel tagModel) {
 		ArgumentNullException.ThrowIfNull(tagModel);
-		var tagsById = this._tags.ToDictionary(x => x.TagId);
-		return [.. TagHierarchy.GetAncestorIds(id => tagsById.GetValueOrDefault(id)?.ParentTagId, tagModel.TagId)
-			.Select(id => tagsById.GetValueOrDefault(id))
+		return [.. TagHierarchy.GetAncestorIds(id => this.FindTagById(id)?.ParentTagId, tagModel.TagId)
+			.Select(this.FindTagById)
 			.OfType<ITagModel>()];
 	}
 
@@ -83,8 +89,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		if (parent != null && !this._tags.Contains(parent)) {
 			return false;
 		}
-		var tagsById = this._tags.ToDictionary(x => x.TagId);
-		return TagHierarchy.CanSetParent(id => tagsById.GetValueOrDefault(id)?.ParentTagId, tagModel.TagId, parent?.TagId);
+		return TagHierarchy.CanSetParent(id => this.FindTagById(id)?.ParentTagId, tagModel.TagId, parent?.TagId);
 	}
 
 	/// <inheritdoc />
@@ -118,6 +123,11 @@ public class TagsManager : ModelBase, ITagsManager {
 		get;
 		private set;
 	} = null!;
+
+	/// <inheritdoc />
+	public ITagModel? FindTagById(int tagId) {
+		return this._tagsById.GetValueOrDefault(tagId);
+	}
 
 	/// <inheritdoc />
 	public async Task<ITagModel?> FindTagByNameAsync(string tagName) {
@@ -293,6 +303,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			?? this._tagCategories.First(x => x.TagCategoryId == null);
 		var newTagModel = this._tagModelFactory.Create(tag, categoryModel);
 		categoryModel.AddTag(newTagModel);
+		this._tagsById[newTagModel.TagId] = newTagModel;
 		this._tags.Add(newTagModel);
 		return newTagModel;
 	}
@@ -376,6 +387,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			this._tagChanged.OnNext(child);
 		}
 
+		this._tagsById.TryRemove(tagModel.TagId, out _);
 		this._tags.Remove(tagModel);
 		foreach (var categoryModel in this._tagCategories) {
 			categoryModel.RemoveTag(tagModel);
@@ -447,7 +459,7 @@ public class TagsManager : ModelBase, ITagsManager {
 					file.Tags.RemoveAll(x => x.TagId == tagId);
 				}
 			}
-			var tag = this._tags.FirstOrDefault(x => x.TagId == tagId);
+			var tag = this.FindTagById(tagId);
 			tag?.UsageCount.Value -= removedIds.Length;
 		}
 	}
@@ -479,6 +491,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		var tagsByCategory = allTags.ToLookup(x => x.TagCategoryId);
 
 		this._tagCategories.Clear();
+		this._tagsById.Clear();
 		this._tags.Clear();
 
 		var tags = new List<ITagModel>();
@@ -496,6 +509,9 @@ public class TagsManager : ModelBase, ITagsManager {
 			tags.AddRange(categoryModel.Tags);
 		}
 
+		foreach (var tag in tags) {
+			this._tagsById[tag.TagId] = tag;
+		}
 		this._tags.AddRange(tags);
 	}
 

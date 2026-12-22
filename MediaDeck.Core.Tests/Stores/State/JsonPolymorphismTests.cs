@@ -10,7 +10,6 @@ using MediaDeck.Core.Models.Tags;
 using MediaDeck.Store.SerializerContext;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Stores.State;
@@ -65,7 +64,7 @@ public class JsonPolymorphismTests {
 			Romaji = "testtag",
 			TagAliases = []
 		};
-		this._tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel> { tag });
+		this._tagsManagerMock.Setup(x => x.FindTagById(tag.TagId)).Returns(tag);
 
 		var condition = new TagSearchCondition(this._tagsManagerMock.Object) {
 			TagId = tag.TagId

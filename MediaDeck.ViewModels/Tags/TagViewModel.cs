@@ -312,7 +312,7 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 
 	private string? FindParentTagName() {
 		var parentId = this.Model.ParentTagId;
-		return parentId == null ? null : this._tagsManager.Tags.FirstOrDefault(x => x.TagId == parentId)?.TagName;
+		return parentId is { } id ? this._tagsManager.FindTagById(id)?.TagName : null;
 	}
 
 	/// <inheritdoc/>

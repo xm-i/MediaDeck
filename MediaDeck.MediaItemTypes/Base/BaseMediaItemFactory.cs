@@ -121,7 +121,7 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 			? this._locationFactory.Create(lat, lon, mediaItem.Altitude)
 			: null;
 		if (includeTags) {
-			fileModel.Tags = [.. mediaItem.MediaItemTags.Select(mft => this._tagsManager.Tags.FirstOrDefault(t => t.TagId == mft.TagId)).OfType<ITagModel>()];
+			fileModel.Tags = [.. mediaItem.MediaItemTags.Select(mft => this._tagsManager.FindTagById(mft.TagId)).OfType<ITagModel>()];
 		}
 		this.ApplyMediaTypeSpecificProperties(fileModel, mediaItem);
 	}

@@ -50,7 +50,7 @@ public class TagSearchCondition : IExcludableSearchCondition {
 
 	private ITagModel TargetTag {
 		get {
-			return this._tagsManager.Tags.FirstOrDefault(t => t.TagId == this.TagId)
+			return this._tagsManager.FindTagById(this.TagId)
 				?? throw new InvalidOperationException($"Tag with Id {this.TagId} not found.");
 		}
 	}
@@ -60,7 +60,7 @@ public class TagSearchCondition : IExcludableSearchCondition {
 	/// </summary>
 	public string? TagName {
 		get {
-			return this._tagsManager.Tags.FirstOrDefault(t => t.TagId == this.TagId)?.TagName;
+			return this._tagsManager.FindTagById(this.TagId)?.TagName;
 		}
 	}
 

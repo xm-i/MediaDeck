@@ -96,6 +96,13 @@ public interface ITagsManager {
 	public Task DeleteTagCategoryAsync(ITagCategoryModel categoryModel);
 
 	/// <summary>
+	/// ID でタグを検索する。どのスレッドからも呼び出せる
+	/// </summary>
+	/// <param name="tagId">タグ ID</param>
+	/// <returns>見つかったタグ。見つからない場合は null</returns>
+	public ITagModel? FindTagById(int tagId);
+
+	/// <summary>
 	/// 名前でタグを検索する
 	/// </summary>
 	/// <param name="tagName">タグ名</param>

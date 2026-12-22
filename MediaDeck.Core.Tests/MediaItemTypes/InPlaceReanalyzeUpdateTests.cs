@@ -94,7 +94,7 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 		var tagMock = new Mock<ITagModel>();
 		tagMock.Setup(x => x.TagId).Returns(7);
 		var tagsManagerMock = new Mock<ITagsManager>();
-		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<ITagModel>([tagMock.Object]));
+		tagsManagerMock.Setup(x => x.FindTagById(7)).Returns(tagMock.Object);
 
 		var factory = new ImageMediaItemFactory(
 			null!,
