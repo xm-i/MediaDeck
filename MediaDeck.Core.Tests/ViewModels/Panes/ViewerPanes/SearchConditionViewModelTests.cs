@@ -3,7 +3,6 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Moq;
-using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels.Panes.ViewerPanes;
@@ -36,9 +35,8 @@ public class SearchConditionViewModelTests {
 	public void RefreshDisplayText_UpdatesDetailAndHasDetail() {
 		var strings = new StubStringProvider();
 		using var tag = new TagModel { TagId = 1, TagName = "風景" };
-		var tags = new ObservableList<ITagModel> { tag };
 		var tagsManager = new Mock<ITagsManager>();
-		tagsManager.Setup(x => x.Tags).Returns(tags);
+		tagsManager.Setup(x => x.FindTagById(1)).Returns(tag);
 
 		var condition = new TagSearchCondition(tagsManager.Object) { TagId = 1 };
 		using var vm = new SearchConditionViewModel(condition, strings);

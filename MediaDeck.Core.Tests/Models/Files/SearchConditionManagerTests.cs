@@ -59,6 +59,7 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		var tags = new ObservableList<ITagModel>();
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(tags);
+		tagsManagerMock.Setup(x => x.FindTagById(It.IsAny<int>())).Returns<int>(id => tags.FirstOrDefault(x => x.TagId == id));
 
 		// FolderRepositoryにSQLiteインメモリDBを渡して空のルートフォルダを返す状態にする
 		var dbFactory = this.CreateSqliteDbFactory();
