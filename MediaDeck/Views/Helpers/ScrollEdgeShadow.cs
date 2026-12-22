@@ -15,7 +15,8 @@ namespace MediaDeck.Views.Helpers;
 /// (<see cref="ListView"/> / <see cref="GridView"/> / <see cref="TreeView"/> など) に
 /// <c>helpers:ScrollEdgeShadow.IsEnabled="True"</c> を付けると、まだ先にスクロールできる方向の端に影と三角を表示する。
 /// 影と三角はスクロール領域の中 (スクロールバーの下) に重ねて置き、クリックなどの操作は通す。
-/// 濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
+/// 影の濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
+/// 三角は、まだ先にスクロールできる間はどの一覧でも同じ濃さで出し、端の直前でだけ消す。
 /// 三角は見えている間だけ揺らし、見えない方向ではアニメーションを止める。
 /// 見た目は <c>Common.xaml</c> の <c>ScrollEdgeShadowTemplate</c> で定義する。
 /// </remarks>
@@ -24,6 +25,15 @@ public static class ScrollEdgeShadow {
 	/// 影の濃さが最大になるまでのスクロール量 (px)。
 	/// </summary>
 	private const double RampDistance = 48;
+
+	/// <summary>
+	/// 三角の濃さが最大になるまでのスクロール量 (px)。
+	/// </summary>
+	/// <remarks>
+	/// 影と同じ距離で薄くすると、端の近くまでスクロールした一覧だけ三角がほとんど見えなくなり、
+	/// 一覧ごとに三角の濃さが違って見えるため、端の直前でだけ消す。
+	/// </remarks>
+	private const double ArrowRampDistance = 8;
 
 	/// <summary>
 	/// 三角が揺れる幅 (px)。
@@ -139,12 +149,13 @@ public static class ScrollEdgeShadow {
 	}
 
 	/// <summary>
-	/// 端からの距離を影の不透明度 (0〜1) に変換します。
+	/// 端までのスクロール量を、指定した距離で最大になる不透明度 (0〜1) に変換します。
 	/// </summary>
 	/// <param name="distance">端までのスクロール量 (px)。</param>
-	/// <returns>影の不透明度。</returns>
-	private static double ToOpacity(double distance) {
-		return Math.Clamp(distance / RampDistance, 0, 1);
+	/// <param name="rampDistance">不透明度が最大になるスクロール量 (px)。</param>
+	/// <returns>不透明度。</returns>
+	private static double ToOpacity(double distance, double rampDistance) {
+		return Math.Clamp(distance / rampDistance, 0, 1);
 	}
 
 	/// <summary>
@@ -155,6 +166,8 @@ public static class ScrollEdgeShadow {
 		private readonly UIElement? _shadow;
 		private readonly Storyboard? _arrowStoryboard;
 		private bool _isAnimating;
+		private double _shadowRampOpacity;
+		private double _shadowScale = 1;
 
 		/// <summary>
 		/// <see cref="Edge"/> クラスの新しいインスタンスを初期化します。
@@ -173,11 +186,15 @@ public static class ScrollEdgeShadow {
 		}
 
 		/// <summary>
-		/// 端の濃さを設定し、見えているかどうかに合わせて三角のアニメーションを開始・停止します。
+		/// 端までのスクロール量から影と三角の濃さを設定し、見えているかどうかに合わせて三角のアニメーションを開始・停止します。
 		/// </summary>
-		/// <param name="opacity">不透明度。</param>
-		public void SetOpacity(double opacity) {
+		/// <param name="distance">端までのスクロール量 (px)。</param>
+		public void SetDistance(double distance) {
+			// 端全体 (三角を含む) は端の直前でだけ消し、影はさらに長い距離で薄くする
+			var opacity = ToOpacity(distance, ArrowRampDistance);
 			this._root.Opacity = opacity;
+			this._shadowRampOpacity = ToOpacity(distance, RampDistance);
+			this.UpdateShadowOpacity();
 			var visible = opacity > 0;
 			if (visible == this._isAnimating || this._arrowStoryboard is null) {
 				return;
@@ -191,11 +208,19 @@ public static class ScrollEdgeShadow {
 		}
 
 		/// <summary>
-		/// 影 (グラデーション) だけの濃さを設定します。三角の濃さは変えません。
+		/// 影 (グラデーション) だけの濃さの倍率を設定します。三角の濃さは変えません。
 		/// </summary>
-		/// <param name="opacity">影の不透明度 (0〜1)。</param>
-		public void SetShadowOpacity(double opacity) {
-			this._shadow?.Opacity = opacity;
+		/// <param name="scale">影の濃さの倍率 (0〜1)。</param>
+		public void SetShadowOpacity(double scale) {
+			this._shadowScale = scale;
+			this.UpdateShadowOpacity();
+		}
+
+		/// <summary>
+		/// 端までの距離による濃さと倍率から、影の不透明度を反映します。
+		/// </summary>
+		private void UpdateShadowOpacity() {
+			this._shadow?.Opacity = this._shadowRampOpacity * this._shadowScale;
 		}
 
 		/// <summary>
@@ -437,10 +462,10 @@ public static class ScrollEdgeShadow {
 			if (this._scrollViewer is not { } sv) {
 				return;
 			}
-			this._top?.SetOpacity(ToOpacity(sv.VerticalOffset));
-			this._bottom?.SetOpacity(ToOpacity(sv.ScrollableHeight - sv.VerticalOffset));
-			this._left?.SetOpacity(ToOpacity(sv.HorizontalOffset));
-			this._right?.SetOpacity(ToOpacity(sv.ScrollableWidth - sv.HorizontalOffset));
+			this._top?.SetDistance(sv.VerticalOffset);
+			this._bottom?.SetDistance(sv.ScrollableHeight - sv.VerticalOffset);
+			this._left?.SetDistance(sv.HorizontalOffset);
+			this._right?.SetDistance(sv.ScrollableWidth - sv.HorizontalOffset);
 		}
 
 		/// <summary>
