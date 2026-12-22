@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Maps;
@@ -49,20 +50,29 @@ public class Address {
 	}
 
 	/// <summary>
-	/// 件数
+	/// 件数（保存の対象外）
 	/// </summary>
+	[JsonIgnore]
 	public int Count {
 		get;
 	}
 
 	/// <summary>
-	/// 子要素
+	/// 子要素（親と互いに参照するため、保存の対象外）
 	/// </summary>
+	[JsonIgnore]
 	public Address[] Children {
 		get;
 	}
 
 	private static readonly string[] sourceArray = ["postcode", "country_code"];
+
+	/// <summary>
+	/// 件数や子要素を持たない住所を作成します。保存した検索条件から住所を復元するときに使います。
+	/// </summary>
+	public Address() {
+		this.Children = [];
+	}
 
 	/// <summary>
 	/// コンストラクタ

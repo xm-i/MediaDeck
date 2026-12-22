@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Maps;
@@ -32,8 +33,7 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 	/// </summary>
 	public static TheoryData<Type> SearchConditionTypes {
 		get {
-			// 住所の条件は Issue #355 の対応まで別のテストで扱う
-			return CollectTypes<ISearchCondition>(typeof(AddressSearchCondition));
+			return CollectTypes<ISearchCondition>();
 		}
 	}
 
@@ -79,11 +79,34 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 住所の検索条件が、設定した値を保ったまま復元されることを検証します。
+	/// 座標の一覧から作った住所の検索条件も、一緒に保存した条件ごと、親の住所を含めて復元されることを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #355")]
-	public void AddressSearchCondition_RoundTrip_KeepsValues() {
-		this.SearchCondition_RoundTrip_KeepsAllValues(typeof(AddressSearchCondition));
+	[Fact]
+	public void AddressSearchCondition_CreatedFromPositions_RoundTrip_KeepsHierarchy() {
+		var root = new Address([
+			new Position {
+				Latitude = 35,
+				Longitude = 135,
+				IsAcquired = true,
+				Addresses = [
+					new PositionAddress { Type = "country", Name = "Japan", SequenceNumber = 2 },
+					new PositionAddress { Type = "city", Name = "Kyoto", SequenceNumber = 1 },
+				],
+			},
+			new Position { Latitude = 34, Longitude = 134, Addresses = [] },
+		]);
+		var city = root.Children[0].Children.ShouldHaveSingleItem();
+		var notAcquired = root.Children.Single(x => x.IsYet);
+
+		var restored = this._serializer.Deserialize(this._serializer.Serialize([
+			new AddressSearchCondition { Address = city },
+			new AddressSearchCondition { Address = notAcquired },
+			new WordSearchCondition { Word = "sea" },
+		]));
+
+		restored.Count.ShouldBe(3);
+		ShouldBeSameAddress(restored[0].ShouldBeOfType<AddressSearchCondition>().Address, city);
+		ShouldBeSameAddress(restored[1].ShouldBeOfType<AddressSearchCondition>().Address, notAcquired);
 	}
 
 	/// <summary>
@@ -135,8 +158,8 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 		this._serializer.Deserialize(json).ShouldBeEmpty();
 	}
 
-	private static TheoryData<Type> CollectTypes<T>(params Type[] excluded) {
-		return [.. typeof(WordSearchCondition).Assembly.GetTypes().Where(x => x is { IsClass: true, IsAbstract: false } && x.IsAssignableTo(typeof(T)) && !excluded.Contains(x)).OrderBy(x => x.Name)];
+	private static TheoryData<Type> CollectTypes<T>() {
+		return [.. typeof(WordSearchCondition).Assembly.GetTypes().Where(x => x is { IsClass: true, IsAbstract: false } && x.IsAssignableTo(typeof(T))).OrderBy(x => x.Name)];
 	}
 
 	/// <summary>
@@ -175,12 +198,22 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 			return new ComparableSize(640, 480);
 		}
 		if (type == typeof(Address)) {
-			return new Address([]) { Type = "city", Name = "Kyoto" };
+			return new Address { Type = "city", Name = "Kyoto", Parent = new Address { Type = "country", Name = "Japan" } };
 		}
 		if (type.IsEnum) {
 			return Enum.GetValuesAsUnderlyingType(type).Cast<object>().Select(x => Enum.ToObject(type, x)).Last();
 		}
 		throw new NotSupportedException($"{name}（{type}）に入れる値を CreateValue に追加してください。");
+	}
+
+	private static void ShouldBeSameAddress(Address? restored, Address original) {
+		restored.ShouldNotBeNull();
+		(restored.Type, restored.Name, restored.IsYet, restored.IsFailure).ShouldBe((original.Type, original.Name, original.IsYet, original.IsFailure));
+		if (original.Parent is { } parent) {
+			ShouldBeSameAddress(restored.Parent, parent);
+		} else {
+			restored.Parent.ShouldBeNull();
+		}
 	}
 
 	private static void ShouldHaveSameValues(object restored, object original) {
@@ -189,7 +222,7 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 			var expected = property.GetValue(original);
 			var actual = property.GetValue(restored);
 			if (expected is Address address) {
-				actual.ShouldBeOfType<Address>().Name.ShouldBe(address.Name, property.Name);
+				ShouldBeSameAddress(actual as Address, address);
 			} else {
 				actual.ShouldBe(expected, property.Name);
 			}
