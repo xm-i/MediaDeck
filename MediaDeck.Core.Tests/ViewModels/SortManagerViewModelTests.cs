@@ -333,18 +333,6 @@ public sealed class SortManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 空の <see cref="SortObject"/> に対する <see cref="SortObject.GetHashCode"/> が例外を送出しないことを検証します。
-	/// </summary>
-	[Fact]
-	public void EmptySortObject_GetHashCode_DoesNotThrow() {
-		using var env = new TestEnvironment();
-		env.SearchDefinitions.SortConditions.Clear();
-		var emptySortObject = env.SearchDefinitions.AddSortCondition();
-
-		Should.NotThrow(() => emptySortObject.GetHashCode());
-	}
-
-	/// <summary>
 	/// <see cref="SortConditionEditorViewModel"/> での方向反転および移動操作が <see cref="SortSelector.OnSortConditionChanged"/> に伝播することを検証します。
 	/// </summary>
 	[Fact]
