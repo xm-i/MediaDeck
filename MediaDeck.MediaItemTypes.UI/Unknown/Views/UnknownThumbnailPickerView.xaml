@@ -51,7 +51,7 @@
 			IsBusy="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}"
 			IsSaved="{x:Bind ViewModel.IsSaved.Value, Mode=OneWay}">
 			<baseControls:ThumbnailPickerFooter.LeftContent>
-				<Button Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
+				<Button x:Uid="ThumbnailPicker_BrowseButton" Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="ThumbnailPicker_Browse" />

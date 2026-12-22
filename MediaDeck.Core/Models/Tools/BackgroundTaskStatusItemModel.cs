@@ -14,8 +14,10 @@ public class BackgroundTaskStatusItemModel : ModelBase {
 	/// <param name="targetCount">対象件数</param>
 	/// <param name="reRun">再実行処理（再実行できないタスクは <see langword="null"/>）</param>
 	/// <param name="cancel">キャンセル処理</param>
-	public BackgroundTaskStatusItemModel(string displayName, ReactiveProperty<long> completedCount, ReactiveProperty<long> targetCount, Action? reRun, Action? cancel = null) {
+	/// <param name="description">何をするタスクかの説明（説明が無いタスクは <see langword="null"/>）</param>
+	public BackgroundTaskStatusItemModel(string displayName, ReactiveProperty<long> completedCount, ReactiveProperty<long> targetCount, Action? reRun, Action? cancel = null, string? description = null) {
 		this.DisplayName = displayName;
+		this.Description = description;
 		this.CompletedCount = completedCount;
 		this.TargetCount = targetCount;
 		this.ReRun = reRun;
@@ -30,16 +32,24 @@ public class BackgroundTaskStatusItemModel : ModelBase {
 	/// <param name="displayName">表示名</param>
 	/// <param name="worker">表示対象のワーカー</param>
 	/// <param name="reRun">再実行処理（再実行できないタスクは <see langword="null"/>）</param>
+	/// <param name="description">何をするタスクかの説明（説明が無いタスクは <see langword="null"/>）</param>
 	/// <returns>生成したバックグラウンドタスク項目Model</returns>
-	public static BackgroundTaskStatusItemModel FromWorker(string displayName, IBackgroundWorker worker, Action? reRun = null) {
+	public static BackgroundTaskStatusItemModel FromWorker(string displayName, IBackgroundWorker worker, Action? reRun = null, string? description = null) {
 		ArgumentNullException.ThrowIfNull(worker);
-		return new BackgroundTaskStatusItemModel(displayName, worker.CompletedCount, worker.TargetCount, reRun, worker.Cancel);
+		return new BackgroundTaskStatusItemModel(displayName, worker.CompletedCount, worker.TargetCount, reRun, worker.Cancel, description);
 	}
 
 	/// <summary>
 	/// 表示名
 	/// </summary>
 	public string DisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// 何をするタスクかの説明（説明が無いタスクは <see langword="null"/>）
+	/// </summary>
+	public string? Description {
 		get;
 	}
 

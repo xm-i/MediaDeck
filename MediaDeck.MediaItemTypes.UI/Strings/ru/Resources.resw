@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Пересоздать</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Создает эскиз заново и показывает его в области «Новый эскиз». Текущий эскиз не изменится, пока вы не нажмете «Сохранить».</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Выбрать другое изображение...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Использует в качестве эскиза другой файл изображения. Выбранное изображение появится в области «Новый эскиз» и заменит текущий эскиз, когда вы нажмете «Сохранить».</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Сохранить</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Сохранить стоп-кадр</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Сохраняет показанную сцену как изображение PNG в папку «MediaDeck» внутри папки «Изображения».</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Делает текущую позицию началом повторяемого фрагмента (точка A). Затем задайте точку B, и фрагмент между ними будет воспроизводиться по кругу.</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Делает текущую позицию концом повторяемого фрагмента (точка B). Если точка A не задана, видео повторяется с начала до этого места.</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>Обзор...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Выбрать исполняемый файл</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Используется при открытии двойным щелчком или клавишей Enter. Для каждого типа медиа может быть только один вариант по умолчанию.</value>
   </data>
 </root>

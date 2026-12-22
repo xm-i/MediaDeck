@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Regenerar</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refaz a miniatura e a mostra em “Nova miniatura”. A miniatura atual só muda quando você clica em “Salvar”.</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Procurar outra imagem...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usa outro arquivo de imagem como miniatura. A imagem escolhida aparece em “Nova miniatura” e substitui a atual quando você clica em “Salvar”.</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Salvar</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Salvar imagem estática</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Salva a cena exibida como imagem PNG na pasta “MediaDeck”, dentro da pasta “Imagens”.</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Define a posição atual como início do trecho a repetir (ponto A). Em seguida, defina o ponto B para repetir o trecho entre eles.</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Define a posição atual como fim do trecho a repetir (ponto B). Se o ponto A não estiver definido, o vídeo se repete do início até aqui.</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>Procurar...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Selecionar arquivo executável</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usado ao abrir um item com clique duplo ou com a tecla Enter. Só pode haver um padrão por tipo de mídia.</value>
   </data>
 </root>

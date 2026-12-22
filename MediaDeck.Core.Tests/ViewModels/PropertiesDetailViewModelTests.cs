@@ -27,6 +27,8 @@ public sealed class PropertiesDetailViewModelTests {
 			("Size", "1 MB"),
 			("Details_Property_UsageCount", "12")
 		]);
+		// 名前だけでは何の回数か分からない使用回数にだけ、説明を付ける
+		sut.Properties.Value.Select(x => x.Description).ShouldBe([null, "Details_Property_UsageCount_ToolTip"]);
 	}
 
 	/// <summary>

@@ -210,7 +210,7 @@
 							<TextBlock x:Uid="LogConsole_CopyFilteredButton" />
 						</StackPanel>
 					</Button>
-					<Button Command="{x:Bind ViewModel.ClearCommand}" >
+					<Button x:Uid="LogConsole_ClearLogsButton" Command="{x:Bind ViewModel.ClearCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >
 							<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="LogConsole_ClearButton" />

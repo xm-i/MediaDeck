@@ -101,6 +101,7 @@
 				<DataTemplate x:DataType="primitives:FileProperty">
 					<StackPanel>
 						<TextBlock Text="{x:Bind Title}"
+							ToolTipService.ToolTip="{x:Bind Description}"
 							Style="{ThemeResource CaptionTextBlockStyle}"
 							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 							IsTextSelectionEnabled="True" />

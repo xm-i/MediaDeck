@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Neu erstellen</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Erstellt die Miniaturansicht neu und zeigt sie unter „Neue Miniaturansicht“ an. Die aktuelle Miniaturansicht ändert sich erst, wenn Sie auf „Speichern“ klicken.</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Anderes Bild auswählen...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Verwendet eine andere Bilddatei als Miniaturansicht. Das ausgewählte Bild wird unter „Neue Miniaturansicht“ angezeigt und ersetzt die aktuelle, wenn Sie auf „Speichern“ klicken.</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Speichern</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Standbild speichern</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Speichert die aktuell angezeigte Szene als PNG-Bild im Ordner „MediaDeck“ in Ihrem Ordner „Bilder“.</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Legt die aktuelle Position als Anfang des zu wiederholenden Abschnitts fest (Punkt A). Setzen Sie danach Punkt B, um den Abschnitt dazwischen zu wiederholen.</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Legt die aktuelle Position als Ende des zu wiederholenden Abschnitts fest (Punkt B). Ist Punkt A nicht gesetzt, wird vom Anfang des Videos bis hierher wiederholt.</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>Durchsuchen...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ausführbare Datei auswählen</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Wird verwendet, wenn Sie ein Element per Doppelklick oder mit der Eingabetaste öffnen. Pro Medientyp kann es nur einen Standard geben.</value>
   </data>
 </root>

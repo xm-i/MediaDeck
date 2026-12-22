@@ -87,10 +87,11 @@ public class BackgroundTaskStatusItemModelTests {
 		var reRunCalled = false;
 
 		// Act
-		var item = BackgroundTaskStatusItemModel.FromWorker("ワーカー", worker.Object, () => reRunCalled = true);
+		var item = BackgroundTaskStatusItemModel.FromWorker("ワーカー", worker.Object, () => reRunCalled = true, "説明");
 
 		// Assert
 		item.DisplayName.ShouldBe("ワーカー");
+		item.Description.ShouldBe("説明");
 		item.CompletedCount.ShouldBeSameAs(completed);
 		item.TargetCount.ShouldBeSameAs(target);
 

@@ -174,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>Rigenera</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ricrea la miniatura e la mostra in “Nuova miniatura”. La miniatura corrente non cambia finché non si fa clic su “Salva”.</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Sfoglia un'altra immagine...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usa un altro file immagine come miniatura. L'immagine scelta appare in “Nuova miniatura” e sostituisce quella corrente quando si fa clic su “Salva”.</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>Salva</value>
@@ -303,10 +309,22 @@
   <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
     <value>Salva fermo immagine</value>
   </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Salva la scena visualizzata come immagine PNG nella cartella “MediaDeck” all'interno della cartella “Immagini”.</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Imposta la posizione corrente come inizio della sezione da ripetere (punto A). Impostare poi il punto B per riprodurre ripetutamente la sezione compresa tra i due.</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Imposta la posizione corrente come fine della sezione da ripetere (punto B). Se il punto A non è impostato, il video viene ripetuto dall'inizio fino a qui.</value>
+  </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>Sfoglia...</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Seleziona file eseguibile</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usata quando si apre un elemento con doppio clic o con il tasto Invio. Può essercene solo una predefinita per ogni tipo di media.</value>
   </data>
 </root>

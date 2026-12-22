@@ -500,17 +500,20 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextReanalyze"),
 			ReanalyzeIconGlyph,
-			async (_, _) => await this.ReanalyzeFilesAsync(targetFile)));
+			async (_, _) => await this.ReanalyzeFilesAsync(targetFile),
+			this._stringProvider.GetString("Viewer_ContextReanalyze_ToolTip")));
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextUpdateMetadata"),
 			UpdateMetadataIconGlyph,
-			(_, _) => this.UpdateMetadata(targetFile)));
+			(_, _) => this.UpdateMetadata(targetFile),
+			this._stringProvider.GetString("Viewer_ContextUpdateMetadata_ToolTip")));
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
 			RecreateThumbnailIconGlyph,
-			(_, _) => this.OpenThumbnailRegeneration(targetFile)));
+			(_, _) => this.OpenThumbnailRegeneration(targetFile),
+			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail_ToolTip")));
 	}
 
 	/// <summary>
@@ -569,13 +572,17 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="text">メニュー表示文字列。</param>
 	/// <param name="iconGlyph">アイコングリフ。</param>
 	/// <param name="onClick">クリック時のハンドラ。</param>
+	/// <param name="toolTip">名前だけでは分かりにくい操作の説明（不要なら <see langword="null"/>）。</param>
 	/// <returns>生成された <see cref="MenuFlyoutItem"/>。</returns>
-	private static MenuFlyoutItem CreateMenuItem(string text, string iconGlyph, RoutedEventHandler onClick) {
+	private static MenuFlyoutItem CreateMenuItem(string text, string iconGlyph, RoutedEventHandler onClick, string? toolTip = null) {
 		var item = new MenuFlyoutItem {
 			Text = text,
 			Icon = CreateFontIcon(iconGlyph),
 		};
 		item.Click += onClick;
+		if (toolTip is not null) {
+			ToolTipService.SetToolTip(item, toolTip);
+		}
 		return item;
 	}
 

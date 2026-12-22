@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -76,6 +77,16 @@ public static class LocalizedTextHelper {
 		var progress = $"{FormatNumber(completed)} / {FormatNumber(total)}";
 		var provider = Ioc.Default.GetService<IStringProvider>();
 		return provider?.FormatParenthesized(progress, percentage) ?? $"{progress} ({percentage})";
+	}
+
+	/// <summary>
+	/// 表示方法（折り返し・一覧・詳細・地図）の切り替えボタンに出す、見え方の説明を取得します。
+	/// </summary>
+	/// <param name="viewerType">表示方法の種類。</param>
+	/// <returns>ツールチップの文字列。</returns>
+	public static string ViewerTypeToolTip(ViewerType viewerType) {
+		var provider = Ioc.Default.GetService<IStringProvider>();
+		return provider?.GetString($"ViewerType_{viewerType}_ToolTip") ?? viewerType.ToString();
 	}
 
 	/// <summary>
