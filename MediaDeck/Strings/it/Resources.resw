@@ -611,6 +611,18 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rimuovi questa riga</value>
   </data>
+  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostra o nascondi il riquadro sinistro (Ctrl+B)</value>
+  </data>
+  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mostra o nascondi il riquadro sinistro</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostra o nascondi il riquadro dei dettagli (Ctrl+Maiusc+B)</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mostra o nascondi il riquadro dei dettagli</value>
+  </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Salva la ricerca corrente come album intelligente</value>
   </data>

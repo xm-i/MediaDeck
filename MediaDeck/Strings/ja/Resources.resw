@@ -596,6 +596,18 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>この行を削除</value>
   </data>
+  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>左ペインの表示を切り替え (Ctrl+B)</value>
+  </data>
+  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>左ペインの表示を切り替え</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>詳細ペインの表示を切り替え (Ctrl+Shift+B)</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>詳細ペインの表示を切り替え</value>
+  </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>現在の検索条件をスマートアルバムとして保存</value>
   </data>

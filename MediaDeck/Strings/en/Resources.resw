@@ -610,6 +610,18 @@
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove this row</value>
   </data>
+  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Show or hide the left pane (Ctrl+B)</value>
+  </data>
+  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show or hide the left pane</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Show or hide the detail pane (Ctrl+Shift+B)</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show or hide the detail pane</value>
+  </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Save current search as smart album</value>
   </data>

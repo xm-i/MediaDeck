@@ -17,11 +17,14 @@
 	<Grid x:Name="RootGrid"
 		Padding="2" >
 		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="{x:Bind ViewModel.LeftPaneWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="100" />
+			<!-- 左右のペインは隠すと幅 0 になる（隠す前の幅はタブの状態に残す） -->
+			<ColumnDefinition Width="{x:Bind ViewModel.LeftPaneColumnWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}"
+				MinWidth="{x:Bind PaneMinWidth(ViewModel.IsLeftPaneOpen.Value), Mode=OneWay}" />
 			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="*" />
 			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="{x:Bind ViewModel.RightPaneWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="100" />
+			<ColumnDefinition Width="{x:Bind ViewModel.RightPaneColumnWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}"
+				MinWidth="{x:Bind PaneMinWidth(ViewModel.IsRightPaneOpen.Value), Mode=OneWay}" />
 		</Grid.ColumnDefinitions>
 		<Grid.RowDefinitions>
 			<RowDefinition x:Name="RepositoryPaneRow" Height="{x:Bind ViewModel.RepositoryPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinHeight="100" />
@@ -32,9 +35,11 @@
 		<!-- 並べ替え・グループ・フィルターをすべてツールバーに置いたときは、リポジトリが左ペイン全体を使う -->
 		<repositoryPanes:RepositorySelector x:Name="RepositorySelectorPane"
 			Grid.Column="0" Grid.Row="0"
+			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
 		<toolkit:GridSplitter x:Name="RepositoryRowSplitter" Grid.Column="0" Grid.Row="1"
 			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
+			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			Height="4"
 			ResizeDirection="Rows"
 			ResizeBehavior="BasedOnAlignment"
@@ -43,7 +48,8 @@
 		<!-- 左ペインに置く並べ替え・グループ・フィルター（設定でツールバーに置いたものは読み込まない） -->
 		<Grid x:Name="LeftSortFilterHost"
 			Grid.Column="0" Grid.Row="2"
-			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}" >
+			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
+			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}" >
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="Auto" />
@@ -64,6 +70,7 @@
 				ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 		</Grid>
 		<toolkit:GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />
 		<Grid Grid.Column="2" Grid.Row="0" Grid.RowSpan="3"
@@ -72,54 +79,92 @@
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" />
 			</Grid.RowDefinitions>
-			<!-- 検索欄と、設定でツールバーに置いた並べ替え・グループ・フィルター。
-			     幅が狭く検索欄の幅を確保できないときは、ツールバーを検索欄の下の行に下げる（コードビハインドで切り替え） -->
-			<Grid x:Name="SearchToolbarGrid"
-				Grid.Row="0"
-				SizeChanged="SearchToolbarLayout_SizeChanged" >
+			<!-- 左端・右端に左右のペインの開閉ボタン、その間に検索欄とツールバー -->
+			<Grid Grid.Row="0" >
 				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
-				<viewerPanes:SearchConditionManagerView Grid.Column="0"
-					VerticalAlignment="Center"
-					ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel.SearchConditionManagerViewModel, Mode=OneWay}" />
-				<Border x:Name="ResultToolbarHost"
+				<Button x:Uid="TabContent_ToggleLeftPane"
+					Grid.Column="0"
+					Style="{StaticResource SubtleButtonStyle}"
+					Padding="8"
+					Margin="4,4,0,0"
+					VerticalAlignment="Top"
+					KeyboardAcceleratorPlacementMode="Hidden"
+					Command="{x:Bind ViewModel.ToggleLeftPaneCommand, Mode=OneWay}" >
+					<Button.KeyboardAccelerators>
+						<KeyboardAccelerator Modifiers="Control" Key="B" />
+					</Button.KeyboardAccelerators>
+					<FontIcon Glyph="&#xE90C;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+				<!-- 検索欄と、設定でツールバーに置いた並べ替え・グループ・フィルター。
+				     幅が狭く検索欄の幅を確保できないときは、ツールバーを検索欄の下の行に下げる（コードビハインドで切り替え） -->
+				<Grid x:Name="SearchToolbarGrid"
 					Grid.Column="1"
-					Margin="0,4,8,4"
-					HorizontalAlignment="Left"
-					VerticalAlignment="Center"
 					SizeChanged="SearchToolbarLayout_SizeChanged" >
-					<StackPanel x:Name="ResultToolbar"
-						Orientation="Horizontal"
-						Spacing="8"
-						x:Load="{x:Bind HasToolbarItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}" >
-						<sortPanes:SortPane x:Name="ToolbarSortPane"
-							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=OneWay}"
-							ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
-						<groupPanes:GroupPane x:Name="ToolbarGroupPane"
-							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=OneWay}"
-							ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
-						<filterPanes:FilterSelector x:Name="ToolbarFilterSelector"
-							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=OneWay}"
-							ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
-					</StackPanel>
-				</Border>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="Auto" />
+					</Grid.RowDefinitions>
+					<viewerPanes:SearchConditionManagerView Grid.Column="0"
+						VerticalAlignment="Center"
+						ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel.SearchConditionManagerViewModel, Mode=OneWay}" />
+					<Border x:Name="ResultToolbarHost"
+						Grid.Column="1"
+						Margin="0,4,8,4"
+						HorizontalAlignment="Left"
+						VerticalAlignment="Center"
+						SizeChanged="SearchToolbarLayout_SizeChanged" >
+						<StackPanel x:Name="ResultToolbar"
+							Orientation="Horizontal"
+							Spacing="8"
+							x:Load="{x:Bind HasToolbarItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}" >
+							<sortPanes:SortPane x:Name="ToolbarSortPane"
+								IsCompact="True"
+								x:Load="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=OneWay}"
+								ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
+							<groupPanes:GroupPane x:Name="ToolbarGroupPane"
+								IsCompact="True"
+								x:Load="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=OneWay}"
+								ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
+							<filterPanes:FilterSelector x:Name="ToolbarFilterSelector"
+								IsCompact="True"
+								x:Load="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=OneWay}"
+								ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
+						</StackPanel>
+					</Border>
+				</Grid>
+				<Button x:Uid="TabContent_ToggleRightPane"
+					Grid.Column="2"
+					Style="{StaticResource SubtleButtonStyle}"
+					Padding="8"
+					Margin="0,4,4,0"
+					VerticalAlignment="Top"
+					KeyboardAcceleratorPlacementMode="Hidden"
+					Command="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}" >
+					<Button.KeyboardAccelerators>
+						<KeyboardAccelerator Modifiers="Control,Shift" Key="B" />
+					</Button.KeyboardAccelerators>
+					<FontIcon Glyph="&#xE90D;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
 			</Grid>
 			<viewerPanes:ViewerSelector Grid.Row="1"
 				ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel, Mode=OneWay}" />
 		</Grid>
 		<toolkit:GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="3"
+			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />
 		<detailPanes:DetailSelector Grid.Column="4" Grid.Row="0" Grid.RowSpan="3"
+			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel.DetailSelectorViewModel, Mode=OneWay}" />
 	</Grid>
 </local:TabContentPaneUserControl>
