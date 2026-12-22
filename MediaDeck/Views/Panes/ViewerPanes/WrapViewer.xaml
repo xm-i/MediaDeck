@@ -28,6 +28,7 @@
 			SelectionMode="Extended"
 			SelectionChanged="List_SelectionChanged"
 			RightTapped="List_RightTapped"
+			DoubleTapped="List_DoubleTapped"
 			SizeChanged="List_SizeChanged"
 			ScrollViewer.VerticalScrollMode="Auto"
 			ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -92,8 +93,7 @@
 			<GridView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
 					<!-- カードの背景・枠・角丸・ホバーはコンテナ（MediaCardStyle）が描くので、ここでは重ねない -->
-					<Grid DoubleTapped="File_DoubleTapped"
-						Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
+					<Grid Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 						HorizontalAlignment="Center" >
 						<Grid.RowDefinitions>
 							<RowDefinition Height="*" />
