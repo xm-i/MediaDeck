@@ -53,6 +53,9 @@
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0202020" />
 
+			<!-- サムネイルのバッジ (拡張子・再生時間など)。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
+			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="#EE2B2B2B" />
+
 			<!-- Map pin badge -->
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#EE2B2B2B" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FF555555" />
@@ -119,6 +122,9 @@
 			<!-- Non-existent file overlay -->
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="#B0808080" />
 
+			<!-- サムネイルのバッジ (拡張子・再生時間など)。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
+			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="#EEFFFFFF" />
+
 			<!-- Map pin badge -->
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#EEFFFFFF" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FFCCCCCC" />
@@ -174,6 +180,7 @@
 			<SolidColorBrush x:Key="TagChipPartialBadgeForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
+			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
