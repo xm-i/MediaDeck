@@ -97,6 +97,23 @@ public sealed class FileRecyclerTests : IDisposable {
 		this._notifications.ShouldBeEmpty();
 	}
 
+	/// <summary>
+	/// ごみ箱への移動がすべて取り消されたとき、登録がそのまま残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveToRecycleBinAsync_WhenNothingIsRecycled_KeepsAllRecords() {
+		var first = this.CreateFile("first.jpg");
+		var second = this.CreateFile("second.jpg");
+		await this.AddMediaItemsAsync((1, first, MediaType.Image), (2, second, MediaType.Image));
+		this._recycleBinMock.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns([]);
+
+		var removedCount = await this._recycler.MoveToRecycleBinAsync([CreateModel(1, first, MediaType.Image), CreateModel(2, second, MediaType.Image)]);
+
+		removedCount.ShouldBe(0);
+		(await this.GetRemainingIdsAsync()).ShouldBe([1L, 2L]);
+		this._notifications.Select(x => x.Message).ShouldBe(["FileRecycler_MoveFailed_Message"]);
+	}
+
 	private string CreateFile(string name) {
 		var path = Path.Combine(this._tempDir, name);
 		File.WriteAllBytes(path, [1, 2, 3]);

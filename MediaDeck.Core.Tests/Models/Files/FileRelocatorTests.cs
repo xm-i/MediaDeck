@@ -223,6 +223,88 @@ public sealed class FileRelocatorTests : IDisposable {
 		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(path);
 	}
 
+	/// <summary>
+	/// 一部のファイルが見つからなくても残りは移動され、失敗した件数が通知されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveAsync_WhenOneSourceIsMissing_MovesOthersAndNotifiesFailure() {
+		var destination = Path.Combine(this._libraryDir, "dest");
+		Directory.CreateDirectory(destination);
+		var missing = Path.Combine(this._libraryDir, "missing.jpg");
+		var photo = this.CreateFile("photo.jpg");
+		await this.AddMediaItemAsync(1, missing, MediaType.Image);
+		await this.AddMediaItemAsync(2, photo, MediaType.Image);
+
+		var result = await this._relocator.MoveAsync(
+			[CreateModel(1, missing, MediaType.Image), CreateModel(2, photo, MediaType.Image)],
+			destination);
+
+		result.ShouldBe(new FileMoveResult(1, 0, 1));
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(missing);
+		(await this.GetMediaItemAsync(2)).FilePath.ShouldBe(Path.Combine(destination, "photo.jpg"));
+		this._notifications.Select(x => x.Message).ShouldBe(["FileRelocator_Moved", "FileRelocator_MoveFailed_Message"]);
+	}
+
+	/// <summary>
+	/// 別々のフォルダにある同じ名前のファイルをまとめて移動しても、先に移動したファイルが上書きされないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveAsync_SameNameFromDifferentFolders_DoesNotOverwrite() {
+		var destination = Path.Combine(this._libraryDir, "dest");
+		var sub = Path.Combine(this._libraryDir, "sub");
+		Directory.CreateDirectory(destination);
+		Directory.CreateDirectory(sub);
+		var first = this.CreateFile("photo.jpg");
+		var second = this.CreateFile(Path.Combine("sub", "photo.jpg"));
+		File.WriteAllBytes(second, [9]);
+		await this.AddMediaItemAsync(1, first, MediaType.Image);
+		await this.AddMediaItemAsync(2, second, MediaType.Image);
+
+		var result = await this._relocator.MoveAsync(
+			[CreateModel(1, first, MediaType.Image), CreateModel(2, second, MediaType.Image)],
+			destination);
+
+		result.ShouldBe(new FileMoveResult(1, 1, 0));
+		File.ReadAllBytes(Path.Combine(destination, "photo.jpg")).ShouldBe([1, 2, 3]);
+		File.ReadAllBytes(second).ShouldBe([9]);
+		(await this.GetMediaItemAsync(2)).FilePath.ShouldBe(second);
+	}
+
+	/// <summary>
+	/// 移動先に、ファイルが消えたあとも DB に残っている古い登録があっても、移動したファイルの登録先が実際の場所と一致することを検証します。
+	/// </summary>
+	[Fact(Skip = "Issue #353")]
+	public async Task MoveAsync_WhenStaleRecordRemainsAtDestination_KeepsDatabaseConsistentWithDisk() {
+		var destination = Path.Combine(this._libraryDir, "dest");
+		Directory.CreateDirectory(destination);
+		var photo = this.CreateFile("photo.jpg");
+		var other = this.CreateFile("other.jpg");
+		await this.AddMediaItemAsync(1, photo, MediaType.Image);
+		await this.AddMediaItemAsync(2, other, MediaType.Image);
+		await this.AddMediaItemAsync(3, Path.Combine(destination, "photo.jpg"), MediaType.Image);
+
+		await this._relocator.MoveAsync(
+			[CreateModel(1, photo, MediaType.Image), CreateModel(2, other, MediaType.Image)],
+			destination);
+
+		File.Exists((await this.GetMediaItemAsync(1)).FilePath).ShouldBeTrue();
+		File.Exists((await this.GetMediaItemAsync(2)).FilePath).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 変更後の名前に、ファイルが消えたあとも DB に残っている古い登録があっても、登録先が実際の場所と一致することを検証します。
+	/// </summary>
+	[Fact(Skip = "Issue #353")]
+	public async Task RenameAsync_WhenStaleRecordRemainsAtNewName_KeepsDatabaseConsistentWithDisk() {
+		var oldPath = this.CreateFile("old.jpg");
+		await this.AddMediaItemAsync(1, oldPath, MediaType.Image);
+		await this.AddMediaItemAsync(2, Path.Combine(this._libraryDir, "new.jpg"), MediaType.Image);
+
+		await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Image), "new.jpg");
+
+		File.Exists((await this.GetMediaItemAsync(1)).FilePath).ShouldBeTrue();
+	}
+
 	private string CreateFile(string name) {
 		var path = Path.Combine(this._libraryDir, name);
 		File.WriteAllBytes(path, [1, 2, 3]);
