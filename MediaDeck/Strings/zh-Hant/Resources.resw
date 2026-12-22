@@ -1120,6 +1120,9 @@ Restart the app for the change to take effect.</value>
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>已有相同名稱的檔案。</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>媒體庫中仍登錄著位置和名稱相同的檔案。如果該檔案已不存在，請將其從資料庫移除後再試一次。</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>找不到原始檔案。</value>
   </data>
@@ -3314,7 +3317,7 @@ Switch display language</value>
     <value>有未移動的檔案</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>由於目的地已有相同名稱的檔案，或檔案已在目的地中，因此未移動 {0} 個檔案。</value>
+    <value>由於目的地已有相同名稱的檔案或仍保留其登錄，或檔案已在目的地中，因此未移動 {0} 個檔案。</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>無法移動檔案</value>

@@ -1,4 +1,5 @@
 using System.Buffers;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -16,12 +17,16 @@ namespace MediaDeck.Core.Models.Files;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class FileRelocator {
+	/// <summary>一度の問い合わせで確認するパスの件数。</summary>
+	private const int PathQueryChunkSize = 500;
+
 	private static readonly SearchValues<char> InvalidFileNameChars = SearchValues.Create("<>:\"/\\|?*");
 
 	private static readonly HashSet<string> ReservedFileNames = new(
 		["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"],
 		StringComparer.OrdinalIgnoreCase);
 
+	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly FileChangeMonitorService _fileChangeMonitorService;
 	private readonly FolderManagerConfigModel _folderManagerConfig;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
@@ -31,17 +36,20 @@ public class FileRelocator {
 	/// <summary>
 	/// <see cref="FileRelocator"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
+	/// <param name="dbFactory">変更先のパスの登録を確認する DB コンテキストファクトリー。</param>
 	/// <param name="fileChangeMonitorService">変更を DB へ反映するファイル変更監視サービス。</param>
 	/// <param name="folderManagerConfig">登録済みフォルダの設定。</param>
 	/// <param name="notificationDispatcher">通知ディスパッチャー。</param>
 	/// <param name="stringProvider">文字列リソース。</param>
 	/// <param name="logger">ロガー。</param>
 	public FileRelocator(
+		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		FileChangeMonitorService fileChangeMonitorService,
 		FolderManagerConfigModel folderManagerConfig,
 		AppNotificationDispatcher notificationDispatcher,
 		IStringProvider stringProvider,
 		ILogger<FileRelocator> logger) {
+		this._dbFactory = dbFactory;
 		this._fileChangeMonitorService = fileChangeMonitorService;
 		this._folderManagerConfig = folderManagerConfig;
 		this._notificationDispatcher = notificationDispatcher;
@@ -178,6 +186,11 @@ public class FileRelocator {
 		if (!isCaseOnlyChange && (File.Exists(newPath) || Directory.Exists(newPath))) {
 			return FileRenameResult.AlreadyExists;
 		}
+		// 登録だけが残っていると DB のパスを書き換えられず、実ファイルと食い違うため、ファイルを動かす前に断る
+		var registeredItems = await this.GetRegisteredItemsAsync([newPath]).ConfigureAwait(false);
+		if (registeredItems.Any(x => x.MediaItemId != item.Id)) {
+			return FileRenameResult.AlreadyRegistered;
+		}
 
 		try {
 			await Task.Run(() => File.Move(oldPath, newPath)).ConfigureAwait(false);
@@ -192,7 +205,7 @@ public class FileRelocator {
 
 	/// <summary>
 	/// 実ファイルを登録済みフォルダの中の別フォルダへ移動し、DB のパスも書き換えて結果を通知します。
-	/// 移動先に同じ名前のファイルがあるもの、すでに移動先にあるものは飛ばします。
+	/// 移動先に同じ名前のファイルやその登録があるもの、すでに移動先にあるものは飛ばします。
 	/// </summary>
 	/// <param name="items">対象のメディアアイテム。</param>
 	/// <param name="destinationFolder">移動先フォルダのパス。</param>
@@ -211,7 +224,9 @@ public class FileRelocator {
 			return new(0, 0, targets.Length);
 		}
 
-		var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(targets, destinationFolder)).ConfigureAwait(false);
+		var registeredItems = await this.GetRegisteredItemsAsync([.. targets.Select(x => GetDestinationPath(x, destinationFolder))]).ConfigureAwait(false);
+		var registeredPaths = registeredItems.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+		var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(targets, destinationFolder, registeredPaths)).ConfigureAwait(false);
 		if (changes.Count > 0) {
 			await this._fileChangeMonitorService.ApplyChangesAsync(changes, false).ConfigureAwait(false);
 		}
@@ -226,17 +241,19 @@ public class FileRelocator {
 	/// </summary>
 	/// <param name="targets">対象のメディアアイテム。</param>
 	/// <param name="destinationFolder">移動先フォルダのパス。</param>
+	/// <param name="registeredPaths">移動先のうち、DB に登録されているパス。</param>
 	/// <returns>反映する変更、飛ばした件数、失敗した件数。</returns>
-	private (List<FileChangeItem> Changes, int Skipped, int Failed) MoveFiles(IMediaItemModel[] targets, string destinationFolder) {
+	private (List<FileChangeItem> Changes, int Skipped, int Failed) MoveFiles(IMediaItemModel[] targets, string destinationFolder, HashSet<string> registeredPaths) {
 		var changes = new List<FileChangeItem>();
 		var skipped = 0;
 		var failed = 0;
 		foreach (var item in targets) {
 			var oldPath = item.FilePath;
-			var newPath = Path.Combine(destinationFolder, Path.GetFileName(oldPath));
+			var newPath = GetDestinationPath(item, destinationFolder);
 			if (string.Equals(Path.GetDirectoryName(oldPath), Path.TrimEndingDirectorySeparator(destinationFolder), StringComparison.OrdinalIgnoreCase)
 				|| File.Exists(newPath)
-				|| Directory.Exists(newPath)) {
+				|| Directory.Exists(newPath)
+				|| registeredPaths.Contains(newPath)) {
 				skipped++;
 				continue;
 			}
@@ -249,6 +266,36 @@ public class FileRelocator {
 			}
 		}
 		return (changes, skipped, failed);
+	}
+
+	/// <summary>
+	/// 移動後のファイルのパスを取得します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	/// <param name="destinationFolder">移動先フォルダのパス。</param>
+	/// <returns>移動後のパス。</returns>
+	private static string GetDestinationPath(IMediaItemModel item, string destinationFolder) {
+		return Path.Combine(destinationFolder, Path.GetFileName(item.FilePath));
+	}
+
+	/// <summary>
+	/// 指定したパスで DB に登録されているアイテムを取得します。
+	/// </summary>
+	/// <param name="paths">確認するパス。</param>
+	/// <returns>登録されているアイテムの ID とパス。</returns>
+	private async Task<List<(long MediaItemId, string FilePath)>> GetRegisteredItemsAsync(string[] paths) {
+		var registered = new List<(long MediaItemId, string FilePath)>();
+		await using var db = await this._dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+		foreach (var chunk in paths.Chunk(PathQueryChunkSize)) {
+			var found = await db.MediaItems
+				.AsNoTracking()
+				.Where(x => chunk.Contains(x.FilePath))
+				.Select(x => new { x.MediaItemId, x.FilePath })
+				.ToListAsync()
+				.ConfigureAwait(false);
+			registered.AddRange(found.Select(x => (x.MediaItemId, x.FilePath)));
+		}
+		return registered;
 	}
 
 	/// <summary>

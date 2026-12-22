@@ -1144,6 +1144,9 @@ Restart the app for the change to take effect.</value>
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>Eine Datei mit demselben Namen ist bereits vorhanden.</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>Eine Datei mit demselben Speicherort und Namen ist noch in der Bibliothek registriert. Wenn diese Datei nicht mehr vorhanden ist, entfernen Sie sie aus der Datenbank und versuchen Sie es erneut.</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>Die ursprüngliche Datei wurde nicht gefunden.</value>
   </data>
@@ -3386,10 +3389,10 @@ Switch display language</value>
     <value>Einige Dateien wurden nicht verschoben</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
-    <value>{0} Datei wurde übersprungen, da am Ziel bereits eine Datei mit demselben Namen vorhanden ist oder die Datei sich bereits dort befindet.</value>
+    <value>{0} Datei wurde übersprungen, da am Ziel bereits eine Datei mit demselben Namen vorhanden oder noch registriert ist oder die Datei sich bereits dort befindet.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>{0} Dateien wurden übersprungen, da am Ziel bereits eine Datei mit demselben Namen vorhanden ist oder die Dateien sich bereits dort befinden.</value>
+    <value>{0} Dateien wurden übersprungen, da am Ziel bereits eine Datei mit demselben Namen vorhanden oder noch registriert ist oder die Dateien sich bereits dort befinden.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Dateien konnten nicht verschoben werden</value>

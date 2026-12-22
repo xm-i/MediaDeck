@@ -1144,6 +1144,9 @@ Restart the app for the change to take effect.</value>
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>Esiste già un file con lo stesso nome.</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>Nella libreria è ancora registrato un file con lo stesso percorso e nome. Se il file non esiste più, rimuovilo dal database e riprova.</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>Impossibile trovare il file originale.</value>
   </data>
@@ -3386,10 +3389,10 @@ Switch display language</value>
     <value>Alcuni file non sono stati spostati</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
-    <value>{0} file non spostato: nella destinazione esiste già un file con lo stesso nome oppure il file si trova già nella destinazione.</value>
+    <value>{0} file non spostato: nella destinazione esiste già o è ancora registrato un file con lo stesso nome oppure il file si trova già nella destinazione.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>{0} file non spostati: nella destinazione esiste già un file con lo stesso nome oppure i file si trovano già nella destinazione.</value>
+    <value>{0} file non spostati: nella destinazione esiste già o è ancora registrato un file con lo stesso nome oppure i file si trovano già nella destinazione.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Impossibile spostare i file</value>

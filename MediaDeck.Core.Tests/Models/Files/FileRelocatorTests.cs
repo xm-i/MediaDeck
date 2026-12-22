@@ -59,7 +59,7 @@ public sealed class FileRelocatorTests : IDisposable {
 
 		var folderManagerConfig = new FolderManagerConfigModel();
 		folderManagerConfig.Folders.Add(new FolderModel { FolderPath = this._libraryDir });
-		this._relocator = new FileRelocator(this._monitor, folderManagerConfig, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRelocator>.Instance);
+		this._relocator = new FileRelocator(this._dbFactory, this._monitor, folderManagerConfig, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRelocator>.Instance);
 	}
 
 	/// <summary>
@@ -273,7 +273,7 @@ public sealed class FileRelocatorTests : IDisposable {
 	/// <summary>
 	/// 移動先に、ファイルが消えたあとも DB に残っている古い登録があっても、移動したファイルの登録先が実際の場所と一致することを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #353")]
+	[Fact]
 	public async Task MoveAsync_WhenStaleRecordRemainsAtDestination_KeepsDatabaseConsistentWithDisk() {
 		var destination = Path.Combine(this._libraryDir, "dest");
 		Directory.CreateDirectory(destination);
@@ -281,12 +281,18 @@ public sealed class FileRelocatorTests : IDisposable {
 		var other = this.CreateFile("other.jpg");
 		await this.AddMediaItemAsync(1, photo, MediaType.Image);
 		await this.AddMediaItemAsync(2, other, MediaType.Image);
-		await this.AddMediaItemAsync(3, Path.Combine(destination, "photo.jpg"), MediaType.Image);
+		var stalePath = Path.Combine(destination, "photo.jpg");
+		await this.AddMediaItemAsync(3, stalePath, MediaType.Image);
 
-		await this._relocator.MoveAsync(
-			[CreateModel(1, photo, MediaType.Image), CreateModel(2, other, MediaType.Image)],
+		var result = await this._relocator.MoveAsync(
+			[
+				CreateModel(1, photo, MediaType.Image),
+				CreateModel(2, other, MediaType.Image),
+				CreateModel(3, stalePath, MediaType.Image)
+			],
 			destination);
 
+		result.ShouldBe(new FileMoveResult(1, 2, 0));
 		File.Exists((await this.GetMediaItemAsync(1)).FilePath).ShouldBeTrue();
 		File.Exists((await this.GetMediaItemAsync(2)).FilePath).ShouldBeTrue();
 	}
@@ -294,15 +300,19 @@ public sealed class FileRelocatorTests : IDisposable {
 	/// <summary>
 	/// 変更後の名前に、ファイルが消えたあとも DB に残っている古い登録があっても、登録先が実際の場所と一致することを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #353")]
+	[Fact]
 	public async Task RenameAsync_WhenStaleRecordRemainsAtNewName_KeepsDatabaseConsistentWithDisk() {
 		var oldPath = this.CreateFile("old.jpg");
 		await this.AddMediaItemAsync(1, oldPath, MediaType.Image);
-		await this.AddMediaItemAsync(2, Path.Combine(this._libraryDir, "new.jpg"), MediaType.Image);
+		await this.AddMediaItemAsync(2, Path.Combine(this._libraryDir, "new.jpg"), MediaType.Image, rate: 5);
 
-		await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Image), "new.jpg");
+		// DB と同じく、大文字と小文字の違いは同じパスとみなす
+		var result = await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Image), "NEW.jpg");
 
-		File.Exists((await this.GetMediaItemAsync(1)).FilePath).ShouldBeTrue();
+		result.ShouldBe(FileRenameResult.AlreadyRegistered);
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(oldPath);
+		File.Exists(oldPath).ShouldBeTrue();
+		(await this.GetMediaItemAsync(2)).Rate.ShouldBe(5);
 	}
 
 	private string CreateFile(string name) {
