@@ -50,6 +50,16 @@ public sealed partial class PaneHeaderControl : UserControl {
 			new PropertyMetadata(null));
 
 	/// <summary>
+	/// 左側（アイコンより左）の操作領域コンテンツの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty LeadingContentProperty =
+		DependencyProperty.Register(
+			nameof(LeadingContent),
+			typeof(object),
+			typeof(PaneHeaderControl),
+			new PropertyMetadata(null));
+
+	/// <summary>
 	/// アイコングリフを取得または設定します。
 	/// </summary>
 	public string Glyph {
@@ -102,11 +112,33 @@ public sealed partial class PaneHeaderControl : UserControl {
 	}
 
 	/// <summary>
+	/// 左側（アイコンより左）の操作領域のコンテンツを取得または設定します。
+	/// </summary>
+	public object? LeadingContent {
+		get {
+			return this.GetValue(LeadingContentProperty);
+		}
+
+		set {
+			this.SetValue(LeadingContentProperty, value);
+		}
+	}
+
+	/// <summary>
 	/// <see cref="PaneHeaderControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public PaneHeaderControl() {
 		this.InitializeComponent();
 		this.Loaded += (_, _) => this.UpdateDisplayText();
+	}
+
+	/// <summary>
+	/// コンテンツがあるときだけ表示します（x:Bind 用）。
+	/// </summary>
+	/// <param name="content">表示するコンテンツ。</param>
+	/// <returns>コンテンツがあるときは <see cref="Visibility.Visible"/>、ないときは <see cref="Visibility.Collapsed"/>。</returns>
+	private Visibility HasContent(object? content) {
+		return content is null ? Visibility.Collapsed : Visibility.Visible;
 	}
 
 	private void UpdateDisplayText() {

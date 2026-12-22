@@ -13,11 +13,19 @@
 		BorderThickness="0,0,0,1">
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="*" />
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
-		<StackPanel
+		<!-- アイコンより左に置く操作（ウィンドウの左端側に置きたいボタンなど） -->
+		<ContentPresenter
 			Grid.Column="0"
+			Margin="0,0,8,0"
+			VerticalAlignment="Center"
+			Visibility="{x:Bind HasContent(LeadingContent), Mode=OneWay}"
+			Content="{x:Bind LeadingContent, Mode=OneWay}" />
+		<StackPanel
+			Grid.Column="1"
 			Orientation="Horizontal"
 			Spacing="8"
 			VerticalAlignment="Center">
@@ -27,7 +35,7 @@
 				VerticalAlignment="Center" />
 		</StackPanel>
 		<ContentPresenter
-			Grid.Column="2"
+			Grid.Column="3"
 			VerticalAlignment="Center"
 			Content="{x:Bind ActionContent, Mode=OneWay}" />
 	</Grid>
