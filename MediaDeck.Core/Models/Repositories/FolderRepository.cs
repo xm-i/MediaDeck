@@ -168,6 +168,8 @@ public class FolderRepository : RepositoryBase {
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>構築されたルートフォルダオブジェクト。</returns>
 	private static FolderObject BuildFolderTree(List<ValueCountPair<string>> list, CancellationToken cancellationToken) {
+		// ドライブ直下のファイルのフォルダ（"D:\"）は、ツリーの "D:" と別のフォルダとして並ばないようにそろえる
+		list = [.. list.Select(x => new ValueCountPair<string>(Path.EndsInDirectorySeparator(x.Value) ? x.Value[..^1] : x.Value, x.Count))];
 		var all = list.Select(x => (x.Value, x.Count, Split: x.Value.Split(Path.DirectorySeparatorChar))).ToArray();
 		var existingPaths = new HashSet<string>(list.Select(x => x.Value), StringComparer.Ordinal);
 		var maxPathDepth = all.Length == 0 ? 0 : all.Max(x => x.Split.Length);

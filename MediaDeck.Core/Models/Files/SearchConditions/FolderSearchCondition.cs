@@ -35,12 +35,14 @@ public class FolderSearchCondition : ISearchCondition, IFolderSearchCondition, I
 
 	public Expression<Func<MediaItem, bool>>? WherePredicate {
 		get {
+			var folderPath = FolderPathUtility.NormalizeDriveRoot(this.FolderPath);
 			if (this.IncludeSubDirectories) {
+				var descendantPrefix = FolderPathUtility.GetDescendantPrefix(folderPath);
 				return MediaItem =>
-					MediaItem.DirectoryPath == this.FolderPath || MediaItem.DirectoryPath.StartsWith($"{this.FolderPath}{System.IO.Path.DirectorySeparatorChar}");
+					MediaItem.DirectoryPath == folderPath || MediaItem.DirectoryPath.StartsWith(descendantPrefix);
 			} else {
 				return MediaItem =>
-					MediaItem.DirectoryPath == this.FolderPath;
+					MediaItem.DirectoryPath == folderPath;
 			}
 		}
 	}

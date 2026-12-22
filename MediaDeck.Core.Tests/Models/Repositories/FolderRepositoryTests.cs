@@ -116,6 +116,36 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ドライブ直下にファイルがあっても、ドライブが 1 つのフォルダとして表示され、その下にサブフォルダが並ぶことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WithFilesInDriveRoot_ShowsDriveAsParentOfSubFolders() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var drive = $"D:{Path.DirectorySeparatorChar}";
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			foreach (var (id, directory) in new[] { (1, drive), (2, $"{drive}photos"), (3, $"{drive}videos") }) {
+				db.MediaItems.Add(new MediaItem {
+					MediaItemId = id,
+					FilePath = Path.Combine(directory, $"{id}.jpg"),
+					DirectoryPath = directory,
+					MediaType = MediaType.Image,
+					Description = "",
+					IsUnderFolderGroup = false,
+				});
+			}
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+
+		await sut.Load();
+
+		var driveFolder = sut.RootFolder.Value.ChildFolders.ShouldHaveSingleItem();
+		driveFolder.FolderPath.ShouldBe("D:");
+		driveFolder.FileCount.ShouldBe(3);
+		driveFolder.ChildFolders.Select(x => x.FolderName).ShouldBe(["photos", "videos"]);
+	}
+
+	/// <summary>
 	///     データの変化でツリーを再構築しても、ノードを作り直さず差分で反映し、展開状態が保たれることを確認します。
 	///     ノードやルートを作り直すと TreeView が作り直され、開いていたフォルダが閉じてしまうため。
 	/// </summary>

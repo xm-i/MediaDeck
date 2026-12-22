@@ -159,7 +159,7 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	/// <summary>
 	/// ドライブ直下のフォルダ（末尾が区切り文字で終わるパス）でも、サブフォルダのファイルが見つかることを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #343")]
+	[Fact]
 	public async Task Folder_IncludeSubDirectories_FindsDescendantsOfRoot() {
 		await TestMediaItems.SeedAsync(this._dbFactory,
 			TestMediaItems.Create(1, JoinPath("1.jpg")),
@@ -168,6 +168,22 @@ public sealed class SearchConditionQueryTests : IDisposable {
 		var ids = await this.SearchAsync(new FolderSearchCondition { FolderPath = JoinPath(), IncludeSubDirectories = true });
 
 		ids.ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	/// フォルダツリーで選んだドライブ（末尾に区切り文字がない <c>D:</c>）の条件が、直下のファイルと配下のファイルに一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Folder_DriveWithoutSeparator_FindsFilesInDriveRoot() {
+		var drive = $"D:{Path.DirectorySeparatorChar}";
+		var root = TestMediaItems.Create(1, $"{drive}1.jpg");
+		root.DirectoryPath = drive;
+		var child = TestMediaItems.Create(2, $"{drive}sub{Path.DirectorySeparatorChar}2.jpg");
+		child.DirectoryPath = $"{drive}sub";
+		await TestMediaItems.SeedAsync(this._dbFactory, root, child);
+
+		(await this.SearchAsync(new FolderSearchCondition { FolderPath = "D:", IncludeSubDirectories = true })).ShouldBe([1, 2]);
+		(await this.SearchAsync(new FolderSearchCondition { FolderPath = "D:" })).ShouldBe([1]);
 	}
 
 	/// <summary>
