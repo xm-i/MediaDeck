@@ -459,6 +459,8 @@ public class AlbumRepository : RepositoryBase {
 		var ids = mediaItemIds.Distinct().ToArray();
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			// ファイルの追加に失敗したとき、空のアルバムだけが残らないようにする
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
 			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
 			if (album == null) {
 				album = new Album { Path = path };
@@ -483,6 +485,7 @@ public class AlbumRepository : RepositoryBase {
 				});
 			}
 			await db.SaveChangesAsync(ct);
+			await transaction.CommitAsync(ct);
 		});
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
