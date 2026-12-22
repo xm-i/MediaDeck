@@ -75,8 +75,6 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.Id).Returns(item.MediaItemId);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object);
 		return (loader, dbFactory);
@@ -231,8 +229,6 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.Id).Returns(item.MediaItemId);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object);
 		return (loader, dbFactory);
@@ -339,8 +335,6 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.CreationTime).Returns(item.CreationTime);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object, groupSelector);
 		return (loader, dbFactory, sortSelector, groupSelector);

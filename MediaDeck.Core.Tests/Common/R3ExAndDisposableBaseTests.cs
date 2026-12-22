@@ -73,7 +73,7 @@ public class R3ExAndDisposableBaseTests {
 	public void DetailSelectorModel_InheritsModelBase_AndDisposesPropertiesOnDispose() {
 		var mockTagsManager = new Moq.Mock<MediaDeck.Composition.Interfaces.Tags.ITagsManager>();
 		mockTagsManager.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<MediaDeck.Composition.Interfaces.Tags.ITagModel>());
-		var propertiesModel = new PropertiesDetailModel();
+		var propertiesModel = new PropertiesDetailModel(null!, null!);
 		var tagsModel = new TagsDetailModel(mockTagsManager.Object);
 		var model = new DetailSelectorModel(propertiesModel, tagsModel);
 		model.ShouldBeAssignableTo<ModelBase>();

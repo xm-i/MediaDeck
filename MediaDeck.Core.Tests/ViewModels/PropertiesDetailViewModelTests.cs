@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.Panes.DetailPanes;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -13,13 +14,22 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="PropertiesDetailViewModel"/> の単体テスト。
 /// </summary>
-public sealed class PropertiesDetailViewModelTests {
+public sealed class PropertiesDetailViewModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
+
+	/// <summary>
+	/// テストで使ったリソースを破棄します。
+	/// </summary>
+	public void Dispose() {
+		this._dbFactory.Dispose();
+	}
+
 	/// <summary>
 	/// 値のない項目を一覧から除き、末尾に選択中ファイルの使用回数を加えることを検証します。
 	/// </summary>
 	[Fact]
 	public void Properties_ExcludesEmptyValues_AndAppendsUsageCount() {
-		using var sut = CreateViewModel();
+		using var sut = this.CreateViewModel();
 
 		sut.TargetFiles.Value = [CreateFile(12, "")];
 
@@ -36,7 +46,7 @@ public sealed class PropertiesDetailViewModelTests {
 	/// </summary>
 	[Fact]
 	public void Properties_MultipleFiles_KeepsPartiallyEmptyValues_AndAveragesUsageCount() {
-		using var sut = CreateViewModel();
+		using var sut = this.CreateViewModel();
 
 		sut.TargetFiles.Value = [CreateFile(1, ""), CreateFile(1, "100x100"), CreateFile(2, "100x100")];
 
@@ -45,10 +55,10 @@ public sealed class PropertiesDetailViewModelTests {
 		sut.Properties.Value[2].RepresentativeValue.Value.ShouldBe(1.33.ToString("0.##"));
 	}
 
-	private static PropertiesDetailViewModel CreateViewModel() {
+	private PropertiesDetailViewModel CreateViewModel() {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
-		return new PropertiesDetailViewModel(new PropertiesDetailModel(), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
+		return new PropertiesDetailViewModel(new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), NullLogger<PropertiesDetailModel>.Instance), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
 	}
 
 	private static IMediaItemModel CreateFile(int usageCount, string resolution) {

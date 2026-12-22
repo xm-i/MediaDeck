@@ -1,7 +1,12 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -12,14 +17,16 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <see cref="PropertiesDetailModel"/> の単体テスト。
 /// </summary>
 public sealed class PropertiesDetailModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _sut;
 
 	public PropertiesDetailModelTests() {
-		this._sut = new PropertiesDetailModel();
+		this._sut = new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), NullLogger<PropertiesDetailModel>.Instance);
 	}
 
 	public void Dispose() {
 		this._sut.Dispose();
+		this._dbFactory.Dispose();
 	}
 
 	[Fact]
@@ -56,7 +63,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		fileMock.SetupGet(x => x.Description).Returns("Test Description");
 		fileMock.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Title1", "Value1")]);
-		fileMock.SetupGet(x => x.Metadata).Returns((MediaDeck.Composition.Tables.Metadata.MediaMetadata?)null);
 		fileMock.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 
 		this._sut.Refresh([fileMock.Object]);
@@ -129,6 +135,146 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		changedSubject.OnNext(Unit.Default);
 
 		this._sut.Rate.Value.ShouldBe(5.0);
+	}
+
+	/// <summary>
+	/// 1 件だけ選択したときにメタデータを読み込み、複数選択や選択なしでは空にすることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_LoadsMetadataOnlyForSingleSelection() {
+		await this.AddItemsAsync(1, 2);
+		var (first, _) = CreateFile(1);
+		var (second, _) = CreateFile(2);
+
+		this._sut.Refresh([first]);
+		WaitUntil(() => this.ShownMetadata == "Name=1");
+
+		this._sut.Refresh([second]);
+		WaitUntil(() => this.ShownMetadata == "Name=2");
+
+		this._sut.Refresh([first, second]);
+		this._sut.Metadata.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 前の選択の読み込みがあとから終わっても、現在の選択のメタデータを上書きしないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_SlowPreviousLoad_DoesNotOverwriteCurrentSelection() {
+		await this.AddItemsAsync(1, 2);
+		var firstLoad = new TaskCompletionSource<MediaDeckDbContext>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.SetupSequence(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(firstLoad.Task)
+			.Returns(() => this._dbFactory.CreateDbContextAsync());
+		using var sut = new PropertiesDetailModel(new MediaItemMetadataReader(dbFactory.Object), NullLogger<PropertiesDetailModel>.Instance);
+		var shown = new List<string?>();
+		using var subscription = sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
+
+		sut.Refresh([CreateFile(1).File]);
+		WaitUntil(() => dbFactory.Invocations.Count == 1);
+		sut.Refresh([CreateFile(2).File]);
+		WaitUntil(() => shown.Count > 0);
+		firstLoad.SetResult(await this._dbFactory.CreateDbContextAsync());
+		await Task.Delay(100);
+
+		shown.ShouldBe(["2"]);
+	}
+
+	/// <summary>
+	/// ファイルの変更で読み直しても、内容が同じ間は表示を作り直さず、内容が変われば反映することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_FileChanged_UpdatesMetadataOnlyWhenContentDiffers() {
+		await this.AddItemsAsync(1);
+		var (file, changed) = CreateFile(1);
+		this._sut.Refresh([file]);
+		WaitUntil(() => this.ShownMetadata == "Name=1");
+		var emissions = 0;
+		using var subscription = this._sut.Metadata.Skip(1).Subscribe(_ => emissions++);
+
+		changed.OnNext(Unit.Default);
+		await Task.Delay(100);
+		emissions.ShouldBe(0);
+
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			(await db.MediaItems.SingleAsync()).Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = "changed" }] };
+			await db.SaveChangesAsync();
+		}
+		changed.OnNext(Unit.Default);
+
+		WaitUntil(() => this.ShownMetadata == "Name=changed");
+		emissions.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 読み込みに失敗した場合は、前に選択していたファイルのメタデータを残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_LoadFails_ClearsPreviousMetadata() {
+		await this.AddItemsAsync(1, 2);
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.SetupSequence(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => this._dbFactory.CreateDbContextAsync())
+			.ThrowsAsync(new IOException("disk error"));
+		using var sut = new PropertiesDetailModel(new MediaItemMetadataReader(dbFactory.Object), NullLogger<PropertiesDetailModel>.Instance);
+
+		sut.Refresh([CreateFile(1).File]);
+		WaitUntil(() => sut.Metadata.Value is not null);
+		sut.Refresh([CreateFile(2).File]);
+
+		WaitUntil(() => sut.Metadata.Value is null);
+	}
+
+	/// <summary>
+	/// 表示中のメタデータの先頭の項目を「キー=値」の形で取得します。
+	/// </summary>
+	private string? ShownMetadata {
+		get {
+			return this._sut.Metadata.Value?.Entries.Select(x => $"{x.Key}={x.Value}").FirstOrDefault();
+		}
+	}
+
+	/// <summary>
+	/// 条件を満たすまで待ちます。満たさないまま時間切れになった場合はテストを失敗させます。
+	/// </summary>
+	/// <param name="condition">待つ条件</param>
+	private static void WaitUntil(Func<bool> condition) {
+		SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 変更通知を発行できるファイルのモックを作成します。
+	/// </summary>
+	/// <param name="id">メディアアイテムの ID</param>
+	/// <returns>ファイルと、その変更通知</returns>
+	private static (IMediaItemModel File, Subject<Unit> Changed) CreateFile(long id) {
+		var changed = new Subject<Unit>();
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Id).Returns(id);
+		file.SetupGet(x => x.FilePath).Returns($"/photos/{id}.jpg");
+		file.SetupGet(x => x.Description).Returns(string.Empty);
+		file.SetupGet(x => x.Properties).Returns([]);
+		file.SetupGet(x => x.Changed).Returns(changed);
+		return (file.Object, changed);
+	}
+
+	/// <summary>
+	/// 「Name=ID」のメタデータを持つメディアアイテムを DB へ追加します。
+	/// </summary>
+	/// <param name="ids">追加する ID</param>
+	private async Task AddItemsAsync(params long[] ids) {
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		db.MediaItems.AddRange(ids.Select(id => new MediaItem {
+			MediaItemId = id,
+			MediaType = MediaType.Image,
+			DirectoryPath = "/photos",
+			FilePath = $"/photos/{id}.jpg",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = id.ToString() }] }
+		}));
+		await db.SaveChangesAsync();
 	}
 
 	[Fact]

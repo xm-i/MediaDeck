@@ -123,8 +123,6 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		if (includeTags) {
 			fileModel.Tags = [.. mediaItem.MediaItemTags.Select(mft => this._tagsManager.Tags.FirstOrDefault(t => t.TagId == mft.TagId)).OfType<ITagModel>()];
 		}
-		fileModel.Metadata = mediaItem.Metadata;
-		fileModel.AdditionalInfo = mediaItem.AdditionalInfo;
 		this.ApplyMediaTypeSpecificProperties(fileModel, mediaItem);
 	}
 

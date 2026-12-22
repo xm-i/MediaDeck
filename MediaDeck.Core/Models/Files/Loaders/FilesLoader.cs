@@ -97,7 +97,7 @@ public class FilesLoader : DisposableBase {
 			query = query.Take(take.Value);
 		}
 
-		await foreach (var item in query.AsAsyncEnumerable().WithCancellation(cancellationToken).ConfigureAwait(false)) {
+		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
 			yield return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
 		}
 	}
@@ -132,23 +132,6 @@ public class FilesLoader : DisposableBase {
 	/// </summary>
 	private Task<bool> ShouldHideFolderGroupContentsAsync(MediaDeckDbContext db, IEnumerable<ISearchCondition> searchConditions, CancellationToken cancellationToken) {
 		return this.FolderGroupContentsSelector?.ShouldHideContentsAsync(db, searchConditions, cancellationToken) ?? Task.FromResult(false);
-	}
-
-	/// <summary>
-	/// テーブル結合（Include）を適用したクエリを取得します。
-	/// </summary>
-	private IQueryable<MediaItem> ApplyIncludes(IQueryable<MediaItem> query) {
-		query = query
-			.AsSplitQuery()
-			.Include(mf => mf.MediaItemTags)
-			.ThenInclude(mft => mft.Tag)
-			.ThenInclude(t => t.TagCategory)
-			.Include(mf => mf.MediaItemTags)
-			.ThenInclude(mft => mft.Tag)
-			.ThenInclude(t => t.TagAliases)
-			.Include(mf => mf.Position);
-
-		return this._mediaItemTypeService.IncludeTables(query);
 	}
 
 	/// <summary>
@@ -190,9 +173,6 @@ public class FilesLoader : DisposableBase {
 
 		// ソートキーが同値の行の順序は SQLite では不定のため、ID で順序を確定させる。
 		// 確定させないと OFFSET による追加読み込みで同じファイルの重複や取りこぼしが起きる。
-		query = orderedQuery?.ThenBy(x => x.MediaItemId) ?? query.OrderBy(x => x.MediaItemId);
-		query = this.ApplyIncludes(query);
-
-		return query;
+		return orderedQuery?.ThenBy(x => x.MediaItemId) ?? query.OrderBy(x => x.MediaItemId);
 	}
 }
