@@ -7,7 +7,7 @@ namespace MediaDeck.MediaItemTypes.FolderGroup.Models;
 /// <summary>
 /// フォルダグループ固有の実行設定（内部/外部の切り替えを含む）を保持するオブジェクト。
 /// </summary>
-[GenerateJsonConfigDto]
+[GenerateJsonConfigDto(IncludeBaseProperties = true)]
 [JsonConfigDerivedType("folder_group")]
 [Inject(InjectServiceLifetime.Transient)]
 public class FolderGroupExecutionProgramObjectModel : DefaultExecutionProgramObjectModel {
