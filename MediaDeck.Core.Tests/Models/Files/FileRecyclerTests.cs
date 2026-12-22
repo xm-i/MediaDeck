@@ -36,7 +36,7 @@ public sealed class FileRecyclerTests : IDisposable {
 		Directory.CreateDirectory(this._tempDir);
 		this._subscription = this._notificationDispatcher.Notify.Subscribe(this._notifications.Add);
 		this._tracker = new FileChangeTracker(this._dbFactory, NullLogger<FileChangeTracker>.Instance, TestConfigModelFactory.Create());
-		var filesManager = new FilesManager(this._dbFactory, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), new Mock<IFilePathService>().Object);
+		var filesManager = new FilesManager(this._dbFactory, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), new Mock<IFilePathService>().Object, TestTagUsageCountUpdater.Create());
 		this._recycler = new FileRecycler(filesManager, this._recycleBinMock.Object, this._tracker, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRecycler>.Instance);
 	}
 

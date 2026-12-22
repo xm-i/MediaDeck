@@ -468,6 +468,7 @@ public sealed class TagRepositoryTests : IDisposable {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.SetupGet(x => x.Tags).Returns(tags);
 		tagsManager.SetupGet(x => x.TagChanged).Returns(tagChanged);
+		tagsManager.SetupGet(x => x.UsageCountChanged).Returns(Observable.Never<Unit>());
 		var dispatcher = new Mock<ISearchConditionNotificationDispatcher>().Object;
 		var dummyLibrary = (MediaContentLibrary)RuntimeHelpers.GetUninitializedObject(typeof(MediaContentLibrary));
 		var repository = new TagRepository(tagsManager.Object, dispatcher, dummyLibrary);

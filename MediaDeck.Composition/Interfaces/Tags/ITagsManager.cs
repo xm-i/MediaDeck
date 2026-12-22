@@ -28,6 +28,13 @@ public interface ITagsManager {
 	}
 
 	/// <summary>
+	/// タグの使用回数が変わったことを通知するストリーム
+	/// </summary>
+	public Observable<Unit> UsageCountChanged {
+		get;
+	}
+
+	/// <summary>
 	/// タグの内容や所属カテゴリーが更新されたことを通知するストリーム
 	/// </summary>
 	public Observable<ITagModel> TagChanged {
@@ -171,6 +178,12 @@ public interface ITagsManager {
 	/// <param name="tagId">削除するタグのID</param>
 	/// <returns>タスク</returns>
 	public Task RemoveTagAsync(IMediaItemModel[] fileModels, int tagId);
+
+	/// <summary>
+	/// ファイルが DB から削除されてタグが外れた分だけ、タグの使用回数を減らす。UI スレッドで呼び出すこと
+	/// </summary>
+	/// <param name="removedCounts">タグIDごとの、外れた件数</param>
+	public void SubtractUsageCounts(IReadOnlyDictionary<int, int> removedCounts);
 
 	/// <summary>
 	/// データを初期化（ロード）する

@@ -37,7 +37,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 		Directory.CreateDirectory(this._tempDir);
 		var notificationDispatcher = new AppNotificationDispatcher();
 		this._tracker = new FileChangeTracker(this._dbFactory, NullLogger<FileChangeTracker>.Instance, TestConfigModelFactory.Create());
-		var filesManager = new FilesManager(this._dbFactory, notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), new Mock<IFilePathService>().Object);
+		var filesManager = new FilesManager(this._dbFactory, notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), new Mock<IFilePathService>().Object, TestTagUsageCountUpdater.Create());
 		this._recycler = new FileRecycler(filesManager, this._recycleBin.Object, this._tracker, notificationDispatcher, new StubStringProvider(), NullLogger<FileRecycler>.Instance);
 		this._detector = new DuplicateFileDetectorService(this._dbFactory);
 
