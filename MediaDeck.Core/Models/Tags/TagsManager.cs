@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -132,7 +133,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <inheritdoc />
 	public async Task<ITagModel?> FindTagByNameAsync(string tagName) {
 		var normalizedName = NormalizeTagName(tagName);
-		var tag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
+		var tag = this._tags.FirstOrDefault(x => IsSameTagName(x.TagName, normalizedName));
 		return await Task.FromResult(tag);
 	}
 
@@ -143,14 +144,14 @@ public class TagsManager : ModelBase, ITagsManager {
 			return TagNameValidationResult.Empty;
 		}
 
-		var duplicated = this._tags.Any(x => !ReferenceEquals(x, self) && x.TagName == normalizedName);
+		var duplicated = this._tags.Any(x => !ReferenceEquals(x, self) && IsSameTagName(x.TagName, normalizedName));
 		return duplicated ? TagNameValidationResult.Duplicate : TagNameValidationResult.Valid;
 	}
 
 	/// <inheritdoc />
 	public string CreateUniqueTagName(string baseName) {
 		var normalizedName = NormalizeTagName(baseName);
-		var usedNames = this._tags.Select(x => x.TagName).ToHashSet(StringComparer.Ordinal);
+		var usedNames = this._tags.Select(x => x.TagName).ToHashSet(SqliteNoCaseComparer.Instance);
 		if (normalizedName.Length > 0 && !usedNames.Contains(normalizedName)) {
 			return normalizedName;
 		}
@@ -170,6 +171,16 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <returns>前後の空白を除いたタグ名</returns>
 	private static string NormalizeTagName(string? tagName) {
 		return tagName?.Trim() ?? string.Empty;
+	}
+
+	/// <summary>
+	/// 同じタグ名とみなすかどうかを、DB の一意制約と同じ規則（英字の大文字と小文字を区別しない）で判定します。
+	/// </summary>
+	/// <param name="left">タグ名</param>
+	/// <param name="right">比較するタグ名</param>
+	/// <returns>同じタグ名とみなす場合は <c>true</c></returns>
+	private static bool IsSameTagName(string left, string right) {
+		return SqliteNoCaseComparer.Instance.Equals(left, right);
 	}
 
 	/// <inheritdoc />
@@ -262,7 +273,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		}
 
 		// 同じ名前のタグは作らず、既存のタグを使う（DB にも一意制約がある）
-		var existingTag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
+		var existingTag = this._tags.FirstOrDefault(x => IsSameTagName(x.TagName, normalizedName));
 		if (existingTag != null) {
 			return existingTag;
 		}

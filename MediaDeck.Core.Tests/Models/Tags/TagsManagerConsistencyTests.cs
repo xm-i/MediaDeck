@@ -124,13 +124,15 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 	/// 大文字と小文字だけが違う名前のタグを作ろうとしたときに、例外にならず既存のタグが使われることを検証します。
 	/// データベースのタグ名は大文字と小文字を区別しない一意制約になっている。
 	/// </summary>
-	[Fact(Skip = "Issue #349")]
+	[Fact]
 	public async Task CreateTag_NameDiffersOnlyInCase_ReturnsExistingTag() {
 		using var sut = await this.CreateSutAsync();
 		var existing = await CreateTagAsync(sut, "Travel");
 
 		sut.ValidateTagName("travel").ShouldBe(TagNameValidationResult.Duplicate);
+		(await sut.FindTagByNameAsync("TRAVEL")).ShouldBeSameAs(existing);
 		(await sut.CreateTagImmediatelyAsync(null, "travel", null, string.Empty, [])).ShouldBeSameAs(existing);
+		sut.CreateUniqueTagName("travel").ShouldBe("travel (2)");
 	}
 
 	/// <summary>
