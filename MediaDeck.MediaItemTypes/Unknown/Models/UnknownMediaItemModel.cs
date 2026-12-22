@@ -3,5 +3,7 @@ using MediaDeck.MediaItemTypes.Base.Models;
 
 namespace MediaDeck.MediaItemTypes.Unknown.Models;
 
-[Inject(InjectServiceLifetime.Transient)]
+/// <summary>
+/// 不明な種別のメディアアイテムモデル
+/// </summary>
 public class UnknownMediaItemModel(UnknownMediaItemOperator fileOperator, UnknownMediaItemTypeProvider mediaItemTypeProvider, IServiceProvider scopedServiceProvider) : BaseMediaItemModel(fileOperator, MediaType.Unknown, mediaItemTypeProvider, scopedServiceProvider);

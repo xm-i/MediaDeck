@@ -6,7 +6,9 @@ using MediaDeck.MediaItemTypes.Base.ViewModels;
 
 namespace MediaDeck.MediaItemTypes.Archive.ViewModels;
 
-[Inject(InjectServiceLifetime.Transient)]
+/// <summary>
+/// アーカイブのメディアアイテムViewModel
+/// </summary>
 public class ArchiveMediaItemViewModel(IStringProvider stringProvider) : BaseMediaItemViewModel(MediaType.Archive) {
 	private readonly IStringProvider _stringProvider = stringProvider;
 
