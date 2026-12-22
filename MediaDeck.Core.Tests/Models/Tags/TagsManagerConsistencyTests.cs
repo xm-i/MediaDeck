@@ -62,7 +62,7 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 	/// 別のタブですでにタグを付けたファイルに、古い表示のまま同じタグを付けても失敗しないことを検証します。
 	/// タブごとに別のモデルを持つため、もう一方のタブのモデルにはタグが付いていない状態になる。
 	/// </summary>
-	[Fact(Skip = "Issue #348")]
+	[Fact]
 	public async Task AddTag_AlreadyTaggedInAnotherTab_DoesNotFail() {
 		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
 		using var sut = await this.CreateSutAsync();
@@ -80,7 +80,7 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 	/// <summary>
 	/// 別のタブですでにタグを外したファイルから、古い表示のまま同じタグを外すと、表示からもタグが消えることを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #348")]
+	[Fact]
 	public async Task RemoveTag_AlreadyRemovedInAnotherTab_RemovesFromModel() {
 		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1));
 		using var sut = await this.CreateSutAsync();
