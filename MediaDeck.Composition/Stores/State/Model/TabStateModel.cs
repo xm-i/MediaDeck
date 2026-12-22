@@ -66,6 +66,22 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(250);
 
 	/// <summary>
+	/// 左ペインを表示するかどうか（false のときは隠し、幅は <see cref="LeftPaneWidth"/> に残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsLeftPaneOpen {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
+	/// 右ペイン（詳細）を表示するかどうか（false のときは隠し、幅は <see cref="RightPaneWidth"/> に残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsRightPaneOpen {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
 	/// Repository ペインの高さ
 	/// </summary>
 	public ReactiveProperty<double> RepositoryPaneHeight {
@@ -122,6 +138,8 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.ActiveRepository.Value = defaultTab.ActiveRepository.Value;
 		this.LeftPaneWidth.Value = defaultTab.LeftPaneWidth.Value;
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
+		this.IsLeftPaneOpen.Value = defaultTab.IsLeftPaneOpen.Value;
+		this.IsRightPaneOpen.Value = defaultTab.IsRightPaneOpen.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
 		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;
 		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;

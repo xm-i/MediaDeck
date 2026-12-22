@@ -146,6 +146,8 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 | `Ctrl+F` | Ir para a barra de pesquisa |
 | `Ctrl+T` | Nova guia |
 | `Ctrl+W` | Fechar a guia |
+| `Ctrl+B` | Mostrar ou ocultar o painel esquerdo |
+| `Ctrl+Shift+B` | Mostrar ou ocultar o painel de detalhes |
 | `Alt+←` / `Alt+→` | Voltar / avançar no histórico de pesquisa |
 | `←` / `→` | Arquivo anterior / próximo no visualizador de detalhes |
 | `Shift+←` / `Shift+→` | Voltar / avançar 5 segundos em um vídeo no visualizador de detalhes |

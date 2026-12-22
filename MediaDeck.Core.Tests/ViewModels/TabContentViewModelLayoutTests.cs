@@ -1,4 +1,5 @@
 using MediaDeck.ViewModels;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels;
@@ -183,5 +184,100 @@ public sealed class TabContentViewModelLayoutTests {
 
 		effectiveRowSum.ShouldBeLessThanOrEqualTo(parentHeight);
 		secondPassMaxHeight.ShouldBe(firstPassMaxHeight);
+	}
+
+	/// <summary>
+	/// ペインの表示状態に応じた列の最小幅（表示中は既定の最小幅、隠しているときは 0）を検証します。
+	/// </summary>
+	[Fact]
+	public void GetPaneMinWidth_ReturnsZeroOnlyWhenHidden() {
+		TabContentViewModel.GetPaneMinWidth(true).ShouldBe(TabContentViewModel.PaneMinWidth);
+		TabContentViewModel.GetPaneMinWidth(false).ShouldBe(0);
+	}
+
+	/// <summary>
+	/// ペインを隠すと列の幅が 0 になり、保存された幅は残って、戻すと元の幅で開くことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreatePaneColumnWidth_HideAndShow_KeepsSavedWidth() {
+		using var disposables = new CompositeDisposable();
+		var paneWidth = new ReactiveProperty<double>(320).AddTo(disposables);
+		var isOpen = new ReactiveProperty<bool>(true).AddTo(disposables);
+
+		var columnWidth = TabContentViewModel.CreatePaneColumnWidth(paneWidth, isOpen, disposables);
+		columnWidth.Value.ShouldBe(320);
+
+		isOpen.Value = false;
+		columnWidth.Value.ShouldBe(0);
+		paneWidth.Value.ShouldBe(320);
+
+		isOpen.Value = true;
+		columnWidth.Value.ShouldBe(320);
+		paneWidth.Value.ShouldBe(320);
+	}
+
+	/// <summary>
+	/// 隠した状態で作ると列の幅が 0 になり、保存された幅は変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreatePaneColumnWidth_InitiallyHidden_StartsAtZero() {
+		using var disposables = new CompositeDisposable();
+		var paneWidth = new ReactiveProperty<double>(280).AddTo(disposables);
+		var isOpen = new ReactiveProperty<bool>(false).AddTo(disposables);
+
+		var columnWidth = TabContentViewModel.CreatePaneColumnWidth(paneWidth, isOpen, disposables);
+
+		columnWidth.Value.ShouldBe(0);
+		paneWidth.Value.ShouldBe(280);
+
+		isOpen.Value = true;
+		columnWidth.Value.ShouldBe(280);
+	}
+
+	/// <summary>
+	/// 表示中に列の幅を変える（スプリッター操作）と保存された幅へ書き戻され、隠しているあいだや不正な値では書き戻されないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreatePaneColumnWidth_ColumnResize_WritesBackOnlyWhenOpenAndValid() {
+		using var disposables = new CompositeDisposable();
+		var paneWidth = new ReactiveProperty<double>(250).AddTo(disposables);
+		var isOpen = new ReactiveProperty<bool>(true).AddTo(disposables);
+		var columnWidth = TabContentViewModel.CreatePaneColumnWidth(paneWidth, isOpen, disposables);
+
+		columnWidth.Value = 300;
+		paneWidth.Value.ShouldBe(300);
+
+		columnWidth.Value = 0;
+		paneWidth.Value.ShouldBe(300);
+		columnWidth.Value = double.NaN;
+		paneWidth.Value.ShouldBe(300);
+
+		isOpen.Value = false;
+		columnWidth.Value = 180;
+		paneWidth.Value.ShouldBe(300);
+
+		isOpen.Value = true;
+		columnWidth.Value.ShouldBe(300);
+	}
+
+	/// <summary>
+	/// 表示中に保存された幅が変わると（別のタブの状態の反映など）、列の幅も追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void CreatePaneColumnWidth_SavedWidthChange_UpdatesColumnOnlyWhenOpen() {
+		using var disposables = new CompositeDisposable();
+		var paneWidth = new ReactiveProperty<double>(250).AddTo(disposables);
+		var isOpen = new ReactiveProperty<bool>(true).AddTo(disposables);
+		var columnWidth = TabContentViewModel.CreatePaneColumnWidth(paneWidth, isOpen, disposables);
+
+		paneWidth.Value = 360;
+		columnWidth.Value.ShouldBe(360);
+
+		isOpen.Value = false;
+		paneWidth.Value = 400;
+		columnWidth.Value.ShouldBe(0);
+
+		isOpen.Value = true;
+		columnWidth.Value.ShouldBe(400);
 	}
 }

@@ -195,6 +195,15 @@ public sealed partial class TabContentPane {
 	}
 
 	/// <summary>
+	/// ペインの表示状態に応じた列の最小幅を返します（x:Bind 用。隠しているときは 0）。
+	/// </summary>
+	/// <param name="isOpen">ペインを表示するかどうか。</param>
+	/// <returns>列に設定する最小幅。</returns>
+	private double PaneMinWidth(bool isOpen) {
+		return TabContentViewModel.GetPaneMinWidth(isOpen);
+	}
+
+	/// <summary>
 	/// 真偽値を反転します（x:Load のバインド用）。
 	/// </summary>
 	/// <param name="value">反転する値。</param>

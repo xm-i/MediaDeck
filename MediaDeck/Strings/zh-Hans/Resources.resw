@@ -596,6 +596,18 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>删除此行</value>
   </data>
+  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>显示或隐藏左窗格 (Ctrl+B)</value>
+  </data>
+  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>显示或隐藏左窗格</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>显示或隐藏详细信息窗格 (Ctrl+Shift+B)</value>
+  </data>
+  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>显示或隐藏详细信息窗格</value>
+  </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>将当前搜索条件另存为智能相册</value>
   </data>
