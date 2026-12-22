@@ -370,7 +370,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		var group = env.LibraryVm.GroupedFiles[0];
 		var item = group.Items[0];
-		await item.FileModel.UpdateRateAsync(3);
+		await env.GetService<MediaItemRateEditor>().SetRateAsync([item.FileModel], 3);
 
 		// 評価は変わるが、アイテムは元のグループ（評価なし）に残り、一覧からも消えない
 		item.FileModel.Rate.ShouldBe(3);
