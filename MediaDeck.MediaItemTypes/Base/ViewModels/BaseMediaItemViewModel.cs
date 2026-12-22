@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
@@ -32,7 +31,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._creationTime = new(fileModel.CreationTime);
 		this._displayTime = new(ResolveDisplayTime(fileModel));
 		this._rate = new(fileModel.Rate);
-		this._properties = fileModel.Properties;
 		this._thumbnailSnapshot = CreateThumbnailSnapshot(fileModel);
 		this._thumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._largeThumbnailFilePath.AddTo(this.CompositeDisposable);
@@ -189,16 +187,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	public BindableReactiveProperty<int> Rate {
 		get {
 			return this._rate ?? throw this.CreateNotInitializedException();
-		}
-	}
-
-	private Attributes<string>? _properties;
-	/// <summary>
-	/// プロパティ
-	/// </summary>
-	public Attributes<string> Properties {
-		get {
-			return this._properties ?? throw this.CreateNotInitializedException();
 		}
 	}
 
