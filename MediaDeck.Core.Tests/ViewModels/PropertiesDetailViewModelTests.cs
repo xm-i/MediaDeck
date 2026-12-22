@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -15,13 +16,22 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="PropertiesDetailViewModel"/> の単体テスト。
 /// </summary>
-public sealed class PropertiesDetailViewModelTests {
+public sealed class PropertiesDetailViewModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
+
+	/// <summary>
+	/// テストで使ったリソースを破棄します。
+	/// </summary>
+	public void Dispose() {
+		this._dbFactory.Dispose();
+	}
+
 	/// <summary>
 	/// 値のない項目を一覧から除き、末尾に選択中ファイルの使用回数を加えることを検証します。
 	/// </summary>
 	[Fact]
 	public void Properties_ExcludesEmptyValues_AndAppendsUsageCount() {
-		using var sut = CreateViewModel();
+		using var sut = this.CreateViewModel();
 
 		sut.TargetFiles.Value = [CreateFile(12, "")];
 
@@ -38,7 +48,7 @@ public sealed class PropertiesDetailViewModelTests {
 	/// </summary>
 	[Fact]
 	public void Properties_MultipleFiles_KeepsPartiallyEmptyValues_AndAveragesUsageCount() {
-		using var sut = CreateViewModel();
+		using var sut = this.CreateViewModel();
 
 		sut.TargetFiles.Value = [CreateFile(1, ""), CreateFile(1, "100x100"), CreateFile(2, "100x100")];
 
@@ -57,7 +67,7 @@ public sealed class PropertiesDetailViewModelTests {
 		coordinator
 			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
 			.Returns(gate.Task);
-		using var sut = CreateViewModel(new MediaItemRateEditor(Mock.Of<IDbContextFactory<MediaDeckDbContext>>(), coordinator.Object));
+		using var sut = this.CreateViewModel(new MediaItemRateEditor(Mock.Of<IDbContextFactory<MediaDeckDbContext>>(), coordinator.Object));
 		var first = CreateFile(0, "");
 		var second = CreateFile(0, "");
 		var third = CreateFile(0, "");
@@ -74,10 +84,10 @@ public sealed class PropertiesDetailViewModelTests {
 		third.Rate.ShouldBe(0);
 	}
 
-	private static PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null) {
+	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
-		return new PropertiesDetailViewModel(new PropertiesDetailModel(rateEditor!), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
+		return new PropertiesDetailViewModel(new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), rateEditor!, NullLogger<PropertiesDetailModel>.Instance), Mock.Of<IClipboardService>(), null!, stringProvider.Object);
 	}
 
 	private static IMediaItemModel CreateFile(int usageCount, string resolution) {

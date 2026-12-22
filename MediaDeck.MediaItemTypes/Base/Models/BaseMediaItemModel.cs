@@ -11,8 +11,6 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
-using MediaDeck.Composition.Tables;
-using MediaDeck.Composition.Tables.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MediaDeck.MediaItemTypes.Base.Models;
@@ -326,22 +324,6 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 			properties.Add(this._stringProvider.GetString("Details_Property_Resolution"), $"{this.Resolution?.ToString()}");
 			return properties.ToAttributes();
 		}
-	}
-
-	/// <summary>
-	/// メタデータ
-	/// </summary>
-	public MediaMetadata? Metadata {
-		get;
-		set;
-	}
-
-	/// <summary>
-	/// 追加情報
-	/// </summary>
-	public MediaItemAdditionalInfo? AdditionalInfo {
-		get;
-		set;
 	}
 
 	public async Task IncrementUsageCountAsync() {

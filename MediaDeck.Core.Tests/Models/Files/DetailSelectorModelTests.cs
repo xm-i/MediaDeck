@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
 using R3;
@@ -12,6 +13,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <see cref="DetailSelectorModel"/> の単体テスト。
 /// </summary>
 public sealed class DetailSelectorModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _propertiesModel;
 	private readonly TagsDetailModel _tagsModel;
 	private readonly DetailSelectorModel _sut;
@@ -20,13 +22,14 @@ public sealed class DetailSelectorModelTests : IDisposable {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
-		this._propertiesModel = new PropertiesDetailModel(null!);
+		this._propertiesModel = new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), null!, NullLogger<PropertiesDetailModel>.Instance);
 		this._tagsModel = new TagsDetailModel(tagsManagerMock.Object);
 		this._sut = new DetailSelectorModel(this._propertiesModel, this._tagsModel);
 	}
 
 	public void Dispose() {
 		this._sut.Dispose();
+		this._dbFactory.Dispose();
 	}
 
 	[Fact]

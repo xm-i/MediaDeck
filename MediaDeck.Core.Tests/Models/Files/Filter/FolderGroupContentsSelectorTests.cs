@@ -64,8 +64,6 @@ public sealed class FolderGroupContentsSelectorTests : IDisposable {
 				modelMock.Setup(m => m.Id).Returns(item.MediaItemId);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		this._loader = new FilesLoader(this._dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object, null, this._selector);
 
