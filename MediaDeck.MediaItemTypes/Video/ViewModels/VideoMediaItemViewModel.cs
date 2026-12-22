@@ -4,7 +4,9 @@ using MediaDeck.MediaItemTypes.Base.ViewModels;
 
 namespace MediaDeck.MediaItemTypes.Video.ViewModels;
 
-[Inject(InjectServiceLifetime.Transient)]
+/// <summary>
+/// 動画のメディアアイテムViewModel
+/// </summary>
 public class VideoMediaItemViewModel() : BaseMediaItemViewModel(MediaType.Video) {
 	private BindableReactiveProperty<double?>? _duration;
 

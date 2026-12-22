@@ -6,7 +6,9 @@ using MediaDeck.MediaItemTypes.Pdf.Models;
 
 namespace MediaDeck.MediaItemTypes.Pdf.ViewModels;
 
-[Inject(InjectServiceLifetime.Transient)]
+/// <summary>
+/// PDFのメディアアイテムViewModel
+/// </summary>
 public class PdfMediaItemViewModel(IStringProvider stringProvider) : BaseMediaItemViewModel(MediaType.Pdf) {
 	private readonly IStringProvider _stringProvider = stringProvider;
 

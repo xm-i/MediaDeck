@@ -39,8 +39,9 @@ public class ArchiveMediaItemFactory :
 		return this._ArchiveMediaItemOperator;
 	}
 
+	/// <inheritdoc />
 	public override ArchiveMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var ifm = this._serviceProvider.GetRequiredService<ArchiveMediaItemModel>();
+		var ifm = UntrackedInstance<ArchiveMediaItemModel>.Create(this._serviceProvider);
 		ifm.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(ifm, MediaItem);
 		return ifm;
@@ -51,8 +52,9 @@ public class ArchiveMediaItemFactory :
 		fileModel.FileCount = int.TryParse(mediaItem.Metadata?.Entries.FirstOrDefault(e => e.Key == "PageCount")?.Value, out var pc) ? pc : null;
 	}
 
+	/// <inheritdoc />
 	public override ArchiveMediaItemViewModel CreateMediaItemViewModel(ArchiveMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<ArchiveMediaItemViewModel>();
+		var vm = UntrackedInstance<ArchiveMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

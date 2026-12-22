@@ -39,15 +39,17 @@ public class ImageMediaItemFactory :
 		return this._ImageMediaItemOperator;
 	}
 
+	/// <inheritdoc />
 	public override ImageMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var ifm = this._serviceProvider.GetRequiredService<ImageMediaItemModel>();
+		var ifm = UntrackedInstance<ImageMediaItemModel>.Create(this._serviceProvider);
 		ifm.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(ifm, MediaItem);
 		return ifm;
 	}
 
+	/// <inheritdoc />
 	public override ImageMediaItemViewModel CreateMediaItemViewModel(ImageMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<ImageMediaItemViewModel>();
+		var vm = UntrackedInstance<ImageMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

@@ -3,5 +3,7 @@ using MediaDeck.MediaItemTypes.Base.ViewModels;
 
 namespace MediaDeck.MediaItemTypes.Image.ViewModels;
 
-[Inject(InjectServiceLifetime.Transient)]
+/// <summary>
+/// 画像のメディアアイテムViewModel
+/// </summary>
 public class ImageMediaItemViewModel() : BaseMediaItemViewModel(MediaType.Image);
