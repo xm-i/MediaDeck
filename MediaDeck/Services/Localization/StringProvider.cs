@@ -32,7 +32,13 @@ public class StringProvider : IStringProvider {
 	/// <param name="Context">リソースコンテキスト。</param>
 	/// <param name="LanguageTag">実際に解決された言語タグ。</param>
 	/// <param name="LanguageOverride">生成時点の <c>PrimaryLanguageOverride</c>。</param>
-	private sealed record ResourceState(ResourceMap Map, ResourceContext Context, string LanguageTag, string LanguageOverride);
+	private sealed record ResourceState(ResourceMap Map, ResourceContext Context, string LanguageTag, string LanguageOverride) {
+		/// <summary>
+		/// 一度引いた文字列（キーはリソースキー）。グループ名のようにファイルごとに引く文字列で、毎回リソースを検索しないようにする。
+		/// 言語が変わるとこの状態ごと作り直されるため、古い言語の文字列は残らない。
+		/// </summary>
+		public ConcurrentDictionary<string, string> Strings { get; } = new(StringComparer.Ordinal);
+	}
 
 	/// <summary>
 	/// 実際に読み込まれたリソースの言語タグ（<c>ja</c>、<c>zh-Hans</c> など）を取得します。
@@ -122,10 +128,16 @@ public class StringProvider : IStringProvider {
 	/// <summary>
 	/// 指定したリソース状態からリソースキーに対応する文字列を取得します。見つからない場合や例外発生時は <c>null</c> を返します。
 	/// </summary>
+	/// <remarks>
+	/// 見つかった文字列だけを覚える。見つからなかったことは覚えず、次に呼ばれたときに引き直す。
+	/// </remarks>
 	/// <param name="state">検索に使用するリソース状態。</param>
 	/// <param name="key">リソースキー。</param>
 	/// <returns>見つかった文字列。存在しない場合は <c>null</c>。</returns>
 	private static string? TryGetString(ResourceState state, string key) {
+		if (state.Strings.TryGetValue(key, out var cached)) {
+			return cached;
+		}
 		try {
 			// Windows App SDK の ResourceManager では、.resw の "A.B" は "A/B" として PRI に格納されるため、
 			// ドットが含まれている場合はスラッシュに正規化して検索する
@@ -133,7 +145,11 @@ public class StringProvider : IStringProvider {
 			var candidate = state.Map.TryGetValue(lookupKey, state.Context)
 				?? (lookupKey != key ? state.Map.TryGetValue(key, state.Context) : null);
 
-			return candidate?.ValueAsString;
+			var value = candidate?.ValueAsString;
+			if (value != null) {
+				state.Strings[key] = value;
+			}
+			return value;
 		} catch {
 			return null;
 		}
