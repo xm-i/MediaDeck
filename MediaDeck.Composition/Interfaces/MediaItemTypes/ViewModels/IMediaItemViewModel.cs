@@ -1,4 +1,3 @@
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -112,13 +111,6 @@ public interface IMediaItemViewModel {
 	/// 評価のリアクティブプロパティ
 	/// </summary>
 	public BindableReactiveProperty<int> Rate {
-		get;
-	}
-
-	/// <summary>
-	/// プロパティ
-	/// </summary>
-	public Attributes<string> Properties {
 		get;
 	}
 

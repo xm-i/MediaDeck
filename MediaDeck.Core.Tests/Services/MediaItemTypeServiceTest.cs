@@ -546,7 +546,6 @@ public class MediaItemTypeServiceTest {
 			this.Exists = fileModel.Exists;
 			this.HealthStatus = fileModel.HealthStatus;
 			this.ErrorMessage = fileModel.ErrorMessage;
-			this.Properties = fileModel.Properties;
 			this.MediaType = fileModel.MediaType;
 			this.Location = fileModel.Location;
 			this.CreatedBy = createdBy;
@@ -621,10 +620,6 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<int> Rate {
-			get;
-		}
-
-		public Attributes<string> Properties {
 			get;
 		}
 
