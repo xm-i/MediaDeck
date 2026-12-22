@@ -43,17 +43,15 @@ public sealed partial class ShutdownProgressWindow : Window {
 	/// </summary>
 	/// <param name="owner">基準にするウィンドウ</param>
 	private void PlaceAtCenter(Window? owner) {
-		var scale = owner?.Content?.XamlRoot?.RasterizationScale ?? 1.0;
-		var width = (int)(WindowWidth * scale);
-		var height = (int)(WindowHeight * scale);
-		var isOwnerVisible = owner?.AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
-		var area = (owner != null && isOwnerVisible)
-			? new Windows.Graphics.RectInt32(owner.AppWindow.Position.X, owner.AppWindow.Position.Y, owner.AppWindow.Size.Width, owner.AppWindow.Size.Height)
-			: DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-		this.AppWindow.MoveAndResize(new(
-			area.X + ((area.Width - width) / 2),
-			area.Y + ((area.Height - height) / 2),
-			width,
-			height));
+		var ownerWindow = owner?.AppWindow;
+		if (ownerWindow is null || ownerWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) {
+			var primaryArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary);
+			DisplayScaleHelper.PlaceAtCenter(this.AppWindow, DisplayScaleHelper.ToPhysicalSize(WindowWidth, WindowHeight, primaryArea), primaryArea.WorkArea, primaryArea);
+			return;
+		}
+
+		var displayArea = DisplayScaleHelper.GetDisplayArea(ownerWindow);
+		var ownerBounds = new Windows.Graphics.RectInt32(ownerWindow.Position.X, ownerWindow.Position.Y, ownerWindow.Size.Width, ownerWindow.Size.Height);
+		DisplayScaleHelper.PlaceAtCenter(this.AppWindow, DisplayScaleHelper.ToPhysicalSize(WindowWidth, WindowHeight, displayArea), ownerBounds, displayArea);
 	}
 }

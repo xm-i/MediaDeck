@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Stores.State.Model;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -29,9 +30,14 @@ public static class WindowPlacementHelper {
 
 		var appWindow = window.AppWindow;
 		var titleBarRect = new RectInt32(placement.X, placement.Y, placement.Width, Math.Min(placement.Height, TitleBarHeight));
-		if (DisplayArea.GetFromRect(titleBarRect, DisplayAreaFallback.None) is { } displayArea) {
-			var size = FitToWorkArea(placement, displayArea);
-			appWindow.MoveAndResize(new RectInt32(placement.X, placement.Y, size.Width, size.Height));
+		if (DisplayArea.GetFromRect(titleBarRect, DisplayAreaFallback.None) is not null) {
+			// 保存時の拡大率はウィンドウの大部分があるディスプレイのものなので、復元先も同じ基準で選ぶ
+			var displayArea = DisplayArea.GetFromRect(new RectInt32(placement.X, placement.Y, placement.Width, placement.Height), DisplayAreaFallback.Nearest);
+			var size = GetSizeFor(placement, displayArea);
+			var bounds = new RectInt32(placement.X, placement.Y, size.Width, size.Height);
+			// 拡大率が変わって大きくなった場合だけ、画面からはみ出さない位置にずらす（それ以外は保存した位置をそのまま使う）
+			var isEnlarged = size.Width > placement.Width || size.Height > placement.Height;
+			DisplayScaleHelper.MoveAndResize(appWindow, isEnlarged ? DisplayScaleHelper.ClampToWorkArea(bounds, displayArea) : bounds);
 		} else {
 			RestoreSize(window, placement);
 		}
@@ -43,7 +49,7 @@ public static class WindowPlacementHelper {
 
 	/// <summary>
 	/// 保存されている大きさだけをウィンドウに復元します（位置と最大化状態は復元しません）。
-	/// 画面より大きい場合は、ウィンドウがある画面の作業領域に収まる大きさにします。
+	/// 保存時と拡大率が違う場合は同じ大きさに見えるように換算し、画面より大きい場合は、ウィンドウがある画面の作業領域に収まる大きさにします。
 	/// </summary>
 	/// <param name="window">対象のウィンドウ</param>
 	/// <param name="placement">保存されている状態</param>
@@ -52,9 +58,7 @@ public static class WindowPlacementHelper {
 			return;
 		}
 
-		var appWindow = window.AppWindow;
-		var displayArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Nearest);
-		appWindow.Resize(displayArea is null ? new SizeInt32(placement.Width, placement.Height) : FitToWorkArea(placement, displayArea));
+		window.AppWindow.Resize(GetSizeFor(placement, DisplayScaleHelper.GetDisplayArea(window.AppWindow)));
 	}
 
 	/// <summary>
@@ -94,6 +98,7 @@ public static class WindowPlacementHelper {
 				placement.Y = position.Y;
 				placement.Width = size.Width;
 				placement.Height = size.Height;
+				placement.Scale = DisplayScaleHelper.GetScale(DisplayScaleHelper.GetDisplayArea(appWindow));
 				placement.IsMaximized = false;
 				break;
 			case OverlappedPresenterState.Maximized:
@@ -104,13 +109,18 @@ public static class WindowPlacementHelper {
 	}
 
 	/// <summary>
-	/// 保存されている大きさを、画面の作業領域に収まる大きさにします。
+	/// 保存されている大きさを、復元先の画面の拡大率に換算し、作業領域に収まる大きさにします。
+	/// 拡大率が保存されていない場合は換算せず、保存されている大きさをそのまま使います。
 	/// </summary>
 	/// <param name="placement">保存されている状態</param>
-	/// <param name="displayArea">対象の画面</param>
-	/// <returns>作業領域に収まる大きさ</returns>
-	private static SizeInt32 FitToWorkArea(WindowPlacementStateModel placement, DisplayArea displayArea) {
-		var workArea = displayArea.WorkArea;
-		return new SizeInt32(Math.Min(placement.Width, workArea.Width), Math.Min(placement.Height, workArea.Height));
+	/// <param name="displayArea">復元先の画面</param>
+	/// <returns>復元する大きさ（物理ピクセル）</returns>
+	private static SizeInt32 GetSizeFor(WindowPlacementStateModel placement, DisplayArea displayArea) {
+		var scale = DisplayScaleHelper.GetScale(displayArea);
+		var savedScale = placement.HasScale ? placement.Scale : scale;
+		return DisplayScaleHelper.FitToWorkArea(
+			WindowSizeCalculator.ConvertScale(placement.Width, savedScale, scale),
+			WindowSizeCalculator.ConvertScale(placement.Height, savedScale, scale),
+			displayArea);
 	}
 }

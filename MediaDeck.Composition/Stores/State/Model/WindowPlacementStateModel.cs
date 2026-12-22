@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Common.Utilities;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -50,6 +51,14 @@ public class WindowPlacementStateModel {
 	}
 
 	/// <summary>
+	/// 大きさを保存したときのディスプレイの拡大率（100% は 1.0）。拡大率を保存していなかったころの状態では 0 になる。
+	/// </summary>
+	public double Scale {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 最大化されていたかどうか
 	/// </summary>
 	public bool IsMaximized {
@@ -63,6 +72,15 @@ public class WindowPlacementStateModel {
 	public bool HasSize {
 		get {
 			return this.Width > 0 && this.Height > 0;
+		}
+	}
+
+	/// <summary>
+	/// 大きさの換算に使える拡大率が保存されているかどうか
+	/// </summary>
+	public bool HasScale {
+		get {
+			return WindowSizeCalculator.IsValidScale(this.Scale);
 		}
 	}
 
