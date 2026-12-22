@@ -25,6 +25,11 @@ internal static class MediaItemListQuery {
 	private static readonly MediaType[] PageCountMediaTypes = [MediaType.Pdf, MediaType.Archive];
 
 	/// <summary>
+	/// タグをまとめて読み込む件数。最初の表示を待たせないよう、一覧に最初に出す件数の既定値と同じにする
+	/// </summary>
+	private const int TagBatchSize = 500;
+
+	/// <summary>
 	/// 一覧の表示に必要な列だけを、並び順を保って順次読み込みます。
 	/// 読み込まない列は既定値になり、<see cref="MediaItem.Metadata"/> は PDF・アーカイブのページ数だけを持ちます。
 	/// </summary>
@@ -34,7 +39,6 @@ internal static class MediaItemListQuery {
 	/// <returns>一覧用のメディアアイテム</returns>
 	public static async IAsyncEnumerable<MediaItem> StreamListItemsAsync(MediaDeckDbContext db, IQueryable<MediaItem> query, [EnumeratorCancellation] CancellationToken cancellationToken) {
 		var rows = query
-			.AsSplitQuery()
 			.Select(m => new {
 				Item = new MediaItem {
 					MediaItemId = m.MediaItemId,
@@ -70,9 +74,7 @@ internal static class MediaItemListQuery {
 					VideoFile = m.VideoFile,
 					PdfFile = m.PdfFile,
 					ArchiveFile = m.ArchiveFile,
-					FolderGroupFile = m.FolderGroupFile,
-					// タグの名前などは TagsManager が持つため、付いているタグの ID だけを読む
-					MediaItemTags = m.MediaItemTags.ToList()
+					FolderGroupFile = m.FolderGroupFile
 				},
 				// m.Metadata を直接使うと、並び替えの対象の全件でメタデータの列が読まれてしまうため、必要な行だけ ID で引き直す
 				PageCount = PageCountMediaTypes.Contains(m.MediaType)
@@ -83,11 +85,32 @@ internal static class MediaItemListQuery {
 					: null
 			});
 
-		await foreach (var row in rows.AsAsyncEnumerable().WithCancellation(cancellationToken).ConfigureAwait(false)) {
-			if (row.PageCount is { } pageCount) {
-				row.Item.Metadata = new MediaMetadata { Entries = [new() { Key = PageCountKey, Value = pageCount }] };
+		// タグまで同じクエリで読むと、絞り込みと並び替えがタグのぶんも繰り返されるため、読み込んだファイルの ID で別に読む
+		await foreach (var batch in rows.AsAsyncEnumerable().Chunk(TagBatchSize).WithCancellation(cancellationToken).ConfigureAwait(false)) {
+			var tags = await ReadTagsAsync(db, [.. batch.Select(x => x.Item.MediaItemId)], cancellationToken).ConfigureAwait(false);
+			foreach (var row in batch) {
+				row.Item.MediaItemTags = [.. tags[row.Item.MediaItemId]];
+				if (row.PageCount is { } pageCount) {
+					row.Item.Metadata = new MediaMetadata { Entries = [new() { Key = PageCountKey, Value = pageCount }] };
+				}
+				yield return row.Item;
 			}
-			yield return row.Item;
 		}
+	}
+
+	/// <summary>
+	/// 指定したメディアアイテムに付いているタグの ID を読み込みます。タグの名前などは TagsManager が持つため読みません。
+	/// </summary>
+	/// <param name="db">データベースコンテキスト</param>
+	/// <param name="mediaItemIds">メディアアイテムの ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>メディアアイテムの ID ごとのタグ</returns>
+	private static async Task<ILookup<long, MediaItemTag>> ReadTagsAsync(MediaDeckDbContext db, long[] mediaItemIds, CancellationToken cancellationToken) {
+		var tags = await db.MediaItemTags
+			.AsNoTracking()
+			.Where(x => mediaItemIds.Contains(x.MediaItemId))
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+		return tags.ToLookup(x => x.MediaItemId);
 	}
 }
