@@ -596,17 +596,29 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除此列</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>顯示或隱藏左窗格 (Ctrl+B)</value>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示左窗格 (Ctrl+B)</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>顯示或隱藏左窗格</value>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>顯示左窗格</value>
   </data>
-  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>顯示或隱藏詳細資料窗格 (Ctrl+Shift+B)</value>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示詳細資料窗格 (Ctrl+Shift+B)</value>
   </data>
-  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>顯示或隱藏詳細資料窗格</value>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>顯示詳細資料窗格</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>隱藏左窗格 (Ctrl+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>隱藏左窗格</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>隱藏詳細資料窗格 (Ctrl+Shift+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>隱藏詳細資料窗格</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>將目前的搜尋條件儲存為智慧相簿</value>

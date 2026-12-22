@@ -611,17 +611,29 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Diese Zeile entfernen</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Linken Bereich ein- oder ausblenden (Strg+B)</value>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Linken Bereich einblenden (Strg+B)</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Linken Bereich ein- oder ausblenden</value>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Linken Bereich einblenden</value>
   </data>
-  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Detailbereich ein- oder ausblenden (Strg+Umschalt+B)</value>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Detailbereich einblenden (Strg+Umschalt+B)</value>
   </data>
-  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Detailbereich ein- oder ausblenden</value>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Detailbereich einblenden</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Linken Bereich ausblenden (Strg+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Linken Bereich ausblenden</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Detailbereich ausblenden (Strg+Umschalt+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Detailbereich ausblenden</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Aktuelle Suche als intelligentes Album speichern</value>

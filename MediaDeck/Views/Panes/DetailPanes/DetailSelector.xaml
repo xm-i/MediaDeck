@@ -19,7 +19,15 @@
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
 			x:Uid="Details_Header"
-			Glyph="&#xE946;" />
+			Glyph="&#xE946;" >
+			<!-- 詳細ペインを隠すボタン（隠したあとは一覧の右端のボタンで開く） -->
+			<Button
+				x:Uid="Details_HidePane"
+				Command="{x:Bind HidePaneCommand, Mode=OneWay}" >
+				<FontIcon Glyph="&#xE76C;"
+					FontSize="{StaticResource IconSizeSmall}" />
+			</Button>
+		</controls:PaneHeaderControl>
 
 		<!-- Content -->
 		<Border Grid.Row="1"

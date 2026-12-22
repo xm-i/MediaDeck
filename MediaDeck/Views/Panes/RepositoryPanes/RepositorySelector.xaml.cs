@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
@@ -10,6 +11,29 @@ namespace MediaDeck.Views.Panes.RepositoryPanes;
 /// リポジトリペインのセレクター。
 /// </summary>
 public sealed partial class RepositorySelector {
+	/// <summary>
+	/// ペインを隠すコマンドの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty HidePaneCommandProperty =
+		DependencyProperty.Register(
+			nameof(HidePaneCommand),
+			typeof(ICommand),
+			typeof(RepositorySelector),
+			new PropertyMetadata(null));
+
+	/// <summary>
+	/// 見出しの「隠す」ボタンで実行するコマンドを取得または設定します。
+	/// </summary>
+	public ICommand? HidePaneCommand {
+		get {
+			return (ICommand?)this.GetValue(HidePaneCommandProperty);
+		}
+
+		set {
+			this.SetValue(HidePaneCommandProperty, value);
+		}
+	}
+
 	/// <summary>
 	/// <see cref="RepositorySelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>

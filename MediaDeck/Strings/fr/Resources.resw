@@ -611,17 +611,29 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Supprimer cette ligne</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Afficher ou masquer le volet gauche (Ctrl+B)</value>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Afficher le volet gauche (Ctrl+B)</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Afficher ou masquer le volet gauche</value>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Afficher le volet gauche</value>
   </data>
-  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Afficher ou masquer le volet de détails (Ctrl+Maj+B)</value>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Afficher le volet de détails (Ctrl+Maj+B)</value>
   </data>
-  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Afficher ou masquer le volet de détails</value>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Afficher le volet de détails</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Masquer le volet gauche (Ctrl+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Masquer le volet gauche</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Masquer le volet de détails (Ctrl+Maj+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Masquer le volet de détails</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Enregistrer la recherche actuelle comme album intelligent</value>

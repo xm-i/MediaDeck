@@ -20,12 +20,22 @@
 		<vControls:PaneHeaderControl Grid.Row="0"
 			x:Uid="Repository_Header"
 			Glyph="&#xE8B7;" >
-			<Button
-				x:Uid="Repository_FolderManager"
-				Click="OpenFolderManagerButton_Click" >
-				<FontIcon Glyph="&#xE713;"
-					FontSize="{StaticResource IconSizeSmall}" />
-			</Button>
+			<StackPanel Orientation="Horizontal"
+				Spacing="4" >
+				<Button
+					x:Uid="Repository_FolderManager"
+					Click="OpenFolderManagerButton_Click" >
+					<FontIcon Glyph="&#xE713;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+				<!-- 左ペインを隠すボタン（隠したあとは一覧の左端のボタンで開く） -->
+				<Button
+					x:Uid="Repository_HidePane"
+					Command="{x:Bind HidePaneCommand, Mode=OneWay}" >
+					<FontIcon Glyph="&#xE76B;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</StackPanel>
 		</vControls:PaneHeaderControl>
 
 		<!-- Content -->

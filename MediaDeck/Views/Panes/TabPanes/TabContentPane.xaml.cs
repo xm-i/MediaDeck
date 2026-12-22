@@ -195,6 +195,26 @@ public sealed partial class TabContentPane {
 	}
 
 	/// <summary>
+	/// Ctrl+B で左ペインの表示を切り替えます。
+	/// </summary>
+	/// <param name="sender">アクセラレーター。</param>
+	/// <param name="args">イベント引数。</param>
+	private void ToggleLeftPaneAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		this.ViewModel?.ToggleLeftPaneCommand.Execute(Unit.Default);
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// Ctrl+Shift+B で右ペイン（詳細）の表示を切り替えます。
+	/// </summary>
+	/// <param name="sender">アクセラレーター。</param>
+	/// <param name="args">イベント引数。</param>
+	private void ToggleRightPaneAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
+		this.ViewModel?.ToggleRightPaneCommand.Execute(Unit.Default);
+		args.Handled = true;
+	}
+
+	/// <summary>
 	/// ペインの表示状態に応じた列の最小幅を返します（x:Bind 用。隠しているときは 0）。
 	/// </summary>
 	/// <param name="isOpen">ペインを表示するかどうか。</param>

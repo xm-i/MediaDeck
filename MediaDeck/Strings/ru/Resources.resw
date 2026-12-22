@@ -641,17 +641,29 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Удалить эту строку</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показать или скрыть левую панель (Ctrl+B)</value>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать левую панель (Ctrl+B)</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Показать или скрыть левую панель</value>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Показать левую панель</value>
   </data>
-  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показать или скрыть область сведений (Ctrl+Shift+B)</value>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать область сведений (Ctrl+Shift+B)</value>
   </data>
-  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Показать или скрыть область сведений</value>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Показать область сведений</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Скрыть левую панель (Ctrl+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Скрыть левую панель</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Скрыть область сведений (Ctrl+Shift+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Скрыть область сведений</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сохранить текущий поиск как смарт-альбом</value>
