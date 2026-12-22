@@ -96,33 +96,4 @@ public class SortObject(IServiceProvider serviceProvider) {
 	public void RemoveSortItemObject(SortItemObject sortItemObject) {
 		this.SortItemObjects.Remove(sortItemObject);
 	}
-
-	/// <summary>
-	/// 別の <see cref="SortObject"/> と等価であるかを判定します。
-	/// </summary>
-	/// <param name="other">比較対象のオブジェクト。</param>
-	/// <returns>等価である場合は <see langword="true"/>。</returns>
-	public bool Equals(SortObject? other) {
-		if (other is null) {
-			return false;
-		}
-
-		if (ReferenceEquals(this, other)) {
-			return true;
-		}
-
-		return Equals(this.DisplayName.Value, other.DisplayName.Value) && this.SortItemObjects.SequenceEqual(other.SortItemObjects);
-	}
-
-	/// <inheritdoc />
-	public override bool Equals(object? obj) {
-		return obj is SortObject rso && this.Equals(rso);
-	}
-
-	/// <inheritdoc />
-	public override int GetHashCode() {
-		unchecked {
-			return ((this.DisplayName.Value?.GetHashCode() ?? 0) * 397) ^ this.SortItemObjects.Select(x => x.GetHashCode()).Aggregate(0, (x, y) => x ^ y);
-		}
-	}
 }

@@ -168,7 +168,7 @@ public sealed class SearchStateSubscriptionTests : IDisposable {
 	/// 名前と中身が同じソート条件が複数あっても、選び直した条件に切り替わることを検証します。
 	/// 追加した直後のソート条件は名前も中身も空なので、2 つ続けて追加するとこの状態になる。
 	/// </summary>
-	[Fact(Skip = "Issue #346")]
+	[Fact]
 	public void Sort_SwitchingBetweenIdenticalConditions_SelectsTheNewOne() {
 		var previous = this._definitions.AddSortCondition();
 		var current = this._definitions.AddSortCondition();
