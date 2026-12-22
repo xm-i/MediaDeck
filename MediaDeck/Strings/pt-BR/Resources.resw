@@ -611,17 +611,29 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remover esta linha</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostrar ou ocultar o painel esquerdo (Ctrl+B)</value>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostrar o painel esquerdo (Ctrl+B)</value>
   </data>
-  <data name="TabContent_ToggleLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostrar ou ocultar o painel esquerdo</value>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mostrar o painel esquerdo</value>
   </data>
-  <data name="TabContent_ToggleRightPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostrar ou ocultar o painel de detalhes (Ctrl+Shift+B)</value>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostrar o painel de detalhes (Ctrl+Shift+B)</value>
   </data>
-  <data name="TabContent_ToggleRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostrar ou ocultar o painel de detalhes</value>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mostrar o painel de detalhes</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ocultar o painel esquerdo (Ctrl+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ocultar o painel esquerdo</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ocultar o painel de detalhes (Ctrl+Shift+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ocultar o painel de detalhes</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
     <value>Salvar a pesquisa atual como álbum inteligente</value>

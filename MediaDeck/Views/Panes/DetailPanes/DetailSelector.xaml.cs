@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using Microsoft.UI.Xaml;
 
@@ -7,6 +8,29 @@ namespace MediaDeck.Views.Panes.DetailPanes;
 /// 詳細情報ペインのセレクター。
 /// </summary>
 public sealed partial class DetailSelector {
+	/// <summary>
+	/// ペインを隠すコマンドの依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty HidePaneCommandProperty =
+		DependencyProperty.Register(
+			nameof(HidePaneCommand),
+			typeof(ICommand),
+			typeof(DetailSelector),
+			new PropertyMetadata(null));
+
+	/// <summary>
+	/// 見出しの「隠す」ボタンで実行するコマンドを取得または設定します。
+	/// </summary>
+	public ICommand? HidePaneCommand {
+		get {
+			return (ICommand?)this.GetValue(HidePaneCommandProperty);
+		}
+
+		set {
+			this.SetValue(HidePaneCommandProperty, value);
+		}
+	}
+
 	/// <summary>
 	/// <see cref="DetailSelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
