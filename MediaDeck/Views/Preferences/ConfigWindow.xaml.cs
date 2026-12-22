@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Preferences;
@@ -136,8 +137,19 @@ public sealed partial class ConfigWindow : Window {
 		}
 	}
 
+	/// <summary>
+	/// ウィンドウの読み込み時に、タイトルバーとナビゲーションのメニューのスクロール表示を設定します。
+	/// </summary>
+	/// <param name="sender">イベントの発生元。</param>
+	/// <param name="e">イベントデータ。</param>
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this.ExtendsContentIntoTitleBar = true;
 		this.SetTitleBar(this.AppTitleBar);
+
+		// ナビゲーションのメニューはウィンドウが低いとスクロールするため、ほかの一覧と同じくスクロールできる方向に影と三角を出す。
+		// メニューの ScrollViewer は NavigationView のテンプレートの中にあり XAML から指定できないため、名前で探して付ける
+		if (this.SettingsNavView.FindDescendant("MenuItemsScrollViewer") is ScrollViewer menuScrollViewer) {
+			ScrollEdgeShadow.SetIsEnabled(menuScrollViewer, true);
+		}
 	}
 }
