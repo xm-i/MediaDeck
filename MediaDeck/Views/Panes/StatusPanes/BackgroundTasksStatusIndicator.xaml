@@ -30,12 +30,22 @@
 				Visibility="{x:Bind ToInverseVisibility(ViewModel.HasRunningTasks.Value), Mode=OneWay}" />
 			<TextBlock Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
 				Style="{StaticResource CaptionTextBlockStyle}"
+				MaxWidth="240"
+				TextTrimming="CharacterEllipsis"
+				TextWrapping="NoWrap"
 				VerticalAlignment="Center" />
+			<!-- 桁数が変わっても右隣の表示が動かないよう、幅を確保する -->
+			<TextBlock Text="{x:Bind ViewModel.SummaryPercentText.Value, Mode=OneWay}"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				MinWidth="36"
+				TextAlignment="Right"
+				VerticalAlignment="Center"
+				Visibility="{x:Bind ToVisibility(ViewModel.HasRunningTasks.Value), Mode=OneWay}" />
 		</StackPanel>
 		<Button.Flyout>
 			<Flyout Placement="TopEdgeAlignedLeft">
 				<Grid Width="380"
-					MaxHeight="420"
 					RowSpacing="12">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto" />
@@ -43,78 +53,111 @@
 					</Grid.RowDefinitions>
 					<TextBlock x:Uid="StatusBar_BackgroundTasks"
 						Style="{StaticResource BodyStrongTextBlockStyle}" />
-					<ListView Grid.Row="1"
+					<ScrollViewer Grid.Row="1"
 						helpers:ScrollEdgeShadow.IsEnabled="True"
-						ItemsSource="{x:Bind ViewModel.TaskItems, Mode=OneWay}"
-						SelectionMode="None"
-						IsItemClickEnabled="False"
-						MaxHeight="340">
-						<ListView.ItemTemplate>
-							<DataTemplate x:DataType="statuspanesVm:BackgroundTaskStatusItemViewModel">
-								<Grid Padding="0,8"
-									ColumnSpacing="12"
-									RowSpacing="8">
-									<Grid.RowDefinitions>
-										<RowDefinition Height="Auto" />
-										<RowDefinition Height="Auto" />
-									</Grid.RowDefinitions>
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="*" />
-										<ColumnDefinition Width="Auto" />
-									</Grid.ColumnDefinitions>
-									<StackPanel Orientation="Horizontal"
-										Spacing="8">
-										<ProgressRing Width="14"
-											Height="14"
-											IsActive="{x:Bind IsRunning.Value, Mode=OneWay}"
-											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-										<TextBlock Text="{x:Bind DisplayName}"
-											ToolTipService.ToolTip="{x:Bind Description}"
-											Style="{StaticResource BodyTextBlockStyle}"
-											TextTrimming="CharacterEllipsis" />
-										<TextBlock Text="{x:Bind StatusText.Value, Mode=OneWay}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-									</StackPanel>
-									<StackPanel Grid.Column="1"
-										Orientation="Horizontal"
-										Spacing="4">
-										<Button MinWidth="0"
-											Padding="8,4"
-											Command="{x:Bind ReRunCommand, Mode=OneWay}"
-											Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-											x:Uid="Common_ReRun">
-											<FontIcon Glyph="&#xE72C;"
-												FontSize="{StaticResource IconSizeXSmall}" />
-										</Button>
-										<Button MinWidth="0"
-											Padding="8,4"
-											Command="{x:Bind CancelCommand, Mode=OneWay}"
-											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-											x:Uid="Common_CancelButton">
-											<FontIcon Glyph="&#xE711;"
-												FontSize="{StaticResource IconSizeXSmall}" />
-										</Button>
-									</StackPanel>
-									<Grid Grid.Row="1"
-										Grid.ColumnSpan="2"
-										ColumnSpacing="8">
+						VerticalScrollBarVisibility="Auto"
+						MaxHeight="400">
+						<ItemsControl ItemsSource="{x:Bind ViewModel.TaskItems, Mode=OneWay}"
+							IsTabStop="False">
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<StackPanel Spacing="4" />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="statuspanesVm:BackgroundTaskStatusItemViewModel">
+									<Grid Padding="12,8"
+										MinHeight="56"
+										ColumnSpacing="12"
+										RowSpacing="8"
+										Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+										BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+										BorderThickness="1"
+										CornerRadius="{StaticResource ControlCornerRadius}"
+										ToolTipService.ToolTip="{x:Bind Description}">
+										<Grid.RowDefinitions>
+											<RowDefinition Height="*" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
 										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="16" />
 											<ColumnDefinition Width="*" />
 											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="Auto" />
 										</Grid.ColumnDefinitions>
-										<ProgressBar Minimum="0"
+										<!-- 状態アイコン: 実行中・完了・待機中のどれか 1 つだけを表示する -->
+										<ProgressRing Width="16"
+											Height="16"
+											MinWidth="16"
+											MinHeight="16"
+											VerticalAlignment="Center"
+											IsActive="{x:Bind IsRunning.Value, Mode=OneWay}"
+											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+										<FontIcon Glyph="&#xE930;"
+											FontSize="{StaticResource IconSizeSmall}"
+											Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IsCompleted.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+										<FontIcon Glyph="&#xE823;"
+											FontSize="{StaticResource IconSizeSmall}"
+											Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IsIdle.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+										<StackPanel Grid.Column="1"
+											VerticalAlignment="Center">
+											<TextBlock Text="{x:Bind DisplayName}"
+												Style="{StaticResource BodyTextBlockStyle}"
+												TextTrimming="CharacterEllipsis"
+												TextWrapping="NoWrap" />
+											<StackPanel Orientation="Horizontal"
+												Spacing="8">
+												<TextBlock Text="{x:Bind StatusText.Value, Mode=OneWay}"
+													Style="{StaticResource CaptionTextBlockStyle}"
+													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+												<TextBlock Text="{x:Bind ProgressText.Value, Mode=OneWay}"
+													Style="{StaticResource CaptionTextBlockStyle}"
+													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+											</StackPanel>
+										</StackPanel>
+										<TextBlock Grid.Column="2"
+											Text="{x:Bind PercentText.Value, Mode=OneWay}"
+											Style="{StaticResource BodyStrongTextBlockStyle}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+										<Button Grid.Column="3"
+											x:Uid="Common_ReRun"
+											MinWidth="0"
+											Padding="8"
+											VerticalAlignment="Center"
+											Style="{StaticResource SubtleButtonStyle}"
+											Command="{x:Bind ReRunCommand, Mode=OneWay}"
+											Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+											<FontIcon Glyph="&#xE72C;"
+												FontSize="{StaticResource IconSizeSmall}" />
+										</Button>
+										<Button Grid.Column="3"
+											x:Uid="Common_CancelButton"
+											MinWidth="0"
+											Padding="8"
+											VerticalAlignment="Center"
+											Style="{StaticResource SubtleButtonStyle}"
+											Command="{x:Bind CancelCommand, Mode=OneWay}"
+											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+											<FontIcon Glyph="&#xE711;"
+												FontSize="{StaticResource IconSizeSmall}" />
+										</Button>
+										<!-- 進捗バーは実行中だけ表示する -->
+										<ProgressBar Grid.Row="1"
+											Grid.ColumnSpan="4"
+											Minimum="0"
 											Maximum="{x:Bind TargetValue.Value, Mode=OneWay}"
-											Value="{x:Bind CompletedValue.Value, Mode=OneWay}" />
-										<TextBlock Grid.Column="1"
-											Text="{x:Bind ProgressText.Value, Mode=OneWay}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+											Value="{x:Bind CompletedValue.Value, Mode=OneWay}"
+											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 									</Grid>
-								</Grid>
-							</DataTemplate>
-						</ListView.ItemTemplate>
-					</ListView>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</ScrollViewer>
 				</Grid>
 			</Flyout>
 		</Button.Flyout>

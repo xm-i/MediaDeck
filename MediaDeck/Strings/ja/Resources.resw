@@ -3193,6 +3193,9 @@ Switch display language</value>
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>実行中</value>
   </data>
+  <data name="BackgroundTask_StatusCompleted" xml:space="preserve">
+    <value>完了</value>
+  </data>
   <data name="BackgroundTask_StatusIdle" xml:space="preserve">
     <value>待機中</value>
   </data>

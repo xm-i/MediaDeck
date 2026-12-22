@@ -3337,6 +3337,9 @@ Switch display language</value>
   <data name="BackgroundTask_StatusRunning" xml:space="preserve">
     <value>Выполняется</value>
   </data>
+  <data name="BackgroundTask_StatusCompleted" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
   <data name="BackgroundTask_StatusIdle" xml:space="preserve">
     <value>Ожидание</value>
   </data>
