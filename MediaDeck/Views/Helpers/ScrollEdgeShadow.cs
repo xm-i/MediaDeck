@@ -195,9 +195,7 @@ public static class ScrollEdgeShadow {
 		/// </summary>
 		/// <param name="opacity">影の不透明度 (0〜1)。</param>
 		public void SetShadowOpacity(double opacity) {
-			if (this._shadow is not null) {
-				this._shadow.Opacity = opacity;
-			}
+			this._shadow?.Opacity = opacity;
 		}
 
 		/// <summary>
