@@ -1,6 +1,7 @@
 using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using Moq;
