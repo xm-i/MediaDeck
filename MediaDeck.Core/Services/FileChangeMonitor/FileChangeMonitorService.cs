@@ -6,6 +6,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.BackgroundWorkers;
 
 using Microsoft.Extensions.Logging;
@@ -26,6 +27,7 @@ public class FileChangeMonitorService : ModelBase {
 	private readonly FileSystemWatcherManager _watcherManager;
 	private readonly IStringProvider _stringProvider;
 	private readonly IFilePathService _filePathService;
+	private readonly TagUsageCountUpdater _tagUsageCountUpdater;
 
 	/// <summary>
 	/// 未処理の変更リストを管理するトラッカー
@@ -45,7 +47,9 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="filePathService">ファイルパスサービス（DB から削除したアイテムのサムネイル削除に使用）</param>
-	public FileChangeMonitorService(IDbContextFactory<MediaDeckDbContext> dbFactory, FileChangeTracker tracker, ILogger<FileChangeMonitorService> logger, AppNotificationDispatcher appNotificationDispatcher, FileRegistrar fileRegistrar, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService) {
+	/// <param name="tagUsageCountUpdater">削除したアイテムに付いていたタグの使用回数を更新するクラス</param>
+	public FileChangeMonitorService(IDbContextFactory<MediaDeckDbContext> dbFactory, FileChangeTracker tracker, ILogger<FileChangeMonitorService> logger, AppNotificationDispatcher appNotificationDispatcher, FileRegistrar fileRegistrar, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService, TagUsageCountUpdater tagUsageCountUpdater) {
+		this._tagUsageCountUpdater = tagUsageCountUpdater;
 		this._filePathService = filePathService;
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
@@ -132,15 +136,18 @@ public class FileChangeMonitorService : ModelBase {
 			var updatedPathsById = new Dictionary<long, string>();
 			var deletedIds = new HashSet<long>();
 			var deletedItems = new List<MediaItem>();
+			var removedTagCounts = new Dictionary<int, int>();
 
 			if (dbUpdateItems.Length > 0) {
-				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems).ConfigureAwait(false);
+				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems, removedTagCounts).ConfigureAwait(false);
 			}
 
 			// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 			foreach (var item in deletedItems) {
 				this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
 			}
+
+			await this._tagUsageCountUpdater.SubtractAsync(removedTagCounts).ConfigureAwait(false);
 
 			this.EnqueueAddedItems(targetItems);
 			this.Tracker.NotifyChangesApplied(targetItems, updatedPathsById, deletedIds);
@@ -165,14 +172,17 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="updatedPathsById">更新されたアイテムIDと新パスの格納先辞書</param>
 	/// <param name="deletedIds">削除されたアイテムIDの格納先集合</param>
 	/// <param name="deletedItems">削除されたアイテムの格納先リスト（コミット後のサムネイル削除に使用）</param>
+	/// <param name="removedTagCounts">削除されたアイテムに付いていたタグの、タグIDごとの件数の格納先辞書</param>
 	private async Task ApplyDatabaseUpdatesAsync(
 		FileChangeItem[] dbUpdateItems,
 		bool deleteFromDb,
 		Dictionary<long, string> updatedPathsById,
 		HashSet<long> deletedIds,
-		List<MediaItem> deletedItems) {
+		List<MediaItem> deletedItems,
+		Dictionary<int, int> removedTagCounts) {
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			deletedItems.Clear();
+			removedTagCounts.Clear();
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 
@@ -184,6 +194,9 @@ public class FileChangeMonitorService : ModelBase {
 			// 1. 削除を先に確定し、上書き移動先のユニーク制約衝突を回避する
 			ApplyDeletions(db, dbUpdateItems, entitiesById, deleteFromDb, processedIds, deletedIds, affectedFolderGroupOldPaths);
 			if (deletedIds.Count > 0) {
+				foreach (var (tagId, count) in await TagUsageCountUpdater.CountAsync(db, deletedIds, ct).ConfigureAwait(false)) {
+					removedTagCounts[tagId] = count;
+				}
 				await db.SaveChangesAsync(ct).ConfigureAwait(false);
 			}
 

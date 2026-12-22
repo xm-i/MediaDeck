@@ -168,7 +168,8 @@ public sealed class GracefulShutdownServiceTests {
 				this.Registrar,
 				this.Coordinator,
 				stringProvider,
-				Mock.Of<IFilePathService>());
+				Mock.Of<IFilePathService>(),
+				TestTagUsageCountUpdater.Create());
 			this._scheduler = new AppUpdateCheckScheduler(
 				Mock.Of<IAppUpdateService>(),
 				configStore.Object,

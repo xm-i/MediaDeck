@@ -18,6 +18,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly Subject<ITagModel> _tagChanged;
 	private readonly Subject<Unit> _tagHierarchyChanged;
+	private readonly Subject<Unit> _usageCountChanged;
 	private bool _isInitialized;
 
 	private readonly ObservableList<ITagCategoryModel> _tagCategories = [];
@@ -41,6 +42,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
 		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
+		this._usageCountChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -54,6 +56,13 @@ public class TagsManager : ModelBase, ITagsManager {
 	public IReadOnlyObservableList<ITagModel> Tags {
 		get {
 			return this._tags;
+		}
+	}
+
+	/// <inheritdoc />
+	public Observable<Unit> UsageCountChanged {
+		get {
+			return this._usageCountChanged.AsObservable();
 		}
 	}
 
@@ -442,6 +451,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			file.Tags.Add(tag);
 		}
 		tag.UsageCount.Value += addedCount;
+		this._usageCountChanged.OnNext(Unit.Default);
 	}
 
 	/// <inheritdoc />
@@ -472,8 +482,16 @@ public class TagsManager : ModelBase, ITagsManager {
 		foreach (var file in target) {
 			file.Tags.RemoveAll(x => x.TagId == tagId);
 		}
-		var tag = this.FindTagById(tagId);
-		tag?.UsageCount.Value -= removedCount;
+		this.SubtractUsageCounts(new Dictionary<int, int> { [tagId] = removedCount });
+	}
+
+	/// <inheritdoc />
+	public void SubtractUsageCounts(IReadOnlyDictionary<int, int> removedCounts) {
+		foreach (var (tagId, count) in removedCounts) {
+			var tag = this.FindTagById(tagId);
+			tag?.UsageCount.Value -= count;
+		}
+		this._usageCountChanged.OnNext(Unit.Default);
 	}
 
 	/// <inheritdoc />

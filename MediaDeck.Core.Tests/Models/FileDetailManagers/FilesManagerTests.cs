@@ -51,7 +51,7 @@ public sealed class FilesManagerTests : IDisposable {
 		this._notifications = new List<AppNotification>();
 		this._notificationSubscription = this._notificationDispatcher.Notify.Subscribe(n => this._notifications.Add(n));
 
-		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), this._filePathServiceMock.Object);
+		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
 	}
 
 	/// <summary>

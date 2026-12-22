@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Files;
@@ -18,6 +19,7 @@ public class FilesManager {
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStringProvider _stringProvider;
 	private readonly IFilePathService _filePathService;
+	private readonly TagUsageCountUpdater _tagUsageCountUpdater;
 
 	/// <summary>
 	/// FilesManagerクラスの新しいインスタンスを初期化
@@ -27,7 +29,9 @@ public class FilesManager {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="stringProvider">文字列リソース</param>
 	/// <param name="filePathService">ファイルパスサービス（サムネイルファイルの削除に使用）</param>
-	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService) {
+	/// <param name="tagUsageCountUpdater">削除したファイルに付いていたタグの使用回数を更新するクラス</param>
+	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService, TagUsageCountUpdater tagUsageCountUpdater) {
+		this._tagUsageCountUpdater = tagUsageCountUpdater;
 		this._stringProvider = stringProvider;
 		this._filePathService = filePathService;
 		this._dbFactory = dbFactory;
@@ -61,6 +65,7 @@ public class FilesManager {
 		if (ids.Count == 0) {
 			return 0;
 		}
+		var removedTagCounts = new Dictionary<int, int>();
 		var removedItems = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -73,6 +78,7 @@ public class FilesManager {
 				return targetFiles;
 			}
 
+			removedTagCounts = await TagUsageCountUpdater.CountAsync(db, targetFiles.Select(x => x.MediaItemId), ct);
 			await deleteQuery.ExecuteDeleteAsync(ct);
 
 			var folderGroups = targetFiles.Where(x => x.MediaType == MediaType.FolderGroup).Select(fg => fg.FilePath).ToArray();
@@ -98,6 +104,7 @@ public class FilesManager {
 		foreach (var item in removedItems) {
 			this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
 		}
+		await this._tagUsageCountUpdater.SubtractAsync(removedTagCounts);
 		return removedItems.Count;
 	}
 }

@@ -55,7 +55,8 @@ public sealed class FileRelocatorTests : IDisposable {
 			this._fileRegistrar,
 			new DatabaseWriteCoordinator(),
 			new StubStringProvider(),
-			new Mock<IFilePathService>().Object);
+			new Mock<IFilePathService>().Object,
+			TestTagUsageCountUpdater.Create());
 
 		var folderManagerConfig = new FolderManagerConfigModel();
 		folderManagerConfig.Folders.Add(new FolderModel { FolderPath = this._libraryDir });

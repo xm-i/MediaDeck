@@ -108,7 +108,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		this._fileRegistrar = new FileRegistrar(this._config, new Mock<ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
 		this._stringProvider = this._serviceProvider.GetRequiredService<IStringProvider>();
-		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider, this._filePathServiceMock.Object);
+		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider, this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
 	}
 
 	/// <inheritdoc />
@@ -694,7 +694,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._fileRegistrar,
 			delayedCoord.Object,
 			this._stringProvider,
-			this._filePathServiceMock.Object);
+			this._filePathServiceMock.Object,
+			TestTagUsageCountUpdater.Create());
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();
@@ -810,7 +811,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._fileRegistrar,
 			delayedCoord.Object,
 			this._stringProvider,
-			this._filePathServiceMock.Object);
+			this._filePathServiceMock.Object,
+			TestTagUsageCountUpdater.Create());
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();

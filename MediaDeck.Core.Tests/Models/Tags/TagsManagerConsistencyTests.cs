@@ -1,9 +1,15 @@
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.FileChangeMonitor;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -221,6 +227,62 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 		sut.Tags.ShouldBe([parent, tag]);
 		sut.FindTagById(tag.TagId).ShouldBe(tag);
 		notified.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// タグの付いたファイルを DB から削除すると、付いていたタグの使用回数だけが減り、変更が通知されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemoveFilesFromDatabase_DecreasesUsageCounts() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2), TestMediaItems.Create(3));
+		using var sut = await this.CreateSutAsync();
+		var travel = await CreateTagAsync(sut, "travel");
+		var work = await CreateTagAsync(sut, "work");
+		var files = CreateFiles(1, 2, 3);
+		await sut.AddTagAsync(files, travel);
+		await sut.AddTagAsync([files[0], files[2]], work);
+		var notified = 0;
+		using var _ = sut.UsageCountChanged.Subscribe(_ => notified++);
+		var filesManager = new FilesManager(
+			this._dbFactory,
+			new AppNotificationDispatcher(),
+			this._writeCoordinator,
+			new StubStringProvider(),
+			Mock.Of<IFilePathService>(),
+			TestTagUsageCountUpdater.Create(sut));
+
+		(await filesManager.RemoveFromDatabaseAsync([1, 2])).ShouldBe(2);
+
+		travel.UsageCount.Value.ShouldBe(1);
+		work.UsageCount.Value.ShouldBe(1);
+		notified.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 検知したファイルの削除を DB に反映したときも、タグの使用回数が減ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyDetectedDeletion_DecreasesUsageCount() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = await this.CreateSutAsync();
+		var travel = await CreateTagAsync(sut, "travel");
+		await sut.AddTagAsync(CreateFiles(1, 2), travel);
+		var config = TestConfigModelFactory.Create();
+		using var registrar = new FileRegistrar(config, NullLogger<FileRegistrar>.Instance, Mock.Of<IMediaItemTypeService>(x => x.CreateMediaItemOperators() == Array.Empty<IMediaItemOperator>()));
+		using var monitor = new FileChangeMonitorService(
+			this._dbFactory,
+			new FileChangeTracker(this._dbFactory, NullLogger<FileChangeTracker>.Instance, config),
+			NullLogger<FileChangeMonitorService>.Instance,
+			new AppNotificationDispatcher(),
+			registrar,
+			this._writeCoordinator,
+			new StubStringProvider(),
+			Mock.Of<IFilePathService>(),
+			TestTagUsageCountUpdater.Create(sut));
+
+		await monitor.ApplyChangesAsync([new FileChangeItem { MediaItemId = 1, OldPath = "/media/1.jpg", ChangeType = FileChangeType.Deleted }], false);
+
+		travel.UsageCount.Value.ShouldBe(1);
 	}
 
 	private async Task<TagsManager> CreateSutAsync() {

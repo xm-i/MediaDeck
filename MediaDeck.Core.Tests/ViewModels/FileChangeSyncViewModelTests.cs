@@ -37,7 +37,8 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 			this._fileRegistrar,
 			Mock.Of<IDatabaseWriteCoordinator>(),
 			new StubStringProvider(),
-			Mock.Of<IFilePathService>());
+			Mock.Of<IFilePathService>(),
+			TestTagUsageCountUpdater.Create());
 	}
 
 	/// <inheritdoc />
