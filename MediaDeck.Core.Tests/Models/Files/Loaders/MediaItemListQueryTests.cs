@@ -12,7 +12,6 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files.Loaders;
 using MediaDeck.MediaItemTypes.Pdf.Models;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -115,21 +114,78 @@ public sealed class MediaItemListQueryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task StreamListItemsAsync_WithLimit_DoesNotReadMetadataColumnForSorting() {
-		using var connection = new SqliteConnection("Data Source=:memory:");
-		connection.Open();
-		var commands = new List<string>();
-		await using var db = new MediaDeckDbContext(new DbContextOptionsBuilder<MediaDeckDbContext>()
-			.UseSqlite(connection)
-			.LogTo(commands.Add, [RelationalEventId.CommandExecuted])
-			.Options);
-		await db.Database.EnsureCreatedAsync();
-		commands.Clear();
+		await this.SeedFullItemAsync(MediaType.Image);
 
-		await ReadAsync(db, db.MediaItems.AsNoTracking().OrderBy(x => x.ModifiedTime).ThenBy(x => x.MediaItemId).Take(10));
+		var commands = await this.CaptureCommandsAsync(items => items.OrderBy(x => x.ModifiedTime).ThenBy(x => x.MediaItemId).Take(10));
 
 		var sql = commands.First();
 		sql.ShouldContain("LIMIT");
 		Regex.Replace(sql, @"json_each\(""\w+""\.""Metadata""", string.Empty).ShouldNotContain("\"Metadata\"");
+	}
+
+	/// <summary>
+	/// 絞り込みと並び替えを、ファイル本体のクエリで 1 回だけ行うことを検証します。
+	/// 関連テーブルのクエリにも条件が入ると、重い条件ではそのぶん時間が延びます。
+	/// </summary>
+	[Fact]
+	public async Task StreamListItemsAsync_AppliesFilterAndSortOnlyOnce() {
+		await this.SeedFullItemAsync(MediaType.Image);
+
+		var commands = await this.CaptureCommandsAsync(items => items.Where(x => x.Description == "説明").OrderBy(x => x.ModifiedTime).ThenBy(x => x.MediaItemId).Take(10));
+
+		commands.Count.ShouldBe(2);
+		commands.Count(x => x.Contains("'説明'")).ShouldBe(1);
+		commands.Count(x => x.Contains("ORDER BY")).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// タグを何回かに分けて読み込む件数でも、並び順を保ち、それぞれのファイルに付いているタグだけを読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task StreamListItemsAsync_ManyItems_KeepsOrderAndTagsOfEachItem() {
+		const int count = 1001;
+		await using (var seedDb = await this._dbFactory.CreateDbContextAsync()) {
+			seedDb.Tags.AddRange(Enumerable.Range(1, 3).Select(id => new Tag { TagId = id, TagName = $"tag{id}", Detail = string.Empty, TagAliases = [] }));
+			seedDb.MediaItems.AddRange(Enumerable.Range(1, count).Select(id => new MediaItem {
+				MediaItemId = id,
+				MediaType = MediaType.Image,
+				DirectoryPath = "/photos",
+				FilePath = $"/photos/{id}.jpg",
+				Description = string.Empty,
+				IsUnderFolderGroup = false,
+				MediaItemTags = [.. ExpectedTagIds(id).Select(tagId => new MediaItemTag { MediaItemId = id, TagId = tagId })]
+			}));
+			await seedDb.SaveChangesAsync();
+		}
+
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var items = await ReadAsync(db, db.MediaItems.AsNoTracking().OrderByDescending(x => x.MediaItemId));
+
+		items.Select(x => x.MediaItemId).ShouldBe(Enumerable.Range(1, count).Reverse().Select(x => (long)x));
+		foreach (var item in items) {
+			item.MediaItemTags.Select(x => x.TagId).Order().ShouldBe(ExpectedTagIds(item.MediaItemId));
+		}
+
+		// 0 件・1 件・複数のタグが付いたファイルが混ざるようにする
+		static IEnumerable<int> ExpectedTagIds(long id) {
+			return Enumerable.Range(1, (int)(id % 4));
+		}
+	}
+
+	/// <summary>
+	/// 一覧用のクエリを実行し、発行された SQL を実行順に取得します。
+	/// </summary>
+	/// <param name="buildQuery">絞り込みと並び替えを適用する処理</param>
+	/// <returns>発行された SQL</returns>
+	private async Task<List<string>> CaptureCommandsAsync(Func<IQueryable<MediaItem>, IQueryable<MediaItem>> buildQuery) {
+		var commands = new List<string>();
+		await using var source = await this._dbFactory.CreateDbContextAsync();
+		await using var db = new MediaDeckDbContext(new DbContextOptionsBuilder<MediaDeckDbContext>()
+			.UseSqlite(source.Database.GetConnectionString())
+			.LogTo(commands.Add, [RelationalEventId.CommandExecuted])
+			.Options);
+		await ReadAsync(db, buildQuery(db.MediaItems.AsNoTracking()));
+		return commands;
 	}
 
 	/// <summary>
