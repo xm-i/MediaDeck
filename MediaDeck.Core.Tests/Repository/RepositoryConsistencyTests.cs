@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using MediaDeck.Composition.Enum;
@@ -283,6 +284,17 @@ public partial class RepositoryConsistencyTests {
 				.Select(x => Path.GetFileName(x))
 				.ToList();
 			folders.ShouldBe(expectedFolders, ignoreOrder: true, $"{stringsDirectory} の言語フォルダ");
+		}
+	}
+
+	/// <summary>
+	/// 言語設定の選択肢のタグが、すべて地域まで含むことを検証します。
+	/// WinUI に内蔵された文言は地域付きの言語名で用意されており、言語だけのタグでは OS の言語で表示されてしまうため。
+	/// </summary>
+	[Fact]
+	public void SupportedLanguages_TagsIncludeRegion() {
+		foreach (var language in LanguageConfigPageViewModel.SupportedLanguages) {
+			CultureInfo.GetCultureInfo(language.Tag).IsNeutralCulture.ShouldBeFalse($"{language.Tag} に地域が含まれていません");
 		}
 	}
 
