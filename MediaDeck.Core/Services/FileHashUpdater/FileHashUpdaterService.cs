@@ -2,7 +2,9 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.BackgroundWorkers;
+using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Core.Services.FileHashUpdater;
@@ -149,8 +151,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	public async Task EnqueueAllHashUpdatesAsync(CancellationToken ct = default) {
 		List<long> ids;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-			ids = await db.MediaItems
-				.Where(m => m.IsExists && m.HealthStatus == FileHealthStatus.Normal && m.MediaType != MediaType.FolderGroup)
+			ids = await WhereHashTarget(db.MediaItems)
 				.Select(m => m.MediaItemId)
 				.ToListAsync(ct)
 				.ConfigureAwait(false);
@@ -167,29 +168,57 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	/// <param name="ct">キャンセルトークン</param>
 	private async Task UpdatePreHashAsync(long mediaItemId, CancellationToken ct) {
 		ct.ThrowIfCancellationRequested();
-		string? filePath;
-		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
-			if (mediaItem == null || !mediaItem.IsExists || mediaItem.HealthStatus != FileHealthStatus.Normal || mediaItem.MediaType == MediaType.FolderGroup) {
-				return;
-			}
-			filePath = mediaItem.FilePath;
+		var filePath = await this.FindTargetFilePathAsync(mediaItemId, ct).ConfigureAwait(false);
+		if (filePath == null) {
+			return;
 		}
 
 		var hash = FileHashUtility.ComputeFileHash(filePath);
 
+		await this.UpdateColumnsAsync(mediaItemId, x => x
+			.SetProperty(m => m.PreHash, hash)
+			.SetProperty(m => m.PreHashUpdatedTime, DateTime.Now), ct).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// ハッシュを計算するファイルのパスを取得する。
+	/// メタデータなどの大きな列を読まないよう、パスだけを読み込む。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="ct">キャンセルトークン</param>
+	/// <returns>ファイルのパス。登録がない場合や、計算の対象にならない場合は null</returns>
+	private async Task<string?> FindTargetFilePathAsync(long mediaItemId, CancellationToken ct) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+		return await WhereHashTarget(db.MediaItems)
+			.Where(m => m.MediaItemId == mediaItemId)
+			.Select(m => m.FilePath)
+			.FirstOrDefaultAsync(ct)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 指定した列だけを、レコードを読み込まずに更新する。更新前に削除されていた場合は何もしない。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="setColumns">更新する列と値</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task UpdateColumnsAsync(long mediaItemId, Action<UpdateSettersBuilder<MediaItem>> setColumns, CancellationToken ct) {
 		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
-			await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
-			await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
-				var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
-				if (mediaItem != null) {
-					mediaItem.PreHash = hash;
-					mediaItem.PreHashUpdatedTime = DateTime.Now;
-					await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
-					await transaction.CommitAsync(writeCt).ConfigureAwait(false);
-				}
-			}
+			await using var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false);
+			await db.MediaItems
+				.Where(m => m.MediaItemId == mediaItemId)
+				.ExecuteUpdateAsync(setColumns, writeCt)
+				.ConfigureAwait(false);
 		}, ct).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// ハッシュの計算対象になる、読み取れる状態のファイルだけに絞り込む。
+	/// </summary>
+	/// <param name="query">絞り込むクエリ</param>
+	/// <returns>絞り込んだクエリ</returns>
+	private static IQueryable<MediaItem> WhereHashTarget(IQueryable<MediaItem> query) {
+		return query.Where(m => m.IsExists && m.HealthStatus == FileHealthStatus.Normal && m.MediaType != MediaType.FolderGroup);
 	}
 
 	/// <summary>
@@ -284,29 +313,16 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	/// <param name="ct">キャンセルトークン</param>
 	private async Task UpdateFullHashAsync(long mediaItemId, CancellationToken ct) {
 		ct.ThrowIfCancellationRequested();
-		string? filePath;
-		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-			var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: ct).ConfigureAwait(false);
-			if (mediaItem == null || !mediaItem.IsExists || mediaItem.HealthStatus != FileHealthStatus.Normal) {
-				return;
-			}
-			filePath = mediaItem.FilePath;
+		var filePath = await this.FindTargetFilePathAsync(mediaItemId, ct).ConfigureAwait(false);
+		if (filePath == null) {
+			return;
 		}
 
 		var fullHash = FileHashUtility.ComputeFullFileHash(filePath, ct);
 
-		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
-			await using (var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false))
-			await using (var transaction = await db.Database.BeginTransactionAsync(writeCt).ConfigureAwait(false)) {
-				var mediaItem = await db.MediaItems.FindAsync([mediaItemId], cancellationToken: writeCt).ConfigureAwait(false);
-				if (mediaItem != null) {
-					mediaItem.FullHash = fullHash;
-					mediaItem.FullHashUpdatedTime = DateTime.Now;
-					await db.SaveChangesAsync(writeCt).ConfigureAwait(false);
-					await transaction.CommitAsync(writeCt).ConfigureAwait(false);
-				}
-			}
-		}, ct).ConfigureAwait(false);
+		await this.UpdateColumnsAsync(mediaItemId, x => x
+			.SetProperty(m => m.FullHash, fullHash)
+			.SetProperty(m => m.FullHashUpdatedTime, DateTime.Now), ct).ConfigureAwait(false);
 	}
 
 	/// <summary>

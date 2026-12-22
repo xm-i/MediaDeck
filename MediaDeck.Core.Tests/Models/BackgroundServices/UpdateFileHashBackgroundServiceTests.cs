@@ -875,6 +875,82 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	private sealed record CapturedSqlCommand(string CommandText, int ParameterCount);
 
 	/// <summary>
+	/// PreHash と FullHash の更新で、メタデータなどの大きな列を読み書きせず、ほかの列の値も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateHashes_TouchOnlyRequiredColumns() {
+		var interceptor = new SqlCommandCaptureInterceptor();
+		var options = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(this._connection).AddInterceptors(interceptor).Options;
+		var ids = new List<long>();
+		// 内容を同じにして PreHash を重複させ、続けて FullHash も計算させる
+		foreach (var name in new[] { "same1.txt", "same2.txt" }) {
+			var filePath = Path.Combine(this._tempDir, name);
+			await File.WriteAllTextAsync(filePath, "same content");
+			using var context = new MediaDeckDbContext(this._options);
+			var item = CreateMediaItem(filePath);
+			item.Description = "説明";
+			item.Rate = 4;
+			item.Metadata = new() {
+				Entries = [new() { Key = "Exif/Make", Value = "Sony" }]
+			};
+			context.MediaItems.Add(item);
+			await context.SaveChangesAsync();
+			ids.Add(item.MediaItemId);
+		}
+		using var service = this.CreateService(this.CreateDbFactoryMock(options).Object, Mock.Of<ILogger<FileHashUpdaterService>>());
+
+		service.EnqueueHashUpdateRange(ids);
+		await this.WaitUntilAsync(service.FullHashCompletedCount, 2L);
+
+		interceptor.GetCommands().ShouldNotBeEmpty();
+		interceptor.GetCommands().ShouldAllBe(x => !x.CommandText.Contains("Metadata"));
+		using var db = new MediaDeckDbContext(this._options);
+		var items = await db.MediaItems.ToListAsync();
+		items.Count.ShouldBe(2);
+		foreach (var item in items) {
+			item.PreHash.ShouldNotBeNullOrEmpty();
+			item.FullHash.ShouldNotBeNullOrEmpty();
+			item.FullHashUpdatedTime.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(item.PreHashUpdatedTime.ShouldNotBeNull());
+			item.Description.ShouldBe("説明");
+			item.Rate.ShouldBe(4);
+			item.Metadata.ShouldNotBeNull().Entries.ShouldHaveSingleItem().Value.ShouldBe("Sony");
+		}
+	}
+
+	/// <summary>
+	/// ハッシュを計算している間に登録が削除されても、エラーにせず次のファイルへ進むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateHashAsync_WhenItemIsDeletedBeforeSave_ShouldCompleteWithoutError() {
+		var filePath = Path.Combine(this._tempDir, "deleted.txt");
+		await File.WriteAllTextAsync(filePath, "content");
+		long id;
+		using (var context = new MediaDeckDbContext(this._options)) {
+			var item = CreateMediaItem(filePath);
+			context.MediaItems.Add(item);
+			await context.SaveChangesAsync();
+			id = item.MediaItemId;
+		}
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
+			.Returns<Func<CancellationToken, Task>, CancellationToken>(async (operation, ct) => {
+				// 書き込みの順番を待つ間に、別の処理で登録が削除された状態を作る
+				using (var context = new MediaDeckDbContext(this._options)) {
+					await context.MediaItems.ExecuteDeleteAsync(ct);
+				}
+				await operation(ct);
+			});
+		var logger = new Mock<ILogger<FileHashUpdaterService>>();
+		using var service = new FileHashUpdaterService(this.CreateDbFactoryMock().Object, coordinator.Object, logger.Object);
+
+		service.EnqueueHashUpdate(id);
+		await this.WaitUntilAsync(service.CompletedCount, 1L);
+
+		logger.Invocations.Where(x => x.Method.Name == nameof(ILogger.Log)).ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// ReadError 状態のファイルは一括ハッシュ更新および個別ハッシュ更新の対象から除外されることを検証します。
 	/// </summary>
 	[Fact]
