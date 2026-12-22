@@ -23,7 +23,7 @@ namespace MediaDeck.Core.Tests.Models.Files.Loaders;
 /// <summary>
 /// <see cref="MediaItemListQuery"/> の単体テスト。
 /// </summary>
-public sealed class MediaItemListQueryTests : IDisposable {
+public sealed partial class MediaItemListQueryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly ServiceProvider _provider;
 
@@ -120,7 +120,7 @@ public sealed class MediaItemListQueryTests : IDisposable {
 
 		var sql = commands.First();
 		sql.ShouldContain("LIMIT");
-		Regex.Replace(sql, @"json_each\(""\w+""\.""Metadata""", string.Empty).ShouldNotContain("\"Metadata\"");
+		MetadataJsonEachRegex().Replace(sql, string.Empty).ShouldNotContain("\"Metadata\"");
 	}
 
 	/// <summary>
@@ -302,4 +302,11 @@ public sealed class MediaItemListQueryTests : IDisposable {
 			_ => throw new NotSupportedException($"{column.Name} の型に対応する値を追加してください。")
 		};
 	}
+
+	/// <summary>
+	/// メタデータの項目を展開する <c>json_each</c> の呼び出しに一致する正規表現。
+	/// </summary>
+	/// <returns>正規表現。</returns>
+	[GeneratedRegex(@"json_each\(""\w+""\.""Metadata""")]
+	private static partial Regex MetadataJsonEachRegex();
 }

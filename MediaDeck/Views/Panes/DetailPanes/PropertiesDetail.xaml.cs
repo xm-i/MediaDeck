@@ -7,6 +7,11 @@ namespace MediaDeck.Views.Panes.DetailPanes;
 /// </summary>
 public sealed partial class PropertiesDetail {
 	/// <summary>
+	/// 評価が同じとみなす差の上限。多数のファイルの平均と整数の評価を取り違えないよう、小さい値にする。
+	/// </summary>
+	private const double RateTolerance = 1e-9;
+
+	/// <summary>
 	/// <see cref="PropertiesDetail"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public PropertiesDetail() {
@@ -22,12 +27,12 @@ public sealed partial class PropertiesDetail {
 		}
 
 		// 選択の切り替えで表示が変わっただけのときは保存しない
-		if (sender.Value == vm.Rate.Value) {
+		if (Math.Abs(sender.Value - vm.Rate.Value) <= RateTolerance) {
 			return;
 		}
 
 		var rate = vm.ResolveInputRate(sender.Value);
-		if (rate != sender.Value) {
+		if (Math.Abs(rate - sender.Value) > RateTolerance) {
 			// コントロールは評価なしに戻っているため、保存する評価に表示を合わせる
 			sender.Value = rate;
 		}
