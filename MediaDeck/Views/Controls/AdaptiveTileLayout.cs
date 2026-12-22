@@ -59,7 +59,7 @@ public sealed partial class AdaptiveTileLayout : NonVirtualizingLayout {
 		var hasWidth = double.IsFinite(availableSize.Width);
 		var columns = hasWidth ? this.GetColumnCount(availableSize.Width) : 1;
 		var columnWidth = hasWidth
-			? Math.Max(0, (availableSize.Width - this.ColumnSpacing * (columns - 1)) / columns)
+			? Math.Max(0, (availableSize.Width - (this.ColumnSpacing * (columns - 1))) / columns)
 			: double.PositiveInfinity;
 
 		var column = 0;
