@@ -1192,6 +1192,9 @@ Restart the app for the change to take effect.</value>
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>Файл с таким именем уже существует.</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>Файл с таким расположением и именем все еще зарегистрирован в библиотеке. Если этого файла больше нет, удалите его из базы данных и повторите попытку.</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>Исходный файл не найден.</value>
   </data>
@@ -3530,16 +3533,16 @@ Switch display language</value>
     <value>Некоторые файлы не перемещены</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
-    <value>Не перемещен {0} файл: в папке назначения уже есть файл с таким именем или файл уже находится там.</value>
+    <value>Не перемещен {0} файл: в папке назначения уже есть или все еще зарегистрирован файл с таким именем или файл уже находится там.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Few" xml:space="preserve">
-    <value>Не перемещены {0} файла: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
+    <value>Не перемещены {0} файла: в папке назначения уже есть или все еще зарегистрирован файл с таким именем или файлы уже находятся там.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Many" xml:space="preserve">
-    <value>Не перемещено {0} файлов: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
+    <value>Не перемещено {0} файлов: в папке назначения уже есть или все еще зарегистрирован файл с таким именем или файлы уже находятся там.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>Не перемещено {0} файлов: в папке назначения уже есть файл с таким именем или файлы уже находятся там.</value>
+    <value>Не перемещено {0} файлов: в папке назначения уже есть или все еще зарегистрирован файл с таким именем или файлы уже находятся там.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Не удалось переместить файлы</value>

@@ -16,6 +16,9 @@ public enum FileRenameResult {
 	/// <summary>同じ名前のファイルがすでにある。</summary>
 	AlreadyExists,
 
+	/// <summary>ファイルは無いが、同じパスの登録が DB に残っている。</summary>
+	AlreadyRegistered,
+
 	/// <summary>元のファイルが見つからない。</summary>
 	SourceNotFound,
 

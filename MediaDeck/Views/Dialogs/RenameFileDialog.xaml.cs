@@ -95,6 +95,7 @@ public sealed partial class RenameFileDialog : ContentDialog {
 			}
 			this.ErrorMessage.Value = result switch {
 				FileRenameResult.AlreadyExists => this._stringProvider.GetString("RenameFileDialog_Error_AlreadyExists"),
+				FileRenameResult.AlreadyRegistered => this._stringProvider.GetString("RenameFileDialog_Error_AlreadyRegistered"),
 				FileRenameResult.SourceNotFound => this._stringProvider.GetString("RenameFileDialog_Error_SourceNotFound"),
 				FileRenameResult.InvalidName => this._stringProvider.GetString("RenameFileDialog_Error_InvalidCharacters"),
 				_ => this._stringProvider.GetString("RenameFileDialog_Error_Failed"),

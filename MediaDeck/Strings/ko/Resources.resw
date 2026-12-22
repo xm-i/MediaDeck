@@ -1120,6 +1120,9 @@ Restart the app for the change to take effect.</value>
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>같은 이름의 파일이 이미 있습니다.</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>같은 위치와 이름의 파일이 라이브러리에 아직 등록되어 있습니다. 파일이 더 이상 없다면 데이터베이스에서 제거한 후 다시 시도하세요.</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>원본 파일을 찾을 수 없습니다.</value>
   </data>
@@ -3314,7 +3317,7 @@ Switch display language</value>
     <value>이동하지 않은 파일이 있습니다</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>파일 {0}개는 대상 위치에 같은 이름의 파일이 있거나 이미 대상 위치에 있으므로 이동하지 않았습니다.</value>
+    <value>파일 {0}개는 대상 위치에 같은 이름의 파일이나 그 등록 정보가 있거나 이미 대상 위치에 있으므로 이동하지 않았습니다.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>이동할 수 없습니다</value>

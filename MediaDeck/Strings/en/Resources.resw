@@ -1143,6 +1143,9 @@
   <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
     <value>A file with the same name already exists.</value>
   </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>A file with the same location and name is still registered in the library. If that file no longer exists, remove it from the database and try again.</value>
+  </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>The original file was not found.</value>
   </data>
@@ -3381,10 +3384,10 @@
     <value>Some files were not moved</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_One" xml:space="preserve">
-    <value>Skipped {0} file because a file with the same name already exists in the destination, or the file is already there.</value>
+    <value>Skipped {0} file because a file with the same name already exists or is still registered in the destination, or the file is already there.</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>Skipped {0} files because a file with the same name already exists in the destination, or the files are already there.</value>
+    <value>Skipped {0} files because a file with the same name already exists or is still registered in the destination, or the files are already there.</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>Could not move files</value>
