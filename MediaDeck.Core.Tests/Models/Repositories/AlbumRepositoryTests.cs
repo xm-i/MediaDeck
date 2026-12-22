@@ -306,7 +306,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	/// <summary>
 	/// 登録に失敗したときに、ファイルの入っていないアルバムだけが残らないことを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #350")]
+	[Fact]
 	public async Task AddItemsAsync_WhenItemDoesNotExist_DoesNotLeaveEmptyAlbum() {
 		var dbFactory = this.CreateSqliteDbFactory();
 		using var sut = CreateSut(dbFactory);
