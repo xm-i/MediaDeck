@@ -547,8 +547,44 @@ Restart the app for the change to take effect.</value>
   <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
     <value>从 MediaDeck 打开此文件的次数。</value>
   </data>
-  <data name="Details_MultipleValues.Text" xml:space="preserve">
-    <value>（多个值）</value>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>已选择 {0} 项</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>合计 {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>合计 {0} 次</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>平均 {0} 次</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>平均 {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>未评分 {0} 项</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>无记录</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>无记录 {0} 项</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>其他 {0} 种</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>仅选择一项时可以编辑。</value>
   </data>
   <data name="Details_Metadata.Header" xml:space="preserve">
     <value>元数据</value>
@@ -620,7 +656,7 @@ Restart the app for the change to take effect.</value>
     <value>使用次数</value>
   </data>
   <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
-    <value>从 MediaDeck 打开此文件的次数。选择多个文件时显示平均值。</value>
+    <value>从 MediaDeck 打开此文件的次数。选择多个文件时显示合计和平均值。</value>
   </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">

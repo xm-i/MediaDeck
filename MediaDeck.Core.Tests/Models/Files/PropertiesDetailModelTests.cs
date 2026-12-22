@@ -37,7 +37,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 	[Fact]
 	public void Rate_DefaultIsZero() {
-		this._sut.Rate.Value.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(0);
 	}
 
 	[Fact]
@@ -49,8 +49,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	public void Refresh_EmptyArray_ClearsProperties() {
 		this._sut.Refresh([]);
 		this._sut.Properties.Value.ShouldBeEmpty();
-		this._sut.Rate.Value.ShouldBe(0);
-		this._sut.UsageCount.Value.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(0);
 		this._sut.RepresentativeFilePath.Value.ShouldBeEmpty();
 		this._sut.Description.Value.ShouldBeEmpty();
 		this._sut.Metadata.Value.ShouldBeNull();
@@ -68,17 +67,17 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		this._sut.Refresh([fileMock.Object]);
 
-		this._sut.Rate.Value.ShouldBe(3.0);
-		this._sut.UsageCount.Value.ShouldBe(10);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
 		this._sut.RepresentativeFilePath.Value.ShouldBe("C:\\test\\file.jpg");
 		this._sut.Description.Value.ShouldBe("Test Description");
-		this._sut.Properties.Value.Length.ShouldBe(1);
+		this._sut.Properties.Value.Length.ShouldBe(2);
 		this._sut.Properties.Value[0].Title.ShouldBe("Title1");
-		this._sut.Properties.Value[0].Values.ShouldNotBeNull();
+		this._sut.Properties.Value[0].Text.ShouldBe("Value1");
+		this._sut.Properties.Value[1].Text.ShouldBe("10");
 	}
 
 	[Fact]
-	public void Refresh_MultipleFiles_AggregatesProperties() {
+	public void Refresh_MultipleFiles_SummarizesProperties() {
 		var fileMock1 = new Mock<IMediaItemModel>();
 		fileMock1.SetupGet(x => x.Rate).Returns(2);
 		fileMock1.SetupGet(x => x.UsageCount).Returns(5);
@@ -97,24 +96,25 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		this._sut.Refresh([fileMock1.Object, fileMock2.Object]);
 
-		this._sut.Rate.Value.ShouldBe(3.0);
-		this._sut.UsageCount.Value.ShouldBe(10);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
 		this._sut.RepresentativeFilePath.Value.ShouldBe(string.Empty);
 		this._sut.Description.Value.ShouldBe(string.Empty);
 
-		var props = this._sut.Properties.Value;
-		props.Length.ShouldBe(2);
-		var resProp = props.First(x => x.Title == "Res");
-		var resValues = resProp.Values.ToArray();
-		resValues.Length.ShouldBe(1);
-		resValues[0].Value.ShouldBe("1920x1080");
-		resValues[0].Count.ShouldBe(2);
+		this._sut.Properties.Value.Select(x => x.Title).ShouldContain("Details_Property_FileSize");
+	}
 
-		var authorProp = props.First(x => x.Title == "Author");
-		var authorValues = authorProp.Values.ToArray();
-		authorValues.Length.ShouldBe(1);
-		authorValues[0].Value.ShouldBe("Alice");
-		authorValues[0].Count.ShouldBe(1);
+	/// <summary>
+	/// 未評価のファイルを平均に含めず、件数として数えることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(new[] { 5, -1 }, 5.0, 1, true)]
+	[InlineData(new[] { 2, 4 }, 3.0, 0, true)]
+	[InlineData(new[] { 4, 4 }, 4.0, 0, false)]
+	[InlineData(new[] { -1, 0 }, -1.0, 2, false)]
+	public void Refresh_SummarizesRatesExcludingUnrated(int[] rates, double average, int unratedCount, bool isMixed) {
+		this._sut.Refresh([.. rates.Select(x => CreateRatedFile(x).File)]);
+
+		this._sut.RateSummary.Value.ShouldBe(new MediaItemRateSummary(average, unratedCount, isMixed));
 	}
 
 	/// <summary>
@@ -134,7 +134,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.Changed).Returns(changedSubject);
 
 		this._sut.Refresh([fileMock.Object]);
-		this._sut.Rate.Value.ShouldBe(2.0);
+		this._sut.RateSummary.Value.Average.ShouldBe(2.0);
 		var refreshCount = 0;
 		using var subscription = this._sut.Properties.Skip(1).Subscribe(_ => refreshCount++);
 
@@ -144,7 +144,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		changedSubject.OnNext(Unit.Default);
 		context.RunAll();
 
-		this._sut.Rate.Value.ShouldBe(5.0);
+		this._sut.RateSummary.Value.Average.ShouldBe(5.0);
 		refreshCount.ShouldBe(1);
 	}
 
@@ -162,7 +162,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		this._sut.Refresh([second]);
 		context.RunAll();
 
-		this._sut.Rate.Value.ShouldBe(5.0);
+		this._sut.RateSummary.Value.Average.ShouldBe(5.0);
 	}
 
 	/// <summary>
@@ -263,6 +263,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		return new PropertiesDetailModel(
 			new MediaItemMetadataReader(metadataDbFactory),
 			new MediaItemRateEditor(this._dbFactory, new DatabaseWriteCoordinator()),
+			new FilePropertyListBuilder(new StubStringProvider()),
 			NullLogger<PropertiesDetailModel>.Instance);
 	}
 

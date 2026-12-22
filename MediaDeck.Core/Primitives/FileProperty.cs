@@ -1,9 +1,11 @@
 namespace MediaDeck.Core.Primitives;
 
+/// <summary>
+/// 詳細ペインに表示するプロパティ 1 項目。
+/// </summary>
 /// <param name="title">タイトル</param>
-/// <param name="values">値と件数リスト</param>
-/// <param name="description">項目の説明（説明が無い項目は <see langword="null"/>）</param>
-public class FileProperty(string title, IEnumerable<ValueCountPair<string?>> values, string? description = null) {
+/// <param name="text">値（内訳で表示する項目は <see langword="null"/>）</param>
+public class FileProperty(string title, string? text) {
 	/// <summary>
 	/// タイトル
 	/// </summary>
@@ -12,34 +14,33 @@ public class FileProperty(string title, IEnumerable<ValueCountPair<string?>> val
 	} = title;
 
 	/// <summary>
+	/// 値。複数選択時は合計や範囲などの要約（内訳で表示する項目は <see langword="null"/>）
+	/// </summary>
+	public string? Text {
+		get;
+	} = text;
+
+	/// <summary>
+	/// 値の下に小さく添える補足（補足が無い項目は <see langword="null"/>）
+	/// </summary>
+	public string? SubText {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 項目の説明。項目名のツールチップに表示する（説明が無い項目は <see langword="null"/>）
 	/// </summary>
 	public string? Description {
 		get;
-	} = description;
-
-	/// <summary>
-	/// 代表値と件数
-	/// </summary>
-	public ValueCountPair<string?> RepresentativeValue {
-		get {
-			return this.Values.First();
-		}
+		init;
 	}
 
 	/// <summary>
-	/// 値と件数リスト
+	/// 値ごとの件数の内訳（内訳で表示しない項目は空）
 	/// </summary>
-	public IEnumerable<ValueCountPair<string?>> Values {
+	public IReadOnlyList<FilePropertyBreakdownItem> Breakdown {
 		get;
-	} = values;
-
-	/// <summary>
-	/// 複数の値が含まれているか
-	/// </summary>
-	public bool HasMultipleValues {
-		get {
-			return this.Values.Count() >= 2;
-		}
-	}
+		init;
+	} = [];
 }

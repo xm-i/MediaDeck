@@ -13,12 +13,25 @@ public sealed partial class PropertiesDetail {
 		this.InitializeComponent();
 	}
 
+	/// <summary>
+	/// 評価コントロールが操作されたときに、選択中のファイルの評価を変更します。
+	/// </summary>
 	private void RatingControl_ValueChanged(Microsoft.UI.Xaml.Controls.RatingControl sender, object args) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
 
-		vm.UpdateRateCommand.Execute(sender.Value);
+		// 選択の切り替えで表示が変わっただけのときは保存しない
+		if (sender.Value == vm.Rate.Value) {
+			return;
+		}
+
+		var rate = vm.ResolveInputRate(sender.Value);
+		if (rate != sender.Value) {
+			// コントロールは評価なしに戻っているため、保存する評価に表示を合わせる
+			sender.Value = rate;
+		}
+		vm.UpdateRateCommand.Execute(rate);
 	}
 
 	/// <summary>

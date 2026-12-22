@@ -547,8 +547,44 @@ Restart the app for the change to take effect.</value>
   <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
     <value>MediaDeck에서 이 파일을 연 횟수입니다.</value>
   </data>
-  <data name="Details_MultipleValues.Text" xml:space="preserve">
-    <value>(여러 값)</value>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>{0}개 선택됨</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>합계 {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>합계 {0}회</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>평균 {0}회</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>평균 {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>등급 없음 {0}개</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} ~ {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>기록 없음</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>기록 없음 {0}개</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>그 외 {0}종</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>하나만 선택하면 편집할 수 있습니다.</value>
   </data>
   <data name="Details_Metadata.Header" xml:space="preserve">
     <value>메타데이터</value>
@@ -620,7 +656,7 @@ Restart the app for the change to take effect.</value>
     <value>사용 횟수</value>
   </data>
   <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
-    <value>MediaDeck에서 이 파일을 연 횟수입니다. 여러 파일을 선택하면 평균을 표시합니다.</value>
+    <value>MediaDeck에서 이 파일을 연 횟수입니다. 여러 파일을 선택하면 합계와 평균을 표시합니다.</value>
   </data>
   <!-- 検索バー -->
   <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
