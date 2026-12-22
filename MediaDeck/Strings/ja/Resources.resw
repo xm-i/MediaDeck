@@ -2115,7 +2115,7 @@ Switch display language</value>
     <value>サムネイルを再生成...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>メタデータを更新</value>
+    <value>メタデータのみ更新</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>再解析</value>

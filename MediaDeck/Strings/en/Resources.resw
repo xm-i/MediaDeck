@@ -2158,7 +2158,7 @@
     <value>Reanalyze</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>Update metadata</value>
+    <value>Update metadata only</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Remove from database</value>

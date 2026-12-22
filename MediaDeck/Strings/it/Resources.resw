@@ -2157,7 +2157,7 @@ Switch display language</value>
     <value>Rigenera miniatura...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>Aggiorna metadati</value>
+    <value>Aggiorna solo i metadati</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Rielabora</value>
