@@ -42,6 +42,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string CopyFileIconGlyph = "\uE8A5";
 	private const string AlbumIconGlyph = "\uE8FD";
 	private const string CreateAlbumIconGlyph = "\uE710";
+	private const string ReanalyzeIconGlyph = "\uE8FE";
 	private const string RecreateThumbnailIconGlyph = "\uEB9F";
 	private const string UpdateMetadataIconGlyph = "\uE72C";
 	private const string RemoveFileIconGlyph = "\uE738";
@@ -498,7 +499,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private void AddMaintenanceSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextReanalyze"),
-			UpdateMetadataIconGlyph,
+			ReanalyzeIconGlyph,
 			async (_, _) => await this.ReanalyzeFilesAsync(targetFile)));
 
 		menuFlyout.Items.Add(CreateMenuItem(
