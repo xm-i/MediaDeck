@@ -362,6 +362,40 @@ public class FileRegistrarTests {
 	}
 
 	/// <summary>
+	/// フォルダごとにまとめる設定のとき、直下のサブフォルダがファイルより後に登録待ちへ入り、対象外のファイルと孫フォルダは入らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ScanFolderAsync_GroupingRoot_RegistersFilesBeforeDirectChildFolders() {
+		var root = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
+		var child = Path.Combine(root, "child");
+		var grandChild = Path.Combine(child, "grandchild");
+		Directory.CreateDirectory(grandChild);
+		var photo = Path.Combine(grandChild, "photo.png");
+		File.WriteAllText(photo, "dummy");
+		File.WriteAllText(Path.Combine(root, "memo.txt"), "dummy");
+
+		var processed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
+		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns<string>(x => x.EndsWith(".png", StringComparison.Ordinal));
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns<string>(x => {
+			processed.Enqueue(x);
+			throw new InvalidOperationException("登録処理はこのテストの対象外");
+		});
+
+		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		try {
+			await sut.ScanFolderAsync(new FolderModel { FolderPath = root, IsGroupingRoot = true });
+			await WaitUntilIdleAsync(sut);
+
+			processed.ShouldBe([photo, child]);
+		} finally {
+			sut.Dispose();
+			Directory.Delete(root, true);
+		}
+	}
+
+	/// <summary>
 	/// 入れ子の登録フォルダー（親と子）を続けてスキャンしたとき、子の配下のファイルが登録キューで 1 件にまとめられても、
 	/// 親と子の両方の残件数が 0 になりスキャン中の表示が解除されることを検証します。
 	/// </summary>
