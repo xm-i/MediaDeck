@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -275,8 +276,29 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 		}
 	}
 
-	protected async Task<bool> GetIsUnderFolderGroup(MediaDeckDbContext dbContext, string directoryPath) {
-		return await dbContext.MediaItems.AnyAsync(x => directoryPath == x.FilePath || directoryPath.StartsWith(x.FilePath + Path.DirectorySeparatorChar));
+	/// <summary>
+	/// 指定されたディレクトリが、登録済みのフォルダグループのフォルダ自身またはその配下にあるかどうかを判定します。
+	/// 登録のたびに呼ばれるため、全件を走査せず、親フォルダの一覧を <see cref="MediaItem.FilePath"/> のインデックスで引きます。
+	/// </summary>
+	/// <param name="dbContext">データベースコンテキスト</param>
+	/// <param name="directoryPath">判定対象のディレクトリパス</param>
+	/// <returns>フォルダグループの配下にある場合は <c>true</c></returns>
+	protected static async Task<bool> GetIsUnderFolderGroup(MediaDeckDbContext dbContext, string directoryPath) {
+		var candidatePaths = GetSelfAndAncestorPaths(directoryPath);
+		return await dbContext.MediaItems.AnyAsync(x => candidatePaths.Contains(x.FilePath));
+	}
+
+	/// <summary>
+	/// 指定されたディレクトリ自身と、ルートまでのすべての親フォルダのパスを列挙します。
+	/// </summary>
+	/// <param name="directoryPath">対象のディレクトリパス</param>
+	/// <returns>自身と親フォルダのパス一覧</returns>
+	private static List<string> GetSelfAndAncestorPaths(string directoryPath) {
+		var paths = new List<string>();
+		for (var current = directoryPath; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current)) {
+			paths.Add(current);
+		}
+		return paths;
 	}
 
 	/// <summary>
@@ -316,7 +338,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 					return null;
 				}
 
-				mediaItem.IsUnderFolderGroup = await this.GetIsUnderFolderGroup(db, mediaItem.DirectoryPath);
+				mediaItem.IsUnderFolderGroup = await GetIsUnderFolderGroup(db, mediaItem.DirectoryPath);
 				if (beforeSave != null) {
 					await beforeSave(db, ct);
 				}
