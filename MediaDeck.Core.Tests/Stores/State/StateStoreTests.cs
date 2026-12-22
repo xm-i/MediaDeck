@@ -357,6 +357,7 @@ public sealed class StateStoreTests : IDisposable {
 				windowState.Placement.Y = 40;
 				windowState.Placement.Width = 1400;
 				windowState.Placement.Height = 900;
+				windowState.Placement.Scale = 1.5;
 				windowState.Placement.IsMaximized = true;
 				stateStore.RootState.Windows.Add(windowState);
 
@@ -377,6 +378,8 @@ public sealed class StateStoreTests : IDisposable {
 			restoredWindow.Placement.Y.ShouldBe(40);
 			restoredWindow.Placement.Width.ShouldBe(1400);
 			restoredWindow.Placement.Height.ShouldBe(900);
+			restoredWindow.Placement.Scale.ShouldBe(1.5);
+			restoredWindow.Placement.HasScale.ShouldBeTrue();
 			restoredWindow.Placement.IsMaximized.ShouldBeTrue();
 
 			var restoredSub = loadedStore.RootState.AppState.GetOrCreateSubWindowPlacement("ConfigWindow");
@@ -415,6 +418,39 @@ public sealed class StateStoreTests : IDisposable {
 			window.Placement.HasSize.ShouldBeFalse();
 			window.Placement.IsMaximized.ShouldBeFalse();
 			stateStore.RootState.AppState.SubWindowPlacements.Count.ShouldBe(0);
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
+	/// 拡大率を保存していなかったころの状態ファイルを読み込んだ場合、大きさは読み込まれ、拡大率は未保存として扱われることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_LoadPlacementWithoutScale_HasSizeButNoScale() {
+		var pathProvider = new StubAppPathProvider();
+		try {
+			Directory.CreateDirectory(Path.GetDirectoryName(pathProvider.StateFilePath)!);
+			File.WriteAllText(pathProvider.StateFilePath, """
+			{
+			  "Version": 1,
+			  "AppState": {
+			    "SubWindowPlacements": [
+			      { "Key": "ConfigWindow", "X": 10, "Y": 20, "Width": 1120, "Height": 760, "IsMaximized": false }
+			    ]
+			  },
+			  "Tabs": [],
+			  "Windows": []
+			}
+			""");
+
+			var services = CreateStateStoreServiceCollection(pathProvider);
+			using var sp = services.BuildServiceProvider();
+			var placement = sp.GetRequiredService<IStateStore>().RootState.AppState.SubWindowPlacements.ShouldHaveSingleItem();
+
+			placement.HasSize.ShouldBeTrue();
+			placement.Width.ShouldBe(1120);
+			placement.HasScale.ShouldBeFalse();
 		} finally {
 			pathProvider.Cleanup();
 		}

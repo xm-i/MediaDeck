@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
+using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Windows.Graphics;
 using WinRT.Interop;
 
 namespace MediaDeck.Services;
@@ -167,7 +170,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// ウィンドウを親ウィンドウの中央に配置します。
+	/// ウィンドウを親ウィンドウの中央に配置します。画面からはみ出す場合は、収まる位置と大きさにします。
 	/// </summary>
 	private void CenterWindowOnMainWindow(Window mainWindow, Window childWindow) {
 		var mainAppWindow = GetAppWindow(mainWindow);
@@ -177,14 +180,16 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			return;
 		}
 
-		var mainPos = mainAppWindow.Position;
-		var mainSize = mainAppWindow.Size;
-		var childSize = childAppWindow.Size;
-
-		var x = mainPos.X + ((mainSize.Width - childSize.Width) / 2);
-		var y = mainPos.Y + ((mainSize.Height - childSize.Height) / 2);
-
-		childAppWindow.Move(new(x, y));
+		// 親が拡大率の違うディスプレイにある場合は、移した先でも同じ大きさに見えるように換算する
+		var displayArea = DisplayScaleHelper.GetDisplayArea(mainAppWindow);
+		var childScale = DisplayScaleHelper.GetScale(DisplayScaleHelper.GetDisplayArea(childAppWindow));
+		var scale = DisplayScaleHelper.GetScale(displayArea);
+		var size = DisplayScaleHelper.FitToWorkArea(
+			WindowSizeCalculator.ConvertScale(childAppWindow.Size.Width, childScale, scale),
+			WindowSizeCalculator.ConvertScale(childAppWindow.Size.Height, childScale, scale),
+			displayArea);
+		var mainBounds = new RectInt32(mainAppWindow.Position.X, mainAppWindow.Position.Y, mainAppWindow.Size.Width, mainAppWindow.Size.Height);
+		DisplayScaleHelper.PlaceAtCenter(childAppWindow, size, mainBounds, displayArea);
 	}
 
 	/// <summary>

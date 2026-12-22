@@ -43,34 +43,13 @@ public sealed partial class SplashScreenWindow : Window {
 			presenter.IsMinimizable = false;
 		}
 
-		// ウィンドウサイズの指定 (420pxの画像 + 余白)
-		appWindow.Resize(new Windows.Graphics.SizeInt32(640, 480));
-
-		// 画面中央に配置
-		this.CenterWindow();
+		// ロゴ画像（幅 420）と余白が収まる大きさにし、拡大率に合わせて画面の中央に配置する
+		var displayArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary);
+		DisplayScaleHelper.PlaceAtCenter(appWindow, DisplayScaleHelper.ToPhysicalSize(640, 480, displayArea), displayArea.WorkArea, displayArea);
 
 		// 起動処理の途中で利用者が閉じると初期化が失敗するため、Alt+F4 などでは閉じない（コードからの Close では発生しない）
 		appWindow.Closing += static (_, args) => args.Cancel = true;
 
 		this.Closed += (s, e) => this._disposable.Dispose();
-	}
-
-	/// <summary>
-	/// ウィンドウをプライマリディスプレイの中央に配置します。
-	/// </summary>
-	private void CenterWindow() {
-		var appWindow = this.AppWindow;
-		var displayArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary);
-		if (displayArea != null) {
-			var centeredPosition = appWindow.Position;
-			centeredPosition.X = (displayArea.WorkArea.Width - appWindow.Size.Width) / 2;
-			centeredPosition.Y = (displayArea.WorkArea.Height - appWindow.Size.Height) / 2;
-
-			// タスクバーなどを考慮したWorkAreaの開始位置を加算
-			centeredPosition.X += displayArea.WorkArea.X;
-			centeredPosition.Y += displayArea.WorkArea.Y;
-
-			appWindow.Move(centeredPosition);
-		}
 	}
 }
