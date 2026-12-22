@@ -2115,7 +2115,7 @@ Switch display language</value>
     <value>썸네일 다시 생성</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>메타데이터 업데이트</value>
+    <value>메타데이터만 업데이트</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>다시 분석</value>

@@ -2115,7 +2115,7 @@ Switch display language</value>
     <value>重新生成缩略图...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>更新元数据</value>
+    <value>仅更新元数据</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>重新分析</value>

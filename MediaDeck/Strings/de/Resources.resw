@@ -2157,7 +2157,7 @@ Switch display language</value>
     <value>Miniaturansicht neu erstellen...</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>Metadaten aktualisieren</value>
+    <value>Nur Metadaten aktualisieren</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Erneut analysieren</value>

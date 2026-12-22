@@ -502,14 +502,14 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			async (_, _) => await this.ReanalyzeFilesAsync(targetFile)));
 
 		menuFlyout.Items.Add(CreateMenuItem(
-			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
-			RecreateThumbnailIconGlyph,
-			(_, _) => this.OpenThumbnailRegeneration(targetFile)));
-
-		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextUpdateMetadata"),
 			UpdateMetadataIconGlyph,
 			(_, _) => this.UpdateMetadata(targetFile)));
+
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
+			RecreateThumbnailIconGlyph,
+			(_, _) => this.OpenThumbnailRegeneration(targetFile)));
 	}
 
 	/// <summary>

@@ -2241,7 +2241,7 @@ Switch display language</value>
     <value>Пересоздать эскиз</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
-    <value>Обновить метаданные</value>
+    <value>Обновить только метаданные</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Повторить анализ</value>
