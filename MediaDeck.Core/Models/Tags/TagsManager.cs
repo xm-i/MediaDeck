@@ -409,20 +409,28 @@ public class TagsManager : ModelBase, ITagsManager {
 			return;
 		}
 
-		var relations = target.Select(x => new MediaItemTag { MediaItemId = x.Id, TagId = tag.TagId }).ToArray();
-		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var tagId = tag.TagId;
+		var ids = target.Select(x => x.Id).Distinct().ToArray();
+		var addedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			// 別のタブなどで付けたタグがモデルに反映されていないことがあるため、まだ付いていないファイルにだけ追加する
+			var taggedIds = await db.MediaItemTags
+				.Where(x => ids.Contains(x.MediaItemId) && x.TagId == tagId)
+				.Select(x => x.MediaItemId)
+				.ToArrayAsync(ct);
+			var relations = ids.Except(taggedIds).Select(x => new MediaItemTag { MediaItemId = x, TagId = tagId }).ToArray();
 			await db.MediaItemTags.AddRangeAsync(relations, ct);
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
+			return relations.Length;
 		});
 
 		// メモリ上のモデルは DB への反映が確定してから更新する
 		foreach (var file in target) {
 			file.Tags.Add(tag);
 		}
-		tag.UsageCount.Value += target.Length;
+		tag.UsageCount.Value += addedCount;
 	}
 
 	/// <inheritdoc />
@@ -433,7 +441,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		}
 
 		var ids = target.Select(x => x.Id).ToArray();
-		var removedIds = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var removedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
 			var rel =
@@ -442,26 +450,19 @@ public class TagsManager : ModelBase, ITagsManager {
 						.MediaItemTags
 						.Where(x => ids.Contains(x.MediaItemId) && x.Tag.TagId == tagId)
 						.ToArrayAsync(ct);
-			if (rel.Length == 0) {
-				return Array.Empty<long>();
-			}
 			db.MediaItemTags.RemoveRange(rel);
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
-			return rel.Select(x => x.MediaItemId).ToArray();
+			return rel.Length;
 		});
 
-		if (removedIds.Length > 0) {
-			// メモリ上のモデルは DB への反映が確定してから更新する
-			var removedIdSet = removedIds.ToHashSet();
-			foreach (var file in target) {
-				if (removedIdSet.Contains(file.Id)) {
-					file.Tags.RemoveAll(x => x.TagId == tagId);
-				}
-			}
-			var tag = this.FindTagById(tagId);
-			tag?.UsageCount.Value -= removedIds.Length;
+		// メモリ上のモデルは DB への反映が確定してから更新する。
+		// 別のタブなどですでに外されていたファイルも、表示に残らないようモデルから取り除く
+		foreach (var file in target) {
+			file.Tags.RemoveAll(x => x.TagId == tagId);
 		}
+		var tag = this.FindTagById(tagId);
+		tag?.UsageCount.Value -= removedCount;
 	}
 
 	/// <inheritdoc />
