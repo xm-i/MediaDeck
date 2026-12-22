@@ -74,6 +74,26 @@ internal static class MediaContentTypes {
 	}
 
 	/// <summary>
+	/// ブラウザでそのまま開いてよい（Web ビューアの画面と同じオリジンで動くものを含まない）Content-Type かどうかを判定します。
+	/// </summary>
+	/// <remarks>
+	/// 画像（SVG を除く）・動画・音声・PDF だけを許します。HTML や SVG、スクリプトなどは、利用者が対象の拡張子に加えた場合でも
+	/// Web ビューアのオリジンで動かないよう、ダウンロードとして返します。
+	/// </remarks>
+	/// <param name="contentType">Content-Type</param>
+	/// <returns>そのまま開いてよい場合は true</returns>
+	public static bool IsSafeInlineContentType(string contentType) {
+		var mediaType = contentType.Split(';', 2)[0].Trim();
+		if (mediaType.Equals("image/svg+xml", StringComparison.OrdinalIgnoreCase)) {
+			return false;
+		}
+		return mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+			|| mediaType.StartsWith("video/", StringComparison.OrdinalIgnoreCase)
+			|| mediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
+			|| mediaType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
 	/// 既定の対応表に、ブラウザでの再生に必要な拡張子を補ったプロバイダーを生成します。
 	/// </summary>
 	/// <returns>プロバイダー</returns>
