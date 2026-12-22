@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Localization;
 using MediaDeck.ViewModels.Preferences.Config;
 using MediaDeck.WebViewer.Localization;
@@ -163,6 +164,20 @@ public partial class RepositoryConsistencyTests {
 			foreach (var uidKeyBase in uidKeyBases.Where(x => !ownUids.Contains(x))) {
 				otherUids.ShouldNotContain(uidKeyBase, $"{project}/Strings の {uidKeyBase}.* は別のプロジェクトの XAML の x:Uid のキーです（そのプロジェクトの Strings に置いてください）。");
 			}
+		}
+	}
+
+	/// <summary>
+	/// 実行方法（<see cref="ExecutionType"/>）のすべての値に、設定画面の選択肢に出す表示名があることを検証します。
+	/// 表示名がないと、選択肢にリソースキーがそのまま表示されます。
+	/// </summary>
+	[Fact]
+	public void Resw_ExecutionTypes_HaveDisplayNames() {
+		var root = FindRepositoryRoot();
+		var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", "ja", "Resources.resw"));
+
+		foreach (var executionType in Enum.GetValues<ExecutionType>()) {
+			values.ShouldContainKey($"Execution_ExecutionType_{executionType}");
 		}
 	}
 
