@@ -286,6 +286,65 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			links[0].MediaItemId.ShouldBe(1);
 		}
 	}
+	/// <summary>
+	/// 同じファイルを重複して渡しても、すでに登録済みのファイルが混ざっていても、1 件ずつだけ登録されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_DuplicatedAndExistingItems_AreAddedOnce() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("trip", [1]);
+
+		await sut.AddItemsAsync("TRIP", [2, 1, 2]);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.Select(x => x.Path).ToArrayAsync()).ShouldBe(["trip"]);
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	/// 登録に失敗したときに、ファイルの入っていないアルバムだけが残らないことを検証します。
+	/// </summary>
+	[Fact(Skip = "Issue #350")]
+	public async Task AddItemsAsync_WhenItemDoesNotExist_DoesNotLeaveEmptyAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+
+		await Should.ThrowAsync<DbUpdateException>(() => sut.AddItemsAsync("trip", [999]));
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.AnyAsync()).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 名前の変更で子アルバムの移動先が別のアルバムと重なるときは、親も含めて何も変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_WhenChildConflicts_ChangesNothing() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+		foreach (var path in new[] { "a", "a/x", "b/x" }) {
+			await sut.GetOrCreateAsync(path);
+		}
+
+		var result = await sut.RenameAlbumAsync("a", "b");
+
+		result.ShouldBe(AlbumRenameResult.DuplicatePath);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.Select(x => x.Path).OrderBy(x => x).ToArrayAsync()).ShouldBe(["a", "a/x", "b/x"]);
+	}
+
+	/// <summary>
+	/// 存在しないアルバムの削除と名前の変更が、例外にならず結果で分かることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DeleteAndRename_MissingAlbum_ReportNotFound() {
+		using var sut = CreateSut(this.CreateSqliteDbFactory());
+
+		(await sut.DeleteAlbumAsync("missing")).ShouldBeFalse();
+		(await sut.RenameAlbumAsync("missing", "new")).ShouldBe(AlbumRenameResult.NotFound);
+	}
 
 	/// <summary>
 	///     GetRecentAlbumsAsyncが最近のアルバムを返すことを確認します。

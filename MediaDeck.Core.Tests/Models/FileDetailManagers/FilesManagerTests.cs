@@ -149,6 +149,36 @@ public sealed class FilesManagerTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 削除したファイルのタグ付けとアルバム登録だけが消え、タグとアルバム自体や、ほかのファイルの情報は残ることを検証する
+	/// </summary>
+	[Fact]
+	public async Task RemoveFilesAsync_DeletesOnlyRelationsOfRemovedItem() {
+		// Arrange
+		await using (var context = await this._dbFactoryMock.Object.CreateDbContextAsync()) {
+			context.MediaItems.AddRange(TestMediaItems.Create(1), TestMediaItems.Create(2));
+			context.Tags.Add(new Tag { TagId = 10, TagName = "tag", Detail = "" });
+			context.Albums.Add(new Album { AlbumId = 20, Path = "album" });
+			await context.SaveChangesAsync();
+			context.MediaItemTags.AddRange(new MediaItemTag { MediaItemId = 1, TagId = 10 }, new MediaItemTag { MediaItemId = 2, TagId = 10 });
+			context.MediaItemAlbums.AddRange(new MediaItemAlbum { MediaItemId = 1, AlbumId = 20 }, new MediaItemAlbum { MediaItemId = 2, AlbumId = 20 });
+			await context.SaveChangesAsync();
+		}
+
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.Setup(m => m.Id).Returns(1);
+
+		// Act
+		await this._filesManager.RemoveFilesAsync([fileMock.Object]);
+
+		// Assert
+		await using var db = await this._dbFactoryMock.Object.CreateDbContextAsync();
+		(await db.MediaItemTags.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([2]);
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([2]);
+		(await db.Tags.CountAsync()).ShouldBe(1);
+		(await db.Albums.CountAsync()).ShouldBe(1);
+	}
+
+	/// <summary>
 	/// 異常系：指定されたIDのファイルがDBに存在しない場合、例外を投げずDBも変更せず、通知も発行しないことを検証する
 	/// </summary>
 	[Fact]
