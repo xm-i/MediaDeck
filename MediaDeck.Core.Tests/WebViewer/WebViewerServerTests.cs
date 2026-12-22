@@ -394,6 +394,24 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// この PC を指さない名前の Host で届いた要求は PIN を必須にしない設定でも拒否し、許可した名前では受け付けることを検証します（DNS rebinding 対策）。
+	/// </summary>
+	[Fact]
+	public async Task UnknownHostName_IsRejectedEvenWhenPinNotRequired() {
+		using var client = this.CreateClient(out _);
+		this._accessControl.IsPinRequired = false;
+
+		using var rebound = new HttpRequestMessage(HttpMethod.Get, "/api/items");
+		rebound.Headers.Host = "attacker.example";
+		(await client.SendAsync(rebound)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+		this._accessControl.SetAllowedHostNames(["mypc.local"]);
+		using var allowed = new HttpRequestMessage(HttpMethod.Get, "/api/items");
+		allowed.Headers.Host = "MyPC.local";
+		(await client.SendAsync(allowed)).StatusCode.ShouldBe(HttpStatusCode.OK);
+	}
+
+	/// <summary>
 	/// 証明書を指定すると HTTPS で待ち受け、セッションの Cookie に Secure を付けることを検証します。
 	/// </summary>
 	[Fact]

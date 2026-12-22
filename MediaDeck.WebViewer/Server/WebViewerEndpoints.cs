@@ -131,11 +131,14 @@ internal static class WebViewerEndpoints {
 			if (record == null || record.MediaType == MediaType.FolderGroup || !File.Exists(record.FilePath)) {
 				return Results.NotFound();
 			}
+			var contentType = MediaContentTypes.GetContentType(record.FilePath);
+			// 画像・動画・音声・PDF 以外（HTML や SVG など）は、Web ビューアの画面と同じオリジンで動かないようダウンロードとして返す
+			var asAttachment = download == true || !MediaContentTypes.IsSafeInlineContentType(contentType);
 			// シークと iOS Safari での動画再生には Range 要求への対応が必須
 			return Results.File(
 				record.FilePath,
-				MediaContentTypes.GetContentType(record.FilePath),
-				fileDownloadName: download == true ? Path.GetFileName(record.FilePath) : null,
+				contentType,
+				fileDownloadName: asAttachment ? Path.GetFileName(record.FilePath) : null,
 				lastModified: File.GetLastWriteTimeUtc(record.FilePath),
 				enableRangeProcessing: true);
 		});

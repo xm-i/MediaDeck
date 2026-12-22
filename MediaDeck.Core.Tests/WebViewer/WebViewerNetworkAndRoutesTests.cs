@@ -177,6 +177,27 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	}
 
 	/// <summary>
+	/// ブラウザでそのまま開いてよい Content-Type は画像（SVG を除く）・動画・音声・PDF だけであることを検証します。
+	/// </summary>
+	/// <param name="contentType">Content-Type</param>
+	/// <param name="expected">そのまま開いてよいかどうか</param>
+	[Theory]
+	[InlineData("image/jpeg", true)]
+	[InlineData("video/mp4", true)]
+	[InlineData("audio/mpeg", true)]
+	[InlineData("application/pdf", true)]
+	[InlineData("Image/PNG", true)]
+	[InlineData("image/svg+xml", false)]
+	[InlineData("text/html", false)]
+	[InlineData("text/html; charset=utf-8", false)]
+	[InlineData("application/xhtml+xml", false)]
+	[InlineData("text/javascript", false)]
+	[InlineData(MediaContentTypes.FallbackContentType, false)]
+	public void IsSafeInlineContentType_ReturnsExpected(string contentType, bool expected) {
+		MediaContentTypes.IsSafeInlineContentType(contentType).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// ポートの使用中・予約による失敗を、内側の例外も含めて判定できることを検証します。
 	/// </summary>
 	[Fact]

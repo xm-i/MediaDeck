@@ -129,4 +129,23 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 	public void IsZipPath_ChecksExtension(string path, bool expected) {
 		ArchiveFileReader.IsZipPath(path).ShouldBe(expected);
 	}
+
+	/// <summary>
+	/// 開いたエントリのストリームに、読み出せる量の上限がかかっていることを検証します（いわゆる zip 爆弾でメモリを使い切らないため）。
+	/// </summary>
+	[Fact]
+	public void OpenEntry_ReturnsStreamLimitedToMaxEntryBytes() {
+		var path = Path.Combine(this._tempDir, "limited.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			using var writer = new StreamWriter(archive.CreateEntry("page.txt").Open());
+			writer.Write("hello");
+		}
+
+		using var reader = ArchiveFileReader.Open(path);
+		var stream = reader.OpenEntry("page.txt");
+		using var text = new StreamReader(stream);
+
+		stream.ShouldBeOfType<ArchiveEntryReadLimitStream>();
+		text.ReadToEnd().ShouldBe("hello");
+	}
 }

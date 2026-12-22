@@ -727,6 +727,8 @@ public partial class App {
 
 			// 巨大な画像 1 枚でメモリやディスクを使い切らないよう、ImageMagick のリソース上限を設定する
 			ImageMagickResourceLimiter.Apply();
+			// 中身が SVG や MVG などのファイルを、拡張子が画像でも描画命令として処理しないよう、画像に使わない危険な形式を無効にする
+			ImageMagickFormatRestriction.Apply();
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingTags"));
 			var tagsManager = Ioc.Default.GetRequiredService<ITagsManager>();

@@ -14,6 +14,12 @@ namespace MediaDeck.MediaItemTypes.Archive.Models;
 /// それ以外（7z / RAR など）は SharpCompress で開きます。
 /// </remarks>
 public sealed class ArchiveFileReader : IDisposable {
+	/// <summary>
+	/// 1 つのエントリから読み出せる量の上限（バイト）。漫画や写真のページ 1 枚には十分大きく、
+	/// 極端に圧縮率の高いエントリ（いわゆる zip 爆弾）でメモリを使い切らない値にする。
+	/// </summary>
+	public const long MaxEntryBytes = 1024L * 1024 * 1024;
+
 	private readonly ZipArchive? _zipArchive;
 	private readonly IArchive? _archive;
 	private readonly Dictionary<string, ZipArchiveEntry> _zipEntries = new(StringComparer.Ordinal);
@@ -84,17 +90,32 @@ public sealed class ArchiveFileReader : IDisposable {
 	/// 指定したエントリの内容を読み出すストリームを開きます。
 	/// </summary>
 	/// <param name="entryName">エントリ名。</param>
-	/// <returns>読み取り用ストリーム。シークできるとは限りません。</returns>
+	/// <returns>読み取り用ストリーム。シークできません。読み出した量が <see cref="MaxEntryBytes"/> を超えると <see cref="InvalidDataException"/> を送出します。</returns>
 	/// <exception cref="FileNotFoundException">エントリが存在しない場合。</exception>
+	/// <exception cref="InvalidDataException">アーカイブに書かれたエントリのサイズが <see cref="MaxEntryBytes"/> を超える場合。</exception>
 	public Stream OpenEntry(string entryName) {
 		if (this._zipArchive != null) {
 			if (this._zipEntries.TryGetValue(entryName, out var zipEntry)) {
-				return zipEntry.Open();
+				EnsureWithinLimit(zipEntry.Length, entryName);
+				return new ArchiveEntryReadLimitStream(zipEntry.Open(), MaxEntryBytes, entryName);
 			}
 		} else if (this._archiveEntries.TryGetValue(entryName, out var entry)) {
-			return entry.OpenEntryStream();
+			EnsureWithinLimit(entry.Size, entryName);
+			return new ArchiveEntryReadLimitStream(entry.OpenEntryStream(), MaxEntryBytes, entryName);
 		}
 		throw new FileNotFoundException($"Archive entry not found: {entryName}", entryName);
+	}
+
+	/// <summary>
+	/// アーカイブに書かれたエントリのサイズが上限以内かを確かめます。実際の展開量は <see cref="ArchiveEntryReadLimitStream"/> で確かめます。
+	/// </summary>
+	/// <param name="declaredSize">アーカイブに書かれたエントリのサイズ（バイト）。</param>
+	/// <param name="entryName">エントリ名。</param>
+	/// <exception cref="InvalidDataException">上限を超える場合。</exception>
+	private static void EnsureWithinLimit(long declaredSize, string entryName) {
+		if (declaredSize > MaxEntryBytes) {
+			throw new InvalidDataException($"Archive entry exceeds the size limit ({MaxEntryBytes} bytes): {entryName}");
+		}
 	}
 
 	/// <summary>

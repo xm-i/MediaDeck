@@ -32,6 +32,12 @@ internal static class WebViewerAccessMiddleware {
 			return;
 		}
 
+		// DNS rebinding を防ぐため、この PC を指す名前・IP アドレス以外の Host で届いた要求は、PIN の設定にかかわらず拒否する
+		if (!accessControl.IsAllowedHost(context.Request.Host.Host)) {
+			context.Response.StatusCode = StatusCodes.Status400BadRequest;
+			return;
+		}
+
 		ApplySecurityHeaders(context.Response);
 
 		var request = context.Request;

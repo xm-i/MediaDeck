@@ -322,6 +322,11 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			.Subscribe(_ => this.RefreshAccessInfo())
 			.AddTo(this.CompositeDisposable);
 
+		// 受け付ける Host の名前を、設定したドメイン名と PC 名に合わせる（DNS rebinding 対策）
+		this._config.HostName
+			.Subscribe(_ => this.UpdateAllowedHostNames())
+			.AddTo(this.CompositeDisposable);
+
 		this._config.CertificateThumbprint
 			.Subscribe(this.LoadCertificateInfo)
 			.AddTo(this.CompositeDisposable);
@@ -450,6 +455,42 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._accessInfo.Value = null;
 		this._errorMessage.Value = message;
 		this._state.Value = WebViewerServerState.Failed;
+	}
+
+	/// <summary>
+	/// 受け付ける Host の名前を、現在の設定に合わせて更新します。
+	/// </summary>
+	private void UpdateAllowedHostNames() {
+		this._accessControl.SetAllowedHostNames(CreateAllowedHostNames(NormalizeHostName(this._config.HostName.Value), Environment.MachineName, GetWindowsHostName()));
+	}
+
+	/// <summary>
+	/// 受け付ける Host の名前を作ります。HTTPS の自己署名証明書と同じ名前（設定したドメイン名・PC 名・<c>PC 名.local</c>・<c>localhost</c>）に、
+	/// Windows の設定で付けた PC 名（ホスト名）も加えます。<see cref="Environment.MachineName"/> は 15 文字までの NetBIOS 名を返すため、
+	/// PC 名が 15 文字を超えると設定で付けた名前と食い違うことがあります。
+	/// </summary>
+	/// <param name="hostName">設定したドメイン名（正規化済み。未設定の場合は空文字）</param>
+	/// <param name="machineName">PC 名（NetBIOS 名。15 文字まで）</param>
+	/// <param name="windowsHostName">Windows の設定で付けた PC 名（ホスト名）。取得できない場合は <c>null</c></param>
+	/// <returns>受け付ける名前</returns>
+	internal static IReadOnlyList<string> CreateAllowedHostNames(string hostName, string machineName, string? windowsHostName) {
+		var names = new List<string>(WebViewerCertificates.CreateDnsNames(hostName, machineName));
+		if (!string.IsNullOrWhiteSpace(windowsHostName)) {
+			names.AddRange(WebViewerCertificates.CreateDnsNames(string.Empty, windowsHostName));
+		}
+		return names.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	/// <summary>
+	/// Windows の設定で付けたこの PC の名前（ホスト名）を取得します。
+	/// </summary>
+	/// <returns>ホスト名。取得できない場合は <c>null</c></returns>
+	private static string? GetWindowsHostName() {
+		try {
+			return Dns.GetHostName();
+		} catch (SocketException) {
+			return null;
+		}
 	}
 
 	/// <summary>
