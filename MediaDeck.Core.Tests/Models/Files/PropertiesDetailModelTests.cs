@@ -216,14 +216,15 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	public async Task Refresh_FileChanged_UpdatesMetadataOnlyWhenContentDiffers() {
 		await this.AddItemsAsync(1);
 		var (file, changed) = CreateFile(1);
+		// 値が変わってから通知が届くまでに間があるため、値ではなく通知を待つ
+		var shown = new List<string?>();
+		using var subscription = this._sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
 		this._sut.Refresh([file]);
-		WaitUntil(() => this.ShownMetadata == "Name=1");
-		var emissions = 0;
-		using var subscription = this._sut.Metadata.Skip(1).Subscribe(_ => emissions++);
+		WaitUntil(() => shown.Count > 0);
 
 		changed.OnNext(Unit.Default);
 		await Task.Delay(100);
-		emissions.ShouldBe(0);
+		shown.ShouldBe(["1"]);
 
 		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
 			(await db.MediaItems.SingleAsync()).Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = "changed" }] };
@@ -231,8 +232,8 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		}
 		changed.OnNext(Unit.Default);
 
-		WaitUntil(() => this.ShownMetadata == "Name=changed");
-		emissions.ShouldBe(1);
+		WaitUntil(() => shown.Count > 1);
+		shown.ShouldBe(["1", "changed"]);
 	}
 
 	/// <summary>
