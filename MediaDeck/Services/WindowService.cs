@@ -5,6 +5,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
@@ -63,7 +64,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			return true;
 		}
 
-		var newWindow = this._serviceProvider.GetRequiredService<TWindow>();
+		var newWindow = this.CreateScopedWindow<TWindow>();
 		configure?.Invoke(newWindow);
 		this.RegisterAndShowSubWindow(windowType, newWindow, parentWindow);
 		return true;
@@ -80,6 +81,37 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	public void CloseAllSubWindows() {
 		foreach (var window in this._openWindows.Values.ToList()) {
 			window.Close();
+		}
+	}
+
+	/// <summary>
+	/// サブウィンドウを専用の DI スコープから生成し、閉じたあとにスコープごと解放します。
+	/// ルートの DI コンテナーから直接生成すると、破棄済みの ViewModel がアプリの終了まで参照され続け、開くたびにメモリが増えるため。
+	/// </summary>
+	/// <typeparam name="TWindow">生成するウィンドウの型。</typeparam>
+	/// <returns>生成したウィンドウ。</returns>
+	private TWindow CreateScopedWindow<TWindow>() where TWindow : Window {
+		var scope = this._serviceProvider.CreateScope();
+		try {
+			var window = scope.ServiceProvider.GetRequiredService<TWindow>();
+			window.Closed += (_, _) => DisposeScopeAfterClosed(window, scope);
+			return window;
+		} catch {
+			scope.Dispose();
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// ウィンドウ自身の終了処理（<see cref="WindowCloseHelper"/> による保存と解放）が済んでから、DI スコープを解放します。
+	/// </summary>
+	/// <param name="window">閉じられたウィンドウ。</param>
+	/// <param name="scope">ウィンドウの DI スコープ。</param>
+	private static void DisposeScopeAfterClosed(Window window, IServiceScope scope) {
+		// ウィンドウ側の終了処理も同じ優先度で先に予約されているため、それより後に実行される
+		var dispatcherQueue = window.DispatcherQueue;
+		if (dispatcherQueue is null || !dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, scope.Dispose)) {
+			scope.Dispose();
 		}
 	}
 
