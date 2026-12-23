@@ -743,6 +743,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rimuovi questa riga</value>
   </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Esegui di nuovo la ricerca con le condizioni di tutte le righe</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
   <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mostra il riquadro sinistro (Ctrl+B)</value>
   </data>

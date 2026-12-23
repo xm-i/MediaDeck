@@ -149,13 +149,19 @@
 
 							<!-- メタデータ行 -->
 							<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す。
-								カードの幅に収まらないときは末尾を省略記号にして、全体はツールチップで確かめられるようにする -->
-							<TextBlock Grid.Row="1" Margin="0,2,0,0"
-								FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								TextTrimming="CharacterEllipsis" MaxLines="1"
+								カードの幅に収まらないときは日時のほうを省略して解像度を残し、全体はツールチップで確かめられるようにする。
+								文字の無いところでもツールチップが出るように、透明の背景を付けておく -->
+							<controls:TrailingPriorityPanel Grid.Row="1" Margin="0,2,0,0"
+								Spacing="8"
+								Background="Transparent"
 								ToolTipService.ToolTip="{x:Bind helpers:MediaCardTextHelper.TimeAndResolution(DisplayTime.Value, Resolution.Value), Mode=OneWay}" >
-								<Run Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}" /><Run Text="  " /><Run Text="{x:Bind Resolution.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-							</TextBlock>
+								<TextBlock Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}"
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextTrimming="CharacterEllipsis" MaxLines="1" />
+								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}"
+									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+									TextTrimming="CharacterEllipsis" MaxLines="1" />
+							</controls:TrailingPriorityPanel>
 						</Grid>
 					</Grid>
 				</DataTemplate>

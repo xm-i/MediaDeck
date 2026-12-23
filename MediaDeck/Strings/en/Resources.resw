@@ -742,6 +742,12 @@
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove this row</value>
   </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Search again using the conditions in all rows</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search</value>
+  </data>
   <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Show the left pane (Ctrl+B)</value>
   </data>

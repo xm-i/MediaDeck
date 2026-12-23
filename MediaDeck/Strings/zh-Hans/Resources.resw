@@ -722,6 +722,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>删除此行</value>
   </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用所有行的条件重新搜索</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>搜索</value>
+  </data>
   <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>显示左窗格 (Ctrl+B)</value>
   </data>

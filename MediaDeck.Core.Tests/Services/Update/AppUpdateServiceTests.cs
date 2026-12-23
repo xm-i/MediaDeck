@@ -701,6 +701,94 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// 英語・日本語で表示しているときは、CHANGELOG を取得せずにリリースノートからその言語の部分だけを使うことを確認します。
+	/// </summary>
+	/// <param name="culture">UI カルチャ名</param>
+	/// <param name="expected">期待する更新内容</param>
+	[Theory]
+	[InlineData("en-US", "- Added")]
+	[InlineData("ja-JP", "- 追加しました")]
+	public async Task CheckForUpdatesAsync_WhenDisplayLanguageIsInReleaseNotes_UsesOnlyThatLanguage(string culture, string expected) {
+		using var cultureScope = new TestCultureScope(culture);
+		var requestedUrls = new List<string>();
+
+		var result = await CheckWithChangelogAsync(requestedUrls, _ => throw new InvalidOperationException("CHANGELOG を取得する必要はありません。"));
+
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.ReleaseNotes.ShouldBe(expected);
+		requestedUrls.ShouldHaveSingleItem().ShouldBe(TestApiUrl);
+	}
+
+	/// <summary>
+	/// 英語・日本語以外で表示しているときは、更新先の版のタグの CHANGELOG からその言語の更新内容を使うことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CheckForUpdatesAsync_WhenDisplayLanguageHasTranslatedChangelog_UsesTranslatedNotes() {
+		using var cultureScope = new TestCultureScope("zh-CN");
+		var requestedUrls = new List<string>();
+
+		var result = await CheckWithChangelogAsync(requestedUrls, _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+			Content = new StringContent("# 更新日志\n\n## v1.3.0\n\n- 新增\n\n## v1.2.0\n\n- 旧", Encoding.UTF8, "text/plain")
+		}));
+
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.ReleaseNotes.ShouldBe("- 新增");
+		string[] expectedUrls = [TestApiUrl, "https://raw.githubusercontent.com/xm-i/MediaDeck/v1.3.0/docs/changelog/CHANGELOG.zh-Hans.md"];
+		requestedUrls.ShouldBe(expectedUrls);
+	}
+
+	/// <summary>
+	/// 表示言語の CHANGELOG が見つからない、その版が載っていない、または通信に失敗した場合は、英語の更新内容で更新を通知することを確認します。
+	/// </summary>
+	/// <param name="failure">失敗の種類</param>
+	[Theory]
+	[InlineData("NotFound")]
+	[InlineData("MissingVersion")]
+	[InlineData("NetworkError")]
+	[InlineData("Timeout")]
+	public async Task CheckForUpdatesAsync_WhenTranslatedChangelogIsUnavailable_FallsBackToEnglish(string failure) {
+		using var cultureScope = new TestCultureScope("de-DE");
+
+		var result = await CheckWithChangelogAsync([], _ => failure switch {
+			"NotFound" => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)),
+			"MissingVersion" => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("## v1.2.0\n\n- Alt") }),
+			"NetworkError" => throw new HttpRequestException("network"),
+			_ => throw new TaskCanceledException("timeout"),
+		});
+
+		result.Status.ShouldBe(UpdateCheckStatus.UpdateAvailable);
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.ReleaseNotes.ShouldBe("- Added");
+	}
+
+	/// <summary>
+	/// 英語と日本語を併記した v1.3.0 のリリースがある状態で更新を確認します。
+	/// </summary>
+	/// <param name="requestedUrls">要求した URL の記録先</param>
+	/// <param name="changelogHandler">CHANGELOG の要求への応答</param>
+	/// <returns>更新確認の結果</returns>
+	private static async Task<UpdateCheckResult> CheckWithChangelogAsync(
+		List<string> requestedUrls,
+		Func<HttpRequestMessage, Task<HttpResponseMessage>> changelogHandler) {
+		using var handler = new StubHttpMessageHandler((request, _) => {
+			var url = request.RequestUri!.ToString();
+			requestedUrls.Add(url);
+			if (url != TestApiUrl) {
+				return changelogHandler(request);
+			}
+
+			const string json = """{"tag_name":"v1.3.0","name":"Release v1.3.0","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0","body":"### English\n- Added\n\n### 日本語\n- 追加しました","draft":false,"prerelease":false}""";
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+				Content = new StringContent(json, Encoding.UTF8, "application/json")
+			});
+		});
+		var env = new StubAppEnvironmentService(true, new Version(1, 2, 0, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl);
+
+		return await service.CheckForUpdatesAsync();
+	}
+
+	/// <summary>
 	/// リリースページの URL は、このリポジトリのリリースページ配下の HTTPS だけを受け付けることを確認します。
 	/// </summary>
 	/// <param name="htmlUrl">検証する URL</param>

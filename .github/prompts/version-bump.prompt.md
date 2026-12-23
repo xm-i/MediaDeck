@@ -1,5 +1,5 @@
 ---
-description: 新バージョンのリリース準備（バージョン番号の更新、CHANGELOG.mdの更新、バージョンコミット）を行う
+description: 新バージョンのリリース準備（バージョン番号の更新、CHANGELOG（11 言語）の更新、バージョンコミット）を行う
 ---
 
 # バージョンアップ手順の実行
@@ -18,9 +18,10 @@ description: 新バージョンのリリース準備（バージョン番号の�
    - `MediaDeck/Package.appxmanifest`: `<Identity Version="...">` を4桁（X.Y.Z.0）で更新。
    - `MediaDeck/Package.Dev.appxmanifest`: `<Identity Version="...">` を4桁（X.Y.Z.0）で更新。
 
-3. **CHANGELOG.md の更新**:
-   - **英語 → 日本語の順で日英併記**する（`## vX.Y.Z` 配下に `### English` セクション、続けて `### 日本語` セクションを配置し、該当するカテゴリ `#### New Features` / `#### Improvements` / `#### Bug Fixes` および `#### 新機能` / `#### 改善` / `#### 不具合修正` に分けて両言語の内容を揃えて記載する）。
-   - 一般ユーザー向けに技術用語を避けた平易な表現（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）で先頭に追記する。
+3. **CHANGELOG の更新（11 言語）**:
+   - 日本語版 `docs/changelog/CHANGELOG.ja.md` に、`## vX.Y.Z` と該当するカテゴリ（`### 新機能` / `### 改善` / `### 不具合修正`）を先頭の版として追記する。
+   - 同じ内容を、英語の `CHANGELOG.md`（`### New Features` / `### Improvements` / `### Bug Fixes`）と、残り 9 言語の `docs/changelog/CHANGELOG.<言語>.md` に翻訳して追記する。カテゴリの見出しは各ファイルの直前の版に合わせ、箇条書きの数と順序を全言語で揃える。
+   - 一般ユーザー向けに技術用語を避けた平易な表現（日本語は「〜できるようになりました」「〜する問題を修正しました」等、英語は `Added ...` / `Improved ...` / `Fixed ...` 等）で書く。
    - 内部改善やリファクタリングは除外する。
 
 4. **検証とコミット**:

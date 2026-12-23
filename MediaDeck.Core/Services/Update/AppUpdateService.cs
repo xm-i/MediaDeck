@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Constants;
@@ -25,6 +26,11 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// Microsoft Store 製品ページのURI
 	/// </summary>
 	public const string MicrosoftStoreProductUri = AppLinkConstants.MicrosoftStoreProductUri;
+
+	/// <summary>
+	/// 表示言語の CHANGELOG の取得を待つ上限。更新の通知が遅れないよう、超えたら英語の更新内容を使う
+	/// </summary>
+	private static readonly TimeSpan _changelogTimeout = TimeSpan.FromSeconds(5);
 
 	private readonly IAppEnvironmentService _appEnvironmentService;
 	private readonly IUpdatePackageInstaller _updatePackageInstaller;
@@ -355,6 +361,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				updateInfo = CreateUpdateInfo(null, string.Empty, string.Empty, currentVersionText, string.Empty, packageInfo, FallbackReleasesPageUrl);
 			}
 		}
+		updateInfo = await this.LocalizeReleaseNotesAsync(updateInfo, cancellationToken).ConfigureAwait(false);
 
 		if (this.DisposeState == DisposeState.NotDisposed) {
 			this._availableUpdate.Value = updateInfo;
@@ -407,6 +414,47 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	}
 
 	/// <summary>
+	/// 更新内容をアプリの表示言語のものに置き換えます。
+	/// </summary>
+	/// <remarks>
+	/// 英語と日本語はリリースノートの本文から取り出し、他の言語は更新先の版の CHANGELOG を取得する。取得できない場合は英語にする。
+	/// </remarks>
+	/// <param name="updateInfo">更新情報</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新内容を表示言語にした更新情報</returns>
+	private async Task<AppUpdateInfo> LocalizeReleaseNotesAsync(AppUpdateInfo updateInfo, CancellationToken cancellationToken) {
+		var language = ReleaseNotesLocalizer.ResolveLanguage(CultureInfo.CurrentUICulture);
+		var translatedNotes = ReleaseNotesLocalizer.IsIncludedInReleaseNotes(language) || string.IsNullOrEmpty(updateInfo.TagName)
+			? null
+			: await this.TryFetchTranslatedNotesAsync(updateInfo.TagName, language, cancellationToken).ConfigureAwait(false);
+
+		return updateInfo with {
+			ReleaseNotes = translatedNotes ?? ReleaseNotesLocalizer.SelectLanguage(updateInfo.ReleaseNotes, language)
+		};
+	}
+
+	/// <summary>
+	/// 指定した言語の CHANGELOG から、更新先の版の更新内容をベストエフォートで取得します。
+	/// </summary>
+	/// <param name="tagName">更新先の版のタグ名</param>
+	/// <param name="language">CHANGELOG の言語</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新内容（取得できない、またはその版が載っていない場合は <see langword="null"/>）</returns>
+	private async Task<string?> TryFetchTranslatedNotesAsync(string tagName, string language, CancellationToken cancellationToken) {
+		try {
+			using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			timeoutCts.CancelAfter(_changelogTimeout);
+			var changelog = await this._httpClient.GetStringAsync(ReleaseNotesLocalizer.BuildChangelogUrl(tagName, language), timeoutCts.Token).ConfigureAwait(false);
+			return ReleaseNotesLocalizer.ExtractVersion(changelog, tagName);
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			throw;
+		} catch (Exception ex) {
+			this._logger.LogDebug(ex, "表示言語の更新内容を取得できなかったため、英語の更新内容を使用します。Language: {Language}", language);
+			return null;
+		}
+	}
+
+	/// <summary>
 	/// GitHub Releases API のみを使用して更新を確認します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>
@@ -435,6 +483,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				tagName,
 				null,
 				FallbackReleasesPageUrl);
+			updateInfo = await this.LocalizeReleaseNotesAsync(updateInfo, cancellationToken).ConfigureAwait(false);
 
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._availableUpdate.Value = updateInfo;
