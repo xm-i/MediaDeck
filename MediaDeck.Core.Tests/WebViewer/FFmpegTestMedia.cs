@@ -38,6 +38,20 @@ internal static class FFmpegTestMedia {
 	}
 
 	/// <summary>
+	/// 動画を変換せずに繰り返しつなげて、長い動画を短時間で作成します。
+	/// </summary>
+	/// <param name="sourcePath">元の動画のパス</param>
+	/// <param name="path">保存先</param>
+	/// <param name="count">繰り返す回数</param>
+	/// <returns>処理を表すタスク</returns>
+	public static async Task CreateRepeatedAsync(string sourcePath, string path, int count) {
+		await RunAsync("ffmpeg",
+			"-hide_banner", "-loglevel", "error", "-y",
+			"-stream_loop", (count - 1).ToString(CultureInfo.InvariantCulture), "-i", sourcePath,
+			"-c", "copy", path);
+	}
+
+	/// <summary>
 	/// ffprobe で、ファイルの最初のタイムスタンプ（秒）を取得します。
 	/// </summary>
 	/// <param name="path">ファイルのパス</param>

@@ -54,6 +54,13 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	}
 
 	/// <summary>
+	/// この変換のセグメントを再生している位置
+	/// </summary>
+	public HlsRequestedPositions Positions {
+		get;
+	} = new();
+
+	/// <summary>
 	/// 変換が続いているかどうか
 	/// </summary>
 	public bool IsRunning {
@@ -142,6 +149,34 @@ internal sealed class HlsTranscodeJob : IDisposable {
 			this._nextSegment++;
 		}
 		return this._nextSegment - 1;
+	}
+
+	/// <summary>
+	/// 指定したセグメントが、待っていればまもなく書き出されるかどうかを判定します。
+	/// 書き出したあとで削除したセグメントは、この変換ではもう書き出されないため含めません。
+	/// </summary>
+	/// <param name="segmentIndex">セグメントの番号</param>
+	/// <param name="maxDistance">変換中の位置から、待つほうが早いとみなすセグメント数</param>
+	/// <returns>まもなく書き出される場合は true</returns>
+	public bool WillWriteSoon(int segmentIndex, int maxDistance) {
+		if (!this.IsRunning || segmentIndex < this.StartSegment) {
+			return false;
+		}
+		var lastCompleted = this.GetLastCompletedSegment();
+		return segmentIndex > lastCompleted && segmentIndex <= lastCompleted + maxDistance;
+	}
+
+	/// <summary>
+	/// 次に書き出すはずだった指定のセグメントを書き出さずに、自分で終わったかどうかを判定します
+	/// （動画の終わりに達した場合や、変換に失敗した場合）。
+	/// </summary>
+	/// <param name="segmentIndex">セグメントの番号</param>
+	/// <returns>書き出さずに終わった場合は true</returns>
+	public bool EndedBefore(int segmentIndex) {
+		return !this.IsRunning
+			&& !this.WasStopped
+			&& segmentIndex >= this.StartSegment
+			&& segmentIndex == this.GetLastCompletedSegment() + 1;
 	}
 
 	/// <summary>
