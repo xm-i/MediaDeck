@@ -9,14 +9,21 @@ namespace MediaDeck.WebViewer.Network;
 /// </summary>
 internal static class LocalNetworkAddresses {
 	/// <summary>
+	/// IPv6 のアドレスのうち、同じネットワークかどうかを表す先頭部分（/64）のバイト数
+	/// </summary>
+	private const int IPv6SubnetPrefixByteLength = 8;
+
+	/// <summary>
 	/// 接続元のアドレスが同一 LAN 内（プライベートアドレス・リンクローカル・ループバック）かどうかを判定します。
+	/// IPv6 では LAN 内の端末どうしでもグローバルアドレスで通信することがあるため、接続を受けたこの PC のアドレスと同じネットワークのものも LAN 内とみなします。
 	/// </summary>
 	/// <remarks>
 	/// ルーターのポート開放などでインターネット側から届いた接続を拒否するために使います。
 	/// </remarks>
 	/// <param name="address">接続元のアドレス</param>
+	/// <param name="receivedAddress">接続を受けたこの PC のアドレス</param>
 	/// <returns>LAN 内のアドレスであれば true</returns>
-	public static bool IsLocalNetworkAddress(IPAddress? address) {
+	public static bool IsLocalNetworkAddress(IPAddress? address, IPAddress? receivedAddress) {
 		if (address == null) {
 			return false;
 		}
@@ -28,9 +35,25 @@ internal static class LocalNetworkAddresses {
 		}
 		return address.AddressFamily switch {
 			AddressFamily.InterNetwork => IsPrivateIPv4(address) || IsLinkLocalIPv4(address),
-			AddressFamily.InterNetworkV6 => address.IsIPv6LinkLocal || address.IsIPv6UniqueLocal || address.IsIPv6SiteLocal,
+			AddressFamily.InterNetworkV6 => address.IsIPv6LinkLocal || address.IsIPv6UniqueLocal || address.IsIPv6SiteLocal || IsSameIPv6Subnet(address, receivedAddress),
 			_ => false
 		};
+	}
+
+	/// <summary>
+	/// 2 つの IPv6 アドレスの先頭 64 ビットが同じ（同じネットワークにある）かどうかを判定します。
+	/// </summary>
+	/// <remarks>
+	/// Teredo（IPv4 のネットワークを越えて IPv6 を使う仕組み）では、離れた場所の端末どうしでも先頭 64 ビットが同じになるため除きます。
+	/// </remarks>
+	/// <param name="address">IPv6 アドレス</param>
+	/// <param name="other">比べるアドレス</param>
+	/// <returns>同じネットワークであれば true</returns>
+	private static bool IsSameIPv6Subnet(IPAddress address, IPAddress? other) {
+		if (other is not { AddressFamily: AddressFamily.InterNetworkV6 } || address.IsIPv6Teredo) {
+			return false;
+		}
+		return address.GetAddressBytes().AsSpan(0, IPv6SubnetPrefixByteLength).SequenceEqual(other.GetAddressBytes().AsSpan(0, IPv6SubnetPrefixByteLength));
 	}
 
 	/// <summary>

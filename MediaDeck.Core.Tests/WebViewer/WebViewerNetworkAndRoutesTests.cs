@@ -37,7 +37,26 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	[InlineData("::ffff:8.8.8.8", false)]
 	[InlineData("2001:4860:4860::8888", false)]
 	public void IsLocalNetworkAddress_AllowsOnlyLocalNetwork(string address, bool expected) {
-		LocalNetworkAddresses.IsLocalNetworkAddress(IPAddress.Parse(address)).ShouldBe(expected);
+		LocalNetworkAddresses.IsLocalNetworkAddress(IPAddress.Parse(address), null).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// IPv6 のグローバルアドレスは、接続を受けた PC のアドレスと同じネットワークのものだけを許可することを検証します（#397）。
+	/// </summary>
+	/// <param name="address">接続元のアドレス</param>
+	/// <param name="receivedAddress">接続を受けたこの PC のアドレス</param>
+	/// <param name="expected">許可される場合は true</param>
+	[Theory]
+	[InlineData("2001:db8:1:2:aaaa::1", "2001:db8:1:2:bbbb::1", true)]
+	[InlineData("2001:db8:1:3::1", "2001:db8:1:2::1", false)]
+	[InlineData("2001:4860:4860::8888", "2001:db8:1:2::1", false)]
+	[InlineData("2001:db8:1:2::1", "192.168.1.10", false)]
+	[InlineData("2001:db8:1:2::1", "::ffff:192.168.1.10", false)]
+	[InlineData("8.8.8.8", "8.8.8.4", false)]
+	[InlineData("::ffff:8.8.8.8", "::ffff:192.168.1.10", false)]
+	[InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2", "2001:0:4136:e378:8000:63bf:3fff:fdd3", false)]
+	public void IsLocalNetworkAddress_AllowsSameIPv6Subnet(string address, string receivedAddress, bool expected) {
+		LocalNetworkAddresses.IsLocalNetworkAddress(IPAddress.Parse(address), IPAddress.Parse(receivedAddress)).ShouldBe(expected);
 	}
 
 	/// <summary>
@@ -45,7 +64,7 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	/// </summary>
 	[Fact]
 	public void IsLocalNetworkAddress_Null_ReturnsFalse() {
-		LocalNetworkAddresses.IsLocalNetworkAddress(null).ShouldBeFalse();
+		LocalNetworkAddresses.IsLocalNetworkAddress(null, IPAddress.Parse("2001:db8:1:2::1")).ShouldBeFalse();
 	}
 
 	/// <summary>
