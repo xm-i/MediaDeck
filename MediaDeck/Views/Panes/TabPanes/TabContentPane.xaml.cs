@@ -194,7 +194,8 @@ public sealed partial class TabContentPane {
 		}
 		Grid.SetRow(host, wrap ? 1 : 0);
 		Grid.SetColumn(host, wrap ? 0 : 1);
-		host.Margin = wrap ? new Thickness(8, 0, 8, 4) : new Thickness(0, 4, 8, 4);
+		// WrapPanel は最後の項目のあとにも間隔（8）を含むため、右側の余白は付けない
+		host.Margin = wrap ? new Thickness(8, 0, 0, 4) : new Thickness(0, 4, 0, 4);
 	}
 
 	/// <summary>

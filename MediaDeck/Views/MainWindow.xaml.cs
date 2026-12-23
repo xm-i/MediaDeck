@@ -296,7 +296,18 @@ public sealed partial class MainWindow : Window {
 		foreach (var element in elements) {
 			element?.SizeChanged += (_, _) => this.UpdateDragRegion();
 		}
+		// ウィンドウを狭めてタブ行が縮んでも、選択中のタブが見える位置に残るようにする
+		this._tabListView?.SizeChanged += (_, _) => this.BringSelectedTabIntoView();
 		this.UpdateDragRegion();
+	}
+
+	/// <summary>
+	/// 選択中のタブが見えるように、タブ行をスクロールします。
+	/// </summary>
+	private void BringSelectedTabIntoView() {
+		if (this.MainTabView.SelectedItem is { } selected && this.MainTabView.ContainerFromItem(selected) is TabViewItem item) {
+			item.StartBringIntoView();
+		}
 	}
 
 	/// <summary>

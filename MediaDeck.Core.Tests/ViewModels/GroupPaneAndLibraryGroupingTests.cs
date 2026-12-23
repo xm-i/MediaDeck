@@ -667,6 +667,14 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
 		listVm.ShowGroupJumpButton.Value.ShouldBeFalse();
 
+		// 幅が足りずにパネルを隠しているビューアーでは、開く設定のままでも出す
+		wrapVm.IsGroupJumpPaneHiddenByWidth.Value = true;
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		listVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		wrapVm.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		wrapVm.IsGroupJumpPaneHiddenByWidth.Value = false;
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+
 		// ジャンプ要求は要求したビューアーにだけ届く
 		MediaItemGroupViewModel? wrapRequested = null;
 		MediaItemGroupViewModel? listRequested = null;
