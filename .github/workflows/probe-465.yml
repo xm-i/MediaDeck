@@ -1,0 +1,64 @@
+name: Startup probe 465
+on:
+  push:
+    branches: [claude/probe-465]
+permissions:
+  contents: read
+jobs:
+  start:
+    name: start (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: shipped, os: windows-latest, ref: '', selfContained: 'false', how: publish, platform: x64, rid: win-x64 }
+          - { name: selfcontained, os: windows-latest, ref: '', selfContained: 'true', how: build, platform: x64, rid: win-x64 }
+          - { name: pcversion, os: windows-latest, ref: 100cb72096371cdc1627281be31adb5cb1e6cd9e, selfContained: 'false', how: build, platform: x64, rid: win-x64 }
+          - { name: win11, os: windows-11-arm, ref: '', selfContained: 'false', how: publish, platform: ARM64, rid: win-arm64 }
+          - { name: win11-selfcontained, os: windows-11-arm, ref: '', selfContained: 'true', how: build, platform: ARM64, rid: win-arm64 }
+    steps:
+      - name: Checkout probe
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: probe
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src
+          ref: ${{ matrix.ref }}
+          submodules: recursive
+          fetch-depth: 0
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+      - name: Build
+        shell: pwsh
+        working-directory: src
+        run: |
+          if ('${{ matrix.selfContained }}' -eq 'true') {
+            (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
+          }
+          git diff --stat
+          dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=${{ matrix.platform }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ('${{ matrix.how }}' -eq 'publish') {
+            dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r ${{ matrix.rid }} -p:Platform=${{ matrix.platform }} -o $env:RUNNER_TEMP/app -v q
+          } else {
+            dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=${{ matrix.platform }} --no-restore -o $env:RUNNER_TEMP/app -v q
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Windows App SDK runtime
+        if: matrix.selfContained == 'false'
+        shell: powershell
+        run: |
+          $root = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
+          $arch = if ('${{ matrix.platform }}' -eq 'ARM64') { 'arm64' } else { 'x64' }
+          $d = Get-ChildItem "$root\microsoft.windowsappsdk.runtime" -Directory | Sort-Object Name | Select-Object -Last 1
+          "runtime package $($d.Name)"
+          foreach ($n in 'Microsoft.WindowsAppRuntime.2', 'Microsoft.WindowsAppRuntime.Main.2', 'Microsoft.WindowsAppRuntime.Singleton.2', 'Microsoft.WindowsAppRuntime.DDLM.2') { Add-AppxPackage -Path "$($d.FullName)\tools\MSIX\win10-$arch\$n.msix" }
+      - name: Start
+        shell: pwsh
+        run: ./probe/.github/probe/start.ps1 -Name '${{ matrix.name }}' -Exe (Join-Path $env:RUNNER_TEMP 'app/MediaDeck.exe')
