@@ -277,6 +277,54 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>撮影日時なし</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>メンテナンス</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>データベースのバックアップの確認や削除など、ライブラリの手入れを行います。</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>メンテナンス</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>データベース更新前のバックアップ</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>MediaDeck の更新でデータベースの構造が変わるときに、変更前のデータベースを自動で保存したものです。自動では削除されないため、いらなくなったものはここで削除できます。問題が見つかったときに備えて、最新のものは残しておくことをおすすめします。</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>バックアップはありません。</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} 件・合計 {1}</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>データベースのバージョン: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再読み込み</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>再読み込み</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>{0} のバックアップを削除</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>このバックアップを削除しますか？</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>{0} に作成したバックアップ（{1}）をごみ箱へ移動します。ごみ箱を空にするまでは元に戻せます。空き容量は、ごみ箱を空にすると増えます。</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>バックアップの一覧を読み込めませんでした。しばらくしてから「再読み込み」を押してください。</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>バックアップをごみ箱へ移動できませんでした。他のアプリで開いていないか確認してください。</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定 / Settings</value>
   </data>
