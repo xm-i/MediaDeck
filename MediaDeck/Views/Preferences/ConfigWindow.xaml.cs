@@ -8,7 +8,10 @@ using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Preferences.Config;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Windows.System;
 
 namespace MediaDeck.Views.Preferences;
 
@@ -151,5 +154,23 @@ public sealed partial class ConfigWindow : Window {
 		if (this.SettingsNavView.FindDescendant("MenuItemsScrollViewer") is ScrollViewer menuScrollViewer) {
 			ScrollEdgeShadow.SetIsEnabled(menuScrollViewer, true);
 		}
+	}
+
+	/// <summary>
+	/// Esc キーでウィンドウを閉じます。
+	/// ドロップダウンやダイアログが開いているときは、それを閉じるためのキー操作なので、ウィンドウは閉じません。
+	/// 文字の入力中に閉じると、書きかけの値がそのまま設定に反映されるため、テキストボックスにフォーカスがあるときも閉じません。
+	/// </summary>
+	/// <param name="sender">イベントの発生元。</param>
+	/// <param name="e">イベントデータ。</param>
+	private void Window_KeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Key != VirtualKey.Escape || e.Handled || e.OriginalSource is TextBox or PasswordBox) {
+			return;
+		}
+		if (VisualTreeHelper.GetOpenPopupsForXamlRoot(this.Content.XamlRoot).Any(x => x.Child is not ToolTip)) {
+			return;
+		}
+		e.Handled = true;
+		this.Close();
 	}
 }
