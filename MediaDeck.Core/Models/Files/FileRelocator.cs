@@ -160,7 +160,7 @@ public class FileRelocator {
 	}
 
 	/// <summary>
-	/// 実ファイルの名前を変更し、DB のパスも書き換えます。
+	/// 実ファイルの名前を変更し、DB のパスも書き換えます。DB へ反映できなかったときは、ファイル名を元に戻して失敗とします。
 	/// </summary>
 	/// <param name="item">対象のメディアアイテム。</param>
 	/// <param name="newFileName">拡張子を含む新しいファイル名。</param>
@@ -199,13 +199,37 @@ public class FileRelocator {
 			return FileRenameResult.Failed;
 		}
 
-		await this._fileChangeMonitorService.ApplyChangesAsync([CreateChangeItem(item.Id, oldPath, newPath)], false).ConfigureAwait(false);
-		return FileRenameResult.Success;
+		if (await this.ApplyOrRevertAsync([CreateChangeItem(item.Id, oldPath, newPath)]).ConfigureAwait(false)) {
+			return FileRenameResult.Success;
+		}
+		return FileRenameResult.Failed;
+	}
+
+	/// <summary>
+	/// 動かしたファイルの新しいパスを DB へ反映します。反映できなかったときは、登録と実ファイルが食い違わないように、ファイルを元の場所へ戻します。
+	/// </summary>
+	/// <param name="changes">動かしたファイルの変更。</param>
+	/// <returns>DB へ反映できた場合は <c>true</c>。</returns>
+	private async Task<bool> ApplyOrRevertAsync(IReadOnlyList<FileChangeItem> changes) {
+		if (await this._fileChangeMonitorService.ApplyChangesAsync(changes, false).ConfigureAwait(false)) {
+			return true;
+		}
+		await Task.Run(() => {
+			foreach (var change in changes) {
+				try {
+					File.Move(change.NewPath!, change.OldPath!);
+				} catch (Exception ex) {
+					this._logger.LogError(ex, "DB へ反映できなかったファイルを元の場所へ戻せませんでした。Path={Path} OldPath={OldPath}", change.NewPath, change.OldPath);
+				}
+			}
+		}).ConfigureAwait(false);
+		return false;
 	}
 
 	/// <summary>
 	/// 実ファイルを登録済みフォルダの中の別フォルダへ移動し、DB のパスも書き換えて結果を通知します。
 	/// 移動先に同じ名前のファイルやその登録があるもの、すでに移動先にあるものは飛ばします。
+	/// DB へ反映できなかったときは、ファイルを元の場所へ戻して失敗とします。
 	/// </summary>
 	/// <param name="items">対象のメディアアイテム。</param>
 	/// <param name="destinationFolder">移動先フォルダのパス。</param>
@@ -227,11 +251,13 @@ public class FileRelocator {
 		var registeredItems = await this.GetRegisteredItemsAsync([.. targets.Select(x => GetDestinationPath(x, destinationFolder))]).ConfigureAwait(false);
 		var registeredPaths = registeredItems.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
 		var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(targets, destinationFolder, registeredPaths)).ConfigureAwait(false);
-		if (changes.Count > 0) {
-			await this._fileChangeMonitorService.ApplyChangesAsync(changes, false).ConfigureAwait(false);
+		var movedCount = changes.Count;
+		if (movedCount > 0 && !await this.ApplyOrRevertAsync(changes).ConfigureAwait(false)) {
+			failed += movedCount;
+			movedCount = 0;
 		}
 
-		var result = new FileMoveResult(changes.Count, skipped, failed);
+		var result = new FileMoveResult(movedCount, skipped, failed);
 		this.Notify(result);
 		return result;
 	}
