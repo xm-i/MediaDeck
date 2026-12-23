@@ -723,7 +723,7 @@ Restart the app for the change to take effect.</value>
     <value>Salvar a pesquisa atual como álbum inteligente</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ao digitar, aparecem sugestões de marcas, pastas, álbuns, lugares, classificações, datas etc. Digite uma palavra e pressione Enter para pesquisar por palavra-chave. Comece a palavra com - para excluí-la. Também é possível excluir uma condição clicando nela com o botão direito. (Ctrl+F)</value>
+    <value>Comece uma palavra com - para excluí-la. Também é possível excluir uma condição clicando nela com o botão direito. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Linha {0} ({1})</value>

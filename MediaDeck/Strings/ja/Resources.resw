@@ -705,7 +705,7 @@ Restart the app for the change to take effect.</value>
     <value>現在の検索条件をスマートアルバムとして保存</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>入力すると、タグ・フォルダ・アルバム・場所・評価や日時などの候補が出ます。単語を入力して Enter を押すと、キーワードで検索します。先頭に - を付けた単語は除外の条件になります。追加した条件も、右クリックで除外に切り替えられます。(Ctrl+F)</value>
+    <value>先頭に - を付けた単語は除外の条件になります。追加した条件も、右クリックで除外に切り替えられます。(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>{0} 行目（{1}）</value>

@@ -723,7 +723,7 @@ Restart the app for the change to take effect.</value>
     <value>Enregistrer la recherche actuelle comme album intelligent</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Des suggestions s’affichent pendant la saisie : étiquettes, dossiers, albums, lieux, classements, dates, etc. Saisissez un mot et appuyez sur Entrée pour rechercher par mot clé. Un mot précédé de - est exclu. Vous pouvez aussi exclure une condition ajoutée en cliquant dessus avec le bouton droit. (Ctrl+F)</value>
+    <value>Un mot précédé de - est exclu. Vous pouvez aussi exclure une condition ajoutée en cliquant dessus avec le bouton droit. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Ligne {0} ({1})</value>

@@ -705,7 +705,7 @@ Restart the app for the change to take effect.</value>
     <value>將目前的搜尋條件儲存為智慧相簿</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>輸入時會顯示標籤、資料夾、相簿、地點、評等、日期等建議。輸入字詞後按 Enter 可依字詞搜尋。在字詞前加上 - 可將其排除。也可以在已加入的條件上按一下滑鼠右鍵，將其設為排除。(Ctrl+F)</value>
+    <value>在字詞前加上 - 可將其排除。也可以在已加入的條件上按一下滑鼠右鍵，將其設為排除。(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>第 {0} 列（{1}）</value>

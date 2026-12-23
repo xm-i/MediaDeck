@@ -723,7 +723,7 @@ Restart the app for the change to take effect.</value>
     <value>Aktuelle Suche als intelligentes Album speichern</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Bei der Eingabe werden Vorschläge wie Tags, Ordner, Alben, Orte, Bewertungen und Daten angezeigt. Geben Sie ein Wort ein und drücken Sie die Eingabetaste, um nach einem Stichwort zu suchen. Mit einem vorangestellten - wird das Wort ausgeschlossen. Auch hinzugefügte Bedingungen lassen sich per Rechtsklick ausschließen. (Strg+F)</value>
+    <value>Mit einem vorangestellten - wird ein Wort ausgeschlossen. Auch hinzugefügte Bedingungen lassen sich per Rechtsklick ausschließen. (Strg+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Zeile {0} ({1})</value>

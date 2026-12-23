@@ -723,7 +723,7 @@ Restart the app for the change to take effect.</value>
     <value>Salva la ricerca corrente come album intelligente</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Durante la digitazione vengono suggeriti tag, cartelle, album, luoghi, classificazioni, date e altro. Digitare una parola e premere Invio per cercare per parola chiave. Una parola preceduta da - viene esclusa. È possibile escludere anche una condizione già aggiunta facendo clic su di essa con il pulsante destro. (Ctrl+F)</value>
+    <value>Una parola preceduta da - viene esclusa. È possibile escludere anche una condizione già aggiunta facendo clic su di essa con il pulsante destro. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Riga {0} ({1})</value>
