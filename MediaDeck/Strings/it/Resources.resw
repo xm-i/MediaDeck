@@ -3770,6 +3770,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Se disattivati, vengono visualizzati nel riquadro sinistro. Nella barra degli strumenti i filtri si scelgono dall'elenco che si apre con il pulsante e quelli applicati vengono visualizzati come chip.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Riproduzione video</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Configura la riproduzione dei video nell'app.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>Riprendi dall'ultima posizione</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Memorizza il punto in cui la riproduzione è stata interrotta e riprende da lì alla successiva apertura. I video di durata inferiore a 5 minuti e quelli visti quasi fino alla fine vengono riprodotti dall'inizio. Se disattivato, la posizione non viene memorizzata.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Restringe i risultati della ricerca usando le condizioni salvate. Se se ne selezionano più di una, vengono mostrati solo i file che le soddisfano tutte.</value>
   </data>

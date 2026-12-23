@@ -105,6 +105,7 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		fileModel.Resolution = new ComparableSize(mediaItem.Width, mediaItem.Height);
 		fileModel.Duration = mediaItem.VideoFile?.Duration;
 		fileModel.ThumbnailTime = mediaItem.VideoFile?.ThumbnailTime;
+		fileModel.ResumeTime = mediaItem.VideoFile?.ResumeTime;
 		fileModel.ThumbnailPage = mediaItem.PdfFile?.ThumbnailPage;
 		fileModel.ThumbnailEntry = mediaItem.ArchiveFile?.ThumbnailEntry;
 		fileModel.ThumbnailItemPath = mediaItem.FolderGroupFile?.ThumbnailItemPath;

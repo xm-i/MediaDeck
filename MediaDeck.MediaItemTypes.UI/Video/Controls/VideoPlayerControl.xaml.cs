@@ -62,6 +62,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private bool _hasPendingLoopPlayback;
 	private bool _isUnloaded;
 	private bool _isDisposed;
+	private bool _hasPlayedCurrentMedia;
 	private string? _currentFilePath;
 
 	/// <summary>
@@ -73,6 +74,12 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// プレイヤーの現在再生位置が変更されたときに発生します。
 	/// </summary>
 	public event EventHandler<TimeSpan>? CurTimeChanged;
+
+	/// <summary>
+	/// 再生中の動画の再生位置を、UI スレッドで知らせます。再生を始めた動画だけが対象で、再生が進んだとき、一時停止・再生終了のとき、
+	/// 別のファイルへの切り替えなどで動画を閉じる直前に発生します。
+	/// </summary>
+	public event EventHandler<VideoPlaybackPositionReport>? PlaybackPositionReported;
 
 	/// <summary>
 	/// プレイヤープロパティの依存関係プロパティ。
@@ -742,12 +749,14 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </summary>
 	/// <param name="filePath">再生対象の動画ファイルパス。</param>
 	/// <param name="knownDuration">DB 等から既知の動画の長さ（不明時は null）。</param>
-	public void PrepareDeferredOpen(string? filePath, TimeSpan? knownDuration = null) {
+	/// <param name="startPosition">最初の再生を始める位置（先頭から始める場合は null）。</param>
+	public void PrepareDeferredOpen(string? filePath, TimeSpan? knownDuration = null, TimeSpan? startPosition = null) {
 		if (string.IsNullOrEmpty(filePath)) {
 			this.Stop();
 			return;
 		}
 
+		this.CompletePlaybackPositionReport();
 		this.CancelPendingLoad();
 		this.ResetPendingPlaybackOptions();
 		this._isUserInteractingWithSlider = false;
@@ -758,7 +767,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			existingPlayer.Stop();
 		}
 
-		this._openCoordinator.PrepareDeferred(filePath, knownDuration);
+		this._openCoordinator.PrepareDeferred(filePath, knownDuration, startPosition);
 		this.ScheduleIdlePlayerRelease();
 		this.NotifyPlaybackPropertiesChanged();
 	}
@@ -774,6 +783,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			return Task.CompletedTask;
 		}
 
+		this.CompletePlaybackPositionReport();
 		this.CancelPendingLoad();
 		this.ResetPendingPlaybackOptions();
 		this._isUserInteractingWithSlider = false;
@@ -876,6 +886,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// 進行中の動画オープン要求をキャンセルし、現在の再生を停止します。
 	/// </summary>
 	public void Stop() {
+		this.CompletePlaybackPositionReport();
 		this._openCoordinator.Stop();
 		this._currentFilePath = null;
 		this._isUserInteractingWithSlider = false;
@@ -927,6 +938,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <returns>操作を受け付けた場合は <c>true</c>。対象の動画がない場合は <c>false</c>。</returns>
 	public bool PlayFrom(TimeSpan time) {
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (player.Status == Status.Ended) {
+				// 最後まで再生した直後は Play() が無視されるため、シークが終わったところでプレイヤーに再生を始めさせる
+				player.Config.Playback.AutoPlay = true;
+			}
 			player.CurTime = VideoPlaybackHelper.ClampTime(time.Ticks, player.Duration);
 			if (player.Status != Status.Playing) {
 				player.Play();
@@ -1082,6 +1097,9 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			player.LoopPlayback = this._pendingLoopPlayback;
 			this._hasPendingLoopPlayback = false;
 		}
+		if (postCommand.Kind is VideoPostOpenActionKind.Play or VideoPostOpenActionKind.SeekAndPlay) {
+			this._hasPlayedCurrentMedia = true;
+		}
 
 		switch (postCommand.Kind) {
 			case VideoPostOpenActionKind.Play:
@@ -1108,6 +1126,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				if (postCommand.TargetTicks is { } playFrom) {
 					player.CurTime = VideoPlaybackHelper.ClampTime(playFrom, player.Duration);
 				}
+				// 先頭から再生が始まらないよう自動再生なしで開いたため、最後まで再生したあとのシークで再生が再開する設定を、先頭から再生したときとそろえる
+				player.Config.Playback.AutoPlay = true;
 				if (player.Status != Status.Playing) {
 					player.Play();
 				}
@@ -1214,7 +1234,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 						return;
 					}
 					if (player.Status == Status.Playing) {
+						this._hasPlayedCurrentMedia = true;
 						this.DismissThumbnailForPlayback();
+					} else if (player.Status is Status.Paused or Status.Ended) {
+						this.ReportPlaybackPosition(isSuspended: true);
 					}
 					this.NotifyPlaybackPropertiesChanged();
 				});
@@ -1227,6 +1250,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 						Interlocked.Exchange(ref this._curTimeNotifyPending, 0);
 						if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
 							this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
+							this.ReportPlaybackPosition(isSuspended: false);
 						}
 					});
 				}
@@ -1260,6 +1284,32 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 開いている動画を再生したことがあれば、今の再生位置を <see cref="PlaybackPositionReported"/> で知らせます。
+	/// 再生せずに位置だけを動かした動画は、再生をやめた位置がないため知らせません。
+	/// </summary>
+	/// <param name="isSuspended">再生の区切りかどうか。</param>
+	private void ReportPlaybackPosition(bool isSuspended) {
+		if (!this._hasPlayedCurrentMedia
+			|| this._openCoordinator.State != VideoPlayerLoadState.Opened
+			|| this.Player is not { IsDisposed: false, CanPlay: true } player) {
+			return;
+		}
+		var positionTicks = player.Status == Status.Ended ? player.Duration : player.CurTime;
+		this.PlaybackPositionReported?.Invoke(
+			this,
+			new VideoPlaybackPositionReport(TimeSpan.FromTicks(positionTicks), TimeSpan.FromTicks(player.Duration), isSuspended));
+	}
+
+	/// <summary>
+	/// 開いている動画の最後の再生位置を知らせ、次に再生を始めるまで知らせないようにします。
+	/// プレイヤーを止めると再生位置が失われるため、動画を閉じる前に呼び出します。
+	/// </summary>
+	public void CompletePlaybackPositionReport() {
+		this.ReportPlaybackPosition(isSuspended: true);
+		this._hasPlayedCurrentMedia = false;
+	}
+
+	/// <summary>
 	/// 再生状態や表示時刻に関わる UI バインディングを一括更新します。
 	/// </summary>
 	private void NotifyPlaybackPropertiesChanged() {
@@ -1288,11 +1338,15 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
-	/// 再生と一時停止を切り替えます。待機中の場合は遅延オープンして再生を開始します。
+	/// 再生と一時停止を切り替えます。待機中の場合は遅延オープンして再生を開始し、最後まで再生したあとの場合は最初から再生します。
 	/// </summary>
 	public void TogglePlayPause() {
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened
 			&& this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (player.Status == Status.Ended) {
+				this.PlayFrom(TimeSpan.Zero);
+				return;
+			}
 			player.TogglePlayPause();
 			return;
 		}
@@ -1393,6 +1447,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		this.CompletePlaybackPositionReport();
 		this._isLoaded = false;
 		this._isUnloaded = true;
 		this._openCoordinator.Stop();

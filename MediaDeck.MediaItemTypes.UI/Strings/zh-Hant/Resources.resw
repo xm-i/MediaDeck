@@ -243,6 +243,12 @@
   <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>播放 / 暫停</value>
   </data>
+  <data name="VideoPlayer_PlayFromStart.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從頭播放</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>從頭播放</value>
+  </data>
   <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>播放位置</value>
   </data>

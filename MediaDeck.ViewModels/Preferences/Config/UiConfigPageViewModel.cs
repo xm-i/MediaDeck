@@ -59,6 +59,13 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ResumeVideoPlayback {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="UiConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="uiConfig">UI設定モデル</param>
@@ -90,6 +97,11 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.AddTo(this.CompositeDisposable);
 		this.ShowFilterInToolbar
 			.Subscribe(value => uiConfig.ShowFilterInToolbar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ResumeVideoPlayback = new BindableReactiveProperty<bool>(uiConfig.ResumeVideoPlayback.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ResumeVideoPlayback
+			.Subscribe(value => uiConfig.ResumeVideoPlayback.Value = value)
 			.AddTo(this.CompositeDisposable);
 	}
 }

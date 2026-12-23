@@ -414,6 +414,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public double? ResumeTime {
+			get;
+			set;
+		}
+
 		public int? ThumbnailPage {
 			get;
 			set;

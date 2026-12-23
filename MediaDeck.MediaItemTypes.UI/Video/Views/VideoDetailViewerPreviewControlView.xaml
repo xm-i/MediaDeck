@@ -27,6 +27,9 @@
 				<Button x:Uid="VideoPlayer_PlayPause" AllowFocusOnInteraction="False" Click="PlaybackButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
 					<SymbolIcon Symbol="{x:Bind PlayerControl.PlayPauseSymbol, Mode=OneWay}" />
 				</Button>
+				<Button x:Uid="VideoPlayer_PlayFromStart" AllowFocusOnInteraction="False" Click="PlayFromStartButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
+					<FontIcon Glyph="&#xE892;" FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
 				<!-- 10 秒戻す・進めるは、前後のファイルへ移るボタンと見分けられるよう円形の矢印にする（戻すは左右反転） -->
 				<Button x:Uid="VideoPlayer_SkipBack" AllowFocusOnInteraction="False" Click="SkipBackButton_Click" IsEnabled="{x:Bind PlayerControl.CanInteractWithPlayback, Mode=OneWay}">
 					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" RenderTransformOrigin="0.5,0.5">

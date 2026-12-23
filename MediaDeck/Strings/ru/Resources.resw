@@ -3980,6 +3980,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Если выключено, фильтры отображаются на левой панели. На панели инструментов список открывается кнопкой, а активные фильтры отображаются в виде чипов.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Воспроизведение видео</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Настройка воспроизведения видео в приложении.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>Продолжать с места остановки</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, позиция не запоминается.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>
   </data>

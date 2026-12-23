@@ -40,6 +40,8 @@ public sealed class GracefulShutdownServiceTests {
 		sut.PreHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.FullHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.WebViewer.Verify(x => x.StopAsync(), Times.Once);
+		sut.VideoResumePosition.Verify(x => x.FlushAsync(), Times.Once);
+		sut.IsVideoResumePositionSaved.ShouldBeTrue();
 		sut.Service.KillExternalProcessesCallCount.ShouldBe(1);
 		await Should.ThrowAsync<OperationCanceledException>(() => sut.Coordinator.ExecuteAsync(_ => Task.CompletedTask));
 		sut.Registrar.EnqueueRange(["late"]);
@@ -133,6 +135,21 @@ public sealed class GracefulShutdownServiceTests {
 		} = CreateWebViewerMock();
 
 		/// <summary>
+		/// 動画の再生をやめた位置を覚えるサービスのモック
+		/// </summary>
+		public Mock<IVideoResumePositionService> VideoResumePosition {
+			get;
+		} = new();
+
+		/// <summary>
+		/// 動画の再生をやめた位置を DB へ書き込めたかどうか
+		/// </summary>
+		public bool IsVideoResumePositionSaved {
+			get;
+			private set;
+		}
+
+		/// <summary>
 		/// テスト対象と依存オブジェクトを生成します。
 		/// </summary>
 		/// <param name="onRegister">ファイル登録が始まったときの処理</param>
@@ -159,6 +176,13 @@ public sealed class GracefulShutdownServiceTests {
 
 			this.Registrar = new FileRegistrar(config, NullLogger<FileRegistrar>.Instance, typeService.Object);
 			this.Metadata = new MediaItemMetadataUpdaterService(dbFactory.Object, typeService.Object, this.Coordinator);
+			// 保存は、DB の書き込みがまだ受け付けられる間に呼ばれる必要がある
+			this.VideoResumePosition
+				.Setup(x => x.FlushAsync())
+				.Returns(() => this.Coordinator.ExecuteAsync(_ => {
+					this.IsVideoResumePositionSaved = true;
+					return Task.CompletedTask;
+				}));
 			this._statusUpdater = new FileStatusUpdaterService(dbFactory.Object, hashUpdater.Object, typeService.Object, this.Coordinator);
 			this._monitor = new FileChangeMonitorService(
 				dbFactory.Object,
@@ -185,6 +209,7 @@ public sealed class GracefulShutdownServiceTests {
 				this.Metadata,
 				this.Coordinator,
 				this.WebViewer.Object,
+				this.VideoResumePosition.Object,
 				NullLogger<GracefulShutdownService>.Instance);
 		}
 
@@ -240,6 +265,7 @@ public sealed class GracefulShutdownServiceTests {
 			MediaItemMetadataUpdaterService metadataUpdater,
 			IDatabaseWriteCoordinator databaseWriteCoordinator,
 			IWebViewerService webViewerService,
+			IVideoResumePositionService videoResumePositionService,
 			ILogger<GracefulShutdownService> logger)
 			: base(
 				fileChangeMonitor,
@@ -250,6 +276,7 @@ public sealed class GracefulShutdownServiceTests {
 				metadataUpdater,
 				databaseWriteCoordinator,
 				webViewerService,
+				videoResumePositionService,
 				logger) {
 		}
 

@@ -170,6 +170,15 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// 内蔵プレイヤーで再生をやめた位置（秒）。一覧に読み込んだときの値で、動画以外や記録がない場合は <c>null</c>。
+	/// 読み込んだあとの再生も反映した位置は <see cref="IVideoResumePositionService"/> から取得する。
+	/// </summary>
+	public double? ResumeTime {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// PDF のサムネイルに使ったページの番号（1 始まり）。PDF 以外、または不明な場合は <c>null</c>。
 	/// </summary>
 	public int? ThumbnailPage {

@@ -35,4 +35,11 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> ShowFilterInToolbar {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか（false の場合は位置の記録もしない）
+	/// </summary>
+	public ReactiveProperty<bool> ResumeVideoPlayback {
+		get;
+	} = new(true);
 }

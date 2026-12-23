@@ -243,7 +243,7 @@ public sealed partial class MediaItemListQueryTests : IDisposable {
 			FilePath = filePath,
 			Description = "説明",
 			IsUnderFolderGroup = true,
-			VideoFile = new VideoFile { Duration = 12.5, ThumbnailTime = 3.5 },
+			VideoFile = new VideoFile { Duration = 12.5, ThumbnailTime = 3.5, ResumeTime = 6.5 },
 			PdfFile = new PdfFile { ThumbnailPage = 4 },
 			ArchiveFile = new ArchiveFile { ThumbnailEntry = "001.jpg" },
 			FolderGroupFile = new FolderGroupFile { ThumbnailItemPath = "child.jpg" },

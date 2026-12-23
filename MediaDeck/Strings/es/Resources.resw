@@ -3770,6 +3770,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Si se desactiva, se muestran en el panel izquierdo. En la barra de herramientas, abra la lista con el botón para elegirlos; los filtros aplicados se muestran como chips.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Reproducción de vídeo</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Configurar cómo se reproducen los vídeos en la aplicación.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>Continuar donde lo dejó</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Recuerda dónde detuvo la reproducción y continúa desde ahí la próxima vez que abra el vídeo. Los vídeos de menos de 5 minutos y los que ya ha visto casi hasta el final se reproducen desde el principio. Si se desactiva, no se recuerda la posición.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Limita los resultados de la búsqueda con las condiciones que haya guardado. Si selecciona varias, solo se muestran los archivos que cumplen todas.</value>
   </data>

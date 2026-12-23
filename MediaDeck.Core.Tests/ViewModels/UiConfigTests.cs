@@ -44,6 +44,21 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 動画の続きから再生する設定が既定で有効（true）で、設定ページから切り替えられることを検証します。
+	/// </summary>
+	[Fact]
+	public void ResumeVideoPlayback_DefaultsToTrueAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.ResumeVideoPlayback.Value.ShouldBeTrue();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.ResumeVideoPlayback.Value.ShouldBeTrue();
+
+		vm.ResumeVideoPlayback.Value = false;
+		uiConfig.ResumeVideoPlayback.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="TabViewModel.ShowTabCloseButton"/> が <see cref="UiConfigModel.ShowTabCloseButton"/> の変更に追従することを検証します。
 	/// </summary>
 	[Fact]

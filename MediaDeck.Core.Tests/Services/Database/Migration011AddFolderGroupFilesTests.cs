@@ -129,11 +129,11 @@ public sealed partial class Migration011AddFolderGroupFilesTests : IDisposable {
 	}
 
 	/// <summary>
-	/// レジストリにバージョン 11 として登録され、最新バージョンになっていることを検証します。
+	/// レジストリにバージョン 11 として登録されていることを検証します。
 	/// </summary>
 	[Fact]
-	public void Registry_IncludesMigration011AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(11);
+	public void Registry_IncludesMigration011() {
+		DatabaseMigrationRegistry.LatestVersion.ShouldBeGreaterThanOrEqualTo(11);
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration011AddFolderGroupFiles && x.TargetVersion == 11);
 	}
 

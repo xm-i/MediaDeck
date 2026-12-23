@@ -3665,6 +3665,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>끄면 왼쪽 창에 표시합니다. 도구 모음에서는 단추로 목록을 열어 선택하며, 적용 중인 필터를 칩으로 표시합니다.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>동영상 재생</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>앱에서 동영상을 재생할 때의 동작을 설정합니다.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>마지막 위치부터 이어서 재생</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>재생을 멈춘 위치를 기억해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 위치를 기억하지 않습니다.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
   </data>
