@@ -173,7 +173,8 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
 4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
-5. `docs/readme/README.<フォルダ>.md` を日本語版から翻訳して作り、すべての README の言語切り替えリンク・対応言語の一覧・言語数と、`AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
+5. `docs/changelog/CHANGELOG.<フォルダ>.md` を日本語版から翻訳して作り、すべての CHANGELOG の言語切り替えリンクと `ReleaseNotesLocalizer.SupportedLanguages` に追加する。
+6. `docs/readme/README.<フォルダ>.md` を日本語版から翻訳して作り、すべての README の言語切り替えリンク・対応言語の一覧・言語数と、`AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
 ## ドキュメント類
 
@@ -185,5 +186,11 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
   - **開発者向け情報**: 技術スタック・プロジェクト構成・ビルド手順は英語版だけに書き、他の言語からは `README.md#development` へリンクする。
   - **表記**: 上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」を適用し、ウィンドウ名や機能名は各言語の `.resw` の訳に合わせる。`prop.Rate` などの入力例と、`--base <path>` などの起動オプションは翻訳しない。
   - ファイルの過不足、構成の食い違い、切り替えリンクの漏れ、相対リンク切れは `RepositoryConsistencyTests` が CI で検出する。文章の更新漏れは検出できないため、差分を見て確認する。
-- **CHANGELOG / GitHub Releases**: 日本語の内容を正として英語版を AI で同期生成する（`AGENTS.md` のとおり英語 → 日本語の順で併記）。Releases の本文は英語のみ、または英語＋日本語の折りたたみ（`<details>`）に絞る。
+- **CHANGELOG**: README と同じ 11 言語で、言語ごとに 1 ファイルを用意する（書く内容の基準は `AGENTS.md` のとおり）。
+  - **配置**: 英語版はルートの `CHANGELOG.md`、他の言語は `docs/changelog/CHANGELOG.<リソースフォルダ名>.md` に置く。
+  - **マスター**: 日本語版を正とし、英語版を含む他の言語は日本語版から AI で翻訳する。上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」を適用し、画面名や機能名は各言語の `.resw` の訳に合わせる。
+  - **対象の版**: 11 言語を揃えるのは v1.2.0 以降。それより前の版は日本語（v1.1.1 は英語も）だけに載せ、他の言語からはリンクする。
+  - **表示のしくみ**: アプリの更新通知は、英語・日本語ならリリースノートの本文からその言語の部分を、他の言語なら更新先の版のタグの CHANGELOG（`raw.githubusercontent.com`）を読む。取得できない場合は英語を表示する（`ReleaseNotesLocalizer`）。サイトの更新履歴は、ビルド時に既定ブランチの CHANGELOG を読む。
+  - ファイルの過不足、版・見出し・箇条書きの数の食い違い、切り替えリンクの漏れは `RepositoryConsistencyTests` が CI で検出する。
+- **GitHub Releases**: 本文は英語 → 日本語の順の併記のままにする（`release.yml` が 2 つの CHANGELOG から作る）。v1.2.0 以前のアプリは本文を言語で分けずに全文表示するため、他の言語は加えない。
 - **Microsoft Store**: アプリ本体の多言語化とストア掲載言語（Store Listing）は分けて扱い、まずは英語・日本語のみ維持する。必要に応じて Partner Center の CSV 一括インポートや `msstore` CLI で拡張し、スクリーンショットは英語 UI を流用する。

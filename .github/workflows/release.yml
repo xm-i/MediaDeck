@@ -79,22 +79,37 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $lines = Get-Content -Path CHANGELOG.md -Encoding UTF8
-          $collecting = $false
-          $collected = [System.Collections.Generic.List[string]]::new()
-          foreach ($line in $lines) {
-            if (-not $collecting) {
-              if ($line -match "^##\s+$([regex]::Escape($tag))(\s|$)") {
-                $collecting = $true
+          # CHANGELOG（1 言語 1 ファイル）から、この版の節（「## vX.Y.Z」から次の「## 」まで）を取り出す。
+          # リリースノートでは言語の見出し（###）の下に置くため、見出しを 1 段下げる。
+          function Get-VersionNote([string]$path) {
+            $collecting = $false
+            $collected = [System.Collections.Generic.List[string]]::new()
+            foreach ($line in Get-Content -Path $path -Encoding UTF8) {
+              if ($line -match '^##\s+(\S+)') {
+                if ($collecting) {
+                  break
+                }
+                $collecting = $Matches[1] -eq $tag
+                continue
               }
-              continue
+              if ($collecting) {
+                $collected.Add(($line -replace '^(#{3,5}\s)', '#$1'))
+              }
             }
-            if ($line -match '^##\s+v') {
-              break
-            }
-            $collected.Add($line)
+            return ($collected -join "`n").Trim()
           }
-          $note = ($collected -join "`n").Trim()
+
+          # リリースノートは英語と日本語だけにする。v1.2.0 以前のアプリは言語を選ばずに全文を表示し、
+          # アプリとサイトはこの 2 つの見出しで言語を分けるため。他の言語はアプリとサイトがリポジトリの CHANGELOG から直接読む。
+          $sections = foreach ($language in @(
+              @{ Heading = 'English'; Path = 'CHANGELOG.md' },
+              @{ Heading = '日本語'; Path = 'docs/changelog/CHANGELOG.ja.md' })) {
+            $versionNote = Get-VersionNote $language.Path
+            if (-not [string]::IsNullOrWhiteSpace($versionNote)) {
+              "### $($language.Heading)`n$versionNote"
+            }
+          }
+          $note = $sections -join "`n`n"
           if ([string]::IsNullOrWhiteSpace($note)) {
             Write-Host "No changelog entry found for $tag, using default note."
             $note = "Release $tag"

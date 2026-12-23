@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Localization;
+using MediaDeck.Core.Services.Update;
 using MediaDeck.ViewModels.Preferences.Config;
 using MediaDeck.WebViewer.Localization;
 using Shouldly;
@@ -517,6 +518,99 @@ public partial class RepositoryConsistencyTests {
 			result.AddRange(ReadmeLinkRegex().Matches(line)
 				.Select(x => x.Groups["url"].Value)
 				.Where(x => x.StartsWith("https://", StringComparison.Ordinal)));
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// 11 言語の CHANGELOG を揃える最初の版。これより前の版は日本語（と一部は英語）だけに載せる。
+	/// </summary>
+	private static readonly Version _firstTranslatedChangelogVersion = new(1, 2, 0);
+
+	/// <summary>
+	/// 対応言語ごとに CHANGELOG があり、余分な翻訳版が残っていないこと、アプリが読む言語と一致していることを検証します。
+	/// </summary>
+	[Fact]
+	public void Changelog_Files_MatchSupportedLanguages() {
+		var root = FindRepositoryRoot();
+		var expected = _languageResourceFolders.Values
+			.Where(x => x != "en")
+			.Select(x => $"CHANGELOG.{x}.md")
+			.ToList();
+
+		File.Exists(Path.Combine(root, "CHANGELOG.md")).ShouldBeTrue();
+		Directory.GetFiles(Path.Combine(root, "docs", "changelog"))
+			.Select(x => Path.GetFileName(x))
+			.ShouldBe(expected, ignoreOrder: true);
+		ReleaseNotesLocalizer.SupportedLanguages.ShouldBe(_languageResourceFolders.Values, ignoreOrder: true);
+		foreach (var (languageTag, folder) in _languageResourceFolders) {
+			ReleaseNotesLocalizer.ResolveLanguage(CultureInfo.GetCultureInfo(languageTag)).ShouldBe(folder);
+		}
+	}
+
+	/// <summary>
+	/// 各言語の CHANGELOG の版・見出し・箇条書きの並びが、v1.2.0 以降で日本語版と一致し、
+	/// 他のすべての言語版への切り替えリンクがあり、相対リンクの参照先が存在することを検証します。
+	/// </summary>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	[Theory]
+	[MemberData(nameof(ReadmeLanguages))]
+	public void Changelog_EachLanguage_MatchesJapaneseStructureAndLinks(string folder) {
+		var root = FindRepositoryRoot();
+		var changelogPath = ReleaseNotesLocalizer.GetChangelogPath(folder);
+		var changelogFullPath = Path.Combine(root, changelogPath);
+		var changelog = File.ReadAllText(changelogFullPath);
+		var japanese = File.ReadAllText(Path.Combine(root, ReleaseNotesLocalizer.GetChangelogPath("ja")));
+
+		var structure = ExtractChangelogStructure(changelog);
+		structure.ShouldNotBeEmpty();
+		structure.ShouldBe(ExtractChangelogStructure(japanese), $"{changelogPath} の構成");
+
+		var linkTargets = ReadmeLinkRegex().Matches(changelog)
+			.Select(x => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(changelogFullPath)!, x.Groups["url"].Value)))
+			.ToList();
+		foreach (var target in linkTargets) {
+			File.Exists(target).ShouldBeTrue($"{changelogPath} のリンク先がありません: {target}");
+		}
+		foreach (var other in _languageResourceFolders.Values.Where(x => x != folder)) {
+			linkTargets.ShouldContain(Path.GetFullPath(Path.Combine(root, ReleaseNotesLocalizer.GetChangelogPath(other))), $"{changelogPath} に {other} への切り替えリンクがありません。");
+		}
+	}
+
+	/// <summary>
+	/// アプリのバージョンの更新内容が、すべての言語の CHANGELOG に載っていることを検証します。
+	/// </summary>
+	/// <param name="folder">言語のリソースフォルダ名</param>
+	[Theory]
+	[MemberData(nameof(ReadmeLanguages))]
+	public void Changelog_EachLanguage_HasNotesForCurrentAppVersion(string folder) {
+		var root = FindRepositoryRoot();
+		var version = XDocument.Load(Path.Combine(root, "Directory.Build.props")).Descendants("Version").First().Value;
+		var changelog = File.ReadAllText(Path.Combine(root, ReleaseNotesLocalizer.GetChangelogPath(folder)));
+
+		ReleaseNotesLocalizer.ExtractVersion(changelog, $"v{version}").ShouldNotBeNullOrWhiteSpace();
+	}
+
+	/// <summary>
+	/// CHANGELOG から、11 言語を揃える版について、版の見出しと、見出し・箇条書きの記号を出現順に取り出します。
+	/// </summary>
+	/// <param name="changelog">CHANGELOG の内容</param>
+	/// <returns>構成要素の一覧</returns>
+	private static List<string> ExtractChangelogStructure(string changelog) {
+		var result = new List<string>();
+		var isTarget = false;
+		foreach (var line in changelog.ReplaceLineEndings("\n").Split('\n')) {
+			if (line.StartsWith("## ", StringComparison.Ordinal)) {
+				isTarget = Version.TryParse(line[3..].Trim().TrimStart('v'), out var version) && (version >= _firstTranslatedChangelogVersion);
+				if (isTarget) {
+					result.Add(line.Trim());
+				}
+				continue;
+			}
+			var marker = ReadmeLineMarkerRegex().Match(line);
+			if (isTarget && marker.Success) {
+				result.Add(marker.Value.Trim());
+			}
 		}
 		return result;
 	}
