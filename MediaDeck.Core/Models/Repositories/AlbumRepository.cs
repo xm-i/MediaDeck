@@ -473,12 +473,15 @@ public class AlbumRepository : RepositoryBase {
 			}
 			album.LastAccessedTime = DateTime.UtcNow;
 
-			var existingPairs = await db.MediaItemAlbums
-				.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
-				.Select(mia => mia.MediaItemId)
-				.ToListAsync(ct);
+			var existingIds = new HashSet<long>();
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				existingIds.UnionWith(await db.MediaItemAlbums
+					.Where(mia => mia.AlbumId == album.AlbumId && chunk.Contains(mia.MediaItemId))
+					.Select(mia => mia.MediaItemId)
+					.ToListAsync(ct));
+			}
 
-			foreach (var id in ids.Except(existingPairs)) {
+			foreach (var id in ids.Except(existingIds)) {
 				db.MediaItemAlbums.Add(new MediaItemAlbum {
 					AlbumId = album.AlbumId,
 					MediaItemId = id,

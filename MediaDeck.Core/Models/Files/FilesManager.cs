@@ -3,6 +3,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.FileChangeMonitor;
@@ -69,17 +70,20 @@ public class FilesManager {
 		var removedItems = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			var deleteQuery = db
-					.MediaItems
-					.Where(x => ids.Contains(x.MediaItemId));
-			var targetFiles = await deleteQuery.ToListAsync(ct);
+			var idChunks = ids.Chunk(DatabaseQueryLimits.IdChunkSize).ToArray();
+			var targetFiles = new List<MediaItem>();
+			foreach (var chunk in idChunks) {
+				targetFiles.AddRange(await db.MediaItems.Where(x => chunk.Contains(x.MediaItemId)).ToListAsync(ct));
+			}
 
 			if (targetFiles.Count == 0) {
 				return targetFiles;
 			}
 
 			removedTagCounts = await TagUsageCountUpdater.CountAsync(db, targetFiles.Select(x => x.MediaItemId), ct);
-			await deleteQuery.ExecuteDeleteAsync(ct);
+			foreach (var chunk in idChunks) {
+				await db.MediaItems.Where(x => chunk.Contains(x.MediaItemId)).ExecuteDeleteAsync(ct);
+			}
 
 			var folderGroups = targetFiles.Where(x => x.MediaType == MediaType.FolderGroup).Select(fg => fg.FilePath).ToArray();
 			if (folderGroups.Length > 0) {

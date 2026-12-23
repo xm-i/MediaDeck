@@ -47,6 +47,22 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		return factory;
 	}
 
+	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、まとめてアルバムへ追加でき、追加済みのファイルは重複しないことを検証します（#371）。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_OverSqliteVariableLimit_AddsAllItems() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var ids = await TestMediaItems.SeedOverSqliteVariableLimitAsync(dbFactory);
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("Travel", [ids[^1]]);
+
+		await sut.AddItemsAsync("Travel", ids);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(ids);
+	}
+
 	private static AlbumRepository CreateSut(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IUiDispatcher? uiDispatcher = null,
