@@ -286,6 +286,57 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>Sem data da foto</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Manutenção</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cuide da biblioteca, por exemplo, consultando e excluindo backups do banco de dados.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Manutenção</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Backups feitos antes de atualizar o banco de dados</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>Quando uma atualização do MediaDeck muda a estrutura do banco de dados, ele é salvo automaticamente antes da mudança. Esses backups não são excluídos automaticamente, então você pode excluir aqui os que não precisa mais. Recomendamos manter o mais recente para o caso de algum problema.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>Não há backups.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} backup, {1} no total</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} backups, {1} no total</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Versão do banco de dados: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Recarregar</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Recarregar</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Excluir o backup de {0}</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Excluir este backup?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>O backup criado em {0} ({1}) será movido para a Lixeira. Você pode restaurá-lo até esvaziar a Lixeira. O espaço em disco é liberado quando você esvazia a Lixeira.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Não foi possível carregar a lista de backups. Aguarde um pouco e clique em “Recarregar”.</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Não foi possível mover o backup para a Lixeira. Verifique se ele não está aberto em outro aplicativo.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Configurações / Settings</value>
   </data>

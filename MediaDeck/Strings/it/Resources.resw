@@ -286,6 +286,57 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>Senza data di acquisizione</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Manutenzione</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Consente di gestire la libreria, ad esempio visualizzare ed eliminare i backup del database.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Manutenzione</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Backup precedenti agli aggiornamenti del database</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>Quando un aggiornamento di MediaDeck modifica la struttura del database, questo viene salvato automaticamente prima della modifica. Questi backup non vengono eliminati automaticamente, quindi qui è possibile eliminare quelli che non servono più. Si consiglia di conservare il più recente in caso di problemi.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>Nessun backup.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} backup, {1} in totale</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} backup, {1} in totale</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Versione del database: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ricarica</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Ricarica</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Elimina il backup del {0}</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Eliminare questo backup?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>Il backup creato il {0} ({1}) verrà spostato nel Cestino. È possibile ripristinarlo finché il Cestino non viene svuotato. Lo spazio su disco viene liberato quando si svuota il Cestino.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Impossibile caricare l’elenco dei backup. Attendere qualche istante e fare clic su “Ricarica”.</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Impossibile spostare il backup nel Cestino. Verificare che non sia aperto in un’altra app.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Impostazioni / Settings</value>
   </data>

@@ -277,6 +277,54 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>无拍摄时间</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>维护</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>查看和删除数据库备份等，对媒体库进行维护。</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>维护</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>数据库更新前的备份</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>更新 MediaDeck 导致数据库结构发生变化时，会自动保存更改前的数据库。这些备份不会自动删除，不再需要的可以在此删除。建议保留最新的备份，以备出现问题时使用。</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>没有备份。</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} 个备份 · 共 {1}</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>数据库版本：{0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>删除 {0} 的备份</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>是否删除此备份？</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>将把 {0} 创建的备份（{1}）移到回收站。清空回收站之前可以还原。清空回收站后，磁盘空间才会释放。</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>无法加载备份列表。请稍后单击“重新加载”重试。</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>无法将备份移到回收站。请确认该文件未在其他应用中打开。</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>设置 / Settings</value>
   </data>

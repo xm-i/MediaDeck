@@ -286,6 +286,57 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>Sans date de prise de vue</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Entretenir la bibliothèque, par exemple consulter et supprimer les sauvegardes de la base de données.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Sauvegardes avant mise à jour de la base de données</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>Lorsqu’une mise à jour de MediaDeck modifie la structure de la base de données, celle-ci est enregistrée automatiquement avant la modification. Ces sauvegardes ne sont pas supprimées automatiquement ; vous pouvez supprimer ici celles dont vous n’avez plus besoin. Il est conseillé de conserver la plus récente en cas de problème.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>Aucune sauvegarde.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} sauvegarde, {1} au total</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} sauvegardes, {1} au total</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Version de la base de données : {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Recharger</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Recharger</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Supprimer la sauvegarde du {0}</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Supprimer cette sauvegarde ?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>La sauvegarde créée le {0} ({1}) sera déplacée vers la Corbeille. Vous pourrez la restaurer tant que la Corbeille n’est pas vidée. L’espace disque est libéré lorsque vous videz la Corbeille.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Impossible de charger la liste des sauvegardes. Réessayez plus tard en cliquant sur « Recharger ».</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Impossible de déplacer la sauvegarde vers la Corbeille. Vérifiez qu’elle n’est pas ouverte dans une autre application.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Paramètres / Settings</value>
   </data>

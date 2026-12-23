@@ -304,6 +304,63 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>Без даты съемки</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Обслуживание</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Обслуживание библиотеки: например, просмотр и удаление резервных копий базы данных.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Обслуживание</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Резервные копии перед обновлением базы данных</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>Когда обновление MediaDeck меняет структуру базы данных, ее прежнее состояние автоматически сохраняется. Эти копии не удаляются автоматически, поэтому ненужные можно удалить здесь. Рекомендуем оставить самую новую копию на случай проблем.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>Резервных копий нет.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} копия, всего {1}</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Few" xml:space="preserve">
+    <value>{0} копии, всего {1}</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Many" xml:space="preserve">
+    <value>{0} копий, всего {1}</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} копий, всего {1}</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Версия базы данных: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Перезагрузить</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Перезагрузить</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Удалить резервную копию от {0}</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Удалить эту резервную копию?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>Резервная копия от {0} ({1}) будет перемещена в корзину. Ее можно восстановить, пока корзина не очищена. Место на диске освободится после очистки корзины.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Не удалось загрузить список резервных копий. Немного подождите и нажмите «Перезагрузить».</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Не удалось переместить резервную копию в корзину. Убедитесь, что она не открыта в другом приложении.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Параметры / Settings</value>
   </data>

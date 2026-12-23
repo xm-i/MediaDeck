@@ -287,6 +287,57 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>No date taken</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Look after your library, such as reviewing and deleting database backups.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Backups made before database updates</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>When a MediaDeck update changes the structure of the database, the database is saved automatically before the change. These backups are not deleted automatically, so you can delete the ones you no longer need here. We recommend keeping the most recent one in case you run into a problem.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>There are no backups.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} backup, {1} in total</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} backups, {1} in total</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Database version: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Delete the backup from {0}</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Delete this backup?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>The backup created on {0} ({1}) will be moved to the Recycle Bin. You can restore it until you empty the Recycle Bin. Disk space is freed when you empty the Recycle Bin.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Could not load the list of backups. Wait a moment, then select "Refresh".</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Could not move the backup to the Recycle Bin. Make sure it is not open in another app.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Settings</value>
   </data>

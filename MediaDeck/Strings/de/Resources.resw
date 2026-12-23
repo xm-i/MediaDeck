@@ -286,6 +286,57 @@
   <data name="Statistics_NoTakenTime" xml:space="preserve">
     <value>Kein Aufnahmedatum</value>
   </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>Wartung</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bibliothek pflegen, z. B. Datenbanksicherungen anzeigen und löschen.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>Wartung</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>Sicherungen vor Datenbankaktualisierungen</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>Wenn ein Update von MediaDeck die Struktur der Datenbank ändert, wird die Datenbank vor der Änderung automatisch gesichert. Diese Sicherungen werden nicht automatisch gelöscht. Nicht mehr benötigte Sicherungen können Sie hier löschen. Es wird empfohlen, die neueste Sicherung für den Fall von Problemen zu behalten.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>Keine Sicherungen vorhanden.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_One" xml:space="preserve">
+    <value>{0} Sicherung, insgesamt {1}</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>{0} Sicherungen, insgesamt {1}</value>
+  </data>
+  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
+    <value>Datenbankversion: {0}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Neu laden</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Neu laden</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>Sicherung vom {0} löschen</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>Diese Sicherung löschen?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>Die am {0} erstellte Sicherung ({1}) wird in den Papierkorb verschoben. Sie können sie wiederherstellen, bis Sie den Papierkorb leeren. Speicherplatz wird erst beim Leeren des Papierkorbs frei.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>Die Liste der Sicherungen konnte nicht geladen werden. Klicken Sie später erneut auf „Neu laden“.</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>Die Sicherung konnte nicht in den Papierkorb verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet ist.</value>
+  </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Einstellungen / Settings</value>
   </data>

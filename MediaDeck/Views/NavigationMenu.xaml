@@ -136,6 +136,13 @@
 							</MenuFlyoutItem.Icon>
 						</MenuFlyoutItem>
 						<MenuFlyoutSeparator />
+						<MenuFlyoutItem x:Uid="NavMenu_Maintenance"
+							Click="NavigationItem_Click"
+							Tag="Maintenance" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE90F;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 						<MenuFlyoutItem x:Uid="NavMenu_Config"
 							Click="NavigationItem_Click"
 							Tag="Config" >
