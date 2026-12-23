@@ -93,11 +93,10 @@ public sealed class StateStoreTests : IDisposable {
 
 	[Fact]
 	public void Save_WhenExceptionOccurs_DoesNotThrow() {
+		var store = new TestableStateStore(this._serviceProviderMock.Object, this._serviceProviderMock.Object.GetRequiredService<IAppPathProvider>());
+
 		// To cause an exception, we will lock the file exclusively
 		using var stream = new FileStream(this._testStateFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-
-		// This invokes Load, which sees an empty/locked file or fails to read, hitting the fallback
-		var store = new TestableStateStore(this._serviceProviderMock.Object, this._serviceProviderMock.Object.GetRequiredService<IAppPathProvider>());
 
 		// Save tries to write, hitting the lock
 		var act = () => store.Save();

@@ -8,6 +8,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Stores.State;
@@ -73,13 +74,15 @@ public class StateStore : DisposableBase, IStateStore {
 	/// <summary>
 	///     保存済み設定を読み込みます。
 	/// </summary>
+	/// <exception cref="StoreFileUnreadableException">ファイルが存在するのに読み込めない場合。</exception>
 	[MemberNotNull(nameof(RootState))]
 	public void Load() {
+		// 読み込めないまま既定値で続けると、あとの保存で元の状態が失われるため、ここでの例外は捕捉せずに起動を中止させる
+		var json = this.ReadFile();
 		var scope = this.ScopedService.CreateScope().AddTo(this.CompositeDisposable);
 		try {
-			if (File.Exists(this.StateFilePath)) {
+			if (json != null) {
 				try {
-					var json = File.ReadAllText(this.StateFilePath);
 					this._logger.LogDebug("状態設定JSONを読み込みました。Length: {Length}", json.Length);
 					var loaded = JsonSerializer.Deserialize<RootStateModelForJson>(json, this.JsonSerializerOptions);
 					if (loaded != null) {
@@ -90,12 +93,6 @@ public class StateStore : DisposableBase, IStateStore {
 				} catch (JsonException je) {
 					this._logger.LogError(je, "状態設定ファイルのJSON解析に失敗しました: {FilePath}", this.StateFilePath);
 					this.NotifyCorrupted(this.TryBackupCorruptedFile());
-				} catch (IOException ie) {
-					this._logger.LogError(ie, "状態設定ファイルの読み込みに失敗しました: {FilePath}", this.StateFilePath);
-					var message = this.GetLocalizedString("StateStore_LoadError_CannotRead");
-					var title = this.GetLocalizedString("StateStore_LoadError_Title");
-					this._notificationDispatcher.Notify.OnNext(
-						AppNotification.Error(message, title, 0));
 				} catch (Exception ex) {
 					this._logger.LogError(ex, "状態設定の読み込み処理中に予期しないエラーが発生しました: {FilePath}", this.StateFilePath);
 					// 内容に起因する失敗の可能性があるため、既定値で上書きされる前に退避しておく
@@ -118,6 +115,22 @@ public class StateStore : DisposableBase, IStateStore {
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "デフォルト状態設定の作成に失敗しました");
 			throw;
+		}
+	}
+
+	/// <summary>
+	/// 状態ファイルの内容を読み込みます。
+	/// </summary>
+	/// <returns>ファイルの内容。ファイルが存在しない場合は <c>null</c>。</returns>
+	/// <exception cref="StoreFileUnreadableException">ファイルが存在するのに読み込めない場合。</exception>
+	private string? ReadFile() {
+		if (!File.Exists(this.StateFilePath)) {
+			return null;
+		}
+		try {
+			return SafeFileUtility.ReadAllTextWithRetry(this.StateFilePath);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			throw new StoreFileUnreadableException(this.StateFilePath, ex);
 		}
 	}
 

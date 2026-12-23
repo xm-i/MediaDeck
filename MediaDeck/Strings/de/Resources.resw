@@ -1335,6 +1335,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>Die Datenbank wurde von einer neueren Version von MediaDeck aktualisiert und kann mit dieser Version nicht geöffnet werden (Datenbankversion: {0}, unterstützte Version: {1}). Aktualisieren Sie MediaDeck auf die neueste Version.</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>MediaDeck wird beendet, weil die folgende Datei nicht gelesen werden kann. Möglicherweise wird sie von einer anderen App verwendet. Warten Sie einen Moment und starten Sie MediaDeck dann erneut.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Details finden Sie im Protokollordner: {0}</value>
   </data>
@@ -2478,9 +2482,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>Die Statusdatei ist beschädigt. Es wird der Standardstatus verwendet. Die ursprüngliche Datei wurde unter {0} gesichert.</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>Die Statusdatei kann nicht gelesen werden. Es wird der Standardstatus verwendet.</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>Beim Laden des Status ist ein unerwarteter Fehler aufgetreten. Es wird der Standardstatus verwendet.</value>

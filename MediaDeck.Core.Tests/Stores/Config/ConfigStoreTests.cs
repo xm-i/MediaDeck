@@ -131,8 +131,6 @@ public sealed class ConfigStoreTests : IDisposable {
 	public void Save_ThrowsException_DoesNotCrash() {
 		// Arrange
 		Directory.CreateDirectory(Path.GetDirectoryName(this._testConfigFilePath)!);
-		// Lock the file to force an IOException when Save tries to write to it
-		using var fs = new FileStream(this._testConfigFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 
 		var services = new ServiceCollection();
 		var mockConfig = (ConfigModel)RuntimeHelpers.GetUninitializedObject(typeof(ConfigModel));
@@ -147,6 +145,8 @@ public sealed class ConfigStoreTests : IDisposable {
 		var serviceProvider = services.BuildServiceProvider();
 
 		var store = new TestableConfigStore(serviceProvider, mockPathProvider.Object);
+		// Lock the file to force an IOException when Save tries to write to it
+		using var fs = new FileStream(this._testConfigFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 
 		// Act & Assert
 		// Should not throw

@@ -1305,6 +1305,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>データベースはより新しいバージョンの MediaDeck で更新されているため、このバージョンでは開けません（データベースのバージョン: {0}、対応バージョン: {1}）。MediaDeck を最新版に更新してください。</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>次のファイルを読み込めないため、MediaDeck を終了します。ほかのソフトが使用中の可能性があります。しばらく待ってから、もう一度起動してください。
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>詳細はログフォルダを確認してください: {0}</value>
   </data>
@@ -2430,9 +2434,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>状態設定ファイルが破損しています。既定の設定を使用します。元のファイルは {0} に退避しました。</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>状態設定ファイルを読み込めません。既定の設定を使用します。</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>状態設定の読み込み中にエラーが発生しました。既定の設定を使用します。</value>
