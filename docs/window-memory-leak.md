@@ -9,10 +9,10 @@ WinUI 3 の不具合によるもので、**既知の問題として残し、今�
 
 | ウィンドウ | 30 回開閉したときに残った数 | 専有メモリ（5 回目 → 30 回目） | 1 回あたり |
 | --- | --- | --- | --- |
-| 統計 | ウィンドウ 30 個、ViewModel 30 個 | 86.4 → 132.0 MB | 約 1.8 MB |
-| 設定 | ウィンドウ 30 個、ViewModel 30 個 | 109.1 → 212.9 MB | 約 4.2 MB |
+| 統計 | ウィンドウ 30 個、ViewModel 30 個 | 86.9 → 108.0 MB | 約 0.8 MB |
+| 設定 | ウィンドウ 30 個、ViewModel 30 個 | 106.4 → 184.2 MB | 約 3.1 MB |
 
-GitHub の windows-latest で、Release-Unpackaged のアプリを起動して計測した値です。下の「タイトルバーの資源」を直す前の値なので、その分も含みます。
+GitHub の windows-latest で、Release-Unpackaged のアプリを起動して計測した値です。下の「タイトルバーの資源」を直したあとの値で、直す前は統計が約 1.8 MB/回、設定が約 4.2 MB/回でした。
 
 ## 原因
 
@@ -63,6 +63,8 @@ NuGet パッケージの [XBindLeakFix](https://www.nuget.org/packages/XBindLeak
 | --- | --- | --- |
 | 呼ばない | 1,270 → 2,693 | 321 → 1,598 |
 | 呼ぶ | 973 → 1,019 | 38 → 38 |
+
+実際のサブウィンドウでも、GDI オブジェクトは増えなくなりました（30 回開閉して、統計は 38 のまま、設定は 45 のまま）。
 
 `ExtendsContentIntoTitleBar` を `false` に戻す、`AppWindow.Hide()` や `Destroy()` を呼ぶ、タイトルバーを `Collapsed` にする方法では解放されませんでした。
 
