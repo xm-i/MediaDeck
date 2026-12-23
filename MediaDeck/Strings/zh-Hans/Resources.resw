@@ -3677,6 +3677,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>记住停止播放的位置，下次打开时从该位置继续播放。不足 5 分钟的视频和几乎看完的视频从头播放。关闭后不再记住位置。</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>未评分</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>评分 {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>这是已加载的最后一个文件</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>无法保存评分。有关详细信息，请查看日志。</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>设置使用数字键（1～5，0 为未评分）评分时的行为。</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>评分后转到下一个文件</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>在详细信息查看器和全屏显示中，使用数字键评分后会接着显示下一个文件。幻灯片放映期间不会转到下一个文件。</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>使用已保存的条件进一步缩小搜索结果范围。选择多个时，仅显示符合全部条件的文件。</value>
   </data>

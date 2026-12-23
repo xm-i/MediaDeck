@@ -3782,6 +3782,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Recuerda dónde detuvo la reproducción y continúa desde ahí la próxima vez que abra el vídeo. Los vídeos de menos de 5 minutos y los que ya ha visto casi hasta el final se reproducen desde el principio. Si se desactiva, no se recuerda la posición.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>Sin clasificar</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>Clasificación {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>Este es el último archivo cargado</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>No se pudo guardar la clasificación. Consulte el registro para obtener más información.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>Clasificación</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>Configure qué ocurre al clasificar archivos con las teclas numéricas (1–5, o 0 para dejar sin clasificar).</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>Pasar al archivo siguiente después de clasificar</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>En el visor de detalles y en pantalla completa, al clasificar un archivo con una tecla numérica se muestra a continuación el archivo siguiente. No se aplica durante una presentación.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Limita los resultados de la búsqueda con las condiciones que haya guardado. Si selecciona varias, solo se muestran los archivos que cumplen todas.</value>
   </data>

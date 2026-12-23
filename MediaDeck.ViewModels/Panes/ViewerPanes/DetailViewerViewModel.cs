@@ -23,6 +23,7 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
 	/// <param name="slideshow">スライドショーの ViewModel。</param>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -32,8 +33,9 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
-		SlideshowViewModel slideshow)
-		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
+		SlideshowViewModel slideshow,
+		RateShortcutViewModel rateShortcut)
+		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);

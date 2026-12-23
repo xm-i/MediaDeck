@@ -10,6 +10,7 @@ using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Controls;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Thumbnails;
@@ -197,7 +198,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除）を登録します。
+	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除、数字キーで評価を付ける）を登録します。
 	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
 	/// </summary>
 	/// <param name="listControl">対象のリストコントロール。</param>
@@ -268,13 +269,16 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 	/// <summary>
 	/// リストコントロールのキー入力ハンドラ。
-	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、F2 で名前を変更し、Delete で選択中のファイルを DB から削除します。
+	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、F2 で名前を変更し、Delete で選択中のファイルを DB から削除し、数字キーで評価を付けます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private async void List_KeyDown(object sender, KeyRoutedEventArgs e) {
 		// キーの押しっぱなしによる連続実行と、ヘッダー等アイテム以外にフォーカスがある場合は対象外
 		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
+			return;
+		}
+		if (this.TryHandleRateKey(e)) {
 			return;
 		}
 		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || KeyboardInputHelper.IsModifierKeyDown()) {
@@ -292,6 +296,59 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		} else {
 			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(selectedFile), "ファイルの登録の削除");
 		}
+	}
+
+	/// <summary>
+	/// 数字キーで付けた評価を出す表示を取得します。キーで評価を付けられないビューアでは <c>null</c> です。
+	/// </summary>
+	protected virtual RateFeedbackOverlay? ActiveRateFeedbackOverlay {
+		get {
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// 押されたキーが評価を付けるキー（1～5、未評価に戻す 0。テンキーも可）のとき、評価を付けて結果を表示します。
+	/// 押しっぱなしの繰り返し、修飾キーとの組み合わせ、文字の入力中、ダイアログやメニューの表示中は対象外です。
+	/// 1 回の入力を二重に処理しないよう、付けたときは処理済みにし、処理済みの入力は受け付けません。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <param name="hostPopup">ビューア自身を表示しているポップアップ（全画面表示）。ない場合は <c>null</c>。</param>
+	/// <returns>評価を付けた場合は <c>true</c>。</returns>
+	protected bool TryHandleRateKey(KeyRoutedEventArgs e, Popup? hostPopup = null) {
+		if (e.Handled
+			|| e.KeyStatus.WasKeyDown
+			|| RateShortcutViewModel.GetRate((int)e.Key) is not { } rate
+			|| this.ViewModel?.RateShortcut is not { } rateShortcut
+			|| KeyboardInputHelper.IsModifierKeyDown()
+			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
+			|| this.HasOpenPopup(hostPopup)
+			|| this.ApplyRate(rateShortcut, rate) is not { } feedback) {
+			return false;
+		}
+		e.Handled = true;
+		this.ActiveRateFeedbackOverlay?.Show(feedback);
+		return true;
+	}
+
+	/// <summary>
+	/// 評価を付けます。既定では、選択中のすべてのファイルに付けます。
+	/// </summary>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
+	/// <param name="rate">付ける評価。</param>
+	/// <returns>画面に出す結果。対象のファイルがない場合は <c>null</c>。</returns>
+	protected virtual RateFeedback? ApplyRate(RateShortcutViewModel rateShortcut, int rate) {
+		return rateShortcut.Apply(this.ViewModel?.MediaContentLibraryViewModel.SelectedFiles.Value ?? [], rate);
+	}
+
+	/// <summary>
+	/// ダイアログやメニューなどのポップアップを表示しているかどうかを判定します。ツールチップは含めません。
+	/// </summary>
+	/// <param name="hostPopup">ビューア自身を表示しているポップアップ（全画面表示）。判定から除きます。</param>
+	/// <returns>ポップアップを表示している場合は <c>true</c>。</returns>
+	protected bool HasOpenPopup(Popup? hostPopup = null) {
+		return this.XamlRoot is { } xamlRoot
+			&& VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Any(x => x.Child is not ToolTip && !Equals(x, hostPopup));
 	}
 
 	/// <summary>

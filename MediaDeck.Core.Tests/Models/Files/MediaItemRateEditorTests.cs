@@ -72,6 +72,22 @@ public sealed class MediaItemRateEditorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 元に戻せるよう、変更前の評価をファイルごとに返すことを検証します。続けて変更した場合は、直前の変更後の値を返します。
+	/// </summary>
+	[Fact]
+	public async Task SetRateAsync_ReturnsPreviousRates() {
+		await this.AddItemsAsync(2);
+		var first = CreateFile(1).Object;
+		var second = CreateFile(2).Object;
+		second.Rate = MediaItemRateSummary.Unrated;
+		var editor = new MediaItemRateEditor(this._dbFactory, new DatabaseWriteCoordinator());
+
+		(await editor.SetRateAsync([first, second], 5)).ShouldBe([new(first, 1), new(second, MediaItemRateSummary.Unrated)]);
+		(await editor.SetRateAsync([first], 3)).ShouldBe([new(first, 5)]);
+		(await editor.SetRateAsync([], 3)).ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 保存に失敗した場合は、画面側の値を変えず、通知もしないことを検証します。
 	/// </summary>
 	[Fact]

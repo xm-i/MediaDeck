@@ -154,6 +154,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 | `F11` | Anteprima a schermo intero nel visualizzatore dettagli (`F11` o `Esc` per uscire) |
 | `F5` | Presentazione dal file corrente nel visualizzatore dettagli (`Barra spaziatrice` per la pausa, `Esc` per terminare) |
 | `PageUp` / `PageDown` | Sfoglia le pagine di un PDF o di un archivio ZIP / 7z / RAR nel visualizzatore dettagli (anche con la rotellina del mouse) |
+| `1`–`5` / `0` | Classifica i file selezionati / riportali a senza classificazione nella griglia, nell'elenco e nel visualizzatore dettagli, anche a schermo intero e nella presentazione (anche con il tastierino numerico) |
 
 ## Impostazioni e opzioni della riga di comando
 

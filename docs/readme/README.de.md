@@ -154,6 +154,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `F11` | Vollbildvorschau in der Detailanzeige (Beenden mit `F11` oder `Esc`) |
 | `F5` | Diashow ab der aktuellen Datei in der Detailanzeige (`Leertaste` zum Anhalten, `Esc` zum Beenden) |
 | `PageUp` / `PageDown` | Seiten eines PDFs oder ZIP-/7z-/RAR-Archivs in der Detailanzeige umblättern (auch mit dem Mausrad) |
+| `1`–`5` / `0` | Ausgewählte Dateien im Raster, in der Liste und in der Detailanzeige (auch im Vollbild und in der Diashow) bewerten / auf „Nicht bewertet“ zurücksetzen (auch mit dem Ziffernblock) |
 
 ## Einstellungen und Befehlszeilenoptionen
 

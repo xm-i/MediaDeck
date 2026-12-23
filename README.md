@@ -154,6 +154,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `F11` | Full screen preview in the detail viewer (`F11` or `Esc` to exit) |
 | `F5` | Slideshow from the current file in the detail viewer (`Space` to pause, `Esc` to end) |
 | `PageUp` / `PageDown` | Turn the pages of a PDF or a ZIP / 7z / RAR archive in the detail viewer (the mouse wheel works too) |
+| `1`–`5` / `0` | Rate the selected files / set them back to unrated in the grid, the list and the detail viewer, including full screen and slideshow (the numeric keypad works too) |
 
 ## Settings and command-line options
 

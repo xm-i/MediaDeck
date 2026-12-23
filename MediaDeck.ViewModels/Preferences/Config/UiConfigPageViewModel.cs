@@ -66,6 +66,13 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> AdvanceAfterRating {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="UiConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="uiConfig">UI設定モデル</param>
@@ -102,6 +109,11 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback
 			.Subscribe(value => uiConfig.ResumeVideoPlayback.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.AdvanceAfterRating = new BindableReactiveProperty<bool>(uiConfig.AdvanceAfterRating.Value)
+			.AddTo(this.CompositeDisposable);
+		this.AdvanceAfterRating
+			.Subscribe(value => uiConfig.AdvanceAfterRating.Value = value)
 			.AddTo(this.CompositeDisposable);
 	}
 }

@@ -3677,6 +3677,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>再生をやめた位置を覚え、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると位置を覚えません。</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>評価なし</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>評価 {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>読み込み済みの最後のファイルです</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>評価を保存できませんでした。詳しくはログを確認してください。</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>数字キー（1～5、0 で評価なし）で評価を付けるときの動作に関する設定を行います。</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>評価を付けたら次のファイルへ進む</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>詳細ビューアと全画面表示で、数字キーで評価を付けると、続けて次のファイルを表示します。スライドショー中は進みません。</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>登録しておいた条件で、検索結果をさらに絞り込みます。複数選ぶと、すべてに一致するファイルだけを表示します。</value>
   </data>

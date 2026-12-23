@@ -45,6 +45,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。キーで評価を付けられないビューアでは省略します。</param>
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
@@ -56,7 +57,8 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
-		FileReanalyzer? fileReanalyzer = null) {
+		FileReanalyzer? fileReanalyzer = null,
+		RateShortcutViewModel? rateShortcut = null) {
 		this._filesManager = filesManager;
 		this._fileRecycler = fileRecycler;
 		this._fileReanalyzer = fileReanalyzer;
@@ -68,6 +70,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this.IconGlyph = iconGlyph;
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.RateShortcut = rateShortcut;
 
 		this.ItemSize = tabState.ViewerState.ItemSize
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.ItemSize.Value, this.CompositeDisposable)
@@ -136,6 +139,13 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// 検索条件マネージャ ViewModel を取得します。
 	/// </summary>
 	public SearchConditionManagerViewModel SearchConditionManagerViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// 数字キーで評価を付ける操作の ViewModel を取得します。キーで評価を付けられないビューア（地図）では <c>null</c> です。
+	/// </summary>
+	public RateShortcutViewModel? RateShortcut {
 		get;
 	}
 

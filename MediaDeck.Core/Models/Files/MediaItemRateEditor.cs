@@ -31,11 +31,11 @@ public class MediaItemRateEditor {
 	/// </summary>
 	/// <param name="files">対象のファイル。DB への保存が終わってから値を書き換え、変更を通知します。</param>
 	/// <param name="rate">新しい評価</param>
-	/// <returns>保存と画面への反映の完了を表すタスク</returns>
-	public async Task SetRateAsync(IReadOnlyCollection<IMediaItemModel> files, int rate) {
+	/// <returns>変更前の評価の記録（対象のファイルと同じ順）。保存と画面への反映が終わると完了します</returns>
+	public async Task<IReadOnlyList<MediaItemRateChange>> SetRateAsync(IReadOnlyCollection<IMediaItemModel> files, int rate) {
 		ArgumentNullException.ThrowIfNull(files);
 		if (files.Count == 0) {
-			return;
+			return [];
 		}
 
 		var ids = files.Select(x => x.Id).ToArray();
@@ -43,6 +43,8 @@ public class MediaItemRateEditor {
 		// モデルの変更通知は画面が直接受け取るので、保存のあとは呼び出し元のコンテキストに戻る
 		await Task.Run(() => this.SaveRateAsync(ids, rate));
 
+		// 続けて変更した場合に前の変更が反映された値を記録できるよう、保存のあと、書き換える直前の値を取る
+		MediaItemRateChange[] changes = [.. files.Select(x => new MediaItemRateChange(x, x.Rate))];
 		// 通知を受けた側が集計し直しても途中の値にならないよう、すべて書き換えてから通知する
 		foreach (var file in files) {
 			file.Rate = rate;
@@ -50,6 +52,7 @@ public class MediaItemRateEditor {
 		foreach (var file in files) {
 			file.NotifyChanged();
 		}
+		return changes;
 	}
 
 	/// <summary>

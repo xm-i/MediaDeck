@@ -59,6 +59,24 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 「評価を付けたら次のファイルへ進む」設定が既定でオフで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UiConfigPageViewModel_AdvanceAfterRating_IsOffByDefaultAndUpdatesModel() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.AdvanceAfterRating.Value.ShouldBeFalse();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.AdvanceAfterRating.Value.ShouldBeFalse();
+
+		vm.AdvanceAfterRating.Value = true;
+		uiConfig.AdvanceAfterRating.Value.ShouldBeTrue();
+
+		using var reopened = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		reopened.AdvanceAfterRating.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="TabViewModel.ShowTabCloseButton"/> が <see cref="UiConfigModel.ShowTabCloseButton"/> の変更に追従することを検証します。
 	/// </summary>
 	[Fact]

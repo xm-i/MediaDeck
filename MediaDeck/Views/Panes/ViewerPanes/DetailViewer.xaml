@@ -97,6 +97,9 @@
 				<FontIcon Glyph="&#xE786;"
 					FontSize="{StaticResource IconSizeSmall}" />
 			</Button>
+			<!-- 動画の操作バーと重ならない高さに出す -->
+			<controls:RateFeedbackOverlay x:Name="RateFeedbackView"
+				Margin="0,0,0,64" />
 		</Grid>
 
 		<!-- Filmstrip (Thumbnail List) Area -->
