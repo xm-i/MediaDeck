@@ -55,7 +55,8 @@ public static partial class WindowLeakProbe {
 		foreach (var error in _errors.Distinct()) {
 			File.AppendAllText(path, $"{variant} ERROR {error}{Environment.NewLine}");
 		}
-		Process.GetCurrentProcess().Kill();
+		using var current = Process.GetCurrentProcess();
+		current.Kill();
 	}
 
 	private static Window? _bare;
