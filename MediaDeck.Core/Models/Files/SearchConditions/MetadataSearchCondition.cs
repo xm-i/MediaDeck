@@ -23,7 +23,7 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 	/// </summary>
 	public const string Prefix = "meta.";
 
-	private const string LikeEscapeCharacter = "\\";
+	private const string LikeEscapeCharacter = SqliteLikePattern.EscapeCharacter;
 
 	/// <summary>
 	/// <see cref="MetadataSearchCondition"/> クラスの新しいインスタンスを初期化します。
@@ -102,13 +102,13 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 					return null;
 				}
 				var anyKeyPattern = this.Operator == SearchTypeComparison.Contains
-					? $"%{EscapeLike(this.Value)}%"
-					: EscapeLike(this.Value);
+					? SqliteLikePattern.Contains(this.Value)
+					: SqliteLikePattern.Escape(this.Value);
 				return m => m.Metadata != null
 					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Value, anyKeyPattern, LikeEscapeCharacter));
 			}
 
-			var keyPattern = EscapeLike(this.Key.Trim());
+			var keyPattern = SqliteLikePattern.Escape(this.Key.Trim());
 			var descriptor = MetadataKeyCatalog.GetDescriptor(this.Key);
 
 			if (this.Operator == SearchTypeComparison.Contains || descriptor.ValueKind == MetadataValueKind.Text) {
@@ -116,8 +116,8 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 					return null;
 				}
 				var valuePattern = this.Operator == SearchTypeComparison.Contains
-					? $"%{EscapeLike(this.Value)}%"
-					: EscapeLike(this.Value);
+					? SqliteLikePattern.Contains(this.Value)
+					: SqliteLikePattern.Escape(this.Value);
 				return m => m.Metadata != null
 					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)
 						&& EF.Functions.Like(e.Value, valuePattern, LikeEscapeCharacter));
@@ -237,17 +237,5 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 			IsConfigured = this.IsConfigured,
 			IsExcluded = isExcluded,
 		};
-	}
-
-	/// <summary>
-	/// SQL の LIKE パターン用に、ワイルドカード文字とエスケープ文字をエスケープします。
-	/// </summary>
-	/// <param name="value">元の文字列。</param>
-	/// <returns>エスケープ済みの文字列。</returns>
-	internal static string EscapeLike(string value) {
-		return value
-			.Replace("\\", "\\\\", StringComparison.Ordinal)
-			.Replace("%", "\\%", StringComparison.Ordinal)
-			.Replace("_", "\\_", StringComparison.Ordinal);
 	}
 }

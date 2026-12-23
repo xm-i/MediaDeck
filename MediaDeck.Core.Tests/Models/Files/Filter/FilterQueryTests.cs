@@ -135,6 +135,38 @@ public sealed class FilterQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ファイルパスと場所のフィルターが、英字の大文字と小文字を区別しないことを検証します（#381）。
+	/// </summary>
+	[Fact]
+	public async Task TextFilters_IgnoreCase() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, "/m/IMG_001.jpg", configure: x => x.Position = CreatePosition(1, "Tokyo Tower")),
+			TestMediaItems.Create(2, "/m/scan.jpg"));
+
+		(await this.FilterAsync(new FilePathFilterItemObject { Text = "img", SearchType = SearchTypeInclude.Include })).ShouldBe([1]);
+		(await this.FilterAsync(new FilePathFilterItemObject { Text = "img", SearchType = SearchTypeInclude.Exclude })).ShouldBe([2]);
+		(await this.FilterAsync(new LocationFilterItemObject { Text = "tokyo" })).ShouldBe([1]);
+	}
+
+	/// <summary>
+	/// フィルターに入力した <c>%</c> と <c>_</c> が、ワイルドカードではなくそのままの文字として扱われることを検証します（#381）。
+	/// </summary>
+	/// <param name="text">入力した文字</param>
+	/// <param name="expected">残るファイルの ID</param>
+	[Theory]
+	[InlineData("0%", new long[] { 1 })]
+	[InlineData("a_b", new long[] { 2 })]
+	[InlineData("", new long[] { 1, 2, 3 })]
+	public async Task FilePath_TreatsWildcardsAsPlainText(string text, long[] expected) {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, "/m/100%.jpg"),
+			TestMediaItems.Create(2, "/m/a_b.jpg"),
+			TestMediaItems.Create(3, "/m/100 axb.jpg"));
+
+		(await this.FilterAsync(new FilePathFilterItemObject { Text = text, SearchType = SearchTypeInclude.Include })).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 範囲の一部が欠けた場所フィルターは、全件ではなく 0 件になることを検証します。
 	/// </summary>
 	[Fact]

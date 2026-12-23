@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using MediaDeck.Composition.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediaDeck.Composition.Enum;
 
@@ -54,30 +56,12 @@ public enum SearchTypeComparison {
 
 public static class SearchTypeConverters {
 	/// <summary>
-	/// 検索タイプ毎に適切な比較メソッドを返却する。
-	/// </summary>
-	/// <typeparam name="T">比較する型</typeparam>
-	/// <param name="searchType">検索タイプ</param>
-	/// <returns>比較用メソッド</returns>
-	public static Func<T, T, bool> SearchTypeToFunc<T>(SearchTypeComparison searchType) {
-		var p1 = Expression.Parameter(typeof(T));
-		var p2 = Expression.Parameter(typeof(T));
-		var body = BuildComparisonBody(searchType, p1, p2);
-		var func = Expression.Lambda<Func<T, T, bool>>(body, p1, p2);
-
-		return func.Compile();
-	}
-
-	/// <summary>
 	/// 検索タイプに対応する比較Expressionボディを生成する。
 	/// </summary>
+	/// <remarks>
+	/// <see cref="SearchTypeComparison.Contains"/> は文字列専用のため、<see cref="BuildComparisonExpression"/> で扱う。
+	/// </remarks>
 	public static Expression BuildComparisonBody(SearchTypeComparison searchType, Expression left, Expression right) {
-		if (searchType == SearchTypeComparison.Contains && left.Type == typeof(string)) {
-			var method = typeof(string).GetMethod("Contains", [typeof(string)])
-				?? throw new InvalidOperationException("string.Contains(string) method not found.");
-			return Expression.Call(left, method, right);
-		}
-
 		return searchType switch {
 			SearchTypeComparison.GreaterThan => Expression.GreaterThan(left, right),
 			SearchTypeComparison.GreaterThanOrEqual => Expression.GreaterThanOrEqual(left, right),
@@ -91,6 +75,9 @@ public static class SearchTypeConverters {
 	/// <summary>
 	/// 検索タイプに対応する比較Expression（MediaItemのプロパティと定数値の比較）を生成する。
 	/// </summary>
+	/// <remarks>
+	/// 文字列の「含む」は、英字の大文字と小文字を区別しない <c>LIKE</c> で比べる。
+	/// </remarks>
 	/// <typeparam name="T">比較する値の型</typeparam>
 	/// <param name="searchType">検索タイプ</param>
 	/// <param name="propertySelector">MediaItemのプロパティセレクター</param>
@@ -102,8 +89,26 @@ public static class SearchTypeConverters {
 		T value) {
 		var param = propertySelector.Parameters[0];
 		var left = propertySelector.Body;
-		var right = Expression.Constant(value, typeof(T));
-		var body = BuildComparisonBody(searchType, left, right);
+		var body = searchType == SearchTypeComparison.Contains && value is string text
+			? BuildLikeBody(left, SqliteLikePattern.Contains(text))
+			: BuildComparisonBody(searchType, left, Expression.Constant(value, typeof(T)));
 		return Expression.Lambda<Func<TEntity, bool>>(body, param);
+	}
+
+	/// <summary>
+	/// 文字列がパターンに一致するかどうかを <c>LIKE</c> で調べるExpressionボディを生成する。
+	/// </summary>
+	/// <param name="text">調べる文字列</param>
+	/// <param name="pattern">パターン</param>
+	/// <returns>Expressionボディ</returns>
+	private static MethodCallExpression BuildLikeBody(Expression text, string pattern) {
+		return Expression.Call(
+			typeof(DbFunctionsExtensions),
+			nameof(DbFunctionsExtensions.Like),
+			null,
+			Expression.Constant(EF.Functions),
+			text,
+			Expression.Constant(pattern),
+			Expression.Constant(SqliteLikePattern.EscapeCharacter));
 	}
 }

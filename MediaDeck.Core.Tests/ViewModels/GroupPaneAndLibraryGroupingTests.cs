@@ -873,12 +873,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			(2, Path.Combine(folderA, "a2.jpg"), folderA),
 		]);
 
-		// 1/2 件読み込み済み
+		// 1/2 件読み込み済み。ツールチップは検索時間より後に更新されるため、ツールチップの更新まで待つ
 		env.LibraryVm.Reload();
 		await WaitForConditionAsync(() =>
 			env.LibraryVm.LoadedCount.Value == 1
 			&& env.LibraryVm.TotalCount.Value == 2
-			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& statusBar.ItemCountToolTip.Value is not null
 			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_PartialItemCountFormat");
 		statusBar.ItemCountToolTip.Value.ShouldBe("StatusBar_SearchTimeFormat");
