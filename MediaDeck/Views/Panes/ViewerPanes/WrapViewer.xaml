@@ -148,16 +148,14 @@
 								ToolTipService.ToolTip="{x:Bind FilePath}" />
 
 							<!-- メタデータ行 -->
-							<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,2,0,0" >
-								<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す -->
-								<TextBlock Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}"
-									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextTrimming="CharacterEllipsis" MaxLines="1" />
-								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}"
-									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-									TextTrimming="CharacterEllipsis" MaxLines="1" />
-
-							</StackPanel>
+							<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す。
+								カードの幅に収まらないときは末尾を省略記号にして、全体はツールチップで確かめられるようにする -->
+							<TextBlock Grid.Row="1" Margin="0,2,0,0"
+								FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								TextTrimming="CharacterEllipsis" MaxLines="1"
+								ToolTipService.ToolTip="{x:Bind helpers:MediaCardTextHelper.TimeAndResolution(DisplayTime.Value, Resolution.Value), Mode=OneWay}" >
+								<Run Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}" /><Run Text="  " /><Run Text="{x:Bind Resolution.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+							</TextBlock>
 						</Grid>
 					</Grid>
 				</DataTemplate>
