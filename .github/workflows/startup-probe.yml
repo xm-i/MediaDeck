@@ -1,0 +1,53 @@
+name: Startup probe (temporary)
+
+on:
+  push:
+    branches: ['claude/magical-einstein-mj8p9f']
+
+jobs:
+  startup:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['a337d6b01', '3fba9d3a^', 'v1.2.0']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        shell: pwsh
+        run: |
+          git checkout --detach '${{ matrix.ref }}'
+          git submodule update --init --recursive
+          git log --oneline -1
+          (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
+          dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+          dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o probe-app -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Start
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Write-Host "RESULT screen=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          foreach ($i in 1..2) {
+            $base = Join-Path $env:RUNNER_TEMP "startup-$i"
+            $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
+            $exited = $p.WaitForExit(25000)
+            Write-Host "RESULT ref=${{ matrix.ref }} try=$i exited=$exited code=$($p.ExitCode)"
+            if (-not $exited) { $p.Kill() }
+            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-String 'EROR|CRIT|Exception|Element' | Select-Object -First 12 }
+          }

@@ -34,7 +34,7 @@ jobs:
       - name: Measure
         shell: pwsh
         run: |
-          $variants = 'bare+titlebar+defaultclosed','statistics','statistics+wmclose','config','config+wmclose','win:FileChangeSyncWindow+wmclose','win:FilterManagerWindow+wmclose','win:FolderManagerWindow+wmclose','win:GroupManagerWindow+wmclose','win:AboutWindow+wmclose','win:FeedbackWindow+wmclose','win:LicenseWindow+wmclose','win:LogConsoleWindow+wmclose','win:UpdateNotificationWindow+wmclose','win:SortManagerWindow+wmclose','win:TagManagerWindow+wmclose','win:DuplicateDetectorWindow+wmclose','win:MaintenanceWindow+wmclose','win:WebViewerWindow+wmclose','win:BulkThumbnailRegenerationWindow+wmclose','win:ThumbnailPickerWindow+wmclose'
+          $variants = 'config+x100','config+nullcontent+x100','win:SortManagerWindow+x100','statistics+x100'
           foreach ($v in $variants) {
             $base = Join-Path $env:RUNNER_TEMP ("probe-" + $v.Replace('+','_').Replace(':','_'))
             $env:MEDIADECK_LEAK_PROBE = $v

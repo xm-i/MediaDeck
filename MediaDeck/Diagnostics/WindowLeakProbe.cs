@@ -40,8 +40,9 @@ public static partial class WindowLeakProbe {
 		var path = Path.Combine(FilePathConstants.BaseDirectory, "leak-probe.log");
 		try {
 			await Task.Delay(3000);
-			for (var i = 0; i <= 30; i++) {
-				if (i is 5 or 10 or 20 or 30) {
+			var count = variant.EndsWith("+x100", StringComparison.Ordinal) ? 100 : 30;
+			for (var i = 0; i <= count; i++) {
+				if (i is 5 or 10 or 20 or 30 or 60 or 100) {
 					await CollectAsync();
 					File.AppendAllText(path, Describe(variant, i) + Environment.NewLine);
 				}
