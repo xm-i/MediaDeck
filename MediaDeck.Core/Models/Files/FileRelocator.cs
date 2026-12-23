@@ -260,7 +260,8 @@ public class FileRelocator {
 			try {
 				File.Move(oldPath, newPath);
 				changes.Add(CreateChangeItem(item.Id, oldPath, newPath));
-			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			} catch (Exception ex) {
+				// 想定外の例外でも中断せず、移動済みのファイルを DB へ反映できるようにする
 				this._logger.LogWarning(ex, "ファイルを移動できませんでした。Path={Path}", oldPath);
 				failed++;
 			}

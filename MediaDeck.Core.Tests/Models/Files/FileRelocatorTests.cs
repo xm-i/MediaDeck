@@ -316,6 +316,31 @@ public sealed class FileRelocatorTests : IDisposable {
 		(await this.GetMediaItemAsync(2)).Rate.ShouldBe(5);
 	}
 
+	/// <summary>
+	/// 移動の途中で想定外の例外が起きたファイルを失敗として数え、ほかのファイルの移動と DB への反映を続けることを検証します（#390）。
+	/// </summary>
+	[Fact]
+	public async Task MoveAsync_WhenUnexpectedExceptionOccurs_ContinuesAndUpdatesMovedItems() {
+		var destination = Path.Combine(this._libraryDir, "sub");
+		Directory.CreateDirectory(destination);
+		var first = this.CreateFile("a.jpg");
+		// ヌル文字を含むパスは、入出力の例外ではなく ArgumentException になる
+		var broken = Path.Combine(this._libraryDir, "b\0.jpg");
+		var last = this.CreateFile("c.jpg");
+		await this.AddMediaItemAsync(1, first, MediaType.Image);
+		await this.AddMediaItemAsync(3, last, MediaType.Image);
+
+		var result = await this._relocator.MoveAsync([
+			CreateModel(1, first, MediaType.Image),
+			CreateModel(2, broken, MediaType.Image),
+			CreateModel(3, last, MediaType.Image),
+		], destination);
+
+		result.ShouldBe(new FileMoveResult(2, 0, 1));
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(Path.Combine(destination, "a.jpg"));
+		(await this.GetMediaItemAsync(3)).FilePath.ShouldBe(Path.Combine(destination, "c.jpg"));
+	}
+
 	private string CreateFile(string name) {
 		var path = Path.Combine(this._libraryDir, name);
 		File.WriteAllBytes(path, [1, 2, 3]);
