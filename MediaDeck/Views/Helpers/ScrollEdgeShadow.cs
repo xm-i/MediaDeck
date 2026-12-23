@@ -1,4 +1,5 @@
 using CommunityToolkit.WinUI;
+using MediaDeck.Common.Utilities;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -277,6 +278,8 @@ public static class ScrollEdgeShadow {
 	private sealed class Attachment : IDisposable {
 		private readonly FrameworkElement _host;
 		private ScrollViewer? _scrollViewer;
+		private ScrollContentPresenter? _presenter;
+		private ItemsControl? _itemsOwner;
 		private Grid? _overlayParent;
 		private FrameworkElement? _overlay;
 		private Edge? _top;
@@ -392,6 +395,8 @@ public static class ScrollEdgeShadow {
 			this._overlay = overlay;
 			this._overlayParent = parent;
 			this._scrollViewer = scrollViewer;
+			this._presenter = presenter;
+			this._itemsOwner = scrollViewer.Content is ItemsPresenter ? scrollViewer.FindAscendant<ItemsControl>() : null;
 			this.ApplyShadowOpacity();
 
 			scrollViewer.ViewChanged += this.ScrollViewer_ViewChanged;
@@ -429,6 +434,8 @@ public static class ScrollEdgeShadow {
 				this._overlayParent?.Children.Remove(overlay);
 			}
 			this._scrollViewer = null;
+			this._presenter = null;
+			this._itemsOwner = null;
 			this._overlayParent = null;
 			this._overlay = null;
 			this._top = null;
@@ -459,13 +466,21 @@ public static class ScrollEdgeShadow {
 		/// 現在のスクロール位置から、各方向の影の濃さを決めます。
 		/// </summary>
 		private void UpdateShadows() {
-			if (this._scrollViewer is not { } sv) {
+			if (this._scrollViewer is not { } sv || this._presenter is not { } presenter) {
 				return;
 			}
-			this._top?.SetDistance(sv.VerticalOffset);
-			this._bottom?.SetDistance(sv.ScrollableHeight - sv.VerticalOffset);
-			this._left?.SetDistance(sv.HorizontalOffset);
-			this._right?.SetDistance(sv.ScrollableWidth - sv.HorizontalOffset);
+			// ListBox の既定のパネル (VirtualizingStackPanel) は、並ぶ方向の位置をピクセルではなく項目の数で返し、一番上でも 0 にならない
+			var itemOrientation = (this._itemsOwner?.ItemsPanelRoot as VirtualizingStackPanel)?.Orientation;
+			var vertical = itemOrientation == Orientation.Vertical
+				? ScrollEdgeDistance.FromItems(sv.VerticalOffset, sv.ScrollableHeight, sv.ViewportHeight, presenter.ActualHeight)
+				: ScrollEdgeDistance.FromPixels(sv.VerticalOffset, sv.ScrollableHeight);
+			var horizontal = itemOrientation == Orientation.Horizontal
+				? ScrollEdgeDistance.FromItems(sv.HorizontalOffset, sv.ScrollableWidth, sv.ViewportWidth, presenter.ActualWidth)
+				: ScrollEdgeDistance.FromPixels(sv.HorizontalOffset, sv.ScrollableWidth);
+			this._top?.SetDistance(vertical.Leading);
+			this._bottom?.SetDistance(vertical.Trailing);
+			this._left?.SetDistance(horizontal.Leading);
+			this._right?.SetDistance(horizontal.Trailing);
 		}
 
 		/// <summary>
