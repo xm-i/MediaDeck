@@ -78,6 +78,20 @@ public class ScanConfigModel {
 	}
 
 	/// <summary>
+	/// 拡張子とメディアタイプが同じ設定が複数あるときに、最初の 1 つだけを残します。大文字と小文字は区別しません。
+	/// 以前の既定値の重複が、保存済みの設定に残っていることがあるため、読み込んだあとに呼び出します。
+	/// </summary>
+	public void RemoveDuplicateExtensions() {
+		var seen = new HashSet<(string?, MediaType)>();
+		var duplicates = this.TargetExtensions
+			.Where(x => !seen.Add((x.Extension.Value?.ToLowerInvariant(), x.MediaType.Value)))
+			.ToArray();
+		foreach (var duplicate in duplicates) {
+			this.TargetExtensions.Remove(duplicate);
+		}
+	}
+
+	/// <summary>
 	/// 対象拡張子
 	/// </summary>
 	public ObservableList<ExtensionObjectModel> TargetExtensions {
