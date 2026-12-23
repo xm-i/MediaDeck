@@ -143,6 +143,20 @@ public sealed class SearchConditionManagerTests : IDisposable {
 	}
 
 	/// <summary>
+	///     フォルダの候補を選んだとき、サブフォルダのファイルも検索対象になることを確認します（#377）。
+	/// </summary>
+	[Fact]
+	public void Candidates_FolderIncludesSubDirectories() {
+		using var context = this.CreateSut();
+
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("/photos/travel", 8)]);
+
+		var candidates = context.Manager.SearchConditionCandidates.OfType<FolderSearchCondition>().ToArray();
+		candidates.ShouldNotBeEmpty();
+		candidates.ShouldAllBe(x => x.IncludeSubDirectories);
+	}
+
+	/// <summary>
 	///     タグ追加時に候補が更新され、さらにタグ内容編集後も最新のDisplayText・サジェスト判定に追従することを確認します。
 	/// </summary>
 	[Fact]
@@ -213,7 +227,7 @@ public sealed class SearchConditionManagerTests : IDisposable {
 			get;
 		} = updateSubject;
 
-		private FolderRepository FolderRepository {
+		public FolderRepository FolderRepository {
 			get;
 		} = folderRepository;
 
