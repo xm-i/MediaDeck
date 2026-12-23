@@ -21,7 +21,9 @@
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:FolderObject" >
+					<!-- 名前はペインの幅に収まらないと省略されるため、パスの全体をツールチップで示す -->
 					<TreeViewItem AutomationProperties.Name="{x:Bind FolderName}"
+						ToolTipService.ToolTip="{x:Bind FolderPath}"
 						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildFolders}"
 						DoubleTapped="TreeViewItem_DoubleTapped"
