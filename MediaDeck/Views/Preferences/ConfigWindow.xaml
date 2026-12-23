@@ -7,7 +7,8 @@
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	mc:Ignorable="d" >
 	<Grid Background="Transparent"
-		Loaded="Window_Loaded" >
+		Loaded="Window_Loaded"
+		KeyDown="Window_KeyDown" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
