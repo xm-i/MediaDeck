@@ -27,7 +27,7 @@ internal static class WebViewerAccessMiddleware {
 	/// <returns>処理を表すタスク</returns>
 	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl) {
 		// ルーターのポート開放などでインターネット側から届いた接続は、認証の前に拒否する
-		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress)) {
+		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress, context.Connection.LocalIpAddress)) {
 			context.Response.StatusCode = StatusCodes.Status403Forbidden;
 			return;
 		}
