@@ -21,7 +21,9 @@ public class FilteringCondition : ModelBase {
 	/// <param name="tagsManager">タグフィルターで子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
 	public FilteringCondition(FilterObject filterObject, ITagsManager? tagsManager = null) {
 		this.FilterObject = filterObject;
-		this.DisplayName = filterObject.DisplayName.ToReadOnlyReactiveProperty().AddTo(this.CompositeDisposable);
+		// 名前は全タブで共有する FilterObject が持つため、ここでは破棄しない
+		// （ToReadOnlyReactiveProperty() は元と同じインスタンスを返すため、AddTo すると共有の名前まで破棄される）
+		this.DisplayName = filterObject.DisplayName;
 		this.FilterItemObjects = this.FilterObject.FilterItemObjects;
 
 		this._filterItems = this.FilterItemObjects.CreateView(x => FilterItemFactory.Create(x, tagsManager)).AddTo(this.CompositeDisposable);
