@@ -48,6 +48,19 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// アルバムのツリーが条件を満たした状態で通知されるまで待ちます。
+	/// ほかのインスタンスの変更は別のスレッドで反映され、かかる時間も決まっていないため、変更する操作の前に呼び出しておき、操作のあとで待ちます。
+	/// </summary>
+	/// <param name="sut">対象のリポジトリ。</param>
+	/// <param name="condition">待つ条件。</param>
+	/// <returns>条件を満たすと完了するタスク。</returns>
+	private static async Task WaitForRootAlbumAsync(AlbumRepository sut, Func<AlbumObject, bool> condition) {
+		var reflected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = sut.RootAlbum.Where(condition).Subscribe(_ => reflected.TrySetResult());
+		await reflected.Task.WaitAsync(TimeSpan.FromSeconds(30));
+	}
+
+	/// <summary>
 	/// アルバムをリネームすると、そのアルバム（配下を含む）を条件に使うスマートアルバムの条件も新しいパスに変わり、
 	/// ほかの条件や、名前の先頭が同じだけの別のアルバムの条件は変わらないことを検証します（#373）。
 	/// </summary>
@@ -456,14 +469,14 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		sut1.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 		sut2.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Count > 0);
+
 		await sut1.GetOrCreateAsync("TestAlbum");
 
 		sut1.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut1.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count == 0; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut2.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 	}
@@ -494,6 +507,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		await sut1.AddItemsAsync("TestAlbum", [1]);
 		await sut2.Load();
 		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Count == 0);
 
 		var deleted = await sut1.DeleteAlbumAsync("TestAlbum");
 
@@ -506,9 +520,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			(await db.MediaItems.CountAsync()).ShouldBe(1);
 		}
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count > 0; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 	}
 
@@ -571,6 +583,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		using var sut2 = CreateSut(dbFactory);
 		await sut1.AddItemsAsync("OldAlbum", [1]);
 		await sut2.Load();
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Any(a => a.AlbumPath == "NewAlbum"));
 
 		var result = await sut1.RenameAlbumAsync("OldAlbum", "NewAlbum");
 
@@ -586,9 +599,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			albums[0].MediaItemAlbums.Count.ShouldBe(1);
 		}
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums[0].AlbumPath != "NewAlbum"; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums[0].AlbumPath.ShouldBe("NewAlbum");
 	}
 
