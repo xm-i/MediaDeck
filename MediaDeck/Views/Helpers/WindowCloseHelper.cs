@@ -4,9 +4,22 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Helpers;
 
 /// <summary>
-/// 保存ボタンを置かず、閉じるときに設定を保存するウィンドウのためのヘルパークラス。
+/// ウィンドウを閉じるときの保存と後片付けのためのヘルパークラス。
 /// </summary>
 public static class WindowCloseHelper {
+	/// <summary>
+	/// 閉じられるウィンドウのタイトルバーを既定の状態に戻します。
+	/// </summary>
+	/// <remarks>
+	/// <see cref="Window.ExtendsContentIntoTitleBar"/> でタイトルバーまで表示を広げたまま閉じると、タイトルバーの描画に使われた
+	/// ハンドルと GDI オブジェクトが解放されず、開閉のたびにそれぞれ 50 個ほど増えていくため。
+	/// <see cref="Window.ExtendsContentIntoTitleBar"/> を <see langword="false"/> に戻すだけでは解放されない。
+	/// </remarks>
+	/// <param name="window">対象のウィンドウ</param>
+	public static void ResetTitleBar(Window window) {
+		window.AppWindow.TitleBar.ResetToDefault();
+	}
+
 	/// <summary>
 	/// ウィンドウが閉じられたときに保存し、入力中の値の確定を待ってから、もう一度保存して ViewModel などを破棄するよう登録します。
 	/// </summary>

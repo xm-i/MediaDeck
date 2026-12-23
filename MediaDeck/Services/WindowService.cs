@@ -177,8 +177,11 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// サブウィンドウが閉じられた際に管理ディクショナリから除外します。
+	/// サブウィンドウが閉じられた際に管理ディクショナリから除外し、タイトルバーの描画に使った資源を解放します。
 	/// </summary>
+	/// <remarks>
+	/// 閉じたウィンドウ自体は、WinUI 3 の不具合でメモリに残る（docs/window-memory-leak.md を参照）。
+	/// </remarks>
 	private void OnSubWindowClosed(Type windowType, Window childWindow) {
 		this._openWindows.Remove(windowType);
 
@@ -187,6 +190,8 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 				children.Remove(childWindow);
 			}
 		}
+
+		WindowCloseHelper.ResetTitleBar(childWindow);
 	}
 
 	/// <summary>
