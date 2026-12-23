@@ -36,8 +36,10 @@
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<Grid Grid.Column="0" >
+							<!-- 説明は、すぐ下にある一覧を隠さないよう、短くして検索欄の上に出す -->
 							<controls:TokenizingTextBox
 								x:Uid="Search_TokenBox"
+								ToolTipService.Placement="Top"
 								ItemsSource="{x:Bind Items}"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
 								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"

@@ -722,7 +722,7 @@
     <value>Save current search as smart album</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Start typing to see suggestions such as tags, folders, albums, places, ratings, and dates. Type a word and press Enter to search by keyword. Start a word with - to exclude it. You can also right-click a condition to exclude it. (Ctrl+F)</value>
+    <value>Start a word with - to exclude it. You can also right-click a condition to exclude it. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Row {0} ({1})</value>

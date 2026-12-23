@@ -705,7 +705,7 @@ Restart the app for the change to take effect.</value>
     <value>将当前搜索条件另存为智能相册</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>输入时会显示标签、文件夹、相册、地点、评分、日期等建议。输入文字后按 Enter 可按关键词搜索。在关键词前加 - 可将其排除。也可以右键单击已添加的条件将其设为排除。(Ctrl+F)</value>
+    <value>在关键词前加 - 可将其排除。也可以右键单击已添加的条件将其设为排除。(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>第 {0} 行（{1}）</value>

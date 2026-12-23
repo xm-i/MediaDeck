@@ -759,7 +759,7 @@ Restart the app for the change to take effect.</value>
     <value>Сохранить текущий поиск как смарт-альбом</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>При вводе появляются подсказки: теги, папки, альбомы, места, оценки, даты и т. д. Введите слово и нажмите Enter, чтобы искать по ключевому слову. Слово, начинающееся с -, исключается. Добавленное условие тоже можно сделать исключающим, щелкнув его правой кнопкой мыши. (Ctrl+F)</value>
+    <value>Слово, начинающееся с -, исключается. Добавленное условие тоже можно сделать исключающим, щелкнув его правой кнопкой мыши. (Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>Строка {0} ({1})</value>

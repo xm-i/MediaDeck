@@ -705,7 +705,7 @@ Restart the app for the change to take effect.</value>
     <value>현재 검색 조건을 스마트 앨범으로 저장</value>
   </data>
   <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
-    <value>입력하면 태그, 폴더, 앨범, 장소, 등급, 날짜 등의 후보가 표시됩니다. 단어를 입력하고 Enter를 누르면 키워드로 검색합니다. 단어 앞에 -를 붙이면 제외 조건이 됩니다. 추가한 조건도 마우스 오른쪽 버튼으로 클릭해 제외로 바꿀 수 있습니다.(Ctrl+F)</value>
+    <value>단어 앞에 -를 붙이면 제외 조건이 됩니다. 추가한 조건도 마우스 오른쪽 버튼으로 클릭해 제외로 바꿀 수 있습니다.(Ctrl+F)</value>
   </data>
   <data name="SearchRowMenu_RowFormat" xml:space="preserve">
     <value>{0}행({1})</value>
