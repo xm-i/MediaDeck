@@ -31,13 +31,13 @@ public static class WindowSizeHelper {
 	/// <param name="height">初期の高さ（拡大率 100% 基準）</param>
 	public static void SetInitialSize(Window window, int width, int height) {
 		var appWindow = window.AppWindow;
-		appWindow.Resize(DisplayScaleHelper.ToPhysicalSize(width, height, DisplayScaleHelper.GetDisplayArea(appWindow)));
+		var initialSize = DisplayScaleHelper.ToPhysicalSize(width, height, DisplayScaleHelper.GetDisplayArea(appWindow));
+		appWindow.Resize(initialSize);
 		SetMinimumSize(window, Math.Min(DefaultMinimumWidth, width), Math.Min(DefaultMinimumHeight, height));
 
-		// サブウィンドウは親ウィンドウの中央に開くため、大きさだけを復元する。
-		// 拡大率を保存していなかったころの大きさは、高 DPI 環境で小さすぎる初期サイズのことがあるため使わない
+		// サブウィンドウは親ウィンドウの中央に開くため、大きさだけを復元する
 		var placement = Ioc.Default.GetRequiredService<IStateStore>().RootState.AppState.GetOrCreateSubWindowPlacement(window.GetType().Name);
-		if (placement.HasScale) {
+		if (placement.CanRestoreSubWindowSize(initialSize.Width, initialSize.Height)) {
 			WindowPlacementHelper.RestoreSize(window, placement);
 		}
 		WindowPlacementHelper.Track(window, placement);
