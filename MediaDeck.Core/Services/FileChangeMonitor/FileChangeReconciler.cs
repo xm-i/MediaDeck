@@ -1103,23 +1103,37 @@ internal sealed class FileChangeReconciler {
 	}
 
 	/// <summary>
-	/// ハッシュ値・ファイルサイズ・ファイル名に基づいて最適な消失 DB レコード候補を検索します。
+	/// ハッシュ値とファイルサイズから、移動の前後で同じファイルとみなせるかを判定します。
+	/// </summary>
+	/// <remarks>
+	/// PreHash は先頭 1MB だけのハッシュで、後ろの内容だけが違うファイルでも一致するため、サイズの一致も条件にします。
+	/// 0 バイトのファイルは中身で見分けられないため、同じファイルとはみなしません。
+	/// </remarks>
+	/// <param name="hash">一方のハッシュ値</param>
+	/// <param name="fileSize">一方のファイルサイズ</param>
+	/// <param name="otherHash">もう一方のハッシュ値</param>
+	/// <param name="otherFileSize">もう一方のファイルサイズ</param>
+	/// <returns>同じファイルとみなせる場合は true</returns>
+	private static bool IsSameFileContent(string? hash, long fileSize, string? otherHash, long otherFileSize) {
+		return fileSize > 0
+			&& fileSize == otherFileSize
+			&& !string.IsNullOrEmpty(hash)
+			&& string.Equals(hash, otherHash, StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
+	/// ハッシュ値とファイルサイズが一致する消失 DB レコードを検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
 	private static MediaItem? FindBestHashMatch(List<MediaItem> candidates, string hash, long fileSize, string targetPath) {
-		if (string.IsNullOrEmpty(hash)) {
-			return null;
-		}
-
 		var fileName = Path.GetFileName(targetPath);
 		return candidates
-			.Where(m => m.MediaType != MediaType.FolderGroup && !string.IsNullOrEmpty(m.PreHash) && string.Equals(m.PreHash, hash, StringComparison.OrdinalIgnoreCase))
-			.OrderByDescending(m => m.FileSize == fileSize)
-			.ThenByDescending(m => string.Equals(Path.GetFileName(m.FilePath), fileName, StringComparison.OrdinalIgnoreCase))
+			.Where(m => m.MediaType != MediaType.FolderGroup && IsSameFileContent(hash, fileSize, m.PreHash, m.FileSize))
+			.OrderByDescending(m => string.Equals(Path.GetFileName(m.FilePath), fileName, StringComparison.OrdinalIgnoreCase))
 			.FirstOrDefault();
 	}
 
 	/// <summary>
-	/// 既存の未処理削除アイテムから同一ハッシュの移動元候補を検索します。
+	/// 既存の未処理削除アイテムから、ハッシュ値とファイルサイズが一致する移動元候補を検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
 	private static FileChangeItem? FindBestUntouchedDeletedMatch(
 		List<FileChangeItem> untouchedItems,
@@ -1127,24 +1141,18 @@ internal sealed class FileChangeReconciler {
 		string hash,
 		long fileSize,
 		string targetPath) {
-		if (string.IsNullOrEmpty(hash)) {
-			return null;
-		}
-
 		var fileName = Path.GetFileName(targetPath);
 		return untouchedItems
 			.Where(x => !alreadyMatched.Contains(x)
 				&& x.ChangeType == FileChangeType.Deleted
 				&& x.MediaItemId.HasValue
-				&& !string.IsNullOrEmpty(x.OldHash)
-				&& string.Equals(x.OldHash, hash, StringComparison.OrdinalIgnoreCase))
-			.OrderByDescending(x => x.FileSize == fileSize)
-			.ThenByDescending(x => string.Equals(Path.GetFileName(x.OldPath), fileName, StringComparison.OrdinalIgnoreCase))
+				&& IsSameFileContent(hash, fileSize, x.OldHash, x.FileSize))
+			.OrderByDescending(x => string.Equals(Path.GetFileName(x.OldPath), fileName, StringComparison.OrdinalIgnoreCase))
 			.FirstOrDefault();
 	}
 
 	/// <summary>
-	/// 既存の未処理追加アイテムから同一ハッシュの移動先候補を検索します。
+	/// 既存の未処理追加アイテムから、ハッシュ値とファイルサイズが一致する移動先候補を検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
 	private static FileChangeItem? FindBestUntouchedAddedMatch(
 		List<FileChangeItem> untouchedItems,
@@ -1152,19 +1160,13 @@ internal sealed class FileChangeReconciler {
 		string hash,
 		long fileSize,
 		string oldPath) {
-		if (string.IsNullOrEmpty(hash)) {
-			return null;
-		}
-
 		var fileName = Path.GetFileName(oldPath);
 		return untouchedItems
 			.Where(x => !alreadyMatched.Contains(x)
 				&& x.ChangeType == FileChangeType.Added
 				&& !x.MediaItemId.HasValue
-				&& !string.IsNullOrEmpty(x.NewHash)
-				&& string.Equals(x.NewHash, hash, StringComparison.OrdinalIgnoreCase))
-			.OrderByDescending(x => x.FileSize == fileSize)
-			.ThenByDescending(x => string.Equals(Path.GetFileName(x.NewPath), fileName, StringComparison.OrdinalIgnoreCase))
+				&& IsSameFileContent(hash, fileSize, x.NewHash, x.FileSize))
+			.OrderByDescending(x => string.Equals(Path.GetFileName(x.NewPath), fileName, StringComparison.OrdinalIgnoreCase))
 			.FirstOrDefault();
 	}
 
