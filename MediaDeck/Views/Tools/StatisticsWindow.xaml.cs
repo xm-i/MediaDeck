@@ -52,6 +52,11 @@ public sealed partial class StatisticsWindow : Window {
 		set;
 	}
 
+	/// <summary>
+	/// タイトルバーを設定し、最初の表示のときだけ統計を集計します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
 	private async void Window_Loaded(object sender, RoutedEventArgs e) {
 		this.ExtendsContentIntoTitleBar = true;
 		this.SetTitleBar(this.AppTitleBar);
@@ -59,7 +64,7 @@ public sealed partial class StatisticsWindow : Window {
 			return;
 		}
 		this._isLoaded = true;
-		await this.ViewModel.LoadAsync();
+		await UiActionHelper.RunSafelyAsync(this.ViewModel.LoadAsync, "ライブラリの統計の集計");
 	}
 
 	/// <summary>
