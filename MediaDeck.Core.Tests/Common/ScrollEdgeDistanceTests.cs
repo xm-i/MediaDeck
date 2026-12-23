@@ -36,7 +36,7 @@ public sealed class ScrollEdgeDistanceTests {
 	[Fact]
 	public void FromItems_WhenAllItemsFit_ReturnsZero() {
 		ScrollEdgeDistance.FromItems(offset: 2, scrollableLength: 2, viewportItemCount: 6, viewportLength: 460)
-			.ShouldBe(default(ScrollEdgeDistance));
+			.ShouldBe(default);
 	}
 
 	/// <summary>
@@ -65,6 +65,6 @@ public sealed class ScrollEdgeDistanceTests {
 	[InlineData(2, 12, 6, 0)]
 	public void FromItems_WhenNothingIsVisible_ReturnsZero(double offset, double scrollableLength, double viewportItemCount, double viewportLength) {
 		ScrollEdgeDistance.FromItems(offset, scrollableLength, viewportItemCount, viewportLength)
-			.ShouldBe(default(ScrollEdgeDistance));
+			.ShouldBe(default);
 	}
 }
