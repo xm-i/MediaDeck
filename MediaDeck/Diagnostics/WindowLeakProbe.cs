@@ -64,7 +64,7 @@ public static partial class WindowLeakProbe {
 		current.Kill();
 	}
 
-	private static Window? _bare;
+	private static Window? _current;
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static void Open(string variant, WindowService windowService) {
@@ -98,8 +98,15 @@ public static partial class WindowLeakProbe {
 			if (variant.Contains("+late")) {
 				((Grid)window.Content).Loaded += (_, _) => Try("late", () => window.ExtendsContentIntoTitleBar = true);
 			}
-			_bare = window;
 			window.Activate();
+		} else if (variant.StartsWith("win:", StringComparison.Ordinal)) {
+			var type = typeof(WindowLeakProbe).Assembly.GetTypes().Single(x => x.Name == variant.Split(':', '+')[1]);
+			var open = typeof(WindowService).GetMethods().Single(x => x.Name == nameof(WindowService.ActivateCentered) && x.GetParameters()[0].ParameterType == typeof(Window));
+			open.MakeGenericMethod(type).Invoke(windowService, [null, null]);
+			window = (Window)typeof(WindowService).GetMethod(nameof(WindowService.GetOpenSubWindow))!.MakeGenericMethod(type).Invoke(windowService, null)!;
+			if (type.GetProperty("ViewModel")?.GetValue(window) is { } viewModel) {
+				_viewModels.Add(new System.WeakReference(viewModel));
+			}
 		} else if (variant.StartsWith("config", StringComparison.Ordinal)) {
 			windowService.ActivateCentered<ConfigWindow>((Window?)null);
 			var config = windowService.GetOpenSubWindow<ConfigWindow>()!;
@@ -113,6 +120,7 @@ public static partial class WindowLeakProbe {
 			statistics.AppWindow.Resize(new SizeInt32(600, 400));
 			window = statistics;
 		}
+		_current = window;
 		_windows.Add(new System.WeakReference(window));
 		_contents.Add(new System.WeakReference(window.Content));
 	}
@@ -120,16 +128,23 @@ public static partial class WindowLeakProbe {
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static void Close(string variant, WindowService windowService) {
 		var window = Current(windowService);
-		_bare = null;
+		_current = null;
 		var appWindow = window.AppWindow;
 		if (variant.Contains("+resetbefore")) {
 			Try("resetbefore", () => window.ExtendsContentIntoTitleBar = false);
 		}
-		if (variant.Contains("+default")) {
+		if (variant.EndsWith("+default", StringComparison.Ordinal)) {
 			Try("default", () => appWindow.TitleBar.ResetToDefault());
 		}
 		if (variant.Contains("+hide")) {
 			Try("hide", () => appWindow.Hide());
+		}
+		if (variant.Contains("+defaultclosed")) {
+			window.Closed += static (sender, _) => Try("defaultclosed", () => ((Window)sender).AppWindow.TitleBar.ResetToDefault());
+		}
+		if (variant.Contains("+wmclose")) {
+			PostMessage(WinRT.Interop.WindowNative.GetWindowHandle(window), 0x0010, 0, 0);
+			return;
 		}
 		if (variant.Contains("+resetclosed")) {
 			window.Closed += static (sender, _) => Try("resetclosed", () => ((Window)sender).ExtendsContentIntoTitleBar = false);
@@ -149,7 +164,7 @@ public static partial class WindowLeakProbe {
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static Window Current(WindowService windowService) {
-		return _bare ?? (Window?)windowService.GetOpenSubWindow<StatisticsWindow>() ?? windowService.GetOpenSubWindow<ConfigWindow>()!;
+		return _current!;
 	}
 
 	private static void Try(string name, Action action) {
@@ -176,4 +191,8 @@ public static partial class WindowLeakProbe {
 
 	[LibraryImport("user32.dll")]
 	private static partial uint GetGuiResources(nint process, uint flags);
+
+	[LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static partial bool PostMessage(nint window, uint message, nint wParam, nint lParam);
 }

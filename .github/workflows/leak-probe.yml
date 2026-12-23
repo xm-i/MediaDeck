@@ -34,9 +34,9 @@ jobs:
       - name: Measure
         shell: pwsh
         run: |
-          $variants = 'statistics','statistics+nullcontent','statistics+resetbefore','statistics+resetwait','config','config+resetwait','bare+titlebar','bare+titlebar+resetbefore','bare+titlebar+resetwait','bare+titlebar+resetclosed','bare+titlebar+default','bare+titlebar+hide','bare+titlebar+destroy','bare+awtitlebar','bare+awtitlebar+default','bare+titlebar+collapsed','bare+late'
+          $variants = 'bare+titlebar+defaultclosed','statistics','statistics+wmclose','config','config+wmclose','win:FileChangeSyncWindow+wmclose','win:FilterManagerWindow+wmclose','win:FolderManagerWindow+wmclose','win:GroupManagerWindow+wmclose','win:AboutWindow+wmclose','win:FeedbackWindow+wmclose','win:LicenseWindow+wmclose','win:LogConsoleWindow+wmclose','win:UpdateNotificationWindow+wmclose','win:SortManagerWindow+wmclose','win:TagManagerWindow+wmclose','win:DuplicateDetectorWindow+wmclose','win:MaintenanceWindow+wmclose','win:WebViewerWindow+wmclose','win:BulkThumbnailRegenerationWindow+wmclose','win:ThumbnailPickerWindow+wmclose'
           foreach ($v in $variants) {
-            $base = Join-Path $env:RUNNER_TEMP ("probe-" + $v.Replace('+','_'))
+            $base = Join-Path $env:RUNNER_TEMP ("probe-" + $v.Replace('+','_').Replace(':','_'))
             $env:MEDIADECK_LEAK_PROBE = $v
             $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
             if (-not $p.WaitForExit(150000)) { Write-Host "TIMEOUT $v"; $p.Kill() }

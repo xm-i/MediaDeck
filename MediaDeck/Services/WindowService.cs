@@ -175,7 +175,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// サブウィンドウが閉じられた際に管理ディクショナリから除外し、閉じたあともウィンドウを保持し続ける参照を外します。
+	/// サブウィンドウが閉じられた際に管理ディクショナリから除外し、閉じたあとにウィンドウの資源が残らないようにします。
 	/// </summary>
 	private void OnSubWindowClosed(Type windowType, Window childWindow) {
 		this._openWindows.Remove(windowType);
@@ -186,6 +186,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			}
 		}
 
+		WindowCloseHelper.ResetTitleBar(childWindow);
 		if (!WindowCloseHelper.TryDetachGeneratedBindings(childWindow)) {
 			this._logger.LogWarning("x:Bind の自動生成コードの登録を外せないため、閉じたウィンドウがメモリに残ります。WindowType={WindowType}", windowType);
 		}
