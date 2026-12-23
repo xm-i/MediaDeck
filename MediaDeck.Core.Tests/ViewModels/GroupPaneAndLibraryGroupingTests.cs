@@ -903,10 +903,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
 		var statusBar = env.GetService<StatusBarViewModel>();
 
-		// 未検索状態では検索中表示はオフ、件数はフォーマット文字列になる
+		// 最初の検索が始まる前は検索中表示はオフで、件数は 0 件と決まっていないため「検索中」になる（#400）
 		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
 		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
-		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_Searching");
 
 		// 0 件で検索完了後（遅延タイマー 250ms 経過後も）検索中表示はオフのままで 0 件表示になる
 		env.LibraryVm.Reload();

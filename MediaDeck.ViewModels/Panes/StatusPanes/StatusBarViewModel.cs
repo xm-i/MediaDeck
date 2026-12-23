@@ -110,9 +110,11 @@ public class StatusBarViewModel : ViewModelBase {
 		this.BackgroundTasks = backgroundTasks;
 		this.LogErrorIndicator = logErrorIndicator;
 
+		// タブを開いてから最初の検索が始まるまでは、まだ 0 件と決まっていないため、検索中として扱う
+		var isSearching = mediaContentLibrary.IsSearching.SkipWhile(x => !x).Prepend(true);
 		this.ItemCountText = mediaContentLibrary.LoadedCount
-			.CombineLatest(mediaContentLibrary.TotalCount, mediaContentLibrary.IsSearching, (loaded, total, isSearching) => FormatItemCount(stringProvider, loaded, total, isSearching))
-			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value, mediaContentLibrary.IsSearching.Value))
+			.CombineLatest(mediaContentLibrary.TotalCount, isSearching, (loaded, total, searching) => FormatItemCount(stringProvider, loaded, total, searching))
+			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value, true))
 			.AddTo(this.CompositeDisposable);
 		this.ItemCountToolTip = mediaContentLibrary.SearchElapsedMilliseconds
 			.Select(elapsed => FormatSearchTime(stringProvider, elapsed))
