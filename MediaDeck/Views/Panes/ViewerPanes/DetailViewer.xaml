@@ -38,6 +38,31 @@
 			<Grid x:Name="PreviewHost"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Stretch" />
+			<!-- 未選択時: 中央が空白のままにならないよう、選択を促す案内を出す -->
+			<StackPanel HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				MaxWidth="480"
+				Spacing="8"
+				Padding="16"
+				IsHitTestVisible="False"
+				Visibility="{x:Bind ViewModel.SelectedFile.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}}" >
+				<FontIcon Glyph="&#xE8B9;"
+					FontSize="{StaticResource IconSizeHero}"
+					Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+					HorizontalAlignment="Center" />
+				<TextBlock x:Uid="Details_NoSelection"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Style="{ThemeResource BodyTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<TextBlock x:Uid="DetailViewer_NoSelectionHint"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+			</StackPanel>
 			<Border x:Name="ReadErrorPreviewOverlay"
 				Visibility="Collapsed"
 				Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"

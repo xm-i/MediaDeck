@@ -3470,6 +3470,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>파일을 읽을 수 없습니다</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>아래 목록에서 항목을 선택하면 여기에 표시됩니다.</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>읽기 오류</value>
   </data>

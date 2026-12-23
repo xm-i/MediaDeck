@@ -3470,6 +3470,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>無法讀取檔案</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>從下方清單中選取項目後，會在此處顯示。</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>讀取錯誤</value>
   </data>
