@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using MediaDeck.Composition.Enum;
@@ -423,6 +424,75 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
+	/// ビルドにだけ使い、アプリに同梱しないパッケージ。
+	/// </summary>
+	private static readonly string[] _buildOnlyPackages = [
+		"Microsoft.Windows.SDK.BuildTools",
+		"Microsoft.Windows.SDK.BuildTools.MSIX",
+	];
+
+	/// <summary>
+	/// アプリ本体に入るすべての NuGet パッケージ（間接的に入るものを含む）が、ライセンス情報画面の一覧（licenses.json の Packages）に載っていることを検証します。
+	/// </summary>
+	/// <remarks>
+	/// アプリ本体の復元結果（project.assets.json）と比べるため、先にアプリ本体を復元しておく必要があります。
+	/// </remarks>
+	[Fact]
+	public void Licenses_CoverAllPackagesOfApp() {
+		var root = FindRepositoryRoot();
+		var assetsPath = Path.Combine(root, "MediaDeck", "obj", "project.assets.json");
+		File.Exists(assetsPath).ShouldBeTrue("アプリ本体が復元されていません。先に dotnet restore MediaDeck/MediaDeck.csproj を実行してください。");
+
+		using var assets = JsonDocument.Parse(File.ReadAllText(assetsPath));
+		var packages = assets.RootElement.GetProperty("libraries").EnumerateObject()
+			.Where(x => x.Value.GetProperty("type").GetString() == "package")
+			.Select(x => x.Name.Split('/')[0])
+			.ToList();
+		packages.ShouldContain("R3");
+
+		using var licenses = LoadLicenses(root);
+		var coveredPackages = licenses.RootElement.EnumerateArray()
+			.SelectMany(x => x.GetProperty("Packages").EnumerateArray())
+			.Select(x => x.GetString()!)
+			.Concat(_buildOnlyPackages);
+
+		packages.Except(coveredPackages, StringComparer.OrdinalIgnoreCase)
+			.ShouldBeEmpty("ライセンスの一覧にないパッケージです。ライセンスを確認して、licenses.json と THIRD-PARTY-NOTICES.md に追加してください。");
+	}
+
+	/// <summary>
+	/// ライセンス情報画面の一覧（licenses.json）と THIRD-PARTY-NOTICES.md の「アプリに同梱されるもの」の表が、同じソフトウェアを載せていることを検証します。
+	/// </summary>
+	[Fact]
+	public void Licenses_MatchThirdPartyNotices() {
+		var root = FindRepositoryRoot();
+		var notices = File.ReadAllText(Path.Combine(root, "THIRD-PARTY-NOTICES.md")).ReplaceLineEndings("\n");
+		var shippedSection = notices.Split("\n## ").Single(x => x.StartsWith("Shipped with the app", StringComparison.Ordinal));
+		var noticeNames = shippedSection.Split('\n')
+			.Where(x => x.StartsWith("| [", StringComparison.Ordinal))
+			.Select(x => x[3..x.IndexOf(']', StringComparison.Ordinal)]);
+
+		using var licenses = LoadLicenses(root);
+		licenses.RootElement.EnumerateArray()
+			.Select(x => x.GetProperty("LibraryName").GetString())
+			.ShouldBe(noticeNames, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 同梱する FFmpeg のライセンス表記（FFmpeg-components.txt）が、リリースのワークフローで取得する FFmpeg と同じ版のものであることを検証します。
+	/// </summary>
+	[Fact]
+	public void Licenses_FfmpegComponents_MatchReleaseWorkflow() {
+		var root = FindRepositoryRoot();
+		var components = File.ReadAllText(Path.Combine(root, "MediaDeck", "Licenses", "FFmpeg-components.txt"));
+
+		foreach (var url in LoadFfmpegUrls(Path.Combine(root, ".github", "workflows", "release.yml"))) {
+			var releaseTag = new Uri(url).Segments[^2].TrimEnd('/');
+			components.ShouldContain($"release {releaseTag},", Case.Sensitive, "FFmpeg の版が変わっています。python tools/update-ffmpeg-notices.py で FFmpeg-components.txt を作り直してください。");
+		}
+	}
+
+	/// <summary>
 	/// 対応言語ごとに README があり、余分な翻訳版が残っていないことを検証します。
 	/// </summary>
 	[Fact]
@@ -763,6 +833,10 @@ public partial class RepositoryConsistencyTests {
 			}
 		}
 		return result;
+	}
+
+	private static JsonDocument LoadLicenses(string root) {
+		return JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "MediaDeck.ViewModels", "Help", "licenses.json")));
 	}
 
 	private static List<string> LoadFfmpegUrls(string path) {

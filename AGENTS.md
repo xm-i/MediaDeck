@@ -74,7 +74,12 @@
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
   - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`gpl-shared` の `win64` / `winarm64`）を指定すること。GPL 版を使うのは、Web ビューアの動画の変換で libx264 を使うため（MediaDeck は GPL-3.0 のため組み合わせて配布できる）。`lgpl-shared` に戻す場合は、`THIRD-PARTY-NOTICES.md` と `MediaDeck.ViewModels/Help/licenses.json` の FFmpeg のライセンスもあわせて戻すこと。
   - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - FFmpeg の版を変えたら `python tools/update-ffmpeg-notices.py` を実行し、同梱するライセンス表記（`MediaDeck/Licenses/FFmpeg-components.txt`）を作り直すこと。
   - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
+- **ライセンス表記の更新 (重要)**: パッケージや外部バイナリを追加・削除した場合は、間接的に入るものも含めて、次の 2 箇所を同時に更新すること。一覧にないパッケージと、2 箇所の食い違いは `RepositoryConsistencyTests` で検出される。
+  - `MediaDeck.ViewModels/Help/licenses.json`: ライセンス情報画面の一覧。`Packages` に対象のパッケージ ID を、`LicenseText` に使っている版のパッケージまたはリポジトリにある著作権表示とライセンス文をそのまま書く（記憶や雛形から書かない）。
+  - `THIRD-PARTY-NOTICES.md`: GPL-3.0 と両立するライセンスかどうかも確認して書く。
+  - パッケージに付いているライセンス・表記のファイルは、ビルド時に `MediaDeck.csproj` の `AddPackageNoticeFiles` が出力の `Licenses` フォルダーへコピーするため、リポジトリには置かない。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
