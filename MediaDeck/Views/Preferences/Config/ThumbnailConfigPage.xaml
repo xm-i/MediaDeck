@@ -29,12 +29,13 @@
 					<FontIcon Glyph="&#xEB9F;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSize" TextWrapping="Wrap" />
+					<TextBlock x:Name="ThumbnailSizeLabelText" x:Uid="ThumbnailConfigPage_ThumbnailSize" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="ThumbnailConfigPage_ThumbnailSizeDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+				<NumberBox AutomationProperties.LabeledBy="{x:Bind ThumbnailSizeLabelText}"
+					Style="{StaticResource ConfigNumberBoxStyle}"
 					Value="{x:Bind ViewModel.ThumbnailSize.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=64}"
 					Minimum="64"
 					Maximum="2048" />
@@ -47,22 +48,24 @@
 					<FontIcon Glyph="&#xE740;" />
 				</toolkit:SettingsExpander.HeaderIcon>
 				<toolkit:SettingsExpander.Header>
-					<TextBlock x:Uid="ThumbnailConfigPage_CreateLargeThumbnail" TextWrapping="Wrap" />
+					<TextBlock x:Name="CreateLargeThumbnailLabelText" x:Uid="ThumbnailConfigPage_CreateLargeThumbnail" TextWrapping="Wrap" />
 				</toolkit:SettingsExpander.Header>
 				<toolkit:SettingsExpander.Description>
 					<TextBlock x:Uid="ThumbnailConfigPage_CreateLargeThumbnailDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsExpander.Description>
-				<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind CreateLargeThumbnailLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
 					IsOn="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=TwoWay}" />
 				<toolkit:SettingsExpander.Items>
 					<toolkit:SettingsCard IsEnabled="{x:Bind ViewModel.CreateLargeThumbnail.Value, Mode=OneWay}" >
 						<toolkit:SettingsCard.Header>
-							<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSize" TextWrapping="Wrap" />
+							<TextBlock x:Name="LargeThumbnailSizeLabelText" x:Uid="ThumbnailConfigPage_LargeThumbnailSize" TextWrapping="Wrap" />
 						</toolkit:SettingsCard.Header>
 						<toolkit:SettingsCard.Description>
 							<TextBlock x:Uid="ThumbnailConfigPage_LargeThumbnailSizeDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 						</toolkit:SettingsCard.Description>
-						<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+						<NumberBox AutomationProperties.LabeledBy="{x:Bind LargeThumbnailSizeLabelText}"
+							Style="{StaticResource ConfigNumberBoxStyle}"
 							Value="{x:Bind ViewModel.LargeThumbnailSize.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=512}"
 							Minimum="512"
 							Maximum="8192" />

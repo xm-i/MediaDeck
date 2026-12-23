@@ -31,12 +31,13 @@
 					<FontIcon Glyph="&#xF5ED;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="UiConfigPage_ShowTabCloseButtonLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowTabCloseButtonLabelText" x:Uid="UiConfigPage_ShowTabCloseButtonLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="UiConfigPage_ShowTabCloseButtonDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowTabCloseButtonLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
 					IsOn="{x:Bind ViewModel.ShowTabCloseButton.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
@@ -51,12 +52,13 @@
 					<FontIcon Glyph="&#xE8CB;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="UiConfigPage_ShowSortInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowSortInToolbarLabelText" x:Uid="UiConfigPage_ShowSortInToolbarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="UiConfigPage_ShowSortInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowSortInToolbarLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
 					IsOn="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
@@ -65,12 +67,13 @@
 					<FontIcon Glyph="&#xF168;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="UiConfigPage_ShowGroupInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowGroupInToolbarLabelText" x:Uid="UiConfigPage_ShowGroupInToolbarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="UiConfigPage_ShowGroupInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowGroupInToolbarLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
 					IsOn="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
@@ -79,12 +82,13 @@
 					<FontIcon Glyph="&#xE71C;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="UiConfigPage_ShowFilterInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowFilterInToolbarLabelText" x:Uid="UiConfigPage_ShowFilterInToolbarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="UiConfigPage_ShowFilterInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowFilterInToolbarLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
 					IsOn="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 

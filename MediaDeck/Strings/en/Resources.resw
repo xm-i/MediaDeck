@@ -2761,6 +2761,9 @@
   <data name="Common_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} items</value>
   </data>
+  <data name="Common_PaneSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pane splitter</value>
+  </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Ascending</value>
   </data>

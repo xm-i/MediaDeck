@@ -127,4 +127,12 @@ public class MediaItemGroupViewModel : ViewModelBase {
 		this.ItemCount.Value = this._items.Count;
 		return true;
 	}
+
+	/// <summary>
+	/// グループの見出しを返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>グループの見出し。</returns>
+	public override string ToString() {
+		return this.Title;
+	}
 }

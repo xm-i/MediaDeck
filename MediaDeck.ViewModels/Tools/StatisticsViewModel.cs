@@ -306,4 +306,13 @@ public sealed record StatisticsRow(string Label, string CountText, string Detail
 			return this.SearchConditions.Count > 0;
 		}
 	}
+
+	/// <summary>
+	/// スクリーンリーダーが読み上げる名前（項目名、件数、補足）を取得します。
+	/// </summary>
+	public string AccessibleName {
+		get {
+			return $"{this.Label} {this.CountText} {this.DetailText}".TrimEnd();
+		}
+	}
 }

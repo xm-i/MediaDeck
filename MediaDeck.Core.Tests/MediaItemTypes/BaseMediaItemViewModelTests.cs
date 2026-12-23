@@ -111,6 +111,7 @@ public sealed class BaseMediaItemViewModelTests {
 		var vm = new TestMediaItemViewModel(MediaType.Video);
 		vm.Initialize(model);
 
+		vm.ToString().ShouldBe(Path.GetFileName(model.FilePath));
 		vm.DisposeState.ShouldBe(DisposeState.NotDisposed);
 		vm.ThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();
 		vm.LargeThumbnailFilePath.IsCompletedOrDisposed.ShouldBeFalse();

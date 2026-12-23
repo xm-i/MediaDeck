@@ -57,13 +57,15 @@
 			VerticalAlignment="Center"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >
 			<DropDownButton x:Uid="Filter_CompactButton"
+				AutomationProperties.LabeledBy="{x:Bind CompactLabelText}"
 				MinHeight="34"
 				Padding="12,4" >
 				<StackPanel Orientation="Horizontal" Spacing="8" >
 					<FontIcon Glyph="&#xE71C;"
 						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-					<TextBlock x:Uid="Filter_CompactButtonLabel"
+					<TextBlock x:Name="CompactLabelText"
+						x:Uid="Filter_CompactButtonLabel"
 						VerticalAlignment="Center"
 						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

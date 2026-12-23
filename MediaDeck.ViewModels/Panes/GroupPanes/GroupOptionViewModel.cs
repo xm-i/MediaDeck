@@ -38,4 +38,12 @@ public sealed class GroupOptionViewModel {
 	public string IconGlyph {
 		get;
 	}
+
+	/// <summary>
+	/// 表示名を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>表示名。</returns>
+	public override string ToString() {
+		return this.DisplayName;
+	}
 }

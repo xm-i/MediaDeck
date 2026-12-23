@@ -2766,6 +2766,9 @@ Switch display language</value>
   <data name="Common_ItemCountFormat_Other" xml:space="preserve">
     <value>{0} Elemente</value>
   </data>
+  <data name="Common_PaneSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bereichsteiler</value>
+  </data>
   <data name="Sort_Direction_Ascending" xml:space="preserve">
     <value>Aufsteigend</value>
   </data>

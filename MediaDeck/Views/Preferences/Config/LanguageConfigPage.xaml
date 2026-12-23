@@ -30,9 +30,10 @@
 					<FontIcon Glyph="&#xF2B7;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="LanguageConfigPage_LanguageLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="LanguageLabelText" x:Uid="LanguageConfigPage_LanguageLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<ComboBox x:Name="LanguageComboBox"
+					AutomationProperties.LabeledBy="{x:Bind LanguageLabelText}"
 					Style="{StaticResource ConfigComboBoxStyle}"
 					MinWidth="240"
 					ItemsSource="{x:Bind ViewModel.LanguageOptions, Mode=OneWay}"

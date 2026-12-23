@@ -131,4 +131,12 @@ public class SearchConditionViewModel : ViewModelBase {
 			property.Value = value;
 		}
 	}
+
+	/// <summary>
+	/// 省略しない条件の内容を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>省略しない条件の内容。</returns>
+	public override string ToString() {
+		return this.ToolTip.Value;
+	}
 }

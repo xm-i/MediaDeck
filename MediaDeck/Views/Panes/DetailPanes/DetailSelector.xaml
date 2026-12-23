@@ -48,7 +48,7 @@
 						helpers:ScrollEdgeShadow.IsEnabled="True" >
 						<local:PropertiesDetail ViewModel="{x:Bind ViewModel.PropertiesViewModel, Mode=OneWay}" />
 					</ScrollViewer>
-					<toolkit:GridSplitter x:Name="TagsPaneSplitter"
+					<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="TagsPaneSplitter"
 						Grid.Row="1"
 						Height="4"
 						ResizeDirection="Rows"
