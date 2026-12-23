@@ -91,6 +91,32 @@ public sealed class VideoMetadataFormatterTests {
 	}
 
 	/// <summary>
+	/// 90 度・270 度の回転情報を持つ動画だけ、幅と高さが入れ替わることを検証します（#382）。
+	/// </summary>
+	/// <param name="rotation">回転角度</param>
+	/// <param name="expectedWidth">表示したときの幅</param>
+	/// <param name="expectedHeight">表示したときの高さ</param>
+	[Theory]
+	[InlineData(null, 1920, 1080)]
+	[InlineData(0, 1920, 1080)]
+	[InlineData(90, 1080, 1920)]
+	[InlineData(-90, 1080, 1920)]
+	[InlineData(180, 1920, 1080)]
+	[InlineData(-180, 1920, 1080)]
+	[InlineData(270, 1080, 1920)]
+	public void GetDisplaySize_SwapsSizeForSidewaysRotation(int? rotation, int expectedWidth, int expectedHeight) {
+		VideoMetadataFormatter.GetDisplaySize(1920, 1080, rotation).ShouldBe((expectedWidth, expectedHeight));
+	}
+
+	/// <summary>
+	/// 幅と高さが不明な動画では 0 になることを検証します（#382）。
+	/// </summary>
+	[Fact]
+	public void GetDisplaySize_WithoutSize_ReturnsZero() {
+		VideoMetadataFormatter.GetDisplaySize(null, null, 90).ShouldBe((0, 0));
+	}
+
+	/// <summary>
 	/// 縦横比の判定が整数除算で丸められないことを検証します。
 	/// </summary>
 	[Fact]

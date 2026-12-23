@@ -123,6 +123,35 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// EXIF の画像方向で横倒しになっている写真が、表示したときの幅と高さで登録されることを検証します（#382）。
+	/// </summary>
+	/// <param name="orientation">EXIF の画像方向</param>
+	/// <param name="expectedWidth">登録される幅</param>
+	/// <param name="expectedHeight">登録される高さ</param>
+	[Theory]
+	[InlineData(1, 4, 2)]
+	[InlineData(3, 4, 2)]
+	[InlineData(5, 2, 4)]
+	[InlineData(6, 2, 4)]
+	[InlineData(8, 2, 4)]
+	public async Task RegisterMediaItemAsync_WithExifOrientation_StoresDisplaySize(ushort orientation, int expectedWidth, int expectedHeight) {
+		var path = Path.Combine(this._tempDir, "photo.jpg");
+		using (var image = new MagickImage(MagickColors.Blue, 4, 2) { Format = MagickFormat.Jpg }) {
+			// 書き出しのときに画像の向きで EXIF が上書きされるため、両方に設定する
+			var profile = new ExifProfile();
+			profile.SetValue(ExifTag.Orientation, orientation);
+			image.SetProfile(profile);
+			image.Orientation = (Orientation)orientation;
+			image.Write(path);
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(expectedWidth);
+		item.Height.ShouldBe(expectedHeight);
+	}
+
+	/// <summary>
 	/// 同一 GPS 座標を持つ複数画像を登録した際、Positions レコードが重複追加されず既存レコードが再利用されることを検証します。
 	/// </summary>
 	[Fact]
