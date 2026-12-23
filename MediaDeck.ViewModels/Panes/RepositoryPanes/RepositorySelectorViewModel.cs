@@ -37,16 +37,22 @@ public class RepositorySelectorViewModel : ViewModelBase {
 				RepositoryType.Tag => tagRepositoryViewModel,
 				_ => folderRepositoryViewModel
 			},
-			vm => vm?.RepositoryType ?? RepositoryType.Folder,
+			// 画面の切り替えボタンは、表示されるときに選択をいったん外して戻す。外れた瞬間に State を書き換えると、
+			// 利用者が切り替えていないのに、新しいタブの既定まで変わってしまうため、今の State のままにする
+			vm => vm?.RepositoryType ?? tabState.ActiveRepository.Value,
 			folderRepositoryViewModel,
 			this.CompositeDisposable
 		);
 
-		// Model への反映
+		// Model への反映。選択が外れたときは、選択なしの表示にしないよう、直前のペインを選び直す
+		var lastPane = this.SelectedRepositoryPane.Value;
 		this.SelectedRepositoryPane.Subscribe(vm => {
-			if (vm is { } v) {
-				repositorySelector.SelectedRepository.Value = v.Model;
+			if (vm is null) {
+				this.SelectedRepositoryPane.Value = lastPane;
+				return;
 			}
+			lastPane = vm;
+			repositorySelector.SelectedRepository.Value = vm.Model;
 		}).AddTo(this.CompositeDisposable);
 
 		this.LoadCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
