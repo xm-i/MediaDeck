@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['158eeee4', '628d2363', 'f9970c46', '0dc0ade6', 'a7025142', 'a4966e9a', 'c32cddaf', 'bc005cbd', 'c75edc6a', '8613d6af', '82dbf105', '3301ba8a', 'ffa2a989', '74631393', 'db8f5d25', '0517f6b0']
+        ref: ['8ab18f74', '9744b582', '19607f98', '4f412a2d', '1c4e8409']
 
     steps:
       - name: Checkout code
