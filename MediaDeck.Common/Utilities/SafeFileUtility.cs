@@ -137,7 +137,8 @@ public static class SafeFileUtility {
 		while (File.Exists(backupPath)) {
 			backupPath = $"{path}.corrupted-{timestamp:yyyyMMdd-HHmmss}-{suffix++}";
 		}
-		File.Copy(path, backupPath);
+		// 途中で失敗したときに、書きかけの退避ファイルを残さない
+		CopyAtomic(path, backupPath);
 		return backupPath;
 	}
 

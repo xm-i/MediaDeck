@@ -32,6 +32,11 @@ public class StateStore : DisposableBase, IStateStore {
 	/// </summary>
 	private readonly Lock _saveLock = new();
 
+	/// <summary>
+	/// 読み込めなかった状態ファイルを、まだ退避できていないかどうか。退避できるまでは、保存で元の内容を上書きしない。
+	/// </summary>
+	private bool _isCorruptedFileBackupPending;
+
 	public IServiceProvider ScopedService {
 		get;
 	}
@@ -140,6 +145,7 @@ public class StateStore : DisposableBase, IStateStore {
 	public void Save() {
 		try {
 			lock (this._saveLock) {
+				this.EnsureCorruptedFileBackedUp();
 				Directory.CreateDirectory(Path.GetDirectoryName(this.StateFilePath)!);
 
 				var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
@@ -176,15 +182,31 @@ public class StateStore : DisposableBase, IStateStore {
 	/// </summary>
 	/// <returns>退避先のパス。退避できなかった場合は <c>null</c>。</returns>
 	private string? TryBackupCorruptedFile() {
+		this._isCorruptedFileBackupPending = true;
 		try {
 			var backupPath = SafeFileUtility.BackupCorruptedFile(this.StateFilePath, DateTime.Now);
 			if (backupPath != null) {
 				this._logger.LogWarning("破損した状態ファイルを退避しました: {BackupPath}", backupPath);
 			}
+			this._isCorruptedFileBackupPending = false;
 			return backupPath;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "破損した状態ファイルの退避に失敗しました: {FilePath}", this.StateFilePath);
 			return null;
+		}
+	}
+
+	/// <summary>
+	/// 読み込めなかった状態ファイルが退避されていることを確かめます。まだの場合は、もう一度退避を試します。
+	/// </summary>
+	/// <exception cref="IOException">退避できず、保存すると元の内容が失われる場合。</exception>
+	private void EnsureCorruptedFileBackedUp() {
+		if (!this._isCorruptedFileBackupPending) {
+			return;
+		}
+		this.TryBackupCorruptedFile();
+		if (this._isCorruptedFileBackupPending) {
+			throw new IOException($"破損した状態ファイルを退避できていないため、上書きしません: {this.StateFilePath}");
 		}
 	}
 

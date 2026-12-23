@@ -113,6 +113,46 @@ public sealed class StoreRecoveryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 破損したファイルを退避できなかったときは保存で上書きせず、退避できるようになってから保存することを検証します（#393）。
+	/// </summary>
+	[Fact]
+	public void Save_WhenCorruptedFileCannotBeBackedUp_KeepsOriginalUntilBackupSucceeds() {
+		const string corrupted = "{ 壊れた内容";
+		File.WriteAllText(this._configPath, corrupted);
+		File.WriteAllText(this._statePath, corrupted);
+		// 退避先と同じ名前のフォルダを置いて、退避を失敗させる
+		var now = DateTime.Now;
+		var blockers = Enumerable.Range(-1, 120)
+			.Select(x => $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}")
+			.SelectMany(x => new[] { this._configPath + x, this._statePath + x })
+			.ToArray();
+		foreach (var blocker in blockers) {
+			Directory.CreateDirectory(blocker);
+		}
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		this._notifications.Clear();
+
+		config.Save();
+		state.Save();
+
+		File.ReadAllText(this._configPath).ShouldBe(corrupted);
+		File.ReadAllText(this._statePath).ShouldBe(corrupted);
+		this._notifications.Count.ShouldBe(2);
+
+		foreach (var blocker in blockers) {
+			Directory.Delete(blocker);
+		}
+		config.Save();
+		state.Save();
+
+		foreach (var path in new[] { this._configPath, this._statePath }) {
+			File.ReadAllText(path).ShouldNotBe(corrupted);
+			File.ReadAllText(Directory.GetFiles(this._tempDir, Path.GetFileName(path) + ".corrupted-*").ShouldHaveSingleItem()).ShouldBe(corrupted);
+		}
+	}
+
+	/// <summary>
 	/// 保存できなかったことが利用者へ通知されることを検証します。
 	/// </summary>
 	[Fact]
