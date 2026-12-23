@@ -1,0 +1,44 @@
+name: License files in published app (temporary)
+
+on:
+  push:
+    branches: ['claude/license-inventory-tmp']
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Release-Unpackaged, Release]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=${{ matrix.configuration }} -p:Platform=x64
+      - name: Publish portable
+        if: matrix.configuration == 'Release-Unpackaged'
+        run: dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r win-x64 -p:Platform=x64 -o publish/
+      - name: Publish store
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          dotnet publish MediaDeck/MediaDeck.csproj -c Release -r win-x64 -p:Platform=x64 -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never -p:UapAppxPackageBuildMode=StoreUpload -p:AppxPackageDir=../publish-packaged/
+          $upload = Get-ChildItem publish-packaged -Filter *.msixupload -Recurse | Select-Object -First 1
+          Copy-Item $upload.FullName upload.zip
+          Expand-Archive upload.zip upload
+          $msix = Get-ChildItem upload -Filter *.msix -Recurse | Select-Object -First 1
+          Copy-Item $msix.FullName msix.zip
+          Expand-Archive msix.zip publish
+      - name: List
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path publish).Path
+          Get-ChildItem publish -Recurse -File | ForEach-Object { "FILE`t$($_.Length)`t$($_.FullName.Substring($root.Length + 1))" }
+          (Get-Content publish/MediaDeck.deps.json | ConvertFrom-Json).libraries.PSObject.Properties | ForEach-Object { "LIB`t$($_.Name)`t$($_.Value.type)" }
