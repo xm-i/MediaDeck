@@ -12,6 +12,34 @@ public static class SafeFileUtility {
 	private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
 
 	/// <summary>
+	/// <see cref="ReadAllTextWithRetry"/> が読み込みを試す回数。
+	/// </summary>
+	private const int ReadAttemptCount = 10;
+
+	/// <summary>
+	/// <see cref="ReadAllTextWithRetry"/> が次に試すまで待つ時間。
+	/// </summary>
+	private static readonly TimeSpan ReadRetryDelay = TimeSpan.FromMilliseconds(200);
+
+	/// <summary>
+	/// テキストを読み込みます。ウイルス対策ソフトや同期ソフトなどがファイルを開いていて読めない場合は、
+	/// すぐに閉じられることが多いため、2 秒ほどのあいだ間隔を空けて試し直します。
+	/// </summary>
+	/// <param name="path">読み込むファイルのパス。</param>
+	/// <returns>ファイルの内容。</returns>
+	/// <exception cref="IOException">試し直しても読み込めなかった場合。</exception>
+	/// <exception cref="UnauthorizedAccessException">試し直しても読み込みを許可されなかった場合。</exception>
+	public static string ReadAllTextWithRetry(string path) {
+		for (var attempt = 1; ; attempt++) {
+			try {
+				return File.ReadAllText(path);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < ReadAttemptCount) {
+				Thread.Sleep(ReadRetryDelay);
+			}
+		}
+	}
+
+	/// <summary>
 	/// 同じディレクトリの一時ファイルへ書き込んでから置き換えることで、テキストをアトミックに保存します。
 	/// 書き込み中にプロセスが終了しても、既存ファイルが途中まで書かれた状態で残ることはありません。
 	/// </summary>

@@ -14,6 +14,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Startup;
+using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Utils;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
@@ -124,8 +125,7 @@ public partial class App {
 		this._logger = Ioc.Default.GetRequiredService<ILogger<App>>();
 		this.RegisterUnhandledExceptionHandlers();
 
-		this._configStore = Ioc.Default.GetRequiredService<IConfigStore>();
-		this._stateStore = Ioc.Default.GetRequiredService<IStateStore>();
+		this._configStore = this.LoadStoreOrExit<IConfigStore>();
 
 		// 言語設定を UI 初期化よりも前に適用する。
 		// ConfigStore の初期化（SearchDefinitionsConfigModel 等）で既に文字列取得が走っている可能性があるため、
@@ -155,6 +155,8 @@ public partial class App {
 			// 日付・数値の書式やファイルサイズの単位が文言の言語と食い違わないよう、.NET のカルチャを表示言語に合わせる
 			Common.Utilities.AppCultureResolver.Apply(stringProvider.LanguageTag);
 		}
+		// 読み込めなかったときのエラーを設定された言語で表示できるよう、言語設定の適用後に読み込む
+		this._stateStore = this.LoadStoreOrExit<IStateStore>();
 		this.InitializeComponent();
 		// 最後のウィンドウが閉じただけでは終了させず、すべての終了経路で終了処理を通す
 		this.DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
@@ -162,6 +164,25 @@ public partial class App {
 			this.PerformShutdownCleanup();
 			Log.CloseAndFlush();
 		};
+	}
+
+	/// <summary>
+	/// 設定または状態のストアを読み込みます。ファイルがあるのに読み込めない場合は、
+	/// 既定値での保存で元の内容が失われないよう、エラーを表示してプロセスを終了します。
+	/// </summary>
+	/// <typeparam name="T">ストアの型。</typeparam>
+	/// <returns>読み込んだストア。</returns>
+	private T LoadStoreOrExit<T>() where T : class {
+		try {
+			return Ioc.Default.GetRequiredService<T>();
+		} catch (StoreFileUnreadableException ex) {
+			this._logger.LogCritical(ex, "ファイルを読み込めないため、アプリケーションを終了します: {FilePath}", ex.FilePath);
+			StartupErrorReporter.Show(ex, Ioc.Default.GetRequiredService<IStringProvider>(), null);
+			Log.CloseAndFlush();
+			// ウィンドウもディスパッチャーの処理もまだ始まっておらず Exit() では終了できないため、プロセスを直接終了する
+			Environment.Exit(1);
+			throw;
+		}
 	}
 
 	/// <summary>

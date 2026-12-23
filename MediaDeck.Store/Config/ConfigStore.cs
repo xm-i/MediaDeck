@@ -8,6 +8,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Stores.Config;
@@ -73,6 +74,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	/// <summary>
 	///     保存済み設定を読み込みます。
 	/// </summary>
+	/// <exception cref="StoreFileUnreadableException">ファイルが存在するのに読み込めない場合。</exception>
 	[MemberNotNull(nameof(Config))]
 	public void Load() {
 		if (this.Config != null) {
@@ -80,11 +82,12 @@ public class ConfigStore : DisposableBase, IConfigStore {
 			return;
 		}
 
+		// 読み込めないまま既定値で続けると、あとの保存で元の設定が失われるため、ここでの例外は捕捉せずに起動を中止させる
+		var json = this.ReadFile();
 		var scope = this.ScopedService.CreateScope().AddTo(this.CompositeDisposable);
 		try {
-			if (File.Exists(this.ConfigFilePath)) {
+			if (json != null) {
 				try {
-					var json = File.ReadAllText(this.ConfigFilePath);
 					var loaded = JsonSerializer.Deserialize<ConfigModelForJson>(json, this.JsonSerializerOptions);
 					if (loaded != null) {
 						this.Config = ConfigModelForJson.CreateModel(loaded, scope.ServiceProvider);
@@ -104,6 +107,22 @@ public class ConfigStore : DisposableBase, IConfigStore {
 		// デフォルト設定を作成
 		this.Config = scope.ServiceProvider.GetRequiredService<ConfigModel>();
 		this._logger.LogWarning("デフォルトのアプリケーション設定を使用します");
+	}
+
+	/// <summary>
+	/// 設定ファイルの内容を読み込みます。
+	/// </summary>
+	/// <returns>ファイルの内容。ファイルが存在しない場合は <c>null</c>。</returns>
+	/// <exception cref="StoreFileUnreadableException">ファイルが存在するのに読み込めない場合。</exception>
+	private string? ReadFile() {
+		if (!File.Exists(this.ConfigFilePath)) {
+			return null;
+		}
+		try {
+			return SafeFileUtility.ReadAllTextWithRetry(this.ConfigFilePath);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			throw new StoreFileUnreadableException(this.ConfigFilePath, ex);
+		}
 	}
 
 	/// <summary>

@@ -1335,6 +1335,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>O banco de dados foi atualizado por uma versão mais recente do MediaDeck e não pode ser aberto por esta versão (versão do banco de dados: {0}; versão compatível: {1}). Atualize o MediaDeck para a versão mais recente.</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>O MediaDeck será fechado porque não é possível ler o arquivo a seguir. Outro aplicativo pode estar usando-o. Aguarde um momento e inicie o MediaDeck novamente.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Consulte a pasta de logs para obter detalhes: {0}</value>
   </data>
@@ -2478,9 +2482,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>O arquivo de estado está corrompido. O estado padrão será usado. O arquivo original foi salvo em {0}.</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>Não é possível ler o arquivo de estado. O estado padrão será usado.</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>Ocorreu um erro ao carregar o estado. O estado padrão será usado.</value>

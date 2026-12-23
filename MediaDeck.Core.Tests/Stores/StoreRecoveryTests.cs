@@ -2,6 +2,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -129,49 +130,99 @@ public sealed class StoreRecoveryTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 起動時に設定ファイルが一時的に読めなかっただけのとき、そのあとの保存で元の設定が失われないことを検証します。
+	/// 設定ファイルがあるのに読めないとき、既定値で始めずに例外を投げて元の設定を残し、読めるようになれば元どおり読み込めることを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #354")]
-	public void Config_WhenTemporarilyUnreadable_DoesNotLoseOriginal() {
-		using (var store = this.CreateConfigStore()) {
-			store.Config.SearchDefinitions.AddFilteringCondition().DisplayName.Value = "my-filter";
-			store.Save();
+	[Fact]
+	public void Config_WhenUnreadable_ThrowsAndKeepsOriginal() {
+		this.SaveConfigWithFilter("my-filter");
+		var original = File.ReadAllText(this._configPath);
+
+		using (Lock(this._configPath)) {
+			Should.Throw<StoreFileUnreadableException>(this.CreateConfigStore).FilePath.ShouldBe(this._configPath);
 		}
 
-		using (var store = LoadWhileLocked(this._configPath, this.CreateConfigStore)) {
-			store.Save();
-		}
-
-		this.ExistsInAnyFile("my-filter").ShouldBeTrue();
+		File.ReadAllText(this._configPath).ShouldBe(original);
+		using var reloaded = this.CreateConfigStore();
+		reloaded.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
 	}
 
 	/// <summary>
-	/// 起動時に状態ファイルが一時的に読めなかっただけのとき、そのあとの保存で元のタブが失われないことを検証します。
+	/// 状態ファイルがあるのに読めないとき、既定値で始めずに例外を投げて元のタブを残し、読めるようになれば元どおり読み込めることを検証します。
 	/// </summary>
-	[Fact(Skip = "Issue #354")]
-	public void State_WhenTemporarilyUnreadable_DoesNotLoseOriginal() {
-		using (var store = this.CreateStateStore())
-		using (var scope = this._serviceProvider.CreateScope()) {
-			var tab = scope.ServiceProvider.GetRequiredService<TabStateModel>();
-			tab.DisplayName.Value = "my-tab";
-			store.RootState.Tabs.Add(tab);
-			store.Save();
+	[Fact]
+	public void State_WhenUnreadable_ThrowsAndKeepsOriginal() {
+		this.SaveStateWithTab("my-tab");
+		var original = File.ReadAllText(this._statePath);
+
+		using (Lock(this._statePath)) {
+			Should.Throw<StoreFileUnreadableException>(this.CreateStateStore).FilePath.ShouldBe(this._statePath);
 		}
 
-		using (var store = LoadWhileLocked(this._statePath, this.CreateStateStore)) {
-			store.Save();
-		}
-
-		this.ExistsInAnyFile("my-tab").ShouldBeTrue();
+		File.ReadAllText(this._statePath).ShouldBe(original);
+		using var reloaded = this.CreateStateStore();
+		reloaded.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
 	}
 
-	private static T LoadWhileLocked<T>(string path, Func<T> create) {
-		using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-		return create();
+	/// <summary>
+	/// 起動時に短い間だけ読めなかったとき、待って読み直し、保存済みの内容で始まることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
+		this.SaveConfigWithFilter("my-filter");
+		this.SaveStateWithTab("my-tab");
+		var configLock = Lock(this._configPath);
+		var stateLock = Lock(this._statePath);
+
+		var loading = Task.Run(() => (Config: this.CreateConfigStore(), State: this.CreateStateStore()));
+		await Task.Delay(300);
+		loading.IsCompleted.ShouldBeFalse();
+		configLock.Dispose();
+		stateLock.Dispose();
+		var stores = await loading;
+
+		using var config = stores.Config;
+		using var state = stores.State;
+		config.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
+		state.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
+		this._notifications.ShouldBeEmpty();
 	}
 
-	private bool ExistsInAnyFile(string text) {
-		return Directory.GetFiles(this._tempDir).Any(x => File.ReadAllText(x).Contains(text, StringComparison.Ordinal));
+	/// <summary>
+	/// ファイルがまだないとき、既定値で始まり、保存でファイルが作られることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenFileDoesNotExist_StartsWithDefaultsAndSaveCreatesFile() {
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		state.RootState.Tabs.ShouldBeEmpty();
+		File.Exists(this._configPath).ShouldBeFalse();
+		File.Exists(this._statePath).ShouldBeFalse();
+
+		config.Save();
+		state.Save();
+
+		File.Exists(this._configPath).ShouldBeTrue();
+		File.Exists(this._statePath).ShouldBeTrue();
+		this._notifications.ShouldBeEmpty();
+	}
+
+	private static FileStream Lock(string path) {
+		return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+	}
+
+	private void SaveConfigWithFilter(string name) {
+		using var store = this.CreateConfigStore();
+		store.Config.SearchDefinitions.AddFilteringCondition().DisplayName.Value = name;
+		store.Save();
+	}
+
+	private void SaveStateWithTab(string name) {
+		using var store = this.CreateStateStore();
+		using var scope = this._serviceProvider.CreateScope();
+		var tab = scope.ServiceProvider.GetRequiredService<TabStateModel>();
+		tab.DisplayName.Value = name;
+		store.RootState.Tabs.Add(tab);
+		store.Save();
 	}
 
 	private ConfigStore CreateConfigStore() {

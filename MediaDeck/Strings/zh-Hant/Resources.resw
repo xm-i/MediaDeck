@@ -1305,6 +1305,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>資料庫已由較新版本的 MediaDeck 更新，因此無法以此版本開啟（資料庫版本: {0}，支援版本: {1}）。請將 MediaDeck 更新至最新版本。</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>無法讀取以下檔案，MediaDeck 將關閉。該檔案可能正由其他應用程式使用。請稍候片刻，然後重新啟動 MediaDeck。
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>詳細資訊請查看記錄資料夾: {0}</value>
   </data>
@@ -2430,9 +2434,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>狀態設定檔已損毀。將使用預設設定。原始檔案已備份至 {0}。</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>無法讀取狀態設定檔。將使用預設設定。</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>載入狀態設定時發生錯誤。將使用預設設定。</value>

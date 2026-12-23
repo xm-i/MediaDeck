@@ -1395,6 +1395,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>База данных была обновлена более новой версией MediaDeck и не может быть открыта этой версией (версия базы данных: {0}, поддерживаемая версия: {1}). Обновите MediaDeck до последней версии.</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>MediaDeck будет закрыт, так как не удаётся прочитать следующий файл. Возможно, он используется другим приложением. Подождите немного и запустите MediaDeck снова.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Подробности см. в папке журналов: {0}</value>
   </data>
@@ -2574,9 +2578,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>Файл состояния поврежден. Используется состояние по умолчанию. Исходный файл сохранен в {0}.</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>Не удается прочитать файл состояния. Используется состояние по умолчанию.</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>При загрузке состояния произошла ошибка. Используется состояние по умолчанию.</value>

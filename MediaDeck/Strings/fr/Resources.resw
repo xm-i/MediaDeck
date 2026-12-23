@@ -1335,6 +1335,10 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>La base de données a été mise à jour par une version plus récente de MediaDeck et ne peut pas être ouverte par cette version (version de la base de données : {0}, version prise en charge : {1}). Mettez à jour MediaDeck vers la dernière version.</value>
   </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>MediaDeck va se fermer, car le fichier suivant ne peut pas être lu. Il est peut-être utilisé par une autre application. Patientez un instant, puis redémarrez MediaDeck.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Pour plus de détails, consultez le dossier des journaux : {0}</value>
   </data>
@@ -2478,9 +2482,6 @@ Switch display language</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
     <value>Le fichier d’état est endommagé. L’état par défaut est utilisé. Le fichier d’origine a été enregistré dans {0}.</value>
-  </data>
-  <data name="StateStore_LoadError_CannotRead" xml:space="preserve">
-    <value>Impossible de lire le fichier d’état. L’état par défaut est utilisé.</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
     <value>Une erreur inattendue s’est produite lors du chargement de l’état. L’état par défaut est utilisé.</value>
