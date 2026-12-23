@@ -492,25 +492,30 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		File.Move(createdTmp, renamedNew);
 
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
-		var deadline = DateTime.UtcNow.AddSeconds(5);
-		while (DateTime.UtcNow < deadline) {
-			if (this._tracker.UnprocessedChanges.Any(x => x.MediaItemId == 50 && x.NewPath == expectedMovedImg)
-				&& this._tracker.UnprocessedChanges.Any(x => x.ChangeType == FileChangeType.Added && x.NewPath == renamedNew)) {
-				break;
-			}
+		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
+		var changes = this._tracker.UnprocessedChanges.ToList();
+		var deadline = DateTime.UtcNow.AddSeconds(30);
+		while (!IsDetected() && DateTime.UtcNow < deadline) {
 			await Task.Delay(50);
+			changes = this._tracker.UnprocessedChanges.ToList();
 		}
 
-		this._tracker.UnprocessedChanges.Count.ShouldBe(2);
-		this._tracker.UnprocessedChanges.ShouldContain(x =>
+		changes.Count.ShouldBe(2);
+		changes.ShouldContain(x =>
 			x.MediaItemId == 50
 			&& x.ChangeType == FileChangeType.Renamed
 			&& x.OldPath == oldImg
 			&& x.NewPath == expectedMovedImg);
-		this._tracker.UnprocessedChanges.ShouldContain(x =>
+		changes.ShouldContain(x =>
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == renamedNew);
+
+		bool IsDetected() {
+			return changes.Count == 2
+				&& changes.Any(x => x.MediaItemId == 50 && x.NewPath == expectedMovedImg)
+				&& changes.Any(x => x.ChangeType == FileChangeType.Added && x.NewPath == renamedNew);
+		}
 	}
 
 	[Fact]
