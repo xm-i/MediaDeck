@@ -202,10 +202,6 @@ public partial class App {
 		try {
 			await this.InitializeAsync(splashScreen.ViewModel);
 
-			if (Diagnostics.WindowLeakProbe.StartIfRequested(Ioc.Default.GetRequiredService<Services.WindowService>())) {
-				return;
-			}
-
 			var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
 			windowManager.RestoreWindows();
 
