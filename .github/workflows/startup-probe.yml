@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['a337d6b0', '301464da', 'v1.2.0', 'v1.1.1']
+        ref: ['158eeee4', '628d2363', 'f9970c46', '0dc0ade6', 'a7025142', 'a4966e9a', 'c32cddaf', 'bc005cbd', 'c75edc6a', '8613d6af', '82dbf105', '3301ba8a', 'ffa2a989', '74631393', 'db8f5d25', '0517f6b0']
 
     steps:
       - name: Checkout code
@@ -57,7 +57,7 @@ jobs:
           }
           "@
           New-Item -ItemType Directory shots | Out-Null
-          foreach ($size in @(@(1024,768), @(1920,1080))) {
+          foreach ($size in @(,@(1024,768))) {
             $r = [Display]::Set($size[0], $size[1])
             Start-Sleep 2
             $base = Join-Path $env:RUNNER_TEMP "startup-$($size[0])"
@@ -70,10 +70,5 @@ jobs:
             [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
             $bmp.Save((Join-Path (Get-Location) "shots/$($size[0]).png"))
             if (-not $exited) { $p.Kill() }
-            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -First 25 | ForEach-Object { "LOG $_" } }
+            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-String 'EROR|already the child' | Select-Object -First 2 | ForEach-Object { "LOG $_" } }
           }
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: shots-${{ matrix.ref }}
-          path: shots
