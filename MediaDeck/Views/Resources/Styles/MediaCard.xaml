@@ -12,7 +12,9 @@
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 		<Setter Property="VerticalContentAlignment" Value="Stretch" />
-		<Setter Property="UseSystemFocusVisuals" Value="False" />
+		<!-- Tab キーなどで移ったときのフォーカスの枠。選択中の枠と重ならないよう、カードの外側に出す -->
+		<Setter Property="UseSystemFocusVisuals" Value="True" />
+		<Setter Property="FocusVisualMargin" Value="-3" />
 		<Setter Property="ContentTransitions">
 			<Setter.Value>
 				<TransitionCollection />
@@ -72,7 +74,9 @@
 		<Setter Property="VerticalAlignment" Value="Stretch" />
 		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 		<Setter Property="VerticalContentAlignment" Value="Stretch" />
-		<Setter Property="UseSystemFocusVisuals" Value="False" />
+		<!-- Tab キーなどで移ったときのフォーカスの枠。一覧の端で切れず、選択中の枠とも重ならないよう、内側に出す -->
+		<Setter Property="UseSystemFocusVisuals" Value="True" />
+		<Setter Property="FocusVisualMargin" Value="3" />
 		<Setter Property="ContentTransitions">
 			<Setter.Value>
 				<TransitionCollection />
