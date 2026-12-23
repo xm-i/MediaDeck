@@ -242,7 +242,8 @@ public class StatisticsViewModel : ViewModelBase {
 				FormatCount(statistics.UnratedCount),
 				string.Empty,
 				Ratio(statistics.UnratedCount, total),
-				[CreatePropertyCondition("Rate", SearchTypeComparison.Equal, "0")]),
+				// 未評価は -1 で保存され、0 のものもあるため、1 未満で検索する（件数の集計と同じ判定）
+				[CreatePropertyCondition("Rate", SearchTypeComparison.LessThan, "1")]),
 			new StatisticsRow(
 				stringProvider.GetString("Statistics_Missing"),
 				FormatCount(statistics.MissingCount),

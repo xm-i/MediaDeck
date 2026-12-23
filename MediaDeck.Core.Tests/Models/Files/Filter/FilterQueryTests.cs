@@ -55,6 +55,28 @@ public sealed class FilterQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 評価のフィルターで 0（未評価）と比べたとき、-1（未評価の既定値）と 0 のファイルがどちらも 0 として扱われることを検証します（#376）。
+	/// </summary>
+	/// <param name="searchType">比較方法</param>
+	/// <param name="expectedIds">残るファイルの ID</param>
+	[Theory]
+	[InlineData(SearchTypeComparison.Equal, new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.LessThan, new long[] { })]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, new long[] { 1, 2, 3 })]
+	[InlineData(SearchTypeComparison.GreaterThan, new long[] { 3 })]
+	public async Task RateZero_TreatsStoredMinusOneAsUnrated(SearchTypeComparison searchType, long[] expectedIds) {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.Rate = -1),
+			TestMediaItems.Create(2, configure: x => x.Rate = 0),
+			TestMediaItems.Create(3, configure: x => x.Rate = 1));
+
+		var ids = await this.FilterAsync(new RateFilterItemObject { Rate = 0, SearchType = searchType });
+
+		ids.ShouldBe(expectedIds);
+	}
+
+	/// <summary>
 	/// タグの除外フィルターで、タグが 1 つもないファイルが残り、複数のタグの 1 つでも一致すれば除かれることを検証します。
 	/// </summary>
 	[Fact]

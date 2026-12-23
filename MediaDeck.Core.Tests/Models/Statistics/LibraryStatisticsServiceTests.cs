@@ -22,6 +22,7 @@ public sealed class LibraryStatisticsServiceTests : IDisposable {
 
 	/// <summary>
 	/// 種類別・撮影年別・タグ・整理状況の件数を集計できることを検証します。
+	/// 評価が -1（未評価の既定値）と 0 のアイテムは、どちらも未評価として数えます。
 	/// </summary>
 	[Fact]
 	public async Task GetAsync_CountsEachCategory() {
@@ -32,7 +33,7 @@ public sealed class LibraryStatisticsServiceTests : IDisposable {
 				new Tag { TagId = 3, TagName = "unused", Detail = "" });
 			var a = CreateItem(1, MediaType.Image, 100, rate: 3, takenTime: new DateTime(2024, 5, 1));
 			var b = CreateItem(2, MediaType.Image, 200, rate: 0, takenTime: new DateTime(2024, 12, 31));
-			var c = CreateItem(3, MediaType.Video, 1000, rate: 0, takenTime: new DateTime(2023, 1, 1), isExists: false);
+			var c = CreateItem(3, MediaType.Video, 1000, rate: -1, takenTime: new DateTime(2023, 1, 1), isExists: false);
 			var d = CreateItem(4, MediaType.Image, 50, rate: 5, takenTime: null);
 			db.MediaItems.AddRange(a, b, c, d);
 			await db.SaveChangesAsync();
