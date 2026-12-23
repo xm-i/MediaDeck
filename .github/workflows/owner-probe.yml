@@ -1,0 +1,62 @@
+name: Owner close probe (temporary)
+
+on:
+  push:
+    branches: ['claude/magical-einstein-mj8p9f']
+
+jobs:
+  owner:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        shell: pwsh
+        run: |
+          (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
+          dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+          dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o probe-app -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Start
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct DEVMODE {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName; public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public int dmFields;
+            public int dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput; public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName; public short dmLogPixels; public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+            public int a, b, c, d, e, f, g, h; }
+          public static class Display {
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int EnumDisplaySettingsW(string name, int mode, ref DEVMODE dm);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DEVMODE dm, int flags);
+            public static int Set(int w, int h) { var dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE)); EnumDisplaySettingsW(null, -1, ref dm); dm.dmPelsWidth = w; dm.dmPelsHeight = h; dm.dmFields = 0x180000; return ChangeDisplaySettingsW(ref dm, 0); }
+          }
+          "@
+          Write-Host "RESULT display=$([Display]::Set(1920, 1080))"
+          Start-Sleep 2
+          foreach ($v in 'exit','second') {
+            $base = Join-Path $env:RUNNER_TEMP "owner-$v"
+            $env:MEDIADECK_OWNER_PROBE = $v
+            $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
+            $null = $p.Handle
+            $exited = $p.WaitForExit(90000)
+            Write-Host "RESULT $v exited=$exited code=$(if ($exited) { $p.ExitCode })"
+            if (-not $exited) { $p.Kill() }
+            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { $f = $_; Get-Content $f.FullName | Where-Object { $f.Name -eq 'owner-probe.log' -or $_ -match 'EROR|WARN|FATL|Exception|終了|ウィンドウ' } | Select-Object -First 80 | ForEach-Object { "RESULT $v $($f.Name) $_" } }
+          }
