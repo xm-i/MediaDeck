@@ -74,21 +74,35 @@
 			Padding="12,4"
 			ToolTipService.ToolTip="{x:Bind ViewModel.CurrentConditionSummary.Value, Mode=OneWay}"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >
-			<StackPanel Orientation="Horizontal" Spacing="8" >
+			<!-- 幅が足りないときは、条件の名前だけを省略表示にする -->
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
 				<FontIcon Glyph="&#xE8CB;"
 					FontSize="{StaticResource IconSizeSmall}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<TextBlock x:Uid="Sort_CompactLabel"
+				<TextBlock x:Name="CompactLabelText"
+					Grid.Column="1"
+					Margin="8,0,0,0"
+					x:Uid="Sort_CompactLabel"
 					VerticalAlignment="Center"
 					FontSize="{StaticResource CaptionFontSize}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<TextBlock Text="{x:Bind ViewModel.CurrentCondition.Value.DisplayName.Value, Mode=OneWay, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled}"
+				<TextBlock Grid.Column="2"
+					Margin="8,0,0,0"
+					Text="{x:Bind ViewModel.CurrentCondition.Value.DisplayName.Value, Mode=OneWay, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled}"
 					VerticalAlignment="Center"
 					MaxWidth="200"
 					TextTrimming="CharacterEllipsis" />
-				<FontIcon Glyph="{x:Bind ViewModel.Direction.Value, Mode=OneWay, Converter={StaticResource ListSortDirectionToIconGlyphConverter}}"
+				<FontIcon Grid.Column="3"
+					Margin="8,0,0,0"
+					Glyph="{x:Bind ViewModel.Direction.Value, Mode=OneWay, Converter={StaticResource ListSortDirectionToIconGlyphConverter}}"
 					FontSize="{StaticResource IconSizeXSmall}" />
-			</StackPanel>
+			</Grid>
 			<DropDownButton.Flyout>
 				<MenuFlyout x:Name="CompactMenu"
 					Placement="BottomEdgeAlignedLeft"

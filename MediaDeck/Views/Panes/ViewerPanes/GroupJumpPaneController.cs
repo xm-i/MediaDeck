@@ -242,8 +242,15 @@ internal sealed class GroupJumpPaneController {
 		this._isUpdatingColumnWidth = true;
 		try {
 			var viewModel = this._viewModel;
+			var containerWidth = (this._sizeHost ?? this._rootGrid).ActualWidth;
+			var splitterWidth = this._groupJumpSplitter.ActualWidth > 0 ? this._groupJumpSplitter.ActualWidth : DefaultSplitterWidth;
+			// 一覧とパネルの両方を置けない幅では、開く設定のままパネルを隠し、右上のボタンに切り替える
+			var isTooNarrow = double.IsFinite(containerWidth) && containerWidth > 0
+				&& containerWidth < MinViewerWidth + MinPaneWidth + splitterWidth;
+			viewModel?.IsGroupJumpPaneHiddenByWidth.Value = isTooNarrow;
+
 			// 閉じているときはパネルごと隠す（ジャンプは右上に浮かせたボタンから行う）
-			if (viewModel is null || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value || !viewModel.IsGroupJumpPaneOpen.Value) {
+			if (viewModel is null || isTooNarrow || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value || !viewModel.IsGroupJumpPaneOpen.Value) {
 				if (this._groupJumpSplitter.Visibility != Visibility.Collapsed) {
 					this._groupJumpSplitter.Visibility = Visibility.Collapsed;
 				}
@@ -269,8 +276,6 @@ internal sealed class GroupJumpPaneController {
 				this._groupJumpPane.Visibility = Visibility.Visible;
 			}
 
-			var containerWidth = (this._sizeHost ?? this._rootGrid).ActualWidth;
-			var splitterWidth = this._groupJumpSplitter.ActualWidth > 0 ? this._groupJumpSplitter.ActualWidth : DefaultSplitterWidth;
 			var maxWidth = double.IsFinite(containerWidth) && containerWidth > 0
 				? Math.Max(MinPaneWidth, containerWidth - MinViewerWidth - splitterWidth)
 				: double.PositiveInfinity;

@@ -84,8 +84,9 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this.GroupJumpPaneWidth = tabState.ViewerState.GroupJumpPaneWidth
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.GroupJumpPaneWidth.Value, this.CompositeDisposable)
 			.AddTo(this.CompositeDisposable);
+		this.IsGroupJumpPaneHiddenByWidth = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.ShowGroupJumpButton = mediaContentLibraryViewModel.IsGrouped
-			.CombineLatest(this.IsGroupJumpPaneOpen, (isGrouped, isPaneOpen) => isGrouped && !isPaneOpen)
+			.CombineLatest(this.IsGroupJumpPaneOpen, this.IsGroupJumpPaneHiddenByWidth, (isGrouped, isPaneOpen, isHiddenByWidth) => isGrouped && (!isPaneOpen || isHiddenByWidth))
 			.ToBindableReactiveProperty(mediaContentLibraryViewModel.IsGrouped.Value && !this.IsGroupJumpPaneOpen.Value)
 			.AddTo(this.CompositeDisposable);
 		this.ToggleGroupJumpPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -181,7 +182,15 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// グループ一覧パネルを閉じているとき、ビューアー右上にグループへのジャンプボタンを浮かせて出すかどうかを取得します。
+	/// ビューアーの幅が足りず、開く設定のグループ一覧パネルを隠しているかどうかを取得します（値はビューが設定します）。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsGroupJumpPaneHiddenByWidth {
+		get;
+	}
+
+	/// <summary>
+	/// グループ一覧パネルを出していないとき（閉じているか、幅が足りないとき）、
+	/// ビューアー右上にグループへのジャンプボタンを浮かせて出すかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> ShowGroupJumpButton {
 		get;
