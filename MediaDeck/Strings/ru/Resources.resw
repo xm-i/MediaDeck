@@ -3731,6 +3731,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>Не удалось загрузить файл</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>Выберите элемент в списке ниже, чтобы просмотреть его здесь.</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Ошибка чтения</value>
   </data>

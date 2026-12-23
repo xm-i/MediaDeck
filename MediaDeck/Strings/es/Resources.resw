@@ -3557,6 +3557,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>No se pudo leer el archivo</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>Seleccione un elemento de la lista de abajo para verlo aquí.</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Error de lectura</value>
   </data>

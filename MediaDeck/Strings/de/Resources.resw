@@ -3557,6 +3557,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>Datei konnte nicht geladen werden</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>Wählen Sie unten in der Liste ein Element aus, um es hier anzuzeigen.</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Lesefehler</value>
   </data>

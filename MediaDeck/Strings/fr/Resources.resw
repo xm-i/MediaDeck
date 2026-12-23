@@ -3557,6 +3557,9 @@ Switch display language</value>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>Impossible de charger le fichier</value>
   </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>Sélectionnez un élément dans la liste ci-dessous pour l’afficher ici.</value>
+  </data>
   <data name="Details_ReadError_Title.Text" xml:space="preserve">
     <value>Fichier illisible</value>
   </data>
