@@ -39,6 +39,17 @@ public abstract class UserControlBase<T> : UserControl, INotifyPropertyChanged w
 	}
 
 	/// <summary>
+	/// <see cref="FrameworkElement.Unloaded"/> の処理中に、この要素がすでに表示へ戻っているかどうかを取得します。
+	/// Unloaded は遅れて届くため、要素が一度外れてすぐに戻ると Loaded のあとに届くことがあります。
+	/// <c>true</c> の場合に購読を解除すると、表示中なのに変更が反映されなくなるため、解除の処理を行わないでください。
+	/// </summary>
+	protected bool IsUnloadedEventStale {
+		get {
+			return this.IsLoaded;
+		}
+	}
+
+	/// <summary>
 	/// <see cref="UserControlBase{T}"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	protected UserControlBase() {

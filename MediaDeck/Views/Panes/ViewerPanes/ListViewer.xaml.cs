@@ -21,6 +21,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 public sealed partial class ListViewer {
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private bool _isWheelHandlerAttached;
 	private readonly GroupJumpPaneController _groupJumpController;
 	private ItemsStackPanel? _itemsStackPanel;
 
@@ -51,7 +52,11 @@ public sealed partial class ListViewer {
 	/// </summary>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		// Ctrl+ホイールでサムネイルサイズを変更するため、ポインタホイールを捕捉する。
-		this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
+		// 解除されないまま再びロードされても、二重に登録しないようにする
+		if (!this._isWheelHandlerAttached) {
+			this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
+			this._isWheelHandlerAttached = true;
+		}
 
 		this.TryAttachBodyScrollViewer();
 		this._groupJumpController.Attach();
@@ -62,7 +67,13 @@ public sealed partial class ListViewer {
 	/// アンロード時にイベント接続および ViewModel の購読を解除します。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
-		this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
+		if (this._isWheelHandlerAttached) {
+			this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+			this._isWheelHandlerAttached = false;
+		}
 		this.DetachBodyScrollViewer();
 		this._itemsStackPanel = null;
 		this._groupJumpController.Detach();

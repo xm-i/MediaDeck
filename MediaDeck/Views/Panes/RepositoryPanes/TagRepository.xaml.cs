@@ -63,6 +63,9 @@ public sealed partial class TagRepository {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TagRepository_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._scrollRestoreVersion++;
 		this._jumpRequestVersion++;
 		this.ResetLastAppliedState();

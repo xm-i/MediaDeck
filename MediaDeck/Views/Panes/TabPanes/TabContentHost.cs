@@ -45,6 +45,9 @@ public sealed class TabContentHost : UserControlBase<TabViewModel> {
 	/// コントロールのアンロード時に ViewModel への購読を解除します。
 	/// </summary>
 	private void TabContentHost_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._isAttached = false;
 		this._vmSubscriptions.Clear();
 	}

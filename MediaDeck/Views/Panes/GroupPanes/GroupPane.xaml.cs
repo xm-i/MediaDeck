@@ -87,6 +87,9 @@ public sealed partial class GroupPane {
 	}
 
 	private void GroupPane_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._vmSubscriptions.Clear();
 	}
 

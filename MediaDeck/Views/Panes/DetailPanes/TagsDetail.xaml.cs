@@ -24,7 +24,12 @@ public sealed partial class TagsDetail {
 	public TagsDetail() {
 		this.InitializeComponent();
 		this.Loaded += (_, _) => this.SubscribeViewModel(this.ViewModel);
-		this.Unloaded += (_, _) => this._vmSubscriptions.Clear();
+		this.Unloaded += (_, _) => {
+			if (this.IsUnloadedEventStale) {
+				return;
+			}
+			this._vmSubscriptions.Clear();
+		};
 	}
 
 	/// <inheritdoc />
