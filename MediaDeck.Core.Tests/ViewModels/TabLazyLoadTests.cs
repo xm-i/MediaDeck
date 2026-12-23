@@ -528,6 +528,36 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 左ペインの切り替えボタンが表示されるときに選択をいったん外して戻しても、タブと新しいタブの既定が変わらず、
+	/// 利用者が切り替えたときだけ変わることを検証します（#409）。
+	/// </summary>
+	[Fact]
+	public void RepositorySelection_WhenTemporarilyCleared_DoesNotChangeDefaultTabState() {
+		using var env = new TestEnvironment();
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		defaultTabState.ActiveRepository.Value = RepositoryType.Folder;
+		var tabState = env.CreateTabState("Album Tab", state => state.ActiveRepository.Value = RepositoryType.Album);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var repoSelector = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().RepositorySelectorViewModel;
+
+		repoSelector.SelectedRepositoryPane.Value = null!;
+
+		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+
+		repoSelector.SelectedRepositoryPane.Value = repoSelector.AlbumRepositoryViewModel;
+
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+
+		repoSelector.SelectedRepositoryPane.Value = repoSelector.TagRepositoryViewModel;
+
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
+		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
+	}
+
+	/// <summary>
 	/// 実 DI コンテナで構築された <see cref="ViewerSelectorViewModel"/> および <see cref="RepositorySelectorViewModel"/> が
 	/// <see cref="TabStateModel"/> に応じた正しい種別列挙値を保持し、選択変更時に追従・同期することを検証します。
 	/// </summary>
