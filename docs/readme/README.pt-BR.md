@@ -92,6 +92,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 - Guias e várias janelas, como em um navegador. Cada guia lembra sua própria pesquisa, ordenação e layout.
 - Visualizadores integrados para imagens, vídeos e PDFs, ou abra os arquivos no aplicativo de sua preferência.
 - Comece direto na miniatura: reproduza um vídeo a partir do momento mostrado na miniatura ou abra um PDF ou um arquivo compactado na página usada para ela. Programas externos que aceitam uma posição inicial podem fazer o mesmo.
+- Ative a opção nas configurações para reproduzir uma prévia sem som apenas passando o mouse sobre um vídeo na grade.
 
 ### Navegue pelo celular ou tablet
 

@@ -296,6 +296,23 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 動画を再生中かどうかを取得します。
+	/// </summary>
+	public bool IsPlaying {
+		get {
+			return this.IsOpened && this.Player!.Status == Status.Playing;
+		}
+	}
+
+	/// <summary>
+	/// 映像だけを再生するプレビュー用として使うかどうかを取得します。
+	/// <c>true</c> の場合は音声と字幕を処理せず、プレイヤー自身のキー・マウス操作も受け付けません。
+	/// </summary>
+	public bool IsPreviewOnly {
+		get;
+	}
+
+	/// <summary>
 	/// 現在開いている（または遅延待機中の）動画ファイルパスを取得します。
 	/// </summary>
 	public string? CurrentFilePath {
@@ -373,12 +390,27 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <summary>
 	/// <see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public VideoPlayerControl() {
+	public VideoPlayerControl() : this(false) {
+	}
+
+	/// <summary>
+	/// 用途を指定して、<see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="isPreviewOnly">映像だけを再生するプレビュー用にする場合は <c>true</c>。</param>
+	public VideoPlayerControl(bool isPreviewOnly) {
+		this.IsPreviewOnly = isPreviewOnly;
 		this._audioSyncCoordinator = new VideoPlayerAudioSyncCoordinator(
 			this.ApplyAudioToPlayer,
 			this.OnAudioDisplayValuesChanged,
 			this.InvokeOnUiThread);
 		this.InitializeComponent();
+		if (isPreviewOnly) {
+			this.IsTabStop = false;
+			this.IsHitTestVisible = false;
+			this.flyleafHost.IsTabStop = false;
+			this.flyleafHost.KeyBindings = false;
+			this.flyleafHost.MouseBindings = false;
+		}
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -858,6 +890,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				config.Audio.VolumeMax = VideoPlayerAudioStateModel.MaxVolume;
 				config.Playback.AutoPlay = request.AutoPlay;
 				this._ownedPlayer = new Player(config);
+				if (this.IsPreviewOnly) {
+					this._ownedPlayer.Audio.Enabled = false;
+					this._ownedPlayer.Subtitles.Enabled = false;
+				}
 				this.Player = this._ownedPlayer;
 				player = this._ownedPlayer;
 			}
@@ -1315,6 +1351,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void NotifyPlaybackPropertiesChanged() {
 		this.RaisePropertyChanged(nameof(this.CanInteractWithPlayback));
 		this.RaisePropertyChanged(nameof(this.IsOpened));
+		this.RaisePropertyChanged(nameof(this.IsPlaying));
 		this.RaisePropertyChanged(nameof(this.DisplayDurationTicks));
 		this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
 		this.RaisePropertyChanged(nameof(this.PlayPauseSymbol));

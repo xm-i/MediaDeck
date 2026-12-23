@@ -66,6 +66,13 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> VideoHoverPreview {
+		get;
+	}
+
+	/// <summary>
 	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> AdvanceAfterRating {
@@ -109,6 +116,11 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback
 			.Subscribe(value => uiConfig.ResumeVideoPlayback.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.VideoHoverPreview = new BindableReactiveProperty<bool>(uiConfig.VideoHoverPreview.Value)
+			.AddTo(this.CompositeDisposable);
+		this.VideoHoverPreview
+			.Subscribe(value => uiConfig.VideoHoverPreview.Value = value)
 			.AddTo(this.CompositeDisposable);
 		this.AdvanceAfterRating = new BindableReactiveProperty<bool>(uiConfig.AdvanceAfterRating.Value)
 			.AddTo(this.CompositeDisposable);

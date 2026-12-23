@@ -4040,6 +4040,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, позиция не запоминается.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Предпросмотр видео при наведении</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>Задержите указатель мыши на видео в сетке, чтобы воспроизвести его без звука с места, показанного на эскизе. Перемещайте указатель влево или вправо, чтобы изменить позицию воспроизведения. Воспроизведение остановится, когда вы уберёте указатель.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Без оценки</value>
   </data>

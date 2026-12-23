@@ -3725,6 +3725,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>記住停止播放的位置，下次開啟時從該位置繼續播放。不足 5 分鐘的影片和幾乎看完的影片會從頭播放。關閉此選項後不會記住位置。</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>停留時預覽影片</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>在網格中將滑鼠指標停留在影片上片刻，即可從縮圖的位置開始靜音播放。左右移動指標可變更播放位置，移開指標後停止。</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>未評等</value>
   </data>

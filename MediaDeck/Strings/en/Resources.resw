@@ -3828,6 +3828,12 @@
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, positions are not remembered.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Preview videos on hover</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>In the grid, hold the mouse pointer over a video for a moment to play it without sound from the position of its thumbnail. Move the pointer left or right to change the playback position. Playback stops when you move the pointer away.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Unrated</value>
   </data>

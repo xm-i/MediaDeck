@@ -3830,6 +3830,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Memoriza onde você parou e continua desse ponto na próxima vez que abrir o vídeo. Vídeos com menos de 5 minutos e vídeos assistidos quase até o fim são reproduzidos do início. Quando desativado, a posição não é memorizada.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Prévia de vídeos ao passar o mouse</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>Na grade, mantenha o ponteiro do mouse sobre um vídeo por um instante para reproduzi-lo sem som a partir da posição da miniatura. Mova o ponteiro para a esquerda ou para a direita para mudar a posição de reprodução. A reprodução para quando você afasta o ponteiro.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Sem classificação</value>
   </data>

@@ -3830,6 +3830,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la position n’est pas mémorisée.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Aperçu des vidéos au survol</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>Dans la grille, laissez le pointeur de la souris un instant sur une vidéo pour la lire sans le son à partir de la position de sa miniature. Déplacez le pointeur vers la gauche ou la droite pour changer la position de lecture. La lecture s’arrête lorsque vous éloignez le pointeur.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Sans classement</value>
   </data>

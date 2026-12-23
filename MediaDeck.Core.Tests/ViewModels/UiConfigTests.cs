@@ -59,6 +59,21 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 動画のホバープレビューが既定でオフで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void VideoHoverPreview_IsOffByDefaultAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.VideoHoverPreview.Value.ShouldBeFalse();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.VideoHoverPreview.Value.ShouldBeFalse();
+
+		vm.VideoHoverPreview.Value = true;
+		uiConfig.VideoHoverPreview.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 「評価を付けたら次のファイルへ進む」設定が既定でオフで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
 	/// </summary>
 	[Fact]

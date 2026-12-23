@@ -3830,6 +3830,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Merkt sich, wo Sie die Wiedergabe beendet haben, und setzt sie beim nächsten Öffnen dort fort. Videos unter 5 Minuten und fast zu Ende gesehene Videos werden von Anfang an abgespielt. Wenn deaktiviert, werden keine Positionen gespeichert.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Videovorschau beim Zeigen mit der Maus</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>Halten Sie den Mauszeiger im Raster kurz auf ein Video, um es ab der Position der Miniaturansicht ohne Ton abzuspielen. Bewegen Sie den Mauszeiger nach links oder rechts, um die Wiedergabeposition zu ändern. Die Wiedergabe endet, sobald Sie den Mauszeiger wegbewegen.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Nicht bewertet</value>
   </data>

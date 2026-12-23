@@ -102,7 +102,7 @@
 						</Grid.RowDefinitions>
 
 						<!-- サムネイルエリア(常時表示)。入れ物の ContentControl は操作できないため、Tab キーで止まらないようにする -->
-						<Grid Grid.Row="0" CornerRadius="8,8,0,0" >
+						<Grid x:Name="ThumbnailArea" Grid.Row="0" CornerRadius="8,8,0,0" >
 							<!-- オーバーレイあり(拡張子/再生時間など) -->
 							<ContentControl IsTabStop="False"
 								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -171,6 +171,25 @@
 					ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}" />
 			</GridView.Footer>
 		</GridView>
+		<!-- 動画のホバープレビューの表示先。クリックやホイールは下のカードへ通す -->
+		<Grid x:Name="VideoHoverPreviewOverlay"
+			Grid.Column="0"
+			Opacity="0"
+			IsHitTestVisible="False" >
+			<!-- 再生位置のバー。プレイヤーはあとから追加されるため、ZIndex で手前に出す -->
+			<Grid x:Name="VideoHoverPreviewPositionBar"
+				Canvas.ZIndex="1"
+				Height="4"
+				HorizontalAlignment="Left"
+				VerticalAlignment="Top"
+				Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
+				<Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" >
+					<Rectangle.RenderTransform>
+						<ScaleTransform x:Name="VideoHoverPreviewPositionScale" ScaleX="0" />
+					</Rectangle.RenderTransform>
+				</Rectangle>
+			</Grid>
+		</Grid>
 		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
 		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
 			Grid.Column="0"

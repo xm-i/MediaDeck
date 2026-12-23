@@ -3830,6 +3830,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Recuerda dónde detuvo la reproducción y continúa desde ahí la próxima vez que abra el vídeo. Los vídeos de menos de 5 minutos y los que ya ha visto casi hasta el final se reproducen desde el principio. Si se desactiva, no se recuerda la posición.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>Vista previa de vídeos al pasar el ratón</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>En la cuadrícula, mantenga el puntero del ratón sobre un vídeo un momento para reproducirlo sin sonido desde la posición de su miniatura. Mueva el puntero a izquierda o derecha para cambiar la posición de reproducción. La reproducción se detiene al retirar el puntero.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Sin clasificar</value>
   </data>

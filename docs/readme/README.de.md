@@ -92,6 +92,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 - Registerkarten und mehrere Fenster wie im Webbrowser. Jede Registerkarte merkt sich ihre eigene Suche, ihre Sortierung und ihr Layout.
 - Integrierte Anzeige für Bilder, Videos und PDFs, oder öffnen Sie Dateien in der App Ihrer Wahl.
 - Direkt bei der Miniaturansicht einsteigen: Spielen Sie ein Video ab dem Moment ab, den die Miniaturansicht zeigt, oder öffnen Sie ein PDF oder Archiv auf der dafür verwendeten Seite. Das geht auch mit externen Programmen, die eine Startposition unterstützen.
+- Wenn Sie die Option in den Einstellungen aktivieren, wird im Raster eine Vorschau ohne Ton abgespielt, sobald Sie mit der Maus auf ein Video zeigen.
 
 ### Auf dem Smartphone oder Tablet ansehen
 
