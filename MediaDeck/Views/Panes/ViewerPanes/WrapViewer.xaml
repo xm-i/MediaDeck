@@ -27,7 +27,7 @@
 			SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}"
 			SelectionMode="Extended"
 			SelectionChanged="List_SelectionChanged"
-			RightTapped="List_RightTapped"
+			ContextRequested="List_ContextRequested"
 			DoubleTapped="List_DoubleTapped"
 			SizeChanged="List_SizeChanged"
 			ScrollViewer.VerticalScrollMode="Auto"

@@ -62,7 +62,7 @@
 				</Grid>
 			</ScrollViewer>
 		</Border>
-		<ListView helpers:ScrollEdgeShadow.IsEnabled="True" x:Name="List" Grid.Row="1" SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}" SelectionMode="Extended" SelectionChanged="List_SelectionChanged" RightTapped="List_RightTapped" ScrollViewer.HorizontalScrollMode="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" >
+		<ListView helpers:ScrollEdgeShadow.IsEnabled="True" x:Name="List" Grid.Row="1" SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}" SelectionMode="Extended" SelectionChanged="List_SelectionChanged" ContextRequested="List_ContextRequested" ScrollViewer.HorizontalScrollMode="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" >
 			<ListView.ItemContainerStyle>
 				<Style TargetType="ListViewItem" >
 					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
