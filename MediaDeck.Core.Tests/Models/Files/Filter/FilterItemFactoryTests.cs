@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using ObservableCollections;
 using Shouldly;
@@ -51,7 +52,7 @@ public class FilterItemFactoryTests {
 	}
 
 	[Fact]
-	public void Create_WithFilePathFilterItemObject_IncludesText_ReturnsContainsExpression() {
+	public async Task Create_WithFilePathFilterItemObject_IncludesText_ReturnsContainsExpression() {
 		// Arrange
 		var filePathObject = new FilePathFilterItemObject {
 			Text = "sample",
@@ -62,16 +63,15 @@ public class FilterItemFactoryTests {
 		var filterItem = FilterItemFactory.Create(filePathObject);
 
 		// Assert
+		// SQL の LIKE に変換される式のため、実際の SQLite で確かめる
 		filterItem.ShouldNotBeNull();
-		var func = filterItem.Condition.Compile();
+		using var dbFactory = new SqliteTestDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory,
+			TestMediaItems.Create(1, "/path/to/sample/file.txt"),
+			TestMediaItems.Create(2, "/other/file.txt"));
+		await using var db = await dbFactory.CreateDbContextAsync();
 
-		var match = CreateDummyMediaItem();
-		match.FilePath = @"C:\\path\\to\\sample\\file.txt";
-		func(match).ShouldBeTrue();
-
-		var miss = CreateDummyMediaItem();
-		miss.FilePath = @"C:\\other\\file.txt";
-		func(miss).ShouldBeFalse();
+		(await db.MediaItems.Where(filterItem.Condition).Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([1L]);
 	}
 
 	[Fact]

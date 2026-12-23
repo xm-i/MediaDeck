@@ -13,6 +13,11 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 /// を介してコンパイルされ、EF Core の <c>WHERE</c> 句にも変換可能な形式で返される。
 /// </summary>
 public static class MediaItemPropertyCatalog {
+	/// <summary>
+	/// 英字の大文字と小文字を区別しない SQLite の照合順序
+	/// </summary>
+	private const string NoCaseCollation = "NOCASE";
+
 	private static readonly IReadOnlyList<SearchTypeComparison> AllComparisons = [
 		SearchTypeComparison.GreaterThan,
 		SearchTypeComparison.GreaterThanOrEqual,
@@ -64,9 +69,10 @@ public static class MediaItemPropertyCatalog {
 			StringFilter("Description", m => m.Description),
 			StringFilter("DirectoryPath", m => m.DirectoryPath),
 			StringFilter("FilePath", m => m.FilePath),
-			StringFilter("CameraMake", m => m.CameraMake ?? string.Empty),
-			StringFilter("CameraModel", m => m.CameraModel ?? string.Empty),
-			StringFilter("LensModel", m => m.LensModel ?? string.Empty),
+			// COALESCE の結果には列の照合順序が引き継がれないため、大文字と小文字を区別しない比較を明示する
+			StringFilter("CameraMake", m => EF.Functions.Collate(m.CameraMake ?? string.Empty, NoCaseCollation)),
+			StringFilter("CameraModel", m => EF.Functions.Collate(m.CameraModel ?? string.Empty, NoCaseCollation)),
+			StringFilter("LensModel", m => EF.Functions.Collate(m.LensModel ?? string.Empty, NoCaseCollation)),
 		];
 	}
 

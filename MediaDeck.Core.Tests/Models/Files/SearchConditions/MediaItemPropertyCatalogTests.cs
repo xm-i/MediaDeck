@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
@@ -110,7 +111,7 @@ public class MediaItemPropertyCatalogTests {
 	/// 文字列型プロパティに対してContainsの比較式が生成されること
 	/// </summary>
 	[Fact]
-	public void Build_StringProperty_Contains_ReturnsPredicate() {
+	public async Task Build_StringProperty_Contains_ReturnsPredicate() {
 		var descriptor = MediaItemPropertyCatalog.Find("Description");
 		descriptor.ShouldNotBeNull();
 
@@ -118,13 +119,14 @@ public class MediaItemPropertyCatalogTests {
 		var expression = descriptor.Build(SearchTypeComparison.Contains, "keyword");
 		expression.ShouldNotBeNull();
 
-		var predicate = expression.Compile();
+		// SQL の LIKE に変換される式のため、実際の SQLite で確かめる
+		using var dbFactory = new SqliteTestDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory,
+			TestMediaItems.Create(1, configure: x => x.Description = "This is a keyword test."),
+			TestMediaItems.Create(2, configure: x => x.Description = "This is another test."));
+		await using var db = await dbFactory.CreateDbContextAsync();
 
-		var itemMatch = new MediaItem { DirectoryPath = "", FilePath = "", Description = "This is a keyword test.", MediaType = MediaType.Image, IsUnderFolderGroup = false };
-		var itemNotMatch = new MediaItem { DirectoryPath = "", FilePath = "", Description = "This is another test.", MediaType = MediaType.Image, IsUnderFolderGroup = false };
-
-		predicate(itemMatch).ShouldBeTrue();
-		predicate(itemNotMatch).ShouldBeFalse();
+		(await db.MediaItems.Where(expression).Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([1L]);
 	}
 
 	/// <summary>

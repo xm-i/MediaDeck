@@ -1,4 +1,5 @@
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -28,7 +29,7 @@ public static class FilterItemFactory {
 			case ExistsFilterItemObject ef:
 				return new FilterItem(x => x.IsExists == ef.Exists);
 			case FilePathFilterItemObject fpf:
-				return new FilterItem(x => x.FilePath.Contains(fpf.Text) == (fpf.SearchType == SearchTypeInclude.Include));
+				return CreateFilePathFilter(fpf);
 			case LocationFilterItemObject lf:
 				return CreateLocationFilter(lf);
 			case MediaTypeFilterItemObject mtf:
@@ -65,6 +66,18 @@ public static class FilterItemFactory {
 	}
 
 	/// <summary>
+	/// ファイルパスのフィルター条件を作ります。英字の大文字と小文字は区別しません。
+	/// </summary>
+	/// <param name="fpf">ファイルパスフィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateFilePathFilter(FilePathFilterItemObject fpf) {
+		var pattern = SqliteLikePattern.Contains(fpf.Text);
+		return fpf.SearchType == SearchTypeInclude.Include
+			? new FilterItem(x => EF.Functions.Like(x.FilePath, pattern, SqliteLikePattern.EscapeCharacter))
+			: new FilterItem(x => !EF.Functions.Like(x.FilePath, pattern, SqliteLikePattern.EscapeCharacter));
+	}
+
+	/// <summary>
 	/// 位置情報フィルターの条件を作ります。
 	/// </summary>
 	/// <remarks>
@@ -74,7 +87,8 @@ public static class FilterItemFactory {
 	/// <returns>フィルター条件</returns>
 	private static FilterItem CreateLocationFilter(LocationFilterItemObject lf) {
 		if (lf.Text is { } text) {
-			return new FilterItem(x => x.Position!.DisplayName!.Contains(text));
+			var pattern = SqliteLikePattern.Contains(text);
+			return new FilterItem(x => EF.Functions.Like(x.Position!.DisplayName!, pattern, SqliteLikePattern.EscapeCharacter));
 		}
 		if (lf.Contains is { } b) {
 			return new FilterItem(x => (x.Latitude == null && x.Longitude == null) != b);

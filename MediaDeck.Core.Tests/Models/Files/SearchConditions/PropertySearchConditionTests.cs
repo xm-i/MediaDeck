@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
@@ -57,6 +58,35 @@ public class PropertySearchConditionTests {
 			Value = "3"
 		};
 		condition.WherePredicate.ShouldNotBeNull();
+	}
+
+	/// <summary>
+	///     文字列の条件が英字の大文字と小文字を区別せず、除外にすると値の無いファイルも残ることを確認します（#381）。
+	/// </summary>
+	/// <param name="propertyName">対象のプロパティ</param>
+	/// <param name="op">比較演算子</param>
+	/// <param name="value">比較する値</param>
+	[Theory]
+	[InlineData("CameraModel", SearchTypeComparison.Contains, "iphone")]
+	[InlineData("CameraModel", SearchTypeComparison.Equal, "iphone 15")]
+	[InlineData("CameraMake", SearchTypeComparison.Equal, "APPLE")]
+	[InlineData("LensModel", SearchTypeComparison.Contains, "BACK")]
+	[InlineData("FilePath", SearchTypeComparison.Contains, "img")]
+	[InlineData("FilePath", SearchTypeComparison.Equal, "/M/img_001.jpg")]
+	public async Task WherePredicate_StringProperty_IgnoresCase(string propertyName, SearchTypeComparison op, string value) {
+		using var dbFactory = new SqliteTestDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory,
+			TestMediaItems.Create(1, "/m/IMG_001.jpg", configure: x => (x.CameraMake, x.CameraModel, x.LensModel) = ("Apple", "iPhone 15", "back camera")),
+			TestMediaItems.Create(2, "/m/scan.jpg"));
+
+		(await SearchAsync(false)).ShouldBe([1L]);
+		(await SearchAsync(true)).ShouldBe([2L]);
+
+		async Task<long[]> SearchAsync(bool isExcluded) {
+			var condition = new PropertySearchCondition { PropertyName = propertyName, IsConfigured = true, Operator = op, Value = value, IsExcluded = isExcluded };
+			await using var db = await dbFactory.CreateDbContextAsync();
+			return await db.MediaItems.Where(SearchConditionRows.BuildPredicate([condition]).ShouldNotBeNull()).Select(x => x.MediaItemId).ToArrayAsync();
+		}
 	}
 
 	[Theory]
