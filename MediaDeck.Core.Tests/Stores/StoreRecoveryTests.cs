@@ -270,6 +270,30 @@ public sealed class StoreRecoveryTests : IDisposable {
 		store.Save();
 	}
 
+	/// <summary>
+	/// 保存済みの設定に残っている同じ拡張子の重複が、読み込んだときに 1 つにまとまることを検証します（#402）。
+	/// メディアタイプが違うものは、利用者が分けて設定したものとして残します。
+	/// </summary>
+	[Fact]
+	public void Config_WithDuplicateExtensions_LoadsOnlyFirstOfEach() {
+		int originalCount;
+		using (var store = this.CreateConfigStore()) {
+			var scan = store.Config.ScanConfig;
+			originalCount = scan.TargetExtensions.Count;
+			scan.AddTargetExtension(".wmv", MediaType.Video);
+			scan.AddTargetExtension(".WMV", MediaType.Video);
+			scan.AddTargetExtension(".ts", MediaType.Image);
+			store.Save();
+		}
+
+		using var reloaded = this.CreateConfigStore();
+
+		var extensions = reloaded.Config.ScanConfig.TargetExtensions;
+		extensions.Count.ShouldBe(originalCount + 1);
+		extensions.Where(x => x.Extension.Value.Equals(".wmv", StringComparison.OrdinalIgnoreCase)).ShouldHaveSingleItem().Extension.Value.ShouldBe(".wmv");
+		extensions.Count(x => x.Extension.Value == ".ts").ShouldBe(2);
+	}
+
 	private ConfigStore CreateConfigStore() {
 		return new ConfigStore(this._serviceProvider, this._serviceProvider.GetRequiredService<IAppPathProvider>());
 	}

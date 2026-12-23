@@ -97,6 +97,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 					if (loaded != null) {
 						this.Config = ConfigModelForJson.CreateModel(loaded, scope.ServiceProvider);
 						this.Config.SearchDefinitions.EnsureNormalizedGroupKeyOrder();
+						this.Config.ScanConfig.RemoveDuplicateExtensions();
 						this._logger.LogInformation("アプリケーション設定の読み込みに成功しました");
 						return;
 					}
