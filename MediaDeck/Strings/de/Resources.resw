@@ -3356,6 +3356,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>{0} Dateien konnten nicht in den Papierkorb verschoben werden. Stellen Sie sicher, dass sie nicht in einer anderen App geöffnet sind.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Einige Dateien konnten nicht in den Papierkorb verschoben werden, weil ihr Laufwerk oder freigegebener Ordner nicht verbunden ist. Die Bibliothekseinträge und Tags wurden beibehalten. Überprüfen Sie die Verbindung und versuchen Sie es erneut.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Einige Dateien konnten nicht gelesen werden</value>
   </data>

@@ -3356,6 +3356,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>Impossibile spostare {0} file nel Cestino. Verificare che non siano aperti in un'altra app.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Alcuni file non sono stati spostati nel Cestino perché l’unità o la cartella condivisa non è connessa. Le registrazioni e i tag sono stati mantenuti. Verificare la connessione e riprovare.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Impossibile leggere alcuni file</value>
   </data>

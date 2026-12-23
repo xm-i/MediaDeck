@@ -3356,6 +3356,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>Impossible de déplacer {0} fichiers vers la Corbeille. Vérifiez qu’ils ne sont pas ouverts dans une autre application.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Certains fichiers n’ont pas pu être déplacés vers la Corbeille, car leur lecteur ou dossier partagé n’est pas connecté. Leurs entrées et leurs étiquettes ont été conservées. Vérifiez la connexion, puis réessayez.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Certains fichiers n’ont pas pu être lus</value>
   </data>
