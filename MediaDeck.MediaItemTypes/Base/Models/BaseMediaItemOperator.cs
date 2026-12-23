@@ -530,9 +530,12 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 
 			mediaItem.Width = analysis.Width;
 			mediaItem.Height = analysis.Height;
-			mediaItem.Latitude = analysis.Latitude;
-			mediaItem.Longitude = analysis.Longitude;
-			mediaItem.Altitude = analysis.Altitude;
+			// ファイルに位置情報がないときは、地図から手動で設定した位置を消さないよう、登録済みの位置を残す
+			if (analysis.Latitude is not null && analysis.Longitude is not null) {
+				mediaItem.Latitude = analysis.Latitude;
+				mediaItem.Longitude = analysis.Longitude;
+				mediaItem.Altitude = analysis.Altitude;
+			}
 			mediaItem.Metadata = analysis.Metadata;
 			mediaItem.HealthStatus = FileHealthStatus.Normal;
 			mediaItem.ErrorMessage = null;
