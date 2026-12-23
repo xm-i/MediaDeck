@@ -3356,6 +3356,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>No se pudieron mover {0} archivos a la papelera de reciclaje. Compruebe que no estén abiertos en otra aplicación.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Algunos archivos no se pudieron mover a la papelera de reciclaje porque su unidad o carpeta compartida no está conectada. Se han conservado sus registros y etiquetas. Compruebe la conexión e inténtelo de nuevo.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Hay archivos que no se pudieron leer</value>
   </data>

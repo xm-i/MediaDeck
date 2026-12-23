@@ -3293,6 +3293,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>无法将 {0} 个文件移到回收站。请确认这些文件未在其他应用中打开。</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>部分文件所在的驱动器或共享文件夹未连接，因此无法移到回收站。这些文件的登记信息和标签均已保留。请检查连接后重试。</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>部分文件无法读取</value>
   </data>

@@ -3482,6 +3482,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>Не удалось переместить в корзину {0} файлов. Убедитесь, что они не открыты в другом приложении.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Некоторые файлы не удалось переместить в корзину, так как их диск или общая папка не подключены. Записи в библиотеке и теги сохранены. Проверьте подключение и повторите попытку.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Не удалось прочитать некоторые файлы</value>
   </data>

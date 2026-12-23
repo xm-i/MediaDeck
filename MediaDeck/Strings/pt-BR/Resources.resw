@@ -3356,6 +3356,9 @@ Switch display language</value>
   <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
     <value>Não foi possível mover {0} arquivos para a Lixeira. Verifique se eles não estão abertos em outro aplicativo.</value>
   </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>Alguns arquivos não puderam ser movidos para a Lixeira porque a unidade ou pasta compartilhada não está conectada. Os registros e as marcas foram mantidos. Verifique a conexão e tente novamente.</value>
+  </data>
   <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
     <value>Alguns arquivos não puderam ser lidos</value>
   </data>

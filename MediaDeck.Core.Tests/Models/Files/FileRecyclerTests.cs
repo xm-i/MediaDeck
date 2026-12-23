@@ -114,6 +114,30 @@ public sealed class FileRecyclerTests : IDisposable {
 		this._notifications.Select(x => x.Message).ShouldBe(["FileRecycler_MoveFailed_Message"]);
 	}
 
+	/// <summary>
+	/// ドライブや共有フォルダが切断されているとき、ファイルが見えなくても登録を残し、接続の確認を促す通知を出すことを検証します（#380）。
+	/// </summary>
+	[Fact]
+	public async Task MoveToRecycleBinAsync_WhenStorageIsUnavailable_KeepsRecords() {
+		var first = Path.Combine(this._tempDir, "first.jpg");
+		var second = Path.Combine(this._tempDir, "second.jpg");
+		await this.AddMediaItemsAsync((1, first, MediaType.Image), (2, second, MediaType.Image));
+		this._recycleBinMock.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns([]);
+		var checkedRoots = new List<string>();
+		this._recycler.RootExists = root => {
+			checkedRoots.Add(root);
+			return false;
+		};
+
+		var removedCount = await this._recycler.MoveToRecycleBinAsync([CreateModel(1, first, MediaType.Image), CreateModel(2, second, MediaType.Image)]);
+
+		removedCount.ShouldBe(0);
+		(await this.GetRemainingIdsAsync()).ShouldBe([1L, 2L]);
+		this._notifications.Select(x => x.Message).ShouldBe(["FileRecycler_StorageUnavailable_Message"]);
+		// 切断された共有フォルダの確認には時間がかかるため、同じルートは 1 回だけ確かめる
+		checkedRoots.ShouldBe([Path.GetPathRoot(first)!]);
+	}
+
 	private string CreateFile(string name) {
 		var path = Path.Combine(this._tempDir, name);
 		File.WriteAllBytes(path, [1, 2, 3]);
