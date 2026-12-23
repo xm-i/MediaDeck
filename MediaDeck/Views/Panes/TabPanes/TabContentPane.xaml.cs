@@ -72,6 +72,9 @@ public sealed partial class TabContentPane {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TabContentPane_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._isAttached = false;
 		this._layoutSubscription.Disposable = null;
 	}

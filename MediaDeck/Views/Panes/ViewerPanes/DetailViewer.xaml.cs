@@ -33,6 +33,7 @@ public sealed partial class DetailViewer {
 	private static readonly TimeSpan PreviewSkipStep = TimeSpan.FromSeconds(5);
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private bool _isWheelHandlerAttached;
 	private readonly DetailPreviewStagingCoordinator _stagingCoordinator = new();
 	private readonly DetailPreviewViewPool<MediaType, FrameworkElement> _normalPreviewPool = new();
 	private int _wheelDeltaAccumulator;
@@ -75,7 +76,11 @@ public sealed partial class DetailViewer {
 	/// コントロールロード時の初期化処理。
 	/// </summary>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
-		this.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, handledEventsToo: false);
+		// 解除されないまま再びロードされても、二重に登録しないようにする
+		if (!this._isWheelHandlerAttached) {
+			this.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, handledEventsToo: false);
+			this._isWheelHandlerAttached = true;
+		}
 		this.SubscribeViewModel(this.ViewModel);
 		this.AttachScrollViewerWheelInterceptor();
 		this.UpdatePanelSize();
@@ -95,7 +100,13 @@ public sealed partial class DetailViewer {
 	/// コントロールアンロード時の破棄処理。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
-		this.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
+		if (this._isWheelHandlerAttached) {
+			this.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+			this._isWheelHandlerAttached = false;
+		}
 		this.ExitFullScreen();
 		this.DetachScrollViewerWheelInterceptor();
 		this.StopScrollAnimation();

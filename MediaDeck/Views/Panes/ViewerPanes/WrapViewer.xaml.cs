@@ -14,6 +14,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 public sealed partial class WrapViewer {
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private bool _isWheelHandlerAttached;
 	private readonly GroupJumpPaneController _groupJumpController;
 	private ItemsWrapGrid? _wrapGrid;
 	private ScrollViewer? _bodyScrollViewer;
@@ -46,7 +47,11 @@ public sealed partial class WrapViewer {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
-		this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
+		// 解除されないまま再びロードされても、二重に登録しないようにする
+		if (!this._isWheelHandlerAttached) {
+			this.List.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, true);
+			this._isWheelHandlerAttached = true;
+		}
 		this.TryAttachBodyScrollViewer();
 		this.TryAttachXamlRoot();
 		this._groupJumpController.Attach();
@@ -60,7 +65,13 @@ public sealed partial class WrapViewer {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
-		this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
+		if (this._isWheelHandlerAttached) {
+			this.List.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+			this._isWheelHandlerAttached = false;
+		}
 		this.DetachBodyScrollViewer();
 		this.DetachXamlRoot();
 		this._overflowCheckVersion++;
