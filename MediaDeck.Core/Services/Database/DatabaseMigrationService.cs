@@ -192,7 +192,6 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 
 	/// <summary>
 	/// マイグレーション適用前の DB を同じフォルダにバックアップします。
-	/// 接続中でも整合性のとれたコピーを得るため、ファイルコピーではなく SQLite の <c>VACUUM INTO</c> を使用します。
 	/// バックアップに失敗した場合は、復旧手段のないままスキーマを書き換えないよう例外をそのまま送出します。
 	/// </summary>
 	/// <param name="db">データベースコンテキスト。</param>
@@ -200,28 +199,13 @@ public class DatabaseMigrationService : ServiceBase, IDatabaseMigrationService {
 	/// <param name="currentVersion">マイグレーション前の DB バージョン。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	private async Task BackupDatabaseAsync(MediaDeckDbContext db, string databaseFilePath, int currentVersion, CancellationToken cancellationToken) {
-		var backupPath = CreateBackupFilePath(databaseFilePath, currentVersion, DateTime.Now);
+		var backupPath = await DatabaseBackupStorage
+			.WriteAsync(db, databaseFilePath, DatabaseBackupKind.BeforeUpdate, currentVersion, cancellationToken)
+			.ConfigureAwait(false);
 		this._logger.LogInformation(
-			"マイグレーション前にデータベースをバックアップします (Version={Version}): {BackupPath}",
+			"マイグレーション前にデータベースをバックアップしました (Version={Version}): {BackupPath}",
 			currentVersion,
 			backupPath);
-		await db.Database.ExecuteSqlRawAsync("VACUUM INTO {0}", [backupPath], cancellationToken).ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// マイグレーション前バックアップのファイルパスを生成します。既存ファイルと重複する場合は連番を付与します。
-	/// </summary>
-	/// <param name="databaseFilePath">バックアップ対象の DB ファイルパス。</param>
-	/// <param name="currentVersion">マイグレーション前の DB バージョン。</param>
-	/// <param name="timestamp">ファイル名に含める日時。</param>
-	/// <returns>まだ存在しないバックアップファイルのフルパス。</returns>
-	internal static string CreateBackupFilePath(string databaseFilePath, int currentVersion, DateTime timestamp) {
-		var basePath = $"{Path.GetFullPath(databaseFilePath)}.bak-v{currentVersion}-{timestamp:yyyyMMdd-HHmmss}";
-		var candidate = basePath;
-		for (var i = 1; File.Exists(candidate); i++) {
-			candidate = $"{basePath}-{i}";
-		}
-		return candidate;
 	}
 
 	/// <summary>

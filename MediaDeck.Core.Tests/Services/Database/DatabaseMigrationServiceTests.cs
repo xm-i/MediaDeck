@@ -630,6 +630,7 @@ one.jpg"));
 
 		var backups = Directory.GetFiles(this._tempDir, "backup-target.db.bak-v2-*");
 		backups.Length.ShouldBe(1);
+		File.Exists(DatabaseBackupStorage.GetTemporaryFilePath(dbPath)).ShouldBeFalse();
 
 		await using (var backupDb = new MediaDeckDbContext(CreateFileDbOptions(backups[0]))) {
 			(await backupDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
@@ -654,22 +655,6 @@ one.jpg"));
 		await service.InitializeAsync(dbPath);
 
 		Directory.GetFiles(this._tempDir, "latest.db.bak-*").ShouldBeEmpty();
-	}
-
-	/// <summary>
-	/// 同名のバックアップファイルが既に存在する場合、連番付きの別名が生成されることを検証します。
-	/// </summary>
-	[Fact]
-	public void CreateBackupFilePath_WhenFileExists_AppendsSuffix() {
-		var dbPath = Path.Combine(this._tempDir, "suffix.db");
-		var timestamp = new DateTime(2026, 1, 2, 3, 4, 5);
-
-		var first = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
-		first.ShouldBe($"{dbPath}.bak-v1-20260102-030405");
-		File.WriteAllText(first, "existing");
-
-		var second = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
-		second.ShouldBe($"{dbPath}.bak-v1-20260102-030405-1");
 	}
 
 	/// <summary>

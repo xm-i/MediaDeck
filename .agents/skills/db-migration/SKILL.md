@@ -13,7 +13,7 @@ MediaDeck における SQLite データベースのスキーマ管理および�
 
 MediaDeck は EF Core のコードファースト自動マイグレーション（`dotnet ef migrations`）ではなく、**`EnsureCreatedAsync()` と `DbVersions` テーブル（`Id = 1` の `Version`）を組み合わせた独自マイグレーション方式**を採用しています。
 
-起動時に [App.xaml.cs](file:///MediaDeck/App.xaml.cs) から [IDatabaseMigrationService.InitializeAsync](file:///MediaDeck.Composition/Interfaces/Services/IDatabaseMigrationService.cs)（実装: [DatabaseMigrationService.cs](file:///MediaDeck.Core/Services/Database/DatabaseMigrationService.cs)）が呼ばれ、以下の流れで DB を初期化・更新します。
+起動時に [App.xaml.cs](file:///MediaDeck/App.xaml.cs) から、[DatabaseRestoreService.cs](file:///MediaDeck.Core/Services/Database/DatabaseRestoreService.cs)（バックアップからの復元が予約されていれば、先に DB を入れ替える）を通して [IDatabaseMigrationService.InitializeAsync](file:///MediaDeck.Composition/Interfaces/Services/IDatabaseMigrationService.cs)（実装: [DatabaseMigrationService.cs](file:///MediaDeck.Core/Services/Database/DatabaseMigrationService.cs)）が呼ばれ、以下の流れで DB を初期化・更新します。
 
 1. **新規 DB（または 0 バイト空ファイル）の場合**
    - DB ファイルが存在しない場合は親ディレクトリを作成し、0 バイトファイルを事前作成する（`EnsureCreatedAsync()` 失敗回避のため）。

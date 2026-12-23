@@ -16,12 +16,13 @@
 					<ColumnDefinition Width="*" />
 					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
 				<StackPanel Grid.Column="0"
 					VerticalAlignment="Center" >
 					<TextBlock Text="{x:Bind CreatedAtText}"
 						TextTrimming="CharacterEllipsis" />
-					<TextBlock Text="{x:Bind VersionText}"
+					<TextBlock Text="{x:Bind DetailText}"
 						TextTrimming="CharacterEllipsis"
 						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -31,6 +32,11 @@
 					HorizontalTextAlignment="Right"
 					Text="{x:Bind FileSizeText}" />
 				<Button Grid.Column="2"
+					x:Uid="Maintenance_RestoreBackupButton"
+					AutomationProperties.Name="{x:Bind RestoreAccessibleName}"
+					VerticalAlignment="Center"
+					Click="RestoreButton_Click" />
+				<Button Grid.Column="3"
 					x:Uid="Maintenance_DeleteBackupButton"
 					AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
 					VerticalAlignment="Center"
@@ -60,7 +66,7 @@
 				<ProgressRing Grid.Column="1"
 					Width="20"
 					Height="20"
-					IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
+					IsActive="{x:Bind local:DatabaseBackupsSection.IsWorking(ViewModel.IsLoading.Value, ViewModel.IsBusy.Value), Mode=OneWay}" />
 				<TextBlock Grid.Column="2"
 					VerticalAlignment="Center"
 					Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
@@ -75,6 +81,12 @@
 				TextWrapping="Wrap"
 				FontSize="{StaticResource CaptionFontSize}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			<Button x:Uid="Maintenance_CreateBackupButton"
+				Command="{x:Bind ViewModel.CreateCommand, Mode=OneWay}" />
+			<InfoBar Severity="Success"
+				IsClosable="False"
+				IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
+				Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
 			<InfoBar Severity="Error"
 				IsClosable="False"
 				IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
@@ -82,6 +94,7 @@
 			<TextBlock x:Uid="Maintenance_BackupEmpty"
 				Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 			<ItemsControl IsTabStop="False"
+				IsEnabled="{x:Bind local:DatabaseBackupsSection.IsIdle(ViewModel.IsBusy.Value), Mode=OneWay}"
 				ItemsSource="{x:Bind ViewModel.Items.Value, Mode=OneWay}"
 				ItemTemplate="{StaticResource BackupItemTemplate}" />
 		</StackPanel>

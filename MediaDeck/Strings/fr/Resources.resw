@@ -296,10 +296,10 @@
     <value>Maintenance</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>Sauvegardes avant mise à jour de la base de données</value>
+    <value>Sauvegardes de la base de données</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>Lorsqu’une mise à jour de MediaDeck modifie la structure de la base de données, celle-ci est enregistrée automatiquement avant la modification. Ces sauvegardes ne sont pas supprimées automatiquement ; vous pouvez supprimer ici celles dont vous n’avez plus besoin. Il est conseillé de conserver la plus récente en cas de problème.</value>
+    <value>Sauvegardes de la base de données qui contient vos étiquettes, classements, albums, etc. Des sauvegardes sont aussi créées automatiquement avant qu’une mise à jour de MediaDeck modifie la structure de la base de données et avant la restauration d’une sauvegarde. Les paramètres, les miniatures et les fichiers tels que les images et les vidéos ne sont pas inclus. Les sauvegardes ne sont pas supprimées automatiquement ; vous pouvez supprimer ici celles dont vous n’avez plus besoin. Il est conseillé de conserver la plus récente en cas de problème.</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>Aucune sauvegarde.</value>
@@ -309,9 +309,6 @@
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} sauvegardes, {1} au total</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>Version de la base de données : {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>Recharger</value>
@@ -336,6 +333,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>Impossible de déplacer la sauvegarde vers la Corbeille. Vérifiez qu’elle n’est pas ouverte dans une autre application.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>Sauvegarder maintenant</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>La sauvegarde a été créée.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>Impossible de créer la sauvegarde. Vérifiez l’espace libre sur le disque.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>Créée manuellement</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>Créée automatiquement avant une mise à jour de la base de données</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>Créée automatiquement avant une restauration</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0} (version de la base de données : {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>Restaurer</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>Restaurer la sauvegarde du {0}</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>Restaurer cette sauvegarde ?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>La base de données reviendra à son état du {0} et MediaDeck redémarrera. Les modifications apportées aux étiquettes, classements, albums, etc. après cette sauvegarde seront perdues. La base de données actuelle est sauvegardée automatiquement avant la restauration ; vous pourrez donc y revenir plus tard.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>Restaurer et redémarrer</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>Impossible de restaurer la sauvegarde, car elle n’a pas pu être lue. Le fichier est peut-être endommagé ou introuvable.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>Cette sauvegarde a été créée par une version plus récente de MediaDeck et ne peut pas être restaurée. Mettez à jour MediaDeck vers la dernière version.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>Impossible de lancer la restauration. Vérifiez l’espace libre sur le disque.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>La sauvegarde du {0} a été restaurée. La base de données précédente est conservée dans la liste des sauvegardes de la fenêtre « Maintenance ».</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>Impossible de restaurer la sauvegarde. La base de données n’a pas été modifiée.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Paramètres / Settings</value>

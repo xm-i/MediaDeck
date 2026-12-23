@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Tools;
 
 /// <summary>
-/// ライブラリの手入れ（データベースのバックアップの確認と削除など）を行うメンテナンスウィンドウ。
+/// ライブラリの手入れ（データベースのバックアップと復元など）を行うメンテナンスウィンドウ。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public sealed partial class MaintenanceWindow : Window {
@@ -17,7 +17,7 @@ public sealed partial class MaintenanceWindow : Window {
 	/// <summary>
 	/// <see cref="MaintenanceWindow"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	/// <param name="backupsViewModel">データベース更新前のバックアップの ViewModel</param>
+	/// <param name="backupsViewModel">データベースのバックアップの ViewModel</param>
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	public MaintenanceWindow(DatabaseBackupsViewModel backupsViewModel, IConfigStore configStore, IStringProvider stringProvider) {
@@ -32,7 +32,7 @@ public sealed partial class MaintenanceWindow : Window {
 	}
 
 	/// <summary>
-	/// データベース更新前のバックアップの ViewModel
+	/// データベースのバックアップの ViewModel
 	/// </summary>
 	public DatabaseBackupsViewModel BackupsViewModel {
 		get;

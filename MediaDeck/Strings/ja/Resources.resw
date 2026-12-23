@@ -287,19 +287,16 @@
     <value>メンテナンス</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>データベース更新前のバックアップ</value>
+    <value>データベースのバックアップ</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>MediaDeck の更新でデータベースの構造が変わるときに、変更前のデータベースを自動で保存したものです。自動では削除されないため、いらなくなったものはここで削除できます。問題が見つかったときに備えて、最新のものは残しておくことをおすすめします。</value>
+    <value>タグ・評価・アルバムなどが入ったデータベースのバックアップです。MediaDeck の更新でデータベースの構造が変わる前と、バックアップから復元する前にも、自動で作成します。設定、サムネイル、画像や動画などのファイルは含まれません。自動では削除されないため、いらなくなったものはここで削除できます。問題が見つかったときに備えて、最新のものは残しておくことをおすすめします。</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>バックアップはありません。</value>
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} 件・合計 {1}</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>データベースのバージョン: {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>再読み込み</value>
@@ -324,6 +321,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>バックアップをごみ箱へ移動できませんでした。他のアプリで開いていないか確認してください。</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>今すぐバックアップ</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>バックアップを作成しました。</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>バックアップを作成できませんでした。ディスクの空き容量を確認してください。</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>手動で作成</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>データベースの更新前に自動で作成</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>復元前に自動で作成</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0}（データベースのバージョン: {1}）</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>復元</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>{0} のバックアップを復元</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>このバックアップを復元しますか？</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>データベースを {0} の状態に戻し、MediaDeck を再起動します。このバックアップのあとに行ったタグ・評価・アルバムなどの変更は無くなります。今のデータベースは復元の前に自動でバックアップするため、あとから戻すこともできます。</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>復元して再起動</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>バックアップを読み込めないため、復元できません。ファイルが壊れているか、無くなっている可能性があります。</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>このバックアップは新しいバージョンの MediaDeck で作成されたため、復元できません。MediaDeck を最新版に更新してください。</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>復元を始められませんでした。ディスクの空き容量を確認してください。</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>{0} のバックアップから復元しました。復元前のデータベースは、メンテナンス画面のバックアップの一覧に残っています。</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>バックアップから復元できませんでした。データベースは復元前のままです。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定 / Settings</value>
