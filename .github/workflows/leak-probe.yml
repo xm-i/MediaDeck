@@ -1,0 +1,48 @@
+name: Leak probe (temporary)
+
+on:
+  push:
+    branches: ['claude/magical-einstein-mj8p9f']
+
+jobs:
+  probe:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        shell: pwsh
+        run: |
+          # ランタイムを入れずに動かせるよう、アプリ本体だけランタイム同梱にする
+          (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
+          dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+          dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o probe-app
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Measure
+        shell: pwsh
+        run: |
+          $variants = 'config+walk','win:SortManagerWindow+walk','statistics+walk','bare+control:button+x60','bare+control:textbox+x60','bare+control:combobox+x60','bare+control:numberbox+x60','bare+control:toggle+x60','bare+control:tooltip+x60','bare+control:fonticon+x60','bare+control:navigation+x60','bare+control:scroll+x60','bare+control:scrollshadow+x60'
+          foreach ($v in $variants) {
+            $base = Join-Path $env:RUNNER_TEMP ("probe-" + $v.Replace('+','_').Replace(':','_'))
+            $env:MEDIADECK_LEAK_PROBE = $v
+            $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
+            if (-not $p.WaitForExit(200000)) { Write-Host "TIMEOUT $v"; $p.Kill() }
+            $log = Join-Path $base 'leak-probe.log'
+            if (Test-Path $log) { Get-Content $log | ForEach-Object { "RESULT $_" } } else {
+              Write-Host "NO RESULT $v exit=$($p.ExitCode)"
+              Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 40 }
+            }
+          }

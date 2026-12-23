@@ -40,7 +40,7 @@ public static partial class WindowLeakProbe {
 		var path = Path.Combine(FilePathConstants.BaseDirectory, "leak-probe.log");
 		try {
 			await Task.Delay(3000);
-			var count = variant.EndsWith("+x100", StringComparison.Ordinal) ? 100 : 30;
+			var count = variant.EndsWith("+x100", StringComparison.Ordinal) ? 100 : variant.EndsWith("+x60", StringComparison.Ordinal) ? 60 : 30;
 			for (var i = 0; i <= count; i++) {
 				if (i is 5 or 10 or 20 or 30 or 60 or 100) {
 					await CollectAsync();
@@ -58,6 +58,11 @@ public static partial class WindowLeakProbe {
 		} catch (Exception ex) {
 			File.AppendAllText(path, $"{variant} FAILED {ex}{Environment.NewLine}");
 		}
+		if (_elements.Count > 0) {
+			await CollectAsync();
+			var alive = _elements.GroupBy(x => x.Type).Select(x => (x.Key, Alive: x.Count(y => y.Reference.IsAlive), Total: x.Count())).Where(x => x.Alive > 0).OrderByDescending(x => x.Alive).Take(25);
+			File.AppendAllText(path, $"{variant} ALIVE {string.Join(", ", alive.Select(x => $"{x.Key}={x.Alive}/{x.Total}"))}{Environment.NewLine}");
+		}
 		foreach (var error in _errors.Distinct()) {
 			File.AppendAllText(path, $"{variant} ERROR {error}{Environment.NewLine}");
 		}
@@ -66,12 +71,55 @@ public static partial class WindowLeakProbe {
 	}
 
 	private static Window? _current;
+	private static readonly List<(string Type, System.WeakReference Reference)> _elements = [];
+
+	private static UIElement CreateControl(string name) {
+		return name switch {
+			"combobox" => new ComboBox { ItemsSource = new[] { "a", "b", "c" }, SelectedIndex = 0 },
+			"numberbox" => new NumberBox { Value = 1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact },
+			"textbox" => new TextBox { Text = "a" },
+			"toggle" => new ToggleSwitch(),
+			"button" => new Button { Content = "a" },
+			"tooltip" => WithToolTip(),
+			"fonticon" => new FontIcon { Glyph = "\uE72C" },
+			"navigation" => new NavigationView { MenuItems = { new NavigationViewItem { Content = "a" } }, Height = 60 },
+			"scroll" => new ScrollViewer { Height = 40, Content = new Border { Height = 400 } },
+			"scrollshadow" => WithShadow(),
+			_ => throw new InvalidOperationException(name),
+		};
+	}
+
+	private static Button WithToolTip() {
+		var button = new Button { Content = "a" };
+		ToolTipService.SetToolTip(button, "tip");
+		return button;
+	}
+
+	private static ScrollViewer WithShadow() {
+		var viewer = new ScrollViewer { Height = 40, Content = new Border { Height = 400 } };
+		MediaDeck.Views.Helpers.ScrollEdgeShadow.SetIsEnabled(viewer, true);
+		return viewer;
+	}
+
+	private static void Walk(DependencyObject element) {
+		_elements.Add((element.GetType().Name, new System.WeakReference(element)));
+		for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++) {
+			Walk(VisualTreeHelper.GetChild(element, i));
+		}
+	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static void Open(string variant, WindowService windowService) {
 		Window window;
 		if (variant.StartsWith("bare", StringComparison.Ordinal)) {
 			window = new Window { Content = new Grid { Children = { new TextBlock { Text = "probe" } } } };
+			if (variant.Contains("+control:")) {
+				var panel = new StackPanel();
+				for (var i = 0; i < 10; i++) {
+					panel.Children.Add(CreateControl(variant.Split("+control:")[1].Split('+')[0]));
+				}
+				window.Content = new Grid { Children = { panel } };
+			}
 			if (variant.Contains("+closed")) {
 				var captured = window;
 				window.Closed += (_, _) => GC.KeepAlive(captured);
@@ -142,6 +190,9 @@ public static partial class WindowLeakProbe {
 		}
 		if (variant.Contains("+defaultclosed")) {
 			window.Closed += static (sender, _) => Try("defaultclosed", () => ((Window)sender).AppWindow.TitleBar.ResetToDefault());
+		}
+		if (variant.Contains("+walk")) {
+			Walk(window.Content);
 		}
 		if (variant.Contains("+wmclose")) {
 			PostMessage(WinRT.Interop.WindowNative.GetWindowHandle(window), 0x0010, 0, 0);
