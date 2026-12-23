@@ -722,6 +722,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>この行を削除</value>
   </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>すべての行の条件で検索し直す</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>検索</value>
+  </data>
   <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>左ペインを表示 (Ctrl+B)</value>
   </data>

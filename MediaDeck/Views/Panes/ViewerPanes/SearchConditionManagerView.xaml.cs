@@ -75,7 +75,7 @@ public sealed partial class SearchConditionManagerView {
 	/// </summary>
 	/// <remarks>
 	/// トークンを外して入力欄だけになりプレースホルダーが表示されると、入力欄の内部レイアウトが更新されず、
-	/// 虫眼鏡アイコンが右端からずれることがある（WinUI 側の不具合）。ツールキットの TokenizingTextBox は
+	/// 入力欄の中の部品が右端からずれることがある（WinUI 側の不具合）。ツールキットの TokenizingTextBox は
 	/// 自身でトークンを削除したときだけこの回避策を実行するが、本アプリは削除をキャンセルして ViewModel 経由で
 	/// 外しているため実行されない。そこで同じ回避策（プレースホルダーの表示を一度切り替える）をここで行う。
 	/// </remarks>
@@ -363,12 +363,32 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// 行が先頭かどうかに応じて、左端の保存ボタン分の余白を含めた検索欄のパディングを返します。
+	/// 検索ボタン: 入力中でまだ条件になっていない単語を各行の条件に加えてから、全部の行の条件で検索し直します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchButton_Click(object sender, RoutedEventArgs e) {
+		if (this.ViewModel is not { } viewModel) {
+			return;
+		}
+		foreach (var box in this.FindDescendants().OfType<TokenizingTextBox>().ToArray()) {
+			var text = box.Text;
+			if (string.IsNullOrWhiteSpace(text)) {
+				continue;
+			}
+			box.Text = string.Empty;
+			viewModel.AddWordCondition(text, GetRow(box));
+		}
+		viewModel.RefreshCommand.Execute(Unit.Default);
+	}
+
+	/// <summary>
+	/// 行が先頭かどうかに応じて、左端の保存ボタンと右端の検索ボタンの分の余白を含めた検索欄のパディングを返します。
 	/// </summary>
 	/// <param name="isFirst">先頭の行かどうか。</param>
 	/// <returns>検索欄に適用するパディング。</returns>
 	public static Thickness GetTextBoxPadding(bool isFirst) {
-		return isFirst ? new Thickness(36, 2, 3, 2) : new Thickness(3, 2, 3, 2);
+		return isFirst ? new Thickness(36, 2, 32, 2) : new Thickness(3, 2, 3, 2);
 	}
 
 	/// <summary>
