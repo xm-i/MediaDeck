@@ -357,6 +357,8 @@ public class FileChangeMonitorService : ModelBase {
 			}
 			entry.Entity.FilePath = entry.ChangeItem.NewPath;
 			entry.Entity.DirectoryPath = Path.GetDirectoryName(entry.ChangeItem.NewPath) ?? string.Empty;
+			// 移動・リネームは移動先で見つかったものだけが検出されるため、移動前に「見つからない」状態だったものを元に戻す
+			entry.Entity.IsExists = true;
 			updatedPathsById[entry.Entity.MediaItemId] = entry.ChangeItem.NewPath;
 		}
 		await db.SaveChangesAsync(ct).ConfigureAwait(false);

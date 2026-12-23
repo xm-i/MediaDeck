@@ -204,6 +204,31 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		}
 	}
 
+	/// <summary>
+	/// 移動前に「見つからない」状態だったファイルの移動・リネームを反映すると、存在する状態に戻ることを検証します（#374）。
+	/// </summary>
+	/// <param name="changeType">変更の種類</param>
+	[Theory]
+	[InlineData(FileChangeType.Moved)]
+	[InlineData(FileChangeType.Renamed)]
+	public async Task ApplyChangesAsync_MovedMissingItem_RestoresIsExists(FileChangeType changeType) {
+		var oldPath = Path.Combine(this._tempRoot, "old.png");
+		var newPath = Path.Combine(this._tempRoot, "new.png");
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.Add(TestMediaItems.Create(100, oldPath, configure: x => x.IsExists = false));
+			await db.SaveChangesAsync();
+		}
+		var item = new FileChangeItem { ChangeType = changeType, MediaItemId = 100, OldPath = oldPath, NewPath = newPath };
+		this._tracker.UnprocessedChanges.Add(item);
+
+		await this._sut.ApplyChangesAsync([item], false);
+
+		await using var verifyDb = new MediaDeckDbContext(this._options);
+		var updated = (await verifyDb.MediaItems.FindAsync(100L)).ShouldNotBeNull();
+		updated.FilePath.ShouldBe(newPath);
+		updated.IsExists.ShouldBeTrue();
+	}
+
 	[Fact]
 	public async Task ApplyChangesAsync_CreatedThenRenamed_EnqueuesFinalRenamedPathInRegistrar() {
 		var initialPath = Path.Combine(this._tempRoot, "initial.jpg");
