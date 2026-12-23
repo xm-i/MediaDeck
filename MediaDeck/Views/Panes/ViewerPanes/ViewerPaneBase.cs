@@ -297,6 +297,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <summary>
 	/// ファイルアイテムのメニューが求められたときのハンドラ。共通コンテキストメニューを構築して表示します。
 	/// 右クリックと長押しのほか、アイテムにフォーカスがあるときの Shift+F10 とメニューキーでも呼ばれます。
+	/// 選択に含まれないアイテムで開いたときは、操作の対象が分かるように、そのアイテムを選択します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="args">イベント引数。</param>
@@ -307,6 +308,10 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 		if (FindMediaItem(args.OriginalSource as DependencyObject, parentControl) is not { } target) {
 			return;
+		}
+
+		if (sender is ListViewBase list && !list.SelectedItems.Contains(target.Item)) {
+			list.SelectedItem = target.Item;
 		}
 
 		// キーボードから開いたときは位置がないため、アイテムの下に出す
