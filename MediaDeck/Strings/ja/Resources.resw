@@ -3681,7 +3681,7 @@ Switch display language.</value>
     <value>カーソルを載せた動画をプレビューする</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
-    <value>グリッドで動画にマウスカーソルを載せて少し待つと、サムネイルの位置から音なしで再生します。カーソルを離すと止まります。</value>
+    <value>グリッドで動画にマウスカーソルを載せて少し待つと、サムネイルの位置から音なしで再生します。左右に動かすと再生位置が変わり、カーソルを離すと止まります。</value>
   </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>評価なし</value>

@@ -47,6 +47,27 @@ public sealed class VideoHoverPreviewPolicyTests {
 	}
 
 	/// <summary>
+	/// カーソルの左右の位置が再生位置に対応し、映像の外では端に、右端では末尾の少し手前になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(0, 200, 100, 0d)]
+	[InlineData(50, 200, 100, 25d)]
+	[InlineData(-30, 200, 100, 0d)]
+	[InlineData(200, 200, 100, 99d)]
+	[InlineData(500, 200, 100, 99d)]
+	// 短い動画では、残す長さも短くする
+	[InlineData(200, 200, 2, 1.8)]
+	// 長さや幅が分からない場合
+	[InlineData(50, 200, 0, null)]
+	[InlineData(50, 0, 100, null)]
+	[InlineData(double.NaN, 200, 100, null)]
+	public void GetScrubPosition_MapsPointerToPlaybackPosition(double pointerX, double width, double durationSeconds, double? expectedSeconds) {
+		VideoHoverPreviewPolicy
+			.GetScrubPosition(pointerX, width, TimeSpan.FromSeconds(durationSeconds))
+			.ShouldBe(expectedSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null);
+	}
+
+	/// <summary>
 	/// 縦横比を保って中央に収め、動画の大きさが不明・不正な場合は範囲の全体を使うことを検証します。
 	/// </summary>
 	[Theory]

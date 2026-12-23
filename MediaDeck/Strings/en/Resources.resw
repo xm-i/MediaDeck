@@ -3784,7 +3784,7 @@
     <value>Preview videos on hover</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
-    <value>In the grid, hold the mouse pointer over a video for a moment to play it without sound from the position of its thumbnail. Playback stops when you move the pointer away.</value>
+    <value>In the grid, hold the mouse pointer over a video for a moment to play it without sound from the position of its thumbnail. Move the pointer left or right to change the playback position. Playback stops when you move the pointer away.</value>
   </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Unrated</value>

@@ -175,7 +175,21 @@
 		<Grid x:Name="VideoHoverPreviewOverlay"
 			Grid.Column="0"
 			Opacity="0"
-			IsHitTestVisible="False" />
+			IsHitTestVisible="False" >
+			<!-- 再生位置のバー。プレイヤーはあとから追加されるため、ZIndex で手前に出す -->
+			<Grid x:Name="VideoHoverPreviewPositionBar"
+				Canvas.ZIndex="1"
+				Height="4"
+				HorizontalAlignment="Left"
+				VerticalAlignment="Top"
+				Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
+				<Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" >
+					<Rectangle.RenderTransform>
+						<ScaleTransform x:Name="VideoHoverPreviewPositionScale" ScaleX="0" />
+					</Rectangle.RenderTransform>
+				</Rectangle>
+			</Grid>
+		</Grid>
 		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
 		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
 			Grid.Column="0"

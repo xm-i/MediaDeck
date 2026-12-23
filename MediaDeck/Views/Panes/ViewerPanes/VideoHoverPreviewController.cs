@@ -17,6 +17,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
 /// <see cref="WrapViewer"/> で、マウスカーソルを載せた動画のカードに音なしのプレビューを重ねて再生するコントローラー。
+/// 再生中にカーソルを左右に動かすと、その位置に合わせて再生位置を移します。
 /// プレイヤーは最初のプレビューまで作らず、グリッドごとに 1 つだけを使い回します。
 /// </summary>
 internal sealed class VideoHoverPreviewController {
@@ -24,6 +25,8 @@ internal sealed class VideoHoverPreviewController {
 
 	private readonly ListViewBase _listControl;
 	private readonly Grid _overlay;
+	private readonly FrameworkElement _positionBar;
+	private readonly ScaleTransform _positionScale;
 	private readonly string _thumbnailAreaName;
 	private readonly Func<bool> _isEnabled;
 	private readonly PointerEventHandler _pointerMovedHandler;
@@ -31,11 +34,17 @@ internal sealed class VideoHoverPreviewController {
 	private readonly KeyEventHandler _keyDownHandler;
 
 	private DispatcherQueueTimer? _startTimer;
+	private DispatcherQueueTimer? _scrubTimer;
 	private VideoPlayerControl? _player;
 	private SelectorItem? _container;
 	private SelectorItem? _suppressedContainer;
 	private IMediaItemViewModel? _item;
 	private Rect _bounds;
+	private Rect _videoBounds;
+	private double _pointerX;
+	private double _scrubOriginX;
+	private TimeSpan? _pendingScrubPosition;
+	private bool _isShown;
 	private bool _isAttached;
 
 	/// <summary>
@@ -43,11 +52,21 @@ internal sealed class VideoHoverPreviewController {
 	/// </summary>
 	/// <param name="listControl">対象のリスト。</param>
 	/// <param name="overlay">リストに重ねて置く、プレビューの表示先。</param>
+	/// <param name="positionBar"><paramref name="overlay"/> の中に置く、再生位置のバー。</param>
+	/// <param name="positionScale">バーの塗りつぶしの長さを決める変形。</param>
 	/// <param name="thumbnailAreaName">アイテムテンプレート内の、サムネイルを表示する要素の名前。</param>
 	/// <param name="isEnabled">プレビューが有効かどうかを取得するデリゲート。</param>
-	public VideoHoverPreviewController(ListViewBase listControl, Grid overlay, string thumbnailAreaName, Func<bool> isEnabled) {
+	public VideoHoverPreviewController(
+		ListViewBase listControl,
+		Grid overlay,
+		FrameworkElement positionBar,
+		ScaleTransform positionScale,
+		string thumbnailAreaName,
+		Func<bool> isEnabled) {
 		this._listControl = listControl;
 		this._overlay = overlay;
+		this._positionBar = positionBar;
+		this._positionScale = positionScale;
 		this._thumbnailAreaName = thumbnailAreaName;
 		this._isEnabled = isEnabled;
 		this._pointerMovedHandler = new PointerEventHandler(this.List_PointerMoved);
@@ -91,6 +110,9 @@ internal sealed class VideoHoverPreviewController {
 	/// </summary>
 	public void Stop() {
 		this._startTimer?.Stop();
+		this._scrubTimer?.Stop();
+		this._pendingScrubPosition = null;
+		this._isShown = false;
 		if (this._container is null) {
 			return;
 		}
@@ -102,7 +124,7 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// カーソルの下のカードが変わったら、プレビューの対象を切り替えます。
+	/// カーソルの下のカードが変わったらプレビューの対象を切り替え、同じカードの中で左右に動いたら再生位置を移します。
 	/// </summary>
 	private void List_PointerMoved(object sender, PointerRoutedEventArgs e) {
 		if (!this._isEnabled()) {
@@ -123,10 +145,52 @@ internal sealed class VideoHoverPreviewController {
 			this.Stop();
 			return;
 		}
+		this._pointerX = e.GetCurrentPoint(this._overlay).Position.X;
 		if (!ReferenceEquals(container, this._container)) {
 			this.Stop();
 			this.Schedule(container);
+			return;
 		}
+		this.Scrub();
+	}
+
+	/// <summary>
+	/// カーソルの左右の位置に合わせて再生位置を移します。続けて動かしている間は間隔をあけ、最後の位置には必ず合わせます。
+	/// </summary>
+	private void Scrub() {
+		if (!this._isShown
+			|| this._player is not { } player
+			|| Math.Abs(this._pointerX - this._scrubOriginX) < VideoHoverPreviewPolicy.ScrubThreshold
+			|| VideoHoverPreviewPolicy.GetScrubPosition(
+				this._pointerX - this._videoBounds.X,
+				this._videoBounds.Width,
+				TimeSpan.FromTicks(player.DisplayDurationTicks)) is not { } position) {
+			return;
+		}
+		this._scrubOriginX = this._pointerX;
+
+		if (this._scrubTimer is null) {
+			this._scrubTimer = this._listControl.DispatcherQueue.CreateTimer();
+			this._scrubTimer.Interval = VideoHoverPreviewPolicy.ScrubInterval;
+			this._scrubTimer.IsRepeating = false;
+			this._scrubTimer.Tick += (_, _) => this.ApplyPendingScrub();
+		}
+		this._pendingScrubPosition = position;
+		if (!this._scrubTimer.IsRunning) {
+			this.ApplyPendingScrub();
+		}
+	}
+
+	/// <summary>
+	/// 待っている再生位置があれば移し、次に移せるようになるまでの待ち時間を始めます。
+	/// </summary>
+	private void ApplyPendingScrub() {
+		if (!this._isShown || this._pendingScrubPosition is not { } position) {
+			return;
+		}
+		this._pendingScrubPosition = null;
+		this._player?.PlayFrom(position);
+		this._scrubTimer?.Start();
 	}
 
 	/// <summary>
@@ -265,18 +329,27 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// 再生が始まったらプレビューを表示します。それまではサムネイルを見せたままにします。
+	/// 再生が始まったらプレビューを表示し、再生位置のバーを進めます。始まるまではサムネイルを見せたままにします。
 	/// </summary>
 	private void Player_PropertyChanged(object? sender, PropertyChangedEventArgs e) {
-		if (e.PropertyName == nameof(VideoPlayerControl.IsPlaying)
-			&& this._container is not null
-			&& this._player is { IsPlaying: true }) {
-			this._overlay.Opacity = 1;
+		if (this._container is null || this._player is not { } player) {
+			return;
+		}
+		switch (e.PropertyName) {
+			case nameof(VideoPlayerControl.IsPlaying) when !this._isShown && player.IsPlaying:
+				this._isShown = true;
+				// 表示した時点のカーソルの位置を基準にし、そこから左右に動かすまではサムネイルの位置からの再生を続ける
+				this._scrubOriginX = this._pointerX;
+				this._overlay.Opacity = 1;
+				break;
+			case nameof(VideoPlayerControl.DisplayCurTimeTicks) when this._isShown && player.DisplayDurationTicks > 0:
+				this._positionScale.ScaleX = Math.Clamp((double)player.DisplayCurTimeTicks / player.DisplayDurationTicks, 0, 1);
+				break;
 		}
 	}
 
 	/// <summary>
-	/// プレイヤーをカードのサムネイルに重ね、リストの外と、上端に固定されるグループ見出しの下にはみ出す部分を切り取ります。
+	/// プレイヤーと再生位置のバーをカードのサムネイルに重ね、リストの外と、上端に固定されるグループ見出しの下にはみ出す部分を切り取ります。
 	/// </summary>
 	/// <param name="player">配置するプレイヤー。</param>
 	/// <param name="container">対象のカード。</param>
@@ -284,9 +357,13 @@ internal sealed class VideoHoverPreviewController {
 	/// <param name="videoHeight">動画の高さ。</param>
 	private void PlacePlayer(VideoPlayerControl player, SelectorItem container, double? videoWidth, double? videoHeight) {
 		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight);
-		player.Margin = new Thickness(this._bounds.X + x, this._bounds.Y + y, 0, 0);
+		this._videoBounds = new Rect(this._bounds.X + x, this._bounds.Y + y, width, height);
+		player.Margin = new Thickness(this._videoBounds.X, this._videoBounds.Y, 0, 0);
 		player.Width = width;
 		player.Height = height;
+		this._positionBar.Margin = new Thickness(this._videoBounds.X, this._videoBounds.Bottom - this._positionBar.Height, 0, 0);
+		this._positionBar.Width = width;
+		this._positionScale.ScaleX = 0;
 
 		var top = 0.0;
 		if (this._listControl.GroupHeaderContainerFromItemContainer(container) is FrameworkElement header) {

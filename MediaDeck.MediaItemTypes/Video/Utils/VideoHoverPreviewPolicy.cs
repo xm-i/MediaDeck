@@ -13,6 +13,21 @@ public static class VideoHoverPreviewPolicy {
 	public static readonly TimeSpan StartDelay = TimeSpan.FromMilliseconds(500);
 
 	/// <summary>
+	/// カーソルに合わせて再生位置を移す最短の間隔。動かしている間にシークが増えすぎないようにします。
+	/// </summary>
+	public static readonly TimeSpan ScrubInterval = TimeSpan.FromMilliseconds(150);
+
+	/// <summary>
+	/// 再生位置を移すのに必要な、カーソルの左右の移動量（DIP）。手のぶれや上下の動きでは移さないようにします。
+	/// </summary>
+	public const double ScrubThreshold = 4;
+
+	/// <summary>
+	/// 末尾の手前に残す長さの上限。右端に合わせたときに、すぐ再生が終わって先頭へ戻らないようにします。
+	/// </summary>
+	private static readonly TimeSpan MaxEndMargin = TimeSpan.FromSeconds(1);
+
+	/// <summary>
 	/// プレビューできるファイルかどうかを判定します。
 	/// </summary>
 	/// <param name="file">対象のファイル。</param>
@@ -38,6 +53,23 @@ public static class VideoHoverPreviewPolicy {
 		return durationSeconds is { } duration && duration > 0 && start >= duration
 			? TimeSpan.Zero
 			: TimeSpan.FromSeconds(start);
+	}
+
+	/// <summary>
+	/// カーソルの左右の位置に対応する再生位置を求めます。左端が先頭、右端が末尾の少し手前です。
+	/// </summary>
+	/// <param name="pointerX">映像の左端を基準にしたカーソルの位置。映像の外の場合は近い方の端とみなします。</param>
+	/// <param name="width">映像の幅。</param>
+	/// <param name="duration">動画の長さ。</param>
+	/// <returns>再生位置。動画の長さや映像の幅が分からない場合は null。</returns>
+	public static TimeSpan? GetScrubPosition(double pointerX, double width, TimeSpan duration) {
+		if (duration <= TimeSpan.Zero || !double.IsFinite(pointerX) || !double.IsFinite(width) || width <= 0) {
+			return null;
+		}
+		var endMargin = duration / 10;
+		var last = duration - (endMargin < MaxEndMargin ? endMargin : MaxEndMargin);
+		var position = duration * Math.Clamp(pointerX / width, 0, 1);
+		return position < last ? position : last;
 	}
 
 	/// <summary>

@@ -42,6 +42,8 @@ public sealed partial class WrapViewer {
 		this._videoHoverPreviewController = new VideoHoverPreviewController(
 			this.List,
 			this.VideoHoverPreviewOverlay,
+			this.VideoHoverPreviewPositionBar,
+			this.VideoHoverPreviewPositionScale,
 			"ThumbnailArea",
 			() => this.ViewModel?.IsVideoHoverPreviewEnabled ?? false);
 		this.Loaded += this.OnLoaded;

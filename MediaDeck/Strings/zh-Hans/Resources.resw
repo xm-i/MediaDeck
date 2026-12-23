@@ -3681,7 +3681,7 @@ Switch display language.</value>
     <value>悬停时预览视频</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
-    <value>在网格中将鼠标指针停留在视频上片刻，即可从缩略图的位置开始静音播放。移开指针后停止。</value>
+    <value>在网格中将鼠标指针停留在视频上片刻，即可从缩略图的位置开始静音播放。左右移动指针可更改播放位置，移开指针后停止。</value>
   </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>未评分</value>

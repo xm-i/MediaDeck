@@ -3786,7 +3786,7 @@ Switch display language.</value>
     <value>Anteprima dei video al passaggio del mouse</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
-    <value>Nella griglia, tenere il puntatore del mouse su un video per un istante per riprodurlo senza audio dalla posizione della miniatura. La riproduzione si interrompe quando si sposta il puntatore.</value>
+    <value>Nella griglia, tenere il puntatore del mouse su un video per un istante per riprodurlo senza audio dalla posizione della miniatura. Spostare il puntatore a sinistra o a destra per cambiare la posizione di riproduzione. La riproduzione si interrompe quando si sposta il puntatore.</value>
   </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Senza classificazione</value>

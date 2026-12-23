@@ -3786,7 +3786,7 @@ Switch display language.</value>
     <value>Videovorschau beim Zeigen mit der Maus</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
-    <value>Halten Sie den Mauszeiger im Raster kurz auf ein Video, um es ab der Position der Miniaturansicht ohne Ton abzuspielen. Die Wiedergabe endet, sobald Sie den Mauszeiger wegbewegen.</value>
+    <value>Halten Sie den Mauszeiger im Raster kurz auf ein Video, um es ab der Position der Miniaturansicht ohne Ton abzuspielen. Bewegen Sie den Mauszeiger nach links oder rechts, um die Wiedergabeposition zu ändern. Die Wiedergabe endet, sobald Sie den Mauszeiger wegbewegen.</value>
   </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>Nicht bewertet</value>
