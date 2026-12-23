@@ -3677,6 +3677,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>记住停止播放的位置，下次打开时从该位置继续播放。不足 5 分钟的视频和几乎看完的视频从头播放。关闭后不再记住位置。</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>悬停时预览视频</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>在网格中将鼠标指针停留在视频上片刻，即可从缩略图的位置开始静音播放。移开指针后停止。</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>未评分</value>
   </data>

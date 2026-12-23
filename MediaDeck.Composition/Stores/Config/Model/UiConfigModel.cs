@@ -44,6 +44,13 @@ public class UiConfigModel {
 	} = new(true);
 
 	/// <summary>
+	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> VideoHoverPreview {
+		get;
+	} = new(false);
+
+	/// <summary>
 	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
 	/// </summary>
 	public ReactiveProperty<bool> AdvanceAfterRating {

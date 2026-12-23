@@ -17,6 +17,7 @@ public sealed partial class WrapViewer {
 	private readonly PointerEventHandler _pointerWheelHandler;
 	private bool _isWheelHandlerAttached;
 	private readonly GroupJumpPaneController _groupJumpController;
+	private readonly VideoHoverPreviewController _videoHoverPreviewController;
 	private ItemsWrapGrid? _wrapGrid;
 	private ScrollViewer? _bodyScrollViewer;
 	private XamlRoot? _xamlRoot;
@@ -38,6 +39,11 @@ public sealed partial class WrapViewer {
 			this.GroupJumpPane,
 			this.List,
 			() => this._wrapGrid?.FirstVisibleIndex ?? -1);
+		this._videoHoverPreviewController = new VideoHoverPreviewController(
+			this.List,
+			this.VideoHoverPreviewOverlay,
+			"ThumbnailArea",
+			() => this.ViewModel?.IsVideoHoverPreviewEnabled ?? false);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -63,6 +69,7 @@ public sealed partial class WrapViewer {
 		this.TryAttachBodyScrollViewer();
 		this.TryAttachXamlRoot();
 		this._groupJumpController.Attach();
+		this._videoHoverPreviewController.Attach();
 		this.SubscribeViewModel(this.ViewModel);
 		this.UpdateItemWidth();
 	}
@@ -86,6 +93,7 @@ public sealed partial class WrapViewer {
 		this.ResetLayoutCache();
 		this._wrapGrid = null;
 		this._groupJumpController.Detach();
+		this._videoHoverPreviewController.Detach();
 		this._viewModelDisposable.Disposable = null;
 	}
 
@@ -170,6 +178,8 @@ public sealed partial class WrapViewer {
 	/// <param name="sender">変化した <see cref="XamlRoot"/>。</param>
 	/// <param name="args">イベント引数。</param>
 	private void XamlRoot_Changed(XamlRoot sender, XamlRootChangedEventArgs args) {
+		// 最小化や拡大率の変更では、カーソルが動かなくても止める
+		this._videoHoverPreviewController.Stop();
 		this.UpdateItemWidth();
 	}
 
@@ -211,6 +221,7 @@ public sealed partial class WrapViewer {
 	/// ビューアーのスクロール位置変更時にグループジャンプパネルの追従ハイライトを更新します。
 	/// </summary>
 	private void BodyScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) {
+		this._videoHoverPreviewController.Stop();
 		this._groupJumpController.OnViewerScrollChanged();
 	}
 

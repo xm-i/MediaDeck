@@ -3677,6 +3677,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>再生をやめた位置を覚え、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると位置を覚えません。</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>カーソルを載せた動画をプレビューする</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>グリッドで動画にマウスカーソルを載せて少し待つと、サムネイルの位置から音なしで再生します。カーソルを離すと止まります。</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>評価なし</value>
   </data>

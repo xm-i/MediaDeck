@@ -92,6 +92,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Tabs and multiple windows like a web browser. Each tab remembers its own search, sort and layout.
 - Built-in viewers for images, videos and PDFs, or open files in the app of your choice.
 - Start right at the thumbnail: play a video from the moment shown in its thumbnail, or open a PDF or an archive at the page used for it. External programs that accept a start position can do the same.
+- Turn on hover previews in Settings to play a silent preview just by pointing at a video in the grid.
 
 ### Browse from your phone or tablet
 

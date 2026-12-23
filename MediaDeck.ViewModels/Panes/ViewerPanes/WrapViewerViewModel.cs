@@ -18,8 +18,20 @@ public class WrapViewerViewModel(
 	IClipboardService clipboardService,
 	FileRecycler fileRecycler,
 	FileReanalyzer fileReanalyzer,
-	RateShortcutViewModel rateShortcut)
+	RateShortcutViewModel rateShortcut,
+	UiConfigModel uiConfig)
 	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+	private readonly UiConfigModel _uiConfig = uiConfig;
+
+	/// <summary>
+	/// 動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうかを取得します。
+	/// </summary>
+	public bool IsVideoHoverPreviewEnabled {
+		get {
+			return this._uiConfig.VideoHoverPreview.Value;
+		}
+	}
+
 	/// <summary>
 	/// 1 アイテムあたりの最小幅を計算する際にサムネイルサイズへ加算する余白（DIP）。
 	/// MediaCardStyle の左右 Margin（4 + 4 = 8）に余裕を加えた値。

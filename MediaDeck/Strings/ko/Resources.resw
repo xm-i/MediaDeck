@@ -3677,6 +3677,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>재생을 멈춘 위치를 기억해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 위치를 기억하지 않습니다.</value>
   </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>마우스를 올리면 동영상 미리 보기</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>그리드에서 동영상 위에 마우스 포인터를 잠시 올려 두면 썸네일 위치부터 소리 없이 재생합니다. 포인터를 치우면 멈춥니다.</value>
+  </data>
   <data name="RateShortcut_Unrated" xml:space="preserve">
     <value>등급 없음</value>
   </data>

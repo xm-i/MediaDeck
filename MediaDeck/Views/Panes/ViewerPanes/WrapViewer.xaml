@@ -102,7 +102,7 @@
 						</Grid.RowDefinitions>
 
 						<!-- サムネイルエリア(常時表示)。入れ物の ContentControl は操作できないため、Tab キーで止まらないようにする -->
-						<Grid Grid.Row="0" CornerRadius="8,8,0,0" >
+						<Grid x:Name="ThumbnailArea" Grid.Row="0" CornerRadius="8,8,0,0" >
 							<!-- オーバーレイあり(拡張子/再生時間など) -->
 							<ContentControl IsTabStop="False"
 								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -171,6 +171,11 @@
 					ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}" />
 			</GridView.Footer>
 		</GridView>
+		<!-- 動画のホバープレビューの表示先。クリックやホイールは下のカードへ通す -->
+		<Grid x:Name="VideoHoverPreviewOverlay"
+			Grid.Column="0"
+			Opacity="0"
+			IsHitTestVisible="False" />
 		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
 		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
 			Grid.Column="0"

@@ -113,6 +113,21 @@
 					IsOn="{x:Bind ViewModel.ResumeVideoPlayback.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE714;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="VideoHoverPreviewLabelText" x:Uid="UiConfigPage_VideoHoverPreviewLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_VideoHoverPreviewDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind VideoHoverPreviewLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
+					IsOn="{x:Bind ViewModel.VideoHoverPreview.Value, Mode=TwoWay}" />
+			</toolkit:SettingsCard>
+
 			<!-- 評価 -->
 			<StackPanel Spacing="2" Margin="0,24,0,8" >
 				<TextBlock x:Uid="UiConfigPage_RatingSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
