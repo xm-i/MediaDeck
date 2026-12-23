@@ -1,4 +1,4 @@
-param([string]$Name, [string]$Exe)
+param([string]$Name, [string]$Exe, [int]$Tabs = 0)
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"
@@ -10,6 +10,7 @@ public int a, b, c, d, e, f, g, h; }
 public struct RECT { public int L, T, R, B; }
 public static class W {
 [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
 [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowW")] public static extern IntPtr FindWindow(IntPtr c, string t);
 [DllImport("user32.dll", EntryPoint = "PostMessageW")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
@@ -44,6 +45,7 @@ function Run($tag, $base, $newWidth, $shot) {
   $fm = [W]::FindWindow([IntPtr]::Zero, 'Folder Manager'); if ($fm -ne [IntPtr]::Zero) { $null = [W]::PostMessage($fm, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep 2 }
   $size = Rect; if ($shot) { Shot $tag }
   $h = [W]::FindWindow([IntPtr]::Zero, 'MediaDeck'); $after = ''
+  if ($tag -eq 'normal' -and $Tabs) { $null = [W]::SetForegroundWindow($h); Start-Sleep 1; for ($i = 0; $i -lt $Tabs; $i++) { [System.Windows.Forms.SendKeys]::SendWait('^t'); Start-Sleep 2 }; Shot 'tabs' }
   if ($newWidth) { $null = [W]::MoveWindow($h, 60, 3, $newWidth, 700, $true); Start-Sleep 3; $after = " resizedTo=$(Rect)" }
   $alive = -not $p.HasExited
   $null = [W]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); $c = $p.WaitForExit(20000)
