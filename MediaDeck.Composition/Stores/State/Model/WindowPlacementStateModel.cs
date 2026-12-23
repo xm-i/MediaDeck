@@ -97,4 +97,18 @@ public class WindowPlacementStateModel {
 	public WindowPlacementStateModel(string key) {
 		this.Key = key;
 	}
+
+	/// <summary>
+	/// サブウィンドウに、保存されている大きさを復元してよいかどうかを判定します。
+	/// 拡大率を保存していなかったころの大きさは、高 DPI 環境では小さすぎる初期サイズのことがあるため、今の初期サイズより小さい場合は使いません。
+	/// </summary>
+	/// <param name="initialWidth">今の初期サイズの幅（物理ピクセル）</param>
+	/// <param name="initialHeight">今の初期サイズの高さ（物理ピクセル）</param>
+	/// <returns>復元してよい場合は <see langword="true"/></returns>
+	public bool CanRestoreSubWindowSize(int initialWidth, int initialHeight) {
+		if (!this.HasSize) {
+			return false;
+		}
+		return this.HasScale || (this.Width >= initialWidth && this.Height >= initialHeight);
+	}
 }
