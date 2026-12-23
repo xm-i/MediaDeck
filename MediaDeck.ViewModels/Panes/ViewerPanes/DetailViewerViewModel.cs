@@ -44,6 +44,17 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 			this.SelectedFilePath.Value = x?.FilePath;
 			this.SelectedFileThumbnailFilePath.Value = x?.ThumbnailFilePath.Value;
 		}).AddTo(this.CompositeDisposable);
+
+		// 何も選択せずに開いたときは、先頭のファイルを選んで表示する
+		this.IsSelected
+			.Subscribe(isSelected => {
+				if (isSelected) {
+					mediaContentLibraryViewModel.SelectFirstFileIfNoneSelected();
+				} else {
+					mediaContentLibraryViewModel.CancelFirstFileSelection();
+				}
+			})
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
