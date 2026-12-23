@@ -587,6 +587,12 @@ public sealed class TabLazyLoadTests : IDisposable {
 		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
 		viewerSelector.SelectedViewerPane.Value.ViewerType.ShouldBe(ViewerType.Detail);
 
+		// 数字キーの評価は押した順に保存するためビューア間で共有し、地図では使えないことを確認
+		var rateShortcut = viewerSelector.DetailViewerViewModel.RateShortcut.ShouldNotBeNull();
+		viewerSelector.WrapViewerViewModel.RateShortcut.ShouldBeSameAs(rateShortcut);
+		viewerSelector.ListViewerViewModel.RateShortcut.ShouldBeSameAs(rateShortcut);
+		viewerSelector.MapViewerViewModel.RateShortcut.ShouldBeNull();
+
 		foreach (var pane in new ViewerPaneViewModelBase[] {
 			viewerSelector.WrapViewerViewModel,
 			viewerSelector.ListViewerViewModel,

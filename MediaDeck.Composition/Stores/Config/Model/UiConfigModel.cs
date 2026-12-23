@@ -42,4 +42,11 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> ResumeVideoPlayback {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
+	/// </summary>
+	public ReactiveProperty<bool> AdvanceAfterRating {
+		get;
+	} = new(false);
 }

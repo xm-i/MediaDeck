@@ -3782,6 +3782,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la position n’est pas mémorisée.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>Sans classement</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>Classement {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>C’est le dernier fichier chargé</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>Impossible d’enregistrer le classement. Pour plus de détails, consultez le journal.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>Classement</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>Configurer le comportement lors du classement avec les touches numériques (1 à 5, ou 0 pour « Sans classement »).</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>Passer au fichier suivant après le classement</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>Dans la visionneuse de détails et en plein écran, classer un fichier avec une touche numérique affiche ensuite le fichier suivant. Ne s’applique pas pendant un diaporama.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Affine les résultats de la recherche à l’aide des conditions que vous avez enregistrées. Si vous en sélectionnez plusieurs, seuls les fichiers qui les remplissent toutes sont affichés.</value>
   </data>

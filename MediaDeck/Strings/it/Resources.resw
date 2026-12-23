@@ -3782,6 +3782,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Memorizza il punto in cui la riproduzione è stata interrotta e riprende da lì alla successiva apertura. I video di durata inferiore a 5 minuti e quelli visti quasi fino alla fine vengono riprodotti dall'inizio. Se disattivato, la posizione non viene memorizzata.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>Senza classificazione</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>Classificazione {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>Questo è l'ultimo file caricato</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>Impossibile salvare la classificazione. Per i dettagli, vedere il log.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>Classificazione</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>Configura il comportamento quando si classificano i file con i tasti numerici (1–5, oppure 0 per lasciarli senza classificazione).</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>Passa al file successivo dopo la classificazione</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>Nel visualizzatore dettagli e a schermo intero, classificando un file con un tasto numerico viene poi mostrato il file successivo. Non si applica durante una presentazione.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Restringe i risultati della ricerca usando le condizioni salvate. Se se ne selezionano più di una, vengono mostrati solo i file che le soddisfano tutte.</value>
   </data>

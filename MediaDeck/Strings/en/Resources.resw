@@ -3780,6 +3780,30 @@
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, positions are not remembered.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>Unrated</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>Rating {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>This is the last loaded file</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>The rating could not be saved. See the log for details.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>Configure what happens when you rate files with the number keys (1–5, or 0 for unrated).</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>Move to the next file after rating</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>In the detail viewer and in full screen, rating a file with a number key also shows the next file. This does not apply during a slideshow.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Narrows down the search results using conditions you have saved. If you select more than one, only files that match all of them are shown.</value>
   </data>

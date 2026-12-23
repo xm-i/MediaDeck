@@ -3992,6 +3992,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, позиция не запоминается.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>Без оценки</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>Оценка {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>Это последний загруженный файл</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>Не удалось сохранить оценку. Подробности см. в журнале.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>Оценка</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>Настройка поведения при выставлении оценок цифровыми клавишами (1–5, 0 — без оценки).</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>Переходить к следующему файлу после оценки</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>При подробном просмотре и в полноэкранном режиме после оценки файла цифровой клавишей сразу показывается следующий файл. Во время слайд-шоу переход не выполняется.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>
   </data>

@@ -7,6 +7,7 @@ using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
+using MediaDeck.Views.Helpers;
 using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
@@ -30,6 +31,11 @@ public sealed partial class DetailViewer {
 	private const int WheelDeltaThreshold = 120;
 	private const double ItemHorizontalMargin = 8.0;
 	private const double ScrollSmoothingSpeed = 25.0;
+
+	/// <summary>
+	/// 全画面表示で、付けた評価を出す位置の下端からの距離。スライドショーの操作バー（下端から約 82px まで）と重ならない高さにする。
+	/// </summary>
+	private const double FullScreenRateFeedbackBottomMargin = 96.0;
 	private static readonly TimeSpan PreviewSkipStep = TimeSpan.FromSeconds(5);
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
@@ -57,6 +63,7 @@ public sealed partial class DetailViewer {
 	private AppWindow? _fullScreenAppWindow;
 	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
 	private SlideshowControlBar? _slideshowBar;
+	private RateFeedbackOverlay? _fullScreenRateFeedback;
 
 	/// <summary>
 	/// <see cref="DetailViewer"/> クラスの新しいインスタンスを初期化します。
@@ -646,12 +653,38 @@ public sealed partial class DetailViewer {
 			element => host.Children.Remove(element));
 	}
 
+	/// <inheritdoc />
+	protected override RateFeedbackOverlay? ActiveRateFeedbackOverlay {
+		get {
+			return this._fullScreenRateFeedback ?? this.RateFeedbackView;
+		}
+	}
+
 	/// <summary>
-	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくります。
+	/// 表示中のファイルに評価を付けます。設定がオンのときは、続けて次のファイルへ進みます。
+	/// </summary>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
+	/// <param name="rate">付ける評価。</param>
+	/// <returns>画面に出す結果。表示中のファイルがない場合は <c>null</c>。</returns>
+	protected override RateFeedback? ApplyRate(RateShortcutViewModel rateShortcut, int rate) {
+		if (this.ViewModel is not { } vm || vm.SelectedFile.Value is not { } file) {
+			return null;
+		}
+		var advance = rateShortcut.DecideAdvance(this.List.SelectedIndex, this.List.Items.Count, vm.Slideshow.IsRunning.Value);
+		// 評価の対象を決めてから進む
+		var feedback = rateShortcut.Apply([file], rate, advance);
+		if (advance == RateAdvance.Next) {
+			this.MoveSelection(1);
+		}
+		return feedback;
+	}
+
+	/// <summary>
+	/// 詳細ビューアのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくり、数字キーで評価を付けます。
 	/// サムネイル列や入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	private void OnViewerKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (e.Handled || IsAnyModifierKeyDown()) {
+		if (e.Handled || IsAnyModifierKeyDown() || this.TryHandleRateKey(e)) {
 			return;
 		}
 		switch (e.Key) {
@@ -703,15 +736,11 @@ public sealed partial class DetailViewer {
 	/// </summary>
 	/// <returns>ショートカットを受け付けてよい場合は <c>true</c>。</returns>
 	private bool CanHandleGlobalViewerShortcut() {
-		if (!this.IsLoaded || this._fullScreenPopup != null || this.List.Items.Count == 0 || this.XamlRoot is not { } xamlRoot) {
-			return false;
-		}
-		foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot)) {
-			if (popup.Child is not ToolTip) {
-				return false;
-			}
-		}
-		return true;
+		return this.IsLoaded
+			&& this._fullScreenPopup == null
+			&& this.List.Items.Count > 0
+			&& this.XamlRoot != null
+			&& !this.HasOpenPopup();
 	}
 
 	/// <summary>
@@ -809,7 +838,7 @@ public sealed partial class DetailViewer {
 	/// <param name="args">イベント引数。</param>
 	private void SkipAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
 		if (!this.CanHandleGlobalViewerShortcut()
-			|| FocusManager.GetFocusedElement(this.XamlRoot) is TextBox or PasswordBox or RichEditBox or AutoSuggestBox) {
+			|| KeyboardInputHelper.IsTextInput(FocusManager.GetFocusedElement(this.XamlRoot))) {
 			return;
 		}
 		args.Handled = this.SkipPreview(sender.Key == VirtualKey.Left);
@@ -829,7 +858,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、数字キーで評価を付け、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
@@ -844,7 +873,7 @@ public sealed partial class DetailViewer {
 			e.Handled = true;
 			return;
 		}
-		if (IsAnyModifierKeyDown()) {
+		if (IsAnyModifierKeyDown() || this.TryHandleRateKey(e, this._fullScreenPopup)) {
 			return;
 		}
 		if (e.Key == VirtualKey.Left) {
@@ -966,8 +995,12 @@ public sealed partial class DetailViewer {
 			Width = xamlRoot.Size.Width,
 			Height = xamlRoot.Size.Height,
 		};
+		var rateFeedback = new RateFeedbackOverlay {
+			Margin = new Thickness(0, 0, 0, FullScreenRateFeedbackBottomMargin),
+		};
 		root.Children.Add(quickThumbnail);
 		root.Children.Add(fullScreenPreviewHost);
+		root.Children.Add(rateFeedback);
 		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
 		root.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.FullScreenRoot_PointerWheelChanged), handledEventsToo: false);
 		root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler(this.FullScreenRoot_DoubleTapped), handledEventsToo: false);
@@ -980,6 +1013,7 @@ public sealed partial class DetailViewer {
 		this._fullScreenPreviewHost = fullScreenPreviewHost;
 		this._fullScreenPreviewPool = new DetailPreviewViewPool<MediaType, FrameworkElement>();
 		this._fullScreenRoot = root;
+		this._fullScreenRateFeedback = rateFeedback;
 		this._fullScreenPopup = new Popup {
 			XamlRoot = xamlRoot,
 			Child = root,
@@ -1017,6 +1051,7 @@ public sealed partial class DetailViewer {
 		popup.Child = null;
 		this._fullScreenPopup = null;
 		this._fullScreenRoot = null;
+		this._fullScreenRateFeedback = null;
 		this._fullScreenQuickThumbnail = null;
 		this._fullScreenPreviewHost = null;
 		this._fullScreenPreviewPool = null;

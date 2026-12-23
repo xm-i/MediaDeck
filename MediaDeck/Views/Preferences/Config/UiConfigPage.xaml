@@ -113,6 +113,27 @@
 					IsOn="{x:Bind ViewModel.ResumeVideoPlayback.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
+			<!-- 評価 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="UiConfigPage_RatingSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_RatingSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE734;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="AdvanceAfterRatingLabelText" x:Uid="UiConfigPage_AdvanceAfterRatingLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_AdvanceAfterRatingDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind AdvanceAfterRatingLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
+					IsOn="{x:Bind ViewModel.AdvanceAfterRating.Value, Mode=TwoWay}" />
+			</toolkit:SettingsCard>
+
 			</StackPanel>
 		</Grid>
 	</ScrollViewer>

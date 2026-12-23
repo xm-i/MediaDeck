@@ -17,8 +17,9 @@ public class WrapViewerViewModel(
 	ExecutionConfigModel executionConfig,
 	IClipboardService clipboardService,
 	FileRecycler fileRecycler,
-	FileReanalyzer fileReanalyzer)
-	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
+	FileReanalyzer fileReanalyzer,
+	RateShortcutViewModel rateShortcut)
+	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
 	/// <summary>
 	/// 1 アイテムあたりの最小幅を計算する際にサムネイルサイズへ加算する余白（DIP）。
 	/// MediaCardStyle の左右 Margin（4 + 4 = 8）に余裕を加えた値。

@@ -179,6 +179,9 @@
 			VerticalAlignment="Top"
 			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
+		<controls:RateFeedbackOverlay x:Name="RateFeedbackView"
+			Grid.Column="0"
+			Margin="0,0,0,32" />
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
 			Width="4"

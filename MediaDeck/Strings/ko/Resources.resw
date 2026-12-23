@@ -3677,6 +3677,30 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>재생을 멈춘 위치를 기억해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 위치를 기억하지 않습니다.</value>
   </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>등급 없음</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>등급 {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>불러온 마지막 파일입니다</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>등급을 저장할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>숫자 키(1~5, 0은 등급 없음)로 등급을 지정할 때의 동작을 설정합니다.</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>등급을 지정한 후 다음 파일로 이동</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>세부 정보 뷰어와 전체 화면에서 숫자 키로 등급을 지정하면 이어서 다음 파일을 표시합니다. 슬라이드 쇼 중에는 이동하지 않습니다.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
   </data>

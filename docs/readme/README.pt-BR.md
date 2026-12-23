@@ -154,6 +154,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 | `F11` | Visualização em tela inteira no visualizador de detalhes (`F11` ou `Esc` para sair) |
 | `F5` | Apresentação de slides a partir do arquivo atual no visualizador de detalhes (`Space` para pausar, `Esc` para encerrar) |
 | `PageUp` / `PageDown` | Virar as páginas de um PDF ou de um arquivo ZIP / 7z / RAR no visualizador de detalhes (a roda do mouse também funciona) |
+| `1`–`5` / `0` | Classificar os arquivos selecionados / deixá-los sem classificação na grade, na lista e no visualizador de detalhes, inclusive em tela cheia e na apresentação de slides (o teclado numérico também funciona) |
 
 ## Configurações e opções de linha de comando
 

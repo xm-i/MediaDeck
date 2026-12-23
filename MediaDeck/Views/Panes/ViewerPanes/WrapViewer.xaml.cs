@@ -1,5 +1,6 @@
 using CommunityToolkit.WinUI;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Controls;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -39,6 +40,13 @@ public sealed partial class WrapViewer {
 			() => this._wrapGrid?.FirstVisibleIndex ?? -1);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
+	}
+
+	/// <inheritdoc />
+	protected override RateFeedbackOverlay? ActiveRateFeedbackOverlay {
+		get {
+			return this.RateFeedbackView;
+		}
 	}
 
 	/// <summary>
