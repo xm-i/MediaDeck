@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Este tipo multimedia no tiene opciones adicionales. Las miniaturas se regeneran a partir de la primera imagen de cada archivo.</value>
+    <value>Este tipo multimedia no tiene opciones adicionales. Las miniaturas se regeneran a partir de la imagen original.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

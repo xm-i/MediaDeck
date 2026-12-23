@@ -398,19 +398,19 @@
     <value>数量设置</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
-    <value>设置将文件加载到界面时的批处理数量。</value>
+    <value>设置列表每次加载的项目数。</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
     <value>初始加载数量</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
-    <value>首次更新界面时加载的项目数</value>
+    <value>最初显示的项目数</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
     <value>增量加载数量</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>初始加载后每批追加到界面的项目数</value>
+    <value>每次继续加载时追加的项目数</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
     <value>最大加载数量</value>
@@ -668,7 +668,7 @@ Restart the app for the change to take effect.</value>
     <value>已选：{0} / {1} 项</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
-    <value>总使用次数：{0}</value>
+    <value>带有此标签的文件：{0} 个</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>双击以搜索 / 右键单击打开菜单</value>
@@ -1169,7 +1169,7 @@ Restart the app for the change to take effect.</value>
     <value>已存在同名的文件。</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>媒体库中仍登记着位置和名称相同的文件。如果该文件已不存在，请将其从数据库中移除后重试。</value>
+    <value>媒体库中仍登记着位置和名称相同的文件。如果该文件已不存在，请将其从媒体库中移除后重试。</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>找不到原始文件。</value>
@@ -1342,7 +1342,7 @@ Restart the app for the change to take effect.</value>
     <value>正在清理应用状态...</value>
   </data>
   <data name="Splash_Ready" xml:space="preserve">
-    <value>准备就绪...</value>
+    <value>准备就绪</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>无法启动 MediaDeck</value>
@@ -1533,8 +1533,8 @@ Restart the app for the change to take effect.</value>
     <value>语言 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>切换应用的显示语言
-Switch display language</value>
+    <value>切换应用的显示语言。
+Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>系统默认 / System Default</value>
@@ -1543,7 +1543,7 @@ Switch display language</value>
     <value>环境</value>
   </data>
   <data name="Config_Environment_Description" xml:space="preserve">
-    <value>设置主题等应用环境选项</value>
+    <value>设置主题等应用环境选项。</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
     <value>使用 Windows 设置</value>
@@ -1600,43 +1600,43 @@ Switch display language</value>
     <value>界面</value>
   </data>
   <data name="Config_Ui_Description" xml:space="preserve">
-    <value>设置选项卡操作和显示等界面相关选项</value>
+    <value>设置选项卡操作和显示等界面相关选项。</value>
   </data>
   <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
     <value>选项卡</value>
   </data>
   <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
-    <value>设置选项卡的显示和关闭操作</value>
+    <value>设置选项卡的显示和关闭操作。</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
     <value>在选项卡上显示关闭按钮</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
-    <value>关闭后，选项卡上的关闭按钮将隐藏，可防止误关选项卡（仍可通过右键菜单关闭）</value>
+    <value>关闭后，选项卡上的关闭按钮将隐藏，可防止误关选项卡（仍可通过右键菜单关闭）。</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>外部程序</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>设置用于打开媒体的外部程序</value>
+    <value>设置用于打开媒体的外部程序。</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>扫描</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>设置目标扩展名和扫描方式</value>
+    <value>设置目标扩展名和扫描方式。</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>搜索</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>搜索和数据加载性能相关设置</value>
+    <value>搜索和数据加载性能相关设置。</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>缩略图</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>设置缩略图的生成尺寸等</value>
+    <value>设置缩略图的生成尺寸等。</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>缩略图设置</value>
@@ -1645,7 +1645,7 @@ Switch display language</value>
     <value>设置自动生成的缩略图的质量和尺寸。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>小缩略图生成尺寸（px）</value>
+    <value>小缩略图尺寸（px）</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
     <value>指定在列表等视图中使用的小缩略图的长边尺寸。更改将应用于今后生成的缩略图。</value>
@@ -1657,7 +1657,7 @@ Switch display language</value>
     <value>为视频、PDF、压缩文件等的放大显示和详细预览生成高分辨率的大缩略图。图像始终使用原始文件。</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
-    <value>大缩略图生成尺寸（px）</value>
+    <value>大缩略图尺寸（px）</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>指定所生成大缩略图的长边上限尺寸（PDF 为渲染尺寸）。更改将应用于今后生成的缩略图。</value>
@@ -2326,7 +2326,7 @@ Switch display language</value>
     <value>重新读取文件，并一并更新大小、日期、分辨率、位置信息和元数据。出现读取错误的文件如果能够读取，也会恢复正常。标签、评分和缩略图不会改变。</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
-    <value>从数据库中移除</value>
+    <value>从媒体库中移除</value>
   </data>
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>移到回收站</value>
@@ -2362,10 +2362,10 @@ Switch display language</value>
     <value>无法完成操作。有关详细信息，请查看日志。</value>
   </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>是否从 MediaDeck 数据库中移除该文件？</value>
+    <value>是否从 MediaDeck 媒体库中移除该文件？</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
-    <value>是否从 MediaDeck 数据库中移除 {0} 个文件？</value>
+    <value>是否从 MediaDeck 媒体库中移除 {0} 个文件？</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -2453,7 +2453,7 @@ Switch display language</value>
     <value>监视错误</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>部分文件更改未能应用到数据库。如果存在冲突的更改（如删除），请一并应用或检查文件状态。</value>
+    <value>部分文件更改未能应用到媒体库。如果存在冲突的更改（如删除），请一并应用或检查文件状态。</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>更改同步错误</value>
@@ -2493,7 +2493,7 @@ Switch display language</value>
     <value>无法保存状态。</value>
   </data>
   <data name="StateStore_SaveError_Serialize" xml:space="preserve">
-    <value>状态序列化失败。</value>
+    <value>保存状态失败。</value>
   </data>
   <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
     <value>保存状态时发生错误。</value>
@@ -2714,7 +2714,7 @@ Switch display language</value>
     <value>更新</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>设置应用更新检查相关选项</value>
+    <value>设置应用更新检查相关选项。</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>自动检查新版本</value>
@@ -3300,10 +3300,10 @@ Switch display language</value>
     <value>前 1 MB（快速）</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
-    <value>已从数据库中移除文件</value>
+    <value>已从媒体库中移除文件</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
-    <value>已从数据库中移除 {0} 个文件</value>
+    <value>已从媒体库中移除 {0} 个文件</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>无法创建缩略图</value>
@@ -3981,25 +3981,25 @@ Switch display language</value>
     <value>随 MediaDeck 一起启动</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
-    <value>开启后，无需打开此窗口，服务器也会自动启动</value>
+    <value>开启后，无需打开此窗口，服务器也会自动启动。</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
     <value>连接设置</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
-    <value>在服务器运行时更改端口号、HTTPS 或证书，服务器会重新启动</value>
+    <value>在服务器运行时更改端口号、HTTPS 或证书，服务器会重新启动。</value>
   </data>
   <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
     <value>端口号</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>如果因其他应用占用端口而无法启动，请更改此项（80、443、1024～65535）</value>
+    <value>如果因其他应用占用端口而无法启动，请更改此项（80、443、1024～65535）。</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>域名</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>如果您通过自己的 DNS 服务器或 hosts 文件为这台电脑设置了名称，请在此输入，URL 和二维码将使用该名称</value>
+    <value>如果您通过自己的 DNS 服务器或 hosts 文件为这台电脑设置了名称，请在此输入，URL 和二维码将使用该名称。</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>例如：mediadeck.home</value>
@@ -4020,7 +4020,7 @@ Switch display language</value>
     <value>需要 PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>开启后，只有扫描二维码打开，或输入 URL 后再输入 PIN 的设备才能浏览</value>
+    <value>开启后，只有扫描二维码打开，或输入 URL 后再输入 PIN 的设备才能浏览。</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>无需 PIN 即可访问</value>
@@ -4092,7 +4092,7 @@ Switch display language</value>
     <value>连接方法</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>用智能手机相机扫描二维码，或在浏览器中输入 URL</value>
+    <value>用智能手机相机扫描二维码，或在浏览器中输入 URL。</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>启动服务器后，此处将显示用于连接的二维码和 URL。</value>
@@ -4119,13 +4119,13 @@ Switch display language</value>
     <value>二维码地址</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>如果这台电脑连接了多个网络，请选择与智能手机处于同一网络的地址</value>
+    <value>如果这台电脑连接了多个网络，请选择与智能手机处于同一网络的地址。</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
   </data>
   <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
-    <value>智能手机必须连接到同一网络</value>
+    <value>智能手机必须连接到同一网络。</value>
   </data>
   <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
     <value>复制</value>
@@ -4245,7 +4245,7 @@ Switch display language</value>
     <value>文件夹</value>
   </data>
   <data name="Config_Folder_Description" xml:space="preserve">
-    <value>设置应用使用的文件夹位置</value>
+    <value>设置应用使用的文件夹位置。</value>
   </data>
   <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
     <value>FFmpeg</value>

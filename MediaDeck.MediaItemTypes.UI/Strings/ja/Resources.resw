@@ -114,7 +114,7 @@
     <value>エントリ番号</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
-    <value>アーカイブ内画像の 1 始まり番号</value>
+    <value>アーカイブ内の画像の、1 から数えた番号</value>
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
@@ -124,14 +124,14 @@
     <value>アイテム番号</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
-    <value>フォルダ内アイテムの 1 始まり番号</value>
+    <value>フォルダ内のアイテムの、1 から数えた番号</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
     <value>フォルダグループは、他のメディアアイテムの更新が終わった後に自動で処理されます。</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>このメディアタイプには追加の設定はありません。各ファイルの先頭画像からサムネイルを再生成します。</value>
+    <value>このメディアタイプには追加の設定はありません。元の画像からサムネイルを再生成します。</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
@@ -141,7 +141,7 @@
     <value>ページ番号</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>1 始まりで指定します</value>
+    <value>1 から数えて指定します</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
@@ -175,7 +175,7 @@
     <value>再生成</value>
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>サムネイルを作り直して、「新しいサムネイル」に表示します。「保存」を押すまで、今のサムネイルは変わりません。</value>
+    <value>サムネイルを作り直して、「新しいサムネイル」に表示します。「保存」を押すまで、現在のサムネイルは変わりません。</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>別の画像を参照...</value>
@@ -310,13 +310,13 @@
     <value>静止画を保存</value>
   </data>
   <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いま表示している場面を PNG 画像にして、「ピクチャ」フォルダの中の「MediaDeck」フォルダに保存します。</value>
+    <value>表示中の場面を PNG 画像にして、「ピクチャ」フォルダの中の「MediaDeck」フォルダに保存します。</value>
   </data>
   <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いまの再生位置を、繰り返す区間の始まり（A 地点）にします。続けて B 地点を設定すると、その間を繰り返し再生します。</value>
+    <value>現在の再生位置を、繰り返す区間の始まり（A 点）にします。続けて B 点を設定すると、その間を繰り返し再生します。</value>
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いまの再生位置を、繰り返す区間の終わり（B 地点）にします。A 地点を設定していないときは、動画の先頭からここまでを繰り返します。</value>
+    <value>現在の再生位置を、繰り返す区間の終わり（B 点）にします。A 点を設定していないときは、動画の先頭からここまでを繰り返します。</value>
   </data>
   <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
     <value>参照...</value>

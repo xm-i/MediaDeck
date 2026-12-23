@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Для этого типа медиа дополнительных параметров нет. Эскизы будут пересозданы из первого изображения каждого файла.</value>
+    <value>Для этого типа медиа дополнительных параметров нет. Эскизы будут пересозданы из исходного изображения.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

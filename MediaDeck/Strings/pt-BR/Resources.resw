@@ -413,19 +413,19 @@
     <value>Quantidade de itens</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
-    <value>Configure o tamanho dos lotes ao carregar arquivos na interface.</value>
+    <value>Configure quantos itens são carregados na lista de cada vez.</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
     <value>Itens no carregamento inicial</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
-    <value>Número de itens carregados na primeira atualização da interface</value>
+    <value>Número de itens exibidos inicialmente</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
     <value>Itens por carregamento adicional</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>Tamanho do lote de itens adicionados à interface após o carregamento inicial</value>
+    <value>Número de itens adicionados a cada novo carregamento</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
     <value>Máximo de itens carregados</value>
@@ -686,10 +686,10 @@ Restart the app for the change to take effect.</value>
     <value>Atribuída a {0} de {1} itens selecionados</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
-    <value>Uso total: {0} item</value>
+    <value>Arquivos com esta marca: {0}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
-    <value>Uso total: {0} itens</value>
+    <value>Arquivos com esta marca: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>Clique duas vezes para pesquisar / Clique com o botão direito para ver o menu</value>
@@ -1196,7 +1196,7 @@ Restart the app for the change to take effect.</value>
     <value>Já existe um arquivo com o mesmo nome.</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>Um arquivo com o mesmo local e nome ainda está registrado na biblioteca. Se esse arquivo não existir mais, remova-o do banco de dados e tente novamente.</value>
+    <value>Um arquivo com o mesmo local e nome ainda está registrado na biblioteca. Se esse arquivo não existir mais, remova-o da biblioteca e tente novamente.</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>O arquivo original não foi encontrado.</value>
@@ -1375,7 +1375,7 @@ Restart the app for the change to take effect.</value>
     <value>Limpando o estado do aplicativo...</value>
   </data>
   <data name="Splash_Ready" xml:space="preserve">
-    <value>Pronto...</value>
+    <value>Pronto</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Não foi possível iniciar o MediaDeck</value>
@@ -1572,8 +1572,8 @@ Restart the app for the change to take effect.</value>
     <value>Idioma / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Alterar o idioma de exibição do aplicativo
-Switch display language</value>
+    <value>Alterar o idioma de exibição do aplicativo.
+Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Padrão do sistema / System Default</value>
@@ -1582,7 +1582,7 @@ Switch display language</value>
     <value>Ambiente</value>
   </data>
   <data name="Config_Environment_Description" xml:space="preserve">
-    <value>Configurar o ambiente do aplicativo, como o tema</value>
+    <value>Configurar o ambiente do aplicativo, como o tema.</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
     <value>Usar a configuração do Windows</value>
@@ -1639,43 +1639,43 @@ Switch display language</value>
     <value>Interface</value>
   </data>
   <data name="Config_Ui_Description" xml:space="preserve">
-    <value>Configurar a interface, como o comportamento e a exibição das guias</value>
+    <value>Configurar a interface, como o comportamento e a exibição das guias.</value>
   </data>
   <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
     <value>Guias</value>
   </data>
   <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
-    <value>Configure a exibição das guias e como elas são fechadas</value>
+    <value>Configure a exibição das guias e como elas são fechadas.</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
     <value>Mostrar o botão Fechar nas guias</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
-    <value>Quando desativado, o botão Fechar das guias fica oculto para evitar fechá-las por engano (elas ainda podem ser fechadas pelo menu de contexto)</value>
+    <value>Quando desativado, o botão Fechar das guias fica oculto para evitar fechá-las por engano (elas ainda podem ser fechadas pelo menu de contexto).</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>Programas externos</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>Configurar os programas externos que abrem as mídias</value>
+    <value>Configurar os programas externos que abrem as mídias.</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>Verificação</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configurar as extensões incluídas e o modo de verificação</value>
+    <value>Configurar as extensões incluídas e o modo de verificação.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Pesquisa</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Configurar o desempenho da pesquisa e do carregamento de dados</value>
+    <value>Configurar o desempenho da pesquisa e do carregamento de dados.</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>Miniaturas</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>Configurar o tamanho das miniaturas criadas e outras opções</value>
+    <value>Configurar o tamanho das miniaturas criadas e outras opções.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>Configurações de miniaturas</value>
@@ -2374,7 +2374,7 @@ Switch display language</value>
     <value>Lê o arquivo novamente e atualiza de uma vez o tamanho, as datas, a resolução, a localização e os metadados. Se um arquivo com erro de leitura já puder ser lido, ele volta ao normal. As marcas, a classificação e a miniatura não mudam.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
-    <value>Remover do banco de dados</value>
+    <value>Remover da biblioteca</value>
   </data>
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>Mover para a Lixeira</value>
@@ -2410,13 +2410,13 @@ Switch display language</value>
     <value>Não foi possível concluir a operação. Consulte o log para obter detalhes.</value>
   </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>Remover o arquivo do banco de dados do MediaDeck?</value>
+    <value>Remover o arquivo da biblioteca do MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
-    <value>Remover {0} arquivo do banco de dados do MediaDeck?</value>
+    <value>Remover {0} arquivo da biblioteca do MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
-    <value>Remover {0} arquivos do banco de dados do MediaDeck?</value>
+    <value>Remover {0} arquivos da biblioteca do MediaDeck?</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -2504,7 +2504,7 @@ Switch display language</value>
     <value>Erro de monitoramento</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>Não foi possível aplicar algumas alterações de arquivos ao banco de dados. Se houver alterações conflitantes (como exclusões), aplique-as em conjunto ou verifique o estado dos arquivos.</value>
+    <value>Não foi possível aplicar algumas alterações de arquivos à biblioteca. Se houver alterações conflitantes (como exclusões), aplique-as em conjunto ou verifique o estado dos arquivos.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Erro ao aplicar a sincronização</value>
@@ -2544,7 +2544,7 @@ Switch display language</value>
     <value>Não é possível salvar o estado.</value>
   </data>
   <data name="StateStore_SaveError_Serialize" xml:space="preserve">
-    <value>Falha ao serializar o estado.</value>
+    <value>Falha ao salvar o estado.</value>
   </data>
   <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
     <value>Ocorreu um erro ao salvar o estado.</value>
@@ -2765,7 +2765,7 @@ Switch display language</value>
     <value>Atualizações</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>Configure a verificação de atualizações do aplicativo</value>
+    <value>Configure a verificação de atualizações do aplicativo.</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>Verificar novas versões automaticamente</value>
@@ -3354,13 +3354,13 @@ Switch display language</value>
     <value>1 MB inicial (rápido)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
-    <value>O arquivo foi removido do banco de dados</value>
+    <value>O arquivo foi removido da biblioteca</value>
   </data>
   <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
-    <value>{0} arquivo foi removido do banco de dados</value>
+    <value>{0} arquivo foi removido da biblioteca</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
-    <value>{0} arquivos foram removidos do banco de dados</value>
+    <value>{0} arquivos foram removidos da biblioteca</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>Não foi possível criar a miniatura</value>
@@ -3657,10 +3657,10 @@ Switch display language</value>
     <value>Falha ao analisar novamente {0} arquivos.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
-    <value>{0} arquivo foi analisado novamente</value>
+    <value>{0} arquivo foi lido corretamente</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
-    <value>{0} arquivos foram analisados novamente</value>
+    <value>{0} arquivos foram lidos corretamente</value>
   </data>
   <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
     <value>mas {0} ainda apresenta erros.</value>
@@ -4110,25 +4110,25 @@ Switch display language</value>
     <value>Iniciar quando o MediaDeck for aberto</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
-    <value>Quando ativado, o servidor inicia automaticamente sem abrir esta janela</value>
+    <value>Quando ativado, o servidor inicia automaticamente sem abrir esta janela.</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
     <value>Configurações de conexão</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
-    <value>Alterar o número da porta, o HTTPS ou o certificado com o servidor em execução reinicia o servidor</value>
+    <value>Alterar o número da porta, o HTTPS ou o certificado com o servidor em execução reinicia o servidor.</value>
   </data>
   <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
     <value>Número da porta</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Altere este número se o servidor não puder ser iniciado porque outro aplicativo está usando a porta (80, 443, 1024–65535)</value>
+    <value>Altere este número se o servidor não puder ser iniciado porque outro aplicativo está usando a porta (80, 443, 1024–65535).</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Nome de domínio</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Se você atribuiu um nome a este PC no seu próprio servidor DNS ou no arquivo hosts, insira esse nome para usá-lo na URL e no código QR</value>
+    <value>Se você atribuiu um nome a este PC no seu próprio servidor DNS ou no arquivo hosts, insira esse nome para usá-lo na URL e no código QR.</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>Ex.: mediadeck.home</value>
@@ -4149,7 +4149,7 @@ Switch display language</value>
     <value>Exigir um PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Quando ativado, somente os dispositivos que lerem o código QR ou que inserirem o PIN após acessar a URL poderão navegar</value>
+    <value>Quando ativado, somente os dispositivos que lerem o código QR ou que inserirem o PIN após acessar a URL poderão navegar.</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>Nenhum PIN é exigido</value>
@@ -4221,7 +4221,7 @@ Switch display language</value>
     <value>Como conectar</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Leia o código QR com a câmera do celular ou insira a URL em um navegador</value>
+    <value>Leia o código QR com a câmera do celular ou insira a URL em um navegador.</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>Ao iniciar o servidor, o código QR e a URL de conexão serão exibidos aqui.</value>
@@ -4248,13 +4248,13 @@ Switch display language</value>
     <value>Endereço do código QR</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>Se este PC estiver em mais de uma rede, escolha o endereço da mesma rede do celular</value>
+    <value>Se este PC estiver em mais de uma rede, escolha o endereço da mesma rede do celular.</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
   </data>
   <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
-    <value>O celular precisa estar conectado à mesma rede</value>
+    <value>O celular precisa estar conectado à mesma rede.</value>
   </data>
   <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
     <value>Copiar</value>
@@ -4377,7 +4377,7 @@ Switch display language</value>
     <value>Pastas</value>
   </data>
   <data name="Config_Folder_Description" xml:space="preserve">
-    <value>Defina o local das pastas usadas pelo aplicativo</value>
+    <value>Defina o local das pastas usadas pelo aplicativo.</value>
   </data>
   <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
     <value>FFmpeg</value>

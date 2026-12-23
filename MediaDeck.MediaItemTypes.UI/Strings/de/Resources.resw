@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Für diesen Medientyp gibt es keine weiteren Einstellungen. Miniaturansichten werden aus dem ersten Bild jeder Datei neu erstellt.</value>
+    <value>Für diesen Medientyp gibt es keine weiteren Einstellungen. Miniaturansichten werden aus dem Originalbild neu erstellt.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

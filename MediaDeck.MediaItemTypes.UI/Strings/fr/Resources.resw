@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Aucun paramètre supplémentaire pour ce type de média. Les miniatures seront régénérées à partir de la première image de chaque fichier.</value>
+    <value>Aucun paramètre supplémentaire pour ce type de média. Les miniatures seront régénérées à partir de l’image d’origine.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

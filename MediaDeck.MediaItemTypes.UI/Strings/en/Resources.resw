@@ -114,7 +114,7 @@
     <value>Entry number</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
-    <value>1-based index of image entries</value>
+    <value>Number of the image in the archive, counting from 1</value>
   </data>
 
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
@@ -124,14 +124,14 @@
     <value>Item number</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
-    <value>1-based index of items in folder</value>
+    <value>Number of the item in the folder, counting from 1</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
     <value>Folder groups are automatically processed last after other media items are updated.</value>
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>No additional configuration for this media type. Thumbnails will be regenerated from the first image of each file.</value>
+    <value>No additional configuration for this media type. Thumbnails will be regenerated from the original image.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
@@ -141,7 +141,7 @@
     <value>Page number</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>1-based page index</value>
+    <value>Page number, counting from 1</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">

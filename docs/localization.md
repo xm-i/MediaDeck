@@ -72,7 +72,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
   - 単数・複数と関係ない通常キー（例: `Feedback_Category_Other`）と紛れないよう、複数形グループは `_One` / `_Few` / `_Many` のいずれかが存在するベースキーとして判定される。
 
 - **対応する概念がない日本語特有の語は用語集で固定する**
-  - 例: タグの「読み / ふりがな」は韓国語等に直接の対応概念がない。「읽기（ファイル読み込み等と紛らわしい）」等を避け、採用した訳語（`발음`）を用語集に明記して全箇所で統一する。
+  - 例: タグの「読み」は韓国語等に直接の対応概念がない。「읽기（ファイル読み込み等と紛らわしい）」等を避け、採用した訳語（`발음`）を用語集に明記して全箇所で統一する。
 
 ### 記号・括弧のルール
 
@@ -94,7 +94,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 
 | 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) | ドイツ語 (`de`) | スペイン語 (`es`) | フランス語 (`fr`) | ポルトガル語 (`pt-BR`) | ロシア語 (`ru`) | イタリア語 (`it`) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| フォルダ | フォルダ / フォルダー | Folder | 文件夹 | 資料夾 | 폴더 | Ordner | Carpeta | Dossier | Pasta | Папка | Cartella |
+| フォルダ | フォルダ | Folder | 文件夹 | 資料夾 | 폴더 | Ordner | Carpeta | Dossier | Pasta | Папка | Cartella |
 | タグ | タグ | Tag | 标签 | 標籤 | 태그 | Tag | Etiqueta | Étiquette | Marca | Тег | Tag |
 | アルバム | アルバム | Album | 相册 | 相簿 | 앨범 | Album | Álbum | Album | Álbum | Альбом | Album |
 | サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 | Miniaturansicht | Miniatura | Miniature | Miniatura | Эскиз | Miniatura |
@@ -104,7 +104,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 | Spur | Pista | Piste | Faixa | Дорожка | Traccia |
 | 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 | Stichwort | Palabra clave | Mot clé | Palavra-chave | Ключевое слово | Parola chiave |
 | 未分類タグのカテゴリ | カテゴリなし | No category | 无类别 | 無類別 | 범주 없음 | Keine Kategorie | Sin categoría | Sans catégorie | Sem categoria | Без категории | Nessuna categoria |
-| タグの読み仮名 | 読み / ふりがな | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） | Aussprache（要ネイティブ確認） | Pronunciación（要ネイティブ確認） | Prononciation（要ネイティブ確認） | Pronúncia（要ネイティブ確認） | Произношение（要ネイティブ確認） | Pronuncia（要ネイティブ確認） |
+| タグの読み仮名 | 読み | Ruby / Reading | 读音 | 讀音 | 발음（要ネイティブ確認） | Aussprache（要ネイティブ確認） | Pronunciación（要ネイティブ確認） | Prononciation（要ネイティブ確認） | Pronúncia（要ネイティブ確認） | Произношение（要ネイティブ確認） | Pronuncia（要ネイティブ確認） |
 | 登録（ライブラリ等へ追加） | 登録 | Register / Add | 添加 | 登錄 | 등록 | Hinzufügen | Registrar | Ajouter | Adicionar | Добавить / Добавление | Aggiungi |
 | 更新内容（Release Notes） | 更新内容 | Release Notes | 更新内容 | 版本資訊 | 릴리스 정보 | Versionshinweise | Notas de la versión | Notes de publication | Notas de versão | Заметки о выпуске | Note sulla versione |
 | アプリ情報（About） | MediaDeck について | About MediaDeck | 关于 MediaDeck | 關於 MediaDeck | MediaDeck 정보 | Info zu MediaDeck | Acerca de MediaDeck | À propos de MediaDeck | Sobre o MediaDeck | О программе MediaDeck | Informazioni su MediaDeck |

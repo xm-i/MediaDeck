@@ -414,19 +414,19 @@
     <value>Item count settings</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
-    <value>Configure batch sizes used when loading files into the UI.</value>
+    <value>Set how many items are loaded into the list at a time.</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
     <value>Initial load count</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
-    <value>Number of items to load on the first UI update</value>
+    <value>Number of items shown first</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
     <value>Incremental load count</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>Batch size of additional items appended after the initial load</value>
+    <value>Number of items added each time more are loaded</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
     <value>Maximum load count</value>
@@ -685,10 +685,10 @@
     <value>Assigned to {0} of {1} selected items</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
-    <value>Total usage: {0}</value>
+    <value>Files with this tag: {0}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
-    <value>Total usage: {0}</value>
+    <value>Files with this tag: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>Double-click to search / Right-click for menu</value>
@@ -1195,7 +1195,7 @@
     <value>A file with the same name already exists.</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>A file with the same location and name is still registered in the library. If that file no longer exists, remove it from the database and try again.</value>
+    <value>A file with the same location and name is still registered in the library. If that file no longer exists, remove it from the library and try again.</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>The original file was not found.</value>
@@ -1571,7 +1571,7 @@
     <value>Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Switch the display language of the app</value>
+    <value>Switch the display language of the app.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>System Default</value>
@@ -1580,7 +1580,7 @@
     <value>Environment</value>
   </data>
   <data name="Config_Environment_Description" xml:space="preserve">
-    <value>Configure environment settings such as theme</value>
+    <value>Configure environment settings such as theme.</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
     <value>Use system setting</value>
@@ -1637,43 +1637,43 @@
     <value>UI</value>
   </data>
   <data name="Config_Ui_Description" xml:space="preserve">
-    <value>Configure UI settings such as tab behavior and display</value>
+    <value>Configure UI settings such as tab behavior and display.</value>
   </data>
   <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
     <value>Tabs</value>
   </data>
   <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
-    <value>Configure tab display and closing behavior</value>
+    <value>Configure tab display and closing behavior.</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
     <value>Show close button on tabs</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
-    <value>When turned off, the close button on tabs is hidden to prevent accidental closing (tabs can still be closed from the context menu)</value>
+    <value>When turned off, the close button on tabs is hidden to prevent accidental closing (tabs can still be closed from the context menu).</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>External programs</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>Configure external programs to open media</value>
+    <value>Configure external programs to open media.</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>Scan</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configure target extensions and scan methods</value>
+    <value>Configure target extensions and scan methods.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Search</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Configure search and data loading performance</value>
+    <value>Configure search and data loading performance.</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>Thumbnails</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>Configure thumbnail creation size and other settings</value>
+    <value>Configure thumbnail creation size and other settings.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>Thumbnail settings</value>
@@ -2372,7 +2372,7 @@
     <value>Reads only the metadata again, such as the date taken, camera, and duration. The file size and read error status are not updated.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
-    <value>Remove from database</value>
+    <value>Remove from library</value>
   </data>
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>Move to Recycle Bin</value>
@@ -2408,13 +2408,13 @@
     <value>The operation could not be completed. See the log for details.</value>
   </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>Remove this file from the MediaDeck database?</value>
+    <value>Remove this file from the MediaDeck library?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
-    <value>Remove {0} file from the MediaDeck database?</value>
+    <value>Remove {0} file from the MediaDeck library?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
-    <value>Remove {0} files from the MediaDeck database?</value>
+    <value>Remove {0} files from the MediaDeck library?</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -2499,7 +2499,7 @@
     <value>File monitoring error</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>Failed to apply some file changes to the database. If there are conflicting changes (such as deletions), apply them together or verify the file state.</value>
+    <value>Failed to apply some file changes to the library. If there are conflicting changes (such as deletions), apply them together or verify the file state.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Sync error</value>
@@ -2539,7 +2539,7 @@
     <value>Cannot save state.</value>
   </data>
   <data name="StateStore_SaveError_Serialize" xml:space="preserve">
-    <value>Failed to serialize state.</value>
+    <value>Failed to save state.</value>
   </data>
   <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
     <value>An unexpected error occurred while saving state.</value>
@@ -2760,7 +2760,7 @@
     <value>Updates</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>Configure application update check settings</value>
+    <value>Configure application update check settings.</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>Check for updates automatically</value>
@@ -3349,13 +3349,13 @@
     <value>First 1 MB (fast)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
-    <value>File removed from the database</value>
+    <value>File removed from the library</value>
   </data>
   <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
-    <value>{0} file removed from the database</value>
+    <value>{0} file removed from the library</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
-    <value>{0} files removed from the database</value>
+    <value>{0} files removed from the library</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>Could not create thumbnail</value>
@@ -3652,16 +3652,16 @@
     <value>Failed to reanalyze {0} files.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
-    <value>Reanalyzed {0} file</value>
+    <value>{0} file was read correctly</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
-    <value>Reanalyzed {0} files</value>
+    <value>{0} files were read correctly</value>
   </data>
   <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
-    <value>but read errors remain in {0} file.</value>
+    <value>but {0} file still has errors.</value>
   </data>
   <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
-    <value>but read errors remain in {0} files.</value>
+    <value>but {0} files still have errors.</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
     <value>{0}, {1}</value>
@@ -4108,25 +4108,25 @@
     <value>Start when MediaDeck starts</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
-    <value>When turned on, the server starts automatically without opening this window</value>
+    <value>When turned on, the server starts automatically without opening this window.</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
     <value>Connection settings</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
-    <value>Changing the port number, HTTPS, or certificate while the server is running restarts the server</value>
+    <value>Changing the port number, HTTPS, or certificate while the server is running restarts the server.</value>
   </data>
   <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
     <value>Port number</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Change this if the server cannot start because another app uses the port (80, 443, 1024–65535)</value>
+    <value>Change this if the server cannot start because another app uses the port (80, 443, 1024–65535).</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Domain name</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>If you name this PC with your own DNS server or hosts file, enter that name to use it in the URL and QR code</value>
+    <value>If you name this PC with your own DNS server or hosts file, enter that name to use it in the URL and QR code.</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>e.g. mediadeck.home</value>
@@ -4147,7 +4147,7 @@
     <value>Require a PIN</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>When turned on, only devices that scan the QR code, or enter the PIN after entering the URL, can browse</value>
+    <value>When turned on, only devices that scan the QR code, or enter the PIN after entering the URL, can browse.</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>No PIN is required</value>
@@ -4219,7 +4219,7 @@
     <value>How to connect</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Scan the QR code with your smartphone camera, or enter the URL in a browser</value>
+    <value>Scan the QR code with your smartphone camera, or enter the URL in a browser.</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>When you start the server, the QR code and URL for connecting appear here.</value>
@@ -4246,13 +4246,13 @@
     <value>QR code address</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>If this PC is on more than one network, choose the address on the same network as your smartphone</value>
+    <value>If this PC is on more than one network, choose the address on the same network as your smartphone.</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
   </data>
   <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
-    <value>Your smartphone must be connected to the same network</value>
+    <value>Your smartphone must be connected to the same network.</value>
   </data>
   <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
     <value>Copy</value>
@@ -4375,7 +4375,7 @@
     <value>Folders</value>
   </data>
   <data name="Config_Folder_Description" xml:space="preserve">
-    <value>Set the locations of folders the app uses</value>
+    <value>Set the locations of folders the app uses.</value>
   </data>
   <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
     <value>FFmpeg</value>

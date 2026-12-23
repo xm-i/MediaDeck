@@ -443,19 +443,19 @@
     <value>Количество элементов</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
-    <value>Настройка размера пакетов при загрузке файлов в интерфейс.</value>
+    <value>Настройка числа элементов, загружаемых в список за один раз.</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
     <value>Начальная загрузка</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
-    <value>Число элементов, загружаемых при первом обновлении интерфейса</value>
+    <value>Число элементов, которые показываются сначала</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
     <value>Дополнительная загрузка</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>Размер пакета элементов, добавляемых после начальной загрузки</value>
+    <value>Число элементов, добавляемых при каждой следующей загрузке</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
     <value>Максимальная загрузка</value>
@@ -722,16 +722,16 @@ Restart the app for the change to take effect.</value>
     <value>Выбрано: {0} из {1}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_One" xml:space="preserve">
-    <value>Всего использований: {0}</value>
+    <value>Файлов с этим тегом: {0}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Few" xml:space="preserve">
-    <value>Всего использований: {0}</value>
+    <value>Файлов с этим тегом: {0}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Many" xml:space="preserve">
-    <value>Всего использований: {0}</value>
+    <value>Файлов с этим тегом: {0}</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
-    <value>Всего использований: {0}</value>
+    <value>Файлов с этим тегом: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>Двойной щелчок — поиск / щелчок правой кнопкой — меню</value>
@@ -1250,7 +1250,7 @@ Restart the app for the change to take effect.</value>
     <value>Файл с таким именем уже существует.</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>Файл с таким расположением и именем все еще зарегистрирован в библиотеке. Если этого файла больше нет, удалите его из базы данных и повторите попытку.</value>
+    <value>Файл с таким расположением и именем все еще зарегистрирован в библиотеке. Если этого файла больше нет, уберите его из библиотеки и повторите попытку.</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>Исходный файл не найден.</value>
@@ -1441,7 +1441,7 @@ Restart the app for the change to take effect.</value>
     <value>Очистка состояния приложения...</value>
   </data>
   <data name="Splash_Ready" xml:space="preserve">
-    <value>Готово...</value>
+    <value>Готово</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Не удалось запустить MediaDeck</value>
@@ -1650,8 +1650,8 @@ Restart the app for the change to take effect.</value>
     <value>Язык / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Переключение языка интерфейса приложения
-Switch display language</value>
+    <value>Переключение языка интерфейса приложения.
+Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Язык системы / System Default</value>
@@ -1660,7 +1660,7 @@ Switch display language</value>
     <value>Среда</value>
   </data>
   <data name="Config_Environment_Description" xml:space="preserve">
-    <value>Настройка среды приложения, например темы</value>
+    <value>Настройка среды приложения, например темы.</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
     <value>Как в системе</value>
@@ -1717,43 +1717,43 @@ Switch display language</value>
     <value>Интерфейс</value>
   </data>
   <data name="Config_Ui_Description" xml:space="preserve">
-    <value>Настройка интерфейса, например поведения и отображения вкладок</value>
+    <value>Настройка интерфейса, например поведения и отображения вкладок.</value>
   </data>
   <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
     <value>Вкладки</value>
   </data>
   <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
-    <value>Настройка отображения и закрытия вкладок</value>
+    <value>Настройка отображения и закрытия вкладок.</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
     <value>Показывать кнопку закрытия на вкладках</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
-    <value>Если отключено, кнопка закрытия на вкладках скрыта, что защищает от случайного закрытия (вкладки по-прежнему можно закрыть через контекстное меню)</value>
+    <value>Если отключено, кнопка закрытия на вкладках скрыта, что защищает от случайного закрытия (вкладки по-прежнему можно закрыть через контекстное меню).</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>Внешние программы</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>Настройка внешних программ для открытия медиафайлов</value>
+    <value>Настройка внешних программ для открытия медиафайлов.</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>Сканирование</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Настройка расширений файлов и способа сканирования</value>
+    <value>Настройка расширений файлов и способа сканирования.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Поиск</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>Параметры поиска и производительности загрузки данных</value>
+    <value>Параметры поиска и производительности загрузки данных.</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>Эскизы</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>Настройка размера создаваемых эскизов и других параметров</value>
+    <value>Настройка размера создаваемых эскизов и других параметров.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>Параметры эскизов</value>
@@ -2470,7 +2470,7 @@ Switch display language</value>
     <value>Заново считывает файл и обновляет сразу размер, даты, разрешение, местоположение и метаданные. Если файл с ошибкой чтения теперь читается, он снова становится обычным. Теги, оценка и эскиз не меняются.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
-    <value>Удалить из базы данных</value>
+    <value>Убрать из библиотеки</value>
   </data>
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>Переместить в корзину</value>
@@ -2506,19 +2506,19 @@ Switch display language</value>
     <value>Не удалось выполнить операцию. Подробности см. в журнале.</value>
   </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>Удалить файл из базы данных MediaDeck?</value>
+    <value>Убрать файл из библиотеки MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_One" xml:space="preserve">
-    <value>Удалить {0} файл из базы данных MediaDeck?</value>
+    <value>Убрать {0} файл из библиотеки MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Few" xml:space="preserve">
-    <value>Удалить {0} файла из базы данных MediaDeck?</value>
+    <value>Убрать {0} файла из библиотеки MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Many" xml:space="preserve">
-    <value>Удалить {0} файлов из базы данных MediaDeck?</value>
+    <value>Убрать {0} файлов из библиотеки MediaDeck?</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
-    <value>Удалить {0} файлов из базы данных MediaDeck?</value>
+    <value>Убрать {0} файлов из библиотеки MediaDeck?</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -2606,7 +2606,7 @@ Switch display language</value>
     <value>Ошибка отслеживания</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>Не удалось применить некоторые изменения файлов к базе данных. Если есть конфликтующие изменения (например, удаление), примените их вместе или проверьте состояние файлов.</value>
+    <value>Не удалось применить некоторые изменения файлов к библиотеке. Если есть конфликтующие изменения (например, удаление), примените их вместе или проверьте состояние файлов.</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Ошибка синхронизации</value>
@@ -2646,7 +2646,7 @@ Switch display language</value>
     <value>Не удается сохранить состояние.</value>
   </data>
   <data name="StateStore_SaveError_Serialize" xml:space="preserve">
-    <value>Не удалось сериализовать состояние.</value>
+    <value>Не удалось сохранить состояние.</value>
   </data>
   <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
     <value>При сохранении состояния произошла ошибка.</value>
@@ -2867,7 +2867,7 @@ Switch display language</value>
     <value>Обновления</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>Настройка проверки обновлений приложения</value>
+    <value>Настройка проверки обновлений приложения.</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>Автоматически проверять наличие новых версий</value>
@@ -3462,19 +3462,19 @@ Switch display language</value>
     <value>Первый 1 MB (быстро)</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
-    <value>Файл удален из базы данных</value>
+    <value>Файл убран из библиотеки</value>
   </data>
   <data name="FilesManager_RemovedMultiple_One" xml:space="preserve">
-    <value>Удален {0} файл из базы данных</value>
+    <value>Убран {0} файл из библиотеки</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Few" xml:space="preserve">
-    <value>Удалены {0} файла из базы данных</value>
+    <value>Убраны {0} файла из библиотеки</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Many" xml:space="preserve">
-    <value>Удалено {0} файлов из базы данных</value>
+    <value>Убрано {0} файлов из библиотеки</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
-    <value>Удалено {0} файлов из базы данных</value>
+    <value>Убрано {0} файлов из библиотеки</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>Не удалось создать эскиз</value>
@@ -3855,16 +3855,16 @@ Switch display language</value>
     <value>Не удалось повторно проанализировать {0} файлов.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_One" xml:space="preserve">
-    <value>Повторно проанализирован {0} файл.</value>
+    <value>Успешно прочитан {0} файл.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Few" xml:space="preserve">
-    <value>Повторно проанализированы {0} файла.</value>
+    <value>Успешно прочитаны {0} файла.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Many" xml:space="preserve">
-    <value>Повторно проанализировано {0} файлов.</value>
+    <value>Успешно прочитано {0} файлов.</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
-    <value>Повторно проанализировано {0} файлов.</value>
+    <value>Успешно прочитано {0} файлов.</value>
   </data>
   <data name="FileReanalyzer_PartialFailed_One" xml:space="preserve">
     <value>У {0} файла остались ошибки чтения.</value>
@@ -4368,25 +4368,25 @@ Switch display language</value>
     <value>Запускать вместе с MediaDeck</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
-    <value>Если включено, сервер запускается автоматически без открытия этого окна</value>
+    <value>Если включено, сервер запускается автоматически без открытия этого окна.</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
     <value>Параметры подключения</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
-    <value>Если изменить номер порта, HTTPS или сертификат во время работы сервера, сервер будет перезапущен</value>
+    <value>Если изменить номер порта, HTTPS или сертификат во время работы сервера, сервер будет перезапущен.</value>
   </data>
   <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
     <value>Номер порта</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>Измените, если сервер не запускается из-за того, что порт занят другим приложением (80, 443, 1024–65535)</value>
+    <value>Измените, если сервер не запускается из-за того, что порт занят другим приложением (80, 443, 1024–65535).</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>Доменное имя</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>Если вы назначили этому компьютеру имя на своем DNS-сервере или в файле hosts, введите это имя, чтобы использовать его в URL-адресе и QR-коде</value>
+    <value>Если вы назначили этому компьютеру имя на своем DNS-сервере или в файле hosts, введите это имя, чтобы использовать его в URL-адресе и QR-коде.</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>Например: mediadeck.home</value>
@@ -4407,7 +4407,7 @@ Switch display language</value>
     <value>Требовать PIN-код</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>Если включено, просматривать библиотеку смогут только устройства, на которых страница открыта по QR-коду или введен PIN-код после ввода URL-адреса</value>
+    <value>Если включено, просматривать библиотеку смогут только устройства, на которых страница открыта по QR-коду или введен PIN-код после ввода URL-адреса.</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>PIN-код не требуется</value>
@@ -4479,7 +4479,7 @@ Switch display language</value>
     <value>Как подключиться</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>Отсканируйте QR-код камерой смартфона или введите URL-адрес в браузере</value>
+    <value>Отсканируйте QR-код камерой смартфона или введите URL-адрес в браузере.</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>Запустите сервер, чтобы здесь отобразились QR-код и URL-адрес для подключения.</value>
@@ -4506,13 +4506,13 @@ Switch display language</value>
     <value>Адрес в QR-коде</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>Если компьютер подключен к нескольким сетям, выберите адрес в той же сети, что и смартфон</value>
+    <value>Если компьютер подключен к нескольким сетям, выберите адрес в той же сети, что и смартфон.</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
   </data>
   <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
-    <value>Смартфон должен быть подключен к той же сети</value>
+    <value>Смартфон должен быть подключен к той же сети.</value>
   </data>
   <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
     <value>Копировать</value>
@@ -4641,7 +4641,7 @@ Switch display language</value>
     <value>Папки</value>
   </data>
   <data name="Config_Folder_Description" xml:space="preserve">
-    <value>Настройка расположения папок, которые использует приложение</value>
+    <value>Настройка расположения папок, которые использует приложение.</value>
   </data>
   <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
     <value>FFmpeg</value>

@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Questo tipo di media non ha impostazioni aggiuntive. Le miniature vengono rigenerate dalla prima immagine di ogni file.</value>
+    <value>Questo tipo di media non ha impostazioni aggiuntive. Le miniature vengono rigenerate dall'immagine originale.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

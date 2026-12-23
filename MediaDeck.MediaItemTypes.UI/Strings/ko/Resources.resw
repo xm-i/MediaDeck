@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>이 미디어 유형에는 추가 설정이 없습니다. 각 파일의 첫 번째 이미지에서 썸네일을 다시 생성합니다.</value>
+    <value>이 미디어 유형에는 추가 설정이 없습니다. 원본 이미지에서 썸네일을 다시 생성합니다.</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">

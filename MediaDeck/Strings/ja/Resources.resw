@@ -350,7 +350,7 @@
     <value>公式ウェブサイト</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Windows 向けのメディア管理アプリケーション（画像、動画、PDF、アーカイブファイルなどを一元管理）。</value>
+    <value>Windows 向けのメディア管理アプリ（画像、動画、PDF、アーカイブファイルなどを一元管理）。</value>
   </data>
   <data name="About_VersionLabel.Text" xml:space="preserve">
     <value>バージョン</value>
@@ -398,19 +398,19 @@
     <value>件数設定</value>
   </data>
   <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
-    <value>UI へのファイル読み込み時のバッチ処理件数を設定します。</value>
+    <value>一覧に一度に読み込む件数を設定します。</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
     <value>初期読み込み件数</value>
   </data>
   <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
-    <value>初回の UI 反映時に読み込むアイテム数</value>
+    <value>最初に表示する件数</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
-    <value>増分読み込み件数</value>
+    <value>追加読み込み件数</value>
   </data>
   <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
-    <value>初期読み込み以降に追加で UI に反映するバッチサイズ</value>
+    <value>続きを読み込むときの 1 回分の件数</value>
   </data>
   <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
     <value>最大読み込み件数</value>
@@ -494,19 +494,19 @@ Restart the app for the change to take effect.</value>
     <value>現在の検索条件をスマートアルバムとして保存...</value>
   </data>
   <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+    <value>現在の検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
   </data>
   <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
     <value>現在の検索条件を保存</value>
   </data>
   <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+    <value>現在の検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
   </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
     <value>現在の検索条件で更新</value>
   </data>
   <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>このスマートアルバムに保存してある条件を、いま検索欄にある条件に置き換えます。</value>
+    <value>このスマートアルバムに保存してある条件を、現在の検索条件に置き換えます。</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
     <value>スマートアルバム（開くたびに保存した検索条件で検索）</value>
@@ -611,10 +611,10 @@ Restart the app for the change to take effect.</value>
     <value>平均 {0}</value>
   </data>
   <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
-    <value>未評価 {0} 件</value>
+    <value>評価なし {0} 件</value>
   </data>
   <data name="Details_Summary_RangeFormat" xml:space="preserve">
-    <value>{0} 〜 {1}</value>
+    <value>{0} ～ {1}</value>
   </data>
   <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
     <value>{0} {1}</value>
@@ -629,7 +629,7 @@ Restart the app for the change to take effect.</value>
     <value>記録なし {0} 件</value>
   </data>
   <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
-    <value>ほか {0} 種類</value>
+    <value>他 {0} 種類</value>
   </data>
   <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
     <value>1 件だけ選ぶと編集できます。</value>
@@ -668,7 +668,7 @@ Restart the app for the change to take effect.</value>
     <value>選択中: {0} / {1} 件</value>
   </data>
   <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
-    <value>全体使用数: {0} 件</value>
+    <value>このタグが付いたファイル: {0} 件</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
     <value>ダブルクリックで検索 / 右クリックでメニュー</value>
@@ -747,7 +747,7 @@ Restart the app for the change to take effect.</value>
     <value>詳細ペインを隠す</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いまの検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+    <value>現在の検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>現在の検索条件をスマートアルバムとして保存</value>
@@ -1169,7 +1169,7 @@ Restart the app for the change to take effect.</value>
     <value>同じ名前のファイルがすでにあります。</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>同じ場所と名前のファイルが、ライブラリに登録されたまま残っています。ファイルがもう無い場合は、その登録をデータベースから削除してからもう一度お試しください。</value>
+    <value>同じ場所と名前のファイルが、ライブラリに登録されたまま残っています。ファイルがもう無い場合は、その登録をライブラリから削除してからもう一度お試しください。</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>元のファイルが見つかりません。</value>
@@ -1339,22 +1339,22 @@ Restart the app for the change to take effect.</value>
     <value>バックグラウンドタスクを準備しています...</value>
   </data>
   <data name="Splash_CleaningUpStates" xml:space="preserve">
-    <value>アプリケーションの状態をクリーンアップしています...</value>
+    <value>アプリの状態を整理しています...</value>
   </data>
   <data name="Splash_Ready" xml:space="preserve">
-    <value>準備完了...</value>
+    <value>準備完了</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck を起動できませんでした</value>
   </data>
   <data name="App_StartupError_Message" xml:space="preserve">
-    <value>起動中にエラーが発生したため、アプリケーションを終了します: {0}</value>
+    <value>起動中にエラーが発生したため、アプリを終了します: {0}</value>
   </data>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>データベースはより新しいバージョンの MediaDeck で更新されているため、このバージョンでは開けません（データベースのバージョン: {0}、対応バージョン: {1}）。MediaDeck を最新版に更新してください。</value>
   </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
-    <value>次のファイルを読み込めないため、MediaDeck を終了します。ほかのソフトが使用中の可能性があります。しばらく待ってから、もう一度起動してください。
+    <value>次のファイルを読み込めないため、MediaDeck を終了します。他のアプリが使用中の可能性があります。しばらく待ってから、もう一度起動してください。
 {0}</value>
   </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
@@ -1453,7 +1453,7 @@ Restart the app for the change to take effect.</value>
     <value>エイリアス</value>
   </data>
   <data name="TagManager_RubyInputShort.PlaceholderText" xml:space="preserve">
-    <value>ふりがな</value>
+    <value>読み</value>
   </data>
   <data name="TagManager_AddAlias.Text" xml:space="preserve">
     <value>エイリアスを追加</value>
@@ -1533,8 +1533,8 @@ Restart the app for the change to take effect.</value>
     <value>言語 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます
-Switch display language</value>
+    <value>アプリの表示言語を切り替えます。
+Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>システムの既定 / System Default</value>
@@ -1543,7 +1543,7 @@ Switch display language</value>
     <value>環境</value>
   </data>
   <data name="Config_Environment_Description" xml:space="preserve">
-    <value>テーマなど、アプリの環境設定を行います</value>
+    <value>テーマなど、アプリの環境設定を行います。</value>
   </data>
   <data name="Config_Environment_Theme_Default" xml:space="preserve">
     <value>Windows の設定に従う</value>
@@ -1579,7 +1579,7 @@ Switch display language</value>
     <value>外観</value>
   </data>
   <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
-    <value>アプリケーションのテーマ、アクセント色、背景効果を選択します。変更はすぐに適用されます。</value>
+    <value>アプリのテーマ、アクセント色、背景効果を選択します。変更はすぐに適用されます。</value>
   </data>
   <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
     <value>テーマ</value>
@@ -1591,7 +1591,7 @@ Switch display language</value>
     <value>背景効果</value>
   </data>
   <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
-    <value>アプリケーションデータ</value>
+    <value>アプリのデータ</value>
   </data>
   <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
     <value>データフォルダを開く</value>
@@ -1600,43 +1600,43 @@ Switch display language</value>
     <value>UI</value>
   </data>
   <data name="Config_Ui_Description" xml:space="preserve">
-    <value>タブの操作や表示など、UI に関する設定を行います</value>
+    <value>タブの操作や表示など、UI に関する設定を行います。</value>
   </data>
   <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
     <value>タブ</value>
   </data>
   <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
-    <value>タブの表示や閉じる操作に関する設定を行います</value>
+    <value>タブの表示や閉じる操作に関する設定を行います。</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
     <value>タブに閉じるボタンを表示する</value>
   </data>
   <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
-    <value>オフにするとタブの閉じるボタンが非表示になり、誤ってタブを閉じるのを防げます（右クリックメニューから閉じることができます）</value>
+    <value>オフにするとタブの閉じるボタンが非表示になり、誤ってタブを閉じるのを防げます（右クリックメニューから閉じることができます）。</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
     <value>外部プログラム</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>メディアを開く外部プログラムを設定します</value>
+    <value>メディアを開く外部プログラムを設定します。</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>スキャン</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>対象拡張子やスキャン方法を設定します</value>
+    <value>対象拡張子やスキャン方法を設定します。</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>検索</value>
   </data>
   <data name="Config_Search_Description" xml:space="preserve">
-    <value>検索やデータ読み込みのパフォーマンスを設定します</value>
+    <value>検索やデータ読み込みのパフォーマンスを設定します。</value>
   </data>
   <data name="Config_Thumbnail_Name" xml:space="preserve">
     <value>サムネイル</value>
   </data>
   <data name="Config_Thumbnail_Description" xml:space="preserve">
-    <value>サムネイルの作成サイズなどを設定します</value>
+    <value>サムネイルの作成サイズなどを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
     <value>サムネイル設定</value>
@@ -1645,7 +1645,7 @@ Switch display language</value>
     <value>自動生成されるサムネイルの品質とサイズを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
-    <value>小さいサムネイル作成サイズ (px)</value>
+    <value>小さいサムネイルのサイズ (px)</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
     <value>一覧表示などで使用される小さいサムネイルの長辺サイズを指定します。変更は今後作成されるサムネイルに適用されます。</value>
@@ -1657,10 +1657,10 @@ Switch display language</value>
     <value>動画・PDF・アーカイブなどの拡大表示や詳細プレビュー用に高解像度の大きいサムネイルを生成します。画像には常に元ファイルが使用されます。</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
-    <value>大きいサムネイル作成サイズ (px)</value>
+    <value>大きいサムネイルのサイズ (px)</value>
   </data>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
-    <value>作成される大きいサムネイルの長辺上限サイズ（PDF の場合は生成サイズ）を指定します。変更は今後作成されるサムネイルに適用されます。</value>
+    <value>作成される大きいサムネイルの長辺の最大サイズ（PDF の場合は生成サイズ）を指定します。変更は今後作成されるサムネイルに適用されます。</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>タブを新しいウィンドウに移動</value>
@@ -1687,14 +1687,14 @@ Switch display language</value>
     <value>MediaDeck</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>Windows 向けのメディア管理アプリケーション（画像、動画、PDF、アーカイブファイルなどを一元管理）。</value>
+    <value>Windows 向けのメディア管理アプリ（画像、動画、PDF、アーカイブファイルなどを一元管理）。</value>
   </data>
   <data name="PublisherDisplayName" xml:space="preserve">
     <value>xmi</value>
   </data>
   <!-- SortManager -->
   <data name="SortManager_WindowTitle" xml:space="preserve">
-    <value>並べ替えの管理</value>
+    <value>並べ替え管理</value>
   </data>
   <data name="SortManager_SortConditionsTitle.Text" xml:space="preserve">
     <value>並べ替え条件</value>
@@ -1947,7 +1947,7 @@ Switch display language</value>
     <value>画像ファイル</value>
   </data>
   <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
-    <value>PDFファイル</value>
+    <value>PDF ファイル</value>
   </data>
   <data name="FilterItem_MediaType_Archive" xml:space="preserve">
     <value>アーカイブファイル</value>
@@ -2125,10 +2125,10 @@ Switch display language</value>
     <value>読み込みエラーのファイルも再試行する</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
-    <value>今のサムネイルと同じ方法で作り直す</value>
+    <value>現在のサムネイルと同じ方法で作り直す</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>動画の再生位置、PDF のページ、アーカイブの画像、フォルダグループのアイテムは、今のサムネイルと同じものを使います。別の画像ファイルを指定したサムネイルは作り直さずにスキップします。ただし、v1.2.0 以前に作ったサムネイルは、別の画像ファイルや手で選んだフレーム・ページ・アイテムから作ったものでも、登録時と同じ方法で作り直されます。</value>
+    <value>動画の再生位置、PDF のページ、アーカイブの画像、フォルダグループのアイテムは、現在のサムネイルと同じものを使います。別の画像ファイルを指定したサムネイルは作り直さずにスキップします。ただし、v1.2.0 以前に作ったサムネイルは、別の画像ファイルや手で選んだフレーム・ページ・アイテムから作ったものでも、登録時と同じ方法で作り直されます。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>実行中は設定を変更できません</value>
@@ -2235,13 +2235,13 @@ Switch display language</value>
     <value>表示中の項目をすべて反映</value>
   </data>
   <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いま一覧に出ている変更を、まとめてライブラリに反映します。「削除」の項目は、タグや評価も含めてライブラリから消えます。</value>
+    <value>一覧に表示中の変更を、まとめてライブラリに反映します。「削除」の項目は、タグや評価も含めてライブラリから消えます。</value>
   </data>
   <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
     <value>表示中の項目をすべて無視</value>
   </data>
   <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いま一覧に出ている変更を、ライブラリに反映せずまとめて一覧から消します。ディスク上のファイルは変わりません。</value>
+    <value>一覧に表示中の変更を、ライブラリに反映せずまとめて一覧から消します。ディスク上のファイルは変わりません。</value>
   </data>
 
   <!-- FileChangeType -->
@@ -2278,7 +2278,7 @@ Switch display language</value>
     <value>外部プログラムでサムネイルの位置から開く</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
-    <value>{0}でサムネイルの位置から開く</value>
+    <value>{0} でサムネイルの位置から開く</value>
   </data>
   <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
     <value>サムネイルのページから表示</value>
@@ -2287,7 +2287,7 @@ Switch display language</value>
     <value>外部プログラムでサムネイルのページから開く</value>
   </data>
   <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
-    <value>{0}でサムネイルのページから開く</value>
+    <value>{0} でサムネイルのページから開く</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>フォルダを開く</value>
@@ -2326,7 +2326,7 @@ Switch display language</value>
     <value>ファイルを読み直して、サイズ・日時・解像度・位置情報・メタデータをまとめて更新します。読み込みエラーのファイルも、読み込めれば正常に戻ります。タグ・評価・サムネイルは変わりません。</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
-    <value>データベースから削除</value>
+    <value>ライブラリから削除</value>
   </data>
   <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
     <value>ごみ箱へ移動</value>
@@ -2362,10 +2362,10 @@ Switch display language</value>
     <value>操作を完了できませんでした。詳しくはログを確認してください。</value>
   </data>
   <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
-    <value>このファイルを MediaDeck のデータベースから削除しますか？</value>
+    <value>このファイルを MediaDeck のライブラリから削除しますか？</value>
   </data>
   <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
-    <value>{0} 件のファイルを MediaDeck のデータベースから削除しますか？</value>
+    <value>{0} 件のファイルを MediaDeck のライブラリから削除しますか？</value>
   </data>
 
   <!-- FolderManager Dialogs -->
@@ -2453,7 +2453,7 @@ Switch display language</value>
     <value>監視エラー</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
-    <value>一部のファイル変更をデータベースに反映できませんでした。削除などの競合する変更がある場合は、それらもまとめて反映するか、ファイルの状態を確認してください。</value>
+    <value>一部のファイル変更をライブラリに反映できませんでした。削除などの競合する変更がある場合は、それらもまとめて反映するか、ファイルの状態を確認してください。</value>
   </data>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>変更の反映エラー</value>
@@ -2461,16 +2461,16 @@ Switch display language</value>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
-    <value>アプリケーション設定ファイルが破損しています。既定の設定を使用します。</value>
+    <value>アプリの設定ファイルが破損しています。既定の設定を使用します。</value>
   </data>
   <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
-    <value>アプリケーション設定ファイルが破損しています。既定の設定を使用します。元のファイルは {0} に退避しました。</value>
+    <value>アプリの設定ファイルが破損しています。既定の設定を使用します。元のファイルは {0} に退避しました。</value>
   </data>
   <data name="ConfigStore_LoadError_Title" xml:space="preserve">
     <value>設定読み込みエラー</value>
   </data>
   <data name="ConfigStore_SaveError_Message" xml:space="preserve">
-    <value>アプリケーション設定を保存できません。</value>
+    <value>アプリの設定を保存できません。</value>
   </data>
   <data name="ConfigStore_SaveError_Title" xml:space="preserve">
     <value>保存エラー</value>
@@ -2478,25 +2478,25 @@ Switch display language</value>
 
   <!-- StateStore Notifications -->
   <data name="StateStore_LoadError_Corrupted" xml:space="preserve">
-    <value>状態設定ファイルが破損しています。既定の設定を使用します。</value>
+    <value>アプリの状態ファイルが破損しています。既定の状態を使用します。</value>
   </data>
   <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
-    <value>状態設定ファイルが破損しています。既定の設定を使用します。元のファイルは {0} に退避しました。</value>
+    <value>アプリの状態ファイルが破損しています。既定の状態を使用します。元のファイルは {0} に退避しました。</value>
   </data>
   <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
-    <value>状態設定の読み込み中にエラーが発生しました。既定の設定を使用します。</value>
+    <value>アプリの状態の読み込み中にエラーが発生しました。既定の状態を使用します。</value>
   </data>
   <data name="StateStore_LoadError_Title" xml:space="preserve">
-    <value>設定読み込みエラー</value>
+    <value>状態の読み込みエラー</value>
   </data>
   <data name="StateStore_SaveError_CannotSave" xml:space="preserve">
-    <value>状態設定を保存できません。</value>
+    <value>アプリの状態を保存できません。</value>
   </data>
   <data name="StateStore_SaveError_Serialize" xml:space="preserve">
-    <value>状態設定のシリアライズに失敗しました。</value>
+    <value>アプリの状態を保存できませんでした。</value>
   </data>
   <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
-    <value>状態設定の保存中にエラーが発生しました。</value>
+    <value>アプリの状態の保存中にエラーが発生しました。</value>
   </data>
   <data name="StateStore_SaveError_Title" xml:space="preserve">
     <value>保存エラー</value>
@@ -2714,7 +2714,7 @@ Switch display language</value>
     <value>アップデート</value>
   </data>
   <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
-    <value>アプリケーションの更新確認に関する設定を行います</value>
+    <value>アプリの更新確認に関する設定を行います。</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
     <value>新しいバージョンを自動で確認する</value>
@@ -2743,10 +2743,10 @@ Switch display language</value>
     <value>アクセスが拒否されました。</value>
   </data>
   <data name="Common_Error_FileNotFound" xml:space="preserve">
-    <value>ファイルまたはフォルダーが見つかりません。</value>
+    <value>ファイルまたはフォルダが見つかりません。</value>
   </data>
   <data name="Common_Error_FileInUse" xml:space="preserve">
-    <value>ファイルがほかのプログラムで使用されています。</value>
+    <value>ファイルが他のアプリで使用されています。</value>
   </data>
   <data name="Common_Error_DiskFull" xml:space="preserve">
     <value>ディスクの空き容量が足りません。</value>
@@ -2935,16 +2935,16 @@ Switch display language</value>
     <value>パスやファイル名の一部を入力</value>
   </data>
   <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
-    <value>未評価 (0)</value>
+    <value>評価なし (0)</value>
   </data>
   <data name="FilterCreator_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
   </data>
   <data name="FilterCreator_Rate_SetZero.Content" xml:space="preserve">
-    <value>0（未評価）</value>
+    <value>0（評価なし）</value>
   </data>
   <data name="FilterCreator_Rate_SetZero.ToolTipService.ToolTip" xml:space="preserve">
-    <value>評価を 0（未評価）に設定</value>
+    <value>評価を 0（評価なし）に設定</value>
   </data>
   <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
     <value>幅 (px)</value>
@@ -3125,7 +3125,7 @@ Switch display language</value>
     <value>不明</value>
   </data>
   <data name="Group_Rate_Unrated" xml:space="preserve">
-    <value>未評価 (0)</value>
+    <value>評価なし (0)</value>
   </data>
   <data name="Group_Rate_Stars" xml:space="preserve">
     <value>★ {0}</value>
@@ -3300,10 +3300,10 @@ Switch display language</value>
     <value>先頭 1MB（高速）</value>
   </data>
   <data name="FilesManager_RemovedSingle" xml:space="preserve">
-    <value>ファイルをデータベースから削除しました</value>
+    <value>ファイルをライブラリから削除しました</value>
   </data>
   <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
-    <value>{0} 件のファイルをデータベースから削除しました</value>
+    <value>{0} 件のファイルをライブラリから削除しました</value>
   </data>
   <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
     <value>サムネイルを作成できませんでした</value>
@@ -3372,7 +3372,7 @@ Switch display language</value>
     <value>移動しなかったファイルがあります</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>{0} 件のファイルは、移動先に同じ名前のファイルか、その登録があるか、すでに移動先にあるため移動しませんでした。</value>
+    <value>{0} 件は移動しませんでした。移動先に同じ名前のファイルかその登録があるか、すでに移動先にあります。</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>移動できませんでした</value>
@@ -3381,16 +3381,16 @@ Switch display language</value>
     <value>{0} 件のファイルを移動できませんでした。他のアプリで開いていないか確認してください。</value>
   </data>
   <data name="VideoPlayer_SetPointA" xml:space="preserve">
-    <value>A 地点を設定</value>
+    <value>A 点を設定</value>
   </data>
   <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
-    <value>A 地点を設定（現在 {0}）</value>
+    <value>A 点を設定（現在 {0}）</value>
   </data>
   <data name="VideoPlayer_SetPointB" xml:space="preserve">
-    <value>B 地点を設定</value>
+    <value>B 点を設定</value>
   </data>
   <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
-    <value>B 地点を設定（現在 {0}）</value>
+    <value>B 点を設定（現在 {0}）</value>
   </data>
   <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
     <value>オフ</value>
@@ -3456,7 +3456,7 @@ Switch display language</value>
     <value>エイリアス</value>
   </data>
   <data name="NewTagDialog_AliasRubyInput.PlaceholderText" xml:space="preserve">
-    <value>ふりがな</value>
+    <value>読み</value>
   </data>
   <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
     <value>エイリアスを追加</value>
@@ -3543,10 +3543,10 @@ Switch display language</value>
     <value>フォルダを開く</value>
   </data>
   <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
-    <value>ファイルを再解析し、正常な状態に復帰しました。</value>
+    <value>ファイルを再解析し、正常に読み込めました。</value>
   </data>
   <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
-    <value>{0} 件のファイルを再解析し、正常な状態に復帰しました。</value>
+    <value>{0} 件のファイルを再解析し、正常に読み込めました。</value>
   </data>
   <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
     <value>ファイルを読み込めませんでした</value>
@@ -3558,10 +3558,10 @@ Switch display language</value>
     <value>{0} 件のファイルの再解析に失敗しました。</value>
   </data>
   <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
-    <value>{0} 件のファイルを再解析し</value>
+    <value>{0} 件は正常に読み込めましたが</value>
   </data>
   <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
-    <value>{0} 件で引き続きエラーが発生しました。</value>
+    <value>{0} 件は引き続きエラーです。</value>
   </data>
   <data name="FileReanalyzer_PartialResult" xml:space="preserve">
     <value>{0}、{1}</value>
@@ -3576,7 +3576,7 @@ Switch display language</value>
     <value>評価</value>
   </data>
   <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
-    <value>いま付いている星をもう一度クリックすると、評価なしに戻ります。</value>
+    <value>現在の評価の星をもう一度クリックすると、評価なしに戻ります。</value>
   </data>
   <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
     <value>表示</value>
@@ -3732,7 +3732,7 @@ Switch display language</value>
     <value>ファイルの比較</value>
   </data>
   <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
-    <value>色付きの行は、グループの中で最も古い更新日時、最も高い評価、最も多いタグの数・使用回数です。残すファイルを選ぶ目安にしてください。</value>
+    <value>色付きの行は、グループの中で更新日時が最も古い、評価が最も高い、タグの数や使用回数が最も多い項目です。残すファイルを選ぶ目安にしてください。</value>
   </data>
   <data name="LogConsoleWindow_Title" xml:space="preserve">
     <value>ログコンソール</value>
@@ -3981,25 +3981,25 @@ Switch display language</value>
     <value>MediaDeck の起動時に開始する</value>
   </data>
   <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
-    <value>オンにすると、このウィンドウを開かなくてもサーバーが自動で開始します</value>
+    <value>オンにすると、このウィンドウを開かなくてもサーバーが自動で開始します。</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
     <value>接続の設定</value>
   </data>
   <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
-    <value>サーバーの実行中にポート番号・HTTPS・証明書を変更すると、サーバーを再起動します</value>
+    <value>サーバーの実行中にポート番号・HTTPS・証明書を変更すると、サーバーを再起動します。</value>
   </data>
   <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
     <value>ポート番号</value>
   </data>
   <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
-    <value>他のアプリとポートが競合して開始できない場合に変更します（80、443、1024～65535）</value>
+    <value>他のアプリとポートが競合して開始できない場合に変更します（80、443、1024～65535）。</value>
   </data>
   <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
     <value>ドメイン名</value>
   </data>
   <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
-    <value>自分の DNS サーバーや hosts ファイルでこの PC に名前を付けている場合に入力すると、その名前で URL と QR コードを作ります</value>
+    <value>自分の DNS サーバーや hosts ファイルでこの PC に名前を付けている場合に入力すると、その名前で URL と QR コードを作ります。</value>
   </data>
   <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
     <value>例: mediadeck.home</value>
@@ -4008,19 +4008,19 @@ Switch display language</value>
     <value>ドメイン名または IPv4 アドレスだけを入力してください（http:// やポート番号は不要です）。</value>
   </data>
   <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
-    <value>この PC からはドメイン名を名前解決できませんでした。スマートフォンやタブレットで名前解決できれば問題ありません。</value>
+    <value>この PC では、ドメイン名から IP アドレスを調べられませんでした。スマートフォンやタブレットから開ければ問題ありません。</value>
   </data>
   <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
     <value>ドメイン名が指す IP アドレス（{0}）は、この PC の IP アドレスと一致しません。リバースプロキシを使っている場合は問題ありません。</value>
   </data>
   <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
-    <value>この PC の IP アドレス（{0}）に名前解決できました。</value>
+    <value>ドメイン名は、この PC の IP アドレス（{0}）を指しています。</value>
   </data>
   <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
     <value>PIN を必須にする</value>
   </data>
   <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
-    <value>オンにすると、QR コードで開くか、URL を入力した後に PIN を入力した端末だけが閲覧できます</value>
+    <value>オンにすると、QR コードから開いた端末か、URL を開いて PIN を入力した端末だけが閲覧できます。</value>
   </data>
   <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
     <value>PIN なしで公開しています</value>
@@ -4092,7 +4092,7 @@ Switch display language</value>
     <value>接続方法</value>
   </data>
   <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
-    <value>スマートフォンのカメラで QR コードを読み取るか、ブラウザに URL を入力します</value>
+    <value>スマートフォンのカメラで QR コードを読み取るか、ブラウザに URL を入力します。</value>
   </data>
   <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
     <value>サーバーを開始すると、ここに接続用の QR コードと URL が表示されます。</value>
@@ -4119,13 +4119,13 @@ Switch display language</value>
     <value>QR コードのアドレス</value>
   </data>
   <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
-    <value>複数のネットワークに接続している場合は、スマートフォンと同じネットワークのアドレスを選びます</value>
+    <value>複数のネットワークに接続している場合は、スマートフォンと同じネットワークのアドレスを選びます。</value>
   </data>
   <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
     <value>URL</value>
   </data>
   <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
-    <value>スマートフォンが同じネットワークに接続されている必要があります</value>
+    <value>スマートフォンが同じネットワークに接続されている必要があります。</value>
   </data>
   <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
     <value>コピー</value>
@@ -4245,7 +4245,7 @@ Switch display language</value>
     <value>フォルダ</value>
   </data>
   <data name="Config_Folder_Description" xml:space="preserve">
-    <value>アプリが使うフォルダの場所を設定します</value>
+    <value>アプリが使うフォルダの場所を設定します。</value>
   </data>
   <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
     <value>FFmpeg</value>

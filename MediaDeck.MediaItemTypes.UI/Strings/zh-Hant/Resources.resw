@@ -131,7 +131,7 @@
   </data>
 
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>此媒體類型沒有其他設定。將從各檔案的第一張圖片重新產生縮圖。</value>
+    <value>此媒體類型沒有其他設定。將從原始圖片重新產生縮圖。</value>
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
