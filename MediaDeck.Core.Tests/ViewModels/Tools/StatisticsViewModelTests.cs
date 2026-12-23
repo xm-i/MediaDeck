@@ -85,8 +85,30 @@ public sealed class StatisticsViewModelTests {
 		rows.Select(x => x.Label).ShouldBe(["Statistics_Untagged", "Statistics_Unrated", "Statistics_Missing"]);
 		rows.Select(x => x.Ratio).ShouldBe([0.5, 0d, 0.2]);
 		rows.SelectMany(x => x.SearchConditions).Cast<PropertySearchCondition>()
-			.Select(x => (x.PropertyName, x.Value))
-			.ShouldBe([("TagCount", "0"), ("Rate", "0"), ("IsExists", "False")]);
+			.Select(x => (x.PropertyName, x.Operator, x.Value))
+			.ShouldBe([
+				("TagCount", SearchTypeComparison.Equal, "0"),
+				("Rate", SearchTypeComparison.LessThan, "1"),
+				("IsExists", SearchTypeComparison.Equal, "False"),
+			]);
 		rows.SelectMany(x => x.SearchConditions).ShouldAllBe(x => x.WherePredicate != null);
+	}
+
+	/// <summary>
+	/// 評価なしの行の条件が、評価が -1（未評価の既定値）と 0 のアイテムに一致し、評価済みのアイテムには一致しないことを検証します（#376）。
+	/// </summary>
+	/// <param name="rate">評価</param>
+	/// <param name="expected">一致するかどうか</param>
+	[Theory]
+	[InlineData(-1, true)]
+	[InlineData(0, true)]
+	[InlineData(1, false)]
+	[InlineData(5, false)]
+	public void BuildCleanupRows_UnratedConditionMatchesUnratedItemsOnly(int rate, bool expected) {
+		var row = StatisticsViewModel.BuildCleanupRows(Statistics, new StubStringProvider()).Single(x => x.Label == "Statistics_Unrated");
+
+		var predicate = row.SearchConditions.Single().WherePredicate.ShouldNotBeNull().Compile();
+
+		predicate(TestMediaItems.Create(1, configure: x => x.Rate = rate)).ShouldBe(expected);
 	}
 }

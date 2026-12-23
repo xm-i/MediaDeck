@@ -49,7 +49,8 @@ public class LibraryStatisticsService(IDbContextFactory<MediaDeckDbContext> dbFa
 			.ToArray();
 
 		var untaggedCount = await items.LongCountAsync(x => !x.MediaItemTags.Any(), cancellationToken).ConfigureAwait(false);
-		var unratedCount = await items.LongCountAsync(x => x.Rate == 0, cancellationToken).ConfigureAwait(false);
+		// 未評価は -1 で保存され、0 のものもあるため、1 未満をすべて未評価とする（RateDisplayUtility.IsUnrated と同じ判定）
+		var unratedCount = await items.LongCountAsync(x => x.Rate < 1, cancellationToken).ConfigureAwait(false);
 
 		return new LibraryStatistics(
 			mediaTypes.Sum(x => x.Count),
