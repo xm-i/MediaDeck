@@ -49,14 +49,34 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 存在しないファイルが混ざっていて保存に失敗したとき、一部だけ保存されたり、メモリ上だけタグが付いたりしないことを検証します。
+	/// 登録を削除済みのファイルが混ざっていても、残っているファイルにはタグが付くことを検証します（#392）。
+	/// </summary>
+	[Fact]
+	public async Task AddTag_WithRemovedFiles_TagsRemainingOnes() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = await this.CreateSutAsync();
+		var tag = await CreateTagAsync(sut, "travel");
+		var files = CreateFiles(1, 999, 2);
+
+		await sut.AddTagAsync(files, tag);
+
+		(await this.GetTaggedItemIdsAsync(tag.TagId)).ShouldBe([1, 2]);
+		tag.UsageCount.Value.ShouldBe(2);
+		files.Where(x => x.Tags.Contains(tag)).Select(x => x.Id).ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	/// 途中で保存に失敗したとき、一部だけ保存されたり、メモリ上だけタグが付いたりしないことを検証します。
 	/// </summary>
 	[Fact]
 	public async Task AddTag_WhenSaveFails_ChangesNothing() {
-		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1));
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
 		using var sut = await this.CreateSutAsync();
 		var tag = await CreateTagAsync(sut, "travel");
-		var files = CreateFiles(1, 999);
+		var files = CreateFiles(1, 2);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER RejectSecondFile BEFORE INSERT ON MediaItemTags WHEN NEW.MediaItemId = 2 BEGIN SELECT RAISE(ABORT, 'rejected'); END;");
+		}
 
 		await Should.ThrowAsync<DbUpdateException>(() => sut.AddTagAsync(files, tag));
 
