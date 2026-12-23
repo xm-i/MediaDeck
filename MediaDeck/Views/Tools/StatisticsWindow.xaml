@@ -122,7 +122,7 @@
 							<StackPanel Spacing="4" >
 								<TextBlock x:Uid="Statistics_CleanupHeader"
 									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl ItemsSource="{x:Bind ViewModel.CleanupRows.Value, Mode=OneWay}"
+								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.CleanupRows.Value, Mode=OneWay}"
 									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 							</StackPanel>
 						</Border>
@@ -131,7 +131,7 @@
 							<StackPanel Spacing="4" >
 								<TextBlock x:Uid="Statistics_MediaTypeHeader"
 									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl ItemsSource="{x:Bind ViewModel.MediaTypeRows.Value, Mode=OneWay}"
+								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.MediaTypeRows.Value, Mode=OneWay}"
 									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 							</StackPanel>
 						</Border>
@@ -140,7 +140,7 @@
 							<StackPanel Spacing="4" >
 								<TextBlock x:Uid="Statistics_YearHeader"
 									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl ItemsSource="{x:Bind ViewModel.YearRows.Value, Mode=OneWay}"
+								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.YearRows.Value, Mode=OneWay}"
 									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 							</StackPanel>
 						</Border>
@@ -152,7 +152,7 @@
 						<StackPanel Spacing="4" >
 							<TextBlock x:Uid="Statistics_TagHeader"
 								Style="{StaticResource BodyStrongTextBlockStyle}" />
-							<ItemsControl ItemsSource="{x:Bind ViewModel.TagRows.Value, Mode=OneWay}"
+							<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.TagRows.Value, Mode=OneWay}"
 								ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 						</StackPanel>
 					</Border>

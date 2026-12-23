@@ -80,7 +80,7 @@
 			helpers:ScrollEdgeShadow.IsEnabled="True" >
 			<StackPanel>
 				<!-- Tag Groups -->
-				<ItemsControl ItemsSource="{x:Bind ViewModel.TagGroups, Mode=OneWay}"
+				<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.TagGroups, Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
@@ -110,7 +110,7 @@
 								</StackPanel>
 
 								<!-- Category Tag Chips -->
-								<ItemsControl ItemsSource="{x:Bind Items, Mode=OneWay}" >
+								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind Items, Mode=OneWay}" >
 									<ItemsControl.ItemsPanel>
 										<ItemsPanelTemplate>
 											<controls:WrapPanel Orientation="Horizontal"

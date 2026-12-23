@@ -168,7 +168,7 @@
 							BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 							BorderThickness="1"
 							CornerRadius="{StaticResource ControlCornerRadius}" >
-							<ItemsControl
+							<ItemsControl IsTabStop="False"
 								ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
 								<ItemsControl.ItemTemplate>
 									<DataTemplate x:DataType="tags:TagAliasViewModel" >

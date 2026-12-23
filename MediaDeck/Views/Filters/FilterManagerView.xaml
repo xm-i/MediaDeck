@@ -276,7 +276,7 @@
 								FontWeight="SemiBold" />
 
 							<!-- カテゴリチップ群 -->
-							<ItemsControl ItemsSource="{x:Bind ViewModel.FilterCreatorViewModels, Mode=OneWay}" >
+							<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.FilterCreatorViewModels, Mode=OneWay}" >
 								<ItemsControl.ItemsPanel>
 									<ItemsPanelTemplate>
 										<toolkit:WrapPanel HorizontalSpacing="6"

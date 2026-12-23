@@ -187,7 +187,7 @@
 			</Border>
 
 			<!-- プログラムリスト -->
-			<ItemsControl ItemsSource="{x:Bind ViewModel.ExecutionPrograms}"
+			<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.ExecutionPrograms}"
 				Visibility="{x:Bind ViewModel.HasPrograms.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>
@@ -232,7 +232,8 @@
 							<toolkit:SettingsExpander.Items>
 								<toolkit:SettingsCard ContentAlignment="Left"
 									HorizontalContentAlignment="Stretch" >
-									<ContentControl HorizontalContentAlignment="Stretch"
+									<ContentControl IsTabStop="False"
+										HorizontalContentAlignment="Stretch"
 										Content="{x:Bind}"
 										ContentTemplateSelector="{StaticResource MediaItemExecutionConfigTplSel}" />
 								</toolkit:SettingsCard>

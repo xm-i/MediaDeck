@@ -101,10 +101,10 @@
 							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
 
-						<!-- サムネイルエリア(常時表示) -->
+						<!-- サムネイルエリア(常時表示)。入れ物の ContentControl は操作できないため、Tab キーで止まらないようにする -->
 						<Grid Grid.Row="0" CornerRadius="8,8,0,0" >
 							<!-- オーバーレイあり(拡張子/再生時間など) -->
-							<ContentControl
+							<ContentControl IsTabStop="False"
 								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
 								Content="{x:Bind}"
 								ContentTemplateSelector="{StaticResource MediaItemThumbnailControlTplSel}"
@@ -112,7 +112,7 @@
 								HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
 							<!-- オーバーレイなし -->
-							<ContentControl
+							<ContentControl IsTabStop="False"
 								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 								Content="{x:Bind}"
 								ContentTemplate="{StaticResource NoOverlayThumbnailTpl}"

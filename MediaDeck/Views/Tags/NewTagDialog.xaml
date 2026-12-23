@@ -100,7 +100,7 @@
 		<StackPanel Spacing="8" >
 			<TextBlock x:Uid="NewTagDialog_AliasesLabel"
 				FontWeight="SemiBold" />
-			<ItemsControl ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
+			<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.TagAliases, Mode=OneWay}" >
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>
 						<StackPanel Spacing="8" />
