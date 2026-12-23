@@ -48,6 +48,56 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// アルバムをリネームすると、そのアルバム（配下を含む）を条件に使うスマートアルバムの条件も新しいパスに変わり、
+	/// ほかの条件や、名前の先頭が同じだけの別のアルバムの条件は変わらないことを検証します（#373）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_RewritesSmartAlbumConditions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1));
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("Travel/2024", [1]);
+		await sut.AddItemsAsync("TravelOther", [1]);
+		await sut.CreateSmartAlbumAsync("Smart/Trips", [
+			new AlbumSearchCondition { AlbumPath = "Travel", IncludeSubAlbums = true },
+			new WordSearchCondition { Word = "cat" },
+			new AlbumSearchCondition { AlbumPath = "Travel/2024" },
+		]);
+		await sut.CreateSmartAlbumAsync("Smart/Other", [new AlbumSearchCondition { AlbumPath = "TravelOther" }]);
+
+		(await sut.RenameAlbumAsync("Travel", "Trips")).ShouldBe(AlbumRenameResult.Success);
+
+		var conditions = (await sut.GetSmartAlbumConditionsAsync("Smart/Trips")).ShouldNotBeNull();
+		conditions.Count.ShouldBe(3);
+		var parent = conditions[0].ShouldBeOfType<AlbumSearchCondition>();
+		parent.AlbumPath.ShouldBe("Trips");
+		parent.IncludeSubAlbums.ShouldBeTrue();
+		conditions[1].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
+		conditions[2].ShouldBeOfType<AlbumSearchCondition>().AlbumPath.ShouldBe("Trips/2024");
+		var others = (await sut.GetSmartAlbumConditionsAsync("Smart/Other")).ShouldNotBeNull();
+		others.ShouldHaveSingleItem().ShouldBeOfType<AlbumSearchCondition>().AlbumPath.ShouldBe("TravelOther");
+	}
+
+	/// <summary>
+	/// 読めない検索条件が保存されたスマートアルバムがあっても、アルバムをリネームでき、保存されている内容が消えないことを検証します（#373）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_KeepsUnreadableSmartAlbumConditions() {
+		const string UnreadableJson = "[{\"$type\":\"unknown\"}]";
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.AddRange(new Album { Path = "Travel" }, new Album { Path = "Smart", SmartSearchConditionJson = UnreadableJson });
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+
+		(await sut.RenameAlbumAsync("Travel", "Trips")).ShouldBe(AlbumRenameResult.Success);
+
+		await using var verifyDb = await dbFactory.CreateDbContextAsync();
+		(await verifyDb.Albums.SingleAsync(x => x.Path == "Smart")).SmartSearchConditionJson.ShouldBe(UnreadableJson);
+	}
+
+	/// <summary>
 	/// SQLite の変数の上限を超える件数のファイルでも、まとめてアルバムへ追加でき、追加済みのファイルは重複しないことを検証します（#371）。
 	/// </summary>
 	[Fact]

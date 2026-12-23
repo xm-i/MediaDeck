@@ -347,6 +347,7 @@ public class AlbumRepository : RepositoryBase {
 
 	/// <summary>
 	/// 指定 Path のアルバム（配下のサブアルバムを含む）を新しい Path にリネームします。
+	/// このアルバムを検索条件に使っているスマートアルバムの条件も、新しい Path に書き換えます。
 	/// </summary>
 	/// <param name="oldPath">変更前のアルバムパス。</param>
 	/// <param name="newPath">変更後のアルバムパス。</param>
@@ -443,9 +444,30 @@ public class AlbumRepository : RepositoryBase {
 		foreach (var (album, updatedPath) in updates) {
 			album.Path = updatedPath;
 		}
+		this.RewriteSmartAlbumConditions(allAlbums, oldPath, newPath);
 
 		await db.SaveChangesAsync(ct);
 		return AlbumRenameResult.Success;
+	}
+
+	/// <summary>
+	/// アルバムのリネームを、スマートアルバムに保存した検索条件にも反映します。
+	/// 変更前のパスが残ると、そのスマートアルバムが 0 件になるため。
+	/// </summary>
+	/// <param name="albums">すべてのアルバム。</param>
+	/// <param name="oldPath">変更前のアルバムパス。</param>
+	/// <param name="newPath">変更後のアルバムパス。</param>
+	private void RewriteSmartAlbumConditions(IEnumerable<Album> albums, string oldPath, string newPath) {
+		foreach (var album in albums) {
+			if (album.SmartSearchConditionJson == null) {
+				continue;
+			}
+			var conditions = this._searchConditionSerializer.Deserialize(album.SmartSearchConditionJson).ToList();
+			// 読めなかった条件や関係のない条件は、保存されている内容のまま残す
+			if (AlbumSearchCondition.ApplyAlbumPathChange(conditions, oldPath, newPath)) {
+				album.SmartSearchConditionJson = this._searchConditionSerializer.Serialize(conditions);
+			}
+		}
 	}
 
 	/// <summary>
