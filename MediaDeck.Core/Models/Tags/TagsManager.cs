@@ -431,26 +431,30 @@ public class TagsManager : ModelBase, ITagsManager {
 
 		var tagId = tag.TagId;
 		var ids = target.Select(x => x.Id).Distinct().ToArray();
-		var addedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var (registeredIds, addedCount) = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			// 別のタブなどで付けたタグがモデルに反映されていないことがあるため、まだ付いていないファイルにだけ追加する
-			var taggedIds = new HashSet<long>();
+			// 別のタブなどでの変更がモデルに反映されていないことがあるため、
+			// 登録が残っていて、まだタグが付いていないファイルにだけ追加する
+			var isTaggedById = new Dictionary<long, bool>();
 			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
-				taggedIds.UnionWith(await db.MediaItemTags
-					.Where(x => chunk.Contains(x.MediaItemId) && x.TagId == tagId)
-					.Select(x => x.MediaItemId)
-					.ToArrayAsync(ct));
+				var states = await db.MediaItems
+					.Where(x => chunk.Contains(x.MediaItemId))
+					.Select(x => new { x.MediaItemId, IsTagged = x.MediaItemTags.Any(t => t.TagId == tagId) })
+					.ToArrayAsync(ct);
+				foreach (var state in states) {
+					isTaggedById.Add(state.MediaItemId, state.IsTagged);
+				}
 			}
-			var relations = ids.Except(taggedIds).Select(x => new MediaItemTag { MediaItemId = x, TagId = tagId }).ToArray();
+			var relations = isTaggedById.Where(x => !x.Value).Select(x => new MediaItemTag { MediaItemId = x.Key, TagId = tagId }).ToArray();
 			await db.MediaItemTags.AddRangeAsync(relations, ct);
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
-			return relations.Length;
+			return (isTaggedById.Keys.ToHashSet(), relations.Length);
 		});
 
 		// メモリ上のモデルは DB への反映が確定してから更新する
-		foreach (var file in target) {
+		foreach (var file in target.Where(x => registeredIds.Contains(x.Id))) {
 			file.Tags.Add(tag);
 		}
 		tag.UsageCount.Value += addedCount;
