@@ -68,7 +68,8 @@
 				  SelectedItem="{x:Bind ViewModel.SelectedOperator.Value, Mode=TwoWay}"
 				  DisplayMemberPath="DisplayString" />
 		
-		<ContentControl Content="{x:Bind ViewModel}"
+		<ContentControl IsTabStop="False"
+						Content="{x:Bind ViewModel}"
 						ContentTemplateSelector="{StaticResource TemplateSelector}"
 						HorizontalContentAlignment="Stretch" />
 

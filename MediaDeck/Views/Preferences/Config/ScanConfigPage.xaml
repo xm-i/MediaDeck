@@ -82,7 +82,7 @@
 				<TextBlock x:Uid="ScanConfigPage_TargetExtensionsDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 			</StackPanel>
 
-			<ItemsControl ItemsSource="{x:Bind ViewModel.ExtensionGroups}" >
+			<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.ExtensionGroups}" >
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>
 						<StackPanel Spacing="4" />
@@ -109,7 +109,7 @@
 											Style="{StaticResource ConfigSectionDescriptionStyle}"
 											Visibility="{x:Bind HasExtensions.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 
-										<ItemsControl ItemsSource="{x:Bind Extensions}"
+										<ItemsControl IsTabStop="False" ItemsSource="{x:Bind Extensions}"
 											Visibility="{x:Bind HasExtensions.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 											<ItemsControl.ItemsPanel>
 												<ItemsPanelTemplate>

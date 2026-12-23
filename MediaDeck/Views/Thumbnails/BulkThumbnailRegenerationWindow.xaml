@@ -85,7 +85,7 @@
 				</Grid>
 
 				<!-- メディアタイプ内訳チップ -->
-				<ItemsControl
+				<ItemsControl IsTabStop="False"
 					Grid.Column="1"
 					VerticalAlignment="Center"
 					MaxWidth="520"
@@ -389,7 +389,7 @@
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 								TextWrapping="Wrap" />
 						</StackPanel>
-						<ItemsControl
+						<ItemsControl IsTabStop="False"
 							IsEnabled="{x:Bind ViewModel.CanEditConfigs.Value, Mode=OneWay}"
 							ItemsSource="{x:Bind ViewModel.ConfigSections}" >
 						<ItemsControl.ItemTemplate>
@@ -450,7 +450,7 @@
 											</Grid>
 										</Border>
 
-										<ContentControl
+										<ContentControl IsTabStop="False"
 											Grid.Row="1"
 											HorizontalContentAlignment="Stretch"
 											VerticalContentAlignment="Stretch"
