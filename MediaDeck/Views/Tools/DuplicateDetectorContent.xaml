@@ -193,7 +193,7 @@
 			</Grid>
 
 			<!-- 区切り -->
-			<controls:GridSplitter Grid.Column="1"
+			<controls:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
 				Width="4"
 				HorizontalAlignment="Center"
 				Background="Transparent"

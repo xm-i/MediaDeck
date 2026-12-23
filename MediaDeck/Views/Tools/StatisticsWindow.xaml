@@ -16,7 +16,8 @@
 		<Grid.Resources>
 			<DataTemplate x:Key="StatisticsRowTemplate"
 				x:DataType="vm:StatisticsRow" >
-				<Button HorizontalAlignment="Stretch"
+				<Button AutomationProperties.Name="{x:Bind AccessibleName}"
+					HorizontalAlignment="Stretch"
 					HorizontalContentAlignment="Stretch"
 					Padding="8,4"
 					Background="Transparent"

@@ -24,8 +24,9 @@
 		</Grid.RowDefinitions>
 
 		<!-- Execution type -->
-		<TextBlock Grid.Row="0" Grid.Column="0" x:Uid="ExecConfig_ExecutionTypeLabel" VerticalAlignment="Center" />
+		<TextBlock Grid.Row="0" Grid.Column="0" x:Name="ExecutionTypeLabelText" x:Uid="ExecConfig_ExecutionTypeLabel" VerticalAlignment="Center" />
 		<ComboBox Grid.Row="0" Grid.Column="1"
+			AutomationProperties.LabeledBy="{x:Bind ExecutionTypeLabelText}"
 			HorizontalAlignment="Stretch"
 			ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" >
@@ -38,8 +39,9 @@
 		</ComboBox>
 
 		<!-- IsDefault -->
-		<TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
+		<TextBlock Grid.Row="1" Grid.Column="0" x:Name="IsDefaultLabelText" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
 		<ToggleSwitch Grid.Row="1" Grid.Column="1"
+			AutomationProperties.LabeledBy="{x:Bind IsDefaultLabelText}"
 			x:Uid="ExecConfig_IsDefault"
 			MinWidth="0"
 			OnContent=""

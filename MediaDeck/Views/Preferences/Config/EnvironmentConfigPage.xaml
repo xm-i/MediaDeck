@@ -31,12 +31,13 @@
 					<FontIcon Glyph="&#xE790;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="EnvironmentConfigPage_ThemeLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ThemeLabelText" x:Uid="EnvironmentConfigPage_ThemeLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="EnvironmentConfigPage_ThemeDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ComboBox Style="{StaticResource ConfigComboBoxStyle}"
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind ThemeLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
 					ItemsSource="{x:Bind ViewModel.ThemeOptions}"
 					SelectedItem="{x:Bind ViewModel.SelectedTheme.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
@@ -46,12 +47,13 @@
 					<FontIcon Glyph="&#xE771;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="EnvironmentConfigPage_AccentColorLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="AccentColorLabelText" x:Uid="EnvironmentConfigPage_AccentColorLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="EnvironmentConfigPage_AccentColorDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ComboBox Style="{StaticResource ConfigComboBoxStyle}"
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind AccentColorLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
 					ItemsSource="{x:Bind ViewModel.AccentColorOptions}"
 					SelectedItem="{x:Bind ViewModel.SelectedAccentColor.Value, Mode=TwoWay}" >
 					<ComboBox.ItemTemplate>
@@ -74,12 +76,13 @@
 					<FontIcon Glyph="&#xE81E;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="EnvironmentConfigPage_SystemBackdropLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="SystemBackdropLabelText" x:Uid="EnvironmentConfigPage_SystemBackdropLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="EnvironmentConfigPage_SystemBackdropDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<ComboBox Style="{StaticResource ConfigComboBoxStyle}"
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind SystemBackdropLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
 					ItemsSource="{x:Bind ViewModel.SystemBackdropOptions}"
 					SelectedItem="{x:Bind ViewModel.SelectedSystemBackdrop.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
@@ -123,12 +126,13 @@
 						<FontIcon Glyph="&#xE895;" />
 					</toolkit:SettingsCard.HeaderIcon>
 					<toolkit:SettingsCard.Header>
-						<TextBlock x:Uid="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel" TextWrapping="Wrap" />
+						<TextBlock x:Name="CheckForUpdatesOnStartupLabelText" x:Uid="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel" TextWrapping="Wrap" />
 					</toolkit:SettingsCard.Header>
 					<toolkit:SettingsCard.Description>
 						<TextBlock x:Uid="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 					</toolkit:SettingsCard.Description>
-					<ToggleSwitch Style="{StaticResource ConfigToggleSwitchStyle}"
+					<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind CheckForUpdatesOnStartupLabelText}"
+						Style="{StaticResource ConfigToggleSwitchStyle}"
 						IsOn="{x:Bind ViewModel.CheckForUpdatesOnStartup.Value, Mode=TwoWay}" />
 				</toolkit:SettingsCard>
 			</StackPanel>

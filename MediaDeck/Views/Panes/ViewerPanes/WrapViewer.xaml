@@ -173,7 +173,7 @@
 			VerticalAlignment="Top"
 			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
-		<toolkit:GridSplitter x:Name="GroupJumpSplitter"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
 			Width="4"
 			ResizeDirection="Columns"

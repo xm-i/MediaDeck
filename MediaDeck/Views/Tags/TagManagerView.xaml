@@ -134,7 +134,7 @@
 		</Grid>
 
 		<!-- 区切り1 -->
-		<toolkit:GridSplitter Grid.Column="1"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
 			Width="4"
 			HorizontalAlignment="Center"
 			ResizeBehavior="BasedOnAlignment" />
@@ -240,7 +240,7 @@
 		</Grid>
 
 		<!-- 区切り2 -->
-		<toolkit:GridSplitter Grid.Column="3"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="3"
 			Width="4"
 			HorizontalAlignment="Center"
 			ResizeBehavior="BasedOnAlignment" />

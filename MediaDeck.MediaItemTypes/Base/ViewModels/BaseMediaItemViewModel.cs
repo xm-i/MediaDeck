@@ -1,3 +1,4 @@
+using System.IO;
 using System.Threading.Tasks;
 
 using MediaDeck.Common.Base;
@@ -329,5 +330,13 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		return refreshTicks is { } ticks
 			? $"{baseUri}?refresh={ticks}"
 			: baseUri;
+	}
+
+	/// <summary>
+	/// ファイル名を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>ファイル名。</returns>
+	public override string ToString() {
+		return this._filePath is { } path ? Path.GetFileName(path) : string.Empty;
 	}
 }

@@ -43,7 +43,7 @@
 			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			HidePaneCommand="{x:Bind ViewModel.ToggleLeftPaneCommand, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
-		<toolkit:GridSplitter x:Name="RepositoryRowSplitter" Grid.Column="0" Grid.Row="1"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="RepositoryRowSplitter" Grid.Column="0" Grid.Row="1"
 			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
 			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			Height="4"
@@ -75,7 +75,7 @@
 				x:Load="{x:Bind Invert(ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
 				ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 		</Grid>
-		<toolkit:GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
 			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />
@@ -179,7 +179,7 @@
 			<viewerPanes:ViewerSelector Grid.Column="1" Grid.Row="1"
 				ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel, Mode=OneWay}" />
 		</Grid>
-		<toolkit:GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="3"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="3" Grid.Row="0" Grid.RowSpan="3"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />

@@ -144,4 +144,12 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.RepositoryPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.RepositoryPaneHeight.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.DetailTagsPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.DetailTagsPaneHeight.Value = v).AddTo(this.CompositeDisposable);
 	}
+
+	/// <summary>
+	/// タブの名前を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>タブの名前。</returns>
+	public override string ToString() {
+		return this.DisplayName.Value;
+	}
 }

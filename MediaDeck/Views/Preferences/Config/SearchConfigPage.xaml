@@ -30,12 +30,13 @@
 					<FontIcon Glyph="&#xE8A9;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="SearchConfigPage_InitialLoadCount" TextWrapping="Wrap" />
+					<TextBlock x:Name="InitialLoadCountLabelText" x:Uid="SearchConfigPage_InitialLoadCount" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="SearchConfigPage_InitialLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+				<NumberBox AutomationProperties.LabeledBy="{x:Bind InitialLoadCountLabelText}"
+					Style="{StaticResource ConfigNumberBoxStyle}"
 					Value="{x:Bind ViewModel.InitialLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
 					Minimum="1"
 					Maximum="100000" />
@@ -47,12 +48,13 @@
 					<FontIcon Glyph="&#xE72C;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCount" TextWrapping="Wrap" />
+					<TextBlock x:Name="IncrementalLoadCountLabelText" x:Uid="SearchConfigPage_IncrementalLoadCount" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="SearchConfigPage_IncrementalLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+				<NumberBox AutomationProperties.LabeledBy="{x:Bind IncrementalLoadCountLabelText}"
+					Style="{StaticResource ConfigNumberBoxStyle}"
 					Value="{x:Bind ViewModel.IncrementalLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
 					Minimum="1"
 					Maximum="100000" />
@@ -64,12 +66,13 @@
 					<FontIcon Glyph="&#xE9D9;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Uid="SearchConfigPage_MaxLoadCount" TextWrapping="Wrap" />
+					<TextBlock x:Name="MaxLoadCountLabelText" x:Uid="SearchConfigPage_MaxLoadCount" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="SearchConfigPage_MaxLoadCountDesc" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<NumberBox Style="{StaticResource ConfigNumberBoxStyle}"
+				<NumberBox AutomationProperties.LabeledBy="{x:Bind MaxLoadCountLabelText}"
+					Style="{StaticResource ConfigNumberBoxStyle}"
 					Value="{x:Bind ViewModel.MaxLoadCount.Value, Mode=TwoWay, Converter={StaticResource NumberBoxIntConverter}, ConverterParameter=1}"
 					Minimum="1"
 					Maximum="500000" />

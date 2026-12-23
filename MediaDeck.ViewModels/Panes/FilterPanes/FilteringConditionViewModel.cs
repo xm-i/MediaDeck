@@ -88,4 +88,12 @@ public class FilteringConditionViewModel : ViewModelBase {
 		this.SummaryText.Value = FilterItemDisplayHelper.FormatSummary(items, this._stringProvider);
 		this.DetailTooltip.Value = FilterItemDisplayHelper.FormatDetailTooltip(items, this._stringProvider);
 	}
+
+	/// <summary>
+	/// フィルターの名前を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>フィルターの名前。</returns>
+	public override string ToString() {
+		return string.IsNullOrEmpty(this.DisplayName.Value) ? this._stringProvider.GetString("FilterManager_Untitled") : this.DisplayName.Value;
+	}
 }

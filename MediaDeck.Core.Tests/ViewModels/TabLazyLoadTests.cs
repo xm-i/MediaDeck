@@ -398,6 +398,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		// 未ロード状態でも DisplayName は同期される
 		tabState2.DisplayName.Value = "Renamed Lazy Tab";
 		tab2.DisplayName.Value.ShouldBe("Renamed Lazy Tab");
+		tab2.ToString().ShouldBe("Renamed Lazy Tab");
 
 		// 未ロード状態での変更は DefaultTabState へ反映されない
 		tabState2.LeftPaneWidth.Value = 210;
