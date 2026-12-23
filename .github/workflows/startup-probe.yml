@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['a337d6b01', '3fba9d3a^', 'v1.2.0']
+        ref: ['83e3b072', 'c05119e9', '79dc041b', '91bd058a', '100cb720', '6ab50b14', '17760b84', '11ab90bf', '2afb688b', 'f5aa602d', '0bb66705', '45d821b4', 'a6eb7e65', 'dcd8a599', '4aa2633a']
 
     steps:
       - name: Checkout code
@@ -31,6 +31,7 @@ jobs:
         shell: pwsh
         run: |
           git checkout --detach '${{ matrix.ref }}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git submodule update --init --recursive
           git log --oneline -1
           (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
@@ -43,7 +44,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms
           Write-Host "RESULT screen=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
-          foreach ($i in 1..2) {
+          foreach ($i in 1..1) {
             $base = Join-Path $env:RUNNER_TEMP "startup-$i"
             $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
             $exited = $p.WaitForExit(25000)
