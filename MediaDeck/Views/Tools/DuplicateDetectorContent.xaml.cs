@@ -7,7 +7,6 @@ using MediaDeck.Views.Helpers;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Serilog;
 
 namespace MediaDeck.Views.Tools;
 
@@ -47,13 +46,11 @@ public sealed partial class DuplicateDetectorContent : DuplicateDetectorContentU
 		if (sender is not FrameworkElement { DataContext: DuplicateFileItemViewModel fileItem } || this.ViewModel is not { } vm) {
 			return;
 		}
-		try {
+		await UiActionHelper.RunSafelyAsync(async () => {
 			if (await this.ConfirmMoveToRecycleBinAsync()) {
 				await vm.MoveToRecycleBinAsync(fileItem);
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "重複検出画面でのごみ箱への移動に失敗しました。");
-		}
+		}, "重複検出画面でのごみ箱への移動");
 	}
 
 	/// <summary>

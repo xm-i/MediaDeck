@@ -288,9 +288,9 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (e.Key == VirtualKey.Enter) {
 			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
 		} else if (e.Key == VirtualKey.F2) {
-			await this.ShowRenameFileDialogAsync(selectedFile);
+			await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(selectedFile), "ファイル名の変更");
 		} else {
-			await this.ConfirmAndRemoveFilesAsync(selectedFile);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(selectedFile), "ファイルの登録の削除");
 		}
 	}
 
@@ -403,14 +403,14 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextCopyFile"),
 			CopyFileIconGlyph,
-			async (_, _) => await this.CopyFilesAsync(targetFile)));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyFilesAsync(targetFile), "ファイルのコピー")));
 
 		// 画像として貼り付けられるのは画像だけなので、画像以外では出さない
 		if (ViewerPaneViewModelBase.CanCopyImage(targetFile)) {
 			menuFlyout.Items.Add(CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextCopyImage"),
 				CopyImageIconGlyph,
-				async (_, _) => await this.CopyImageAsync(targetFile)));
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyImageAsync(targetFile), "画像のコピー")));
 		}
 	}
 
@@ -500,7 +500,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextReanalyze"),
 			ReanalyzeIconGlyph,
-			async (_, _) => await this.ReanalyzeFilesAsync(targetFile),
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ReanalyzeFilesAsync(targetFile), "ファイルの再解析"),
 			this._stringProvider.GetString("Viewer_ContextReanalyze_ToolTip")));
 
 		menuFlyout.Items.Add(CreateMenuItem(
@@ -532,14 +532,14 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var renameItem = CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextRenameFile"),
 				RenameFileIconGlyph,
-				async (_, _) => await this.ShowRenameFileDialogAsync(targetFile));
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(targetFile), "ファイル名の変更"));
 			renameItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutRenameKey");
 			menuFlyout.Items.Add(renameItem);
 		}
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextMoveFile"),
 			MoveFileIconGlyph,
-			async (_, _) => await this.ShowMoveFilesDialogAsync(targetFile)));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowMoveFilesDialogAsync(targetFile), "ファイルの移動")));
 		return true;
 	}
 
@@ -552,7 +552,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		var removeItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRemoveFile"),
 			RemoveFileIconGlyph,
-			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(targetFile), "ファイルの登録の削除"));
 		// 一覧で Delete キーでも同じ操作ができることを表示する
 		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
 		menuFlyout.Items.Add(removeItem);
@@ -562,7 +562,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			menuFlyout.Items.Add(CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextMoveToRecycleBin"),
 				RecycleFileIconGlyph,
-				async (_, _) => await this.ConfirmAndMoveToRecycleBinAsync(targetFile)));
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndMoveToRecycleBinAsync(targetFile), "ごみ箱への移動")));
 		}
 	}
 
@@ -606,7 +606,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		return CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextCreateNewAlbum"),
 			CreateAlbumIconGlyph,
-			async (_, _) => await this.CreateAlbumAndAddItemsAsync(targetFile));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CreateAlbumAndAddItemsAsync(targetFile), "アルバムの作成とファイルの追加"));
 	}
 
 	/// <summary>
@@ -632,7 +632,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				addRoot.Items.Add(CreateMenuItem(
 					capturedPath,
 					AlbumIconGlyph,
-					async (_, _) => await this.AddToAlbumAsync(capturedPath, targetFile)));
+					async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.AddToAlbumAsync(capturedPath, targetFile), $"アルバムへの追加 ({capturedPath})")));
 			}
 			if (addRoot.Items.Count > 0) {
 				addRoot.Items.Add(new MenuFlyoutSeparator());
@@ -699,12 +699,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-			await this.ViewModel.CopyFilesAsync(targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイルのクリップボードへのコピーに失敗しました。");
-		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.CopyFilesAsync(targetFiles);
 	}
 
 	/// <summary>
@@ -716,11 +712,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			await this.ViewModel.CopyImageAsync(targetFile);
-		} catch (Exception ex) {
-			Log.Error(ex, "画像のクリップボードへのコピーに失敗しました。");
-		}
+		await this.ViewModel.CopyImageAsync(targetFile);
 	}
 
 	/// <summary>
@@ -732,12 +724,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-			await this.ViewModel.AddToAlbumAsync(albumPath, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "アルバムへのアイテム追加に失敗しました。AlbumPath={AlbumPath}", albumPath);
-		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.AddToAlbumAsync(albumPath, targetFiles);
 	}
 
 	/// <summary>
@@ -759,8 +747,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				return;
 			}
 			await this.ViewModel.AddToAlbumAsync(dialog.FullAlbumPath, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "新規アルバム作成およびアイテム追加に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -837,8 +823,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			if (renamed) {
 				this.ViewModel?.SearchConditionManagerViewModel.Reload();
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイル名の変更に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -873,8 +857,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			if (moveResult.MovedCount > 0) {
 				this.ViewModel?.SearchConditionManagerViewModel.Reload();
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイルの移動に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -901,8 +883,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			if (confirmed) {
 				await this.ViewModel.DeleteFilesAndReloadAsync(targetFiles);
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイルのデータベースからの削除に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -934,8 +914,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			if (confirmed) {
 				await this.ViewModel.MoveToRecycleBinAndReloadAsync(targetFiles);
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイルのごみ箱への移動に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
