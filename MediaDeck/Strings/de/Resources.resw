@@ -743,6 +743,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Diese Zeile entfernen</value>
   </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mit den Bedingungen aller Zeilen erneut suchen</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
   <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Linken Bereich einblenden (Strg+B)</value>
   </data>

@@ -54,9 +54,6 @@
 								<!-- TokenizingTextBox の既定テンプレートは Header 未設定時でも TextBoxTopHeaderMargin 分の上余白を確保するため、0 にして右側ツールバーと垂直位置を揃える -->
 								<Thickness x:Key="TextBoxTopHeaderMargin">0</Thickness>
 							</controls:TokenizingTextBox.Resources>
-							<controls:TokenizingTextBox.QueryIcon>
-								<SymbolIconSource Symbol="Find"/>
-							</controls:TokenizingTextBox.QueryIcon>
 							<!-- トークン: 種類名（薄い色）＋値の 2 トーン。長い値は省略し、全体はツールチップで示す。
 								除外の条件は先頭にマイナスの印を付け、右クリックで除外を切り替える -->
 							<controls:TokenizingTextBox.TokenItemTemplate>
@@ -129,6 +126,23 @@
 								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
 								Click="SaveAsSmartAlbumButton_Click" >
 								<FontIcon Glyph="&#xE74E;"
+									FontSize="{StaticResource IconSizeSmall}" />
+							</Button>
+							<!-- 先頭の行のみ、テキストボックス内の右端に検索ボタンを配置。検索は常に全部の行の条件で行うため、
+								行ごとに出る TokenizingTextBox の QueryIcon は使わない -->
+							<Button x:Uid="Search_Run"
+								Style="{StaticResource SubtleButtonStyle}"
+								Width="32"
+								Height="28"
+								MinWidth="0"
+								MinHeight="0"
+								Margin="0,2,2,0"
+								Padding="0"
+								HorizontalAlignment="Right"
+								VerticalAlignment="Top"
+								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
+								Click="SearchButton_Click" >
+								<FontIcon Glyph="&#xE721;"
 									FontSize="{StaticResource IconSizeSmall}" />
 							</Button>
 						</Grid>
