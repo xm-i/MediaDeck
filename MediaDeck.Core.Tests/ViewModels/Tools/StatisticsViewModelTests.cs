@@ -113,7 +113,7 @@ public sealed class StatisticsViewModelTests {
 	}
 
 	/// <summary>
-	/// 集計中にウィンドウが閉じられて破棄され、そのあとで集計が進んでも、例外にならないことを検証します。
+	/// 集計中にウィンドウが閉じられて破棄され、そのあとで集計が進んでも、例外にならず、結果を表示しないことを検証します。
 	/// </summary>
 	[Fact]
 	public async Task LoadAsync_WhenDisposedWhileLoading_DoesNotThrow() {
@@ -127,10 +127,12 @@ public sealed class StatisticsViewModelTests {
 		pendingFactory.Pending.SetResult(dbFactory.CreateDbContext());
 
 		await loading.WaitAsync(Timeout);
+		viewModel.SummaryText.Value.ShouldBeEmpty();
+		viewModel.HasError.Value.ShouldBeFalse();
 	}
 
 	/// <summary>
-	/// 集計中に破棄され、そのあとで集計が失敗しても、例外にならないことを検証します。
+	/// 集計中に破棄され、そのあとで集計が失敗しても、例外にならず、エラーを表示しないことを検証します。
 	/// </summary>
 	[Fact]
 	public async Task LoadAsync_WhenAggregationFailsAfterDisposed_DoesNotThrow() {
@@ -143,6 +145,7 @@ public sealed class StatisticsViewModelTests {
 		pendingFactory.Pending.SetException(new InvalidOperationException("集計の失敗"));
 
 		await loading.WaitAsync(Timeout);
+		viewModel.HasError.Value.ShouldBeFalse();
 	}
 
 	/// <summary>
