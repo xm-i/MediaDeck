@@ -220,6 +220,7 @@ public partial class App {
 		splashScreen.Close();
 
 		this.ReportPreviousUpdateResult();
+		this.ReportRestoreResult();
 
 		this.StartStartupFolderScan();
 
@@ -328,6 +329,20 @@ public partial class App {
 	}
 
 	/// <summary>
+	/// 今回の起動でデータベースをバックアップから復元した場合に、その結果を利用者に通知します。
+	/// </summary>
+	private void ReportRestoreResult() {
+		if (Ioc.Default.GetRequiredService<DatabaseRestoreService>().Outcome is not { } outcome) {
+			return;
+		}
+		UiActionHelper.Notify(stringProvider => outcome.IsSucceeded
+			? AppNotification.Success(
+				stringProvider.GetString("Maintenance_RestoreSucceededFormat", outcome.BackupCreatedAt?.ToString("g", System.Globalization.CultureInfo.CurrentCulture)),
+				autoCloseMs: 0)
+			: AppNotification.Error(stringProvider.GetString("Maintenance_RestoreFailed")));
+	}
+
+	/// <summary>
 	/// 他プロセスからのリダイレクトアクティベーション（2 回目の起動）を処理し、既定のタブを持つ新しいウィンドウを開く。
 	/// バックグラウンドスレッドから呼ばれるため、UIスレッドにディスパッチする。
 	/// 起動処理中（ウィンドウの復元前）に受け取った場合は、起動処理で開かれるウィンドウがあるため何もしない。
@@ -379,6 +394,14 @@ public partial class App {
 	/// どのスレッドから何度呼び出しても、終了処理は 1 回だけ実行します。
 	/// </summary>
 	public void RequestShutdown() {
+		this.BeginShutdown(null);
+	}
+
+	/// <summary>
+	/// アプリケーションを再起動します。通常の終了処理を済ませてから起動し直します。
+	/// </summary>
+	public void RequestRestart() {
+		this._isRelaunchRequested = true;
 		this.BeginShutdown(null);
 	}
 
@@ -521,7 +544,7 @@ public partial class App {
 	}
 
 	/// <summary>
-	/// 状態の保存が済んだあとに単一インスタンスの登録を外し、終了処理中に起動要求を受けていた場合は起動し直します。
+	/// 状態の保存が済んだあとに単一インスタンスの登録を外し、再起動を頼まれていた場合や、終了処理中に起動要求を受けていた場合は起動し直します。
 	/// </summary>
 	private void RelaunchIfRequested() {
 		// 以後の起動は、終了途中のこのプロセスへ転送されず、新しいプロセスとしてそのまま起動する
@@ -539,7 +562,7 @@ public partial class App {
 		if (Interlocked.Exchange(ref this._isRelaunchStarted, 1) != 0) {
 			return;
 		}
-		Log.Information("終了処理中に受け取った起動要求に応じて、アプリケーションを起動し直します。");
+		Log.Information("アプリケーションを起動し直します。");
 		var reason = AppInstance.Restart(RuntimeArgumentsParser.FormatRestartCommandLine(Program.StartupArguments) ?? string.Empty);
 		// 成功した場合はここに戻らない
 		this._logger.LogError("アプリケーションの再起動に失敗しました。Reason={Reason}", reason);
@@ -743,8 +766,8 @@ public partial class App {
 
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingDatabase"));
-			var databaseMigrationService = Ioc.Default.GetRequiredService<IDatabaseMigrationService>();
-			await databaseMigrationService.InitializeAsync(FilePathConstants.DatabaseFilePath);
+			// バックアップからの復元が予約されていれば、データベースを開く前に入れ替える
+			await Ioc.Default.GetRequiredService<DatabaseRestoreService>().InitializeDatabaseAsync();
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_LoadingConfig"));
 			Directory.CreateDirectory(this._configStore.Config.PathConfig.TemporaryFolderPath.Value);

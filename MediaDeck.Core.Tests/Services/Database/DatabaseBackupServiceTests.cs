@@ -1,5 +1,9 @@
+using MediaDeck.Composition.Database.Migrations;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 
@@ -11,14 +15,15 @@ namespace MediaDeck.Core.Tests.Services.Database;
 public sealed class DatabaseBackupServiceTests : IDisposable {
 	private readonly StubAppPathProvider _pathProvider = new();
 	private readonly Mock<IRecycleBinService> _recycleBin = new();
+	private readonly FileTestDbFactory _dbFactory;
 	private readonly DatabaseBackupService _service;
 
 	/// <summary>
 	/// <see cref="DatabaseBackupServiceTests"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public DatabaseBackupServiceTests() {
-		File.WriteAllText(this._pathProvider.DatabaseFilePath, "database");
-		this._service = new DatabaseBackupService(this._pathProvider, this._recycleBin.Object);
+		this._dbFactory = new FileTestDbFactory(this._pathProvider.DatabaseFilePath);
+		this._service = new DatabaseBackupService(this._dbFactory, this._pathProvider, this._recycleBin.Object, NullLogger<DatabaseBackupService>.Instance);
 	}
 
 	/// <inheritdoc />
@@ -28,21 +33,76 @@ public sealed class DatabaseBackupServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// マイグレーションが付ける名前（同じ秒に作られた連番付きを含む）のバックアップを、新しい順に、バージョン・日時・サイズ付きで取得できることを検証します。
+	/// 使用中のデータベースのバックアップを作り、まだ本体に取り込まれていない変更（WAL）も含まれること、
+	/// 手動で作ったものとして一覧に出ること、一時ファイルが残らないことを検証します。
 	/// </summary>
 	[Fact]
-	public void GetBackups_ReturnsMigrationBackupsNewestFirst() {
-		var older = this.CreateBackup(9, new DateTime(2026, 1, 2, 3, 4, 5), 10);
-		var newer = this.CreateBackup(10, new DateTime(2026, 5, 6, 7, 8, 9), 20);
-		var newerSameSecond = this.CreateBackup(10, new DateTime(2026, 5, 6, 7, 8, 9), 30);
+	public async Task CreateBackupAsync_SavesCurrentContents() {
+		await using var db = this._dbFactory.CreateDbContext();
+		await db.Database.EnsureCreatedAsync();
+		DatabaseMaintenance.EnableWriteAheadLog(db);
+		db.TagCategories.Add(new TagCategory { TagCategoryName = "saved", Detail = string.Empty, Tags = [] });
+		await db.SaveChangesAsync();
+		// 前回の途中でアプリが終了して残った、書きかけのファイル
+		File.WriteAllText(DatabaseBackupStorage.GetTemporaryFilePath(this._pathProvider.DatabaseFilePath), "partial");
+
+		await this._service.CreateBackupAsync();
+		db.TagCategories.RemoveRange(db.TagCategories);
+		await db.SaveChangesAsync();
+
+		var backup = this._service.GetBackups().ShouldHaveSingleItem();
+		backup.Kind.ShouldBe(DatabaseBackupKind.Manual);
+		backup.DatabaseVersion.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+		await using var backupDb = new FileTestDbFactory(backup.FilePath).CreateDbContext();
+		(await backupDb.TagCategories.SingleAsync()).TagCategoryName.ShouldBe("saved");
+		File.Exists(DatabaseBackupStorage.GetTemporaryFilePath(this._pathProvider.DatabaseFilePath)).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 続けて頼まれても、それぞれ別のバックアップになることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateBackupAsync_WhenCalledConcurrently_CreatesSeparateBackups() {
+		await using (var db = this._dbFactory.CreateDbContext()) {
+			await db.Database.EnsureCreatedAsync();
+		}
+
+		await Task.WhenAll(this._service.CreateBackupAsync(), this._service.CreateBackupAsync());
+
+		this._service.GetBackups().Count.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 失敗した場合は例外で伝え、書きかけのファイルを残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateBackupAsync_WhenFailed_LeavesNoFile() {
+		File.WriteAllText(this._pathProvider.DatabaseFilePath, "this is not a database file, so SQLite refuses to read it.");
+
+		await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => this._service.CreateBackupAsync());
+
+		Directory.GetFiles(this._pathProvider.BaseDirectory).ShouldBe([this._pathProvider.DatabaseFilePath]);
+	}
+
+	/// <summary>
+	/// 作られたきっかけごとの名前（同じ秒に作られた連番付きを含む）のバックアップを、新しい順に取得できることを検証します。
+	/// </summary>
+	[Fact]
+	public void GetBackups_ReturnsBackupsNewestFirst() {
+		var oldest = this.CreateBackup(9, new DateTime(2026, 1, 2, 3, 4, 5), 10);
+		var manual = this.CreateBackup(10, new DateTime(2026, 5, 6, 7, 8, 9), 20, DatabaseBackupKind.Manual);
+		var manualSameSecond = this.CreateBackup(10, new DateTime(2026, 5, 6, 7, 8, 9), 30, DatabaseBackupKind.Manual);
+		var beforeRestore = this.CreateBackup(11, new DateTime(2026, 6, 7, 8, 9, 10), 40, DatabaseBackupKind.BeforeRestore);
 
 		var backups = this._service.GetBackups();
 
-		newerSameSecond.ShouldBe($"{newer}-1");
+		oldest.ShouldBe($"{this._pathProvider.DatabaseFilePath}.bak-v9-20260102-030405");
+		manualSameSecond.ShouldBe($"{manual}-1");
 		backups.ShouldBe([
-			new DatabaseBackupFile(newerSameSecond, 10, new DateTime(2026, 5, 6, 7, 8, 9), 30),
-			new DatabaseBackupFile(newer, 10, new DateTime(2026, 5, 6, 7, 8, 9), 20),
-			new DatabaseBackupFile(older, 9, new DateTime(2026, 1, 2, 3, 4, 5), 10),
+			new DatabaseBackupFile(beforeRestore, DatabaseBackupKind.BeforeRestore, 11, new DateTime(2026, 6, 7, 8, 9, 10), 40),
+			new DatabaseBackupFile(manualSameSecond, DatabaseBackupKind.Manual, 10, new DateTime(2026, 5, 6, 7, 8, 9), 30),
+			new DatabaseBackupFile(manual, DatabaseBackupKind.Manual, 10, new DateTime(2026, 5, 6, 7, 8, 9), 20),
+			new DatabaseBackupFile(oldest, DatabaseBackupKind.BeforeUpdate, 9, new DateTime(2026, 1, 2, 3, 4, 5), 10),
 		]);
 	}
 
@@ -60,6 +120,10 @@ public sealed class DatabaseBackupServiceTests : IDisposable {
 	[InlineData(".bak-v99999999999-20260102-030405")]
 	[InlineData(".bak-v5-20260102-030405-wal")]
 	[InlineData(".bak-v5-20260102-030405.txt")]
+	[InlineData(".bak-v5-20260102-030405-other")]
+	[InlineData(".backup.tmp")]
+	[InlineData(".restore.tmp")]
+	[InlineData(".restore-request")]
 	public void GetBackups_IgnoresOtherFiles(string suffix) {
 		File.WriteAllText(this._pathProvider.DatabaseFilePath + suffix, "other");
 
@@ -96,14 +160,15 @@ public sealed class DatabaseBackupServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// マイグレーションと同じ名前の付け方で、バックアップファイルを作ります。
+	/// アプリと同じ名前の付け方で、バックアップファイルを作ります。
 	/// </summary>
 	/// <param name="version">データベースのバージョン。</param>
 	/// <param name="createdAt">作成日時。</param>
 	/// <param name="size">ファイルサイズ。</param>
+	/// <param name="kind">作られたきっかけ。</param>
 	/// <returns>作成したファイルのパス。</returns>
-	private string CreateBackup(int version, DateTime createdAt, int size) {
-		var path = DatabaseMigrationService.CreateBackupFilePath(this._pathProvider.DatabaseFilePath, version, createdAt);
+	private string CreateBackup(int version, DateTime createdAt, int size, DatabaseBackupKind kind = DatabaseBackupKind.BeforeUpdate) {
+		var path = DatabaseBackupStorage.CreateFilePath(this._pathProvider.DatabaseFilePath, kind, version, createdAt);
 		File.WriteAllBytes(path, new byte[size]);
 		return path;
 	}

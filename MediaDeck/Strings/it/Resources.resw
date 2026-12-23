@@ -296,10 +296,10 @@
     <value>Manutenzione</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>Backup precedenti agli aggiornamenti del database</value>
+    <value>Backup del database</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>Quando un aggiornamento di MediaDeck modifica la struttura del database, questo viene salvato automaticamente prima della modifica. Questi backup non vengono eliminati automaticamente, quindi qui è possibile eliminare quelli che non servono più. Si consiglia di conservare il più recente in caso di problemi.</value>
+    <value>Backup del database che contiene tag, classificazioni, album e altro. Vengono creati automaticamente anche prima che un aggiornamento di MediaDeck modifichi la struttura del database e prima di ripristinare un backup. Le impostazioni, le miniature e i file come immagini e video non sono inclusi. I backup non vengono eliminati automaticamente, quindi qui è possibile eliminare quelli che non servono più. Si consiglia di conservare il più recente in caso di problemi.</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>Nessun backup.</value>
@@ -309,9 +309,6 @@
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} backup, {1} in totale</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>Versione del database: {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ricarica</value>
@@ -336,6 +333,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>Impossibile spostare il backup nel Cestino. Verificare che non sia aperto in un’altra app.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>Esegui backup ora</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>Il backup è stato creato.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>Impossibile creare il backup. Verificare lo spazio libero su disco.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>Creato manualmente</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>Creato automaticamente prima di un aggiornamento del database</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>Creato automaticamente prima di un ripristino</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0} (versione del database: {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>Ripristina</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>Ripristina il backup del {0}</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>Ripristinare questo backup?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>Il database tornerà allo stato del {0} e MediaDeck verrà riavviato. Le modifiche a tag, classificazioni, album e altro apportate dopo questo backup andranno perse. Prima del ripristino viene creato automaticamente un backup del database attuale, quindi sarà possibile tornarvi in seguito.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>Ripristina e riavvia</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>Impossibile ripristinare il backup perché non è stato possibile leggerlo. Il file potrebbe essere danneggiato o mancante.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>Questo backup è stato creato da una versione più recente di MediaDeck e non può essere ripristinato. Aggiornare MediaDeck alla versione più recente.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>Impossibile avviare il ripristino. Verificare lo spazio libero su disco.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>È stato ripristinato il backup del {0}. Il database precedente è conservato nell’elenco dei backup della finestra “Manutenzione”.</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>Impossibile ripristinare il backup. Il database non è stato modificato.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Impostazioni / Settings</value>

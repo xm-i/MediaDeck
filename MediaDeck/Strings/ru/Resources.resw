@@ -314,10 +314,10 @@
     <value>Обслуживание</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>Резервные копии перед обновлением базы данных</value>
+    <value>Резервные копии базы данных</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>Когда обновление MediaDeck меняет структуру базы данных, ее прежнее состояние автоматически сохраняется. Эти копии не удаляются автоматически, поэтому ненужные можно удалить здесь. Рекомендуем оставить самую новую копию на случай проблем.</value>
+    <value>Резервные копии базы данных, в которой хранятся теги, оценки, альбомы и другие данные. Копии также создаются автоматически перед тем, как обновление MediaDeck изменит структуру базы данных, и перед восстановлением из копии. Настройки, эскизы и файлы, такие как изображения и видео, в них не входят. Копии не удаляются автоматически, поэтому ненужные можно удалить здесь. Рекомендуем оставить самую новую копию на случай проблем.</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>Резервных копий нет.</value>
@@ -333,9 +333,6 @@
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} копий, всего {1}</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>Версия базы данных: {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>Перезагрузить</value>
@@ -360,6 +357,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>Не удалось переместить резервную копию в корзину. Убедитесь, что она не открыта в другом приложении.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>Создать копию сейчас</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>Резервная копия создана.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>Не удалось создать резервную копию. Проверьте, достаточно ли свободного места на диске.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>Создана вручную</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>Создана автоматически перед обновлением базы данных</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>Создана автоматически перед восстановлением</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0} (версия базы данных: {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>Восстановить резервную копию от {0}</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>Восстановить эту резервную копию?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>База данных вернется к состоянию на {0}, а MediaDeck перезапустится. Изменения тегов, оценок, альбомов и других данных, сделанные после создания этой копии, будут потеряны. Перед восстановлением автоматически создается копия текущей базы данных, поэтому позже к ней можно будет вернуться.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>Восстановить и перезапустить</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>Не удалось прочитать резервную копию, поэтому восстановить ее нельзя. Возможно, файл поврежден или отсутствует.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>Эта резервная копия создана более новой версией MediaDeck, поэтому восстановить ее нельзя. Обновите MediaDeck до последней версии.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>Не удалось начать восстановление. Проверьте, достаточно ли свободного места на диске.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>Восстановлена резервная копия от {0}. Прежняя база данных сохранена в списке резервных копий в окне «Обслуживание».</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>Не удалось восстановить резервную копию. База данных осталась без изменений.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Параметры / Settings</value>

@@ -296,10 +296,10 @@
     <value>Manutenção</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>Backups feitos antes de atualizar o banco de dados</value>
+    <value>Backups do banco de dados</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>Quando uma atualização do MediaDeck muda a estrutura do banco de dados, ele é salvo automaticamente antes da mudança. Esses backups não são excluídos automaticamente, então você pode excluir aqui os que não precisa mais. Recomendamos manter o mais recente para o caso de algum problema.</value>
+    <value>Backups do banco de dados que contém suas marcas, classificações, álbuns e mais. Também são criados automaticamente antes que uma atualização do MediaDeck mude a estrutura do banco de dados e antes de restaurar um backup. Configurações, miniaturas e arquivos como imagens e vídeos não são incluídos. Os backups não são excluídos automaticamente, então você pode excluir aqui os que não precisa mais. Recomendamos manter o mais recente para o caso de algum problema.</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>Não há backups.</value>
@@ -309,9 +309,6 @@
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} backups, {1} no total</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>Versão do banco de dados: {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>Recarregar</value>
@@ -336,6 +333,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>Não foi possível mover o backup para a Lixeira. Verifique se ele não está aberto em outro aplicativo.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>Fazer backup agora</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>O backup foi criado.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>Não foi possível criar o backup. Verifique o espaço livre em disco.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>Criado manualmente</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>Criado automaticamente antes de atualizar o banco de dados</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>Criado automaticamente antes de uma restauração</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0} (versão do banco de dados: {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>Restaurar o backup de {0}</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>Restaurar este backup?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>O banco de dados voltará ao estado de {0} e o MediaDeck será reiniciado. As alterações feitas em marcas, classificações, álbuns e mais depois deste backup serão perdidas. O banco de dados atual é salvo automaticamente em um backup antes da restauração, então você pode voltar a ele depois.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>Restaurar e reiniciar</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>Não é possível restaurar o backup porque não foi possível lê-lo. O arquivo pode estar danificado ou não existir mais.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>Este backup foi criado por uma versão mais recente do MediaDeck e não pode ser restaurado. Atualize o MediaDeck para a versão mais recente.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>Não foi possível iniciar a restauração. Verifique o espaço livre em disco.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>O backup de {0} foi restaurado. O banco de dados anterior foi mantido na lista de backups da janela “Manutenção”.</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>Não foi possível restaurar o backup. O banco de dados não foi alterado.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Configurações / Settings</value>

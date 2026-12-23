@@ -297,10 +297,10 @@
     <value>Maintenance</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>Backups made before database updates</value>
+    <value>Database backups</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>When a MediaDeck update changes the structure of the database, the database is saved automatically before the change. These backups are not deleted automatically, so you can delete the ones you no longer need here. We recommend keeping the most recent one in case you run into a problem.</value>
+    <value>Backups of the database that holds your tags, ratings, albums, and more. Backups are also made automatically before a MediaDeck update changes the structure of the database and before you restore a backup. Settings, thumbnails, and files such as images and videos are not included. Backups are not deleted automatically, so you can delete the ones you no longer need here. We recommend keeping the most recent one in case you run into a problem.</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>There are no backups.</value>
@@ -310,9 +310,6 @@
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} backups, {1} in total</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>Database version: {0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>Refresh</value>
@@ -337,6 +334,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>Could not move the backup to the Recycle Bin. Make sure it is not open in another app.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>Back up now</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>The backup has been created.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>Could not create the backup. Check that there is enough free disk space.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>Created manually</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>Created automatically before a database update</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>Created automatically before a restore</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0} (database version: {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>Restore the backup from {0}</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>Restore this backup?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>The database will be returned to its state as of {0}, and MediaDeck will restart. Changes made to tags, ratings, albums, and more after this backup will be gone. The current database is backed up automatically before restoring, so you can go back to it later.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>Restore and restart</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>The backup can't be restored because it could not be read. The file may be damaged or missing.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>This backup was made by a newer version of MediaDeck and can't be restored. Update MediaDeck to the latest version.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>Could not start restoring. Check that there is enough free disk space.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>Restored from the backup from {0}. The database from before the restore is kept in the list of backups in the Maintenance window.</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>Could not restore from the backup. The database is unchanged.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Settings</value>

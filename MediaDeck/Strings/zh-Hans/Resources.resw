@@ -287,19 +287,16 @@
     <value>维护</value>
   </data>
   <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
-    <value>数据库更新前的备份</value>
+    <value>数据库备份</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>更新 MediaDeck 导致数据库结构发生变化时，会自动保存更改前的数据库。这些备份不会自动删除，不再需要的可以在此删除。建议保留最新的备份，以备出现问题时使用。</value>
+    <value>这是包含标签、评分、相册等内容的数据库的备份。更新 MediaDeck 导致数据库结构发生变化之前，以及从备份还原之前，也会自动创建备份。备份不包含设置、缩略图以及图片、视频等文件。备份不会自动删除，不再需要的可以在此删除。建议保留最新的备份，以备出现问题时使用。</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>没有备份。</value>
   </data>
   <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
     <value>{0} 个备份 · 共 {1}</value>
-  </data>
-  <data name="Maintenance_BackupVersionFormat" xml:space="preserve">
-    <value>数据库版本：{0}</value>
   </data>
   <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
     <value>重新加载</value>
@@ -324,6 +321,57 @@
   </data>
   <data name="Maintenance_BackupDeleteError" xml:space="preserve">
     <value>无法将备份移到回收站。请确认该文件未在其他应用中打开。</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>立即备份</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>已创建备份。</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>无法创建备份。请检查磁盘的可用空间。</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>手动创建</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>数据库更新前自动创建</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>还原前自动创建</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0}（数据库版本：{1}）</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>还原</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>还原 {0} 的备份</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>是否还原此备份？</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>将把数据库恢复到 {0} 的状态，并重启 MediaDeck。创建此备份之后对标签、评分、相册等所做的更改将会丢失。还原前会自动备份当前的数据库，因此之后也可以恢复回来。</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>还原并重启</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>无法读取备份，因此无法还原。文件可能已损坏或不存在。</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>此备份由更高版本的 MediaDeck 创建，因此无法还原。请将 MediaDeck 更新到最新版本。</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>无法开始还原。请检查磁盘的可用空间。</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>已从 {0} 的备份还原。还原前的数据库保留在维护窗口的备份列表中。</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>无法从备份还原。数据库仍保持还原前的状态。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>设置 / Settings</value>
