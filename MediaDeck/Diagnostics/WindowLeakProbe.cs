@@ -28,23 +28,25 @@ public static partial class WindowLeakProbe {
 	/// <summary>
 	/// 環境変数で指定されているときだけ計測を始めます。
 	/// </summary>
-	public static async void StartIfRequested(WindowService windowService, WindowManager windowManager) {
+	public static bool StartIfRequested(WindowService windowService) {
 		var variant = Environment.GetEnvironmentVariable("MEDIADECK_LEAK_PROBE");
 		if (string.IsNullOrEmpty(variant)) {
-			return;
+			return false;
 		}
+		Run(windowService, variant);
+		return true;
+	}
+
+	private static async void Run(WindowService windowService, string variant) {
 		var path = Path.Combine(FilePathConstants.BaseDirectory, "leak-probe.log");
 		try {
 			await Task.Delay(3000);
-			windowService.CloseAllSubWindows();
-			await Task.Delay(1000);
-			var parent = windowManager.Windows[0].Window;
 			for (var i = 0; i <= 30; i++) {
 				if (i is 5 or 10 or 20 or 30) {
 					await CollectAsync();
 					File.AppendAllText(path, Describe(variant, i) + Environment.NewLine);
 				}
-				Open(variant, windowService, parent);
+				Open(variant, windowService);
 				await Task.Delay(500);
 				Close(variant, windowService);
 				await Task.Delay(200);
@@ -62,7 +64,7 @@ public static partial class WindowLeakProbe {
 	private static Window? _bare;
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static void Open(string variant, WindowService windowService, Window parent) {
+	private static void Open(string variant, WindowService windowService) {
 		Window window;
 		if (variant.StartsWith("bare", StringComparison.Ordinal)) {
 			window = new Window { Content = new Grid { Children = { new TextBlock { Text = "probe" } } } };
@@ -87,12 +89,12 @@ public static partial class WindowLeakProbe {
 			_bare = window;
 			window.Activate();
 		} else if (variant.StartsWith("config", StringComparison.Ordinal)) {
-			windowService.ActivateCentered<ConfigWindow>(parent);
+			windowService.ActivateCentered<ConfigWindow>((Window?)null);
 			var config = windowService.GetOpenSubWindow<ConfigWindow>()!;
 			_viewModels.Add(new System.WeakReference(config.ViewModel));
 			window = config;
 		} else {
-			windowService.ActivateCentered<StatisticsWindow>(parent);
+			windowService.ActivateCentered<StatisticsWindow>((Window?)null);
 			var statistics = windowService.GetOpenSubWindow<StatisticsWindow>()!;
 			_viewModels.Add(new System.WeakReference(statistics.ViewModel));
 			// 端の三角が揺れる（スクロールできる）大きさにする
