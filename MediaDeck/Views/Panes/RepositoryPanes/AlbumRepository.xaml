@@ -51,6 +51,7 @@
 						ItemsSource="{x:Bind ChildAlbums}"
 						HorizontalContentAlignment="Stretch"
 						DoubleTapped="TreeViewItem_DoubleTapped"
+						PreviewKeyDown="TreeViewItem_PreviewKeyDown"
 						AllowDrop="True"
 						DragEnter="TreeViewItem_DragEnter"
 						DragOver="TreeViewItem_DragOver"

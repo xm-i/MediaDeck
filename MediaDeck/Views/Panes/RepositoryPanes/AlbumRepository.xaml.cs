@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -44,21 +45,43 @@ public sealed partial class AlbumRepository {
 
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
 		e.Handled = true;
+		this.SearchAlbum(sender as FrameworkElement, e.GetPosition);
+	}
+
+	/// <summary>
+	/// アルバムにフォーカスがあるときの Enter キーで、ダブルクリックと同じ検索を実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TreeViewItem_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (!KeyboardInputHelper.IsPlainEnter(e)) {
+			return;
+		}
+		e.Handled = true;
+		this.SearchAlbum(sender as FrameworkElement, null);
+	}
+
+	/// <summary>
+	/// ツリー項目のアルバムで検索します。検索条件の行が複数あるときは、適用する行を選ぶメニューを出します。
+	/// </summary>
+	/// <param name="anchor">操作されたツリー項目。</param>
+	/// <param name="getPosition">メニューを出す位置を取得する処理。キーボード操作のように位置がない場合は <c>null</c>。</param>
+	private void SearchAlbum(FrameworkElement? anchor, Func<UIElement, Point>? getPosition) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		var album = this.ResolveAlbum(sender) ?? vm.SelectedAlbum.Value;
+		var album = (anchor is null ? null : this.ResolveAlbum(anchor)) ?? vm.SelectedAlbum.Value;
 		if (album == null) {
 			return;
 		}
 		vm.SelectedAlbum.Value = album;
-		if (album.IsSmart || !vm.HasMultipleSearchRows || sender is not FrameworkElement anchor) {
+		if (album.IsSmart || !vm.HasMultipleSearchRows || anchor is null) {
 			vm.SetRepositoryConditionCommand.Execute(Unit.Default);
 			return;
 		}
 		SearchRowSelectionMenuHelper.Show(
 			anchor,
-			e.GetPosition(anchor),
+			getPosition?.Invoke(anchor),
 			vm.GetSearchRowOptions(),
 			target => vm.ApplyAlbumCondition(album, target));
 	}

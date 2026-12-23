@@ -277,7 +277,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
 			return;
 		}
-		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || IsModifierKeyDown()) {
+		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || KeyboardInputHelper.IsModifierKeyDown()) {
 			return;
 		}
 		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
@@ -292,15 +292,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		} else {
 			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(selectedFile), "ファイルの登録の削除");
 		}
-	}
-
-	/// <summary>
-	/// Ctrl・Shift・Alt のいずれかが押されているかどうかを判定します。
-	/// </summary>
-	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
-	private static bool IsModifierKeyDown() {
-		return new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu }
-			.Any(key => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down));
 	}
 
 	/// <summary>

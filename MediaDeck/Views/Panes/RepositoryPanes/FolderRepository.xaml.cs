@@ -7,6 +7,7 @@ using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Windows.Foundation;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -23,21 +24,43 @@ public sealed partial class FolderRepository {
 
 	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
 		e.Handled = true;
+		this.SearchFolder(sender as FrameworkElement, e.GetPosition);
+	}
+
+	/// <summary>
+	/// フォルダにフォーカスがあるときの Enter キーで、ダブルクリックと同じ検索を実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリー項目。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TreeViewItem_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (!KeyboardInputHelper.IsPlainEnter(e)) {
+			return;
+		}
+		e.Handled = true;
+		this.SearchFolder(sender as FrameworkElement, null);
+	}
+
+	/// <summary>
+	/// ツリー項目のフォルダで検索します。検索条件の行が複数あるときは、適用する行を選ぶメニューを出します。
+	/// </summary>
+	/// <param name="anchor">操作されたツリー項目。</param>
+	/// <param name="getPosition">メニューを出す位置を取得する処理。キーボード操作のように位置がない場合は <c>null</c>。</param>
+	private void SearchFolder(FrameworkElement? anchor, Func<UIElement, Point>? getPosition) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		var folder = (sender as FrameworkElement)?.DataContext as FolderObject ?? vm.SelectedFolder.Value;
+		var folder = anchor?.DataContext as FolderObject ?? anchor?.Tag as FolderObject ?? vm.SelectedFolder.Value;
 		if (folder == null) {
 			return;
 		}
 		vm.SelectedFolder.Value = folder;
-		if (!vm.HasMultipleSearchRows || sender is not FrameworkElement anchor) {
+		if (!vm.HasMultipleSearchRows || anchor is null) {
 			vm.ApplyFolderCondition(folder);
 			return;
 		}
 		SearchRowSelectionMenuHelper.Show(
 			anchor,
-			e.GetPosition(anchor),
+			getPosition?.Invoke(anchor),
 			vm.GetSearchRowOptions(),
 			target => vm.ApplyFolderCondition(folder, target));
 	}
