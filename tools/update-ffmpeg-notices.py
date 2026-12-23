@@ -206,7 +206,7 @@ def fetch_text(repository: str, commit: str, path: str) -> str:
 def read_release() -> tuple[str, str]:
     """release.yml から、FFmpeg-Builds のリリースのタグと FFmpeg の版を読み取る。"""
     workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    match = re.search(r"releases/download/([^/]+)/ffmpeg-(n\S+?)-win64-gpl-shared-\S+\.zip", workflow)
+    match = re.search(r"releases/download/([^/]+)/ffmpeg-(n[\w.]+(?:-\d+-g[0-9a-f]+)?)-win64-gpl-shared-", workflow)
     if not match:
         sys.exit("release.yml に FFmpeg-Builds の win64-gpl-shared の ffmpeg_url が見つかりません。")
     return match.group(1), match.group(2)
@@ -228,7 +228,7 @@ def read_components(tag: str) -> list[dict]:
                 sys.exit(f"{path} のライセンスが COMPONENTS にありません。リンクされるかどうかとライセンスを確認して追加してください。")
             script = tar.extractfile(member).read().decode("utf-8")
             values = dict(re.findall(r'^SCRIPT_(\w+)="([^"]*)"', script, re.MULTILINE))
-            repository = re.sub(r"^https://|\.git$", "", values["REPO"])
+            repository = values["REPO"].removeprefix("https://").removesuffix(".git")
             components.append({
                 "name": name,
                 "repository": repository,
@@ -252,11 +252,13 @@ def read_crates(component: dict, package: list[str], work: pathlib.Path) -> dict
         cwd=source, env={**os.environ, "CARGO_HOME": str(work / "cargo")}, check=True, capture_output=True, text=True)
     crates = {}
     for line in result.stdout.splitlines():
-        match = re.match(r"(\S+) v(\S+)( \(proc-macro\))?\|(.*?)( \(\*\))?$", line)
+        # 「名前 v版|ライセンス」の形で、2 回目以降に出たクレートは末尾に (*) が付く
+        crate, _, license_name = line.removesuffix(" (*)").partition("|")
+        match = re.fullmatch(r"(\S+) v(\S+)(?: \(proc-macro\))?", crate)
         if match:  # ビルド中だけ使う手続きマクロも、数が少ないため区別せずに載せる
             key = f"{match.group(1)} {match.group(2)}"
             directory = next((work / "cargo" / "registry" / "src").glob(f"*/{match.group(1)}-{match.group(2)}"))
-            crates[key] = (match.group(4), directory)
+            crates[key] = (license_name, directory)
     return crates
 
 
