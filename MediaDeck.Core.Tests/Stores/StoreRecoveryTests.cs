@@ -167,21 +167,26 @@ public sealed class StoreRecoveryTests : IDisposable {
 	/// 起動時に短い間だけ読めなかったとき、待って読み直し、保存済みの内容で始まることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
+	public void Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
 		this.SaveConfigWithFilter("my-filter");
 		this.SaveStateWithTab("my-tab");
-		var configLock = Lock(this._configPath);
-		var stateLock = Lock(this._statePath);
+		using var configLock = Lock(this._configPath);
+		using var stateLock = Lock(this._statePath);
+		var isReleased = false;
+		// 並列に動くほかのテストでスレッドプールが混んでも、読み直しをあきらめる前に閉じられるように、専用のスレッドで待つ
+		var release = new Thread(() => {
+			Thread.Sleep(300);
+			Volatile.Write(ref isReleased, true);
+			configLock.Dispose();
+			stateLock.Dispose();
+		});
+		release.Start();
 
-		var loading = Task.Run(() => (Config: this.CreateConfigStore(), State: this.CreateStateStore()));
-		await Task.Delay(300);
-		loading.IsCompleted.ShouldBeFalse();
-		configLock.Dispose();
-		stateLock.Dispose();
-		var stores = await loading;
+		using var config = this.CreateConfigStore();
+		Volatile.Read(ref isReleased).ShouldBeTrue();
+		using var state = this.CreateStateStore();
+		release.Join();
 
-		using var config = stores.Config;
-		using var state = stores.State;
 		config.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
 		state.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
 		this._notifications.ShouldBeEmpty();

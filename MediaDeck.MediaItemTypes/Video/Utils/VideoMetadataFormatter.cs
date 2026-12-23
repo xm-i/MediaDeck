@@ -74,6 +74,18 @@ public static partial class VideoMetadataFormatter {
 	}
 
 	/// <summary>
+	/// 回転情報を反映した、表示したときの幅と高さを取得します。
+	/// </summary>
+	/// <param name="width">回転する前の幅。不明な場合は null</param>
+	/// <param name="height">回転する前の高さ。不明な場合は null</param>
+	/// <param name="rotation">回転角度（度）。-90 のような負の値もある。回転情報がない場合は null</param>
+	/// <returns>表示したときの幅と高さ。不明な場合は 0</returns>
+	public static (int Width, int Height) GetDisplaySize(int? width, int? height, int? rotation) {
+		var isSideways = Math.Abs(rotation.GetValueOrDefault() % 180) == 90;
+		return isSideways ? (height ?? 0, width ?? 0) : (width ?? 0, height ?? 0);
+	}
+
+	/// <summary>
 	/// 元の縦横比から、サムネイルを幅基準（横長）で縮小するかどうかを判定します。
 	/// </summary>
 	/// <param name="originalWidth">元の幅</param>
