@@ -47,7 +47,7 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 	/// <summary>
 	/// 既存の <see cref="VideoFile"/> とサムネイルを持つ動画アイテムを再解析した際、
 	/// <see cref="VideoFile.Duration"/> と <see cref="VideoFile.Rotation"/> のみが更新され、
-	/// <see cref="VideoFile.ThumbnailTime"/> とサムネイル関連列は変更・削除されないことを検証します。
+	/// <see cref="VideoFile.ThumbnailTime"/>・<see cref="VideoFile.ResumeTime"/> とサムネイル関連列は変更・削除されないことを検証します。
 	/// </summary>
 	[Fact]
 	public async Task ReanalyzeMediaItemAsync_WithExistingVideoFile_PreservesThumbnailAndThumbnailTime() {
@@ -71,7 +71,8 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 				VideoFile = new VideoFile {
 					Duration = 10.0,
 					Rotation = 0,
-					ThumbnailTime = 42.5
+					ThumbnailTime = 42.5,
+					ResumeTime = 33.5
 				}
 			});
 			await db.SaveChangesAsync();
@@ -112,6 +113,7 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 		reanalyzed.VideoFile.Duration.ShouldBe(120.5);
 		reanalyzed.VideoFile.Rotation.ShouldBe(90);
 		reanalyzed.VideoFile.ThumbnailTime.ShouldBe(42.5);
+		reanalyzed.VideoFile.ResumeTime.ShouldBe(33.5);
 		this._filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 		this._hashService.Verify(x => x.EnqueueHashUpdate(1), Times.Once);
 
@@ -121,6 +123,7 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 			persisted.VideoFile!.Duration.ShouldBe(120.5);
 			persisted.VideoFile.Rotation.ShouldBe(90);
 			persisted.VideoFile.ThumbnailTime.ShouldBe(42.5);
+			persisted.VideoFile.ResumeTime.ShouldBe(33.5);
 		}
 	}
 

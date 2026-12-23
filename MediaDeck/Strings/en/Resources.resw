@@ -3768,6 +3768,18 @@
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>When off, filters appear in the left pane. In the toolbar, a button opens the filter list, and active filters appear as chips.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Video playback</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Configure how videos play inside the app.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>Resume where you left off</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, positions are not remembered.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Narrows down the search results using conditions you have saved. If you select more than one, only files that match all of them are shown.</value>
   </data>

@@ -161,8 +161,9 @@ public sealed class VideoPlayerOpenCoordinator {
 	/// </summary>
 	/// <param name="filePath">対象の動画ファイルパス。null または空の場合はアイドル状態にします。</param>
 	/// <param name="knownDuration">DB 等から既知の動画の長さ（不明時は null）。</param>
+	/// <param name="startPosition">最初の再生を始める位置（先頭から始める場合は null）。待機中の再生位置としても表示します。</param>
 	/// <returns>更新後の世代番号。</returns>
-	public long PrepareDeferred(string? filePath, TimeSpan? knownDuration = null) {
+	public long PrepareDeferred(string? filePath, TimeSpan? knownDuration = null, TimeSpan? startPosition = null) {
 		this.CurrentVersion++;
 		this._postOpenAction = VideoPostOpenActionKind.None;
 		this._postOpenTargetTicks = null;
@@ -177,6 +178,7 @@ public sealed class VideoPlayerOpenCoordinator {
 			this.State = VideoPlayerLoadState.Standby;
 			this.FilePath = filePath;
 			this.DeferredDurationTicks = knownDuration is { TotalSeconds: > 0 } d ? d.Ticks : 0;
+			this.DeferredCurTimeTicks = this.ClampToKnownDuration(startPosition?.Ticks ?? 0);
 		}
 
 		return this.CurrentVersion;
@@ -220,18 +222,25 @@ public sealed class VideoPlayerOpenCoordinator {
 
 	/// <summary>
 	/// 待機中またはオープン中の再生/一時停止トグル要求を処理します。
+	/// 待機中の再生位置が先頭でない場合（続きから再生する場合など）は、その位置から再生します。
 	/// </summary>
 	/// <returns>新規にオープンを開始する必要がある場合は要求、オープン中で意図のみ切り替えた場合は null。</returns>
 	public VideoOpenRequest? RequestPlayToggle() {
 		if (this.State == VideoPlayerLoadState.Standby && !string.IsNullOrEmpty(this.FilePath)) {
-			return this.BeginOpen(this.FilePath, autoPlay: true, postAction: VideoPostOpenActionKind.Play);
+			return this.DeferredCurTimeTicks > 0
+				? this.RequestPlayFrom(this.DeferredCurTimeTicks)
+				: this.BeginOpen(this.FilePath, autoPlay: true, postAction: VideoPostOpenActionKind.Play);
 		}
 
 		if (this.State == VideoPlayerLoadState.Opening) {
 			this.AutoPlayRequested = !this.AutoPlayRequested;
-			this._postOpenAction = this.AutoPlayRequested
-				? VideoPostOpenActionKind.Play
-				: VideoPostOpenActionKind.Pause;
+			// 開始位置が決まっているときは、切り替えても先頭に戻らないようにする
+			this._postOpenAction = (this.AutoPlayRequested, this._postOpenTargetTicks.HasValue) switch {
+				(true, true) => VideoPostOpenActionKind.SeekAndPlay,
+				(true, false) => VideoPostOpenActionKind.Play,
+				(false, true) => VideoPostOpenActionKind.Seek,
+				(false, false) => VideoPostOpenActionKind.Pause,
+			};
 			return null;
 		}
 
@@ -244,9 +253,7 @@ public sealed class VideoPlayerOpenCoordinator {
 	/// <param name="targetTicks">シーク先の再生位置（Ticks）。</param>
 	/// <returns>新規にオープンを開始する必要がある場合は要求、オープン中で目標位置のみ更新した場合は null。</returns>
 	public VideoOpenRequest? RequestSeek(long targetTicks) {
-		var clamped = this.DeferredDurationTicks > 0
-			? VideoPlaybackHelper.ClampTime(targetTicks, this.DeferredDurationTicks)
-			: Math.Max(0, targetTicks);
+		var clamped = this.ClampToKnownDuration(targetTicks);
 		this.DeferredCurTimeTicks = clamped;
 
 		if (this.State == VideoPlayerLoadState.Standby && !string.IsNullOrEmpty(this.FilePath)) {
@@ -270,9 +277,7 @@ public sealed class VideoPlayerOpenCoordinator {
 	/// <param name="targetTicks">再生を始める位置（Ticks）。</param>
 	/// <returns>新規にオープンを開始する必要がある場合は要求、オープン中で目標のみ更新した場合や、対象がない・開き終えている場合は null。</returns>
 	public VideoOpenRequest? RequestPlayFrom(long targetTicks) {
-		var clamped = this.DeferredDurationTicks > 0
-			? VideoPlaybackHelper.ClampTime(targetTicks, this.DeferredDurationTicks)
-			: Math.Max(0, targetTicks);
+		var clamped = this.ClampToKnownDuration(targetTicks);
 
 		if (this.State == VideoPlayerLoadState.Standby && !string.IsNullOrEmpty(this.FilePath)) {
 			var request = this.BeginOpen(this.FilePath, autoPlay: true, postAction: VideoPostOpenActionKind.SeekAndPlay, targetTicks: clamped);
@@ -360,6 +365,17 @@ public sealed class VideoPlayerOpenCoordinator {
 		this._postOpenAction = VideoPostOpenActionKind.None;
 		this._postOpenTargetTicks = null;
 		return true;
+	}
+
+	/// <summary>
+	/// 再生位置を 0 以上にし、動画の長さが分かっている場合は長さまでに収めます。
+	/// </summary>
+	/// <param name="ticks">再生位置（Ticks）。</param>
+	/// <returns>範囲に収めた再生位置（Ticks）。</returns>
+	private long ClampToKnownDuration(long ticks) {
+		return this.DeferredDurationTicks > 0
+			? VideoPlaybackHelper.ClampTime(ticks, this.DeferredDurationTicks)
+			: Math.Max(0, ticks);
 	}
 
 	/// <summary>

@@ -46,4 +46,13 @@ public class VideoFile {
 		get;
 		set;
 	}
+
+	/// <summary>
+	/// 内蔵プレイヤーで再生をやめた位置（秒）。次に開いたときに続きから再生するために使う。
+	/// 再生したことがない場合や、短い動画、ほぼ最後まで見た動画では <c>null</c>。
+	/// </summary>
+	public double? ResumeTime {
+		get;
+		set;
+	}
 }

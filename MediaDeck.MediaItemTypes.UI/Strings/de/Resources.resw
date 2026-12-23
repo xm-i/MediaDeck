@@ -243,6 +243,12 @@
   <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Wiedergabe / Pause</value>
   </data>
+  <data name="VideoPlayer_PlayFromStart.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Von Anfang an abspielen</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Von Anfang an abspielen</value>
+  </data>
   <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Wiedergabeposition</value>
   </data>

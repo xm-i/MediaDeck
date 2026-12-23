@@ -243,6 +243,12 @@
   <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Lecture / Pause</value>
   </data>
+  <data name="VideoPlayer_PlayFromStart.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Lire depuis le début</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Lire depuis le début</value>
+  </data>
   <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Position de lecture</value>
   </data>

@@ -3665,6 +3665,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>オフにすると左ペインに表示します。ツールバーでは、ボタンから一覧を開いて選び、適用中のフィルターをチップで表示します。</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>動画の再生</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>アプリ内で動画を再生するときの動作を設定します。</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>前回の続きから再生する</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>再生をやめた位置を覚え、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると位置を覚えません。</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>登録しておいた条件で、検索結果をさらに絞り込みます。複数選ぶと、すべてに一致するファイルだけを表示します。</value>
   </data>

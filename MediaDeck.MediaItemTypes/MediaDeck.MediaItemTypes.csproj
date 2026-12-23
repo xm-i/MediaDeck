@@ -15,4 +15,7 @@
     <ProjectReference Include="..\MediaDeck.Common\MediaDeck.Common.csproj" />
     <ProjectReference Include="..\MediaDeck.Composition\MediaDeck.Composition.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaDeck.Core.Tests" />
+  </ItemGroup>
 </Project>

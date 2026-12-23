@@ -3665,6 +3665,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>關閉時會顯示在左窗格中。在工具列中，可從按鈕開啟清單進行選擇，套用中的篩選會以方塊顯示。</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>影片播放</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>設定在應用程式內播放影片時的行為。</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>從上次停止的位置繼續播放</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>記住停止播放的位置，下次開啟時從該位置繼續播放。不足 5 分鐘的影片和幾乎看完的影片會從頭播放。關閉此選項後不會記住位置。</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>使用已儲存的條件進一步縮小搜尋結果範圍。選取多個時，只會顯示符合所有條件的檔案。</value>
   </data>

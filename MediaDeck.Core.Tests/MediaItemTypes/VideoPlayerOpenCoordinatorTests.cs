@@ -211,4 +211,87 @@ public sealed class VideoPlayerOpenCoordinatorTests {
 		coordinator.RequestPlayFrom(TimeSpan.FromSeconds(3).Ticks).ShouldBeNull();
 		coordinator.State.ShouldBe(VideoPlayerLoadState.Opened);
 	}
+
+	/// <summary>
+	/// 開始位置を指定して待機すると、その位置を表示し、再生するとその位置へ移ってから再生が始まることを検証します。
+	/// </summary>
+	[Fact]
+	public void PrepareDeferred_WithStartPosition_PlaysFromThatPosition() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "movie.mp4");
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromMinutes(60), TimeSpan.FromMinutes(20));
+
+		coordinator.State.ShouldBe(VideoPlayerLoadState.Standby);
+		coordinator.DeferredCurTimeTicks.ShouldBe(TimeSpan.FromMinutes(20).Ticks);
+
+		var request = coordinator.RequestPlayToggle();
+		request.ShouldNotBeNull();
+		// 先頭から再生が始まらないよう、プレイヤーの自動再生は使わない
+		request.Value.AutoPlay.ShouldBeFalse();
+		coordinator.IsOpeningForPlayback.ShouldBeTrue();
+		coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand).ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.SeekAndPlay);
+		postCommand.TargetTicks.ShouldBe(TimeSpan.FromMinutes(20).Ticks);
+	}
+
+	/// <summary>
+	/// 開始位置があっても、最初から再生する要求やサムネイルの位置から再生する要求では、要求した位置から始まることを検証します。
+	/// </summary>
+	/// <param name="requestedMinutes">要求した位置（分）</param>
+	[Theory]
+	[InlineData(0)]
+	[InlineData(12)]
+	public void RequestPlayFrom_WithStartPosition_PrefersRequestedPosition(int requestedMinutes) {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "movie.mp4");
+		var requested = TimeSpan.FromMinutes(requestedMinutes).Ticks;
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromMinutes(60), TimeSpan.FromMinutes(20));
+
+		var request = coordinator.RequestPlayFrom(requested);
+
+		request.ShouldNotBeNull();
+		coordinator.DeferredCurTimeTicks.ShouldBe(requested);
+		coordinator.TryCompleteOpen(request.Value.Version, videoPath, success: true, out var postCommand).ShouldBeTrue();
+		postCommand.Kind.ShouldBe(VideoPostOpenActionKind.SeekAndPlay);
+		postCommand.TargetTicks.ShouldBe(requested);
+	}
+
+	/// <summary>
+	/// 開いている途中で一時停止しても開始位置を保ち、もう一度再生するとその位置から始まることを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestPlayToggle_WhileOpeningFromStartPosition_KeepsPosition() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		var videoPath = Path.Combine("videos", "movie.mp4");
+		var start = TimeSpan.FromMinutes(20).Ticks;
+
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromMinutes(60), TimeSpan.FromMinutes(20));
+		var request = coordinator.RequestPlayToggle()!.Value;
+		coordinator.RequestPlayToggle().ShouldBeNull();
+		coordinator.TryCompleteOpen(request.Version, videoPath, success: true, out var paused).ShouldBeTrue();
+		paused.Kind.ShouldBe(VideoPostOpenActionKind.Seek);
+		paused.TargetTicks.ShouldBe(start);
+
+		coordinator.PrepareDeferred(videoPath, TimeSpan.FromMinutes(60), TimeSpan.FromMinutes(20));
+		request = coordinator.RequestPlayToggle()!.Value;
+		coordinator.RequestPlayToggle().ShouldBeNull();
+		coordinator.RequestPlayToggle().ShouldBeNull();
+		coordinator.TryCompleteOpen(request.Version, videoPath, success: true, out var playing).ShouldBeTrue();
+		playing.Kind.ShouldBe(VideoPostOpenActionKind.SeekAndPlay);
+		playing.TargetTicks.ShouldBe(start);
+	}
+
+	/// <summary>
+	/// 続きから再生する動画のあとに別の動画を待機させると、先頭からの再生に戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void PrepareDeferred_ForNextFile_ResetsStartPosition() {
+		var coordinator = new VideoPlayerOpenCoordinator();
+		coordinator.PrepareDeferred(Path.Combine("videos", "movie.mp4"), TimeSpan.FromMinutes(60), TimeSpan.FromMinutes(20));
+
+		coordinator.PrepareDeferred(Path.Combine("videos", "next.mp4"), TimeSpan.FromMinutes(60));
+
+		coordinator.DeferredCurTimeTicks.ShouldBe(0);
+		coordinator.RequestPlayToggle()!.Value.AutoPlay.ShouldBeTrue();
+	}
 }

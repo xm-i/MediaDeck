@@ -3770,6 +3770,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Si cette option est désactivée, ils apparaissent dans le volet gauche. Dans la barre d’outils, ouvrez la liste à partir du bouton ; les filtres actifs sont affichés sous forme de puces.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Lecture des vidéos</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Configurer la lecture des vidéos dans l’application.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>Reprendre la lecture à la dernière position</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la position n’est pas mémorisée.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Affine les résultats de la recherche à l’aide des conditions que vous avez enregistrées. Si vous en sélectionnez plusieurs, seuls les fichiers qui les remplissent toutes sont affichés.</value>
   </data>

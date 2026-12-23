@@ -3770,6 +3770,18 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Wenn deaktiviert, werden sie im linken Bereich angezeigt. In der Symbolleiste öffnen Sie die Liste über die Schaltfläche, und aktive Filter werden als Chips angezeigt.</value>
   </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>Videowiedergabe</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>Wiedergabe von Videos in der App konfigurieren.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>An der letzten Position fortsetzen</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>Merkt sich, wo Sie die Wiedergabe beendet haben, und setzt sie beim nächsten Öffnen dort fort. Videos unter 5 Minuten und fast zu Ende gesehene Videos werden von Anfang an abgespielt. Wenn deaktiviert, werden keine Positionen gespeichert.</value>
+  </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Grenzt die Suchergebnisse mit gespeicherten Bedingungen weiter ein. Wenn Sie mehrere auswählen, werden nur Dateien angezeigt, die alle erfüllen.</value>
   </data>

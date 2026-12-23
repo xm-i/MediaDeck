@@ -92,6 +92,27 @@
 					IsOn="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
+			<!-- 動画の再生 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="UiConfigPage_VideoSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_VideoSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE81C;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="ResumeVideoPlaybackLabelText" x:Uid="UiConfigPage_ResumeVideoPlaybackLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_ResumeVideoPlaybackDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ResumeVideoPlaybackLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
+					IsOn="{x:Bind ViewModel.ResumeVideoPlayback.Value, Mode=TwoWay}" />
+			</toolkit:SettingsCard>
+
 			</StackPanel>
 		</Grid>
 	</ScrollViewer>

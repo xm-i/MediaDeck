@@ -7,12 +7,14 @@ using FlyleafLib.MediaFramework.MediaStream;
 using FlyleafLib.MediaPlayer;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.MediaItemTypes.UI.Video.Controls;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
+using MediaDeck.MediaItemTypes.Video.Services;
 using MediaDeck.MediaItemTypes.Video.Utils;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -25,6 +27,8 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 /// ビデオプレビュー詳細ビューのコントロール。
 /// </summary>
 public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview {
+	private readonly IVideoResumePositionService? _resumePositionService = Ioc.Default.GetService<IVideoResumePositionService>();
+	private IMediaItemModel? _playbackFile;
 	private bool _isSettingThumbnail;
 	private bool _deferLargeThumbnailOnNextViewModelChange;
 	private long? _repeatStartTicks;
@@ -47,6 +51,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.InitializeComponent();
 		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.DetailViewer);
 		this.PlayerControl.CurTimeChanged += this.OnPlayerCurTimeChanged;
+		this.PlayerControl.PlaybackPositionReported += this.OnPlaybackPositionReported;
 		this.Unloaded += this.OnUnloaded;
 	}
 
@@ -65,6 +70,13 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// </summary>
 	private void PlaybackButton_Click(object sender, RoutedEventArgs e) {
 		this.PlayerControl.TogglePlayPause();
+	}
+
+	/// <summary>
+	/// 最初から再生ボタンがクリックされたときに、続きの位置があっても先頭から再生します。
+	/// </summary>
+	private void PlayFromStartButton_Click(object sender, RoutedEventArgs e) {
+		this.PlayerControl.PlayFrom(TimeSpan.Zero);
 	}
 
 	/// <summary>
@@ -349,6 +361,17 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	}
 
 	/// <summary>
+	/// プレイヤーから知らされた再生位置を、次に続きから再生するための位置として記録します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="report">再生位置。</param>
+	private void OnPlaybackPositionReported(object? sender, VideoPlaybackPositionReport report) {
+		if (this._playbackFile is { } file) {
+			this._resumePositionService?.Report(file, report.Position, report.Duration, report.IsSuspended);
+		}
+	}
+
+	/// <summary>
 	/// 「現在のフレームをサムネイルに設定」が選ばれたとき、その再生位置のフレームでサムネイルを作り直して保存します。
 	/// </summary>
 	private async void SetThumbnailMenuItem_Click(object sender, RoutedEventArgs e) {
@@ -448,6 +471,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		if (newViewModel is null) {
 			this.ClearRepeatRange();
 			this.PlayerControl.Stop();
+			this._playbackFile = null;
 			this.PlayerControl.ClearThumbnail();
 			base.OnViewModelChanged(oldViewModel, newViewModel);
 			return;
@@ -467,7 +491,13 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		TimeSpan? knownDuration = newViewModel.FileModel.Duration is { } seconds and > 0
 			? TimeSpan.FromSeconds(seconds)
 			: null;
-		this.PlayerControl.PrepareDeferredOpen(newViewModel.FilePath, knownDuration);
+		// 同じ動画を表示し直す場合も最新の位置から始められるよう、今の再生位置を記録してから続きの位置を取得する
+		this.PlayerControl.CompletePlaybackPositionReport();
+		this._playbackFile = newViewModel.FileModel;
+		this.PlayerControl.PrepareDeferredOpen(
+			newViewModel.FilePath,
+			knownDuration,
+			this._resumePositionService?.GetResumePosition(newViewModel.FileModel));
 		this.PlayerControl.SetProgressiveThumbnail(
 			newViewModel.ThumbnailFilePath.Value,
 			newViewModel.LargeThumbnailFilePath.Value,

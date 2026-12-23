@@ -71,6 +71,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public double? ThumbnailTime {
 		get; set;
 	}
+	public double? ResumeTime {
+		get; set;
+	}
 	public int? ThumbnailPage {
 		get; set;
 	}
