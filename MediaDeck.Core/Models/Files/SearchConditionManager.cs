@@ -114,9 +114,9 @@ public class SearchConditionManager : ModelBase {
 		this.SearchConditionCandidates.AddRange(
 			this._tagsManager.Tags.Select(x => new TagSearchCondition(this._tagsManager) { TagId = x.TagId } as ISearchCondition));
 
-		// フォルダ候補の追加
+		// フォルダ候補の追加（フォルダツリーの初期設定と同じく、サブフォルダのファイルも対象にする）
 		this.SearchConditionCandidates.AddRange(
-			this._folderRepository.GetAllFolders().Select(x => new FolderSearchCondition { FolderPath = x.FolderPath } as ISearchCondition));
+			this._folderRepository.GetAllFolders().Select(x => new FolderSearchCondition { FolderPath = x.FolderPath, IncludeSubDirectories = true } as ISearchCondition));
 
 		// MediaItem の各プロパティに対する prop. サジェストスタブを登録する
 		this.SearchConditionCandidates.AddRange(
