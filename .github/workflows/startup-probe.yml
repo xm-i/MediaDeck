@@ -1,15 +1,19 @@
-name: Owner close probe (temporary)
+name: Startup probe (temporary)
 
 on:
   push:
     branches: ['claude/magical-einstein-mj8p9f']
 
 jobs:
-  owner:
+  startup:
     permissions:
       contents: read
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['0bb1cff7']
 
     steps:
       - name: Checkout code
@@ -26,6 +30,10 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          git checkout --detach '${{ matrix.ref }}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git submodule update --init --recursive
+          git log --oneline -1
           (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
           dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
           dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o probe-app -v q
@@ -48,15 +56,19 @@ jobs:
             public static int Set(int w, int h) { var dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE)); EnumDisplaySettingsW(null, -1, ref dm); dm.dmPelsWidth = w; dm.dmPelsHeight = h; dm.dmFields = 0x180000; return ChangeDisplaySettingsW(ref dm, 0); }
           }
           "@
-          Write-Host "RESULT display=$([Display]::Set(1920, 1080))"
-          Start-Sleep 2
-          foreach ($v in 'exit','second') {
-            $base = Join-Path $env:RUNNER_TEMP "owner-$v"
-            $env:MEDIADECK_OWNER_PROBE = $v
+          New-Item -ItemType Directory shots | Out-Null
+          foreach ($size in @(@(1024,768), @(1280,720), @(1280,1024), @(1366,768), @(1440,900), @(1600,900), @(1920,1080))) {
+            $r = [Display]::Set($size[0], $size[1])
+            Start-Sleep 2
+            $base = Join-Path $env:RUNNER_TEMP "startup-$($size[0])"
             $p = Start-Process -FilePath (Resolve-Path probe-app/MediaDeck.exe) -ArgumentList '--base', $base -PassThru
-            $null = $p.Handle
-            $exited = $p.WaitForExit(90000)
-            Write-Host "RESULT $v exited=$exited code=$(if ($exited) { $p.ExitCode })"
+            $exited = $p.WaitForExit(20000)
+            $p.Refresh()
+            Write-Host "RESULT ref=${{ matrix.ref }} size=$size change=$r screen=$([System.Windows.Forms.SystemInformation]::PrimaryMonitorSize) exited=$exited code=$($p.ExitCode) title=$(if (-not $exited) { $p.MainWindowTitle })"
+            $m = [System.Windows.Forms.SystemInformation]::PrimaryMonitorSize
+            $bmp = New-Object System.Drawing.Bitmap $m.Width, $m.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save((Join-Path (Get-Location) "shots/$($size[0]).png"))
             if (-not $exited) { $p.Kill() }
-            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { $f = $_; Get-Content $f.FullName | Where-Object { $f.Name -eq 'owner-probe.log' -or $_ -match 'EROR|WARN|FATL|Exception|終了|ウィンドウ' } | Select-Object -First 80 | ForEach-Object { "RESULT $v $($f.Name) $_" } }
+            Get-ChildItem -Path $base -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-String 'EROR|already the child' | Select-Object -First 2 | ForEach-Object { "LOG $_" } }
           }
