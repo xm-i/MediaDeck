@@ -228,6 +228,8 @@ public partial class App {
 
 		// LAN 内 Web ビューア。DB の初期化が済んでから、「MediaDeck の起動時に開始する」設定の場合はサーバーを開始する
 		Ioc.Default.GetRequiredService<IWebViewerService>().Initialize();
+
+		Diagnostics.WindowLeakProbe.StartIfRequested(Ioc.Default.GetRequiredService<Services.WindowService>(), Ioc.Default.GetRequiredService<WindowManager>());
 	}
 
 	/// <summary>
