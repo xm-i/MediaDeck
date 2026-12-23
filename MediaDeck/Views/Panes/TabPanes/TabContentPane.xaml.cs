@@ -27,6 +27,9 @@ public sealed partial class TabContentPane {
 	/// </summary>
 	private const double SearchBoxMinWidth = 360;
 
+	/// <summary>ツールバーの位置の見直しを予約済みかどうか。</summary>
+	private bool _isToolbarPlacementQueued;
+
 	private readonly SerialDisposable _layoutSubscription = new();
 	private bool _isAttached;
 
@@ -178,9 +181,27 @@ public sealed partial class TabContentPane {
 	}
 
 	/// <summary>
+	/// 検索欄またはツールバーの大きさが変わったときに、ツールバーの位置の見直しを予約します。
+	/// </summary>
+	/// <remarks>
+	/// このイベントは画面の配置を計算している途中で発生する。起動直後にその場でツールバーを別の行へ移すと、
+	/// 作りかけの検索欄がもう一度計算され、「Element is already the child of another element.」の例外でアプリが終了する。
+	/// そのため、配置の計算が終わってから移す。
+	/// </remarks>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchToolbarLayout_SizeChanged(object sender, SizeChangedEventArgs e) {
+		if (this._isToolbarPlacementQueued) {
+			return;
+		}
+		this._isToolbarPlacementQueued = this.DispatcherQueue.TryEnqueue(this.UpdateToolbarPlacement);
+	}
+
+	/// <summary>
 	/// 検索欄の幅を確保できないときはツールバーを下の行に下げ、確保できるときは検索欄の右に戻します。
 	/// </summary>
-	private void SearchToolbarLayout_SizeChanged(object sender, SizeChangedEventArgs e) {
+	private void UpdateToolbarPlacement() {
+		this._isToolbarPlacementQueued = false;
 		var host = this.ResultToolbarHost;
 		var toolbarWidth = host.ActualWidth;
 		var availableWidth = this.SearchToolbarGrid.ActualWidth;
