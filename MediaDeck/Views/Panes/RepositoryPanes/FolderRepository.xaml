@@ -25,6 +25,7 @@
 						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildFolders}"
 						DoubleTapped="TreeViewItem_DoubleTapped"
+						PreviewKeyDown="TreeViewItem_PreviewKeyDown"
 						HorizontalContentAlignment="Stretch"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
 						<TreeViewItem.ContextFlyout>
