@@ -20,6 +20,7 @@ public class StatisticsViewModel : ViewModelBase {
 	private readonly ITagsManager _tagsManager;
 	private readonly IStringProvider _stringProvider;
 	private readonly ILogger<StatisticsViewModel> _logger;
+	private readonly CancellationTokenSource _loadCts;
 	private readonly Subject<IReadOnlyList<ISearchCondition>> _searchRequested = new();
 
 	/// <summary>
@@ -34,6 +35,9 @@ public class StatisticsViewModel : ViewModelBase {
 		this._tagsManager = tagsManager;
 		this._stringProvider = stringProvider;
 		this._logger = logger;
+		this._loadCts = new CancellationTokenSource().AddTo(this.CompositeDisposable);
+		// ウィンドウが閉じられたら、結果が不要になった集計を中断する
+		this.OnDisposed.Subscribe(_ => this._loadCts.Cancel()).AddTo(this.CompositeDisposable);
 		this._searchRequested.AddTo(this.CompositeDisposable);
 		this.IsLoading = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
@@ -112,21 +116,38 @@ public class StatisticsViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 統計を集計して表示を更新します。
+	/// 統計を集計して表示を更新します。集計中に破棄された場合は、集計を中断し、表示を更新せずに戻ります。
+	/// すでに集計中の場合は何もしません。UI スレッドで呼び出してください。
 	/// </summary>
 	/// <returns>非同期タスク。</returns>
 	public async Task LoadAsync() {
+		// 最初の表示の集計中に更新ボタンが押された場合など、集計が重なると先に終わったほうが集計中の表示を消してしまう
+		if (this.IsLoading.Value) {
+			return;
+		}
+		var cancellationToken = this._loadCts.Token;
 		this.IsLoading.Value = true;
 		this.HasError.Value = false;
+		LibraryStatistics? statistics = null;
 		try {
-			var statistics = await this._statisticsService.GetAsync();
-			this.Apply(statistics);
+			// SQLite の問い合わせは同期的に実行されるため、UI スレッドを止めず、集計中でも閉じて中断できるようにバックグラウンドで集計する
+			statistics = await Task.Run(() => this._statisticsService.GetAsync(cancellationToken), cancellationToken);
+		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+			// 破棄による中断のため、失敗として扱わない
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "ライブラリの統計の集計に失敗しました。");
-			this.HasError.Value = true;
-		} finally {
-			this.IsLoading.Value = false;
 		}
+
+		// 集計中にウィンドウが閉じられた場合、破棄済みのプロパティへの書き込みは例外になる
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		if (statistics is null) {
+			this.HasError.Value = true;
+		} else {
+			this.Apply(statistics);
+		}
+		this.IsLoading.Value = false;
 	}
 
 	/// <summary>
