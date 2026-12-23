@@ -25,8 +25,10 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          # ランタイムを入れずに動かせるよう、アプリ本体だけランタイム同梱にする
+          (Get-Content MediaDeck/MediaDeck.csproj -Raw).Replace('<WindowsAppSDKSelfContained>false', '<WindowsAppSDKSelfContained>true') | Set-Content MediaDeck/MediaDeck.csproj
           dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
-          dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 -p:WindowsAppSDKSelfContained=true --no-restore -o probe-app
+          dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o probe-app
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Measure
