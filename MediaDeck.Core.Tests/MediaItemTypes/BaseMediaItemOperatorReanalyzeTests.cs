@@ -186,6 +186,58 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 再解析したファイルに位置情報がないときは、手動で設定した位置（高度を含む）が残ることを検証します（#379）。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WithoutLocationInFile_KeepsRegisteredLocation() {
+		await this.SeedVideoWithLocationAsync(3, 35.5, 139.5, 40);
+		var sut = this.CreateFakeOperator(new MediaItemAnalysisResult());
+
+		var reanalyzed = (await sut.ReanalyzeMediaItemAsync(3)).ShouldNotBeNull();
+
+		reanalyzed.Latitude.ShouldBe(35.5);
+		reanalyzed.Longitude.ShouldBe(139.5);
+		reanalyzed.Altitude.ShouldBe(40);
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var persisted = await db.MediaItems.SingleAsync(x => x.MediaItemId == 3);
+		persisted.Latitude.ShouldBe(35.5);
+		persisted.Longitude.ShouldBe(139.5);
+		persisted.Altitude.ShouldBe(40);
+	}
+
+	/// <summary>
+	/// 再解析したファイルに位置情報があるときは、その位置に更新されることを検証します（#379）。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WithLocationInFile_UpdatesLocation() {
+		await this.SeedVideoWithLocationAsync(4, 35.5, 139.5, 40);
+		var sut = this.CreateFakeOperator(new MediaItemAnalysisResult { Latitude = 43.1, Longitude = 141.3 });
+
+		var reanalyzed = (await sut.ReanalyzeMediaItemAsync(4)).ShouldNotBeNull();
+
+		reanalyzed.Latitude.ShouldBe(43.1);
+		reanalyzed.Longitude.ShouldBe(141.3);
+		reanalyzed.Altitude.ShouldBeNull();
+	}
+
+	private async Task SeedVideoWithLocationAsync(long id, double latitude, double longitude, double altitude) {
+		var videoPath = Path.Combine(this._tempDir, $"{id}.mp4");
+		await File.WriteAllBytesAsync(videoPath, [1, 2, 3, 4]);
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		db.Positions.Add(new Position { Latitude = latitude, Longitude = longitude });
+		db.MediaItems.Add(TestMediaItems.Create(id, videoPath, MediaType.Video, x => {
+			x.Latitude = latitude;
+			x.Longitude = longitude;
+			x.Altitude = altitude;
+		}));
+		await db.SaveChangesAsync();
+	}
+
+	private FakeVideoOperator CreateFakeOperator(MediaItemAnalysisResult result) {
+		return new FakeVideoOperator(this._dbFactory, this._hashService.Object, this._coordinator.Object, this._filePathService.Object, result);
+	}
+
+	/// <summary>
 	/// 固定の解析結果を返し、<c>createThumbnail</c> 引数を記録するテスト用動画オペレーター。
 	/// </summary>
 	private sealed class FakeVideoOperator(
