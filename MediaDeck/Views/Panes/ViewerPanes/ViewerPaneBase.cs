@@ -295,24 +295,26 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// ファイルアイテムの右タップハンドラ。共通コンテキストメニューを構築して表示します。
+	/// ファイルアイテムのメニューが求められたときのハンドラ。共通コンテキストメニューを構築して表示します。
+	/// 右クリックと長押しのほか、アイテムにフォーカスがあるときの Shift+F10 とメニューキーでも呼ばれます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">イベント引数。</param>
-	protected void List_RightTapped(object sender, RightTappedRoutedEventArgs e) {
+	/// <param name="args">イベント引数。</param>
+	protected void List_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
 		if (sender is not FrameworkElement parentControl || this.ViewModel is null) {
 			return;
 		}
 
-		if (FindMediaItem(e.OriginalSource as DependencyObject, parentControl) is not { } target) {
+		if (FindMediaItem(args.OriginalSource as DependencyObject, parentControl) is not { } target) {
 			return;
 		}
 
-		var menuFlyout = this.CreateFileContextMenu(target.Item);
-		menuFlyout.ShowAt(target.Element, new FlyoutShowOptions {
-			Position = e.GetPosition(target.Element),
-		});
-		e.Handled = true;
+		// キーボードから開いたときは位置がないため、アイテムの下に出す
+		var showOptions = args.TryGetPosition(target.Element, out var position)
+			? new FlyoutShowOptions { Position = position }
+			: new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
+		this.CreateFileContextMenu(target.Item).ShowAt(target.Element, showOptions);
+		args.Handled = true;
 	}
 
 	/// <summary>
