@@ -54,11 +54,11 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	}
 
 	/// <summary>
-	/// 変換が続いているかどうか
+	/// 続いている変換
 	/// </summary>
-	public bool IsRunning {
+	public IEnumerable<HlsTranscodeJob> RunningJobs {
 		get {
-			return this.CurrentJob?.IsRunning == true;
+			return this._jobs.Where(x => x.IsRunning);
 		}
 	}
 
@@ -80,16 +80,15 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	}
 
 	/// <summary>
-	/// 変換を追加します。それまでの変換は止め、書き出したセグメントは引き続き配信に使います。
+	/// 変換を追加します。それまでの変換は、別の位置を再生している端末のために続けます。
 	/// </summary>
 	/// <param name="job">開始した変換</param>
 	public void AddJob(HlsTranscodeJob job) {
-		this.CurrentJob?.Stop();
 		this._jobs.Add(job);
 	}
 
 	/// <summary>
-	/// 書き出し済みのセグメントを、新しい変換から順に探します。
+	/// 書き出し済みのセグメントを、新しい変換から順に探します。見つかった場合は、その変換の再生位置として記録します。
 	/// </summary>
 	/// <param name="segmentIndex">セグメントの番号</param>
 	/// <returns>セグメントのパス。まだない場合は <c>null</c></returns>
@@ -101,6 +100,7 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 			}
 			var path = job.GetSegmentPath(segmentIndex);
 			if (File.Exists(path)) {
+				job.Positions.Mark(segmentIndex);
 				return path;
 			}
 		}
@@ -108,13 +108,26 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	}
 
 	/// <summary>
-	/// 最後に要求された位置より前の古いセグメントを削除し、セグメントが残っていない終了済みの変換を片付けます。
+	/// 待っていれば指定したセグメントをまもなく書き出す変換を、新しい変換から順に探します。
 	/// </summary>
-	/// <param name="keepSegmentsBehind">最後に要求された位置より前に残すセグメントの数</param>
-	public void PruneSegments(int keepSegmentsBehind) {
-		var threshold = this.LastRequestedSegment - keepSegmentsBehind;
+	/// <param name="segmentIndex">セグメントの番号</param>
+	/// <param name="maxDistance">変換中の位置から、待つほうが早いとみなすセグメント数</param>
+	/// <returns>変換。ない場合は <c>null</c></returns>
+	public HlsTranscodeJob? FindJobWritingSoon(int segmentIndex, int maxDistance) {
+		return this._jobs.FindLast(x => x.WillWriteSoon(segmentIndex, maxDistance));
+	}
+
+	/// <summary>
+	/// 再生位置より前の古いセグメントを削除し、セグメントが残っていない終了済みの変換を片付けます。
+	/// 変換ごとに、そのセグメントを再生している最も前の位置を基準にします（再生している端末がない変換は、この動画で最後に要求された位置）。
+	/// </summary>
+	/// <param name="keepSegmentsBehind">再生位置より前に残すセグメントの数</param>
+	/// <param name="positionRetention">要求がないまま、再生中の位置とみなし続ける時間</param>
+	public void PruneSegments(int keepSegmentsBehind, TimeSpan positionRetention) {
 		for (var i = this._jobs.Count - 1; i >= 0; i--) {
 			var job = this._jobs[i];
+			job.Positions.RemoveExpired(positionRetention);
+			var threshold = (job.Positions.Earliest ?? this.LastRequestedSegment) - keepSegmentsBehind;
 			var remaining = 0;
 			foreach (var path in EnumerateSegmentFiles(job.OutputDirectory)) {
 				if (TryGetSegmentIndex(path, out var index) && index < threshold) {

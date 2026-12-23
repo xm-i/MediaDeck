@@ -12,7 +12,8 @@ internal sealed record HlsTranscoderOptions {
 	} = new();
 
 	/// <summary>
-	/// 同時に変換する動画の数の上限。超える場合は、最も長く要求のない動画の変換を止める
+	/// 同時に動かす変換の数の上限（すべての動画の合計。同じ動画の離れた位置の変換も、それぞれ 1 つと数える）。
+	/// 超える場合は、使われていない変換を先に止める
 	/// </summary>
 	public int MaxRunningJobs {
 		get;
@@ -28,7 +29,7 @@ internal sealed record HlsTranscoderOptions {
 	} = 3;
 
 	/// <summary>
-	/// 最後に要求されたセグメントよりこの数以上先まで変換が進んだら、変換を止める（ディスクの使用量と PC の負荷を抑える）
+	/// 再生中のセグメントよりこの数以上先まで変換が進んだら、変換を止める（ディスクの使用量と PC の負荷を抑える）
 	/// </summary>
 	public int MaxSegmentsAhead {
 		get;
@@ -36,7 +37,7 @@ internal sealed record HlsTranscoderOptions {
 	} = 30;
 
 	/// <summary>
-	/// 最後に要求されたセグメントよりこの数以上前のセグメントは削除する
+	/// 再生中のセグメントよりこの数以上前のセグメントは削除する
 	/// </summary>
 	public int KeepSegmentsBehind {
 		get;
@@ -50,6 +51,15 @@ internal sealed record HlsTranscoderOptions {
 		get;
 		init;
 	} = TimeSpan.FromSeconds(60);
+
+	/// <summary>
+	/// 同じ動画に、より新しく要求された変換がほかにある場合は、要求がないままこの時間が過ぎたら変換を止める。
+	/// シークしたあとの前の位置の変換を早めに止めつつ、別の端末が再生している位置の変換は残せる長さにする（再生中はセグメントの長さごとに要求が来る）
+	/// </summary>
+	public TimeSpan SupersededIdleTimeout {
+		get;
+		init;
+	} = TimeSpan.FromSeconds(10);
 
 	/// <summary>
 	/// 要求がないままこの時間が過ぎたら、その動画のセグメントをすべて削除する

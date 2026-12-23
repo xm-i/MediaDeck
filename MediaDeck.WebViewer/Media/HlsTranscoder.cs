@@ -15,11 +15,11 @@ namespace MediaDeck.WebViewer.Media;
 /// </summary>
 /// <remarks>
 /// <para>
-/// セグメントは要求されてから変換します。要求された位置から最後まで変換する ffmpeg を 1 本の動画につき 1 つ動かし、
-/// 変換中の位置から離れた位置が要求された場合（シーク）は、その位置から変換をやり直します。
+/// セグメントは要求されてから変換します。要求された位置から最後まで変換する ffmpeg を動かし、
+/// 変換中の位置から離れた位置が要求された場合（シークや、別の端末での再生）は、その位置からの変換を別に始めます。
 /// </para>
 /// <para>
-/// PC の負荷とディスクの使用量を抑えるため、同時に変換する動画の数を制限し、再生位置から離れすぎた変換や要求のなくなった変換は止め、
+/// PC の負荷とディスクの使用量を抑えるため、同時に動かす変換の数を制限し、再生位置から離れすぎた変換や要求のなくなった変換は止め、
 /// 再生位置より前の古いセグメントは削除します。セグメントはサーバーの開始・停止時にすべて削除します。
 /// </para>
 /// </remarks>
@@ -122,23 +122,28 @@ internal sealed class HlsTranscoder : ServiceBase {
 		var key = CreateCacheKey(record);
 		var startTimestamp = Stopwatch.GetTimestamp();
 		var restarts = 0;
+		// この要求で最後に待った、または始めた変換
+		HlsTranscodeJob? job = null;
 		while (true) {
 			lock (this._lock) {
 				this.ThrowIfDisposed();
 				var item = this.GetOrAddItem(key);
 				item.MarkRequested(segmentIndex);
+				// 書き出し中の変換を先に調べる。逆の順では、その間に書き出されたセグメントをまだないとみなして、変換を始め直すことがある
+				var writingJob = item.FindJobWritingSoon(segmentIndex, this._options.RestartDistance);
 				if (item.FindSegment(segmentIndex) is { } path) {
 					return path;
 				}
-				switch (this.DecideNextAction(item, segmentIndex, restarts)) {
-					case SegmentWaitAction.Wait:
-						break;
-					case SegmentWaitAction.Start:
-						restarts++;
-						this.StartJob(item, record, mediaInfo, encoder, segmentIndex);
-						break;
-					default:
-						return null;
+				if (writingJob != null) {
+					writingJob.Positions.Mark(segmentIndex);
+					job = writingJob;
+				} else if (restarts < this._options.MaxRestartsPerRequest && (job ?? item.CurrentJob)?.EndedBefore(segmentIndex) != true) {
+					// 動画の終わりに達した変換や失敗した変換は、やり直しても同じ結果になるため始め直さない
+					restarts++;
+					this.StartJob(item, record, mediaInfo, encoder, segmentIndex);
+					job = item.CurrentJob;
+				} else {
+					return null;
 				}
 			}
 			if (Stopwatch.GetElapsedTime(startTimestamp) > this._options.SegmentTimeout) {
@@ -200,29 +205,6 @@ internal sealed class HlsTranscoder : ServiceBase {
 	}
 
 	/// <summary>
-	/// セグメントがまだない場合に、変換を待つか、変換を始めるか、あきらめるかを判断します。<see cref="_lock"/> を取得した状態で呼び出します。
-	/// </summary>
-	/// <param name="item">動画の変換の状態</param>
-	/// <param name="segmentIndex">要求されたセグメントの番号</param>
-	/// <param name="restarts">この要求の中で変換を始めた回数</param>
-	/// <returns>次に行うこと</returns>
-	private SegmentWaitAction DecideNextAction(HlsItemCache item, int segmentIndex, int restarts) {
-		if (item.CurrentJob is { } job) {
-			var lastCompleted = job.GetLastCompletedSegment();
-			if (job.IsRunning) {
-				// 変換中の位置の少し先までは、変換をやり直すより待つほうが早い
-				if (job.StartSegment <= segmentIndex && segmentIndex <= lastCompleted + this._options.RestartDistance) {
-					return SegmentWaitAction.Wait;
-				}
-			} else if (!job.WasStopped && job.StartSegment <= segmentIndex && segmentIndex == lastCompleted + 1) {
-				// 次に書き出すはずだったセグメントを書き出さずに終わった（動画の終わりに達した、または変換に失敗した）
-				return SegmentWaitAction.GiveUp;
-			}
-		}
-		return restarts < this._options.MaxRestartsPerRequest ? SegmentWaitAction.Start : SegmentWaitAction.GiveUp;
-	}
-
-	/// <summary>
 	/// 指定したセグメントから変換を始めます。<see cref="_lock"/> を取得した状態で呼び出します。
 	/// </summary>
 	/// <param name="item">動画の変換の状態</param>
@@ -231,27 +213,32 @@ internal sealed class HlsTranscoder : ServiceBase {
 	/// <param name="encoder">使うエンコーダー</param>
 	/// <param name="segmentIndex">変換を始めるセグメントの番号</param>
 	private void StartJob(HlsItemCache item, WebViewerMediaRecord record, HlsMediaInfo mediaInfo, HlsVideoEncoder encoder, int segmentIndex) {
-		item.CurrentJob?.Stop();
 		this.StopJobsOverLimit(item);
 		var outputDirectory = Path.Combine(item.Directory, (++this._jobSequence).ToString(CultureInfo.InvariantCulture));
 		var arguments = HlsTranscodeArguments.CreateTranscodeArguments(record.FilePath, outputDirectory, segmentIndex, mediaInfo, encoder);
 		var job = HlsTranscodeJob.Start(this.GetFFmpegPath(), arguments, outputDirectory, segmentIndex, this._logger);
+		job.Positions.Mark(segmentIndex);
 		item.AddJob(job);
 		this._logger.LogDebug("Web ビューア向けの動画の変換を開始しました。MediaItemId={MediaItemId}, Segment={Segment}, Encoder={Encoder}", record.Id, segmentIndex, encoder.Name);
 	}
 
 	/// <summary>
-	/// 同時に変換する動画の数が上限に達している場合は、最も長く要求のない動画の変換を止めます。<see cref="_lock"/> を取得した状態で呼び出します。
+	/// 同時に動かす変換の数が上限に達している場合は、1 つ空くまで変換を止めます。<see cref="_lock"/> を取得した状態で呼び出します。
 	/// </summary>
-	/// <param name="startingItem">これから変換を始める動画（止める対象から除く）</param>
+	/// <remarks>
+	/// 使われなくなった変換を先に止めます。なければ、シークや離れた位置の再生がほかの動画の再生を妨げないよう、同じ動画の変換から止めます。
+	/// </remarks>
+	/// <param name="startingItem">これから変換を始める動画</param>
 	private void StopJobsOverLimit(HlsItemCache startingItem) {
 		var running = this._items.Values
-			.Where(x => x != startingItem && x.IsRunning)
-			.OrderBy(x => x.LastAccessTimestamp)
+			.SelectMany(item => item.RunningJobs, (item, job) => (Item: item, Job: job))
+			.OrderByDescending(x => x.Job.Positions.GetIdleTime() > this._options.SupersededIdleTimeout)
+			.ThenByDescending(x => x.Item == startingItem)
+			.ThenBy(x => x.Job.Positions.LastAccessTimestamp)
 			.ToList();
 		var stopCount = running.Count - (this._options.MaxRunningJobs - 1);
-		foreach (var item in running.Take(Math.Max(stopCount, 0))) {
-			item.CurrentJob?.Stop();
+		foreach (var (_, job) in running.Take(Math.Max(stopCount, 0))) {
+			job.Stop();
 		}
 	}
 
@@ -260,20 +247,22 @@ internal sealed class HlsTranscoder : ServiceBase {
 	/// </summary>
 	/// <param name="item">動画の変換の状態</param>
 	private void MaintainItem(HlsItemCache item) {
-		var idleTime = item.GetIdleTime();
-		if (item.CurrentJob is { IsRunning: true } job) {
-			if (idleTime > this._options.IdleTimeout
-				|| job.GetLastCompletedSegment() - item.LastRequestedSegment >= this._options.MaxSegmentsAhead) {
+		var running = item.RunningJobs.ToList();
+		var latestJob = running.MaxBy(x => x.Positions.LastAccessTimestamp);
+		foreach (var job in running) {
+			var idleTimeout = job == latestJob ? this._options.IdleTimeout : this._options.SupersededIdleTimeout;
+			if (job.Positions.GetIdleTime() > idleTimeout
+				|| job.GetLastCompletedSegment() - job.Positions.Latest >= this._options.MaxSegmentsAhead) {
 				job.Stop();
 			}
 		}
-		if (!item.IsRunning && idleTime > this._options.ItemRetention) {
+		if (!item.RunningJobs.Any() && item.GetIdleTime() > this._options.ItemRetention) {
 			item.Dispose();
 			HlsItemCache.TryDeleteDirectory(item.Directory);
 			this._items.Remove(item.Key);
 			return;
 		}
-		item.PruneSegments(this._options.KeepSegmentsBehind);
+		item.PruneSegments(this._options.KeepSegmentsBehind, this._options.IdleTimeout);
 	}
 
 	/// <summary>
@@ -400,25 +389,5 @@ internal sealed class HlsTranscoder : ServiceBase {
 			this._logger.LogWarning(ex, "Web ビューア向けに動画を解析できませんでした。MediaItemId={MediaItemId}", record.Id);
 			return null;
 		}
-	}
-
-	/// <summary>
-	/// セグメントがまだない場合に次に行うこと
-	/// </summary>
-	private enum SegmentWaitAction {
-		/// <summary>
-		/// 変換中のセグメントが書き出されるのを待つ
-		/// </summary>
-		Wait,
-
-		/// <summary>
-		/// 要求された位置から変換を始める
-		/// </summary>
-		Start,
-
-		/// <summary>
-		/// 変換できないため、あきらめる
-		/// </summary>
-		GiveUp
 	}
 }
