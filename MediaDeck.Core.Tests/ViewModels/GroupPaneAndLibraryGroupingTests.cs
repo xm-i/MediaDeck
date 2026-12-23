@@ -700,6 +700,167 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 何も選択せずに詳細ビューアへ切り替えると、先頭のファイルが選択されることを検証します。
+	/// グルーピング中は、先頭のグループの先頭のファイルになります。
+	/// </summary>
+	/// <param name="groupKey">グルーピングの条件。</param>
+	[Theory]
+	[InlineData(GroupKey.None)]
+	[InlineData(GroupKey.Folder)]
+	public async Task OpenDetailViewer_WithoutSelection_SelectsFirstFile(GroupKey groupKey) {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env, groupKey);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		var first = groupKey == GroupKey.None ? env.LibraryVm.Files[0] : env.LibraryVm.GroupedFiles[0].Items[0];
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(first);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([first]);
+		viewerSelector.DetailViewerViewModel.SelectedFile.Value.ShouldBeSameAs(first);
+	}
+
+	/// <summary>
+	/// すでに選択しているファイルがあれば、詳細ビューアへ切り替えても選択が変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_WithSelection_KeepsSelection() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var second = env.LibraryVm.Files[1];
+		var third = env.LibraryVm.Files[2];
+		env.LibraryVm.SelectedFiles.Value = [second, third];
+		env.LibraryVm.SelectedFile.Value = second;
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(second);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([second, third]);
+	}
+
+	/// <summary>
+	/// 地図のピンのように <see cref="MediaContentLibraryViewModel.SelectedFiles"/> だけで選択しているときは、
+	/// 一覧の先頭ではなく、選択しているファイルが詳細ビューアに表示されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_WithOnlySelectedFiles_SelectsFromThem() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var third = env.LibraryVm.Files[2];
+		env.LibraryVm.SelectedFiles.Value = [third];
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(third);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([third]);
+	}
+
+	/// <summary>
+	/// 詳細ビューアで開いたタブでは、最初のファイルが読み込まれたときに先頭のファイルが選択されることを検証します。
+	/// 選択するのは開いたときだけで、開いたまま検索し直したときは未選択のままになります。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_BeforeFilesAreLoaded_SelectsFirstFileOnce() {
+		using var env = new TestEnvironment();
+		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
+
+		await LoadThreeFilesAsync(env);
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(env.LibraryVm.Files[0]);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([env.LibraryVm.Files[0]]);
+
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.SelectedFile.Value is null);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ファイルが読み込まれる前に詳細ビューアから離れたら、先頭のファイルを選択しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LeaveDetailViewer_BeforeFilesAreLoaded_DoesNotSelectFirstFile() {
+		using var env = new TestEnvironment();
+		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.WrapViewerViewModel;
+
+		await LoadThreeFilesAsync(env);
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+		env.LibraryVm.SelectedFiles.Value.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 「戻る」で選択を復元する途中に詳細ビューアを開いたときは、復元するファイルが選択されることを検証します。
+	/// 復元するファイルが検索結果になければ、先頭のファイルが選択されます。
+	/// </summary>
+	/// <param name="isTargetRemoved">復元するファイルが登録から削除されているかどうか。</param>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task OpenDetailViewer_WhileRestoringSelection_PrefersRestoredFile(bool isTargetRemoved) {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var firstId = env.LibraryVm.Files[0].FileModel.Id;
+		var targetId = env.LibraryVm.Files[1].FileModel.Id;
+		env.LibraryVm.SelectedFile.Value = env.LibraryVm.Files[1];
+
+		// 別の検索に移って選択を外し、必要なら復元するファイルを削除してから戻る
+		env.GetService<SearchConditionManagerViewModel>().AddWordCondition("file1");
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 1
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+		if (isTargetRemoved) {
+			await using var db = await env.GetService<IDbContextFactory<MediaDeckDbContext>>().CreateDbContextAsync();
+			await db.MediaItems.Where(x => x.MediaItemId == targetId).ExecuteDeleteAsync();
+		}
+		var selectedIds = new List<long>();
+		using var subscription = env.LibraryVm.SelectedFile.Subscribe(x => {
+			if (x is not null) {
+				selectedIds.Add(x.FileModel.Id);
+			}
+		});
+
+		env.GetService<SearchNavigationHistory>().GoBack();
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == (isTargetRemoved ? 2 : 3)
+			&& env.LibraryVm.SelectedFile.Value is not null
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+
+		selectedIds.ShouldBe([isTargetRemoved ? firstId : targetId]);
+	}
+
+	/// <summary>
+	/// 3 件のファイルを登録して検索し、読み込みが終わるまで待ちます。
+	/// </summary>
+	/// <param name="env">テスト環境。</param>
+	/// <param name="groupKey">グルーピングの条件。</param>
+	/// <returns>非同期タスク。</returns>
+	private static async Task LoadThreeFilesAsync(TestEnvironment env, GroupKey groupKey = GroupKey.None) {
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderA\file1.jpg", @"C:\FolderA"),
+			(2, @"C:\FolderA\file2.jpg", @"C:\FolderA"),
+			(3, @"C:\FolderB\file3.jpg", @"C:\FolderB"),
+		]);
+		env.GroupSelector.CurrentGroupKey.Value = groupKey;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+	}
+
+	/// <summary>
 	/// 単語の検索条件を追加すると <see cref="SearchConditionManagerViewModel.HasRemovableConditions"/> が
 	/// <see langword="true"/> になり、<see cref="SearchConditionManagerViewModel.ClearConditionsCommand"/> で外せることを検証します。
 	/// </summary>

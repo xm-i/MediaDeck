@@ -55,6 +55,11 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	/// </summary>
 	private int _navigationVersion;
 
+	/// <summary>
+	/// 何も選択せずに詳細ビューアを開いたあと、先頭のファイルを選択できるようになるのを待っているかどうか
+	/// </summary>
+	private bool _isFirstFileSelectionPending;
+
 	private LoadedGroupState _currentGroupState;
 
 	public MediaContentLibraryViewModel(
@@ -170,6 +175,11 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this._filesView.ViewChanged += this.OnFilesViewChanged;
 
 		this.SubscribeSelectionRestore(navigationHistory);
+		// 待つ間に利用者の操作などで選択されたら、先頭のファイルは選ばない
+		this.SelectedFile
+			.Where(file => file is not null)
+			.Subscribe(_ => this._isFirstFileSelectionPending = false)
+			.AddTo(this.CompositeDisposable);
 
 		mediaContentLibrary.LoadedGroupState
 			.Subscribe(state => {
@@ -419,13 +429,46 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 					this._pendingRestoreSearchStarted = true;
 				} else if (this._pendingRestoreSearchStarted) {
 					this._pendingRestoreItemId = null;
+					this.TrySelectFirstFile();
 				}
 			})
 			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
-	/// UI 同期リストのリセット時に選択状態をクリアし、追加時には戻る・進むで復元待ちのアイテムを選択し直します。
+	/// 何も選択していなければ、一覧の先頭のファイルを選択します（詳細ビューアを開いたときに使う）。
+	/// 一覧がまだ空なら最初のファイルが現れたときに、戻る・進むで選択を復元する途中なら復元できなかったときに選択します。
+	/// </summary>
+	public void SelectFirstFileIfNoneSelected() {
+		this._isFirstFileSelectionPending = this.SelectedFile.Value is null;
+		this.TrySelectFirstFile();
+	}
+
+	/// <summary>
+	/// <see cref="SelectFirstFileIfNoneSelected"/> で先頭のファイルの選択を待っていれば、取りやめます。
+	/// </summary>
+	public void CancelFirstFileSelection() {
+		this._isFirstFileSelectionPending = false;
+	}
+
+	/// <summary>
+	/// 先頭のファイルの選択を待っていて、選択できる状態になっていれば選択します。
+	/// </summary>
+	private void TrySelectFirstFile() {
+		if (this.DisposeState != DisposeState.NotDisposed || !this._isFirstFileSelectionPending || this._pendingRestoreItemId is not null) {
+			return;
+		}
+		// 地図のピンを選んだときは SelectedFiles だけに入っているため、その中から選ぶ
+		var file = this.SelectedFiles.Value.FirstOrDefault(x => this.Files.Contains(x)) ?? this.Files.FirstOrDefault();
+		if (file is null) {
+			return;
+		}
+		this.SelectedFiles.Value = [file];
+		this.SelectedFile.Value = file;
+	}
+
+	/// <summary>
+	/// UI 同期リストのリセット時に選択状態をクリアし、追加時には戻る・進むで復元待ちのアイテム、または選択待ちの先頭のファイルを選択します。
 	/// </summary>
 	private void OnFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
 		switch (e.Action) {
@@ -433,10 +476,16 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 				this.SelectedFile.Value = null;
 				this.SelectedFiles.Value = [];
 				break;
-			case NotifyCollectionChangedAction.Add when this._pendingRestoreItemId is { } pendingId && e.NewItems is { } newItems:
-				if (newItems.OfType<IMediaItemViewModel>().FirstOrDefault(x => x.FileModel.Id == pendingId) is { } item) {
+			case NotifyCollectionChangedAction.Add:
+				if (this._pendingRestoreItemId is { } pendingId
+					&& e.NewItems?.OfType<IMediaItemViewModel>().FirstOrDefault(x => x.FileModel.Id == pendingId) is { } item) {
 					this._pendingRestoreItemId = null;
+					// 復元するアイテムが選ばれるため、先頭のファイルは選ばない
+					this._isFirstFileSelectionPending = false;
 					this.RestoreSelection(item);
+				}
+				if (this._isFirstFileSelectionPending && e.NewStartingIndex == 0) {
+					PostToCurrentContext(this.TrySelectFirstFile);
 				}
 				break;
 			default:
@@ -446,12 +495,11 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 戻る・進むで復元するアイテムを選択します。
-	/// ビューアーのリストが追加を反映してから選択するよう、UI スレッドのキューに積んで実行します。
 	/// </summary>
 	/// <param name="item">選択するアイテム。</param>
 	private void RestoreSelection(IMediaItemViewModel item) {
 		var version = this._navigationVersion;
-		void Select() {
+		PostToCurrentContext(() => {
 			if (this.DisposeState != DisposeState.NotDisposed || version != this._navigationVersion) {
 				// 破棄済み、または待つ間に次の戻る・進むがあった
 				return;
@@ -459,11 +507,18 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			this.SelectedFiles.Value = [item];
 			this.SelectedFile.Value = item;
 			this._selectionRestored.OnNext(item);
-		}
+		});
+	}
+
+	/// <summary>
+	/// ビューアーのリストが一覧の変更を反映してから処理するよう、UI スレッドのキューに積んで実行します。
+	/// </summary>
+	/// <param name="action">実行する処理。</param>
+	private static void PostToCurrentContext(Action action) {
 		if (SynchronizationContext.Current is { } context) {
-			context.Post(_ => Select(), null);
+			context.Post(_ => action(), null);
 		} else {
-			Select();
+			action();
 		}
 	}
 
