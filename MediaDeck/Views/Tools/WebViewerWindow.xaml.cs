@@ -28,7 +28,7 @@ public sealed partial class WebViewerWindow : Window {
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 		WindowSizeHelper.SetInitialSize(this, 1120, 760);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

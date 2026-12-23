@@ -34,7 +34,7 @@ jobs:
       - name: Measure
         shell: pwsh
         run: |
-          $variants = 'bare','bare+closed','bare+loaded','bare+activated','bare+backdrop','bare+titlebar','statistics','statistics+nullcontent','statistics+unhook','statistics+unhook+nullcontent','config','config+unhook+nullcontent'
+          $variants = 'statistics','statistics+nullcontent','statistics+resetbefore','statistics+resetwait','config','config+resetwait','bare+titlebar','bare+titlebar+resetbefore','bare+titlebar+resetwait','bare+titlebar+resetclosed','bare+titlebar+default','bare+titlebar+hide','bare+titlebar+destroy','bare+awtitlebar','bare+awtitlebar+default','bare+titlebar+collapsed','bare+late'
           foreach ($v in $variants) {
             $base = Join-Path $env:RUNNER_TEMP ("probe-" + $v.Replace('+','_'))
             $env:MEDIADECK_LEAK_PROBE = $v

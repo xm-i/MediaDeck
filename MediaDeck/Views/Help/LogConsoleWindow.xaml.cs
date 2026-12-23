@@ -58,13 +58,13 @@ public sealed partial class LogConsoleWindow : Window {
 			.Subscribe(_ => this.EnqueueScrollToEnd())
 			.AddTo(this._disposable);
 
-		this.Closed += (s, e) => {
+		WindowCloseHelper.RunOnClosed(this, () => {
 			this.ViewModel.Entries.CollectionChanged -= this.Entries_CollectionChanged;
 			if (this._logScrollViewer is { } sv) {
 				sv.ViewChanged -= this.LogScrollViewer_ViewChanged;
 			}
 			this._disposable.Dispose();
-		};
+		});
 	}
 
 	/// <summary>

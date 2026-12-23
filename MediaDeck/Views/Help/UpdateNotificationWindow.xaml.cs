@@ -38,9 +38,7 @@ public sealed partial class UpdateNotificationWindow : Window {
 			this.Close();
 		}).AddTo(this._disposable);
 
-		this.Closed += (s, e) => {
-			this._disposable.Dispose();
-		};
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

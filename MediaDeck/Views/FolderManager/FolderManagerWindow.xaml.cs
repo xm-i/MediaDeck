@@ -26,7 +26,7 @@ public sealed partial class FolderManagerWindow : Microsoft.UI.Xaml.Window {
 
 		WindowSizeHelper.SetInitialSize(this, 1000, 700);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

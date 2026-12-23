@@ -4,6 +4,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -18,9 +19,10 @@ namespace MediaDeck.Services;
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IWindowService))]
 [Inject(InjectServiceLifetime.Singleton)]
-public partial class WindowService(WindowManager windowManager, IServiceProvider serviceProvider) : ServiceBase, IWindowService {
+public partial class WindowService(WindowManager windowManager, IServiceProvider serviceProvider, ILogger<WindowService> logger) : ServiceBase, IWindowService {
 	private readonly WindowManager _windowManager = windowManager;
 	private readonly IServiceProvider _serviceProvider = serviceProvider;
+	private readonly ILogger<WindowService> _logger = logger;
 
 	private readonly Dictionary<Type, Window> _openWindows = [];
 	private readonly Dictionary<Window, HashSet<Window>> _parentToChildren = [];
@@ -94,7 +96,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 		var scope = this._serviceProvider.CreateScope();
 		try {
 			var window = scope.ServiceProvider.GetRequiredService<TWindow>();
-			window.Closed += (_, _) => DisposeScopeAfterClosed(window, scope);
+			WindowCloseHelper.RunOnClosed(window, () => DisposeScopeAfterClosed(window, scope));
 			return window;
 		} catch {
 			scope.Dispose();
@@ -121,9 +123,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	private void RegisterAndShowSubWindow(Type windowType, Window childWindow, Window? parentWindow) {
 		this._openWindows[windowType] = childWindow;
 
-		childWindow.Closed += (_, _) => {
-			this.OnSubWindowClosed(windowType, childWindow);
-		};
+		WindowCloseHelper.RunOnClosed(childWindow, () => this.OnSubWindowClosed(windowType, childWindow));
 
 		HideFromTaskbar(childWindow);
 
@@ -156,9 +156,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 		children.Add(childWindow);
 
 		if (this._trackedParents.Add(parentWindow)) {
-			parentWindow.Closed += (_, _) => {
-				this.OnParentWindowClosed(parentWindow);
-			};
+			WindowCloseHelper.RunOnClosed(parentWindow, () => this.OnParentWindowClosed(parentWindow));
 		}
 	}
 
@@ -177,7 +175,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// サブウィンドウが閉じられた際に管理ディクショナリから除外します。
+	/// サブウィンドウが閉じられた際に管理ディクショナリから除外し、閉じたあともウィンドウを保持し続ける参照を外します。
 	/// </summary>
 	private void OnSubWindowClosed(Type windowType, Window childWindow) {
 		this._openWindows.Remove(windowType);
@@ -186,6 +184,10 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			if (this._parentToChildren.TryGetValue(parent, out var children)) {
 				children.Remove(childWindow);
 			}
+		}
+
+		if (!WindowCloseHelper.TryDetachGeneratedBindings(childWindow)) {
+			this._logger.LogWarning("x:Bind の自動生成コードの登録を外せないため、閉じたウィンドウがメモリに残ります。WindowType={WindowType}", windowType);
 		}
 	}
 

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -48,6 +47,10 @@ public static partial class WindowLeakProbe {
 				}
 				Open(variant, windowService);
 				await Task.Delay(500);
+				if (variant.Contains("+resetwait")) {
+					Current(windowService).ExtendsContentIntoTitleBar = false;
+					await Task.Delay(150);
+				}
 				Close(variant, windowService);
 				await Task.Delay(200);
 			}
@@ -86,6 +89,15 @@ public static partial class WindowLeakProbe {
 			if (variant.Contains("+titlebar")) {
 				window.ExtendsContentIntoTitleBar = true;
 			}
+			if (variant.Contains("+awtitlebar")) {
+				window.AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+			}
+			if (variant.Contains("+collapsed")) {
+				window.AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Collapsed;
+			}
+			if (variant.Contains("+late")) {
+				((Grid)window.Content).Loaded += (_, _) => Try("late", () => window.ExtendsContentIntoTitleBar = true);
+			}
 			_bare = window;
 			window.Activate();
 		} else if (variant.StartsWith("config", StringComparison.Ordinal)) {
@@ -107,10 +119,20 @@ public static partial class WindowLeakProbe {
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static void Close(string variant, WindowService windowService) {
-		var window = _bare ?? (Window?)windowService.GetOpenSubWindow<StatisticsWindow>() ?? windowService.GetOpenSubWindow<ConfigWindow>()!;
+		var window = Current(windowService);
 		_bare = null;
-		if (variant.Contains("+unhook")) {
-			Try("unhook", () => UnhookBindings(window));
+		var appWindow = window.AppWindow;
+		if (variant.Contains("+resetbefore")) {
+			Try("resetbefore", () => window.ExtendsContentIntoTitleBar = false);
+		}
+		if (variant.Contains("+default")) {
+			Try("default", () => appWindow.TitleBar.ResetToDefault());
+		}
+		if (variant.Contains("+hide")) {
+			Try("hide", () => appWindow.Hide());
+		}
+		if (variant.Contains("+resetclosed")) {
+			window.Closed += static (sender, _) => Try("resetclosed", () => ((Window)sender).ExtendsContentIntoTitleBar = false);
 		}
 		if (variant.Contains("+nullcontent")) {
 			window.Closed += static (sender, _) => {
@@ -120,18 +142,14 @@ public static partial class WindowLeakProbe {
 			};
 		}
 		window.Close();
+		if (variant.Contains("+destroy")) {
+			Try("destroy", () => appWindow.Destroy());
+		}
 	}
 
-	/// <summary>
-	/// 自動生成された x:Bind のコードが Activated に登録したハンドラーを外します。
-	/// </summary>
-	private static void UnhookBindings(Window window) {
-		var field = window.GetType().GetField("Bindings", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new InvalidOperationException("Bindings field not found");
-		var bindings = field.GetValue(window) ?? throw new InvalidOperationException("Bindings is null");
-		var method = bindings.GetType().GetMethod("Activated", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) ?? throw new InvalidOperationException("Activated not found: " + bindings.GetType());
-		var handler = method.CreateDelegate<Windows.Foundation.TypedEventHandler<object, WindowActivatedEventArgs>>(bindings);
-		window.Activated -= handler;
-		bindings.GetType().GetMethod("StopTracking")?.Invoke(bindings, null);
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static Window Current(WindowService windowService) {
+		return _bare ?? (Window?)windowService.GetOpenSubWindow<StatisticsWindow>() ?? windowService.GetOpenSubWindow<ConfigWindow>()!;
 	}
 
 	private static void Try(string name, Action action) {

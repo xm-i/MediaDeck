@@ -26,7 +26,7 @@ public sealed partial class ThumbnailPickerWindow : Microsoft.UI.Xaml.Window {
 
 		WindowSizeHelper.SetInitialSize(this, 1080, 720);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

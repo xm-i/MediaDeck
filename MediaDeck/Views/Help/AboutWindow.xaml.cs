@@ -39,7 +39,7 @@ public sealed partial class AboutWindow : Window {
 
 		WindowSizeHelper.SetInitialSize(this, 500, 740);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

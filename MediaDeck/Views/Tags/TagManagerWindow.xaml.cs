@@ -29,7 +29,7 @@ public sealed partial class TagManagerWindow : Microsoft.UI.Xaml.Window {
 			this.Close();
 		}).AddTo(this._disposable);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

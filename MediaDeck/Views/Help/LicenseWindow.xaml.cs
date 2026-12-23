@@ -31,7 +31,7 @@ public sealed partial class LicenseWindow : Window {
 
 		WindowSizeHelper.SetInitialSize(this, 600, 500);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>

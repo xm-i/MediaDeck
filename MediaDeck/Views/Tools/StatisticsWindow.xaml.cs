@@ -34,7 +34,7 @@ public sealed partial class StatisticsWindow : Window {
 			.Subscribe(conditions => this.SearchHandler?.Invoke(conditions))
 			.AddTo(this._disposable);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		WindowCloseHelper.RunOnClosed(this, this._disposable.Dispose);
 	}
 
 	/// <summary>
