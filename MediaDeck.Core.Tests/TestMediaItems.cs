@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
+using Microsoft.EntityFrameworkCore;
 
 namespace MediaDeck.Core.Tests;
 
@@ -53,8 +54,21 @@ internal static class TestMediaItems {
 	/// <param name="dbFactory">データベースファクトリ</param>
 	/// <returns>保存したメディアの ID（1 からの連番）</returns>
 	public static async Task<long[]> SeedOverSqliteVariableLimitAsync(SqliteTestDbFactory dbFactory) {
-		var ids = Enumerable.Range(1, OverSqliteVariableLimit).Select(x => (long)x).ToArray();
-		await SeedAsync(dbFactory, [.. ids.Select(x => Create(x))]);
-		return ids;
+		// 1 件ずつ登録すると時間がかかるため、1 件目を登録し、残りは ID とパスだけを変えて SQL でまとめて複製する
+		await SeedAsync(dbFactory, Create(1));
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var columns = await db.Database.SqlQuery<string>($"SELECT name AS Value FROM pragma_table_info('MediaItems')").ToArrayAsync();
+		var values = columns.Select(x => x switch {
+			nameof(MediaItem.MediaItemId) => "n.id",
+			nameof(MediaItem.FilePath) => "'/media/' || n.id || '.jpg'",
+			_ => $"source.\"{x}\"",
+		});
+		var sql = $"""
+			WITH RECURSIVE n(id) AS (SELECT 2 UNION ALL SELECT id + 1 FROM n WHERE id < {OverSqliteVariableLimit})
+			INSERT INTO MediaItems ({string.Join(", ", columns.Select(x => $"\"{x}\""))})
+			SELECT {string.Join(", ", values)} FROM n CROSS JOIN MediaItems AS source WHERE source.MediaItemId = 1
+			""";
+		await db.Database.ExecuteSqlRawAsync(sql);
+		return await db.MediaItems.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync();
 	}
 }
