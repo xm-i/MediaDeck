@@ -81,12 +81,15 @@ public class MediaItemLocationEditor {
 				await db.Positions.AddAsync(new Position { Latitude = latitude, Longitude = longitude }, ct);
 				await db.SaveChangesAsync(ct);
 			}
-			var count = await db.MediaItems
-				.Where(x => ids.Contains(x.MediaItemId))
-				.ExecuteUpdateAsync(s => s
-					.SetProperty(x => x.Latitude, latitude)
-					.SetProperty(x => x.Longitude, longitude)
-					.SetProperty(x => x.Altitude, (double?)null), ct);
+			var count = 0;
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				count += await db.MediaItems
+					.Where(x => chunk.Contains(x.MediaItemId))
+					.ExecuteUpdateAsync(s => s
+						.SetProperty(x => x.Latitude, latitude)
+						.SetProperty(x => x.Longitude, longitude)
+						.SetProperty(x => x.Altitude, (double?)null), ct);
+			}
 			await transaction.CommitAsync(ct);
 			return count;
 		}, cancellationToken).ConfigureAwait(false);

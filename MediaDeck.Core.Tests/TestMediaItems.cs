@@ -8,6 +8,11 @@ namespace MediaDeck.Core.Tests;
 /// </summary>
 internal static class TestMediaItems {
 	/// <summary>
+	/// SQLite の変数の上限（32,766 個）を超える件数。ID の一覧を分けずに問い合わせると失敗する。
+	/// </summary>
+	public const int OverSqliteVariableLimit = 33_000;
+
+	/// <summary>
 	/// 必須項目だけを埋めたメディアのレコードを作ります。
 	/// </summary>
 	/// <param name="id">メディアの ID</param>
@@ -40,5 +45,16 @@ internal static class TestMediaItems {
 		await using var db = await dbFactory.CreateDbContextAsync();
 		db.MediaItems.AddRange(items);
 		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
+	/// <see cref="OverSqliteVariableLimit"/> 件のメディアのレコードをデータベースへ保存します。
+	/// </summary>
+	/// <param name="dbFactory">データベースファクトリ</param>
+	/// <returns>保存したメディアの ID（1 からの連番）</returns>
+	public static async Task<long[]> SeedOverSqliteVariableLimitAsync(SqliteTestDbFactory dbFactory) {
+		var ids = Enumerable.Range(1, OverSqliteVariableLimit).Select(x => (long)x).ToArray();
+		await SeedAsync(dbFactory, [.. ids.Select(x => Create(x))]);
+		return ids;
 	}
 }

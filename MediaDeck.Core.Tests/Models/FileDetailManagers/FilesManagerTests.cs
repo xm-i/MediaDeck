@@ -97,6 +97,26 @@ public sealed class FilesManagerTests : IDisposable {
 	}
 
 	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、まとめて登録を削除できることを検証する（#371）
+	/// </summary>
+	[Fact]
+	public async Task RemoveFromDatabaseAsync_OverSqliteVariableLimit_RemovesAllItems() {
+		using var dbFactory = new SqliteTestDbFactory();
+		// 分けて問い合わせる境目の前後と両端だけを登録し、残りは DB にない ID にする
+		var ids = Enumerable.Range(1, TestMediaItems.OverSqliteVariableLimit).Select(x => (long)x).ToArray();
+		long[] storedIds = [ids[0], ids[499], ids[500], ids[^1]];
+		await TestMediaItems.SeedAsync(dbFactory, [.. storedIds.Select(x => TestMediaItems.Create(x)), TestMediaItems.Create(ids.Length + 1)]);
+		using var writeCoordinator = new DatabaseWriteCoordinator();
+		var filesManager = new FilesManager(dbFactory, this._notificationDispatcher, writeCoordinator, new StubStringProvider(), this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
+
+		var removedCount = await filesManager.RemoveFromDatabaseAsync(ids);
+
+		removedCount.ShouldBe(storedIds.Length);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([ids.Length + 1]);
+	}
+
+	/// <summary>
 	/// 正常系：単一のファイルが指定され、DBに存在する場合、それを削除して単一ファイル用の通知を発行することを検証する
 	/// </summary>
 	[Fact]

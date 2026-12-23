@@ -435,10 +435,13 @@ public class TagsManager : ModelBase, ITagsManager {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
 			// 別のタブなどで付けたタグがモデルに反映されていないことがあるため、まだ付いていないファイルにだけ追加する
-			var taggedIds = await db.MediaItemTags
-				.Where(x => ids.Contains(x.MediaItemId) && x.TagId == tagId)
-				.Select(x => x.MediaItemId)
-				.ToArrayAsync(ct);
+			var taggedIds = new HashSet<long>();
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				taggedIds.UnionWith(await db.MediaItemTags
+					.Where(x => chunk.Contains(x.MediaItemId) && x.TagId == tagId)
+					.Select(x => x.MediaItemId)
+					.ToArrayAsync(ct));
+			}
 			var relations = ids.Except(taggedIds).Select(x => new MediaItemTag { MediaItemId = x, TagId = tagId }).ToArray();
 			await db.MediaItemTags.AddRangeAsync(relations, ct);
 			await db.SaveChangesAsync(ct);
@@ -465,16 +468,14 @@ public class TagsManager : ModelBase, ITagsManager {
 		var removedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			var rel =
-				await
-					db
-						.MediaItemTags
-						.Where(x => ids.Contains(x.MediaItemId) && x.Tag.TagId == tagId)
-						.ToArrayAsync(ct);
-			db.MediaItemTags.RemoveRange(rel);
-			await db.SaveChangesAsync(ct);
+			var removed = 0;
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				removed += await db.MediaItemTags
+					.Where(x => chunk.Contains(x.MediaItemId) && x.TagId == tagId)
+					.ExecuteDeleteAsync(ct);
+			}
 			await transaction.CommitAsync(ct);
-			return rel.Length;
+			return removed;
 		});
 
 		// メモリ上のモデルは DB への反映が確定してから更新する。

@@ -101,6 +101,23 @@ public sealed class MediaItemLocationEditorTests : IDisposable {
 		await Should.ThrowAsync<ArgumentOutOfRangeException>(() => this._editor.SetLocationAsync([1], [], 91, 0));
 	}
 
+	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、位置情報をまとめて設定できることを検証します（#371）。
+	/// </summary>
+	[Fact]
+	public async Task SetLocationAsync_OverSqliteVariableLimit_UpdatesAllItems() {
+		// 分けて問い合わせる境目の前後と両端だけを登録し、残りは DB にない ID にする
+		var ids = Enumerable.Range(1, TestMediaItems.OverSqliteVariableLimit).Select(x => (long)x).ToArray();
+		long[] storedIds = [ids[0], ids[499], ids[500], ids[^1]];
+		await this.AddItemsAsync([.. storedIds, ids.Length + 1]);
+
+		var count = await this._editor.SetLocationAsync(ids, [], 35.5, 139.5);
+
+		count.ShouldBe(storedIds.Length);
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.Where(x => x.Latitude == 35.5 && x.Longitude == 139.5).Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(storedIds);
+	}
+
 	private async Task AddItemsAsync(params long[] ids) {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		foreach (var id in ids) {

@@ -8,6 +8,7 @@ using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.FileChangeMonitor;
+using MediaDeck.Core.Tests.Models.Files.Sort;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -283,6 +284,28 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 		await monitor.ApplyChangesAsync([new FileChangeItem { MediaItemId = 1, OldPath = "/media/1.jpg", ChangeType = FileChangeType.Deleted }], false);
 
 		travel.UsageCount.Value.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、タグをまとめて付け外しできることを検証します（#371）。
+	/// </summary>
+	[Fact]
+	public async Task AddTagAndRemoveTag_OverSqliteVariableLimit_UpdatesAllFiles() {
+		var ids = await TestMediaItems.SeedOverSqliteVariableLimitAsync(this._dbFactory);
+		using var sut = await this.CreateSutAsync();
+		var tag = await CreateTagAsync(sut, "travel");
+		IMediaItemModel[] files = [.. ids.Select(x => new TestFileModel { Id = x })];
+		await sut.AddTagAsync([new TestFileModel { Id = ids[^1] }], tag);
+
+		await sut.AddTagAsync(files, tag);
+
+		tag.UsageCount.Value.ShouldBe(ids.Length);
+		(await this.GetTaggedItemIdsAsync(tag.TagId)).ShouldBe(ids);
+
+		await sut.RemoveTagAsync(files, tag.TagId);
+
+		tag.UsageCount.Value.ShouldBe(0);
+		(await this.GetTaggedItemIdsAsync(tag.TagId)).ShouldBeEmpty();
 	}
 
 	private async Task<TagsManager> CreateSutAsync() {
