@@ -162,22 +162,27 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 
 	/// <summary>
 	/// 1 件のメディアアイテムのPreHashを更新する。
+	/// 前回の計算から中身が変わっている場合は、計算し直すまで古い内容の重複と扱われないよう、FullHashも同時にクリアする。
 	/// 例外はワーカー側でログ出力される。
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテムID</param>
 	/// <param name="ct">キャンセルトークン</param>
-	private async Task UpdatePreHashAsync(long mediaItemId, CancellationToken ct) {
+	internal async Task UpdatePreHashAsync(long mediaItemId, CancellationToken ct) {
 		ct.ThrowIfCancellationRequested();
 		var filePath = await this.FindTargetFilePathAsync(mediaItemId, ct).ConfigureAwait(false);
 		if (filePath == null) {
 			return;
 		}
 
+		var lastWriteTime = File.GetLastWriteTime(filePath);
 		var hash = FileHashUtility.ComputeFileHash(filePath);
 
+		// PreHash は先頭だけのハッシュのため、変わっていなくても、FullHash を計算したあとに書き込まれていれば古いとみなす
 		await this.UpdateColumnsAsync(mediaItemId, x => x
 			.SetProperty(m => m.PreHash, hash)
-			.SetProperty(m => m.PreHashUpdatedTime, DateTime.Now), ct).ConfigureAwait(false);
+			.SetProperty(m => m.PreHashUpdatedTime, DateTime.Now)
+			.SetProperty(m => m.FullHash, m => m.PreHash == hash && m.FullHashUpdatedTime >= lastWriteTime ? m.FullHash : null)
+			.SetProperty(m => m.FullHashUpdatedTime, m => m.PreHash == hash && m.FullHashUpdatedTime >= lastWriteTime ? m.FullHashUpdatedTime : null), ct).ConfigureAwait(false);
 	}
 
 	/// <summary>

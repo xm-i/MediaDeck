@@ -123,6 +123,28 @@ public sealed class FileHashUpdaterServiceTests : IDisposable {
 		result[2].FullHash.ShouldBe("kept");
 	}
 
+	/// <summary>
+	/// 中身が変わったファイルの全体のハッシュは PreHash の更新と同時に消え、変わっていないファイルのものは残ることを検証します（#395）。
+	/// </summary>
+	/// <param name="isPreHashChanged">先頭のハッシュが変わったかどうか</param>
+	/// <param name="isWrittenAfterFullHash">全体のハッシュを計算したあとに書き込まれたかどうか</param>
+	/// <param name="expectedFullHash">PreHash の更新直後の全体のハッシュ</param>
+	[Theory]
+	[InlineData(true, true, null)]
+	[InlineData(true, false, null)]
+	[InlineData(false, true, null)]
+	[InlineData(false, false, "full")]
+	public async Task PreHashUpdate_ClearsOutdatedFullHash(bool isPreHashChanged, bool isWrittenAfterFullHash, string? expectedFullHash) {
+		var path = this.CreateFile("target.jpg", 1);
+		File.SetLastWriteTime(path, new DateTime(2026, 1, isWrittenAfterFullHash ? 3 : 1));
+		var preHash = FileHashUtility.ComputeFileHash(path);
+		await TestMediaItems.SeedAsync(this._dbFactory, CreateHashed(1, isPreHashChanged ? "old" : preHash, "full", path));
+
+		await this._sut.UpdatePreHashAsync(1, CancellationToken.None);
+
+		(await this.GetItemsAsync())[1].FullHash.ShouldBe(expectedFullHash);
+	}
+
 	private static MediaItem CreateHashed(long id, string preHash, string fullHash, string? path = null, bool isExists = true, DateTime? preHashTime = null) {
 		return TestMediaItems.Create(id, path, configure: x => {
 			x.PreHash = preHash;
