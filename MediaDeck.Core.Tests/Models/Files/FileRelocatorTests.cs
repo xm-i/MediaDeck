@@ -341,6 +341,56 @@ public sealed class FileRelocatorTests : IDisposable {
 		(await this.GetMediaItemAsync(3)).FilePath.ShouldBe(Path.Combine(destination, "c.jpg"));
 	}
 
+	/// <summary>
+	/// DB へ反映できなかったときは名前の変更を失敗とし、ファイル名を元に戻すことを検証します（#391）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAsync_WhenDatabaseUpdateFails_RestoresFileNameAndFails() {
+		var oldPath = this.CreateFile("old.jpg");
+		await this.AddMediaItemAsync(1, oldPath, MediaType.Image);
+		await this.RejectPathUpdatesAsync();
+
+		var result = await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Image), "new.jpg");
+
+		result.ShouldBe(FileRenameResult.Failed);
+		File.Exists(oldPath).ShouldBeTrue();
+		File.Exists(Path.Combine(this._libraryDir, "new.jpg")).ShouldBeFalse();
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(oldPath);
+		this._notifications.Select(x => x.Message).ShouldBe(["FileChangeMonitor_ApplyError_Message"]);
+	}
+
+	/// <summary>
+	/// DB へ反映できなかったときは移動を失敗として数え、すべてのファイルを元の場所へ戻すことを検証します（#391）。
+	/// </summary>
+	[Fact]
+	public async Task MoveAsync_WhenDatabaseUpdateFails_RestoresFilesAndCountsAsFailed() {
+		var destination = Path.Combine(this._libraryDir, "dest");
+		Directory.CreateDirectory(destination);
+		var first = this.CreateFile("a.jpg");
+		var second = this.CreateFile("b.jpg");
+		await this.AddMediaItemAsync(1, first, MediaType.Image);
+		await this.AddMediaItemAsync(2, second, MediaType.Image);
+		await this.RejectPathUpdatesAsync();
+
+		var result = await this._relocator.MoveAsync(
+			[CreateModel(1, first, MediaType.Image), CreateModel(2, second, MediaType.Image)],
+			destination);
+
+		result.ShouldBe(new FileMoveResult(0, 0, 2));
+		File.Exists(first).ShouldBeTrue();
+		File.Exists(second).ShouldBeTrue();
+		Directory.GetFiles(destination).ShouldBeEmpty();
+		this._notifications.Select(x => x.Message).ShouldBe(["FileChangeMonitor_ApplyError_Message", "FileRelocator_MoveFailed_Message"]);
+	}
+
+	/// <summary>
+	/// 登録の書き換えがすべて失敗するようにします。
+	/// </summary>
+	private async Task RejectPathUpdatesAsync() {
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER RejectUpdates BEFORE UPDATE ON MediaItems BEGIN SELECT RAISE(ABORT, 'rejected'); END;");
+	}
+
 	private string CreateFile(string name) {
 		var path = Path.Combine(this._libraryDir, name);
 		File.WriteAllBytes(path, [1, 2, 3]);

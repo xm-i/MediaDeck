@@ -122,12 +122,14 @@ public class FileChangeMonitorService : ModelBase {
 	/// </summary>
 	/// <param name="items">反映対象のアイテム一覧</param>
 	/// <param name="deleteFromDb">強制的に削除するかどうか</param>
-	public async Task ApplyChangesAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb) {
+	/// <returns>DB へ反映できた場合は <c>true</c>。できなかった場合は、利用者へ通知したうえで <c>false</c>。</returns>
+	public async Task<bool> ApplyChangesAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb) {
 		var targetItems = items.ToArray();
 		if (targetItems.Length == 0) {
-			return;
+			return true;
 		}
 
+		var isDatabaseUpdated = false;
 		try {
 			var dbUpdateItems = targetItems
 				.Where(static x => x.ChangeType != FileChangeType.Added)
@@ -141,6 +143,8 @@ public class FileChangeMonitorService : ModelBase {
 			if (dbUpdateItems.Length > 0) {
 				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems, removedTagCounts).ConfigureAwait(false);
 			}
+			// ここから先で失敗しても、DB への反映は済んでいる
+			isDatabaseUpdated = true;
 
 			// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 			foreach (var item in deletedItems) {
@@ -162,6 +166,7 @@ public class FileChangeMonitorService : ModelBase {
 				this._stringProvider.GetString("FileChangeMonitor_ApplyError_Title"));
 			this._appNotificationDispatcher.Notify.OnNext(notif);
 		}
+		return isDatabaseUpdated;
 	}
 
 	/// <summary>
