@@ -9,6 +9,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d"
 	Loaded="View_Loaded"
+	PointerPressed="View_PointerPressed"
 	KeyDown="View_KeyDown" >
 	<!-- 画像の色が背景に影響されないよう、一覧と同じ無彩色の単色にする -->
 	<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >

@@ -45,6 +45,15 @@ public sealed partial class ImageComparisonView : ImageComparisonViewUserControl
 	}
 
 	/// <summary>
+	/// タイルやボタン以外（画像の隙間など）をクリックしたときも、続けてキーで操作できるよう、対象の画像にフォーカスを移します。
+	/// </summary>
+	private void View_PointerPressed(object sender, PointerRoutedEventArgs e) {
+		this.FocusActiveTile();
+		// 処理済みにしないと、離したときにウィンドウ全体を囲む ScrollViewer がフォーカスを取る
+		e.Handled = true;
+	}
+
+	/// <summary>
 	/// 表示されたタイルを、ほかの画像と同じ表示位置に合わせます。
 	/// </summary>
 	private void Tile_Loaded(object sender, RoutedEventArgs e) {

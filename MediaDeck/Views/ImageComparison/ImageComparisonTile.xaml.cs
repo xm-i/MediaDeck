@@ -41,6 +41,8 @@ public sealed partial class ImageComparisonTile : ImageComparisonTileUserControl
 	private void Tile_PointerPressed(object sender, PointerRoutedEventArgs e) {
 		if (!this.IsInButton(e.OriginalSource as DependencyObject)) {
 			this.Focus(FocusState.Pointer);
+			// 処理済みにしないと、離したときにウィンドウ全体を囲む ScrollViewer がフォーカスを取り、キーが比較画面に届かなくなる
+			e.Handled = true;
 		}
 	}
 
