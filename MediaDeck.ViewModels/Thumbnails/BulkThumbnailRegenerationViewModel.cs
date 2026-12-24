@@ -456,7 +456,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// <param name="batch">表示するまとまり。</param>
 	/// <param name="itemMap">まとまりの対象と画面のアイテムの対応。</param>
 	/// <param name="runState">表示を始めるときの実行状態。</param>
-	private void AttachBatch(ThumbnailRegenerationBatch batch, IReadOnlyDictionary<ThumbnailRegenerationItem, BulkThumbnailItemViewModel> itemMap, BulkRegenerationRunState runState) {
+	private void AttachBatch(ThumbnailRegenerationBatch batch, Dictionary<ThumbnailRegenerationItem, BulkThumbnailItemViewModel> itemMap, BulkRegenerationRunState runState) {
 		this._batch = batch;
 		this.RunState.Value = runState;
 		this.IsRunning.Value = true;
