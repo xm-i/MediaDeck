@@ -1,0 +1,93 @@
+name: Screenshots
+
+# 画面を変える PR で、アプリを Windows で起動して各画面の画像を撮る。見た目の崩れは、ビルドとテストでは見つけられないため。
+# 画像は実行結果の Artifacts からダウンロードできる。AI アシスタントは tools/screenshots/fetch.py で取り出して見る。
+on:
+  pull_request:
+    paths:
+      - '**.xaml'
+      - '**.xaml.cs'
+      - 'MediaDeck/Views/**'
+      - 'MediaDeck/Strings/ja/**'
+      - 'MediaDeck.MediaItemTypes.UI/**'
+      - 'tools/screenshots/**'
+      - '.github/workflows/screenshots.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      # 配布版と同じ FFmpeg を使う。版を二重に管理しないよう、取得元は release.yml から読み取る
+      - name: Download FFmpeg
+        shell: pwsh
+        run: |
+          $release = Get-Content .github/workflows/release.yml -Raw
+          $url = [regex]::Match($release, 'ffmpeg_url: (\S+win64\S+)').Groups[1].Value
+          $hash = [regex]::Match($release, 'win64\S+\s+ffmpeg_sha256: (\w+)').Groups[1].Value
+          curl.exe -fL -o "$env:RUNNER_TEMP/ffmpeg.zip" $url
+          if ($LASTEXITCODE -ne 0) { throw "curl.exe failed with exit code $LASTEXITCODE" }
+          $actualHash = (Get-FileHash "$env:RUNNER_TEMP/ffmpeg.zip" -Algorithm SHA256).Hash
+          if ($actualHash -ne $hash) { throw "FFmpeg SHA256 mismatch. Expected $hash, got $actualHash" }
+          Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" "$env:RUNNER_TEMP/ffmpeg"
+          Copy-Item "$env:RUNNER_TEMP/ffmpeg/*/bin/*" MediaDeck/Assets/
+
+      - name: Restore dependencies
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+
+      - name: Build
+        run: dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o app
+
+      # 配布版はランタイムを同梱しないため、NuGet パッケージに入っているものを入れる
+      - name: Install Windows App SDK runtime
+        shell: powershell
+        run: |
+          $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
+          $runtime = Get-ChildItem "$packages\microsoft.windowsappsdk.runtime" -Directory | Select-Object -Last 1
+          Get-ChildItem "$($runtime.FullName)\tools\MSIX\win10-x64" -Filter *.msix | ForEach-Object { Write-Host $_.Name; Add-AppxPackage -Path $_.FullName }
+
+      # 並べ替え条件の初期名などは、最初の起動のときに OS の言語で作られる
+      - name: Set Windows display language
+        shell: powershell
+        run: Set-WinUserLanguageList ja-JP -Force
+
+      - name: Take screenshots
+        shell: pwsh
+        run: ./tools/screenshots/take.ps1 -Exe (Resolve-Path app/MediaDeck.exe) -Work "$env:RUNNER_TEMP/work" -Output screenshots
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: screenshots
+
+      # Artifacts をダウンロードできない環境（クラウドで動く AI アシスタント）のために、ログにも書き出す
+      - name: Print screenshots
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem screenshots -File) {
+            $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName))
+            for ($i = 0; $i -lt $text.Length; $i += 8000) {
+              Write-Host "SCREENSHOT $($file.Name) $($text.Length) $($text.Substring($i, [Math]::Min(8000, $text.Length - $i)))"
+            }
+          }
