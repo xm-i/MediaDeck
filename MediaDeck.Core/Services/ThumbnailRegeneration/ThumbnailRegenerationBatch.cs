@@ -22,7 +22,7 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 	/// 破棄すると、入れ違いで購読しようとした画面が例外になるため、完了だけさせる。
 	/// </remarks>
 	private volatile Subject<ThumbnailRegenerationProgress>? _progress = new();
-	private readonly CancellationTokenSource _cts = new();
+	private readonly CancellationTokenSource _cts;
 	private readonly Lock _lock = new();
 	private ThumbnailRegenerationItem? _current;
 	private int _finishedCount;
@@ -40,7 +40,7 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 		this.Items = [.. items.OrderBy(x => x.Target.MediaType == MediaType.FolderGroup ? 1 : 0)];
 		ArgumentOutOfRangeException.ThrowIfZero(this.Items.Count, nameof(items));
 		this.IncludeReadErrorItems = includeReadErrorItems;
-		this._cts.AddTo(this.CompositeDisposable);
+		this._cts = new CancellationTokenSource().AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
