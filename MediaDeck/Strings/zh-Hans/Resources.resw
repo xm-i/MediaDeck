@@ -490,6 +490,15 @@ Restart the app for the change to take effect.</value>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>文件夹管理</value>
   </data>
+  <data name="Repository_Tab_Folder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Repository_Tab_Album" xml:space="preserve">
+    <value>相册</value>
+  </data>
+  <data name="Repository_Tab_Tag" xml:space="preserve">
+    <value>标签</value>
+  </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>包含子文件夹</value>
   </data>

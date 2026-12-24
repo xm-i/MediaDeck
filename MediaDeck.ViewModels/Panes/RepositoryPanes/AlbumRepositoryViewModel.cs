@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
@@ -20,11 +21,13 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	/// <param name="albumRepository">アルバムリポジトリ。</param>
 	/// <param name="mediaContentLibrary">このタブのメディアコンテンツライブラリ（スマートアルバムに保存する検索条件の取得元）。</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
 	public AlbumRepositoryViewModel(
 		AlbumRepository albumRepository,
 		MediaContentLibrary mediaContentLibrary,
-		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Album, "Album", albumRepository) {
+		IStringProvider stringProvider,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Album, stringProvider.GetString("Repository_Tab_Album"), albumRepository) {
 		this.AlbumRepository = albumRepository;
 		this._mediaContentLibrary = mediaContentLibrary;
 		this._searchConditionManagerViewModel = searchConditionManagerViewModel;

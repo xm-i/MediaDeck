@@ -83,7 +83,7 @@ public sealed class FolderRepositoryViewModelTests : IDisposable {
 		var folderRepository = new FolderRepository(dbFactory.Object, dispatcher.Object, tabState, uiDispatcher.Object).AddTo(disposables);
 		var folderManagerConfig = new FolderManagerConfigModel();
 		var folderGroupContentsSelector = new FolderGroupContentsSelector(tabState, dispatcher.Object).AddTo(disposables);
-		return new FolderRepositoryViewModel(folderRepository, folderManagerConfig, folderGroupContentsSelector).AddTo(disposables);
+		return new FolderRepositoryViewModel(folderRepository, folderManagerConfig, folderGroupContentsSelector, new StubStringProvider()).AddTo(disposables);
 	}
 
 	/// <summary>

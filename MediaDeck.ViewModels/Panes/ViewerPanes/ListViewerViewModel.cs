@@ -47,6 +47,12 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	public const double MaxRowHeight = 128;
 
 	/// <summary>
+	/// 評価列の最小幅（px）。星 5 つ（文字サイズ 14 で 14px × 5）と左右の余白（8px × 2）が収まる幅にし、
+	/// 星 4 つと 5 つが途中で切れて同じ見た目になるのを防ぎます。これより狭い保存済みの幅も、この幅まで広げて表示します。
+	/// </summary>
+	public const double MinRateColumnWidth = 88;
+
+	/// <summary>
 	/// <see cref="ListViewerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="filesManager">ファイル管理モデル</param>
@@ -96,7 +102,7 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 		this.ResolutionColumn = CreateBoundColumn(ColumnIds.Resolution, stringProvider.GetString("Viewer_ColumnResolution.Text"), 100, minWidth: 60).AddTo(this.CompositeDisposable);
 		this.FileSizeColumn = CreateBoundColumn(ColumnIds.FileSize, stringProvider.GetString("Viewer_ColumnSize.Text"), 100, minWidth: 60).AddTo(this.CompositeDisposable);
 		this.CreationTimeColumn = CreateBoundColumn(ColumnIds.CreationTime, stringProvider.GetString("Viewer_ColumnCreationTime.Text"), 150, minWidth: 80).AddTo(this.CompositeDisposable);
-		this.RateColumn = CreateBoundColumn(ColumnIds.Rate, stringProvider.GetString("Viewer_ColumnRate.Text"), 60, minWidth: 40).AddTo(this.CompositeDisposable);
+		this.RateColumn = CreateBoundColumn(ColumnIds.Rate, stringProvider.GetString("Viewer_ColumnRate.Text"), 100, minWidth: MinRateColumnWidth).AddTo(this.CompositeDisposable);
 
 		this.RowHeight = new BindableReactiveProperty<double>(ToRowHeight(this.ItemSize.Value)).AddTo(this.CompositeDisposable);
 		this.ItemSize

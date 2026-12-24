@@ -490,6 +490,15 @@ Restart the app for the change to take effect.</value>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>フォルダ管理</value>
   </data>
+  <data name="Repository_Tab_Folder" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="Repository_Tab_Album" xml:space="preserve">
+    <value>アルバム</value>
+  </data>
+  <data name="Repository_Tab_Tag" xml:space="preserve">
+    <value>タグ</value>
+  </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>サブフォルダを含める</value>
   </data>
