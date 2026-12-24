@@ -2238,6 +2238,9 @@ Switch display language.</value>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Pronto per l'esecuzione</value>
   </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Waiting" xml:space="preserve">
+    <value>In attesa del completamento della rigenerazione precedente...</value>
+  </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
     <value>Rigenerazione delle miniature in corso...</value>
   </data>
@@ -2249,6 +2252,18 @@ Switch display language.</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
     <value>Operazione interrotta</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
+    <value>La rigenerazione continua anche se si chiude questa finestra. Si interrompe se si esce dall'app.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
+    <value>Rigenerazione delle miniature completata</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedWithErrorsTitle" xml:space="preserve">
+    <value>Impossibile rigenerare alcune miniature</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_ResultFormat" xml:space="preserve">
+    <value>Riusciti: {0}, ignorati: {1}, non riusciti: {2}</value>
   </data>
   <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Riusciti</value>
@@ -2294,6 +2309,12 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
     <value>Rilegge i metadati, come la data di acquisizione, la fotocamera e la durata. Se eseguita di nuovo, rilegge tutti i file.</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails" xml:space="preserve">
+    <value>Rigenera miniature</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
+    <value>Ricrea le miniature dei file selezionati per la rigenerazione in blocco.</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

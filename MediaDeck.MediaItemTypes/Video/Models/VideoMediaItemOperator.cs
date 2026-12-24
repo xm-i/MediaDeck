@@ -85,6 +85,18 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
+	/// 動画の長さを求めます。
+	/// </summary>
+	/// <param name="filePath">動画ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>動画の長さ</returns>
+	/// <exception cref="TimeoutException">ffprobe が時間内に応答しなかった場合。</exception>
+	public virtual async Task<TimeSpan> GetDurationAsync(string filePath, CancellationToken cancellationToken = default) {
+		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken).ConfigureAwait(false);
+		return metadata.Duration;
+	}
+
+	/// <summary>
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
 	/// <param name="filePath">対象ファイルパス</param>
@@ -449,7 +461,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="time">抽出時間位置。</param>
 	/// <param name="cancellationToken">キャンセレーショントークン。</param>
 	/// <returns>生成結果。</returns>
-	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
+	public virtual async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
 		if (largeMaxSize is null) {
 			var smallBytes = await this.CreateThumbnailAsync(fileModel, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
 			return new(smallBytes, null);

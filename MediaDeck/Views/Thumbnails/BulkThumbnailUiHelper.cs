@@ -72,12 +72,12 @@ public static class BulkThumbnailUiHelper {
 	}
 
 	/// <summary>
-	/// 全体の実行状態が実行中の場合に <see cref="Visibility.Visible"/> を返します。
+	/// 全体の実行状態が実行中（順番待ちを含む）の場合に <see cref="Visibility.Visible"/> を返します。
 	/// </summary>
 	/// <param name="state">全体の実行状態。</param>
 	/// <returns>表示状態。</returns>
 	public static Visibility RunStateRunningToVisibility(BulkRegenerationRunState state) {
-		return state == BulkRegenerationRunState.Running ? Visibility.Visible : Visibility.Collapsed;
+		return state is BulkRegenerationRunState.Waiting or BulkRegenerationRunState.Running ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>

@@ -8,6 +8,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
@@ -74,6 +75,13 @@ public class MediaContentLibrary : ModelBase {
 		FileNotifications.FileReanalyzed
 			.SubscribeAwait(async (record, _) => {
 				await this.ApplyReanalyzedRecordAsync(record).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
+		// サムネイルの作り直しも同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.ThumbnailRegenerated
+			.SubscribeAwait(async (thumbnail, ct) => {
+				await this.ApplyRegeneratedThumbnailAsync(thumbnail, ct).ConfigureAwait(false);
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 	}
@@ -249,6 +257,26 @@ public class MediaContentLibrary : ModelBase {
 			var target = this.Files.FirstOrDefault(x => x.Id == record.MediaItemId);
 			if (target is not null) {
 				this._mediaItemTypeService.UpdateMediaItemModelFromRecord(target, record);
+			}
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 作り直されたサムネイルを、現在の検索結果に読み込み済みのモデルへ反映します。
+	/// </summary>
+	/// <param name="thumbnail">作り直されたサムネイルの情報。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ApplyRegeneratedThumbnailAsync(MediaItemThumbnail thumbnail, CancellationToken token) {
+		// 検索の読み込み中は、作り直す前の内容で読み込んだファイルがまだ一覧に加わっていないことがある。
+		// サイズが変わると古いサムネイルのファイルは消えるため、取りこぼさないよう読み込みが終わるのを待ってから反映する
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var target = this.Files.FirstOrDefault(x => x.Id == thumbnail.MediaItemId);
+			if (target is not null) {
+				thumbnail.ApplyTo(target);
 			}
 		}).ConfigureAwait(false);
 	}

@@ -213,6 +213,15 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// 読み込んだあとにサムネイルを作り直した回数。
+	/// 同じサイズで作り直すとファイルパスが変わらないため、表示を更新するかどうかの判断に使う。
+	/// </summary>
+	public int ThumbnailRevision {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 評価
 	/// </summary>
 	public int Rate {

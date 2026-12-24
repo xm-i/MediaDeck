@@ -263,12 +263,8 @@ public class MediaItemTypeServiceTest {
 			get;
 		}
 
-		public Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
-			return Task.CompletedTask;
-		}
-
-		public Task<bool> ApplyCurrentMethodAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
-			return Task.FromResult(true);
+		public MediaDeck.Composition.Objects.ThumbnailRegenerationSettings CreateSettings() {
+			return new();
 		}
 	}
 
@@ -365,6 +361,12 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public string? LargeThumbnailFilePath {
+			get;
+			set;
+		}
+
+		/// <summary>サムネイルを作り直した回数。</summary>
+		public int ThumbnailRevision {
 			get;
 			set;
 		}

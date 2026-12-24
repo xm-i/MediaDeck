@@ -34,6 +34,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	public BulkThumbnailItemViewModel(IMediaItemViewModel target, IStringProvider stringProvider) {
 		this.Target = target;
+		this.MediaItemId = target.FileModel.Id;
 		this._stringProvider = stringProvider;
 		this.DisplayName = BulkThumbnailMediaTypeHelper.ExtractDisplayName(target.FilePath);
 		this.DirectoryPath = BulkThumbnailMediaTypeHelper.ExtractDirectoryPath(target.FilePath);
@@ -56,6 +57,13 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	/// 対象メディアアイテム ViewModel。
 	/// </summary>
 	public IMediaItemViewModel Target {
+		get;
+	}
+
+	/// <summary>
+	/// 対象メディアアイテムの ID。
+	/// </summary>
+	public long MediaItemId {
 		get;
 	}
 
@@ -135,20 +143,15 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// プレビュー表示用のサムネイル URI を最新の状態へ更新します。
-	/// <see cref="Target"/> が破棄済みであっても安全に更新します。
+	/// プレビュー表示用のサムネイル URI を、作り直したサムネイルに更新します。
+	/// 同じパスのファイルを上書きした場合でも表示が変わるよう、更新時刻を URI に付けます。
 	/// </summary>
-	public void RefreshPreviewThumbnail() {
-		if (this.ThumbnailFilePath.IsCompletedOrDisposed) {
+	/// <param name="thumbnailFilePath">作り直したサムネイルのファイルパス。</param>
+	public void RefreshPreviewThumbnail(string? thumbnailFilePath) {
+		if (this.ThumbnailFilePath.IsCompletedOrDisposed || string.IsNullOrEmpty(thumbnailFilePath)) {
 			return;
 		}
-		if (this.Target.FileModel?.ThumbnailFilePath is { Length: > 0 } rawPath) {
-			this.ThumbnailFilePath.Value = ToFileUri(rawPath, DateTime.Now.Ticks);
-			return;
-		}
-		if (this.Target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp) {
-			this.ThumbnailFilePath.Value = thumbProp.Value;
-		}
+		this.ThumbnailFilePath.Value = ToFileUri(thumbnailFilePath, DateTime.Now.Ticks);
 	}
 
 	private static string ToFileUri(string filePath, long refreshTicks) {

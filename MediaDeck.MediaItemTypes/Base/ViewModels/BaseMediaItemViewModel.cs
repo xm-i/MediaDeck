@@ -51,6 +51,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	private readonly record struct ThumbnailSnapshot(
 		string? ThumbnailFilePath,
 		string? LargeThumbnailFilePath,
+		int ThumbnailRevision,
 		bool Exists,
 		FileHealthStatus HealthStatus,
 		DateTime ModifiedTime,
@@ -257,6 +258,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		return new ThumbnailSnapshot(
 			fileModel.ThumbnailFilePath,
 			fileModel.LargeThumbnailFilePath,
+			fileModel.ThumbnailRevision,
 			fileModel.Exists,
 			fileModel.HealthStatus,
 			fileModel.ModifiedTime,
