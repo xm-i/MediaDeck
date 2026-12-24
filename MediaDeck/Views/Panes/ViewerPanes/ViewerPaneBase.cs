@@ -41,6 +41,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string CopyIconGlyph = "\uE8C8";
 	private const string CopyImageIconGlyph = "\uE8B9";
 	private const string CopyFileIconGlyph = "\uE8A5";
+	private const string CompareIconGlyph = "\uE89A";
 	private const string AlbumIconGlyph = "\uE8FD";
 	private const string CreateAlbumIconGlyph = "\uE710";
 	private const string ReanalyzeIconGlyph = "\uE8FE";
@@ -322,7 +323,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			|| this.ViewModel?.RateShortcut is not { } rateShortcut
 			|| KeyboardInputHelper.IsModifierKeyDown()
 			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
-			|| this.HasOpenPopup(hostPopup)
+			|| KeyboardInputHelper.HasOpenPopup(this.XamlRoot, hostPopup)
 			|| this.ApplyRate(rateShortcut, rate) is not { } feedback) {
 			return false;
 		}
@@ -339,16 +340,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <returns>画面に出す結果。対象のファイルがない場合は <c>null</c>。</returns>
 	protected virtual RateFeedback? ApplyRate(RateShortcutViewModel rateShortcut, int rate) {
 		return rateShortcut.Apply(this.ViewModel?.MediaContentLibraryViewModel.SelectedFiles.Value ?? [], rate);
-	}
-
-	/// <summary>
-	/// ダイアログやメニューなどのポップアップを表示しているかどうかを判定します。ツールチップは含めません。
-	/// </summary>
-	/// <param name="hostPopup">ビューア自身を表示しているポップアップ（全画面表示）。判定から除きます。</param>
-	/// <returns>ポップアップを表示している場合は <c>true</c>。</returns>
-	protected bool HasOpenPopup(Popup? hostPopup = null) {
-		return this.XamlRoot is { } xamlRoot
-			&& VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Any(x => x.Child is not ToolTip && !Equals(x, hostPopup));
 	}
 
 	/// <summary>
@@ -466,6 +457,15 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				this._stringProvider.GetString("Viewer_ContextCopyImage"),
 				CopyImageIconGlyph,
 				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyImageAsync(targetFile), "画像のコピー")));
+		}
+
+		// 比較できる組み合わせ（画像を 2～4 枚選択）のときだけ出す
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		if (this.ViewModel.CanCompareFiles(targetFiles)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextCompare"),
+				CompareIconGlyph,
+				(_, _) => this.ViewModel?.CompareFiles(targetFiles)));
 		}
 	}
 

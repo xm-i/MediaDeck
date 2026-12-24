@@ -355,6 +355,58 @@ public sealed class DetailImageLoadPlannerTests {
 	}
 
 	/// <summary>
+	/// 倍率に合わせた読み込み計画が、全体表示では表示領域に合う大きさになり、拡大すると必要な分だけ大きくなり、
+	/// 元画像の大きさに達したら縮小なしになることを検証します。
+	/// </summary>
+	/// <param name="zoomFactor">全体表示に対する倍率</param>
+	/// <param name="expectedWidth">期待するデコード幅</param>
+	/// <param name="expectedIsFullResolution">縮小なしになるかどうか</param>
+	[Theory]
+	[InlineData(1, 1280, false)]
+	[InlineData(2, 2432, false)]
+	[InlineData(6, 0, true)]
+	public void TryCreateZoomedPlan_ScalesDecodeSizeWithZoom(double zoomFactor, int expectedWidth, bool expectedIsFullResolution) {
+		DetailImageLoadPlanner.TryCreateZoomedPlan(
+			SourceUri, "photo.jpg", viewportWidth: 1200, viewportHeight: 900, rasterizationScale: 1.0, zoomFactor: zoomFactor,
+			sourceWidth: 6000, sourceHeight: 4000, out var plan).ShouldBeTrue();
+
+		plan.DecodePixelWidth.ShouldBe(expectedWidth);
+		plan.DecodePixelHeight.ShouldBe(0);
+		plan.IsFullResolution.ShouldBe(expectedIsFullResolution);
+	}
+
+	/// <summary>
+	/// 表示領域が決まっていないときや読み込む画像がないときは、計画を作らないことを検証します。
+	/// </summary>
+	[Fact]
+	public void TryCreateZoomedPlan_WhenLayoutOrSourceIsMissing_ReturnsFalse() {
+		DetailImageLoadPlanner.TryCreateZoomedPlan(SourceUri, "photo.jpg", 0, 900, 1.0, 1, 6000, 4000, out _).ShouldBeFalse();
+		DetailImageLoadPlanner.TryCreateZoomedPlan("", "photo.jpg", 1200, 900, 1.0, 1, 6000, 4000, out _).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 拡大中は大きくするときだけ読み込み直し、全体表示に戻ったときは小さく読み込み直して原寸を手放すことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShouldReloadForZoom_ShrinksOnlyWhenReturnedToFit() {
+		var fit = CreateZoomedPlan(1);
+		var zoomed = CreateZoomedPlan(2);
+		var full = CreateZoomedPlan(6);
+
+		DetailImageLoadPlanner.ShouldReloadForZoom(fit, zoomed, isFit: false).ShouldBeTrue();
+		DetailImageLoadPlanner.ShouldReloadForZoom(zoomed, full, isFit: false).ShouldBeTrue();
+		DetailImageLoadPlanner.ShouldReloadForZoom(full, zoomed, isFit: false).ShouldBeFalse();
+		DetailImageLoadPlanner.ShouldReloadForZoom(zoomed, zoomed, isFit: false).ShouldBeFalse();
+		DetailImageLoadPlanner.ShouldReloadForZoom(full, fit, isFit: true).ShouldBeTrue();
+		DetailImageLoadPlanner.ShouldReloadForZoom(fit, fit, isFit: true).ShouldBeFalse();
+
+		static DetailImageDecodePlan CreateZoomedPlan(double zoomFactor) {
+			DetailImageLoadPlanner.TryCreateZoomedPlan(SourceUri, "photo.jpg", 1200, 900, 1.0, zoomFactor, 6000, 4000, out var plan).ShouldBeTrue();
+			return plan;
+		}
+	}
+
+	/// <summary>
 	/// <see cref="DetailImageLoadPlanner.CalculateViewportFitDecodeSize"/> が横長画像・縦長漫画ページ・DPI スケール・
 	/// 元画像以下・アニメーション形式・無効寸法のそれぞれで期待どおりのデコードサイズを返すことを検証します。
 	/// </summary>

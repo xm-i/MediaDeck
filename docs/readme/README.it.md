@@ -91,6 +91,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 - Viste griglia, elenco, dettagli e mappa, da cambiare in qualsiasi momento.
 - Schede e più finestre come in un browser web. Ogni scheda ricorda la propria ricerca, l'ordinamento e il layout.
 - Visualizzatori integrati per immagini, video e PDF, oppure apertura dei file nell'app preferita.
+- Selezionando da 2 a 4 immagini e scegliendo “Confronta affiancate” dal menu contestuale, si possono confrontare con zoom e spostamento sincronizzati. Senza uscire dal confronto è possibile classificarle, aggiungere tag o rimuovere le candidate una alla volta fino all'ultima.
 - Si può partire direttamente dalla miniatura: riprodurre un video dal momento mostrato nella miniatura o aprire un PDF o un archivio alla pagina usata per crearla. Lo stesso vale per i programmi esterni che accettano una posizione iniziale.
 - Attivando l'opzione nelle impostazioni, basta passare il mouse su un video nella griglia per riprodurne un'anteprima senza audio.
 
@@ -155,7 +156,8 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 | `F11` | Anteprima a schermo intero nel visualizzatore dettagli (`F11` o `Esc` per uscire) |
 | `F5` | Presentazione dal file corrente nel visualizzatore dettagli (`Barra spaziatrice` per la pausa, `Esc` per terminare) |
 | `PageUp` / `PageDown` | Sfoglia le pagine di un PDF o di un archivio ZIP / 7z / RAR nel visualizzatore dettagli (anche con la rotellina del mouse) |
-| `1`–`5` / `0` | Classifica i file selezionati / riportali a senza classificazione nella griglia, nell'elenco e nel visualizzatore dettagli, anche a schermo intero e nella presentazione (anche con il tastierino numerico) |
+| `←` / `→` | Cambia l'immagine da classificare e taggare nella vista di confronto (`Esc` per chiudere) |
+| `1`–`5` / `0` | Classifica i file selezionati / riportali a senza classificazione nella griglia, nell'elenco, nel visualizzatore dettagli (anche a schermo intero e nella presentazione) e nella vista di confronto (anche con il tastierino numerico) |
 
 ## Impostazioni e opzioni della riga di comando
 

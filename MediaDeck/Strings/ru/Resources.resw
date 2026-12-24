@@ -2499,6 +2499,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Копировать изображение</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Сравнить рядом</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Добавить в альбом</value>
   </data>
@@ -4765,5 +4768,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Чтобы применить изменение, перезапустите приложение.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Сравнение изображений</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Синхронизировать масштаб и положение</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Масштабирует и перемещает все изображения одновременно. Отключите, чтобы настраивать изображения по одному. После повторного включения изображения снова двигаются вместе, сохраняя сдвиг.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Синхронизировать масштаб и положение</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Закрыть (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Убрать из сравнения</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Убрать из сравнения</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Дата съемки</value>
   </data>
 </root>

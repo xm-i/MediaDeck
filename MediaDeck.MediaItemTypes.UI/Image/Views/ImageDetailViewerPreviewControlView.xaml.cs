@@ -14,14 +14,20 @@ namespace MediaDeck.MediaItemTypes.UI.Image.Views;
 /// <summary>
 /// 詳細ビューアの画像プレビュー。300px サムネイル→表示サイズデコード→ズーム時フルサイズの 3 段階読み込みと、
 /// ホイール拡大縮小・ドラッグ移動・ダブルクリック等倍切替を提供します。
+/// 並べて比較する画面では <see cref="IsComparisonMode"/> をオンにして使い、ほかの画像との連動と、拡大率に合わせた大きさでの読み込みを行います。
 /// </summary>
-public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailViewerPreviewControlViewUserControl, IDeferredDetailPreview {
+public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailViewerPreviewControlViewUserControl, IDeferredDetailPreview, ILinkableImagePreview {
 	private const double WheelZoomStep = 1.25;
 	private const double MaxZoomFactor = 32.0;
 	private const double DoubleTapFallbackZoom = 2.0;
 	private const double ZoomTolerance = 0.01;
 	private const int WheelDeltaPerNotch = 120;
 	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
+
+	/// <summary>
+	/// 比較中に、拡大縮小の操作が止まったとみなして読み込み直すまでの時間。
+	/// </summary>
+	private static readonly TimeSpan ZoomSettleInterval = TimeSpan.FromMilliseconds(200);
 
 	private uint? _dragPointerId;
 	private Point _dragStartPoint;
@@ -34,11 +40,25 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	private long _stageRequestId;
 	private DetailImageDecodePlan? _appliedPlan;
 	private DetailImageDecodePlan? _pendingPlan;
+	private DetailImageDecodePlan? _failedPlan;
+	private ImageViewState _requestedViewState = ImageViewState.Fit;
 	private bool _isFullResolutionRequested;
 	private bool _deferHighResOnNextViewModelChange;
 	private bool _isHighResDeferred;
-	private DispatcherQueueTimer? _resizeDebounceTimer;
+	private DispatcherQueueTimer? _reloadTimer;
 	private XamlRoot? _attachedXamlRoot;
+
+	/// <inheritdoc/>
+	public event EventHandler<ImageViewStateChangedEventArgs>? ViewStateChanged;
+
+	/// <summary>
+	/// 並べて比較する画面で使うかどうかを取得または設定します。画面に表示する前に設定してください。
+	/// 何枚も並べるとメモリーを多く使うため、オンの場合は拡大率に合う大きさだけを読み込み、全体表示に戻したら大きな画像を手放します。
+	/// </summary>
+	public bool IsComparisonMode {
+		get;
+		set;
+	}
 
 	/// <summary>
 	/// 現在画面に表示中の画像レイヤーを取得します。
@@ -73,7 +93,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		try {
 			if (ReferenceEquals(this.ViewModel, item)) {
 				this.ResetZoom();
-				this.StopResizeDebounceTimer();
+				this.StopReloadTimer();
 				this.ClearAllImageLayers();
 				this.BeginLoadForCurrentViewModel(startStage2Immediately: false);
 			} else {
@@ -81,6 +101,20 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			}
 		} finally {
 			this._deferHighResOnNextViewModelChange = false;
+		}
+	}
+
+	/// <inheritdoc/>
+	public void ApplyViewState(ImageViewState state) {
+		if (this._dragPointerId is not null) {
+			this.Viewport.ReleasePointerCaptures();
+			this.EndDrag();
+		}
+		var isZoomChanged = IsZoomChanged(this._requestedViewState, state);
+		this._requestedViewState = state;
+		this.RestoreViewState();
+		if (isZoomChanged) {
+			this.ScheduleComparisonReload();
 		}
 	}
 
@@ -120,7 +154,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this._isLoaded = false;
-		this.StopResizeDebounceTimer();
+		this.StopReloadTimer();
 		this.DetachXamlRoot();
 		this.ClearAllImageLayers();
 	}
@@ -129,7 +163,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	protected override void OnViewModelChanged(IMediaItemViewModel? oldViewModel, IMediaItemViewModel? newViewModel) {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		this.ResetZoom();
-		this.StopResizeDebounceTimer();
+		this.StopReloadTimer();
 		this.ClearAllImageLayers();
 		if (newViewModel != null) {
 			this.BeginLoadForCurrentViewModel(startStage2Immediately: !this._deferHighResOnNextViewModelChange);
@@ -142,6 +176,16 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	private double ZoomFactor {
 		get {
 			return this.ImageTransform.ScaleX;
+		}
+	}
+
+	/// <summary>
+	/// 現在の表示位置と拡大率を取得します。
+	/// </summary>
+	private ImageViewState ViewState {
+		get {
+			var active = this.ActiveImageLayer;
+			return ImageViewState.FromTranslation(this.ZoomFactor, this.ImageTransform.TranslateX, this.ImageTransform.TranslateY, active.ActualWidth, active.ActualHeight);
 		}
 	}
 
@@ -207,6 +251,10 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		if (string.IsNullOrEmpty(sourceUri)) {
 			return;
 		}
+		if (this.IsComparisonMode) {
+			this.UpdateComparisonResolution(vm, sourceUri);
+			return;
+		}
 
 		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
 		if (!DetailImageLoadPlanner.TryCreateHighResPlan(
@@ -230,6 +278,51 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		}
 
 		this.StartBackgroundLayerLoad(plan);
+	}
+
+	/// <summary>
+	/// 比較中に、今の拡大率に合う大きさの画像を読み込みます。すでに足りている場合は、余分な読み込みを取りやめます。
+	/// </summary>
+	/// <param name="vm">表示している画像の ViewModel。</param>
+	/// <param name="sourceUri">読み込む画像の URI。</param>
+	private void UpdateComparisonResolution(IMediaItemViewModel vm, string sourceUri) {
+		this.StopReloadTimer();
+		if (!DetailImageLoadPlanner.TryCreateZoomedPlan(
+			sourceUri,
+			vm.FilePath,
+			this.Viewport.ActualWidth,
+			this.Viewport.ActualHeight,
+			this.XamlRoot?.RasterizationScale ?? 1.0,
+			this.ZoomFactor,
+			(int?)vm.FileModel.Resolution?.Width,
+			(int?)vm.FileModel.Resolution?.Height,
+			out var plan)
+			// 読み込めなかった画像を、操作のたびに読み込み直さない
+			|| plan == this._failedPlan) {
+			return;
+		}
+
+		var isFit = this.ViewState.IsFit;
+		if (this._pendingPlan is { } pending && !DetailImageLoadPlanner.ShouldReloadForZoom(pending, plan, isFit)) {
+			return;
+		}
+		if (this._appliedPlan is { } applied && !DetailImageLoadPlanner.ShouldReloadForZoom(applied, plan, isFit)) {
+			this.CancelPendingLoad();
+			return;
+		}
+		this.StartBackgroundLayerLoad(plan);
+	}
+
+	/// <summary>
+	/// 読み込み中の画像があれば取りやめ、表示中の画像をそのまま使います。
+	/// </summary>
+	private void CancelPendingLoad() {
+		if (this._pendingPlan is null) {
+			return;
+		}
+		this._stageRequestId++;
+		this._pendingPlan = null;
+		ClearImageLayer(this.InactiveImageLayer);
 	}
 
 	/// <summary>
@@ -269,7 +362,11 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			this._appliedPlan = plan;
 			this._pendingPlan = null;
 
-			this.ClampTranslation();
+			if (this.IsComparisonMode) {
+				this.RestoreViewState();
+			} else {
+				this.ClampTranslation();
+			}
 		};
 
 		failedHandler = (_, _) => {
@@ -280,11 +377,9 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 				return;
 			}
 
-			var targetLayer = this.InactiveImageLayer;
-			targetLayer.Source = null;
-			targetLayer.Visibility = Visibility.Collapsed;
-			targetLayer.Opacity = 0;
+			ClearImageLayer(this.InactiveImageLayer);
 			this._pendingPlan = null;
+			this._failedPlan = plan;
 		};
 
 		bitmap.ImageOpened += openedHandler;
@@ -312,7 +407,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		}
 
 		this._isFullResolutionRequested = true;
-		this.StopResizeDebounceTimer();
+		this.StopReloadTimer();
 		this.TryStartHighResLoad(requireFullResolution: true);
 	}
 
@@ -321,7 +416,11 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void Viewport_SizeChanged(object sender, SizeChangedEventArgs e) {
 		this.Viewport.Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
-		this.ClampTranslation();
+		if (this.IsComparisonMode) {
+			this.RestoreViewState();
+		} else {
+			this.ClampTranslation();
+		}
 
 		if (!this._isLoaded || this._isHighResDeferred || this.ViewModel is not { Exists: true }) {
 			return;
@@ -339,6 +438,10 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// 表示領域の拡大や DPI 変化に応じて、より高解像度な再デコードが必要であればデバウンス後に実行します。
 	/// </summary>
 	private void ScheduleResizeUpgradeCheck() {
+		if (this.IsComparisonMode) {
+			this.ScheduleComparisonReload();
+			return;
+		}
 		if (!this._isLoaded
 			|| this._isHighResDeferred
 			|| this._isFullResolutionRequested
@@ -374,20 +477,37 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			return;
 		}
 
-		if (this._resizeDebounceTimer is null) {
-			this._resizeDebounceTimer = this.DispatcherQueue.CreateTimer();
-			this._resizeDebounceTimer.Interval = ResizeDebounceInterval;
-			this._resizeDebounceTimer.IsRepeating = false;
-			this._resizeDebounceTimer.Tick += this.OnResizeDebounceTimerTick;
-		}
-		this._resizeDebounceTimer.Stop();
-		this._resizeDebounceTimer.Start();
+		this.RestartReloadTimer(ResizeDebounceInterval);
 	}
 
 	/// <summary>
-	/// リサイズデバウンスタイマー満了時に高解像度再読み込みを試行します。
+	/// 比較中に拡大率や表示領域が変わったとき、操作が止まってから、今の拡大率に合う大きさで読み込み直します。
 	/// </summary>
-	private void OnResizeDebounceTimerTick(DispatcherQueueTimer sender, object args) {
+	private void ScheduleComparisonReload() {
+		if (this._isLoaded && this.ViewModel is { Exists: true }) {
+			this.RestartReloadTimer(ZoomSettleInterval);
+		}
+	}
+
+	/// <summary>
+	/// 再読み込みを予約します。すでに予約がある場合は、時間を計り直します。
+	/// </summary>
+	/// <param name="interval">再読み込みするまでの時間。</param>
+	private void RestartReloadTimer(TimeSpan interval) {
+		if (this._reloadTimer is null) {
+			this._reloadTimer = this.DispatcherQueue.CreateTimer();
+			this._reloadTimer.IsRepeating = false;
+			this._reloadTimer.Tick += this.OnReloadTimerTick;
+		}
+		this._reloadTimer.Stop();
+		this._reloadTimer.Interval = interval;
+		this._reloadTimer.Start();
+	}
+
+	/// <summary>
+	/// 予約した時間が過ぎたら、高解像度再読み込みを試行します。
+	/// </summary>
+	private void OnReloadTimerTick(DispatcherQueueTimer sender, object args) {
 		if (!this._isLoaded) {
 			return;
 		}
@@ -395,10 +515,10 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	}
 
 	/// <summary>
-	/// リサイズデバウンスタイマーを停止します。
+	/// 予約した再読み込みを取りやめます。
 	/// </summary>
-	private void StopResizeDebounceTimer() {
-		this._resizeDebounceTimer?.Stop();
+	private void StopReloadTimer() {
+		this._reloadTimer?.Stop();
 	}
 
 	/// <summary>
@@ -409,16 +529,22 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		this._stageRequestId++;
 		this._appliedPlan = null;
 		this._pendingPlan = null;
+		this._failedPlan = null;
 		this._isFullResolutionRequested = false;
 		this._isHighResDeferred = false;
 
-		this.ImageLayerA.Source = null;
-		this.ImageLayerA.Visibility = Visibility.Collapsed;
-		this.ImageLayerA.Opacity = 0;
+		ClearImageLayer(this.ImageLayerA);
+		ClearImageLayer(this.ImageLayerB);
+	}
 
-		this.ImageLayerB.Source = null;
-		this.ImageLayerB.Visibility = Visibility.Collapsed;
-		this.ImageLayerB.Opacity = 0;
+	/// <summary>
+	/// 画像レイヤーを隠し、画像を手放します。
+	/// </summary>
+	/// <param name="layer">対象の画像レイヤー。</param>
+	private static void ClearImageLayer(Microsoft.UI.Xaml.Controls.Image layer) {
+		layer.Source = null;
+		layer.Visibility = Visibility.Collapsed;
+		layer.Opacity = 0;
 	}
 
 	private void AttachXamlRoot() {
@@ -471,7 +597,9 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		// 詳細ビューア側のホイール操作（前後のファイルへの移動）には渡さない
 		e.Handled = true;
 		var factor = Math.Pow(WheelZoomStep, (double)delta / WheelDeltaPerNotch);
+		var previous = this.ViewState;
 		this.ZoomAt(this.ZoomFactor * factor, point.Position);
+		this.NotifyViewStateChanged(previous);
 	}
 
 	/// <summary>
@@ -500,9 +628,11 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 			return;
 		}
 		var position = e.GetCurrentPoint(this.Viewport).Position;
+		var previous = this.ViewState;
 		this.ImageTransform.TranslateX = this._dragStartTranslateX + (position.X - this._dragStartPoint.X);
 		this.ImageTransform.TranslateY = this._dragStartTranslateY + (position.Y - this._dragStartPoint.Y);
 		this.ClampTranslation();
+		this.NotifyViewStateChanged(previous);
 		e.Handled = true;
 	}
 
@@ -533,13 +663,79 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void Viewport_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
 		e.Handled = true;
+		var previous = this.ViewState;
 		if (this.ZoomFactor > 1 + ZoomTolerance) {
 			this.ResetZoom();
+		} else {
+			var actualSize = this.GetActualPixelZoomFactor();
+			var target = actualSize > 1 + ZoomTolerance ? actualSize : DoubleTapFallbackZoom;
+			this.ZoomAt(target, e.GetPosition(this.Viewport));
+		}
+		this.NotifyViewStateChanged(previous);
+	}
+
+	/// <summary>
+	/// 比較中に、利用者の操作で表示位置か拡大率が変わったことを通知し、拡大率に合う大きさでの読み込みを予約します。
+	/// </summary>
+	/// <param name="previous">操作前の表示位置と拡大率。</param>
+	private void NotifyViewStateChanged(ImageViewState previous) {
+		var current = this.ViewState;
+		if (!this.IsComparisonMode || current == previous) {
 			return;
 		}
-		var actualSize = this.GetActualPixelZoomFactor();
-		var target = actualSize > 1 + ZoomTolerance ? actualSize : DoubleTapFallbackZoom;
-		this.ZoomAt(target, e.GetPosition(this.Viewport));
+		this._requestedViewState = current;
+		if (IsZoomChanged(previous, current)) {
+			this.ScheduleComparisonReload();
+		}
+		this.ViewStateChanged?.Invoke(this, new ImageViewStateChangedEventArgs(previous, current));
+	}
+
+	/// <summary>
+	/// 拡大率が変わったかどうかを判定します。
+	/// </summary>
+	/// <param name="previous">変更前の表示位置と拡大率。</param>
+	/// <param name="current">変更後の表示位置と拡大率。</param>
+	/// <returns>拡大率が変わった場合は <c>true</c>。</returns>
+	private static bool IsZoomChanged(ImageViewState previous, ImageViewState current) {
+		return Math.Abs(current.ZoomFactor - previous.ZoomFactor) > double.Epsilon;
+	}
+
+	/// <summary>
+	/// 比較中に、表示領域や画像の大きさが変わっても同じ部分が映るよう、指定された表示位置と拡大率に合わせ直します。
+	/// 画像の表示の大きさがまだ決まっていないときは、決まったとき（<see cref="ImageLayer_SizeChanged"/>）に合わせます。
+	/// </summary>
+	private void RestoreViewState() {
+		var active = this.ActiveImageLayer;
+		if (active.ActualWidth <= 0 || active.ActualHeight <= 0) {
+			return;
+		}
+		var state = this._requestedViewState with {
+			ZoomFactor = this.ClampZoom(this._requestedViewState.ZoomFactor)
+		};
+		var (translateX, translateY) = state.ToTranslation(active.ActualWidth, active.ActualHeight);
+		this.ImageTransform.ScaleX = state.ZoomFactor;
+		this.ImageTransform.ScaleY = state.ZoomFactor;
+		this.ImageTransform.TranslateX = translateX;
+		this.ImageTransform.TranslateY = translateY;
+		this.ClampTranslation();
+	}
+
+	/// <summary>
+	/// 比較中に画像の表示の大きさが決まったら、指定された表示位置に合わせます。
+	/// </summary>
+	private void ImageLayer_SizeChanged(object sender, SizeChangedEventArgs e) {
+		if (this.IsComparisonMode && ReferenceEquals(sender, this.ActiveImageLayer)) {
+			this.RestoreViewState();
+		}
+	}
+
+	/// <summary>
+	/// 拡大率を、全体表示から、上限（等倍がそれより大きい場合は等倍）までに制限します。
+	/// </summary>
+	/// <param name="zoomFactor">拡大率（1 が全体表示）。</param>
+	/// <returns>制限した拡大率。</returns>
+	private double ClampZoom(double zoomFactor) {
+		return Math.Clamp(zoomFactor, 1.0, Math.Max(MaxZoomFactor, this.GetActualPixelZoomFactor()));
 	}
 
 	/// <summary>
@@ -549,12 +745,12 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// <param name="anchor">拡大縮小の中心にする表示領域上の位置。</param>
 	private void ZoomAt(double zoomFactor, Point anchor) {
 		var oldZoom = this.ZoomFactor;
-		var newZoom = Math.Clamp(zoomFactor, 1.0, Math.Max(MaxZoomFactor, this.GetActualPixelZoomFactor()));
+		var newZoom = this.ClampZoom(zoomFactor);
 		if (Math.Abs(newZoom - oldZoom) < double.Epsilon) {
 			return;
 		}
 
-		if (newZoom > 1 + ZoomTolerance) {
+		if (newZoom > 1 + ZoomTolerance && !this.IsComparisonMode) {
 			this.EnsureFullResolutionLoaded();
 		}
 
@@ -575,6 +771,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// </summary>
 	private void ResetZoom() {
 		this.EndDrag();
+		this._requestedViewState = ImageViewState.Fit;
 		this.ImageTransform.ScaleX = 1;
 		this.ImageTransform.ScaleY = 1;
 		this.ImageTransform.TranslateX = 0;

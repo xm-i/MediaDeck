@@ -1,6 +1,9 @@
 using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -26,6 +29,17 @@ internal static class KeyboardInputHelper {
 	/// <returns>文字の入力欄の場合は <c>true</c>。</returns>
 	public static bool IsTextInput(object? element) {
 		return element is TextBox or PasswordBox or RichEditBox or AutoSuggestBox;
+	}
+
+	/// <summary>
+	/// ダイアログやメニューなどのポップアップを表示しているかどうかを判定します。ツールチップは含めません。
+	/// </summary>
+	/// <param name="xamlRoot">キー入力を受け取る画面の <see cref="XamlRoot"/>。</param>
+	/// <param name="hostPopup">キー入力を受け取る画面自身を表示しているポップアップ（全画面表示）。判定から除きます。</param>
+	/// <returns>ポップアップを表示している場合は <c>true</c>。</returns>
+	public static bool HasOpenPopup(XamlRoot? xamlRoot, Popup? hostPopup = null) {
+		return xamlRoot is not null
+			&& VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Any(x => x.Child is not ToolTip && !Equals(x, hostPopup));
 	}
 
 	/// <summary>

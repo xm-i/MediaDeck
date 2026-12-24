@@ -2355,6 +2355,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>複製圖片</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>並排比較</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>新增至相簿</value>
   </data>
@@ -4369,5 +4372,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>若要套用變更，請重新啟動應用程式。</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>比較圖片</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>同步縮放和移動</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同時縮放和移動所有圖片。關閉後可個別調整每張圖片，重新開啟後會保持調整後的偏移繼續同步。</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>同步縮放和移動</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>關閉 (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>關閉</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從比較中移除</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>從比較中移除</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>拍攝日期</value>
   </data>
 </root>

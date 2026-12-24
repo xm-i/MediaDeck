@@ -177,6 +177,54 @@ public static class DetailImageLoadPlanner {
 	}
 
 	/// <summary>
+	/// 指定した拡大率で表示するのに必要な大きさでデコードする計画を作成します。
+	/// 複数の画像を並べて比較するとき、拡大していない画像まで元の解像度で読み込まないために使います。
+	/// </summary>
+	/// <param name="sourceUri">高解像度ソース（元画像または大きいサムネイル）の URI。</param>
+	/// <param name="filePath">元ファイルパス（アニメーション形式の判定に使用）。</param>
+	/// <param name="viewportWidth">表示領域の幅（DIP）。</param>
+	/// <param name="viewportHeight">表示領域の高さ（DIP）。</param>
+	/// <param name="rasterizationScale">表示領域のラスター化スケール（DPI 倍率）。</param>
+	/// <param name="zoomFactor">拡大率（1 が全体表示）。</param>
+	/// <param name="sourceWidth">元画像の幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元画像の高さ（不明時は null または 0 以下）。</param>
+	/// <param name="plan">作成されたデコード計画。</param>
+	/// <returns>計画を作成できた場合は <c>true</c>。レイアウト未確定または URI 不正の場合は <c>false</c>。</returns>
+	public static bool TryCreateZoomedPlan(
+		string sourceUri,
+		string? filePath,
+		double viewportWidth,
+		double viewportHeight,
+		double rasterizationScale,
+		double zoomFactor,
+		int? sourceWidth,
+		int? sourceHeight,
+		out DetailImageDecodePlan plan) {
+		if (string.IsNullOrEmpty(sourceUri) || viewportWidth <= 0 || viewportHeight <= 0) {
+			plan = default;
+			return false;
+		}
+
+		// 拡大して表示する大きさは、拡大率の分だけ広い表示領域に全体を収めたときの大きさと同じになる
+		var effectiveZoom = Math.Max(1.0, zoomFactor);
+		var (decodeWidth, decodeHeight, isFullResolution) = CalculateViewportFitDecodeSize(
+			filePath,
+			sourceWidth ?? 0,
+			sourceHeight ?? 0,
+			viewportWidth * effectiveZoom,
+			viewportHeight * effectiveZoom,
+			rasterizationScale);
+
+		plan = new DetailImageDecodePlan(
+			sourceUri,
+			isFullResolution ? DetailImageLoadStage.FullResolution : DetailImageLoadStage.ViewportFitted,
+			decodeWidth,
+			decodeHeight,
+			isFullResolution);
+		return true;
+	}
+
+	/// <summary>
 	/// 動画等の大きいサムネイル（Stage 2）を表示領域サイズに合わせてデコードする計画を作成します。
 	/// 表示領域が小さいサムネイルサイズ以下、または大きいサムネイルが未生成の場合は false を返します。
 	/// </summary>
@@ -257,6 +305,20 @@ public static class DetailImageLoadPlanner {
 		var currentMax = Math.Max(currentPlan.DecodePixelWidth, currentPlan.DecodePixelHeight);
 		var candidateMax = Math.Max(candidatePlan.DecodePixelWidth, candidatePlan.DecodePixelHeight);
 		return candidateMax > currentMax;
+	}
+
+	/// <summary>
+	/// 拡大率に合わせて読み込む画像を、読み込み直すべきかどうかを判定します。
+	/// 拡大中は解像度が足りないときだけ読み込み直し、全体表示では、拡大用の大きな画像を手放すために小さくなるときも読み込み直します。
+	/// </summary>
+	/// <param name="currentPlan">現在の計画（表示中または読み込み中）。</param>
+	/// <param name="candidatePlan">今の拡大率に合わせた計画。</param>
+	/// <param name="isFit">全体表示かどうか。</param>
+	/// <returns>読み込み直すべき場合は <c>true</c>。</returns>
+	public static bool ShouldReloadForZoom(DetailImageDecodePlan currentPlan, DetailImageDecodePlan candidatePlan, bool isFit) {
+		return isFit
+			? currentPlan != candidatePlan
+			: ShouldUpgradeDecodeSize(currentPlan, candidatePlan);
 	}
 
 	/// <summary>

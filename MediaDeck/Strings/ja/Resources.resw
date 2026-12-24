@@ -2355,6 +2355,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>画像をコピー</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>並べて比較</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>アルバムへ追加</value>
   </data>
@@ -4369,5 +4372,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>変更を反映するには、アプリを再起動してください。</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>画像を比較</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>拡大・移動を連動</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>拡大と移動を、すべての画像で連動させます。オフにすると画像を 1 枚ずつ動かせ、オンに戻すと、ずれを保ったまま連動します。</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>拡大・移動を連動</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>閉じる (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>比較から外す</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>比較から外す</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>撮影日時</value>
   </data>
 </root>

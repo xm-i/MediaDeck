@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.ViewModels.ImageComparison;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -29,6 +30,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly FileRecycler _fileRecycler;
 	private readonly FileReanalyzer? _fileReanalyzer;
 	private readonly TabStateModel _tabState;
+	private readonly ImageComparisonViewModel? _comparison;
 	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
@@ -46,6 +48,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。キーで評価を付けられないビューアでは省略します。</param>
+	/// <param name="comparison">画像を並べて比較する画面の ViewModel。複数の画像を選んで比較を始められないビューアでは省略します。</param>
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
@@ -58,13 +61,15 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer? fileReanalyzer = null,
-		RateShortcutViewModel? rateShortcut = null) {
+		RateShortcutViewModel? rateShortcut = null,
+		ImageComparisonViewModel? comparison = null) {
 		this._filesManager = filesManager;
 		this._fileRecycler = fileRecycler;
 		this._fileReanalyzer = fileReanalyzer;
 		this._tabState = tabState;
 		this._executionConfig = executionConfig;
 		this._clipboardService = clipboardService;
+		this._comparison = comparison;
 		this.ViewerType = viewerType;
 		this.Name = name;
 		this.IconGlyph = iconGlyph;
@@ -459,6 +464,24 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 			return selectedFiles;
 		}
 		return [targetFile];
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテム群を並べて比較できるかどうかを判定します。
+	/// </summary>
+	/// <param name="targetFiles">比較対象のメディアアイテム一覧。</param>
+	/// <returns>比較を始められるビューアで、比較できる組み合わせの場合は <c>true</c>。</returns>
+	public bool CanCompareFiles(IReadOnlyCollection<IMediaItemViewModel> targetFiles) {
+		return this._comparison is not null && ImageComparisonViewModel.CanCompare(targetFiles);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテム群を、選んだ順ではなく一覧に並んでいる順に並べて比較します。
+	/// </summary>
+	/// <param name="targetFiles">比較対象のメディアアイテム一覧。</param>
+	public void CompareFiles(IReadOnlyCollection<IMediaItemViewModel> targetFiles) {
+		var files = this.MediaContentLibraryViewModel.Files;
+		this._comparison?.Start([.. targetFiles.OrderBy(files.IndexOf)]);
 	}
 
 	/// <summary>

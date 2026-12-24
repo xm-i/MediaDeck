@@ -2403,6 +2403,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Copiar imagem</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Comparar lado a lado</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Adicionar ao álbum</value>
   </data>
@@ -4501,5 +4504,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Para aplicar a alteração, reinicie o aplicativo.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Comparar imagens</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Sincronizar zoom e movimento</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Amplia e move todas as imagens ao mesmo tempo. Desative esta opção para ajustar uma imagem por vez. Ao ativá-la novamente, as imagens voltam a se mover juntas, mantendo a diferença.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sincronizar zoom e movimento</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fechar (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remover da comparação</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remover da comparação</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Data da foto</value>
   </data>
 </root>

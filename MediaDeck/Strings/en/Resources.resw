@@ -2401,6 +2401,9 @@
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Copy image</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Compare side by side</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Add to album</value>
   </data>
@@ -4499,5 +4502,32 @@
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Restart the app for the change to take effect.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Compare images</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Sync zoom and pan</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom and pan all images together. Turn this off to adjust one image at a time. When you turn it back on, the images move together again and keep that offset.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sync zoom and pan</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Close (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove from comparison</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove from comparison</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Date taken</value>
   </data>
 </root>

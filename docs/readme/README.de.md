@@ -91,6 +91,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 - Raster-, Listen-, Detail- und Kartenansicht, jederzeit umschaltbar.
 - Registerkarten und mehrere Fenster wie im Webbrowser. Jede Registerkarte merkt sich ihre eigene Suche, ihre Sortierung und ihr Layout.
 - Integrierte Anzeige für Bilder, Videos und PDFs, oder öffnen Sie Dateien in der App Ihrer Wahl.
+- Wählen Sie 2 bis 4 Bilder aus und klicken Sie im Kontextmenü auf „Nebeneinander vergleichen“, um sie mit synchronem Zoom und synchroner Position zu vergleichen. Dabei können Sie Bilder direkt bewerten, mit Tags versehen und nacheinander aus dem Vergleich entfernen, bis nur noch eines übrig ist.
 - Direkt bei der Miniaturansicht einsteigen: Spielen Sie ein Video ab dem Moment ab, den die Miniaturansicht zeigt, oder öffnen Sie ein PDF oder Archiv auf der dafür verwendeten Seite. Das geht auch mit externen Programmen, die eine Startposition unterstützen.
 - Wenn Sie die Option in den Einstellungen aktivieren, wird im Raster eine Vorschau ohne Ton abgespielt, sobald Sie mit der Maus auf ein Video zeigen.
 
@@ -155,7 +156,8 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `F11` | Vollbildvorschau in der Detailanzeige (Beenden mit `F11` oder `Esc`) |
 | `F5` | Diashow ab der aktuellen Datei in der Detailanzeige (`Leertaste` zum Anhalten, `Esc` zum Beenden) |
 | `PageUp` / `PageDown` | Seiten eines PDFs oder ZIP-/7z-/RAR-Archivs in der Detailanzeige umblättern (auch mit dem Mausrad) |
-| `1`–`5` / `0` | Ausgewählte Dateien im Raster, in der Liste und in der Detailanzeige (auch im Vollbild und in der Diashow) bewerten / auf „Nicht bewertet“ zurücksetzen (auch mit dem Ziffernblock) |
+| `←` / `→` | In der Vergleichsansicht das Bild wechseln, das bewertet und mit Tags versehen wird (Schließen mit `Esc`) |
+| `1`–`5` / `0` | Ausgewählte Dateien im Raster, in der Liste, in der Detailanzeige (auch im Vollbild und in der Diashow) und in der Vergleichsansicht bewerten / auf „Nicht bewertet“ zurücksetzen (auch mit dem Ziffernblock) |
 
 ## Einstellungen und Befehlszeilenoptionen
 

@@ -1,6 +1,8 @@
+using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.ViewModels.ImageComparison;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -18,7 +20,8 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		WrapViewerViewModel wrapViewerViewModel,
 		ListViewerViewModel listViewerViewModel,
 		DetailViewerViewModel detailViewerViewModel,
-		MapViewerViewModel mapViewerViewModel) {
+		MapViewerViewModel mapViewerViewModel,
+		ImageComparisonViewModel comparison) {
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.FilterSelectorViewModel = filterSelectorViewModel;
@@ -79,6 +82,36 @@ public class ViewerSelectorViewModel : ViewModelBase {
 				}
 			})
 			.AddTo(this.CompositeDisposable);
+
+		this.Comparison = comparison.AddTo(this.CompositeDisposable);
+		this.SubscribeComparison();
+	}
+
+	/// <summary>
+	/// 比較画面を、一覧の状態に合わせて閉じます。
+	/// </summary>
+	private void SubscribeComparison() {
+		// 表示するビューアを切り替えたら、切り替えた先が比較画面に隠れたままにならないように閉じる
+		this.SelectedViewerPane
+			.Skip(1)
+			.Subscribe(_ => this.Comparison.End())
+			.AddTo(this.CompositeDisposable);
+		// 検索し直すと、比較中の画像のモデルと ViewModel も破棄される
+		var files = this.MediaContentLibraryViewModel.Files;
+		Observable.FromEvent<NotifyCollectionChangedEventHandler, NotifyCollectionChangedEventArgs>(
+				h => (_, e) => h(e),
+				h => files.CollectionChanged += h,
+				h => files.CollectionChanged -= h)
+			.Where(e => e.Action == NotifyCollectionChangedAction.Reset)
+			.Subscribe(_ => this.Comparison.End())
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 画像を並べて比較する画面の ViewModel を取得します。比較している間は、一覧の上に重ねて表示します。
+	/// </summary>
+	public ImageComparisonViewModel Comparison {
+		get;
 	}
 
 	public MediaContentLibraryViewModel MediaContentLibraryViewModel {

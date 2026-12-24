@@ -2,6 +2,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.ViewModels.ImageComparison;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -19,8 +20,9 @@ public class WrapViewerViewModel(
 	FileRecycler fileRecycler,
 	FileReanalyzer fileReanalyzer,
 	RateShortcutViewModel rateShortcut,
+	ImageComparisonViewModel comparison,
 	UiConfigModel uiConfig)
-	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 	private readonly UiConfigModel _uiConfig = uiConfig;
 
 	/// <summary>

@@ -2403,6 +2403,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Bild kopieren</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Nebeneinander vergleichen</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Zu Album hinzufügen</value>
   </data>
@@ -4501,5 +4504,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Starten Sie die App neu, damit die Änderung wirksam wird.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Bilder vergleichen</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Zoom und Position synchronisieren</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Vergrößert und verschiebt alle Bilder gemeinsam. Deaktivieren Sie die Option, um einzelne Bilder anzupassen. Wenn Sie sie wieder aktivieren, bewegen sich die Bilder erneut gemeinsam und der Versatz bleibt erhalten.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom und Position synchronisieren</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Schließen (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Aus dem Vergleich entfernen</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aus dem Vergleich entfernen</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Aufnahmedatum</value>
   </data>
 </root>

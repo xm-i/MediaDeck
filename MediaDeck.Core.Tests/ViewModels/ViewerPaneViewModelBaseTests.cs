@@ -13,6 +13,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels.ImageComparison;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -111,6 +112,21 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		var result = vm.ResolveContextMenuTargetFiles(null);
 
 		result.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 1 枚だけのときや、比較画面を渡していないビューアでは、比較できないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CanCompareFiles_RequiresMultipleImagesAndComparison() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		using var mapVm = env.GetService<MapViewerViewModel>();
+		var files = new[] { CreateMediaItem(@"C:\media\a.jpg"), CreateMediaItem(@"C:\media\b.jpg") };
+
+		vm.CanCompareFiles([files[0]]).ShouldBeFalse();
+		vm.CanCompareFiles(files).ShouldBeTrue();
+		mapVm.CanCompareFiles(files).ShouldBeFalse();
 	}
 
 	/// <summary>
@@ -452,7 +468,8 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
-		FileRecycler fileRecycler)
+		FileRecycler fileRecycler,
+		ImageComparisonViewModel comparison)
 		: ViewerPaneViewModelBase(
 			ViewerType.Wrap,
 			"Test",
@@ -463,7 +480,8 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 			tabState,
 			executionConfig,
 			clipboardService,
-			fileRecycler);
+			fileRecycler,
+			comparison: comparison);
 
 	private sealed class TestEnvironment : IDisposable {
 		private readonly SqliteTestDbFactory _dbFactory = new();
@@ -530,6 +548,10 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 			get {
 				return this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
 			}
+		}
+
+		public T GetService<T>() where T : notnull {
+			return this._scope.ServiceProvider.GetRequiredService<T>();
 		}
 
 		public TestViewerPaneViewModel CreateViewModel() {
