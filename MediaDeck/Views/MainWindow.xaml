@@ -102,6 +102,21 @@
 			</TabView.TabStripFooter>
 		</TabView>
 
+		<!-- 別のウィンドウのタブをドラッグしてきたときの挿入位置 -->
+		<Border x:Name="TabInsertIndicator"
+			Grid.Row="0"
+			Width="2"
+			CornerRadius="1"
+			HorizontalAlignment="Left"
+			VerticalAlignment="Top"
+			Background="{ThemeResource AccentFillColorDefaultBrush}"
+			IsHitTestVisible="False"
+			Visibility="Collapsed">
+			<Border.RenderTransform>
+				<TranslateTransform x:Name="TabInsertIndicatorTransform" />
+			</Border.RenderTransform>
+		</Border>
+
 		<!-- グローバル通知（コンテンツ領域の右下にフロート表示） -->
 		<localControls:GlobalInfoBar Grid.Row="0"
 			x:Name="GlobalInfoBarControl"

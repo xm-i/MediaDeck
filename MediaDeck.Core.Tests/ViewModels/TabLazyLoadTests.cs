@@ -322,6 +322,87 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// タブを別ウィンドウへ移すと、指定した位置に挿入されて選択・ロードされ、元のウィンドウでは残ったタブが選択されることを検証します。
+	/// 範囲外の位置を指定した場合は、先頭または末尾に入ります。
+	/// </summary>
+	/// <param name="insertIndex">指定する挿入位置。</param>
+	/// <param name="expectedIndex">実際に挿入される位置。</param>
+	[Theory]
+	[InlineData(0, 0)]
+	[InlineData(1, 1)]
+	[InlineData(2, 2)]
+	[InlineData(-1, 0)]
+	[InlineData(99, 2)]
+	public void MoveTabToWindow_InsertsAtIndexAndSelectsInTargetWindow(int insertIndex, int expectedIndex) {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var tabState3 = env.CreateTabState("Tab 3");
+		var tabState4 = env.CreateTabState("Tab 4");
+		var windowState1 = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState3, tabState4], tabState3.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+		using var vm2 = env.CreateMainWindowViewModel(windowState2);
+		var movedTab = vm1.Tabs.First(t => t.TabState.TabId == tabState1.TabId);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState2.WindowId, insertIndex).ShouldBeTrue();
+
+		windowState1.TabIds.ShouldBe([tabState2.TabId]);
+		vm1.SelectedTab.Value?.TabState.TabId.ShouldBe(tabState2.TabId);
+		windowState2.TabIds.Count.ShouldBe(3);
+		windowState2.TabIds.IndexOf(tabState1.TabId).ShouldBe(expectedIndex);
+		vm2.Tabs.Select(t => t.TabState.TabId).ShouldBe(windowState2.TabIds);
+		windowState2.SelectedTabId.Value.ShouldBe(tabState1.TabId);
+		vm2.SelectedTab.Value.ShouldBeSameAs(movedTab);
+		movedTab.DisposeState.ShouldBe(DisposeState.NotDisposed);
+		env.StateStore.RootState.Tabs.ShouldContain(tabState1);
+		// 移しただけでは、読み込み済みの内容を作り直さない
+		env.GetTracker(tabState1.TabId).FactoryCallCount.ShouldBe(1);
+		env.GetTracker(tabState1.TabId).ReloadCallCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 最後のタブを別ウィンドウへ移すと、タブを残したまま元のウィンドウだけが閉じられることを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveTabToWindow_ClosesSourceWindowWhenLastTabIsMoved() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState2], tabState2.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+		using var vm2 = env.CreateMainWindowViewModel(windowState2);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState2.WindowId, 1).ShouldBeTrue();
+
+		env.StateStore.RootState.Windows.ShouldBe([windowState2]);
+		env.StateStore.RootState.Tabs.ShouldContain(tabState1);
+		windowState2.TabIds.ShouldBe([tabState2.TabId, tabState1.TabId]);
+	}
+
+	/// <summary>
+	/// 移動先が同じウィンドウの場合や、移動先またはタブが見つからない場合は、何も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveTabToWindow_DoesNothingWhenTargetOrTabIsInvalid() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState2], tabState2.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState1.WindowId, 0).ShouldBeFalse();
+		vm1.MoveTabToWindow(tabState1.TabId, Guid.NewGuid(), 0).ShouldBeFalse();
+		vm1.MoveTabToWindow(tabState2.TabId, windowState2.WindowId, 0).ShouldBeFalse();
+
+		env.StateStore.RootState.Windows.ShouldBe([windowState1, windowState2]);
+		windowState1.TabIds.ShouldBe([tabState1.TabId]);
+		windowState2.TabIds.ShouldBe([tabState2.TabId]);
+	}
+
+	/// <summary>
 	/// ロード済みタブのすべての状態（表示名を除く、検索・ビューアーの状態を含む）の変更が、
 	/// <see cref="AppStateModel.DefaultTabState"/> へ同期されることを検証します。
 	/// 状態を追加したのに TabViewModel.SubscribeDefaultTabStateSync の更新を忘れると失敗します。

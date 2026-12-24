@@ -2,6 +2,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Stores.State.Model;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Windows.Foundation;
 using Windows.Graphics;
 
 namespace MediaDeck.Views.Helpers;
@@ -59,6 +60,29 @@ public static class WindowPlacementHelper {
 		}
 
 		window.AppWindow.Resize(GetSizeFor(placement, DisplayScaleHelper.GetDisplayArea(window.AppWindow)));
+	}
+
+	/// <summary>
+	/// 元のウィンドウと同じ大きさで、ポインターの位置に新しいウィンドウを開くための配置を作ります。元のウィンドウが最大化されている場合は、最大化する前の大きさにします。
+	/// タイトルバーがタスクバーなどに隠れて動かせなくならないよう、縦方向だけは作業領域に収めます。
+	/// </summary>
+	/// <param name="sourceWindow">大きさの基準にするウィンドウ</param>
+	/// <param name="sourcePlacement">大きさの基準にするウィンドウの保存されている状態</param>
+	/// <param name="pointer">画面上のポインターの位置（物理ピクセル）</param>
+	/// <param name="pointerOffset">新しいウィンドウの左上からポインターまでの距離（DIP）</param>
+	/// <returns>新しいウィンドウの配置</returns>
+	public static WindowPlacementStateModel CreateAtPointer(Window sourceWindow, WindowPlacementStateModel sourcePlacement, PointInt32 pointer, Point pointerOffset) {
+		var displayArea = DisplayArea.GetFromPoint(pointer, DisplayAreaFallback.Nearest);
+		var scale = DisplayScaleHelper.GetScale(displayArea);
+		var size = sourcePlacement.HasSize ? new SizeInt32(sourcePlacement.Width, sourcePlacement.Height) : sourceWindow.AppWindow.Size;
+		var top = pointer.Y - (int)Math.Round(pointerOffset.Y * scale);
+		return new WindowPlacementStateModel {
+			X = pointer.X - (int)Math.Round(pointerOffset.X * scale),
+			Y = WindowSizeCalculator.ClampPosition(top, WindowSizeCalculator.ToPhysical(TitleBarHeight, scale), displayArea.WorkArea.Y, displayArea.WorkArea.Height),
+			Width = size.Width,
+			Height = size.Height,
+			Scale = sourcePlacement.HasSize ? sourcePlacement.Scale : DisplayScaleHelper.GetScale(DisplayScaleHelper.GetDisplayArea(sourceWindow.AppWindow))
+		};
 	}
 
 	/// <summary>

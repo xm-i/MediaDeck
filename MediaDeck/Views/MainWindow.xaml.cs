@@ -31,6 +31,13 @@ public sealed partial class MainWindow : Window {
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
+	/// タブのドラッグによるウィンドウ間の移動と切り離し。
+	/// </summary>
+	internal TabDragHelper TabDragHelper {
+		get;
+	}
+
+	/// <summary>
 	/// ポインターが乗っているタブ（左隣の区切り線を隠すために使う）。
 	/// </summary>
 	private TabViewItem? _hoveredTabItem;
@@ -46,7 +53,23 @@ public sealed partial class MainWindow : Window {
 	private FrameworkElement? _addTabButton;
 	private bool _isClosingConfirmed = false;
 
-	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider) {
+	/// <summary>
+	/// このウィンドウの ViewModel を取得します。
+	/// </summary>
+	public MainWindowViewModel ViewModel {
+		get {
+			return this._viewModel;
+		}
+	}
+
+	/// <summary>
+	/// <see cref="MainWindow"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="viewModel">このウィンドウの ViewModel。</param>
+	/// <param name="configStore">設定ストア。</param>
+	/// <param name="stringProvider">文字列リソース。</param>
+	/// <param name="windowManager">ウィンドウの管理サービス。</param>
+	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider, WindowManager windowManager) {
 		this._viewModel = viewModel;
 		this._stringProvider = stringProvider;
 		this.InitializeComponent();
@@ -83,6 +106,8 @@ public sealed partial class MainWindow : Window {
 				this.MainTabView.SelectedItem = tab;
 			}
 		}).AddTo(this._disposable);
+
+		this.TabDragHelper = new TabDragHelper(this, this.MainTabView, this.AppTitleBar, this.TabInsertIndicator, this.TabInsertIndicatorTransform, viewModel, windowManager).AddTo(this._disposable);
 
 		this.Closed += (s, e) => this._disposable.Dispose();
 		this.AppWindow.Closing += this.AppWindow_Closing;
