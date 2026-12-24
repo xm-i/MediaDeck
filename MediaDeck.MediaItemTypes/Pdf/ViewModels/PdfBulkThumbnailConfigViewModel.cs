@@ -28,4 +28,11 @@ public class PdfBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase 
 	public override ThumbnailRegenerationSettings CreateSettings() {
 		return new PdfThumbnailRegenerationSettings(this.PageNumber.Value);
 	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is PdfThumbnailRegenerationSettings pdf) {
+			this.PageNumber.Value = pdf.PageNumber;
+		}
+	}
 }

@@ -2254,7 +2254,7 @@ Switch display language.</value>
     <value>Neuerstellung abgebrochen</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>Die Neuerstellung läuft weiter, auch wenn Sie dieses Fenster schließen. Beim Beenden der App wird sie abgebrochen.</value>
+    <value>Die Neuerstellung läuft weiter, auch wenn Sie dieses Fenster schließen. Über „Hintergrundaufgaben“ in der Statusleiste können Sie es wieder öffnen. Beim Beenden der App wird die Neuerstellung abgebrochen.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Neuerstellung der Miniaturansichten abgeschlossen</value>
@@ -2315,6 +2315,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>Erstellt die Miniaturansichten der für die Neuerstellung ausgewählten Dateien neu.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fortschritt und Ergebnisse anzeigen</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

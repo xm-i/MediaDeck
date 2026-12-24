@@ -15,13 +15,15 @@ public class BackgroundTaskStatusItemModel : ModelBase {
 	/// <param name="reRun">再実行処理（再実行できないタスクは <see langword="null"/>）</param>
 	/// <param name="cancel">キャンセル処理</param>
 	/// <param name="description">何をするタスクかの説明（説明が無いタスクは <see langword="null"/>）</param>
-	public BackgroundTaskStatusItemModel(string displayName, ReactiveProperty<long> completedCount, ReactiveProperty<long> targetCount, Action? reRun, Action? cancel = null, string? description = null) {
+	/// <param name="canOpenDetail">詳しい進み具合の画面を開けるかどうか（画面が無いタスクは <see langword="null"/>）</param>
+	public BackgroundTaskStatusItemModel(string displayName, ReactiveProperty<long> completedCount, ReactiveProperty<long> targetCount, Action? reRun, Action? cancel = null, string? description = null, Observable<bool>? canOpenDetail = null) {
 		this.DisplayName = displayName;
 		this.Description = description;
 		this.CompletedCount = completedCount;
 		this.TargetCount = targetCount;
 		this.ReRun = reRun;
 		this.Cancel = cancel;
+		this.CanOpenDetail = canOpenDetail;
 	}
 
 	/// <summary>
@@ -33,10 +35,11 @@ public class BackgroundTaskStatusItemModel : ModelBase {
 	/// <param name="worker">表示対象のワーカー</param>
 	/// <param name="reRun">再実行処理（再実行できないタスクは <see langword="null"/>）</param>
 	/// <param name="description">何をするタスクかの説明（説明が無いタスクは <see langword="null"/>）</param>
+	/// <param name="canOpenDetail">詳しい進み具合の画面を開けるかどうか（画面が無いタスクは <see langword="null"/>）</param>
 	/// <returns>生成したバックグラウンドタスク項目Model</returns>
-	public static BackgroundTaskStatusItemModel FromWorker(string displayName, IBackgroundWorker worker, Action? reRun = null, string? description = null) {
+	public static BackgroundTaskStatusItemModel FromWorker(string displayName, IBackgroundWorker worker, Action? reRun = null, string? description = null, Observable<bool>? canOpenDetail = null) {
 		ArgumentNullException.ThrowIfNull(worker);
-		return new BackgroundTaskStatusItemModel(displayName, worker.CompletedCount, worker.TargetCount, reRun, worker.Cancel, description);
+		return new BackgroundTaskStatusItemModel(displayName, worker.CompletedCount, worker.TargetCount, reRun, worker.Cancel, description, canOpenDetail);
 	}
 
 	/// <summary>
@@ -78,6 +81,13 @@ public class BackgroundTaskStatusItemModel : ModelBase {
 	/// キャンセル処理
 	/// </summary>
 	public Action? Cancel {
+		get;
+	}
+
+	/// <summary>
+	/// 詳しい進み具合の画面を開けるかどうか（画面が無いタスクは <see langword="null"/>）
+	/// </summary>
+	public Observable<bool>? CanOpenDetail {
 		get;
 	}
 }

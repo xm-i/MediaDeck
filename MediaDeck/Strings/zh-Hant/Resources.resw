@@ -2209,7 +2209,7 @@ Switch display language.</value>
     <value>已中止處理</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>關閉此視窗後，重新產生仍會繼續。結束應用程式時會中止。</value>
+    <value>關閉此視窗後，重新產生仍會繼續。可以從狀態列的「背景工作」重新開啟此視窗。結束應用程式時會中止。</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>縮圖重新產生已完成</value>
@@ -2270,6 +2270,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>重新建立在「批次重新產生縮圖」中所選檔案的縮圖。</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示進度和結果</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

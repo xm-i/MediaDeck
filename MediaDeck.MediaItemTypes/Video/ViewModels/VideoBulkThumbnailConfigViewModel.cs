@@ -44,4 +44,13 @@ public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBas
 	public override ThumbnailRegenerationSettings CreateSettings() {
 		return new VideoThumbnailRegenerationSettings(this.Mode.Value, this.Seconds.Value, this.Percentage.Value);
 	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is VideoThumbnailRegenerationSettings video) {
+			this.Mode.Value = video.Mode;
+			this.Seconds.Value = video.Seconds;
+			this.Percentage.Value = video.Percentage;
+		}
+	}
 }

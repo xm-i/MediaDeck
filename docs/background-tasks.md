@@ -20,7 +20,7 @@
 | PreHash（部分ハッシュ）作成 | `FileHashUpdaterService` | 登録完了時 / ファイル状態更新 / 手動再実行（全件） | PreHash キュー（`HashUpdateQueue`） | ○ |
 | FullHash（完全ハッシュ）作成 | `FileHashUpdaterService` | PreHash キュー消化後 / ファイル状態更新 / 手動再実行 | FullHash キュー（`FullHashUpdateQueue`） | ○ |
 | ファイル変更監視・差分計算 | `FileChangeMonitorService` / `FileChangeTracker` / `FileChangeReconciler` | `FileSystemWatcher` のイベント | デバウンス + `SemaphoreSlim(1,1)` | ×（未処理変更一覧に表示） |
-| サムネイル一括再生成 | `ThumbnailRegenerationService` | ユーザー操作（一括再生成ウィンドウ） | 専用の `BackgroundWorker` | ○（ウィンドウ内にも進捗表示） |
+| サムネイル一括再生成 | `ThumbnailRegenerationService` | ユーザー操作（一括再生成ウィンドウ） | 専用の `BackgroundWorker` | ○（ウィンドウ内にも進捗表示。一覧から開き直せる） |
 
 ### 1.2 タスク間の関係図
 
@@ -385,6 +385,7 @@ sequenceDiagram
 - キャンセル：生成処理（ffmpeg など）まで伝わり、処理中アイテムは `Pending` に戻ります。ウィンドウのキャンセルは自分が投入した分だけ、ステータスバーのキャンセルはすべてを止めます。
 - 失敗：アイテムを `Failed` にしてエラーメッセージを保持し、次のアイテムへ進みます。
 - 完了：成功・スキップ・失敗の件数をアプリ内通知で知らせます（キャンセル時は通知しません）。
+- 閉じたあとの確認：ステータスバーのバックグラウンドタスク一覧から、処理中（なければ最後に終わった）の実行をウィンドウで開き直せます。アイテムごとの状態・エラーと、実行したときの設定が戻ります。
 - アプリを終了すると残りは破棄し、次回起動時に再開しません。
 
 仕組みの詳細は `docs/background-worker.md` の「サムネイル一括再生成の設計」を参照してください。

@@ -2254,7 +2254,7 @@ Switch display language.</value>
     <value>Operazione interrotta</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>La rigenerazione continua anche se si chiude questa finestra. Si interrompe se si esce dall'app.</value>
+    <value>La rigenerazione continua anche se si chiude questa finestra. È possibile riaprirla da “Attività in background” nella barra di stato. La rigenerazione si interrompe se si esce dall'app.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Rigenerazione delle miniature completata</value>
@@ -2315,6 +2315,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>Ricrea le miniature dei file selezionati per la rigenerazione in blocco.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostra avanzamento e risultati</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

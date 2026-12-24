@@ -266,6 +266,9 @@ public class MediaItemTypeServiceTest {
 		public MediaDeck.Composition.Objects.ThumbnailRegenerationSettings CreateSettings() {
 			return new();
 		}
+
+		public void ApplySettings(MediaDeck.Composition.Objects.ThumbnailRegenerationSettings settings) {
+		}
 	}
 
 	private sealed class TestMediaItemTypeProvider : IMediaItemTypeProvider {

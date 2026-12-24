@@ -10,9 +10,18 @@ namespace MediaDeck.Core.Services.ThumbnailRegeneration;
 /// <remarks>
 /// <see cref="IThumbnailRegenerationService.Enqueue"/> に渡したあとの破棄はサービスが行います。
 /// 画面は <see cref="Progress"/> の購読をやめるだけで、処理を止めずに離れられます。
+/// 離れたあとや終わったあとでも、<see cref="Items"/> の <see cref="ThumbnailRegenerationItem.LatestProgress"/> から同じ表示を作り直せます。
 /// </remarks>
 public sealed class ThumbnailRegenerationBatch : ModelBase {
-	private readonly Subject<ThumbnailRegenerationProgress> _progress = new();
+	/// <summary>
+	/// 進み具合の通知元。終わったあとは <see langword="null"/>。
+	/// </summary>
+	/// <remarks>
+	/// Subject は完了しても購読者を持ち続ける。終わったまとまりは画面で開き直せるようサービスが残すため、
+	/// 閉じたウィンドウまでメモリに残らないよう、終わったら Subject ごと手放す。
+	/// 破棄すると、入れ違いで購読しようとした画面が例外になるため、完了だけさせる。
+	/// </remarks>
+	private volatile Subject<ThumbnailRegenerationProgress>? _progress = new();
 	private readonly CancellationTokenSource _cts = new();
 	private readonly Lock _lock = new();
 	private ThumbnailRegenerationItem? _current;
@@ -28,10 +37,9 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 	public ThumbnailRegenerationBatch(IEnumerable<ThumbnailRegenerationItem> items, bool includeReadErrorItems) {
 		ArgumentNullException.ThrowIfNull(items);
 		// フォルダグループは配下のアイテムのサムネイルを複製して使うため、配下のアイテムを作り直したあとに処理する
-		this.Items = [.. items.OrderBy(x => x.MediaType == MediaType.FolderGroup ? 1 : 0)];
+		this.Items = [.. items.OrderBy(x => x.Target.MediaType == MediaType.FolderGroup ? 1 : 0)];
 		ArgumentOutOfRangeException.ThrowIfZero(this.Items.Count, nameof(items));
 		this.IncludeReadErrorItems = includeReadErrorItems;
-		this._progress.AddTo(this.CompositeDisposable);
 		this._cts.AddTo(this.CompositeDisposable);
 	}
 
@@ -51,11 +59,12 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 
 	/// <summary>
 	/// 対象ごとの状態の変化の通知。処理したスレッドで発行し、すべて終わるかキャンセルされると完了します。
-	/// 取りこぼしのないよう、<see cref="IThumbnailRegenerationService.Enqueue"/> に渡す前に購読してください。
+	/// 途中から購読する場合は、取りこぼしのないよう、購読したあとに <see cref="ThumbnailRegenerationItem.LatestProgress"/> でそれまでの状態を読み取ってください。
+	/// 終わったあとに購読した場合は、すぐに完了します。
 	/// </summary>
 	public Observable<ThumbnailRegenerationProgress> Progress {
 		get {
-			return this._progress;
+			return this._progress ?? Observable.Empty<ThumbnailRegenerationProgress>();
 		}
 	}
 
@@ -122,7 +131,7 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 			}
 			this._current = item;
 		}
-		this._progress.OnNext(new ThumbnailRegenerationProgress(item, ThumbnailRegenerationStatus.Processing));
+		this.Publish(new ThumbnailRegenerationProgress(item, ThumbnailRegenerationStatus.Processing));
 		return true;
 	}
 
@@ -146,7 +155,7 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 					throw new ArgumentOutOfRangeException(nameof(result), result.Status, "結果ではない状態です。");
 			}
 		}
-		this._progress.OnNext(result);
+		this.Publish(result);
 	}
 
 	/// <summary>
@@ -159,6 +168,10 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 			this._finishedCount++;
 			if (this._current == item) {
 				this._current = null;
+				if (item.LatestProgress?.Status == ThumbnailRegenerationStatus.Processing) {
+					// 処理中にキャンセルした対象は、サムネイルが元のままのため未処理に戻す
+					item.LatestProgress = null;
+				}
 			}
 			if (this.ProcessedCount < this._finishedCount) {
 				// 結果が出ないまま離れた対象がある場合は、ワーカーごとキャンセルされている
@@ -191,11 +204,22 @@ public sealed class ThumbnailRegenerationBatch : ModelBase {
 	}
 
 	/// <summary>
-	/// 進み具合の通知を完了させ、リソースを解放します。
+	/// 進み具合の通知を完了させ、リソースを解放します。結果は画面で開き直せるよう、このあとも読み取れます。
 	/// </summary>
 	internal void Complete() {
-		this._progress.OnCompleted();
+		var progress = this._progress;
+		this._progress = null;
+		progress?.OnCompleted();
 		this.Dispose();
+	}
+
+	/// <summary>
+	/// 対象の状態を記録して通知します。途中から購読した側が取りこぼさないよう、通知より先に記録します。
+	/// </summary>
+	/// <param name="progress">新しい状態。</param>
+	private void Publish(ThumbnailRegenerationProgress progress) {
+		progress.Item.LatestProgress = progress;
+		this._progress?.OnNext(progress);
 	}
 
 	/// <summary>

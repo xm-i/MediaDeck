@@ -29,4 +29,11 @@ public class ArchiveBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelB
 	public override ThumbnailRegenerationSettings CreateSettings() {
 		return new ArchiveThumbnailRegenerationSettings(this.EntryIndex.Value);
 	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is ArchiveThumbnailRegenerationSettings archive) {
+			this.EntryIndex.Value = archive.EntryIndex;
+		}
+	}
 }

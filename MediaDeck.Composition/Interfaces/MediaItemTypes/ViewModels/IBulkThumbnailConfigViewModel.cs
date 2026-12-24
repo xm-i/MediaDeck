@@ -20,4 +20,10 @@ public interface IBulkThumbnailConfigViewModel {
 	/// </summary>
 	/// <returns>設定値。</returns>
 	public ThumbnailRegenerationSettings CreateSettings();
+
+	/// <summary>
+	/// <see cref="CreateSettings"/> で取り出した設定値を画面に戻す。
+	/// </summary>
+	/// <param name="settings">設定値。</param>
+	public void ApplySettings(ThumbnailRegenerationSettings settings);
 }

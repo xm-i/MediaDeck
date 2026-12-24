@@ -35,6 +35,7 @@
 - 件数はワーカーの `CompletedCount` / `TargetCount` をそのまま表示する。
 - キャンセルはワーカーの `Cancel()` を呼ぶ。
 - 再実行処理は省略できる（`null`）。省略した項目は再実行ボタンを表示しない。
+- 詳しい進み具合の画面がある項目は `canOpenDetail` を渡すと、画面を開くボタンを表示する（今はサムネイルの再生成だけ）。
 
 | 表示順 | 項目 | 元 | 再実行 |
 | --- | --- | --- | --- |
@@ -115,7 +116,11 @@ DB 書き込みの直列化（`IDatabaseWriteCoordinator`）には優先度を�
 
 1 回の実行を `ThumbnailRegenerationBatch`（まとまり）として投入し、進み具合・件数・キャンセルをまとまりごとに扱う（`MediaDeck.Core/Services/ThumbnailRegeneration/`）。
 
-- 画面から渡すのはアイテムの ID・種別・設定値だけで、処理のたびに DB から読み直す。そのため、ウィンドウを閉じても、検索結果が変わって表示中のオブジェクトが破棄されても続けられる。
+- 画面から渡すのはアイテムの ID・種別・設定値と、表示用のパス（`ThumbnailRegenerationTarget`）だけで、処理のたびに DB から読み直す。そのため、ウィンドウを閉じても、検索結果が変わって表示中のオブジェクトが破棄されても続けられる。
+- 対象ごとの最後の状態（`ThumbnailRegenerationItem.LatestProgress`）と設定値はまとまりが持ち、ウィンドウはそれを表示するだけにする。ウィンドウを閉じても、ステータスバーのバックグラウンドタスク一覧から `BulkThumbnailRegenerationViewModel.ShowCurrentRun` で同じ表示を作り直せる。
+  - 開けるのは `IThumbnailRegenerationService.CurrentBatch`、つまり処理中のまとまりか、なければ最後に終わったまとまりの 1 つだけ。アプリを終了すると消える。
+  - 開き直すときは、先に `Progress` を購読してから `LatestProgress` を読む。重なって 2 回届いた結果は、画面側で数え直さない。
+  - メモリ：残すのは文字列と状態だけで、画像は持たない。1 件あたり約 0.7KB（1 万件で約 7MB、失敗した対象は例外の分だけ増えて約 0.8KB）。表示に使わない情報を `ThumbnailRegenerationProgress` に足さないこと。
 - 種別ごとの生成は `IThumbnailRegenerator`（`MediaDeck.MediaItemTypes/*/Models/*ThumbnailRegenerator.cs`）が行う。
 - 実行中に別の対象で実行すると後ろに並ぶ。ウィンドウのキャンセルは自分のまとまりだけ、ステータスバーのキャンセルは順番待ちを含むすべてを止める。
 - 作り直した結果は `FileNotifications.ThumbnailRegenerated` で流し、`MediaContentLibrary` が各タブの読み込み済みモデルへ ID で反映する。サイズが同じだとファイルパスが変わらないため、`IMediaItemModel.ThumbnailRevision` を進めて表示を更新する。

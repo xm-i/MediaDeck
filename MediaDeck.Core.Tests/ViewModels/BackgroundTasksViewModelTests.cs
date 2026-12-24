@@ -54,6 +54,8 @@ public sealed class BackgroundTasksViewModelTests : IDisposable {
 			new ReactiveProperty<long>().AddTo(this._disposables),
 			new ReactiveProperty<long>().AddTo(this._disposables)));
 
+		thumbnailRegenerationService.Setup(x => x.CurrentBatch).Returns(new ReactiveProperty<ThumbnailRegenerationBatch?>().AddTo(this._disposables));
+
 		var model = new BackgroundTasksModel(
 			new FileStatusUpdaterService(dbFactory, hashService.Object, mediaItemTypeService.Object, writeCoordinator).AddTo(this._disposables),
 			hashService.Object,

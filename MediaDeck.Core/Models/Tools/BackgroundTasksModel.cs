@@ -79,7 +79,8 @@ public class BackgroundTasksModel : ModelBase {
 			BackgroundTaskStatusItemModel.FromWorker(
 				this._stringProvider.GetString("BackgroundTask_RegenerateThumbnails"),
 				thumbnailRegenerationService.Worker,
-				description: this._stringProvider.GetString("BackgroundTask_RegenerateThumbnails_Description")),
+				description: this._stringProvider.GetString("BackgroundTask_RegenerateThumbnails_Description"),
+				canOpenDetail: thumbnailRegenerationService.CurrentBatch.Select(x => x is not null)),
 		];
 
 		this.Actions.Synchronize()

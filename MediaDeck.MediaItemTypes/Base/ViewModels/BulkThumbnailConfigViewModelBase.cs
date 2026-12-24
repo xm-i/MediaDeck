@@ -18,4 +18,9 @@ public abstract class BulkThumbnailConfigViewModelBase(MediaType mediaType) : Vi
 
 	/// <inheritdoc />
 	public abstract ThumbnailRegenerationSettings CreateSettings();
+
+	/// <inheritdoc />
+	/// <remarks>固有の設定項目がある派生クラスは、オーバーライドして画面に戻す。</remarks>
+	public virtual void ApplySettings(ThumbnailRegenerationSettings settings) {
+	}
 }

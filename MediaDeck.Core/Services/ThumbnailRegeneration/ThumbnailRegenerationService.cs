@@ -35,6 +35,7 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	/// </summary>
 	private readonly List<ThumbnailRegenerationBatch> _activeBatches = [];
 	private readonly Lock _batchesLock = new();
+	private readonly ReactiveProperty<ThumbnailRegenerationBatch?> _currentBatch = new();
 
 	/// <summary>
 	/// <see cref="ThumbnailRegenerationService"/> クラスの新しいインスタンスを初期化します。
@@ -60,6 +61,7 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 		this._notificationDispatcher = notificationDispatcher;
 		this._stringProvider = stringProvider;
 		this._logger = (ILogger?)logger ?? NullLogger.Instance;
+		this._currentBatch.AddTo(this.CompositeDisposable);
 		this._worker = new BackgroundWorker<WorkItem>(
 			"ThumbnailRegeneration",
 			this._logger,
@@ -89,11 +91,19 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	}
 
 	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<ThumbnailRegenerationBatch?> CurrentBatch {
+		get {
+			return this._currentBatch;
+		}
+	}
+
+	/// <inheritdoc />
 	public void Enqueue(ThumbnailRegenerationBatch batch) {
 		ArgumentNullException.ThrowIfNull(batch);
 		int accepted;
 		lock (this._batchesLock) {
 			this._activeBatches.Add(batch);
+			this.UpdateCurrentBatch(batch);
 			accepted = this._worker.EnqueueRange(batch.Items.Select(x => new WorkItem(batch, x)));
 		}
 		if (accepted == 0 && batch.RequestCancel()) {
@@ -130,13 +140,13 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 		ThumbnailRegenerationProgress result;
 		try {
 			var thumbnail = await this.RegenerateAsync(item, batch.IncludeReadErrorItems, cts.Token).ConfigureAwait(false);
-			result = new ThumbnailRegenerationProgress(item, thumbnail is null ? ThumbnailRegenerationStatus.Skipped : ThumbnailRegenerationStatus.Succeeded, thumbnail);
+			result = new ThumbnailRegenerationProgress(item, thumbnail is null ? ThumbnailRegenerationStatus.Skipped : ThumbnailRegenerationStatus.Succeeded, thumbnail?.FilePath);
 		} catch (Exception ex) when (cts.IsCancellationRequested) {
 			// ffmpeg などを途中で止めるとキャンセル以外の例外になることもあるため、種類によらずキャンセルとして扱う
-			this._logger.LogDebug(ex, "Thumbnail regeneration was canceled. MediaItemId={MediaItemId}", item.MediaItemId);
+			this._logger.LogDebug(ex, "Thumbnail regeneration was canceled. MediaItemId={MediaItemId}", item.Target.MediaItemId);
 			return;
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to regenerate thumbnail. MediaItemId={MediaItemId}, MediaType={MediaType}", item.MediaItemId, item.MediaType);
+			this._logger.LogError(ex, "Failed to regenerate thumbnail. MediaItemId={MediaItemId}, MediaType={MediaType}", item.Target.MediaItemId, item.Target.MediaType);
 			result = new ThumbnailRegenerationProgress(item, ThumbnailRegenerationStatus.Failed, Exception: ex);
 		}
 		batch.Report(result);
@@ -150,10 +160,10 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>作り直したサムネイルの情報。作り直さなかった場合は <see langword="null"/>。</returns>
 	private async Task<MediaItemThumbnail?> RegenerateAsync(ThumbnailRegenerationItem item, bool includeReadErrorItems, CancellationToken cancellationToken) {
-		if (!this._regenerators.TryGetValue(item.MediaType, out var regenerator)) {
+		if (!this._regenerators.TryGetValue(item.Target.MediaType, out var regenerator)) {
 			return null;
 		}
-		using var model = await this.LoadModelAsync(item.MediaItemId, cancellationToken).ConfigureAwait(false);
+		using var model = await this.LoadModelAsync(item.Target.MediaItemId, cancellationToken).ConfigureAwait(false);
 		if (model is null || (model.HealthStatus == FileHealthStatus.ReadError && !includeReadErrorItems)) {
 			return null;
 		}
@@ -191,17 +201,29 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	}
 
 	/// <summary>
-	/// 終わったまとまりを一覧から外し、結果を知らせます。
+	/// 終わったまとまりを一覧から外し、結果を知らせます。次のまとまりがなければ、結果を画面で開き直せるよう 1 つだけ残します。
 	/// </summary>
 	/// <param name="batch">終わったまとまり。</param>
 	private void CompleteBatch(ThumbnailRegenerationBatch batch) {
 		lock (this._batchesLock) {
 			this._activeBatches.Remove(batch);
+			this.UpdateCurrentBatch(batch);
 		}
 		if (!batch.IsCanceled) {
 			this.NotifyResult(batch);
 		}
 		batch.Complete();
+	}
+
+	/// <summary>
+	/// 進み具合の画面で開くまとまりを更新します。<see cref="_batchesLock"/> の中で呼び出します。
+	/// </summary>
+	/// <param name="latest">処理中や順番待ちのまとまりがない場合に残すまとまり。</param>
+	private void UpdateCurrentBatch(ThumbnailRegenerationBatch latest) {
+		// アプリの終了でこのサービスを破棄したあとに、処理中だった 1 件が終わることがある
+		if (!this._currentBatch.IsCompletedOrDisposed) {
+			this._currentBatch.Value = this._activeBatches.Count > 0 ? this._activeBatches[0] : latest;
+		}
 	}
 
 	/// <summary>

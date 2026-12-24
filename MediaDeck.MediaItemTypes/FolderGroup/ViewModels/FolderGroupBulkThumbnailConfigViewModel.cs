@@ -29,4 +29,11 @@ public class FolderGroupBulkThumbnailConfigViewModel : BulkThumbnailConfigViewMo
 	public override ThumbnailRegenerationSettings CreateSettings() {
 		return new FolderGroupThumbnailRegenerationSettings(this.ItemIndex.Value);
 	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is FolderGroupThumbnailRegenerationSettings folderGroup) {
+			this.ItemIndex.Value = folderGroup.ItemIndex;
+		}
+	}
 }

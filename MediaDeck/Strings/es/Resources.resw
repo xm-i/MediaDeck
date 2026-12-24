@@ -2254,7 +2254,7 @@ Switch display language.</value>
     <value>Regeneración interrumpida</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>La regeneración continúa aunque cierre esta ventana. Si sale de la aplicación, se interrumpe.</value>
+    <value>La regeneración continúa aunque cierre esta ventana. Puede volver a abrirla desde «Tareas en segundo plano» en la barra de estado. Si sale de la aplicación, la regeneración se interrumpe.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Regeneración de miniaturas completada</value>
@@ -2315,6 +2315,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>Vuelve a crear las miniaturas de los archivos seleccionados para la regeneración masiva.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostrar el progreso y los resultados</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

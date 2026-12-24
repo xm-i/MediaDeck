@@ -44,7 +44,8 @@
 				Visibility="{x:Bind ToVisibility(ViewModel.HasRunningTasks.Value), Mode=OneWay}" />
 		</StackPanel>
 		<Button.Flyout>
-			<Flyout Placement="TopEdgeAlignedLeft">
+			<Flyout x:Name="TasksFlyout"
+				Placement="TopEdgeAlignedLeft">
 				<Grid Width="380"
 					RowSpacing="12">
 					<Grid.RowDefinitions>
@@ -124,28 +125,38 @@
 											Style="{StaticResource BodyStrongTextBlockStyle}"
 											VerticalAlignment="Center"
 											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-										<Button Grid.Column="3"
-											x:Uid="Common_ReRun"
-											MinWidth="0"
-											Padding="8"
-											VerticalAlignment="Center"
-											Style="{StaticResource SubtleButtonStyle}"
-											Command="{x:Bind ReRunCommand, Mode=OneWay}"
-											Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-											<FontIcon Glyph="&#xE72C;"
-												FontSize="{StaticResource IconSizeSmall}" />
-										</Button>
-										<Button Grid.Column="3"
-											x:Uid="Common_CancelButton"
-											MinWidth="0"
-											Padding="8"
-											VerticalAlignment="Center"
-											Style="{StaticResource SubtleButtonStyle}"
-											Command="{x:Bind CancelCommand, Mode=OneWay}"
-											Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-											<FontIcon Glyph="&#xE711;"
-												FontSize="{StaticResource IconSizeSmall}" />
-										</Button>
+										<StackPanel Grid.Column="3"
+											Orientation="Horizontal"
+											Spacing="4"
+											VerticalAlignment="Center">
+											<Button x:Uid="BackgroundTask_OpenDetail"
+												MinWidth="0"
+												Padding="8"
+												Style="{StaticResource SubtleButtonStyle}"
+												Click="OpenDetailButton_Click"
+												Visibility="{x:Bind CanOpenDetail.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												<FontIcon Glyph="&#xE8A7;"
+													FontSize="{StaticResource IconSizeSmall}" />
+											</Button>
+											<Button x:Uid="Common_ReRun"
+												MinWidth="0"
+												Padding="8"
+												Style="{StaticResource SubtleButtonStyle}"
+												Command="{x:Bind ReRunCommand, Mode=OneWay}"
+												Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												<FontIcon Glyph="&#xE72C;"
+													FontSize="{StaticResource IconSizeSmall}" />
+											</Button>
+											<Button x:Uid="Common_CancelButton"
+												MinWidth="0"
+												Padding="8"
+												Style="{StaticResource SubtleButtonStyle}"
+												Command="{x:Bind CancelCommand, Mode=OneWay}"
+												Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												<FontIcon Glyph="&#xE711;"
+													FontSize="{StaticResource IconSizeSmall}" />
+											</Button>
+										</StackPanel>
 										<!-- 進捗バーは実行中だけ表示する -->
 										<ProgressBar Grid.Row="1"
 											Grid.ColumnSpan="4"

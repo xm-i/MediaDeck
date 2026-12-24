@@ -97,6 +97,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		var thumbnailRegenerationWorker = CreateWorkerMock(disposables);
 		var thumbnailRegenerationService = new Mock<IThumbnailRegenerationService>();
 		thumbnailRegenerationService.Setup(x => x.Worker).Returns(thumbnailRegenerationWorker.Object);
+		thumbnailRegenerationService.Setup(x => x.CurrentBatch).Returns(new ReactiveProperty<ThumbnailRegenerationBatch?>().AddTo(disposables));
 
 		var sut = new BackgroundTasksModel(fileStatusUpdater, hashService.Object, metadataUpdater, fileRegistrar, thumbnailRegenerationService.Object, stringProvider.Object);
 		return new SutContext(sut, hashService, preHashWorker, fullHashWorker, fileRegistrar, fileStatusUpdater, metadataUpdater, thumbnailRegenerationWorker, disposables);

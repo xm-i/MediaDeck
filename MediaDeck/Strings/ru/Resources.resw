@@ -2344,7 +2344,7 @@ Switch display language.</value>
     <value>Пересоздание прервано</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>Пересоздание продолжится, даже если закрыть это окно. При выходе из приложения оно прервется.</value>
+    <value>Пересоздание продолжится, даже если закрыть это окно. Снова открыть его можно из раздела «Фоновые задачи» в строке состояния. При выходе из приложения пересоздание прервется.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Пересоздание эскизов завершено</value>
@@ -2405,6 +2405,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>Заново создает эскизы файлов, выбранных для пакетного пересоздания.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать ход выполнения и результаты</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

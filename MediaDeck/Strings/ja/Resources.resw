@@ -2209,7 +2209,7 @@ Switch display language.</value>
     <value>処理を中断しました</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>このウィンドウを閉じても再生成は続きます。アプリを終了すると中断します。</value>
+    <value>このウィンドウを閉じても再生成は続きます。進み具合は、ステータスバーの「バックグラウンドタスク」からもう一度開けます。アプリを終了すると中断します。</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>サムネイルの再生成が完了しました</value>
@@ -2270,6 +2270,9 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
     <value>「サムネイル一括再生成」で選んだファイルのサムネイルを作り直します。</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>進み具合と結果を表示</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

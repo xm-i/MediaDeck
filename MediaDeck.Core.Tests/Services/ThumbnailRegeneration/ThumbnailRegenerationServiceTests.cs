@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -62,17 +63,16 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 		var item = this.CreateItem("a.jpg", MediaType.Image);
 		var published = new List<MediaItemThumbnail>();
 		using var subscription = FileNotifications.ThumbnailRegenerated
-			.Where(x => x.MediaItemId == item.MediaItemId)
+			.Where(x => x.MediaItemId == item.Target.MediaItemId)
 			.Subscribe(published.Add);
 		using var batch = new ThumbnailRegenerationBatch([item], false);
 
 		var progress = await this.RunAsync(batch);
 
-		var thumbnail = progress.Last().Thumbnail.ShouldNotBeNull();
-		thumbnail.MediaItemId.ShouldBe(item.MediaItemId);
+		progress.Last().ThumbnailFilePath.ShouldBe("new.jpg");
+		var thumbnail = published.ShouldHaveSingleItem();
 		thumbnail.FilePath.ShouldBe("new.jpg");
 		thumbnail.Size.ShouldBe(240);
-		published.ShouldBe([thumbnail]);
 	}
 
 	/// <summary>
@@ -86,9 +86,9 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 		this._host.OnRegenerate = (model, _) => Task.FromResult(model.FilePath != "external.pdf");
 		using var batch = new ThumbnailRegenerationBatch([
 			this.CreateItem("unknown.bin", MediaType.Unknown),
-			new ThumbnailRegenerationItem(-1, MediaType.Image, null),
+			new ThumbnailRegenerationItem(new ThumbnailRegenerationTarget(-1, MediaType.Image, "deleted.jpg"), null),
 			this.CreateItem("external.pdf", MediaType.Pdf),
-			new ThumbnailRegenerationItem(this._host.AddMediaItem("broken.jpg", MediaType.Image, FileHealthStatus.ReadError), MediaType.Image, null)
+			this.CreateItem("broken.jpg", MediaType.Image, healthStatus: FileHealthStatus.ReadError)
 		], includeReadErrorItems);
 
 		await this.RunAsync(batch);
@@ -140,6 +140,8 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 		var progress = await run;
 
 		progress.Select(x => x.Status).ShouldBe([ThumbnailRegenerationStatus.Processing]);
+		// 中断した対象は、開き直したときに未処理として表示する
+		batch.Items.ShouldAllBe(x => x.LatestProgress == null);
 		batch.IsCanceled.ShouldBeTrue();
 		batch.FailedCount.ShouldBe(0);
 		this._host.Calls.Select(x => x.FilePath).ShouldBe(["a.mp4"]);
@@ -254,6 +256,70 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 画面で開くまとまりが、処理中のもの、次のもの、最後に終わったものの順に変わることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CurrentBatch_FollowsRunningBatchAndKeepsLastFinishedBatch() {
+		this._host.Service.CurrentBatch.CurrentValue.ShouldBeNull();
+		var (started, release) = this.BlockUntilReleased("first.jpg");
+		using var first = new ThumbnailRegenerationBatch([this.CreateItem("first.jpg", MediaType.Image)], false);
+		using var second = new ThumbnailRegenerationBatch([this.CreateItem("second.jpg", MediaType.Image)], false);
+		var changes = new List<ThumbnailRegenerationBatch?>();
+		using var subscription = this._host.Service.CurrentBatch.Subscribe(changes.Add);
+
+		var firstTask = this.RunAsync(first);
+		await started.WaitAsync(ThumbnailRegenerationTestHost.WaitLimit);
+		var secondTask = this.RunAsync(second);
+		this._host.Service.CurrentBatch.CurrentValue.ShouldBeSameAs(first);
+		release.SetResult();
+		await Task.WhenAll(firstTask, secondTask);
+
+		changes.ShouldBe([null, first, second]);
+		this._host.Service.HasActiveBatch.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 終わったまとまりからも対象ごとの結果を読み取れ、進み具合を購読するとすぐに完了することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FinishedBatch_KeepsResultsAndCompletesNewSubscription() {
+		var error = new InvalidOperationException("decode error");
+		this._host.OnRegenerate = (model, _) => {
+			model.ThumbnailFilePath = "new.jpg";
+			return model.FilePath == "bad.jpg" ? Task.FromException<bool>(error) : Task.FromResult(true);
+		};
+		using var batch = new ThumbnailRegenerationBatch([this.CreateItem("bad.jpg", MediaType.Image), this.CreateItem("ok.jpg", MediaType.Image)], false);
+		await this.RunAsync(batch);
+
+		batch.Items.Select(x => x.LatestProgress).ShouldBe([
+			new ThumbnailRegenerationProgress(batch.Items[0], ThumbnailRegenerationStatus.Failed, Exception: error),
+			new ThumbnailRegenerationProgress(batch.Items[1], ThumbnailRegenerationStatus.Succeeded, "new.jpg")
+		]);
+		(await batch.Progress.ToArrayAsync().WaitAsync(ThumbnailRegenerationTestHost.WaitLimit)).ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 終わったまとまりをサービスが残していても、進み具合を表示していた画面はメモリに残らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FinishedBatch_DoesNotKeepSubscriberAlive() {
+		var batch = new ThumbnailRegenerationBatch([this.CreateItem("a.jpg", MediaType.Image)], false);
+		var subscriber = SubscribeWithNewObject(batch);
+
+		await this.RunAsync(batch);
+
+		// 処理したスレッドのスタックに参照が残っていることがあるため、解放されるまで待つ
+		var deadline = DateTime.UtcNow + ThumbnailRegenerationTestHost.WaitLimit;
+		while (subscriber.IsAlive && DateTime.UtcNow < deadline) {
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			await Task.Delay(20);
+		}
+		subscriber.IsAlive.ShouldBeFalse();
+		this._host.Service.CurrentBatch.CurrentValue.ShouldBeSameAs(batch);
+	}
+
+	/// <summary>
 	/// 対象が 0 件のまとまりは作れないことを検証します。
 	/// </summary>
 	[Fact]
@@ -267,9 +333,22 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 	/// <param name="filePath">ファイルパス。</param>
 	/// <param name="mediaType">メディアタイプ。</param>
 	/// <param name="settings">設定値。今と同じ方法で作り直す場合は <see langword="null"/>。</param>
+	/// <param name="healthStatus">読み込みの状態。</param>
 	/// <returns>対象。</returns>
-	private ThumbnailRegenerationItem CreateItem(string filePath, MediaType mediaType, ThumbnailRegenerationSettings? settings = null) {
-		return new ThumbnailRegenerationItem(this._host.AddMediaItem(filePath, mediaType), mediaType, settings);
+	private ThumbnailRegenerationItem CreateItem(string filePath, MediaType mediaType, ThumbnailRegenerationSettings? settings = null, FileHealthStatus healthStatus = FileHealthStatus.Normal) {
+		return new ThumbnailRegenerationItem(new ThumbnailRegenerationTarget(this._host.AddMediaItem(filePath, mediaType, healthStatus), mediaType, filePath), settings);
+	}
+
+	/// <summary>
+	/// 新しいオブジェクトから進み具合を購読します。呼び出し元のスタックに参照が残らないよう、別のメソッドにしています。
+	/// </summary>
+	/// <param name="batch">購読するまとまり。</param>
+	/// <returns>購読したオブジェクトへの弱い参照。</returns>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference SubscribeWithNewObject(ThumbnailRegenerationBatch batch) {
+		var received = new List<ThumbnailRegenerationProgress>();
+		batch.Progress.Subscribe(received.Add);
+		return new WeakReference(received);
 	}
 
 	/// <summary>

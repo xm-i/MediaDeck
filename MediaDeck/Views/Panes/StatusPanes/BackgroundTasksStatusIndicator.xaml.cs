@@ -1,4 +1,7 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.StatusPanes;
+using MediaDeck.Views.Thumbnails;
 using Microsoft.UI.Xaml;
 
 namespace MediaDeck.Views.Panes.StatusPanes;
@@ -9,6 +12,17 @@ namespace MediaDeck.Views.Panes.StatusPanes;
 public sealed partial class BackgroundTasksStatusIndicator {
 	public BackgroundTasksStatusIndicator() {
 		this.InitializeComponent();
+	}
+
+	/// <summary>
+	/// 詳しい進み具合の画面を開くボタンがクリックされたときに、一括サムネイル再生成ウィンドウで処理中または直前の実行を表示する。
+	/// 詳しい画面があるタスクはサムネイルの再生成だけのため、項目は区別しない。
+	/// </summary>
+	/// <param name="sender">イベント送信元</param>
+	/// <param name="e">イベント引数</param>
+	private void OpenDetailButton_Click(object sender, RoutedEventArgs e) {
+		this.TasksFlyout.Hide();
+		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<BulkThumbnailRegenerationWindow>(this, window => window.ViewModel.ShowCurrentRun());
 	}
 
 	/// <summary>
