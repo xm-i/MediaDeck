@@ -584,6 +584,12 @@
 						Maximum="{x:Bind ViewModel.ProgressMaximum.Value, Mode=OneWay}"
 						Value="{x:Bind ViewModel.CompletedCount.Value, Mode=OneWay}"
 						IsIndeterminate="False" />
+
+					<TextBlock
+						x:Uid="BulkThumbnailRegeneration_BackgroundHint"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						TextWrapping="Wrap" />
 				</StackPanel>
 
 				<!-- 操作ボタン -->

@@ -6,6 +6,7 @@ using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.FileStatusUpdater;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 using MediaDeck.ViewModels.Panes.StatusPanes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -48,11 +49,19 @@ public sealed class BackgroundTasksViewModelTests : IDisposable {
 			.Setup(x => x.GetString("Common_TextAndMoreCountFormat", It.IsAny<object?[]>()))
 			.Returns((string _, object?[] args) => $"{args[0]} +{args[1]}");
 
+		var thumbnailRegenerationService = new Mock<IThumbnailRegenerationService>();
+		thumbnailRegenerationService.Setup(x => x.Worker).Returns(CreateWorker(
+			new ReactiveProperty<long>().AddTo(this._disposables),
+			new ReactiveProperty<long>().AddTo(this._disposables)));
+
+		thumbnailRegenerationService.Setup(x => x.CurrentBatch).Returns(new ReactiveProperty<ThumbnailRegenerationBatch?>().AddTo(this._disposables));
+
 		var model = new BackgroundTasksModel(
 			new FileStatusUpdaterService(dbFactory, hashService.Object, mediaItemTypeService.Object, writeCoordinator).AddTo(this._disposables),
 			hashService.Object,
 			new MediaItemMetadataUpdaterService(dbFactory, mediaItemTypeService.Object, writeCoordinator).AddTo(this._disposables),
 			new FileRegistrar(TestConfigModelFactory.Create(), Mock.Of<ILogger<FileRegistrar>>(), mediaItemTypeService.Object).AddTo(this._disposables),
+			thumbnailRegenerationService.Object,
 			stringProvider.Object).AddTo(this._disposables);
 		this._sut = new BackgroundTasksViewModel(model, stringProvider.Object);
 	}

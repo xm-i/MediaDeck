@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.FileStatusUpdater;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 
 namespace MediaDeck.Core.Models.Tools;
 
@@ -39,8 +40,9 @@ public class BackgroundTasksModel : ModelBase {
 	/// <param name="updateFileHashBackgroundService">ファイルハッシュ更新サービス</param>
 	/// <param name="metadataUpdater">メタデータ更新サービス</param>
 	/// <param name="fileRegistrar">ファイル登録サービス</param>
+	/// <param name="thumbnailRegenerationService">サムネイルを作り直すサービス</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
-	public BackgroundTasksModel(FileStatusUpdaterService fileStatusUpdater, IFileHashUpdaterService updateFileHashBackgroundService, MediaItemMetadataUpdaterService metadataUpdater, FileRegistrar fileRegistrar, IStringProvider stringProvider) {
+	public BackgroundTasksModel(FileStatusUpdaterService fileStatusUpdater, IFileHashUpdaterService updateFileHashBackgroundService, MediaItemMetadataUpdaterService metadataUpdater, FileRegistrar fileRegistrar, IThumbnailRegenerationService thumbnailRegenerationService, IStringProvider stringProvider) {
 		this._fileStatusUpdater = fileStatusUpdater;
 		this._updateFileHashBackgroundService = updateFileHashBackgroundService;
 		this._metadataUpdater = metadataUpdater;
@@ -73,6 +75,12 @@ public class BackgroundTasksModel : ModelBase {
 				this._metadataUpdater.Worker,
 				() => this.Actions.OnNext(() => this._metadataUpdater.EnqueueAllAsync(CancellationToken.None)),
 				description: this._stringProvider.GetString("BackgroundTask_UpdateMetadata_Description")),
+			// 作り直す対象と方法は一括再生成の画面で選ぶため、再実行ボタンは出さない
+			BackgroundTaskStatusItemModel.FromWorker(
+				this._stringProvider.GetString("BackgroundTask_RegenerateThumbnails"),
+				thumbnailRegenerationService.Worker,
+				description: this._stringProvider.GetString("BackgroundTask_RegenerateThumbnails_Description"),
+				canOpenDetail: thumbnailRegenerationService.CurrentBatch.Select(x => x is not null)),
 		];
 
 		this.Actions.Synchronize()

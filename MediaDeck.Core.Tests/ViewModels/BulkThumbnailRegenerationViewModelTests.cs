@@ -3,7 +3,9 @@ using System.Windows.Input;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Tests.Models.Files.Sort;
+using MediaDeck.Core.Tests.Services.ThumbnailRegeneration;
 using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.ViewModels.Thumbnails;
 
@@ -19,8 +21,14 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="BulkThumbnailRegenerationViewModel"/> の単体テスト。
 /// </summary>
 public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
+	/// <summary>
+	/// 進捗率の表示（"100%" など）はカルチャで変わるため、英語の書式に固定する。
+	/// サービスのワーカーにも引き継がれるよう、<see cref="_host"/> より先に作る。
+	/// </summary>
+	private readonly TestCultureScope _culture = new("en-US");
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
+	private readonly ThumbnailRegenerationTestHost _host = new();
 
 	/// <summary>
 	/// <see cref="BulkThumbnailRegenerationViewModelTests"/> クラスの新しいインスタンスを初期化します。
@@ -32,9 +40,11 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// テスト終了時に同期コンテキストを元の状態へ復元します。
+	/// テスト終了時にリソースを解放し、同期コンテキストを元の状態へ復元します。
 	/// </summary>
 	public void Dispose() {
+		this._host.Dispose();
+		this._culture.Dispose();
 		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
 	}
 
@@ -53,12 +63,12 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 				return cfg;
 			});
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		var items = new IMediaItemViewModel[] {
-			CreateMediaItem("a.pdf", MediaType.Pdf),
-			CreateMediaItem("b.jpg", MediaType.Image),
-			CreateMediaItem("c.mp4", MediaType.Video),
-			CreateMediaItem("d.png", MediaType.Image)
+			this.CreateMediaItem("a.pdf", MediaType.Pdf),
+			this.CreateMediaItem("b.jpg", MediaType.Image),
+			this.CreateMediaItem("c.mp4", MediaType.Video),
+			this.CreateMediaItem("d.png", MediaType.Image)
 		};
 
 		vm.Initialize(items);
@@ -84,24 +94,19 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 	/// <summary>
 	/// 複数メディアタイプのアイテムに対して <see cref="BulkThumbnailRegenerationViewModel.ExecuteCommand"/> を実行すると、
-	/// 各アイテムに対応する設定 ViewModel の <see cref="IBulkThumbnailConfigViewModel.ApplyToAsync"/> が呼ばれ、全件完了することを検証します。
+	/// 各アイテムに対応する設定 ViewModel の設定値で作り直され、全件完了することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ExecuteCommand_MultipleMediaTypes_AppliesMatchingConfigToEachItem() {
-		var configs = new Dictionary<MediaType, TestBulkThumbnailConfigViewModel>();
-		var typeService = CreateTypeServiceMock(mt => {
-			var cfg = new TestBulkThumbnailConfigViewModel(mt);
-			configs[mt] = cfg;
-			return cfg;
-		});
-
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
-		var img1 = CreateMediaItem("1.jpg", MediaType.Image);
-		var vid1 = CreateMediaItem("2.mp4", MediaType.Video);
-		var pdf1 = CreateMediaItem("3.pdf", MediaType.Pdf);
-		var img2 = CreateMediaItem("4.png", MediaType.Image);
-
-		vm.Initialize([img1, vid1, pdf1, img2]);
+	public async Task ExecuteCommand_MultipleMediaTypes_UsesMatchingSettingsForEachItem() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		using var vm = this.CreateViewModel(typeService);
+		vm.Initialize([
+			this.CreateMediaItem("1.jpg", MediaType.Image),
+			this.CreateMediaItem("2.mp4", MediaType.Video),
+			this.CreateMediaItem("3.pdf", MediaType.Pdf),
+			this.CreateMediaItem("4.png", MediaType.Image)
+		]);
+		vm.UseCurrentMethod.Value = false;
 		await ExecuteAndWaitAsync(vm);
 
 		vm.IsRunning.Value.ShouldBeFalse();
@@ -112,9 +117,12 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
 		itemList.ShouldAllBe(x => x.Status.Value == BulkRegenerationStatus.Completed);
 
-		configs[MediaType.Image].AppliedTargets.ShouldBe([img1, img2]);
-		configs[MediaType.Video].AppliedTargets.ShouldBe([vid1]);
-		configs[MediaType.Pdf].AppliedTargets.ShouldBe([pdf1]);
+		this._host.Calls.ShouldBe([
+			new("1.jpg", new TestSettings(MediaType.Image)),
+			new("2.mp4", new TestSettings(MediaType.Video)),
+			new("3.pdf", new TestSettings(MediaType.Pdf)),
+			new("4.png", new TestSettings(MediaType.Image))
+		]);
 	}
 
 	/// <summary>
@@ -122,41 +130,28 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_WithFolderGroup_ProcessesFolderGroupLast() {
-		var executionOrder = new List<string>();
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			(target, _) => {
-				executionOrder.Add(target.FilePath);
-				return Task.CompletedTask;
-			}));
-
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
-		var folder = CreateMediaItem("folder1", MediaType.FolderGroup);
-		var img = CreateMediaItem("a.jpg", MediaType.Image);
-		var vid = CreateMediaItem("b.mp4", MediaType.Video);
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		using var vm = this.CreateViewModel(typeService);
+		var folder = this.CreateMediaItem("folder1", MediaType.FolderGroup);
+		var img = this.CreateMediaItem("a.jpg", MediaType.Image);
+		var vid = this.CreateMediaItem("b.mp4", MediaType.Video);
 
 		vm.Initialize([folder, img, vid]);
 		await ExecuteAndWaitAsync(vm);
 
-		executionOrder.ShouldBe(["a.jpg", "b.mp4", "folder1"]);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["a.jpg", "b.mp4", "folder1"]);
 	}
 
 	/// <summary>
 	/// <see cref="MediaType.Unknown"/> が混在する場合、設定 ViewModel は表示用に生成されるが、
-	/// 実行時は <see cref="IBulkThumbnailConfigViewModel.ApplyToAsync"/> が呼ばれず <see cref="BulkRegenerationStatus.Skipped"/> となることを検証します。
+	/// 実行時は作り直さず <see cref="BulkRegenerationStatus.Skipped"/> となることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_WithUnknownMediaType_SkipsUnknownItems() {
-		var configs = new Dictionary<MediaType, TestBulkThumbnailConfigViewModel>();
-		var typeService = CreateTypeServiceMock(mt => {
-			var cfg = new TestBulkThumbnailConfigViewModel(mt);
-			configs[mt] = cfg;
-			return cfg;
-		});
-
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
-		var img = CreateMediaItem("a.jpg", MediaType.Image);
-		var unknown = CreateMediaItem("u.bin", MediaType.Unknown);
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		using var vm = this.CreateViewModel(typeService);
+		var img = this.CreateMediaItem("a.jpg", MediaType.Image);
+		var unknown = this.CreateMediaItem("u.bin", MediaType.Unknown);
 
 		vm.Initialize([img, unknown]);
 
@@ -170,8 +165,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
 		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
 		itemList[1].StatusText.Value.ShouldBe("BulkThumbnail_Status_Skipped");
-		configs[MediaType.Unknown].AppliedTargets.ShouldBeEmpty();
-		configs[MediaType.Image].AppliedTargets.ShouldBe([img]);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["a.jpg"]);
 	}
 
 	/// <summary>
@@ -180,19 +174,15 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_WhenItemThrows_MarksFailedAndContinues() {
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			(target, _) => {
-				if (target.FilePath == "bad.jpg") {
-					throw new InvalidOperationException("thumbnail failed");
-				}
-				return Task.CompletedTask;
-			}));
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		this._host.OnRegenerate = (model, _) => model.FilePath == "bad.jpg"
+			? throw new InvalidOperationException("thumbnail failed")
+			: Task.FromResult(true);
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([
-			CreateMediaItem("bad.jpg", MediaType.Image),
-			CreateMediaItem("ok.mp4", MediaType.Video)
+			this.CreateMediaItem("bad.jpg", MediaType.Image),
+			this.CreateMediaItem("ok.mp4", MediaType.Video)
 		]);
 
 		await ExecuteAndWaitAsync(vm);
@@ -211,29 +201,20 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task CancelCommand_WhileRunning_CancelsAndLeavesRemainingItemsPending() {
-		var startedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		var appliedPaths = new List<string>();
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			async (target, ct) => {
-				appliedPaths.Add(target.FilePath);
-				if (target.FilePath == "first.jpg") {
-					startedTcs.TrySetResult();
-					await Task.Delay(Timeout.InfiniteTimeSpan, ct);
-				}
-			}));
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		var (started, _) = this.BlockItem("first.jpg");
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([
-			CreateMediaItem("first.jpg", MediaType.Image),
-			CreateMediaItem("second.mp4", MediaType.Video)
+			this.CreateMediaItem("first.jpg", MediaType.Image),
+			this.CreateMediaItem("second.mp4", MediaType.Video)
 		]);
 
 		var finishedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var sub = vm.IsRunning.Skip(1).Where(r => !r).Subscribe(_ => finishedTcs.TrySetResult());
 
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await startedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
 
 		vm.IsRunning.Value.ShouldBeTrue();
 		vm.IsNotRunning.Value.ShouldBeFalse();
@@ -244,7 +225,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.IsRunning.Value.ShouldBeFalse();
 		vm.IsNotRunning.Value.ShouldBeTrue();
 		vm.CompletedCount.Value.ShouldBe(0);
-		appliedPaths.ShouldBe(["first.jpg"]);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["first.jpg"]);
 
 		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
 		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
@@ -253,41 +234,38 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 	/// <summary>
 	/// 実行中に別の対象で <see cref="BulkThumbnailRegenerationViewModel.Initialize"/> した場合、
-	/// 古い処理が新しい状態（件数・実行状態）を書き換えず、古い設定 ViewModel は処理の終了後に破棄されることを検証します。
+	/// 前の対象の処理はバックグラウンドで続き、新しい状態（件数・実行状態）を書き換えないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task Initialize_WhileRunning_DoesNotCorruptNewStateAndDisposesOldConfigsAfterRun() {
-		var startedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		var releaseTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+	public async Task Initialize_WhileRunning_ContinuesOldRunWithoutCorruptingNewState() {
 		var createdConfigs = new List<TestBulkThumbnailConfigViewModel>();
 		var typeService = CreateTypeServiceMock(mt => {
-			var cfg = new TestBulkThumbnailConfigViewModel(mt, async (target, ct) => {
-				if (target.FilePath == "old.jpg") {
-					startedTcs.TrySetResult();
-					// キャンセルに応じず完了する設定を想定する
-					await releaseTcs.Task;
-				}
-			});
+			var cfg = new TestBulkThumbnailConfigViewModel(mt);
 			createdConfigs.Add(cfg);
 			return cfg;
 		});
+		var (started, release) = this.BlockItem("old.jpg");
+		var notification = this._host.NextNotificationAsync();
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
-		vm.Initialize([CreateMediaItem("old.jpg", MediaType.Image)]);
+		using var vm = this.CreateViewModel(typeService);
+		vm.Initialize([this.CreateMediaItem("old.jpg", MediaType.Image), this.CreateMediaItem("old2.jpg", MediaType.Image)]);
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await startedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
 
-		vm.Initialize([CreateMediaItem("new.mp4", MediaType.Video)]);
+		vm.Initialize([this.CreateMediaItem("new.mp4", MediaType.Video)]);
 
 		vm.IsRunning.Value.ShouldBeFalse();
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
-		createdConfigs[0].IsDisposed.ShouldBeFalse();
+		// 実行に使う設定値は取り出し済みのため、前の設定はすぐに破棄する
+		createdConfigs[0].IsDisposed.ShouldBeTrue();
 
-		releaseTcs.SetResult();
-		await WaitUntilAsync(() => createdConfigs[0].IsDisposed);
+		release.SetResult();
+		(await notification).Message.ShouldBe("BulkThumbnailRegeneration_Notify_ResultFormat(2,0,0)");
 
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["old.jpg", "old2.jpg"]);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
 		vm.IsRunning.Value.ShouldBeFalse();
+		vm.CurrentProcessingItem.Value.ShouldBeNull();
 		vm.TotalCount.Value.ShouldBe(1);
 		vm.CompletedCount.Value.ShouldBe(0);
 		vm.SucceededCount.Value.ShouldBe(0);
@@ -297,17 +275,82 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 条件が満たされるまで待機します。
+	/// 実行中にウィンドウを閉じて ViewModel が破棄されても、残りの作り直しが最後まで続くことを検証します。
 	/// </summary>
-	/// <param name="condition">待機する条件。</param>
-	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var deadline = DateTime.UtcNow.AddSeconds(5);
-		while (!condition()) {
-			if (DateTime.UtcNow > deadline) {
-				throw new TimeoutException("条件が満たされませんでした。");
-			}
-			await Task.Delay(10);
-		}
+	[Fact]
+	public async Task Dispose_WhileRunning_ContinuesRegeneration() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		var (started, release) = this.BlockItem("first.jpg");
+		var notification = this._host.NextNotificationAsync();
+		var vm = this.CreateViewModel(typeService);
+		vm.Initialize([this.CreateMediaItem("first.jpg", MediaType.Image), this.CreateMediaItem("second.mp4", MediaType.Video)]);
+		((ICommand)vm.ExecuteCommand).Execute(null);
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
+
+		vm.Dispose();
+		release.SetResult();
+
+		(await notification).Message.ShouldBe("BulkThumbnailRegeneration_Notify_ResultFormat(2,0,0)");
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["first.jpg", "second.mp4"]);
+	}
+
+	/// <summary>
+	/// 別の一括再生成の実行中に実行すると、前の処理を中断せずに待機中と表示し、前の処理が終わってから処理することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteCommand_WhileAnotherRunIsActive_WaitsAndRunsAfterIt() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		var (started, release) = this.BlockItem("first.jpg");
+		using var first = this.CreateViewModel(typeService);
+		first.Initialize([this.CreateMediaItem("first.jpg", MediaType.Image)]);
+		using var second = this.CreateViewModel(typeService);
+		second.Initialize([this.CreateMediaItem("second.jpg", MediaType.Image)]);
+
+		var firstFinished = ExecuteAndWaitAsync(first);
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		first.RunState.Value.ShouldBe(BulkRegenerationRunState.Running);
+		var secondFinished = ExecuteAndWaitAsync(second);
+
+		second.RunState.Value.ShouldBe(BulkRegenerationRunState.Waiting);
+		second.RunStatusText.Value.ShouldBe("BulkThumbnailRegeneration_RunStatus_Waiting");
+		second.IsRunning.Value.ShouldBeTrue();
+		((ICommand)second.CancelCommand).CanExecute(null).ShouldBeTrue();
+		first.RunState.Value.ShouldBe(BulkRegenerationRunState.Running);
+
+		release.SetResult();
+		await Task.WhenAll(firstFinished, secondFinished);
+
+		first.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		second.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["first.jpg", "second.jpg"]);
+	}
+
+	/// <summary>
+	/// 順番待ちの間にキャンセルするとすぐにキャンセル表示になり、先に実行した処理は続くことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CancelCommand_WhileWaiting_CancelsOnlyOwnRun() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		var (started, release) = this.BlockItem("first.jpg");
+		using var first = this.CreateViewModel(typeService);
+		first.Initialize([this.CreateMediaItem("first.jpg", MediaType.Image)]);
+		using var second = this.CreateViewModel(typeService);
+		second.Initialize([this.CreateMediaItem("second.jpg", MediaType.Image)]);
+		var firstFinished = ExecuteAndWaitAsync(first);
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		var secondFinished = ExecuteAndWaitAsync(second);
+
+		((ICommand)second.CancelCommand).Execute(null);
+		await secondFinished;
+
+		second.RunState.Value.ShouldBe(BulkRegenerationRunState.Canceled);
+		((IList<BulkThumbnailItemViewModel>)second.Items).Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+		first.IsRunning.Value.ShouldBeTrue();
+
+		release.SetResult();
+		await firstFinished;
+		first.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["first.jpg"]);
 	}
 
 	/// <summary>
@@ -323,10 +366,10 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 			return cfg;
 		});
 
-		var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		var vm = this.CreateViewModel(typeService);
 		vm.Initialize([
-			CreateMediaItem("a.jpg", MediaType.Image),
-			CreateMediaItem("b.mp4", MediaType.Video)
+			this.CreateMediaItem("a.jpg", MediaType.Image),
+			this.CreateMediaItem("b.mp4", MediaType.Video)
 		]);
 
 		createdConfigs.Count.ShouldBe(2);
@@ -334,7 +377,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 		// 再初期化で前の設定 ViewModel が Dispose されること
 		vm.Initialize([
-			CreateMediaItem("c.pdf", MediaType.Pdf)
+			this.CreateMediaItem("c.pdf", MediaType.Pdf)
 		]);
 
 		createdConfigs.Count.ShouldBe(3);
@@ -384,10 +427,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void Initialize_MultipleMediaTypes_PopulatesConfigSectionsWithExpectedMetadata() {
-		// 進捗率の表示（"0%"）はカルチャで変わるため、英語の書式に固定する
-		using var culture = new TestCultureScope("en-US");
 		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 
 		vm.Initialize([]);
 		vm.TotalCount.Value.ShouldBe(0);
@@ -398,11 +439,11 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		((IList<BulkThumbnailConfigSectionViewModel>)vm.ConfigSections).ShouldBeEmpty();
 
 		vm.Initialize([
-			CreateMediaItem(Path.Combine("media", "doc.pdf"), MediaType.Pdf),
-			CreateMediaItem(Path.Combine("media", "pic1.jpg"), MediaType.Image),
-			CreateMediaItem(Path.Combine("media", "clip.mp4"), MediaType.Video),
-			CreateMediaItem(Path.Combine("media", "pic2.png"), MediaType.Image),
-			CreateMediaItem(Path.Combine("media", "folder") + Path.DirectorySeparatorChar, MediaType.FolderGroup)
+			this.CreateMediaItem(Path.Combine("media", "doc.pdf"), MediaType.Pdf),
+			this.CreateMediaItem(Path.Combine("media", "pic1.jpg"), MediaType.Image),
+			this.CreateMediaItem(Path.Combine("media", "clip.mp4"), MediaType.Video),
+			this.CreateMediaItem(Path.Combine("media", "pic2.png"), MediaType.Image),
+			this.CreateMediaItem(Path.Combine("media", "folder") + Path.DirectorySeparatorChar, MediaType.FolderGroup)
 		]);
 
 		vm.TotalCount.Value.ShouldBe(5);
@@ -434,7 +475,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var filePath = Path.Combine(fileDir, "sample.jpg");
 
 		using var fileItem = new BulkThumbnailItemViewModel(
-			CreateMediaItem(filePath, MediaType.Image),
+			this.CreateMediaItem(filePath, MediaType.Image),
 			stringProvider);
 		fileItem.DisplayName.ShouldBe("sample.jpg");
 		fileItem.DirectoryPath.ShouldBe(fileDir);
@@ -444,7 +485,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var folderParent = Path.Combine("albums", "2026");
 		var folderPath = Path.Combine(folderParent, "vacation") + Path.DirectorySeparatorChar;
 		using var folderItem = new BulkThumbnailItemViewModel(
-			CreateMediaItem(folderPath, MediaType.FolderGroup),
+			this.CreateMediaItem(folderPath, MediaType.FolderGroup),
 			stringProvider);
 		folderItem.DisplayName.ShouldBe("vacation");
 		folderItem.DirectoryPath.ShouldBe(folderParent);
@@ -458,28 +499,20 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_MixedResultsAndRerun_UpdatesAndResetsCountersAndRunState() {
-		// 進捗率の表示（"100%"）はカルチャで変わるため、英語の書式に固定する
-		using var culture = new TestCultureScope("en-US");
 		var shouldFail = true;
 		BulkThumbnailItemViewModel? observedProcessingItem = null;
 		BulkRegenerationRunState observedStateDuringRun = BulkRegenerationRunState.Ready;
 		bool canExecuteDuringRun = true;
 
-		using var vm = new BulkThumbnailRegenerationViewModel(
-			CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-				mt,
-				(target, _) => {
-					if (target.FilePath == "bad.jpg" && shouldFail) {
-						throw new InvalidOperationException("decode error");
-					}
-					return Task.CompletedTask;
-				})).Object,
-			new StubStringProvider());
+		this._host.OnRegenerate = (model, _) => model.FilePath == "bad.jpg" && shouldFail
+			? throw new InvalidOperationException("decode error")
+			: Task.FromResult(true);
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
 
 		vm.Initialize([
-			CreateMediaItem("ok.jpg", MediaType.Image),
-			CreateMediaItem("bad.jpg", MediaType.Image),
-			CreateMediaItem("unknown.bin", MediaType.Unknown)
+			this.CreateMediaItem("ok.jpg", MediaType.Image),
+			this.CreateMediaItem("bad.jpg", MediaType.Image),
+			this.CreateMediaItem("unknown.bin", MediaType.Unknown)
 		]);
 
 		using var processingSub = vm.CurrentProcessingItem.Subscribe(item => {
@@ -529,22 +562,17 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task CancelCommand_WhileRunning_SetsRunStateToCanceled() {
-		var startedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			async (_, ct) => {
-				startedTcs.TrySetResult();
-				await Task.Delay(Timeout.InfiniteTimeSpan, ct);
-			}));
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		var (started, _) = this.BlockItem("video.mp4");
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
-		vm.Initialize([CreateMediaItem("video.mp4", MediaType.Video)]);
+		using var vm = this.CreateViewModel(typeService);
+		vm.Initialize([this.CreateMediaItem("video.mp4", MediaType.Video)]);
 
 		var finishedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var sub = vm.IsRunning.Skip(1).Where(r => !r).Subscribe(_ => finishedTcs.TrySetResult());
 
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await startedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
 
 		((ICommand)vm.CancelCommand).Execute(null);
 		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -568,7 +596,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var filePath = Path.Combine(Path.GetTempPath(), "videos", "clip.mp4");
 
 		var fileModel = new TestFileModel {
-			Id = 99,
+			Id = this._host.AddMediaItem(filePath, MediaType.Video),
 			MediaType = MediaType.Video,
 			FilePath = filePath,
 			ThumbnailFilePath = oldThumb,
@@ -578,15 +606,13 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var targetVm = new TestTargetMediaItemViewModel(MediaType.Video);
 		targetVm.Initialize(fileModel);
 
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			(target, _) => {
-				target.FileModel.ThumbnailFilePath = newThumb;
-				target.RefreshThumbnail();
-				return Task.CompletedTask;
-			}));
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		this._host.OnRegenerate = (model, _) => {
+			model.ThumbnailFilePath = newThumb;
+			return Task.FromResult(true);
+		};
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([targetVm]);
 
 		var item = ((IList<BulkThumbnailItemViewModel>)vm.Items).Single();
@@ -611,33 +637,27 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_ReadErrorItems_SkippedByDefaultAndProcessedWhenOptedIn() {
-		var processedPaths = new List<string>();
-		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(
-			mt,
-			(target, _) => {
-				processedPaths.Add(target.FilePath);
-				return Task.CompletedTask;
-			}));
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
 
-		var normalItem = CreateMediaItem("ok.jpg", MediaType.Image, FileHealthStatus.Normal);
-		var errorItem = CreateMediaItem("broken.jpg", MediaType.Image, FileHealthStatus.ReadError);
+		var normalItem = this.CreateMediaItem("ok.jpg", MediaType.Image, FileHealthStatus.Normal);
+		var errorItem = this.CreateMediaItem("broken.jpg", MediaType.Image, FileHealthStatus.ReadError);
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([normalItem, errorItem]);
 		vm.HasReadErrorItems.Value.ShouldBeTrue();
 		vm.IncludeReadErrorItems.Value.ShouldBeFalse();
 
 		await ExecuteAndWaitAsync(vm);
 
-		processedPaths.ShouldBe(["ok.jpg"]);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["ok.jpg"]);
 		vm.SucceededCount.Value.ShouldBe(1);
 		vm.SkippedCount.Value.ShouldBe(1);
 
-		processedPaths.Clear();
+		this._host.ClearCalls();
 		vm.IncludeReadErrorItems.Value = true;
 		await ExecuteAndWaitAsync(vm);
 
-		processedPaths.ShouldBe(["ok.jpg", "broken.jpg"]);
+		this._host.Calls.Select(x => x.FilePath).ShouldBe(["ok.jpg", "broken.jpg"]);
 		vm.SucceededCount.Value.ShouldBe(2);
 		vm.SkippedCount.Value.ShouldBe(0);
 	}
@@ -648,44 +668,34 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task ExecuteCommand_UseCurrentMethod_SwitchesBetweenCurrentMethodAndConfig() {
-		var configs = new Dictionary<MediaType, TestBulkThumbnailConfigViewModel>();
-		var typeService = CreateTypeServiceMock(mt => {
-			var config = new TestBulkThumbnailConfigViewModel(mt) {
-				// PDF は別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せない想定
-				CurrentMethodResult = mt != MediaType.Pdf
-			};
-			configs[mt] = config;
-			return config;
-		});
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		// PDF は別の画像ファイルを指定したサムネイルなど、同じ方法で作り直せない想定
+		this._host.OnRegenerate = (model, _) => Task.FromResult(model.MediaType != MediaType.Pdf);
 
-		var video = CreateMediaItem("a.mp4", MediaType.Video);
-		var pdf = CreateMediaItem("b.pdf", MediaType.Pdf);
+		var video = this.CreateMediaItem("a.mp4", MediaType.Video);
+		var pdf = this.CreateMediaItem("b.pdf", MediaType.Pdf);
 
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([video, pdf]);
 		vm.UseCurrentMethod.Value.ShouldBeTrue();
 		vm.CanEditConfigs.Value.ShouldBeFalse();
 
 		await ExecuteAndWaitAsync(vm);
 
-		configs[MediaType.Video].CurrentMethodTargets.ShouldBe([video]);
-		configs[MediaType.Pdf].CurrentMethodTargets.ShouldBe([pdf]);
-		configs[MediaType.Video].ConfigAppliedTargets.ShouldBeEmpty();
-		configs[MediaType.Pdf].ConfigAppliedTargets.ShouldBeEmpty();
+		this._host.Calls.ShouldBe([new("a.mp4", null), new("b.pdf", null)]);
 		vm.SucceededCount.Value.ShouldBe(1);
 		vm.SkippedCount.Value.ShouldBe(1);
 		vm.CompletedCount.Value.ShouldBe(2);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
-		vm.Items.Single(x => x.Target == pdf).Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
+		vm.Items.Single(x => x.FilePath == pdf.FilePath).Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
 
+		this._host.ClearCalls();
+		this._host.OnRegenerate = (_, _) => Task.FromResult(true);
 		vm.UseCurrentMethod.Value = false;
 		vm.CanEditConfigs.Value.ShouldBeTrue();
 		await ExecuteAndWaitAsync(vm);
 
-		configs[MediaType.Video].ConfigAppliedTargets.ShouldBe([video]);
-		configs[MediaType.Pdf].ConfigAppliedTargets.ShouldBe([pdf]);
-		configs[MediaType.Video].CurrentMethodTargets.Count.ShouldBe(1);
-		configs[MediaType.Pdf].CurrentMethodTargets.Count.ShouldBe(1);
+		this._host.Calls.ShouldBe([new("a.mp4", new TestSettings(MediaType.Video)), new("b.pdf", new TestSettings(MediaType.Pdf))]);
 		vm.SucceededCount.Value.ShouldBe(2);
 		vm.SkippedCount.Value.ShouldBe(0);
 	}
@@ -696,16 +706,163 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	[Fact]
 	public void Initialize_ResetsUseCurrentMethodToDefault() {
 		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
-		using var vm = new BulkThumbnailRegenerationViewModel(typeService.Object, new StubStringProvider());
+		using var vm = this.CreateViewModel(typeService);
 		vm.UseCurrentMethod.Value = false;
 
-		vm.Initialize([CreateMediaItem("a.jpg", MediaType.Image)]);
+		vm.Initialize([this.CreateMediaItem("a.jpg", MediaType.Image)]);
 
 		vm.UseCurrentMethod.Value.ShouldBeTrue();
 	}
 
-	private static IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType, FileHealthStatus healthStatus = FileHealthStatus.Normal) {
+	/// <summary>
+	/// 実行中にウィンドウを閉じても、開き直すとそれまでの状態と設定が戻り、続きの進み具合も表示されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ShowCurrentRun_AfterClosedWhileRunning_RestoresProgressAndFollowsRest() {
+		var (started, release) = this.BlockItem("b.mp4");
+		using (var closed = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)))) {
+			closed.Initialize([
+				this.CreateMediaItem("a.jpg", MediaType.Image),
+				this.CreateMediaItem("b.mp4", MediaType.Video),
+				this.CreateMediaItem("broken.jpg", MediaType.Image, FileHealthStatus.ReadError)
+			]);
+			closed.UseCurrentMethod.Value = false;
+			((ICommand)closed.ExecuteCommand).Execute(null);
+			await started.WaitAsync(TimeSpan.FromSeconds(5));
+		}
+
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
+		vm.ShowCurrentRun();
+
+		var items = (IList<BulkThumbnailItemViewModel>)vm.Items;
+		items.Select(x => x.FilePath).ShouldBe(["a.jpg", "b.mp4", "broken.jpg"]);
+		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Processing, BulkRegenerationStatus.Pending]);
+		vm.TotalCount.Value.ShouldBe(3);
+		vm.CompletedCount.Value.ShouldBe(1);
+		vm.CurrentProcessingItem.Value.ShouldBeSameAs(items[1]);
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Running);
+		vm.IsRunning.Value.ShouldBeTrue();
+		vm.HasReadErrorItems.Value.ShouldBeTrue();
+		vm.UseCurrentMethod.Value.ShouldBeFalse();
+		vm.ConfigViewModels.Cast<TestBulkThumbnailConfigViewModel>().ShouldAllBe(x => x.AppliedSettings == new TestSettings(x.MediaType));
+
+		var finished = vm.IsRunning.Where(x => !x).FirstAsync();
+		release.SetResult();
+		await finished.WaitAsync(TimeSpan.FromSeconds(5));
+
+		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Completed, BulkRegenerationStatus.Skipped]);
+		vm.CompletedCount.Value.ShouldBe(3);
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+	}
+
+	/// <summary>
+	/// 終わったあとに開き直すと、作り直したサムネイルと失敗の原因が表示され、同じ対象でもう一度実行できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ShowCurrentRun_AfterFinished_ShowsResultsAndCanExecuteAgain() {
+		var typeService = CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt));
+		this._host.OnRegenerate = (model, _) => {
+			model.ThumbnailFilePath = "new.jpg";
+			return model.FilePath == "bad.jpg" ? Task.FromException<bool>(new InvalidOperationException("decode error")) : Task.FromResult(true);
+		};
+		string? errorMessage;
+		using (var closed = this.CreateViewModel(typeService)) {
+			closed.Initialize([this.CreateMediaItem("bad.jpg", MediaType.Image), this.CreateMediaItem("ok.jpg", MediaType.Image)]);
+			await ExecuteAndWaitAsync(closed);
+			errorMessage = closed.Items.First().ErrorMessage.Value.ShouldNotBeNull();
+		}
+
+		using var vm = this.CreateViewModel(typeService);
+		vm.ShowCurrentRun();
+
+		var items = (IList<BulkThumbnailItemViewModel>)vm.Items;
+		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Failed, BulkRegenerationStatus.Completed]);
+		items[0].ErrorMessage.Value.ShouldBe(errorMessage);
+		items[1].ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
+		vm.FailedCount.Value.ShouldBe(1);
+		vm.SucceededCount.Value.ShouldBe(1);
+		vm.CompletedCount.Value.ShouldBe(2);
+		vm.IsRunning.Value.ShouldBeFalse();
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.CompletedWithErrors);
+		vm.UseCurrentMethod.Value.ShouldBeTrue();
+
+		this._host.OnRegenerate = (_, _) => Task.FromResult(true);
+		await ExecuteAndWaitAsync(vm);
+
+		vm.SucceededCount.Value.ShouldBe(2);
+		vm.FailedCount.Value.ShouldBe(0);
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+	}
+
+	/// <summary>
+	/// 別の対象に切り替えたあとでも処理中の実行へ戻れ、すでに表示している場合は表示を作り直さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ShowCurrentRun_AfterSwitchedToOtherItems_ReturnsToRunningBatch() {
+		var (started, release) = this.BlockItem("running.mp4");
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
+		vm.Initialize([this.CreateMediaItem("running.mp4", MediaType.Video)]);
+		((ICommand)vm.ExecuteCommand).Execute(null);
+		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		vm.Initialize([this.CreateMediaItem("other.jpg", MediaType.Image)]);
+
+		vm.ShowCurrentRun();
+
+		var item = vm.Items.ShouldHaveSingleItem();
+		item.FilePath.ShouldBe("running.mp4");
+		item.Status.Value.ShouldBe(BulkRegenerationStatus.Processing);
+
+		vm.ShowCurrentRun();
+		vm.Items.ShouldHaveSingleItem().ShouldBeSameAs(item);
+
+		var finished = vm.IsRunning.Where(x => !x).FirstAsync();
+		release.SetResult();
+		await finished.WaitAsync(TimeSpan.FromSeconds(5));
+
+		// 終わったあとも、結果を表示したまま何もしない
+		vm.ShowCurrentRun();
+		vm.Items.ShouldHaveSingleItem().ShouldBeSameAs(item);
+		item.Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
+	}
+
+	/// <summary>
+	/// 起動してから一度も実行していない場合は、表示中の内容を変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowCurrentRun_WhenNeverExecuted_KeepsCurrentItems() {
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
+		vm.Initialize([this.CreateMediaItem("a.jpg", MediaType.Image)]);
+
+		vm.ShowCurrentRun();
+
+		vm.Items.ShouldHaveSingleItem().FilePath.ShouldBe("a.jpg");
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Ready);
+	}
+
+	/// <summary>
+	/// 実物のサービスを使うテスト対象を作ります。
+	/// </summary>
+	/// <param name="typeService">種別ごとの設定 ViewModel を作るモック。</param>
+	/// <returns>テスト対象。</returns>
+	private BulkThumbnailRegenerationViewModel CreateViewModel(Mock<IMediaItemTypeService> typeService) {
+		return new BulkThumbnailRegenerationViewModel(typeService.Object, this._host.Service, new StubStringProvider());
+	}
+
+	/// <summary>
+	/// DB に登録したアイテムを表示している ViewModel を作ります。
+	/// </summary>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <param name="mediaType">メディアタイプ。</param>
+	/// <param name="healthStatus">読み込みの状態。</param>
+	/// <returns>アイテムの ViewModel。</returns>
+	private IMediaItemViewModel CreateMediaItem(string filePath, MediaType mediaType, FileHealthStatus healthStatus = FileHealthStatus.Normal) {
+		var fileModel = new TestFileModel {
+			Id = this._host.AddMediaItem(filePath, mediaType, healthStatus),
+			MediaType = mediaType,
+			FilePath = filePath
+		};
 		var mock = new Mock<IMediaItemViewModel>();
+		mock.SetupGet(x => x.FileModel).Returns(fileModel);
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
 		mock.SetupGet(x => x.MediaType).Returns(mediaType);
 		mock.SetupGet(x => x.HealthStatus).Returns(healthStatus);
@@ -737,66 +894,51 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 	private sealed class TestTargetMediaItemViewModel(MediaType mediaType) : BaseMediaItemViewModel(mediaType);
 
-	private sealed class TestBulkThumbnailConfigViewModel : IBulkThumbnailConfigViewModel, IDisposable {
-		private readonly Func<IMediaItemViewModel, CancellationToken, Task>? _applyFunc;
+	/// <summary>
+	/// 指定したファイルの作り直しを、合図するかキャンセルされるまで終わらないようにします。
+	/// </summary>
+	/// <param name="filePath">ファイルパス。</param>
+	/// <returns>作り直しが始まると完了するタスクと、終わらせる合図。</returns>
+	private (Task Started, TaskCompletionSource Release) BlockItem(string filePath) {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		this._host.OnRegenerate = async (model, ct) => {
+			if (model.FilePath == filePath) {
+				started.TrySetResult();
+				await release.Task.WaitAsync(ct);
+			}
+			return true;
+		};
+		return (started.Task, release);
+	}
 
-		public TestBulkThumbnailConfigViewModel(
-			MediaType mediaType,
-			Func<IMediaItemViewModel, CancellationToken, Task>? applyFunc = null) {
-			this.MediaType = mediaType;
-			this._applyFunc = applyFunc;
-		}
+	/// <summary>
+	/// どの設定 ViewModel から取り出したかを区別できる設定値です。
+	/// </summary>
+	/// <param name="MediaType">取り出した設定 ViewModel のメディアタイプ。</param>
+	private sealed record TestSettings(MediaType MediaType) : ThumbnailRegenerationSettings;
 
+	private sealed class TestBulkThumbnailConfigViewModel(MediaType mediaType) : IBulkThumbnailConfigViewModel, IDisposable {
 		public MediaType MediaType {
 			get;
-		}
-
-		public List<IMediaItemViewModel> AppliedTargets {
-			get;
-		} = [];
+		} = mediaType;
 
 		public bool IsDisposed {
 			get;
 			private set;
 		}
 
-		/// <summary>
-		/// <see cref="ApplyCurrentMethodAsync"/> で作り直したと返すかどうか。false の場合は作り直せずスキップした扱いになる。
-		/// </summary>
-		public bool CurrentMethodResult {
+		public ThumbnailRegenerationSettings? AppliedSettings {
 			get;
-			set;
-		} = true;
-
-		/// <summary>
-		/// 設定の値で作り直した（<see cref="ApplyToAsync"/> が呼ばれた）対象。
-		/// </summary>
-		public List<IMediaItemViewModel> ConfigAppliedTargets {
-			get;
-		} = [];
-
-		/// <summary>
-		/// 今と同じ方法で作り直した（<see cref="ApplyCurrentMethodAsync"/> が呼ばれた）対象。
-		/// </summary>
-		public List<IMediaItemViewModel> CurrentMethodTargets {
-			get;
-		} = [];
-
-		public async Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
-			this.ConfigAppliedTargets.Add(target);
-			this.AppliedTargets.Add(target);
-			if (this._applyFunc is not null) {
-				await this._applyFunc(target, cancellationToken);
-			}
+			private set;
 		}
 
-		public async Task<bool> ApplyCurrentMethodAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
-			this.CurrentMethodTargets.Add(target);
-			this.AppliedTargets.Add(target);
-			if (this._applyFunc is not null) {
-				await this._applyFunc(target, cancellationToken);
-			}
-			return this.CurrentMethodResult;
+		public ThumbnailRegenerationSettings CreateSettings() {
+			return new TestSettings(this.MediaType);
+		}
+
+		public void ApplySettings(ThumbnailRegenerationSettings settings) {
+			this.AppliedSettings = settings;
 		}
 
 		public void Dispose() {

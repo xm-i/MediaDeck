@@ -46,6 +46,10 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public string? LargeThumbnailFilePath {
 		get; set;
 	}
+	/// <summary>サムネイルを作り直した回数。</summary>
+	public int ThumbnailRevision {
+		get; set;
+	}
 	public new int? LargeThumbnailSize {
 		get {
 			return base.LargeThumbnailSize;

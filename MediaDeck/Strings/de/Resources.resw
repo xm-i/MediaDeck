@@ -2238,6 +2238,9 @@ Switch display language.</value>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Bereit zur Ausführung</value>
   </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Waiting" xml:space="preserve">
+    <value>Warten auf Abschluss der vorherigen Neuerstellung...</value>
+  </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
     <value>Miniaturansichten werden neu erstellt...</value>
   </data>
@@ -2249,6 +2252,18 @@ Switch display language.</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
     <value>Neuerstellung abgebrochen</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
+    <value>Die Neuerstellung läuft weiter, auch wenn Sie dieses Fenster schließen. Über „Hintergrundaufgaben“ in der Statusleiste können Sie es wieder öffnen. Beim Beenden der App wird die Neuerstellung abgebrochen.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
+    <value>Neuerstellung der Miniaturansichten abgeschlossen</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedWithErrorsTitle" xml:space="preserve">
+    <value>Einige Miniaturansichten konnten nicht neu erstellt werden</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_ResultFormat" xml:space="preserve">
+    <value>Erfolgreich: {0}, übersprungen: {1}, fehlgeschlagen: {2}</value>
   </data>
   <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Erfolgreich</value>
@@ -2294,6 +2309,15 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
     <value>Liest Metadaten wie Aufnahmedatum, Kamera und Dauer erneut ein. Bei erneuter Ausführung werden alle Dateien neu eingelesen.</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails" xml:space="preserve">
+    <value>Miniaturansichten neu erstellen</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
+    <value>Erstellt die Miniaturansichten der für die Neuerstellung ausgewählten Dateien neu.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fortschritt und Ergebnisse anzeigen</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

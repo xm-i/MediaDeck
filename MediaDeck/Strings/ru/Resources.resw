@@ -2328,6 +2328,9 @@ Switch display language.</value>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Готово к запуску</value>
   </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Waiting" xml:space="preserve">
+    <value>Ожидание завершения предыдущего пересоздания...</value>
+  </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
     <value>Пересоздание эскизов...</value>
   </data>
@@ -2339,6 +2342,18 @@ Switch display language.</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
     <value>Пересоздание прервано</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
+    <value>Пересоздание продолжится, даже если закрыть это окно. Снова открыть его можно из раздела «Фоновые задачи» в строке состояния. При выходе из приложения пересоздание прервется.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
+    <value>Пересоздание эскизов завершено</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedWithErrorsTitle" xml:space="preserve">
+    <value>Не удалось пересоздать некоторые эскизы</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_ResultFormat" xml:space="preserve">
+    <value>Успешно: {0}, пропущено: {1}, с ошибкой: {2}</value>
   </data>
   <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Успешно</value>
@@ -2384,6 +2399,15 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
     <value>Заново считывает метаданные, например дату съемки, камеру и продолжительность. При повторном запуске считываются все файлы.</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails" xml:space="preserve">
+    <value>Пересоздание эскизов</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
+    <value>Заново создает эскизы файлов, выбранных для пакетного пересоздания.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать ход выполнения и результаты</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

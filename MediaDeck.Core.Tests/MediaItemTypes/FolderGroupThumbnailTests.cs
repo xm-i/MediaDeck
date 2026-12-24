@@ -27,7 +27,7 @@ namespace MediaDeck.Core.Tests.MediaItemTypes;
 
 /// <summary>
 /// <see cref="FolderGroupMediaItemOperator"/>、<see cref="FolderGroupThumbnailPickerModel"/>、
-/// <see cref="FolderGroupThumbnailPickerViewModel"/>、および <see cref="FolderGroupBulkThumbnailConfigViewModel"/> の単体テスト。
+/// <see cref="FolderGroupThumbnailPickerViewModel"/>、および <see cref="FolderGroupThumbnailRegenerator"/> の単体テスト。
 /// </summary>
 public sealed class FolderGroupThumbnailTests : IDisposable {
 	private readonly string _tempDir;
@@ -380,11 +380,11 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="FolderGroupThumbnailPickerViewModel"/> と <see cref="FolderGroupBulkThumbnailConfigViewModel"/> の
+	/// <see cref="FolderGroupThumbnailPickerViewModel"/> と、一括再生成の設定値を使う <see cref="FolderGroupThumbnailRegenerator"/> の
 	/// サムネイル再生成・保存・スキップ・キャンセル処理を検証します。
 	/// </summary>
 	[Fact]
-	public async Task FolderGroupViewModels_PickerAndBulkConfig_UpdateAndHandleEdgeCases() {
+	public async Task FolderGroupPickerAndRegenerator_UpdateAndHandleEdgeCases() {
 		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
 		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
@@ -475,42 +475,41 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 			pickerVm.CandidateThumbnail.Value.ShouldBeNull();
 		}
 
-		// 2. FolderGroupBulkThumbnailConfigViewModel
+		// 2. FolderGroupThumbnailRegenerator
 		var bulkModel = new FolderGroupThumbnailPickerModel(
 			this._dbFactory.Object,
 			new Mock<ILogger<FolderGroupThumbnailPickerModel>>().Object,
 			this._filePathService.Object,
 			typeService,
 			new DatabaseWriteCoordinator());
-		using var bulkVm = new FolderGroupBulkThumbnailConfigViewModel(bulkModel, basePickerModel, this._filePathService.Object, this._config);
+		using var bulkVm = new FolderGroupBulkThumbnailConfigViewModel();
+		var regenerator = new FolderGroupThumbnailRegenerator(bulkModel, basePickerModel, this._config);
 		bulkVm.MediaType.ShouldBe(MediaType.FolderGroup);
+		regenerator.MediaType.ShouldBe(MediaType.FolderGroup);
 
 		// 事前キャンセル
 		using var cts = new CancellationTokenSource();
 		await cts.CancelAsync();
-		await Should.ThrowAsync<OperationCanceledException>(() => bulkVm.ApplyToAsync(groupVm.Object, cts.Token));
+		await Should.ThrowAsync<OperationCanceledException>(() => regenerator.RegenerateAsync(groupModel, bulkVm.CreateSettings(), cts.Token));
 
 		// CreateLargeThumbnail ON で適用
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
 		bulkVm.ItemIndex.Value = 2;
-		await bulkVm.ApplyToAsync(groupVm.Object, CancellationToken.None);
+		(await regenerator.RegenerateAsync(groupModel, bulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		groupModel.LargeThumbnailSize.ShouldBe(1920);
 		groupModel.ThumbnailItemPath.ShouldBe("02.jpg");
 		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
 			(await db.FolderGroupFiles.SingleAsync(x => x.MediaItemId == 20)).ThumbnailItemPath.ShouldBe("02.jpg");
 		}
-		groupVm.Verify(x => x.RefreshThumbnail(), Times.Exactly(3));
 
 		// CreateLargeThumbnail OFF で適用
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
-		await bulkVm.ApplyToAsync(groupVm.Object, CancellationToken.None);
+		(await regenerator.RegenerateAsync(groupModel, bulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		groupModel.LargeThumbnailSize.ShouldBeNull();
 
 		// フォルダ内アイテム 0 件時は更新スキップ
-		var emptyVm = new Mock<IMediaItemViewModel>();
-		emptyVm.SetupGet(x => x.FilePath).Returns(Path.Combine(this._tempDir, "NoSuchFolder"));
-		await bulkVm.ApplyToAsync(emptyVm.Object, CancellationToken.None);
-		emptyVm.Verify(x => x.RefreshThumbnail(), Times.Never);
+		var emptyModel = new TestFileModel { Id = 20, MediaType = MediaType.FolderGroup, FilePath = Path.Combine(this._tempDir, "NoSuchFolder") };
+		(await regenerator.RegenerateAsync(emptyModel, bulkVm.CreateSettings(), CancellationToken.None)).ShouldBeFalse();
 
 		// 小サムネイルが null の場合は更新スキップ
 		var noThumbFolder = Path.Combine(this._tempDir, "NoThumbFolder");
@@ -519,18 +518,16 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 			db.MediaItems.Add(new MediaItem { MediaItemId = 23, MediaType = MediaType.Image, DirectoryPath = noThumbFolder, FilePath = Path.Combine(noThumbFolder, "x.jpg"), ThumbnailFileName = null, ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
-		var noThumbVm = new Mock<IMediaItemViewModel>();
-		noThumbVm.SetupGet(x => x.FilePath).Returns(noThumbFolder);
-		await bulkVm.ApplyToAsync(noThumbVm.Object, CancellationToken.None);
-		noThumbVm.Verify(x => x.RefreshThumbnail(), Times.Never);
+		var noThumbModel = new TestFileModel { Id = 20, MediaType = MediaType.FolderGroup, FilePath = noThumbFolder };
+		(await regenerator.RegenerateAsync(noThumbModel, bulkVm.CreateSettings(), CancellationToken.None)).ShouldBeFalse();
 	}
 
 	/// <summary>
-	/// 今と同じ方法での作り直し（<see cref="FolderGroupBulkThumbnailConfigViewModel.ApplyCurrentMethodAsync"/>）が、
+	/// <see cref="FolderGroupThumbnailRegenerator"/> の今と同じ方法での作り直し（設定値なし）が、
 	/// 記録したアイテムから作り直し、記録がない場合は既定の方法なら先頭のアイテムから作り、外部画像や見つからないアイテムはスキップすることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task FolderGroupBulkConfig_ApplyCurrentMethodAsync_UsesRecordedItemAndSkipsExternalImages() {
+	public async Task FolderGroupThumbnailRegenerator_WithoutSettings_UsesRecordedItemAndSkipsExternalImages() {
 		this._config.ThumbnailConfig.ThumbnailSize.Value = 200;
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 
@@ -561,42 +558,35 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 			new Mock<ILogger<BaseThumbnailPickerModel>>().Object,
 			this._filePathService.Object,
 			new DatabaseWriteCoordinator());
-		using var bulkVm = new FolderGroupBulkThumbnailConfigViewModel(bulkModel, basePickerModel, this._filePathService.Object, this._config);
-		bulkVm.ItemIndex.Value = 1; // 今と同じ方法では設定の値を使わないこと
+		var regenerator = new FolderGroupThumbnailRegenerator(bulkModel, basePickerModel, this._config);
 
-		(TestFileModel Model, Mock<IMediaItemViewModel> Target) CreateTarget(bool isAuto, string? thumbnailItemPath) {
+		TestFileModel CreateTarget(bool isAuto, string? thumbnailItemPath) {
 			var model = new TestFileModel { Id = 40, MediaType = MediaType.FolderGroup, DirectoryPath = this._tempDir, FilePath = folderPath, ThumbnailSize = 300, ThumbnailFilePath = existingGroupThumb, ThumbnailItemPath = thumbnailItemPath };
 			model.IsAutoGeneratedThumbnail = isAuto;
-			var target = new Mock<IMediaItemViewModel>();
-			target.SetupGet(x => x.FileModel).Returns(model);
-			target.SetupGet(x => x.FilePath).Returns(folderPath);
-			return (model, target);
+			return model;
 		}
 
 		// 記録したアイテム（サブフォルダ内、大文字・小文字違い）から作り直し、ユーザーが選んだものであることを引き継ぐ
 		var picked = CreateTarget(false, Path.Combine("SUB", "02.JPG"));
-		(await bulkVm.ApplyCurrentMethodAsync(picked.Target.Object, CancellationToken.None)).ShouldBeTrue();
-		picked.Model.ThumbnailSize.ShouldBe(200);
-		picked.Model.ThumbnailItemPath.ShouldBe(Path.Combine("Sub", "02.jpg"));
-		picked.Model.IsAutoGeneratedThumbnail.ShouldBeFalse();
-		picked.Target.Verify(x => x.RefreshThumbnail(), Times.Once);
+		(await regenerator.RegenerateAsync(picked, null, CancellationToken.None)).ShouldBeTrue();
+		picked.ThumbnailSize.ShouldBe(200);
+		picked.ThumbnailItemPath.ShouldBe(Path.Combine("Sub", "02.jpg"));
+		picked.IsAutoGeneratedThumbnail.ShouldBeFalse();
 
 		// 記録したアイテムが見つからない → 作り直さない
 		var missing = CreateTarget(false, "missing.jpg");
-		(await bulkVm.ApplyCurrentMethodAsync(missing.Target.Object, CancellationToken.None)).ShouldBeFalse();
-		missing.Model.ThumbnailItemPath.ShouldBe("missing.jpg");
-		missing.Target.Verify(x => x.RefreshThumbnail(), Times.Never);
+		(await regenerator.RegenerateAsync(missing, null, CancellationToken.None)).ShouldBeFalse();
+		missing.ThumbnailItemPath.ShouldBe("missing.jpg");
 
 		// 別の画像ファイルを指定したサムネイル → 作り直さない
 		var external = CreateTarget(false, null);
-		(await bulkVm.ApplyCurrentMethodAsync(external.Target.Object, CancellationToken.None)).ShouldBeFalse();
-		external.Target.Verify(x => x.RefreshThumbnail(), Times.Never);
+		(await regenerator.RegenerateAsync(external, null, CancellationToken.None)).ShouldBeFalse();
 
 		// 記録はないが既定の方法で作ったサムネイル（既存データ） → 先頭のアイテムから作る
 		var legacy = CreateTarget(true, null);
-		(await bulkVm.ApplyCurrentMethodAsync(legacy.Target.Object, CancellationToken.None)).ShouldBeTrue();
-		legacy.Model.ThumbnailItemPath.ShouldBe("01.jpg");
-		legacy.Model.IsAutoGeneratedThumbnail.ShouldBeTrue();
+		(await regenerator.RegenerateAsync(legacy, null, CancellationToken.None)).ShouldBeTrue();
+		legacy.ThumbnailItemPath.ShouldBe("01.jpg");
+		legacy.IsAutoGeneratedThumbnail.ShouldBeTrue();
 
 		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
 			(await db.FolderGroupFiles.SingleAsync(x => x.MediaItemId == 40)).ThumbnailItemPath.ShouldBe("01.jpg");

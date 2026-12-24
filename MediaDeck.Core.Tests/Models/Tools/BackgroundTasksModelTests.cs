@@ -5,6 +5,7 @@ using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.FileStatusUpdater;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 using Microsoft.Extensions.Logging;
 using Moq;
 using R3;
@@ -41,6 +42,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	private const int PreHashIndex = 2;
 	private const int FullHashIndex = 3;
 	private const int MetadataIndex = 4;
+	private const int ThumbnailRegenerationIndex = 5;
 
 	/// <summary>
 	/// テスト対象と、検証に使うモック・ワーカーの組です。
@@ -53,6 +55,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		FileRegistrar FileRegistrar,
 		FileStatusUpdaterService FileStatusUpdater,
 		MediaItemMetadataUpdaterService MetadataUpdater,
+		Mock<IBackgroundWorker> ThumbnailRegenerationWorker,
 		CompositeDisposable Disposables);
 
 	private static (BackgroundTasksModel Sut, Mock<IFileHashUpdaterService> HashService, CompositeDisposable Disposables) CreateSutWithMock() {
@@ -82,6 +85,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 		stringProvider.Setup(x => x.GetString("BackgroundTask_UpdateFileHash")).Returns("Update file hash");
 		stringProvider.Setup(x => x.GetString("BackgroundTask_UpdateFullHash")).Returns("Update full hash");
 		stringProvider.Setup(x => x.GetString("BackgroundTask_UpdateMetadata")).Returns("Update metadata");
+		stringProvider.Setup(x => x.GetString("BackgroundTask_RegenerateThumbnails")).Returns("Regenerate thumbnails");
 
 		var fileStatusUpdater = new FileStatusUpdaterService(dbFactory.Object, hashService.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
 		var metadataUpdater = new MediaItemMetadataUpdaterService(dbFactory.Object, mediaItemTypeService.Object, dbWriteCoord.Object).AddTo(disposables);
@@ -90,8 +94,13 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 			new Mock<ILogger<FileRegistrar>>().Object,
 			mediaItemTypeService.Object).AddTo(disposables);
 
-		var sut = new BackgroundTasksModel(fileStatusUpdater, hashService.Object, metadataUpdater, fileRegistrar, stringProvider.Object);
-		return new SutContext(sut, hashService, preHashWorker, fullHashWorker, fileRegistrar, fileStatusUpdater, metadataUpdater, disposables);
+		var thumbnailRegenerationWorker = CreateWorkerMock(disposables);
+		var thumbnailRegenerationService = new Mock<IThumbnailRegenerationService>();
+		thumbnailRegenerationService.Setup(x => x.Worker).Returns(thumbnailRegenerationWorker.Object);
+		thumbnailRegenerationService.Setup(x => x.CurrentBatch).Returns(new ReactiveProperty<ThumbnailRegenerationBatch?>().AddTo(disposables));
+
+		var sut = new BackgroundTasksModel(fileStatusUpdater, hashService.Object, metadataUpdater, fileRegistrar, thumbnailRegenerationService.Object, stringProvider.Object);
+		return new SutContext(sut, hashService, preHashWorker, fullHashWorker, fileRegistrar, fileStatusUpdater, metadataUpdater, thumbnailRegenerationWorker, disposables);
 	}
 
 	/// <summary>
@@ -107,8 +116,8 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	}
 
 	[Fact]
-	public void TaskItems_HasFiveItems() {
-		this._sut.TaskItems.Count.ShouldBe(5);
+	public void TaskItems_HasSixItems() {
+		this._sut.TaskItems.Count.ShouldBe(6);
 	}
 
 	[Fact]
@@ -164,6 +173,26 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 	[Fact]
 	public void TaskItems_FifthIsUpdateMetadata() {
 		this._sut.TaskItems[MetadataIndex].DisplayName.ShouldBe("Update metadata");
+	}
+
+	/// <summary>
+	/// 6 番目がサムネイルの再生成で、件数とキャンセルがワーカーと連動し、再実行処理を持たないことを確認します。
+	/// </summary>
+	[Fact]
+	public void TaskItems_SixthIsRegenerateThumbnails_BoundToWorkerWithoutReRun() {
+		var context = CreateSutContext();
+		using (context.Disposables)
+		using (context.Sut) {
+			var item = context.Sut.TaskItems[ThumbnailRegenerationIndex];
+			item.DisplayName.ShouldBe("Regenerate thumbnails");
+			item.TargetCount.ShouldBeSameAs(context.ThumbnailRegenerationWorker.Object.TargetCount);
+			item.CompletedCount.ShouldBeSameAs(context.ThumbnailRegenerationWorker.Object.CompletedCount);
+			item.ReRun.ShouldBeNull();
+
+			item.Cancel!();
+
+			context.ThumbnailRegenerationWorker.Verify(x => x.Cancel(), Times.Once);
+		}
 	}
 
 	/// <summary>

@@ -4,6 +4,7 @@ using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.FileChangeMonitor;
 using MediaDeck.Core.Services.FileStatusUpdater;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 using MediaDeck.Core.Services.Update;
 using Microsoft.Extensions.Logging;
 
@@ -30,6 +31,7 @@ public class GracefulShutdownService : ServiceBase {
 	private readonly FileStatusUpdaterService _fileStatusUpdater;
 	private readonly IFileHashUpdaterService _fileHashUpdater;
 	private readonly MediaItemMetadataUpdaterService _metadataUpdater;
+	private readonly IThumbnailRegenerationService _thumbnailRegenerationService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IWebViewerService _webViewerService;
 	private readonly IVideoResumePositionService _videoResumePositionService;
@@ -46,6 +48,7 @@ public class GracefulShutdownService : ServiceBase {
 	/// <param name="fileStatusUpdater">ファイル状態更新サービス</param>
 	/// <param name="fileHashUpdater">ファイルハッシュ更新サービス</param>
 	/// <param name="metadataUpdater">メタデータ更新サービス</param>
+	/// <param name="thumbnailRegenerationService">サムネイルを作り直すサービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="webViewerService">LAN 内 Web ビューアのサービス</param>
 	/// <param name="videoResumePositionService">動画の再生をやめた位置を覚えるサービス</param>
@@ -57,6 +60,7 @@ public class GracefulShutdownService : ServiceBase {
 		FileStatusUpdaterService fileStatusUpdater,
 		IFileHashUpdaterService fileHashUpdater,
 		MediaItemMetadataUpdaterService metadataUpdater,
+		IThumbnailRegenerationService thumbnailRegenerationService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IWebViewerService webViewerService,
 		IVideoResumePositionService videoResumePositionService,
@@ -67,6 +71,7 @@ public class GracefulShutdownService : ServiceBase {
 		this._fileStatusUpdater = fileStatusUpdater;
 		this._fileHashUpdater = fileHashUpdater;
 		this._metadataUpdater = metadataUpdater;
+		this._thumbnailRegenerationService = thumbnailRegenerationService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._webViewerService = webViewerService;
 		this._videoResumePositionService = videoResumePositionService;
@@ -112,6 +117,7 @@ public class GracefulShutdownService : ServiceBase {
 			CreateWorkerTarget(this._fileStatusUpdater),
 			CreateWorkerTarget(this._fileRegistrar.Worker),
 			CreateWorkerTarget(this._metadataUpdater.Worker),
+			CreateWorkerTarget(this._thumbnailRegenerationService.Worker),
 			CreateWorkerTarget(this._fileHashUpdater.PreHashWorker),
 			CreateWorkerTarget(this._fileHashUpdater.FullHashWorker),
 		], workerTimeout, this._logger).ConfigureAwait(false);

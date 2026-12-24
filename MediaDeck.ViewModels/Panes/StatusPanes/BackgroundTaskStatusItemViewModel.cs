@@ -81,6 +81,10 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 		if (model.Cancel != null) {
 			this.CancelCommand.Subscribe(_ => model.Cancel()).AddTo(this.CompositeDisposable);
 		}
+		this.CanOpenDetail = (model.CanOpenDetail ?? Observable.Return(false))
+			.ObserveOnCurrentSynchronizationContext()
+			.ToBindableReactiveProperty()
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -171,6 +175,13 @@ public class BackgroundTaskStatusItemViewModel : ViewModelBase {
 	/// タスクキャンセルコマンド
 	/// </summary>
 	public ReactiveCommand CancelCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 詳しい進み具合の画面を開けるかどうか（画面が無いタスクは常に false）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanOpenDetail {
 		get;
 	}
 

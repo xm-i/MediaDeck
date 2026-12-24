@@ -9,6 +9,7 @@ using MediaDeck.Core.Services.FileChangeMonitor;
 using MediaDeck.Core.Services.FileStatusUpdater;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 using MediaDeck.Core.Services.Shutdown;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,7 @@ public sealed class GracefulShutdownServiceTests {
 		(await first.WaitAsync(WaitLimit)).ShouldBeTrue();
 		sut.PreHashWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.FullHashWorker.Verify(x => x.StopAsync(), Times.Once);
+		sut.ThumbnailRegenerationWorker.Verify(x => x.StopAsync(), Times.Once);
 		sut.WebViewer.Verify(x => x.StopAsync(), Times.Once);
 		sut.VideoResumePosition.Verify(x => x.FlushAsync(), Times.Once);
 		sut.IsVideoResumePositionSaved.ShouldBeTrue();
@@ -128,6 +130,13 @@ public sealed class GracefulShutdownServiceTests {
 		} = CreateWorkerMock("FullHash");
 
 		/// <summary>
+		/// サムネイルを作り直すワーカーのモック
+		/// </summary>
+		public Mock<IBackgroundWorker> ThumbnailRegenerationWorker {
+			get;
+		} = CreateWorkerMock("ThumbnailRegeneration");
+
+		/// <summary>
 		/// LAN 内 Web ビューアのサービスのモック
 		/// </summary>
 		public Mock<IWebViewerService> WebViewer {
@@ -170,6 +179,8 @@ public sealed class GracefulShutdownServiceTests {
 			var hashUpdater = new Mock<IFileHashUpdaterService>();
 			hashUpdater.SetupGet(x => x.PreHashWorker).Returns(this.PreHashWorker.Object);
 			hashUpdater.SetupGet(x => x.FullHashWorker).Returns(this.FullHashWorker.Object);
+			var thumbnailRegenerationService = new Mock<IThumbnailRegenerationService>();
+			thumbnailRegenerationService.SetupGet(x => x.Worker).Returns(this.ThumbnailRegenerationWorker.Object);
 			var configStore = new Mock<IConfigStore>();
 			configStore.SetupGet(x => x.Config).Returns(config);
 			var stringProvider = new StubStringProvider();
@@ -207,6 +218,7 @@ public sealed class GracefulShutdownServiceTests {
 				this._statusUpdater,
 				hashUpdater.Object,
 				this.Metadata,
+				thumbnailRegenerationService.Object,
 				this.Coordinator,
 				this.WebViewer.Object,
 				this.VideoResumePosition.Object,
@@ -263,6 +275,7 @@ public sealed class GracefulShutdownServiceTests {
 			FileStatusUpdaterService fileStatusUpdater,
 			IFileHashUpdaterService fileHashUpdater,
 			MediaItemMetadataUpdaterService metadataUpdater,
+			IThumbnailRegenerationService thumbnailRegenerationService,
 			IDatabaseWriteCoordinator databaseWriteCoordinator,
 			IWebViewerService webViewerService,
 			IVideoResumePositionService videoResumePositionService,
@@ -274,6 +287,7 @@ public sealed class GracefulShutdownServiceTests {
 				fileStatusUpdater,
 				fileHashUpdater,
 				metadataUpdater,
+				thumbnailRegenerationService,
 				databaseWriteCoordinator,
 				webViewerService,
 				videoResumePositionService,

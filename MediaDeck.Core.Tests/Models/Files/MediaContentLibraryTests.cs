@@ -531,4 +531,66 @@ public sealed class MediaContentLibraryTests : IDisposable {
 			yield return item;
 		}
 	}
+
+	/// <summary>
+	/// 検索の読み込み中にサムネイルが作り直された場合でも、読み込みの終了を待って、ID が一致するモデルだけに反映することを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ThumbnailRegenerated_WhileLoading_AppliesToMatchingModelAfterLoad() {
+		var target = CreateFileModel(8_000_001);
+		var other = CreateFileModel(8_000_002);
+		var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var filesLoaderMock = new Mock<FilesLoader>(
+			MockBehavior.Loose,
+			null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? _, int? _, long? _, CancellationToken ct) => YieldAfterGateAsync(ct));
+
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+
+		searchRequested.OnNext(Unit.Default);
+		await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		FileNotifications.ThumbnailRegenerated.OnNext(new MediaDeck.Composition.Objects.MediaItemThumbnail(target.Id) {
+			FilePath = "new.jpg",
+			Size = 240
+		});
+		target.ThumbnailRevision.ShouldBe(0);
+		gate.SetResult();
+
+		await WaitForConditionAsync(() => target.ThumbnailRevision == 1);
+		sut.Files.ShouldBe([target, other]);
+		target.ThumbnailFilePath.ShouldBe("new.jpg");
+		target.ThumbnailSize.ShouldBe(240);
+		other.ThumbnailRevision.ShouldBe(0);
+		other.ThumbnailFilePath.ShouldBe("old.jpg");
+
+		static MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel CreateFileModel(long id) {
+			return new() {
+				Id = id,
+				FilePath = $"{id}.jpg",
+				ThumbnailFilePath = "old.jpg",
+				ThumbnailSize = 300
+			};
+		}
+
+		async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> YieldAfterGateAsync(
+			[System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct) {
+			entered.TrySetResult();
+			await gate.Task.WaitAsync(ct).ConfigureAwait(false);
+			yield return target;
+			yield return other;
+		}
+	}
 }

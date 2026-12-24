@@ -40,6 +40,18 @@ public static class BackgroundLaneSettings {
 	public const BackgroundWorkPriority MetadataPriority = BackgroundWorkPriority.High;
 
 	/// <summary>
+	/// サムネイルの作り直しの並行数。
+	/// フォルダーグループは配下のアイテムのあとに処理する必要があり（投入順に依存）、
+	/// サムネイル生成（Magick.NET / FFmpeg）のメモリ使用量も大きいため 1 とする。
+	/// </summary>
+	public const int ThumbnailRegenerationConcurrency = 1;
+
+	/// <summary>
+	/// サムネイルの作り直しの優先度。画面から依頼される処理のため高優先度とする。
+	/// </summary>
+	public const BackgroundWorkPriority ThumbnailRegenerationPriority = BackgroundWorkPriority.High;
+
+	/// <summary>
 	/// PreHash 計算の並行数。1 件あたりの読み取りは小さく、1 件ごとの DB 書き込み（直列化）が律速になるため、
 	/// 並行数を上げても速くならない。HDD での読み取り位置の行き来を避けるためにも 1 とする。
 	/// </summary>

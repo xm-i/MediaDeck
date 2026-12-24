@@ -2238,6 +2238,9 @@ Switch display language.</value>
   <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
     <value>Prêt à exécuter</value>
   </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Waiting" xml:space="preserve">
+    <value>En attente de la fin de la régénération précédente...</value>
+  </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
     <value>Régénération des miniatures...</value>
   </data>
@@ -2249,6 +2252,18 @@ Switch display language.</value>
   </data>
   <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
     <value>Régénération interrompue</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
+    <value>La régénération se poursuit même si vous fermez cette fenêtre. Vous pouvez la rouvrir depuis « Tâches en arrière-plan » dans la barre d’état. La régénération s’interrompt si vous quittez l’application.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
+    <value>Régénération des miniatures terminée</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedWithErrorsTitle" xml:space="preserve">
+    <value>Certaines miniatures n’ont pas pu être régénérées</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_ResultFormat" xml:space="preserve">
+    <value>Réussis : {0}, ignorés : {1}, échecs : {2}</value>
   </data>
   <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
     <value>Réussi</value>
@@ -2294,6 +2309,15 @@ Switch display language.</value>
   </data>
   <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
     <value>Relit les métadonnées, comme la date de prise de vue, l’appareil photo et la durée. Une réexécution relit tous les fichiers.</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails" xml:space="preserve">
+    <value>Régénérer les miniatures</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
+    <value>Recrée les miniatures des fichiers sélectionnés pour la régénération.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Afficher la progression et les résultats</value>
   </data>
 
   <!-- FileChangeSyncWindow -->

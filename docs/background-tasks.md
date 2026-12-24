@@ -20,7 +20,7 @@
 | PreHash（部分ハッシュ）作成 | `FileHashUpdaterService` | 登録完了時 / ファイル状態更新 / 手動再実行（全件） | PreHash キュー（`HashUpdateQueue`） | ○ |
 | FullHash（完全ハッシュ）作成 | `FileHashUpdaterService` | PreHash キュー消化後 / ファイル状態更新 / 手動再実行 | FullHash キュー（`FullHashUpdateQueue`） | ○ |
 | ファイル変更監視・差分計算 | `FileChangeMonitorService` / `FileChangeTracker` / `FileChangeReconciler` | `FileSystemWatcher` のイベント | デバウンス + `SemaphoreSlim(1,1)` | ×（未処理変更一覧に表示） |
-| サムネイル一括再生成 | `BulkThumbnailRegenerationViewModel` | ユーザー操作（一括再生成ダイアログ） | ダイアログ内で逐次 | ×（ダイアログ内に進捗表示） |
+| サムネイル一括再生成 | `ThumbnailRegenerationService` | ユーザー操作（一括再生成ウィンドウ） | 専用の `BackgroundWorker` | ○（ウィンドウ内にも進捗表示。一覧から開き直せる） |
 
 ### 1.2 タスク間の関係図
 
@@ -372,16 +372,23 @@ sequenceDiagram
 
 ## 7. サムネイル一括再生成（ユーザー操作）
 
-`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs`
-種別ごとの設定・生成：`MediaDeck.MediaItemTypes/*/ViewModels/*BulkThumbnailConfigViewModel.cs`（基底 `BulkThumbnailConfigViewModelBase`）
+画面：`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs`
+処理：`MediaDeck.Core/Services/ThumbnailRegeneration/ThumbnailRegenerationService.cs`
+種別ごとの設定：`MediaDeck.MediaItemTypes/*/ViewModels/*BulkThumbnailConfigViewModel.cs`（基底 `BulkThumbnailConfigViewModelBase`）
+種別ごとの生成：`MediaDeck.MediaItemTypes/*/Models/*ThumbnailRegenerator.cs`（基底 `ThumbnailRegeneratorBase`）
 
-- ステータスバーのタスクではなく、一括再生成ダイアログ内で実行される処理です。
-- `ExecuteCommand`（`AwaitOperation.Sequential`）から `ExecuteAsync` が実行され、対象アイテムを **1 件ずつ順番に** 処理します。
+- `ExecuteCommand` で、アイテムの ID と設定値を `ThumbnailRegenerationBatch`（まとまり）にして `ThumbnailRegenerationService` へ投入します。**ウィンドウを閉じても処理は続きます**。
+- 対象アイテムを **1 件ずつ順番に** 処理します。実行中に別の対象で実行した場合は、後ろに並びます（ウィンドウには待機中と表示）。
 - **FolderGroup は最後に処理** します（配下アイテムのサムネイルを参照するため）。
-- 各アイテム：種別に対応する設定 VM の `ApplyToAsync` → `GenerateThumbnailsAsync`（種別固有）→ `BaseThumbnailPickerModel.UpdateThumbnailAsync`（ファイル書き出し＋ DB 更新）→ 表示更新。
-- 状態：`Pending` / `Processing` / `Completed` / `Failed` / `Skipped`（Unknown や設定の無い種別）。全体は `Completed` / `CompletedWithErrors` / `Canceled`。
-- キャンセル：CTS をキャンセルすると、処理中アイテムは `Pending` に戻してループを抜けます。
+- 各アイテム：DB から読み直す → `IThumbnailRegenerator.RegenerateAsync`（種別固有）→ `BaseThumbnailPickerModel.UpdateThumbnailAsync`（ファイル書き出し＋ DB 更新）→ `FileNotifications.ThumbnailRegenerated` で表示中のモデルへ反映。
+- 状態：`Pending` / `Processing` / `Completed` / `Failed` / `Skipped`（Unknown、読み込みエラー、削除済み、画像のないアーカイブや空のフォルダ、同じ方法で作り直せないもの）。全体は `Waiting` / `Running` / `Completed` / `CompletedWithErrors` / `Canceled`。
+- キャンセル：生成処理（ffmpeg など）まで伝わり、処理中アイテムは `Pending` に戻ります。ウィンドウのキャンセルは自分が投入した分だけ、ステータスバーのキャンセルはすべてを止めます。
 - 失敗：アイテムを `Failed` にしてエラーメッセージを保持し、次のアイテムへ進みます。
+- 完了：成功・スキップ・失敗の件数をアプリ内通知で知らせます（キャンセル時は通知しません）。
+- 閉じたあとの確認：ステータスバーのバックグラウンドタスク一覧から、処理中（なければ最後に終わった）の実行をウィンドウで開き直せます。アイテムごとの状態・エラーと、実行したときの設定が戻ります。
+- アプリを終了すると残りは破棄し、次回起動時に再開しません。
+
+仕組みの詳細は `docs/background-worker.md` の「サムネイル一括再生成の設計」を参照してください。
 
 個別のサムネイル差し替え（サムネイルピッカー）も同じ `BaseThumbnailPickerModel.UpdateThumbnailAsync` を使います。
 
@@ -395,7 +402,7 @@ sequenceDiagram
 | PreHash 作成 → FullHash 作成 | PreHash キューが空になった時点で重複 PreHash を抽出して FullHash キューへ |
 | ファイル状態更新 → PreHash / FullHash | 状態の DB 反映後にハッシュ予約。PreHash キューが空なら直接 FullHash チェック |
 | 配下ファイルの登録 → FolderGroup の登録 | スキャン時・変更反映時ともに **キュー投入順**（ファイル → ディレクトリ）で担保。登録キューは直列なので順序どおりに処理される |
-| 配下アイテムのサムネイル再生成 → FolderGroup の再生成 | 一括再生成で FolderGroup を最後に並べ替え |
+| 配下アイテムのサムネイル再生成 → FolderGroup の再生成 | `ThumbnailRegenerationBatch` で FolderGroup を最後に並べ替え |
 | ファイル状態更新 ⇔ メタデータ更新 | 同じ `Actions` レーンで直列 |
 | DB 書き込み全般 | `DatabaseWriteCoordinator` による直列化（例外は 9 章参照） |
 | 状態更新とリネーム反映の競合 | 状態更新は「読み込み時と `FilePath` が一致する行のみ」更新 |
@@ -432,7 +439,7 @@ sequenceDiagram
 | ファイル登録 | `MediaDeck.Core/Models/Files/FileRegistrar.cs`、`MediaDeck.Core/Models/FolderManager/FolderManagerModel.cs` |
 | 種別ごとの登録・サムネイル・メタデータ | `MediaDeck.MediaItemTypes/{Image,Video,Pdf,Archive,FolderGroup,Unknown}/Models/*MediaItemOperator.cs`、`MediaDeck.MediaItemTypes/Base/Models/BaseMediaItemOperator.cs` |
 | サムネイル生成ユーティリティ | `MediaDeck.MediaItemTypes/Base/Models/ThumbnailImageUtility.cs` |
-| サムネイル差し替え・一括再生成 | `MediaDeck.MediaItemTypes/Base/Models/BaseThumbnailPickerModel.cs`、`MediaDeck.MediaItemTypes/Base/ViewModels/BulkThumbnailConfigViewModelBase.cs`、`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs` |
+| サムネイル差し替え・一括再生成 | `MediaDeck.MediaItemTypes/Base/Models/BaseThumbnailPickerModel.cs`、`MediaDeck.MediaItemTypes/Base/Models/ThumbnailRegeneratorBase.cs`、`MediaDeck.MediaItemTypes/Base/ViewModels/BulkThumbnailConfigViewModelBase.cs`、`MediaDeck.Core/Services/ThumbnailRegeneration/*`、`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs` |
 | ファイル状態更新 | `MediaDeck.Core/Services/FileStatusUpdater/FileStatusUpdaterService.cs` |
 | メタデータ更新 | `MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs` |
 | ハッシュ | `MediaDeck.Core/Services/FileHashUpdater/FileHashUpdaterService.cs`、`MediaDeck.Common/Utilities/FileHashUtility.cs` |

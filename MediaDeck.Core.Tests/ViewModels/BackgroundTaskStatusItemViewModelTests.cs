@@ -44,6 +44,30 @@ public class BackgroundTaskStatusItemViewModelTests {
 	}
 
 	/// <summary>
+	/// 詳しい画面を開けるかどうかがモデルに従って変わり、詳しい画面が無いタスクでは常に false になることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CanOpenDetail_ReflectsModel() {
+		using var completed = new ReactiveProperty<long>(0);
+		using var target = new ReactiveProperty<long>(0);
+		using var canOpenDetail = new ReactiveProperty<bool>(false);
+		using var model = new BackgroundTaskStatusItemModel("タスク", completed, target, null, canOpenDetail: canOpenDetail);
+		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
+		using var modelWithoutDetail = new BackgroundTaskStatusItemModel("タスク", completed, target, null);
+		using var vmWithoutDetail = new BackgroundTaskStatusItemViewModel(modelWithoutDetail, new StubStringProvider());
+
+		vm.CanOpenDetail.Value.ShouldBeFalse();
+		vmWithoutDetail.CanOpenDetail.Value.ShouldBeFalse();
+
+		// 値は同期コンテキストを経由して反映されるため、反映されるまで待つ
+		var opened = vm.CanOpenDetail.FirstAsync(x => x);
+		canOpenDetail.Value = true;
+		await opened.WaitAsync(TimeSpan.FromSeconds(5));
+
+		vmWithoutDetail.CanOpenDetail.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 件数に応じて、待機中・実行中・完了のどれか 1 つだけになることを確認します。
 	/// </summary>
 	[Theory]

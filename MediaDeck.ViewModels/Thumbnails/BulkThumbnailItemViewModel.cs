@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Core.Services.ThumbnailRegeneration;
 
 namespace MediaDeck.ViewModels.Thumbnails;
 
@@ -26,23 +27,29 @@ public enum BulkRegenerationStatus {
 /// </summary>
 public class BulkThumbnailItemViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly ThumbnailRegenerationTarget _target;
 
 	/// <summary>
-	/// <see cref="BulkThumbnailItemViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// 選択したメディアアイテムから、<see cref="BulkThumbnailItemViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	/// <param name="target">対象メディアアイテムViewModel</param>
+	/// <param name="source">対象メディアアイテムViewModel</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public BulkThumbnailItemViewModel(IMediaItemViewModel target, IStringProvider stringProvider) {
-		this.Target = target;
+	public BulkThumbnailItemViewModel(IMediaItemViewModel source, IStringProvider stringProvider) : this(CreateTarget(source), stringProvider) {
+	}
+
+	/// <summary>
+	/// 対象の情報から、<see cref="BulkThumbnailItemViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="target">対象の情報</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	public BulkThumbnailItemViewModel(ThumbnailRegenerationTarget target, IStringProvider stringProvider) {
+		this._target = target;
 		this._stringProvider = stringProvider;
 		this.DisplayName = BulkThumbnailMediaTypeHelper.ExtractDisplayName(target.FilePath);
 		this.DirectoryPath = BulkThumbnailMediaTypeHelper.ExtractDirectoryPath(target.FilePath);
 		this.MediaIconGlyph = BulkThumbnailMediaTypeHelper.GetIconGlyph(target.MediaType);
 		this.MediaTypeDisplayName = BulkThumbnailMediaTypeHelper.GetDisplayName(target.MediaType, stringProvider);
-		var initialThumbnail = target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp
-			? thumbProp.Value
-			: string.Empty;
-		this.ThumbnailFilePath = new BindableReactiveProperty<string>(initialThumbnail).AddTo(this.CompositeDisposable);
+		this.ThumbnailFilePath = new BindableReactiveProperty<string>(target.ThumbnailUri).AddTo(this.CompositeDisposable);
 		this.Status = new BindableReactiveProperty<BulkRegenerationStatus>(BulkRegenerationStatus.Pending).AddTo(this.CompositeDisposable);
 		this.StatusText = new BindableReactiveProperty<string>(this.GetStatusDisplayText(BulkRegenerationStatus.Pending)).AddTo(this.CompositeDisposable);
 		this.ErrorMessage = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
@@ -53,10 +60,14 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 対象メディアアイテム ViewModel。
+	/// バックグラウンドの処理に渡す対象の情報。サムネイルは今表示しているものにします。
 	/// </summary>
-	public IMediaItemViewModel Target {
-		get;
+	public ThumbnailRegenerationTarget Target {
+		get {
+			return this._target with {
+				ThumbnailUri = this.ThumbnailFilePath.Value
+			};
+		}
 	}
 
 	/// <summary>
@@ -64,7 +75,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	/// </summary>
 	public string FilePath {
 		get {
-			return this.Target.FilePath;
+			return this._target.FilePath;
 		}
 	}
 
@@ -87,7 +98,16 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	/// </summary>
 	public MediaType MediaType {
 		get {
-			return this.Target.MediaType;
+			return this._target.MediaType;
+		}
+	}
+
+	/// <summary>
+	/// 読み込みエラー状態のアイテムかどうか。
+	/// </summary>
+	public bool HasReadError {
+		get {
+			return this._target.HasReadError;
 		}
 	}
 
@@ -107,7 +127,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 一括再生成ウィンドウでのプレビュー表示用サムネイル URI。
-	/// 元の <see cref="Target"/> が再検索などで破棄された後も安全に表示・更新できるよう独立して保持する。
+	/// 選択元の一覧が再検索などで破棄された後も安全に表示・更新できるよう独立して保持する。
 	/// </summary>
 	public BindableReactiveProperty<string> ThumbnailFilePath {
 		get;
@@ -135,20 +155,27 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// プレビュー表示用のサムネイル URI を最新の状態へ更新します。
-	/// <see cref="Target"/> が破棄済みであっても安全に更新します。
+	/// プレビュー表示用のサムネイル URI を、作り直したサムネイルに更新します。
+	/// 同じパスのファイルを上書きした場合でも表示が変わるよう、更新時刻を URI に付けます。
 	/// </summary>
-	public void RefreshPreviewThumbnail() {
-		if (this.ThumbnailFilePath.IsCompletedOrDisposed) {
+	/// <param name="thumbnailFilePath">作り直したサムネイルのファイルパス。</param>
+	public void RefreshPreviewThumbnail(string? thumbnailFilePath) {
+		if (this.ThumbnailFilePath.IsCompletedOrDisposed || string.IsNullOrEmpty(thumbnailFilePath)) {
 			return;
 		}
-		if (this.Target.FileModel?.ThumbnailFilePath is { Length: > 0 } rawPath) {
-			this.ThumbnailFilePath.Value = ToFileUri(rawPath, DateTime.Now.Ticks);
-			return;
-		}
-		if (this.Target.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbProp) {
-			this.ThumbnailFilePath.Value = thumbProp.Value;
-		}
+		this.ThumbnailFilePath.Value = ToFileUri(thumbnailFilePath, DateTime.Now.Ticks);
+	}
+
+	/// <summary>
+	/// 選択したメディアアイテムから、対象の情報を取り出します。
+	/// </summary>
+	/// <param name="source">対象メディアアイテムViewModel</param>
+	/// <returns>対象の情報。</returns>
+	private static ThumbnailRegenerationTarget CreateTarget(IMediaItemViewModel source) {
+		return new ThumbnailRegenerationTarget(source.FileModel.Id, source.MediaType, source.FilePath) {
+			ThumbnailUri = source.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbnail ? thumbnail.Value : string.Empty,
+			HasReadError = source.HasReadError
+		};
 	}
 
 	private static string ToFileUri(string filePath, long refreshTicks) {
