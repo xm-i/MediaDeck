@@ -26,6 +26,13 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// エラー件数バッジのViewModel
+	/// </summary>
+	public LogErrorIndicatorViewModel LogErrorIndicator {
+		get;
+	}
+
+	/// <summary>
 	/// アイテムの表示サイズ
 	/// </summary>
 	public BindableReactiveProperty<int> ItemSize {
@@ -61,7 +68,7 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 件数の表示文字列（例: 7,941 件、読み込み途中は 1,000 / 7,941 件）
+	/// 件数の表示文字列（例: 7,941 件、読み込み途中は 1,000 / 7,941 件、検索中は 検索中… / 1,000 件（検索中…））
 	/// </summary>
 	public BindableReactiveProperty<string> ItemCountText {
 		get;
@@ -94,16 +101,20 @@ public class StatusBarViewModel : ViewModelBase {
 	/// <param name="mediaContentLibrary">メディアライブラリのViewModel</param>
 	/// <param name="viewerSelector">表示モード切り替え用のViewModel</param>
 	/// <param name="backgroundTasks">バックグラウンドタスク表示ViewModel</param>
+	/// <param name="logErrorIndicator">エラー件数バッジのViewModel</param>
 	/// <param name="tabState">タブの状態モデル</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
-	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, TabStateModel tabState, IStringProvider stringProvider) {
+	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, LogErrorIndicatorViewModel logErrorIndicator, TabStateModel tabState, IStringProvider stringProvider) {
 		this.MediaContentLibrary = mediaContentLibrary;
 		this.ViewerSelector = viewerSelector;
 		this.BackgroundTasks = backgroundTasks;
+		this.LogErrorIndicator = logErrorIndicator;
 
+		// タブを開いてから最初の検索が始まるまでは、まだ 0 件と決まっていないため、検索中として扱う
+		var isSearching = mediaContentLibrary.IsSearching.SkipWhile(x => !x).Prepend(true);
 		this.ItemCountText = mediaContentLibrary.LoadedCount
-			.CombineLatest(mediaContentLibrary.TotalCount, (loaded, total) => FormatItemCount(stringProvider, loaded, total))
-			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value))
+			.CombineLatest(mediaContentLibrary.TotalCount, isSearching, (loaded, total, searching) => FormatItemCount(stringProvider, loaded, total, searching))
+			.ToBindableReactiveProperty(FormatItemCount(stringProvider, mediaContentLibrary.LoadedCount.Value, mediaContentLibrary.TotalCount.Value, true))
 			.AddTo(this.CompositeDisposable);
 		this.ItemCountToolTip = mediaContentLibrary.SearchElapsedMilliseconds
 			.Select(elapsed => FormatSearchTime(stringProvider, elapsed))
@@ -138,17 +149,24 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 件数の表示文字列を作ります。すべて読み込み済みなら総数だけ、読み込み途中なら「読み込み済み / 総数」にします。
+	/// 件数の表示文字列を作ります。検索中は検索中表示、すべて読み込み済みなら総数だけ、読み込み途中なら「読み込み済み / 総数」にします。
 	/// </summary>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
 	/// <param name="loaded">読み込み済みの件数</param>
 	/// <param name="total">総数（未確定のときは null）</param>
+	/// <param name="isSearching">初回検索を実行中かどうか</param>
 	/// <returns>表示文字列</returns>
-	private static string FormatItemCount(IStringProvider stringProvider, int loaded, int? total) {
-		if (total is not { } totalCount || loaded >= totalCount) {
-			return stringProvider.GetString("StatusBar_ItemCountFormat", $"{total ?? loaded:#,0}");
+	private static string FormatItemCount(IStringProvider stringProvider, int loaded, int? total, bool isSearching) {
+		if (isSearching && total is null) {
+			return loaded == 0
+				? stringProvider.GetString("StatusBar_Searching")
+				: stringProvider.GetPluralString("StatusBar_SearchingItemCountFormat", loaded, $"{loaded:#,0}");
 		}
-		return stringProvider.GetString("StatusBar_PartialItemCountFormat", $"{loaded:#,0}", $"{totalCount:#,0}");
+		if (total is not { } totalCount || loaded >= totalCount) {
+			var count = total ?? loaded;
+			return stringProvider.GetPluralString("StatusBar_ItemCountFormat", count, $"{count:#,0}");
+		}
+		return stringProvider.GetPluralString("StatusBar_PartialItemCountFormat", totalCount, $"{loaded:#,0}", $"{totalCount:#,0}");
 	}
 
 	/// <summary>

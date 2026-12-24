@@ -29,6 +29,14 @@ public interface ITagModel : IDisposable {
 	}
 
 	/// <summary>
+	/// 親タグID。親を持たない場合は <c>null</c>
+	/// </summary>
+	public int? ParentTagId {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// タグ名
 	/// </summary>
 	public string TagName {

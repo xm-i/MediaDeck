@@ -1,0 +1,29 @@
+using MediaDeck.WebViewer.Localization;
+using MediaDeck.WebViewer.Media;
+using MediaDeck.WebViewer.Security;
+using Microsoft.Extensions.Logging;
+
+namespace MediaDeck.WebViewer.Server;
+
+/// <summary>
+/// Web サーバーの各エンドポイントが使う、アプリ本体側のサービスと設定をまとめたもの
+/// </summary>
+/// <param name="AccessControl">アクセス制御</param>
+/// <param name="Repository">メディアアイテムのリポジトリ</param>
+/// <param name="Suggestions">検索欄の候補のリポジトリ</param>
+/// <param name="SortCatalog">画面で選べる並べ替えの条件</param>
+/// <param name="ImageConverter">ブラウザ向けの画像変換</param>
+/// <param name="VideoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
+/// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
+/// <param name="Strings">画面で使う文言（ブラウザーの言語ごと）</param>
+/// <param name="LoggerFactory">アプリ本体のロガーファクトリー</param>
+internal sealed record WebViewerServerContext(
+	WebViewerAccessControl AccessControl,
+	WebViewerMediaRepository Repository,
+	WebViewerSuggestionRepository Suggestions,
+	WebViewerSortCatalog SortCatalog,
+	BrowserImageConverter ImageConverter,
+	HlsTranscoder VideoTranscoder,
+	IFilePathService FilePathService,
+	WebViewerLocalizedStrings Strings,
+	ILoggerFactory LoggerFactory);

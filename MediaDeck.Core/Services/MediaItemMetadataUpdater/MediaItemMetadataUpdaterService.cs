@@ -4,6 +4,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Core.Services.BackgroundWorkers;
+using MediaDeck.Core.Services.MetadataKeys;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -21,6 +22,7 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IMetadataKeyProvider? _metadataKeyProvider;
 	private readonly Lazy<Dictionary<MediaType, IMediaItemOperator>> _operators;
 	private readonly BackgroundWorker<long> _worker;
 
@@ -39,17 +41,20 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	/// <param name="dbFactory">DbContextファクトリ</param>
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
+	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	public MediaItemMetadataUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		IMetadataKeyProvider? metadataKeyProvider = null,
 		ILogger<MediaItemMetadataUpdaterService>? logger = null,
 		BackgroundWorkPriorityGate? priorityGate = null) {
 		this._dbFactory = dbFactory;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
+		this._metadataKeyProvider = metadataKeyProvider;
 		// オペレーターの生成は初回の処理まで遅らせる（同時実行数 1 のため、生成後は 1 スレッドからのみ使用される）
 		this._operators = new Lazy<Dictionary<MediaType, IMediaItemOperator>>(
 			() => this._mediaItemTypeService.CreateMediaItemOperators().ToDictionary(x => x.TargetMediaType));
@@ -73,7 +78,10 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	public async Task EnqueueAllAsync(CancellationToken ct = default) {
 		List<long> targetIds;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct)) {
-			targetIds = await db.MediaItems.Select(x => x.MediaItemId).ToListAsync(ct);
+			targetIds = await db.MediaItems
+				.Where(x => x.HealthStatus == FileHealthStatus.Normal)
+				.Select(x => x.MediaItemId)
+				.ToListAsync(ct);
 		}
 
 		this._worker.EnqueueRange(targetIds);
@@ -102,12 +110,13 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 
 		// ファイル読み取りを伴うメタデータ抽出はロック外で行う
 		if (this._operators.Value.TryGetValue(file.MediaType, out var op)) {
-			await op.UpdateMetadata(file);
+			await op.UpdateMetadata(file, ct);
 		}
 		ct.ThrowIfCancellationRequested();
 
 		await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
 			await db.SaveChangesAsync(writeCt);
 		}, ct);
+		this._metadataKeyProvider?.Invalidate();
 	}
 }

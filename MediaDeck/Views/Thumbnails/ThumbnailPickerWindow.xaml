@@ -79,7 +79,7 @@
 
 		<!-- メインコンテンツ -->
 		<Grid Grid.Row="3">
-			<ContentControl
+			<ContentControl IsTabStop="False"
 				Content="{x:Bind ViewModel.ThumbnailPickerViewModel.Value, Mode=OneWay}"
 				ContentTemplateSelector="{StaticResource MediaItemThumbnailPickerTplSel}"
 				HorizontalContentAlignment="Stretch"

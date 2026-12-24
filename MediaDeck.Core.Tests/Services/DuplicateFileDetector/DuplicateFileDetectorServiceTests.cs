@@ -41,8 +41,8 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 		var dbFactory = this.CreateSqliteDbFactory();
 
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
-			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
-			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a.jpg", FullHash = "hash1", FileSize = 500, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "b.jpg", FullHash = "hash1", FileSize = 500, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "c.jpg", FullHash = "hash2", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
 			await db.SaveChangesAsync();
 		}
@@ -58,6 +58,7 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 
 		service.DuplicateGroupCount.Value.ShouldBe(1);
 		service.DuplicateFileCount.Value.ShouldBe(2);
+		service.ReclaimableSize.Value.ShouldBe(500);
 		service.IsCompleted.Value.ShouldBeTrue();
 		service.IsDetecting.Value.ShouldBeFalse();
 	}
@@ -182,6 +183,75 @@ public sealed class DuplicateFileDetectorServiceTests : IDisposable {
 
 		await service.DetectDuplicatesAsync(useFullHash: true);
 
+		service.HasError.Value.ShouldBeTrue();
+		service.IsCompleted.Value.ShouldBeFalse();
+		service.IsDetecting.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// ファイルを外すと、3 件以上のグループは残りのファイルで差し替えられ、1 件になったグループは一覧から外れて集計も更新されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemoveFiles_ShrinksOrDropsGroupsAndUpdatesSummary() {
+		var dbFactory = this.CreateSqliteDbFactory();
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, IsExists = true, FilePath = "a1.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, IsExists = true, FilePath = "a2.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 3, MediaType = MediaType.Image, IsExists = true, FilePath = "a3.jpg", FullHash = "hashA", FileSize = 100, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 4, MediaType = MediaType.Image, IsExists = true, FilePath = "b1.jpg", FullHash = "hashB", FileSize = 50, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			db.MediaItems.Add(new MediaItem { MediaItemId = 5, MediaType = MediaType.Image, IsExists = true, FilePath = "b2.jpg", FullHash = "hashB", FileSize = 50, DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false });
+			await db.SaveChangesAsync();
+		}
+
+		var service = new DuplicateFileDetectorService(dbFactory);
+		await service.DetectDuplicatesAsync(useFullHash: true);
+		service.DuplicateGroups.Count.ShouldBe(2);
+
+		service.RemoveFiles([2, 5]);
+
+		var group = service.DuplicateGroups.ShouldHaveSingleItem();
+		group.Hash.ShouldBe("hashA");
+		group.Files.Select(x => x.MediaItemId).ShouldBe([1L, 3L]);
+		service.DuplicateGroupCount.Value.ShouldBe(1);
+		service.DuplicateFileCount.Value.ShouldBe(2);
+		service.ReclaimableSize.Value.ShouldBe(100);
+	}
+
+	/// <summary>
+	/// キャンセルトークンで中断された場合は例外を外に出さず、エラー状態や完了状態にせず終了することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WhenCanceled_DoesNotSetHasErrorOrCompleted() {
+		using var cts = new CancellationTokenSource();
+		await cts.CancelAsync();
+
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns((CancellationToken ct) => Task.FromCanceled<MediaDeckDbContext>(ct));
+		using var service = new DuplicateFileDetectorService(dbFactory.Object);
+
+		await service.DetectDuplicatesAsync(useFullHash: true, cts.Token);
+
+		service.DuplicateGroups.ShouldBeEmpty();
+		service.HasError.Value.ShouldBeFalse();
+		service.IsCompleted.Value.ShouldBeFalse();
+		service.IsDetecting.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 呼び出し元のキャンセルトークンがキャンセルされていない状態で OperationCanceledException が発生した場合はエラーとして扱うことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetectDuplicatesAsync_WhenOperationCanceledWithoutToken_SetsHasError() {
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new OperationCanceledException("Timeout"));
+		using var service = new DuplicateFileDetectorService(dbFactory.Object);
+
+		await service.DetectDuplicatesAsync(useFullHash: true, CancellationToken.None);
+
+		service.DuplicateGroups.ShouldBeEmpty();
 		service.HasError.Value.ShouldBeTrue();
 		service.IsCompleted.Value.ShouldBeFalse();
 		service.IsDetecting.Value.ShouldBeFalse();

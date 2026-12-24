@@ -97,9 +97,9 @@ public class FilteringConditionEditor : ModelBase {
 	/// <summary>
 	/// メディアタイプフィルター追加
 	/// </summary>
-	/// <param name="isVideo">動画か否か</param>
-	public void AddMediaTypeFilter(bool isVideo) {
-		this.FilterItemObjects.Add(new MediaTypeFilterItemObject { IsVideo = isVideo });
+	/// <param name="mediaType">絞り込むメディアタイプ</param>
+	public void AddMediaTypeFilter(MediaType mediaType) {
+		this.FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = mediaType });
 	}
 
 	/// <summary>
@@ -108,6 +108,17 @@ public class FilteringConditionEditor : ModelBase {
 	/// <param name="hasLocation">座標情報を含むか否か</param>
 	public void AddLocationFilter(bool hasLocation) {
 		this.FilterItemObjects.Add(new LocationFilterItemObject { Contains = hasLocation });
+	}
+
+	/// <summary>
+	/// 座標範囲フィルター追加
+	/// </summary>
+	/// <param name="south">南端の緯度（度）</param>
+	/// <param name="north">北端の緯度（度）</param>
+	/// <param name="west">西端の経度（度）。東端より大きい場合は経度 180 度の線をまたぐ範囲になる</param>
+	/// <param name="east">東端の経度（度）</param>
+	public void AddLocationRangeFilter(double south, double north, double west, double east) {
+		this.FilterItemObjects.Add(new LocationFilterItemObject { South = south, North = north, West = west, East = east });
 	}
 
 	/// <summary>

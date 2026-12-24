@@ -1,11 +1,16 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Controls;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Thumbnails;
@@ -17,6 +22,8 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -29,16 +36,24 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// <typeparam name="T">ビューアの ViewModel 型。</typeparam>
 public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPaneViewModelBase {
 	private const string OpenWithIconGlyph = "\uE7AC";
+	private const string PlayFromThumbnailIconGlyph = "\uE768";
 	private const string OpenFolderIconGlyph = "\uE838";
 	private const string CopyIconGlyph = "\uE8C8";
+	private const string CopyImageIconGlyph = "\uE8B9";
+	private const string CopyFileIconGlyph = "\uE8A5";
+	private const string CompareIconGlyph = "\uE89A";
 	private const string AlbumIconGlyph = "\uE8FD";
 	private const string CreateAlbumIconGlyph = "\uE710";
+	private const string ReanalyzeIconGlyph = "\uE8FE";
 	private const string RecreateThumbnailIconGlyph = "\uEB9F";
 	private const string UpdateMetadataIconGlyph = "\uE72C";
-	private const string RemoveFileIconGlyph = "\uE74D";
+	private const string RemoveFileIconGlyph = "\uE738";
+	private const string RecycleFileIconGlyph = "\uE74D";
+	private const string RenameFileIconGlyph = "\uE8AC";
+	private const string MoveFileIconGlyph = "\uE8DE";
 
 	private readonly IWindowService _windowService;
-	private readonly IStringProvider _stringProvider;
+	protected readonly IStringProvider _stringProvider;
 	private int _contextMenuOpeningVersion;
 	private bool _isDialogOpen;
 
@@ -48,6 +63,92 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	protected ViewerPaneBase() {
 		this._windowService = Ioc.Default.GetRequiredService<IWindowService>();
 		this._stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
+		// エクスプローラーなどアプリの外から落としたファイル・フォルダを登録する
+		this.AllowDrop = true;
+		this.DragOver += this.OnExternalDragOver;
+		this.Drop += this.OnExternalDrop;
+	}
+
+	/// <summary>
+	/// アプリの外からファイル・フォルダがドラッグされてきたとき、登録できることを示します。
+	/// アプリ内のアイテムのドラッグは対象外です。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnExternalDragOver(object sender, DragEventArgs e) {
+		if (!IsExternalFileDrop(e.DataView)) {
+			return;
+		}
+		e.AcceptedOperation = DataPackageOperation.Copy;
+		e.DragUIOverride.Caption = this._stringProvider.GetString("Viewer_DropToRegister_Caption");
+		e.Handled = true;
+	}
+
+	/// <summary>
+	/// アプリの外から落とされたファイル・フォルダを登録します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void OnExternalDrop(object sender, DragEventArgs e) {
+		if (!IsExternalFileDrop(e.DataView)) {
+			return;
+		}
+		e.Handled = true;
+		var dataView = e.DataView;
+		var deferral = e.GetDeferral();
+		await UiActionHelper.RunSafelyAsync(async () => {
+			string[] paths;
+			try {
+				var items = await dataView.GetStorageItemsAsync();
+				paths = [.. items.Select(x => x.Path).Where(x => !string.IsNullOrEmpty(x))];
+			} finally {
+				deferral.Complete();
+			}
+			await this.RegisterDroppedPathsAsync(paths);
+		}, "ドロップしたファイルの登録");
+	}
+
+	/// <summary>
+	/// アプリの外からドラッグされたファイル・フォルダかどうかを判定します。
+	/// </summary>
+	/// <param name="dataView">ドラッグされているデータ。</param>
+	/// <returns>アプリの外からのファイル・フォルダの場合は <c>true</c>。</returns>
+	private static bool IsExternalFileDrop(DataPackageView dataView) {
+		return dataView.Contains(StandardDataFormats.StorageItems) && !MediaItemDragData.HasMediaItemIds(dataView);
+	}
+
+	/// <summary>
+	/// 落とされたファイル・フォルダを登録します。登録済みフォルダの中にあるものはそのまま登録し、
+	/// 外にあるものはフォルダ（ファイルの場合はその親フォルダ）をライブラリへ追加するか確認してから追加・スキャンします。
+	/// </summary>
+	/// <param name="paths">落とされたファイル・フォルダのパス。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task RegisterDroppedPathsAsync(string[] paths) {
+		if (paths.Length == 0) {
+			return;
+		}
+		var registrar = Ioc.Default.GetRequiredService<ExternalDropRegistrar>();
+		var plan = registrar.CreatePlan(paths);
+		if (plan.InsideRegisteredFolders.Count > 0) {
+			await registrar.RegisterAsync(plan.InsideRegisteredFolders);
+		}
+		if (plan.FoldersToAdd.Count == 0 || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+
+		this._isDialogOpen = true;
+		try {
+			var confirmed = await this.ShowConfirmationAsync(
+				this._stringProvider.GetString("Viewer_AddFolderDialog_Title"),
+				this._stringProvider.GetString("Viewer_AddFolderDialog_Content", string.Join(Environment.NewLine, plan.FoldersToAdd)),
+				this._stringProvider.GetString("DialogButton_AddFolder"),
+				ContentDialogButton.Primary);
+			if (confirmed) {
+				await registrar.AddFoldersAndScanAsync(plan.FoldersToAdd);
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
 	}
 
 	/// <summary>
@@ -84,7 +185,21 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除）を登録します。
+	/// リストコントロールのダブルタップハンドラ。アイテムの余白も含めて、ダブルタップされたファイルを既定のプログラムまたは関連付けで実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	protected async void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		if (sender is not DependencyObject parentControl
+			|| FindMediaItem(e.OriginalSource as DependencyObject, parentControl) is not { } target) {
+			return;
+		}
+		e.Handled = true;
+		await FileExecutionHelper.ExecuteSafelyAsync(target.Item.ExecuteFileAsync);
+	}
+
+	/// <summary>
+	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除、数字キーで評価を付ける）を登録します。
 	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
 	/// </summary>
 	/// <param name="listControl">対象のリストコントロール。</param>
@@ -93,8 +208,69 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// リストコントロールのアイテムを、ファイルとしてアプリの外（エクスプローラーやチャットなど）へドラッグできるようにします。
+	/// 選択中のアイテムをドラッグした場合は選択中のすべてが対象になります。
+	/// </summary>
+	/// <param name="listControl">対象のリストコントロール。</param>
+	protected void RegisterDragOut(ListViewBase listControl) {
+		listControl.CanDragItems = true;
+		// アプリ内での並べ替えはしない。表示順は並べ替え条件で決まるため
+		listControl.CanReorderItems = false;
+		listControl.DragItemsStarting += this.List_DragItemsStarting;
+	}
+
+	/// <summary>
+	/// アイテムのドラッグ開始ハンドラ。ドラッグするファイルを、エクスプローラーへ渡せる形式で設定します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e) {
+		var items = e.Items.OfType<IMediaItemViewModel>().ToArray();
+		var paths = ViewerPaneViewModelBase.GetDistinctFilePaths(items)
+			.Where(x => File.Exists(x) || Directory.Exists(x))
+			.ToArray();
+		if (items.Length == 0) {
+			e.Cancel = true;
+			return;
+		}
+		// 移動を許すと、ドロップ先によってはライブラリのファイルが元の場所から消えるため、コピーだけにする
+		e.Data.RequestedOperation = DataPackageOperation.Copy;
+		// アルバムツリーへのドロップ用。ファイルが見つからないアイテムもアルバムには追加できる
+		MediaItemDragData.SetMediaItemIds(e.Data, items.Select(x => x.FileModel.Id));
+		if (paths.Length > 0) {
+			e.Data.SetDataProvider(StandardDataFormats.StorageItems, request => _ = ProvideStorageItemsAsync(request, paths));
+		}
+	}
+
+	/// <summary>
+	/// ドロップ先から要求されたときに、ドラッグしたファイル・フォルダを渡します。
+	/// </summary>
+	/// <param name="request">データ要求。</param>
+	/// <param name="paths">渡すファイル・フォルダのフルパス一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	private static async Task ProvideStorageItemsAsync(DataProviderRequest request, string[] paths) {
+		var deferral = request.GetDeferral();
+		try {
+			var items = new List<IStorageItem>(paths.Length);
+			foreach (var path in paths) {
+				// ドラッグ中に削除・移動されたものは渡さない
+				if (File.Exists(path)) {
+					items.Add(await StorageFile.GetFileFromPathAsync(path));
+				} else if (Directory.Exists(path)) {
+					items.Add(await StorageFolder.GetFolderFromPathAsync(path));
+				}
+			}
+			request.SetData(items);
+		} catch (Exception ex) {
+			Log.Error(ex, "ドラッグしたファイルの受け渡しに失敗しました。Count={Count}", paths.Length);
+		} finally {
+			deferral.Complete();
+		}
+	}
+
+	/// <summary>
 	/// リストコントロールのキー入力ハンドラ。
-	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、Delete で選択中のファイルを DB から削除します。
+	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、F2 で名前を変更し、Delete で選択中のファイルを DB から削除し、数字キーで評価を付けます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -103,7 +279,10 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
 			return;
 		}
-		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete) || IsModifierKeyDown()) {
+		if (this.TryHandleRateKey(e)) {
+			return;
+		}
+		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || KeyboardInputHelper.IsModifierKeyDown()) {
 			return;
 		}
 		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
@@ -113,53 +292,99 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		e.Handled = true;
 		if (e.Key == VirtualKey.Enter) {
 			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
+		} else if (e.Key == VirtualKey.F2) {
+			await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(selectedFile), "ファイル名の変更");
 		} else {
-			await this.ConfirmAndRemoveFilesAsync(selectedFile);
+			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(selectedFile), "ファイルの登録の削除");
 		}
 	}
 
 	/// <summary>
-	/// Ctrl・Shift・Alt のいずれかが押されているかどうかを判定します。
+	/// 数字キーで付けた評価を出す表示を取得します。キーで評価を付けられないビューアでは <c>null</c> です。
 	/// </summary>
-	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
-	private static bool IsModifierKeyDown() {
-		return new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu }
-			.Any(key => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down));
+	protected virtual RateFeedbackOverlay? ActiveRateFeedbackOverlay {
+		get {
+			return null;
+		}
 	}
 
 	/// <summary>
-	/// ファイルアイテムの右タップハンドラ。共通コンテキストメニューを構築して表示します。
+	/// 押されたキーが評価を付けるキー（1～5、未評価に戻す 0。テンキーも可）のとき、評価を付けて結果を表示します。
+	/// 押しっぱなしの繰り返し、修飾キーとの組み合わせ、文字の入力中、ダイアログやメニューの表示中は対象外です。
+	/// 1 回の入力を二重に処理しないよう、付けたときは処理済みにし、処理済みの入力は受け付けません。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <param name="hostPopup">ビューア自身を表示しているポップアップ（全画面表示）。ない場合は <c>null</c>。</param>
+	/// <returns>評価を付けた場合は <c>true</c>。</returns>
+	protected bool TryHandleRateKey(KeyRoutedEventArgs e, Popup? hostPopup = null) {
+		if (e.Handled
+			|| e.KeyStatus.WasKeyDown
+			|| RateShortcutViewModel.GetRate((int)e.Key) is not { } rate
+			|| this.ViewModel?.RateShortcut is not { } rateShortcut
+			|| KeyboardInputHelper.IsModifierKeyDown()
+			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
+			|| KeyboardInputHelper.HasOpenPopup(this.XamlRoot, hostPopup)
+			|| this.ApplyRate(rateShortcut, rate) is not { } feedback) {
+			return false;
+		}
+		e.Handled = true;
+		this.ActiveRateFeedbackOverlay?.Show(feedback);
+		return true;
+	}
+
+	/// <summary>
+	/// 評価を付けます。既定では、選択中のすべてのファイルに付けます。
+	/// </summary>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
+	/// <param name="rate">付ける評価。</param>
+	/// <returns>画面に出す結果。対象のファイルがない場合は <c>null</c>。</returns>
+	protected virtual RateFeedback? ApplyRate(RateShortcutViewModel rateShortcut, int rate) {
+		return rateShortcut.Apply(this.ViewModel?.MediaContentLibraryViewModel.SelectedFiles.Value ?? [], rate);
+	}
+
+	/// <summary>
+	/// ファイルアイテムのメニューが求められたときのハンドラ。共通コンテキストメニューを構築して表示します。
+	/// 右クリックと長押しのほか、アイテムにフォーカスがあるときの Shift+F10 とメニューキーでも呼ばれます。
+	/// 選択に含まれないアイテムで開いたときは、操作の対象が分かるように、そのアイテムを選択します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">イベント引数。</param>
-	protected void List_RightTapped(object sender, RightTappedRoutedEventArgs e) {
+	/// <param name="args">イベント引数。</param>
+	protected void List_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
 		if (sender is not FrameworkElement parentControl || this.ViewModel is null) {
 			return;
 		}
 
-		var targetElement = FindMediaItemElement(e.OriginalSource as DependencyObject, parentControl);
-		if (targetElement?.DataContext is not IMediaItemViewModel fileViewModel) {
+		if (FindMediaItem(args.OriginalSource as DependencyObject, parentControl) is not { } target) {
 			return;
 		}
 
-		var menuFlyout = this.CreateFileContextMenu(fileViewModel);
-		menuFlyout.ShowAt(targetElement, new FlyoutShowOptions {
-			Position = e.GetPosition(targetElement),
-		});
-		e.Handled = true;
+		if (sender is ListViewBase list && !list.SelectedItems.Contains(target.Item)) {
+			list.SelectedItem = target.Item;
+		}
+
+		// キーボードから開いたときは位置がないため、アイテムの下に出す
+		var showOptions = args.TryGetPosition(target.Element, out var position)
+			? new FlyoutShowOptions { Position = position }
+			: new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
+		this.CreateFileContextMenu(target.Item).ShowAt(target.Element, showOptions);
+		args.Handled = true;
 	}
 
 	/// <summary>
-	/// ビジュアルツリーを親方向へ遡り、<see cref="IMediaItemViewModel"/> を DataContext に持つ要素を検索します。
+	/// ビジュアルツリーを親方向へ遡り、操作されたメディアアイテムとその要素を検索します。
+	/// アイテムの余白はコンテナーが入力を受け取り、その DataContext はアイテムではないため、コンテナーの Content も確認します。
 	/// </summary>
 	/// <param name="source">探索開始要素。</param>
 	/// <param name="root">探索を打ち切る親要素。</param>
-	/// <returns>見つかった要素。存在しない場合は <c>null</c>。</returns>
-	private static FrameworkElement? FindMediaItemElement(DependencyObject? source, DependencyObject root) {
+	/// <returns>見つかった要素とメディアアイテム。存在しない場合は <c>null</c>。</returns>
+	private static (FrameworkElement Element, IMediaItemViewModel Item)? FindMediaItem(DependencyObject? source, DependencyObject root) {
 		var current = source;
 		while (current != null && !ReferenceEquals(current, root)) {
-			if (current is FrameworkElement { DataContext: IMediaItemViewModel } fe) {
-				return fe;
+			if (current is FrameworkElement { DataContext: IMediaItemViewModel dataContextItem } element) {
+				return (element, dataContextItem);
+			}
+			if (current is SelectorItem { Content: IMediaItemViewModel contentItem } container) {
+				return (container, contentItem);
 			}
 			current = VisualTreeHelper.GetParent(current);
 		}
@@ -180,6 +405,9 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		menuFlyout.Items.Add(new MenuFlyoutSeparator());
 		this.AddMaintenanceSection(menuFlyout, targetFile);
 		menuFlyout.Items.Add(new MenuFlyoutSeparator());
+		if (this.AddFileOperationSection(menuFlyout, targetFile)) {
+			menuFlyout.Items.Add(new MenuFlyoutSeparator());
+		}
 		this.AddDeleteSection(menuFlyout, targetFile);
 
 		return menuFlyout;
@@ -197,7 +425,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
 				: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
 			var displayText = program.IsDefault.Value
-				? $"{name}{this._stringProvider.GetString("Viewer_ContextDefaultSuffix")}"
+				? this._stringProvider.GetString("Viewer_ContextDefaultFormat", name)
 				: name;
 			var capturedProgram = program;
 			menuFlyout.Items.Add(CreateMenuItem(
@@ -205,6 +433,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				OpenWithIconGlyph,
 				async (_, _) => await this.ExecuteExternalProgramAsync(capturedProgram, targetFile)));
 		}
+
+		this.AddPlayFromThumbnailItems(menuFlyout, targetFile, programs);
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextOpenFolder"),
@@ -215,6 +445,86 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			this._stringProvider.GetString("Viewer_ContextCopyFilePath"),
 			CopyIconGlyph,
 			(_, _) => this.CopyFilePaths(targetFile)));
+
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextCopyFile"),
+			CopyFileIconGlyph,
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyFilesAsync(targetFile), "ファイルのコピー")));
+
+		// 画像として貼り付けられるのは画像だけなので、画像以外では出さない
+		if (ViewerPaneViewModelBase.CanCopyImage(targetFile)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextCopyImage"),
+				CopyImageIconGlyph,
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyImageAsync(targetFile), "画像のコピー")));
+		}
+
+		// 比較できる組み合わせ（画像を 2～4 枚選択）のときだけ出す
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		if (this.ViewModel.CanCompareFiles(targetFiles)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextCompare"),
+				CompareIconGlyph,
+				(_, _) => this.ViewModel?.CompareFiles(targetFiles)));
+		}
+	}
+
+	/// <summary>
+	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）のとき、サムネイルの位置から開くメニュー項目を追加します。
+	/// 動画は「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」、
+	/// PDF とアーカイブは「サムネイルのページから表示」と「〈プログラム名〉でサムネイルのページから開く」を追加します。
+	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
+	/// サムネイルの位置が記録されていない場合は、項目を無効にします。
+	/// </summary>
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	/// <param name="programs">対象のメディア種別の外部プログラム一覧。</param>
+	private void AddPlayFromThumbnailItems(MenuFlyout menuFlyout, IMediaItemViewModel targetFile, IReadOnlyList<IExecutionProgramObjectModel> programs) {
+		var mediaType = targetFile.MediaType;
+		if (!ViewerPaneViewModelBase.HasThumbnailPosition(mediaType)) {
+			return;
+		}
+		var isVideo = mediaType == MediaType.Video;
+		var hasThumbnailPosition = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
+
+		if (ViewerPaneViewModelBase.CanOpenFromThumbnailPositionInViewer(mediaType)) {
+			var playItem = CreateMenuItem(
+				this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
+				PlayFromThumbnailIconGlyph,
+				(_, _) => this.ViewModel?.OpenFromThumbnailPosition(targetFile));
+			playItem.IsEnabled = hasThumbnailPosition;
+			menuFlyout.Items.Add(playItem);
+		}
+
+		foreach (var program in programs) {
+			if (!targetFile.FileModel.CanPassStartPosition(program)) {
+				continue;
+			}
+			var text = this.GetOpenFromThumbnailPositionText(program, isVideo);
+			var capturedProgram = program;
+			var openItem = CreateMenuItem(
+				text,
+				OpenWithIconGlyph,
+				async (_, _) => await this.ExecuteExternalProgramFromThumbnailPositionAsync(capturedProgram, targetFile));
+			openItem.IsEnabled = hasThumbnailPosition;
+			menuFlyout.Items.Add(openItem);
+		}
+	}
+
+	/// <summary>
+	/// 外部プログラムでサムネイルの位置から開くメニュー項目の表示文字列を取得します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="isVideo">動画（時刻で開く）かどうか。false の場合はページで開く文言にします。</param>
+	/// <returns>メニュー項目の表示文字列。</returns>
+	private string GetOpenFromThumbnailPositionText(IExecutionProgramObjectModel program, bool isVideo) {
+		var name = program.Name.Value;
+		if (string.IsNullOrWhiteSpace(name)) {
+			var key = isVideo ? "Viewer_ContextOpenWithExternalFromThumbnail" : "Viewer_ContextOpenWithExternalFromThumbnailPage";
+			return this._stringProvider.GetString(key);
+		}
+		var formatKey = isVideo ? "Viewer_ContextOpenWithFromThumbnailFormat" : "Viewer_ContextOpenWithFromThumbnailPageFormat";
+		return this._stringProvider.GetString(formatKey, name);
 	}
 
 	/// <summary>
@@ -243,14 +553,49 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddMaintenanceSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
 		menuFlyout.Items.Add(CreateMenuItem(
-			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
-			RecreateThumbnailIconGlyph,
-			(_, _) => this.OpenThumbnailRegeneration(targetFile)));
+			this._stringProvider.GetString("Viewer_ContextReanalyze"),
+			ReanalyzeIconGlyph,
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ReanalyzeFilesAsync(targetFile), "ファイルの再解析"),
+			this._stringProvider.GetString("Viewer_ContextReanalyze_ToolTip")));
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextUpdateMetadata"),
 			UpdateMetadataIconGlyph,
-			(_, _) => this.UpdateMetadata(targetFile)));
+			(_, _) => this.UpdateMetadata(targetFile),
+			this._stringProvider.GetString("Viewer_ContextUpdateMetadata_ToolTip")));
+
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),
+			RecreateThumbnailIconGlyph,
+			(_, _) => this.OpenThumbnailRegeneration(targetFile),
+			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail_ToolTip")));
+	}
+
+	/// <summary>
+	/// 「名前の変更・移動」セクションのメニュー項目を追加します。フォルダグループでは何も追加しません。
+	/// 名前の変更は 1 件のときだけ出します。
+	/// </summary>
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	/// <returns>項目を追加した場合は <c>true</c>。</returns>
+	private bool AddFileOperationSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
+		// フォルダグループは配下のアイテムのパスもまとめて変わるため対象外
+		if (!FileRelocator.CanRelocate(targetFile.MediaType)) {
+			return false;
+		}
+		if (this.ViewModel!.ResolveContextMenuTargetFiles(targetFile).Length == 1) {
+			var renameItem = CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextRenameFile"),
+				RenameFileIconGlyph,
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(targetFile), "ファイル名の変更"));
+			renameItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutRenameKey");
+			menuFlyout.Items.Add(renameItem);
+		}
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString("Viewer_ContextMoveFile"),
+			MoveFileIconGlyph,
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowMoveFilesDialogAsync(targetFile), "ファイルの移動")));
+		return true;
 	}
 
 	/// <summary>
@@ -262,10 +607,18 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		var removeItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRemoveFile"),
 			RemoveFileIconGlyph,
-			async (_, _) => await this.ConfirmAndRemoveFilesAsync(targetFile));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(targetFile), "ファイルの登録の削除"));
 		// 一覧で Delete キーでも同じ操作ができることを表示する
 		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
 		menuFlyout.Items.Add(removeItem);
+
+		// フォルダグループはフォルダごと消えてしまうため、ごみ箱へは送らない
+		if (FileRecycler.CanMoveToRecycleBin(targetFile.MediaType)) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextMoveToRecycleBin"),
+				RecycleFileIconGlyph,
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndMoveToRecycleBinAsync(targetFile), "ごみ箱への移動")));
+		}
 	}
 
 	/// <summary>
@@ -274,13 +627,17 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="text">メニュー表示文字列。</param>
 	/// <param name="iconGlyph">アイコングリフ。</param>
 	/// <param name="onClick">クリック時のハンドラ。</param>
+	/// <param name="toolTip">名前だけでは分かりにくい操作の説明（不要なら <see langword="null"/>）。</param>
 	/// <returns>生成された <see cref="MenuFlyoutItem"/>。</returns>
-	private static MenuFlyoutItem CreateMenuItem(string text, string iconGlyph, RoutedEventHandler onClick) {
+	private static MenuFlyoutItem CreateMenuItem(string text, string iconGlyph, RoutedEventHandler onClick, string? toolTip = null) {
 		var item = new MenuFlyoutItem {
 			Text = text,
 			Icon = CreateFontIcon(iconGlyph),
 		};
 		item.Click += onClick;
+		if (toolTip is not null) {
+			ToolTipService.SetToolTip(item, toolTip);
+		}
 		return item;
 	}
 
@@ -304,7 +661,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		return CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextCreateNewAlbum"),
 			CreateAlbumIconGlyph,
-			async (_, _) => await this.CreateAlbumAndAddItemsAsync(targetFile));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CreateAlbumAndAddItemsAsync(targetFile), "アルバムの作成とファイルの追加"));
 	}
 
 	/// <summary>
@@ -330,7 +687,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				addRoot.Items.Add(CreateMenuItem(
 					capturedPath,
 					AlbumIconGlyph,
-					async (_, _) => await this.AddToAlbumAsync(capturedPath, targetFile)));
+					async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.AddToAlbumAsync(capturedPath, targetFile), $"アルバムへの追加 ({capturedPath})")));
 			}
 			if (addRoot.Items.Count > 0) {
 				addRoot.Items.Add(new MenuFlyoutSeparator());
@@ -358,6 +715,26 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// 指定した外部プログラムで、対象ファイル群をサムネイルの位置から開きます。
+	/// 外部プログラムはメディア種別ごとに設定するため、右クリックしたファイルと同じ種別のファイルだけを対象にします。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task ExecuteExternalProgramFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		var viewModel = this.ViewModel;
+		var mediaType = targetFile.MediaType;
+		await FileExecutionHelper.ExecuteSafelyAsync(() => {
+			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(file => file.MediaType == mediaType);
+			return ViewerPaneViewModelBase.ExecuteFilesFromThumbnailPositionAsync(program, targetFiles);
+		});
+	}
+
+	/// <summary>
 	/// 対象ファイル群のパスをクリップボードへコピーします。
 	/// </summary>
 	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
@@ -370,6 +747,30 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// 対象ファイル群を、エクスプローラーへ貼り付けられるファイルとしてクリップボードへコピーします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task CopyFilesAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.CopyFilesAsync(targetFiles);
+	}
+
+	/// <summary>
+	/// 右クリックした画像を、画像としてクリップボードへコピーします。
+	/// 複数選択していても、貼り付けられる画像は 1 枚だけなので右クリックした画像を対象にします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task CopyImageAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		await this.ViewModel.CopyImageAsync(targetFile);
+	}
+
+	/// <summary>
 	/// 指定パスのアルバムへ対象ファイル群を追加します。
 	/// </summary>
 	/// <param name="albumPath">追加先のアルバムパス。</param>
@@ -378,12 +779,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (this.ViewModel is null) {
 			return;
 		}
-		try {
-			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-			await this.ViewModel.AddToAlbumAsync(albumPath, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "アルバムへのアイテム追加に失敗しました。AlbumPath={AlbumPath}", albumPath);
-		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.AddToAlbumAsync(albumPath, targetFiles);
 	}
 
 	/// <summary>
@@ -405,8 +802,6 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				return;
 			}
 			await this.ViewModel.AddToAlbumAsync(dialog.FullAlbumPath, targetFiles);
-		} catch (Exception ex) {
-			Log.Error(ex, "新規アルバム作成およびアイテム追加に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
@@ -433,6 +828,18 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// 対象ファイル群を再解析し、表示中の一覧をインプレース更新します。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ReanalyzeFilesAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null) {
+			return;
+		}
+		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
+		await this.ViewModel.ReanalyzeFilesAsync(targetFiles);
+	}
+
+	/// <summary>
 	/// 対象ファイル群のメタデータ更新を要求します。
 	/// </summary>
 	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
@@ -442,6 +849,72 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		}
 		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
 		this.ViewModel.UpdateMetadata(targetFiles);
+	}
+
+	/// <summary>
+	/// 名前の変更ダイアログを表示し、確定したら実ファイルと DB のパスを変更して検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	private async Task ShowRenameFileDialogAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		if (!FileRelocator.CanRelocate(targetFile.MediaType) || string.IsNullOrWhiteSpace(targetFile.FilePath)) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var relocator = Ioc.Default.GetRequiredService<FileRelocator>();
+			var renamed = false;
+			var dialog = Ioc.Default.GetRequiredService<RenameFileDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+			dialog.Initialize(Path.GetFileName(targetFile.FilePath), async newName => {
+				var result = await relocator.RenameAsync(targetFile.FileModel, newName);
+				renamed = result == FileRenameResult.Success;
+				return result;
+			});
+			await ContentDialogGuard.ShowAsync(dialog);
+			if (renamed) {
+				this.ViewModel?.SearchConditionManagerViewModel.Reload();
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// 移動先フォルダを選ぶダイアログを表示し、確定したら対象ファイル群を移動して検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ShowMoveFilesDialogAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(x => FileRelocator.CanRelocate(x.MediaType))
+				.ToArray();
+			if (targetFiles.Length == 0) {
+				return;
+			}
+			var relocator = Ioc.Default.GetRequiredService<FileRelocator>();
+			var dialog = Ioc.Default.GetRequiredService<MoveFilesDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+			dialog.Initialize(relocator.RegisteredFolders, targetFiles.Length);
+			var result = await ContentDialogGuard.ShowAsync(dialog);
+			if (result != ContentDialogResult.Primary || dialog.SelectedFolderPath is not { } destination) {
+				return;
+			}
+			var moveResult = await relocator.MoveAsync(targetFiles.Select(x => x.FileModel), destination);
+			if (moveResult.MovedCount > 0) {
+				this.ViewModel?.SearchConditionManagerViewModel.Reload();
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
 	}
 
 	/// <summary>
@@ -457,30 +930,86 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
 			var message = targetFiles.Length == 1
 				? this._stringProvider.GetString("Viewer_ContextRemoveFileSingle")
-				: this._stringProvider.GetString("Viewer_ContextRemoveFileMultiple", targetFiles.Length);
-
-			var dialog = new ContentDialog {
-				XamlRoot = this.XamlRoot,
-				Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-				Title = message,
-				Content = this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
-				// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にし、取り消せない操作なので既定はキャンセルにする
-				PrimaryButtonText = this._stringProvider.GetString("DialogButton_Delete"),
-				CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
-				DefaultButton = ContentDialogButton.Close,
-			};
-			using var disposable = new CompositeDisposable();
-			ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-
-			var result = await ContentDialogGuard.ShowAsync(dialog);
-			if (result == ContentDialogResult.Primary) {
+				: this._stringProvider.GetPluralString("Viewer_ContextRemoveFileMultiple", targetFiles.Length);
+			var confirmed = await this.ShowDeleteConfirmationAsync(
+				message,
+				this._stringProvider.GetString("Viewer_RemoveFileDialog_Content"),
+				this._stringProvider.GetString("DialogButton_Delete"));
+			if (confirmed) {
 				await this.ViewModel.DeleteFilesAndReloadAsync(targetFiles);
 			}
-		} catch (Exception ex) {
-			Log.Error(ex, "ファイルのデータベースからの削除に失敗しました。");
 		} finally {
 			this._isDialogOpen = false;
 		}
+	}
+
+	/// <summary>
+	/// ごみ箱への移動確認ダイアログを表示し、承認された場合に対象ファイル群の実ファイルをごみ箱へ移動してデータベースからも削除します。
+	/// </summary>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	private async Task ConfirmAndMoveToRecycleBinAsync(IMediaItemViewModel targetFile) {
+		if (this.ViewModel is null || this.XamlRoot is null || this._isDialogOpen) {
+			return;
+		}
+		this._isDialogOpen = true;
+		try {
+			var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile)
+				.Where(x => FileRecycler.CanMoveToRecycleBin(x.MediaType))
+				.ToArray();
+			if (targetFiles.Length == 0) {
+				return;
+			}
+			var message = targetFiles.Length == 1
+				? this._stringProvider.GetString("Viewer_RecycleFileDialog_TitleSingle")
+				: this._stringProvider.GetPluralString("Viewer_RecycleFileDialog_TitleMultiple", targetFiles.Length);
+			var confirmed = await this.ShowDeleteConfirmationAsync(
+				message,
+				this._stringProvider.GetString("Viewer_RecycleFileDialog_Content"),
+				this._stringProvider.GetString("DialogButton_MoveToRecycleBin"));
+			if (confirmed) {
+				await this.ViewModel.MoveToRecycleBinAndReloadAsync(targetFiles);
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
+	/// <summary>
+	/// 削除系の操作の確認ダイアログを表示します。取り消せない操作なので、既定のボタンはキャンセルにします。
+	/// </summary>
+	/// <param name="title">ダイアログのタイトル。</param>
+	/// <param name="content">ダイアログの本文。</param>
+	/// <param name="primaryButtonText">実行ボタンの文言。</param>
+	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
+	private Task<bool> ShowDeleteConfirmationAsync(string title, string content, string primaryButtonText) {
+		// 取り消せない操作なので既定はキャンセルにする
+		return this.ShowConfirmationAsync(title, content, primaryButtonText, ContentDialogButton.Close);
+	}
+
+	/// <summary>
+	/// 実行するかキャンセルするかの 2 択の確認ダイアログを表示します。
+	/// </summary>
+	/// <param name="title">タイトル。</param>
+	/// <param name="content">本文。</param>
+	/// <param name="primaryButtonText">実行ボタンの文言。</param>
+	/// <param name="defaultButton">既定のボタン。</param>
+	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
+	private async Task<bool> ShowConfirmationAsync(string title, string content, string primaryButtonText, ContentDialogButton defaultButton) {
+		var dialog = new ContentDialog {
+			XamlRoot = this.XamlRoot,
+			Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
+			Title = title,
+			Content = content,
+			// 「いいえ」と「キャンセル」が同じ意味の 3 択だったため 2 択にしている
+			PrimaryButtonText = primaryButtonText,
+			CloseButtonText = this._stringProvider.GetString("DialogButton_Cancel"),
+			DefaultButton = defaultButton,
+		};
+		using var disposable = new CompositeDisposable();
+		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
+
+		var result = await ContentDialogGuard.ShowAsync(dialog);
+		return result == ContentDialogResult.Primary;
 	}
 
 	/// <summary>

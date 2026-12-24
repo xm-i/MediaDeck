@@ -1,7 +1,7 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
@@ -26,8 +26,10 @@ public class AlbumRepository : RepositoryBase {
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStateStore _stateStore;
+	private readonly ISearchConditionSerializer _searchConditionSerializer;
 	private readonly AsyncLock _asyncLock = new();
 	private ValueCountPair<string>[] _currentAlbumStatusList = [];
+	private string[] _currentSmartAlbumPaths = [];
 
 	/// <summary>
 	/// <see cref="AlbumRepository"/> クラスの新しいインスタンスを初期化します。
@@ -38,14 +40,17 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="uiDispatcher">UI スレッドディスパッチャー。</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス。</param>
 	/// <param name="stateStore">全タブの状態を保持する状態ストア。</param>
+	/// <param name="searchConditionSerializer">スマートアルバムの検索条件の保存・復元に使うサービス。</param>
 	public AlbumRepository(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		TabStateModel tabState,
 		IUiDispatcher uiDispatcher,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		IStateStore stateStore) {
+		IStateStore stateStore,
+		ISearchConditionSerializer searchConditionSerializer) {
 		this._dbFactory = dbFactory;
+		this._searchConditionSerializer = searchConditionSerializer;
 		this._stateStore = stateStore;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
@@ -106,23 +111,30 @@ public class AlbumRepository : RepositoryBase {
 		var loadResult = await Task.Run(async () => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
-			// 全アルバムと、それぞれの直接登録メディア件数
-			var counts = await db.Albums
-				.Select(a => new ValueCountPair<string>(a.Path, a.MediaItemAlbums.Count()))
+			// 全アルバムと、それぞれの直接登録メディア件数（スマートアルバムはファイルを登録しないので 0 件）
+			var albums = await db.Albums
+				.Select(a => new { a.Path, Count = a.MediaItemAlbums.Count(), IsSmart = a.SmartSearchConditionJson != null })
 				.ToListAsync(cancellationToken)
 				.ConfigureAwait(false);
 
-			var list = counts
+			var list = albums
+				.Select(x => new ValueCountPair<string>(x.Path, x.Count))
 				.OrderBy(x => x.Value)
 				.ToList();
+			var smartPaths = albums
+				.Where(x => x.IsSmart)
+				.Select(x => x.Path)
+				.Order(StringComparer.Ordinal)
+				.ToArray();
 
 			var statusArray = list.ToArray();
-			if (statusArray.SequenceEqual(this._currentAlbumStatusList)) {
-				return new AlbumLoadResult(false, statusArray, null);
+			if (statusArray.SequenceEqual(this._currentAlbumStatusList) && smartPaths.SequenceEqual(this._currentSmartAlbumPaths)) {
+				return new AlbumLoadResult(false, statusArray, smartPaths, null);
 			}
 
 			var rootAlbum = BuildAlbumTree(list, cancellationToken);
-			return new AlbumLoadResult(true, statusArray, rootAlbum);
+			rootAlbum.MarkSmartAlbums(smartPaths.ToHashSet(StringComparer.Ordinal));
+			return new AlbumLoadResult(true, statusArray, smartPaths, rootAlbum);
 		}, cancellationToken).ConfigureAwait(false);
 
 		if (!loadResult.Changed) {
@@ -156,6 +168,7 @@ public class AlbumRepository : RepositoryBase {
 				return;
 			}
 			this._currentAlbumStatusList = loadResult.StatusList;
+			this._currentSmartAlbumPaths = loadResult.SmartAlbumPaths;
 			var currentRoot = this.RootAlbum.Value;
 			if (currentRoot is not { ChildAlbums.Count: > 0 }) {
 				// 初回表示では、タブ状態に保存された展開状態と、検索条件のアルバムまでの展開を反映する
@@ -212,11 +225,63 @@ public class AlbumRepository : RepositoryBase {
 	/// </summary>
 	/// <param name="albumObject">対象アルバム。</param>
 	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
-	public void SetRepositoryCandidate(AlbumObject albumObject, bool includeSubAlbums) {
+	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
+	public void SetRepositoryCandidate(AlbumObject albumObject, bool includeSubAlbums, SearchConditionRowTarget? target = null) {
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
-			x.RemoveRange(x.Where(c => c is IRepositorySearchCondition));
-			x.Add(new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
+			SearchConditionRows.ApplyToTarget(
+				x,
+				target ?? SearchConditionRowTarget.FirstRow,
+				c => c is IRepositorySearchCondition,
+				() => new AlbumSearchCondition { AlbumPath = albumObject.AlbumPath, IncludeSubAlbums = includeSubAlbums });
 		});
+	}
+
+	/// <summary>
+	/// 指定されたアルバムに対応する検索条件の「サブアルバムを含む」設定を更新します。
+	/// </summary>
+	/// <param name="albumObject">対象アルバム。</param>
+	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
+	/// <param name="fallbackToFirstRowIfSingleRow">一致するアルバム条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
+	public void UpdateIncludeSubAlbums(AlbumObject albumObject, bool includeSubAlbums, bool fallbackToFirstRowIfSingleRow) {
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
+			ApplyIncludeSubAlbums(conditions, albumObject.AlbumPath, includeSubAlbums, fallbackToFirstRowIfSingleRow));
+	}
+
+	/// <summary>
+	/// 検索条件一覧内の指定アルバム条件の <see cref="AlbumSearchCondition.IncludeSubAlbums"/> を更新します。
+	/// </summary>
+	/// <param name="conditions">検索条件一覧。</param>
+	/// <param name="albumPath">対象のアルバムパス。</param>
+	/// <param name="includeSubAlbums">サブアルバムを含めるかどうか。</param>
+	/// <param name="fallbackToFirstRowIfSingleRow">一致する条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
+	/// <returns>条件を変更した場合は <c>true</c>。</returns>
+	public static bool ApplyIncludeSubAlbums(IList<ISearchCondition> conditions, string albumPath, bool includeSubAlbums, bool fallbackToFirstRowIfSingleRow) {
+		var found = false;
+		var changed = false;
+		for (var i = 0; i < conditions.Count; i++) {
+			if (conditions[i] is AlbumSearchCondition album && string.Equals(album.AlbumPath, albumPath, StringComparison.Ordinal)) {
+				found = true;
+				if (album.IncludeSubAlbums != includeSubAlbums) {
+					conditions[i] = new AlbumSearchCondition {
+						AlbumPath = album.AlbumPath,
+						IncludeSubAlbums = includeSubAlbums,
+					};
+					changed = true;
+				}
+			}
+		}
+		if (found) {
+			return changed;
+		}
+		if (fallbackToFirstRowIfSingleRow && SearchConditionRows.GetRowCount(conditions) == 1) {
+			SearchConditionRows.ReplaceInRow(
+				conditions,
+				0,
+				c => c is IRepositorySearchCondition,
+				new AlbumSearchCondition { AlbumPath = albumPath, IncludeSubAlbums = includeSubAlbums });
+			return true;
+		}
+		return false;
 	}
 
 	/// <summary>
@@ -282,6 +347,7 @@ public class AlbumRepository : RepositoryBase {
 
 	/// <summary>
 	/// 指定 Path のアルバム（配下のサブアルバムを含む）を新しい Path にリネームします。
+	/// このアルバムを検索条件に使っているスマートアルバムの条件も、新しい Path に書き換えます。
 	/// </summary>
 	/// <param name="oldPath">変更前のアルバムパス。</param>
 	/// <param name="newPath">変更後のアルバムパス。</param>
@@ -378,9 +444,30 @@ public class AlbumRepository : RepositoryBase {
 		foreach (var (album, updatedPath) in updates) {
 			album.Path = updatedPath;
 		}
+		this.RewriteSmartAlbumConditions(allAlbums, oldPath, newPath);
 
 		await db.SaveChangesAsync(ct);
 		return AlbumRenameResult.Success;
+	}
+
+	/// <summary>
+	/// アルバムのリネームを、スマートアルバムに保存した検索条件にも反映します。
+	/// 変更前のパスが残ると、そのスマートアルバムが 0 件になるため。
+	/// </summary>
+	/// <param name="albums">すべてのアルバム。</param>
+	/// <param name="oldPath">変更前のアルバムパス。</param>
+	/// <param name="newPath">変更後のアルバムパス。</param>
+	private void RewriteSmartAlbumConditions(IEnumerable<Album> albums, string oldPath, string newPath) {
+		foreach (var album in albums) {
+			if (album.SmartSearchConditionJson == null) {
+				continue;
+			}
+			var conditions = this._searchConditionSerializer.Deserialize(album.SmartSearchConditionJson).ToList();
+			// 読めなかった条件や関係のない条件は、保存されている内容のまま残す
+			if (AlbumSearchCondition.ApplyAlbumPathChange(conditions, oldPath, newPath)) {
+				album.SmartSearchConditionJson = this._searchConditionSerializer.Serialize(conditions);
+			}
+		}
 	}
 
 	/// <summary>
@@ -394,29 +481,124 @@ public class AlbumRepository : RepositoryBase {
 		var ids = mediaItemIds.Distinct().ToArray();
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			// ファイルの追加に失敗したとき、空のアルバムだけが残らないようにする
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
 			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path, ct);
 			if (album == null) {
 				album = new Album { Path = path };
 				db.Albums.Add(album);
 				await db.SaveChangesAsync(ct);
 			}
+			if (album.SmartSearchConditionJson != null) {
+				// スマートアルバムには検索条件で集まるので、ファイルを直接は登録しない
+				return;
+			}
 			album.LastAccessedTime = DateTime.UtcNow;
 
-			var existingPairs = await db.MediaItemAlbums
-				.Where(mia => mia.AlbumId == album.AlbumId && ids.Contains(mia.MediaItemId))
-				.Select(mia => mia.MediaItemId)
-				.ToListAsync(ct);
+			var existingIds = new HashSet<long>();
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				existingIds.UnionWith(await db.MediaItemAlbums
+					.Where(mia => mia.AlbumId == album.AlbumId && chunk.Contains(mia.MediaItemId))
+					.Select(mia => mia.MediaItemId)
+					.ToListAsync(ct));
+			}
 
-			foreach (var id in ids.Except(existingPairs)) {
+			foreach (var id in ids.Except(existingIds)) {
 				db.MediaItemAlbums.Add(new MediaItemAlbum {
 					AlbumId = album.AlbumId,
 					MediaItemId = id,
 				});
 			}
 			await db.SaveChangesAsync(ct);
+			await transaction.CommitAsync(ct);
 		});
 		await this.Load();
 		AlbumNotifications.AlbumUpdated.OnNext(this);
+	}
+
+	/// <summary>
+	/// 検索条件を保存したスマートアルバムを作成します。
+	/// </summary>
+	/// <param name="path">アルバムパス。</param>
+	/// <param name="conditions">保存する検索条件。</param>
+	/// <returns>作成できた場合は <c>true</c>、同じパスのアルバムが既にある場合は <c>false</c>。</returns>
+	public async Task<bool> CreateSmartAlbumAsync(string path, IEnumerable<ISearchCondition> conditions) {
+		path = NormalizePath(path);
+		var json = this._searchConditionSerializer.Serialize(conditions);
+		var created = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			if (await db.Albums.AnyAsync(a => a.Path == path, ct)) {
+				return false;
+			}
+			db.Albums.Add(new Album { Path = path, SmartSearchConditionJson = json });
+			await db.SaveChangesAsync(ct);
+			return true;
+		});
+		if (created) {
+			await this.Load();
+			AlbumNotifications.AlbumUpdated.OnNext(this);
+		}
+		return created;
+	}
+
+	/// <summary>
+	/// スマートアルバムの検索条件を置き換えます。
+	/// </summary>
+	/// <param name="path">スマートアルバムのパス。</param>
+	/// <param name="conditions">新しい検索条件。</param>
+	/// <returns>置き換えた場合は <c>true</c>、スマートアルバムが見つからない場合は <c>false</c>。</returns>
+	public async Task<bool> UpdateSmartAlbumConditionsAsync(string path, IEnumerable<ISearchCondition> conditions) {
+		path = NormalizePath(path);
+		var json = this._searchConditionSerializer.Serialize(conditions);
+		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path && a.SmartSearchConditionJson != null, ct);
+			if (album == null) {
+				return false;
+			}
+			album.SmartSearchConditionJson = json;
+			await db.SaveChangesAsync(ct);
+			return true;
+		});
+	}
+
+	/// <summary>
+	/// スマートアルバムに保存した検索条件を取得します。
+	/// </summary>
+	/// <param name="path">スマートアルバムのパス。</param>
+	/// <returns>検索条件。スマートアルバムが見つからない場合は <c>null</c>。</returns>
+	public async Task<IReadOnlyList<ISearchCondition>?> GetSmartAlbumConditionsAsync(string path) {
+		path = NormalizePath(path);
+		var json = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			var album = await db.Albums.FirstOrDefaultAsync(a => a.Path == path && a.SmartSearchConditionJson != null, ct);
+			if (album == null) {
+				return null;
+			}
+			album.LastAccessedTime = DateTime.UtcNow;
+			await db.SaveChangesAsync(ct);
+			return album.SmartSearchConditionJson;
+		});
+		return json == null ? null : this._searchConditionSerializer.Deserialize(json);
+	}
+
+	/// <summary>
+	/// スマートアルバムを開きます。このタブの検索条件を、保存した検索条件に置き換えて検索します。
+	/// </summary>
+	/// <param name="path">スマートアルバムのパス。</param>
+	/// <returns>開けた場合は <c>true</c>。</returns>
+	public async Task<bool> OpenSmartAlbumAsync(string path) {
+		var conditions = await this.GetSmartAlbumConditionsAsync(path);
+		if (conditions == null) {
+			return false;
+		}
+		await this._uiDispatcher.RunAsync(() => {
+			this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+				list.Clear();
+				list.AddRange(conditions);
+			});
+		});
+		return true;
 	}
 
 	/// <summary>
@@ -426,12 +608,19 @@ public class AlbumRepository : RepositoryBase {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		return await db.Albums
 			.AsNoTracking()
+			.Where(a => a.SmartSearchConditionJson == null)
 			.OrderByDescending(a => a.LastAccessedTime)
 			.Take(max)
 			.ToListAsync();
 	}
 
-	private static string NormalizePath(string path) {
+	/// <summary>
+	/// アルバムパスを正規化します（前後の空白・区切り文字を除去し、バックスラッシュを区切り文字へ統一します）。
+	/// </summary>
+	/// <param name="path">正規化対象のアルバムパス。</param>
+	/// <returns>正規化されたアルバムパス。</returns>
+	/// <exception cref="ArgumentException">正規化後のパスが空の場合にスローされます。</exception>
+	public static string NormalizePath(string path) {
 		path = (path ?? "").Trim().Replace('\\', AlbumObject.Separator);
 		path = path.Trim(AlbumObject.Separator);
 		if (string.IsNullOrEmpty(path)) {
@@ -477,7 +666,7 @@ public class AlbumRepository : RepositoryBase {
 		if (!this._tabState.SearchState.SearchCondition.OfType<AlbumSearchCondition>().Any(x => x.IsSelfOrDescendantOf(change.OldPath))) {
 			return;
 		}
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
+		this._searchConditionNotificationDispatcher.RewriteRequest.OnNext(x => AlbumSearchCondition.ApplyAlbumPathChange(x, change.OldPath, change.NewPath));
 	}
 
 	/// <summary>
@@ -510,6 +699,7 @@ public class AlbumRepository : RepositoryBase {
 	/// </summary>
 	/// <param name="Changed">前回状態から変更があったかどうか。</param>
 	/// <param name="StatusList">最新のアルバム状態一覧。</param>
+	/// <param name="SmartAlbumPaths">スマートアルバムのパス一覧。</param>
 	/// <param name="RootAlbum">構築されたルートアルバム（変更なし時は <c>null</c>）。</param>
-	private readonly record struct AlbumLoadResult(bool Changed, ValueCountPair<string>[] StatusList, AlbumObject? RootAlbum);
+	private readonly record struct AlbumLoadResult(bool Changed, ValueCountPair<string>[] StatusList, string[] SmartAlbumPaths, AlbumObject? RootAlbum);
 }

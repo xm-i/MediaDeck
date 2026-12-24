@@ -1,0 +1,4436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 共通 -->
+  <data name="App_Title" xml:space="preserve">
+    <value>MediaDeck</value>
+  </data>
+  <data name="Common_Add.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="Common_Add_Button.Content" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="Common_ReRun.ToolTipService.ToolTip" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="Common_CancelButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="Common_OpenFile.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일 열기</value>
+  </data>
+  <data name="Common_ShowInExplorer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>탐색기에서 표시</value>
+  </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.ToolTipService.ToolTip" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="DuplicateDetector_MoveToRecycleBin.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="Common_Delete_ToolTip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="DialogButton_Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="DialogButton_OK" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="DialogButton_Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="DialogButton_MoveToRecycleBin" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="DialogButton_AddFolder" xml:space="preserve">
+    <value>추가 후 스캔</value>
+  </data>
+  <data name="Viewer_DropToRegister_Caption" xml:space="preserve">
+    <value>라이브러리에 추가</value>
+  </data>
+  <data name="Viewer_AddFolderDialog_Title" xml:space="preserve">
+    <value>폴더를 라이브러리에 추가하시겠습니까?</value>
+  </data>
+  <data name="Viewer_AddFolderDialog_Content" xml:space="preserve">
+    <value>라이브러리에 등록되지 않은 위치이므로 다음 폴더를 추가하고 스캔합니다.
+
+{0}</value>
+  </data>
+  <data name="DetailViewer_StartSlideshow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>슬라이드 쇼(F5)</value>
+  </data>
+  <data name="DetailViewer_StartSlideshow.AutomationProperties.Name" xml:space="preserve">
+    <value>슬라이드 쇼</value>
+  </data>
+  <data name="Slideshow_PauseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>일시 중지(Space)</value>
+  </data>
+  <data name="Slideshow_ResumeButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>다시 시작(Space)</value>
+  </data>
+  <data name="Slideshow_IntervalBox.AutomationProperties.Name" xml:space="preserve">
+    <value>표시 간격(초)</value>
+  </data>
+  <data name="Slideshow_IntervalBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>다음 파일로 넘어갈 때까지의 시간(1~600초)입니다. 동영상도 이 시간이 지나면 재생 중이라도 다음으로 넘어갑니다.</value>
+  </data>
+  <data name="Slideshow_SecondsLabel.Text" xml:space="preserve">
+    <value>초</value>
+  </data>
+  <data name="Slideshow_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>임의 순서</value>
+  </data>
+  <data name="Slideshow_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>슬라이드 쇼 끝내기(Esc)</value>
+  </data>
+  <data name="AlbumRepository_DropToAddCaption" xml:space="preserve">
+    <value>'{0}'에 추가</value>
+  </data>
+  <data name="TagRepository_DropToTagCaption" xml:space="preserve">
+    <value>'{0}' 태그 지정</value>
+  </data>
+  <data name="MapViewer_ShowItemsInView.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 지도 범위에 있는 항목을 목록으로 보기</value>
+  </data>
+  <data name="MapViewer_ShowItemsInView.AutomationProperties.Name" xml:space="preserve">
+    <value>이 범위를 목록으로 보기</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewText.Text" xml:space="preserve">
+    <value>이 범위를 목록으로 보기</value>
+  </data>
+  <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
+    <value>이 범위를 목록으로 보기</value>
+  </data>
+  <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
+    <value>선택한 항목 {0}개의 위치를 여기로 설정</value>
+  </data>
+  <data name="MapViewer_DropToSetLocationCaption" xml:space="preserve">
+    <value>여기로 위치 설정</value>
+  </data>
+  <data name="MapViewer_LocationSetFormat_Other" xml:space="preserve">
+    <value>항목 {0}개의 위치를 설정했습니다</value>
+  </data>
+  <data name="TagRepository_Filter.PlaceholderText" xml:space="preserve">
+    <value>태그 필터링</value>
+  </data>
+  <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>클릭하면 이 태그로 전환하고, Ctrl+클릭하면 AND 조건에 추가합니다. 항목을 끌어다 놓으면 태그를 지정합니다.</value>
+  </data>
+  <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>일치하는 태그가 없습니다</value>
+  </data>
+  <data name="TagRepository_SortOrder_Count" xml:space="preserve">
+    <value>사용 횟수순</value>
+  </data>
+  <data name="TagRepository_SortOrder_Name" xml:space="preserve">
+    <value>이름순</value>
+  </data>
+  <data name="TagRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>정렬: {0}</value>
+  </data>
+  <data name="TagRepository_GroupToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>범주별로 그룹화</value>
+  </data>
+  <data name="TagRepository_GroupToggle.AutomationProperties.Name" xml:space="preserve">
+    <value>범주별로 그룹화</value>
+  </data>
+  <data name="TagRepository_GroupJumpButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>범주로 이동</value>
+  </data>
+  <data name="TagRepository_GroupJumpHeader.Text" xml:space="preserve">
+    <value>범주</value>
+  </data>
+  <data name="TagRepository_ContextOpenTagManager.Text" xml:space="preserve">
+    <value>태그 관리 열기</value>
+  </data>
+
+  <!-- ナビゲーションメニュー -->
+  <data name="NavMenu_Exit.Text" xml:space="preserve">
+    <value>끝내기</value>
+  </data>
+  <data name="NavMenu_TagManager.Text" xml:space="preserve">
+    <value>태그 관리</value>
+  </data>
+  <data name="NavMenu_TagManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름, 범주, 상위 태그, 별칭 등을 편집합니다.</value>
+  </data>
+  <data name="NavMenu_FolderManager.Text" xml:space="preserve">
+    <value>폴더 관리</value>
+  </data>
+  <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 사용할 폴더를 추가하고 스캔하여 파일을 등록합니다.</value>
+  </data>
+  <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
+    <value>중복 파일 찾기</value>
+  </data>
+  <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
+    <value>내용이 같은 파일을 찾아 비교하고, 필요 없는 파일을 휴지통으로 옮길 수 있습니다.</value>
+  </data>
+  <data name="NavMenu_Statistics.Text" xml:space="preserve">
+    <value>통계</value>
+  </data>
+  <data name="NavMenu_Statistics.ToolTipService.ToolTip" xml:space="preserve">
+    <value>유형별 파일 수와 용량, 촬영 연도, 자주 쓰는 태그 등을 집계해 표시합니다.</value>
+  </data>
+  <data name="Statistics_WindowTitle" xml:space="preserve">
+    <value>통계</value>
+  </data>
+  <data name="Statistics_Summary_Other" xml:space="preserve">
+    <value>전체 {0}개 · {1}</value>
+  </data>
+  <data name="Statistics_Refresh.ToolTipService.ToolTip" xml:space="preserve">
+    <value>다시 집계</value>
+  </data>
+  <data name="Statistics_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>다시 집계</value>
+  </data>
+  <data name="Statistics_Error.Title" xml:space="preserve">
+    <value>집계할 수 없습니다</value>
+  </data>
+  <data name="Statistics_Error.Message" xml:space="preserve">
+    <value>잠시 후 [다시 집계]를 누르세요.</value>
+  </data>
+  <data name="Statistics_Hint.Text" xml:space="preserve">
+    <value>항목을 클릭하면 기본 창에서 현재 탭의 검색 조건을 해당 조건으로 바꿔 검색합니다(Alt+← 또는 마우스 뒤로 버튼으로 되돌릴 수 있음).</value>
+  </data>
+  <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
+    <value>정리 현황</value>
+  </data>
+  <data name="Statistics_MediaTypeHeader.Text" xml:space="preserve">
+    <value>유형별 개수 및 용량</value>
+  </data>
+  <data name="Statistics_YearHeader.Text" xml:space="preserve">
+    <value>촬영 연도별 개수</value>
+  </data>
+  <data name="Statistics_TagHeader.Text" xml:space="preserve">
+    <value>태그 사용 횟수(상위 30개)</value>
+  </data>
+  <data name="Statistics_Untagged" xml:space="preserve">
+    <value>태그 없음</value>
+  </data>
+  <data name="Statistics_Unrated" xml:space="preserve">
+    <value>등급 없음</value>
+  </data>
+  <data name="Statistics_Missing" xml:space="preserve">
+    <value>파일을 찾을 수 없음</value>
+  </data>
+  <data name="Statistics_NoTakenTime" xml:space="preserve">
+    <value>찍은 날짜 없음</value>
+  </data>
+  <data name="NavMenu_Maintenance.Text" xml:space="preserve">
+    <value>유지 관리</value>
+  </data>
+  <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>데이터베이스 백업 확인 및 삭제 등 라이브러리를 관리합니다.</value>
+  </data>
+  <data name="Maintenance_WindowTitle" xml:space="preserve">
+    <value>유지 관리</value>
+  </data>
+  <data name="Maintenance_BackupHeader.Text" xml:space="preserve">
+    <value>데이터베이스 백업</value>
+  </data>
+  <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
+    <value>태그, 등급, 앨범 등이 들어 있는 데이터베이스의 백업입니다. MediaDeck 업데이트로 데이터베이스 구조가 바뀌기 전과 백업에서 복원하기 전에도 자동으로 만듭니다. 설정, 썸네일, 이미지나 동영상 등의 파일은 포함되지 않습니다. 자동으로 삭제되지 않으므로 필요 없는 백업은 여기에서 삭제할 수 있습니다. 문제가 생길 때를 대비해 최신 백업은 남겨 두는 것이 좋습니다.</value>
+  </data>
+  <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
+    <value>백업이 없습니다.</value>
+  </data>
+  <data name="Maintenance_BackupSummary_Other" xml:space="preserve">
+    <value>백업 {0}개 · 총 {1}</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="Maintenance_RefreshBackups.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="Maintenance_DeleteBackupButton.Content" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Maintenance_DeleteBackupNameFormat" xml:space="preserve">
+    <value>{0} 백업 삭제</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_Title" xml:space="preserve">
+    <value>이 백업을 삭제하시겠습니까?</value>
+  </data>
+  <data name="Maintenance_DeleteBackupDialog_ContentFormat" xml:space="preserve">
+    <value>{0}에 만든 백업({1})을 휴지통으로 이동합니다. 휴지통을 비우기 전까지는 복원할 수 있습니다. 디스크 공간은 휴지통을 비우면 확보됩니다.</value>
+  </data>
+  <data name="Maintenance_BackupLoadError" xml:space="preserve">
+    <value>백업 목록을 불러올 수 없습니다. 잠시 후 [새로 고침]을 누르세요.</value>
+  </data>
+  <data name="Maintenance_BackupDeleteError" xml:space="preserve">
+    <value>백업을 휴지통으로 이동할 수 없습니다. 다른 앱에서 열려 있지 않은지 확인하세요.</value>
+  </data>
+  <data name="Maintenance_CreateBackupButton.Content" xml:space="preserve">
+    <value>지금 백업</value>
+  </data>
+  <data name="Maintenance_BackupCreated" xml:space="preserve">
+    <value>백업을 만들었습니다.</value>
+  </data>
+  <data name="Maintenance_BackupCreateError" xml:space="preserve">
+    <value>백업을 만들 수 없습니다. 디스크의 여유 공간을 확인하세요.</value>
+  </data>
+  <data name="Maintenance_BackupKind_Manual" xml:space="preserve">
+    <value>수동으로 만듦</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeUpdate" xml:space="preserve">
+    <value>데이터베이스 업데이트 전에 자동으로 만듦</value>
+  </data>
+  <data name="Maintenance_BackupKind_BeforeRestore" xml:space="preserve">
+    <value>복원 전에 자동으로 만듦</value>
+  </data>
+  <data name="Maintenance_BackupDetailFormat" xml:space="preserve">
+    <value>{0}(데이터베이스 버전: {1})</value>
+  </data>
+  <data name="Maintenance_RestoreBackupButton.Content" xml:space="preserve">
+    <value>복원</value>
+  </data>
+  <data name="Maintenance_RestoreBackupNameFormat" xml:space="preserve">
+    <value>{0} 백업 복원</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_Title" xml:space="preserve">
+    <value>이 백업을 복원하시겠습니까?</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
+    <value>데이터베이스를 {0} 상태로 되돌리고 MediaDeck을 다시 시작합니다. 이 백업 이후에 변경한 태그, 등급, 앨범 등은 사라집니다. 복원하기 전에 현재 데이터베이스를 자동으로 백업하므로 나중에 되돌릴 수도 있습니다.</value>
+  </data>
+  <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
+    <value>복원 후 다시 시작</value>
+  </data>
+  <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
+    <value>백업을 읽을 수 없어 복원할 수 없습니다. 파일이 손상되었거나 없어졌을 수 있습니다.</value>
+  </data>
+  <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
+    <value>이 백업은 더 새로운 버전의 MediaDeck에서 만들어졌으므로 복원할 수 없습니다. MediaDeck을 최신 버전으로 업데이트하세요.</value>
+  </data>
+  <data name="Maintenance_RestoreReserveError" xml:space="preserve">
+    <value>복원을 시작할 수 없습니다. 디스크의 여유 공간을 확인하세요.</value>
+  </data>
+  <data name="Maintenance_RestoreSucceededFormat" xml:space="preserve">
+    <value>{0} 백업에서 복원했습니다. 복원 전의 데이터베이스는 유지 관리 창의 백업 목록에 남아 있습니다.</value>
+  </data>
+  <data name="Maintenance_RestoreFailed" xml:space="preserve">
+    <value>백업에서 복원할 수 없습니다. 데이터베이스는 복원 전 상태 그대로입니다.</value>
+  </data>
+  <data name="NavMenu_Config.Text" xml:space="preserve">
+    <value>설정 / Settings</value>
+  </data>
+  <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
+    <value>파일 변경({0}개)</value>
+  </data>
+  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
+    <value>처리되지 않은 파일 변경이 {0}개 있습니다. 클릭하여 확인하세요.</value>
+  </data>
+  <data name="NavMenu_About.Text" xml:space="preserve">
+    <value>MediaDeck 정보</value>
+  </data>
+  <data name="NavMenu_License.Text" xml:space="preserve">
+    <value>라이선스 정보</value>
+  </data>
+  <data name="NavMenu_Feedback.Text" xml:space="preserve">
+    <value>피드백 보내기</value>
+  </data>
+  <data name="AboutWindow_Title" xml:space="preserve">
+    <value>MediaDeck 정보</value>
+  </data>
+  <data name="About_WebSiteLink.Content" xml:space="preserve">
+    <value>공식 웹 사이트</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Windows용 미디어 관리 애플리케이션(이미지, 동영상, PDF, 압축 파일 등을 한곳에서 관리).</value>
+  </data>
+  <data name="About_VersionLabel.Text" xml:space="preserve">
+    <value>버전</value>
+  </data>
+  <data name="About_Copyright" xml:space="preserve">
+    <value>© 2026 xm-i</value>
+  </data>
+  <data name="About_License.Text" xml:space="preserve">
+    <value>GNU General Public License v3.0(GPL-3.0-only)으로 공개되어 있습니다.</value>
+  </data>
+  <data name="About_SourceCodeLink.Content" xml:space="preserve">
+    <value>소스 코드(GitHub)</value>
+  </data>
+  <data name="About_DataManagementHeader.Text" xml:space="preserve">
+    <value>데이터 관리</value>
+  </data>
+  <data name="About_OpenAppDataDirectory.Text" xml:space="preserve">
+    <value>데이터 폴더 열기</value>
+  </data>
+  <data name="LicenseWindow_Title" xml:space="preserve">
+    <value>라이선스 정보</value>
+  </data>
+
+  <!-- 設定ウィンドウ -->
+  <data name="ConfigWindow_Title" xml:space="preserve">
+    <value>설정</value>
+  </data>
+
+  <!-- 設定ページ: スキャン -->
+  <data name="ScanConfigPage_TargetExtensionsHeader.Text" xml:space="preserve">
+    <value>대상 확장자</value>
+  </data>
+  <data name="ScanConfigPage_TargetExtensionsDescription.Text" xml:space="preserve">
+    <value>스캔 대상 파일의 확장자와 미디어 유형을 관리합니다.</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>예: .mp4</value>
+  </data>
+  <data name="ScanConfigPage_RemoveExtension.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 확장자 삭제</value>
+  </data>
+
+  <!-- 設定ページ: 検索 -->
+  <data name="SearchConfigPage_CountSettingsHeader.Text" xml:space="preserve">
+    <value>개수 설정</value>
+  </data>
+  <data name="SearchConfigPage_CountSettingsDescription.Text" xml:space="preserve">
+    <value>목록에 한 번에 불러올 항목 수를 설정합니다.</value>
+  </data>
+  <data name="SearchConfigPage_InitialLoadCount.Text" xml:space="preserve">
+    <value>초기 로드 개수</value>
+  </data>
+  <data name="SearchConfigPage_InitialLoadCountDesc.Text" xml:space="preserve">
+    <value>처음에 표시할 항목 수</value>
+  </data>
+  <data name="SearchConfigPage_IncrementalLoadCount.Text" xml:space="preserve">
+    <value>추가 로드 개수</value>
+  </data>
+  <data name="SearchConfigPage_IncrementalLoadCountDesc.Text" xml:space="preserve">
+    <value>이어서 불러올 때 한 번에 추가할 항목 수</value>
+  </data>
+  <data name="SearchConfigPage_MaxLoadCount.Text" xml:space="preserve">
+    <value>최대 로드 개수</value>
+  </data>
+  <data name="SearchConfigPage_MaxLoadCountDesc.Text" xml:space="preserve">
+    <value>표시할 최대 항목 수</value>
+  </data>
+
+
+  <!-- 言語設定 -->
+  <data name="LanguageConfigPage_SectionHeader.Text" xml:space="preserve">
+    <value>표시 언어 / Display language</value>
+  </data>
+  <data name="LanguageConfigPage_SectionDescription.Text" xml:space="preserve">
+    <value>선택한 언어는 앱을 다시 시작한 후 적용됩니다.
+The selected language takes effect after restarting the app.</value>
+  </data>
+  <data name="LanguageConfigPage_LanguageLabel.Text" xml:space="preserve">
+    <value>언어 / Language</value>
+  </data>
+  <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>변경 내용을 적용하려면 앱을 다시 시작하세요.
+Restart the app for the change to take effect.</value>
+  </data>
+  <!-- リポジトリ -->
+  <data name="Repository_Header.Text" xml:space="preserve">
+    <value>저장소</value>
+  </data>
+  <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>폴더 관리</value>
+  </data>
+  <data name="Repository_Tab_Folder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Repository_Tab_Album" xml:space="preserve">
+    <value>앨범</value>
+  </data>
+  <data name="Repository_Tab_Tag" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
+    <value>하위 디렉터리 포함</value>
+  </data>
+  <data name="FolderRepository_IncludeSubDirectories.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 폴더의 하위 폴더에 있는 파일도 표시합니다. 끄면 선택한 폴더 바로 아래에 있는 파일만 표시합니다.</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.Content" xml:space="preserve">
+    <value>폴더 그룹 내용도 표시</value>
+  </data>
+  <data name="FolderRepository_ShowFolderGroupContents.ToolTipService.ToolTip" xml:space="preserve">
+    <value>폴더 그룹(하나의 항목으로 묶은 하위 폴더) 안의 파일도 목록에 하나씩 표시합니다. 끄면 그룹만 표시하고, 그룹을 열면 안의 파일을 표시합니다.</value>
+  </data>
+  <data name="FolderRepository_EmptyNoFoldersTitle.Text" xml:space="preserve">
+    <value>등록된 폴더가 없습니다</value>
+  </data>
+  <data name="FolderRepository_EmptyNoFoldersDescription.Text" xml:space="preserve">
+    <value>폴더 관리에서 관리할 폴더를 추가하세요.</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaTitle.Text" xml:space="preserve">
+    <value>표시할 미디어가 없습니다</value>
+  </data>
+  <data name="FolderRepository_EmptyNoMediaDescription.Text" xml:space="preserve">
+    <value>폴더 관리에서 등록된 폴더를 스캔하세요.</value>
+  </data>
+  <data name="FolderRepository_OpenFolderManager.Text" xml:space="preserve">
+    <value>폴더 관리 열기</value>
+  </data>
+  <data name="FolderRepository_ContextOpenInExplorer.Text" xml:space="preserve">
+    <value>탐색기에서 열기</value>
+  </data>
+  <data name="AlbumRepository_IncludeSubAlbums.Content" xml:space="preserve">
+    <value>하위 앨범 포함</value>
+  </data>
+  <data name="AlbumRepository_IncludeSubAlbums.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 앨범의 하위 앨범에 있는 파일도 표시합니다. 끄면 선택한 앨범에 직접 추가한 파일만 표시합니다.</value>
+  </data>
+  <data name="AlbumRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>앨범이 없습니다</value>
+  </data>
+  <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>미디어를 정리할 앨범을 만들 수 있습니다.</value>
+  </data>
+  <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
+    <value>앨범 만들기</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateAlbum.Text" xml:space="preserve">
+    <value>새 앨범 만들기...</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.Text" xml:space="preserve">
+    <value>현재 검색 조건을 스마트 앨범으로 저장...</value>
+  </data>
+  <data name="AlbumRepository_ContextCreateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+  </data>
+  <data name="AlbumRepository_CreateSmartAlbum.Text" xml:space="preserve">
+    <value>현재 검색 조건 저장</value>
+  </data>
+  <data name="AlbumRepository_CreateSmartAlbumButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.Text" xml:space="preserve">
+    <value>현재 검색 조건으로 업데이트</value>
+  </data>
+  <data name="AlbumRepository_ContextUpdateSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 스마트 앨범에 저장된 조건을 현재 검색란에 있는 조건으로 바꿉니다.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>스마트 앨범(열 때마다 저장된 검색 조건으로 검색)</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
+    <value>스마트 앨범으로 저장</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumNoConditions" xml:space="preserve">
+    <value>저장할 검색 조건이 없습니다. 검색 상자에 조건을 입력한 후 저장하세요.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumDuplicate" xml:space="preserve">
+    <value>이름이 '{0}'인 앨범이 이미 있습니다.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumUpdated" xml:space="preserve">
+    <value>'{0}'의 검색 조건을 현재 검색 조건으로 업데이트했습니다.</value>
+  </data>
+  <data name="AlbumRepository_SmartAlbumSaved" xml:space="preserve">
+    <value>현재 검색 조건을 '{0}' 스마트 앨범으로 저장했습니다.</value>
+  </data>
+  <data name="AlbumRepository_ContextRenameAlbum.Text" xml:space="preserve">
+    <value>이름 바꾸기...</value>
+  </data>
+  <data name="AlbumRepository_ContextDeleteAlbum.Text" xml:space="preserve">
+    <value>앨범 삭제...</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Title" xml:space="preserve">
+    <value>'{0}' 앨범을 삭제하시겠습니까?</value>
+  </data>
+  <data name="AlbumRepository_DeleteConfirmation_Content" xml:space="preserve">
+    <value>이 작업은 실행 취소할 수 없습니다. 등록된 미디어 파일 자체는 삭제되지 않습니다.</value>
+  </data>
+
+  <!-- 並べ替え -->
+  <data name="Sort_Header.Text" xml:space="preserve">
+    <value>정렬</value>
+  </data>
+  <data name="Sort_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>정렬 설정</value>
+  </data>
+  <data name="Sort_FilePath" xml:space="preserve">
+    <value>파일 경로</value>
+  </data>
+  <data name="Sort_ModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="Sort_Rate" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="Sort_UsageCount" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="Sort_Random" xml:space="preserve">
+    <value>임의 순서</value>
+  </data>
+  <data name="Sort_FileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+
+  <!-- フィルター -->
+  <data name="Filter_Header.Text" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="Filter_Header.ToolTipService.ToolTip" xml:space="preserve">
+    <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
+  </data>
+  <data name="Filter_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>필터 설정</value>
+  </data>
+
+  <!-- 詳細パネル -->
+  <data name="Details_Header.Text" xml:space="preserve">
+    <value>세부 정보</value>
+  </data>
+  <data name="Details_NoSelection.Text" xml:space="preserve">
+    <value>선택한 항목이 없습니다</value>
+  </data>
+  <data name="Details_NoSelectionHint.Text" xml:space="preserve">
+    <value>항목을 선택하면 세부 정보가 표시됩니다.</value>
+  </data>
+  <data name="Details_Rating.Text" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="Details_UsageCount.Text" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="Details_UsageCount.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 이 파일을 연 횟수입니다.</value>
+  </data>
+  <data name="Details_Summary_SelectedCountFormat_Other" xml:space="preserve">
+    <value>{0}개 선택됨</value>
+  </data>
+  <data name="Details_Summary_TotalFormat" xml:space="preserve">
+    <value>합계 {0}</value>
+  </data>
+  <data name="Details_Summary_UsageTotalFormat" xml:space="preserve">
+    <value>합계 {0}회</value>
+  </data>
+  <data name="Details_Summary_UsageAverageFormat" xml:space="preserve">
+    <value>평균 {0}회</value>
+  </data>
+  <data name="Details_Summary_RateAverageFormat" xml:space="preserve">
+    <value>평균 {0}</value>
+  </data>
+  <data name="Details_Summary_UnratedCountFormat" xml:space="preserve">
+    <value>등급 없음 {0}개</value>
+  </data>
+  <data name="Details_Summary_RangeFormat" xml:space="preserve">
+    <value>{0} ~ {1}</value>
+  </data>
+  <data name="Details_Summary_MediaTypeCountFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Details_Summary_OtherMediaType" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="Details_Summary_NotRecorded" xml:space="preserve">
+    <value>기록 없음</value>
+  </data>
+  <data name="Details_Summary_NotRecordedCountFormat" xml:space="preserve">
+    <value>기록 없음 {0}개</value>
+  </data>
+  <data name="Details_Summary_OtherKindsFormat" xml:space="preserve">
+    <value>그 외 {0}종</value>
+  </data>
+  <data name="Details_DescriptionMultipleSelection.Text" xml:space="preserve">
+    <value>하나만 선택하면 편집할 수 있습니다.</value>
+  </data>
+  <data name="Details_Metadata.Header" xml:space="preserve">
+    <value>메타데이터</value>
+  </data>
+  <data name="Details_Description.Text" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="Details_DescriptionInput.PlaceholderText" xml:space="preserve">
+    <value>설명 추가...</value>
+  </data>
+  <data name="Details_Tags.Text" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="Details_CopyTagName.Text" xml:space="preserve">
+    <value>태그 이름 복사</value>
+  </data>
+  <data name="Details_OpenTagManager.Text" xml:space="preserve">
+    <value>태그 관리 열기</value>
+  </data>
+  <data name="Details_DeleteTag.Text" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Details_AddTags.PlaceholderText" xml:space="preserve">
+    <value>태그 추가...</value>
+  </data>
+  <data name="Details_NoTags.Text" xml:space="preserve">
+    <value>지정된 태그가 없습니다</value>
+  </data>
+  <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
+    <value>범주: {0}</value>
+  </data>
+  <data name="Details_TagToolTip_AssignedCountFormat" xml:space="preserve">
+    <value>선택: {0} / {1}개</value>
+  </data>
+  <data name="Details_TagToolTip_UsageCountFormat_Other" xml:space="preserve">
+    <value>이 태그가 붙은 파일: {0}개</value>
+  </data>
+  <data name="Details_TagToolTip_Hint" xml:space="preserve">
+    <value>두 번 클릭하여 검색 / 마우스 오른쪽 단추로 클릭하여 메뉴 표시</value>
+  </data>
+  <data name="Details_Property_CreationTime" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="Details_Property_TakenTime" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+  <data name="Details_Property_Camera" xml:space="preserve">
+    <value>카메라</value>
+  </data>
+  <data name="Details_Property_Lens" xml:space="preserve">
+    <value>렌즈</value>
+  </data>
+  <data name="Details_Property_ModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="Details_Property_LastAccessTime" xml:space="preserve">
+    <value>액세스한 날짜</value>
+  </data>
+  <data name="Details_Property_RegisteredTime" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="Details_Property_FileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="Details_Property_Resolution" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="Details_Property_UsageCount" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="Details_Property_UsageCount_ToolTip" xml:space="preserve">
+    <value>MediaDeck에서 이 파일을 연 횟수입니다. 여러 파일을 선택하면 합계와 평균을 표시합니다.</value>
+  </data>
+  <!-- 検索バー -->
+  <data name="Search_AddTokens.PlaceholderText" xml:space="preserve">
+    <value>검색 조건 추가...</value>
+  </data>
+  <data name="Search_AddOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>OR 조건 행 추가(행 안은 AND, 행끼리는 OR)</value>
+  </data>
+  <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>OR 조건 행 추가</value>
+  </data>
+  <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 행 삭제</value>
+  </data>
+  <data name="Search_RemoveOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 행 삭제</value>
+  </data>
+  <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
+    <value>모든 행의 조건으로 다시 검색</value>
+  </data>
+  <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>왼쪽 창 표시 (Ctrl+B)</value>
+  </data>
+  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>왼쪽 창 표시</value>
+  </data>
+  <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>세부 정보 창 표시 (Ctrl+Shift+B)</value>
+  </data>
+  <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>세부 정보 창 표시</value>
+  </data>
+  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>왼쪽 창 숨기기 (Ctrl+B)</value>
+  </data>
+  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>왼쪽 창 숨기기</value>
+  </data>
+  <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
+    <value>세부 정보 창 숨기기 (Ctrl+Shift+B)</value>
+  </data>
+  <data name="Details_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>세부 정보 창 숨기기</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+  </data>
+  <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>현재 검색 조건을 스마트 앨범으로 저장</value>
+  </data>
+  <data name="Search_TokenBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>단어 앞에 -를 붙이면 제외 조건이 됩니다. 추가한 조건도 마우스 오른쪽 버튼으로 클릭해 제외로 바꿀 수 있습니다.(Ctrl+F)</value>
+  </data>
+  <data name="SearchRowMenu_RowFormat" xml:space="preserve">
+    <value>{0}행({1})</value>
+  </data>
+  <data name="SearchRowMenu_EmptyRowFormat" xml:space="preserve">
+    <value>{0}행(비어 있음)</value>
+  </data>
+  <data name="SearchRowMenu_NewRow" xml:space="preserve">
+    <value>새 OR 행에 추가</value>
+  </data>
+  <data name="SearchRowMenu_AllRows" xml:space="preserve">
+    <value>모든 행에 적용</value>
+  </data>
+  <!-- Search tokens -->
+  <data name="SearchToken_Kind_Word" xml:space="preserve">
+    <value>단어</value>
+  </data>
+  <data name="SearchToken_Kind_Tag" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="SearchToken_Kind_Folder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="SearchToken_Kind_Album" xml:space="preserve">
+    <value>앨범</value>
+  </data>
+  <data name="SearchToken_Kind_Address" xml:space="preserve">
+    <value>장소</value>
+  </data>
+  <data name="SearchToken_Address_NotAcquired" xml:space="preserve">
+    <value>주소를 아직 가져오지 않음</value>
+  </data>
+  <data name="SearchToken_Address_Unavailable" xml:space="preserve">
+    <value>주소를 가져올 수 없음</value>
+  </data>
+  <data name="Metadata_Key_Format" xml:space="preserve">
+    <value>형식</value>
+  </data>
+  <data name="Metadata_Key_Duration" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="Metadata_Key_BitRate" xml:space="preserve">
+    <value>비트 전송률</value>
+  </data>
+  <data name="Metadata_Key_VideoCodec" xml:space="preserve">
+    <value>비디오 코덱</value>
+  </data>
+  <data name="Metadata_Key_Resolution" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="Metadata_Key_FrameRate" xml:space="preserve">
+    <value>프레임 속도</value>
+  </data>
+  <data name="Metadata_Key_AudioCodec" xml:space="preserve">
+    <value>오디오 코덱</value>
+  </data>
+  <data name="Metadata_Key_Channels" xml:space="preserve">
+    <value>채널 수</value>
+  </data>
+  <data name="Metadata_Key_SubtitleCount" xml:space="preserve">
+    <value>자막 수</value>
+  </data>
+  <data name="Metadata_Key_PageCount" xml:space="preserve">
+    <value>페이지 수</value>
+  </data>
+  <data name="Metadata_Key_SubtitleFormat" xml:space="preserve">
+    <value>자막 {0}</value>
+  </data>
+  <data name="Metadata_Key_SubtitleTagFormat" xml:space="preserve">
+    <value>자막 {0} {1}</value>
+  </data>
+  <data name="SearchToken_Kind_GeoBounds" xml:space="preserve">
+    <value>지도 범위</value>
+  </data>
+  <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
+    <value>북 {0} / 남 {1} / 서 {2} / 동 {3}</value>
+  </data>
+  <data name="SearchToken_Kind_Property" xml:space="preserve">
+    <value>속성</value>
+  </data>
+  <data name="SearchToken_Kind_Metadata" xml:space="preserve">
+    <value>메타데이터</value>
+  </data>
+  <data name="SearchToken_MetadataStubValue" xml:space="preserve">
+    <value>키와 값 지정</value>
+  </data>
+  <data name="SearchToken_MetadataAnyKey" xml:space="preserve">
+    <value>모든 키</value>
+  </data>
+  <data name="SearchToken_ToolTipFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SearchToken_IncludeSubFoldersFormat" xml:space="preserve">
+    <value>{0}(하위 폴더 포함)</value>
+  </data>
+  <data name="SearchToken_IncludeSubAlbumsFormat" xml:space="preserve">
+    <value>{0}(하위 앨범 포함)</value>
+  </data>
+  <data name="SearchToken_IncludeSubAreasFormat" xml:space="preserve">
+    <value>{0}(하위 지역 포함)</value>
+  </data>
+  <data name="SearchToken_TagMatchedFormat" xml:space="preserve">
+    <value>'{0}'에 일치</value>
+  </data>
+  <data name="SearchToken_ExcludedFormat" xml:space="preserve">
+    <value>제외: {0}</value>
+  </data>
+  <data name="SearchToken_Exclude" xml:space="preserve">
+    <value>제외</value>
+  </data>
+  <data name="SearchToken_Include" xml:space="preserve">
+    <value>제외 해제</value>
+  </data>
+  <data name="SearchToken_Remove" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="SearchToken_ContainsFormat" xml:space="preserve">
+    <value>'{0}' 포함</value>
+  </data>
+  <data name="SearchToken_True" xml:space="preserve">
+    <value>예</value>
+  </data>
+  <data name="SearchToken_False" xml:space="preserve">
+    <value>아니요</value>
+  </data>
+  <data name="SearchProperty_Rate" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="SearchProperty_Width" xml:space="preserve">
+    <value>너비</value>
+  </data>
+  <data name="SearchProperty_Height" xml:space="preserve">
+    <value>높이</value>
+  </data>
+  <data name="SearchProperty_UsageCount" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="SearchProperty_TagCount" xml:space="preserve">
+    <value>태그 수</value>
+  </data>
+  <data name="SearchProperty_AlbumCount" xml:space="preserve">
+    <value>앨범 수</value>
+  </data>
+  <data name="SearchProperty_AspectRatio" xml:space="preserve">
+    <value>가로 세로 비율(너비÷높이)</value>
+  </data>
+  <data name="SearchProperty_FileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="SearchProperty_Duration" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="SearchProperty_CreationTime" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="SearchProperty_ModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="SearchProperty_LastAccessTime" xml:space="preserve">
+    <value>액세스한 날짜</value>
+  </data>
+  <data name="SearchProperty_RegisteredTime" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="SearchProperty_TakenTime" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+  <data name="SearchProperty_MediaType" xml:space="preserve">
+    <value>미디어 유형</value>
+  </data>
+  <data name="SearchProperty_IsExists" xml:space="preserve">
+    <value>파일 있음</value>
+  </data>
+  <data name="SearchProperty_IsInvalid" xml:space="preserve">
+    <value>잘못된 파일</value>
+  </data>
+  <data name="SearchProperty_HealthStatus" xml:space="preserve">
+    <value>읽기 상태</value>
+  </data>
+  <data name="SearchEnum_FileHealthStatus_Normal" xml:space="preserve">
+    <value>정상</value>
+  </data>
+  <data name="SearchEnum_FileHealthStatus_ReadError" xml:space="preserve">
+    <value>읽기 오류</value>
+  </data>
+  <data name="SearchProperty_IsAutoGeneratedThumbnail" xml:space="preserve">
+    <value>썸네일 자동 생성</value>
+  </data>
+  <data name="SearchProperty_IsUnderFolderGroup" xml:space="preserve">
+    <value>폴더 그룹 내</value>
+  </data>
+  <data name="SearchProperty_Description" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="SearchProperty_DirectoryPath" xml:space="preserve">
+    <value>폴더 경로</value>
+  </data>
+  <data name="SearchProperty_FilePath" xml:space="preserve">
+    <value>파일 경로</value>
+  </data>
+  <data name="SearchProperty_CameraMake" xml:space="preserve">
+    <value>카메라 제조업체</value>
+  </data>
+  <data name="SearchProperty_CameraModel" xml:space="preserve">
+    <value>카메라 모델</value>
+  </data>
+  <data name="SearchProperty_LensModel" xml:space="preserve">
+    <value>렌즈</value>
+  </data>
+  <!-- ステータスバー -->
+  <data name="StatusBar_BackgroundTasks.Text" xml:space="preserve">
+    <value>백그라운드 작업</value>
+  </data>
+  <data name="StatusBar_BackgroundTasksButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일 등록, 메타데이터 업데이트 등 백그라운드에서 진행 중인 작업의 상태를 표시합니다. 여기에서 취소하거나 다시 실행할 수도 있습니다.</value>
+  </data>
+  <data name="StatusBar_LoadMore.ToolTipService.ToolTip" xml:space="preserve">
+    <value>더 불러오기</value>
+  </data>
+  <data name="StatusBar_LoadMoreText.Text" xml:space="preserve">
+    <value>더 불러오기</value>
+  </data>
+  <data name="StatusBar_LoadingMoreText.Text" xml:space="preserve">
+    <value>불러오는 중...</value>
+  </data>
+  <!-- ビューアー -->
+  <data name="Viewer_ColumnFileName.Text" xml:space="preserve">
+    <value>파일 이름</value>
+  </data>
+  <data name="Viewer_ColumnResolution.Text" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="Viewer_ColumnSize.Text" xml:space="preserve">
+    <value>크기</value>
+  </data>
+  <data name="Viewer_ColumnCreationTime.Text" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="Viewer_ColumnRate.Text" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="Viewer_LoadMoreText.Text" xml:space="preserve">
+    <value>더 불러오기</value>
+  </data>
+  <data name="Viewer_LoadingMoreText.Text" xml:space="preserve">
+    <value>불러오는 중...</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryFormat" xml:space="preserve">
+    <value>{1}개 중 {0}개 표시 중</value>
+  </data>
+  <data name="Viewer_LoadMoreSummaryWithRemainingFormat" xml:space="preserve">
+    <value>{1}개 중 {0}개 표시 중(남은 항목 {2}개)</value>
+  </data>
+  <data name="Viewer_RemainingCountFormat" xml:space="preserve">
+    <value>남은 항목 {0}개</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipPartialFormat" xml:space="preserve">
+    <value>남은 항목 {1}개 중 {0}개 더 불러오기</value>
+  </data>
+  <data name="Viewer_LoadMoreToolTipAllFormat" xml:space="preserve">
+    <value>남은 항목 {0}개 더 불러오기</value>
+  </data>
+  <!-- メディアタイプ別 -->
+  <data name="Archive_FilesCountFormat_Other" xml:space="preserve">
+    <value>파일 {0}개</value>
+  </data>
+  <data name="Pdf_PagesCountFormat_Other" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <!-- 実行プログラム設定 -->
+  <data name="Execution_Header.Text" xml:space="preserve">
+    <value>외부 프로그램</value>
+  </data>
+  <data name="Execution_Description.Text" xml:space="preserve">
+    <value>미디어 항목을 여는 외부 프로그램과 시작 인수를 설정합니다.</value>
+  </data>
+  <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 프로그램 삭제</value>
+  </data>
+  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
+    <value>프로그램 추가</value>
+  </data>
+  <!-- 実行プログラム個別設定 -->
+  <data name="Execution_Help_Expander.Header" xml:space="preserve">
+    <value>시작 인수(선택 사항) 설정 도움말</value>
+  </data>
+  <data name="Execution_Help_Intro.Text" xml:space="preserve">
+    <value>시작 인수(선택 사항)에 다음 자리 표시자를 사용하면 실행 시 파일 정보를 동적으로 삽입할 수 있습니다.</value>
+  </data>
+  <data name="Execution_Help_Path.Text" xml:space="preserve">
+    <value>파일의 전체 경로(자동으로 큰따옴표로 묶임)</value>
+  </data>
+  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+    <value>상위 폴더 경로(자동으로 큰따옴표로 묶임)</value>
+  </data>
+  <data name="Execution_Help_Name.Text" xml:space="preserve">
+    <value>확장자를 포함한 파일 이름(예: photo.jpg)</value>
+  </data>
+  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+    <value>확장자를 제외한 파일 이름(예: photo)</value>
+  </data>
+  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+    <value>파일 확장자(점 포함. 예: .jpg)</value>
+  </data>
+  <data name="Execution_Help_Note.Text" xml:space="preserve">
+    <value>※ 시작 인수를 비워 두면 "{path}"를 지정한 것으로 간주하여 실행합니다.</value>
+  </data>
+  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+    <value>재생 시작 위치(초. 예: 83.5)</value>
+  </data>
+  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+    <value>재생 시작 위치(밀리초. 예: 83500)</value>
+  </data>
+  <data name="Execution_Help_Time.Text" xml:space="preserve">
+    <value>재생 시작 위치(시:분:초. 예: 00:01:23.500)</value>
+  </data>
+  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
+    <value>※{seconds}, {ms}, {time}은 "위치 지정 인수"에서만 사용할 수 있습니다. 위치 지정 인수를 설정한 프로그램은 재생 시작 위치를 지정해 열 때(동영상 오른쪽 클릭 메뉴의 "썸네일 위치부터 열기" 등) 사용됩니다. 예: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+  </data>
+  <data name="Execution_Help_Page.Text" xml:space="preserve">
+    <value>시작 페이지 번호(1부터 셈. 예: 12)</value>
+  </data>
+  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
+    <value>※{page}는 "위치 지정 인수"에서만 사용할 수 있습니다. PDF나 압축 파일의 오른쪽 클릭 메뉴에서 "썸네일 페이지부터 열기"를 선택하면 썸네일의 페이지 번호가 들어갑니다. 압축 파일은 이미지를 이름순으로 정렬했을 때의 번호입니다. 예: SumatraPDF: -page {page} {path}</value>
+  </data>
+  <!-- アルバム新規作成ダイアログ -->
+  <data name="NewAlbumDialog.Title" xml:space="preserve">
+    <value>새 앨범 만들기</value>
+  </data>
+  <data name="NewAlbumDialog.PrimaryButtonText" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="NewAlbumDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="NewAlbumDialog_NameLabel.Text" xml:space="preserve">
+    <value>앨범 이름(필수)</value>
+  </data>
+  <data name="NewAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
+    <value>예: 제주도</value>
+  </data>
+  <data name="NewAlbumDialog_PathLabel.Text" xml:space="preserve">
+    <value>앨범 경로(선택 사항. 예: 여행/2024)</value>
+  </data>
+  <data name="NewAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>여행/2024</value>
+  </data>
+  <data name="NewAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>어느 앨범 안에 넣을지 지정합니다. 단계는 '여행/2024'처럼 /로 구분합니다. 비워 두면 맨 위에 놓입니다.</value>
+  </data>
+  <!-- アルバム名変更ダイアログ -->
+  <data name="RenameAlbumDialog.Title" xml:space="preserve">
+    <value>앨범 이름 바꾸기</value>
+  </data>
+  <data name="RenameAlbumDialog.PrimaryButtonText" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="RenameAlbumDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="RenameAlbumDialog_NameLabel.Text" xml:space="preserve">
+    <value>앨범 이름(필수)</value>
+  </data>
+  <data name="RenameAlbumDialog_NamePlaceholder.PlaceholderText" xml:space="preserve">
+    <value>예: 제주도</value>
+  </data>
+  <data name="RenameAlbumDialog_PathLabel.Text" xml:space="preserve">
+    <value>앨범 경로(선택 사항. 예: 여행/2024)</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>여행/2024</value>
+  </data>
+  <data name="RenameAlbumDialog_PathPlaceholder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>어느 앨범 안에 넣을지 지정합니다. 단계는 '여행/2024'처럼 /로 구분합니다. 비워 두면 맨 위에 놓입니다.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_EmptyName" xml:space="preserve">
+    <value>앨범 이름을 입력하세요.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_UnderSource" xml:space="preserve">
+    <value>앨범을 자기 자신의 하위로 이동할 수 없습니다.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_Duplicate" xml:space="preserve">
+    <value>같은 경로의 앨범이 이미 있습니다.</value>
+  </data>
+  <data name="RenameAlbumDialog_Error_NotFound" xml:space="preserve">
+    <value>대상 앨범을 찾을 수 없습니다.</value>
+  </data>
+  <data name="RenameFileDialog.Title" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="RenameFileDialog.PrimaryButtonText" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="RenameFileDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="RenameFileDialog_NameLabel.Text" xml:space="preserve">
+    <value>새 파일 이름</value>
+  </data>
+  <data name="RenameFileDialog_Error_Empty" xml:space="preserve">
+    <value>파일 이름을 입력하세요.</value>
+  </data>
+  <data name="RenameFileDialog_Error_InvalidCharacters" xml:space="preserve">
+    <value>파일 이름에는 다음 문자를 사용할 수 없습니다: \ / : * ? " &lt; &gt; |</value>
+  </data>
+  <data name="RenameFileDialog_Error_InvalidEnding" xml:space="preserve">
+    <value>파일 이름은 마침표나 공백으로 끝날 수 없습니다.</value>
+  </data>
+  <data name="RenameFileDialog_Error_Reserved" xml:space="preserve">
+    <value>이 이름은 Windows에서 예약되어 있으므로 사용할 수 없습니다.</value>
+  </data>
+  <data name="RenameFileDialog_Error_AlreadyExists" xml:space="preserve">
+    <value>같은 이름의 파일이 이미 있습니다.</value>
+  </data>
+  <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
+    <value>같은 위치와 이름의 파일이 라이브러리에 아직 등록되어 있습니다. 파일이 더 이상 없다면 라이브러리에서 제거한 후 다시 시도하세요.</value>
+  </data>
+  <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
+    <value>원본 파일을 찾을 수 없습니다.</value>
+  </data>
+  <data name="RenameFileDialog_Error_Failed" xml:space="preserve">
+    <value>이름을 바꿀 수 없습니다. 다른 앱에서 파일이 열려 있지 않은지 확인하세요.</value>
+  </data>
+  <data name="MoveFilesDialog.Title" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="MoveFilesDialog.PrimaryButtonText" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="MoveFilesDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="MoveFilesDialog_Description_Other" xml:space="preserve">
+    <value>파일 {0}개를 이동할 폴더를 선택하세요. 등록된 폴더 안에서 선택할 수 있습니다.</value>
+  </data>
+  <!-- タブ名変更ダイアログ -->
+  <data name="TabRenameDialog.Title" xml:space="preserve">
+    <value>탭 이름 바꾸기</value>
+  </data>
+  <data name="TabRenameDialog.PrimaryButtonText" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="TabRenameDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="TabRenameDialog_Name.Header" xml:space="preserve">
+    <value>새 탭 이름</value>
+  </data>
+  <data name="TabRenameDialog_Name.PlaceholderText" xml:space="preserve">
+    <value>이름을 입력하세요</value>
+  </data>
+  <!-- ウィンドウ閉じる確認ダイアログ -->
+  <data name="CloseWindowDialog.Title" xml:space="preserve">
+    <value>창 닫기</value>
+  </data>
+  <data name="CloseWindowDialog.PrimaryButtonText" xml:space="preserve">
+    <value>다른 창으로 이동</value>
+  </data>
+  <data name="CloseWindowDialog.SecondaryButtonText" xml:space="preserve">
+    <value>이동하지 않고 닫기</value>
+  </data>
+  <data name="CloseWindowDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="CloseWindowDialog_MessageFormat_Other" xml:space="preserve">
+    <value>이 창에 탭 {0}개가 열려 있습니다. 이 탭들을 다른 창으로 이동하시겠습니까? 이동하지 않으면 이 탭들은 닫힙니다.</value>
+  </data>
+  <data name="CloseWindowDialog_TargetWindowHeader.Text" xml:space="preserve">
+    <value>이동할 창:</value>
+  </data>
+  <!-- プロパティ比較ダイアログ -->
+  <data name="PropertyComparisonDialog.Title" xml:space="preserve">
+    <value>속성 비교 조건</value>
+  </data>
+  <data name="PropertyComparisonDialog_Value.Header" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="PropertyComparisonDialog_Value.PlaceholderText" xml:space="preserve">
+    <value>비교할 값 입력</value>
+  </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.Header" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="PropertyComparisonDialog_FileSizeValue.PlaceholderText" xml:space="preserve">
+    <value>예: 400MB, 1.5GB, 512KB</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseFileSize" xml:space="preserve">
+    <value>크기를 '400MB', '1.5GB'처럼 입력하세요(단위가 없으면 바이트).</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.Header" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="PropertyComparisonDialog_DurationValue.PlaceholderText" xml:space="preserve">
+    <value>예: 600, 10:00, 10m, 1h30m</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseDuration" xml:space="preserve">
+    <value>시간을 '600', '10:00', '10m', '1h30m'처럼 입력하세요(단위가 없으면 초).</value>
+  </data>
+  <data name="PropertyComparisonDialog_Date.Header" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="PropertyComparisonDialog_Date.PlaceholderText" xml:space="preserve">
+    <value>날짜 선택</value>
+  </data>
+  <data name="MetadataComparisonDialog_LoadingValues.Text" xml:space="preserve">
+    <value>값 후보를 불러오는 중...</value>
+  </data>
+  <data name="MetadataComparisonDialog_NumberValue.Header" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="MetadataComparisonDialog_NumberValue.PlaceholderText" xml:space="preserve">
+    <value>비교할 숫자 입력</value>
+  </data>
+  <data name="MetadataComparisonDialog_ExposureTimeValue.Header" xml:space="preserve">
+    <value>셔터 속도(초)</value>
+  </data>
+  <data name="MetadataComparisonDialog_ExposureTimeValue.PlaceholderText" xml:space="preserve">
+    <value>예: 1/250, 0.5, 2</value>
+  </data>
+  <data name="MetadataComparisonDialog_DateValue.Header" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="MetadataComparisonDialog_DateValue.PlaceholderText" xml:space="preserve">
+    <value>날짜 선택</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseInteger" xml:space="preserve">
+    <value>정수를 입력하세요.</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseNumber" xml:space="preserve">
+    <value>숫자를 입력하세요.</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseExposureTime" xml:space="preserve">
+    <value>셔터 속도를 '1/250', '0.5', '2'처럼 입력하세요.</value>
+  </data>
+  <data name="MetadataComparisonDialog_Error_CannotParseDate" xml:space="preserve">
+    <value>날짜를 선택하세요.</value>
+  </data>
+  <data name="MetadataComparisonDialog_SlowSearchNotice.Text" xml:space="preserve">
+    <value>메타데이터 검색은 모든 항목의 메타데이터를 검사하므로 항목이 많으면 검색에 시간이 걸릴 수 있습니다.</value>
+  </data>
+  <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
+    <value>연산자</value>
+  </data>
+  <!-- メタデータ比較ダイアログ -->
+  <data name="MetadataComparisonDialog.Title" xml:space="preserve">
+    <value>메타데이터 검색 조건</value>
+  </data>
+  <data name="MetadataComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="MetadataComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="MetadataComparisonDialog_Key.Header" xml:space="preserve">
+    <value>키</value>
+  </data>
+  <data name="MetadataComparisonDialog_Key.PlaceholderText" xml:space="preserve">
+    <value>비워 두면 모든 키가 대상</value>
+  </data>
+  <data name="MetadataComparisonDialog_LoadingKeys.Text" xml:space="preserve">
+    <value>키 목록을 불러오는 중...</value>
+  </data>
+  <data name="MetadataComparisonDialog_Operator.Header" xml:space="preserve">
+    <value>연산자</value>
+  </data>
+  <data name="MetadataComparisonDialog_Value.Header" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="MetadataComparisonDialog_Value.PlaceholderText" xml:space="preserve">
+    <value>검색할 값 입력</value>
+  </data>
+  <!-- スプラッシュ画面 -->
+  <data name="Splash_InitializingDatabase" xml:space="preserve">
+    <value>데이터베이스를 준비하는 중...</value>
+  </data>
+  <data name="Splash_LoadingConfig" xml:space="preserve">
+    <value>구성 설정을 불러오는 중...</value>
+  </data>
+  <data name="Splash_InitializingTags" xml:space="preserve">
+    <value>태그 정보를 초기화하는 중...</value>
+  </data>
+  <data name="Splash_PreparingBackgroundTasks" xml:space="preserve">
+    <value>백그라운드 작업을 준비하는 중...</value>
+  </data>
+  <data name="Splash_CleaningUpStates" xml:space="preserve">
+    <value>애플리케이션 상태를 정리하는 중...</value>
+  </data>
+  <data name="Splash_Ready" xml:space="preserve">
+    <value>준비 완료</value>
+  </data>
+  <data name="App_StartupError_Title" xml:space="preserve">
+    <value>MediaDeck을 시작할 수 없습니다</value>
+  </data>
+  <data name="App_StartupError_Message" xml:space="preserve">
+    <value>시작하는 중에 오류가 발생하여 애플리케이션을 종료합니다: {0}</value>
+  </data>
+  <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
+    <value>데이터베이스가 더 새로운 버전의 MediaDeck에서 업데이트되었으므로 이 버전에서는 열 수 없습니다(데이터베이스 버전: {0}, 지원 버전: {1}). MediaDeck을 최신 버전으로 업데이트하세요.</value>
+  </data>
+  <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
+    <value>다음 파일을 읽을 수 없어 MediaDeck을 종료합니다. 다른 앱에서 사용 중일 수 있습니다. 잠시 기다린 후 다시 시작하세요.
+{0}</value>
+  </data>
+  <data name="App_StartupError_LogHint" xml:space="preserve">
+    <value>자세한 내용은 로그 폴더를 확인하세요: {0}</value>
+  </data>
+  <!-- 重複ファイル検索 -->
+  <data name="DuplicateDetector_WindowTitle" xml:space="preserve">
+    <value>중복 파일 찾기</value>
+  </data>
+  <data name="Duplicate_StartDetection.Content" xml:space="preserve">
+    <value>검출 시작</value>
+  </data>
+  <data name="Duplicate_Groups.Text" xml:space="preserve">
+    <value>중복 그룹</value>
+  </data>
+  <data name="Duplicate_FileCountAndSizeFormat_Other" xml:space="preserve">
+    <value>{0}개 · {1}</value>
+  </data>
+  <!-- タグマネージャー -->
+  <data name="TagManager_WindowTitle" xml:space="preserve">
+    <value>태그 관리</value>
+  </data>
+  <data name="TagManager_Category.Text" xml:space="preserve">
+    <value>태그 범주</value>
+  </data>
+  <data name="TagManager_AddTagCategory.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 태그 범주 추가</value>
+  </data>
+  <data name="TagManager_EditTagCategory.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 태그 범주 편집</value>
+  </data>
+  <data name="TagManager_DeleteTagCategory.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 태그 범주 삭제</value>
+  </data>
+  <data name="TagManager_EditCategoryMenu.Text" xml:space="preserve">
+    <value>편집</value>
+  </data>
+  <data name="TagManager_DeleteCategoryMenu.Text" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="TagManager_Detail.Text" xml:space="preserve">
+    <value>세부 정보</value>
+  </data>
+  <data name="TagManager_DetailInput.PlaceholderText" xml:space="preserve">
+    <value>세부 정보 입력</value>
+  </data>
+  <data name="TagManager_Tags.Text" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="TagManager_AddTag.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 태그 추가</value>
+  </data>
+  <data name="TagManager_SearchTags.PlaceholderText" xml:space="preserve">
+    <value>태그 검색...</value>
+  </data>
+  <data name="TagManager_TagName.Text" xml:space="preserve">
+    <value>태그 이름</value>
+  </data>
+  <data name="TagManager_TagNameInput.PlaceholderText" xml:space="preserve">
+    <value>태그 이름 입력</value>
+  </data>
+  <data name="TagManager_Ruby.Text" xml:space="preserve">
+    <value>발음</value>
+  </data>
+  <data name="TagManager_RubyInput.PlaceholderText" xml:space="preserve">
+    <value>발음 입력</value>
+  </data>
+  <data name="TagManager_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름의 발음입니다. 검색하거나 태그를 추가할 때 발음을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
+  <data name="TagManager_ParentCategory.Text" xml:space="preserve">
+    <value>소속 범주</value>
+  </data>
+  <data name="TagManager_ParentTag.Text" xml:space="preserve">
+    <value>상위 태그</value>
+  </data>
+  <data name="TagManager_ParentTagInput.PlaceholderText" xml:space="preserve">
+    <value>상위로 지정할 태그 검색</value>
+  </data>
+  <data name="TagManager_ClearParentTag.ToolTipService.ToolTip" xml:space="preserve">
+    <value>상위 태그 해제</value>
+  </data>
+  <data name="TagManager_ParentTagHint.Text" xml:space="preserve">
+    <value>상위 태그로 검색하면 이 태그가 지정된 파일도 찾습니다. 목록에서 태그를 다른 태그로 끌어서 변경할 수도 있습니다.</value>
+  </data>
+  <data name="TagManager_DropAsChild" xml:space="preserve">
+    <value>'{0}'의 하위로 지정</value>
+  </data>
+  <data name="TagManager_DropAsRoot" xml:space="preserve">
+    <value>상위 태그 해제</value>
+  </data>
+  <data name="TagManager_Aliases.Text" xml:space="preserve">
+    <value>태그 별칭</value>
+  </data>
+  <data name="TagManager_AliasInput.PlaceholderText" xml:space="preserve">
+    <value>별칭</value>
+  </data>
+  <data name="TagManager_RubyInputShort.PlaceholderText" xml:space="preserve">
+    <value>발음</value>
+  </data>
+  <data name="TagManager_AddAlias.Text" xml:space="preserve">
+    <value>별칭 추가</value>
+  </data>
+  <data name="TagManager_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>별칭은 태그의 다른 이름입니다. 검색하거나 태그를 추가할 때 별칭을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
+  <data name="TagManager_DeleteTag.Text" xml:space="preserve">
+    <value>태그 삭제</value>
+  </data>
+  <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 태그 삭제</value>
+  </data>
+  <!-- フォルダマネージャー -->
+  <data name="FolderManager_WindowTitle" xml:space="preserve">
+    <value>폴더 관리</value>
+  </data>
+  <data name="FolderManager_RegisteredFolders.Text" xml:space="preserve">
+    <value>등록된 폴더</value>
+  </data>
+  <data name="FolderManager_ScanProgressFormat_Other" xml:space="preserve">
+    <value>{0}/{1}개 완료</value>
+  </data>
+  <data name="FolderManager_ScanAll.Text" xml:space="preserve">
+    <value>모두 스캔</value>
+  </data>
+  <data name="FolderManager_ScanAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>등록된 모든 폴더를 확인하여 아직 등록되지 않은 파일을 라이브러리에 추가합니다. 이미 등록된 파일은 그대로 둡니다.</value>
+  </data>
+  <data name="FolderManager_SelectFolderMessage.Text" xml:space="preserve">
+    <value>폴더를 선택하세요</value>
+  </data>
+  <data name="FolderManager_EmptyFoldersMessage.Text" xml:space="preserve">
+    <value>[추가] 단추를 눌러 폴더 스캔 설정을 추가하세요.</value>
+  </data>
+  <data name="FolderManager_FolderSettings.Text" xml:space="preserve">
+    <value>폴더 설정</value>
+  </data>
+  <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
+    <value>일반 설정</value>
+  </data>
+  <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
+    <value>하위 폴더 그룹화</value>
+  </data>
+  <data name="FolderManager_GroupSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더 바로 아래에 있는 하위 폴더를 각각 하나의 항목(폴더 그룹)으로 묶어 목록에 표시합니다. 만화나 번호가 매겨진 이미지처럼 폴더마다 한 묶음일 때 편리합니다. 켠 다음에는 [이 폴더 스캔]을 누르세요.</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.Header" xml:space="preserve">
+    <value>시작 시 자동으로 스캔</value>
+  </data>
+  <data name="FolderManager_ScanOnStartup.ToolTipService.ToolTip" xml:space="preserve">
+    <value>MediaDeck이 닫혀 있는 동안 이 폴더에 추가된 파일을 다음에 시작할 때 자동으로 등록합니다. 실행 중에 생긴 변경은 이 옵션이 꺼져 있어도 감지됩니다.</value>
+  </data>
+  <data name="FolderManager_Status.Text" xml:space="preserve">
+    <value>상태</value>
+  </data>
+  <data name="FolderManager_ScanStatus.Text" xml:space="preserve">
+    <value>스캔 상태</value>
+  </data>
+  <data name="FolderManager_Scanning.Text" xml:space="preserve">
+    <value>스캔하는 중...</value>
+  </data>
+  <data name="FolderManager_RemoveFolder.Text" xml:space="preserve">
+    <value>이 폴더 제거</value>
+  </data>
+  <data name="FolderManager_RemoveFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더를 스캔 및 변경 감지 대상에서 제외합니다. 디스크의 파일은 삭제되지 않으며, 이미 라이브러리에 등록된 파일도 남습니다.</value>
+  </data>
+  <data name="FolderManager_ScanThisFolder.Text" xml:space="preserve">
+    <value>이 폴더 스캔</value>
+  </data>
+  <data name="FolderManager_ScanThisFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더만 확인하여 아직 등록되지 않은 파일을 라이브러리에 추가합니다. 이미 등록된 파일은 그대로 둡니다.</value>
+  </data>
+
+  <data name="Config_Language_Name" xml:space="preserve">
+    <value>언어 / Language</value>
+  </data>
+  <data name="Config_Language_Description" xml:space="preserve">
+    <value>앱 표시 언어를 전환합니다.
+Switch display language.</value>
+  </data>
+  <data name="Config_Language_SystemDefault" xml:space="preserve">
+    <value>시스템 기본값 / System Default</value>
+  </data>
+  <data name="Config_Environment_Name" xml:space="preserve">
+    <value>환경</value>
+  </data>
+  <data name="Config_Environment_Description" xml:space="preserve">
+    <value>테마 등 앱 환경을 설정합니다.</value>
+  </data>
+  <data name="Config_Environment_Theme_Default" xml:space="preserve">
+    <value>시스템 설정 사용</value>
+  </data>
+  <data name="Config_Environment_Theme_Light" xml:space="preserve">
+    <value>밝은 테마</value>
+  </data>
+  <data name="Config_Environment_Theme_Dark" xml:space="preserve">
+    <value>어두운 테마</value>
+  </data>
+  <data name="Config_Environment_AccentColor_System" xml:space="preserve">
+    <value>Windows 설정 사용</value>
+  </data>
+  <data name="Config_Environment_AccentColor_MutedBlue" xml:space="preserve">
+    <value>뮤트 블루</value>
+  </data>
+  <data name="Config_Environment_AccentColor_Slate" xml:space="preserve">
+    <value>슬레이트</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SageTeal" xml:space="preserve">
+    <value>세이지 틸</value>
+  </data>
+  <data name="Config_Environment_AccentColor_SoftIndigo" xml:space="preserve">
+    <value>소프트 인디고</value>
+  </data>
+  <data name="Config_Environment_SystemBackdrop_Mica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Config_Environment_SystemBackdrop_Acrylic" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="EnvironmentConfigPage_SectionHeader.Text" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="EnvironmentConfigPage_SectionDescription.Text" xml:space="preserve">
+    <value>애플리케이션 테마, 강조 색 및 배경 효과를 선택합니다. 변경 내용은 즉시 적용됩니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeLabel.Text" xml:space="preserve">
+    <value>테마</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorLabel.Text" xml:space="preserve">
+    <value>강조 색</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropLabel.Text" xml:space="preserve">
+    <value>배경 효과</value>
+  </data>
+  <data name="EnvironmentConfigPage_AppDataDirectoryLabel.Text" xml:space="preserve">
+    <value>애플리케이션 데이터</value>
+  </data>
+  <data name="EnvironmentConfigPage_OpenAppDataDirectory.Text" xml:space="preserve">
+    <value>데이터 폴더 열기</value>
+  </data>
+  <data name="Config_Ui_Name" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="Config_Ui_Description" xml:space="preserve">
+    <value>탭 작업 및 표시 등 UI 관련 설정을 지정합니다.</value>
+  </data>
+  <data name="UiConfigPage_TabSectionHeader.Text" xml:space="preserve">
+    <value>탭</value>
+  </data>
+  <data name="UiConfigPage_TabSectionDescription.Text" xml:space="preserve">
+    <value>탭 표시 및 닫기 작업 관련 설정을 지정합니다.</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonLabel.Text" xml:space="preserve">
+    <value>탭에 닫기 단추 표시</value>
+  </data>
+  <data name="UiConfigPage_ShowTabCloseButtonDescription.Text" xml:space="preserve">
+    <value>끄면 탭의 닫기 단추가 숨겨져 실수로 탭을 닫는 것을 방지할 수 있습니다(바로 가기 메뉴에서 닫을 수 있음).</value>
+  </data>
+  <data name="Config_Execution_Name" xml:space="preserve">
+    <value>외부 프로그램</value>
+  </data>
+  <data name="Config_Execution_Description" xml:space="preserve">
+    <value>미디어를 여는 외부 프로그램을 설정합니다.</value>
+  </data>
+  <data name="Config_Scan_Name" xml:space="preserve">
+    <value>스캔</value>
+  </data>
+  <data name="Config_Scan_Description" xml:space="preserve">
+    <value>대상 확장자 및 스캔 방법을 설정합니다.</value>
+  </data>
+  <data name="Config_Search_Name" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="Config_Search_Description" xml:space="preserve">
+    <value>검색 및 데이터 로드 성능 관련 설정입니다.</value>
+  </data>
+  <data name="Config_Thumbnail_Name" xml:space="preserve">
+    <value>썸네일</value>
+  </data>
+  <data name="Config_Thumbnail_Description" xml:space="preserve">
+    <value>썸네일 생성 크기 등을 설정합니다.</value>
+  </data>
+  <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
+    <value>썸네일 설정</value>
+  </data>
+  <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
+    <value>자동 생성되는 썸네일의 품질과 크기를 설정합니다.</value>
+  </data>
+  <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
+    <value>작은 썸네일 크기(px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_ThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>목록 보기 등에서 사용하는 작은 썸네일의 긴 쪽 크기를 지정합니다. 변경 내용은 이후 생성되는 썸네일에 적용됩니다.</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnail.Text" xml:space="preserve">
+    <value>큰 썸네일 생성(이미지 제외)</value>
+  </data>
+  <data name="ThumbnailConfigPage_CreateLargeThumbnailDesc.Text" xml:space="preserve">
+    <value>동영상, PDF, 압축 파일 등의 확대 보기 및 세부 미리 보기용 고해상도 큰 썸네일을 생성합니다. 이미지는 항상 원본 파일을 사용합니다.</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSize.Text" xml:space="preserve">
+    <value>큰 썸네일 크기(px)</value>
+  </data>
+  <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
+    <value>생성되는 큰 썸네일의 긴 쪽 최대 크기(PDF의 경우 렌더링 크기)를 지정합니다. 변경 내용은 이후 생성되는 썸네일에 적용됩니다.</value>
+  </data>
+  <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
+    <value>탭을 새 창으로 이동</value>
+  </data>
+  <data name="TabViewModel_MoveToAnotherWindow" xml:space="preserve">
+    <value>탭을 다른 창으로 이동</value>
+  </data>
+  <data name="TabViewModel_NewWindow" xml:space="preserve">
+    <value>새 창</value>
+  </data>
+  <data name="TabViewModel_OtherTabsFormat_Other" xml:space="preserve">
+    <value>{0} 외 탭 {1}개</value>
+  </data>
+  <data name="TabViewModel_RenameTab" xml:space="preserve">
+    <value>탭 이름 바꾸기</value>
+  </data>
+  <data name="TabViewModel_CloseTab" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="TabView_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>MediaDeck</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Windows용 미디어 관리 애플리케이션(이미지, 동영상, PDF, 압축 파일 등을 한곳에서 관리).</value>
+  </data>
+  <data name="PublisherDisplayName" xml:space="preserve">
+    <value>xmi</value>
+  </data>
+  <!-- SortManager -->
+  <data name="SortManager_WindowTitle" xml:space="preserve">
+    <value>정렬 관리</value>
+  </data>
+  <data name="SortManager_SortConditionsTitle.Text" xml:space="preserve">
+    <value>정렬 조건</value>
+  </data>
+  <data name="SortManager_Untitled" xml:space="preserve">
+    <value>제목 없음</value>
+  </data>
+  <data name="SortManager_AddConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 정렬 조건 추가</value>
+  </data>
+  <data name="SortManager_AddConditionButton_Text.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="SortManager_ConditionNameLabel.Text" xml:space="preserve">
+    <value>조건 이름</value>
+  </data>
+  <data name="SortManager_ConditionNameTextBox.PlaceholderText" xml:space="preserve">
+    <value>정렬 조건 이름 입력</value>
+  </data>
+  <data name="SortManager_AddSortItemLabel.Text" xml:space="preserve">
+    <value>정렬 항목 추가</value>
+  </data>
+  <data name="SortManager_SortItemComboBox.PlaceholderText" xml:space="preserve">
+    <value>정렬 항목 선택</value>
+  </data>
+  <data name="SortManager_AddSortItemButton_Text.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="SortManager_ActiveSortItemsLabel.Text" xml:space="preserve">
+    <value>적용 중인 정렬 항목</value>
+  </data>
+  <data name="SortManager_RemoveSortItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 정렬 항목 삭제</value>
+  </data>
+
+  <!-- FilterManager -->
+  <data name="FilterManager_WindowTitle" xml:space="preserve">
+    <value>필터 관리</value>
+  </data>
+  <data name="FilterManager_FilteringConditionsTitle.Text" xml:space="preserve">
+    <value>필터 조건</value>
+  </data>
+  <data name="FilterManager_Untitled" xml:space="preserve">
+    <value>제목 없음</value>
+  </data>
+  <data name="FilterManager_AddConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 필터 조건 추가</value>
+  </data>
+  <data name="FilterManager_AddConditionButton_Text.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="FilterManager_ConditionNameLabel.Text" xml:space="preserve">
+    <value>조건 이름</value>
+  </data>
+  <data name="FilterManager_ConditionNameTextBox.PlaceholderText" xml:space="preserve">
+    <value>필터 조건 이름 입력</value>
+  </data>
+  <data name="FilterManager_AddFilterItemLabel.Text" xml:space="preserve">
+    <value>필터 항목 추가</value>
+  </data>
+  <data name="FilterManager_ActiveFilterItemsLabel.Text" xml:space="preserve">
+    <value>적용 중인 필터 항목</value>
+  </data>
+  <data name="FilterManager_RemoveFilterItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 필터 항목 삭제</value>
+  </data>
+
+  <!-- SortItemKeys -->
+  <data name="SortItemKey_FilePath" xml:space="preserve">
+    <value>파일 경로</value>
+  </data>
+  <data name="SortItemKey_CreationTime" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="SortItemKey_ModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="SortItemKey_LastAccessTime" xml:space="preserve">
+    <value>액세스한 날짜</value>
+  </data>
+  <data name="SortItemKey_RegisteredTime" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="SortItemKey_FileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="SortItemKey_Location" xml:space="preserve">
+    <value>좌표</value>
+  </data>
+  <data name="SortItemKey_Rate" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="SortItemKey_Resolution" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="SortItemKey_UsageCount" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="SortItemKey_Random" xml:space="preserve">
+    <value>임의 순서</value>
+  </data>
+  <data name="SortItemKey_Duration" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="SortItemKey_TakenTime" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+
+  <data name="FileChangeFilter_All" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="FileChangeFilter_Moved" xml:space="preserve">
+    <value>이동됨</value>
+  </data>
+  <data name="FileChangeFilter_Deleted" xml:space="preserve">
+    <value>삭제됨</value>
+  </data>
+  <data name="FileChangeFilter_Renamed" xml:space="preserve">
+    <value>이름 변경됨</value>
+  </data>
+  <data name="FileChangeFilter_Added" xml:space="preserve">
+    <value>추가됨</value>
+  </data>
+
+  <!-- FilterCreator -->
+  <data name="FilterCreator_Exists_Title" xml:space="preserve">
+    <value>파일 존재 여부 필터</value>
+  </data>
+  <data name="FilterCreator_FilePath_Title" xml:space="preserve">
+    <value>파일 경로 필터</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_Title" xml:space="preserve">
+    <value>폴더 그룹 필터</value>
+  </data>
+  <data name="FilterCreator_Location_Title" xml:space="preserve">
+    <value>위치 정보 필터</value>
+  </data>
+  <data name="FilterCreator_MediaType_Title" xml:space="preserve">
+    <value>미디어 유형 필터</value>
+  </data>
+  <data name="FilterCreator_Rate_Title" xml:space="preserve">
+    <value>등급 필터</value>
+  </data>
+  <data name="FilterCreator_Resolution_Title" xml:space="preserve">
+    <value>해상도 필터</value>
+  </data>
+  <data name="FilterCreator_Duration_Title" xml:space="preserve">
+    <value>재생 시간 필터</value>
+  </data>
+  <data name="FilterCreator_Tag_Title" xml:space="preserve">
+    <value>태그 필터</value>
+  </data>
+
+  <data name="FilterCreator_Exists_True" xml:space="preserve">
+    <value>파일 있음</value>
+  </data>
+  <data name="FilterCreator_Exists_False" xml:space="preserve">
+    <value>파일 없음</value>
+  </data>
+  <data name="FilterCreator_Location_Contains_True" xml:space="preserve">
+    <value>좌표 정보 포함</value>
+  </data>
+  <data name="FilterCreator_Location_Contains_False" xml:space="preserve">
+    <value>좌표 정보 미포함</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Contains" xml:space="preserve">
+    <value>위치 정보 유무</value>
+  </data>
+  <data name="FilterCreator_Location_Mode_Range" xml:space="preserve">
+    <value>좌표 범위</value>
+  </data>
+  <data name="FilterCreator_MediaType_Image" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="FilterCreator_MediaType_Video" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="FilterCreator_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="FilterCreator_MediaType_Archive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="FilterCreator_MediaType_FolderGroup" xml:space="preserve">
+    <value>폴더 그룹</value>
+  </data>
+  <data name="FilterCreator_Include" xml:space="preserve">
+    <value>포함</value>
+  </data>
+  <data name="FilterCreator_Exclude" xml:space="preserve">
+    <value>포함하지 않음</value>
+  </data>
+  <data name="FilterCreator_Comparison_GreaterThan" xml:space="preserve">
+    <value>초과</value>
+  </data>
+  <data name="FilterCreator_Comparison_GreaterThanOrEqual" xml:space="preserve">
+    <value>이상</value>
+  </data>
+  <data name="FilterCreator_Comparison_Equal" xml:space="preserve">
+    <value>같음</value>
+  </data>
+  <data name="FilterCreator_Comparison_LessThanOrEqual" xml:space="preserve">
+    <value>이하</value>
+  </data>
+  <data name="FilterCreator_Comparison_LessThan" xml:space="preserve">
+    <value>미만</value>
+  </data>
+  <data name="FilterCreator_Comparison_Contains" xml:space="preserve">
+    <value>포함</value>
+  </data>
+  <data name="FilterCreator_OperatorFirst" xml:space="preserve">
+    <value>false</value>
+  </data>
+
+  <!-- FilterItemObject DisplayName Formats -->
+  <data name="FilterItem_Exists_True" xml:space="preserve">
+    <value>파일 있음</value>
+  </data>
+  <data name="FilterItem_Exists_False" xml:space="preserve">
+    <value>파일 없음</value>
+  </data>
+  <data name="FilterItem_FilePath_Include" xml:space="preserve">
+    <value>파일 경로에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_FilePath_Exclude" xml:space="preserve">
+    <value>파일 경로에 '{0}' 포함하지 않음</value>
+  </data>
+  <data name="FilterItem_FolderGroup_Include" xml:space="preserve">
+    <value>폴더 그룹 하위</value>
+  </data>
+  <data name="FilterItem_FolderGroup_Exclude" xml:space="preserve">
+    <value>폴더 그룹 하위 제외</value>
+  </data>
+  <data name="FilterItem_Location_Text" xml:space="preserve">
+    <value>지명에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_Location_Contains_True" xml:space="preserve">
+    <value>좌표 정보 포함</value>
+  </data>
+  <data name="FilterItem_Location_Contains_False" xml:space="preserve">
+    <value>좌표 정보 미포함</value>
+  </data>
+  <data name="FilterItem_Location_Range" xml:space="preserve">
+    <value>위도 {0}~{1}, 경도 {2}~{3}</value>
+  </data>
+  <data name="FilterItem_MediaType_Video" xml:space="preserve">
+    <value>동영상 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_Image" xml:space="preserve">
+    <value>이미지 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_Pdf" xml:space="preserve">
+    <value>PDF 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_Archive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="FilterItem_MediaType_FolderGroup" xml:space="preserve">
+    <value>폴더 그룹</value>
+  </data>
+  <data name="FilterItem_Rate_GreaterThan" xml:space="preserve">
+    <value>등급이 '{0}' 초과</value>
+  </data>
+  <data name="FilterItem_Rate_GreaterThanOrEqual" xml:space="preserve">
+    <value>등급이 '{0}' 이상</value>
+  </data>
+  <data name="FilterItem_Rate_Equal" xml:space="preserve">
+    <value>등급이 '{0}'임</value>
+  </data>
+  <data name="FilterItem_Rate_LessThanOrEqual" xml:space="preserve">
+    <value>등급이 '{0}' 이하</value>
+  </data>
+  <data name="FilterItem_Rate_LessThan" xml:space="preserve">
+    <value>등급이 '{0}' 미만</value>
+  </data>
+  <data name="FilterItem_Resolution_Width_GreaterThan" xml:space="preserve">
+    <value>너비가 '{0}' 초과</value>
+  </data>
+  <data name="FilterItem_Resolution_Width_GreaterThanOrEqual" xml:space="preserve">
+    <value>너비가 '{0}' 이상</value>
+  </data>
+  <data name="FilterItem_Resolution_Width_Equal" xml:space="preserve">
+    <value>너비가 '{0}'임</value>
+  </data>
+  <data name="FilterItem_Resolution_Width_LessThanOrEqual" xml:space="preserve">
+    <value>너비가 '{0}' 이하</value>
+  </data>
+  <data name="FilterItem_Resolution_Width_LessThan" xml:space="preserve">
+    <value>너비가 '{0}' 미만</value>
+  </data>
+  <data name="FilterItem_Resolution_Height_GreaterThan" xml:space="preserve">
+    <value>높이가 '{0}' 초과</value>
+  </data>
+  <data name="FilterItem_Resolution_Height_GreaterThanOrEqual" xml:space="preserve">
+    <value>높이가 '{0}' 이상</value>
+  </data>
+  <data name="FilterItem_Resolution_Height_Equal" xml:space="preserve">
+    <value>높이가 '{0}'임</value>
+  </data>
+  <data name="FilterItem_Resolution_Height_LessThanOrEqual" xml:space="preserve">
+    <value>높이가 '{0}' 이하</value>
+  </data>
+  <data name="FilterItem_Resolution_Height_LessThan" xml:space="preserve">
+    <value>높이가 '{0}' 미만</value>
+  </data>
+  <data name="FilterItem_Resolution_Area_GreaterThan" xml:space="preserve">
+    <value>해상도가 '{0}' 초과</value>
+  </data>
+  <data name="FilterItem_Resolution_Area_GreaterThanOrEqual" xml:space="preserve">
+    <value>해상도가 '{0}' 이상</value>
+  </data>
+  <data name="FilterItem_Resolution_Area_Equal" xml:space="preserve">
+    <value>해상도가 '{0}'임</value>
+  </data>
+  <data name="FilterItem_Resolution_Area_LessThanOrEqual" xml:space="preserve">
+    <value>해상도가 '{0}' 이하</value>
+  </data>
+  <data name="FilterItem_Resolution_Area_LessThan" xml:space="preserve">
+    <value>해상도가 '{0}' 미만</value>
+  </data>
+  <data name="FilterItem_Duration_Range" xml:space="preserve">
+    <value>재생 시간이 {0} ~ {1}</value>
+  </data>
+  <data name="FilterItem_Duration_Min" xml:space="preserve">
+    <value>재생 시간이 {0} 이상</value>
+  </data>
+  <data name="FilterItem_Duration_Max" xml:space="preserve">
+    <value>재생 시간이 {0} 이하</value>
+  </data>
+  <data name="FilterItem_Tag_Include" xml:space="preserve">
+    <value>태그에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_Tag_Exclude" xml:space="preserve">
+    <value>태그에 '{0}' 포함하지 않음</value>
+  </data>
+  <data name="FilterItem_Invalid" xml:space="preserve">
+    <value>잘못된 조건</value>
+  </data>
+  <data name="FilterItem_Unknown" xml:space="preserve">
+    <value>알 수 없는 조건</value>
+  </data>
+  <data name="TagCategory_Unassigned_Name" xml:space="preserve">
+    <value>범주 없음</value>
+  </data>
+  <data name="TagCategory_Unassigned_Detail" xml:space="preserve">
+    <value>범주가 지정되지 않은 태그</value>
+  </data>
+  <data name="NewTagDialog.Title" xml:space="preserve">
+    <value>새 태그 만들기</value>
+  </data>
+  <data name="NewTagDialog.PrimaryButtonText" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="NewTagDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="NewTagDialog_TagNameLabel.Text" xml:space="preserve">
+    <value>태그 이름</value>
+  </data>
+  <data name="NewTagDialog_TagNameInput.PlaceholderText" xml:space="preserve">
+    <value>태그 이름 입력</value>
+  </data>
+  <data name="NewTagDialog_RubyLabel.Text" xml:space="preserve">
+    <value>발음</value>
+  </data>
+  <data name="NewTagDialog_RubyInput.PlaceholderText" xml:space="preserve">
+    <value>발음 입력</value>
+  </data>
+  <data name="NewTagDialog_RubyInput.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 이름의 발음입니다. 검색하거나 태그를 추가할 때 발음을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
+  <data name="NewTagDialog_CategoryLabel.Text" xml:space="preserve">
+    <value>범주</value>
+  </data>
+  <data name="NewTagDialog_DescriptionLabel.Text" xml:space="preserve">
+    <value>설명(선택 사항)</value>
+  </data>
+  <data name="NewTagDialog_DescriptionInput.PlaceholderText" xml:space="preserve">
+    <value>설명 입력</value>
+  </data>
+  <data name="TagCategoryEditDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="TagCategoryEditDialog_CreateTitle" xml:space="preserve">
+    <value>새 범주 추가</value>
+  </data>
+  <data name="TagCategoryEditDialog_EditTitle" xml:space="preserve">
+    <value>범주 편집</value>
+  </data>
+  <data name="TagCategoryEditDialog_CreateButton" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="TagCategoryEditDialog_SaveButton" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="TagCategoryEditDialog_NameLabel.Text" xml:space="preserve">
+    <value>범주 이름</value>
+  </data>
+  <data name="TagCategoryEditDialog_NameInput.PlaceholderText" xml:space="preserve">
+    <value>범주 이름 입력</value>
+  </data>
+  <data name="TagCategoryEditDialog_DetailLabel.Text" xml:space="preserve">
+    <value>설명(선택 사항)</value>
+  </data>
+  <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
+    <value>설명 입력</value>
+  </data>
+  <!-- サムネイル一括再生成 / サムネイル選択 -->
+  <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">
+    <value>썸네일 일괄 다시 생성</value>
+  </data>
+  <data name="ThumbnailPicker_WindowTitle" xml:space="preserve">
+    <value>썸네일 선택</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderTitle.Text" xml:space="preserve">
+    <value>썸네일 일괄 다시 생성</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_HeaderDescription.Text" xml:space="preserve">
+    <value>미디어 유형별 설정을 확인하고 썸네일을 일괄 다시 생성합니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_TargetFiles.Text" xml:space="preserve">
+    <value>대상 파일</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
+    <value>미디어 유형별 설정</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_IncludeReadErrors.Content" xml:space="preserve">
+    <value>읽기 오류가 발생한 파일도 다시 시도</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethod.Content" xml:space="preserve">
+    <value>현재 썸네일과 같은 방법으로 다시 만들기</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
+    <value>동영상 재생 위치, PDF 페이지, 압축 파일의 이미지, 폴더 그룹의 항목은 현재 썸네일과 같은 것을 사용합니다. 다른 이미지 파일로 지정한 썸네일은 다시 만들지 않고 건너뜁니다. 단, v1.2.0 이전에 만든 썸네일은 다른 이미지 파일이나 직접 선택한 프레임·페이지·항목으로 만든 것이라도 등록 시와 같은 방법으로 다시 만들어집니다.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
+    <value>실행 중에는 설정을 변경할 수 없습니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Ready" xml:space="preserve">
+    <value>실행 준비 완료</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Waiting" xml:space="preserve">
+    <value>이전 다시 생성 작업이 끝나기를 기다리는 중...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Running" xml:space="preserve">
+    <value>썸네일을 다시 생성하는 중...</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Completed" xml:space="preserve">
+    <value>다시 생성이 모두 완료되었습니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_CompletedWithErrors" xml:space="preserve">
+    <value>완료되었습니다(일부 실패)</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_RunStatus_Canceled" xml:space="preserve">
+    <value>처리를 중단했습니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
+    <value>이 창을 닫아도 다시 생성은 계속됩니다. 상태 표시줄의 '백그라운드 작업'에서 이 창을 다시 열 수 있습니다. 앱을 종료하면 중단됩니다.</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
+    <value>썸네일 다시 생성이 완료되었습니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_CompletedWithErrorsTitle" xml:space="preserve">
+    <value>일부 썸네일을 다시 생성할 수 없습니다</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Notify_ResultFormat" xml:space="preserve">
+    <value>성공: {0}개, 건너뜀: {1}개, 실패: {2}개</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SucceededTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>성공</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_FailedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>실패</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_SkippedTooltip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>건너뜀</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Execute.Text" xml:space="preserve">
+    <value>일괄 다시 생성</value>
+  </data>
+  <data name="BulkThumbnailRegeneration_Cancel.Text" xml:space="preserve">
+    <value>중단</value>
+  </data>
+  <data name="BackgroundTask_UpdateFileStatus" xml:space="preserve">
+    <value>파일 상태 업데이트</value>
+  </data>
+  <data name="BackgroundTask_UpdateFileStatus_Description" xml:space="preserve">
+    <value>등록된 파일이 아직 있는지, 크기나 날짜가 바뀌지 않았는지 확인합니다. 시작할 때 자동으로 실행됩니다.</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles" xml:space="preserve">
+    <value>파일 등록</value>
+  </data>
+  <data name="BackgroundTask_RegisterFiles_Description" xml:space="preserve">
+    <value>스캔 등으로 찾은 파일을 읽고 썸네일을 만들어 라이브러리에 등록합니다.</value>
+  </data>
+  <data name="BackgroundTask_UpdateFileHash" xml:space="preserve">
+    <value>파일 해시 업데이트</value>
+  </data>
+  <data name="BackgroundTask_UpdateFileHash_Description" xml:space="preserve">
+    <value>중복 파일 찾기에 쓰는 값(해시)을 파일의 처음 1MB에서 계산합니다. 다시 실행하면 모든 파일을 다시 계산합니다.</value>
+  </data>
+  <data name="BackgroundTask_UpdateFullHash" xml:space="preserve">
+    <value>전체 해시 업데이트</value>
+  </data>
+  <data name="BackgroundTask_UpdateFullHash_Description" xml:space="preserve">
+    <value>처음 1MB가 같은 파일에 대해 파일 전체에서도 값(해시)을 계산하여 내용이 정말 같은지 확인할 수 있게 합니다. 큰 파일은 시간이 걸립니다.</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata" xml:space="preserve">
+    <value>메타데이터 업데이트</value>
+  </data>
+  <data name="BackgroundTask_UpdateMetadata_Description" xml:space="preserve">
+    <value>찍은 날짜, 카메라, 재생 시간 등의 메타데이터를 다시 읽습니다. 다시 실행하면 모든 파일을 다시 읽습니다.</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails" xml:space="preserve">
+    <value>썸네일 다시 생성</value>
+  </data>
+  <data name="BackgroundTask_RegenerateThumbnails_Description" xml:space="preserve">
+    <value>'썸네일 일괄 다시 생성'에서 선택한 파일의 썸네일을 다시 만듭니다.</value>
+  </data>
+  <data name="BackgroundTask_OpenDetail.ToolTipService.ToolTip" xml:space="preserve">
+    <value>진행 상황과 결과 표시</value>
+  </data>
+
+  <!-- FileChangeSyncWindow -->
+  <data name="FileChangeSync_Title" xml:space="preserve">
+    <value>파일 동기화 확인</value>
+  </data>
+  <data name="FileChangeSync_Header.Text" xml:space="preserve">
+    <value>처리되지 않은 파일 변경</value>
+  </data>
+  <data name="FileChangeSync_Description.Text" xml:space="preserve">
+    <value>외부에서 파일 이동 또는 삭제가 감지되었습니다.</value>
+  </data>
+  <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
+    <value>표시 중: {0}개</value>
+  </data>
+  <data name="FileChangeSync_FilterRadioButtons.Header" xml:space="preserve">
+    <value>표시 필터</value>
+  </data>
+  <data name="FileChangeSync_OldPathLabel.Text" xml:space="preserve">
+    <value>변경 전: </value>
+  </data>
+  <data name="FileChangeSync_NewPathLabel.Text" xml:space="preserve">
+    <value>변경 후: </value>
+  </data>
+  <data name="FileChangeSync_ApplyItemButton.Content" xml:space="preserve">
+    <value>적용</value>
+  </data>
+  <data name="FileChangeSync_ApplyItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 변경을 라이브러리에 적용합니다. 이동하거나 이름을 바꾼 파일은 태그와 등급이 유지됩니다. 삭제된 파일은 태그와 등급까지 함께 라이브러리에서 제거됩니다.</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.Content" xml:space="preserve">
+    <value>무시</value>
+  </data>
+  <data name="FileChangeSync_DiscardItemButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 변경을 라이브러리에 적용하지 않고 목록에서 제거합니다. 디스크의 파일은 바뀌지 않습니다.</value>
+  </data>
+  <data name="FileChangeSync_ApplyAllButton.Content" xml:space="preserve">
+    <value>표시된 항목 모두 적용</value>
+  </data>
+  <data name="FileChangeSync_ApplyAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 목록에 표시된 변경을 한꺼번에 라이브러리에 적용합니다. '삭제됨' 항목은 태그와 등급까지 함께 라이브러리에서 제거됩니다.</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.Content" xml:space="preserve">
+    <value>표시된 항목 모두 무시</value>
+  </data>
+  <data name="FileChangeSync_DiscardAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 목록에 표시된 변경을 라이브러리에 적용하지 않고 한꺼번에 목록에서 제거합니다. 디스크의 파일은 바뀌지 않습니다.</value>
+  </data>
+
+  <!-- FileChangeType -->
+  <data name="FileChangeType_Deleted" xml:space="preserve">
+    <value>삭제됨</value>
+  </data>
+  <data name="FileChangeType_Renamed" xml:space="preserve">
+    <value>이름 변경됨</value>
+  </data>
+  <data name="FileChangeType_Moved" xml:space="preserve">
+    <value>이동됨</value>
+  </data>
+  <data name="FileChangeType_Added" xml:space="preserve">
+    <value>추가됨</value>
+  </data>
+  <data name="FileChangeType_Unknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+
+  <!-- Viewer Context Menu & Dialogs -->
+  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
+    <value>외부 프로그램으로 열기</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
+    <value>{0}에서 열기</value>
+  </data>
+  <data name="Viewer_ContextDefaultFormat" xml:space="preserve">
+    <value>{0}(기본값)</value>
+  </data>
+  <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
+    <value>썸네일 위치부터 재생</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
+    <value>외부 프로그램으로 썸네일 위치부터 열기</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
+    <value>{0}(으)로 썸네일 위치부터 열기</value>
+  </data>
+  <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
+    <value>썸네일 페이지부터 표시</value>
+  </data>
+  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
+    <value>외부 프로그램으로 썸네일 페이지부터 열기</value>
+  </data>
+  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
+    <value>{0}(으)로 썸네일 페이지부터 열기</value>
+  </data>
+  <data name="Viewer_ContextOpenFolder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="Viewer_ContextCopyFilePath" xml:space="preserve">
+    <value>파일 경로 복사</value>
+  </data>
+  <data name="Viewer_ContextCopyFile" xml:space="preserve">
+    <value>파일 복사</value>
+  </data>
+  <data name="Viewer_ContextCopyImage" xml:space="preserve">
+    <value>이미지 복사</value>
+  </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>나란히 비교</value>
+  </data>
+  <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
+    <value>앨범에 추가</value>
+  </data>
+  <data name="Viewer_ContextCreateNewAlbum" xml:space="preserve">
+    <value>새 앨범 만들기</value>
+  </data>
+  <data name="Viewer_ContextRecreateThumbnail" xml:space="preserve">
+    <value>썸네일 다시 생성</value>
+  </data>
+  <data name="Viewer_ContextRecreateThumbnail_ToolTip" xml:space="preserve">
+    <value>썸네일을 다시 만드는 창을 엽니다. 동영상의 장면이나 PDF 페이지 등 무엇을 썸네일로 쓸지도 선택할 수 있습니다.</value>
+  </data>
+  <data name="Viewer_ContextUpdateMetadata" xml:space="preserve">
+    <value>메타데이터만 업데이트</value>
+  </data>
+  <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
+    <value>찍은 날짜, 카메라, 재생 시간 등의 메타데이터만 다시 읽습니다. 파일 크기와 읽기 오류 상태는 업데이트하지 않습니다.</value>
+  </data>
+  <data name="Viewer_ContextReanalyze" xml:space="preserve">
+    <value>다시 분석</value>
+  </data>
+  <data name="Viewer_ContextReanalyze_ToolTip" xml:space="preserve">
+    <value>파일을 다시 읽어 크기, 날짜, 해상도, 위치 정보, 메타데이터를 한꺼번에 업데이트합니다. 읽기 오류가 난 파일도 읽을 수 있으면 정상으로 돌아옵니다. 태그, 등급, 썸네일은 바뀌지 않습니다.</value>
+  </data>
+  <data name="Viewer_ContextRemoveFile" xml:space="preserve">
+    <value>라이브러리에서 제거</value>
+  </data>
+  <data name="Viewer_ContextMoveToRecycleBin" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="Viewer_ContextRenameFile" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
+    <value>F2</value>
+  </data>
+  <data name="Viewer_ContextMoveFile" xml:space="preserve">
+    <value>이동...</value>
+  </data>
+  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Viewer_ExecuteError_Title" xml:space="preserve">
+    <value>파일을 열 수 없습니다</value>
+  </data>
+  <data name="Viewer_ExecuteError_FileNotFound" xml:space="preserve">
+    <value>파일을 찾을 수 없습니다(이동되었거나 삭제되었을 수 있음): {0}</value>
+  </data>
+  <data name="Viewer_ExecuteError_Failed" xml:space="preserve">
+    <value>파일을 여는 중에 오류가 발생했습니다.</value>
+  </data>
+  <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
+    <value>"{0}"의 시작 인수에 {1}이(가) 없어 파일을 전달할 수 없습니다. 설정의 "외부 프로그램"에서 인수에 {1}을(를) 넣으세요.</value>
+  </data>
+  <data name="UiAction_Error_Title" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="UiAction_Error_Message" xml:space="preserve">
+    <value>작업을 완료할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileSingle" xml:space="preserve">
+    <value>MediaDeck 라이브러리에서 파일을 제거하시겠습니까?</value>
+  </data>
+  <data name="Viewer_ContextRemoveFileMultiple_Other" xml:space="preserve">
+    <value>MediaDeck 라이브러리에서 파일 {0}개를 제거하시겠습니까?</value>
+  </data>
+
+  <!-- FolderManager Dialogs -->
+  <data name="FolderManager_AlreadyAdded_Title" xml:space="preserve">
+    <value>이미 등록된 폴더입니다</value>
+  </data>
+  <data name="FolderManager_AlreadyAdded_Message" xml:space="preserve">
+    <value>다음 폴더는 이미 등록되어 있습니다.
+{0}</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Title" xml:space="preserve">
+    <value>스캔할 수 없는 폴더가 있습니다</value>
+  </data>
+  <data name="FolderManager_ScanFailed_Message" xml:space="preserve">
+    <value>다음 폴더를 스캔할 수 없습니다. 드라이브가 연결되어 있는지, 폴더가 있는지 확인하세요.
+{0}</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
+    <value>이 폴더를 목록에서 제거하시겠습니까? 이 작업은 실행 취소할 수 없습니다.</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
+    <value>제거</value>
+  </data>
+
+  <!-- TagManager Dialogs -->
+  <data name="TagManager_DeleteCategoryConfirmation_Title" xml:space="preserve">
+    <value>'{0}' 범주를 삭제하시겠습니까?</value>
+  </data>
+  <data name="TagManager_DeleteCategoryConfirmation_Content" xml:space="preserve">
+    <value>범주에 포함된 태그는 '범주 없음'으로 이동됩니다. 이 작업은 실행 취소할 수 없습니다.</value>
+  </data>
+  <data name="TagManager_DeleteTagConfirmation_Title" xml:space="preserve">
+    <value>이 태그를 삭제하시겠습니까?</value>
+  </data>
+  <data name="TagManager_DeleteTagConfirmation_Content" xml:space="preserve">
+    <value>이 작업은 실행 취소할 수 없습니다. 관련 파일에 지정된 태그도 해제됩니다.</value>
+  </data>
+
+  <!-- PropertyComparison Dialog -->
+  <data name="PropertyComparisonDialog_Error_SelectOperator" xml:space="preserve">
+    <value>연산자를 선택하세요.</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_EnterValue" xml:space="preserve">
+    <value>값을 입력하세요.</value>
+  </data>
+  <data name="PropertyComparisonDialog_Error_CannotParseValue" xml:space="preserve">
+    <value>값을 해석할 수 없습니다. 입력 형식을 확인하세요.</value>
+  </data>
+
+  <!-- BulkThumbnail Status -->
+  <data name="BulkThumbnail_Status_Pending" xml:space="preserve">
+    <value>대기 중</value>
+  </data>
+  <data name="BulkThumbnail_Status_Processing" xml:space="preserve">
+    <value>처리 중</value>
+  </data>
+  <data name="BulkThumbnail_Status_Completed" xml:space="preserve">
+    <value>완료</value>
+  </data>
+  <data name="BulkThumbnail_Status_Failed" xml:space="preserve">
+    <value>실패</value>
+  </data>
+  <data name="BulkThumbnail_Status_Skipped" xml:space="preserve">
+    <value>건너뜀</value>
+  </data>
+
+  <!-- Splash Screen -->
+  <data name="Splash_Starting" xml:space="preserve">
+    <value>시작하는 중...</value>
+  </data>
+
+  <!-- Shutdown -->
+  <data name="Shutdown_Message.Text" xml:space="preserve">
+    <value>종료하는 중...</value>
+  </data>
+  <data name="Shutdown_Description.Text" xml:space="preserve">
+    <value>백그라운드 작업을 중지하고 있습니다. 잠시 기다려 주세요.</value>
+  </data>
+
+  <!-- FileChangeMonitor -->
+  <data name="FileChangeMonitor_BufferOverflow_Message" xml:space="preserve">
+    <value>파일 변경이 한꺼번에 너무 많이 발생하여 일부를 감지하지 못했습니다. 새 파일을 추가하려면 '폴더 관리'에서 [모두 스캔]을 클릭하세요.</value>
+  </data>
+  <data name="FileChangeMonitor_BufferOverflow_Title" xml:space="preserve">
+    <value>모니터링 오류</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Message" xml:space="preserve">
+    <value>일부 파일 변경 내용을 라이브러리에 적용하지 못했습니다. 충돌하는 변경(삭제 등)이 있으면 함께 적용하거나 파일 상태를 확인하세요.</value>
+  </data>
+  <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
+    <value>동기화 적용 오류</value>
+  </data>
+
+  <!-- ConfigStore Notifications -->
+  <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
+    <value>애플리케이션 설정 파일이 손상되었습니다. 기본 설정을 사용합니다.</value>
+  </data>
+  <data name="ConfigStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>애플리케이션 설정 파일이 손상되었습니다. 기본 설정을 사용합니다. 원본 파일은 {0}에 백업했습니다.</value>
+  </data>
+  <data name="ConfigStore_LoadError_Title" xml:space="preserve">
+    <value>설정 로드 오류</value>
+  </data>
+  <data name="ConfigStore_SaveError_Message" xml:space="preserve">
+    <value>애플리케이션 설정을 저장할 수 없습니다.</value>
+  </data>
+  <data name="ConfigStore_SaveError_Title" xml:space="preserve">
+    <value>저장 오류</value>
+  </data>
+
+  <!-- StateStore Notifications -->
+  <data name="StateStore_LoadError_Corrupted" xml:space="preserve">
+    <value>상태 파일이 손상되었습니다. 기본 상태를 사용합니다.</value>
+  </data>
+  <data name="StateStore_LoadError_CorruptedWithBackup" xml:space="preserve">
+    <value>상태 파일이 손상되었습니다. 기본 상태를 사용합니다. 원본 파일은 {0}에 백업했습니다.</value>
+  </data>
+  <data name="StateStore_LoadError_Unexpected" xml:space="preserve">
+    <value>상태를 로드하는 중에 오류가 발생했습니다. 기본 상태를 사용합니다.</value>
+  </data>
+  <data name="StateStore_LoadError_Title" xml:space="preserve">
+    <value>상태 로드 오류</value>
+  </data>
+  <data name="StateStore_SaveError_CannotSave" xml:space="preserve">
+    <value>상태를 저장할 수 없습니다.</value>
+  </data>
+  <data name="StateStore_SaveError_Serialize" xml:space="preserve">
+    <value>상태를 저장하지 못했습니다.</value>
+  </data>
+  <data name="StateStore_SaveError_Unexpected" xml:space="preserve">
+    <value>상태를 저장하는 중에 오류가 발생했습니다.</value>
+  </data>
+  <data name="StateStore_SaveError_Title" xml:space="preserve">
+    <value>저장 오류</value>
+  </data>
+
+  <!-- フィードバックウィンドウ -->
+  <data name="FeedbackWindow_Title" xml:space="preserve">
+    <value>피드백 보내기</value>
+  </data>
+  <data name="Feedback_HeaderDescription.Text" xml:space="preserve">
+    <value>버그 신고, 기능 요청, 의견을 보내 주세요. 보내 주신 내용은 향후 개발 및 개선에 참고하겠습니다.</value>
+  </data>
+  <data name="Feedback_ErrorInfoBar.Title" xml:space="preserve">
+    <value>전송 오류</value>
+  </data>
+  <data name="Feedback_CategoryComboBox.Header" xml:space="preserve">
+    <value>종류</value>
+  </data>
+  <data name="Feedback_Category_BugReport" xml:space="preserve">
+    <value>버그 신고</value>
+  </data>
+  <data name="Feedback_Category_FeatureRequest" xml:space="preserve">
+    <value>기능 요청</value>
+  </data>
+  <data name="Feedback_Category_Other" xml:space="preserve">
+    <value>질문/기타</value>
+  </data>
+  <data name="Feedback_TitleTextBox.Header" xml:space="preserve">
+    <value>제목 *</value>
+  </data>
+  <data name="Feedback_TitleTextBox.PlaceholderText" xml:space="preserve">
+    <value>요약을 간단히 입력하세요</value>
+  </data>
+  <data name="Feedback_DescriptionTextBox.Header" xml:space="preserve">
+    <value>세부 내용 *</value>
+  </data>
+  <data name="Feedback_DescriptionTextBox.PlaceholderText" xml:space="preserve">
+    <value>발생 상황, 재현 단계, 요청 사항의 세부 내용 등을 입력하세요</value>
+  </data>
+  <data name="Feedback_ContactTextBox.Header" xml:space="preserve">
+    <value>회신 연락처(선택 사항)</value>
+  </data>
+  <data name="Feedback_ContactTextBox.PlaceholderText" xml:space="preserve">
+    <value>전자 메일 주소, X(Twitter)/GitHub 계정 등</value>
+  </data>
+  <data name="Feedback_ScreenshotLabel.Text" xml:space="preserve">
+    <value>스크린샷(선택 사항)</value>
+  </data>
+  <data name="Feedback_PickScreenshotButton.Text" xml:space="preserve">
+    <value>이미지 선택</value>
+  </data>
+  <data name="Feedback_ClearScreenshotButton.Text" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="Feedback_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
+    <value>환경 정보 첨부(앱 버전, OS 등)</value>
+  </data>
+  <data name="Feedback_IncludeStatisticsCheckBox.Content" xml:space="preserve">
+    <value>통계 정보 첨부(파일 수, DB 크기 등)</value>
+  </data>
+  <data name="Feedback_StatisticsPrivacyNote.Text" xml:space="preserve">
+    <value>수치 통계 정보만 전송됩니다. 파일 경로, 폴더 이름, 태그 이름 등 개인이나 콘텐츠를 식별할 수 있는 정보는 포함되지 않습니다.</value>
+  </data>
+  <data name="Feedback_IncludeLogsCheckBox.Content" xml:space="preserve">
+    <value>최근 로그 첨부(최대 100줄)</value>
+  </data>
+  <data name="Feedback_RefreshLogsButton.Text" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="Feedback_SubmittingText.Text" xml:space="preserve">
+    <value>보내는 중...</value>
+  </data>
+  <data name="Feedback_CancelButton.Content" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="Feedback_SubmitButton.Text" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="Feedback_SubmitSuccess_Title" xml:space="preserve">
+    <value>전송 완료</value>
+  </data>
+  <data name="Feedback_SubmitSuccess_Message" xml:space="preserve">
+    <value>피드백을 보냈습니다. 소중한 의견을 보내 주셔서 감사합니다.</value>
+  </data>
+  <data name="Feedback_SubmitError_Message" xml:space="preserve">
+    <value>피드백을 보내지 못했습니다. 네트워크 연결을 확인하고 잠시 후 다시 시도하세요.</value>
+  </data>
+  <data name="NavMenu_UpdateAvailable" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
+    <value>업데이트(v{0})</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
+    <value>새 버전을 사용할 수 있습니다. 클릭하여 세부 정보를 확인하세요.</value>
+  </data>
+  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
+    <value>새 버전(v{0})을 사용할 수 있습니다. 클릭하여 세부 정보를 확인하세요.</value>
+  </data>
+  <data name="UpdateNotificationWindow_Title" xml:space="preserve">
+    <value>새 버전 알림</value>
+  </data>
+  <data name="UpdateNotification_Heading.Text" xml:space="preserve">
+    <value>새 버전의 MediaDeck을 사용할 수 있습니다</value>
+  </data>
+  <data name="UpdateNotification_VersionTransitionFormat" xml:space="preserve">
+    <value>현재: v{0}  →  최신: v{1}</value>
+  </data>
+  <data name="UpdateNotification_VersionTransitionUnknownLatestFormat" xml:space="preserve">
+    <value>현재: v{0}  →  최신 버전 사용 가능</value>
+  </data>
+  <data name="UpdateNotification_PublishedAtFormat" xml:space="preserve">
+    <value>릴리스 날짜: {0}</value>
+  </data>
+  <data name="UpdateNotification_ReleaseNotesLabel.Text" xml:space="preserve">
+    <value>릴리스 정보</value>
+  </data>
+  <data name="UpdateNotification_NoReleaseNotes" xml:space="preserve">
+    <value>릴리스 정보가 없습니다.</value>
+  </data>
+  <data name="UpdateNotification_OpenDownloadPageButton.Text" xml:space="preserve">
+    <value>다운로드 페이지 열기</value>
+  </data>
+  <data name="UpdateNotification_ManualDownloadSubButton.Text" xml:space="preserve">
+    <value>다운로드 페이지 열기</value>
+  </data>
+  <data name="UpdateNotification_UpdateAndRestartButton.Text" xml:space="preserve">
+    <value>업데이트 후 다시 시작</value>
+  </data>
+  <data name="UpdateNotification_CancelButton.Content" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="UpdateNotification_Status_DownloadingFormat" xml:space="preserve">
+    <value>업데이트를 다운로드하는 중...({0}%)</value>
+  </data>
+  <data name="UpdateNotification_Status_Applying" xml:space="preserve">
+    <value>업데이트를 적용하고 다시 시작하는 중...</value>
+  </data>
+  <data name="UpdateNotification_Status_Failed" xml:space="preserve">
+    <value>업데이트를 설치하지 못했습니다. 잠시 후에 다시 시도하거나 다운로드 페이지에서 수동으로 업데이트하세요.</value>
+  </data>
+  <data name="UpdateNotification_Status_RestartPending" xml:space="preserve">
+    <value>업데이트를 설치했습니다. MediaDeck을 다시 시작하면 업데이트가 완료됩니다.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNetwork" xml:space="preserve">
+    <value>업데이트를 다운로드하지 못했습니다. 네트워크 연결을 확인한 후 다시 시도하거나 다운로드 페이지에서 수동으로 업데이트하세요.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedNotWritable" xml:space="preserve">
+    <value>MediaDeck 폴더에 쓸 수 없으므로 업데이트를 설치할 수 없습니다. 쓰기 가능한 폴더로 MediaDeck을 옮기거나 다운로드 페이지에서 수동으로 업데이트하세요.</value>
+  </data>
+  <data name="UpdateNotification_Status_FailedDiskFull" xml:space="preserve">
+    <value>디스크 여유 공간이 부족하여 업데이트를 설치할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</value>
+  </data>
+  <data name="UpdateResult_AppliedFormat" xml:space="preserve">
+    <value>MediaDeck을 업데이트했습니다(v{0}).</value>
+  </data>
+  <data name="UpdateResult_NotAppliedFormat" xml:space="preserve">
+    <value>이전 업데이트(v{0})를 설치할 수 없습니다. 업데이트 알림에서 다시 시도하거나 다운로드 페이지에서 수동으로 업데이트하세요.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Title" xml:space="preserve">
+    <value>업데이트 사용 가능</value>
+  </data>
+  <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
+    <value>MediaDeck 새 버전(v{0})을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
+  </data>
+  <data name="UpdateAvailableNotification_Message" xml:space="preserve">
+    <value>새 버전의 MediaDeck을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
+  </data>
+  <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.Content" xml:space="preserve">
+    <value>이 버전 건너뛰기</value>
+  </data>
+  <data name="UpdateNotification_SkipVersionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 버전에 대한 알림을 더 이상 표시하지 않습니다. 'MediaDeck 정보' 창에서는 계속 업데이트할 수 있습니다.</value>
+  </data>
+  <data name="About_UpdateHeader.Text" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="About_CheckForUpdates.Text" xml:space="preserve">
+    <value>업데이트 확인</value>
+  </data>
+  <data name="About_ViewUpdateDetails.Text" xml:space="preserve">
+    <value>업데이트 세부 정보 보기</value>
+  </data>
+  <data name="About_UpdateStatus_Initial" xml:space="preserve">
+    <value>최신 버전이 공개되었는지 확인할 수 있습니다.</value>
+  </data>
+  <data name="About_UpdateStatus_Checking" xml:space="preserve">
+    <value>업데이트를 확인하는 중...</value>
+  </data>
+  <data name="About_UpdateStatus_UpToDate" xml:space="preserve">
+    <value>최신 버전을 사용하고 있습니다.</value>
+  </data>
+  <data name="About_UpdateStatus_Available" xml:space="preserve">
+    <value>새 버전을 사용할 수 있습니다.</value>
+  </data>
+  <data name="About_UpdateStatus_AvailableFormat" xml:space="preserve">
+    <value>새 버전(v{0})을 사용할 수 있습니다.</value>
+  </data>
+  <data name="About_UpdateStatus_NotSupported" xml:space="preserve">
+    <value>현재 실행 환경(개발 빌드 등)에서는 업데이트 확인을 사용할 수 없습니다.</value>
+  </data>
+  <data name="About_UpdateStatus_Failed" xml:space="preserve">
+    <value>업데이트를 확인하지 못했습니다. 네트워크 연결을 확인하세요.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedRateLimited" xml:space="preserve">
+    <value>GitHub에 대한 요청이 너무 많아 업데이트를 확인할 수 없습니다. 잠시 후에 다시 시도하세요.</value>
+  </data>
+  <data name="About_UpdateStatus_FailedUnknown" xml:space="preserve">
+    <value>업데이트를 확인하지 못했습니다. 잠시 후에 다시 시도하세요.</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionHeader.Text" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="EnvironmentConfigPage_UpdateSectionDescription.Text" xml:space="preserve">
+    <value>애플리케이션 업데이트 확인 관련 설정을 지정합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupLabel.Text" xml:space="preserve">
+    <value>자동으로 업데이트 확인</value>
+  </data>
+  <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
+    <value>시작할 때와 실행 중 6시간마다 최신 릴리스를 확인하고, 새 버전이 있으면 알림과 제목 표시줄의 단추로 알려 줍니다. 확인 시 GitHub(Store 버전은 Microsoft Store도)에 연결하여 앱 버전을 전송합니다.</value>
+  </data>
+
+  <!-- SortManager / FilterManager UI刷新追加分 -->
+  <data name="Common_TextAndMoreCountFormat" xml:space="preserve">
+    <value>{0} 외 {1}개</value>
+  </data>
+  <data name="Common_ParenthesizedFormat" xml:space="preserve">
+    <value>{0}({1})</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Common_ParenthesizedCountFormat" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Common_CountSuffixFormat" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Common_Error_AccessDenied" xml:space="preserve">
+    <value>액세스가 거부되었습니다.</value>
+  </data>
+  <data name="Common_Error_FileNotFound" xml:space="preserve">
+    <value>파일 또는 폴더를 찾을 수 없습니다.</value>
+  </data>
+  <data name="Common_Error_FileInUse" xml:space="preserve">
+    <value>다른 프로그램에서 파일을 사용하고 있습니다.</value>
+  </data>
+  <data name="Common_Error_DiskFull" xml:space="preserve">
+    <value>디스크 공간이 부족합니다.</value>
+  </data>
+  <data name="Common_Error_PathTooLong" xml:space="preserve">
+    <value>경로가 너무 깁니다.</value>
+  </data>
+  <data name="Common_Error_Timeout" xml:space="preserve">
+    <value>작업 시간이 초과되었습니다.</value>
+  </data>
+  <data name="Common_Error_OutOfMemory" xml:space="preserve">
+    <value>메모리가 부족합니다.</value>
+  </data>
+  <data name="Common_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="Common_PaneSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>창 분할선</value>
+  </data>
+  <data name="Sort_Direction_Ascending" xml:space="preserve">
+    <value>오름차순</value>
+  </data>
+  <data name="Sort_Direction_Descending" xml:space="preserve">
+    <value>내림차순</value>
+  </data>
+  <data name="Filter_ClearSelection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>적용 중인 필터 모두 해제</value>
+  </data>
+  <data name="Filter_EmptyMessage.Text" xml:space="preserve">
+    <value>등록된 필터 조건이 없습니다</value>
+  </data>
+  <data name="Filter_CreateFilterButton.Text" xml:space="preserve">
+    <value>필터 만들기</value>
+  </data>
+  <data name="SortManager_FooterHint.Text" xml:space="preserve">
+    <value>변경 내용은 즉시 반영되며 창을 닫으면 저장됩니다</value>
+  </data>
+  <data name="SortManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>정렬 조건 설정</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 정렬 조건 삭제</value>
+  </data>
+  <data name="SortManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>이 조건 삭제</value>
+  </data>
+  <data name="SortManager_NoSortItemsSummary" xml:space="preserve">
+    <value>정렬 항목 없음</value>
+  </data>
+  <data name="SortManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>정렬 조건이 없습니다</value>
+  </data>
+  <data name="SortManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>자주 사용하는 정렬 조합을 만들어 빠르게 전환할 수 있습니다.</value>
+  </data>
+  <data name="SortManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>새 정렬 조건 만들기</value>
+  </data>
+  <data name="SortManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>왼쪽 목록에서 정렬 조건을 선택하세요</value>
+  </data>
+  <data name="SortManager_PriorityHint.Text" xml:space="preserve">
+    <value>위에 있는 항목부터 우선 적용하여 정렬합니다</value>
+  </data>
+  <data name="SortManager_EmptySortItemsMessage.Text" xml:space="preserve">
+    <value>아직 정렬 항목이 없습니다. 위쪽 입력란에서 추가하세요.</value>
+  </data>
+  <data name="SortManager_ToggleItemDirection.ToolTipService.ToolTip" xml:space="preserve">
+    <value>클릭하여 오름차순/내림차순 전환</value>
+  </data>
+  <data name="SortManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>우선순위를 한 단계 올리기</value>
+  </data>
+  <data name="SortManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>우선순위를 한 단계 내리기</value>
+  </data>
+  <data name="SortManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>위로 이동</value>
+  </data>
+  <data name="SortManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>아래로 이동</value>
+  </data>
+  <data name="FilterManager_FooterHint.Text" xml:space="preserve">
+    <value>변경 내용은 즉시 반영되며 창을 닫으면 저장됩니다</value>
+  </data>
+  <data name="FilterManager_ConditionSettingsHeader.Text" xml:space="preserve">
+    <value>필터 조건 설정</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 필터 조건 삭제</value>
+  </data>
+  <data name="FilterManager_DeleteConditionButton_Text.Text" xml:space="preserve">
+    <value>이 조건 삭제</value>
+  </data>
+  <data name="FilterManager_NoFilterItemsSummary" xml:space="preserve">
+    <value>필터 항목 없음</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsTitle.Text" xml:space="preserve">
+    <value>필터 조건이 없습니다</value>
+  </data>
+  <data name="FilterManager_EmptyConditionsDescription.Text" xml:space="preserve">
+    <value>태그, 등급, 해상도 등의 조건을 조합하여 미디어를 필터링할 수 있습니다.</value>
+  </data>
+  <data name="FilterManager_CreateFirstCondition.Text" xml:space="preserve">
+    <value>새 필터 조건 만들기</value>
+  </data>
+  <data name="FilterManager_SelectConditionMessage.Text" xml:space="preserve">
+    <value>왼쪽 목록에서 필터 조건을 선택하세요</value>
+  </data>
+  <data name="FilterManager_AndBadge.Text" xml:space="preserve">
+    <value>AND</value>
+  </data>
+  <data name="FilterManager_AndHint.Text" xml:space="preserve">
+    <value>모든 조건과 일치하는 파일 표시</value>
+  </data>
+  <data name="FilterManager_EmptyFilterItemsMessage.Text" xml:space="preserve">
+    <value>아직 필터 항목이 없습니다. 위쪽에서 범주를 선택하여 추가하세요.</value>
+  </data>
+  <data name="FilterManager_MoveConditionUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>위로 이동</value>
+  </data>
+  <data name="FilterManager_MoveConditionDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>아래로 이동</value>
+  </data>
+  <data name="FilterCreator_Tag_ShortTitle" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="FilterCreator_FilePath_ShortTitle" xml:space="preserve">
+    <value>파일 경로</value>
+  </data>
+  <data name="FilterCreator_MediaType_ShortTitle" xml:space="preserve">
+    <value>유형</value>
+  </data>
+  <data name="FilterCreator_Rate_ShortTitle" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="FilterCreator_Resolution_ShortTitle" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="FilterCreator_Duration_ShortTitle" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="FilterCreator_Location_ShortTitle" xml:space="preserve">
+    <value>위치 정보</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_ShortTitle" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="FilterCreator_Exists_ShortTitle" xml:space="preserve">
+    <value>존재 여부</value>
+  </data>
+  <data name="FilterCreator_Tag_Description" xml:space="preserve">
+    <value>지정한 태그가 있는(또는 없는) 파일로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_FilePath_Description" xml:space="preserve">
+    <value>파일 경로나 폴더 이름에 포함된 문자열로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_MediaType_Description" xml:space="preserve">
+    <value>미디어 유형(이미지, 동영상, PDF, 압축 파일 또는 폴더 그룹)으로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Rate_Description" xml:space="preserve">
+    <value>별 등급(0~5) 비교 조건으로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Resolution_Description" xml:space="preserve">
+    <value>이미지 너비나 높이(픽셀) 조건으로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Duration_Description" xml:space="preserve">
+    <value>동영상 재생 시간 범위(최소/최대)로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Location_Description" xml:space="preserve">
+    <value>GPS 등 위치 정보(좌표) 유무나 위도·경도 범위로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_Description" xml:space="preserve">
+    <value>등록된 폴더 그룹의 하위인지 여부로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Exists_Description" xml:space="preserve">
+    <value>실제 파일이 디스크에 있는지 여부(링크 끊김 등)로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="FilterCreator_Tag_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>태그 이름 입력(발음, 별칭으로도 검색 가능)</value>
+  </data>
+  <data name="FilterCreator_FilePath_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>경로나 파일 이름의 일부 입력</value>
+  </data>
+  <data name="FilterCreator_Rate_Unrated" xml:space="preserve">
+    <value>등급 없음(0)</value>
+  </data>
+  <data name="FilterCreator_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.Content" xml:space="preserve">
+    <value>0(등급 없음)</value>
+  </data>
+  <data name="FilterCreator_Rate_SetZero.ToolTipService.ToolTip" xml:space="preserve">
+    <value>등급을 0(등급 없음)으로 설정</value>
+  </data>
+  <data name="FilterCreator_Resolution_WidthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>너비(px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_HeightPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>높이(px)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Hint.Text" xml:space="preserve">
+    <value>너비만 또는 높이만 지정할 수도 있습니다</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetLabel.Text" xml:space="preserve">
+    <value>사전 설정:</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetHd.Content" xml:space="preserve">
+    <value>HD(1280×720)</value>
+  </data>
+  <data name="FilterCreator_Resolution_PresetFullHd.Content" xml:space="preserve">
+    <value>풀 HD(1920×1080)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Preset4K.Content" xml:space="preserve">
+    <value>4K(3840×2160)</value>
+  </data>
+  <data name="FilterCreator_Resolution_Clear.Content" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="FilterCreator_Duration_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최소(예: 1:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최대(예: 10:00)</value>
+  </data>
+  <data name="FilterCreator_Duration_RangeSeparator.Text" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetLabel.Text" xml:space="preserve">
+    <value>사전 설정:</value>
+  </data>
+  <data name="FilterCreator_Duration_PresetUnder1m.Content" xml:space="preserve">
+    <value>1분 이하</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1mTo10m.Content" xml:space="preserve">
+    <value>1~10분</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset10mTo30m.Content" xml:space="preserve">
+    <value>10~30분</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset30mTo1h.Content" xml:space="preserve">
+    <value>30분~1시간</value>
+  </data>
+  <data name="FilterCreator_Duration_Preset1hPlus.Content" xml:space="preserve">
+    <value>1시간 이상</value>
+  </data>
+  <data name="FilterCreator_Duration_Clear.Content" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="FilterCreator_Duration_Hint.Text" xml:space="preserve">
+    <value>최소만 또는 최대만 지정하거나 '10:00', '10m', '600' 형식으로 입력할 수도 있습니다</value>
+  </data>
+  <data name="FilterCreator_Location_LatitudeLabel.Text" xml:space="preserve">
+    <value>위도</value>
+  </data>
+  <data name="FilterCreator_Location_LongitudeLabel.Text" xml:space="preserve">
+    <value>경도</value>
+  </data>
+  <data name="FilterCreator_Location_SouthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>남단(예: 35.5)</value>
+  </data>
+  <data name="FilterCreator_Location_NorthPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>북단(예: 35.9)</value>
+  </data>
+  <data name="FilterCreator_Location_WestPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>서단(예: 139.5)</value>
+  </data>
+  <data name="FilterCreator_Location_EastPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>동단(예: 139.9)</value>
+  </data>
+  <data name="FilterCreator_Location_RangeSeparator.Text" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="FilterCreator_Location_RangeHint.Text" xml:space="preserve">
+    <value>위도는 -90~90, 경도는 -180~180 범위의 도 단위로 입력합니다(남위·서경은 음수). 경계 위의 좌표도 포함됩니다.</value>
+  </data>
+  <data name="FilterCreator_Location_AntimeridianNote.Text" xml:space="preserve">
+    <value>서단이 동단보다 크므로 경도 180도 선을 넘는 범위로 처리합니다.</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionInclude" xml:space="preserve">
+    <value>폴더 그룹 하위</value>
+  </data>
+  <data name="FilterCreator_FolderGroup_OptionExclude" xml:space="preserve">
+    <value>폴더 그룹 하위 제외</value>
+  </data>
+  <!-- GroupPane / Grouping -->
+  <data name="Group_Header.Text" xml:space="preserve">
+    <value>그룹화</value>
+  </data>
+  <data name="Group_Settings.ToolTipService.ToolTip" xml:space="preserve">
+    <value>그룹화 설정</value>
+  </data>
+  <data name="GroupKey_None" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="GroupKey_CreationTime" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="GroupKey_ModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="GroupKey_RegisteredTime" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="GroupKey_Folder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="GroupKey_MediaType" xml:space="preserve">
+    <value>미디어 유형</value>
+  </data>
+  <data name="GroupKey_Rate" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="GroupKey_FileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="GroupKey_Resolution" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="GroupKey_Extension" xml:space="preserve">
+    <value>확장자</value>
+  </data>
+  <data name="GroupKey_Duration" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="GroupKey_TakenTime" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+  <data name="Group_Date_Future" xml:space="preserve">
+    <value>미래</value>
+  </data>
+  <data name="Group_Date_Today" xml:space="preserve">
+    <value>오늘</value>
+  </data>
+  <data name="Group_Date_Yesterday" xml:space="preserve">
+    <value>어제</value>
+  </data>
+  <data name="Group_Date_ThisWeek" xml:space="preserve">
+    <value>이번 주</value>
+  </data>
+  <data name="Group_Date_LastWeek" xml:space="preserve">
+    <value>지난주</value>
+  </data>
+  <data name="Group_Date_ThisMonth" xml:space="preserve">
+    <value>이번 달</value>
+  </data>
+  <data name="Group_Date_LastMonth" xml:space="preserve">
+    <value>지난달</value>
+  </data>
+  <data name="Group_Date_YearMonthFormat" xml:space="preserve">
+    <value>{0}년 {1}월</value>
+  </data>
+  <data name="Group_Folder_Unknown" xml:space="preserve">
+    <value>폴더 없음</value>
+  </data>
+  <data name="Group_MediaType_Image" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="Group_MediaType_Video" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="Group_MediaType_Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Group_MediaType_Archive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="Group_MediaType_FolderGroup" xml:space="preserve">
+    <value>폴더 그룹</value>
+  </data>
+  <data name="Group_MediaType_Unknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+  <data name="Group_Rate_Unrated" xml:space="preserve">
+    <value>등급 없음(0)</value>
+  </data>
+  <data name="Group_Rate_Stars" xml:space="preserve">
+    <value>★ {0}</value>
+  </data>
+  <data name="Group_FileSize_Empty" xml:space="preserve">
+    <value>0B</value>
+  </data>
+  <data name="Group_FileSize_Under100KB" xml:space="preserve">
+    <value>100KB 미만</value>
+  </data>
+  <data name="Group_FileSize_100KBTo1MB" xml:space="preserve">
+    <value>100KB~1MB</value>
+  </data>
+  <data name="Group_FileSize_1MBTo10MB" xml:space="preserve">
+    <value>1~10MB</value>
+  </data>
+  <data name="Group_FileSize_10MBTo50MB" xml:space="preserve">
+    <value>10~50MB</value>
+  </data>
+  <data name="Group_FileSize_50MBTo100MB" xml:space="preserve">
+    <value>50~100MB</value>
+  </data>
+  <data name="Group_FileSize_100MBTo500MB" xml:space="preserve">
+    <value>100~500MB</value>
+  </data>
+  <data name="Group_FileSize_500MBTo1GB" xml:space="preserve">
+    <value>500MB~1GB</value>
+  </data>
+  <data name="Group_FileSize_1GBTo5GB" xml:space="preserve">
+    <value>1~5GB</value>
+  </data>
+  <data name="Group_FileSize_5GBTo10GB" xml:space="preserve">
+    <value>5~10GB</value>
+  </data>
+  <data name="Group_FileSize_10GBTo20GB" xml:space="preserve">
+    <value>10~20GB</value>
+  </data>
+  <data name="Group_FileSize_20GBTo30GB" xml:space="preserve">
+    <value>20~30GB</value>
+  </data>
+  <data name="Group_FileSize_30GBTo40GB" xml:space="preserve">
+    <value>30~40GB</value>
+  </data>
+  <data name="Group_FileSize_40GBTo50GB" xml:space="preserve">
+    <value>40~50GB</value>
+  </data>
+  <data name="Group_FileSize_50GBPlus" xml:space="preserve">
+    <value>50GB 이상</value>
+  </data>
+  <data name="Group_Resolution_Unknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+  <data name="Group_Resolution_Tiny" xml:space="preserve">
+    <value>매우 작음(480p 미만)</value>
+  </data>
+  <data name="Group_Resolution_SD" xml:space="preserve">
+    <value>SD(480p 이상)</value>
+  </data>
+  <data name="Group_Resolution_HD" xml:space="preserve">
+    <value>HD(720p 이상)</value>
+  </data>
+  <data name="Group_Resolution_FullHD" xml:space="preserve">
+    <value>Full HD(1080p 이상)</value>
+  </data>
+  <data name="Group_Resolution_WQHD" xml:space="preserve">
+    <value>WQHD(1440p 이상)</value>
+  </data>
+  <data name="Group_Resolution_4K" xml:space="preserve">
+    <value>4K(2160p 이상)</value>
+  </data>
+  <data name="Group_Resolution_8K" xml:space="preserve">
+    <value>8K(4320p 이상)</value>
+  </data>
+  <data name="Group_Extension_None" xml:space="preserve">
+    <value>확장자 없음</value>
+  </data>
+  <data name="Group_Duration_None" xml:space="preserve">
+    <value>재생 시간 없음</value>
+  </data>
+  <data name="Group_TakenTime_None" xml:space="preserve">
+    <value>찍은 날짜 없음</value>
+  </data>
+  <data name="Group_Duration_Under1Min" xml:space="preserve">
+    <value>1분 미만</value>
+  </data>
+  <data name="Group_Duration_1MinTo5Min" xml:space="preserve">
+    <value>1~5분</value>
+  </data>
+  <data name="Group_Duration_5MinTo10Min" xml:space="preserve">
+    <value>5~10분</value>
+  </data>
+  <data name="Group_Duration_10MinTo30Min" xml:space="preserve">
+    <value>10~30분</value>
+  </data>
+  <data name="Group_Duration_30MinTo1Hour" xml:space="preserve">
+    <value>30분~1시간</value>
+  </data>
+  <data name="Group_Duration_1HourTo2Hours" xml:space="preserve">
+    <value>1~2시간</value>
+  </data>
+  <data name="Group_Duration_2HoursTo3Hours" xml:space="preserve">
+    <value>2~3시간</value>
+  </data>
+  <data name="Group_Duration_3HoursTo4Hours" xml:space="preserve">
+    <value>3~4시간</value>
+  </data>
+  <data name="Group_Duration_4HoursTo6Hours" xml:space="preserve">
+    <value>4~6시간</value>
+  </data>
+  <data name="Group_Duration_6HoursTo8Hours" xml:space="preserve">
+    <value>6~8시간</value>
+  </data>
+  <data name="Group_Duration_8HoursTo12Hours" xml:space="preserve">
+    <value>8~12시간</value>
+  </data>
+  <data name="Group_Duration_12HoursTo24Hours" xml:space="preserve">
+    <value>12~24시간</value>
+  </data>
+  <data name="Group_Duration_24HoursPlus" xml:space="preserve">
+    <value>24시간 이상</value>
+  </data>
+  <data name="GroupJump_FloatingButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>그룹으로 이동</value>
+  </data>
+  <data name="GroupJump_ShowPaneText.Text" xml:space="preserve">
+    <value>오른쪽에 목록 표시</value>
+  </data>
+  <data name="GroupJump_CollapseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>그룹 목록 닫기</value>
+  </data>
+  <!-- GroupManager -->
+  <data name="GroupManager_WindowTitle" xml:space="preserve">
+    <value>그룹화 관리</value>
+  </data>
+  <data name="GroupManager_ListTitle.Text" xml:space="preserve">
+    <value>그룹화 항목 표시 순서</value>
+  </data>
+  <data name="GroupManager_ListHint.Text" xml:space="preserve">
+    <value>드롭다운 목록에 표시되는 순서를 끌어서 놓거나 위/아래 단추로 변경할 수 있습니다</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>표시 순서를 기본값으로 되돌리기</value>
+  </data>
+  <data name="GroupManager_ResetOrderButton_Text.Text" xml:space="preserve">
+    <value>기본 순서로 되돌리기</value>
+  </data>
+  <data name="GroupManager_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>위로 이동</value>
+  </data>
+  <data name="GroupManager_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>아래로 이동</value>
+  </data>
+  <data name="GroupManager_FooterHint.Text" xml:space="preserve">
+    <value>변경 내용은 즉시 반영되며 창을 닫으면 저장됩니다</value>
+  </data>
+  <data name="BackgroundTask_StatusRunning" xml:space="preserve">
+    <value>실행 중</value>
+  </data>
+  <data name="BackgroundTask_StatusCompleted" xml:space="preserve">
+    <value>완료</value>
+  </data>
+  <data name="BackgroundTask_StatusIdle" xml:space="preserve">
+    <value>대기 중</value>
+  </data>
+  <data name="Tab_DefaultNameFormat" xml:space="preserve">
+    <value>탭 {0}</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Full" xml:space="preserve">
+    <value>파일 전체(정확)</value>
+  </data>
+  <data name="DuplicateDetector_HashType_Pre" xml:space="preserve">
+    <value>처음 1MB(빠름)</value>
+  </data>
+  <data name="FilesManager_RemovedSingle" xml:space="preserve">
+    <value>라이브러리에서 파일을 제거했습니다</value>
+  </data>
+  <data name="FilesManager_RemovedMultiple_Other" xml:space="preserve">
+    <value>라이브러리에서 파일 {0}개를 제거했습니다</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Title" xml:space="preserve">
+    <value>썸네일을 만들 수 없습니다</value>
+  </data>
+  <data name="ThumbnailPicker_ErrorInfoBar.Message" xml:space="preserve">
+    <value>썸네일을 만들거나 저장하지 못했습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="NewTagDialog_ErrorInfoBar.Message" xml:space="preserve">
+    <value>태그를 만들 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Title" xml:space="preserve">
+    <value>복사할 수 없습니다</value>
+  </data>
+  <data name="Clipboard_CopyFailed_Message" xml:space="preserve">
+    <value>클립보드에 복사할 수 없습니다. 다른 앱에서 클립보드를 사용하고 있을 수 있습니다. 다시 시도하세요.</value>
+  </data>
+  <data name="Clipboard_FileCopyFailed_Message" xml:space="preserve">
+    <value>파일을 찾을 수 없거나 읽을 수 없습니다. 다른 앱에서 클립보드를 사용하고 있을 수도 있습니다. 다시 시도하세요.</value>
+  </data>
+  <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
+    <value>파일 자체는 삭제되지 않습니다. MediaDeck에 등록한 태그, 설명 등의 정보는 손실됩니다.</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
+    <value>이 파일을 휴지통으로 이동하시겠습니까?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_TitleMultiple_Other" xml:space="preserve">
+    <value>파일 {0}개를 휴지통으로 이동하시겠습니까?</value>
+  </data>
+  <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
+    <value>파일은 휴지통에서 복원할 수 있지만 MediaDeck에 등록한 태그, 설명 등의 정보는 손실됩니다.</value>
+  </data>
+  <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
+    <value>파일 {0}개를 휴지통으로 이동했습니다</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Title" xml:space="preserve">
+    <value>휴지통으로 이동할 수 없습니다</value>
+  </data>
+  <data name="FileRecycler_MoveFailed_Message_Other" xml:space="preserve">
+    <value>파일 {0}개를 휴지통으로 이동할 수 없습니다. 다른 앱에서 열려 있지 않은지 확인하세요.</value>
+  </data>
+  <data name="FileRecycler_StorageUnavailable_Message" xml:space="preserve">
+    <value>드라이브 또는 공유 폴더가 연결되어 있지 않아 일부 파일을 휴지통으로 이동할 수 없습니다. 등록 정보와 태그는 그대로 유지됩니다. 연결을 확인한 후 다시 시도하세요.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Title" xml:space="preserve">
+    <value>읽을 수 없는 파일이 있습니다</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Single" xml:space="preserve">
+    <value>'{0}'의 내용을 읽을 수 없어 오류 상태로 등록했습니다.</value>
+  </data>
+  <data name="FileReadProblem_Unreadable_Multiple_Other" xml:space="preserve">
+    <value>'{1}' 등 파일 {0}개의 내용을 읽을 수 없어 오류 상태로 등록했습니다.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Title" xml:space="preserve">
+    <value>등록할 수 없는 파일이 있습니다</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Single" xml:space="preserve">
+    <value>'{0}' 파일을 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="FileReadProblem_RegistrationFailed_Multiple_Other" xml:space="preserve">
+    <value>'{1}' 등 파일 {0}개를 등록할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="FileRelocator_Moved_Other" xml:space="preserve">
+    <value>파일 {0}개를 이동했습니다</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Title" xml:space="preserve">
+    <value>이동하지 않은 파일이 있습니다</value>
+  </data>
+  <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
+    <value>파일 {0}개는 대상 위치에 같은 이름의 파일이나 그 등록 정보가 있거나 이미 대상 위치에 있으므로 이동하지 않았습니다.</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
+    <value>이동할 수 없습니다</value>
+  </data>
+  <data name="FileRelocator_MoveFailed_Message_Other" xml:space="preserve">
+    <value>파일 {0}개를 이동할 수 없습니다. 다른 앱에서 열려 있지 않은지 확인하세요.</value>
+  </data>
+  <data name="VideoPlayer_SetPointA" xml:space="preserve">
+    <value>A 지점 설정</value>
+  </data>
+  <data name="VideoPlayer_SetPointAWithTime" xml:space="preserve">
+    <value>A 지점 설정(현재 {0})</value>
+  </data>
+  <data name="VideoPlayer_SetPointB" xml:space="preserve">
+    <value>B 지점 설정</value>
+  </data>
+  <data name="VideoPlayer_SetPointBWithTime" xml:space="preserve">
+    <value>B 지점 설정(현재 {0})</value>
+  </data>
+  <data name="VideoPlayer_SubtitleOff" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="VideoPlayer_TrackFormat" xml:space="preserve">
+    <value>트랙 {0}</value>
+  </data>
+  <data name="VideoPlayer_NoTracks" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
+    <value>스냅샷을 저장했습니다: {0}</value>
+  </data>
+  <data name="VideoPlayer_SnapshotFailed" xml:space="preserve">
+    <value>스냅샷을 저장할 수 없습니다</value>
+  </data>
+  <data name="VideoPlayer_ThumbnailSet" xml:space="preserve">
+    <value>썸네일을 현재 프레임으로 설정했습니다</value>
+  </data>
+  <data name="VideoPlayer_ThumbnailFailed" xml:space="preserve">
+    <value>썸네일을 설정할 수 없습니다</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Title" xml:space="preserve">
+    <value>중복 파일을 검출할 수 없습니다</value>
+  </data>
+  <data name="Duplicate_ErrorInfoBar.Message" xml:space="preserve">
+    <value>검출하는 중에 오류가 발생했습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="StatusBar_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>썸네일 작게</value>
+  </data>
+  <data name="StatusBar_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>썸네일 작게</value>
+  </data>
+  <data name="StatusBar_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>썸네일 크게</value>
+  </data>
+  <data name="StatusBar_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>썸네일 크게</value>
+  </data>
+  <data name="StatusBar_ItemSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>썸네일 크기</value>
+  </data>
+  <data name="TagManager_TagNameEmptyError.Text" xml:space="preserve">
+    <value>태그 이름이 비어 있어 이름이 저장되지 않았습니다</value>
+  </data>
+  <data name="TagManager_TagNameDuplicateError.Text" xml:space="preserve">
+    <value>같은 이름의 태그가 있어 이름이 저장되지 않았습니다</value>
+  </data>
+  <data name="TagManager_NoTagSelected.Text" xml:space="preserve">
+    <value>태그를 선택하거나 [추가]를 눌러 새 태그를 만드세요</value>
+  </data>
+  <data name="TagManager_NewTagName" xml:space="preserve">
+    <value>새 태그</value>
+  </data>
+  <data name="NewTagDialog_DuplicateHint.Text" xml:space="preserve">
+    <value>같은 이름의 태그가 있으므로 새로 만들지 않고 기존 태그를 지정합니다(여기에 입력한 다른 항목은 적용되지 않음)</value>
+  </data>
+  <data name="NewTagDialog_AliasesLabel.Text" xml:space="preserve">
+    <value>태그 별칭</value>
+  </data>
+  <data name="NewTagDialog_AliasInput.PlaceholderText" xml:space="preserve">
+    <value>별칭</value>
+  </data>
+  <data name="NewTagDialog_AliasRubyInput.PlaceholderText" xml:space="preserve">
+    <value>발음</value>
+  </data>
+  <data name="NewTagDialog_AddAlias.Text" xml:space="preserve">
+    <value>별칭 추가</value>
+  </data>
+  <data name="NewTagDialog_AddAliasButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>별칭은 태그의 다른 이름입니다. 검색하거나 태그를 추가할 때 별칭을 입력해도 이 태그가 후보로 표시됩니다.</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 태그 범주 만들기</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>새 태그 범주 만들기</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryTitle.Text" xml:space="preserve">
+    <value>새 태그 범주</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryNameInput.PlaceholderText" xml:space="preserve">
+    <value>범주 이름 입력</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryDetailInput.PlaceholderText" xml:space="preserve">
+    <value>설명 입력(선택 사항)</value>
+  </data>
+  <data name="NewTagDialog_NewCategoryCreateButton.Content" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="Viewer_EmptyResultTitle.Text" xml:space="preserve">
+    <value>표시할 항목이 없습니다</value>
+  </data>
+  <data name="Viewer_EmptyResultDescription.Text" xml:space="preserve">
+    <value>검색 조건이나 필터와 일치하는 항목을 찾을 수 없습니다. 조건을 해제하면 표시될 수 있습니다.</value>
+  </data>
+  <data name="Viewer_EmptyResultClearFilters.Text" xml:space="preserve">
+    <value>필터 해제</value>
+  </data>
+  <data name="Viewer_EmptyResultClearSearch.Text" xml:space="preserve">
+    <value>검색 조건 지우기</value>
+  </data>
+  <data name="Viewer_SearchingTitle.Text" xml:space="preserve">
+    <value>검색하는 중...</value>
+  </data>
+  <data name="StatusBar_ItemCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="StatusBar_PartialItemCountFormat_Other" xml:space="preserve">
+    <value>{0} / {1}개</value>
+  </data>
+  <data name="StatusBar_Searching" xml:space="preserve">
+    <value>검색하는 중...</value>
+  </data>
+  <data name="StatusBar_SearchingItemCountFormat_Other" xml:space="preserve">
+    <value>{0}개(검색하는 중...)</value>
+  </data>
+  <data name="StatusBar_SearchTimeFormat" xml:space="preserve">
+    <value>검색 시간: {0}ms</value>
+  </data>
+  <data name="MissingFile_Label.Text" xml:space="preserve">
+    <value>찾을 수 없음</value>
+  </data>
+  <data name="ReadError_Label.Text" xml:space="preserve">
+    <value>읽기 오류</value>
+  </data>
+  <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
+    <value>파일을 읽을 수 없습니다</value>
+  </data>
+  <data name="DetailViewer_NoSelectionHint.Text" xml:space="preserve">
+    <value>아래 목록에서 항목을 선택하면 여기에 표시됩니다.</value>
+  </data>
+  <data name="Details_ReadError_Title.Text" xml:space="preserve">
+    <value>읽기 오류</value>
+  </data>
+  <data name="Details_ReadError_MultipleFormat_Other" xml:space="preserve">
+    <value>파일 {0}개에서 읽기 오류가 발생했습니다</value>
+  </data>
+  <data name="Details_ReadError_UnknownReason" xml:space="preserve">
+    <value>파일이 손상되었거나 지원되지 않는 형식일 수 있습니다.</value>
+  </data>
+  <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
+    <value>다시 분석</value>
+  </data>
+  <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일을 다시 읽어 크기, 날짜, 해상도, 위치 정보, 메타데이터를 한꺼번에 업데이트합니다. 읽기 오류가 난 파일도 읽을 수 있으면 정상으로 돌아옵니다. 태그, 등급, 썸네일은 바뀌지 않습니다.</value>
+  </data>
+  <data name="Details_ReadError_OpenFolder.Content" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="FileReanalyzer_SucceededSingle" xml:space="preserve">
+    <value>파일을 다시 분석하여 정상 상태로 복구했습니다.</value>
+  </data>
+  <data name="FileReanalyzer_SucceededMultiple_Other" xml:space="preserve">
+    <value>파일 {0}개를 다시 분석하여 정상 상태로 복구했습니다.</value>
+  </data>
+  <data name="FileReanalyzer_FailedTitle" xml:space="preserve">
+    <value>파일을 읽을 수 없습니다</value>
+  </data>
+  <data name="FileReanalyzer_FailedSingle" xml:space="preserve">
+    <value>파일을 다시 분석하지 못했습니다.</value>
+  </data>
+  <data name="FileReanalyzer_FailedMultiple_Other" xml:space="preserve">
+    <value>파일 {0}개를 다시 분석하지 못했습니다.</value>
+  </data>
+  <data name="FileReanalyzer_PartialSucceeded_Other" xml:space="preserve">
+    <value>파일 {0}개는 정상적으로 읽었지만</value>
+  </data>
+  <data name="FileReanalyzer_PartialFailed_Other" xml:space="preserve">
+    <value>{0}개에서는 여전히 오류가 발생합니다.</value>
+  </data>
+  <data name="FileReanalyzer_PartialResult" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Details_CopyFilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>경로 복사</value>
+  </data>
+  <data name="Details_CopyFilePath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>경로 복사</value>
+  </data>
+  <data name="Details_RatingControl.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="Details_RatingControl.ToolTipService.ToolTip" xml:space="preserve">
+    <value>현재 지정된 별을 다시 클릭하면 등급이 지워집니다.</value>
+  </data>
+  <data name="StatusBar_DisplayOptionsLabel.Text" xml:space="preserve">
+    <value>보기</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.ToolTipService.ToolTip" xml:space="preserve">
+    <value>썸네일에 겹쳐 표시할 정보</value>
+  </data>
+  <data name="StatusBar_DisplayOptions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>표시 옵션</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.Text" xml:space="preserve">
+    <value>오버레이</value>
+  </data>
+  <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>확장자, 재생 시간, 페이지 수 등을 썸네일 위에 겹쳐 표시합니다.</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
+    <value>세부 정보</value>
+  </data>
+  <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>파일 이름, 날짜, 해상도를 썸네일 아래에 표시합니다.</value>
+  </data>
+  <data name="ViewerType_Wrap" xml:space="preserve">
+    <value>그리드</value>
+  </data>
+  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
+    <value>그리드: 썸네일을 나란히 표시합니다.</value>
+  </data>
+  <data name="ViewerType_List" xml:space="preserve">
+    <value>목록</value>
+  </data>
+  <data name="ViewerType_List_ToolTip" xml:space="preserve">
+    <value>목록: 한 줄에 파일 하나씩, 크기와 만든 날짜 등의 열과 함께 표시합니다.</value>
+  </data>
+  <data name="ViewerType_Detail" xml:space="preserve">
+    <value>상세 보기</value>
+  </data>
+  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
+    <value>상세 보기: 선택한 파일을 크게 표시합니다. 동영상 재생과 슬라이드 쇼도 할 수 있습니다.</value>
+  </data>
+  <data name="ViewerType_Map" xml:space="preserve">
+    <value>지도</value>
+  </data>
+  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
+    <value>지도: 위치 정보가 있는 파일을 지도 위에 표시합니다.</value>
+  </data>
+  <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
+    <value>도움말</value>
+  </data>
+  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
+    <value>도구 모음</value>
+  </data>
+  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
+    <value>켠 항목은 검색 결과 위쪽 도구 모음에, 끈 항목은 왼쪽 창에 표시합니다.</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
+    <value>도구 모음에 정렬 표시</value>
+  </data>
+  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
+    <value>끄면 왼쪽 창에 표시합니다.</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
+    <value>도구 모음에 그룹화 표시</value>
+  </data>
+  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
+    <value>끄면 왼쪽 창에 표시합니다.</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
+    <value>도구 모음에 필터 표시</value>
+  </data>
+  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
+    <value>끄면 왼쪽 창에 표시합니다. 도구 모음에서는 단추로 목록을 열어 선택하며, 적용 중인 필터를 칩으로 표시합니다.</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
+    <value>동영상 재생</value>
+  </data>
+  <data name="UiConfigPage_VideoSectionDescription.Text" xml:space="preserve">
+    <value>앱에서 동영상을 재생할 때의 동작을 설정합니다.</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackLabel.Text" xml:space="preserve">
+    <value>마지막 위치부터 이어서 재생</value>
+  </data>
+  <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
+    <value>재생을 멈춘 위치를 기억해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 위치를 기억하지 않습니다.</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
+    <value>마우스를 올리면 동영상 미리 보기</value>
+  </data>
+  <data name="UiConfigPage_VideoHoverPreviewDescription.Text" xml:space="preserve">
+    <value>그리드에서 동영상 위에 마우스 포인터를 잠시 올려 두면 썸네일 위치부터 소리 없이 재생합니다. 포인터를 좌우로 움직이면 재생 위치가 바뀌고, 포인터를 치우면 멈춥니다.</value>
+  </data>
+  <data name="RateShortcut_Unrated" xml:space="preserve">
+    <value>등급 없음</value>
+  </data>
+  <data name="RateShortcut_AnnouncementFormat" xml:space="preserve">
+    <value>등급 {0}</value>
+  </data>
+  <data name="RateShortcut_LastLoadedFile" xml:space="preserve">
+    <value>불러온 마지막 파일입니다</value>
+  </data>
+  <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
+    <value>등급을 저장할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="UiConfigPage_RatingSectionDescription.Text" xml:space="preserve">
+    <value>숫자 키(1~5, 0은 등급 없음)로 등급을 지정할 때의 동작을 설정합니다.</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingLabel.Text" xml:space="preserve">
+    <value>등급을 지정한 후 다음 파일로 이동</value>
+  </data>
+  <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
+    <value>세부 정보 뷰어와 전체 화면에서 숫자 키로 등급을 지정하면 이어서 다음 파일을 표시합니다. 슬라이드 쇼 중에는 이동하지 않습니다.</value>
+  </data>
+  <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>
+  </data>
+  <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="Sort_CompactLabel.Text" xml:space="preserve">
+    <value>정렬:</value>
+  </data>
+  <data name="Group_CompactLabel.Text" xml:space="preserve">
+    <value>그룹화:</value>
+  </data>
+  <data name="Sort_OpenSettingsMenu" xml:space="preserve">
+    <value>정렬 설정...</value>
+  </data>
+  <data name="Group_OpenSettingsMenu" xml:space="preserve">
+    <value>그룹화 설정...</value>
+  </data>
+  <data name="Filter_OpenSettingsMenu.Text" xml:space="preserve">
+    <value>필터 설정...</value>
+  </data>
+  <data name="Filter_ClearAllCompact.Text" xml:space="preserve">
+    <value>모두 해제</value>
+  </data>
+  <data name="Duplicate_CompareMethodLabel.Text" xml:space="preserve">
+    <value>비교 방법</value>
+  </data>
+  <data name="Duplicate_CompareMethod.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>비교 방법</value>
+  </data>
+  <data name="Duplicate_CompareMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>'처음 1MB'는 파일의 앞부분만 비교하므로 빠르지만 드물게 다른 파일이 섞일 수 있습니다. '파일 전체'는 내용을 모두 비교하므로 정확합니다.</value>
+  </data>
+  <data name="Duplicate_Detecting.Text" xml:space="preserve">
+    <value>검출하는 중...</value>
+  </data>
+  <data name="DuplicateDetector_SummaryGroupsFormat_Other" xml:space="preserve">
+    <value>그룹 {0}개</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFilesFormat_Other" xml:space="preserve">
+    <value>파일 {0}개</value>
+  </data>
+  <data name="DuplicateDetector_SummaryReclaimableFormat" xml:space="preserve">
+    <value>중복 용량 {0}</value>
+  </data>
+  <data name="DuplicateDetector_SummaryFormat" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="Duplicate_IntroTitle.Text" xml:space="preserve">
+    <value>내용이 같은 파일을 찾습니다</value>
+  </data>
+  <data name="Duplicate_IntroMessage.Text" xml:space="preserve">
+    <value>비교 방법을 선택하고 [검출 시작]을 누르세요. '처음 1MB'는 빠른 대신 드물게 다른 파일이 섞일 수 있습니다.</value>
+  </data>
+  <data name="Duplicate_NoResultTitle.Text" xml:space="preserve">
+    <value>중복 파일을 찾지 못했습니다</value>
+  </data>
+  <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
+    <value>아직 해시를 계산하지 않은 파일은 대상에 포함되지 않습니다.</value>
+  </data>
+  <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>중복 그룹</value>
+  </data>
+  <data name="Duplicate_FileCountAndEachSizeFormat_Other" xml:space="preserve">
+    <value>{0}개 · 각 {1}</value>
+  </data>
+  <data name="Duplicate_ModifiedTime.Text" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="Duplicate_FileCards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>파일 비교</value>
+  </data>
+  <data name="Duplicate_HighlightLegend.Text" xml:space="preserve">
+    <value>색이 칠해진 행은 그룹에서 수정한 날짜가 가장 오래되었거나, 등급이 가장 높거나, 태그 수 또는 사용 횟수가 가장 많다는 뜻입니다. 남길 파일을 고를 때 참고하세요.</value>
+  </data>
+  <data name="LogConsoleWindow_Title" xml:space="preserve">
+    <value>로그 콘솔</value>
+  </data>
+  <data name="NavMenu_LogConsole.Text" xml:space="preserve">
+    <value>로그 콘솔</value>
+  </data>
+  <data name="NavMenu_LogConsole.ToolTipService.ToolTip" xml:space="preserve">
+    <value>앱의 동작과 오류 기록을 표시합니다. 제대로 작동하지 않을 때 원인을 찾는 데 사용합니다.</value>
+  </data>
+  <data name="LogConsole_LevelFilter_All" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="LogConsole_LevelFilter_WarningOrAbove" xml:space="preserve">
+    <value>경고 이상</value>
+  </data>
+  <data name="LogConsole_LevelFilter_ErrorOnly" xml:space="preserve">
+    <value>오류만</value>
+  </data>
+  <data name="LogConsole_LevelComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>표시할 로그 수준</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.PlaceholderText" xml:space="preserve">
+    <value>키워드로 필터링</value>
+  </data>
+  <data name="LogConsole_SearchTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>키워드로 필터링</value>
+  </data>
+  <data name="LogConsole_AutoScrollToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 로그가 기록되면 맨 아래까지 자동으로 스크롤합니다. 위로 스크롤하면 멈추고, 맨 아래로 돌아오면 다시 시작합니다.</value>
+  </data>
+  <data name="LogConsole_AutoScrollText.Text" xml:space="preserve">
+    <value>자동 스크롤</value>
+  </data>
+  <data name="LogConsole_CountFormat_Other" xml:space="preserve">
+    <value>{0} / {1}개</value>
+  </data>
+  <data name="LogConsole_EmptyText.Text" xml:space="preserve">
+    <value>표시할 로그가 없습니다</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.PlaceholderText" xml:space="preserve">
+    <value>로그를 선택하면 예외 메시지와 스택 추적을 포함한 세부 정보가 여기에 표시됩니다(Shift 또는 Ctrl로 여러 개 선택 가능)</value>
+  </data>
+  <data name="LogConsole_DetailTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>선택한 로그의 세부 정보</value>
+  </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.Content" xml:space="preserve">
+    <value>경로의 사용자 이름 숨기기</value>
+  </data>
+  <data name="LogConsole_MaskUserInformationCheckBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>로그를 복사할 때 경로에 포함된 Windows 사용자 이름을 다른 문자로 바꿉니다. 다른 사람에게 보여 주거나 웹에 올릴 때는 켜 두세요.</value>
+  </data>
+  <data name="LogConsole_IncludeEnvironmentCheckBox.Content" xml:space="preserve">
+    <value>환경 정보 포함</value>
+  </data>
+  <data name="LogConsole_CopySelectedButton.Text" xml:space="preserve">
+    <value>선택한 로그 복사</value>
+  </data>
+  <data name="LogConsole_CopyFilteredButton.Text" xml:space="preserve">
+    <value>표시된 로그 모두 복사</value>
+  </data>
+  <data name="LogConsole_ClearButton.Text" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="LogConsole_ClearLogsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 창의 로그를 지웁니다. 로그 폴더에 저장된 파일은 남습니다.</value>
+  </data>
+  <data name="LogConsole_OpenLogFolderLink.Content" xml:space="preserve">
+    <value>로그 폴더 열기</value>
+  </data>
+  <data name="LogConsole_OpenFeedbackLink.Content" xml:space="preserve">
+    <value>피드백 보내기</value>
+  </data>
+  <data name="LogConsole_CopiedSelectedFormat_Other" xml:space="preserve">
+    <value>선택한 로그 {0}개를 복사했습니다</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.Text" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="LogConsole_CopySelectedMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.Text" xml:space="preserve">
+    <value>모두 선택</value>
+  </data>
+  <data name="LogConsole_SelectAllMenuItem.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+A</value>
+  </data>
+  <data name="LogConsole_CopiedFilteredFormat_Other" xml:space="preserve">
+    <value>로그 {0}개를 복사했습니다</value>
+  </data>
+  <data name="LogConsole_CopyFailed" xml:space="preserve">
+    <value>클립보드에 복사할 수 없습니다. 잠시 기다린 후 다시 시도하세요.</value>
+  </data>
+  <data name="LogConsole_LogFolderNotFound" xml:space="preserve">
+    <value>로그 폴더가 아직 없습니다</value>
+  </data>
+  <data name="StatusBar_LogErrors_ToolTipFormat_Other" xml:space="preserve">
+    <value>오류가 {0}개 기록되었습니다. 클릭하면 로그 콘솔이 열립니다.</value>
+  </data>
+  <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>로그 콘솔 열기</value>
+  </data>
+  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+    <value>로그 표시</value>
+  </data>
+  <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
+    <value>ko</value>
+  </data>
+  <data name="WebViewerWeb_SearchPlaceholder" xml:space="preserve">
+    <value>키워드로 검색</value>
+  </data>
+  <data name="WebViewerWeb_SearchButton" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="WebViewerWeb_TypeAll" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="WebViewerWeb_TypeImage" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="WebViewerWeb_TypeVideo" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="WebViewerWeb_TypePdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="WebViewerWeb_TypeArchive" xml:space="preserve">
+    <value>압축 파일</value>
+  </data>
+  <data name="WebViewerWeb_ResultCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="WebViewerWeb_NoResults" xml:space="preserve">
+    <value>일치하는 파일이 없습니다</value>
+  </data>
+  <data name="WebViewerWeb_Loading" xml:space="preserve">
+    <value>불러오는 중...</value>
+  </data>
+  <data name="WebViewerWeb_LoadFailed" xml:space="preserve">
+    <value>불러오지 못했습니다. PC에서 MediaDeck이 실행 중인지 확인하세요.</value>
+  </data>
+  <data name="WebViewerWeb_LoginTitle" xml:space="preserve">
+    <value>PIN 입력</value>
+  </data>
+  <data name="WebViewerWeb_LoginDescription" xml:space="preserve">
+    <value>PC의 MediaDeck 설정(웹 뷰어)에 표시된 6자리 PIN을 입력하세요.</value>
+  </data>
+  <data name="WebViewerWeb_LoginPinPlaceholder" xml:space="preserve">
+    <value>6자리 숫자</value>
+  </data>
+  <data name="WebViewerWeb_LoginButton" xml:space="preserve">
+    <value>연결</value>
+  </data>
+  <data name="WebViewerWeb_LoginInvalid" xml:space="preserve">
+    <value>PIN이 올바르지 않습니다.</value>
+  </data>
+  <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
+    <value>잘못된 PIN을 여러 번 입력하여 잠시 입력할 수 없습니다. 1분 정도 기다린 후 다시 시도하세요.</value>
+  </data>
+  <data name="WebViewerWeb_Close" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="WebViewerWeb_Previous" xml:space="preserve">
+    <value>이전</value>
+  </data>
+  <data name="WebViewerWeb_Next" xml:space="preserve">
+    <value>다음</value>
+  </data>
+  <data name="WebViewerWeb_Download" xml:space="preserve">
+    <value>다운로드</value>
+  </data>
+  <data name="WebViewerWeb_OpenFile" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrl" xml:space="preserve">
+    <value>외부 플레이어용 URL 복사</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlDone" xml:space="preserve">
+    <value>URL을 복사했습니다</value>
+  </data>
+  <data name="WebViewerWeb_CopyExternalUrlManual" xml:space="preserve">
+    <value>표시된 URL을 길게 눌러 복사하세요</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedVideo" xml:space="preserve">
+    <value>브라우저에서 재생할 수 없는 동영상 형식입니다. 다운로드하거나 URL을 복사하여 VLC 같은 외부 플레이어에서 여세요.</value>
+  </data>
+  <data name="WebViewerWeb_UnsupportedFile" xml:space="preserve">
+    <value>이 파일은 여기에서 표시할 수 없습니다. 열거나 다운로드하세요.</value>
+  </data>
+  <data name="WebViewerWeb_ImageLoadFailed" xml:space="preserve">
+    <value>이미지를 표시할 수 없습니다.</value>
+  </data>
+  <data name="WebViewerWeb_TypeLabel" xml:space="preserve">
+    <value>미디어 유형</value>
+  </data>
+  <data name="WebViewerWeb_SuggestionsLabel" xml:space="preserve">
+    <value>검색 제안</value>
+  </data>
+  <data name="WebViewerWeb_SuggestTag" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFolder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="WebViewerWeb_RemoveFilter" xml:space="preserve">
+    <value>'{0}' 필터 제거</value>
+  </data>
+  <data name="WebViewerWeb_SortLabel" xml:space="preserve">
+    <value>정렬</value>
+  </data>
+  <data name="WebViewerWeb_SortDefault" xml:space="preserve">
+    <value>등록 날짜</value>
+  </data>
+  <data name="WebViewerWeb_SortReverse" xml:space="preserve">
+    <value>역순 정렬</value>
+  </data>
+  <data name="NavMenu_WebViewer.Text" xml:space="preserve">
+    <value>웹 뷰어</value>
+  </data>
+  <data name="NavMenu_WebViewer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>같은 LAN에 있는 스마트폰이나 태블릿의 브라우저에서 라이브러리를 볼 수 있게 합니다.</value>
+  </data>
+  <data name="WebViewerWindow_Title" xml:space="preserve">
+    <value>웹 뷰어</value>
+  </data>
+  <data name="WebViewerWindow_Notice.Message" xml:space="preserve">
+    <value>스마트폰이나 태블릿의 브라우저에서 라이브러리를 둘러볼 수 있습니다. 집 네트워크처럼 신뢰할 수 있는 네트워크에서만 사용하세요. 같은 LAN에 있는 기기만 연결할 수 있습니다.</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionHeader.Text" xml:space="preserve">
+    <value>서버</value>
+  </data>
+  <data name="WebViewerWindow_ServerSectionDescription.Text" xml:space="preserve">
+    <value>이 창을 닫아도 서버는 계속 실행됩니다. 처음 시작할 때 Windows 방화벽에서 허용을 요청할 수 있습니다.</value>
+  </data>
+  <data name="WebViewerWindow_StatusLabel.Text" xml:space="preserve">
+    <value>상태</value>
+  </data>
+  <data name="WebViewerWindow_StartButton.Content" xml:space="preserve">
+    <value>시작</value>
+  </data>
+  <data name="WebViewerWindow_StopButton.Content" xml:space="preserve">
+    <value>중지</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchLabel.Text" xml:space="preserve">
+    <value>MediaDeck을 시작할 때 서버 시작</value>
+  </data>
+  <data name="WebViewerWindow_StartOnLaunchDescription.Text" xml:space="preserve">
+    <value>켜면 이 창을 열지 않아도 서버가 자동으로 시작됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionHeader.Text" xml:space="preserve">
+    <value>연결 설정</value>
+  </data>
+  <data name="WebViewerWindow_SettingsSectionDescription.Text" xml:space="preserve">
+    <value>서버 실행 중에 포트 번호, HTTPS, 인증서를 변경하면 서버가 다시 시작됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_PortLabel.Text" xml:space="preserve">
+    <value>포트 번호</value>
+  </data>
+  <data name="WebViewerWindow_PortDescription.Text" xml:space="preserve">
+    <value>다른 앱이 포트를 사용 중이라 시작할 수 없을 때 변경합니다(80, 443, 1024~65535).</value>
+  </data>
+  <data name="WebViewerWindow_HostNameLabel.Text" xml:space="preserve">
+    <value>도메인 이름</value>
+  </data>
+  <data name="WebViewerWindow_HostNameDescription.Text" xml:space="preserve">
+    <value>자체 DNS 서버나 hosts 파일로 이 PC에 이름을 붙인 경우 입력하면 그 이름으로 URL과 QR 코드를 만듭니다.</value>
+  </data>
+  <data name="WebViewerWindow_HostNameBox.PlaceholderText" xml:space="preserve">
+    <value>예: mediadeck.home</value>
+  </data>
+  <data name="WebViewerWindow_HostNameInvalid" xml:space="preserve">
+    <value>도메인 이름이나 IPv4 주소만 입력하세요(http://나 포트 번호는 필요 없습니다).</value>
+  </data>
+  <data name="WebViewerWindow_HostNameNotResolved" xml:space="preserve">
+    <value>이 PC에서 도메인 이름을 확인할 수 없습니다. 스마트폰이나 태블릿에서 확인할 수 있다면 문제없습니다.</value>
+  </data>
+  <data name="WebViewerWindow_HostNameMismatch" xml:space="preserve">
+    <value>도메인 이름이 가리키는 IP 주소({0})가 이 PC의 IP 주소와 일치하지 않습니다. 리버스 프록시를 사용하는 경우에는 문제없습니다.</value>
+  </data>
+  <data name="WebViewerWindow_HostNameVerified" xml:space="preserve">
+    <value>도메인 이름이 이 PC의 IP 주소({0})로 확인되었습니다.</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredLabel.Text" xml:space="preserve">
+    <value>PIN 필수</value>
+  </data>
+  <data name="WebViewerWindow_PinRequiredDescription.Text" xml:space="preserve">
+    <value>켜면 QR 코드로 열거나 URL을 입력한 후 PIN을 입력한 기기만 볼 수 있습니다.</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Title" xml:space="preserve">
+    <value>PIN 없이 공개 중입니다</value>
+  </data>
+  <data name="WebViewerWindow_NoPinNotice.Message" xml:space="preserve">
+    <value>같은 LAN에서 URL을 아는 사람은 누구나 라이브러리를 볼 수 있습니다.</value>
+  </data>
+  <data name="WebViewerWindow_HttpsLabel.Text" xml:space="preserve">
+    <value>HTTPS 사용</value>
+  </data>
+  <data name="WebViewerWindow_HttpsDescription.Text" xml:space="preserve">
+    <value>통신을 암호화합니다. 인증서가 필요합니다.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionHeader.Text" xml:space="preserve">
+    <value>HTTPS 인증서</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSectionDescription.Text" xml:space="preserve">
+    <value>인증서와 개인 키는 현재 사용자의 Windows 인증서 저장소에 저장됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_NoCertificate.Text" xml:space="preserve">
+    <value>인증서가 설정되어 있지 않습니다. 만들거나 파일에서 가져오세요.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateNamesLabel.Text" xml:space="preserve">
+    <value>발급 대상</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityLabel.Text" xml:space="preserve">
+    <value>유효 기간</value>
+  </data>
+  <data name="WebViewerWindow_CertificateValidityFormat" xml:space="preserve">
+    <value>{0} ~ {1}</value>
+  </data>
+  <data name="WebViewerWindow_CertificateSelfSigned.Text" xml:space="preserve">
+    <value>자체 서명 인증서입니다. 브라우저에 경고가 표시됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateExpired.Text" xml:space="preserve">
+    <value>인증서가 만료되었습니다. 다시 만들거나 새 인증서를 가져오세요.</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateLabel.Text" xml:space="preserve">
+    <value>MediaDeck에서 만들기</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
+    <value>이 PC의 이름, 도메인 이름, 현재 IP 주소를 대상으로 하는 자체 서명 인증서를 만듭니다. 자체 서명 인증서이므로 기기에 신뢰할 수 있는 인증서로 설치하지 않으면 브라우저에 경고가 표시됩니다. 경고가 표시되지 않게 하려면 도메인 이름으로 발급된 인증서를 가져오세요. IP 주소나 도메인 이름이 바뀌면 다시 만드세요.</value>
+  </data>
+  <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateLabel.Text" xml:space="preserve">
+    <value>파일에서 가져오기</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateDescription.Text" xml:space="preserve">
+    <value>PFX(.pfx / .p12) 또는 PEM(.pem / .crt / .cer) 인증서를 개인 키와 함께 가져옵니다. PEM 파일에 개인 키가 없으면 이어서 키 파일을 선택합니다.</value>
+  </data>
+  <data name="WebViewerWindow_ImportCertificateButton.Content" xml:space="preserve">
+    <value>가져오기...</value>
+  </data>
+  <data name="WebViewerWindow_CertificatePasswordBox.PlaceholderText" xml:space="preserve">
+    <value>암호(있는 경우)</value>
+  </data>
+  <data name="WebViewerWindow_CertificateGenerated" xml:space="preserve">
+    <value>인증서를 만들었습니다.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateImported" xml:space="preserve">
+    <value>인증서를 가져왔습니다.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateFailed" xml:space="preserve">
+    <value>인증서를 설정할 수 없습니다: {0}</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionHeader.Text" xml:space="preserve">
+    <value>연결 방법</value>
+  </data>
+  <data name="WebViewerWindow_ConnectSectionDescription.Text" xml:space="preserve">
+    <value>스마트폰 카메라로 QR 코드를 읽거나 브라우저에 URL을 입력합니다.</value>
+  </data>
+  <data name="WebViewerWindow_ConnectStoppedHint.Text" xml:space="preserve">
+    <value>서버를 시작하면 연결용 QR 코드와 URL이 여기에 표시됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Title" xml:space="preserve">
+    <value>LAN IP 주소를 찾을 수 없습니다</value>
+  </data>
+  <data name="WebViewerWindow_NoLanAddressNotice.Message" xml:space="preserve">
+    <value>이 PC가 Wi-Fi 또는 유선 LAN에 연결되어 있는지 확인하세요.</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Title" xml:space="preserve">
+    <value>인증서가 QR 코드 주소와 일치하지 않습니다</value>
+  </data>
+  <data name="WebViewerWindow_CertificateMismatchNotice.Message" xml:space="preserve">
+    <value>브라우저에서 오류가 발생합니다. 인증서를 다시 만들거나 QR 코드 주소를 변경하세요.</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeLabel.Text" xml:space="preserve">
+    <value>QR 코드</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeDescription.Text" xml:space="preserve">
+    <value>PIN이 필요한 경우에도 QR 코드를 읽으면 로그인된 상태로 열립니다. 다른 사람에게 보여 주지 마세요.</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostLabel.Text" xml:space="preserve">
+    <value>QR 코드 주소</value>
+  </data>
+  <data name="WebViewerWindow_QrCodeHostDescription.Text" xml:space="preserve">
+    <value>여러 네트워크에 연결된 경우 스마트폰과 같은 네트워크의 주소를 선택하세요.</value>
+  </data>
+  <data name="WebViewerWindow_UrlLabel.Text" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="WebViewerWindow_UrlDescription.Text" xml:space="preserve">
+    <value>스마트폰이 같은 네트워크에 연결되어 있어야 합니다.</value>
+  </data>
+  <data name="WebViewerWindow_CopyUrlButton.Content" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="WebViewerWindow_PinLabel.Text" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateLabel.Text" xml:space="preserve">
+    <value>QR 코드와 PIN 재발급</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
+    <value>재발급하면 연결된 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 재발급됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
+    <value>재발급</value>
+  </data>
+  <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
+    <value>HTTPS 인증서가 설정되지 않았거나 찾을 수 없습니다. 인증서를 만들거나 파일에서 가져오세요.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateFileTooLarge" xml:space="preserve">
+    <value>파일이 너무 큽니다. 인증서 파일을 선택하세요.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateInvalid" xml:space="preserve">
+    <value>인증서를 읽을 수 없습니다. 파일 형식과 암호를 확인하세요.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateNoPrivateKey" xml:space="preserve">
+    <value>개인 키가 없습니다. 개인 키가 포함된 PFX 파일이나 개인 키 PEM 파일을 선택하세요.</value>
+  </data>
+  <data name="WebViewer_Error_CertificatePasswordRequired" xml:space="preserve">
+    <value>개인 키가 암호화되어 있습니다. 암호를 입력한 후 다시 가져오세요.</value>
+  </data>
+  <data name="WebViewer_Error_CertificateStoreFailed" xml:space="preserve">
+    <value>인증서를 Windows 인증서 저장소에 저장할 수 없습니다: {0}</value>
+  </data>
+  <data name="WebViewer_Status_Stopped" xml:space="preserve">
+    <value>중지됨</value>
+  </data>
+  <data name="WebViewer_Status_Starting" xml:space="preserve">
+    <value>시작하는 중...</value>
+  </data>
+  <data name="WebViewer_Status_Running" xml:space="preserve">
+    <value>실행 중</value>
+  </data>
+  <data name="WebViewer_Status_Failed" xml:space="preserve">
+    <value>시작할 수 없습니다</value>
+  </data>
+  <data name="WebViewer_Error_InvalidPort" xml:space="preserve">
+    <value>포트 번호는 80, 443 또는 {0}~{1} 범위에서 지정하세요.</value>
+  </data>
+  <data name="WebViewer_Error_PortUnavailable" xml:space="preserve">
+    <value>{0}번 포트는 다른 앱이 사용 중이거나 Windows에서 예약되어 있습니다. 다른 포트 번호를 지정하세요.</value>
+  </data>
+  <data name="WebViewer_Error_StartFailed" xml:space="preserve">
+    <value>웹 뷰어를 시작할 수 없습니다: {0}</value>
+  </data>
+  <data name="EnvironmentConfigPage_ThemeDescription.Text" xml:space="preserve">
+    <value>앱의 밝은 테마와 어두운 테마를 전환합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_AccentColorDescription.Text" xml:space="preserve">
+    <value>선택 상태와 강조 버튼에 사용할 강조 색을 선택합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_SystemBackdropDescription.Text" xml:space="preserve">
+    <value>창 배경의 투명 효과를 선택합니다.</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionHeader.Text" xml:space="preserve">
+    <value>데이터</value>
+  </data>
+  <data name="EnvironmentConfigPage_DataSectionDescription.Text" xml:space="preserve">
+    <value>설정과 데이터베이스가 저장된 폴더를 확인합니다.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionHeader.Text" xml:space="preserve">
+    <value>확장자 추가</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionDescription.Text" xml:space="preserve">
+    <value>스캔 대상에 추가할 확장자와 미디어 유형을 지정합니다.</value>
+  </data>
+  <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
+    <value>등록된 확장자가 없습니다.</value>
+  </data>
+  <data name="ScanConfigPage_DuplicateExtensionError" xml:space="preserve">
+    <value>이미 등록된 확장자입니다.</value>
+  </data>
+  <data name="ScanConfigPage_InvalidExtensionError" xml:space="preserve">
+    <value>유효한 확장자를 입력하세요(예: .mp4).</value>
+  </data>
+  <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
+    <value>프로그램 추가</value>
+  </data>
+  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
+    <value>미디어 유형을 선택해 외부 프로그램 설정을 추가합니다.</value>
+  </data>
+  <data name="Execution_DefaultBadge.Text" xml:space="preserve">
+    <value>기본값</value>
+  </data>
+  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
+    <value>등록된 외부 프로그램이 없습니다</value>
+  </data>
+  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
+    <value>위의 '프로그램 추가'에서 미디어를 열 외부 프로그램을 등록할 수 있습니다.</value>
+  </data>
+  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
+    <value>실행 인자에 사용할 수 있는 자리 표시자 목록을 확인합니다.</value>
+  </data>
+  <data name="Execution_ExecutionType_External" xml:space="preserve">
+    <value>외부 프로그램으로 열기</value>
+  </data>
+  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
+    <value>MediaDeck에서 열기</value>
+  </data>
+  <data name="Config_Folder_Name" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Config_Folder_Description" xml:space="preserve">
+    <value>앱이 사용하는 폴더의 위치를 설정합니다.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionHeader.Text" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegSectionDescription.Text" xml:space="preserve">
+    <value>동영상 재생, 썸네일 생성, 웹 뷰어용 동영상 변환에 사용합니다.</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderLabel.Text" xml:space="preserve">
+    <value>FFmpeg 폴더</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegFolderDescription.Text" xml:space="preserve">
+    <value>ffmpeg.exe, ffprobe.exe와 DLL이 있는 폴더를 지정합니다. DLL은 포함된 것과 같은 버전이어야 합니다. 비워 두면 앱에 포함된 FFmpeg를 사용합니다.</value>
+  </data>
+  <data name="FolderConfigPage_BrowseButton.Text" xml:space="preserve">
+    <value>찾아보기</value>
+  </data>
+  <data name="FolderConfigPage_ResetButton.Text" xml:space="preserve">
+    <value>기본값으로 되돌리기</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingNotice.Title" xml:space="preserve">
+    <value>이 폴더에 FFmpeg 파일이 모두 있지 않습니다</value>
+  </data>
+  <data name="FolderConfigPage_FFMpegMissingMessage" xml:space="preserve">
+    <value>없는 파일: {0}. 대신 앱에 포함된 FFmpeg를 사용합니다.</value>
+  </data>
+  <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
+    <value>변경 내용을 적용하려면 앱을 다시 시작하세요.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>이미지 비교</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>확대 및 이동 동기화</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>모든 이미지를 함께 확대하고 이동합니다. 끄면 이미지를 하나씩 조정할 수 있고, 다시 켜면 조정한 차이를 유지한 채 함께 움직입니다.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>확대 및 이동 동기화</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>닫기(Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>비교에서 제외</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>비교에서 제외</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+</root>

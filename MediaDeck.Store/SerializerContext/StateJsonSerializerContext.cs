@@ -17,6 +17,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(TabStateModelForJson))]
 [JsonSerializable(typeof(WindowStateModelForJson))]
 [JsonSerializable(typeof(ISearchConditionForJson))]
+[JsonSerializable(typeof(List<ISearchConditionForJson>))]
 [JsonSerializable(typeof(AddressSearchConditionForJson))]
 [JsonSerializable(typeof(FolderSearchConditionForJson))]
 [JsonSerializable(typeof(TagSearchConditionForJson))]
@@ -29,12 +30,17 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(RateFilterItemObjectForJson))]
 [JsonSerializable(typeof(TagFilterItemObjectForJson))]
 [JsonSerializable(typeof(ResolutionFilterItemObjectForJson))]
+[JsonSerializable(typeof(DurationFilterItemObjectForJson))]
 [JsonSerializable(typeof(FolderGroupFilterItemObjectForJson))]
 [JsonSerializable(typeof(PropertySearchConditionForJson))]
+[JsonSerializable(typeof(MetadataSearchConditionForJson))]
 [JsonSerializable(typeof(AlbumSearchConditionForJson))]
+[JsonSerializable(typeof(OrSeparatorSearchConditionForJson))]
+[JsonSerializable(typeof(GeoBoundsSearchConditionForJson))]
 [JsonSerializable(typeof(ListViewerColumnStateModelForJson))]
 [JsonSerializable(typeof(DefaultTabStateModelForJson))]
 [JsonSerializable(typeof(VideoPlayerAudioStateModelForJson))]
+[JsonSerializable(typeof(WindowPlacementStateModelForJson))]
 public partial class StateJsonSerializerContext : JsonSerializerContext {
 	static StateJsonSerializerContext() {
 	}

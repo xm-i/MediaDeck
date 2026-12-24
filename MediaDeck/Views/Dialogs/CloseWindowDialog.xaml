@@ -9,7 +9,12 @@
 	x:Uid="CloseWindowDialog"
 	DefaultButton="Primary">
 
-	<StackPanel Margin="0,8" Spacing="16" MinWidth="380">
+	<ContentDialog.Resources>
+		<!-- 3 つのボタンの文言（フランス語・ロシア語・イタリア語などは長い）が切れにくいよう、ダイアログの最大幅を既定（548）より広げる -->
+		<x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
+	</ContentDialog.Resources>
+
+	<StackPanel Margin="0,8" Spacing="16" MinWidth="480">
 		<TextBlock x:Name="MessageTextBlock"
 				   TextWrapping="WrapWholeWords" />
 

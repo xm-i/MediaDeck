@@ -177,6 +177,17 @@ public class TagManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定したIDのタグカテゴリーを選択状態にします。
+	/// </summary>
+	/// <param name="categoryId">選択するタグカテゴリーのID（未分類カテゴリの場合は <c>null</c>）</param>
+	public void SelectTagCategory(int? categoryId) {
+		var categoryVm = this.TagCategories.FirstOrDefault(x => x.TagCategoryId == categoryId);
+		if (categoryVm != null) {
+			this.SelectedTagCategory.Value = categoryVm;
+		}
+	}
+
+	/// <summary>
 	/// 指定したIDのタグを選択状態にします。
 	/// </summary>
 	/// <param name="tagId">選択するタグのID</param>

@@ -19,6 +19,7 @@ public class RateFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	public RateFilterCreatorViewModel(ReactiveProperty<FilteringConditionEditorViewModel?> target, IStringProvider stringProvider) {
 		this._stringProvider = stringProvider;
+		this.IsOperatorFirst = stringProvider.IsFilterOperatorFirst();
 		this.IsSelected = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.Rate = new BindableReactiveProperty<int>(3).AddTo(this.CompositeDisposable);
 		this.RatingControlValue = new BindableReactiveProperty<double>(3.0).AddTo(this.CompositeDisposable);
@@ -99,6 +100,13 @@ public class RateFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel
 		get {
 			return this._stringProvider.GetString("FilterCreator_Rate_Description");
 		}
+	}
+
+	/// <summary>
+	/// 比較（以上・以下など）を値より前に置くかどうかを取得します。表示言語の語順で決まります。
+	/// </summary>
+	public bool IsOperatorFirst {
+		get;
 	}
 
 	/// <inheritdoc />

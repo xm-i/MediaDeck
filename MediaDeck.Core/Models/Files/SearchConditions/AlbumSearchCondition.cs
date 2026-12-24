@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using GenJsonConfig.Attributes;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Tables;
@@ -46,7 +47,7 @@ public class AlbumSearchCondition : ISearchCondition, IRepositorySearchCondition
 	}
 
 	public bool IsMatchForSuggest(string searchWord) {
-		return this.AlbumPath.Contains(searchWord, StringComparison.CurrentCultureIgnoreCase);
+		return SearchTextNormalizer.Contains(this.AlbumPath, searchWord);
 	}
 
 	/// <summary>

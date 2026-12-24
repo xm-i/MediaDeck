@@ -8,10 +8,12 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
   </PropertyGroup>
 
+  <!-- 利用側のコンパイラーより新しい Roslyn を参照するとアナライザーが読み込まれない (CS9057) ため、
+       必要な API を満たす範囲で低いバージョンを参照する（4.12 = .NET 9 SDK / VS 2022 17.12 以降） -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
 
-    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0">
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

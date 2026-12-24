@@ -15,12 +15,22 @@
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
 
-		<RatingControl Grid.Column="0"
-			MaxRating="5"
-			IsClearEnabled="True"
-			VerticalAlignment="Center"
-			Value="{x:Bind ViewModel.RatingControlValue.Value, Mode=OneWay}"
-			ValueChanged="RatingControl_ValueChanged" />
+		<StackPanel Grid.Column="0"
+			Orientation="Horizontal"
+			Spacing="8" >
+			<!-- 比較を値より前に置く言語（英語など）では、比較の選択を先頭に表示する -->
+			<ComboBox MinWidth="130"
+				VerticalAlignment="Center"
+				Visibility="{x:Bind ViewModel.IsOperatorFirst, Converter={StaticResource BoolToVisibilityConverter}}"
+				ItemsSource="{x:Bind ViewModel.SearchTypeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SearchType.Value, Mode=TwoWay}"
+				ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+			<RatingControl MaxRating="5"
+				IsClearEnabled="True"
+				VerticalAlignment="Center"
+				Value="{x:Bind ViewModel.RatingControlValue.Value, Mode=OneWay}"
+				ValueChanged="RatingControl_ValueChanged" />
+		</StackPanel>
 
 		<Button Grid.Column="1"
 			Command="{x:Bind ViewModel.ClearRateCommand, Mode=OneWay}"
@@ -41,6 +51,7 @@
 		<ComboBox Grid.Column="4"
 			MinWidth="130"
 			VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsOperatorFirst, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.SearchTypeList, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SearchType.Value, Mode=TwoWay}"
 			ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />

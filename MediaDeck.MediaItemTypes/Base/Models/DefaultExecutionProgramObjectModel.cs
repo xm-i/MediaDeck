@@ -1,5 +1,7 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 
 namespace MediaDeck.MediaItemTypes.Base.Models;
@@ -25,4 +27,60 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	public ReactiveProperty<string> Path { get; } = new();
 
 	public ReactiveProperty<string> Args { get; } = new();
+
+	/// <summary>
+	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」、PDF・アーカイブの「サムネイルのページから開く」など）に使う起動引数。
+	/// 空の場合、このプログラムは位置を指定して開く対象にしない。
+	/// </summary>
+	public ReactiveProperty<string> PositionArgs { get; } = new(string.Empty);
+
+	/// <summary>
+	/// 位置を指定して開く引数（<see cref="PositionArgs"/>）が設定されているかどうか。
+	/// </summary>
+	public bool HasPositionArgs {
+		get {
+			return !string.IsNullOrWhiteSpace(this.PositionArgs.Value);
+		}
+	}
+
+	/// <summary>
+	/// 起動引数を組み立てます。開始位置があり、位置を指定して開く引数が設定されている場合はそちらを使い、
+	/// それ以外は通常の起動引数を使います。
+	/// </summary>
+	/// <param name="filePath">対象ファイルのフルパス。</param>
+	/// <param name="startPosition">開始位置。通常どおり開く場合は null。</param>
+	/// <returns>起動引数。</returns>
+	/// <exception cref="MissingPathPlaceholderException">使う起動引数が空でなく、<c>{path}</c> を含まない場合。</exception>
+	public string BuildArguments(string filePath, StartPosition? startPosition) {
+		if (startPosition is { } position && this.HasPositionArgs) {
+			this.EnsurePathPlaceholder(this.PositionArgs.Value);
+			return ArgumentPlaceholderResolver.Resolve(this.PositionArgs.Value, filePath, position);
+		}
+		var args = this.Args.Value ?? string.Empty;
+		this.EnsurePathPlaceholder(args);
+		return ArgumentPlaceholderResolver.Resolve(args, filePath);
+	}
+
+	/// <summary>
+	/// 起動引数が設定されているのに <c>{path}</c> がない場合に例外を送出します。
+	/// <c>{path}</c> がないとファイルが外部プログラムに渡らないため、起動せずに利用者へ知らせます。
+	/// </summary>
+	/// <param name="template">使う起動引数のテンプレート。</param>
+	/// <exception cref="MissingPathPlaceholderException"><paramref name="template"/> が空でなく、<c>{path}</c> を含まない場合。</exception>
+	private void EnsurePathPlaceholder(string template) {
+		if (ArgumentPlaceholderResolver.IsMissingPathPlaceholder(template)) {
+			throw new MissingPathPlaceholderException(this.GetDisplayName());
+		}
+	}
+
+	/// <summary>
+	/// 利用者に見せるプログラムの名前を返します。名前が空の場合はプログラムのファイル名を使います。
+	/// </summary>
+	/// <returns>プログラムの名前。</returns>
+	private string GetDisplayName() {
+		if (!string.IsNullOrWhiteSpace(this.Name.Value)) {
+			return this.Name.Value;
+		}
+		return System.IO.Path.GetFileName(this.Path.Value ?? string.Empty);
+	}
 }

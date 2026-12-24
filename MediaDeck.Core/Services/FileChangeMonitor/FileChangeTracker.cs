@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 
 using Microsoft.Extensions.Logging;
@@ -21,17 +22,20 @@ public class FileChangeTracker : ServiceBase {
 	private static readonly TimeSpan MaxFailureRetryDelay = TimeSpan.FromMinutes(1);
 
 	private readonly ILogger<FileChangeTracker> _logger;
+	private readonly ConfigModel _config;
 	private readonly FileChangeReconciler _reconciler;
 	private readonly Lock _lock = new();
 	private readonly SemaphoreSlim _processLock = new(1, 1);
 	private readonly CancellationTokenSource _disposeCts = new();
 
 	private readonly HashSet<string> _dirtyPaths = new(StringComparer.OrdinalIgnoreCase);
+	private readonly HashSet<string> _changedCandidatePaths = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<RenameOperation> _renameHistory = [];
 	private readonly Dictionary<string, DateTime> _lastWriteTimes = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, int> _retryCounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<(long Generation, FileChangeItem Item)> _removedDuringReconcile = [];
 	private readonly HashSet<string> _dbUpdatedPathsDuringReconcile = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Subject<IReadOnlyList<(long MediaItemId, string FilePath)>> _reanalyzeRequested = new();
 	private CancellationTokenSource? _debounceCts;
 	private long _reconcileGeneration;
 	private long _dbMutationGeneration;
@@ -45,6 +49,15 @@ public class FileChangeTracker : ServiceBase {
 	public ObservableList<FileChangeItem> UnprocessedChanges {
 		get;
 	} = new();
+
+	/// <summary>
+	/// エラー状態ファイルの更新検知により再解析が必要になった対象一覧の通知ストリーム
+	/// </summary>
+	public Observable<IReadOnlyList<(long MediaItemId, string FilePath)>> ReanalyzeRequested {
+		get {
+			return this._reanalyzeRequested;
+		}
+	}
 
 	/// <summary>
 	/// 連続したファイル変更や書き込みの安定を待つデバウンス時間
@@ -62,6 +75,8 @@ public class FileChangeTracker : ServiceBase {
 	/// <param name="config">設定モデル</param>
 	public FileChangeTracker(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<FileChangeTracker> logger, ConfigModel config) {
 		this._logger = logger;
+		this._config = config;
+		this._reanalyzeRequested.AddTo(this.CompositeDisposable);
 		this._reconciler = new FileChangeReconciler(
 			dbFactory,
 			config,
@@ -172,12 +187,34 @@ public class FileChangeTracker : ServiceBase {
 				|| this._dirtyPaths.Any(d => FileChangePathUtility.IsSelfOrDescendant(normPath, d));
 			if (shouldSchedule) {
 				this._lastWriteTimes[normPath] = DateTime.UtcNow;
+			} else if (this.IsTargetFileExtension(normPath)) {
+				this._changedCandidatePaths.Add(normPath);
+				this._lastWriteTimes[normPath] = DateTime.UtcNow;
+				shouldSchedule = true;
 			}
 		}
 
 		if (shouldSchedule) {
 			this.ScheduleReconcile();
 		}
+	}
+
+	/// <summary>
+	/// 指定されたファイルパスが監視対象のメディア拡張子に一致するかどうかを判定します。
+	/// </summary>
+	private bool IsTargetFileExtension(string filePath) {
+		var ext = Path.GetExtension(filePath);
+		if (string.IsNullOrWhiteSpace(ext)) {
+			return false;
+		}
+		foreach (var target in this._config.ScanConfig.TargetExtensions) {
+			var mediaType = target.MediaType.Value;
+			if (mediaType is not (MediaType.Unknown or MediaType.FolderGroup)
+				&& string.Equals(target.Extension.Value, ext, StringComparison.OrdinalIgnoreCase)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/// <summary>
@@ -515,13 +552,13 @@ public class FileChangeTracker : ServiceBase {
 				// 想定外の例外（DB エラー等）でも切り出したトリガーを失わないよう、未処理キューへ戻して間隔を空けて再試行する
 				var retryDelay = this.NextFailureRetryDelay();
 				this._logger.LogError(ex, "Unexpected error while reconciling file changes. Restoring {Count} dirty paths and retrying in {Delay}", batch.DirtyPaths.Count, retryDelay);
-				this.RestoreFailedBatch(batch.DirtyPaths, batch.RenameHistory, retryDelay);
+				this.RestoreFailedBatch(batch.DirtyPaths, batch.ChangedCandidatePaths, batch.RenameHistory, retryDelay);
 				return;
 			}
 
 			Interlocked.Exchange(ref this._consecutiveFailureCount, 0);
 			if (!committed) {
-				this.RestoreFailedBatch(batch.DirtyPaths, batch.RenameHistory);
+				this.RestoreFailedBatch(batch.DirtyPaths, batch.ChangedCandidatePaths, batch.RenameHistory);
 			}
 		} catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) {
 			// Dispose 時のキャンセルは無視
@@ -593,7 +630,7 @@ public class FileChangeTracker : ServiceBase {
 		rescheduleToken = default;
 
 		lock (this._lock) {
-			if (this._isDisposed || this._dirtyPaths.Count == 0) {
+			if (this._isDisposed || (this._dirtyPaths.Count == 0 && this._changedCandidatePaths.Count == 0)) {
 				return false;
 			}
 
@@ -607,9 +644,11 @@ public class FileChangeTracker : ServiceBase {
 			}
 
 			var dirtyPaths = new HashSet<string>(this._dirtyPaths, StringComparer.OrdinalIgnoreCase);
+			var changedCandidatePaths = new HashSet<string>(this._changedCandidatePaths, StringComparer.OrdinalIgnoreCase);
 			var renameHistory = new List<RenameOperation>(this._renameHistory);
 
 			this._dirtyPaths.Clear();
+			this._changedCandidatePaths.Clear();
 			this._renameHistory.Clear();
 			this._lastWriteTimes.Clear();
 			this._removedDuringReconcile.Clear();
@@ -622,6 +661,7 @@ public class FileChangeTracker : ServiceBase {
 			this.SplitExistingItemsLocked(dirtyPaths, renameHistory, out var scopedExistingItems, out var untouchedExistingItems);
 			batch = new ReconcileBatch(
 				dirtyPaths,
+				changedCandidatePaths,
 				renameHistory,
 				scopedExistingItems,
 				untouchedExistingItems,
@@ -640,7 +680,9 @@ public class FileChangeTracker : ServiceBase {
 		var remaining = TimeSpan.Zero;
 		foreach (var kvp in this._lastWriteTimes) {
 			if (kvp.Value > minRequiredTime &&
-				(this._dirtyPaths.Contains(kvp.Key) || this._dirtyPaths.Any(d => FileChangePathUtility.IsSelfOrDescendant(kvp.Key, d)))) {
+				(this._dirtyPaths.Contains(kvp.Key)
+					|| this._changedCandidatePaths.Contains(kvp.Key)
+					|| this._dirtyPaths.Any(d => FileChangePathUtility.IsSelfOrDescendant(kvp.Key, d)))) {
 				var diff = kvp.Value - minRequiredTime;
 				if (diff > remaining) {
 					remaining = diff;
@@ -664,7 +706,8 @@ public class FileChangeTracker : ServiceBase {
 				batch.DirtyPaths,
 				batch.RenameHistory,
 				batch.ScopedExistingItems,
-				batch.UntouchedExistingItems);
+				batch.UntouchedExistingItems,
+				batch.ChangedCandidatePaths);
 			var result = await this._reconciler.ReconcileAsync(input, disposeToken).ConfigureAwait(false);
 
 			var committed = this.TryCommitReconciledItems(
@@ -677,6 +720,9 @@ public class FileChangeTracker : ServiceBase {
 			if (committed) {
 				if (result.RetryPaths.Count > 0 || result.RetryRenames.Count > 0) {
 					this.ScheduleRetryItems(result.RetryPaths, result.RetryRenames);
+				}
+				if (result.ReanalyzeTargets.Count > 0) {
+					this._reanalyzeRequested.OnNext(result.ReanalyzeTargets);
 				}
 				return true;
 			}
@@ -744,9 +790,10 @@ public class FileChangeTracker : ServiceBase {
 	/// コミットを完了できなかったバッチのトリガーを未処理キューへ戻し、再実行をスケジュールします。
 	/// </summary>
 	/// <param name="dirtyPaths">戻すダーティパス集合</param>
+	/// <param name="changedCandidatePaths">戻す内容変更パス集合</param>
 	/// <param name="renameHistory">戻すリネーム履歴</param>
 	/// <param name="delay">再実行までの待機時間。省略時は安定待機時間（未設定なら 200ms）</param>
-	private void RestoreFailedBatch(HashSet<string> dirtyPaths, List<RenameOperation> renameHistory, TimeSpan? delay = null) {
+	private void RestoreFailedBatch(HashSet<string> dirtyPaths, HashSet<string> changedCandidatePaths, List<RenameOperation> renameHistory, TimeSpan? delay = null) {
 		TimeSpan retryDelay;
 		CancellationToken retryToken;
 		lock (this._lock) {
@@ -755,6 +802,9 @@ public class FileChangeTracker : ServiceBase {
 			}
 			foreach (var p in dirtyPaths) {
 				this._dirtyPaths.Add(p);
+			}
+			foreach (var p in changedCandidatePaths) {
+				this._changedCandidatePaths.Add(p);
 			}
 			this._renameHistory.InsertRange(0, renameHistory);
 			retryDelay = delay ?? (this.StabilityDelay > TimeSpan.Zero ? this.StabilityDelay : TimeSpan.FromMilliseconds(200));
@@ -981,12 +1031,14 @@ public class FileChangeTracker : ServiceBase {
 		/// <param name="startDbGeneration">開始時の DB 更新世代</param>
 		public ReconcileBatch(
 			HashSet<string> dirtyPaths,
+			HashSet<string> changedCandidatePaths,
 			List<RenameOperation> renameHistory,
 			List<FileChangeItem> scopedExistingItems,
 			List<FileChangeItem> untouchedExistingItems,
 			long reconcileGeneration,
 			long startDbGeneration) {
 			this.DirtyPaths = dirtyPaths;
+			this.ChangedCandidatePaths = changedCandidatePaths;
 			this.RenameHistory = renameHistory;
 			this.ScopedExistingItems = scopedExistingItems;
 			this.UntouchedExistingItems = untouchedExistingItems;
@@ -998,6 +1050,13 @@ public class FileChangeTracker : ServiceBase {
 		/// 変更トリガーとなったパス集合
 		/// </summary>
 		public HashSet<string> DirtyPaths {
+			get;
+		}
+
+		/// <summary>
+		/// 内容変更通知を受けたパス集合
+		/// </summary>
+		public HashSet<string> ChangedCandidatePaths {
 			get;
 		}
 

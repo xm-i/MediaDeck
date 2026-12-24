@@ -55,6 +55,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -119,6 +120,35 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		image.SetProfile(profile);
 		image.Write(path);
 		return path;
+	}
+
+	/// <summary>
+	/// EXIF の画像方向で横倒しになっている写真が、表示したときの幅と高さで登録されることを検証します（#382）。
+	/// </summary>
+	/// <param name="orientation">EXIF の画像方向</param>
+	/// <param name="expectedWidth">登録される幅</param>
+	/// <param name="expectedHeight">登録される高さ</param>
+	[Theory]
+	[InlineData(1, 4, 2)]
+	[InlineData(3, 4, 2)]
+	[InlineData(5, 2, 4)]
+	[InlineData(6, 2, 4)]
+	[InlineData(8, 2, 4)]
+	public async Task RegisterMediaItemAsync_WithExifOrientation_StoresDisplaySize(ushort orientation, int expectedWidth, int expectedHeight) {
+		var path = Path.Combine(this._tempDir, "photo.jpg");
+		using (var image = new MagickImage(MagickColors.Blue, 4, 2) { Format = MagickFormat.Jpg }) {
+			// 書き出しのときに画像の向きで EXIF が上書きされるため、両方に設定する
+			var profile = new ExifProfile();
+			profile.SetValue(ExifTag.Orientation, orientation);
+			image.SetProfile(profile);
+			image.Orientation = (Orientation)orientation;
+			image.Write(path);
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(expectedWidth);
+		item.Height.ShouldBe(expectedHeight);
 	}
 
 	/// <summary>
@@ -292,6 +322,157 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		await Should.ThrowAsync<InvalidOperationException>(() => sut.RegisterMediaItemAsync(imagePath));
 
 		filePathService.Verify(x => x.DeleteThumbnailFiles(It.Is<string?>(rel => rel != null), It.IsAny<int>(), It.IsAny<int?>()), Times.Once);
+	}
+
+	/// <summary>
+	/// 破損した画像ファイルでは登録時に例外が送出され、フォールバック登録でエラー状態になり、
+	/// 修復後の再解析でユーザーデータを保持したまま正常状態へ復帰することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterFallbackAndReanalyze_WithCorruptedThenRepairedImage_ShouldRecover() {
+		var imagePath = Path.Combine(this._tempDir, "broken.png");
+		await File.WriteAllBytesAsync(imagePath, [0x00, 0x01, 0x02, 0x03]);
+
+		var hashService = new Mock<IFileHashUpdaterService>();
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		var sut = new ImageMediaItemOperator(
+			filePathService.Object,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			hashService.Object,
+			coordinator.Object,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+
+		var ex = await Should.ThrowAsync<Exception>(() => sut.RegisterMediaItemAsync(imagePath));
+
+		var fallback = await sut.RegisterFallbackErrorItemAsync(imagePath, ex);
+		fallback.ShouldNotBeNull();
+		fallback.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		fallback.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+		hashService.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.SingleAsync(x => x.MediaItemId == fallback.MediaItemId);
+			entity.Rate = 4;
+			entity.Description = "KeepMe";
+			await db.SaveChangesAsync();
+		}
+
+		await File.WriteAllBytesAsync(imagePath, CreateBlackPng(12, 8));
+		filePathService.Invocations.Clear();
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(12);
+		reanalyzed.Height.ShouldBe(8);
+		reanalyzed.Rate.ShouldBe(4);
+		reanalyzed.Description.ShouldBe("KeepMe");
+		reanalyzed.ThumbnailFileName.ShouldBeNull();
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
+		hashService.Verify(x => x.EnqueueHashUpdate(fallback.MediaItemId), Times.Once);
+	}
+
+	/// <summary>
+	/// 既にサムネイルを持つ正常画像を差し替えて再解析した際、解像度やファイルサイズは更新される一方で、
+	/// 既存のサムネイル情報と実ファイルが保持され、再生成も削除も行われないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WithExistingThumbnail_UpdatesMetadataAndPreservesThumbnail() {
+		var imagePath = Path.Combine(this._tempDir, "existing_thumb.png");
+		await File.WriteAllBytesAsync(imagePath, CreateBlackPng(10, 8));
+
+		var filePathService = this.CreateFilePathServiceMock();
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var sut = this.CreateOperator(filePathService.Object, coordinator.Object);
+
+		var registered = await sut.RegisterMediaItemAsync(imagePath);
+		registered.ShouldNotBeNull();
+		var originalThumb = registered.ThumbnailFileName.ShouldNotBeNull();
+		var originalThumbPath = Path.Combine(this._tempDir, "thumbs", originalThumb);
+		var originalThumbBytes = await File.ReadAllBytesAsync(originalThumbPath);
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.SingleAsync(x => x.MediaItemId == registered.MediaItemId);
+			entity.ThumbnailSize = 240;
+			entity.LargeThumbnailSize = 1024;
+			entity.IsAutoGeneratedThumbnail = false;
+			await db.SaveChangesAsync();
+		}
+
+		// 解像度・サイズの異なる画像へ差し替える
+		var replacedBytes = CreateBlackPng(24, 16);
+		await File.WriteAllBytesAsync(imagePath, replacedBytes);
+		filePathService.Invocations.Clear();
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(registered.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.Width.ShouldBe(24);
+		reanalyzed.Height.ShouldBe(16);
+		reanalyzed.FileSize.ShouldBe(replacedBytes.Length);
+		reanalyzed.ThumbnailFileName.ShouldBe(originalThumb);
+		reanalyzed.ThumbnailSize.ShouldBe(240);
+		reanalyzed.LargeThumbnailSize.ShouldBe(1024);
+		reanalyzed.IsAutoGeneratedThumbnail.ShouldBeFalse();
+		File.Exists(originalThumbPath).ShouldBeTrue();
+		(await File.ReadAllBytesAsync(originalThumbPath)).ShouldBe(originalThumbBytes);
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 再解析で読み込めなかったときは、エラー状態として記録するとともに、原因の例外をエラーとしてログへ残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WhenStillBroken_MarksReadErrorAndLogsError() {
+		var imagePath = Path.Combine(this._tempDir, "still_broken.png");
+		await File.WriteAllBytesAsync(imagePath, [0x00, 0x01, 0x02, 0x03]);
+
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		var logger = new Mock<ILogger<ImageMediaItemOperator>>();
+		var sut = new ImageMediaItemOperator(
+			this.CreateFilePathServiceMock().Object,
+			this._serviceProvider.GetRequiredService<ConfigModel>(),
+			dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			coordinator.Object,
+			logger.Object);
+		var fallback = await sut.RegisterFallbackErrorItemAsync(imagePath, new InvalidDataException("broken"));
+		fallback.ShouldNotBeNull();
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		logger.Verify(x => x.Log(
+			LogLevel.Error,
+			It.IsAny<EventId>(),
+			It.Is<It.IsAnyType>((state, _) => $"{state}".Contains("Failed to reanalyze file") && $"{state}".Contains(imagePath)),
+			It.IsNotNull<Exception>(),
+			It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
 	}
 
 	/// <summary>

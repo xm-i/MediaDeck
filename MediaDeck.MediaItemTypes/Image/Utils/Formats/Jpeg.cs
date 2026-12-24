@@ -22,12 +22,14 @@ public class Jpeg : ImageBase {
 		var d = this._reader.First(x => x is JpegDirectory);
 		var gps = this._reader.FirstOrDefault(x => x is GpsDirectory);
 		var ifd0 = this._reader.FirstOrDefault(x => x is ExifDirectoryBase);
-		this.Width = d.GetInt32(JpegDirectory.TagImageWidth);
-		this.Height = d.GetInt32(JpegDirectory.TagImageHeight);
-
 		if (ifd0 != null && ifd0.TryGetUInt16(ExifDirectoryBase.TagOrientation, out var orientation)) {
 			this.Orientation = orientation;
 		}
+
+		var width = d.GetInt32(JpegDirectory.TagImageWidth);
+		var height = d.GetInt32(JpegDirectory.TagImageHeight);
+		// EXIF の画像方向が 5〜8 の画像は、90 度または 270 度回転して表示される
+		(this.Width, this.Height) = this.Orientation is >= 5 and <= 8 ? (height, width) : (width, height);
 
 		if (gps != null) {
 			this.Latitude = gps.GetRationalArray(GpsDirectory.TagLatitude);

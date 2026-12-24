@@ -22,6 +22,11 @@ public class MediaItemTypeService(IEnumerable<IMediaItemFactory> mediaItemFactor
 	}
 
 	/// <inheritdoc />
+	public void UpdateMediaItemModelFromRecord(IMediaItemModel fileModel, MediaItem mediaItem) {
+		this.GetMediaItemFactory(fileModel).UpdateMediaItemModelFromRecord(fileModel, mediaItem);
+	}
+
+	/// <inheritdoc />
 	public IMediaItemViewModel CreateMediaItemViewModel(IMediaItemModel fileModel) {
 		return this.GetMediaItemFactory(fileModel).CreateMediaItemViewModel(fileModel);
 	}

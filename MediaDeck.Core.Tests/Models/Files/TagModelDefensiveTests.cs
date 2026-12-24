@@ -25,8 +25,8 @@ public class TagModelDefensiveTests {
 		using var model = new TagCategoryModel();
 
 		model.TagCategoryId.ShouldBeNull();
-		model.TagCategoryName.ShouldBe("未設定");
-		model.Detail.ShouldBe("カテゴリーが設定されていないタグ");
+		model.TagCategoryName.ShouldBeEmpty();
+		model.Detail.ShouldBeEmpty();
 		model.Tags.ShouldBeEmpty();
 	}
 

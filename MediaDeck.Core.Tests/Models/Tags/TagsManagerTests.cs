@@ -49,6 +49,51 @@ public sealed class TagsManagerTests : IDisposable {
 		await db.SaveChangesAsync();
 	}
 
+	/// <summary>
+	/// 読み込み・作成・削除のどのあとでも、ID で引いた結果がタグの一覧と一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FindTagById_FollowsTagList() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		manager.FindTagById(1).ShouldBeNull();
+
+		await manager.InitializeAsync();
+		manager.FindTagById(1).ShouldBeSameAs(manager.Tags.Single(x => x.TagId == 1));
+		manager.FindTagById(2).ShouldBeSameAs(manager.Tags.Single(x => x.TagId == 2));
+		manager.FindTagById(999).ShouldBeNull();
+
+		var created = await manager.CreateTagImmediatelyAsync(1, "New", null, "", []);
+		manager.FindTagById(created.ShouldNotBeNull().TagId).ShouldBeSameAs(created);
+
+		await manager.DeleteTagAsync(created);
+		manager.FindTagById(created.TagId).ShouldBeNull();
+		manager.FindTagById(1).ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// タグの一覧の変更通知を受けた時点で、ID で引いた結果にも変更が反映されていることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FindTagById_IsUpToDate_WhenTagListNotifiesChange() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var newTagId = 0;
+		var foundOnNotification = new List<bool>();
+		manager.Tags.CollectionChanged += (in e) => {
+			newTagId = e.NewItem?.TagId ?? newTagId;
+			foundOnNotification.Add(manager.FindTagById(newTagId) is not null);
+		};
+
+		var created = await manager.CreateTagImmediatelyAsync(1, "New", null, "", []);
+		await manager.DeleteTagAsync(created.ShouldNotBeNull());
+
+		foundOnNotification.ShouldBe([true, false]);
+	}
+
 	[Fact]
 	public async Task FindTagByNameAsync_ShouldReturnTag_WhenTagExists() {
 		var dbFactory = this.CreateSqliteDbFactory();
@@ -523,5 +568,97 @@ public sealed class TagsManagerTests : IDisposable {
 		await manager.DeleteTagCategoryAsync(cat1);
 
 		movedIds.ShouldBe([1, 2], ignoreOrder: true);
+	}
+
+	[Fact]
+	public async Task SetParentTagAsync_ShouldPersistParentAndNotifyHierarchyChanged() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+		var tag2 = manager.Tags.First(x => x.TagId == 2);
+		var notified = 0;
+		using var subscription = manager.TagHierarchyChanged.Subscribe(_ => notified++);
+
+		(await manager.SetParentTagAsync(tag2, tag1)).ShouldBeTrue();
+
+		tag2.ParentTagId.ShouldBe(1);
+		notified.ShouldBe(1);
+		manager.GetSelfAndDescendantTagIds(1).ShouldBe([1, 2]);
+		manager.GetAncestorTags(tag2).ShouldBe([tag1]);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Tags.SingleAsync(x => x.TagId == 2)).ParentTagId.ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task SetParentTagAsync_ShouldRejectCycle() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+		var tag2 = manager.Tags.First(x => x.TagId == 2);
+		await manager.SetParentTagAsync(tag2, tag1);
+
+		manager.CanSetParentTag(tag1, tag2).ShouldBeFalse();
+		manager.CanSetParentTag(tag1, tag1).ShouldBeFalse();
+		(await manager.SetParentTagAsync(tag1, tag2)).ShouldBeFalse();
+
+		tag1.ParentTagId.ShouldBeNull();
+	}
+
+	[Fact]
+	public async Task SetParentTagAsync_WithNull_ShouldClearParent() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+		var tag2 = manager.Tags.First(x => x.TagId == 2);
+		await manager.SetParentTagAsync(tag2, tag1);
+
+		(await manager.SetParentTagAsync(tag2, null)).ShouldBeTrue();
+
+		tag2.ParentTagId.ShouldBeNull();
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Tags.SingleAsync(x => x.TagId == 2)).ParentTagId.ShouldBeNull();
+	}
+
+	[Fact]
+	public async Task DeleteTagAsync_ShouldMoveChildrenToDeletedTagsParent() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Tags.Add(new Tag { TagId = 3, TagCategoryId = 2, TagName = "Tag3", Detail = "", TagCategory = null!, MediaItemTags = [], TagAliases = [] });
+			await db.SaveChangesAsync();
+		}
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var tag1 = manager.Tags.First(x => x.TagId == 1);
+		var tag2 = manager.Tags.First(x => x.TagId == 2);
+		var tag3 = manager.Tags.First(x => x.TagId == 3);
+		await manager.SetParentTagAsync(tag2, tag1);
+		await manager.SetParentTagAsync(tag3, tag2);
+
+		await manager.DeleteTagAsync(tag2);
+
+		tag3.ParentTagId.ShouldBe(1);
+		await using var verifyDb = await dbFactory.CreateDbContextAsync();
+		(await verifyDb.Tags.SingleAsync(x => x.TagId == 3)).ParentTagId.ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task InitializeAsync_ShouldLoadParentTagId() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			await db.Tags.Where(x => x.TagId == 2).ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, 1));
+		}
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+
+		await manager.InitializeAsync();
+
+		manager.Tags.First(x => x.TagId == 2).ParentTagId.ShouldBe(1);
 	}
 }

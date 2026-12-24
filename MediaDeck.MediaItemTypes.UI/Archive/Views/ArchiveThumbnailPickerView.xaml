@@ -47,16 +47,11 @@
 								Style="{StaticResource BodyStrongTextBlockStyle}"
 								TextTrimming="CharacterEllipsis" />
 						</StackPanel>
-						<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-							<TextBlock
-								Text="{x:Bind ViewModel.EntryCount.Value, Mode=OneWay}"
-								Style="{StaticResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-							<TextBlock
-								x:Uid="ThumbnailPicker_ItemCountSuffix"
-								Style="{StaticResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-						</StackPanel>
+						<TextBlock Grid.Column="1"
+							VerticalAlignment="Center"
+							Text="{x:Bind ViewModel.EntryCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}}"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 					</Grid>
 
 					<Grid Grid.Row="1">
@@ -119,7 +114,7 @@
 						x:Uid="ThumbnailPicker_ArchiveEntryInput"
 						Width="220"
 						Text="{x:Bind ViewModel.FileName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-					<Button Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
+					<Button x:Uid="ThumbnailPicker_RecreateButton" Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
 						<StackPanel Orientation="Horizontal" Spacing="8">
 							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="ThumbnailPicker_Recreate" />
@@ -130,7 +125,7 @@
 						Height="20"
 						Margin="4,0"
 						Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-					<Button Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
+					<Button x:Uid="ThumbnailPicker_BrowseButton" Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
 						<StackPanel Orientation="Horizontal" Spacing="8">
 							<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="ThumbnailPicker_Browse" />

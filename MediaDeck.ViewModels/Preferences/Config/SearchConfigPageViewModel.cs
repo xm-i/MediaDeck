@@ -33,9 +33,9 @@ public class SearchConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		this.PageName = stringProvider.GetString("Config_Search_Name");
 		this.PageDescription = stringProvider.GetString("Config_Search_Description");
 
-		this.InitialLoadCount = searchConfig.InitialLoadCount.ToTwoWayBindableReactiveProperty(500, this.CompositeDisposable).AddTo(this.CompositeDisposable);
-		this.IncrementalLoadCount = searchConfig.IncrementalLoadCount.ToTwoWayBindableReactiveProperty(10000, this.CompositeDisposable).AddTo(this.CompositeDisposable);
-		this.MaxLoadCount = searchConfig.MaxLoadCount.ToTwoWayBindableReactiveProperty(50000, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this.InitialLoadCount = searchConfig.InitialLoadCount.ToTwoWayBindableReactiveProperty(searchConfig.InitialLoadCount.Value, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this.IncrementalLoadCount = searchConfig.IncrementalLoadCount.ToTwoWayBindableReactiveProperty(searchConfig.IncrementalLoadCount.Value, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this.MaxLoadCount = searchConfig.MaxLoadCount.ToTwoWayBindableReactiveProperty(searchConfig.MaxLoadCount.Value, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>

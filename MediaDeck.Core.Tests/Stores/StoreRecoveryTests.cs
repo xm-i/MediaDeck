@@ -1,0 +1,304 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores;
+using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Store.Config;
+using MediaDeck.Store.State;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.Stores;
+
+/// <summary>
+/// 設定ファイルと状態ファイルが読み書きできないときに、利用者のデータを失わないことを検証するテスト。
+/// </summary>
+public sealed class StoreRecoveryTests : IDisposable {
+	private readonly string _tempDir = Path.Combine(Path.GetTempPath(), "MediaDeckStoreRecoveryTests_" + Guid.NewGuid().ToString("N"));
+	private readonly string _configPath;
+	private readonly string _statePath;
+	private readonly ServiceProvider _serviceProvider;
+	private readonly List<AppNotification> _notifications = [];
+	private readonly IDisposable _subscription;
+
+	/// <summary>
+	/// <see cref="StoreRecoveryTests"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public StoreRecoveryTests() {
+		Directory.CreateDirectory(this._tempDir);
+		this._configPath = Path.Combine(this._tempDir, "MediaDeck.config");
+		this._statePath = Path.Combine(this._tempDir, "MediaDeck.states");
+		var pathProvider = new Mock<IAppPathProvider>();
+		pathProvider.SetupGet(x => x.ConfigFilePath).Returns(this._configPath);
+		pathProvider.SetupGet(x => x.StateFilePath).Returns(this._statePath);
+
+		var services = new ServiceCollection();
+		services.AddLogging();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<AppNotificationDispatcher>();
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		services.AddSingleton(pathProvider.Object);
+		services.AddTransient<WordSearchCondition>();
+		services.AddTransient<OrSeparatorSearchCondition>();
+		this._serviceProvider = services.BuildServiceProvider();
+		this._subscription = this._serviceProvider.GetRequiredService<AppNotificationDispatcher>().Notify.Subscribe(this._notifications.Add);
+	}
+
+	/// <inheritdoc />
+	public void Dispose() {
+		this._subscription.Dispose();
+		this._serviceProvider.Dispose();
+		Directory.Delete(this._tempDir, true);
+	}
+
+	/// <summary>
+	/// タブの検索条件、並べ替え、グループの指定が、保存して開き直しても残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void State_SaveAndLoad_RestoresSearchOfTab() {
+		var filterId = Guid.NewGuid();
+		var sortId = Guid.NewGuid();
+		using (var store = this.CreateStateStore())
+		using (var scope = this._serviceProvider.CreateScope()) {
+			var tab = scope.ServiceProvider.GetRequiredService<TabStateModel>();
+			tab.SearchState.SearchCondition.Add(new WordSearchCondition { Word = "sea", IsExcluded = true });
+			tab.SearchState.SearchCondition.Add(new OrSeparatorSearchCondition());
+			tab.SearchState.CurrentFilteringConditions.Value = [filterId];
+			tab.SearchState.CurrentSortCondition.Value = sortId;
+			tab.SearchState.GroupKey.Value = GroupKey.Rate;
+			tab.SearchState.ShowFolderGroupContents.Value = true;
+			store.RootState.Tabs.Add(tab);
+			store.Save();
+		}
+
+		using var reloaded = this.CreateStateStore();
+
+		var state = reloaded.RootState.Tabs.ShouldHaveSingleItem().SearchState;
+		state.SearchCondition.Count.ShouldBe(2);
+		var word = state.SearchCondition[0].ShouldBeOfType<WordSearchCondition>();
+		word.Word.ShouldBe("sea");
+		word.IsExcluded.ShouldBeTrue();
+		state.SearchCondition[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		state.CurrentFilteringConditions.Value.ShouldBe([filterId]);
+		state.CurrentSortCondition.Value.ShouldBe(sortId);
+		state.GroupKey.Value.ShouldBe(GroupKey.Rate);
+		state.ShowFolderGroupContents.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 状態ファイルが壊れているとき、元の内容が退避されて利用者へ通知され、次の保存で新しいファイルとして使えることを検証します。
+	/// </summary>
+	/// <param name="content">壊れたファイルの内容</param>
+	[Theory]
+	[InlineData("{ \"Tabs\": [")]
+	[InlineData("{ \"Tabs\": \"文字列\" }")]
+	public void State_WhenCorrupted_BacksUpOriginalAndRecovers(string content) {
+		File.WriteAllText(this._statePath, content);
+
+		using (var store = this.CreateStateStore()) {
+			store.RootState.Tabs.ShouldBeEmpty();
+			store.Save();
+		}
+
+		var backup = Directory.GetFiles(this._tempDir, "MediaDeck.states.corrupted-*").ShouldHaveSingleItem();
+		File.ReadAllText(backup).ShouldBe(content);
+		this._notifications.Count.ShouldBe(1);
+		using var reloaded = this.CreateStateStore();
+		this._notifications.Count.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 破損したファイルを退避できなかったときは保存で上書きせず、退避できるようになってから保存することを検証します（#393）。
+	/// </summary>
+	[Fact]
+	public void Save_WhenCorruptedFileCannotBeBackedUp_KeepsOriginalUntilBackupSucceeds() {
+		const string corrupted = "{ 壊れた内容";
+		File.WriteAllText(this._configPath, corrupted);
+		File.WriteAllText(this._statePath, corrupted);
+		// 退避先と同じ名前のフォルダを置いて、退避を失敗させる
+		var now = DateTime.Now;
+		var blockers = Enumerable.Range(-1, 120)
+			.Select(x => $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}")
+			.SelectMany(x => new[] { this._configPath + x, this._statePath + x })
+			.ToArray();
+		foreach (var blocker in blockers) {
+			Directory.CreateDirectory(blocker);
+		}
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		this._notifications.Clear();
+
+		config.Save();
+		state.Save();
+
+		File.ReadAllText(this._configPath).ShouldBe(corrupted);
+		File.ReadAllText(this._statePath).ShouldBe(corrupted);
+		this._notifications.Count.ShouldBe(2);
+
+		foreach (var blocker in blockers) {
+			Directory.Delete(blocker);
+		}
+		config.Save();
+		state.Save();
+
+		foreach (var path in new[] { this._configPath, this._statePath }) {
+			File.ReadAllText(path).ShouldNotBe(corrupted);
+			File.ReadAllText(Directory.GetFiles(this._tempDir, Path.GetFileName(path) + ".corrupted-*").ShouldHaveSingleItem()).ShouldBe(corrupted);
+		}
+	}
+
+	/// <summary>
+	/// 保存できなかったことが利用者へ通知されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Save_WhenDestinationIsNotWritable_NotifiesForBothStores() {
+		// 同じ名前のフォルダがあると、ファイルとして書き込めない
+		Directory.CreateDirectory(this._configPath);
+		Directory.CreateDirectory(this._statePath);
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+
+		config.Save();
+		state.Save();
+
+		this._notifications.Count.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 設定ファイルがあるのに読めないとき、既定値で始めずに例外を投げて元の設定を残し、読めるようになれば元どおり読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void Config_WhenUnreadable_ThrowsAndKeepsOriginal() {
+		this.SaveConfigWithFilter("my-filter");
+		var original = File.ReadAllText(this._configPath);
+
+		using (Lock(this._configPath)) {
+			Should.Throw<StoreFileUnreadableException>(this.CreateConfigStore).FilePath.ShouldBe(this._configPath);
+		}
+
+		File.ReadAllText(this._configPath).ShouldBe(original);
+		using var reloaded = this.CreateConfigStore();
+		reloaded.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
+	}
+
+	/// <summary>
+	/// 状態ファイルがあるのに読めないとき、既定値で始めずに例外を投げて元のタブを残し、読めるようになれば元どおり読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void State_WhenUnreadable_ThrowsAndKeepsOriginal() {
+		this.SaveStateWithTab("my-tab");
+		var original = File.ReadAllText(this._statePath);
+
+		using (Lock(this._statePath)) {
+			Should.Throw<StoreFileUnreadableException>(this.CreateStateStore).FilePath.ShouldBe(this._statePath);
+		}
+
+		File.ReadAllText(this._statePath).ShouldBe(original);
+		using var reloaded = this.CreateStateStore();
+		reloaded.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
+	}
+
+	/// <summary>
+	/// 起動時に短い間だけ読めなかったとき、待って読み直し、保存済みの内容で始まることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
+		this.SaveConfigWithFilter("my-filter");
+		this.SaveStateWithTab("my-tab");
+		using var configLock = Lock(this._configPath);
+		using var stateLock = Lock(this._statePath);
+		var isReleased = false;
+		// 並列に動くほかのテストでスレッドプールが混んでも、読み直しをあきらめる前に閉じられるように、専用のスレッドで待つ
+		var release = new Thread(() => {
+			Thread.Sleep(300);
+			Volatile.Write(ref isReleased, true);
+			configLock.Dispose();
+			stateLock.Dispose();
+		});
+		release.Start();
+
+		using var config = this.CreateConfigStore();
+		Volatile.Read(ref isReleased).ShouldBeTrue();
+		using var state = this.CreateStateStore();
+		release.Join();
+
+		config.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
+		state.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
+		this._notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// ファイルがまだないとき、既定値で始まり、保存でファイルが作られることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenFileDoesNotExist_StartsWithDefaultsAndSaveCreatesFile() {
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		state.RootState.Tabs.ShouldBeEmpty();
+		File.Exists(this._configPath).ShouldBeFalse();
+		File.Exists(this._statePath).ShouldBeFalse();
+
+		config.Save();
+		state.Save();
+
+		File.Exists(this._configPath).ShouldBeTrue();
+		File.Exists(this._statePath).ShouldBeTrue();
+		this._notifications.ShouldBeEmpty();
+	}
+
+	private static FileStream Lock(string path) {
+		return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+	}
+
+	private void SaveConfigWithFilter(string name) {
+		using var store = this.CreateConfigStore();
+		store.Config.SearchDefinitions.AddFilteringCondition().DisplayName.Value = name;
+		store.Save();
+	}
+
+	private void SaveStateWithTab(string name) {
+		using var store = this.CreateStateStore();
+		using var scope = this._serviceProvider.CreateScope();
+		var tab = scope.ServiceProvider.GetRequiredService<TabStateModel>();
+		tab.DisplayName.Value = name;
+		store.RootState.Tabs.Add(tab);
+		store.Save();
+	}
+
+	/// <summary>
+	/// 保存済みの設定に残っている同じ拡張子の重複が、読み込んだときに 1 つにまとまることを検証します（#402）。
+	/// メディアタイプが違うものは、利用者が分けて設定したものとして残します。
+	/// </summary>
+	[Fact]
+	public void Config_WithDuplicateExtensions_LoadsOnlyFirstOfEach() {
+		int originalCount;
+		using (var store = this.CreateConfigStore()) {
+			var scan = store.Config.ScanConfig;
+			originalCount = scan.TargetExtensions.Count;
+			scan.AddTargetExtension(".wmv", MediaType.Video);
+			scan.AddTargetExtension(".WMV", MediaType.Video);
+			scan.AddTargetExtension(".ts", MediaType.Image);
+			store.Save();
+		}
+
+		using var reloaded = this.CreateConfigStore();
+
+		var extensions = reloaded.Config.ScanConfig.TargetExtensions;
+		extensions.Count.ShouldBe(originalCount + 1);
+		extensions.Where(x => x.Extension.Value.Equals(".wmv", StringComparison.OrdinalIgnoreCase)).ShouldHaveSingleItem().Extension.Value.ShouldBe(".wmv");
+		extensions.Count(x => x.Extension.Value == ".ts").ShouldBe(2);
+	}
+
+	private ConfigStore CreateConfigStore() {
+		return new ConfigStore(this._serviceProvider, this._serviceProvider.GetRequiredService<IAppPathProvider>());
+	}
+
+	private StateStore CreateStateStore() {
+		return new StateStore(this._serviceProvider, this._serviceProvider.GetRequiredService<IAppPathProvider>());
+	}
+}

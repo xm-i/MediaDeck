@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,6 +39,13 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	private readonly IFilePathService _filePathService;
 	private readonly ILogger<VideoMediaItemOperator> _logger;
 
+	/// <inheritdoc />
+	protected override IFilePathService? FilePathService {
+		get {
+			return this._filePathService;
+		}
+	}
+
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
@@ -60,6 +68,34 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		this._logger = logger;
 	}
 
+	/// <inheritdoc />
+	protected override ILogger Logger {
+		get {
+			return this._logger;
+		}
+	}
+
+	/// <summary>
+	/// 登録時に既定でサムネイルにするフレームの再生位置を求めます（全体の長さの 20% の位置）。
+	/// </summary>
+	/// <param name="duration">動画の長さ。</param>
+	/// <returns>サムネイルにするフレームの再生位置。</returns>
+	public static TimeSpan GetDefaultThumbnailTime(TimeSpan duration) {
+		return duration / 5;
+	}
+
+	/// <summary>
+	/// 動画の長さを求めます。
+	/// </summary>
+	/// <param name="filePath">動画ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>動画の長さ</returns>
+	/// <exception cref="TimeoutException">ffprobe が時間内に応答しなかった場合。</exception>
+	public virtual async Task<TimeSpan> GetDurationAsync(string filePath, CancellationToken cancellationToken = default) {
+		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken).ConfigureAwait(false);
+		return metadata.Duration;
+	}
+
 	/// <summary>
 	/// メディアアイテムをDBに登録します。
 	/// </summary>
@@ -72,106 +108,115 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			return null;
 		}
 
-		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken);
+		var analysis = await this.AnalyzeMediaItemAsync(filePath, createThumbnail: true, cancellationToken);
+		return analysis is null ? null : await this.RegisterFromAnalysisAsync(filePath, analysis);
+	}
 
-		string? thumbRelativePath = null;
-		int? largeThumbSize = null;
-		try {
-			if (metadata.PrimaryVideoStream is not { } videoStream) {
-				throw new Exception("PrimaryVideoStream is null");
-			}
-			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
-			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-			int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
-				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
-				: null;
-			var thumbnails = await this.CreateThumbnailsAsync(
-				filePath,
-				videoStream.Width.GetValueOrDefault(),
-				videoStream.Height.GetValueOrDefault(),
-				this._config.ThumbnailConfig.ThumbnailSize.Value,
-				largeMaxSize,
-				metadata.Duration / 5,
-				cancellationToken);
-			new FileInfo(thumbPath).Directory?.Create();
-			await File.WriteAllBytesAsync(thumbPath, thumbnails.Small, cancellationToken);
-			if (thumbnails.Large != null && largeMaxSize is { } ls) {
-				var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
-				new FileInfo(largeThumbPath).Directory?.Create();
-				await File.WriteAllBytesAsync(largeThumbPath, thumbnails.Large, cancellationToken);
-				largeThumbSize = ls;
-			}
-			thumbRelativePath = candidateRelativePath;
-		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-			throw;
-		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to create video thumbnail for file {FilePath}", filePath);
-			thumbRelativePath = null;
-			largeThumbSize = null;
+	/// <inheritdoc />
+	protected override async Task<MediaItemAnalysisResult?> AnalyzeMediaItemAsync(string filePath, bool createThumbnail, CancellationToken cancellationToken) {
+		if (!File.Exists(filePath)) {
+			throw new FileNotFoundException("Video file not found.", filePath);
+		}
+		// 他プロセスが書き込みロック中（共有違反）の場合は ffprobe 起動前に検知してリトライ可能にする
+		using (File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read)) {
 		}
 
-		var fileInfo = new FileInfo(filePath);
-		var location = GetLocation(metadata);
-		var directoryPath = Path.GetDirectoryName(filePath)!;
+		var metadata = await AnalyseWithTimeoutAsync(filePath, cancellationToken);
+		if (metadata.PrimaryVideoStream is null && metadata.PrimaryAudioStream is null) {
+			throw new InvalidDataException("No video or audio stream found.");
+		}
 
-		var mf = new MediaItem {
-			MediaType = MediaType.Video,
-			DirectoryPath = directoryPath,
-			FilePath = filePath,
+		var displaySize = GetDisplaySize(metadata.PrimaryVideoStream);
+		string? thumbRelativePath = null;
+		int? largeThumbSize = null;
+		double? thumbnailTime = null;
+		if (createThumbnail && metadata.PrimaryVideoStream is not null) {
+			try {
+				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
+				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
+				int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
+					? this._config.ThumbnailConfig.LargeThumbnailSize.Value
+					: null;
+				var snapshotTime = GetDefaultThumbnailTime(metadata.Duration);
+				var thumbnails = await this.CreateThumbnailsAsync(
+					filePath,
+					displaySize.Width,
+					displaySize.Height,
+					this._config.ThumbnailConfig.ThumbnailSize.Value,
+					largeMaxSize,
+					snapshotTime,
+					cancellationToken);
+				new FileInfo(thumbPath).Directory?.Create();
+				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
+				if (thumbnails.Large != null && largeMaxSize is { } ls) {
+					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
+					new FileInfo(largeThumbPath).Directory?.Create();
+					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
+					largeThumbSize = ls;
+				}
+				thumbRelativePath = candidateRelativePath;
+				thumbnailTime = snapshotTime.TotalSeconds;
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
+			} catch (Exception ex) {
+				this._logger.LogError(ex, "Failed to create video thumbnail for file {FilePath}", filePath);
+				thumbRelativePath = null;
+				largeThumbSize = null;
+				thumbnailTime = null;
+			}
+		}
+
+		var location = GetLocation(metadata);
+		return new MediaItemAnalysisResult {
 			ThumbnailFileName = thumbRelativePath,
-			Rate = -1,
-			Description = string.Empty,
+			ThumbnailSize = createThumbnail ? this._config.ThumbnailConfig.ThumbnailSize.Value : 0,
+			LargeThumbnailSize = largeThumbSize,
 			IsAutoGeneratedThumbnail = true,
-			FileSize = fileInfo.Exists ? fileInfo.Length : 0,
-			CreationTime = fileInfo.Exists ? fileInfo.CreationTime : DateTime.MinValue,
-			ModifiedTime = fileInfo.Exists ? fileInfo.LastWriteTime : DateTime.MinValue,
-			LastAccessTime = fileInfo.Exists ? fileInfo.LastAccessTime : DateTime.MinValue,
-			RegisteredTime = DateTime.Now,
-			IsExists = fileInfo.Exists,
-			IsUnderFolderGroup = false,
+			Width = displaySize.Width,
+			Height = displaySize.Height,
 			Latitude = location?.Latitude,
 			Longitude = location?.Longitude,
 			Altitude = location?.Altitude,
-			Width = metadata.PrimaryVideoStream?.Width ?? 0,
-			Height = metadata.PrimaryVideoStream?.Height ?? 0,
-			ThumbnailSize = this._config.ThumbnailConfig.ThumbnailSize.Value,
-			LargeThumbnailSize = largeThumbSize,
 			VideoFile = new() {
 				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
-				Rotation = metadata.PrimaryVideoStream?.Rotation
+				Rotation = metadata.PrimaryVideoStream?.Rotation,
+				ThumbnailTime = thumbnailTime
 			},
 			Metadata = new() {
 				Entries = this.CreateEntries(metadata)
-			}
+			},
+			ApplyCaptureInfo = true
 		};
-
-		return await this.InsertMediaItemAsync(mf, this._filePathService, beforeSave: async (db, ct) => {
-			if (location?.Latitude != null && location?.Longitude != null) {
-				var lat = location.Value.Latitude;
-				var lon = location.Value.Longitude;
-				if (await db.Positions.FindAsync([lat, lon], ct) is null) {
-					await db.Positions.AddAsync(new Position { Latitude = lat, Longitude = lon }, ct);
-				}
-			}
-		});
 	}
 
 	/// <summary>
 	/// 動画ファイルを再解析してメタデータを更新します。解析に失敗またはタイムアウトした場合はログ出力のみ行います。
 	/// </summary>
 	/// <param name="mediaItem">更新対象のメディアアイテム</param>
-	public override async Task UpdateMetadata(MediaItem mediaItem) {
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	public override async Task UpdateMetadata(MediaItem mediaItem, CancellationToken cancellationToken = default) {
 		try {
-			var metadata = await AnalyseWithTimeoutAsync(mediaItem.FilePath, CancellationToken.None);
+			var metadata = await AnalyseWithTimeoutAsync(mediaItem.FilePath, cancellationToken);
 			mediaItem.Metadata = new() {
 				Entries = this.CreateEntries(metadata)
 			};
-			mediaItem.Width = metadata.PrimaryVideoStream?.Width ?? 0;
-			mediaItem.Height = metadata.PrimaryVideoStream?.Height ?? 0;
-			mediaItem.VideoFile = new() {
-				Duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0),
-				Rotation = metadata.PrimaryVideoStream?.Rotation
-			};
+			MediaCaptureInfoReader.ApplyTo(mediaItem);
+			(mediaItem.Width, mediaItem.Height) = GetDisplaySize(metadata.PrimaryVideoStream);
+			var duration = Math.Max(metadata.Duration.TotalSeconds, metadata.PrimaryVideoStream?.Duration.TotalSeconds ?? 0);
+			var rotation = metadata.PrimaryVideoStream?.Rotation;
+			// サムネイルは作り直していないため、記録済みのサムネイルの再生位置は引き継ぐ
+			if (mediaItem.VideoFile is { } videoFile) {
+				videoFile.Duration = duration;
+				videoFile.Rotation = rotation;
+			} else {
+				mediaItem.VideoFile = new() {
+					Duration = duration,
+					Rotation = rotation
+				};
+			}
+		} catch (Exception ex) when (cancellationToken.IsCancellationRequested) {
+			// 停止要求で ffprobe を中断した場合は、種類によらずキャンセルとして扱う
+			throw new OperationCanceledException("動画の解析がキャンセルされました。", ex, cancellationToken);
 		} catch (Exception ex) when (ex is FFMpegException or TimeoutException) {
 			this._logger.LogError(ex, "Failed to analyze video metadata for file {FilePath}", mediaItem.FilePath);
 		}
@@ -262,7 +307,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		if (mediaAnalysis.PrimaryVideoStream is { } video) {
 			AddEntryIfNotNull(entries, "VideoCodec", video.CodecName);
 			AddEntryIfNotNull(entries, "Resolution", $"{video.Width}x{video.Height}");
-			AddEntryIfNotNull(entries, "FrameRate", $"{video.AverageFrameRate} fps");
+			// データベースに保存する値のため、スキャン時の地域設定に左右されないよう小数点を「.」にする
+			AddEntryIfNotNull(entries, "FrameRate", string.Create(CultureInfo.InvariantCulture, $"{video.AverageFrameRate} fps"));
 		}
 
 		if (mediaAnalysis.PrimaryAudioStream is { } audio) {
@@ -323,7 +369,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		if (metadata.PrimaryVideoStream is not { } videoStream) {
 			throw new Exception("PrimaryVideoStream is null");
 		}
-		return this.CreateThumbnail(fileModel.FilePath, videoStream.Width.GetValueOrDefault(), videoStream.Height.GetValueOrDefault(), width, height, time);
+		var displaySize = GetDisplaySize(videoStream);
+		return this.CreateThumbnail(fileModel.FilePath, displaySize.Width, displaySize.Height, width, height, time);
 	}
 
 	/// <summary>
@@ -370,7 +417,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		if (metadata.PrimaryVideoStream is not { } videoStream) {
 			throw new InvalidOperationException("PrimaryVideoStream is null");
 		}
-		return await this.CreateThumbnailAsync(fileModel.FilePath, videoStream.Width.GetValueOrDefault(), videoStream.Height.GetValueOrDefault(), width, height, time, cancellationToken).ConfigureAwait(false);
+		var displaySize = GetDisplaySize(videoStream);
+		return await this.CreateThumbnailAsync(fileModel.FilePath, displaySize.Width, displaySize.Height, width, height, time, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -413,7 +461,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="time">抽出時間位置。</param>
 	/// <param name="cancellationToken">キャンセレーショントークン。</param>
 	/// <returns>生成結果。</returns>
-	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
+	public virtual async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
 		if (largeMaxSize is null) {
 			var smallBytes = await this.CreateThumbnailAsync(fileModel, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
 			return new(smallBytes, null);
@@ -422,10 +470,11 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		if (metadata.PrimaryVideoStream is not { } videoStream) {
 			throw new InvalidOperationException("PrimaryVideoStream is null");
 		}
+		var displaySize = GetDisplaySize(videoStream);
 		return await this.CreateThumbnailsAsync(
 			fileModel.FilePath,
-			videoStream.Width.GetValueOrDefault(),
-			videoStream.Height.GetValueOrDefault(),
+			displaySize.Width,
+			displaySize.Height,
 			smallSize,
 			largeMaxSize,
 			time,
@@ -478,6 +527,15 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			return new Size(maxSize, -1);
 		}
 		return new Size(-1, maxSize);
+	}
+
+	/// <summary>
+	/// 回転情報を反映した、表示したときの幅と高さを取得します。
+	/// </summary>
+	/// <param name="video">映像ストリーム。映像がない場合は null</param>
+	/// <returns>幅と高さ。不明な場合は 0</returns>
+	private static (int Width, int Height) GetDisplaySize(VideoStream? video) {
+		return VideoMetadataFormatter.GetDisplaySize(video?.Width, video?.Height, video?.Rotation);
 	}
 
 	/// <summary>

@@ -107,6 +107,7 @@ public class TabViewModel : ViewModelBase {
 		this.TabState.SearchState.SortDirection.Skip(1).Subscribe(v => defaultSearch.SortDirection.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.GroupKey.Skip(1).Subscribe(v => defaultSearch.GroupKey.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.GroupDirection.Skip(1).Subscribe(v => defaultSearch.GroupDirection.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.SearchState.ShowFolderGroupContents.Skip(1).Subscribe(v => defaultSearch.ShowFolderGroupContents.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.SearchState.CurrentFilteringConditions.Skip(1).Subscribe(v => defaultSearch.CurrentFilteringConditions.Value = v).AddTo(this.CompositeDisposable);
 
 		// ViewerState の同期
@@ -133,9 +134,22 @@ public class TabViewModel : ViewModelBase {
 
 		// リポジトリの同期
 		this.TabState.ActiveRepository.Skip(1).Subscribe(v => appState.DefaultTabState.ActiveRepository.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.TagRepositorySortOrder.Skip(1).Subscribe(v => appState.DefaultTabState.TagRepositorySortOrder.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.IsTagRepositoryGrouped.Skip(1).Subscribe(v => appState.DefaultTabState.IsTagRepositoryGrouped.Value = v).AddTo(this.CompositeDisposable);
 		// Splitterの同期
 		this.TabState.LeftPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.LeftPaneWidth.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.RightPaneWidth.Skip(1).Subscribe(v => appState.DefaultTabState.RightPaneWidth.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.IsLeftPaneOpen.Skip(1).Subscribe(v => appState.DefaultTabState.IsLeftPaneOpen.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.IsRightPaneOpen.Skip(1).Subscribe(v => appState.DefaultTabState.IsRightPaneOpen.Value = v).AddTo(this.CompositeDisposable);
 		this.TabState.RepositoryPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.RepositoryPaneHeight.Value = v).AddTo(this.CompositeDisposable);
+		this.TabState.DetailTagsPaneHeight.Skip(1).Subscribe(v => appState.DefaultTabState.DetailTagsPaneHeight.Value = v).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// タブの名前を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>タブの名前。</returns>
+	public override string ToString() {
+		return this.DisplayName.Value;
 	}
 }

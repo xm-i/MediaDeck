@@ -426,4 +426,55 @@ public sealed class BackgroundWorkerTests {
 			await Task.Delay(5);
 		}
 	}
+
+	/// <summary>
+	/// 停止すると、処理中の項目が区切りまで終わるのを待ち、処理待ちの項目を破棄して以後の投入を受け付けないことを確認する。
+	/// </summary>
+	[Fact]
+	public async Task StopAsync_WaitsForRunningItemAndDropsPendingItems() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var cleanup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var finished = new ConcurrentQueue<int>();
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			started.TrySetResult();
+			try {
+				await Task.Delay(Timeout.Infinite, ct);
+			} finally {
+				await cleanup.Task;
+			}
+		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
+		worker.EnqueueRange([1, 2, 3]);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.Enqueue(4, BackgroundItemPriority.Interactive);
+
+		var stop = worker.StopAsync();
+
+		stop.IsCompleted.ShouldBeFalse();
+		worker.Enqueue(5).ShouldBeFalse();
+		cleanup.SetResult();
+		await stop.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.IsIdle.ShouldBeTrue();
+		finished.Order().ShouldBe([1, 2, 3, 4]);
+	}
+
+	/// <summary>
+	/// キャンセル直後でも停止が完了し、二重に停止しても問題ないことを確認する。
+	/// </summary>
+	[Fact]
+	public async Task StopAsync_AfterCancel_CompletesAndIsIdempotent() {
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var worker = new BackgroundWorker<int>("Test", this._loggerMock.Object, async (item, ct) => {
+			started.TrySetResult();
+			await Task.Delay(Timeout.Infinite, ct);
+		}, new BackgroundWorkerOptions<int> { MaxConcurrency = 2 });
+		worker.EnqueueRange([1, 2, 3]);
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		worker.Cancel();
+
+		await worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+		await worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+		worker.IsIdle.ShouldBeTrue();
+		worker.Enqueue(9).ShouldBeFalse();
+	}
 }

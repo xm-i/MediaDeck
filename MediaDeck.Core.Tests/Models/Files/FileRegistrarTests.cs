@@ -1,10 +1,15 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.NotificationDispatcher;
 
 using Moq;
-
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files;
@@ -62,6 +67,234 @@ public class FileRegistrarTests {
 	/// 登録ワーカーが処理を終えるまで待機します。
 	/// </summary>
 	/// <param name="sut">対象の FileRegistrar</param>
+	/// <summary>
+	/// 登録処理が例外で失敗したとき、フォールバック登録を行い読み込めなかった旨を通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_RegistrationThrows_RegistersFallbackAndReportsUnreadable() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var fallbackItem = new MediaItem {
+			MediaItemId = 42,
+			MediaType = MediaType.Image,
+			FilePath = "broken.png",
+			DirectoryPath = ".",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			HealthStatus = FileHealthStatus.ReadError,
+			ErrorMessage = "broken"
+		};
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync("broken.png", It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidDataException("broken"));
+		fileOperator
+			.Setup(x => x.RegisterFallbackErrorItemAsync("broken.png", It.IsAny<Exception>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(fallbackItem);
+
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, []);
+
+		MediaItem? registeredNotification = null;
+		using var sub = FileNotifications.FileRegistered.Subscribe(x => {
+			if (x.FilePath == "broken.png") {
+				registeredNotification = x;
+			}
+		});
+
+		sut.Enqueue("broken.png");
+		await WaitUntilIdleAsync(sut);
+
+		fileOperator.Verify(x => x.RegisterFallbackErrorItemAsync("broken.png", It.IsAny<InvalidDataException>(), It.IsAny<CancellationToken>()), Times.Once);
+		reporter.Verify(x => x.ReportUnreadable("broken.png"), Times.Once);
+		reporter.Verify(x => x.ReportRegistrationFailed(It.IsAny<string>()), Times.Never);
+		registeredNotification.ShouldBeSameAs(fallbackItem);
+	}
+
+	/// <summary>
+	/// フォールバック登録自体が例外で失敗したとき、登録失敗として通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_FallbackThrows_ReportsRegistrationFailed() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync("broken2.png", It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidDataException("broken"));
+		fileOperator
+			.Setup(x => x.RegisterFallbackErrorItemAsync("broken2.png", It.IsAny<Exception>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("db failed"));
+
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, []);
+
+		sut.Enqueue("broken2.png");
+		await WaitUntilIdleAsync(sut);
+
+		reporter.Verify(x => x.ReportRegistrationFailed("broken2.png"), Times.Once);
+		reporter.Verify(x => x.ReportUnreadable(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 共有違反（ロック中）はリトライし、リトライ中に解除されれば正常登録されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_SharingViolationThenSucceeds_RetriesWithoutErrorFallback() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var attempts = 0;
+		var normalItem = new MediaItem {
+			MediaItemId = 10,
+			MediaType = MediaType.Image,
+			FilePath = "locked.png",
+			DirectoryPath = ".",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			HealthStatus = FileHealthStatus.Normal
+		};
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync("locked.png", It.IsAny<CancellationToken>()))
+			.Returns(() => {
+				attempts++;
+				if (attempts == 1) {
+					return Task.FromException<MediaItem?>(new IOException("locked", unchecked((int)0x80070020)));
+				}
+				return Task.FromResult<MediaItem?>(normalItem);
+			});
+
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, [TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10)]);
+
+		sut.Enqueue("locked.png");
+		await WaitUntilIdleAsync(sut);
+
+		attempts.ShouldBe(2);
+		fileOperator.Verify(x => x.RegisterFallbackErrorItemAsync(It.IsAny<string>(), It.IsAny<Exception>(), It.IsAny<CancellationToken>()), Times.Never);
+		reporter.Verify(x => x.ReportUnreadable(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 共有違反がリトライ上限を超過した場合、フォールバック登録されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_SharingViolationExceedsRetries_FallsBackToErrorItem() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var attempts = 0;
+		var fallbackItem = new MediaItem {
+			MediaItemId = 11,
+			MediaType = MediaType.Image,
+			FilePath = "still-locked.png",
+			DirectoryPath = ".",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			HealthStatus = FileHealthStatus.ReadError
+		};
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync("still-locked.png", It.IsAny<CancellationToken>()))
+			.Returns(() => {
+				attempts++;
+				return Task.FromException<MediaItem?>(new IOException("locked", unchecked((int)0x80070020)));
+			});
+		fileOperator
+			.Setup(x => x.RegisterFallbackErrorItemAsync("still-locked.png", It.IsAny<Exception>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(fallbackItem);
+
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, [TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(5)]);
+
+		sut.Enqueue("still-locked.png");
+		await WaitUntilIdleAsync(sut);
+
+		attempts.ShouldBe(3);
+		fileOperator.Verify(x => x.RegisterFallbackErrorItemAsync("still-locked.png", It.IsAny<IOException>(), It.IsAny<CancellationToken>()), Times.Once);
+		reporter.Verify(x => x.ReportUnreadable("still-locked.png"), Times.Once);
+	}
+
+	/// <summary>
+	/// 再解析の完了待機で正常復帰・失敗・共有違反上限時のエラー記録が正しく行われることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeAndWaitAsync_ReturnsUpdatedItemAndHandlesSharingViolationLimit() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var normalItem = new MediaItem {
+			MediaItemId = 100,
+			MediaType = MediaType.Image,
+			FilePath = "repaired.png",
+			DirectoryPath = ".",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			HealthStatus = FileHealthStatus.Normal
+		};
+		var lockedErrorItem = new MediaItem {
+			MediaItemId = 101,
+			MediaType = MediaType.Image,
+			FilePath = "locked-reanalyze.png",
+			DirectoryPath = ".",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			HealthStatus = FileHealthStatus.ReadError
+		};
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.ReanalyzeMediaItemAsync(100, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(normalItem);
+		fileOperator
+			.Setup(x => x.ReanalyzeMediaItemAsync(101, It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new IOException("locked", unchecked((int)0x80070020)));
+		fileOperator
+			.Setup(x => x.MarkReadErrorAsync(101, "locked-reanalyze.png", It.IsAny<Exception>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(lockedErrorItem);
+
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, [TimeSpan.FromMilliseconds(5)]);
+
+		var result1 = await sut.ReanalyzeAndWaitAsync(100, "repaired.png");
+		result1.ShouldBeSameAs(normalItem);
+
+		var result2 = await sut.ReanalyzeAndWaitAsync(101, "locked-reanalyze.png");
+		result2.ShouldBeSameAs(lockedErrorItem);
+		fileOperator.Verify(x => x.MarkReadErrorAsync(101, "locked-reanalyze.png", It.IsAny<IOException>(), It.IsAny<CancellationToken>()), Times.Once);
+	}
+
+	/// <summary>
+	/// 登録待ちの間にファイルが消えた場合は、失敗として通知しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_FileNotFound_DoesNotReportFailure() {
+		var reporter = new Mock<IFileReadProblemReporter>();
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.RegisterMediaItemAsync("gone.png", It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new FileNotFoundException("gone"));
+		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, []);
+
+		sut.Enqueue("gone.png");
+		await WaitUntilIdleAsync(sut);
+
+		reporter.Verify(x => x.ReportRegistrationFailed(It.IsAny<string>()), Times.Never);
+		reporter.Verify(x => x.ReportUnreadable(It.IsAny<string>()), Times.Never);
+		fileOperator.Verify(x => x.RegisterFallbackErrorItemAsync(It.IsAny<string>(), It.IsAny<Exception>(), It.IsAny<CancellationToken>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 指定したオペレーターを持つ <see cref="FileRegistrar"/> を作ります。
+	/// </summary>
+	private FileRegistrar CreateWithOperator(IMediaItemOperator fileOperator, IFileReadProblemReporter reporter, TimeSpan[] retryDelays) {
+		var factory = new Mock<IMediaItemFactory>();
+		factory.Setup(x => x.MediaType).Returns(MediaType.Image);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([fileOperator]);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(factory.Object);
+		return new FileRegistrar(
+			this._config,
+			new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object,
+			mediaItemTypeService.Object,
+			priorityGate: null,
+			problemReporter: reporter,
+			sharingViolationRetryDelays: retryDelays);
+	}
+
 	private static async Task WaitUntilIdleAsync(FileRegistrar sut) {
 		var timeout = DateTime.UtcNow.AddSeconds(5);
 		while (!sut.Worker.IsIdle && DateTime.UtcNow < timeout) {
@@ -129,6 +362,40 @@ public class FileRegistrarTests {
 	}
 
 	/// <summary>
+	/// フォルダごとにまとめる設定のとき、直下のサブフォルダがファイルより後に登録待ちへ入り、対象外のファイルと孫フォルダは入らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ScanFolderAsync_GroupingRoot_RegistersFilesBeforeDirectChildFolders() {
+		var root = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
+		var child = Path.Combine(root, "child");
+		var grandChild = Path.Combine(child, "grandchild");
+		Directory.CreateDirectory(grandChild);
+		var photo = Path.Combine(grandChild, "photo.png");
+		File.WriteAllText(photo, "dummy");
+		File.WriteAllText(Path.Combine(root, "memo.txt"), "dummy");
+
+		var processed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
+		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns<string>(x => x.EndsWith(".png", StringComparison.Ordinal));
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns<string>(x => {
+			processed.Enqueue(x);
+			throw new InvalidOperationException("登録処理はこのテストの対象外");
+		});
+
+		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		try {
+			await sut.ScanFolderAsync(new FolderModel { FolderPath = root, IsGroupingRoot = true });
+			await WaitUntilIdleAsync(sut);
+
+			processed.ShouldBe([photo, child]);
+		} finally {
+			sut.Dispose();
+			Directory.Delete(root, true);
+		}
+	}
+
+	/// <summary>
 	/// 入れ子の登録フォルダー（親と子）を続けてスキャンしたとき、子の配下のファイルが登録キューで 1 件にまとめられても、
 	/// 親と子の両方の残件数が 0 になりスキャン中の表示が解除されることを検証します。
 	/// </summary>
@@ -171,6 +438,44 @@ public class FileRegistrarTests {
 			sut.Dispose();
 			Directory.Delete(parentDir, true);
 		}
+	}
+
+	/// <summary>
+	/// ReanalyzeAndWaitAsync の成功時に FileReanalyzed 通知が更新済みレコードで発行されることを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeAndWaitAsync_EmitsFileReanalyzedNotification() {
+		var filePath = Path.Combine(Path.GetTempPath(), $"reanalyze_{Guid.NewGuid():N}.png");
+		var updatedRecord = new MediaDeck.Composition.Tables.MediaItem {
+			MediaItemId = 99,
+			MediaType = MediaType.Image,
+			IsUnderFolderGroup = false,
+			FilePath = filePath,
+			DirectoryPath = Path.GetTempPath(),
+			Description = string.Empty,
+			HealthStatus = MediaDeck.Composition.Enum.FileHealthStatus.Normal
+		};
+
+		var opMock = new Mock<IMediaItemOperator>();
+		opMock.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		opMock.Setup(x => x.ReanalyzeMediaItemAsync(99, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(updatedRecord);
+
+		var factoryMock = new Mock<IMediaItemFactory>();
+		factoryMock.Setup(x => x.MediaType).Returns(MediaType.Image);
+
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([opMock.Object]);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(filePath)).Returns(factoryMock.Object);
+
+		using var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		var emitted = new List<MediaDeck.Composition.Tables.MediaItem>();
+		using var sub = MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FileReanalyzed.Subscribe(item => emitted.Add(item));
+
+		var result = await sut.ReanalyzeAndWaitAsync(99, filePath, CancellationToken.None);
+
+		result.ShouldBeSameAs(updatedRecord);
+		emitted.ShouldContain(updatedRecord);
 	}
 
 	[Fact]

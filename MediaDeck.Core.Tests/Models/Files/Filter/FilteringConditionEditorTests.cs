@@ -164,19 +164,23 @@ public class FilteringConditionEditorTests {
 	/// <summary>
 	/// AddMediaTypeFilterメソッドが正しいプロパティを持つMediaTypeFilterItemObjectを追加することを検証する
 	/// </summary>
-	[Fact]
-	public void AddMediaTypeFilter_ShouldAddMediaTypeFilterItemObject() {
+	[Theory]
+	[InlineData(MediaType.Image)]
+	[InlineData(MediaType.Video)]
+	[InlineData(MediaType.Pdf)]
+	[InlineData(MediaType.Archive)]
+	[InlineData(MediaType.FolderGroup)]
+	public void AddMediaTypeFilter_ShouldAddMediaTypeFilterItemObject(MediaType mediaType) {
 		// Arrange
 		using var editor = new FilteringConditionEditor(new FilterObject());
-		var isVideo = true;
 
 		// Act
-		editor.AddMediaTypeFilter(isVideo);
+		editor.AddMediaTypeFilter(mediaType);
 
 		// Assert
 		editor.FilterItemObjects.Count.ShouldBe(1);
 		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>();
-		addedFilter.IsVideo.ShouldBe(isVideo);
+		addedFilter.MediaType.ShouldBe(mediaType);
 	}
 
 	/// <summary>
@@ -195,6 +199,25 @@ public class FilteringConditionEditorTests {
 		editor.FilterItemObjects.Count.ShouldBe(1);
 		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
 		addedFilter.Contains.ShouldBe(hasLocation);
+	}
+
+	/// <summary>
+	/// AddLocationRangeFilterメソッドが座標範囲を持つLocationFilterItemObjectを追加することを検証する
+	/// </summary>
+	[Fact]
+	public void AddLocationRangeFilter_ShouldAddLocationFilterItemObjectWithRange() {
+		using var editor = new FilteringConditionEditor(new FilterObject());
+
+		editor.AddLocationRangeFilter(35.5, 35.9, 139.5, 139.9);
+
+		editor.FilterItemObjects.Count.ShouldBe(1);
+		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		addedFilter.Contains.ShouldBeNull();
+		addedFilter.Text.ShouldBeNull();
+		addedFilter.South.ShouldBe(35.5);
+		addedFilter.North.ShouldBe(35.9);
+		addedFilter.West.ShouldBe(139.5);
+		addedFilter.East.ShouldBe(139.9);
 	}
 
 	/// <summary>

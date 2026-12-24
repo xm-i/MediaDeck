@@ -97,4 +97,48 @@ public class DatabaseWriteCoordinatorTests {
 				await Task.Delay(1000, ct);
 			}, cts.Token));
 	}
+
+	/// <summary>
+	///     停止後は、実行中・待機中の書き込みがすべて終わるまで待ち、新しい書き込みを受け付けないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task StopAsync_WaitsForAcceptedOperationsAndRejectsNewOnes() {
+		// Arrange
+		using var coordinator = new DatabaseWriteCoordinator();
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var completed = new List<int>();
+		var running = coordinator.ExecuteAsync(async _ => {
+			await gate.Task;
+			completed.Add(1);
+		});
+		var waiting = coordinator.ExecuteAsync(_ => {
+			completed.Add(2);
+			return Task.CompletedTask;
+		});
+
+		// Act
+		var stop = coordinator.StopAsync();
+
+		// Assert
+		stop.IsCompleted.ShouldBeFalse();
+		await Should.ThrowAsync<OperationCanceledException>(() => coordinator.ExecuteAsync(_ => Task.CompletedTask));
+		gate.SetResult();
+		await stop.WaitAsync(TimeSpan.FromSeconds(5));
+		await Task.WhenAll(running, waiting);
+		completed.ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	///     書き込みが無い場合や、書き込みが失敗した場合でも停止が完了することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task StopAsync_WhenIdleOrOperationFailed_Completes() {
+		// Arrange
+		using var coordinator = new DatabaseWriteCoordinator();
+		await Should.ThrowAsync<InvalidOperationException>(() =>
+			coordinator.ExecuteAsync(_ => Task.FromException(new InvalidOperationException())));
+
+		// Act & Assert
+		await coordinator.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+	}
 }

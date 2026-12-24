@@ -1,7 +1,84 @@
+# Changelog
+
+<p align="center">
+  <b>English</b> ・
+  <a href="docs/changelog/CHANGELOG.ja.md">日本語</a> ・
+  <a href="docs/changelog/CHANGELOG.zh-Hans.md">简体中文</a> ・
+  <a href="docs/changelog/CHANGELOG.zh-Hant.md">繁體中文</a> ・
+  <a href="docs/changelog/CHANGELOG.ko.md">한국어</a> ・
+  <a href="docs/changelog/CHANGELOG.de.md">Deutsch</a> ・
+  <a href="docs/changelog/CHANGELOG.es.md">Español</a> ・
+  <a href="docs/changelog/CHANGELOG.fr.md">Français</a> ・
+  <a href="docs/changelog/CHANGELOG.pt-BR.md">Português (Brasil)</a> ・
+  <a href="docs/changelog/CHANGELOG.ru.md">Русский</a> ・
+  <a href="docs/changelog/CHANGELOG.it.md">Italiano</a>
+</p>
+
+## v2.0.0
+
+### New Features
+- Added nine display languages: Simplified Chinese, Traditional Chinese, Korean, German, Spanish, French, Portuguese (Brazil), Russian, and Italian (11 languages in total, including Japanese and English)
+- Added the "Web viewer", which lets you browse your library in the browser of a phone or tablet on the same LAN (connect with a QR code, search and sort, and watch videos that browsers cannot play by converting them; a PIN and HTTPS can also be set up)
+- Added "Compare side by side", which shows 2 to 4 images together with zooming and panning kept in sync
+- Added support for combining search conditions with OR and for excluding matches
+- Added smart albums, which save your search conditions and show the latest results each time you open them
+- Added parent tags (searching for a parent tag also finds files that have its child tags)
+- Added a "Tag" list to the left pane, so you can search by a tag right away
+- Added searching by details such as date taken, camera, and lens, and sorting and grouping by date taken and duration
+- Added going back and forward through your search history with the mouse back/forward buttons or `Alt+←` / `Alt+→`
+- Added rating with the number keys (`1`–`5` to rate, `0` for no rating)
+- Added renaming files (`F2`), moving them within registered folders, and moving them to the Recycle Bin from within the app
+- Added drag and drop for adding files to albums, tagging files, registering files from File Explorer, and passing files to other apps
+- Added copying files and images from the context menu
+- Added dragging a tab out into a new window or over to another window
+- Added zooming and panning images, full screen (`F11`), moving to the previous or next file (`←` / `→`), and slideshows (`F5`) in the detail viewer
+- Added turning the pages of PDFs and the images in archives one at a time in the detail viewer
+- Added playback speed, 10-second skip, looping, repeating a section, and switching audio tracks and subtitles to the video player
+- Added resuming videos of 5 minutes or longer from where you left off (can be turned off in Settings)
+- Added silent previews that play when you hover over a video in the grid (can be turned off in Settings)
+- Added "Play from thumbnail position" to the context menu of videos, which starts playback from the scene used for the thumbnail. For PDFs and archives, choose "Show from thumbnail page". External programs that accept a start position can be opened the same way (not available for thumbnails created in v1.2.0 or earlier; regenerate the thumbnail to use it)
+- Added support for 7z and RAR archives (if you are updating from an earlier version, add them to the file extensions to scan in Settings)
+- Added listing the files in the area shown on the map, and setting a location for files that have no location information (the location is saved only in the library, and your files are not changed)
+- Added "Statistics", which shows counts and sizes by type, years taken, frequently used tags, and more
+- Added "Maintenance", where you can back up and restore the database
+- Added the "Log console", where you can check and copy the details of errors
+
+### Improvements
+- Changed the license from the MIT License to the GNU General Public License v3.0 (versions up to v1.2.0 remain under the MIT License)
+- Changed how the library is stored (it is backed up and then updated automatically the first time you start the app; an updated library cannot be opened in v1.2.0 or earlier)
+- Improved the layout so that the left and right panes can be hidden (`Ctrl+B` / `Ctrl+Shift+B`) and sorting, grouping, and filters stay available in narrow windows
+- Improved windows to remember their position and size and restore them the next time they are opened
+- Improved the detail pane to show totals, ranges, and the number of files for each value when multiple files are selected
+- Improved the Duplicate File Finder so that you can compare thumbnails and details side by side and choose which files to keep
+- Improved the search box to make conditions easier to tell apart and to accept file sizes with units, such as "400MB"
+- Improved search results so that files inside folder groups are no longer listed one by one (you can switch this with "Show folder group contents")
+- Improved bulk thumbnail regeneration to continue after you close the window and to recreate thumbnails from the same scene or page as the current ones (thumbnails created in v1.2.0 or earlier are recreated the same way as when the file was registered, even if you had chosen the scene or image yourself)
+- Improved registration so that files that cannot be read are also added and marked with a read error
+- Improved folder settings so that you can choose for each folder whether to scan it automatically on startup
+- Improved the speed of loading lists, registering files, changing ratings in bulk, and showing files in the detail viewer, and reduced memory use
+- Improved the progress display for background tasks and made them stop safely when you exit the app
+- Improved keyboard-only operation and screen reader support, and added descriptions to items that were hard to understand
+- Improved dates, numbers, file sizes, and the release notes in update notifications to match the display language
+
+### Bug Fixes
+- Fixed an issue in the Portable version where updating the app deleted your library data if the data folder was specified with a relative path such as `--base data`. This cannot be prevented when updating from v1.2.0, so before you update, exit the app and move the data folder inside the `current` folder (`current\data` for `--base data`) to the same location as `Update.exe`
+- Fixed issues in the Portable version where the app could report a successful update even though it had failed, and where starting the app again while an update was pending forced the running app to close
+- Fixed an issue where tabs opened after closing another tab were empty if you had any saved filters
+- Fixed an issue where settings could be reset to their defaults if the settings file could not be read at startup
+- Fixed an issue where a file with different content could be mistaken for a moved file, so that its tags and rating were attached to the wrong file
+- Fixed issues where the app froze when you removed a search condition with `Backspace`, and where a number you typed became 0 when you pressed `Enter`
+- Fixed an issue where searching or filtering for a rating of 0 did not find files without a rating
+- Fixed an issue where files in subfolders were not found when you searched in a folder chosen from the search suggestions or in a folder directly under a drive
+- Fixed an issue where videos and photos taken in portrait orientation could be registered as landscape (use "Reanalyze" to correct files that are already registered)
+- Fixed issues where creating a tag whose name differed only in uppercase and lowercase letters caused an error, tagging failed when it overlapped with a change in another tab, and tag usage counts became outdated
+- Fixed an issue where external program settings for folder groups were lost after restarting the app
+- Fixed an issue where nothing was shown when an operation from the list failed
+- Fixed issues where windows opened too small on high-scaling displays, rating stars were cut off in the list view, and the switch in the left pane was always shown in English
+- Fixed an issue where memory use kept growing as you repeatedly searched or opened and closed windows such as Settings
+
 ## v1.2.0
 
-### English
-#### New Features
+### New Features
 - Added grouping view for media items with a collapsible table-of-contents panel and floating jump button, including finer grouping by resolution and file size
 - Added in-app self-update support for both Portable and Microsoft Store versions, including periodic update checks, skipping a version, and notifications for update results
 - Added keyboard shortcuts for common actions (`Enter` to open, `Delete` to remove from database, `Ctrl+F` to focus search, `Ctrl+T` to open a new tab, `Ctrl+W` to close a tab)
@@ -12,7 +89,7 @@
 - Added volume and mute state persistence for video playback
 - Added saving and restoring of folder and album tree expanded states per tab
 
-#### Improvements
+### Improvements
 - Redesigned the main window and UI for a cleaner, more consistent Fluent experience: integrated tabs into the title bar, consolidated the menu into a single button, unified toolbar placement for sort/group/filter controls, and refined the detail pane, list view, grid cards, status bar, folder tree, tags, and settings screens
 - Unified saving behavior across settings, detail pane, and filter/sort/group management to apply and save changes automatically
 - Added empty-state displays when search returns no results and unified missing-file displays across viewers
@@ -24,7 +101,7 @@
 - Disabled log attachment by default in feedback submission and masked usernames in attached log paths
 - Added a minimum window size
 
-#### Bug Fixes
+### Bug Fixes
 - Fixed an issue where changing the display language required restarting more than once for some text to update
 - Fixed an issue where folder tree items collapsed when the file list refreshed
 - Fixed issues with video and image metadata parsing, PDF thumbnail aspect ratios and unreadable PDFs, and unresponsive video processing stalling registration
@@ -34,127 +111,21 @@
 - Fixed issues with folder monitoring recovery after drive disconnects or errors, nested folder scan indicators, and folder scan failures interrupting remaining folders
 - Fixed issues with map pins across the international date line, crashes when opening inaccessible files or closing settings while editing, empty windows on relaunch or closing the last tab, and various other stability and localization issues
 
-### 日本語
-#### 新機能
-- メディアをグループ分けして表示できるグルーピング機能を追加しました（折りたためる目次型グループ一覧パネル・ジャンプボタン、解像度やファイルサイズの細かい分類に対応）
-- アプリ内からの自己更新機能を追加しました（Portable 版・Microsoft Store 版の両方に対応し、定期的な更新確認、バージョンのスキップ、更新結果の通知に対応）
-- 主要な操作のキーボードショートカットを追加しました（`Enter` で開く、`Delete` でデータベースから削除、`Ctrl+F` で検索欄へ移動、`Ctrl+T` で新しいタブ、`Ctrl+W` でタブを閉じる）
-- 設定画面からアプリのアクセントカラーを選べるようになりました
-- オリジナルサイズ（高解像度）のサムネイル生成と、複数のメディア種別をまとめた一括サムネイル生成に対応しました
-- フィルター・ソート・グループの選択肢の表示順を並べ替えられるようになりました
-- タブの閉じるボタンを無効化できるオプションを追加しました
-- 動画再生時の音量・ミュート状態を保持するようになりました
-- フォルダ・アルバムツリーの開閉状態をタブごとに保存・復元するようになりました
-
-#### 改善
-- アプリ全体のデザインを刷新しました（タブをタイトルバーに統合、メニューを 1 つのボタンに集約、並べ替え・グループ・フィルターを検索欄と同じツールバーに配置可能にし、詳細ペイン・リスト表示・グリッドカード・ステータスバー・フォルダツリー・タグ表示・設定画面の見た目と使いやすさを改善）
-- 設定、詳細ペイン、フィルター・ソート・グループ管理画面などの変更が即時反映・自動保存されるように統一しました
-- 検索結果が 0 件のときの空状態表示を追加し、見つからないファイルの表示をビューア間で統一しました
-- キーボード操作性、スクリーンリーダー等のアクセシビリティ、ハイコントラストテーマでの視認性を改善しました
-- 日本語表示時でも言語設定を見つけやすいよう、設定メニューから言語設定までの項目に英語を併記しました
-- 起動・終了速度、画像登録時のメモリ使用量、地図ピンの集約、スキャン中のフォルダツリー更新のパフォーマンスを改善しました
-- バックグラウンド処理に優先度を導入し、フォルダスキャンや重複チェック用の処理が動いている間も、ファイル登録・メタデータ更新や変更同期からの反映操作が優先して処理されるように改善しました
-- 安定性とデータ保護を強化しました（更新前のデータベース自動バックアップ、設定・状態ファイルの安全な保存と破損時の自動退避、不要になったサムネイルファイルの自動削除、操作失敗時のエラー通知を追加）
-- フィードバック送信時のログ同梱を既定でオフにし、ログに含まれるユーザー名パスを伏せるようにしました
-- ウィンドウに最小サイズを設定しました
-
-#### 不具合修正
-- 言語設定を変更した際、1 回の再起動では一部の文字列に反映されない問題を修正しました
-- ファイル一覧の更新時にフォルダツリーの展開が閉じてしまう問題を修正しました
-- 動画や画像のメタデータ解析、PDF サムネイルの縦横比や読み込めない PDF の扱い、動画処理の無応答で登録が止まる問題を修正しました
-- 詳細ペインで新規作成したタグが選択ファイルに付かない問題、タグ表示が古いままになる問題、タグ入力で Enter を押した際に二重追加される問題を修正しました
-- グループの並び順や編集後に元のグループへ残る問題、追加読み込み時にアイテムが重複・欠落することがある問題を修正しました
-- 重複ファイル検出の判定精度、アルバムの名前変更・削除後に検索条件が古いまま残る問題、ソート条件やタグ名の重複登録に関する問題を修正しました
-- ドライブ未接続やエラー後にフォルダ監視が再開しない問題、入れ子フォルダのスキャン中表示、一部フォルダの失敗で残りのスキャンが止まる問題を修正しました
-- 日付変更線をまたぐ範囲で地図のピンが表示されない問題、開けないファイルや入力中に設定画面を閉じた際の強制終了、空のウィンドウが開く問題など、多数の安定性・翻訳漏れの不具合を修正しました
-
 ## v1.1.1
 
-### English
-#### New Features
+### New Features
 - Added update notifications when a new version is available
 - Added support for renaming and deleting albums
 
-#### Improvements
+### Improvements
 - Improved performance during startup, search, tag management, and video player initialization for smoother operation
 - Improved the UI and usability of sort selection, sort/filter management, context menus, and file change detection
 - Made tag names copyable
 - Added guidance to open Folder Manager when no media is registered, and the album creation window when no albums exist
 
-#### Bug Fixes
+### Bug Fixes
 - Fixed an issue where folder changes were falsely detected on startup, causing unnecessary updates
 
-### 日本語
-#### 新機能
-- 新しいバージョンが公開された際に更新通知を表示する機能を追加しました
-- アルバムの名前変更および削除機能を追加しました
+## Older versions
 
-#### 改善
-- 起動時の読み込みや検索処理、タグ管理画面、動画再生機能の初期化などのパフォーマンスを改善し、より軽快に動作するようになりました
-- ソート選択、ソート・フィルター管理画面、コンテキストメニュー、ファイル変更検知のUI・操作性を改善しました
-- タグ名をコピーできるようになりました
-- メディアが登録されていない場合にフォルダ管理画面へ、アルバムが1件もない場合にアルバム作成画面へ誘導するように改善しました
-
-#### 不具合修正
-- 起動時にフォルダ構成の変更が誤判定され、不要な更新処理が行われる問題を修正しました
-
-## v1.1.0
-### 新機能
-- アプリ内からフィードバックを送信できる画面を追加しました
-- ファイルの並び順に「ランダム」を追加しました
-- 複数のウィンドウを開いている状態でウィンドウを閉じるとき、開いていたタブを別のウィンドウへ移動するか確認するダイアログを追加しました
-- メニューに「終了」項目を追加し、アプリ終了時に状態をまとめて保存するようにしました
-
-### 改善
-- 詳細ビューで選択中のアイテムを中央に表示し、スクロール操作で前後のアイテムへ切り替えられるようになりました
-- タグ管理画面でカテゴリーの追加・編集を専用ダイアログから行えるように操作性を改善しました
-- 動画のシークバーを操作した際、サムネイルを隠して動画の映像をすぐ確認できるように改善しました
-- 設定や管理画面などのサブウィンドウがメインウィンドウの前面に表示され、同じ画面が二重に開かないよう改善しました
-- ライトテーマでの表示色を見やすく調整しました
-- 詳細ペインでアイテムが選択されていないときの表示を分かりやすくしました
-- ステータスバーのオーバーレイ／情報表示ボタンを、グリッド表示時のみ表示するように整理しました
-- 日本語・英語の表示テキストの対応範囲を拡充しました
-- サムネイル生成やファイル読み込み時に画面の操作が固まりにくくなるよう改善しました
-
-### 不具合修正
-- 設定画面を開いた後に設定内容がずれたり正しく反映されない問題を修正しました
-- 詳細ビューでプレビューが正しく表示されない問題を修正しました
-- フォルダ管理画面でスキャン件数や進捗表示が更新されないことがある問題を修正しました
-- ビューアやダイアログで複数アイテムを選択した際の動作不具合を修正しました
-- タグの保存時にカテゴリー変更や一覧表示が正しく同期されない問題を修正しました
-- ツリー表示の展開状態や表示名の変更が反映されない問題を修正しました
-- アクセス権限のないフォルダのスキャンや、ファイル移動時のフォルダ情報更新に関する不具合を修正しました
-- 動画の位置情報やメタデータ更新時、およびソート条件が未設定の状態で発生する不具合を修正しました
-- 絞り込みや画面を閉じた際にメモリが正しく解放されない問題など、複数の安定性の問題を修正しました
-
-## v1.0.3
-### 新機能
-- 起動パラメータでデータ保存先ディレクトリを指定できるようになりました
-
-### 不具合修正
-- 一部のファイルで再生時間が正常に取得できない問題を修正しました
-- フォルダグループ配下の判定が正しく行われない場合がある問題を修正しました
-- メタデータが取得できないファイル形式でも安定して動作するよう修正しました
-
-## v1.0.2
-### 新機能
-- ファイルをソートするとき、動画の再生時間でも並べられるようになりました
-- ヘルプメニューから公式サイトを開けるようになりました
-
-### 改善
-- 外部アプリの設定画面を見やすく改善しました
-- 設定画面でパネルの幅を調整すると、隣のパネルも合わせて広がるようになりました
-- フォルダをまだ一つも登録していない場合、起動時にフォルダ管理画面が自動で開くようになりました
-- フォルダの自動スキャン設定がない場合、設定を追加するよう案内するようになりました
-- タブが一つもない状態で起動した場合、自動でタブを1つ追加するようになりました
-
-### 不具合修正
-- フォルダを開くメニューが正しく動作しない場合がある問題を修正しました
-- 動画や音楽を閉じたときにアプリのメモリが正しく解放されない問題を修正しました
-- タスクバーやウィンドウ上部にアイコンが表示されないことがある問題を修正しました
-
-## v1.0.1
-- **安定性の向上**: 連続で検索を行った際にアプリが稀に異常終了する不具合の解消。
-
-## v1.0.0
-- 初回リリース
+The notes for v1.1.0 and earlier are available in [Japanese](docs/changelog/CHANGELOG.ja.md) only.

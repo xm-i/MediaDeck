@@ -7,5 +7,38 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Image x:Name="PreviewImage" Source="{x:Bind ViewModel.FilePath, Mode=OneWay}" />
+	<!-- ホイールで拡大縮小、ドラッグで移動、ダブルクリックで全体表示と等倍を切り替える -->
+	<Grid x:Name="Viewport"
+		Background="Transparent"
+		SizeChanged="Viewport_SizeChanged"
+		PointerWheelChanged="Viewport_PointerWheelChanged"
+		PointerPressed="Viewport_PointerPressed"
+		PointerMoved="Viewport_PointerMoved"
+		PointerReleased="Viewport_PointerReleased"
+		PointerCaptureLost="Viewport_PointerCaptureLost"
+		DoubleTapped="Viewport_DoubleTapped">
+		<Grid x:Name="ImageContainer"
+			HorizontalAlignment="Stretch"
+			VerticalAlignment="Stretch"
+			RenderTransformOrigin="0.5,0.5"
+			IsHitTestVisible="False">
+			<Grid.RenderTransform>
+				<CompositeTransform x:Name="ImageTransform" />
+			</Grid.RenderTransform>
+			<Image x:Name="ImageLayerA"
+				SizeChanged="ImageLayer_SizeChanged"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
+			<Image x:Name="ImageLayerB"
+				SizeChanged="ImageLayer_SizeChanged"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
+		</Grid>
+	</Grid>
 </local:ImageDetailViewerPreviewControlViewUserControl>

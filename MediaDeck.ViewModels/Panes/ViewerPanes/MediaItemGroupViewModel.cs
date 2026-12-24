@@ -25,10 +25,6 @@ public class MediaItemGroupViewModel : ViewModelBase {
 		this.ShortTitle = string.IsNullOrEmpty(shortTitle) ? title : shortTitle;
 		this.Context = context ?? string.Empty;
 		this.ItemCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
-		this.ItemCountText = this.ItemCount
-			.Select(c => $"({c:N0})")
-			.ToBindableReactiveProperty("(0)")
-			.AddTo(this.CompositeDisposable);
 		this.ItemCountNumberText = this.ItemCount
 			.Select(c => $"{c:N0}")
 			.ToBindableReactiveProperty("0")
@@ -82,13 +78,6 @@ public class MediaItemGroupViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 件数の表示用フォーマット済み文字列を取得します。
-	/// </summary>
-	public BindableReactiveProperty<string> ItemCountText {
-		get;
-	}
-
-	/// <summary>
 	/// 括弧を付けない件数の表示用文字列を取得します（グループ一覧の右端に表示）。
 	/// </summary>
 	public BindableReactiveProperty<string> ItemCountNumberText {
@@ -137,5 +126,13 @@ public class MediaItemGroupViewModel : ViewModelBase {
 		}
 		this.ItemCount.Value = this._items.Count;
 		return true;
+	}
+
+	/// <summary>
+	/// グループの見出しを返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>グループの見出し。</returns>
+	public override string ToString() {
+		return this.Title;
 	}
 }

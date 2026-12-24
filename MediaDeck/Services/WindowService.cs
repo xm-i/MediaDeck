@@ -1,10 +1,14 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
+using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Windows.Graphics;
 using WinRT.Interop;
 
 namespace MediaDeck.Services;
@@ -60,7 +64,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			return true;
 		}
 
-		var newWindow = this._serviceProvider.GetRequiredService<TWindow>();
+		var newWindow = this.CreateScopedWindow<TWindow>();
 		configure?.Invoke(newWindow);
 		this.RegisterAndShowSubWindow(windowType, newWindow, parentWindow);
 		return true;
@@ -71,6 +75,44 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 		return this._openWindows.TryGetValue(typeof(TWindow), out var window) && window is TWindow typedWindow
 			? typedWindow
 			: null;
+	}
+
+	/// <inheritdoc />
+	public void CloseAllSubWindows() {
+		foreach (var window in this._openWindows.Values.ToList()) {
+			window.Close();
+		}
+	}
+
+	/// <summary>
+	/// サブウィンドウを専用の DI スコープから生成し、閉じたあとにスコープごと解放します。
+	/// ルートの DI コンテナーから直接生成すると、破棄済みの ViewModel がアプリの終了まで参照され続け、開くたびにメモリが増えるため。
+	/// </summary>
+	/// <typeparam name="TWindow">生成するウィンドウの型。</typeparam>
+	/// <returns>生成したウィンドウ。</returns>
+	private TWindow CreateScopedWindow<TWindow>() where TWindow : Window {
+		var scope = this._serviceProvider.CreateScope();
+		try {
+			var window = scope.ServiceProvider.GetRequiredService<TWindow>();
+			window.Closed += (_, _) => DisposeScopeAfterClosed(window, scope);
+			return window;
+		} catch {
+			scope.Dispose();
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// ウィンドウ自身の終了処理（<see cref="WindowCloseHelper"/> による保存と解放）が済んでから、DI スコープを解放します。
+	/// </summary>
+	/// <param name="window">閉じられたウィンドウ。</param>
+	/// <param name="scope">ウィンドウの DI スコープ。</param>
+	private static void DisposeScopeAfterClosed(Window window, IServiceScope scope) {
+		// ウィンドウ側の終了処理も同じ優先度で先に予約されているため、それより後に実行される
+		var dispatcherQueue = window.DispatcherQueue;
+		if (dispatcherQueue is null || !dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, scope.Dispose)) {
+			scope.Dispose();
+		}
 	}
 
 	/// <summary>
@@ -135,8 +177,11 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// サブウィンドウが閉じられた際に管理ディクショナリから除外します。
+	/// サブウィンドウが閉じられた際に管理ディクショナリから除外し、タイトルバーの描画に使った資源を解放します。
 	/// </summary>
+	/// <remarks>
+	/// 閉じたウィンドウ自体は、WinUI 3 の不具合でメモリに残る（docs/window-memory-leak.md を参照）。
+	/// </remarks>
 	private void OnSubWindowClosed(Type windowType, Window childWindow) {
 		this._openWindows.Remove(windowType);
 
@@ -145,6 +190,8 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 				children.Remove(childWindow);
 			}
 		}
+
+		WindowCloseHelper.ResetTitleBar(childWindow);
 	}
 
 	/// <summary>
@@ -160,7 +207,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 	}
 
 	/// <summary>
-	/// ウィンドウを親ウィンドウの中央に配置します。
+	/// ウィンドウを親ウィンドウの中央に配置します。画面からはみ出す場合は、収まる位置と大きさにします。
 	/// </summary>
 	private void CenterWindowOnMainWindow(Window mainWindow, Window childWindow) {
 		var mainAppWindow = GetAppWindow(mainWindow);
@@ -170,14 +217,16 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 			return;
 		}
 
-		var mainPos = mainAppWindow.Position;
-		var mainSize = mainAppWindow.Size;
-		var childSize = childAppWindow.Size;
-
-		var x = mainPos.X + ((mainSize.Width - childSize.Width) / 2);
-		var y = mainPos.Y + ((mainSize.Height - childSize.Height) / 2);
-
-		childAppWindow.Move(new(x, y));
+		// 親が拡大率の違うディスプレイにある場合は、移した先でも同じ大きさに見えるように換算する
+		var displayArea = DisplayScaleHelper.GetDisplayArea(mainAppWindow);
+		var childScale = DisplayScaleHelper.GetScale(DisplayScaleHelper.GetDisplayArea(childAppWindow));
+		var scale = DisplayScaleHelper.GetScale(displayArea);
+		var size = DisplayScaleHelper.FitToWorkArea(
+			WindowSizeCalculator.ConvertScale(childAppWindow.Size.Width, childScale, scale),
+			WindowSizeCalculator.ConvertScale(childAppWindow.Size.Height, childScale, scale),
+			displayArea);
+		var mainBounds = new RectInt32(mainAppWindow.Position.X, mainAppWindow.Position.Y, mainAppWindow.Size.Width, mainAppWindow.Size.Height);
+		DisplayScaleHelper.PlaceAtCenter(childAppWindow, size, mainBounds, displayArea);
 	}
 
 	/// <summary>
@@ -220,9 +269,7 @@ public partial class WindowService(WindowManager windowManager, IServiceProvider
 
 	protected override void Dispose(bool disposing) {
 		if (disposing) {
-			foreach (var window in this._openWindows.Values.ToList()) {
-				window.Close();
-			}
+			this.CloseAllSubWindows();
 			this._openWindows.Clear();
 			this._parentToChildren.Clear();
 			this._childToParent.Clear();

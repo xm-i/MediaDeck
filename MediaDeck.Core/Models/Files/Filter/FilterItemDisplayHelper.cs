@@ -1,6 +1,8 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 
 namespace MediaDeck.Core.Models.Files.Filter;
@@ -41,15 +43,25 @@ public static class FilterItemDisplayHelper {
 						? stringProvider.GetString("FilterItem_Location_Contains_True")
 						: stringProvider.GetString("FilterItem_Location_Contains_False");
 				}
-				if (lf.LeftTop != null && lf.RightBottom != null) {
-					return stringProvider.GetString("FilterItem_Location_Range", lf.LeftTop, lf.RightBottom);
+				if (lf.TryGetRange(out var south, out var north, out var west, out var east)) {
+					return stringProvider.GetString(
+						"FilterItem_Location_Range",
+						GpsLocationExtensions.ToDegreeText(south),
+						GpsLocationExtensions.ToDegreeText(north),
+						GpsLocationExtensions.ToDegreeText(west),
+						GpsLocationExtensions.ToDegreeText(east));
 				}
-				return "Error";
+				return stringProvider.GetString("FilterItem_Invalid");
 
 			case MediaTypeFilterItemObject mtf:
-				return mtf.IsVideo
-					? stringProvider.GetString("FilterItem_MediaType_Video")
-					: stringProvider.GetString("FilterItem_MediaType_Image");
+				return mtf.MediaType switch {
+					MediaType.Image => stringProvider.GetString("FilterItem_MediaType_Image"),
+					MediaType.Video => stringProvider.GetString("FilterItem_MediaType_Video"),
+					MediaType.Pdf => stringProvider.GetString("FilterItem_MediaType_Pdf"),
+					MediaType.Archive => stringProvider.GetString("FilterItem_MediaType_Archive"),
+					MediaType.FolderGroup => stringProvider.GetString("FilterItem_MediaType_FolderGroup"),
+					_ => stringProvider.GetString("FilterItem_Invalid")
+				};
 
 			case RateFilterItemObject rf:
 				var rateKey = rf.SearchType switch {
@@ -81,7 +93,19 @@ public static class FilterItemDisplayHelper {
 				if (resolutionFilter.Resolution is { } r) {
 					return stringProvider.GetString($"FilterItem_Resolution_Area_{resOp}", r);
 				}
-				return "Error";
+				return stringProvider.GetString("FilterItem_Invalid");
+
+			case DurationFilterItemObject df:
+				if (df.MinSeconds is { } min && df.MaxSeconds is { } max) {
+					return stringProvider.GetString("FilterItem_Duration_Range", DurationText.Format(min), DurationText.Format(max));
+				}
+				if (df.MinSeconds is { } minOnly) {
+					return stringProvider.GetString("FilterItem_Duration_Min", DurationText.Format(minOnly));
+				}
+				if (df.MaxSeconds is { } maxOnly) {
+					return stringProvider.GetString("FilterItem_Duration_Max", DurationText.Format(maxOnly));
+				}
+				return stringProvider.GetString("FilterItem_Invalid");
 
 			case TagFilterItemObject tf:
 				return tf.SearchType == SearchTypeInclude.Include
@@ -89,7 +113,8 @@ public static class FilterItemDisplayHelper {
 					: stringProvider.GetString("FilterItem_Tag_Exclude", tf.TagName);
 
 			default:
-				return filterItem.DisplayName;
+				// IFilterItemObject.DisplayName はログ用の英語の説明のため、画面には出さない
+				return stringProvider.GetString("FilterItem_Unknown");
 		}
 	}
 
@@ -106,6 +131,7 @@ public static class FilterItemDisplayHelper {
 			MediaTypeFilterItemObject => stringProvider.GetString("FilterCreator_MediaType_ShortTitle"),
 			RateFilterItemObject => stringProvider.GetString("FilterCreator_Rate_ShortTitle"),
 			ResolutionFilterItemObject => stringProvider.GetString("FilterCreator_Resolution_ShortTitle"),
+			DurationFilterItemObject => stringProvider.GetString("FilterCreator_Duration_ShortTitle"),
 			LocationFilterItemObject => stringProvider.GetString("FilterCreator_Location_ShortTitle"),
 			FolderGroupFilterItemObject => stringProvider.GetString("FilterCreator_FolderGroup_ShortTitle"),
 			ExistsFilterItemObject => stringProvider.GetString("FilterCreator_Exists_ShortTitle"),
@@ -125,6 +151,7 @@ public static class FilterItemDisplayHelper {
 			MediaTypeFilterItemObject => "\uE8B9",
 			RateFilterItemObject => "\uE734",
 			ResolutionFilterItemObject => "\uE740",
+			DurationFilterItemObject => "\uE916",
 			LocationFilterItemObject => "\uE707",
 			FolderGroupFilterItemObject => "\uED41",
 			ExistsFilterItemObject => "\uE9D5",
@@ -148,7 +175,7 @@ public static class FilterItemDisplayHelper {
 			return firstText;
 		}
 
-		return $"{firstText} {stringProvider.GetString("Common_AndMoreCount", items.Count - 1)}";
+		return stringProvider.GetString("Common_TextAndMoreCountFormat", firstText, items.Count - 1);
 	}
 
 	/// <summary>

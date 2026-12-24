@@ -10,4 +10,137 @@
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 
+	<!-- ===== グループジャンプ一覧（目次型）のアイテムスタイル ===== -->
+	<Style x:Key="GroupJumpItemStyle" TargetType="ListViewItem" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="12,4" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+		<Setter Property="UseSystemFocusVisuals" Value="True" />
+		<Setter Property="Template" >
+			<Setter.Value>
+				<ControlTemplate TargetType="ListViewItem" >
+					<Grid x:Name="Root"
+						Background="Transparent"
+						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+						BorderThickness="2,0,0,0" >
+						<ContentPresenter x:Name="ContentPresenter"
+							Padding="{TemplateBinding Padding}"
+							HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+							VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+							Content="{TemplateBinding Content}"
+							ContentTemplate="{TemplateBinding ContentTemplate}"
+							Foreground="{TemplateBinding Foreground}" />
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates" >
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Selected" >
+									<VisualState.Setters>
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerOverSelected" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PressedSelected" >
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+										<Setter Target="ContentPresenter.FontWeight" Value="SemiBold" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!-- スクロールできる方向の端に出す影と三角。ScrollEdgeShadow がスクロール領域に重ねて表示し、
+	     各方向の Grid (TopEdge など) の Opacity を端までの距離に応じて変える。
+	     三角は見えている間だけ、スクロールできる方向へゆっくり揺れる (アニメーションは ScrollEdgeShadow が制御)。色は ThemeResource で引くため、テーマを切り替えても追従する。 -->
+	<DataTemplate x:Key="ScrollEdgeShadowTemplate" >
+		<Grid IsHitTestVisible="False" >
+			<Grid x:Name="TopEdge" VerticalAlignment="Top" Height="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,0" EndPoint="0,1" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polyline x:Name="TopEdgeArrow" Points="1,9 10,1 19,9" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+			</Grid>
+			<Grid x:Name="BottomEdge" VerticalAlignment="Bottom" Height="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,1" EndPoint="0,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polyline x:Name="BottomEdgeArrow" Points="1,1 10,9 19,1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+			</Grid>
+			<Grid x:Name="LeftEdge" HorizontalAlignment="Left" Width="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="0,0" EndPoint="1,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polyline x:Name="LeftEdgeArrow" Points="9,1 1,10 9,19" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+			</Grid>
+			<Grid x:Name="RightEdge" HorizontalAlignment="Right" Width="40" Opacity="0" >
+				<Rectangle>
+					<Rectangle.Fill>
+						<LinearGradientBrush StartPoint="1,0" EndPoint="0,0" >
+							<GradientStop Offset="0" Color="{ThemeResource ScrollEdgeShadowColor}" />
+							<GradientStop Offset="1" Color="#00000000" />
+						</LinearGradientBrush>
+					</Rectangle.Fill>
+				</Rectangle>
+				<Polyline x:Name="RightEdgeArrow" Points="1,1 9,10 1,19" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Stroke="{ThemeResource ScrollEdgeArrowBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+			</Grid>
+		</Grid>
+	</DataTemplate>
+
+	<!-- ===== ログコンソールのレベル表示 =====
+	     色はテーマごとに変わるため ThemeResource で指定し、LogConsoleUiHelper.LevelToStyle から参照する。
+	     コードでブラシを取り出すとウィンドウのテーマに追従しないため、スタイルにしている。 -->
+	<Style x:Key="LogLevelDefaultTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+	</Style>
+	<Style x:Key="LogLevelWarningTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+	</Style>
+	<Style x:Key="LogLevelErrorTextBlockStyle" TargetType="TextBlock" >
+		<Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+	</Style>
+
 </ResourceDictionary>

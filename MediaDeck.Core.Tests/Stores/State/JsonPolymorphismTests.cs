@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
@@ -9,7 +10,6 @@ using MediaDeck.Core.Models.Tags;
 using MediaDeck.Store.SerializerContext;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using ObservableCollections;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Stores.State;
@@ -30,8 +30,12 @@ public class JsonPolymorphismTests {
 		services.AddTransient<FolderSearchCondition>();
 		services.AddTransient<AlbumSearchCondition>();
 		services.AddTransient<TagSearchCondition>();
+		services.AddTransient<WordSearchCondition>();
+		services.AddTransient<OrSeparatorSearchCondition>();
 		services.AddTransient<TagFilterItemObject>();
 		services.AddTransient<RateFilterItemObject>();
+		services.AddTransient<MediaTypeFilterItemObject>();
+		services.AddTransient<LocationFilterItemObject>();
 		services.AddSingleton(this._tagsManagerMock.Object);
 		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
 		this._serviceProvider = services.BuildServiceProvider();
@@ -60,7 +64,7 @@ public class JsonPolymorphismTests {
 			Romaji = "testtag",
 			TagAliases = []
 		};
-		this._tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel> { tag });
+		this._tagsManagerMock.Setup(x => x.FindTagById(tag.TagId)).Returns(tag);
 
 		var condition = new TagSearchCondition(this._tagsManagerMock.Object) {
 			TagId = tag.TagId
@@ -68,6 +72,23 @@ public class JsonPolymorphismTests {
 
 		// Act & Assert
 		this.VerifyRoundTrip<ISearchCondition, TagSearchCondition>(condition, "tag");
+	}
+
+	[Fact]
+	public void OrSeparatorSearchCondition_RoundTrip_Works() {
+		this.VerifyRoundTrip<ISearchCondition, OrSeparatorSearchCondition>(new OrSeparatorSearchCondition(), "or");
+	}
+
+	[Fact]
+	public void WordSearchCondition_RoundTrip_KeepsExcluded() {
+		var condition = new WordSearchCondition { Word = "cat", IsExcluded = true };
+
+		var json = JsonSerializer.Serialize(ISearchConditionForJson.CreateJson(condition), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<ISearchConditionForJson>(json, this.DefaultOptions);
+		var restored = ISearchConditionForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<WordSearchCondition>();
+
+		restored.Word.ShouldBe("cat");
+		restored.IsExcluded.ShouldBeTrue();
 	}
 
 	[Fact]
@@ -88,6 +109,87 @@ public class JsonPolymorphismTests {
 
 		// Act & Assert
 		this.VerifyRoundTrip<IFilterItemObject, RateFilterItemObject>(filter, "rate");
+	}
+
+	/// <summary>
+	/// メディアタイプフィルターが画像・動画以外のメディアタイプも保持したまま保存・復元できることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Image)]
+	[InlineData(MediaType.Video)]
+	[InlineData(MediaType.Pdf)]
+	[InlineData(MediaType.Archive)]
+	[InlineData(MediaType.FolderGroup)]
+	public void MediaTypeFilterItemObject_RoundTrip_KeepsMediaType(MediaType mediaType) {
+		var filter = new MediaTypeFilterItemObject { MediaType = mediaType };
+
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+		json.ShouldContain("\"___Type\":\"mediaType\"");
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<MediaTypeFilterItemObject>();
+
+		restored.MediaType.ShouldBe(mediaType);
+	}
+
+	/// <summary>
+	/// 画像・動画のフィルターは IsVideo も保存し、以前の版でも同じ条件として読めることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Image, "false")]
+	[InlineData(MediaType.Video, "true")]
+	public void MediaTypeFilterItemObject_Serialize_KeepsLegacyIsVideo(MediaType mediaType, string expectedIsVideo) {
+		var filter = new MediaTypeFilterItemObject { MediaType = mediaType };
+
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+
+		json.ShouldContain($"\"IsVideo\":{expectedIsVideo}");
+	}
+
+	/// <summary>
+	/// MediaType を持たない以前の版の設定（IsVideo のみ）を読み込めることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData("true", MediaType.Video)]
+	[InlineData("false", MediaType.Image)]
+	public void MediaTypeFilterItemObject_Deserialize_LegacyIsVideoOnly(string isVideo, MediaType expected) {
+		var json = $"{{\"___Type\":\"mediaType\",\"IsVideo\":{isVideo}}}";
+
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<MediaTypeFilterItemObject>();
+
+		restored.MediaType.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 座標範囲の位置情報フィルターが保存・読み込みで範囲を保つことを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterItemObject_RoundTrip_KeepsRange() {
+		var filter = new LocationFilterItemObject { South = -20, North = -15.5, West = 170, East = -170 };
+
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<LocationFilterItemObject>();
+
+		restored.Contains.ShouldBeNull();
+		restored.South.ShouldBe(-20);
+		restored.North.ShouldBe(-15.5);
+		restored.West.ShouldBe(170);
+		restored.East.ShouldBe(-170);
+	}
+
+	/// <summary>
+	/// 以前の形式（LeftTop / RightBottom を含む）で保存された位置情報フィルターも読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterItemObject_Deserialize_LegacyJsonWithLeftTop() {
+		const string json = "{\"___Type\":\"location\",\"Text\":null,\"Contains\":true,\"LeftTop\":null,\"RightBottom\":null}";
+
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<LocationFilterItemObject>();
+
+		restored.Contains.ShouldBe(true);
+		restored.TryGetRange(out _, out _, out _, out _).ShouldBeFalse();
 	}
 
 	private void VerifyRoundTrip<TInterface, TConcrete>(TInterface original, string expectedTypeId)

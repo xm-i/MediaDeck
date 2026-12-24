@@ -1,6 +1,13 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Services.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -11,14 +18,16 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <see cref="PropertiesDetailModel"/> の単体テスト。
 /// </summary>
 public sealed class PropertiesDetailModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _sut;
 
 	public PropertiesDetailModelTests() {
-		this._sut = new PropertiesDetailModel();
+		this._sut = this.CreateModel(this._dbFactory);
 	}
 
 	public void Dispose() {
 		this._sut.Dispose();
+		this._dbFactory.Dispose();
 	}
 
 	[Fact]
@@ -28,7 +37,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 	[Fact]
 	public void Rate_DefaultIsZero() {
-		this._sut.Rate.Value.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(0);
 	}
 
 	[Fact]
@@ -40,8 +49,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	public void Refresh_EmptyArray_ClearsProperties() {
 		this._sut.Refresh([]);
 		this._sut.Properties.Value.ShouldBeEmpty();
-		this._sut.Rate.Value.ShouldBe(0);
-		this._sut.UsageCount.Value.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(0);
 		this._sut.RepresentativeFilePath.Value.ShouldBeEmpty();
 		this._sut.Description.Value.ShouldBeEmpty();
 		this._sut.Metadata.Value.ShouldBeNull();
@@ -55,22 +63,21 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		fileMock.SetupGet(x => x.Description).Returns("Test Description");
 		fileMock.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Title1", "Value1")]);
-		fileMock.SetupGet(x => x.Metadata).Returns((MediaDeck.Composition.Tables.Metadata.MediaMetadata?)null);
 		fileMock.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 
 		this._sut.Refresh([fileMock.Object]);
 
-		this._sut.Rate.Value.ShouldBe(3.0);
-		this._sut.UsageCount.Value.ShouldBe(10);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
 		this._sut.RepresentativeFilePath.Value.ShouldBe("C:\\test\\file.jpg");
 		this._sut.Description.Value.ShouldBe("Test Description");
-		this._sut.Properties.Value.Length.ShouldBe(1);
+		this._sut.Properties.Value.Length.ShouldBe(2);
 		this._sut.Properties.Value[0].Title.ShouldBe("Title1");
-		this._sut.Properties.Value[0].Values.ShouldNotBeNull();
+		this._sut.Properties.Value[0].Text.ShouldBe("Value1");
+		this._sut.Properties.Value[1].Text.ShouldBe("10");
 	}
 
 	[Fact]
-	public void Refresh_MultipleFiles_AggregatesProperties() {
+	public void Refresh_MultipleFiles_SummarizesProperties() {
 		var fileMock1 = new Mock<IMediaItemModel>();
 		fileMock1.SetupGet(x => x.Rate).Returns(2);
 		fileMock1.SetupGet(x => x.UsageCount).Returns(5);
@@ -89,28 +96,33 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		this._sut.Refresh([fileMock1.Object, fileMock2.Object]);
 
-		this._sut.Rate.Value.ShouldBe(3.0);
-		this._sut.UsageCount.Value.ShouldBe(10);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
 		this._sut.RepresentativeFilePath.Value.ShouldBe(string.Empty);
 		this._sut.Description.Value.ShouldBe(string.Empty);
 
-		var props = this._sut.Properties.Value;
-		props.Length.ShouldBe(2);
-		var resProp = props.First(x => x.Title == "Res");
-		var resValues = resProp.Values.ToArray();
-		resValues.Length.ShouldBe(1);
-		resValues[0].Value.ShouldBe("1920x1080");
-		resValues[0].Count.ShouldBe(2);
-
-		var authorProp = props.First(x => x.Title == "Author");
-		var authorValues = authorProp.Values.ToArray();
-		authorValues.Length.ShouldBe(1);
-		authorValues[0].Value.ShouldBe("Alice");
-		authorValues[0].Count.ShouldBe(1);
+		this._sut.Properties.Value.Select(x => x.Title).ShouldContain("Details_Property_FileSize");
 	}
 
+	/// <summary>
+	/// 未評価のファイルを平均に含めず、件数として数えることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(new[] { 5, -1 }, 5.0, 1, true)]
+	[InlineData(new[] { 2, 4 }, 3.0, 0, true)]
+	[InlineData(new[] { 4, 4 }, 4.0, 0, false)]
+	[InlineData(new[] { -1, 0 }, -1.0, 2, false)]
+	public void Refresh_SummarizesRatesExcludingUnrated(int[] rates, double average, int unratedCount, bool isMixed) {
+		this._sut.Refresh([.. rates.Select(x => CreateRatedFile(x).File)]);
+
+		this._sut.RateSummary.Value.ShouldBe(new MediaItemRateSummary(average, unratedCount, isMixed));
+	}
+
+	/// <summary>
+	/// 選択中のファイルの変更を受けて再計算すること、続けて届いた変更は 1 回にまとめることを検証します。
+	/// </summary>
 	[Fact]
-	public void Refresh_SubscribesToFileChanged_AndAutoRefreshes() {
+	public void Refresh_SubscribesToFileChanged_AndAutoRefreshesOncePerBurst() {
+		using var context = new ManualSynchronizationContext();
 		var changedSubject = new Subject<Unit>();
 		var currentRate = 2;
 		var fileMock = new Mock<IMediaItemModel>();
@@ -118,16 +130,193 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.UsageCount).Returns(1);
 		fileMock.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		fileMock.SetupGet(x => x.Description).Returns("Desc");
-		fileMock.SetupGet(x => x.Properties).Returns([]);
+		fileMock.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Title1", "Value1")]);
 		fileMock.SetupGet(x => x.Changed).Returns(changedSubject);
 
 		this._sut.Refresh([fileMock.Object]);
-		this._sut.Rate.Value.ShouldBe(2.0);
+		this._sut.RateSummary.Value.Average.ShouldBe(2.0);
+		var refreshCount = 0;
+		using var subscription = this._sut.Properties.Skip(1).Subscribe(_ => refreshCount++);
 
+		currentRate = 4;
+		changedSubject.OnNext(Unit.Default);
 		currentRate = 5;
 		changedSubject.OnNext(Unit.Default);
+		context.RunAll();
 
-		this._sut.Rate.Value.ShouldBe(5.0);
+		this._sut.RateSummary.Value.Average.ShouldBe(5.0);
+		refreshCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 再計算を後回しにしている間に選択が変わった場合、前の選択の内容で上書きしないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_SelectionChangedWhileWaiting_KeepsNewSelection() {
+		using var context = new ManualSynchronizationContext();
+		var (first, firstChanged) = CreateRatedFile(1);
+		var (second, _) = CreateRatedFile(5);
+
+		this._sut.Refresh([first]);
+		firstChanged.OnNext(Unit.Default);
+		this._sut.Refresh([second]);
+		context.RunAll();
+
+		this._sut.RateSummary.Value.Average.ShouldBe(5.0);
+	}
+
+	/// <summary>
+	/// 1 件だけ選択したときにメタデータを読み込み、複数選択や選択なしでは空にすることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_LoadsMetadataOnlyForSingleSelection() {
+		await this.AddItemsAsync(1, 2);
+		var (first, _) = CreateFile(1);
+		var (second, _) = CreateFile(2);
+
+		this._sut.Refresh([first]);
+		WaitUntil(() => this.ShownMetadata == "Name=1");
+
+		this._sut.Refresh([second]);
+		WaitUntil(() => this.ShownMetadata == "Name=2");
+
+		this._sut.Refresh([first, second]);
+		this._sut.Metadata.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 前の選択の読み込みがあとから終わっても、現在の選択のメタデータを上書きしないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_SlowPreviousLoad_DoesNotOverwriteCurrentSelection() {
+		await this.AddItemsAsync(1, 2);
+		var firstLoad = new TaskCompletionSource<MediaDeckDbContext>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.SetupSequence(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(firstLoad.Task)
+			.Returns(() => this._dbFactory.CreateDbContextAsync());
+		using var sut = this.CreateModel(dbFactory.Object);
+		var shown = new List<string?>();
+		using var subscription = sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
+
+		sut.Refresh([CreateFile(1).File]);
+		WaitUntil(() => dbFactory.Invocations.Count == 1);
+		sut.Refresh([CreateFile(2).File]);
+		WaitUntil(() => shown.Count > 0);
+		firstLoad.SetResult(await this._dbFactory.CreateDbContextAsync());
+		await Task.Delay(100);
+
+		shown.ShouldBe(["2"]);
+	}
+
+	/// <summary>
+	/// ファイルの変更で読み直しても、内容が同じ間は表示を作り直さず、内容が変われば反映することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_FileChanged_UpdatesMetadataOnlyWhenContentDiffers() {
+		await this.AddItemsAsync(1);
+		var (file, changed) = CreateFile(1);
+		// 値が変わってから通知が届くまでに間があるため、値ではなく通知を待つ
+		var shown = new List<string?>();
+		using var subscription = this._sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
+		this._sut.Refresh([file]);
+		WaitUntil(() => shown.Count > 0);
+
+		changed.OnNext(Unit.Default);
+		await Task.Delay(100);
+		shown.ShouldBe(["1"]);
+
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			(await db.MediaItems.SingleAsync()).Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = "changed" }] };
+			await db.SaveChangesAsync();
+		}
+		changed.OnNext(Unit.Default);
+
+		WaitUntil(() => shown.Count > 1);
+		shown.ShouldBe(["1", "changed"]);
+	}
+
+	/// <summary>
+	/// 読み込みに失敗した場合は、前に選択していたファイルのメタデータを残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Refresh_LoadFails_ClearsPreviousMetadata() {
+		await this.AddItemsAsync(1, 2);
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.SetupSequence(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => this._dbFactory.CreateDbContextAsync())
+			.ThrowsAsync(new IOException("disk error"));
+		using var sut = this.CreateModel(dbFactory.Object);
+
+		sut.Refresh([CreateFile(1).File]);
+		WaitUntil(() => sut.Metadata.Value is not null);
+		sut.Refresh([CreateFile(2).File]);
+
+		WaitUntil(() => sut.Metadata.Value is null);
+	}
+
+	/// <summary>
+	/// テスト対象のモデルを作成します。
+	/// </summary>
+	/// <param name="metadataDbFactory">メタデータの読み込みに使うデータベースコンテキストファクトリー</param>
+	/// <returns>テスト対象のモデル</returns>
+	private PropertiesDetailModel CreateModel(IDbContextFactory<MediaDeckDbContext> metadataDbFactory) {
+		return new PropertiesDetailModel(
+			new MediaItemMetadataReader(metadataDbFactory),
+			new MediaItemRateEditor(this._dbFactory, new DatabaseWriteCoordinator()),
+			new FilePropertyListBuilder(new StubStringProvider()),
+			NullLogger<PropertiesDetailModel>.Instance);
+	}
+
+	/// <summary>
+	/// 表示中のメタデータの先頭の項目を「キー=値」の形で取得します。
+	/// </summary>
+	private string? ShownMetadata {
+		get {
+			return this._sut.Metadata.Value?.Entries.Select(x => $"{x.Key}={x.Value}").FirstOrDefault();
+		}
+	}
+
+	/// <summary>
+	/// 条件を満たすまで待ちます。満たさないまま時間切れになった場合はテストを失敗させます。
+	/// </summary>
+	/// <param name="condition">待つ条件</param>
+	private static void WaitUntil(Func<bool> condition) {
+		SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 変更通知を発行できるファイルのモックを作成します。
+	/// </summary>
+	/// <param name="id">メディアアイテムの ID</param>
+	/// <returns>ファイルと、その変更通知</returns>
+	private static (IMediaItemModel File, Subject<Unit> Changed) CreateFile(long id) {
+		var changed = new Subject<Unit>();
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Id).Returns(id);
+		file.SetupGet(x => x.FilePath).Returns($"/photos/{id}.jpg");
+		file.SetupGet(x => x.Description).Returns(string.Empty);
+		file.SetupGet(x => x.Properties).Returns([]);
+		file.SetupGet(x => x.Changed).Returns(changed);
+		return (file.Object, changed);
+	}
+
+	/// <summary>
+	/// 「Name=ID」のメタデータを持つメディアアイテムを DB へ追加します。
+	/// </summary>
+	/// <param name="ids">追加する ID</param>
+	private async Task AddItemsAsync(params long[] ids) {
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		db.MediaItems.AddRange(ids.Select(id => new MediaItem {
+			MediaItemId = id,
+			MediaType = MediaType.Image,
+			DirectoryPath = "/photos",
+			FilePath = $"/photos/{id}.jpg",
+			Description = string.Empty,
+			IsUnderFolderGroup = false,
+			Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = id.ToString() }] }
+		}));
+		await db.SaveChangesAsync();
 	}
 
 	[Fact]
@@ -140,16 +329,77 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.Verify(x => x.UpdateDescriptionAsync("New Desc"), Times.Once);
 	}
 
+	/// <summary>
+	/// 評価の変更が、対象のファイルすべてに反映されることを検証します。
+	/// </summary>
 	[Fact]
-	public async Task UpdateRateAsync_DelegatesToFiles() {
-		var fileMock1 = new Mock<IMediaItemModel>();
-		var fileMock2 = new Mock<IMediaItemModel>();
-		fileMock1.Setup(x => x.UpdateRateAsync(4)).Returns(Task.CompletedTask);
-		fileMock2.Setup(x => x.UpdateRateAsync(4)).Returns(Task.CompletedTask);
+	public async Task UpdateRateAsync_UpdatesAllFiles() {
+		var (first, _) = CreateRatedFile(1);
+		var (second, _) = CreateRatedFile(2);
 
-		await this._sut.UpdateRateAsync([fileMock1.Object, fileMock2.Object], 4);
+		await this._sut.UpdateRateAsync([first, second], 4);
 
-		fileMock1.Verify(x => x.UpdateRateAsync(4), Times.Once);
-		fileMock2.Verify(x => x.UpdateRateAsync(4), Times.Once);
+		first.Rate.ShouldBe(4);
+		second.Rate.ShouldBe(4);
+	}
+
+	/// <summary>
+	/// 評価を持ち、変更通知を発行できるファイルのモックを作成します。
+	/// </summary>
+	/// <param name="rate">評価</param>
+	/// <returns>ファイルと、その変更通知</returns>
+	private static (IMediaItemModel File, Subject<Unit> Changed) CreateRatedFile(int rate) {
+		var changed = new Subject<Unit>();
+		var file = new Mock<IMediaItemModel>();
+		file.SetupProperty(x => x.Rate, rate);
+		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
+		file.SetupGet(x => x.Description).Returns(string.Empty);
+		file.SetupGet(x => x.Properties).Returns([]);
+		file.SetupGet(x => x.Changed).Returns(changed);
+		return (file.Object, changed);
+	}
+
+	/// <summary>
+	/// 単一および複数選択時に読み込みエラー状態・件数・エラーメッセージが正しく反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_WithReadErrorFiles_UpdatesErrorStateProperties() {
+		var errorFile1 = new Mock<IMediaItemModel>();
+		errorFile1.SetupGet(x => x.FilePath).Returns("a.jpg");
+		errorFile1.SetupGet(x => x.Description).Returns("");
+		errorFile1.SetupGet(x => x.Properties).Returns([]);
+		errorFile1.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		errorFile1.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
+		errorFile1.SetupGet(x => x.ErrorMessage).Returns("Invalid header");
+
+		var errorFile2 = new Mock<IMediaItemModel>();
+		errorFile2.SetupGet(x => x.FilePath).Returns("b.jpg");
+		errorFile2.SetupGet(x => x.Description).Returns("");
+		errorFile2.SetupGet(x => x.Properties).Returns([]);
+		errorFile2.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		errorFile2.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
+		errorFile2.SetupGet(x => x.ErrorMessage).Returns("Corrupted");
+
+		var normalFile = new Mock<IMediaItemModel>();
+		normalFile.SetupGet(x => x.FilePath).Returns("c.jpg");
+		normalFile.SetupGet(x => x.Description).Returns("");
+		normalFile.SetupGet(x => x.Properties).Returns([]);
+		normalFile.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		normalFile.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.Normal);
+
+		this._sut.Refresh([errorFile1.Object]);
+		this._sut.HasReadError.Value.ShouldBeTrue();
+		this._sut.ReadErrorCount.Value.ShouldBe(1);
+		this._sut.ErrorMessage.Value.ShouldBe("Invalid header");
+
+		this._sut.Refresh([errorFile1.Object, errorFile2.Object, normalFile.Object]);
+		this._sut.HasReadError.Value.ShouldBeTrue();
+		this._sut.ReadErrorCount.Value.ShouldBe(2);
+		this._sut.ErrorMessage.Value.ShouldBeEmpty();
+
+		this._sut.Refresh([normalFile.Object]);
+		this._sut.HasReadError.Value.ShouldBeFalse();
+		this._sut.ReadErrorCount.Value.ShouldBe(0);
+		this._sut.ErrorMessage.Value.ShouldBeEmpty();
 	}
 }

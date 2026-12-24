@@ -116,6 +116,36 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ドライブ直下にファイルがあっても、ドライブが 1 つのフォルダとして表示され、その下にサブフォルダが並ぶことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Load_WithFilesInDriveRoot_ShowsDriveAsParentOfSubFolders() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var drive = $"D:{Path.DirectorySeparatorChar}";
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			foreach (var (id, directory) in new[] { (1, drive), (2, $"{drive}photos"), (3, $"{drive}videos") }) {
+				db.MediaItems.Add(new MediaItem {
+					MediaItemId = id,
+					FilePath = Path.Combine(directory, $"{id}.jpg"),
+					DirectoryPath = directory,
+					MediaType = MediaType.Image,
+					Description = "",
+					IsUnderFolderGroup = false,
+				});
+			}
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+
+		await sut.Load();
+
+		var driveFolder = sut.RootFolder.Value.ChildFolders.ShouldHaveSingleItem();
+		driveFolder.FolderPath.ShouldBe("D:");
+		driveFolder.FileCount.ShouldBe(3);
+		driveFolder.ChildFolders.Select(x => x.FolderName).ShouldBe(["photos", "videos"]);
+	}
+
+	/// <summary>
 	///     データの変化でツリーを再構築しても、ノードを作り直さず差分で反映し、展開状態が保たれることを確認します。
 	///     ノードやルートを作り直すと TreeView が作り直され、開いていたフォルダが閉じてしまうため。
 	/// </summary>
@@ -387,6 +417,36 @@ public sealed class FolderRepositoryTests : IDisposable {
 
 		uiDispatcher.RunAsyncActionCount.ShouldBe(0);
 		sut.RootFolder.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ApplyIncludeSubDirectories が一致するフォルダ条件を新しいインスタンスに差し替え、複数行時に不一致フォルダで他行を書き換えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyIncludeSubDirectories_UpdatesMatchingRowsAndRespectsFallbackRule() {
+		var targetPath = Path.Combine("media", "Photos");
+		var otherPath = Path.Combine("media", "Videos");
+		var first = new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = false };
+		var second = new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = false };
+		var list = new List<ISearchCondition> { first, new OrSeparatorSearchCondition(), second };
+
+		FolderRepository.ApplyIncludeSubDirectories(list, targetPath, includeSubDirectory: true, fallbackToFirstRowIfSingleRow: false).ShouldBeTrue();
+		var updated = list.OfType<FolderSearchCondition>().ToArray();
+		updated.Length.ShouldBe(2);
+		updated.ShouldAllBe(x => x.IncludeSubDirectories);
+		ReferenceEquals(updated[0], first).ShouldBeFalse();
+		ReferenceEquals(updated[1], second).ShouldBeFalse();
+
+		// 複数行で不一致フォルダの場合は変更しない
+		FolderRepository.ApplyIncludeSubDirectories(list, otherPath, includeSubDirectory: false, fallbackToFirstRowIfSingleRow: false).ShouldBeFalse();
+		list.OfType<FolderSearchCondition>().ShouldAllBe(x => x.FolderPath == targetPath);
+
+		// 単一行で不一致フォルダかつフォールバック有効なら 1 行目を置き換える
+		var singleRow = new List<ISearchCondition> { new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = true } };
+		FolderRepository.ApplyIncludeSubDirectories(singleRow, otherPath, includeSubDirectory: false, fallbackToFirstRowIfSingleRow: true).ShouldBeTrue();
+		var replaced = singleRow.OfType<FolderSearchCondition>().ShouldHaveSingleItem();
+		replaced.FolderPath.ShouldBe(otherPath);
+		replaced.IncludeSubDirectories.ShouldBeFalse();
 	}
 
 	/// <summary>

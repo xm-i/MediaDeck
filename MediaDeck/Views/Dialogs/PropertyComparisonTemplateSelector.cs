@@ -1,3 +1,4 @@
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Dialogs;
 
 using Microsoft.UI.Xaml;
@@ -7,6 +8,18 @@ namespace MediaDeck.Views.Dialogs;
 
 public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 	public DataTemplate? StringTemplate {
+		get; set;
+	}
+	/// <summary>
+	/// ファイルサイズ（「400MB」などの単位付き入力）用のテンプレートを取得または設定します。
+	/// </summary>
+	public DataTemplate? FileSizeTemplate {
+		get; set;
+	}
+	/// <summary>
+	/// 再生時間（「10:00」「10m」「600」などの形式入力）用のテンプレートを取得または設定します。
+	/// </summary>
+	public DataTemplate? DurationTemplate {
 		get; set;
 	}
 	public DataTemplate? NumberTemplate {
@@ -21,28 +34,15 @@ public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 
 	protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) {
 		if (item is PropertyComparisonDialogViewModel vm) {
-			var type = vm.Descriptor.ValueType;
-			if (type.IsEnum) {
-				return this.EnumTemplate;
-			}
-			if (type == typeof(DateTime) || type == typeof(DateTime?)) {
-				return this.DateTimeTemplate;
-			}
-			if (IsNumericType(type)) {
-				return this.NumberTemplate;
-			}
-			return this.StringTemplate;
+			return vm.Descriptor.InputKind switch {
+				MediaItemPropertyInputKind.FileSize => this.FileSizeTemplate,
+				MediaItemPropertyInputKind.Duration => this.DurationTemplate,
+				MediaItemPropertyInputKind.Enum => this.EnumTemplate,
+				MediaItemPropertyInputKind.DateTime => this.DateTimeTemplate,
+				MediaItemPropertyInputKind.Number => this.NumberTemplate,
+				_ => this.StringTemplate,
+			};
 		}
 		return base.SelectTemplateCore(item, container);
-	}
-
-	private static bool IsNumericType(Type type) {
-		type = Nullable.GetUnderlyingType(type) ?? type;
-		return type == typeof(byte) || type == typeof(sbyte) ||
-			   type == typeof(short) || type == typeof(ushort) ||
-			   type == typeof(int) || type == typeof(uint) ||
-			   type == typeof(long) || type == typeof(ulong) ||
-			   type == typeof(float) || type == typeof(double) ||
-			   type == typeof(decimal);
 	}
 }

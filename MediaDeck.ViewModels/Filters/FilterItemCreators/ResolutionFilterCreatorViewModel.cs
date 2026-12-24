@@ -21,6 +21,7 @@ public class ResolutionFilterCreatorViewModel : ViewModelBase, IFilterCreatorVie
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	public ResolutionFilterCreatorViewModel(ReactiveProperty<FilteringConditionEditorViewModel?> target, IStringProvider stringProvider) {
 		this._stringProvider = stringProvider;
+		this.IsOperatorFirst = stringProvider.IsFilterOperatorFirst();
 		this.IsSelected = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.WidthValue = new BindableReactiveProperty<double>(double.NaN).AddTo(this.CompositeDisposable);
 		this.HeightValue = new BindableReactiveProperty<double>(double.NaN).AddTo(this.CompositeDisposable);
@@ -125,6 +126,13 @@ public class ResolutionFilterCreatorViewModel : ViewModelBase, IFilterCreatorVie
 		get {
 			return this._stringProvider.GetString("FilterCreator_Resolution_Description");
 		}
+	}
+
+	/// <summary>
+	/// 比較（以上・以下など）を値より前に置くかどうかを取得します。表示言語の語順で決まります。
+	/// </summary>
+	public bool IsOperatorFirst {
+		get;
 	}
 
 	/// <inheritdoc />

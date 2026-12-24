@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -9,6 +10,7 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels;
@@ -321,6 +323,87 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// タブを別ウィンドウへ移すと、指定した位置に挿入されて選択・ロードされ、元のウィンドウでは残ったタブが選択されることを検証します。
+	/// 範囲外の位置を指定した場合は、先頭または末尾に入ります。
+	/// </summary>
+	/// <param name="insertIndex">指定する挿入位置。</param>
+	/// <param name="expectedIndex">実際に挿入される位置。</param>
+	[Theory]
+	[InlineData(0, 0)]
+	[InlineData(1, 1)]
+	[InlineData(2, 2)]
+	[InlineData(-1, 0)]
+	[InlineData(99, 2)]
+	public void MoveTabToWindow_InsertsAtIndexAndSelectsInTargetWindow(int insertIndex, int expectedIndex) {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var tabState3 = env.CreateTabState("Tab 3");
+		var tabState4 = env.CreateTabState("Tab 4");
+		var windowState1 = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState3, tabState4], tabState3.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+		using var vm2 = env.CreateMainWindowViewModel(windowState2);
+		var movedTab = vm1.Tabs.First(t => t.TabState.TabId == tabState1.TabId);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState2.WindowId, insertIndex).ShouldBeTrue();
+
+		windowState1.TabIds.ShouldBe([tabState2.TabId]);
+		vm1.SelectedTab.Value?.TabState.TabId.ShouldBe(tabState2.TabId);
+		windowState2.TabIds.Count.ShouldBe(3);
+		windowState2.TabIds.IndexOf(tabState1.TabId).ShouldBe(expectedIndex);
+		vm2.Tabs.Select(t => t.TabState.TabId).ShouldBe(windowState2.TabIds);
+		windowState2.SelectedTabId.Value.ShouldBe(tabState1.TabId);
+		vm2.SelectedTab.Value.ShouldBeSameAs(movedTab);
+		movedTab.DisposeState.ShouldBe(DisposeState.NotDisposed);
+		env.StateStore.RootState.Tabs.ShouldContain(tabState1);
+		// 移しただけでは、読み込み済みの内容を作り直さない
+		env.GetTracker(tabState1.TabId).FactoryCallCount.ShouldBe(1);
+		env.GetTracker(tabState1.TabId).ReloadCallCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 最後のタブを別ウィンドウへ移すと、タブを残したまま元のウィンドウだけが閉じられることを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveTabToWindow_ClosesSourceWindowWhenLastTabIsMoved() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState2], tabState2.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+		using var vm2 = env.CreateMainWindowViewModel(windowState2);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState2.WindowId, 1).ShouldBeTrue();
+
+		env.StateStore.RootState.Windows.ShouldBe([windowState2]);
+		env.StateStore.RootState.Tabs.ShouldContain(tabState1);
+		windowState2.TabIds.ShouldBe([tabState2.TabId, tabState1.TabId]);
+	}
+
+	/// <summary>
+	/// 移動先が同じウィンドウの場合や、移動先またはタブが見つからない場合は、何も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveTabToWindow_DoesNothingWhenTargetOrTabIsInvalid() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState2], tabState2.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+
+		vm1.MoveTabToWindow(tabState1.TabId, windowState1.WindowId, 0).ShouldBeFalse();
+		vm1.MoveTabToWindow(tabState1.TabId, Guid.NewGuid(), 0).ShouldBeFalse();
+		vm1.MoveTabToWindow(tabState2.TabId, windowState2.WindowId, 0).ShouldBeFalse();
+
+		env.StateStore.RootState.Windows.ShouldBe([windowState1, windowState2]);
+		windowState1.TabIds.ShouldBe([tabState1.TabId]);
+		windowState2.TabIds.ShouldBe([tabState2.TabId]);
+	}
+
+	/// <summary>
 	/// ロード済みタブのすべての状態（表示名を除く、検索・ビューアーの状態を含む）の変更が、
 	/// <see cref="AppStateModel.DefaultTabState"/> へ同期されることを検証します。
 	/// 状態を追加したのに TabViewModel.SubscribeDefaultTabStateSync の更新を忘れると失敗します。
@@ -397,6 +480,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		// 未ロード状態でも DisplayName は同期される
 		tabState2.DisplayName.Value = "Renamed Lazy Tab";
 		tab2.DisplayName.Value.ShouldBe("Renamed Lazy Tab");
+		tab2.ToString().ShouldBe("Renamed Lazy Tab");
 
 		// 未ロード状態での変更は DefaultTabState へ反映されない
 		tabState2.LeftPaneWidth.Value = 210;
@@ -406,12 +490,18 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Ascending;
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		tabState2.ViewerState.GroupJumpPaneWidth.Value = 290;
+		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
+		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Count;
+		tabState2.IsTagRepositoryGrouped.Value = false;
+		tabState2.IsTagRepositoryGrouped.Value = true;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
+		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
+		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 
 		// ロード直後も初期値で DefaultTabState を上書きしない（Skip(1) による保護）
 		vm.SelectedTab.Value = tab2;
@@ -422,6 +512,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
+		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
+		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 
 		// ロード後の変更は DefaultTabState へ同期される
 		tabState2.LeftPaneWidth.Value = 260;
@@ -432,12 +524,17 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = true;
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		tabState2.ViewerState.GroupJumpPaneWidth.Value = 275;
+		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
+		tabState2.IsTagRepositoryGrouped.Value = true;
+		tabState2.IsTagRepositoryGrouped.Value = false;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(260);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.CreationTime);
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(275);
+		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
+		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 	}
 
 	/// <summary>
@@ -514,6 +611,36 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 左ペインの切り替えボタンが表示されるときに選択をいったん外して戻しても、タブと新しいタブの既定が変わらず、
+	/// 利用者が切り替えたときだけ変わることを検証します（#409）。
+	/// </summary>
+	[Fact]
+	public void RepositorySelection_WhenTemporarilyCleared_DoesNotChangeDefaultTabState() {
+		using var env = new TestEnvironment();
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		defaultTabState.ActiveRepository.Value = RepositoryType.Folder;
+		var tabState = env.CreateTabState("Album Tab", state => state.ActiveRepository.Value = RepositoryType.Album);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var repoSelector = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().RepositorySelectorViewModel;
+
+		repoSelector.SelectedRepositoryPane.Value = null!;
+
+		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+
+		repoSelector.SelectedRepositoryPane.Value = repoSelector.AlbumRepositoryViewModel;
+
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+
+		repoSelector.SelectedRepositoryPane.Value = repoSelector.TagRepositoryViewModel;
+
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
+		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
+	}
+
+	/// <summary>
 	/// 実 DI コンテナで構築された <see cref="ViewerSelectorViewModel"/> および <see cref="RepositorySelectorViewModel"/> が
 	/// <see cref="TabStateModel"/> に応じた正しい種別列挙値を保持し、選択変更時に追従・同期することを検証します。
 	/// </summary>
@@ -542,6 +669,12 @@ public sealed class TabLazyLoadTests : IDisposable {
 		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
 		viewerSelector.SelectedViewerPane.Value.ViewerType.ShouldBe(ViewerType.Detail);
 
+		// 数字キーの評価は押した順に保存するためビューア間で共有し、地図では使えないことを確認
+		var rateShortcut = viewerSelector.DetailViewerViewModel.RateShortcut.ShouldNotBeNull();
+		viewerSelector.WrapViewerViewModel.RateShortcut.ShouldBeSameAs(rateShortcut);
+		viewerSelector.ListViewerViewModel.RateShortcut.ShouldBeSameAs(rateShortcut);
+		viewerSelector.MapViewerViewModel.RateShortcut.ShouldBeNull();
+
 		foreach (var pane in new ViewerPaneViewModelBase[] {
 			viewerSelector.WrapViewerViewModel,
 			viewerSelector.ListViewerViewModel,
@@ -558,6 +691,9 @@ public sealed class TabLazyLoadTests : IDisposable {
 		repoSelector.FolderRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Folder);
 		repoSelector.AlbumRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Album);
 
+		// 切り替えの表示名は固定の英語ではなく、表示言語のリソースから取得することを確認
+		repoSelector.RepositoryPaneViewModels.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag"]);
+
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
 
@@ -568,6 +704,28 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState.ActiveRepository.Value = RepositoryType.Album;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
+	}
+
+	/// <summary>
+	/// 評価列の幅が星 5 つの収まらない値で保存されていても、最小幅まで広げて表示し、
+	/// それより広い保存済みの幅はそのまま使うことを検証します。
+	/// </summary>
+	/// <param name="savedWidth">保存済みの評価列の幅。</param>
+	/// <param name="expectedWidth">実際に表示する幅。</param>
+	[Theory]
+	[InlineData(60, ListViewerViewModel.MinRateColumnWidth)]
+	[InlineData(140, 140)]
+	public void ListViewer_RateColumn_ShowsAtLeastFiveStars(double savedWidth, double expectedWidth) {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Rate Column Tab", state => {
+			state.ViewerState.GetOrCreateColumnState(ListViewerColumnIds.Rate).Width.Value = savedWidth;
+		});
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var listViewer = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().ViewerSelectorViewModel.ListViewerViewModel;
+
+		listViewer.RateColumn.EffectiveWidth.Value.ShouldBe(expectedWidth);
 	}
 
 	/// <summary>
@@ -621,6 +779,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		services.AddSingleton(new Mock<IFilePickerService>().Object);
 		services.AddSingleton(new Mock<IClipboardService>().Object);
+		// ステータスバーのエラー件数バッジが参照するアプリ内ログバッファ（アプリでは起動時にロガーと共有して登録する）
+		services.AddSingleton<IAppLogBuffer>(_ => new AppLogBuffer());
 		services.AddTransient(_ => new Mock<IPdfDocumentOperator>().Object);
 	}
 

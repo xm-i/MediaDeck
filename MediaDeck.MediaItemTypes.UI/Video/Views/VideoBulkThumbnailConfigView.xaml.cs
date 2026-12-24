@@ -1,4 +1,5 @@
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.Video.Models;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
 
 using Microsoft.UI.Xaml;

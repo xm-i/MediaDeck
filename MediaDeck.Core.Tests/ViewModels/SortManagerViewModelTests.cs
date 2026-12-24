@@ -329,19 +329,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		condition.SummaryText.Value.ShouldBe("SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending)");
 
 		condition.AddSortItemByKeyCommand.Execute(SortItemKey.FilePath);
-		condition.SummaryText.Value.ShouldBe("SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending) Common_AndMoreCount:1");
-	}
-
-	/// <summary>
-	/// 空の <see cref="SortObject"/> に対する <see cref="SortObject.GetHashCode"/> が例外を送出しないことを検証します。
-	/// </summary>
-	[Fact]
-	public void EmptySortObject_GetHashCode_DoesNotThrow() {
-		using var env = new TestEnvironment();
-		env.SearchDefinitions.SortConditions.Clear();
-		var emptySortObject = env.SearchDefinitions.AddSortCondition();
-
-		Should.NotThrow(() => emptySortObject.GetHashCode());
+		condition.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:SortItemKey_Rate (Sort_Direction_Ascending) → SortItemKey_FileSize (Sort_Direction_Ascending),1");
 	}
 
 	/// <summary>
@@ -399,6 +387,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 			services.AddSingleton<ExecutionConfigModel>();
 			services.AddSingleton<EnvironmentConfigModel>();
 			services.AddSingleton<UiConfigModel>();
+			services.AddSingleton<WebViewerConfigModel>();
 			services.AddSingleton<SearchConfigModel>();
 			services.AddSingleton<FolderManagerConfigModel>();
 			services.AddLogging();
@@ -460,6 +449,11 @@ public sealed class SortManagerViewModelTests : IDisposable {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 

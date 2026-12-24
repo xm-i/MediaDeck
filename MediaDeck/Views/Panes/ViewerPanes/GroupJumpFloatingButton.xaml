@@ -12,15 +12,21 @@
 		MinHeight="32"
 		Padding="12,4"
 		Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" >
-		<StackPanel Orientation="Horizontal" Spacing="8" >
+		<!-- 幅が足りないときは、グループ名を省略表示にする -->
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
 			<FontIcon Glyph="&#xE8FD;"
 				FontSize="{StaticResource IconSizeSmall}"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<TextBlock Text="{x:Bind ViewModel.MediaContentLibraryViewModel.ActiveGroup.Value.ShortTitle, Mode=OneWay}"
+			<TextBlock Grid.Column="1"
+				Text="{x:Bind ViewModel.MediaContentLibraryViewModel.ActiveGroup.Value.ShortTitle, Mode=OneWay}"
 				VerticalAlignment="Center"
 				MaxWidth="200"
 				TextTrimming="CharacterEllipsis" />
-		</StackPanel>
+		</Grid>
 		<DropDownButton.Flyout>
 			<Flyout x:Name="JumpFlyout"
 				Placement="BottomEdgeAlignedRight"
@@ -53,7 +59,9 @@
 						Padding="8"
 						ViewModel="{x:Bind ViewModel.MediaContentLibraryViewModel, Mode=OneWay}"
 						GroupClicked="GroupList_GroupClicked" />
+					<!-- 幅が足りずにパネルを隠しているときは、開く操作ができないため出さない -->
 					<Border Grid.Row="2"
+						Visibility="{x:Bind ViewModel.IsGroupJumpPaneHiddenByWidth.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 						Padding="4"
 						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 						BorderThickness="0,1,0,0" >

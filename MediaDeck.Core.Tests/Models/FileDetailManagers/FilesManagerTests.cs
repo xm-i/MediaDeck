@@ -51,7 +51,7 @@ public sealed class FilesManagerTests : IDisposable {
 		this._notifications = new List<AppNotification>();
 		this._notificationSubscription = this._notificationDispatcher.Notify.Subscribe(n => this._notifications.Add(n));
 
-		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), this._filePathServiceMock.Object);
+		this._filesManager = new FilesManager(this._dbFactoryMock.Object, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
 	}
 
 	/// <summary>
@@ -94,6 +94,26 @@ public sealed class FilesManagerTests : IDisposable {
 
 		this._notifications.Count.ShouldBe(1);
 		this._notifications[0].Message.ShouldBe("FilesManager_RemovedMultiple");
+	}
+
+	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、まとめて登録を削除できることを検証する（#371）
+	/// </summary>
+	[Fact]
+	public async Task RemoveFromDatabaseAsync_OverSqliteVariableLimit_RemovesAllItems() {
+		using var dbFactory = new SqliteTestDbFactory();
+		// 分けて問い合わせる境目の前後と両端だけを登録し、残りは DB にない ID にする
+		var ids = Enumerable.Range(1, TestMediaItems.OverSqliteVariableLimit).Select(x => (long)x).ToArray();
+		long[] storedIds = [ids[0], ids[499], ids[500], ids[^1]];
+		await TestMediaItems.SeedAsync(dbFactory, [.. storedIds.Select(x => TestMediaItems.Create(x)), TestMediaItems.Create(ids.Length + 1)]);
+		using var writeCoordinator = new DatabaseWriteCoordinator();
+		var filesManager = new FilesManager(dbFactory, this._notificationDispatcher, writeCoordinator, new StubStringProvider(), this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
+
+		var removedCount = await filesManager.RemoveFromDatabaseAsync(ids);
+
+		removedCount.ShouldBe(storedIds.Length);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([ids.Length + 1]);
 	}
 
 	/// <summary>
@@ -146,6 +166,36 @@ public sealed class FilesManagerTests : IDisposable {
 		// Assert
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"ab\one.jpg", 300, 1920), Times.Once);
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"cd\two.jpg", It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 削除したファイルのタグ付けとアルバム登録だけが消え、タグとアルバム自体や、ほかのファイルの情報は残ることを検証する
+	/// </summary>
+	[Fact]
+	public async Task RemoveFilesAsync_DeletesOnlyRelationsOfRemovedItem() {
+		// Arrange
+		await using (var context = await this._dbFactoryMock.Object.CreateDbContextAsync()) {
+			context.MediaItems.AddRange(TestMediaItems.Create(1), TestMediaItems.Create(2));
+			context.Tags.Add(new Tag { TagId = 10, TagName = "tag", Detail = "" });
+			context.Albums.Add(new Album { AlbumId = 20, Path = "album" });
+			await context.SaveChangesAsync();
+			context.MediaItemTags.AddRange(new MediaItemTag { MediaItemId = 1, TagId = 10 }, new MediaItemTag { MediaItemId = 2, TagId = 10 });
+			context.MediaItemAlbums.AddRange(new MediaItemAlbum { MediaItemId = 1, AlbumId = 20 }, new MediaItemAlbum { MediaItemId = 2, AlbumId = 20 });
+			await context.SaveChangesAsync();
+		}
+
+		var fileMock = new Mock<IMediaItemModel>();
+		fileMock.Setup(m => m.Id).Returns(1);
+
+		// Act
+		await this._filesManager.RemoveFilesAsync([fileMock.Object]);
+
+		// Assert
+		await using var db = await this._dbFactoryMock.Object.CreateDbContextAsync();
+		(await db.MediaItemTags.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([2]);
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([2]);
+		(await db.Tags.CountAsync()).ShouldBe(1);
+		(await db.Albums.CountAsync()).ShouldBe(1);
 	}
 
 	/// <summary>

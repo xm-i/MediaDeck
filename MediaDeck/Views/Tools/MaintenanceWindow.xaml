@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window x:Class="MediaDeck.Views.Tools.MaintenanceWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:local="using:MediaDeck.Views.Tools"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<Window.SystemBackdrop>
+		<DesktopAcrylicBackdrop/>
+	</Window.SystemBackdrop>
+	<Grid Background="Transparent"
+		Loaded="Window_Loaded" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<!-- カスタムタイトルバー -->
+		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
+
+		<!-- 手入れの項目ごとの区画を、縦に並べる -->
+		<ScrollViewer Grid.Row="1"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
+			Padding="16,8,16,16"
+			VerticalScrollBarVisibility="Auto" >
+			<StackPanel Spacing="12" >
+				<local:DatabaseBackupsSection ViewModel="{x:Bind BackupsViewModel}" />
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
+</Window>

@@ -37,15 +37,17 @@ public class FolderGroupMediaItemFactory :
 		return this._fileOperator;
 	}
 
+	/// <inheritdoc />
 	public override FolderGroupMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var model = this._serviceProvider.GetRequiredService<FolderGroupMediaItemModel>();
+		var model = UntrackedInstance<FolderGroupMediaItemModel>.Create(this._serviceProvider);
 		model.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(model, MediaItem);
 		return model;
 	}
 
+	/// <inheritdoc />
 	public override FolderGroupMediaItemViewModel CreateMediaItemViewModel(FolderGroupMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<FolderGroupMediaItemViewModel>();
+		var vm = UntrackedInstance<FolderGroupMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

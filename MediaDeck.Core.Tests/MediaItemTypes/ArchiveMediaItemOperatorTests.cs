@@ -56,6 +56,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -93,7 +94,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		var mediaTypeService = new Mock<IMediaItemTypeService>();
 		mediaTypeService
 			.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
-			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
 
 		var mockServiceProvider = new Mock<IServiceProvider>();
 		mockServiceProvider
@@ -154,6 +155,228 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 
 		await using var db = new MediaDeckDbContext(this._dbOptions);
 		(await db.MediaItems.CountAsync()).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// ZIP アーカイブ内に非自然順で画像が格納されている場合でも、自然順先頭の画像から寸法とサムネイルが作成されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithUnorderedZipArchive_ShouldUseNaturalFirstImage() {
+		var zipPath = Path.Combine(this._tempDir, "unordered.zip");
+		using (var fs = File.Create(zipPath))
+		using (var archive = new ZipArchive(fs, ZipArchiveMode.Create)) {
+			foreach (var (name, width, height) in new (string Name, uint Width, uint Height)[] {
+				("m10.jpg", 10, 10),
+				("m2.jpg", 20, 20),
+				("m1.jpg", 30, 40)
+			}) {
+				using var image = new MagickImage(MagickColors.Blue, width, height) { Format = MagickFormat.Jpg };
+				var bytes = image.ToByteArray();
+				using var entryStream = archive.CreateEntry(name).Open();
+				entryStream.Write(bytes, 0, bytes.Length);
+			}
+		}
+
+		var registered = await this._sut.RegisterMediaItemAsync(zipPath);
+
+		registered.ShouldNotBeNull();
+		registered.Width.ShouldBe(30);
+		registered.Height.ShouldBe(40);
+		registered.ThumbnailFileName.ShouldNotBeNullOrWhiteSpace();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName!)).ShouldBeTrue();
+		registered.Metadata.ShouldNotBeNull();
+		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "3");
+		// サムネイルにした自然順先頭のエントリ名が記録されること
+		registered.ArchiveFile.ShouldNotBeNull();
+		registered.ArchiveFile.ThumbnailEntry.ShouldBe("m1.jpg");
+		await using var db = new MediaDeckDbContext(this._dbOptions);
+		(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == registered.MediaItemId)).ThumbnailEntry.ShouldBe("m1.jpg");
+	}
+
+	/// <summary>
+	/// 7z アーカイブも ZIP と同じく、先頭の画像から寸法とサムネイルを作り、画像数をページ数として登録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithSevenZipArchive_ShouldRegisterFromFirstImage() {
+		var path = Path.Combine(this._tempDir, "sample.7z");
+		await File.WriteAllBytesAsync(path, ArchiveTestFixtures.SevenZip);
+
+		var registered = await this._sut.RegisterMediaItemAsync(path);
+
+		registered.ShouldNotBeNull();
+		registered.Width.ShouldBe(3);
+		registered.Height.ShouldBe(2);
+		registered.ThumbnailFileName.ShouldNotBeNull();
+		File.Exists(Path.Combine(this._tempDir, "thumbs", registered.ThumbnailFileName)).ShouldBeTrue();
+		registered.Metadata.ShouldNotBeNull();
+		registered.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "2");
+	}
+
+	/// <summary>
+	/// 中身を読み込めない（壊れている・未対応の）アーカイブでは例外が送出され、
+	/// フォールバック登録でエラー状態として DB 登録できることを検証します。
+	/// </summary>
+	/// <param name="fileName">アーカイブのファイル名。</param>
+	[Theory]
+	[InlineData("broken.rar")]
+	[InlineData("broken.zip")]
+	public async Task RegisterMediaItemAsync_WithUnreadableArchive_ShouldThrowAndAllowFallbackRegistration(string fileName) {
+		var path = Path.Combine(this._tempDir, fileName);
+		await File.WriteAllBytesAsync(path, [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x01, 0x02, 0x03]);
+
+		var error = await Should.ThrowAsync<Exception>(() => this._sut.RegisterMediaItemAsync(path));
+
+		var registered = await this._sut.RegisterFallbackErrorItemAsync(path, error);
+		registered.ShouldNotBeNull();
+		registered.MediaType.ShouldBe(MediaType.Archive);
+		registered.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		registered.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+		registered.ThumbnailFileName.ShouldBeNull();
+
+		await using var db = new MediaDeckDbContext(this._dbOptions);
+		var saved = await db.MediaItems.SingleAsync();
+		saved.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		saved.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+	}
+
+	/// <summary>
+	/// エラー状態で登録されたアーカイブを修復済みの ZIP に差し替えて再解析した際、
+	/// 既存の評価・説明文・タグを保持したまま正常状態へ復帰することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_AfterRepairingArchive_ShouldRestoreNormalStatusAndPreserveUserMetadata() {
+		var zipPath = Path.Combine(this._tempDir, "repairable.zip");
+		await File.WriteAllBytesAsync(zipPath, [0x50, 0x4B, 0x03, 0x04, 0xFF, 0xFF]);
+
+		var error = await Should.ThrowAsync<Exception>(() => this._sut.RegisterMediaItemAsync(zipPath));
+		var fallback = await this._sut.RegisterFallbackErrorItemAsync(zipPath, error);
+		fallback.ShouldNotBeNull();
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.SingleAsync(x => x.MediaItemId == fallback.MediaItemId);
+			entity.Rate = 5;
+			entity.Description = "大事な書庫";
+			var tag = new Tag { TagName = "KeepTag", Detail = string.Empty };
+			db.Tags.Add(tag);
+			await db.SaveChangesAsync();
+			db.MediaItemTags.Add(new MediaItemTag { MediaItemId = entity.MediaItemId, TagId = tag.TagId });
+			await db.SaveChangesAsync();
+		}
+
+		// 有効な ZIP ファイルへ差し替える
+		this.CreateSampleZip("repairable.zip", width: 20, height: 10);
+
+		var reanalyzed = await this._sut.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(20);
+		reanalyzed.Height.ShouldBe(10);
+		reanalyzed.ThumbnailFileName.ShouldBeNull();
+		reanalyzed.Rate.ShouldBe(5);
+		reanalyzed.Description.ShouldBe("大事な書庫");
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "1");
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.MediaItemTags.CountAsync(x => x.MediaItemId == fallback.MediaItemId)).ShouldBe(1);
+		}
+	}
+
+	/// <summary>
+	/// 既にサムネイルと <see cref="ArchiveFile.ThumbnailEntry"/> を持つアーカイブを差し替えて再解析した際、
+	/// ページ数と解像度が更新される一方で、既存のサムネイル情報・エントリ名・実ファイルが保持されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeMediaItemAsync_WithExistingThumbnail_UpdatesMetadataAndPreservesThumbnailAndEntry() {
+		var filePathService = new Mock<IFilePathService>();
+		filePathService
+			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Returns(() => $"{Guid.NewGuid():N}.jpg");
+		filePathService
+			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", rel));
+		filePathService
+			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>()))
+			.Returns<string>(rel => Path.Combine(this._tempDir, "thumbs", "large", rel));
+
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory
+			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+			.Returns(() => Task.FromResult(new MediaDeckDbContext(this._dbOptions)));
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		var mediaTypeService = new Mock<IMediaItemTypeService>();
+		mediaTypeService
+			.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+		var serviceProvider = new Mock<IServiceProvider>();
+		serviceProvider
+			.Setup(x => x.GetService(typeof(IMediaItemTypeService)))
+			.Returns(mediaTypeService.Object);
+		var sut = new ArchiveMediaItemOperator(
+			filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			coordinator.Object,
+			serviceProvider.Object,
+			this._config);
+
+		var zipPath = this.CreateSampleZip("existing_thumb.zip", width: 10, height: 10);
+		var registered = await sut.RegisterMediaItemAsync(zipPath);
+		registered.ShouldNotBeNull();
+		var originalThumb = registered.ThumbnailFileName.ShouldNotBeNull();
+		var originalThumbPath = Path.Combine(this._tempDir, "thumbs", originalThumb);
+		var originalThumbBytes = await File.ReadAllBytesAsync(originalThumbPath);
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.Include(x => x.ArchiveFile).SingleAsync(x => x.MediaItemId == registered.MediaItemId);
+			entity.ThumbnailSize = 240;
+			entity.LargeThumbnailSize = 1024;
+			entity.IsAutoGeneratedThumbnail = false;
+			entity.ArchiveFile!.ThumbnailEntry = "page2.jpg";
+			await db.SaveChangesAsync();
+		}
+
+		// ページ数・解像度の異なる ZIP に差し替える
+		using (var image1 = new MagickImage(MagickColors.Blue, 32, 16) { Format = MagickFormat.Jpg })
+		using (var image2 = new MagickImage(MagickColors.Green, 32, 16) { Format = MagickFormat.Jpg })
+		using (var fs = File.Create(zipPath))
+		using (var archive = new ZipArchive(fs, ZipArchiveMode.Create)) {
+			var bytes1 = image1.ToByteArray();
+			using (var entry1 = archive.CreateEntry("page1.jpg").Open()) {
+				entry1.Write(bytes1, 0, bytes1.Length);
+			}
+			var bytes2 = image2.ToByteArray();
+			using (var entry2 = archive.CreateEntry("page2.jpg").Open()) {
+				entry2.Write(bytes2, 0, bytes2.Length);
+			}
+		}
+
+		filePathService.Invocations.Clear();
+
+		var reanalyzed = await sut.ReanalyzeMediaItemAsync(registered.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.Width.ShouldBe(32);
+		reanalyzed.Height.ShouldBe(16);
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(x => x.Key == "PageCount" && x.Value == "2");
+		reanalyzed.ThumbnailFileName.ShouldBe(originalThumb);
+		reanalyzed.ThumbnailSize.ShouldBe(240);
+		reanalyzed.LargeThumbnailSize.ShouldBe(1024);
+		reanalyzed.IsAutoGeneratedThumbnail.ShouldBeFalse();
+		reanalyzed.ArchiveFile.ShouldNotBeNull();
+		reanalyzed.ArchiveFile.ThumbnailEntry.ShouldBe("page2.jpg");
+		File.Exists(originalThumbPath).ShouldBeTrue();
+		(await File.ReadAllBytesAsync(originalThumbPath)).ShouldBe(originalThumbBytes);
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 
 	/// <summary>

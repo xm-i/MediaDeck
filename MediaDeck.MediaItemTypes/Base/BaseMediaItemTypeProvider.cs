@@ -52,19 +52,35 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// </summary>
 	/// <param name="filePath">実行対象のファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <param name="startPosition">開始位置（動画の再生位置、PDF・アーカイブのページ）。指定した場合は「位置を指定して開くときの引数」を使う。関連付けで開く場合は渡せないため使わない</param>
 	/// <returns>非同期タスク</returns>
 	/// <exception cref="FileNotFoundException">実行対象のファイル（またはフォルダー）が存在しない場合。</exception>
-	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null) {
+	/// <exception cref="Composition.Exceptions.MissingPathPlaceholderException">使う起動引数が設定されているのに <c>{path}</c> を含まない場合。</exception>
+	public virtual Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
 		if (program is not Models.DefaultExecutionProgramObjectModel defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {
-			var arguments = ArgumentPlaceholderResolver.Resolve(defaultProgram.Args.Value, filePath);
+			var arguments = defaultProgram.BuildArguments(filePath, startPosition);
 			ShellUtility.ShellExecute(defaultProgram.Path.Value, arguments);
 		}
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// 指定した実行プログラムに開始位置（動画の再生位置、PDF・アーカイブのページ）を渡せるかどうかを判定します。
+	/// 起動するプログラムが指定されていて、「位置を指定して開くときの引数」が設定されている場合だけ渡せます。
+	/// 関連付けで開く場合は開始位置を渡す手段がありません。
+	/// </summary>
+	/// <param name="program">実行プログラム設定</param>
+	/// <returns>開始位置を渡せる場合は <c>true</c>。</returns>
+	public virtual bool CanPassStartPosition(IExecutionProgramObjectModel program) {
+		return program is Models.DefaultExecutionProgramObjectModel defaultProgram
+			&& !string.IsNullOrWhiteSpace(defaultProgram.Path.Value)
+			&& defaultProgram.HasPositionArgs;
 	}
 
 	/// <summary>
@@ -75,7 +91,8 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <exception cref="FileNotFoundException">パスが存在しない場合。</exception>
 	protected static void EnsureTargetExists(string path) {
 		if (!File.Exists(path) && !Directory.Exists(path)) {
-			throw new FileNotFoundException("実行対象のファイルが見つかりません。", path);
+			// 例外のメッセージは開発者向け（ログ用）のため英語にする。画面には呼び出し側がリソースの文言を出す
+			throw new FileNotFoundException("The file to execute was not found.", path);
 		}
 	}
 }

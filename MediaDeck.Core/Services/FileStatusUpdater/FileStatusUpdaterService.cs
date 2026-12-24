@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.BackgroundWorkers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -28,6 +29,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	private readonly IFileHashUpdaterService _fileHashUpdaterService;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly FileRegistrar? _fileRegistrar;
 	private readonly BackgroundWorker<Unit> _worker;
 	private readonly BackgroundWorkPriorityGate? _priorityGate;
 
@@ -40,18 +42,21 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
+	/// <param name="fileRegistrar">ファイル登録・再解析サービス（省略可）</param>
 	public FileStatusUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdaterService fileHashUpdaterService,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		ILogger<FileStatusUpdaterService>? logger = null,
-		BackgroundWorkPriorityGate? priorityGate = null) {
+		BackgroundWorkPriorityGate? priorityGate = null,
+		FileRegistrar? fileRegistrar = null) {
 		this._dbFactory = dbFactory;
 		this._priorityGate = priorityGate;
 		this._fileHashUpdaterService = fileHashUpdaterService;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
+		this._fileRegistrar = fileRegistrar;
 
 		this.TargetCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 		this.CompletedCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
@@ -128,6 +133,11 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		this.ResetCounts();
 	}
 
+	/// <inheritdoc />
+	public Task StopAsync() {
+		return this._worker.StopAsync();
+	}
+
 	/// <summary>
 	/// 件数表示を 0 に戻します。
 	/// </summary>
@@ -169,7 +179,8 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					x.CreationTime,
 					x.ModifiedTime,
 					x.LastAccessTime,
-					x.PreHashUpdatedTime
+					x.PreHashUpdatedTime,
+					x.HealthStatus
 				))
 				.AsNoTracking()
 				.ToListAsync(ct);
@@ -180,6 +191,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 
 		var updates = new List<FileStatusUpdateInfo>();
 		var hashUpdateIds = new List<long>();
+		var reanalyzeTargets = new List<(long MediaItemId, string FilePath)>();
 
 		// 2. 状態チェックフェーズ (DBアクセスなし、ディスクI/Oのみ)
 		var checkedCount = 0;
@@ -194,7 +206,13 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 			var mediaItemTypeProvider = this._mediaItemTypeService.GetMediaItemTypeProvider(item.MediaType);
 			var pathStatus = mediaItemTypeProvider.GetPathStatus(item.FilePath);
 
-			if (HasStatusChanged(item, pathStatus)) {
+			if (item.HealthStatus == FileHealthStatus.ReadError
+				&& pathStatus.Exists
+				&& item.MediaType != MediaType.FolderGroup
+				&& (item.FileSize != pathStatus.FileSize || item.ModifiedTime != pathStatus.ModifiedTime)) {
+				// エラー状態のファイルがサイズまたは更新日時を変えて更新された場合は、直接メタデータを書き換えずに再解析キューへ戻す
+				reanalyzeTargets.Add((item.MediaItemId, item.FilePath));
+			} else if (HasStatusChanged(item, pathStatus)) {
 				updates.Add(new FileStatusUpdateInfo(
 					item.MediaItemId,
 					item.FilePath,
@@ -236,6 +254,10 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 
 		foreach (var mediaItemId in hashUpdateIds) {
 			this._fileHashUpdaterService.EnqueueHashUpdate(mediaItemId);
+		}
+
+		if (reanalyzeTargets.Count > 0) {
+			this._fileRegistrar?.EnqueueReanalyzeRange(reanalyzeTargets);
 		}
 
 		// PreHash更新がなかった場合もFullHashのチェックを行う
@@ -280,6 +302,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	/// <returns>ハッシュ更新が必要な場合は true、それ以外は false</returns>
 	private static bool NeedsHashUpdate(MediaItemBasicInfo item, MediaItemPathStatus pathStatus) {
 		return pathStatus.Exists
+			&& item.HealthStatus == FileHealthStatus.Normal
 			&& item.MediaType != MediaType.FolderGroup
 			&& (item.PreHashUpdatedTime == null || item.PreHashUpdatedTime < pathStatus.ModifiedTime);
 	}
@@ -350,6 +373,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		DateTime CreationTime,
 		DateTime ModifiedTime,
 		DateTime LastAccessTime,
-		DateTime? PreHashUpdatedTime
+		DateTime? PreHashUpdatedTime,
+		FileHealthStatus HealthStatus
 	);
 }

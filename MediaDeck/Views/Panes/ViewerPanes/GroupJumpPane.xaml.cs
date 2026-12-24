@@ -30,6 +30,9 @@ public sealed partial class GroupJumpPane {
 	/// コントロールがアンロードされた際の処理。購読を解除します。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._viewModelDisposable.Disposable = null;
 	}
 

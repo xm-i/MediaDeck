@@ -12,17 +12,41 @@ public static class SafeFileUtility {
 	private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
 
 	/// <summary>
+	/// <see cref="ReadAllTextWithRetry"/> が読み込みを試す回数。
+	/// </summary>
+	private const int ReadAttemptCount = 10;
+
+	/// <summary>
+	/// <see cref="ReadAllTextWithRetry"/> が次に試すまで待つ時間。
+	/// </summary>
+	private static readonly TimeSpan ReadRetryDelay = TimeSpan.FromMilliseconds(200);
+
+	/// <summary>
+	/// テキストを読み込みます。ウイルス対策ソフトや同期ソフトなどがファイルを開いていて読めない場合は、
+	/// すぐに閉じられることが多いため、2 秒ほどのあいだ間隔を空けて試し直します。
+	/// </summary>
+	/// <param name="path">読み込むファイルのパス。</param>
+	/// <returns>ファイルの内容。</returns>
+	/// <exception cref="IOException">試し直しても読み込めなかった場合。</exception>
+	/// <exception cref="UnauthorizedAccessException">試し直しても読み込みを許可されなかった場合。</exception>
+	public static string ReadAllTextWithRetry(string path) {
+		for (var attempt = 1; ; attempt++) {
+			try {
+				return File.ReadAllText(path);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < ReadAttemptCount) {
+				Thread.Sleep(ReadRetryDelay);
+			}
+		}
+	}
+
+	/// <summary>
 	/// 同じディレクトリの一時ファイルへ書き込んでから置き換えることで、テキストをアトミックに保存します。
 	/// 書き込み中にプロセスが終了しても、既存ファイルが途中まで書かれた状態で残ることはありません。
 	/// </summary>
 	/// <param name="path">保存先のファイルパス。</param>
 	/// <param name="contents">保存する内容。</param>
 	public static void WriteAllTextAtomic(string path, string contents) {
-		var fullPath = Path.GetFullPath(path);
-		var directory = Path.GetDirectoryName(fullPath) ?? throw new ArgumentException("保存先のディレクトリを特定できません。", nameof(path));
-		Directory.CreateDirectory(directory);
-
-		var tempPath = Path.Combine(directory, $"{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+		var (fullPath, tempPath) = PrepareTemporaryPath(path);
 		try {
 			using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None)) {
 				using var writer = new StreamWriter(stream, Utf8WithoutBom);
@@ -34,6 +58,66 @@ public static class SafeFileUtility {
 		} finally {
 			TryDelete(tempPath);
 		}
+	}
+
+	/// <summary>
+	/// 同じディレクトリの一時ファイルへ書き込んでから置き換えることで、バイナリをアトミックに保存します。
+	/// サムネイルのように数が多く再生成できるファイル向けのため、ディスクへの強制書き出しは行いません。
+	/// </summary>
+	/// <param name="path">保存先のファイルパス。</param>
+	/// <param name="bytes">保存する内容。</param>
+	public static void WriteAllBytesAtomic(string path, byte[] bytes) {
+		var (fullPath, tempPath) = PrepareTemporaryPath(path);
+		try {
+			File.WriteAllBytes(tempPath, bytes);
+			File.Move(tempPath, fullPath, overwrite: true);
+		} finally {
+			TryDelete(tempPath);
+		}
+	}
+
+	/// <summary>
+	/// <see cref="WriteAllBytesAtomic(string, byte[])"/> の非同期版です。キャンセルされた場合は保存先のファイルを変更しません。
+	/// </summary>
+	/// <param name="path">保存先のファイルパス。</param>
+	/// <param name="bytes">保存する内容。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>保存処理を表すタスク。</returns>
+	public static async Task WriteAllBytesAtomicAsync(string path, byte[] bytes, CancellationToken cancellationToken = default) {
+		var (fullPath, tempPath) = PrepareTemporaryPath(path);
+		try {
+			await File.WriteAllBytesAsync(tempPath, bytes, cancellationToken).ConfigureAwait(false);
+			File.Move(tempPath, fullPath, overwrite: true);
+		} finally {
+			TryDelete(tempPath);
+		}
+	}
+
+	/// <summary>
+	/// 同じディレクトリの一時ファイルへコピーしてから置き換えることで、ファイルをアトミックにコピーします。
+	/// </summary>
+	/// <param name="sourcePath">コピー元のファイルパス。</param>
+	/// <param name="path">コピー先のファイルパス。既に存在する場合は置き換えます。</param>
+	public static void CopyAtomic(string sourcePath, string path) {
+		var (fullPath, tempPath) = PrepareTemporaryPath(path);
+		try {
+			File.Copy(sourcePath, tempPath);
+			File.Move(tempPath, fullPath, overwrite: true);
+		} finally {
+			TryDelete(tempPath);
+		}
+	}
+
+	/// <summary>
+	/// 保存先のディレクトリを作成し、同じディレクトリに置く一時ファイルのパスを決めます。
+	/// </summary>
+	/// <param name="path">保存先のファイルパス。</param>
+	/// <returns>保存先のフルパスと、一時ファイルのパス。</returns>
+	private static (string FullPath, string TempPath) PrepareTemporaryPath(string path) {
+		var fullPath = Path.GetFullPath(path);
+		var directory = Path.GetDirectoryName(fullPath) ?? throw new ArgumentException("The destination directory cannot be determined.", nameof(path));
+		Directory.CreateDirectory(directory);
+		return (fullPath, Path.Combine(directory, $"{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp"));
 	}
 
 	/// <summary>
@@ -53,7 +137,8 @@ public static class SafeFileUtility {
 		while (File.Exists(backupPath)) {
 			backupPath = $"{path}.corrupted-{timestamp:yyyyMMdd-HHmmss}-{suffix++}";
 		}
-		File.Copy(path, backupPath);
+		// 途中で失敗したときに、書きかけの退避ファイルを残さない
+		CopyAtomic(path, backupPath);
 		return backupPath;
 	}
 

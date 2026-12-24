@@ -88,7 +88,7 @@ public class FolderManagerViewModel : ViewModelBase {
 		this.ScanSelectedFolderCommand = new ReactiveCommand<FolderViewModel>().AddTo(this.CompositeDisposable);
 
 		this.Folders = this._folderManager.Folders
-			.CreateViewWithDisposal(x => new FolderViewModel(x))
+			.CreateViewWithDisposal(x => new FolderViewModel(x, this._folderManager))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 

@@ -25,6 +25,8 @@ pipeline {
   environment {
     SONAR_PROJECT_KEY = 'xm-i_MediaDeck_276a5153-1289-4cf8-88c6-e97e51bfce54'
     SONAR_PROJECT_NAME = 'MediaDeck'
+    // MSBuild のノード再利用を無効化（ロック残留の予防）
+    MSBUILDDISABLENODEREUSE = '1'
     // Java 側で内部証明書エラー (PKIX path building failed) が発生する場合は以下または truststore を設定してください（詳細は docs/sonarqube.md 参照）
     // SONAR_SCANNER_OPTS = '-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT -Djavax.net.ssl.trustStore=NONE'
   }
@@ -58,8 +60,12 @@ pipeline {
           // ※ SonarQube プラグインの withSonarQubeEnv を使わない場合の代替例:
           // withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_AUTH_TOKEN')]) {
           powershell '''
-            $ErrorActionPreference = 'Stop'
             [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+            # 前回の残留プロセスを停止してロックを解放
+            dotnet build-server shutdown
+
+            $ErrorActionPreference = 'Stop'
 
             function Invoke-Checked {
               param([Parameter(Mandatory = $true)][scriptblock]$Command)
@@ -88,7 +94,7 @@ pipeline {
 
             # ローカルツール（dotnet-sonarscanner）と NuGet パッケージを復元
             Invoke-Checked { dotnet tool restore }
-            Invoke-Checked { dotnet restore MediaDeck.slnx -p:Platform=x64 }
+            Invoke-Checked { dotnet restore MediaDeck.slnx -p:Platform=x64 --disable-build-servers }
 
             # SonarScanner 開始（Community Build のため sonar.branch.name は指定しない）
             # sonar.qualitygate.wait=true により、end 実行時に Quality Gate 評価完了まで待機し Failed ならビルドを失敗させる
@@ -109,13 +115,14 @@ pipeline {
             Invoke-Checked { & dotnet @beginArgs }
 
             # ソリューション全体のビルド（Release / x64）
-            Invoke-Checked { dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore }
+            Invoke-Checked { dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore --no-incremental --disable-build-servers }
 
             # 単体テスト実行および TRX・OpenCover カバレッジ計測
             Invoke-Checked {
               dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj `
                 -c Release `
                 --no-build `
+                --disable-build-servers `
                 --logger 'trx;LogFileName=test-results.trx' `
                 --collect 'XPlat Code Coverage;Format=opencover' `
                 --results-directory './TestResults'
@@ -148,6 +155,8 @@ pipeline {
       script {
         if (!isUnix()) {
           powershell '''
+            # 途中でビルドが落ちてもロックを残さない
+            dotnet build-server shutdown
             if (Test-Path '.sonarqube') { Remove-Item -Path '.sonarqube' -Recurse -Force -ErrorAction SilentlyContinue }
           '''
         }

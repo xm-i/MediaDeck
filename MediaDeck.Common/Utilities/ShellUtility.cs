@@ -61,6 +61,51 @@ public static class ShellUtility {
 	}
 
 	/// <summary>
+	/// 指定されたフォルダをエクスプローラーで開きます。
+	/// フォルダパスが無効・相対パス・存在しない場合は何もせず <c>false</c> を返します。
+	/// </summary>
+	/// <param name="folderPath">開く対象フォルダのフルパス。</param>
+	/// <returns>起動に成功した場合は <c>true</c>。</returns>
+	public static bool OpenFolderInExplorer(string? folderPath) {
+		var normalizedPath = NormalizeFolderPathForExplorer(folderPath);
+		if (normalizedPath is null || !Path.IsPathFullyQualified(normalizedPath) || !Directory.Exists(normalizedPath)) {
+			return false;
+		}
+
+		return ShellExecute(normalizedPath);
+	}
+
+	/// <summary>
+	/// フォルダパスをエクスプローラーで開くための形式へ正規化します。
+	/// 空文字列・空白のみ・区切り文字のみのパスは <c>null</c> を返し、
+	/// ドライブ文字とコロンのみ（例: <c>"C:"</c>）の場合は末尾にディレクトリ区切り文字を補完します。
+	/// </summary>
+	/// <param name="folderPath">正規化対象のフォルダパス。</param>
+	/// <returns>正規化後のフォルダパス。開けないパスの場合は <c>null</c>。</returns>
+	public static string? NormalizeFolderPathForExplorer(string? folderPath) {
+		if (string.IsNullOrWhiteSpace(folderPath)) {
+			return null;
+		}
+
+		var onlySeparators = true;
+		foreach (var ch in folderPath) {
+			if (ch is not ('\\' or '/')) {
+				onlySeparators = false;
+				break;
+			}
+		}
+		if (onlySeparators) {
+			return null;
+		}
+
+		if (folderPath.Length == 2 && char.IsAsciiLetter(folderPath[0]) && folderPath[1] == ':') {
+			return $"{folderPath}{Path.DirectorySeparatorChar}";
+		}
+
+		return folderPath;
+	}
+
+	/// <summary>
 	/// Explorerでファイルを選択表示するための <see cref="ProcessStartInfo"/> を生成します。
 	/// </summary>
 	/// <param name="filePath">選択するファイルのフルパス。</param>

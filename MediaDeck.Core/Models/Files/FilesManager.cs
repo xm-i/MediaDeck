@@ -3,7 +3,9 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.FileChangeMonitor;
 
 namespace MediaDeck.Core.Models.Files;
@@ -18,6 +20,7 @@ public class FilesManager {
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStringProvider _stringProvider;
 	private readonly IFilePathService _filePathService;
+	private readonly TagUsageCountUpdater _tagUsageCountUpdater;
 
 	/// <summary>
 	/// FilesManagerクラスの新しいインスタンスを初期化
@@ -27,7 +30,9 @@ public class FilesManager {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="stringProvider">文字列リソース</param>
 	/// <param name="filePathService">ファイルパスサービス（サムネイルファイルの削除に使用）</param>
-	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService) {
+	/// <param name="tagUsageCountUpdater">削除したファイルに付いていたタグの使用回数を更新するクラス</param>
+	public FilesManager(IDbContextFactory<MediaDeckDbContext> dbFactory, AppNotificationDispatcher notificationDispatcher, IDatabaseWriteCoordinator databaseWriteCoordinator, IStringProvider stringProvider, IFilePathService filePathService, TagUsageCountUpdater tagUsageCountUpdater) {
+		this._tagUsageCountUpdater = tagUsageCountUpdater;
 		this._stringProvider = stringProvider;
 		this._filePathService = filePathService;
 		this._dbFactory = dbFactory;
@@ -40,20 +45,45 @@ public class FilesManager {
 	/// </summary>
 	/// <param name="fileModels">削除するファイルモデルのコレクション</param>
 	public async Task RemoveFilesAsync(IEnumerable<IMediaItemModel> fileModels) {
-		var ids = fileModels.Select(x => x.Id).ToArray();
+		var removedCount = await this.RemoveFromDatabaseAsync(fileModels.Select(x => x.Id).ToArray());
+		if (removedCount == 0) {
+			return;
+		}
+
+		var message = removedCount == 1
+			? this._stringProvider.GetString("FilesManager_RemovedSingle")
+			: this._stringProvider.GetPluralString("FilesManager_RemovedMultiple", removedCount);
+		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
+	}
+
+	/// <summary>
+	/// 指定した ID のメディアアイテムをデータベースから削除し、使われなくなったサムネイルファイルも削除します。通知は行いません。
+	/// フォルダグループを削除した場合は、配下アイテムのフォルダグループ所属フラグも更新します。
+	/// </summary>
+	/// <param name="ids">削除するメディアアイテムの ID 一覧。</param>
+	/// <returns>実際に削除した件数。</returns>
+	public async Task<int> RemoveFromDatabaseAsync(IReadOnlyCollection<long> ids) {
+		if (ids.Count == 0) {
+			return 0;
+		}
+		var removedTagCounts = new Dictionary<int, int>();
 		var removedItems = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			var deleteQuery = db
-					.MediaItems
-					.Where(x => ids.Contains(x.MediaItemId));
-			var targetFiles = await deleteQuery.ToListAsync(ct);
+			var idChunks = ids.Chunk(DatabaseQueryLimits.IdChunkSize).ToArray();
+			var targetFiles = new List<MediaItem>();
+			foreach (var chunk in idChunks) {
+				targetFiles.AddRange(await db.MediaItems.Where(x => chunk.Contains(x.MediaItemId)).ToListAsync(ct));
+			}
 
 			if (targetFiles.Count == 0) {
 				return targetFiles;
 			}
 
-			await deleteQuery.ExecuteDeleteAsync(ct);
+			removedTagCounts = await TagUsageCountUpdater.CountAsync(db, targetFiles.Select(x => x.MediaItemId), ct);
+			foreach (var chunk in idChunks) {
+				await db.MediaItems.Where(x => chunk.Contains(x.MediaItemId)).ExecuteDeleteAsync(ct);
+			}
 
 			var folderGroups = targetFiles.Where(x => x.MediaType == MediaType.FolderGroup).Select(fg => fg.FilePath).ToArray();
 			if (folderGroups.Length > 0) {
@@ -74,20 +104,11 @@ public class FilesManager {
 			return targetFiles;
 		});
 
-		if (removedItems.Count == 0) {
-			return;
-		}
-
 		// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 		foreach (var item in removedItems) {
 			this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
 		}
-
-		var removedCount = removedItems.Count;
-
-		var message = removedCount == 1
-			? this._stringProvider.GetString("FilesManager_RemovedSingle")
-			: this._stringProvider.GetString("FilesManager_RemovedMultiple", removedCount);
-		this._notificationDispatcher.Notify.OnNext(AppNotification.Success(message));
+		await this._tagUsageCountUpdater.SubtractAsync(removedTagCounts);
+		return removedItems.Count;
 	}
 }

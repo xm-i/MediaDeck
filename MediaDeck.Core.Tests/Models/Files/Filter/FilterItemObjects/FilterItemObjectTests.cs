@@ -21,11 +21,61 @@ public class FilterItemObjectTests {
 	// ─── MediaTypeFilterItemObject ───
 
 	[Theory]
-	[InlineData(true, "Video file")]
-	[InlineData(false, "Image file")]
-	public void MediaTypeFilterItemObject_DisplayName_ReflectsIsVideo(bool isVideo, string expected) {
-		var obj = new MediaTypeFilterItemObject { IsVideo = isVideo };
+	[InlineData(MediaType.Image, "Image file")]
+	[InlineData(MediaType.Video, "Video file")]
+	[InlineData(MediaType.Pdf, "PDF file")]
+	[InlineData(MediaType.Archive, "Archive file")]
+	[InlineData(MediaType.FolderGroup, "Folder group")]
+	public void MediaTypeFilterItemObject_DisplayName_ReflectsMediaType(MediaType mediaType, string expected) {
+		var obj = new MediaTypeFilterItemObject { MediaType = mediaType };
 		obj.DisplayName.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 何も指定しない場合は画像として扱われることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterItemObject_Default_IsImage() {
+		var obj = new MediaTypeFilterItemObject();
+		obj.MediaType.ShouldBe(MediaType.Image);
+		obj.IsVideo.ShouldBe(false);
+	}
+
+	/// <summary>
+	/// 古い設定の IsVideo だけが指定された場合に、メディアタイプへ読み替えられることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(true, MediaType.Video)]
+	[InlineData(false, MediaType.Image)]
+	public void MediaTypeFilterItemObject_LegacyIsVideo_MapsToMediaType(bool isVideo, MediaType expected) {
+		var obj = new MediaTypeFilterItemObject { IsVideo = isVideo };
+		obj.MediaType.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// MediaType が指定されていれば、設定の順番によらず IsVideo より優先されることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterItemObject_MediaType_TakesPrecedenceOverLegacyIsVideo() {
+		var mediaTypeFirst = new MediaTypeFilterItemObject { MediaType = MediaType.Pdf, IsVideo = true };
+		mediaTypeFirst.MediaType.ShouldBe(MediaType.Pdf);
+
+		var isVideoFirst = new MediaTypeFilterItemObject { IsVideo = true, MediaType = MediaType.Archive };
+		isVideoFirst.MediaType.ShouldBe(MediaType.Archive);
+	}
+
+	/// <summary>
+	/// IsVideo は画像・動画のときだけ値を持ち、以前の版でも読める形で保存されることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Image, false)]
+	[InlineData(MediaType.Video, true)]
+	[InlineData(MediaType.Pdf, null)]
+	[InlineData(MediaType.Archive, null)]
+	[InlineData(MediaType.FolderGroup, null)]
+	public void MediaTypeFilterItemObject_IsVideo_ReflectsMediaType(MediaType mediaType, bool? expected) {
+		var obj = new MediaTypeFilterItemObject { MediaType = mediaType };
+		obj.IsVideo.ShouldBe(expected);
 	}
 
 	// ─── FolderGroupFilterItemObject ───
@@ -113,6 +163,36 @@ public class FilterItemObjectTests {
 		obj.DisplayName.ShouldBe("Does not contain coordinate information");
 	}
 
+	[Fact]
+	public void LocationFilterItemObject_DisplayName_Range() {
+		var obj = new LocationFilterItemObject { South = 35.5, North = 35.9, West = 139.5, East = 139.9 };
+		obj.DisplayName.ShouldBe("Latitude 35.5 to 35.9, longitude 139.5 to 139.9");
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_DisplayName_IncompleteRange_IsError() {
+		var obj = new LocationFilterItemObject { South = 35.5, North = 35.9, West = 139.5 };
+		obj.DisplayName.ShouldBe("Error");
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_TryGetRange_SwapsSouthAndNorth() {
+		var obj = new LocationFilterItemObject { South = 36, North = 35, West = 170, East = -170 };
+
+		obj.TryGetRange(out var south, out var north, out var west, out var east).ShouldBeTrue();
+
+		south.ShouldBe(35);
+		north.ShouldBe(36);
+		// 西端・東端は 180 度の線をまたぐ範囲を表すため入れ替えない
+		west.ShouldBe(170);
+		east.ShouldBe(-170);
+	}
+
+	[Fact]
+	public void LocationFilterItemObject_TryGetRange_ReturnsFalseWhenIncomplete() {
+		new LocationFilterItemObject { Contains = true }.TryGetRange(out _, out _, out _, out _).ShouldBeFalse();
+	}
+
 	// ─── ResolutionFilterItemObject ───
 
 	[Fact]
@@ -130,6 +210,44 @@ public class FilterItemObjectTests {
 	[Fact]
 	public void ResolutionFilterItemObject_DisplayName_NoValue_Throws() {
 		var obj = new ResolutionFilterItemObject { SearchType = SearchTypeComparison.Equal };
+		Should.Throw<InvalidOperationException>(() => _ = obj.DisplayName);
+	}
+
+	// ─── DurationFilterItemObject ───
+
+	/// <summary>
+	/// 最小・最大の両方を指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_Range() {
+		var obj = new DurationFilterItemObject { MinSeconds = 60, MaxSeconds = 600 };
+		obj.DisplayName.ShouldBe("Duration is 1:00 to 10:00");
+	}
+
+	/// <summary>
+	/// 最小値のみ指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_MinOnly() {
+		var obj = new DurationFilterItemObject { MinSeconds = 1800 };
+		obj.DisplayName.ShouldBe("Duration is 30:00 or longer");
+	}
+
+	/// <summary>
+	/// 最大値のみ指定した場合の DisplayName を検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_MaxOnly() {
+		var obj = new DurationFilterItemObject { MaxSeconds = 45 };
+		obj.DisplayName.ShouldBe("Duration is 0:45 or shorter");
+	}
+
+	/// <summary>
+	/// 最小・最大の両方が null の場合に InvalidOperationException をスローすることを検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterItemObject_DisplayName_NoValue_Throws() {
+		var obj = new DurationFilterItemObject();
 		Should.Throw<InvalidOperationException>(() => _ = obj.DisplayName);
 	}
 }

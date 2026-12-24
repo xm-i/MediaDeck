@@ -39,16 +39,22 @@ public class PdfMediaItemFactory :
 		return this._PdfMediaItemOperator;
 	}
 
+	/// <inheritdoc />
 	public override PdfMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var ifm = this._serviceProvider.GetRequiredService<PdfMediaItemModel>();
+		var ifm = UntrackedInstance<PdfMediaItemModel>.Create(this._serviceProvider);
 		ifm.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(ifm, MediaItem);
-		ifm.FileCount = int.TryParse(MediaItem.Metadata?.Entries.FirstOrDefault(e => e.Key == "PageCount")?.Value, out var pc) ? pc : null;
 		return ifm;
 	}
 
+	/// <inheritdoc />
+	protected override void ApplyMediaTypeSpecificProperties(PdfMediaItemModel fileModel, MediaItem mediaItem) {
+		fileModel.FileCount = int.TryParse(mediaItem.Metadata?.Entries.FirstOrDefault(e => e.Key == "PageCount")?.Value, out var pc) ? pc : null;
+	}
+
+	/// <inheritdoc />
 	public override PdfMediaItemViewModel CreateMediaItemViewModel(PdfMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<PdfMediaItemViewModel>();
+		var vm = UntrackedInstance<PdfMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

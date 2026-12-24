@@ -16,6 +16,9 @@
 	<converters:FilePathToFileNameConverter x:Key="FilePathToFileNameConverter" />
 	<uiConverters:FilePathToExtensionConverter x:Key="FilePathToExtensionConverter" />
 	<uiConverters:DurationToStringConverter x:Key="DurationToStringConverter" />
+	<uiConverters:PluralCountConverter x:Key="PluralCountConverter" />
+	<uiConverters:ParenthesizedCountConverter x:Key="ParenthesizedCountConverter" />
+	<uiConverters:ParenthesizedCountConverter x:Key="CountSuffixConverter" IsSuffix="True" />
 	<uiConverters:NumberBoxIntConverter x:Key="NumberBoxIntConverter" />
 
 	<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
@@ -24,6 +27,9 @@
 	<converters:ToVisibilityConverter x:Key="NullToCollapseConverter"
 		Collapse="{x:Null}"
 		Visible="*" />
+	<converters:ToVisibilityConverter x:Key="NullToVisibleConverter"
+		Visible="{x:Null}"
+		Collapse="*" />
 	<converters:InvertBoolToVisibilityConverter x:Key="InvertBoolToVisibilityConverter" />
 	<converters:SortKeyToDisplayNameConverter x:Key="SortKeyToDisplayNameConverter" />
 	<converters:ListSortDirectionToIconGlyphConverter x:Key="ListSortDirectionToIconGlyphConverter" />
@@ -39,12 +45,15 @@
 	<converters:TagColorIndexToDotStyleConverter x:Key="TagColorIndexToDotStyleConverter" />
 	<converters:FileChangeFilterToDisplayNameConverter x:Key="FileChangeFilterToDisplayNameConverter" />
 	<converters:FileChangeTypeToDisplayNameConverter x:Key="FileChangeTypeToDisplayNameConverter" />
+	<converters:MetadataKeyToDisplayNameConverter x:Key="MetadataKeyToDisplayNameConverter" />
 	<converters:PinStateToBrushConverter x:Key="PinStateToBrushConverter" />
 	<converters:LocationConverter x:Key="LocationConverter" />
 	<converters:DoubleToGridLengthConverter x:Key="DoubleToGridLengthConverter" />
 	<converters:CountToFormattedStringConverter x:Key="CountToFormattedStringConverter" />
 	<converters:NumberToGroupedStringConverter x:Key="NumberToGroupedStringConverter" />
 	<converters:ViewerTypeToDisplayNameConverter x:Key="ViewerTypeToDisplayNameConverter" />
+	<converters:MediaTypeToDisplayNameConverter x:Key="MediaTypeToDisplayNameConverter" />
+	<converters:MediaTypeToIconGlyphConverter x:Key="MediaTypeToIconGlyphConverter" />
 	<converters:FilterItemToDisplayNameConverter x:Key="FilterItemToDisplayNameConverter" />
 	<converters:StringNullOrEmptyToDefaultConverter x:Key="StringNullOrEmptyToDefaultConverter" />
 

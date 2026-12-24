@@ -19,6 +19,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 using Moq;
 
+using R3;
+
 using Shouldly;
 
 using Xunit.Abstractions;
@@ -91,6 +93,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -626,6 +629,49 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.Count.ShouldBe(2);
 		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == 2 && x.ChangeType == FileChangeType.Moved && x.OldPath == oldPath2 && x.NewPath == newPath2);
+	}
+
+	/// <summary>
+	/// 先頭 1MB が同じでもサイズが違うファイルと、0 バイトのファイル同士は、移動ではなく削除と追加として扱うことを検証します（#372）。
+	/// 削除と追加が同じ回に来た場合と、別々の回に来た場合（どちらが先でも）で結果が変わらないことも確認します。
+	/// </summary>
+	/// <param name="oldSize">消えたファイルのサイズ</param>
+	/// <param name="newSize">見つかったファイルのサイズ</param>
+	/// <param name="order">削除と追加を処理する順序</param>
+	[Theory]
+	[InlineData((1024 * 1024) + 3, (1024 * 1024) + 5000, "SameBatch")]
+	[InlineData((1024 * 1024) + 3, (1024 * 1024) + 5000, "DeletedFirst")]
+	[InlineData((1024 * 1024) + 3, (1024 * 1024) + 5000, "AddedFirst")]
+	[InlineData(0, 0, "SameBatch")]
+	[InlineData(0, 0, "DeletedFirst")]
+	[InlineData(0, 0, "AddedFirst")]
+	public async Task DifferentFileWithSamePreHash_IsNotDetectedAsMoved(int oldSize, int newSize, string order) {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var oldPath = Path.Combine(this._tempRoot, "Src", "old.mp4");
+		var newPath = this.CreateRealFile(Path.Combine("Dst", "new.mp4"));
+		File.WriteAllBytes(newPath, new byte[newSize]);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItemEntity(1, oldPath, MediaType.Video, preHash: FileHashUtility.ComputeFileHash(newPath), fileSize: oldSize));
+			await db.SaveChangesAsync();
+		}
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+
+		if (order == "AddedFirst") {
+			tracker.OnCreated(newPath);
+			await tracker.ProcessPendingChangesAsync();
+			tracker.OnDeleted(oldPath);
+		} else {
+			tracker.OnDeleted(oldPath);
+			if (order == "DeletedFirst") {
+				await tracker.ProcessPendingChangesAsync();
+			}
+			tracker.OnCreated(newPath);
+		}
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Count.ShouldBe(2);
+		tracker.UnprocessedChanges.ShouldContain(x => x.ChangeType == FileChangeType.Deleted && x.MediaItemId == 1 && x.OldPath == oldPath);
+		tracker.UnprocessedChanges.ShouldContain(x => x.ChangeType == FileChangeType.Added && x.MediaItemId == null && x.NewPath == newPath);
 	}
 
 	[Fact]
@@ -1472,6 +1518,57 @@ public sealed class FileChangeTrackerTests : IDisposable {
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == recreatedPath);
+	}
+
+	/// <summary>
+	/// エラー状態（ReadError）のファイルに対して内容変更（サイズ・更新日時変化）があった場合のみ
+	/// <see cref="FileChangeTracker.ReanalyzeRequested"/> が発火し、未変化や正常ファイルでは発火しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OnChanged_ReadErrorFileWithMetadataChange_EmitsReanalyzeRequestedOnlyWhenChanged() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var errorPath = this.CreateRealFile("error.jpg", "broken");
+		var unchangedErrorPath = this.CreateRealFile("unchanged_error.jpg", "broken");
+		var normalPath = this.CreateRealFile("normal.jpg", "ok");
+
+		var errorFi = new FileInfo(errorPath);
+		var unchangedFi = new FileInfo(unchangedErrorPath);
+		var normalFi = new FileInfo(normalPath);
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var e1 = CreateMediaItemEntity(1, errorPath, fileSize: errorFi.Length);
+			e1.ModifiedTime = errorFi.LastWriteTime;
+			e1.HealthStatus = FileHealthStatus.ReadError;
+
+			var e2 = CreateMediaItemEntity(2, unchangedErrorPath, fileSize: unchangedFi.Length);
+			e2.ModifiedTime = unchangedFi.LastWriteTime;
+			e2.HealthStatus = FileHealthStatus.ReadError;
+
+			var e3 = CreateMediaItemEntity(3, normalPath, fileSize: normalFi.Length);
+			e3.ModifiedTime = normalFi.LastWriteTime;
+			e3.HealthStatus = FileHealthStatus.Normal;
+
+			db.MediaItems.AddRange(e1, e2, e3);
+			await db.SaveChangesAsync();
+		}
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
+		var requested = new List<(long MediaItemId, string FilePath)>();
+		using var sub = tracker.ReanalyzeRequested.Subscribe(items => requested.AddRange(items));
+
+		// errorPath のみサイズと更新日時を変化させる
+		File.WriteAllText(errorPath, "repaired-content-longer");
+		File.WriteAllText(normalPath, "normal-updated-content");
+
+		tracker.OnChanged(errorPath);
+		tracker.OnChanged(unchangedErrorPath);
+		tracker.OnChanged(normalPath);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.ShouldBeEmpty();
+		requested.ShouldHaveSingleItem();
+		requested[0].MediaItemId.ShouldBe(1L);
+		requested[0].FilePath.ShouldBe(errorPath);
 	}
 
 	private sealed class PauseOnSecondSelectInterceptor(TaskCompletionSource paused, TaskCompletionSource resume) : DbCommandInterceptor {

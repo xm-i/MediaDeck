@@ -63,6 +63,14 @@ public class SortConditionViewModel : ViewModelBase {
 		get;
 	}
 
+	/// <summary>
+	/// ソート条件の名前を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// </summary>
+	/// <returns>ソート条件の名前。</returns>
+	public override string ToString() {
+		return string.IsNullOrEmpty(this.DisplayName.Value) ? this._stringProvider.GetString("SortManager_Untitled") : this.DisplayName.Value;
+	}
+
 	private void UpdateSummary() {
 		this.ItemCount.Value = this.Model.SortItemObjects.Count;
 		this.SummaryText.Value = SortDisplayHelper.FormatSummary(this.Model.SortItemObjects, this._stringProvider);

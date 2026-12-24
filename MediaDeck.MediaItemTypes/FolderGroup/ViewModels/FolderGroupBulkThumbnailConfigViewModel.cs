@@ -1,10 +1,6 @@
-using System.Threading;
-using System.Threading.Tasks;
-using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
-using MediaDeck.Composition.Stores.Config.Model;
-using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.Composition.Objects;
+using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
 
 namespace MediaDeck.MediaItemTypes.FolderGroup.ViewModels;
@@ -14,22 +10,13 @@ namespace MediaDeck.MediaItemTypes.FolderGroup.ViewModels;
 /// フォルダ内の N 番目のアイテムのサムネイルを代表として複製する。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
-public class FolderGroupBulkThumbnailConfigViewModel : ViewModelBase, IBulkThumbnailConfigViewModel {
-	private readonly FolderGroupThumbnailPickerModel _model;
-	private readonly BaseThumbnailPickerModel _baseThumbnailPickerModel;
-	private readonly IFilePathService _filePathService;
-	private readonly ConfigModel _config;
-
-	public FolderGroupBulkThumbnailConfigViewModel(FolderGroupThumbnailPickerModel model, BaseThumbnailPickerModel baseThumbnailPickerModel, IFilePathService filePathService, ConfigModel config) {
-		this._model = model;
-		this._baseThumbnailPickerModel = baseThumbnailPickerModel;
-		this._filePathService = filePathService;
-		this._config = config;
+public class FolderGroupBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase {
+	/// <summary>
+	/// <see cref="FolderGroupBulkThumbnailConfigViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public FolderGroupBulkThumbnailConfigViewModel() : base(MediaType.FolderGroup) {
+		this.ItemIndex.AddTo(this.CompositeDisposable);
 	}
-
-	public MediaType MediaType {
-		get;
-	} = MediaType.FolderGroup;
 
 	/// <summary>
 	/// フォルダ内アイテムの何番目 (1 始まり) のサムネイルを使うか。
@@ -38,36 +25,15 @@ public class FolderGroupBulkThumbnailConfigViewModel : ViewModelBase, IBulkThumb
 		get;
 	} = new(1);
 
-	public async Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken) {
-		cancellationToken.ThrowIfCancellationRequested();
-		await this._model.LoadItemsInFolderAsync(target.FilePath);
-		cancellationToken.ThrowIfCancellationRequested();
-		if (this._model.Items.Count == 0) {
-			return;
+	/// <inheritdoc />
+	public override ThumbnailRegenerationSettings CreateSettings() {
+		return new FolderGroupThumbnailRegenerationSettings(this.ItemIndex.Value);
+	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is FolderGroupThumbnailRegenerationSettings folderGroup) {
+			this.ItemIndex.Value = folderGroup.ItemIndex;
 		}
-		var index = Math.Clamp(this.ItemIndex.Value - 1, 0, this._model.Items.Count - 1);
-		var representative = this._model.Items[index];
-		var createLarge = this._config.ThumbnailConfig.CreateLargeThumbnail.Value;
-		var largeMaxSize = (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value;
-		// サムネイルの読み込みと大きいサムネイルの生成（ImageMagick）は重いため、UI スレッドを止めないようバックグラウンドで行う
-		var (bytes, largeBytes) = await Task.Run(() => {
-			var small = this._model.GetThumbnailBinary(representative.FileModel);
-			var large = small != null && createLarge
-				? this._model.GetLargeThumbnailBinary(representative.FileModel, largeMaxSize)
-				: null;
-			return (small, large);
-		}, cancellationToken);
-		if (bytes is null) {
-			return;
-		}
-		int? largeSize = largeBytes != null ? (int)largeMaxSize : null;
-		cancellationToken.ThrowIfCancellationRequested();
-		await this._baseThumbnailPickerModel.UpdateThumbnailAsync(
-			target.FileModel,
-			bytes,
-			this._config.ThumbnailConfig.ThumbnailSize.Value,
-			largeBytes,
-			largeSize);
-		target.RefreshThumbnail();
 	}
 }

@@ -23,6 +23,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(RateFilterItemObjectForJson))]
 [JsonSerializable(typeof(TagFilterItemObjectForJson))]
 [JsonSerializable(typeof(ResolutionFilterItemObjectForJson))]
+[JsonSerializable(typeof(DurationFilterItemObjectForJson))]
 [JsonSerializable(typeof(FolderGroupFilterItemObjectForJson))]
 [JsonSerializable(typeof(IExecutionProgramObjectModelForJson))]
 [JsonSerializable(typeof(DefaultExecutionProgramObjectModelForJson))]

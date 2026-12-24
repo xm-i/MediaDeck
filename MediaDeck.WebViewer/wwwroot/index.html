@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="__MEDIADECK_LANG__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>MediaDeck</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+  <!-- 画面の文言（サーバーがブラウザーの言語の文言を埋め込む） -->
+  <script id="app-strings" type="application/json">__MEDIADECK_STRINGS__</script>
+</head>
+<body>
+  <!-- PIN の入力画面 -->
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="off">
+      <h1 class="app-title">MediaDeck</h1>
+      <h2 id="login-title" class="login-title">__MEDIADECK_LOGIN_TITLE__</h2>
+      <p id="login-description" class="login-description"></p>
+      <input id="login-pin" class="login-pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-labelledby="login-title" required>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button id="login-button" class="primary-button" type="submit"></button>
+    </form>
+  </section>
+
+  <!-- 一覧画面 -->
+  <section id="main" class="main" hidden>
+    <header class="toolbar">
+      <form id="search-form" class="search-form" role="search">
+        <div class="search-box">
+          <input id="search-input" class="search-input" type="search" enterkeyhint="search"
+            aria-label="__MEDIADECK_SEARCH_LABEL__"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest-list" autocomplete="off">
+          <!-- 入力中の語に一致するタグ・フォルダーの候補 -->
+          <ul id="suggest-list" class="suggest-list" role="listbox" hidden></ul>
+        </div>
+        <select id="type-select" class="type-select" aria-label="__MEDIADECK_TYPE_LABEL__">
+          <option value="" data-string="TypeAll"></option>
+          <option value="image" data-string="TypeImage"></option>
+          <option value="video" data-string="TypeVideo"></option>
+          <option value="pdf" data-string="TypePdf"></option>
+          <option value="archive" data-string="TypeArchive"></option>
+        </select>
+        <button id="search-button" class="icon-button" type="submit"></button>
+      </form>
+      <!-- 候補から選んだタグ・フォルダーの絞り込み -->
+      <ul id="filter-chips" class="filter-chips" hidden></ul>
+      <div class="list-bar">
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <select id="sort-select" class="sort-select" aria-label="__MEDIADECK_SORT_LABEL__">
+          <option value="" data-string="SortDefault"></option>
+        </select>
+        <button id="sort-reverse" class="icon-button sort-reverse" type="button" aria-pressed="false">&#x21C5;</button>
+      </div>
+    </header>
+    <ul id="grid" class="grid"></ul>
+    <p id="list-message" class="list-message" hidden></p>
+    <div id="sentinel" class="sentinel" aria-hidden="true"></div>
+  </section>
+
+  <!-- 表示画面 -->
+  <section id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <header class="viewer-header">
+      <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
+      <h2 id="viewer-title" class="viewer-title">MediaDeck</h2>
+    </header>
+    <div id="viewer-body" class="viewer-body"></div>
+    <footer class="viewer-footer">
+      <button id="viewer-prev" class="icon-button" type="button">&#x2039;</button>
+      <div id="viewer-actions" class="viewer-actions"></div>
+      <button id="viewer-next" class="icon-button" type="button">&#x203A;</button>
+    </footer>
+    <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
+  </section>
+</body>
+</html>

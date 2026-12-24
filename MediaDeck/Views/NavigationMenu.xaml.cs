@@ -46,7 +46,7 @@ public sealed partial class NavigationMenu {
 		}
 
 		if (tag == "Exit") {
-			Application.Current.Exit();
+			(Application.Current as App)?.RequestShutdown();
 			return;
 		}
 
@@ -60,6 +60,15 @@ public sealed partial class NavigationMenu {
 			case "DuplicateDetector":
 				this._windowService.ActivateCentered<DuplicateDetectorWindow>(this);
 				break;
+			case "Statistics":
+				this.OpenStatisticsWindow();
+				break;
+			case "WebViewer":
+				this._windowService.ActivateCentered<WebViewerWindow>(this);
+				break;
+			case "Maintenance":
+				this._windowService.ActivateCentered<MaintenanceWindow>(this);
+				break;
 			case "Config":
 				this._windowService.ActivateCentered<ConfigWindow>(this);
 				break;
@@ -72,7 +81,22 @@ public sealed partial class NavigationMenu {
 			case "Feedback":
 				this._windowService.ActivateCentered<FeedbackWindow>(this);
 				break;
+			case "LogConsole":
+				this._windowService.ActivateCentered<LogConsoleWindow>(this);
+				break;
 		}
+	}
+
+	/// <summary>
+	/// 統計ウィンドウを開きます。件数をクリックしたときは、このメニューのあるメインウィンドウで検索します。
+	/// </summary>
+	private void OpenStatisticsWindow() {
+		var mainWindow = Ioc.Default.GetRequiredService<WindowManager>().GetWindowFromElement(this) as MainWindow;
+		this._windowService.ActivateCentered<StatisticsWindow>(this, window => {
+			if (mainWindow is not null) {
+				window.SearchHandler = mainWindow.ShowSearchResults;
+			}
+		});
 	}
 
 	private void UpdateNotificationButton_Click(object sender, RoutedEventArgs e) {

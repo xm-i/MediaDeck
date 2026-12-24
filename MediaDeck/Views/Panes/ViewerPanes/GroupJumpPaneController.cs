@@ -4,6 +4,7 @@ using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
@@ -14,7 +15,9 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 internal sealed class GroupJumpPaneController {
 	private const double MinPaneWidth = 140;
 	private const double MinViewerWidth = 200;
-	private const double DefaultSplitterWidth = 4;
+	// CommunityToolkit の GridSplitter は既定の最小寸法により 8 DIP で配置される
+	private const double DefaultSplitterWidth = 8;
+	private const double LayoutChangeTolerance = 1e-3;
 	private const long JumpSyncSuppressionMs = 400;
 
 	private readonly Grid _rootGrid;
@@ -25,6 +28,7 @@ internal sealed class GroupJumpPaneController {
 	private readonly Func<int> _getFirstVisibleIndex;
 	private readonly SerialDisposable _viewModelDisposable = new();
 
+	private FrameworkElement? _sizeHost;
 	private ViewerPaneViewModelBase? _viewModel;
 	private long _widthPropertyChangedToken;
 	private bool _isAttached;
@@ -65,7 +69,12 @@ internal sealed class GroupJumpPaneController {
 			return;
 		}
 		this._isAttached = true;
-		this._rootGrid.SizeChanged += this.OnRootGridSizeChanged;
+		// Grid のオーバーフローした ActualWidth を基準にしないよう、親の UserControl 側をサイズ基準とする
+		this._sizeHost = VisualTreeHelper.GetParent(this._rootGrid) as FrameworkElement
+			?? this._rootGrid.Parent as FrameworkElement
+			?? this._rootGrid;
+		this._sizeHost.SizeChanged += this.OnContainerSizeChanged;
+		this._groupJumpSplitter.SizeChanged += this.OnGroupJumpSplitterSizeChanged;
 		this._widthPropertyChangedToken = this._groupJumpColumn.RegisterPropertyChangedCallback(
 			ColumnDefinition.WidthProperty,
 			this.OnGroupJumpColumnWidthChanged);
@@ -79,7 +88,9 @@ internal sealed class GroupJumpPaneController {
 			return;
 		}
 		this._isAttached = false;
-		this._rootGrid.SizeChanged -= this.OnRootGridSizeChanged;
+		this._sizeHost?.SizeChanged -= this.OnContainerSizeChanged;
+		this._sizeHost = null;
+		this._groupJumpSplitter.SizeChanged -= this.OnGroupJumpSplitterSizeChanged;
 		this._groupJumpColumn.UnregisterPropertyChangedCallback(
 			ColumnDefinition.WidthProperty,
 			this._widthPropertyChangedToken);
@@ -208,9 +219,19 @@ internal sealed class GroupJumpPaneController {
 	}
 
 	/// <summary>
-	/// ルートグリッドのサイズ変更時にパネル最大幅を再計算します。
+	/// コンテナのサイズ変更時にパネル最大幅を再計算します。
 	/// </summary>
-	private void OnRootGridSizeChanged(object sender, SizeChangedEventArgs e) {
+	private void OnContainerSizeChanged(object sender, SizeChangedEventArgs e) {
+		this.UpdatePaneLayout();
+	}
+
+	/// <summary>
+	/// スプリッターの幅が変化したときにパネル最大幅を再計算します。
+	/// </summary>
+	private void OnGroupJumpSplitterSizeChanged(object sender, SizeChangedEventArgs e) {
+		if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) <= LayoutChangeTolerance) {
+			return;
+		}
 		this.UpdatePaneLayout();
 	}
 
@@ -221,33 +242,65 @@ internal sealed class GroupJumpPaneController {
 		this._isUpdatingColumnWidth = true;
 		try {
 			var viewModel = this._viewModel;
+			var containerWidth = (this._sizeHost ?? this._rootGrid).ActualWidth;
+			var splitterWidth = this._groupJumpSplitter.ActualWidth > 0 ? this._groupJumpSplitter.ActualWidth : DefaultSplitterWidth;
+			// 一覧とパネルの両方を置けない幅では、開く設定のままパネルを隠し、右上のボタンに切り替える
+			var isTooNarrow = double.IsFinite(containerWidth) && containerWidth > 0
+				&& containerWidth < MinViewerWidth + MinPaneWidth + splitterWidth;
+			viewModel?.IsGroupJumpPaneHiddenByWidth.Value = isTooNarrow;
+
 			// 閉じているときはパネルごと隠す（ジャンプは右上に浮かせたボタンから行う）
-			if (viewModel is null || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value || !viewModel.IsGroupJumpPaneOpen.Value) {
-				this._groupJumpSplitter.Visibility = Visibility.Collapsed;
-				this._groupJumpPane.Visibility = Visibility.Collapsed;
-				this._groupJumpColumn.MinWidth = 0;
-				this._groupJumpColumn.MaxWidth = double.PositiveInfinity;
-				this._groupJumpColumn.Width = new GridLength(0);
+			if (viewModel is null || isTooNarrow || !viewModel.MediaContentLibraryViewModel.IsGrouped.Value || !viewModel.IsGroupJumpPaneOpen.Value) {
+				if (this._groupJumpSplitter.Visibility != Visibility.Collapsed) {
+					this._groupJumpSplitter.Visibility = Visibility.Collapsed;
+				}
+				if (this._groupJumpPane.Visibility != Visibility.Collapsed) {
+					this._groupJumpPane.Visibility = Visibility.Collapsed;
+				}
+				if (!double.IsPositiveInfinity(this._groupJumpColumn.MaxWidth)) {
+					this._groupJumpColumn.MaxWidth = double.PositiveInfinity;
+				}
+				if (Math.Abs(this._groupJumpColumn.MinWidth) > LayoutChangeTolerance) {
+					this._groupJumpColumn.MinWidth = 0;
+				}
+				if (!this._groupJumpColumn.Width.IsAbsolute || Math.Abs(this._groupJumpColumn.Width.Value) > LayoutChangeTolerance) {
+					this._groupJumpColumn.Width = new GridLength(0);
+				}
 				return;
 			}
 
-			this._groupJumpSplitter.Visibility = Visibility.Visible;
-			this._groupJumpPane.Visibility = Visibility.Visible;
+			if (this._groupJumpSplitter.Visibility != Visibility.Visible) {
+				this._groupJumpSplitter.Visibility = Visibility.Visible;
+			}
+			if (this._groupJumpPane.Visibility != Visibility.Visible) {
+				this._groupJumpPane.Visibility = Visibility.Visible;
+			}
 
-			var containerWidth = this._rootGrid.ActualWidth;
-			var splitterWidth = this._groupJumpSplitter.ActualWidth > 0 ? this._groupJumpSplitter.ActualWidth : DefaultSplitterWidth;
-			var maxWidth = containerWidth > 0
+			var maxWidth = double.IsFinite(containerWidth) && containerWidth > 0
 				? Math.Max(MinPaneWidth, containerWidth - MinViewerWidth - splitterWidth)
 				: double.PositiveInfinity;
 
-			var desiredWidth = Math.Max(MinPaneWidth, viewModel.GroupJumpPaneWidth.Value);
+			var rawPaneWidth = viewModel.GroupJumpPaneWidth.Value;
+			var desiredWidth = double.IsFinite(rawPaneWidth)
+				? Math.Max(MinPaneWidth, rawPaneWidth)
+				: MinPaneWidth;
 			var clampedWidth = double.IsInfinity(maxWidth)
 				? desiredWidth
 				: Math.Clamp(desiredWidth, MinPaneWidth, maxWidth);
 
 			// MinWidth > MaxWidth となる一時状態の例外を防ぐため MaxWidth -> MinWidth の順で設定する
-			this._groupJumpColumn.MaxWidth = maxWidth;
-			this._groupJumpColumn.MinWidth = MinPaneWidth;
+			var currentMaxWidth = this._groupJumpColumn.MaxWidth;
+			if (double.IsPositiveInfinity(maxWidth)) {
+				if (!double.IsPositiveInfinity(currentMaxWidth)) {
+					this._groupJumpColumn.MaxWidth = maxWidth;
+				}
+			} else if (!double.IsFinite(currentMaxWidth) || Math.Abs(currentMaxWidth - maxWidth) > LayoutChangeTolerance) {
+				this._groupJumpColumn.MaxWidth = maxWidth;
+			}
+
+			if (Math.Abs(this._groupJumpColumn.MinWidth - MinPaneWidth) > LayoutChangeTolerance) {
+				this._groupJumpColumn.MinWidth = MinPaneWidth;
+			}
 
 			if (!this._groupJumpColumn.Width.IsAbsolute || Math.Abs(this._groupJumpColumn.Width.Value - clampedWidth) > 0.5) {
 				this._groupJumpColumn.Width = new GridLength(clampedWidth);

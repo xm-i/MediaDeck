@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -15,10 +17,18 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly ITagModelFactory _tagModelFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly Subject<ITagModel> _tagChanged;
+	private readonly Subject<Unit> _tagHierarchyChanged;
+	private readonly Subject<Unit> _usageCountChanged;
 	private bool _isInitialized;
 
 	private readonly ObservableList<ITagCategoryModel> _tagCategories = [];
 	private readonly ObservableList<ITagModel> _tags = [];
+
+	/// <summary>
+	/// <see cref="_tags"/> を ID で引くための辞書。一覧の読み込みではファイルごとにバックグラウンドのスレッドから引くため、全件を探さずに済むようにする。
+	/// <see cref="_tags"/> の変更通知を受けた側が引いても食い違わないよう、必ず <see cref="_tags"/> より先に更新する。
+	/// </summary>
+	private readonly ConcurrentDictionary<int, ITagModel> _tagsById = new();
 
 	/// <summary>
 	/// <see cref="TagsManager"/> クラスの新しいインスタンスを初期化します。
@@ -31,6 +41,8 @@ public class TagsManager : ModelBase, ITagsManager {
 		this._tagModelFactory = tagModelFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
+		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
+		this._usageCountChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 	}
 
 	/// <inheritdoc />
@@ -48,10 +60,72 @@ public class TagsManager : ModelBase, ITagsManager {
 	}
 
 	/// <inheritdoc />
+	public Observable<Unit> UsageCountChanged {
+		get {
+			return this._usageCountChanged.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
 	public Observable<ITagModel> TagChanged {
 		get {
 			return this._tagChanged.AsObservable();
 		}
+	}
+
+	/// <inheritdoc />
+	public Observable<Unit> TagHierarchyChanged {
+		get {
+			return this._tagHierarchyChanged.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
+	public IReadOnlyList<int> GetSelfAndDescendantTagIds(int tagId) {
+		return TagHierarchy.GetSelfAndDescendantIds(this._tags.Select(x => (x.TagId, x.ParentTagId)), tagId);
+	}
+
+	/// <inheritdoc />
+	public IReadOnlyList<ITagModel> GetAncestorTags(ITagModel tagModel) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		return [.. TagHierarchy.GetAncestorIds(id => this.FindTagById(id)?.ParentTagId, tagModel.TagId)
+			.Select(this.FindTagById)
+			.OfType<ITagModel>()];
+	}
+
+	/// <inheritdoc />
+	public bool CanSetParentTag(ITagModel tagModel, ITagModel? parent) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		if (parent != null && !this._tags.Contains(parent)) {
+			return false;
+		}
+		return TagHierarchy.CanSetParent(id => this.FindTagById(id)?.ParentTagId, tagModel.TagId, parent?.TagId);
+	}
+
+	/// <inheritdoc />
+	public async Task<bool> SetParentTagAsync(ITagModel tagModel, ITagModel? parent) {
+		ArgumentNullException.ThrowIfNull(tagModel);
+		if (!this._tags.Contains(tagModel) || !this.CanSetParentTag(tagModel, parent)) {
+			return false;
+		}
+		var parentId = parent?.TagId;
+		if (tagModel.ParentTagId == parentId) {
+			return true;
+		}
+
+		var tagId = tagModel.TagId;
+		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await db.Tags
+				.Where(x => x.TagId == tagId)
+				.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, parentId), ct);
+		});
+
+		tagModel.ParentTagId = parentId;
+		tagModel.NotifyChanged();
+		this._tagChanged.OnNext(tagModel);
+		this._tagHierarchyChanged.OnNext(Unit.Default);
+		return true;
 	}
 
 	/// <inheritdoc />
@@ -61,9 +135,14 @@ public class TagsManager : ModelBase, ITagsManager {
 	} = null!;
 
 	/// <inheritdoc />
+	public ITagModel? FindTagById(int tagId) {
+		return this._tagsById.GetValueOrDefault(tagId);
+	}
+
+	/// <inheritdoc />
 	public async Task<ITagModel?> FindTagByNameAsync(string tagName) {
 		var normalizedName = NormalizeTagName(tagName);
-		var tag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
+		var tag = this._tags.FirstOrDefault(x => IsSameTagName(x.TagName, normalizedName));
 		return await Task.FromResult(tag);
 	}
 
@@ -74,14 +153,14 @@ public class TagsManager : ModelBase, ITagsManager {
 			return TagNameValidationResult.Empty;
 		}
 
-		var duplicated = this._tags.Any(x => !ReferenceEquals(x, self) && x.TagName == normalizedName);
+		var duplicated = this._tags.Any(x => !ReferenceEquals(x, self) && IsSameTagName(x.TagName, normalizedName));
 		return duplicated ? TagNameValidationResult.Duplicate : TagNameValidationResult.Valid;
 	}
 
 	/// <inheritdoc />
 	public string CreateUniqueTagName(string baseName) {
 		var normalizedName = NormalizeTagName(baseName);
-		var usedNames = this._tags.Select(x => x.TagName).ToHashSet(StringComparer.Ordinal);
+		var usedNames = this._tags.Select(x => x.TagName).ToHashSet(SqliteNoCaseComparer.Instance);
 		if (normalizedName.Length > 0 && !usedNames.Contains(normalizedName)) {
 			return normalizedName;
 		}
@@ -101,6 +180,16 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <returns>前後の空白を除いたタグ名</returns>
 	private static string NormalizeTagName(string? tagName) {
 		return tagName?.Trim() ?? string.Empty;
+	}
+
+	/// <summary>
+	/// 同じタグ名とみなすかどうかを、DB の一意制約と同じ規則（英字の大文字と小文字を区別しない）で判定します。
+	/// </summary>
+	/// <param name="left">タグ名</param>
+	/// <param name="right">比較するタグ名</param>
+	/// <returns>同じタグ名とみなす場合は <c>true</c></returns>
+	private static bool IsSameTagName(string left, string right) {
+		return SqliteNoCaseComparer.Instance.Equals(left, right);
 	}
 
 	/// <inheritdoc />
@@ -193,7 +282,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		}
 
 		// 同じ名前のタグは作らず、既存のタグを使う（DB にも一意制約がある）
-		var existingTag = this._tags.FirstOrDefault(x => x.TagName == normalizedName);
+		var existingTag = this._tags.FirstOrDefault(x => IsSameTagName(x.TagName, normalizedName));
 		if (existingTag != null) {
 			return existingTag;
 		}
@@ -234,6 +323,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			?? this._tagCategories.First(x => x.TagCategoryId == null);
 		var newTagModel = this._tagModelFactory.Create(tag, categoryModel);
 		categoryModel.AddTag(newTagModel);
+		this._tagsById[newTagModel.TagId] = newTagModel;
 		this._tags.Add(newTagModel);
 		return newTagModel;
 	}
@@ -294,20 +384,38 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <inheritdoc />
 	public async Task DeleteTagAsync(ITagModel tagModel) {
 		var tagId = tagModel.TagId;
+		var parentId = tagModel.ParentTagId;
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			// 子タグは階層が途切れないよう、削除するタグの親へ付け替える
+			await db.Tags
+				.Where(x => x.ParentTagId == tagId)
+				.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, parentId), ct);
 			var entities = await db.Tags.Where(x => x.TagId == tagId).ToArrayAsync(ct);
 			if (entities.Length > 0) {
 				db.Tags.RemoveRange(entities);
 				await db.SaveChangesAsync(ct);
 			}
+			await transaction.CommitAsync(ct);
 		});
 
+		var children = this._tags.Where(x => x.ParentTagId == tagId).ToArray();
+		foreach (var child in children) {
+			child.ParentTagId = parentId;
+			child.NotifyChanged();
+			this._tagChanged.OnNext(child);
+		}
+
+		this._tagsById.TryRemove(tagModel.TagId, out _);
 		this._tags.Remove(tagModel);
 		foreach (var categoryModel in this._tagCategories) {
 			categoryModel.RemoveTag(tagModel);
 		}
 		tagModel.Dispose();
+		if (children.Length > 0) {
+			this._tagHierarchyChanged.OnNext(Unit.Default);
+		}
 	}
 
 	/// <inheritdoc />
@@ -321,20 +429,36 @@ public class TagsManager : ModelBase, ITagsManager {
 			return;
 		}
 
-		var relations = target.Select(x => new MediaItemTag { MediaItemId = x.Id, TagId = tag.TagId }).ToArray();
-		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var tagId = tag.TagId;
+		var ids = target.Select(x => x.Id).Distinct().ToArray();
+		var (registeredIds, addedCount) = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
+			// 別のタブなどでの変更がモデルに反映されていないことがあるため、
+			// 登録が残っていて、まだタグが付いていないファイルにだけ追加する
+			var isTaggedById = new Dictionary<long, bool>();
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				var states = await db.MediaItems
+					.Where(x => chunk.Contains(x.MediaItemId))
+					.Select(x => new { x.MediaItemId, IsTagged = x.MediaItemTags.Any(t => t.TagId == tagId) })
+					.ToArrayAsync(ct);
+				foreach (var state in states) {
+					isTaggedById.Add(state.MediaItemId, state.IsTagged);
+				}
+			}
+			var relations = isTaggedById.Where(x => !x.Value).Select(x => new MediaItemTag { MediaItemId = x.Key, TagId = tagId }).ToArray();
 			await db.MediaItemTags.AddRangeAsync(relations, ct);
 			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
+			return (isTaggedById.Keys.ToHashSet(), relations.Length);
 		});
 
 		// メモリ上のモデルは DB への反映が確定してから更新する
-		foreach (var file in target) {
+		foreach (var file in target.Where(x => registeredIds.Contains(x.Id))) {
 			file.Tags.Add(tag);
 		}
-		tag.UsageCount.Value += target.Length;
+		tag.UsageCount.Value += addedCount;
+		this._usageCountChanged.OnNext(Unit.Default);
 	}
 
 	/// <inheritdoc />
@@ -345,35 +469,34 @@ public class TagsManager : ModelBase, ITagsManager {
 		}
 
 		var ids = target.Select(x => x.Id).ToArray();
-		var removedIds = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+		var removedCount = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			var rel =
-				await
-					db
-						.MediaItemTags
-						.Where(x => ids.Contains(x.MediaItemId) && x.Tag.TagId == tagId)
-						.ToArrayAsync(ct);
-			if (rel.Length == 0) {
-				return Array.Empty<long>();
+			var removed = 0;
+			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				removed += await db.MediaItemTags
+					.Where(x => chunk.Contains(x.MediaItemId) && x.TagId == tagId)
+					.ExecuteDeleteAsync(ct);
 			}
-			db.MediaItemTags.RemoveRange(rel);
-			await db.SaveChangesAsync(ct);
 			await transaction.CommitAsync(ct);
-			return rel.Select(x => x.MediaItemId).ToArray();
+			return removed;
 		});
 
-		if (removedIds.Length > 0) {
-			// メモリ上のモデルは DB への反映が確定してから更新する
-			var removedIdSet = removedIds.ToHashSet();
-			foreach (var file in target) {
-				if (removedIdSet.Contains(file.Id)) {
-					file.Tags.RemoveAll(x => x.TagId == tagId);
-				}
-			}
-			var tag = this._tags.FirstOrDefault(x => x.TagId == tagId);
-			tag?.UsageCount.Value -= removedIds.Length;
+		// メモリ上のモデルは DB への反映が確定してから更新する。
+		// 別のタブなどですでに外されていたファイルも、表示に残らないようモデルから取り除く
+		foreach (var file in target) {
+			file.Tags.RemoveAll(x => x.TagId == tagId);
 		}
+		this.SubtractUsageCounts(new Dictionary<int, int> { [tagId] = removedCount });
+	}
+
+	/// <inheritdoc />
+	public void SubtractUsageCounts(IReadOnlyDictionary<int, int> removedCounts) {
+		foreach (var (tagId, count) in removedCounts) {
+			var tag = this.FindTagById(tagId);
+			tag?.UsageCount.Value -= count;
+		}
+		this._usageCountChanged.OnNext(Unit.Default);
 	}
 
 	/// <inheritdoc />
@@ -403,6 +526,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		var tagsByCategory = allTags.ToLookup(x => x.TagCategoryId);
 
 		this._tagCategories.Clear();
+		this._tagsById.Clear();
 		this._tags.Clear();
 
 		var tags = new List<ITagModel>();
@@ -420,6 +544,9 @@ public class TagsManager : ModelBase, ITagsManager {
 			tags.AddRange(categoryModel.Tags);
 		}
 
+		foreach (var tag in tags) {
+			this._tagsById[tag.TagId] = tag;
+		}
 		this._tags.AddRange(tags);
 	}
 

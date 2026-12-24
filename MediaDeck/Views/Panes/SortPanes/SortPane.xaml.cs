@@ -90,6 +90,9 @@ public sealed partial class SortPane {
 	}
 
 	private void SortPane_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
+			return;
+		}
 		this._vmSubscriptions.Clear();
 	}
 

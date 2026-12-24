@@ -3,6 +3,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Database.Migrations;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -190,6 +191,174 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// バージョン 6 データベース（<c>SmartSearchConditionJson</c> カラム未追加）をバージョン 7 へマイグレーションした際、
+	/// 既存のアルバムが通常のアルバムのまま保持され、テーブル定義が <c>EnsureCreatedAsync()</c> と一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion6_AddsSmartSearchConditionColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetTableColumnsAsync(referenceConnection, "Albums");
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 6 });
+			setupDb.Albums.Add(new Album { Path = "Travel" });
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "Albums" DROP COLUMN "SmartSearchConditionJson";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			var album = await verifyDb.Albums.SingleAsync();
+			album.Path.ShouldBe("Travel");
+			album.SmartSearchConditionJson.ShouldBeNull();
+		}
+
+		var actualColumns = await GetTableColumnsAsync(this._connection, "Albums");
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// バージョン 7 データベース（<c>HealthStatus</c>, <c>ErrorMessage</c> カラム未追加）をバージョン 8 へマイグレーションした際、
+	/// 既存レコードが <c>Normal</c> / <c>null</c> のまま保持され、テーブル定義が <c>EnsureCreatedAsync()</c> と一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion7_AddsFileHealthStatusColumnsMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 7 });
+			setupDb.MediaItems.Add(CreateMediaItem(1, @"C:\Media", @"C:\Media\sample.jpg"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "HealthStatus";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "ErrorMessage";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			var item = await verifyDb.MediaItems.SingleAsync();
+			item.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+			item.ErrorMessage.ShouldBeNull();
+		}
+
+		var actualColumns = await GetMediaItemsColumnsAsync(this._connection);
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// バージョン 8 データベース（<c>VideoFiles.ThumbnailTime</c> カラム未追加）をバージョン 9 へマイグレーションした際、
+	/// 既存の動画情報が保持されて <c>ThumbnailTime</c> が <c>null</c> になり、
+	/// テーブル定義が <c>EnsureCreatedAsync()</c> と一致し、再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion8_AddsVideoThumbnailTimeColumnMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetTableColumnsAsync(referenceConnection, "VideoFiles");
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 8 });
+			var item = CreateMediaItem(1, @"C:\Media", @"C:\Media\sample.mp4");
+			item.MediaType = MediaType.Video;
+			item.VideoFile = new VideoFile { Duration = 120.5, Rotation = 90 };
+			setupDb.MediaItems.Add(item);
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "VideoFiles" DROP COLUMN "ThumbnailTime";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			var videoFile = await verifyDb.VideoFiles.SingleAsync();
+			videoFile.MediaItemId.ShouldBe(1);
+			videoFile.Duration.ShouldBe(120.5);
+			videoFile.Rotation.ShouldBe(90);
+			videoFile.ThumbnailTime.ShouldBeNull();
+		}
+
+		var actualColumns = await GetTableColumnsAsync(this._connection, "VideoFiles");
+		actualColumns.ShouldBe(expectedColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// バージョン 9 データベース（<c>PdfFiles</c>・<c>ArchiveFiles</c> テーブル未作成）をバージョン 10 へマイグレーションした際、
+	/// 既存の PDF・アーカイブのメディアアイテムが保持されてサムネイルの位置は不明（行なし）のままになり、
+	/// テーブルのカラムが <c>EnsureCreatedAsync()</c> と一致し、再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion9_AddsPdfAndArchiveTablesMatchingEnsureCreated() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedPdfColumns = await GetTableColumnsAsync(referenceConnection, "PdfFiles");
+		var expectedArchiveColumns = await GetTableColumnsAsync(referenceConnection, "ArchiveFiles");
+		expectedPdfColumns.ShouldNotBeEmpty();
+		expectedArchiveColumns.ShouldNotBeEmpty();
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 9 });
+			var pdf = CreateMediaItem(1, @"C:\Docs", @"C:\Docs\manual.pdf");
+			pdf.MediaType = MediaType.Pdf;
+			var archive = CreateMediaItem(2, @"C:\Docs", @"C:\Docs\comic.zip");
+			archive.MediaType = MediaType.Archive;
+			setupDb.MediaItems.AddRange(pdf, archive);
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""DROP TABLE "PdfFiles"; DROP TABLE "ArchiveFiles";""");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		await service.MigrateAsync();
+
+		await using (var verifyDb = new MediaDeckDbContext(this._options)) {
+			(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+			(await verifyDb.MediaItems.CountAsync()).ShouldBe(2);
+			(await verifyDb.PdfFiles.AnyAsync()).ShouldBeFalse();
+			(await verifyDb.ArchiveFiles.AnyAsync()).ShouldBeFalse();
+			var loadedPdf = await verifyDb.MediaItems.Include(x => x.PdfFile).SingleAsync(x => x.MediaItemId == 1);
+			loadedPdf.PdfFile.ShouldBeNull();
+		}
+
+		(await GetTableColumnsAsync(this._connection, "PdfFiles")).ShouldBe(expectedPdfColumns, ignoreOrder: true);
+		(await GetTableColumnsAsync(this._connection, "ArchiveFiles")).ShouldBe(expectedArchiveColumns, ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// バージョン 3 データベースをバージョン 4 へマイグレーションした際、前後の空白だけが違う名前を含む重複タグが
 	/// 最も小さい ID のタグへ統合され（タグ付け・別名・空の項目を引き継ぐ）、空のタグ名に名前が付き、
 	/// タグ名の一意インデックスが <c>EnsureCreatedAsync()</c> と同じ DDL で追加されることを検証します。
@@ -258,6 +427,80 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		}
 
 		(await GetIndexSqlAsync(this._connection, "IX_Tags_TagName")).ShouldBe(expectedIndexSql);
+	}
+
+	/// <summary>
+	/// バージョン 4 データベース（撮影情報カラム未追加）をバージョン 5 へマイグレーションした際、
+	/// カラムが <c>EnsureCreatedAsync()</c> と同じ定義で追加され、登録済みのメタデータから撮影情報が埋まり、
+	/// 再実行しても冪等であることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MigrateAsync_FromVersion4_AddsCaptureInfoColumnsAndBackfillsFromMetadata() {
+		using var referenceConnection = new SqliteConnection("DataSource=:memory:");
+		await referenceConnection.OpenAsync();
+		var referenceOptions = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(referenceConnection).Options;
+		await using (var refDb = new MediaDeckDbContext(referenceOptions)) {
+			await refDb.Database.EnsureCreatedAsync();
+		}
+		var expectedColumns = await GetMediaItemsColumnsAsync(referenceConnection);
+
+		await using (var setupDb = new MediaDeckDbContext(this._options)) {
+			await setupDb.Database.EnsureCreatedAsync();
+			setupDb.DbVersions.Add(new DbVersion { Id = DatabaseMigrationRegistry.DbVersionRecordId, Version = 4 });
+
+			var photo = CreateMediaItem(1, @"C:\Media", @"C:\Media\photo.jpg");
+			photo.Metadata = new MediaMetadata {
+				Entries = [
+					new() { Key = MediaCaptureInfoReader.ImageDateTimeOriginalKey, Value = "2024:05:01 12:34:56" },
+					new() { Key = MediaCaptureInfoReader.ImageMakeKey, Value = "FUJIFILM" },
+					new() { Key = MediaCaptureInfoReader.ImageModelKey, Value = "X100V" },
+				]
+			};
+			var video = CreateMediaItem(2, @"C:\Media", @"C:\Media\clip.mp4");
+			video.MediaType = MediaType.Video;
+			video.Metadata = new MediaMetadata {
+				Entries = [new() { Key = MediaCaptureInfoReader.VideoCreationTimeKey, Value = "2023-08-10T01:02:03.000000Z" }]
+			};
+			var plain = CreateMediaItem(3, @"C:\Media", @"C:\Media\plain.png");
+			plain.Metadata = new MediaMetadata { Entries = [new() { Key = "PNG-IHDR/Image Width", Value = "10" }] };
+			var pdf = CreateMediaItem(4, @"C:\Media", @"C:\Media\doc.pdf");
+			pdf.MediaType = MediaType.Pdf;
+			pdf.Metadata = new MediaMetadata {
+				Entries = [new() { Key = MediaCaptureInfoReader.VideoCreationTimeKey, Value = "2023-08-10T01:02:03Z" }]
+			};
+			setupDb.MediaItems.AddRange(photo, video, plain, pdf, CreateMediaItem(5, @"C:\Media", @"C:\Media
+one.jpg"));
+			await setupDb.SaveChangesAsync();
+
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "TakenTime";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "CameraMake";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "CameraModel";""");
+			await setupDb.Database.ExecuteSqlRawAsync("""ALTER TABLE "MediaItems" DROP COLUMN "LensModel";""");
+			// 壊れたメタデータ JSON があってもマイグレーションは止まらないこと
+			await setupDb.Database.ExecuteSqlRawAsync("""UPDATE "MediaItems" SET "Metadata" = {0} WHERE "MediaItemId" = 5;""", "{broken");
+		}
+
+		using var service = this.CreateService(CreateDbFactoryMock(this._options).Object);
+		await service.MigrateAsync();
+		// 冪等性チェック: カラム追加済みの状態でも安全に再実行できること
+		await service.MigrateAsync();
+
+		(await GetMediaItemsColumnsAsync(this._connection)).ShouldBe(expectedColumns, ignoreOrder: true);
+
+		await using var verifyDb = new MediaDeckDbContext(this._options);
+		(await verifyDb.DbVersions.SingleAsync()).Version.ShouldBe(DatabaseMigrationRegistry.LatestVersion);
+		var items = await verifyDb.MediaItems.AsNoTracking()
+			.OrderBy(x => x.MediaItemId)
+			.Select(x => new { x.MediaItemId, x.TakenTime, x.CameraMake, x.CameraModel, x.LensModel })
+			.ToListAsync();
+
+		items[0].TakenTime.ShouldBe(new DateTime(2024, 5, 1, 12, 34, 56));
+		items[0].CameraMake.ShouldBe("FUJIFILM");
+		items[0].CameraModel.ShouldBe("X100V");
+		items[0].LensModel.ShouldBeNull();
+		items[1].TakenTime.ShouldBe(new DateTimeOffset(2023, 8, 10, 1, 2, 3, TimeSpan.Zero).ToLocalTime().DateTime);
+		items[1].CameraModel.ShouldBeNull();
+		items.Skip(2).ShouldAllBe(x => x.TakenTime == null && x.CameraMake == null && x.CameraModel == null && x.LensModel == null);
 	}
 
 	/// <summary>
@@ -387,6 +630,7 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 
 		var backups = Directory.GetFiles(this._tempDir, "backup-target.db.bak-v2-*");
 		backups.Length.ShouldBe(1);
+		File.Exists(DatabaseBackupStorage.GetTemporaryFilePath(dbPath)).ShouldBeFalse();
 
 		await using (var backupDb = new MediaDeckDbContext(CreateFileDbOptions(backups[0]))) {
 			(await backupDb.DbVersions.SingleAsync()).Version.ShouldBe(2);
@@ -411,22 +655,6 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 		await service.InitializeAsync(dbPath);
 
 		Directory.GetFiles(this._tempDir, "latest.db.bak-*").ShouldBeEmpty();
-	}
-
-	/// <summary>
-	/// 同名のバックアップファイルが既に存在する場合、連番付きの別名が生成されることを検証します。
-	/// </summary>
-	[Fact]
-	public void CreateBackupFilePath_WhenFileExists_AppendsSuffix() {
-		var dbPath = Path.Combine(this._tempDir, "suffix.db");
-		var timestamp = new DateTime(2026, 1, 2, 3, 4, 5);
-
-		var first = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
-		first.ShouldBe($"{dbPath}.bak-v1-20260102-030405");
-		File.WriteAllText(first, "existing");
-
-		var second = DatabaseMigrationService.CreateBackupFilePath(dbPath, 1, timestamp);
-		second.ShouldBe($"{dbPath}.bak-v1-20260102-030405-1");
 	}
 
 	/// <summary>
@@ -675,10 +903,14 @@ public sealed class DatabaseMigrationServiceTests : IDisposable {
 	/// <summary>
 	/// <c>PRAGMA table_info("MediaItems")</c> からカラム定義の一覧を取得します。
 	/// </summary>
-	private static async Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+	private static Task<List<string>> GetMediaItemsColumnsAsync(DbConnection connection) {
+		return GetTableColumnsAsync(connection, "MediaItems");
+	}
+
+	private static async Task<List<string>> GetTableColumnsAsync(DbConnection connection, string tableName) {
 		var columns = new List<string>();
 		await using var cmd = connection.CreateCommand();
-		cmd.CommandText = """PRAGMA table_info("MediaItems");""";
+		cmd.CommandText = $"""PRAGMA table_info("{tableName}");""";
 		await using var reader = await cmd.ExecuteReaderAsync();
 		while (await reader.ReadAsync()) {
 			columns.Add($"{reader["name"]}|{reader["type"]}|{reader["notnull"]}|{reader["dflt_value"]}|{reader["pk"]}");

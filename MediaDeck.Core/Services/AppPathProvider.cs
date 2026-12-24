@@ -27,4 +27,11 @@ public class AppPathProvider : IAppPathProvider {
 			return FilePathConstants.NoThumbnailFilePath;
 		}
 	}
+
+	/// <inheritdoc />
+	public string DatabaseFilePath {
+		get {
+			return FilePathConstants.DatabaseFilePath;
+		}
+	}
 }

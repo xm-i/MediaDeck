@@ -7,14 +7,14 @@ namespace MediaDeck.MediaItemTypes.Image.Utils.Formats;
 /// </summary>
 public interface IImage : IDisposable {
 	/// <summary>
-	/// 幅
+	/// 幅。回転して表示する画像では、回転した後（表示したとき）の幅
 	/// </summary>
 	public int Width {
 		get;
 	}
 
 	/// <summary>
-	/// 高さ
+	/// 高さ。回転して表示する画像では、回転した後（表示したとき）の高さ
 	/// </summary>
 	public int Height {
 		get;

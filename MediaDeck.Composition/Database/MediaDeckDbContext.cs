@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Tables.Metadata;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,30 @@ namespace MediaDeck.Composition.Database;
 /// <param name="dbContextOptions"></param>
 public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(dbContextOptions) {
 	private const string GetFileExtensionFunctionName = "GET_FILE_EXTENSION";
+	private const string ParseMetadataNumberFunctionName = "PARSE_METADATA_NUMBER";
+	private const string ParseMetadataDateTicksFunctionName = "PARSE_METADATA_DATE_TICKS";
 	private static readonly SqliteCustomFunctionsInterceptor CustomFunctionsInterceptor = new();
+
+	/// <summary>
+	/// メタデータ値文字列から指定した種別の数値を解析します。
+	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
+	/// </summary>
+	/// <param name="value">メタデータ値文字列。</param>
+	/// <param name="kind">メタデータ値の種別。</param>
+	/// <returns>解析できた数値。解析できない場合は <c>null</c>。</returns>
+	public static double? ParseMetadataNumber(string? value, MetadataValueKind kind) {
+		return MetadataValueParser.TryParseNumber(value, kind);
+	}
+
+	/// <summary>
+	/// メタデータ値文字列から日時の Ticks を解析します。
+	/// SQLite スカラー関数およびインメモリ判定の両方で共通利用されます。
+	/// </summary>
+	/// <param name="value">メタデータ値文字列。</param>
+	/// <returns>解析できた日時の Ticks。解析できない場合は <c>null</c>。</returns>
+	public static long? ParseMetadataDateTicks(string? value) {
+		return MetadataValueParser.TryParseDateTicks(value);
+	}
 
 	/// <summary>
 	/// ファイルパスとメディア種別から、グルーピング用の小文字拡張子（ドット付き、FolderGroup や拡張子なしの場合は空文字）を取得します。
@@ -52,6 +76,30 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	/// メディアアイテムテーブル
 	/// </summary>
 	public DbSet<VideoFile> VideoFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// PDF ファイルテーブル
+	/// </summary>
+	public DbSet<PdfFile> PdfFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// アーカイブファイルテーブル
+	/// </summary>
+	public DbSet<ArchiveFile> ArchiveFiles {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// フォルダグループテーブル
+	/// </summary>
+	public DbSet<FolderGroupFile> FolderGroupFiles {
 		get;
 		set;
 	} = null!;
@@ -145,6 +193,9 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItem>().HasKey(mf => mf.MediaItemId);
 		modelBuilder.Entity<ImageFile>().HasKey(i => i.MediaItemId);
 		modelBuilder.Entity<VideoFile>().HasKey(v => v.MediaItemId);
+		modelBuilder.Entity<PdfFile>().HasKey(p => p.MediaItemId);
+		modelBuilder.Entity<ArchiveFile>().HasKey(a => a.MediaItemId);
+		modelBuilder.Entity<FolderGroupFile>().HasKey(f => f.MediaItemId);
 		modelBuilder.Entity<Position>().HasKey(p => new { p.Latitude, p.Longitude });
 		modelBuilder.Entity<PositionAddress>().HasKey(pa => new { pa.Latitude, pa.Longitude, pa.Type });
 		modelBuilder.Entity<PositionNameDetail>().HasKey(pnd => new { pnd.Latitude, pnd.Longitude, pnd.Desc });
@@ -157,6 +208,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<DbVersion>().HasKey(x => x.Id);
 
 		// Index
+		modelBuilder.Entity<MediaItem>()
+			.Property(m => m.HealthStatus)
+			.HasDefaultValue(FileHealthStatus.Normal);
+
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => x.FilePath)
 			.IsUnique();
@@ -183,6 +238,21 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<VideoFile>()
 			.HasOne(v => v.MediaItem)
 			.WithOne(m => m.VideoFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<PdfFile>()
+			.HasOne(p => p.MediaItem)
+			.WithOne(m => m.PdfFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<ArchiveFile>()
+			.HasOne(a => a.MediaItem)
+			.WithOne(m => m.ArchiveFile)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<FolderGroupFile>()
+			.HasOne(f => f.MediaItem)
+			.WithOne(m => m.FolderGroupFile)
 			.OnDelete(DeleteBehavior.Cascade);
 
 		modelBuilder.Entity<Position>()
@@ -217,6 +287,13 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.HasOne(t => t.Tag)
 			.WithMany(t => t.TagAliases)
 			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<Tag>()
+			.HasOne<Tag>()
+			.WithMany()
+			.HasForeignKey(t => t.ParentTagId)
+			.IsRequired(false)
+			.OnDelete(DeleteBehavior.SetNull);
 
 		modelBuilder.Entity<TagCategory>()
 			.HasMany(tc => tc.Tags)
@@ -257,6 +334,20 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			[typeof(string), typeof(MediaType)])!;
 		modelBuilder.HasDbFunction(getFileExtensionMethod)
 			.HasName(GetFileExtensionFunctionName)
+			.IsBuiltIn(false);
+
+		var parseMetadataNumberMethod = typeof(MediaDeckDbContext).GetMethod(
+			nameof(ParseMetadataNumber),
+			[typeof(string), typeof(MetadataValueKind)])!;
+		modelBuilder.HasDbFunction(parseMetadataNumberMethod)
+			.HasName(ParseMetadataNumberFunctionName)
+			.IsBuiltIn(false);
+
+		var parseMetadataDateTicksMethod = typeof(MediaDeckDbContext).GetMethod(
+			nameof(ParseMetadataDateTicks),
+			[typeof(string)])!;
+		modelBuilder.HasDbFunction(parseMetadataDateTicksMethod)
+			.HasName(ParseMetadataDateTicksFunctionName)
 			.IsBuiltIn(false);
 	}
 
@@ -338,6 +429,14 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			sqliteConnection.CreateFunction<string?, long, string>(
 				GetFileExtensionFunctionName,
 				static (path, type) => GetFileExtension(path, (MediaType)type),
+				isDeterministic: true);
+			sqliteConnection.CreateFunction<string?, long, double?>(
+				ParseMetadataNumberFunctionName,
+				static (value, kind) => ParseMetadataNumber(value, (MetadataValueKind)kind),
+				isDeterministic: true);
+			sqliteConnection.CreateFunction<string?, long?>(
+				ParseMetadataDateTicksFunctionName,
+				static value => ParseMetadataDateTicks(value),
 				isDeterministic: true);
 			this._registeredConnections.AddOrUpdate(sqliteConnection, Marker);
 		}

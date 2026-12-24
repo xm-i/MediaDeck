@@ -3,12 +3,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using FlyleafLib.MediaPlayer;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.Services;
+using MediaDeck.MediaItemTypes.Video.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Controls;
 
@@ -16,15 +18,52 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Controls;
 /// 動画再生を行う共通プレイヤーコントロール。
 /// </summary>
 public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyChanged, IDisposable {
-	private readonly SymbolIcon _iconPlay = new(Symbol.Play);
-	private readonly SymbolIcon _iconPause = new(Symbol.Pause);
+	/// <summary>
+	/// スキップボタンで進める・戻す時間。
+	/// </summary>
+	public static readonly TimeSpan SkipButtonStep = TimeSpan.FromSeconds(10);
+
+	private const string VolumeIconGlyph = "\uE767";
+	private const string MuteIconGlyph = "\uE74F";
+	private static readonly TimeSpan IdlePlayerReleaseDelay = TimeSpan.FromSeconds(60);
+	private static readonly TimeSpan ThumbnailResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
+
+	private sealed record ProgressiveThumbnailRequest(
+		string SmallUri,
+		string? LargeUri,
+		int SmallThumbnailSize,
+		int? LargeThumbnailSize,
+		int? SourceWidth,
+		int? SourceHeight);
+
 	private readonly VideoPlayerAudioSyncCoordinator _audioSyncCoordinator;
+	private readonly VideoPlayerOpenCoordinator _openCoordinator = new();
+	private Microsoft.UI.Dispatching.DispatcherQueueTimer? _idleReleaseTimer;
+	private Microsoft.UI.Dispatching.DispatcherQueueTimer? _thumbnailResizeDebounceTimer;
+	private XamlRoot? _attachedXamlRoot;
 	private CancellationTokenSource? _loadCts;
 	private Player? _ownedPlayer;
-	private string? _pendingFilePath;
-	private long _openRequestVersion;
+	private long _inflightPlayerOpenVersion;
+	private int _curTimeNotifyPending;
+	private bool _isUserInteractingWithSlider;
+	private bool _isThumbnailDismissedForPlayback;
+	private bool _isLargeThumbnailDeferred;
+	private bool _isLoaded;
+	private bool _useThumbnailLayerAAsActive = true;
+	private long _thumbnailLoadGeneration;
+	private long _thumbnailStageRequestId;
+	private ProgressiveThumbnailRequest? _progressiveThumbnailRequest;
+	private DetailImageDecodePlan? _appliedThumbnailPlan;
+	private DetailImageDecodePlan? _pendingThumbnailPlan;
+	private bool _hasThumbnailContent;
+	private double _pendingSpeed = 1.0;
+	private bool _pendingLoopPlayback;
+	private bool _hasPendingSpeed;
+	private bool _hasPendingLoopPlayback;
 	private bool _isUnloaded;
 	private bool _isDisposed;
+	private bool _hasPlayedCurrentMedia;
+	private string? _currentFilePath;
 
 	/// <summary>
 	/// プロパティ変更通知イベント。
@@ -35,6 +74,12 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// プレイヤーの現在再生位置が変更されたときに発生します。
 	/// </summary>
 	public event EventHandler<TimeSpan>? CurTimeChanged;
+
+	/// <summary>
+	/// 再生中の動画の再生位置を、UI スレッドで知らせます。再生を始めた動画だけが対象で、再生が進んだとき、一時停止・再生終了のとき、
+	/// 別のファイルへの切り替えなどで動画を閉じる直前に発生します。
+	/// </summary>
+	public event EventHandler<VideoPlaybackPositionReport>? PlaybackPositionReported;
 
 	/// <summary>
 	/// プレイヤープロパティの依存関係プロパティ。
@@ -54,7 +99,25 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			nameof(ThumbnailSource),
 			typeof(ImageSource),
 			typeof(VideoPlayerControl),
-			new PropertyMetadata(null, (d, e) => ((VideoPlayerControl)d).UpdateThumbnailVisibility()));
+			new PropertyMetadata(null, (d, e) => ((VideoPlayerControl)d).OnThumbnailSourceChanged(e.NewValue as ImageSource)));
+
+	/// <summary>
+	/// 現在画面に表示中のサムネイルレイヤーを取得します。
+	/// </summary>
+	private Microsoft.UI.Xaml.Controls.Image ActiveThumbnailLayer {
+		get {
+			return this._useThumbnailLayerAAsActive ? this.imgThumbnailA : this.imgThumbnailB;
+		}
+	}
+
+	/// <summary>
+	/// Stage 2 のバックグラウンド読み込みに使用する非アクティブサムネイルレイヤーを取得します。
+	/// </summary>
+	private Microsoft.UI.Xaml.Controls.Image InactiveThumbnailLayer {
+		get {
+			return this._useThumbnailLayerAAsActive ? this.imgThumbnailB : this.imgThumbnailA;
+		}
+	}
 
 	/// <summary>
 	/// サムネイル表示状態の依存関係プロパティ。
@@ -95,6 +158,66 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public bool IsPlayerReady {
 		get {
 			return this.Player != null;
+		}
+	}
+
+	/// <summary>
+	/// 再生・シーク・スキップ等の操作を受け付けられる状態かどうかを取得します（遅延待機中を含む）。
+	/// </summary>
+	public bool CanInteractWithPlayback {
+		get {
+			return this.Player is { IsDisposed: false, CanPlay: true }
+				|| this._openCoordinator.HasDeferredMedia;
+		}
+	}
+
+	/// <summary>
+	/// 音量・ミュート操作を受け付けられるかどうかを取得します。
+	/// </summary>
+	public bool CanControlAudio {
+		get {
+			return this.IsPlayerReady || this.AudioState != null;
+		}
+	}
+
+	/// <summary>
+	/// UI に表示する動画の総再生時間（Ticks）を取得します。
+	/// </summary>
+	public long DisplayDurationTicks {
+		get {
+			if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, Duration: > 0 } player) {
+				return player.Duration;
+			}
+			return this._openCoordinator.DeferredDurationTicks;
+		}
+	}
+
+	/// <summary>
+	/// UI に表示する現在の再生位置（Ticks）を取得または設定します。
+	/// </summary>
+	public long DisplayCurTimeTicks {
+		get {
+			if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false } player) {
+				return player.CurTime;
+			}
+			return this._openCoordinator.DeferredCurTimeTicks;
+		}
+		set {
+			if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
+				player.CurTime = value;
+				return;
+			}
+
+			if (this._isUserInteractingWithSlider
+				&& this._openCoordinator.HasDeferredMedia
+				&& value != this._openCoordinator.DeferredCurTimeTicks) {
+				this._isUserInteractingWithSlider = false;
+				var request = this._openCoordinator.RequestSeek(value);
+				this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
+				if (request is { } req) {
+					_ = this.ExecuteOpenRequestAsync(req);
+				}
+			}
 		}
 	}
 
@@ -164,94 +287,656 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 現在の動画がオープン済みかどうかを取得します。
+	/// </summary>
+	public bool IsOpened {
+		get {
+			return this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false };
+		}
+	}
+
+	/// <summary>
+	/// 動画を再生中かどうかを取得します。
+	/// </summary>
+	public bool IsPlaying {
+		get {
+			return this.IsOpened && this.Player!.Status == Status.Playing;
+		}
+	}
+
+	/// <summary>
+	/// 映像だけを再生するプレビュー用として使うかどうかを取得します。
+	/// <c>true</c> の場合は音声と字幕を処理せず、プレイヤー自身のキー・マウス操作も受け付けません。
+	/// </summary>
+	public bool IsPreviewOnly {
+		get;
+	}
+
+	/// <summary>
+	/// 現在開いている（または遅延待機中の）動画ファイルパスを取得します。
+	/// </summary>
+	public string? CurrentFilePath {
+		get {
+			return this._currentFilePath;
+		}
+	}
+
+	/// <summary>
+	/// 再生/一時停止ボタンに表示するシンボルを取得します。
+	/// </summary>
+	public Symbol PlayPauseSymbol {
+		get {
+			return (this.Player?.Status == Status.Playing || this._openCoordinator.IsOpeningForPlayback) ? Symbol.Pause : Symbol.Play;
+		}
+	}
+
+	/// <summary>
+	/// ミュート状態に応じた音量アイコンのグリフを取得します。
+	/// </summary>
+	public string MuteGlyph {
+		get {
+			return this.IsMuted ? MuteIconGlyph : VolumeIconGlyph;
+		}
+	}
+
+	/// <summary>
+	/// 再生速度を取得または設定します。未オープン時に設定された値はオープン完了後に適用されます。
+	/// </summary>
+	public double Speed {
+		get {
+			return this.IsOpened ? this.Player!.Speed : this._pendingSpeed;
+		}
+
+		set {
+			if (this.IsOpened) {
+				this.Player!.Speed = value;
+			} else {
+				this._pendingSpeed = value;
+				this._hasPendingSpeed = true;
+			}
+			this.RaisePropertyChanged(nameof(this.Speed));
+			this.RaisePropertyChanged(nameof(this.SpeedLabel));
+		}
+	}
+
+	/// <summary>
+	/// 表示用の再生速度ラベルを取得します。
+	/// </summary>
+	public string SpeedLabel {
+		get {
+			return VideoPlaybackHelper.FormatSpeed(this.Speed);
+		}
+	}
+
+	/// <summary>
+	/// ループ再生を行うかどうかを取得または設定します。未オープン時に設定された値はオープン完了後に適用されます。
+	/// </summary>
+	public bool LoopPlayback {
+		get {
+			return this.IsOpened ? this.Player!.LoopPlayback : this._pendingLoopPlayback;
+		}
+
+		set {
+			if (this.IsOpened) {
+				this.Player!.LoopPlayback = value;
+			} else {
+				this._pendingLoopPlayback = value;
+				this._hasPendingLoopPlayback = true;
+			}
+			this.RaisePropertyChanged(nameof(this.LoopPlayback));
+		}
+	}
+
+	/// <summary>
 	/// <see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public VideoPlayerControl() {
+	public VideoPlayerControl() : this(false) {
+	}
+
+	/// <summary>
+	/// 用途を指定して、<see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="isPreviewOnly">映像だけを再生するプレビュー用にする場合は <c>true</c>。</param>
+	public VideoPlayerControl(bool isPreviewOnly) {
+		this.IsPreviewOnly = isPreviewOnly;
 		this._audioSyncCoordinator = new VideoPlayerAudioSyncCoordinator(
 			this.ApplyAudioToPlayer,
 			this.OnAudioDisplayValuesChanged,
 			this.InvokeOnUiThread);
 		this.InitializeComponent();
-		this.rootGrid.DataContext = this;
+		if (isPreviewOnly) {
+			this.IsTabStop = false;
+			this.IsHitTestVisible = false;
+			this.flyleafHost.IsTabStop = false;
+			this.flyleafHost.KeyBindings = false;
+			this.flyleafHost.MouseBindings = false;
+		}
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
-		this.UpdateButtonState();
-
-		this.sliderProgress.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
-		this.sliderProgress.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
-		this.sliderProgress.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(this.OnSliderKeyAction), handledEventsToo: true);
 	}
 
 	/// <summary>
-	/// 必要に応じてメディアエンジンを遅延初期化し、指定された動画ファイルを開いて一時停止状態で待機します。
+	/// 300px サムネイルを即座に表示し、必要に応じて裏で表示サイズに合わせた大きいサムネイルを読み込んで差し替える 2 段階表示を開始します。
+	/// </summary>
+	/// <param name="smallThumbnailUri">小さいサムネイルの URI。</param>
+	/// <param name="largeThumbnailUri">大きいサムネイルの URI。</param>
+	/// <param name="smallThumbnailSize">小さいサムネイルの作成サイズ。</param>
+	/// <param name="largeThumbnailSize">大きいサムネイルの作成サイズ（上限）。</param>
+	/// <param name="sourceWidth">元動画の幅（不明時は null）。</param>
+	/// <param name="sourceHeight">元動画の高さ（不明時は null）。</param>
+	/// <param name="startStage2Immediately">Stage 2（大きいサムネイル）の読み込みを即座に開始するかどうか。false の場合は <see cref="PromoteLargeThumbnail"/> まで保留します。</param>
+	public void SetProgressiveThumbnail(
+		string? smallThumbnailUri,
+		string? largeThumbnailUri,
+		int smallThumbnailSize,
+		int? largeThumbnailSize,
+		int? sourceWidth,
+		int? sourceHeight,
+		bool startStage2Immediately = true) {
+		this.StopThumbnailResizeDebounceTimer();
+		this.ClearThumbnailLayers();
+
+		if (string.IsNullOrEmpty(smallThumbnailUri)) {
+			this.UpdateThumbnailVisibility();
+			return;
+		}
+
+		this._isLargeThumbnailDeferred = !startStage2Immediately;
+		this._progressiveThumbnailRequest = new ProgressiveThumbnailRequest(
+			smallThumbnailUri,
+			largeThumbnailUri,
+			smallThumbnailSize,
+			largeThumbnailSize,
+			sourceWidth,
+			sourceHeight);
+
+		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
+			smallThumbnailUri,
+			smallThumbnailSize,
+			sourceWidth,
+			sourceHeight);
+
+		if (!Uri.TryCreate(thumbPlan.Uri, UriKind.Absolute, out var smallUri)) {
+			this._progressiveThumbnailRequest = null;
+			this.UpdateThumbnailVisibility();
+			return;
+		}
+
+		var smallBitmap = CreateThumbnailBitmapImage(smallUri, thumbPlan.DecodePixelWidth, thumbPlan.DecodePixelHeight);
+		var active = this.ActiveThumbnailLayer;
+		active.Opacity = 1;
+		active.Visibility = Visibility.Visible;
+		active.Source = smallBitmap;
+		this._appliedThumbnailPlan = thumbPlan;
+		this._hasThumbnailContent = true;
+		this.UpdateThumbnailVisibility();
+
+		if (startStage2Immediately && this._isLoaded && !this._isUnloaded && !this._isDisposed) {
+			this.TryStartLargeThumbnailLoad();
+		}
+	}
+
+	/// <summary>
+	/// 保留中の Stage 2（大きいサムネイル）の読み込みを開始します。
+	/// </summary>
+	public void PromoteLargeThumbnail() {
+		if (!this._isLargeThumbnailDeferred) {
+			return;
+		}
+		this._isLargeThumbnailDeferred = false;
+		if (this._isLoaded && !this._isUnloaded && !this._isDisposed) {
+			this.TryStartLargeThumbnailLoad();
+		}
+	}
+
+	/// <summary>
+	/// 表示中のサムネイルおよび進行中の段階的読み込みをすべてクリアします。
+	/// </summary>
+	public void ClearThumbnail() {
+		this.StopThumbnailResizeDebounceTimer();
+		this.ClearThumbnailLayers();
+		this.UpdateThumbnailVisibility();
+	}
+
+	/// <summary>
+	/// <see cref="ThumbnailSource"/> 直接指定時の後方互換ハンドラ。
+	/// </summary>
+	/// <param name="source">設定された画像ソース。</param>
+	private void OnThumbnailSourceChanged(ImageSource? source) {
+		this.StopThumbnailResizeDebounceTimer();
+		this.ClearThumbnailLayers();
+
+		if (source != null) {
+			var active = this.ActiveThumbnailLayer;
+			active.Opacity = 1;
+			active.Visibility = Visibility.Visible;
+			active.Source = source;
+			this._hasThumbnailContent = true;
+		}
+
+		this.UpdateThumbnailVisibility();
+	}
+
+	/// <summary>
+	/// Stage 2（表示サイズに最適化された大きいサムネイル）のバックグラウンド読み込みを開始します。
+	/// </summary>
+	private void TryStartLargeThumbnailLoad() {
+		if (!this._isLoaded
+			|| this._isUnloaded
+			|| this._isDisposed
+			|| this._isLargeThumbnailDeferred
+			|| this._isThumbnailDismissedForPlayback
+			|| this._openCoordinator.State is VideoPlayerLoadState.Opening or VideoPlayerLoadState.Opened
+			|| this.Player?.Status == Status.Playing
+			|| this._progressiveThumbnailRequest is not { } req) {
+			return;
+		}
+
+		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
+		if (!DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			req.SmallUri,
+			req.LargeUri,
+			req.SmallThumbnailSize,
+			req.LargeThumbnailSize,
+			this.thumbnailHost.ActualWidth,
+			this.thumbnailHost.ActualHeight,
+			scale,
+			req.SourceWidth,
+			req.SourceHeight,
+			out var plan)) {
+			return;
+		}
+
+		if (this._appliedThumbnailPlan is { } applied && applied == plan) {
+			return;
+		}
+		if (this._pendingThumbnailPlan is { } pending && (pending == plan || pending.IsFullResolution)) {
+			return;
+		}
+
+		this.StartBackgroundThumbnailLayerLoad(plan);
+	}
+
+	/// <summary>
+	/// 非アクティブサムネイルレイヤーで大きいサムネイルをデコードし、完了後に無縫で差し替えます。
+	/// </summary>
+	/// <param name="plan">読み込むデコード計画。</param>
+	private void StartBackgroundThumbnailLayerLoad(DetailImageDecodePlan plan) {
+		if (!Uri.TryCreate(plan.Uri, UriKind.Absolute, out var uri)) {
+			return;
+		}
+
+		var generation = this._thumbnailLoadGeneration;
+		var requestId = ++this._thumbnailStageRequestId;
+		this._pendingThumbnailPlan = plan;
+
+		var bitmap = CreateThumbnailBitmapImage(uri, plan.DecodePixelWidth, plan.DecodePixelHeight);
+		RoutedEventHandler? openedHandler = null;
+		ExceptionRoutedEventHandler? failedHandler = null;
+
+		openedHandler = (_, _) => {
+			bitmap.ImageOpened -= openedHandler;
+			bitmap.ImageFailed -= failedHandler;
+
+			if (!this._isLoaded
+				|| this._isUnloaded
+				|| this._isDisposed
+				|| this._isThumbnailDismissedForPlayback
+				|| this._thumbnailLoadGeneration != generation
+				|| this._thumbnailStageRequestId != requestId) {
+				return;
+			}
+
+			var targetLayer = this.InactiveThumbnailLayer;
+			var oldLayer = this.ActiveThumbnailLayer;
+
+			targetLayer.Opacity = 1;
+			oldLayer.Source = null;
+			oldLayer.Visibility = Visibility.Collapsed;
+			oldLayer.Opacity = 0;
+
+			this._useThumbnailLayerAAsActive = !this._useThumbnailLayerAAsActive;
+			this._appliedThumbnailPlan = plan;
+			this._pendingThumbnailPlan = null;
+		};
+
+		failedHandler = (_, _) => {
+			bitmap.ImageOpened -= openedHandler;
+			bitmap.ImageFailed -= failedHandler;
+
+			if (this._thumbnailLoadGeneration != generation || this._thumbnailStageRequestId != requestId) {
+				return;
+			}
+
+			var targetLayer = this.InactiveThumbnailLayer;
+			targetLayer.Source = null;
+			targetLayer.Visibility = Visibility.Collapsed;
+			targetLayer.Opacity = 0;
+			this._pendingThumbnailPlan = null;
+		};
+
+		bitmap.ImageOpened += openedHandler;
+		bitmap.ImageFailed += failedHandler;
+
+		var inactive = this.InactiveThumbnailLayer;
+		inactive.Opacity = 0;
+		inactive.Visibility = Visibility.Visible;
+		inactive.Source = bitmap;
+	}
+
+	/// <summary>
+	/// サムネイル表示領域のサイズ変更時に Stage 2 の読み込み開始または再デコード判定を行います。
+	/// </summary>
+	private void ThumbnailHost_SizeChanged(object sender, SizeChangedEventArgs e) {
+		if (!this._isLoaded || this._isLargeThumbnailDeferred || this._isThumbnailDismissedForPlayback || this._progressiveThumbnailRequest is null) {
+			return;
+		}
+
+		if (this._appliedThumbnailPlan is { Stage: DetailImageLoadStage.Thumbnail } && this._pendingThumbnailPlan is null) {
+			this.TryStartLargeThumbnailLoad();
+			return;
+		}
+
+		this.ScheduleThumbnailResizeUpgradeCheck();
+	}
+
+	/// <summary>
+	/// 表示領域の拡大や DPI 変化に応じて、より高解像度な大きいサムネイルへの再デコードをデバウンス付きでスケジュールします。
+	/// </summary>
+	private void ScheduleThumbnailResizeUpgradeCheck() {
+		if (!this._isLoaded
+			|| this._isUnloaded
+			|| this._isDisposed
+			|| this._isLargeThumbnailDeferred
+			|| this._isThumbnailDismissedForPlayback
+			|| this._progressiveThumbnailRequest is not { } req
+			|| this._appliedThumbnailPlan is not { IsFullResolution: false } currentPlan) {
+			return;
+		}
+
+		var scale = this.XamlRoot?.RasterizationScale ?? 1.0;
+		if (!DetailImageLoadPlanner.TryCreateLargeThumbnailPlan(
+			req.SmallUri,
+			req.LargeUri,
+			req.SmallThumbnailSize,
+			req.LargeThumbnailSize,
+			this.thumbnailHost.ActualWidth,
+			this.thumbnailHost.ActualHeight,
+			scale,
+			req.SourceWidth,
+			req.SourceHeight,
+			out var candidatePlan)) {
+			return;
+		}
+
+		if (!DetailImageLoadPlanner.ShouldUpgradeDecodeSize(currentPlan, candidatePlan)) {
+			return;
+		}
+
+		if (this._pendingThumbnailPlan is { } pending && !DetailImageLoadPlanner.ShouldUpgradeDecodeSize(pending, candidatePlan)) {
+			return;
+		}
+
+		if (this._thumbnailResizeDebounceTimer is null) {
+			this._thumbnailResizeDebounceTimer = this.DispatcherQueue.CreateTimer();
+			this._thumbnailResizeDebounceTimer.Interval = ThumbnailResizeDebounceInterval;
+			this._thumbnailResizeDebounceTimer.IsRepeating = false;
+			this._thumbnailResizeDebounceTimer.Tick += this.OnThumbnailResizeDebounceTimerTick;
+		}
+		this._thumbnailResizeDebounceTimer.Stop();
+		this._thumbnailResizeDebounceTimer.Start();
+	}
+
+	/// <summary>
+	/// サムネイルのリサイズデバウンスタイマー満了時に Stage 2 の再読み込みを試行します。
+	/// </summary>
+	private void OnThumbnailResizeDebounceTimerTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) {
+		if (!this._isLoaded) {
+			return;
+		}
+		this.TryStartLargeThumbnailLoad();
+	}
+
+	/// <summary>
+	/// サムネイル用リサイズデバウンスタイマーを停止します。
+	/// </summary>
+	private void StopThumbnailResizeDebounceTimer() {
+		this._thumbnailResizeDebounceTimer?.Stop();
+	}
+
+	/// <summary>
+	/// 両サムネイルレイヤーと段階的読み込み状態をすべてクリアします。
+	/// </summary>
+	private void ClearThumbnailLayers() {
+		this._thumbnailLoadGeneration++;
+		this._thumbnailStageRequestId++;
+		this._isLargeThumbnailDeferred = false;
+		this._progressiveThumbnailRequest = null;
+		this._appliedThumbnailPlan = null;
+		this._pendingThumbnailPlan = null;
+		this._hasThumbnailContent = false;
+
+		if (this.imgThumbnailA != null) {
+			this.imgThumbnailA.Source = null;
+			this.imgThumbnailA.Visibility = Visibility.Collapsed;
+			this.imgThumbnailA.Opacity = 0;
+		}
+		if (this.imgThumbnailB != null) {
+			this.imgThumbnailB.Source = null;
+			this.imgThumbnailB.Visibility = Visibility.Collapsed;
+			this.imgThumbnailB.Opacity = 0;
+		}
+	}
+
+	/// <summary>
+	/// 再生やシーク操作開始時にサムネイルを非表示にし、進行中の Stage 2 読み込みをキャンセルします。
+	/// </summary>
+	private void DismissThumbnailForPlayback() {
+		this._isThumbnailDismissedForPlayback = true;
+		this._thumbnailStageRequestId++;
+		this._pendingThumbnailPlan = null;
+		this.StopThumbnailResizeDebounceTimer();
+
+		var inactive = this.InactiveThumbnailLayer;
+		if (inactive != null) {
+			inactive.Source = null;
+			inactive.Visibility = Visibility.Collapsed;
+			inactive.Opacity = 0;
+		}
+
+		this.ThumbnailVisibility = Visibility.Collapsed;
+	}
+
+	private void AttachXamlRoot() {
+		this.DetachXamlRoot();
+		this._attachedXamlRoot = this.XamlRoot;
+		this._attachedXamlRoot?.Changed += this.OnXamlRootChanged;
+	}
+
+	private void DetachXamlRoot() {
+		this._attachedXamlRoot?.Changed -= this.OnXamlRootChanged;
+		this._attachedXamlRoot = null;
+	}
+
+	private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) {
+		this.ScheduleThumbnailResizeUpgradeCheck();
+	}
+
+	private static BitmapImage CreateThumbnailBitmapImage(Uri uri, int decodeWidth, int decodeHeight) {
+		var bitmap = new BitmapImage {
+			DecodePixelType = DecodePixelType.Physical,
+		};
+		if (decodeWidth > 0) {
+			bitmap.DecodePixelWidth = decodeWidth;
+		}
+		if (decodeHeight > 0) {
+			bitmap.DecodePixelHeight = decodeHeight;
+		}
+		bitmap.UriSource = uri;
+		return bitmap;
+	}
+
+	/// <summary>
+	/// 再生・操作が行われるまで実オープンを保留し、サムネイルとメタデータ上の再生時間だけを表示して待機します。
 	/// </summary>
 	/// <param name="filePath">再生対象の動画ファイルパス。</param>
-	public async Task OpenAsync(string filePath) {
+	/// <param name="knownDuration">DB 等から既知の動画の長さ（不明時は null）。</param>
+	/// <param name="startPosition">最初の再生を始める位置（先頭から始める場合は null）。</param>
+	public void PrepareDeferredOpen(string? filePath, TimeSpan? knownDuration = null, TimeSpan? startPosition = null) {
 		if (string.IsNullOrEmpty(filePath)) {
 			this.Stop();
 			return;
 		}
 
-		this._pendingFilePath = filePath;
-		var requestVersion = ++this._openRequestVersion;
+		this.CompletePlaybackPositionReport();
+		this.CancelPendingLoad();
+		this.ResetPendingPlaybackOptions();
+		this._isUserInteractingWithSlider = false;
+		this._isThumbnailDismissedForPlayback = false;
+		this._currentFilePath = filePath;
 
-		if (this._isUnloaded || this._isDisposed) {
-			return;
+		if (this.Player is { IsDisposed: false } existingPlayer && existingPlayer.Status != Status.Stopped) {
+			existingPlayer.Stop();
 		}
 
-		if (this.Player is { IsDisposed: false } existingPlayer) {
-			existingPlayer.Open(filePath);
-			existingPlayer.Pause();
-			return;
+		this._openCoordinator.PrepareDeferred(filePath, knownDuration, startPosition);
+		this.ScheduleIdlePlayerRelease();
+		this.NotifyPlaybackPropertiesChanged();
+	}
+
+	/// <summary>
+	/// 必要に応じてメディアエンジンを遅延初期化し、指定された動画ファイルを非同期で開きます。
+	/// </summary>
+	/// <param name="filePath">再生対象の動画ファイルパス。</param>
+	/// <param name="autoPlay">オープン完了後に自動再生するかどうか。</param>
+	public Task OpenAsync(string filePath, bool autoPlay = false) {
+		if (string.IsNullOrEmpty(filePath)) {
+			this.Stop();
+			return Task.CompletedTask;
 		}
 
-		var engineService = FlyleafEngineService.Current;
-		if (engineService == null) {
-			return;
+		this.CompletePlaybackPositionReport();
+		this.CancelPendingLoad();
+		this.ResetPendingPlaybackOptions();
+		this._isUserInteractingWithSlider = false;
+		this._isThumbnailDismissedForPlayback = false;
+		this._currentFilePath = filePath;
+
+		var postAction = autoPlay ? VideoPostOpenActionKind.Play : VideoPostOpenActionKind.Pause;
+		var request = this._openCoordinator.BeginOpen(filePath, autoPlay, postAction);
+		this.NotifyPlaybackPropertiesChanged();
+
+		if (request is null || this._isUnloaded || this._isDisposed) {
+			return Task.CompletedTask;
 		}
 
-		var cts = this.ResetLoadCancellation();
-		var token = cts.Token;
-		bool initialized;
-		try {
-			initialized = await engineService.EnsureInitializedAsync(token);
-		} catch (OperationCanceledException) {
-			return;
-		} catch (Exception) {
-			return;
-		} finally {
-			if (ReferenceEquals(this._loadCts, cts)) {
-				this._loadCts = null;
-				cts.Dispose();
-			}
-		}
+		return this.ExecuteOpenRequestAsync(request.Value);
+	}
 
-		if (!initialized || token.IsCancellationRequested || this._isUnloaded || this._isDisposed || this._openRequestVersion != requestVersion) {
+	/// <summary>
+	/// オープン要求に基づき、必要に応じてエンジン初期化・プレイヤー生成を行った上で非同期オープンを発行します。
+	/// </summary>
+	/// <param name="request">オープン要求。</param>
+	private async Task ExecuteOpenRequestAsync(VideoOpenRequest request) {
+		this.StopIdlePlayerReleaseTimer();
+
+		if (this._isUnloaded || this._isDisposed || this._openCoordinator.CurrentVersion != request.Version) {
 			return;
 		}
 
 		var player = this.Player;
 		if (player == null || player.IsDisposed) {
-			this._ownedPlayer?.Dispose();
-			var config = new FlyleafLib.Config();
-			config.Audio.VolumeMax = VideoPlayerAudioStateModel.MaxVolume;
-			this._ownedPlayer = new Player(config);
-			this.Player = this._ownedPlayer;
-			player = this._ownedPlayer;
+			var engineService = FlyleafEngineService.Current;
+			if (engineService == null) {
+				this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
+				this.NotifyPlaybackPropertiesChanged();
+				return;
+			}
+
+			var cts = this.ResetLoadCancellation();
+			var token = cts.Token;
+			bool initialized;
+			try {
+				initialized = await engineService.EnsureInitializedAsync(token);
+			} catch (OperationCanceledException) {
+				return;
+			} catch (Exception) {
+				if (this._openCoordinator.CurrentVersion == request.Version) {
+					this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
+					this.NotifyPlaybackPropertiesChanged();
+				}
+				return;
+			} finally {
+				if (ReferenceEquals(this._loadCts, cts)) {
+					this._loadCts = null;
+					cts.Dispose();
+				}
+			}
+
+			if (token.IsCancellationRequested || this._isUnloaded || this._isDisposed || this._openCoordinator.CurrentVersion != request.Version) {
+				return;
+			}
+
+			if (!initialized) {
+				this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
+				this.NotifyPlaybackPropertiesChanged();
+				return;
+			}
+
+			player = this.Player;
+			if (player == null || player.IsDisposed) {
+				this._ownedPlayer?.Dispose();
+				var config = new FlyleafLib.Config();
+				config.Audio.VolumeMax = VideoPlayerAudioStateModel.MaxVolume;
+				config.Playback.AutoPlay = request.AutoPlay;
+				this._ownedPlayer = new Player(config);
+				if (this.IsPreviewOnly) {
+					this._ownedPlayer.Audio.Enabled = false;
+					this._ownedPlayer.Subtitles.Enabled = false;
+				}
+				this.Player = this._ownedPlayer;
+				player = this._ownedPlayer;
+			}
 		}
 
-		player.Open(filePath);
-		player.Pause();
+		if (this._isUnloaded || this._isDisposed || this._openCoordinator.CurrentVersion != request.Version) {
+			return;
+		}
+
+		if (player.Status != Status.Stopped) {
+			player.Stop();
+		}
+
+		player.Config.Playback.AutoPlay = request.AutoPlay;
+		this._inflightPlayerOpenVersion = request.Version;
+
+		try {
+			player.OpenAsync(request.FilePath);
+		} catch (Exception) {
+			this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
+			this.NotifyPlaybackPropertiesChanged();
+		}
 	}
 
 	/// <summary>
 	/// 進行中の動画オープン要求をキャンセルし、現在の再生を停止します。
 	/// </summary>
 	public void Stop() {
-		++this._openRequestVersion;
-		this._pendingFilePath = null;
+		this.CompletePlaybackPositionReport();
+		this._openCoordinator.Stop();
+		this._currentFilePath = null;
+		this._isUserInteractingWithSlider = false;
+		this._isThumbnailDismissedForPlayback = false;
+		this.ResetPendingPlaybackOptions();
 		this.CancelPendingLoad();
-		this.Player?.Stop();
+		this.ResetPendingPlaybackOptions();
+
+		if (this.Player is { IsDisposed: false } player && player.Status != Status.Stopped) {
+			player.Stop();
+		}
+
+		this.ScheduleIdlePlayerRelease();
+		this.NotifyPlaybackPropertiesChanged();
 	}
 
 	/// <summary>
@@ -266,14 +951,52 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </summary>
 	/// <param name="time">シーク先の時刻。</param>
 	public void Seek(TimeSpan time) {
-		var player = this.Player;
-		if (player == null || player.IsDisposed) {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (Math.Abs(player.CurTime - time.Ticks) > TimeSpan.FromMilliseconds(100).Ticks) {
+				player.CurTime = time.Ticks;
+			}
 			return;
 		}
 
-		if (Math.Abs(player.CurTime - time.Ticks) > TimeSpan.FromMilliseconds(100).Ticks) {
-			player.CurTime = time.Ticks;
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestSeek(time.Ticks);
+			this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
 		}
+	}
+
+	/// <summary>
+	/// 指定した位置から再生を始めます。まだ開いていない場合は開き終えてからシークして再生します。
+	/// </summary>
+	/// <param name="time">再生を始める位置。</param>
+	/// <returns>操作を受け付けた場合は <c>true</c>。対象の動画がない場合は <c>false</c>。</returns>
+	public bool PlayFrom(TimeSpan time) {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (player.Status == Status.Ended) {
+				// 最後まで再生した直後は Play() が無視されるため、シークが終わったところでプレイヤーに再生を始めさせる
+				player.Config.Playback.AutoPlay = true;
+			}
+			player.CurTime = VideoPlaybackHelper.ClampTime(time.Ticks, player.Duration);
+			if (player.Status != Status.Playing) {
+				player.Play();
+			}
+			this.DismissThumbnailForPlayback();
+			this.NotifyPlaybackPropertiesChanged();
+			return true;
+		}
+
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestPlayFrom(time.Ticks);
+			this.NotifyPlaybackPropertiesChanged();
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
+			return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -282,14 +1005,28 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnLoaded(object sender, RoutedEventArgs e) {
+		this._isLoaded = true;
 		this._isUnloaded = false;
+		this.AttachXamlRoot();
 		this._audioSyncCoordinator.Activate();
 		if (this.Player != null && !this.Player.IsDisposed) {
 			this.SubscribePlayerEvents(this.Player);
 			this._audioSyncCoordinator.AttachPlayer();
-			this.UpdateButtonState();
-		} else if (!string.IsNullOrEmpty(this._pendingFilePath)) {
-			_ = this.OpenAsync(this._pendingFilePath);
+			this.NotifyPlaybackPropertiesChanged();
+		} else if (this._openCoordinator.State == VideoPlayerLoadState.Opening
+			&& !string.IsNullOrEmpty(this._openCoordinator.FilePath)) {
+			var request = new VideoOpenRequest(
+				this._openCoordinator.CurrentVersion,
+				this._openCoordinator.FilePath,
+				this._openCoordinator.AutoPlayRequested);
+			_ = this.ExecuteOpenRequestAsync(request);
+		}
+
+		if (!this._isLargeThumbnailDeferred
+			&& this._progressiveThumbnailRequest != null
+			&& this._appliedThumbnailPlan is { Stage: DetailImageLoadStage.Thumbnail }
+			&& this._pendingThumbnailPlan is null) {
+			this.TryStartLargeThumbnailLoad();
 		}
 	}
 
@@ -299,6 +1036,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="newAudioState">新しい音量制御状態モデル。</param>
 	private void OnAudioStateChanged(VideoPlayerAudioStateModel? newAudioState) {
 		this._audioSyncCoordinator.SetAudioState(newAudioState);
+		this.RaisePropertyChanged(nameof(this.CanControlAudio));
 	}
 
 	/// <summary>
@@ -322,8 +1060,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 
 		this.RaisePropertyChanged(nameof(this.Player));
 		this.RaisePropertyChanged(nameof(this.IsPlayerReady));
-		this.UpdateButtonState();
-		this.UpdateThumbnailVisibility();
+		this.RaisePropertyChanged(nameof(this.CanControlAudio));
+		this.NotifyPlaybackPropertiesChanged();
 	}
 
 	/// <summary>
@@ -333,6 +1071,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void SubscribePlayerEvents(Player player) {
 		player.PropertyChanged -= this.Player_PropertyChanged;
 		player.PropertyChanged += this.Player_PropertyChanged;
+		player.OpenCompleted -= this.Player_OpenCompleted;
+		player.OpenCompleted += this.Player_OpenCompleted;
 		if (player.Audio != null) {
 			player.Audio.PropertyChanged -= this.PlayerAudio_PropertyChanged;
 			player.Audio.PropertyChanged += this.PlayerAudio_PropertyChanged;
@@ -345,7 +1085,107 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="player">購読解除対象のプレイヤー。</param>
 	private void UnsubscribePlayerEvents(Player player) {
 		player.PropertyChanged -= this.Player_PropertyChanged;
+		player.OpenCompleted -= this.Player_OpenCompleted;
 		player.Audio?.PropertyChanged -= this.PlayerAudio_PropertyChanged;
+	}
+
+	/// <summary>
+	/// プレイヤーの非同期オープン完了通知を受け取り、UI スレッドへディスパッチします。
+	/// </summary>
+	/// <param name="sender">イベント発生元（<see cref="Player"/>）。</param>
+	/// <param name="e">オープン完了イベント引数。</param>
+	private void Player_OpenCompleted(object? sender, OpenCompletedArgs e) {
+		if (sender is not Player player || e.IsSubtitles) {
+			return;
+		}
+
+		var completedVersion = this._inflightPlayerOpenVersion;
+		this.InvokeOnUiThread(() => this.HandleOpenCompleted(player, completedVersion, e));
+	}
+
+	/// <summary>
+	/// UI スレッド上で非同期オープン完了後の状態遷移と後処理（再生・シーク・コマ送り）を実行します。
+	/// </summary>
+	/// <param name="player">完了したプレイヤー。</param>
+	/// <param name="completedVersion">発行時の世代番号。</param>
+	/// <param name="e">オープン完了イベント引数。</param>
+	private void HandleOpenCompleted(Player player, long completedVersion, OpenCompletedArgs e) {
+		if (this._isDisposed || this._isUnloaded || !ReferenceEquals(this.Player, player)) {
+			if (e.Success && !player.IsDisposed && player.Status != Status.Stopped) {
+				player.Stop();
+			}
+			return;
+		}
+
+		if (!this._openCoordinator.TryCompleteOpen(completedVersion, e.Url, e.Success, out var postCommand)) {
+			if (completedVersion != this._openCoordinator.CurrentVersion && e.Success && !player.IsDisposed && player.Status != Status.Stopped) {
+				player.Stop();
+			}
+			this.NotifyPlaybackPropertiesChanged();
+			return;
+		}
+
+		if (this._hasPendingSpeed) {
+			player.Speed = this._pendingSpeed;
+			this._hasPendingSpeed = false;
+		}
+		if (this._hasPendingLoopPlayback) {
+			player.LoopPlayback = this._pendingLoopPlayback;
+			this._hasPendingLoopPlayback = false;
+		}
+		if (postCommand.Kind is VideoPostOpenActionKind.Play or VideoPostOpenActionKind.SeekAndPlay) {
+			this._hasPlayedCurrentMedia = true;
+		}
+
+		switch (postCommand.Kind) {
+			case VideoPostOpenActionKind.Play:
+				if (player.Status != Status.Playing) {
+					player.Play();
+				}
+				this.DismissThumbnailForPlayback();
+				break;
+			case VideoPostOpenActionKind.Pause:
+				if (player.Status == Status.Playing) {
+					player.Pause();
+				}
+				break;
+			case VideoPostOpenActionKind.Seek:
+				if (player.Status == Status.Playing) {
+					player.Pause();
+				}
+				if (postCommand.TargetTicks is { } target) {
+					player.CurTime = VideoPlaybackHelper.ClampTime(target, player.Duration);
+				}
+				this.DismissThumbnailForPlayback();
+				break;
+			case VideoPostOpenActionKind.SeekAndPlay:
+				if (postCommand.TargetTicks is { } playFrom) {
+					player.CurTime = VideoPlaybackHelper.ClampTime(playFrom, player.Duration);
+				}
+				// 先頭から再生が始まらないよう自動再生なしで開いたため、最後まで再生したあとのシークで再生が再開する設定を、先頭から再生したときとそろえる
+				player.Config.Playback.AutoPlay = true;
+				if (player.Status != Status.Playing) {
+					player.Play();
+				}
+				this.DismissThumbnailForPlayback();
+				break;
+			case VideoPostOpenActionKind.StepFrameForward:
+				if (player.Status == Status.Playing) {
+					player.Pause();
+				}
+				player.ShowFrameNext();
+				this.DismissThumbnailForPlayback();
+				break;
+			case VideoPostOpenActionKind.StepFrameBackward:
+				if (player.Status == Status.Playing) {
+					player.Pause();
+				}
+				player.ShowFramePrev();
+				this.DismissThumbnailForPlayback();
+				break;
+		}
+
+		this.NotifyPlaybackPropertiesChanged();
 	}
 
 	/// <summary>
@@ -395,6 +1235,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void OnAudioDisplayValuesChanged(int volume, bool isMuted) {
 		this.RaisePropertyChanged(nameof(this.Volume));
 		this.RaisePropertyChanged(nameof(this.IsMuted));
+		this.RaisePropertyChanged(nameof(this.MuteGlyph));
 	}
 
 	/// <summary>
@@ -424,37 +1265,109 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 
 		switch (e.PropertyName) {
 			case nameof(FlyleafLib.MediaPlayer.Player.Status):
-				this.DispatcherQueue?.TryEnqueue(() => {
-					this.UpdateButtonState();
-
-					if (this.Player?.Status == Status.Playing) {
-						this.ThumbnailVisibility = Visibility.Collapsed;
+				this.InvokeOnUiThread(() => {
+					if (this._isDisposed || this._isUnloaded || !ReferenceEquals(this.Player, player)) {
+						return;
 					}
+					if (player.Status == Status.Playing) {
+						this._hasPlayedCurrentMedia = true;
+						this.DismissThumbnailForPlayback();
+					} else if (player.Status is Status.Paused or Status.Ended) {
+						this.ReportPlaybackPosition(isSuspended: true);
+					}
+					this.NotifyPlaybackPropertiesChanged();
 				});
 				break;
 
 			case nameof(FlyleafLib.MediaPlayer.Player.CurTime):
 				this.CurTimeChanged?.Invoke(this, TimeSpan.FromTicks(player.CurTime));
+				if (Interlocked.Exchange(ref this._curTimeNotifyPending, 1) == 0) {
+					this.InvokeOnUiThread(() => {
+						Interlocked.Exchange(ref this._curTimeNotifyPending, 0);
+						if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
+							this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
+							this.ReportPlaybackPosition(isSuspended: false);
+						}
+					});
+				}
+				break;
+
+			case nameof(FlyleafLib.MediaPlayer.Player.Duration):
+				this.InvokeOnUiThread(() => {
+					if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
+						this.RaisePropertyChanged(nameof(this.DisplayDurationTicks));
+					}
+				});
+				break;
+
+			case nameof(FlyleafLib.MediaPlayer.Player.CanPlay):
+				this.InvokeOnUiThread(() => {
+					if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
+						this.RaisePropertyChanged(nameof(this.CanInteractWithPlayback));
+					}
+				});
+				break;
+
+			case nameof(FlyleafLib.MediaPlayer.Player.Speed):
+				this.InvokeOnUiThread(() => {
+					if (!this._isDisposed && !this._isUnloaded && ReferenceEquals(this.Player, player)) {
+						this.RaisePropertyChanged(nameof(this.Speed));
+						this.RaisePropertyChanged(nameof(this.SpeedLabel));
+					}
+				});
 				break;
 		}
 	}
 
 	/// <summary>
-	/// 再生状態に応じて再生/一時停止ボタンのアイコンを更新します。
+	/// 開いている動画を再生したことがあれば、今の再生位置を <see cref="PlaybackPositionReported"/> で知らせます。
+	/// 再生せずに位置だけを動かした動画は、再生をやめた位置がないため知らせません。
 	/// </summary>
-	private void UpdateButtonState() {
-		if (this.btnPlayback == null) {
+	/// <param name="isSuspended">再生の区切りかどうか。</param>
+	private void ReportPlaybackPosition(bool isSuspended) {
+		if (!this._hasPlayedCurrentMedia
+			|| this._openCoordinator.State != VideoPlayerLoadState.Opened
+			|| this.Player is not { IsDisposed: false, CanPlay: true } player) {
 			return;
 		}
+		var positionTicks = player.Status == Status.Ended ? player.Duration : player.CurTime;
+		this.PlaybackPositionReported?.Invoke(
+			this,
+			new VideoPlaybackPositionReport(TimeSpan.FromTicks(positionTicks), TimeSpan.FromTicks(player.Duration), isSuspended));
+	}
 
-		this.btnPlayback.Content = this.Player?.Status == Status.Playing ? this._iconPause : this._iconPlay;
+	/// <summary>
+	/// 開いている動画の最後の再生位置を知らせ、次に再生を始めるまで知らせないようにします。
+	/// プレイヤーを止めると再生位置が失われるため、動画を閉じる前に呼び出します。
+	/// </summary>
+	public void CompletePlaybackPositionReport() {
+		this.ReportPlaybackPosition(isSuspended: true);
+		this._hasPlayedCurrentMedia = false;
+	}
+
+	/// <summary>
+	/// 再生状態や表示時刻に関わる UI バインディングを一括更新します。
+	/// </summary>
+	private void NotifyPlaybackPropertiesChanged() {
+		this.RaisePropertyChanged(nameof(this.CanInteractWithPlayback));
+		this.RaisePropertyChanged(nameof(this.IsOpened));
+		this.RaisePropertyChanged(nameof(this.IsPlaying));
+		this.RaisePropertyChanged(nameof(this.DisplayDurationTicks));
+		this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));
+		this.RaisePropertyChanged(nameof(this.PlayPauseSymbol));
+		this.RaisePropertyChanged(nameof(this.Speed));
+		this.RaisePropertyChanged(nameof(this.SpeedLabel));
+		this.RaisePropertyChanged(nameof(this.LoopPlayback));
+		this.UpdateThumbnailVisibility();
 	}
 
 	/// <summary>
 	/// サムネイル画像と再生状態に応じてサムネイルの表示状態を更新します。
 	/// </summary>
 	private void UpdateThumbnailVisibility() {
-		if (this.ThumbnailSource != null && this.Player?.Status != Status.Playing) {
+		if (this._hasThumbnailContent
+			&& !this._isThumbnailDismissedForPlayback
+			&& this.Player?.Status != Status.Playing) {
 			this.ThumbnailVisibility = Visibility.Visible;
 		} else {
 			this.ThumbnailVisibility = Visibility.Collapsed;
@@ -462,21 +1375,107 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
-	/// シークバーのポインター操作（クリック・ドラッグ・ホイール操作）時の処理。サムネイルを非表示にします。
+	/// 再生と一時停止を切り替えます。待機中の場合は遅延オープンして再生を開始し、最後まで再生したあとの場合は最初から再生します。
 	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">ポインターイベント引数。</param>
-	private void OnSliderPointerAction(object sender, PointerRoutedEventArgs e) {
-		this.ThumbnailVisibility = Visibility.Collapsed;
+	public void TogglePlayPause() {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened
+			&& this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (player.Status == Status.Ended) {
+				this.PlayFrom(TimeSpan.Zero);
+				return;
+			}
+			player.TogglePlayPause();
+			return;
+		}
+
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestPlayToggle();
+			this.NotifyPlaybackPropertiesChanged();
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
+		}
 	}
 
 	/// <summary>
-	/// シークバーのキー操作時の処理。サムネイルを非表示にします。
+	/// ミュート状態を切り替えます。
 	/// </summary>
-	/// <param name="sender">イベント発生元。</param>
-	/// <param name="e">キーイベント引数。</param>
-	private void OnSliderKeyAction(object sender, KeyRoutedEventArgs e) {
-		this.ThumbnailVisibility = Visibility.Collapsed;
+	public void ToggleMute() {
+		this.IsMuted = !this.IsMuted;
+	}
+
+	/// <summary>
+	/// シークバーの操作開始を通知します。オープン済みの場合はサムネイルを非表示にします。
+	/// </summary>
+	public void NotifySeekInteraction() {
+		this._isUserInteractingWithSlider = true;
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened) {
+			this.DismissThumbnailForPlayback();
+		}
+	}
+
+	/// <summary>
+	/// 再生位置を指定した時間だけ進めます（負の値なら戻します）。先頭と末尾を超えないようにします。
+	/// </summary>
+	/// <param name="delta">進める時間。</param>
+	/// <returns>再生できる動画があり、操作を受け付けた場合は <c>true</c>。</returns>
+	public bool SkipBy(TimeSpan delta) {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened
+			&& this.Player is { IsDisposed: false, CanPlay: true } player) {
+			player.CurTime = VideoPlaybackHelper.ClampTime(player.CurTime + delta.Ticks, player.Duration);
+			this.DismissThumbnailForPlayback();
+			return true;
+		}
+
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestSkipBy(delta);
+			this.NotifyPlaybackPropertiesChanged();
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// 待機中に設定された再生速度とループ設定を既定値へ戻します。
+	/// </summary>
+	private void ResetPendingPlaybackOptions() {
+		this._pendingSpeed = 1.0;
+		this._hasPendingSpeed = false;
+		this._pendingLoopPlayback = false;
+		this._hasPendingLoopPlayback = false;
+	}
+
+	/// <summary>
+	/// 1 コマ進めます、または戻します。
+	/// </summary>
+	/// <param name="forward">進める場合は <c>true</c>、戻す場合は <c>false</c>。</param>
+	/// <returns>再生できる動画があり、操作を受け付けた場合は <c>true</c>。</returns>
+	public bool StepFrame(bool forward) {
+		if (this._openCoordinator.State == VideoPlayerLoadState.Opened
+			&& this.Player is { IsDisposed: false, CanPlay: true } player) {
+			if (forward) {
+				player.ShowFrameNext();
+			} else {
+				player.ShowFramePrev();
+			}
+			this.DismissThumbnailForPlayback();
+			return true;
+		}
+
+		if (this._openCoordinator.HasDeferredMedia) {
+			var request = this._openCoordinator.RequestStepFrame(forward);
+			this.NotifyPlaybackPropertiesChanged();
+			if (request is { } req) {
+				_ = this.ExecuteOpenRequestAsync(req);
+			}
+			return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -485,11 +1484,56 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		this.CompletePlaybackPositionReport();
+		this._isLoaded = false;
 		this._isUnloaded = true;
-		++this._openRequestVersion;
+		this._openCoordinator.Stop();
+		this.StopIdlePlayerReleaseTimer();
+		this.StopThumbnailResizeDebounceTimer();
+		this.DetachXamlRoot();
+		this.ClearThumbnailLayers();
 		this.CancelPendingLoad();
 		this._audioSyncCoordinator.Deactivate();
 		this.ReleaseOwnedPlayer();
+	}
+
+	/// <summary>
+	/// プレイヤーが非アクティブのまま一定時間経過したらリソースを解放するタイマーを開始します。
+	/// </summary>
+	private void ScheduleIdlePlayerRelease() {
+		if (this._ownedPlayer == null || this._isUnloaded || this._isDisposed || this.DispatcherQueue == null) {
+			return;
+		}
+
+		if (this._idleReleaseTimer is null) {
+			this._idleReleaseTimer = this.DispatcherQueue.CreateTimer();
+			this._idleReleaseTimer.Interval = IdlePlayerReleaseDelay;
+			this._idleReleaseTimer.IsRepeating = false;
+			this._idleReleaseTimer.Tick += this.OnIdleReleaseTimerTick;
+		}
+		this._idleReleaseTimer.Stop();
+		this._idleReleaseTimer.Start();
+	}
+
+	/// <summary>
+	/// アイドル解放タイマーを停止します。
+	/// </summary>
+	private void StopIdlePlayerReleaseTimer() {
+		this._idleReleaseTimer?.Stop();
+	}
+
+	/// <summary>
+	/// アイドルタイムアウト時に停止中の所有プレイヤーを解放します。
+	/// </summary>
+	private void OnIdleReleaseTimerTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) {
+		if (this._isDisposed || this._isUnloaded) {
+			return;
+		}
+
+		if (this._openCoordinator.State is VideoPlayerLoadState.Idle or VideoPlayerLoadState.Standby
+			&& (this._ownedPlayer is null || this._ownedPlayer.IsDisposed || this._ownedPlayer.Status == Status.Stopped)) {
+			this.ReleaseOwnedPlayer();
+		}
 	}
 
 	/// <summary>
@@ -548,9 +1592,13 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </summary>
 	public void Dispose() {
 		this._isDisposed = true;
+		this._isLoaded = false;
 		this._isUnloaded = true;
-		++this._openRequestVersion;
-		this._pendingFilePath = null;
+		this._openCoordinator.Stop();
+		this.StopIdlePlayerReleaseTimer();
+		this.StopThumbnailResizeDebounceTimer();
+		this.DetachXamlRoot();
+		this.ClearThumbnailLayers();
 
 		this._loadCts?.Cancel();
 		this._loadCts?.Dispose();

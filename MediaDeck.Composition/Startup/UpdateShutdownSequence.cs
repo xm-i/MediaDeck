@@ -8,18 +8,24 @@ namespace MediaDeck.Composition.Startup;
 /// </remarks>
 public static class UpdateShutdownSequence {
 	/// <summary>
-	/// 終了処理、更新プログラムの起動、アプリの終了をこの順で実行します。更新プログラムの起動に失敗しても、終了処理は済んでいるためアプリは終了する。
+	/// 終了処理、更新プログラムの起動、アプリの終了をこの順で実行します。終了処理や更新プログラムの起動に失敗しても、稼働は続けられないためアプリは終了する。
 	/// </summary>
 	/// <param name="cleanup">アプリの終了処理（状態の保存や DB 接続の解放など）</param>
 	/// <param name="launchUpdater">更新プログラムを起動する処理</param>
 	/// <param name="exit">アプリを終了する処理</param>
-	/// <param name="onLaunchFailed">更新プログラムの起動に失敗したときに呼ぶ処理（記録用）</param>
-	public static void Run(Action cleanup, Action launchUpdater, Action exit, Action<Exception> onLaunchFailed) {
-		cleanup();
+	/// <param name="onFailed">終了処理または更新プログラムの起動に失敗したときに呼ぶ処理（記録用）</param>
+	/// <returns>一連の手順を表すタスク</returns>
+	public static async Task RunAsync(Func<Task> cleanup, Action launchUpdater, Action exit, Action<Exception> onFailed) {
+		try {
+			// アプリの終了は UI スレッドで行う必要があるため、呼び出し元のコンテキストに戻る
+			await cleanup();
+		} catch (Exception ex) {
+			onFailed(ex);
+		}
 		try {
 			launchUpdater();
 		} catch (Exception ex) {
-			onLaunchFailed(ex);
+			onFailed(ex);
 		}
 		exit();
 	}

@@ -7,6 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	mc:Ignorable="d" >
 
 	<Grid BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
@@ -28,6 +29,30 @@
 				Spacing="16" >
 				<local:BackgroundTasksStatusIndicator
 					ViewModel="{x:Bind ViewModel.BackgroundTasks, Mode=OneWay}" />
+				<!-- エラー件数バッジ: エラーが記録されたときだけ表示し、クリックでログコンソールを開く -->
+				<Button x:Uid="StatusBar_LogErrorsButton"
+					VerticalAlignment="Center"
+					Height="24"
+					Padding="8,0"
+					CornerRadius="12"
+					Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+					BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+					BorderThickness="1"
+					ToolTipService.ToolTip="{x:Bind ViewModel.LogErrorIndicator.ToolTip.Value, Mode=OneWay}"
+					Visibility="{x:Bind ViewModel.LogErrorIndicator.HasErrors.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+					Click="LogErrorsButton_Click" >
+					<StackPanel Orientation="Horizontal"
+						Spacing="4"
+						VerticalAlignment="Center" >
+						<FontIcon Glyph="&#xEA39;"
+							FontSize="{StaticResource IconSizeXSmall}"
+							Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+							VerticalAlignment="Center" />
+						<TextBlock Style="{StaticResource CaptionTextBlockStyle}"
+							VerticalAlignment="Center"
+							Text="{x:Bind ViewModel.LogErrorIndicator.ErrorCountText.Value, Mode=OneWay}" />
+					</StackPanel>
+				</Button>
 				<StackPanel Orientation="Horizontal"
 					VerticalAlignment="Center"
 					Spacing="8" >
@@ -120,7 +145,7 @@
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
 								FontSize="{StaticResource IconSizeSmall}"
-								ToolTipService.ToolTip="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
+								ToolTipService.ToolTip="{x:Bind helpers:LocalizedTextHelper.ViewerTypeToolTip(ViewerType)}"
 								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>

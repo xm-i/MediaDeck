@@ -7,13 +7,20 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:detailpanesVm="using:MediaDeck.ViewModels.Panes.DetailPanes"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:tags="using:MediaDeck.ViewModels.Tags"
 	mc:Ignorable="d" >
 
-	<StackPanel x:Name="ControlRoot"
-		Spacing="12" >
+	<Grid x:Name="ControlRoot" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
 		<!-- Header -->
-		<StackPanel Orientation="Horizontal"
+		<StackPanel Grid.Row="0"
+			Margin="12,8,12,8"
+			Orientation="Horizontal"
 			Spacing="8" >
 			<FontIcon Glyph="&#xE8EC;"
 				FontSize="{StaticResource IconSizeSmall}"
@@ -33,8 +40,9 @@
 			</Border>
 		</StackPanel>
 
-		<!-- Add Tag Input -->
-		<Grid>
+		<!-- Add Tag Input（タグが多くても隠れないよう、スクロール領域の外に置く） -->
+		<Grid Grid.Row="1"
+			Margin="12,0,12,4" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
 				<ColumnDefinition Width="Auto" />
@@ -51,10 +59,7 @@
 						<StackPanel Spacing="2"
 							Padding="4" >
 							<TextBlock>
-								<Run Text="{x:Bind TagName.Value, Mode=OneWay}" />
-								<Run Text=" (" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								<Run Text="{x:Bind UsageCount.Value, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								<Run Text=")" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+								<Run Text="{x:Bind TagName.Value, Mode=OneWay}" /><Run Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 							</TextBlock>
 							<TextBlock Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
 								Style="{ThemeResource CaptionTextBlockStyle}"
@@ -69,123 +74,130 @@
 				Command="{x:Bind ViewModel.AddTagCommand}" />
 		</Grid>
 
-		<!-- Tag Groups -->
-		<ItemsControl ItemsSource="{x:Bind ViewModel.TagGroups, Mode=OneWay}"
-			Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-			<ItemsControl.ItemsPanel>
-				<ItemsPanelTemplate>
-					<StackPanel Spacing="12" />
-				</ItemsPanelTemplate>
-			</ItemsControl.ItemsPanel>
-			<ItemsControl.ItemTemplate>
-				<DataTemplate x:DataType="detailpanesVm:TagDetailGroupViewModel" >
-					<StackPanel Spacing="8" >
-						<!-- Category Header -->
-						<StackPanel Orientation="Horizontal"
-							Spacing="8" >
-							<Ellipse Width="8"
-								Height="8"
-								VerticalAlignment="Center"
-								Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToDotStyleConverter}}" />
-							<TextBlock Text="{x:Bind CategoryName.Value, Mode=OneWay}"
-								FontSize="{StaticResource CaptionFontSize}"
-								FontWeight="SemiBold"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								VerticalAlignment="Center"
-								TextTrimming="CharacterEllipsis" />
-							<TextBlock Text="{x:Bind TagCount, Mode=OneWay}"
-								FontSize="{StaticResource CaptionFontSize}"
-								Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-								VerticalAlignment="Center" />
-						</StackPanel>
+		<!-- 付いているタグの一覧だけをスクロールする -->
+		<ScrollViewer Grid.Row="2"
+			Padding="12,8,12,12"
+			helpers:ScrollEdgeShadow.IsEnabled="True" >
+			<StackPanel>
+				<!-- Tag Groups -->
+				<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.TagGroups, Mode=OneWay}"
+					Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Spacing="12" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="detailpanesVm:TagDetailGroupViewModel" >
+							<StackPanel Spacing="8" >
+								<!-- Category Header -->
+								<StackPanel Orientation="Horizontal"
+									Spacing="8" >
+									<Ellipse Width="8"
+										Height="8"
+										VerticalAlignment="Center"
+										Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToDotStyleConverter}}" />
+									<TextBlock Text="{x:Bind CategoryName.Value, Mode=OneWay}"
+										FontSize="{StaticResource CaptionFontSize}"
+										FontWeight="SemiBold"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										VerticalAlignment="Center"
+										TextTrimming="CharacterEllipsis" />
+									<TextBlock Text="{x:Bind TagCount, Mode=OneWay}"
+										FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+										VerticalAlignment="Center" />
+								</StackPanel>
 
-						<!-- Category Tag Chips -->
-						<ItemsControl ItemsSource="{x:Bind Items, Mode=OneWay}" >
-							<ItemsControl.ItemsPanel>
-								<ItemsPanelTemplate>
-									<controls:WrapPanel Orientation="Horizontal"
-										HorizontalSpacing="6"
-										VerticalSpacing="6" />
-								</ItemsPanelTemplate>
-							</ItemsControl.ItemsPanel>
-							<ItemsControl.ItemTemplate>
-								<DataTemplate x:DataType="detailpanesVm:TagDetailItemViewModel" >
-									<Button Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToStyleConverter}}"
-										Opacity="{x:Bind ChipOpacity, Mode=OneWay}"
-										IsDoubleTapEnabled="True"
-										DoubleTapped="TagChip_DoubleTapped"
-										ContextRequested="TagChip_ContextRequested"
-										ToolTipService.ToolTip="{x:Bind ToolTipText.Value, Mode=OneWay}" >
-										<StackPanel Orientation="Horizontal"
-											Spacing="4"
-											VerticalAlignment="Center" >
-											<TextBlock Text="{x:Bind Tag.TagName.Value, Mode=OneWay}"
-												FontSize="{StaticResource CaptionFontSize}"
-												VerticalAlignment="Center"
-												MaxWidth="180"
-												TextTrimming="CharacterEllipsis" />
-											<TextBlock Text="{x:Bind Tag.UsageCount.Value, Mode=OneWay}"
-												FontSize="{StaticResource CaptionFontSize}"
-												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-												VerticalAlignment="Center" />
-											<Border CornerRadius="{StaticResource OverlayCornerRadius}"
-												Padding="4,0"
-												Background="{ThemeResource TagChipPartialBadgeBackground}"
-												VerticalAlignment="Center"
-												Visibility="{x:Bind IsPartial, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-												<TextBlock Text="{x:Bind PartialCountText, Mode=OneWay}"
-													FontSize="{StaticResource CaptionFontSize}"
-													FontWeight="SemiBold"
-													Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
-											</Border>
-										</StackPanel>
-										<FlyoutBase.AttachedFlyout>
-											<MenuFlyout>
-												<MenuFlyoutItem x:Uid="Details_CopyTagName"
-													Tag="{x:Bind}"
-													Click="CopyTagNameMenuItem_Click" >
-													<MenuFlyoutItem.Icon>
-														<FontIcon Glyph="&#xE8C8;" />
-													</MenuFlyoutItem.Icon>
-												</MenuFlyoutItem>
-												<MenuFlyoutItem x:Uid="Details_OpenTagManager"
-													Tag="{x:Bind}"
-													Click="OpenTagManagerMenuItem_Click" >
-													<MenuFlyoutItem.Icon>
-														<FontIcon Glyph="&#xE713;" />
-													</MenuFlyoutItem.Icon>
-												</MenuFlyoutItem>
-												<MenuFlyoutSeparator />
-												<MenuFlyoutItem x:Uid="Details_DeleteTag"
-													Tag="{x:Bind}"
-													Click="RemoveTagMenuItem_Click" >
-													<MenuFlyoutItem.Icon>
-														<FontIcon Glyph="&#xE74D;" />
-													</MenuFlyoutItem.Icon>
-												</MenuFlyoutItem>
-											</MenuFlyout>
-										</FlyoutBase.AttachedFlyout>
-									</Button>
-								</DataTemplate>
-							</ItemsControl.ItemTemplate>
-						</ItemsControl>
-					</StackPanel>
-				</DataTemplate>
-			</ItemsControl.ItemTemplate>
-		</ItemsControl>
+								<!-- Category Tag Chips -->
+								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind Items, Mode=OneWay}" >
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<controls:WrapPanel Orientation="Horizontal"
+												HorizontalSpacing="6"
+												VerticalSpacing="6" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="detailpanesVm:TagDetailItemViewModel" >
+											<Button Style="{x:Bind ColorIndex, Mode=OneWay, Converter={StaticResource TagColorIndexToStyleConverter}}"
+												Opacity="{x:Bind ChipOpacity, Mode=OneWay}"
+												IsDoubleTapEnabled="True"
+												DoubleTapped="TagChip_DoubleTapped"
+												ContextRequested="TagChip_ContextRequested"
+												ToolTipService.ToolTip="{x:Bind ToolTipText.Value, Mode=OneWay}" >
+												<StackPanel Orientation="Horizontal"
+													Spacing="4"
+													VerticalAlignment="Center" >
+													<TextBlock Text="{x:Bind Tag.TagName.Value, Mode=OneWay}"
+														FontSize="{StaticResource CaptionFontSize}"
+														VerticalAlignment="Center"
+														MaxWidth="180"
+														TextTrimming="CharacterEllipsis" />
+													<TextBlock Text="{x:Bind Tag.UsageCount.Value, Mode=OneWay}"
+														FontSize="{StaticResource CaptionFontSize}"
+														Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+														VerticalAlignment="Center" />
+													<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+														Padding="4,0"
+														Background="{ThemeResource TagChipPartialBadgeBackground}"
+														VerticalAlignment="Center"
+														Visibility="{x:Bind IsPartial, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+														<TextBlock Text="{x:Bind PartialCountText, Mode=OneWay}"
+															FontSize="{StaticResource CaptionFontSize}"
+															FontWeight="SemiBold"
+															Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
+													</Border>
+												</StackPanel>
+												<FlyoutBase.AttachedFlyout>
+													<MenuFlyout>
+														<MenuFlyoutItem x:Uid="Details_CopyTagName"
+															Tag="{x:Bind}"
+															Click="CopyTagNameMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE8C8;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+														<MenuFlyoutItem x:Uid="Details_OpenTagManager"
+															Tag="{x:Bind}"
+															Click="OpenTagManagerMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE713;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+														<MenuFlyoutSeparator />
+														<MenuFlyoutItem x:Uid="Details_DeleteTag"
+															Tag="{x:Bind}"
+															Click="RemoveTagMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE74D;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+													</MenuFlyout>
+												</FlyoutBase.AttachedFlyout>
+											</Button>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
 
-		<!-- Empty State -->
-		<Border Padding="12,16"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
-			Background="{ThemeResource SubtleFillColorTertiaryBrush}"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-			BorderThickness="1"
-			Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
-			<TextBlock x:Uid="Details_NoTags"
-				HorizontalAlignment="Center"
-				TextAlignment="Center"
-				Style="{ThemeResource CaptionTextBlockStyle}"
-				Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-		</Border>
-	</StackPanel>
+				<!-- Empty State -->
+				<Border Padding="12,16"
+					CornerRadius="{StaticResource OverlayCornerRadius}"
+					Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+					BorderThickness="1"
+					Visibility="{x:Bind ViewModel.HasTags.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+					<TextBlock x:Uid="Details_NoTags"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+				</Border>
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
 </local:TagsDetailUserControl>

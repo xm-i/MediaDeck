@@ -39,4 +39,9 @@ public interface IWindowService {
 	/// <typeparam name="TWindow">サブウィンドウの型。</typeparam>
 	/// <returns>開いているサブウィンドウのインスタンス。未オープン時は null。</returns>
 	public TWindow? GetOpenSubWindow<TWindow>() where TWindow : Window;
+
+	/// <summary>
+	/// 開いているすべてのサブウィンドウを閉じます。閉じるときに保存するウィンドウの内容を、アプリの終了前に確定させるために使います。
+	/// </summary>
+	public void CloseAllSubWindows();
 }

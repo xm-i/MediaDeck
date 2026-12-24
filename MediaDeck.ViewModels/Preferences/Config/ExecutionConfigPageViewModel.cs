@@ -8,44 +8,42 @@ using MediaDeck.Composition.Stores.Config.Model;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
 
+/// <summary>
+/// 外部プログラム設定ページの ViewModel。
+/// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class ExecutionConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
-	/// <summary>
-	/// ページ名
-	/// </summary>
+	/// <inheritdoc />
 	public string PageName {
 		get;
 	}
 
-	/// <summary>
-	/// ページのアイコン（Segoe Fluent Icons のグリフ文字）
-	/// </summary>
+	/// <inheritdoc />
 	public string PageIconGlyph {
 		get;
 	} = "\uE756";
 
-	/// <summary>
-	/// ページの説明
-	/// </summary>
+	/// <inheritdoc />
 	public string PageDescription {
 		get;
 	}
 
-
 	private readonly ExecutionConfigModel _executionConfig;
 
+	/// <summary>
+	/// <see cref="ExecutionConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="executionConfig">実行設定モデル。</param>
+	/// <param name="mediaItemTypeService">メディアタイプサービス。</param>
+	/// <param name="stringProvider">文字列プロバイダー。</param>
 	public ExecutionConfigPageViewModel(ExecutionConfigModel executionConfig, IMediaItemTypeService mediaItemTypeService, IStringProvider stringProvider) {
 		this._executionConfig = executionConfig;
 		this.PageName = stringProvider.GetString("Config_Execution_Name");
 		this.PageDescription = stringProvider.GetString("Config_Execution_Description");
 
 		this.AvailableMediaTypes = Enum.GetValues<MediaType>().Where(x => x != MediaType.Unknown).ToArray();
-		this.SelectedMediaType = new(this.AvailableMediaTypes.First());
-
-		this.AddExecutionProgramCommand.Subscribe(_ => {
-			this._executionConfig.AddExecutionProgram(this.SelectedMediaType.Value);
-		})
-			.AddTo(this.CompositeDisposable);
+		this.SelectedMediaType = new BindableReactiveProperty<MediaType>(this.AvailableMediaTypes[0]).AddTo(this.CompositeDisposable);
+		this.AddExecutionProgramCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 
 		this.ExecutionPrograms =
 			this._executionConfig
@@ -53,6 +51,19 @@ public class ExecutionConfigPageViewModel : ViewModelBase, IConfigPageViewModel 
 				.CreateViewWithDisposal(x => mediaItemTypeService.CreateExecutionConfigViewModel(x))
 				.ToNotifyCollectionChangedWithDisposal()
 				.AddTo(this.CompositeDisposable);
+
+		this.HasPrograms = this._executionConfig.ExecutionPrograms
+			.ObserveCountChanged(notifyCurrentCount: true)
+			.Select(count => count > 0)
+			.ToBindableReactiveProperty(this._executionConfig.ExecutionPrograms.Count > 0)
+			.AddTo(this.CompositeDisposable);
+
+		this.AddExecutionProgramCommand.Subscribe(_ => {
+			this._executionConfig.AddExecutionProgram(this.SelectedMediaType.Value);
+			// 新規追加した項目はすぐ編集できるよう自動展開する
+			var lastProgram = this.ExecutionPrograms.LastOrDefault();
+			lastProgram?.IsExpanded.Value = true;
+		}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -63,16 +74,23 @@ public class ExecutionConfigPageViewModel : ViewModelBase, IConfigPageViewModel 
 	}
 
 	/// <summary>
+	/// 1件以上の外部プログラムが登録されているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasPrograms {
+		get;
+	}
+
+	/// <summary>
 	/// プログラム追加コマンド
 	/// </summary>
 	public ReactiveCommand AddExecutionProgramCommand {
 		get;
-	} = new();
+	}
 
 	/// <summary>
 	/// 選択されたメディアタイプ
 	/// </summary>
-	public ReactiveProperty<MediaType> SelectedMediaType {
+	public BindableReactiveProperty<MediaType> SelectedMediaType {
 		get;
 	}
 

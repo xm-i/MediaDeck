@@ -79,14 +79,9 @@ public class VelopackUpdatePackageInstaller : ServiceBase, IUpdatePackageInstall
 
 	/// <inheritdoc />
 	public UpdateLaunchStatus GetLaunchStatus() {
-		if (Program.UpdatedToVersionText != null) {
-			return new UpdateLaunchStatus(Program.UpdatedToVersionText, null);
-		}
-
 		try {
-			// 更新を適用して再起動していないのに適用待ちの更新が残っている場合は、前回の更新プログラムが失敗している
 			var pending = this._updateManager is { IsInstalled: true } ? this._updateManager.UpdatePendingRestart : null;
-			return new UpdateLaunchStatus(null, pending?.Version.ToString());
+			return UpdateLaunchStatus.Resolve(Program.RestartedVersionText, pending?.Version.ToString());
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "適用待ちの更新の確認に失敗しました。");
 			return new UpdateLaunchStatus(null, null);

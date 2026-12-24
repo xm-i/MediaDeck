@@ -31,7 +31,8 @@
     <DefineConstants>$(DefineConstants);UNPACKAGED</DefineConstants>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(Packaged)' != 'true'">
+  <!-- NuGet の設計時復元や構成未指定の restore はデフォルト構成（Debug）で評価されるため、Store 向け Release 構成のみ Velopack を除外する -->
+  <ItemGroup Condition="!('$(Packaged)' == 'true' And '$(Configuration)' == 'Release')">
     <PackageReference Include="Velopack" />
   </ItemGroup>
 
@@ -41,6 +42,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.Collections" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Sizers" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" />
     <PackageReference Include="CommunityToolkit.WinUI.Converters" />
@@ -69,6 +71,7 @@
     <ProjectReference Include="..\MediaDeck.MediaItemTypes.UI\MediaDeck.MediaItemTypes.UI.csproj" />
     <ProjectReference Include="..\MediaDeck.Store\MediaDeck.Store.csproj" />
     <ProjectReference Include="..\MediaDeck.ViewModels\MediaDeck.ViewModels.csproj" />
+    <ProjectReference Include="..\MediaDeck.WebViewer\MediaDeck.WebViewer.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -106,6 +109,32 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <!-- MIT や BSD などは配布物に著作権表示とライセンス文を付けることを条件にしているため、Licenses フォルダーに入れて一緒に配布する -->
+  <ItemGroup>
+    <None Include="..\LICENSE" Link="Licenses\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\THIRD-PARTY-NOTICES.md" Link="Licenses\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Licenses\*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!--
+    配布するパッケージとランタイムに付いているライセンス・表記のファイルも、Licenses\パッケージ名 に入れる。
+    パッケージから直接コピーするため、版を更新すると表記も新しくなる。
+  -->
+  <Target Name="AddPackageNoticeFiles" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolvePackageAssets;ResolveFrameworkReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_NoticePackageAsset Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)" />
+      <_NoticePackage Include="$(NuGetPackageRoot)$([System.String]::Copy('%(_NoticePackageAsset.NuGetPackageId)').ToLowerInvariant())\%(_NoticePackageAsset.NuGetPackageVersion)" PackageName="%(_NoticePackageAsset.NuGetPackageId)" KeepDuplicates="false" />
+      <!-- Windows App SDK の表記は DLL を持たない親のパッケージにだけ入っているため、直接参照しているパッケージも対象にする -->
+      <_NoticePackageReference Include="@(PackageReference)" Exclude="Microsoft.Windows.SDK.BuildTools" />
+      <_NoticePackage Include="$(NuGetPackageRoot)$([System.String]::Copy('%(_NoticePackageReference.Identity)').ToLowerInvariant())\%(_NoticePackageReference.Version)" PackageName="%(_NoticePackageReference.Identity)" KeepDuplicates="false" />
+      <_NoticePackage Include="@(ResolvedRuntimePack->'%(PackageDirectory)')" PackageName="%(ResolvedRuntimePack.NuGetPackageId)" />
+      <_NoticeFile Include="%(_NoticePackage.Identity)\LICENSE*;%(_NoticePackage.Identity)\*NOTICE*" PackageName="%(_NoticePackage.PackageName)" />
+      <None Include="@(_NoticeFile)" Link="Licenses\%(_NoticeFile.PackageName)\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.Text.Json.Serialization.EnableSourceGenReflectionFallback" Value="true" />

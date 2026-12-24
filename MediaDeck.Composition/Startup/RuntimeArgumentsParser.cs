@@ -13,6 +13,11 @@ public sealed record RuntimePathOptions(string? BaseDirectory);
 /// </summary>
 public static class RuntimeArgumentsParser {
 	/// <summary>
+	/// アプリケーションデータ保存先のベースディレクトリを指定する引数のキー
+	/// </summary>
+	private const string BaseDirectoryKey = "base";
+
+	/// <summary>
 	/// 起動引数から実行時パスオプションを解析します。
 	/// </summary>
 	/// <param name="args">コマンドライン引数の配列。</param>
@@ -26,10 +31,8 @@ public static class RuntimeArgumentsParser {
 				continue;
 			}
 
-			switch (key.ToLowerInvariant()) {
-				case "base":
-					baseDirectory = NormalizePath(value);
-					break;
+			if (IsBaseDirectoryKey(key)) {
+				baseDirectory = NormalizePath(value);
 			}
 
 			if (consumedNext) {
@@ -64,6 +67,29 @@ public static class RuntimeArgumentsParser {
 		}
 
 		return [.. filtered];
+	}
+
+	/// <summary>
+	/// 起動引数のベースディレクトリの指定を、解決済みの絶対パスに置き換えます。
+	/// 再起動では作業フォルダーが変わり、相対パスのままだと別の場所を指してしまうため、再起動に引き継ぐ引数に使います。
+	/// </summary>
+	/// <param name="args">起動引数の配列。</param>
+	/// <param name="baseDirectory">解決済みのベースディレクトリの絶対パス。</param>
+	/// <returns>ベースディレクトリの指定を先頭の 1 つにまとめた引数の配列。</returns>
+	public static string[] ReplaceBaseDirectory(string[] args, string baseDirectory) {
+		// 値のない「--キー」は次の引数を値として読み込むため、その後ろに置かず先頭に置く
+		var replaced = new List<string>(args.Length + 2) { $"--{BaseDirectoryKey}", baseDirectory };
+		for (var i = 0; i < args.Length; i++) {
+			var hasKeyValue = TryReadKeyValue(args[i], args, i, out var key, out _, out var consumedNext);
+			var tokenCount = hasKeyValue && consumedNext ? 2 : 1;
+			if (!hasKeyValue || !IsBaseDirectoryKey(key)) {
+				replaced.AddRange(args.AsSpan(i, tokenCount));
+			}
+
+			i += tokenCount - 1;
+		}
+
+		return [.. replaced];
 	}
 
 	/// <summary>
@@ -121,6 +147,10 @@ public static class RuntimeArgumentsParser {
 			builder.Append('\\', backslashCount * 2);
 		}
 		builder.Append('"');
+	}
+
+	private static bool IsBaseDirectoryKey(string key) {
+		return string.Equals(key, BaseDirectoryKey, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsUpdaterHookArgument(string? arg) {

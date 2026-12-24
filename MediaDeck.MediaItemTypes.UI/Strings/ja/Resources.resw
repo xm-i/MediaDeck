@@ -56,17 +56,17 @@
   <!-- 実行プログラム個別設定 -->
 
   <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>ツール名 (例: VLC)</value>
+    <value>ツール名（例: VLC）</value>
   </data>
   <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>設定画面やメニューで表示されるツールの名前です。</value>
+    <value>設定画面やメニューに表示されるツールの名前です。</value>
   </data>
 
   <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
     <value>例: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
   </data>
   <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>実行プログラムの絶対パスです。</value>
+    <value>実行ファイルの絶対パスです。</value>
   </data>
 
   <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
@@ -75,10 +75,13 @@
   <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
     <value>起動引数（オプション）です。空欄の場合は "{path}"（ファイルのフルパス）が自動的に渡されます。</value>
   </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>{path} が入っていないため、ファイルが渡されません。引数に {path} を入れてください。</value>
+  </data>
 
 
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>MediaDeckのライブラリ画面でこのフォルダを開きます。</value>
+    <value>MediaDeck のライブラリ画面でこのフォルダを開きます。</value>
   </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
@@ -90,105 +93,78 @@
   <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
     <value>引数</value>
   </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>位置指定の引数</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>位置を指定して開くとき（「サムネイルの位置から開く」「サムネイルのページから開く」など）に使う引数です。動画では {seconds}・{ms}・{time} に再生開始位置が、PDF とアーカイブでは {page} に開始ページが入ります。空欄の場合、このプログラムは位置を指定して開くメニューに表示されません。例: --start={seconds} {path}、-page {page} {path}</value>
+  </data>
   <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
     <value>既定</value>
   </data>
   <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>実行タイプ</value>
+    <value>実行方法</value>
   </data>
 
   <!-- 一括サムネイル再生成設定 -->
-  <data name="ArchiveBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>アーカイブ (Archive)</value>
-  </data>
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>アーカイブ内画像エントリの何番目を代表サムネイルとするかを指定します。</value>
-  </data>
-  <data name="ArchiveBulkThumbnailConfig_EntryIndex.Header" xml:space="preserve">
-    <value>エントリ番号 (1 始まり)</value>
+    <value>アーカイブ内の何番目の画像を代表サムネイルにするかを指定します。</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>エントリ番号</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
-    <value>アーカイブ内画像の 1 始まり番号</value>
+    <value>アーカイブ内の画像の、1 から数えた番号</value>
   </data>
 
-  <data name="FolderGroupBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>フォルダグループ (FolderGroup)</value>
-  </data>
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>フォルダ内アイテムの何番目を代表サムネイルとして用いるかを指定します。</value>
-  </data>
-  <data name="FolderGroupBulkThumbnailConfig_ItemIndex.Header" xml:space="preserve">
-    <value>アイテム番号 (1 始まり)</value>
+    <value>フォルダ内の何番目のアイテムを代表サムネイルにするかを指定します。</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>アイテム番号</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
-    <value>フォルダ内アイテムの 1 始まり番号</value>
+    <value>フォルダ内のアイテムの、1 から数えた番号</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
-    <value>フォルダグループは他のメディアアイテムの更新後に自動で最後に処理されます。</value>
+    <value>フォルダグループは、他のメディアアイテムの更新が終わった後に自動で処理されます。</value>
   </data>
 
-  <data name="ImageBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>画像 (Image)</value>
-  </data>
   <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>このメディアタイプには追加の設定はありません。各ファイルの先頭画像からサムネイルを再生成します。</value>
+    <value>このメディアタイプには追加の設定はありません。元の画像からサムネイルを再生成します。</value>
   </data>
 
-  <data name="PdfBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>PDF</value>
-  </data>
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>サムネイルとして抽出するページ番号を指定してください。</value>
-  </data>
-  <data name="PdfBulkThumbnailConfig_PageNumber.Header" xml:space="preserve">
-    <value>ページ番号 (1 始まり)</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>ページ番号</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
-    <value>1 始まりで指定します</value>
+    <value>1 から数えて指定します</value>
   </data>
 
   <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
     <value>未対応のメディアタイプのため、一括再生成時は自動的にスキップされます。</value>
   </data>
 
-  <data name="VideoBulkThumbnailConfig_Title.Text" xml:space="preserve">
-    <value>動画 (Video)</value>
-  </data>
   <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>サムネイル抽出位置の指定方法を選択してください。</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Mode.Header" xml:space="preserve">
-    <value>抽出方法</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
     <value>抽出方法</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
-    <value>開始からの秒数指定</value>
+    <value>開始からの秒数で指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
-    <value>全体長の % 指定</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Seconds.Header" xml:space="preserve">
-    <value>位置 (秒)</value>
+    <value>全体の長さに対する % で指定</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
     <value>抽出位置</value>
   </data>
   <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
     <value>秒</value>
-  </data>
-  <data name="VideoBulkThumbnailConfig_Percentage.Header" xml:space="preserve">
-    <value>位置 (%)</value>
   </data>
   <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
     <value>抽出位置</value>
@@ -198,8 +174,14 @@
   <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
     <value>再生成</value>
   </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルを作り直して、「新しいサムネイル」に表示します。「保存」を押すまで、現在のサムネイルは変わりません。</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>別の画像を参照...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>別の画像ファイルをサムネイルに使います。選んだ画像は「新しいサムネイル」に表示され、「保存」を押すと置き換わります。</value>
   </data>
   <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
     <value>保存</value>
@@ -223,7 +205,7 @@
     <value>動画プレビュー</value>
   </data>
   <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
-    <value>再生位置を選んで「再生成」を押してください</value>
+    <value>再生位置を選んで「再生成」を押してください（, . で 1 コマ、Shift+←→ で 1 秒）</value>
   </data>
   <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
     <value>抽出位置</value>
@@ -252,11 +234,8 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>このファイル形式は自動生成に対応していません。「別の画像を参照...」から任意の画像を選択してサムネイルを設定できます。</value>
   </data>
-  <data name="ThumbnailPicker_ItemCountSuffix.Text" xml:space="preserve">
-    <value>件</value>
-  </data>
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
-    <value>フォルダー</value>
+    <value>フォルダ</value>
   </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>再生 / 一時停止</value>
@@ -264,10 +243,94 @@
   <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>再生 / 一時停止</value>
   </data>
+  <data name="VideoPlayer_PlayFromStart.ToolTipService.ToolTip" xml:space="preserve">
+    <value>最初から再生</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>最初から再生</value>
+  </data>
   <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>再生位置</value>
   </data>
   <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>音量</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>10 秒戻す</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>10 秒戻す</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
+    <value>前のフレーム (,)</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>前のフレーム</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
+    <value>次のフレーム (.)</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>次のフレーム</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>10 秒進める</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>10 秒進める</value>
+  </data>
+  <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再生速度</value>
+  </data>
+  <data name="VideoPlayer_Speed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>再生速度</value>
+  </data>
+  <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ミュート</value>
+  </data>
+  <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ミュート</value>
+  </data>
+  <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="VideoPlayer_Loop.Text" xml:space="preserve">
+    <value>ループ再生</value>
+  </data>
+  <data name="VideoPlayer_ClearAB.Text" xml:space="preserve">
+    <value>A-B リピートを解除</value>
+  </data>
+  <data name="VideoPlayer_AudioTracks.Text" xml:space="preserve">
+    <value>音声トラック</value>
+  </data>
+  <data name="VideoPlayer_SubtitleTracks.Text" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="VideoPlayer_SetThumbnail.Text" xml:space="preserve">
+    <value>現在のフレームをサムネイルに設定</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
+    <value>静止画を保存</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示中の場面を PNG 画像にして、「ピクチャ」フォルダの中の「MediaDeck」フォルダに保存します。</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>現在の再生位置を、繰り返す区間の始まり（A 点）にします。続けて B 点を設定すると、その間を繰り返し再生します。</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>現在の再生位置を、繰り返す区間の終わり（B 点）にします。A 点を設定していないときは、動画の先頭からここまでを繰り返します。</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>実行ファイルを選択</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ダブルクリックや Enter キーで開くときに、この設定を使います。既定にできるのは、メディアタイプごとに 1 つだけです。</value>
   </data>
 </root>

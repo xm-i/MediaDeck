@@ -30,6 +30,11 @@ public enum FilterCreatorKind {
 	Resolution,
 
 	/// <summary>
+	/// 再生時間フィルター
+	/// </summary>
+	Duration,
+
+	/// <summary>
 	/// 座標フィルター
 	/// </summary>
 	Location,

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
@@ -8,6 +9,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.ViewModels.ImageComparison;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -25,6 +27,10 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly FilesManager _filesManager;
 	private readonly ExecutionConfigModel _executionConfig;
 	private readonly IClipboardService _clipboardService;
+	private readonly FileRecycler _fileRecycler;
+	private readonly FileReanalyzer? _fileReanalyzer;
+	private readonly TabStateModel _tabState;
+	private readonly ImageComparisonViewModel? _comparison;
 	private readonly Subject<MediaItemGroupViewModel> _groupJumpRequested = new();
 
 	/// <summary>
@@ -39,6 +45,10 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。キーで評価を付けられないビューアでは省略します。</param>
+	/// <param name="comparison">画像を並べて比較する画面の ViewModel。複数の画像を選んで比較を始められないビューアでは省略します。</param>
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
@@ -48,15 +58,24 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler,
+		FileReanalyzer? fileReanalyzer = null,
+		RateShortcutViewModel? rateShortcut = null,
+		ImageComparisonViewModel? comparison = null) {
 		this._filesManager = filesManager;
+		this._fileRecycler = fileRecycler;
+		this._fileReanalyzer = fileReanalyzer;
+		this._tabState = tabState;
 		this._executionConfig = executionConfig;
 		this._clipboardService = clipboardService;
+		this._comparison = comparison;
 		this.ViewerType = viewerType;
 		this.Name = name;
 		this.IconGlyph = iconGlyph;
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.RateShortcut = rateShortcut;
 
 		this.ItemSize = tabState.ViewerState.ItemSize
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.ItemSize.Value, this.CompositeDisposable)
@@ -73,8 +92,9 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this.GroupJumpPaneWidth = tabState.ViewerState.GroupJumpPaneWidth
 			.ToTwoWayBindableReactiveProperty(tabState.ViewerState.GroupJumpPaneWidth.Value, this.CompositeDisposable)
 			.AddTo(this.CompositeDisposable);
+		this.IsGroupJumpPaneHiddenByWidth = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.ShowGroupJumpButton = mediaContentLibraryViewModel.IsGrouped
-			.CombineLatest(this.IsGroupJumpPaneOpen, (isGrouped, isPaneOpen) => isGrouped && !isPaneOpen)
+			.CombineLatest(this.IsGroupJumpPaneOpen, this.IsGroupJumpPaneHiddenByWidth, (isGrouped, isPaneOpen, isHiddenByWidth) => isGrouped && (!isPaneOpen || isHiddenByWidth))
 			.ToBindableReactiveProperty(mediaContentLibraryViewModel.IsGrouped.Value && !this.IsGroupJumpPaneOpen.Value)
 			.AddTo(this.CompositeDisposable);
 		this.ToggleGroupJumpPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -128,6 +148,13 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 数字キーで評価を付ける操作の ViewModel を取得します。キーで評価を付けられないビューア（地図）では <c>null</c> です。
+	/// </summary>
+	public RateShortcutViewModel? RateShortcut {
+		get;
+	}
+
+	/// <summary>
 	/// アイテム表示サイズを取得します。
 	/// </summary>
 	public BindableReactiveProperty<int> ItemSize {
@@ -170,7 +197,15 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// グループ一覧パネルを閉じているとき、ビューアー右上にグループへのジャンプボタンを浮かせて出すかどうかを取得します。
+	/// ビューアーの幅が足りず、開く設定のグループ一覧パネルを隠しているかどうかを取得します（値はビューが設定します）。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsGroupJumpPaneHiddenByWidth {
+		get;
+	}
+
+	/// <summary>
+	/// グループ一覧パネルを出していないとき（閉じているか、幅が足りないとき）、
+	/// ビューアー右上にグループへのジャンプボタンを浮かせて出すかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> ShowGroupJumpButton {
 		get;
@@ -213,6 +248,18 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定されたメディアアイテムの実ファイルをごみ箱へ移動してデータベースからも削除し、現在の検索結果を再読み込みします。
+	/// </summary>
+	/// <param name="fileViewModels">対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task MoveToRecycleBinAndReloadAsync(IEnumerable<IMediaItemViewModel> fileViewModels) {
+		var removedCount = await this._fileRecycler.MoveToRecycleBinAsync(fileViewModels.Select(x => x.FileModel));
+		if (removedCount > 0) {
+			this.SearchConditionManagerViewModel.Reload();
+		}
+	}
+
+	/// <summary>
 	/// マウスホイール入力等に応じてアイテム表示サイズを増減させます。
 	/// </summary>
 	/// <param name="delta">ホイールの変化量。</param>
@@ -247,6 +294,110 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 動画のサムネイルに使ったフレームの再生位置を取得します。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>再生位置。動画でない場合や記録がない場合は null。</returns>
+	public static TimeSpan? GetThumbnailTime(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		if (file.MediaType != MediaType.Video
+			|| file.FileModel.ThumbnailTime is not { } seconds
+			|| !double.IsFinite(seconds)
+			|| seconds < 0) {
+			return null;
+		}
+		return TimeSpan.FromSeconds(seconds);
+	}
+
+	/// <summary>
+	/// サムネイルに使った位置を取得します。動画は再生位置、PDF はページ番号、アーカイブはエントリ名です。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>サムネイルの位置。位置を持たないメディア種別の場合や記録がない場合は null。</returns>
+	public static StartPosition? GetThumbnailPosition(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		switch (file.MediaType) {
+			case MediaType.Video:
+				return GetThumbnailTime(file) is { } time ? StartPosition.FromTime(time) : null;
+			case MediaType.Pdf:
+				return file.FileModel.ThumbnailPage is { } page && page >= 1 ? StartPosition.FromPage(page) : null;
+			case MediaType.Archive:
+				return file.FileModel.ThumbnailEntry is { Length: > 0 } entry ? StartPosition.FromEntry(entry) : null;
+			default:
+				return null;
+		}
+	}
+
+	/// <summary>
+	/// サムネイルの位置が分からないときに使う開始位置を取得します。動画は先頭、PDF とアーカイブは 1 ページ目です。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>開始位置。位置を持たないメディア種別の場合は null。</returns>
+	public static StartPosition? GetDefaultStartPosition(MediaType mediaType) {
+		return mediaType switch {
+			MediaType.Video => StartPosition.FromTime(TimeSpan.Zero),
+			MediaType.Pdf or MediaType.Archive => StartPosition.FromPage(1),
+			_ => null
+		};
+	}
+
+	/// <summary>
+	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）かどうかを判定します。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>サムネイルの位置を持つ場合は <c>true</c>。</returns>
+	public static bool HasThumbnailPosition(MediaType mediaType) {
+		return GetDefaultStartPosition(mediaType) is not null;
+	}
+
+	/// <summary>
+	/// 詳細ビューアでサムネイルの位置から表示できるメディア種別かどうかを判定します。
+	/// 動画は再生位置へ、アーカイブと PDF はページへ移動できます。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。</returns>
+	public static bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
+		return mediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive;
+	}
+
+	/// <summary>
+	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、PDF とアーカイブはそのページを表示します。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、サムネイルの位置が分からない場合は <c>false</c>。</returns>
+	public bool OpenFromThumbnailPosition(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		if (!CanOpenFromThumbnailPositionInViewer(file.MediaType) || GetThumbnailPosition(file) is not { } position) {
+			return false;
+		}
+		// 選択より先に要求を置き、詳細ビューアが選択の変化でプレビューを表示したときに要求を拾えるようにする
+		var library = this.MediaContentLibraryViewModel;
+		library.PendingPreviewStart.Value = new PreviewStartRequest(file, position);
+		library.SelectedFiles.Value = [file];
+		library.SelectedFile.Value = file;
+		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		return true;
+	}
+
+	/// <summary>
+	/// 指定した実行プログラムで、各ファイルをサムネイルの位置から順次開きます。
+	/// サムネイルの位置が分からないファイルは、動画は先頭から、PDF とアーカイブは 1 ページ目から開きます。
+	/// 位置を持たない種別のファイルは、位置を指定せずに開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="files">対象ファイル一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	public static async Task ExecuteFilesFromThumbnailPositionAsync(IExecutionProgramObjectModel program, IEnumerable<IMediaItemViewModel> files) {
+		foreach (var file in files) {
+			if ((GetThumbnailPosition(file) ?? GetDefaultStartPosition(file.MediaType)) is { } position) {
+				await file.ExecuteFileAsync(program, position);
+			} else {
+				await file.ExecuteFileAsync(program);
+			}
+		}
+	}
+
+	/// <summary>
 	/// 指定したファイルを指定パスのアルバムに追加します。
 	/// </summary>
 	/// <param name="albumPath">追加先アルバムのフルパス。</param>
@@ -271,6 +422,18 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="targetFiles">対象メディアアイテム一覧。</param>
 	public void UpdateMetadata(IEnumerable<IMediaItemViewModel> targetFiles) {
 		this.MediaContentLibraryViewModel.UpdateMetadata(targetFiles);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテムを再解析します。結果は通知ストリーム経由でインプレース反映されます。
+	/// </summary>
+	/// <param name="fileViewModels">再解析対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task ReanalyzeFilesAsync(IEnumerable<IMediaItemViewModel> fileViewModels) {
+		if (this._fileReanalyzer is null) {
+			return;
+		}
+		await this._fileReanalyzer.ReanalyzeAsync(fileViewModels.Select(x => x.FileModel));
 	}
 
 	/// <summary>
@@ -304,22 +467,84 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定されたメディアアイテム群を並べて比較できるかどうかを判定します。
+	/// </summary>
+	/// <param name="targetFiles">比較対象のメディアアイテム一覧。</param>
+	/// <returns>比較を始められるビューアで、比較できる組み合わせの場合は <c>true</c>。</returns>
+	public bool CanCompareFiles(IReadOnlyCollection<IMediaItemViewModel> targetFiles) {
+		return this._comparison is not null && ImageComparisonViewModel.CanCompare(targetFiles);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテム群を、選んだ順ではなく一覧に並んでいる順に並べて比較します。
+	/// </summary>
+	/// <param name="targetFiles">比較対象のメディアアイテム一覧。</param>
+	public void CompareFiles(IReadOnlyCollection<IMediaItemViewModel> targetFiles) {
+		var files = this.MediaContentLibraryViewModel.Files;
+		this._comparison?.Start([.. targetFiles.OrderBy(files.IndexOf)]);
+	}
+
+	/// <summary>
 	/// 指定されたメディアアイテム群のファイルパスをクリップボードへコピーします。
 	/// 複数ある場合は改行区切りで連結し、大文字・小文字を区別せず重複を排除します。
 	/// </summary>
 	/// <param name="targetFiles">コピー対象のメディアアイテム一覧。</param>
 	public void CopyFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
-		if (targetFiles is null) {
-			return;
-		}
-		var paths = targetFiles
-			.Select(x => x.FilePath)
-			.Where(x => !string.IsNullOrWhiteSpace(x))
-			.Distinct(StringComparer.OrdinalIgnoreCase)
-			.ToArray();
+		var paths = GetDistinctFilePaths(targetFiles);
 		if (paths.Length == 0) {
 			return;
 		}
 		this._clipboardService.SetText(string.Join(Environment.NewLine, paths));
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテム群を、エクスプローラーへ貼り付けられるファイルとしてクリップボードへコピーします。
+	/// 大文字・小文字を区別せず重複を排除します。
+	/// </summary>
+	/// <param name="targetFiles">コピー対象のメディアアイテム一覧。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task CopyFilesAsync(IEnumerable<IMediaItemViewModel>? targetFiles) {
+		var paths = GetDistinctFilePaths(targetFiles);
+		if (paths.Length == 0) {
+			return;
+		}
+		await this._clipboardService.SetFilesAsync(paths);
+	}
+
+	/// <summary>
+	/// 指定された画像を、画像としてクリップボードへコピーします。画像以外のメディアでは何もしません。
+	/// </summary>
+	/// <param name="targetFile">コピー対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	public async Task CopyImageAsync(IMediaItemViewModel? targetFile) {
+		if (!CanCopyImage(targetFile)) {
+			return;
+		}
+		await this._clipboardService.SetImageAsync(targetFile.FilePath);
+	}
+
+	/// <summary>
+	/// 指定されたメディアアイテムを画像としてコピーできるかどうかを判定します。
+	/// </summary>
+	/// <param name="targetFile">判定対象のメディアアイテム。</param>
+	/// <returns>パスを持つ画像の場合は <c>true</c>。</returns>
+	public static bool CanCopyImage([NotNullWhen(true)] IMediaItemViewModel? targetFile) {
+		return targetFile is { MediaType: MediaType.Image } && !string.IsNullOrWhiteSpace(targetFile.FilePath);
+	}
+
+	/// <summary>
+	/// メディアアイテム群から、空白を除き大文字・小文字を区別せず重複を排除したファイルパス一覧を取得します。
+	/// </summary>
+	/// <param name="targetFiles">対象のメディアアイテム一覧。</param>
+	/// <returns>ファイルパス一覧。</returns>
+	public static string[] GetDistinctFilePaths(IEnumerable<IMediaItemViewModel>? targetFiles) {
+		if (targetFiles is null) {
+			return [];
+		}
+		return targetFiles
+			.Select(x => x.FilePath)
+			.Where(x => !string.IsNullOrWhiteSpace(x))
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.ToArray();
 	}
 }

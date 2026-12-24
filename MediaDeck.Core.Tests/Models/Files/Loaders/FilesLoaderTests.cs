@@ -75,8 +75,6 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.Id).Returns(item.MediaItemId);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object);
 		return (loader, dbFactory);
@@ -231,8 +229,6 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.Id).Returns(item.MediaItemId);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object);
 		return (loader, dbFactory);
@@ -335,11 +331,10 @@ public sealed class FilesLoaderTests : IDisposable {
 				modelMock.Setup(m => m.MediaType).Returns(item.MediaType);
 				modelMock.Setup(m => m.Rate).Returns(item.Rate);
 				modelMock.Setup(m => m.FileSize).Returns(item.FileSize);
+				modelMock.Setup(m => m.Duration).Returns(item.VideoFile?.Duration);
 				modelMock.Setup(m => m.CreationTime).Returns(item.CreationTime);
 				return modelMock.Object;
 			});
-		mediaItemTypeMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>()))
-			.Returns((IQueryable<MediaItem> q) => q);
 
 		var loader = new FilesLoader(dbFactory, sortSelector, filterSelector, mediaItemTypeMock.Object, groupSelector);
 		return (loader, dbFactory, sortSelector, groupSelector);
@@ -468,6 +463,10 @@ public sealed class FilesLoaderTests : IDisposable {
 	[InlineData(GroupKey.Resolution, ListSortDirection.Descending)]
 	[InlineData(GroupKey.ModifiedTime, ListSortDirection.Descending)]
 	[InlineData(GroupKey.RegisteredTime, ListSortDirection.Ascending)]
+	[InlineData(GroupKey.Duration, ListSortDirection.Ascending)]
+	[InlineData(GroupKey.Duration, ListSortDirection.Descending)]
+	[InlineData(GroupKey.TakenTime, ListSortDirection.Ascending)]
+	[InlineData(GroupKey.TakenTime, ListSortDirection.Descending)]
 	public async Task GetFilesStreamAsync_AllGroupKeys_ExecuteWithoutSqlTranslationErrorAndPaginate(
 		GroupKey groupKey,
 		ListSortDirection direction) {
@@ -534,5 +533,128 @@ public sealed class FilesLoaderTests : IDisposable {
 
 		all.Count.ShouldBe(3);
 		page1.Concat(page2).Select(x => x.Id).ShouldBe(all.Select(x => x.Id));
+	}
+
+	/// <summary>
+	/// <see cref="GroupKey.Duration"/> で非動画・各長さ帯の動画が SQLite クエリで正しくグループ順・第2ソート順に並ぶことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetFilesStreamAsync_GroupedByDuration_OrdersBucketsAndAppliesSecondarySort() {
+		var (loader, dbFactory, _, _) = this.CreateGroupingSut(
+			GroupKey.Duration,
+			ListSortDirection.Ascending,
+			SortItemKey.FilePath,
+			ListSortDirection.Ascending);
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					FilePath = "/z_image.jpg",
+					DirectoryPath = "/",
+					MediaType = MediaType.Image,
+					Description = "",
+					IsUnderFolderGroup = false,
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					FilePath = "/b_short.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 2, Duration = 30d },
+				},
+				new MediaItem {
+					MediaItemId = 3,
+					FilePath = "/a_short.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 3, Duration = 45d },
+				},
+				new MediaItem {
+					MediaItemId = 4,
+					FilePath = "/mid.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 4, Duration = 240d },
+				},
+				new MediaItem {
+					MediaItemId = 5,
+					FilePath = "/two_hours.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 5, Duration = 7200d },
+				},
+				new MediaItem {
+					MediaItemId = 6,
+					FilePath = "/ten_hours.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 6, Duration = 36000d },
+				},
+				new MediaItem {
+					MediaItemId = 7,
+					FilePath = "/over_day.mp4",
+					DirectoryPath = "/",
+					MediaType = MediaType.Video,
+					Description = "",
+					IsUnderFolderGroup = false,
+					VideoFile = new VideoFile { MediaItemId = 7, Duration = 90000d },
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var items = await loader.GetFilesStreamAsync([]).ToListAsync();
+		// Rank 0 (image) -> Rank 1 (/a_short.mp4, /b_short.mp4) -> Rank 2 (/mid.mp4) -> Rank 7 (/two_hours.mp4) -> Rank 11 (/ten_hours.mp4) -> Rank 13 (/over_day.mp4)
+		items.Select(x => x.Id).ShouldBe([1L, 3L, 2L, 4L, 5L, 6L, 7L]);
+	}
+
+	/// <summary>
+	/// <see cref="GroupKey.TakenTime"/> で撮影日時の無いアイテムが先頭のグループに、撮影日時のあるアイテムが年月ごとに並び、
+	/// グループ内は第2ソート順になることを SQLite クエリで検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetFilesStreamAsync_GroupedByTakenTime_PutsMissingFirstAndOrdersByMonth() {
+		var (loader, dbFactory, _, _) = this.CreateGroupingSut(
+			GroupKey.TakenTime,
+			ListSortDirection.Ascending,
+			SortItemKey.FilePath,
+			ListSortDirection.Ascending,
+			new DateTime(2026, 12, 16));
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				CreateTakenItem(1, "/b_2024_05.jpg", new DateTime(2024, 5, 20)),
+				CreateTakenItem(2, "/no_exif.jpg", null),
+				CreateTakenItem(3, "/a_2024_05.jpg", new DateTime(2024, 5, 1)),
+				CreateTakenItem(4, "/2023_01.jpg", new DateTime(2023, 1, 1)),
+				CreateTakenItem(5, "/today.jpg", new DateTime(2026, 12, 16, 9, 0, 0)));
+			await db.SaveChangesAsync();
+		}
+
+		var items = await loader.GetFilesStreamAsync([]).ToListAsync();
+		// Rank 0 (撮影日時なし) -> 2023/01 -> 2024/05 (/a_..., /b_...) -> 今日
+		items.Select(x => x.Id).ShouldBe([2L, 4L, 3L, 1L, 5L]);
+	}
+
+	private static MediaItem CreateTakenItem(long id, string filePath, DateTime? takenTime) {
+		return new MediaItem {
+			MediaItemId = id,
+			FilePath = filePath,
+			DirectoryPath = "/",
+			MediaType = MediaType.Image,
+			Description = "",
+			IsUnderFolderGroup = false,
+			TakenTime = takenTime,
+		};
 	}
 }

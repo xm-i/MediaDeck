@@ -19,4 +19,13 @@ public interface IFilePickerService {
 	/// <returns>選択されたフォルダの絶対パス。ユーザーがキャンセルした場合は <c>null</c>。</returns>
 	/// <exception cref="Exception">フォルダ選択ダイアログを表示できなかった場合。</exception>
 	public Task<string?> PickFolderAsync(object? parentWindow = null);
+
+	/// <summary>
+	/// 指定した種類のファイルを選択するダイアログを表示し、選択されたファイルのパスを返す。
+	/// </summary>
+	/// <param name="fileTypes">選択できるファイルの拡張子（例: <c>.pfx</c>）</param>
+	/// <param name="parentWindow">親ウィンドウ（省略可能）。</param>
+	/// <returns>選択されたファイルの絶対パス。ユーザーがキャンセルした場合は <c>null</c>。</returns>
+	/// <exception cref="Exception">ファイル選択ダイアログを表示できなかった場合。</exception>
+	public Task<string?> PickFileAsync(IReadOnlyList<string> fileTypes, object? parentWindow = null);
 }

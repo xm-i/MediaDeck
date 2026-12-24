@@ -13,10 +13,10 @@ public class SearchConfigModel {
 	/// <summary>
 	/// 増分読み込み件数
 	/// </summary>
-	public ReactiveProperty<int> IncrementalLoadCount { get; } = new(3000);
+	public ReactiveProperty<int> IncrementalLoadCount { get; } = new(1000);
 
 	/// <summary>
 	/// 最大ロード件数
 	/// </summary>
-	public ReactiveProperty<int> MaxLoadCount { get; } = new(50000);
+	public ReactiveProperty<int> MaxLoadCount { get; } = new(3000);
 }

@@ -33,6 +33,15 @@ public class AppPathProviderTests {
 	}
 
 	/// <summary>
+	/// <see cref="AppPathProvider.DatabaseFilePath"/> が <see cref="FilePathConstants.DatabaseFilePath"/> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void DatabaseFilePath_ReturnsFilePathConstant() {
+		var provider = new AppPathProvider();
+		provider.DatabaseFilePath.ShouldBe(FilePathConstants.DatabaseFilePath);
+	}
+
+	/// <summary>
 	/// <see cref="FilePathConstants.DatabaseFilePath"/> および <see cref="FilePathConstants.ThumbnailDirectoryPath"/> が
 	/// <see cref="FilePathConstants.BaseDirectory"/> 配下の期待パスを返すことを検証します。
 	/// </summary>

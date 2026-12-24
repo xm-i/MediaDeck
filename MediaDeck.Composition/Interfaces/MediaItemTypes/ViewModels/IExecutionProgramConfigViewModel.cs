@@ -14,6 +14,34 @@ public interface IExecutionProgramConfigViewModel {
 	}
 
 	/// <summary>
+	/// ツール名（表示用）
+	/// </summary>
+	public BindableReactiveProperty<string> Name {
+		get;
+	}
+
+	/// <summary>
+	/// 実行ファイルのパス
+	/// </summary>
+	public BindableReactiveProperty<string> Path {
+		get;
+	}
+
+	/// <summary>
+	/// 既定プログラムかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsDefault {
+		get;
+	}
+
+	/// <summary>
+	/// 設定画面で詳細を展開表示しているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsExpanded {
+		get;
+	}
+
+	/// <summary>
 	/// このプログラム設定を削除するコマンド
 	/// </summary>
 	public ReactiveCommand RemoveCommand {

@@ -59,6 +59,27 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> ResumeVideoPlayback {
+		get;
+	}
+
+	/// <summary>
+	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> VideoHoverPreview {
+		get;
+	}
+
+	/// <summary>
+	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> AdvanceAfterRating {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="UiConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="uiConfig">UI設定モデル</param>
@@ -90,6 +111,21 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.AddTo(this.CompositeDisposable);
 		this.ShowFilterInToolbar
 			.Subscribe(value => uiConfig.ShowFilterInToolbar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ResumeVideoPlayback = new BindableReactiveProperty<bool>(uiConfig.ResumeVideoPlayback.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ResumeVideoPlayback
+			.Subscribe(value => uiConfig.ResumeVideoPlayback.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.VideoHoverPreview = new BindableReactiveProperty<bool>(uiConfig.VideoHoverPreview.Value)
+			.AddTo(this.CompositeDisposable);
+		this.VideoHoverPreview
+			.Subscribe(value => uiConfig.VideoHoverPreview.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.AdvanceAfterRating = new BindableReactiveProperty<bool>(uiConfig.AdvanceAfterRating.Value)
+			.AddTo(this.CompositeDisposable);
+		this.AdvanceAfterRating
+			.Subscribe(value => uiConfig.AdvanceAfterRating.Value = value)
 			.AddTo(this.CompositeDisposable);
 	}
 }

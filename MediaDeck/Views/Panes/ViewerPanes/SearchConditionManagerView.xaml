@@ -8,47 +8,173 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
-	<Grid Margin="8,4">
+	<Grid x:Name="RootGrid"
+		Margin="8,4"
+		KeyboardAcceleratorPlacementMode="Hidden" >
+		<!-- Ctrl+F で先頭の行の検索欄にフォーカス、Alt+← / Alt+→ で検索条件の履歴をたどる。
+			マウスの戻る・進むボタンは TabContentPane で受け取る。
+			キーボードの戻る・進むキー（VirtualKey.GoBack / GoForward）は XAML では指定できない（解析エラーになる）ため、コードビハインドで追加する -->
+		<Grid.KeyboardAccelerators>
+			<KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearchAccelerator_Invoked" />
+			<KeyboardAccelerator Modifiers="Menu" Key="Left" Invoked="GoBackAccelerator_Invoked" />
+			<KeyboardAccelerator Modifiers="Menu" Key="Right" Invoked="GoForwardAccelerator_Invoked" />
+		</Grid.KeyboardAccelerators>
 
-		<controls:TokenizingTextBox x:Name="SearchBox"
-			ItemsSource="{x:Bind ViewModel.SearchConditions,Mode=OneWay}"
-			SuggestedItemsSource="{x:Bind ViewModel.FilteredSearchConditionCandidates,Mode=OneWay}"
-			TextChanged="TokenizingTextBox_TextChanged"
-			TokenItemAdding="TokenizingTextBox_TokenItemAdding"
-			TokenItemAdded="TokenizingTextBox_TokenItemAdded"
-			TokenItemRemoving="TokenizingTextBox_TokenItemRemoving" 
-			VerticalAlignment="Stretch"
-			QuerySubmitted="TokenizingTextBox_QuerySubmitted"
-			x:Uid="Search_AddTokens">
-			<controls:TokenizingTextBox.Resources>
-				<!-- TokenizingTextBox の既定テンプレートは Header 未設定時でも TextBoxTopHeaderMargin 分の上余白を確保するため、0 にして右側ツールバーと垂直位置を揃える -->
-				<Thickness x:Key="TextBoxTopHeaderMargin">0</Thickness>
-			</controls:TokenizingTextBox.Resources>
-			<!-- Ctrl+F で検索欄にフォーカスする（ホバー時のツールチップにもショートカットを表示） -->
-			<controls:TokenizingTextBox.KeyboardAccelerators>
-				<KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearchAccelerator_Invoked" />
-			</controls:TokenizingTextBox.KeyboardAccelerators>
-			<controls:TokenizingTextBox.QueryIcon>
-				<SymbolIconSource Symbol="Find"/>
-			</controls:TokenizingTextBox.QueryIcon>
-			<controls:TokenizingTextBox.TokenItemTemplate>
-				<DataTemplate x:DataType="vm:SearchConditionViewModel">
-					<TextBlock Text="{x:Bind DisplayText.Value, Mode=OneWay}" />
+		<!-- 検索欄: 行の中の条件は AND、行同士は OR で結ぶ。「＋ OR」で行を足す -->
+		<ItemsControl ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+			IsTabStop="False" >
+			<ItemsControl.ItemsPanel>
+				<ItemsPanelTemplate>
+					<StackPanel Spacing="4" />
+				</ItemsPanelTemplate>
+			</ItemsControl.ItemsPanel>
+			<ItemsControl.ItemTemplate>
+				<DataTemplate x:DataType="vm:SearchConditionRowViewModel">
+					<Grid ColumnSpacing="4" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<Grid Grid.Column="0" >
+							<!-- 説明は、すぐ下にある一覧を隠さないよう、短くして検索欄の上に出す -->
+							<!-- 条件の一覧は ItemsSource に直接バインドすると落ちる原因になるため、TokenItems で渡す（理由は TokenItemsProperty を参照） -->
+							<controls:TokenizingTextBox
+								x:Uid="Search_TokenBox"
+								ToolTipService.Placement="Top"
+								local:SearchConditionManagerView.TokenItems="{x:Bind Items}"
+								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
+								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
+								TextChanged="TokenizingTextBox_TextChanged"
+							TokenItemAdding="TokenizingTextBox_TokenItemAdding"
+							TokenItemAdded="TokenizingTextBox_TokenItemAdded"
+							TokenItemRemoving="TokenizingTextBox_TokenItemRemoving"
+							VerticalAlignment="Stretch"
+							QuerySubmitted="TokenizingTextBox_QuerySubmitted"
+							Loaded="TokenizingTextBox_Loaded">
+							<controls:TokenizingTextBox.Resources>
+								<!-- TokenizingTextBox の既定テンプレートは Header 未設定時でも TextBoxTopHeaderMargin 分の上余白を確保するため、0 にして右側ツールバーと垂直位置を揃える -->
+								<Thickness x:Key="TextBoxTopHeaderMargin">0</Thickness>
+							</controls:TokenizingTextBox.Resources>
+							<!-- トークン: 種類名（薄い色）＋値の 2 トーン。長い値は省略し、全体はツールチップで示す。
+								除外の条件は先頭にマイナスの印を付け、右クリックで除外を切り替える -->
+							<controls:TokenizingTextBox.TokenItemTemplate>
+								<DataTemplate x:DataType="vm:SearchConditionViewModel">
+									<StackPanel Orientation="Horizontal"
+										Spacing="4"
+										ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
+										Loaded="Token_Loaded" >
+										<FontIcon Glyph="&#xE738;"
+											FontSize="{StaticResource IconSizeXSmall}"
+											Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IsExcluded}" />
+										<TextBlock Text="{x:Bind KindName}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center" />
+										<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
+											MaxWidth="200"
+											TextTrimming="CharacterEllipsis"
+											VerticalAlignment="Center" />
+										<!-- サブフォルダ・サブアルバムも含む条件の印 -->
+										<FontIcon Glyph="&#xE81E;"
+											FontSize="{StaticResource IconSizeXSmall}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IncludesChildren}" />
+									</StackPanel>
+								</DataTemplate>
+							</controls:TokenizingTextBox.TokenItemTemplate>
+							<!-- サジェスト: 1 行目に種類名＋値、2 行目に親フォルダやタグの一致理由などの補足 -->
+							<controls:TokenizingTextBox.SuggestedItemTemplate>
+								<DataTemplate x:DataType="vm:SearchConditionViewModel">
+									<Grid Padding="8,4"
+										ColumnSpacing="12"
+										ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}" >
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="Auto" MinWidth="64" />
+											<ColumnDefinition Width="*" />
+										</Grid.ColumnDefinitions>
+										<TextBlock Grid.Column="0"
+											Text="{x:Bind KindName}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center" />
+										<StackPanel Grid.Column="1"
+											VerticalAlignment="Center" >
+											<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
+												TextTrimming="CharacterEllipsis" />
+											<TextBlock Text="{x:Bind Detail.Value, Mode=OneWay}"
+												Style="{ThemeResource CaptionTextBlockStyle}"
+												Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+												TextTrimming="CharacterEllipsis"
+												Visibility="{x:Bind HasDetail.Value, Mode=OneWay}" />
+										</StackPanel>
+									</Grid>
+								</DataTemplate>
+							</controls:TokenizingTextBox.SuggestedItemTemplate>
+							</controls:TokenizingTextBox>
+							<!-- 先頭の行のみ、テキストボックス内の左端にスマートアルバム保存ボタンを配置 -->
+							<Button x:Uid="Search_SaveAsSmartAlbum"
+								Style="{StaticResource SubtleButtonStyle}"
+								Width="32"
+								Height="28"
+								MinWidth="0"
+								MinHeight="0"
+								Margin="2,2,0,0"
+								Padding="0"
+								HorizontalAlignment="Left"
+								VerticalAlignment="Top"
+								IsEnabled="{x:Bind HasSearchConditionsToSave.Value, Mode=OneWay}"
+								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
+								Click="SaveAsSmartAlbumButton_Click" >
+								<FontIcon Glyph="&#xE74E;"
+									FontSize="{StaticResource IconSizeSmall}" />
+							</Button>
+							<!-- 先頭の行のみ、テキストボックス内の右端に検索ボタンを配置。検索は常に全部の行の条件で行うため、
+								行ごとに出る TokenizingTextBox の QueryIcon は使わない -->
+							<Button x:Uid="Search_Run"
+								Style="{StaticResource SubtleButtonStyle}"
+								Width="32"
+								Height="28"
+								MinWidth="0"
+								MinHeight="0"
+								Margin="0,2,2,0"
+								Padding="0"
+								HorizontalAlignment="Right"
+								VerticalAlignment="Top"
+								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
+								Click="SearchButton_Click" >
+								<FontIcon Glyph="&#xE721;"
+									FontSize="{StaticResource IconSizeSmall}" />
+							</Button>
+						</Grid>
+						<!-- 先頭の行は「＋ OR」、2 行目以降は行を消すボタン -->
+						<Button Grid.Column="1"
+							x:Uid="Search_AddOrRow"
+							Style="{StaticResource SubtleButtonStyle}"
+							Padding="8,4"
+							VerticalAlignment="Center"
+							Click="AddOrRowButton_Click"
+							Visibility="{x:Bind IsFirst.Value, Mode=OneWay}" >
+							<StackPanel Orientation="Horizontal"
+								Spacing="4" >
+								<FontIcon Glyph="&#xE710;"
+									FontSize="{StaticResource IconSizeXSmall}" />
+								<TextBlock Text="OR" />
+							</StackPanel>
+						</Button>
+						<Button Grid.Column="1"
+							x:Uid="Search_RemoveOrRow"
+							Style="{StaticResource SubtleButtonStyle}"
+							Padding="8"
+							VerticalAlignment="Center"
+							Click="RemoveRowButton_Click"
+							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" >
+							<FontIcon Glyph="&#xE711;"
+								FontSize="{StaticResource IconSizeXSmall}" />
+						</Button>
+					</Grid>
 				</DataTemplate>
-			</controls:TokenizingTextBox.TokenItemTemplate>
-			<controls:TokenizingTextBox.SuggestedItemTemplate>
-				<DataTemplate x:DataType="vm:SearchConditionViewModel">
-					<StackPanel Orientation="Horizontal"
-						Spacing="12"
-						Padding="8,4" >
-						<FontIcon Glyph="&#xE12B;"
-							FontSize="{StaticResource IconSizeSmall}"
-							Opacity="0.6" />
-						<TextBlock Text="{x:Bind DisplayText.Value, Mode=OneWay}"
-							VerticalAlignment="Center" />
-					</StackPanel>
-				</DataTemplate>
-			</controls:TokenizingTextBox.SuggestedItemTemplate>
-		</controls:TokenizingTextBox>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
 	</Grid>
 </local:SearchConditionManagerViewUserControl>

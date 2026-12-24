@@ -97,8 +97,15 @@ public struct ComparableSize : IComparable<ComparableSize>, IComparable {
 		return cs.CompareTo(cs2) >= 0;
 	}
 
+	/// <summary>
+	/// 解像度を表示用の文字列にします（例: <c>1920×1080</c>）。
+	/// </summary>
+	/// <remarks>
+	/// 解像度フィルターの入力欄やプリセットと同じく乗算記号 <c>×</c> を使い、数値は地域設定にかかわらず桁区切りなしで表示する。
+	/// </remarks>
+	/// <returns>表示用の文字列。</returns>
 	public override string ToString() {
-		return $"{this.Width}x{this.Height}";
+		return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{this.Width}×{this.Height}");
 	}
 
 	/// <inheritdoc/>

@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
+using MediaDeck.Core.Services.MetadataKeys;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Shouldly;
@@ -53,7 +54,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	private static Mock<IMediaItemOperator> CreateOperatorMock() {
 		var operatorMock = new Mock<IMediaItemOperator>();
 		operatorMock.SetupGet(x => x.TargetMediaType).Returns(MediaType.Image);
-		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>())).Returns(Task.CompletedTask);
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 		return operatorMock;
 	}
 
@@ -63,8 +64,13 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// <param name="dbFactory">データベースファクトリ</param>
 	/// <param name="operatorMock">オペレーターのモック</param>
 	/// <param name="coordinator">書き込み直列化サービス（省略時は実装を使用）</param>
+	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
 	/// <returns>テスト対象のサービス</returns>
-	private MediaItemMetadataUpdaterService CreateService(SqliteTestDbFactory dbFactory, Mock<IMediaItemOperator> operatorMock, IDatabaseWriteCoordinator? coordinator = null) {
+	private MediaItemMetadataUpdaterService CreateService(
+		SqliteTestDbFactory dbFactory,
+		Mock<IMediaItemOperator> operatorMock,
+		IDatabaseWriteCoordinator? coordinator = null,
+		IMetadataKeyProvider? metadataKeyProvider = null) {
 		var typeServiceMock = new Mock<IMediaItemTypeService>();
 		typeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
 		typeServiceMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns((IQueryable<MediaItem> q) => q);
@@ -74,7 +80,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 			this._disposables.Add(realCoordinator);
 			coordinator = realCoordinator;
 		}
-		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator);
+		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator, metadataKeyProvider);
 		this._disposables.Add(service);
 		return service;
 	}
@@ -115,7 +121,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		await service.EnqueueAllAsync();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>()), Times.Exactly(2));
+		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
 		service.Worker.CompletedCount.Value.ShouldBe(2);
 		service.Worker.TargetCount.Value.ShouldBe(2);
 	}
@@ -132,8 +138,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		service.Enqueue([1]);
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Never);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
 		service.Worker.CompletedCount.Value.ShouldBe(1);
 		service.Worker.TargetCount.Value.ShouldBe(1);
 	}
@@ -145,8 +151,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	public async Task Enqueue_ShouldSaveChangesThroughWriteCoordinator() {
 		var dbFactory = await this.CreateDbWithItemsAsync(1);
 		var operatorMock = CreateOperatorMock();
-		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>()))
-			.Callback((MediaItem m) => m.Description = "updated")
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Callback((MediaItem m, CancellationToken _) => m.Description = "updated")
 			.Returns(Task.CompletedTask);
 		var coordinatorMock = new Mock<IDatabaseWriteCoordinator>();
 		coordinatorMock
@@ -163,6 +169,22 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// メタデータ更新完了後に <see cref="IMetadataKeyProvider.Invalidate"/> が呼ばれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_ShouldInvalidateMetadataKeyProviderAfterSave() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		var metadataKeyProviderMock = new Mock<IMetadataKeyProvider>();
+		var service = this.CreateService(dbFactory, operatorMock, metadataKeyProvider: metadataKeyProviderMock.Object);
+
+		service.Enqueue([1]);
+		await WaitUntilIdleAsync(service);
+
+		metadataKeyProviderMock.Verify(x => x.Invalidate(), Times.Once);
+	}
+
+	/// <summary>
 	/// キャンセルで処理待ちが破棄され、件数が 0 に戻ることを検証します。
 	/// </summary>
 	[Fact]
@@ -171,7 +193,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var operatorMock = CreateOperatorMock();
 		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				firstStarted.TrySetResult();
 				return release.Task;
@@ -185,7 +207,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		release.SetResult();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()), Times.Once);
 		service.Worker.TargetCount.Value.ShouldBe(0);
 		service.Worker.CompletedCount.Value.ShouldBe(0);
 	}
@@ -198,7 +220,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var dbFactory = await this.CreateDbWithItemsAsync(2);
 		var operatorMock = CreateOperatorMock();
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1))).Returns(release.Task);
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>())).Returns(release.Task);
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1]);
@@ -222,7 +244,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var operatorMock = CreateOperatorMock();
 		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.Returns(() => {
 				firstStarted.TrySetResult();
 				return release.Task;
@@ -239,8 +261,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		release.SetResult();
 		await WaitUntilIdleAsync(service);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 3)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 3), It.IsAny<CancellationToken>()), Times.Once);
 	}
 
 	/// <summary>
@@ -250,15 +272,135 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	public async Task Enqueue_ShouldContinueProcessing_WhenOneItemFails() {
 		var dbFactory = await this.CreateDbWithItemsAsync(2);
 		var operatorMock = CreateOperatorMock();
-		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)))
+		operatorMock.Setup(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()))
 			.ThrowsAsync(new InvalidOperationException("Corrupted file"));
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1, 2]);
 		await WaitUntilAsync(() => service.Worker.CompletedCount.Value == 2);
 
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1)), Times.Once);
-		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2)), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
 		service.Worker.TargetCount.Value.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// ファイルを読み取っている間に利用者が評価を変えても、読み取り結果の保存で評価が元に戻らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_WhenRateIsChangedWhileReading_KeepsNewRate() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, ct) => {
+				await using var other = await dbFactory.CreateDbContextAsync(ct);
+				await other.MediaItems.ExecuteUpdateAsync(x => x.SetProperty(m => m.Rate, 5), ct);
+				item.Width = 640;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1]);
+		await WaitUntilIdleAsync(service);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var saved = await db.MediaItems.SingleAsync();
+		saved.Rate.ShouldBe(5);
+		saved.Width.ShouldBe(640);
+	}
+
+	/// <summary>
+	/// ファイルを読み取っている間に登録が削除されても、登録が復活せず、残りのファイルの処理が続くことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_WhenItemIsDeletedWhileReading_ContinuesWithoutRestoringItem() {
+		var dbFactory = await this.CreateDbWithItemsAsync(2);
+		var operatorMock = CreateOperatorMock();
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, ct) => {
+				await using var other = await dbFactory.CreateDbContextAsync(ct);
+				await other.MediaItems.Where(x => x.MediaItemId == 1).ExecuteDeleteAsync(ct);
+				item.Width = 640;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1, 2]);
+		await WaitUntilIdleAsync(service);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		var remaining = await db.MediaItems.SingleAsync();
+		remaining.MediaItemId.ShouldBe(2);
+		remaining.Width.ShouldBe(640);
+	}
+
+	/// <summary>
+	/// 読み取りの途中でキャンセルすると、途中までの結果が保存されないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task WorkerCancel_WhileReading_DoesNotSavePartialResult() {
+		var dbFactory = await this.CreateDbWithItemsAsync(1);
+		var operatorMock = CreateOperatorMock();
+		var reading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		operatorMock.Setup(x => x.UpdateMetadata(It.IsAny<MediaItem>(), It.IsAny<CancellationToken>()))
+			.Returns<MediaItem, CancellationToken>(async (item, _) => {
+				item.Width = 640;
+				reading.TrySetResult();
+				await resume.Task;
+			});
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		service.Enqueue([1]);
+		await reading.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		service.Worker.Cancel();
+		resume.SetResult();
+		// 処理ループが終わるまで待てば、保存されるならその時点で終わっている
+		await service.Worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.SingleAsync()).Width.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// <see cref="MediaItemMetadataUpdaterService.EnqueueAllAsync"/> が読み込みエラー状態のアイテムをスキップし、
+	/// 明示的な <see cref="MediaItemMetadataUpdaterService.Enqueue"/> では処理できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task EnqueueAllAsync_SkipsReadErrorItems_WhileExplicitEnqueueAllowsThem() {
+		var dbFactory = new SqliteTestDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				new MediaItem {
+					MediaItemId = 1,
+					MediaType = MediaType.Image,
+					FilePath = "/img/normal.jpg",
+					DirectoryPath = "/img",
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.Normal
+				},
+				new MediaItem {
+					MediaItemId = 2,
+					MediaType = MediaType.Image,
+					FilePath = "/img/broken.jpg",
+					DirectoryPath = "/img",
+					Description = "",
+					IsUnderFolderGroup = false,
+					HealthStatus = FileHealthStatus.ReadError
+				});
+			await db.SaveChangesAsync();
+		}
+
+		var operatorMock = CreateOperatorMock();
+		var service = this.CreateService(dbFactory, operatorMock);
+
+		await service.EnqueueAllAsync();
+		await WaitUntilIdleAsync(service);
+
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
+
+		service.Enqueue([2]);
+		await WaitUntilIdleAsync(service);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Once);
 	}
 }

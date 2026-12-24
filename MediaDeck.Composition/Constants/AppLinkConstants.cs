@@ -20,6 +20,11 @@ public static class AppLinkConstants {
 	public const string LatestReleaseApiUrl = "https://api.github.com/repos/xm-i/MediaDeck/releases/latest";
 
 	/// <summary>
+	/// GitHub リポジトリ内のファイルの内容を取得する URL の先頭部分（この後にタグ名とファイルのパスを続ける）
+	/// </summary>
+	public const string RawContentBaseUrl = "https://raw.githubusercontent.com/xm-i/MediaDeck";
+
+	/// <summary>
 	/// Microsoft Store の製品ページの URI
 	/// </summary>
 	public const string MicrosoftStoreProductUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";

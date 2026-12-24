@@ -16,6 +16,10 @@
 			MaxZoomLevel="21"
 			ZoomLevel="{x:Bind ViewModel.ZoomLevel.Value, Mode=TwoWay}"
 			ManipulationMode="All"
+			AllowDrop="True"
+			DragOver="Map_DragOver"
+			Drop="Map_Drop"
+			RightTapped="Map_RightTapped"
 			Loaded="Map_Loaded"
 			Unloaded="Map_Unloaded" >
 			<map:MapItemsControl ItemsSource="{x:Bind ViewModel.MapPins.Value, Mode=OneWay}"
@@ -81,5 +85,26 @@
 					Description="© [OpenStreetMap contributors](http://www.openstreetmap.org/copyright)" />
 			</map:Map.MapLayer>
 		</map:Map>
+		<Border HorizontalAlignment="Right"
+			VerticalAlignment="Top"
+			Margin="8"
+			Padding="4"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1" >
+			<StackPanel Orientation="Horizontal"
+				Spacing="4" >
+				<Button x:Uid="MapViewer_ShowItemsInView"
+					Click="ShowItemsInViewButton_Click" >
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<FontIcon Glyph="&#xE80A;"
+							FontSize="{StaticResource IconSizeSmall}" />
+						<TextBlock x:Uid="MapViewer_ShowItemsInViewText" />
+					</StackPanel>
+				</Button>
+			</StackPanel>
+		</Border>
 	</Grid>
 </local:MapViewerUserControl>

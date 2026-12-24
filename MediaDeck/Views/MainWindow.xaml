@@ -82,31 +82,48 @@
 						VerticalAlignment="Center" />
 				</Grid>
 			</TabView.TabStripHeader>
-			<!-- タブの右: ドラッグ用の空き・通知・メニュー・キャプションボタン用の余白 -->
+			<!-- タブの右: ドラッグ用の空き・メニュー・キャプションボタン用の余白 -->
 			<TabView.TabStripFooter>
 				<Grid x:Name="TabStripFooterRoot">
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition x:Name="TitleBarRightInsetColumn" Width="138" />
 					</Grid.ColumnDefinitions>
 					<!-- ドラッグ用の空き（最低限の幅を確保する） -->
 					<Grid Grid.Column="0"
 						MinWidth="48" />
-					<localControls:GlobalInfoBar Grid.Column="1"
-						x:Name="GlobalInfoBarControl"
-						ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
-						VerticalAlignment="Center"
-						Margin="0,0,8,0" />
 					<!-- ナビゲーションメニュー（全タブ共通） -->
-					<local:NavigationMenu Grid.Column="2"
+					<local:NavigationMenu Grid.Column="1"
 						x:Name="NavigationMenuControl"
 						VerticalAlignment="Center"
 						ViewModel="{x:Bind _viewModel.NavigationMenuViewModel}" />
 				</Grid>
 			</TabView.TabStripFooter>
 		</TabView>
+
+		<!-- 別のウィンドウのタブをドラッグしてきたときの挿入位置 -->
+		<Border x:Name="TabInsertIndicator"
+			Grid.Row="0"
+			Width="2"
+			CornerRadius="1"
+			HorizontalAlignment="Left"
+			VerticalAlignment="Top"
+			Background="{ThemeResource AccentFillColorDefaultBrush}"
+			IsHitTestVisible="False"
+			Visibility="Collapsed">
+			<Border.RenderTransform>
+				<TranslateTransform x:Name="TabInsertIndicatorTransform" />
+			</Border.RenderTransform>
+		</Border>
+
+		<!-- グローバル通知（コンテンツ領域の右下にフロート表示） -->
+		<localControls:GlobalInfoBar Grid.Row="0"
+			x:Name="GlobalInfoBarControl"
+			ViewModel="{x:Bind _viewModel.GlobalInfoBarViewModel, Mode=OneWay}"
+			HorizontalAlignment="Right"
+			VerticalAlignment="Bottom"
+			Margin="16" />
 
 		<!-- ステータスバー -->
 		<statusPanes:StatusBarPane Grid.Row="1"

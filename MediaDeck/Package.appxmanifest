@@ -10,7 +10,7 @@
   <Identity
     Name="xmi.MediaDeck"
     Publisher="CN=E31B20E5-2E2D-4987-A053-01449B6DA81A"
-    Version="1.2.0.0" />
+    Version="2.0.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="5b44ee96-aad8-4594-a13a-6dbcfb1b06fc" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
@@ -26,8 +26,17 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="ja-JP"/>
     <Resource Language="en-US"/>
+    <Resource Language="ja-JP"/>
+    <Resource Language="zh-CN"/>
+    <Resource Language="zh-TW"/>
+    <Resource Language="ko-KR"/>
+    <Resource Language="de-DE"/>
+    <Resource Language="es-ES"/>
+    <Resource Language="fr-FR"/>
+    <Resource Language="pt-BR"/>
+    <Resource Language="ru-RU"/>
+    <Resource Language="it-IT"/>
   </Resources>
 
   <Applications>
@@ -47,6 +56,8 @@
   </Applications>
 
   <Capabilities>
+    <!-- LAN 内 Web ビューア（実験機能）で、同じ LAN の端末からの接続を受け付けるため -->
+    <Capability Name="privateNetworkClientServer" />
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 </Package>

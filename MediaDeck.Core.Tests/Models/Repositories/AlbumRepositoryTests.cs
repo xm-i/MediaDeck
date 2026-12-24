@@ -11,8 +11,10 @@ using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Stores.State;
+using MediaDeck.Store.State;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
 using R3;
@@ -45,6 +47,85 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		return factory;
 	}
 
+	/// <summary>
+	/// アルバムのツリーが条件を満たした状態で通知されるまで待ちます。
+	/// ほかのインスタンスの変更は別のスレッドで反映され、かかる時間も決まっていないため、変更する操作の前に呼び出しておき、操作のあとで待ちます。
+	/// </summary>
+	/// <param name="sut">対象のリポジトリ。</param>
+	/// <param name="condition">待つ条件。</param>
+	/// <returns>条件を満たすと完了するタスク。</returns>
+	private static async Task WaitForRootAlbumAsync(AlbumRepository sut, Func<AlbumObject, bool> condition) {
+		var reflected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = sut.RootAlbum.Where(condition).Subscribe(_ => reflected.TrySetResult());
+		await reflected.Task.WaitAsync(TimeSpan.FromSeconds(30));
+	}
+
+	/// <summary>
+	/// アルバムをリネームすると、そのアルバム（配下を含む）を条件に使うスマートアルバムの条件も新しいパスに変わり、
+	/// ほかの条件や、名前の先頭が同じだけの別のアルバムの条件は変わらないことを検証します（#373）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_RewritesSmartAlbumConditions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1));
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("Travel/2024", [1]);
+		await sut.AddItemsAsync("TravelOther", [1]);
+		await sut.CreateSmartAlbumAsync("Smart/Trips", [
+			new AlbumSearchCondition { AlbumPath = "Travel", IncludeSubAlbums = true },
+			new WordSearchCondition { Word = "cat" },
+			new AlbumSearchCondition { AlbumPath = "Travel/2024" },
+		]);
+		await sut.CreateSmartAlbumAsync("Smart/Other", [new AlbumSearchCondition { AlbumPath = "TravelOther" }]);
+
+		(await sut.RenameAlbumAsync("Travel", "Trips")).ShouldBe(AlbumRenameResult.Success);
+
+		var conditions = (await sut.GetSmartAlbumConditionsAsync("Smart/Trips")).ShouldNotBeNull();
+		conditions.Count.ShouldBe(3);
+		var parent = conditions[0].ShouldBeOfType<AlbumSearchCondition>();
+		parent.AlbumPath.ShouldBe("Trips");
+		parent.IncludeSubAlbums.ShouldBeTrue();
+		conditions[1].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
+		conditions[2].ShouldBeOfType<AlbumSearchCondition>().AlbumPath.ShouldBe("Trips/2024");
+		var others = (await sut.GetSmartAlbumConditionsAsync("Smart/Other")).ShouldNotBeNull();
+		others.ShouldHaveSingleItem().ShouldBeOfType<AlbumSearchCondition>().AlbumPath.ShouldBe("TravelOther");
+	}
+
+	/// <summary>
+	/// 読めない検索条件が保存されたスマートアルバムがあっても、アルバムをリネームでき、保存されている内容が消えないことを検証します（#373）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_KeepsUnreadableSmartAlbumConditions() {
+		const string UnreadableJson = "[{\"$type\":\"unknown\"}]";
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.Albums.AddRange(new Album { Path = "Travel" }, new Album { Path = "Smart", SmartSearchConditionJson = UnreadableJson });
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+
+		(await sut.RenameAlbumAsync("Travel", "Trips")).ShouldBe(AlbumRenameResult.Success);
+
+		await using var verifyDb = await dbFactory.CreateDbContextAsync();
+		(await verifyDb.Albums.SingleAsync(x => x.Path == "Smart")).SmartSearchConditionJson.ShouldBe(UnreadableJson);
+	}
+
+	/// <summary>
+	/// SQLite の変数の上限を超える件数のファイルでも、まとめてアルバムへ追加でき、追加済みのファイルは重複しないことを検証します（#371）。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_OverSqliteVariableLimit_AddsAllItems() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var ids = await TestMediaItems.SeedOverSqliteVariableLimitAsync(dbFactory);
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("Travel", [ids[^1]]);
+
+		await sut.AddItemsAsync("Travel", ids);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(ids);
+	}
+
 	private static AlbumRepository CreateSut(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IUiDispatcher? uiDispatcher = null,
@@ -54,6 +135,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		if (dispatcher == null) {
 			var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
 			dispatcherMock.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+			dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
 			dispatcher = dispatcherMock.Object;
 		}
 		tabState ??= CreateTabState();
@@ -63,7 +145,118 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		rootState.Tabs.AddRange(allTabs);
 		var stateStore = new Mock<IStateStore>();
 		stateStore.Setup(x => x.RootState).Returns(rootState);
-		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object);
+		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object, CreateSerializer());
+	}
+
+	private static SearchConditionSerializer CreateSerializer() {
+		var services = new ServiceCollection();
+		services.AddLogging();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
+		var provider = services.BuildServiceProvider();
+		return new SearchConditionSerializer(provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<SearchConditionSerializer>.Instance);
+	}
+
+	/// <summary>
+	///     スマートアルバムを作成すると、ツリーでスマートアルバムとして扱われ、保存した検索条件を取り出せることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task CreateSmartAlbumAsync_SavesConditionsAndMarksTreeNode() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+
+		var created = await sut.CreateSmartAlbumAsync("Smart/HighRate", [
+			new WordSearchCondition { Word = "cat", IsExcluded = true },
+			new OrSeparatorSearchCondition(),
+			new FolderSearchCondition { FolderPath = "/photos" },
+		]);
+
+		created.ShouldBeTrue();
+		var smart = sut.RootAlbum.Value.ChildAlbums.ShouldHaveSingleItem();
+		smart.AlbumPath.ShouldBe("Smart/HighRate");
+		smart.IsSmart.ShouldBeTrue();
+
+		var conditions = await sut.GetSmartAlbumConditionsAsync("Smart/HighRate");
+		conditions.ShouldNotBeNull();
+		conditions.Count.ShouldBe(3);
+		var word = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		word.Word.ShouldBe("cat");
+		word.IsExcluded.ShouldBeTrue();
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBeOfType<FolderSearchCondition>().FolderPath.ShouldBe("/photos");
+
+		// 同じパスでは作れない
+		(await sut.CreateSmartAlbumAsync("Smart/HighRate", [new WordSearchCondition { Word = "dog" }])).ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     スマートアルバムの検索条件を更新でき、通常のアルバムは更新対象にならないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateSmartAlbumConditionsAsync_ReplacesConditionsOnlyForSmartAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "cat" }]);
+		await sut.GetOrCreateAsync("Normal");
+
+		(await sut.UpdateSmartAlbumConditionsAsync("Smart", [new WordSearchCondition { Word = "dog" }])).ShouldBeTrue();
+		(await sut.UpdateSmartAlbumConditionsAsync("Normal", [new WordSearchCondition { Word = "dog" }])).ShouldBeFalse();
+
+		var conditions = await sut.GetSmartAlbumConditionsAsync("Smart");
+		conditions.ShouldNotBeNull();
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("dog");
+		(await sut.GetSmartAlbumConditionsAsync("Normal")).ShouldBeNull();
+	}
+
+	/// <summary>
+	///     スマートアルバムを開くと、このタブの検索条件が保存した検索条件に置き換わることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task OpenSmartAlbumAsync_ReplacesSearchConditions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var updateRequest = new Subject<Action<ObservableList<ISearchCondition>>>();
+		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(x => x.UpdateRequest).Returns(updateRequest);
+		dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+		var list = new ObservableList<ISearchCondition> { new WordSearchCondition { Word = "old" } };
+		updateRequest.Subscribe(change => change(list));
+		using var sut = CreateSut(dbFactory, dispatcher: dispatcherMock.Object);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "new" }]);
+
+		(await sut.OpenSmartAlbumAsync("Smart")).ShouldBeTrue();
+
+		list.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("new");
+	}
+
+	/// <summary>
+	///     スマートアルバムにはファイルを追加できず、最近使ったアルバムにも出ないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task SmartAlbum_IsExcludedFromAddItemsAndRecentAlbums() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem {
+				MediaItemId = 1,
+				FilePath = "/test.jpg",
+				DirectoryPath = "/",
+				MediaType = MediaType.Image,
+				Description = "",
+				IsUnderFolderGroup = false,
+				ThumbnailFileName = "",
+				FileSize = 100,
+			});
+			await db.SaveChangesAsync();
+		}
+		using var sut = CreateSut(dbFactory);
+		await sut.CreateSmartAlbumAsync("Smart", [new WordSearchCondition { Word = "cat" }]);
+		await sut.GetOrCreateAsync("Normal");
+
+		await sut.AddItemsAsync("Smart", [1]);
+
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			(await db.MediaItemAlbums.CountAsync()).ShouldBe(0);
+		}
+		(await sut.GetRecentAlbumsAsync()).ShouldHaveSingleItem().Path.ShouldBe("Normal");
 	}
 
 	private static TabStateModel CreateTabState() {
@@ -172,6 +365,65 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			links[0].MediaItemId.ShouldBe(1);
 		}
 	}
+	/// <summary>
+	/// 同じファイルを重複して渡しても、すでに登録済みのファイルが混ざっていても、1 件ずつだけ登録されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_DuplicatedAndExistingItems_AreAddedOnce() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("trip", [1]);
+
+		await sut.AddItemsAsync("TRIP", [2, 1, 2]);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.Select(x => x.Path).ToArrayAsync()).ShouldBe(["trip"]);
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	/// 登録に失敗したときに、ファイルの入っていないアルバムだけが残らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_WhenItemDoesNotExist_DoesNotLeaveEmptyAlbum() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+
+		await Should.ThrowAsync<DbUpdateException>(() => sut.AddItemsAsync("trip", [999]));
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.AnyAsync()).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 名前の変更で子アルバムの移動先が別のアルバムと重なるときは、親も含めて何も変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_WhenChildConflicts_ChangesNothing() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+		foreach (var path in new[] { "a", "a/x", "b/x" }) {
+			await sut.GetOrCreateAsync(path);
+		}
+
+		var result = await sut.RenameAlbumAsync("a", "b");
+
+		result.ShouldBe(AlbumRenameResult.DuplicatePath);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.Select(x => x.Path).OrderBy(x => x).ToArrayAsync()).ShouldBe(["a", "a/x", "b/x"]);
+	}
+
+	/// <summary>
+	/// 存在しないアルバムの削除と名前の変更が、例外にならず結果で分かることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DeleteAndRename_MissingAlbum_ReportNotFound() {
+		using var sut = CreateSut(this.CreateSqliteDbFactory());
+
+		(await sut.DeleteAlbumAsync("missing")).ShouldBeFalse();
+		(await sut.RenameAlbumAsync("missing", "new")).ShouldBe(AlbumRenameResult.NotFound);
+	}
 
 	/// <summary>
 	///     GetRecentAlbumsAsyncが最近のアルバムを返すことを確認します。
@@ -217,14 +469,14 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		sut1.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 		sut2.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Count > 0);
+
 		await sut1.GetOrCreateAsync("TestAlbum");
 
 		sut1.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut1.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count == 0; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
 		sut2.RootAlbum.Value.ChildAlbums[0].AlbumName.ShouldBe("TestAlbum");
 	}
@@ -255,6 +507,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		await sut1.AddItemsAsync("TestAlbum", [1]);
 		await sut2.Load();
 		sut2.RootAlbum.Value.ChildAlbums.Count.ShouldBe(1);
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Count == 0);
 
 		var deleted = await sut1.DeleteAlbumAsync("TestAlbum");
 
@@ -267,9 +520,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			(await db.MediaItems.CountAsync()).ShouldBe(1);
 		}
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums.Count > 0; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums.ShouldBeEmpty();
 	}
 
@@ -332,6 +583,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		using var sut2 = CreateSut(dbFactory);
 		await sut1.AddItemsAsync("OldAlbum", [1]);
 		await sut2.Load();
+		var reflected = WaitForRootAlbumAsync(sut2, x => x.ChildAlbums.Any(a => a.AlbumPath == "NewAlbum"));
 
 		var result = await sut1.RenameAlbumAsync("OldAlbum", "NewAlbum");
 
@@ -347,9 +599,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			albums[0].MediaItemAlbums.Count.ShouldBe(1);
 		}
 
-		for (var i = 0; i < 100 && sut2.RootAlbum.Value.ChildAlbums[0].AlbumPath != "NewAlbum"; i++) {
-			await Task.Delay(20);
-		}
+		await reflected;
 		sut2.RootAlbum.Value.ChildAlbums[0].AlbumPath.ShouldBe("NewAlbum");
 	}
 
@@ -522,12 +772,12 @@ public sealed class AlbumRepositoryTests : IDisposable {
 			await db.SaveChangesAsync();
 		}
 
-		// 開いているタブ: SearchConditionManager の代わりに、UpdateRequest をこのリストに適用する
+		// 開いているタブ: SearchConditionManager の代わりに、RewriteRequest（履歴に積まない書き換え）をこのリストに適用する
 		var openTab = CreateTabState();
 		openTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip/Day1", IncludeSubAlbums = true });
 		var openTabConditions = new ObservableList<ISearchCondition>(openTab.SearchState.SearchCondition);
 		using var dispatcher = new SearchConditionNotificationDispatcher();
-		using var updateSubscription = dispatcher.UpdateRequest.Subscribe(x => x(openTabConditions));
+		using var rewriteSubscription = dispatcher.RewriteRequest.Subscribe(x => x(openTabConditions));
 
 		var unloadedTab = CreateTabState();
 		unloadedTab.SearchState.SearchCondition.Add(new AlbumSearchCondition { AlbumPath = "Trip" });
@@ -668,6 +918,34 @@ public sealed class AlbumRepositoryTests : IDisposable {
 
 		uiDispatcher.RunAsyncActionCount.ShouldBe(0);
 		sut.RootAlbum.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ApplyIncludeSubAlbums が一致するアルバム条件を新しいインスタンスに差し替え、複数行時に不一致アルバムで他行を書き換えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyIncludeSubAlbums_UpdatesMatchingRowsAndRespectsFallbackRule() {
+		var first = new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = false };
+		var second = new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = false };
+		var list = new List<ISearchCondition> { first, new OrSeparatorSearchCondition(), second };
+
+		AlbumRepository.ApplyIncludeSubAlbums(list, "Travel/2024", includeSubAlbums: true, fallbackToFirstRowIfSingleRow: false).ShouldBeTrue();
+		var updated = list.OfType<AlbumSearchCondition>().ToArray();
+		updated.Length.ShouldBe(2);
+		updated.ShouldAllBe(x => x.IncludeSubAlbums);
+		ReferenceEquals(updated[0], first).ShouldBeFalse();
+		ReferenceEquals(updated[1], second).ShouldBeFalse();
+
+		// 複数行で不一致アルバムの場合は変更しない
+		AlbumRepository.ApplyIncludeSubAlbums(list, "Other", includeSubAlbums: false, fallbackToFirstRowIfSingleRow: false).ShouldBeFalse();
+		list.OfType<AlbumSearchCondition>().ShouldAllBe(x => x.AlbumPath == "Travel/2024");
+
+		// 単一行で不一致アルバムかつフォールバック有効なら 1 行目を置き換える
+		var singleRow = new List<ISearchCondition> { new AlbumSearchCondition { AlbumPath = "Travel/2024", IncludeSubAlbums = true } };
+		AlbumRepository.ApplyIncludeSubAlbums(singleRow, "Other", includeSubAlbums: false, fallbackToFirstRowIfSingleRow: true).ShouldBeTrue();
+		var replaced = singleRow.OfType<AlbumSearchCondition>().ShouldHaveSingleItem();
+		replaced.AlbumPath.ShouldBe("Other");
+		replaced.IncludeSubAlbums.ShouldBeFalse();
 	}
 
 	/// <summary>

@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:services="using:MediaDeck.Core.Services.FileChangeMonitor"
 	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:viewmodels="using:MediaDeck.ViewModels" >
 	<Window.SystemBackdrop>
 		<DesktopAcrylicBackdrop/>
@@ -41,11 +42,8 @@
 				</StackPanel>
 				<TextBlock Grid.Column="1"
 					VerticalAlignment="Bottom"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" >
-					<Run x:Uid="FileChangeSync_ShowingPrefix" />
-					<Run Text="{x:Bind ViewModel.FilteredCount.Value, Mode=OneWay}" />
-					<Run x:Uid="FileChangeSync_ShowingSuffix" />
-				</TextBlock>
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Text="{x:Bind helpers:LocalizedTextHelper.FileChangeShowingCount(ViewModel.FilteredCount.Value), Mode=OneWay}" />
 			</Grid>
 
 			<RadioButtons x:Uid="FileChangeSync_FilterRadioButtons"
@@ -63,6 +61,7 @@
 		</StackPanel>
 
 		<ListView Grid.Row="1"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			ItemsSource="{x:Bind ViewModel.FileChangeItems.Value, Mode=OneWay}"
 			Margin="16,0"
 			SelectionMode="None" >
@@ -88,7 +87,7 @@
 								<TextBlock x:Uid="FileChangeSync_OldPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									FontSize="{StaticResource CaptionFontSize}"
-									Width="60" />
+									MinWidth="60" />
 								<TextBlock Text="{x:Bind OldPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -101,7 +100,7 @@
 								<TextBlock x:Uid="FileChangeSync_NewPathLabel"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									FontSize="{StaticResource CaptionFontSize}"
-									Width="60" />
+									MinWidth="60" />
 								<TextBlock Text="{x:Bind NewPath}"
 									TextWrapping="Wrap"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"

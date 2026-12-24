@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:ImageComparisonTileUserControl x:Class="MediaDeck.Views.ImageComparison.ImageComparisonTile"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.ImageComparison"
+	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:tools="using:MediaDeck.Views.Tools"
+	xmlns:imageViews="using:MediaDeck.MediaItemTypes.UI.Image.Views"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d"
+	IsTabStop="True"
+	UseSystemFocusVisuals="True"
+	CornerRadius="{StaticResource OverlayCornerRadius}" >
+	<UserControl.Resources>
+		<!-- いちばん大きい値の背景 -->
+		<Style x:Key="ComparisonHighlightStyle" TargetType="Border" >
+			<Setter Property="Margin"
+				Value="-4,0" />
+			<Setter Property="Background"
+				Value="{ThemeResource AccentFillColorDefaultBrush}" />
+			<Setter Property="CornerRadius"
+				Value="{StaticResource ControlCornerRadius}" />
+			<Setter Property="Opacity"
+				Value="0.15" />
+		</Style>
+		<Style x:Key="ComparisonCaptionStyle" TargetType="TextBlock" >
+			<Setter Property="FontSize"
+				Value="{StaticResource CaptionFontSize}" />
+			<Setter Property="TextTrimming"
+				Value="CharacterEllipsis" />
+		</Style>
+	</UserControl.Resources>
+	<Grid CornerRadius="{StaticResource OverlayCornerRadius}"
+		Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<Grid Grid.Row="0"
+			Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+			<imageViews:ImageDetailViewerPreviewControlView x:Name="Preview"
+				IsComparisonMode="True"
+				ViewModel="{x:Bind ViewModel.Item, Mode=OneWay}" />
+			<controls:MissingFileOverlay Visibility="{x:Bind ViewModel.Item.IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+			<controls:ReadErrorOverlay Visibility="{x:Bind ViewModel.Item.IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		</Grid>
+
+		<!-- 画像の下の説明。タイルの間で高さが揃うよう、どの行も折り返さない -->
+		<StackPanel Grid.Row="1"
+			Padding="12,4,4,8" >
+			<Grid ColumnSpacing="4" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+					VerticalAlignment="Center"
+					FontWeight="SemiBold"
+					TextTrimming="CharacterEllipsis"
+					Text="{x:Bind ViewModel.FileName, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.Item.FilePath, Mode=OneWay}" />
+				<!-- クリックしただけで評価やタグ付けの対象が移らないよう、フォーカスを受け取らない -->
+				<Button Grid.Column="1"
+					x:Uid="Comparison_RemoveButton"
+					Click="RemoveButton_Click"
+					AllowFocusOnInteraction="False"
+					Width="32"
+					Height="32"
+					Padding="0"
+					Background="Transparent"
+					BorderThickness="0" >
+					<FontIcon Glyph="&#xE711;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</Grid>
+			<Grid Margin="0,0,8,0"
+				ColumnSpacing="16" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<Border Grid.Column="0"
+					Style="{StaticResource ComparisonHighlightStyle}"
+					Visibility="{x:Bind ViewModel.IsLargestResolution.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+				<TextBlock Grid.Column="0"
+					Style="{StaticResource ComparisonCaptionStyle}"
+					FontWeight="{x:Bind tools:DuplicateDetectorContent.ToHighlightFontWeight(ViewModel.IsLargestResolution.Value), Mode=OneWay}"
+					Text="{x:Bind ViewModel.ResolutionText, Mode=OneWay}" />
+				<Border Grid.Column="1"
+					Style="{StaticResource ComparisonHighlightStyle}"
+					Visibility="{x:Bind ViewModel.IsLargestFileSize.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+				<TextBlock Grid.Column="1"
+					Style="{StaticResource ComparisonCaptionStyle}"
+					FontWeight="{x:Bind tools:DuplicateDetectorContent.ToHighlightFontWeight(ViewModel.IsLargestFileSize.Value), Mode=OneWay}"
+					Text="{x:Bind ViewModel.FileSizeText, Mode=OneWay}" />
+				<TextBlock Grid.Column="2"
+					Style="{StaticResource ComparisonCaptionStyle}"
+					HorizontalAlignment="Right"
+					Text="{x:Bind ViewModel.Item.Rate.Value, Mode=OneWay, Converter={StaticResource RateToStarsConverter}}" />
+			</Grid>
+			<Grid Margin="0,4,8,0"
+				ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+					x:Uid="Comparison_TakenTime"
+					Style="{StaticResource ComparisonCaptionStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<TextBlock Grid.Column="1"
+					Style="{StaticResource ComparisonCaptionStyle}"
+					Text="{x:Bind ViewModel.TakenTimeText, Mode=OneWay}" />
+			</Grid>
+		</StackPanel>
+
+		<Border Grid.RowSpan="2"
+			IsHitTestVisible="False"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			BorderThickness="1"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
+		<!-- 評価やタグ付けの対象を示す枠 -->
+		<Border Grid.RowSpan="2"
+			IsHitTestVisible="False"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			BorderThickness="2"
+			BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+			Visibility="{x:Bind ViewModel.IsActive.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+	</Grid>
+</local:ImageComparisonTileUserControl>

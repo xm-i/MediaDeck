@@ -21,6 +21,14 @@ public interface ISearchConditionNotificationDispatcher : IDisposable {
 		get;
 	}
 
+	/// <summary>
+	/// 検索条件リストの自動書き換えリクエスト。
+	/// アルバムのリネームへの追従や、戻る・進むでの復元など、利用者の新しい操作ではない書き換えに使い、戻る・進むの履歴には積まない。
+	/// </summary>
+	public Subject<Action<ObservableList<ISearchCondition>>> RewriteRequest {
+		get;
+	}
+
 	/// <summary>検索条件リストの更新通知</summary>
 	public Subject<Unit> SearchConditionChanged {
 		get;

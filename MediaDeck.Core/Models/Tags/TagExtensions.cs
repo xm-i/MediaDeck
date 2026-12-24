@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.Tags;
 
 namespace MediaDeck.Core.Models.Tags;
@@ -8,6 +9,7 @@ namespace MediaDeck.Core.Models.Tags;
 public static class TagExtensions {
 	/// <summary>
 	/// タグが指定された検索テキストのフィルタ条件に一致するかどうかを判定します。
+	/// 大文字小文字・全角半角の違いは無視します（ひらがなとカタカナは区別します）（<see cref="SearchTextNormalizer"/>）。
 	/// </summary>
 	/// <param name="tag">判定対象のタグ</param>
 	/// <param name="text">検索テキスト</param>
@@ -19,18 +21,29 @@ public static class TagExtensions {
 			return false;
 		}
 
-		if (tag.TagName.Contains(text, StringComparison.CurrentCultureIgnoreCase) ||
-			(tag.Ruby?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
-			(tag.Romaji?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false)) {
+		var normalizedText = SearchTextNormalizer.Normalize(text)!;
+		if (ContainsNormalized(tag.TagName, normalizedText) ||
+			ContainsNormalized(tag.Ruby, normalizedText) ||
+			ContainsNormalized(tag.Romaji, normalizedText)) {
 			return true;
 		}
 
 		var result = tag.TagAliases.FirstOrDefault(x =>
-			x.Alias.Contains(text, StringComparison.CurrentCultureIgnoreCase) ||
-			(x.Ruby?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
-			(x.Romaji?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false));
+			ContainsNormalized(x.Alias, normalizedText) ||
+			ContainsNormalized(x.Ruby, normalizedText) ||
+			ContainsNormalized(x.Romaji, normalizedText));
 
 		representativeText = result?.Alias;
 		return result != null;
+	}
+
+	/// <summary>
+	/// 表記の揺れをそろえた検索テキストを、対象の文字列が含むかどうかを判定します。
+	/// </summary>
+	/// <param name="source">対象の文字列。</param>
+	/// <param name="normalizedText">表記の揺れをそろえた検索テキスト。</param>
+	/// <returns>含む場合は <see langword="true"/>。</returns>
+	private static bool ContainsNormalized(string? source, string normalizedText) {
+		return source is not null && SearchTextNormalizer.Normalize(source)!.Contains(normalizedText, StringComparison.Ordinal);
 	}
 }

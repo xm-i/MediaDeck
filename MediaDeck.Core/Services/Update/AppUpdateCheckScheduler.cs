@@ -54,6 +54,13 @@ public class AppUpdateCheckScheduler : ServiceBase {
 	}
 
 	/// <summary>
+	/// 自動確認を停止し、進行中の確認をキャンセルします。
+	/// </summary>
+	public void Stop() {
+		this._cts.Cancel();
+	}
+
+	/// <summary>
 	/// 確認を 1 回行い、新しいバージョンが見つかった場合は通知します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン</param>

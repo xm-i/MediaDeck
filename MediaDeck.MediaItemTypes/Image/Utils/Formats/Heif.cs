@@ -22,8 +22,11 @@ public class Heif : ImageBase {
 		var d = this._reader.OfType<HeicImagePropertiesDirectory>().First();
 		var gps = this._reader.FirstOrDefault(x => x is GpsDirectory);
 		var ifd0 = this._reader.FirstOrDefault(x => x is ExifDirectoryBase);
-		this.Width = d.GetInt32(HeicImagePropertiesDirectory.TagImageWidth);
-		this.Height = d.GetInt32(HeicImagePropertiesDirectory.TagImageHeight);
+		var width = d.GetInt32(HeicImagePropertiesDirectory.TagImageWidth);
+		var height = d.GetInt32(HeicImagePropertiesDirectory.TagImageHeight);
+		// HEIF の表示の向きは、EXIF の画像方向ではなく、画像自体の回転情報（0・90・180・270 度）で決まる
+		var isSideways = d.TryGetInt32(HeicImagePropertiesDirectory.TagRotation, out var rotation) && rotation % 180 != 0;
+		(this.Width, this.Height) = isSideways ? (height, width) : (width, height);
 
 		if (ifd0 != null && ifd0.TryGetUInt16(ExifDirectoryBase.TagOrientation, out var orientation)) {
 			this.Orientation = orientation;

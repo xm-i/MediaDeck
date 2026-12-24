@@ -15,7 +15,7 @@ MediaDeck における SonarQube (`https://sonarqube.home.internal`) の運用�
 | `.vscode/extensions.json` | VS Code 推奨拡張機能（`sonarsource.sonarlint-vscode`）の定義 |
 
 - プロジェクトキー: `xm-i_MediaDeck_276a5153-1289-4cf8-88c6-e97e51bfce54`
-- 除外対象: 外部サブモジュール（`lib/AutoDiAttributes/**`, `lib/GenJsonConfig/**`）、自動生成ファイル（`*.g.cs`, `*.g.i.cs`）、EF Core マイグレーション。自作アナライザー（`lib/MediaDeck.Analyzers`）、WinUI 3 UI プロジェクト（`MediaDeck/**`, `MediaDeck.MediaItemTypes.UI/**`）、および ViewModel プロジェクト（`MediaDeck.ViewModels/**`）はコード解析対象（静的解析）には含め、単体テスト計測対象外のためカバレッジ計測分母からは除外しています。
+- 除外対象: 外部サブモジュール（`lib/AutoDiAttributes/**`, `lib/GenJsonConfig/**`）、自動生成ファイル（`*.g.cs`, `*.g.i.cs`）、EF Core マイグレーション。自作アナライザー（`lib/MediaDeck.Analyzers`）、WinUI 3 UI プロジェクト（`MediaDeck/**`, `MediaDeck.MediaItemTypes.UI/**`）、ViewModel プロジェクト（`MediaDeck.ViewModels/**`）、および開発用スクリプト（`tools/**`）はコード解析対象（静的解析）には含め、単体テスト計測対象外のためカバレッジ計測分母からは除外しています。
 
 ---
 
@@ -140,10 +140,11 @@ PowerShell から手動で解析・送信を行う場合のコマンド例です
 
 ```powershell
 $env:SONAR_TOKEN = "<あなたのSonarQubeトークン>"
+$env:MSBUILDDISABLENODEREUSE = "1"
 $settingsPath = (Resolve-Path "SonarQube.Analysis.xml").Path
 
 dotnet tool restore
-dotnet restore MediaDeck.slnx -p:Platform=x64
+dotnet restore MediaDeck.slnx -p:Platform=x64 --disable-build-servers
 
 dotnet tool run dotnet-sonarscanner begin `
   /k:"xm-i_MediaDeck_276a5153-1289-4cf8-88c6-e97e51bfce54" `
@@ -151,11 +152,12 @@ dotnet tool run dotnet-sonarscanner begin `
   /s:"$settingsPath" `
   /d:sonar.token="$env:SONAR_TOKEN"
 
-dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore
+dotnet build MediaDeck.slnx -c Release -p:Platform=x64 --no-restore --no-incremental --disable-build-servers
 
 dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj `
   -c Release `
   --no-build `
+  --disable-build-servers `
   --logger "trx;LogFileName=test-results.trx" `
   --collect "XPlat Code Coverage;Format=opencover" `
   --results-directory "./TestResults"

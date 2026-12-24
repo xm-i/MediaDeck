@@ -32,6 +32,17 @@ public sealed class FilterSelectorTests : IDisposable {
 		this._sut = new FilterSelector(tabState, this._searchDefinitions, this._dispatcherMock.Object);
 	}
 
+	/// <summary>
+	/// 同じフィルター定義を共有する、別のタブの <see cref="FilterSelector"/> を作成します。
+	/// </summary>
+	/// <returns>作成した <see cref="FilterSelector"/>。</returns>
+	private FilterSelector CreateSelectorForAnotherTab() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		var tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
+		return new FilterSelector(tabState, this._searchDefinitions, this._dispatcherMock.Object);
+	}
+
 	public void Dispose() {
 		this._sut.Dispose();
 	}
@@ -97,5 +108,27 @@ public sealed class FilterSelectorTests : IDisposable {
 		this._sut.CurrentFilteringConditions.Value.ShouldBeEmpty();
 		c1.DisposeState.ShouldBe(DisposeState.Disposed);
 		filterChangedCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// タブを閉じて <see cref="FilterSelector"/> を破棄しても、全タブで共有するフィルター名は破棄されず、
+	/// 開いているタブとあとから開くタブの両方で名前を購読・変更できること（#370）
+	/// </summary>
+	[Fact]
+	public void Dispose_KeepsSharedDisplayNameUsableFromOtherTabs() {
+		var filter = this._searchDefinitions.AddFilteringCondition();
+		filter.DisplayName.Value = "変更前";
+
+		this.CreateSelectorForAnotherTab().Dispose();
+
+		using var openedAfterClose = this.CreateSelectorForAnotherTab();
+		var namesInOpenTab = new List<string>();
+		var namesInNewTab = new List<string>();
+		using var openTabSubscription = this._sut.FilteringConditions[0].DisplayName.Subscribe(namesInOpenTab.Add);
+		using var newTabSubscription = openedAfterClose.FilteringConditions[0].DisplayName.Subscribe(namesInNewTab.Add);
+		filter.DisplayName.Value = "変更後";
+
+		namesInOpenTab.ShouldBe(["変更前", "変更後"]);
+		namesInNewTab.ShouldBe(["変更前", "変更後"]);
 	}
 }

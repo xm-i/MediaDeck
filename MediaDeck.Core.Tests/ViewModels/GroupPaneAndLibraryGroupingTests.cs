@@ -7,6 +7,8 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -14,11 +16,16 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.Group;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.Logging;
 using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
@@ -209,7 +216,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.LibraryVm.GroupedFiles.Count.ShouldBe(3);
 		env.LibraryVm.GroupedFiles[0].Title.ShouldBe(@"C:\FolderA");
 		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
-		env.LibraryVm.GroupedFiles[0].ItemCountText.Value.ShouldBe("(2)");
+		env.LibraryVm.GroupedFiles[0].ItemCountNumberText.Value.ShouldBe("2");
 		env.LibraryVm.GroupedFiles[0].IsExpanded.Value.ShouldBeTrue();
 		env.LibraryVm.GroupedFiles[1].Title.ShouldBe(@"C:\FolderB");
 		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(2);
@@ -343,11 +350,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 評価の変更などでグループ分けに使う値が変わったアイテムが、並び順どおりの位置の新しいグループへ移り、
-	/// 空になったグループが取り除かれることを検証します。
+	/// 評価の変更などでグループ分けに使う値が変わっても、アイテムは次の検索まで元のグループに留まり、
+	/// 一覧から消えないことを検証します。検索をやり直すと新しい値のグループに入ります。
 	/// </summary>
 	[Fact]
-	public async Task MediaContentLibraryViewModel_Grouping_MovesItemWhenGroupValueChanges() {
+	public async Task MediaContentLibraryViewModel_Grouping_KeepsItemInGroupUntilNextSearch() {
 		using var env = new TestEnvironment();
 		await env.SeedMediaItemsAsync([
 			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
@@ -363,19 +370,29 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
 			&& env.LibraryVm.GroupedFiles.Count == 1);
 
-		var item = env.LibraryVm.GroupedFiles[0].Items[0];
-		await item.FileModel.UpdateRateAsync(3);
-		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 2);
+		var group = env.LibraryVm.GroupedFiles[0];
+		var item = group.Items[0];
+		await env.GetService<MediaItemRateEditor>().SetRateAsync([item.FileModel], 3);
 
-		// 降順のため、評価 3 のグループは評価なしのグループより前に入る
+		// 評価は変わるが、アイテムは元のグループ（評価なし）に残り、一覧からも消えない
+		item.FileModel.Rate.ShouldBe(3);
+		env.LibraryVm.Files.Count.ShouldBe(2);
+		env.LibraryVm.GroupedFiles.Count.ShouldBe(1);
+		env.LibraryVm.GroupedFiles[0].ShouldBeSameAs(group);
+		group.GroupId.ShouldBe("rate:0");
+		group.Items.ShouldContain(item);
+		group.ItemCount.Value.ShouldBe(2);
+		env.LibraryVm.FindGroupForItem(item).ShouldBeSameAs(group);
+
+		// 検索をやり直すと、新しい評価のグループに入る（降順のため評価 3 のグループが先）
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 2
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& env.LibraryVm.GroupedFiles.Count == 2);
 		env.LibraryVm.GroupedFiles.Select(g => g.GroupId).ToArray().ShouldBe(["rate:3", "rate:0"]);
-		env.LibraryVm.GroupedFiles[0].Items.ToArray().ShouldBe(new[] { item });
+		env.LibraryVm.GroupedFiles[0].Items.Select(x => x.FileModel.Id).ToArray().ShouldBe([item.FileModel.Id]);
 		env.LibraryVm.GroupedFiles[1].ItemCount.Value.ShouldBe(1);
-
-		await item.FileModel.UpdateRateAsync(0);
-		await WaitForConditionAsync(() => env.LibraryVm.GroupedFiles.Count == 1);
-		env.LibraryVm.GroupedFiles[0].GroupId.ShouldBe("rate:0");
-		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(2);
 	}
 
 	[Fact]
@@ -612,6 +629,55 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 比較している間は、比較画面で対象にした画像だけが詳細ペインに出て、比較を終えると元の選択に戻ることを検証します。
+	/// あわせて、検索し直したときと、表示するビューアを切り替えたときに、比較が終わることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ImageComparison_DrivesDetailPaneAndEndsWhenListChanges() {
+		using var env = new TestEnvironment();
+		var tab = env.GetService<TabContentViewModel>();
+		var comparison = tab.ViewerSelectorViewModel.Comparison;
+		var folder = Path.Combine("media", "FolderA");
+		await env.SeedMediaItemsAsync([
+			(1, Path.Combine(folder, "a1.jpg"), folder),
+			(2, Path.Combine(folder, "a2.jpg"), folder),
+			(3, Path.Combine(folder, "a3.jpg"), folder),
+		]);
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFiles.Value = GetFiles();
+		GetTargetIds().ShouldBe([1L, 2L, 3L]);
+
+		// 選んだ順ではなく、一覧に並んでいる順に並べる
+		tab.ViewerSelectorViewModel.WrapViewerViewModel.CompareFiles([.. GetFiles().Reverse()]);
+		comparison.Items.Select(x => x.Item).ShouldBe(GetFiles());
+		GetTargetIds().ShouldBe([1L]);
+		comparison.MoveActive(1);
+		GetTargetIds().ShouldBe([2L]);
+		comparison.End();
+		GetTargetIds().ShouldBe([1L, 2L, 3L]);
+
+		comparison.Start(GetFiles());
+		tab.ViewerSelectorViewModel.SelectedViewerPane.Value = tab.ViewerSelectorViewModel.ViewerPaneViewModels.Last();
+		comparison.IsComparing.Value.ShouldBeFalse();
+
+		comparison.Start(GetFiles());
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => !comparison.IsComparing.Value);
+		comparison.Items.ShouldBeEmpty();
+
+		IMediaItemViewModel[] GetFiles() {
+			return env.LibraryVm.Files.Select(x => x).ToArray();
+		}
+
+		long[] GetTargetIds() {
+			return tab.DetailSelectorViewModel.TargetFiles.Value.ShouldNotBeNull().Select(x => x.Id).ToArray();
+		}
+	}
+
+	/// <summary>
 	/// グループ一覧パネルを閉じているグルーピング表示のときだけ、ビューアー右上にジャンプボタンを出し、
 	/// ジャンプ要求がそのビューアーにだけ届くことを検証します。あわせてフォルダーのグループの短い名前と親パスを検証します。
 	/// </summary>
@@ -652,6 +718,14 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
 		listVm.ShowGroupJumpButton.Value.ShouldBeFalse();
 
+		// 幅が足りずにパネルを隠しているビューアーでは、開く設定のままでも出す
+		wrapVm.IsGroupJumpPaneHiddenByWidth.Value = true;
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeTrue();
+		listVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+		wrapVm.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
+		wrapVm.IsGroupJumpPaneHiddenByWidth.Value = false;
+		wrapVm.ShowGroupJumpButton.Value.ShouldBeFalse();
+
 		// ジャンプ要求は要求したビューアーにだけ届く
 		MediaItemGroupViewModel? wrapRequested = null;
 		MediaItemGroupViewModel? listRequested = null;
@@ -677,6 +751,167 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 何も選択せずに詳細ビューアへ切り替えると、先頭のファイルが選択されることを検証します。
+	/// グルーピング中は、先頭のグループの先頭のファイルになります。
+	/// </summary>
+	/// <param name="groupKey">グルーピングの条件。</param>
+	[Theory]
+	[InlineData(GroupKey.None)]
+	[InlineData(GroupKey.Folder)]
+	public async Task OpenDetailViewer_WithoutSelection_SelectsFirstFile(GroupKey groupKey) {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env, groupKey);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		var first = groupKey == GroupKey.None ? env.LibraryVm.Files[0] : env.LibraryVm.GroupedFiles[0].Items[0];
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(first);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([first]);
+		viewerSelector.DetailViewerViewModel.SelectedFile.Value.ShouldBeSameAs(first);
+	}
+
+	/// <summary>
+	/// すでに選択しているファイルがあれば、詳細ビューアへ切り替えても選択が変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_WithSelection_KeepsSelection() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var second = env.LibraryVm.Files[1];
+		var third = env.LibraryVm.Files[2];
+		env.LibraryVm.SelectedFiles.Value = [second, third];
+		env.LibraryVm.SelectedFile.Value = second;
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(second);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([second, third]);
+	}
+
+	/// <summary>
+	/// 地図のピンのように <see cref="MediaContentLibraryViewModel.SelectedFiles"/> だけで選択しているときは、
+	/// 一覧の先頭ではなく、選択しているファイルが詳細ビューアに表示されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_WithOnlySelectedFiles_SelectsFromThem() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var third = env.LibraryVm.Files[2];
+		env.LibraryVm.SelectedFiles.Value = [third];
+
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(third);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([third]);
+	}
+
+	/// <summary>
+	/// 詳細ビューアで開いたタブでは、最初のファイルが読み込まれたときに先頭のファイルが選択されることを検証します。
+	/// 選択するのは開いたときだけで、開いたまま検索し直したときは未選択のままになります。
+	/// </summary>
+	[Fact]
+	public async Task OpenDetailViewer_BeforeFilesAreLoaded_SelectsFirstFileOnce() {
+		using var env = new TestEnvironment();
+		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
+
+		await LoadThreeFilesAsync(env);
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(env.LibraryVm.Files[0]);
+		env.LibraryVm.SelectedFiles.Value.ShouldBe([env.LibraryVm.Files[0]]);
+
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => env.LibraryVm.SelectedFile.Value is null);
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ファイルが読み込まれる前に詳細ビューアから離れたら、先頭のファイルを選択しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LeaveDetailViewer_BeforeFilesAreLoaded_DoesNotSelectFirstFile() {
+		using var env = new TestEnvironment();
+		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.WrapViewerViewModel;
+
+		await LoadThreeFilesAsync(env);
+
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+		env.LibraryVm.SelectedFiles.Value.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 「戻る」で選択を復元する途中に詳細ビューアを開いたときは、復元するファイルが選択されることを検証します。
+	/// 復元するファイルが検索結果になければ、先頭のファイルが選択されます。
+	/// </summary>
+	/// <param name="isTargetRemoved">復元するファイルが登録から削除されているかどうか。</param>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task OpenDetailViewer_WhileRestoringSelection_PrefersRestoredFile(bool isTargetRemoved) {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		await LoadThreeFilesAsync(env);
+		var firstId = env.LibraryVm.Files[0].FileModel.Id;
+		var targetId = env.LibraryVm.Files[1].FileModel.Id;
+		env.LibraryVm.SelectedFile.Value = env.LibraryVm.Files[1];
+
+		// 別の検索に移って選択を外し、必要なら復元するファイルを削除してから戻る
+		env.GetService<SearchConditionManagerViewModel>().AddWordCondition("file1");
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 1
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
+		if (isTargetRemoved) {
+			await using var db = await env.GetService<IDbContextFactory<MediaDeckDbContext>>().CreateDbContextAsync();
+			await db.MediaItems.Where(x => x.MediaItemId == targetId).ExecuteDeleteAsync();
+		}
+		var selectedIds = new List<long>();
+		using var subscription = env.LibraryVm.SelectedFile.Subscribe(x => {
+			if (x is not null) {
+				selectedIds.Add(x.FileModel.Id);
+			}
+		});
+
+		env.GetService<SearchNavigationHistory>().GoBack();
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == (isTargetRemoved ? 2 : 3)
+			&& env.LibraryVm.SelectedFile.Value is not null
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+
+		selectedIds.ShouldBe([isTargetRemoved ? firstId : targetId]);
+	}
+
+	/// <summary>
+	/// 3 件のファイルを登録して検索し、読み込みが終わるまで待ちます。
+	/// </summary>
+	/// <param name="env">テスト環境。</param>
+	/// <param name="groupKey">グルーピングの条件。</param>
+	/// <returns>非同期タスク。</returns>
+	private static async Task LoadThreeFilesAsync(TestEnvironment env, GroupKey groupKey = GroupKey.None) {
+		await env.SeedMediaItemsAsync([
+			(1, @"C:\FolderA\file1.jpg", @"C:\FolderA"),
+			(2, @"C:\FolderA\file2.jpg", @"C:\FolderA"),
+			(3, @"C:\FolderB\file3.jpg", @"C:\FolderB"),
+		]);
+		env.GroupSelector.CurrentGroupKey.Value = groupKey;
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+	}
+
+	/// <summary>
 	/// 単語の検索条件を追加すると <see cref="SearchConditionManagerViewModel.HasRemovableConditions"/> が
 	/// <see langword="true"/> になり、<see cref="SearchConditionManagerViewModel.ClearConditionsCommand"/> で外せることを検証します。
 	/// </summary>
@@ -692,6 +927,150 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		manager.ClearConditionsCommand.Execute(Unit.Default);
 		await WaitForConditionAsync(() => !manager.HasRemovableConditions.Value);
+	}
+
+	/// <summary>
+	/// IME で入力した全角の「－」やマイナス記号「−」で始まる単語も除外の条件になり、
+	/// 「、」で区切った入力はそれぞれの単語の条件になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_AcceptsFullWidthExclusionAndDelimiters() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.AddWordCondition("－猫");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+		var fullWidth = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		fullWidth.Word.ShouldBe("猫");
+		fullWidth.IsExcluded.ShouldBeTrue();
+
+		manager.AddWordCondition("\u2212dog");
+		await WaitForConditionAsync(() => conditions.Count == 2);
+		var minusSign = conditions[1].ShouldBeOfType<WordSearchCondition>();
+		minusSign.Word.ShouldBe("dog");
+		minusSign.IsExcluded.ShouldBeTrue();
+
+		manager.TryAddDelimitedWordConditions("犬、鳥、う", null, out var remainder).ShouldBeTrue();
+		remainder.ShouldBe("う");
+		await WaitForConditionAsync(() => conditions.Count == 4);
+		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("犬");
+		conditions[3].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("鳥");
+
+		manager.TryAddDelimitedWordConditions("うさぎ", null, out remainder).ShouldBeFalse();
+		remainder.ShouldBe("うさぎ");
+	}
+
+	/// <summary>
+	/// 「＋ OR」で足した行に条件を入れると区切りで分かれた 2 行目になり、行を消すと区切りごと消えることと、
+	/// 先頭が「-」の単語が除外の条件になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_OrRows_AddAndRemove() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.Rows.Count.ShouldBe(1);
+		manager.AddWordCondition("-cat");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+		var excluded = conditions[0].ShouldBeOfType<WordSearchCondition>();
+		excluded.Word.ShouldBe("cat");
+		excluded.IsExcluded.ShouldBeTrue();
+
+		var row = manager.AddOrRow();
+		manager.Rows.Count.ShouldBe(2);
+		row.IsPending.ShouldBeTrue();
+		manager.AddOrRow().ShouldBeSameAs(row);
+
+		manager.AddWordCondition("dog", row);
+		await WaitForConditionAsync(() => conditions.Count == 3 && manager.Rows.Count == 2 && manager.Rows[1].Items.Count == 1);
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("dog");
+		row.IsPending.ShouldBeFalse();
+
+		manager.ToggleExcluded(manager.Rows[0].Items[0]);
+		await WaitForConditionAsync(() => conditions[0] is WordSearchCondition { IsExcluded: false });
+
+		manager.RemoveRow(manager.Rows[1]);
+		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		conditions[0].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
+	}
+
+	/// <summary>
+	/// 行削除で 2 行目のフォルダ条件も消えること、一括クリアでフォルダと OR 区切りが壊れないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_RemoveRowAndClearConditions_PreserveOrStructure() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var dispatcher = env.GetService<ISearchConditionNotificationDispatcher>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		var folderA = new FolderSearchCondition { FolderPath = Path.Combine("media", "A") };
+		var folderB = new FolderSearchCondition { FolderPath = Path.Combine("media", "B") };
+		dispatcher.UpdateRequest.OnNext(list => {
+			list.Add(folderA);
+			list.Add(new WordSearchCondition { Word = "cat" });
+			list.Add(new OrSeparatorSearchCondition());
+			list.Add(folderB);
+			list.Add(new WordSearchCondition { Word = "dog" });
+		});
+		await WaitForConditionAsync(() => manager.Rows.Count == 2 && manager.HasRemovableConditions.Value);
+
+		// 一括クリア: 単語だけ外れ、両行のフォルダと OR 区切りは残る
+		manager.ClearConditionsCommand.Execute(Unit.Default);
+		await WaitForConditionAsync(() => conditions.Count == 3 && !manager.HasRemovableConditions.Value);
+		conditions[0].ShouldBe(folderA);
+		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
+		conditions[2].ShouldBe(folderB);
+
+		// 行削除: 2 行目のフォルダごと消える
+		manager.RemoveRow(manager.Rows[1]);
+		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		conditions[0].ShouldBe(folderA);
+	}
+
+	/// <summary>
+	/// 「＋ OR」で未確定の 2 行目を作った状態で左ペインから 2 行目に条件を入れると、
+	/// 3 行目が増殖せず 2 行目が確定行になり、選択肢一覧が正しく構築されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchConditionManagerViewModel_PendingRowPromotionAndRowTargetOptions_WorkAsExpected() {
+		using var env = new TestEnvironment();
+		var manager = env.GetService<SearchConditionManagerViewModel>();
+		var folderVm = env.GetService<FolderRepositoryViewModel>();
+		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
+
+		manager.AddWordCondition("-cat");
+		await WaitForConditionAsync(() => conditions.Count == 1);
+
+		var pending = manager.AddOrRow();
+		manager.Rows.Count.ShouldBe(2);
+		pending.IsPending.ShouldBeTrue();
+		manager.HasMultipleRows.ShouldBeTrue();
+
+		// 末尾が未確定行のときは「新しい OR 行に追加」は出ない
+		var pendingOptions = manager.GetRowTargetOptions();
+		pendingOptions.Count.ShouldBe(3);
+		pendingOptions[0].Target.ShouldBe(SearchConditionRowTarget.ForRow(0));
+		pendingOptions[1].Target.ShouldBe(SearchConditionRowTarget.ForRow(1));
+		pendingOptions[1].Label.ShouldBe("SearchRowMenu_EmptyRowFormat");
+		pendingOptions[2].Target.ShouldBe(SearchConditionRowTarget.ForAllRows(2));
+
+		// 左ペインから未確定の 2 行目にフォルダを追加
+		var folder = new MediaDeck.Core.Models.Repositories.Objects.FolderObject(null, Path.Combine("media", "Photos"), []);
+		folderVm.ApplyFolderCondition(folder, SearchConditionRowTarget.ForRow(1));
+		await WaitForConditionAsync(() => conditions.Count == 3 && !pending.IsPending);
+
+		manager.Rows.Count.ShouldBe(2);
+		manager.Rows[1].Items.ShouldHaveSingleItem().SearchCondition.ShouldBeOfType<FolderSearchCondition>();
+
+		// 確定 2 行になったので「新しい OR 行に追加」も出る
+		var confirmedOptions = manager.GetRowTargetOptions();
+		confirmedOptions.Count.ShouldBe(4);
+		confirmedOptions[2].Target.ShouldBe(SearchConditionRowTarget.ForNewRow());
+		confirmedOptions[3].Target.ShouldBe(SearchConditionRowTarget.ForAllRows(2));
 	}
 
 	/// <summary>
@@ -714,12 +1093,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			(2, Path.Combine(folderA, "a2.jpg"), folderA),
 		]);
 
-		// 1/2 件読み込み済み
+		// 1/2 件読み込み済み。ツールチップは検索時間より後に更新されるため、ツールチップの更新まで待つ
 		env.LibraryVm.Reload();
 		await WaitForConditionAsync(() =>
 			env.LibraryVm.LoadedCount.Value == 1
 			&& env.LibraryVm.TotalCount.Value == 2
-			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& statusBar.ItemCountToolTip.Value is not null
 			&& ((ICommand)env.LibraryVm.LoadMoreCommand).CanExecute(null));
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_PartialItemCountFormat");
 		statusBar.ItemCountToolTip.Value.ShouldBe("StatusBar_SearchTimeFormat");
@@ -730,6 +1109,35 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			env.LibraryVm.LoadedCount.Value == 2
 			&& !env.LibraryVm.CanLoadMore.Value
 			&& !env.LibraryVm.IsLoadingMore.Value);
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
+	}
+
+	/// <summary>
+	/// 検索前・検索完了後の <see cref="ViewerSelectorViewModel.IsSearchIndicatorVisible"/> /
+	/// <see cref="ViewerSelectorViewModel.IsSearchingWithoutResults"/> と
+	/// <see cref="StatusBarViewModel.ItemCountText"/> が正しく保たれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ViewerSelectorAndStatusBar_SearchIndicator_FalseWhenNotSearching() {
+		using var env = new TestEnvironment();
+		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
+		var statusBar = env.GetService<StatusBarViewModel>();
+
+		// 最初の検索が始まる前は検索中表示はオフで、件数は 0 件と決まっていないため「検索中」になる（#400）
+		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
+		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
+		statusBar.ItemCountText.Value.ShouldBe("StatusBar_Searching");
+
+		// 0 件で検索完了後（遅延タイマー 250ms 経過後も）検索中表示はオフのままで 0 件表示になる
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.TotalCount.Value == 0
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
+			&& !env.LibraryVm.IsSearching.Value);
+		await Task.Delay(300);
+		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
+		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
+		viewerSelector.IsEmptyResult.Value.ShouldBeTrue();
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
@@ -784,6 +1192,8 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 			services.AddSingleton(new Mock<IFilePickerService>().Object);
 			services.AddSingleton(new Mock<IClipboardService>().Object);
+			// ステータスバーのエラー件数バッジが参照するアプリ内ログバッファ（アプリでは起動時にロガーと共有して登録する）
+			services.AddSingleton<IAppLogBuffer>(_ => new AppLogBuffer());
 			services.AddTransient(_ => new Mock<IPdfDocumentOperator>().Object);
 
 			this._rootProvider = services.BuildServiceProvider();

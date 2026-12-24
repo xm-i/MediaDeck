@@ -32,8 +32,9 @@ public class TagCategoryModel : ModelBase, ITagCategoryModel {
 			}
 		} else {
 			this.TagCategoryId = null;
-			this._tagCategoryName = stringProvider?.GetString("TagCategory_Unassigned_Name") ?? "未設定";
-			this._detail = stringProvider?.GetString("TagCategory_Unassigned_Detail") ?? "カテゴリーが設定されていないタグ";
+			// 文字列プロバイダーがない場合（空のタグモデルなど画面に出ないもの）は、特定の言語の文言を入れず空にする
+			this._tagCategoryName = stringProvider?.GetString("TagCategory_Unassigned_Name") ?? string.Empty;
+			this._detail = stringProvider?.GetString("TagCategory_Unassigned_Detail") ?? string.Empty;
 		}
 	}
 

@@ -32,3 +32,20 @@ jobs:
 
       - name: Build
         run: dotnet build MediaDeck/MediaDeck.csproj -c Debug-Unpackaged -p:Platform=x64 --no-restore -warnaserror:MD0001
+
+      # ライセンス文の同梱は配布の条件のため、出力から抜け落ちていないかを確かめる（パッケージ側でファイル名が変わったときに気付けるようにする）
+      - name: Verify license files
+        shell: pwsh
+        run: |
+          $licenses = Get-ChildItem -Path MediaDeck/bin -Filter Licenses -Directory -Recurse | Select-Object -First 1
+          foreach ($file in @(
+              'LICENSE.txt',
+              'THIRD-PARTY-NOTICES.md',
+              'FFmpeg-components.txt',
+              'Magick.NET-Q16-AnyCPU/Notice.txt',
+              'Microsoft.WindowsAppSDK/NOTICE.txt',
+              'Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt')) {
+            if (-not ($licenses -and (Test-Path (Join-Path $licenses.FullName $file)))) {
+              throw "License file is missing from the build output: Licenses/$file"
+            }
+          }

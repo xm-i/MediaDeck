@@ -20,6 +20,15 @@
 		<vControls:PaneHeaderControl Grid.Row="0"
 			x:Uid="Repository_Header"
 			Glyph="&#xE8B7;" >
+			<!-- 左ペインを隠すボタン。隠したあとに出る「開く」ボタンと同じウィンドウの左端側に置く -->
+			<vControls:PaneHeaderControl.LeadingContent>
+				<Button
+					x:Uid="Repository_HidePane"
+					Command="{x:Bind HidePaneCommand, Mode=OneWay}" >
+					<FontIcon Glyph="&#xE76B;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</vControls:PaneHeaderControl.LeadingContent>
 			<Button
 				x:Uid="Repository_FolderManager"
 				Click="OpenFolderManagerButton_Click" >
@@ -54,6 +63,10 @@
 					</controls:Case>
 					<controls:Case Value="Album" >
 						<local:AlbumRepository ViewModel="{x:Bind ViewModel.AlbumRepositoryViewModel,Mode=OneWay}"
+							Padding="8" />
+					</controls:Case>
+					<controls:Case Value="Tag" >
+						<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
 							Padding="8" />
 					</controls:Case>
 				</controls:SwitchPresenter>

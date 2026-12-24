@@ -85,4 +85,39 @@ public sealed class SafeFileUtilityTests : IDisposable {
 
 		SafeFileUtility.BackupCorruptedFile(path, DateTime.Now).ShouldBeNull();
 	}
+
+	/// <summary>
+	/// バイナリのアトミック保存とコピーが既存ファイルを置き換え、一時ファイルを残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task WriteAllBytesAtomicAndCopyAtomic_ReplaceExistingFileAndLeaveNoTempFile() {
+		var path = Path.Combine(this._tempDirectory, "thumb.jpg");
+		var copied = Path.Combine(this._tempDirectory, "copy.jpg");
+		File.WriteAllBytes(path, [0]);
+		File.WriteAllBytes(copied, [0]);
+
+		SafeFileUtility.WriteAllBytesAtomic(path, [1]);
+		File.ReadAllBytes(path).ShouldBe([1]);
+		await SafeFileUtility.WriteAllBytesAtomicAsync(path, [1, 2, 3]);
+		SafeFileUtility.CopyAtomic(path, copied);
+
+		File.ReadAllBytes(path).ShouldBe([1, 2, 3]);
+		File.ReadAllBytes(copied).ShouldBe([1, 2, 3]);
+		Directory.GetFiles(this._tempDirectory).Length.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// バイナリのアトミック保存がキャンセルされた場合に、既存ファイルを変更せず一時ファイルも残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task WriteAllBytesAtomicAsync_WhenCanceled_KeepsExistingFile() {
+		var path = Path.Combine(this._tempDirectory, "thumb.jpg");
+		File.WriteAllBytes(path, [9]);
+
+		await Should.ThrowAsync<OperationCanceledException>(() =>
+			SafeFileUtility.WriteAllBytesAtomicAsync(path, [1, 2, 3], new CancellationToken(true)));
+
+		File.ReadAllBytes(path).ShouldBe([9]);
+		Directory.GetFiles(this._tempDirectory).ShouldBe([path]);
+	}
 }

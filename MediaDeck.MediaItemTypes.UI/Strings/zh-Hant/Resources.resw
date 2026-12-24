@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 実行プログラム個別設定 -->
+
+  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
+    <value>工具名稱（例如: VLC）</value>
+  </data>
+  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在設定畫面與選單中顯示的工具名稱。</value>
+  </data>
+
+  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
+    <value>例如: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
+    <value>執行檔的絕對路徑。</value>
+  </data>
+
+  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
+    <value>例如: --fullscreen {path}</value>
+  </data>
+  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
+    <value>啟動引數（選用）。若保留空白，會自動傳入 "{path}"（檔案的完整路徑）。</value>
+  </data>
+  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
+    <value>缺少 {path}，檔案不會傳給程式。請在引數中加入 {path}。</value>
+  </data>
+
+
+  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
+    <value>在 MediaDeck 的媒體櫃畫面中開啟此資料夾。</value>
+  </data>
+  <!-- 実行プログラム設定ラベル -->
+  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
+    <value>工具名稱</value>
+  </data>
+  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
+    <value>路徑</value>
+  </data>
+  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
+    <value>引數</value>
+  </data>
+  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
+    <value>指定位置參數</value>
+  </data>
+  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
+    <value>指定位置開啟時（例如「從縮圖位置開啟」「從縮圖頁開啟」）使用的參數。影片的 {seconds}、{ms}、{time} 會替換為播放起始位置，PDF 和封存檔的 {page} 會替換為起始頁。留空時，此程式不會顯示在指定位置開啟的選單中。範例: --start={seconds} {path}, -page {page} {path}</value>
+  </data>
+  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
+    <value>預設</value>
+  </data>
+  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
+    <value>執行方式</value>
+  </data>
+
+  <!-- 一括サムネイル再生成設定 -->
+  <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>指定要將封存檔中第幾個圖片項目作為代表縮圖。</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
+    <value>項目編號</value>
+  </data>
+  <data name="ArchiveBulkThumbnailConfig_EntryIndexHint.Text" xml:space="preserve">
+    <value>封存檔中圖片從 1 開始的編號</value>
+  </data>
+
+  <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>指定要將資料夾中第幾個項目作為代表縮圖。</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
+    <value>項目編號</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_ItemIndexHint.Text" xml:space="preserve">
+    <value>資料夾中項目從 1 開始的編號</value>
+  </data>
+  <data name="FolderGroupBulkThumbnailConfig_OrderHint.Text" xml:space="preserve">
+    <value>資料夾群組會在其他媒體項目更新後，自動於最後處理。</value>
+  </data>
+
+  <data name="ImageBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>此媒體類型沒有其他設定。將從原始圖片重新產生縮圖。</value>
+  </data>
+
+  <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>請指定要擷取為縮圖的頁碼。</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
+    <value>頁碼</value>
+  </data>
+  <data name="PdfBulkThumbnailConfig_PageNumberHint.Text" xml:space="preserve">
+    <value>從 1 開始指定</value>
+  </data>
+
+  <data name="UnknownBulkThumbnailConfig_Message.Text" xml:space="preserve">
+    <value>由於是不支援的媒體類型，批次重新產生時會自動略過。</value>
+  </data>
+
+  <data name="VideoBulkThumbnailConfig_Description.Text" xml:space="preserve">
+    <value>請選擇縮圖擷取位置的指定方式。</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>擷取方式</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModeSeconds.Content" xml:space="preserve">
+    <value>指定從開頭起算的秒數</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_ModePercentage.Content" xml:space="preserve">
+    <value>指定總長度的 %</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsLabel.Text" xml:space="preserve">
+    <value>擷取位置</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_SecondsUnit.Text" xml:space="preserve">
+    <value>秒</value>
+  </data>
+  <data name="VideoBulkThumbnailConfig_PercentageLabel.Text" xml:space="preserve">
+    <value>擷取位置</value>
+  </data>
+
+  <!-- サムネイルピッカー共通・個別UI -->
+  <data name="ThumbnailPicker_Recreate.Text" xml:space="preserve">
+    <value>重新產生</value>
+  </data>
+  <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>重新製作縮圖並顯示在「新的縮圖」中。在按 [儲存] 之前，目前的縮圖不會變更。</value>
+  </data>
+  <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
+    <value>瀏覽其他圖片...</value>
+  </data>
+  <data name="ThumbnailPicker_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用其他圖片檔案作為縮圖。所選圖片會顯示在「新的縮圖」中，按 [儲存] 後即會取代。</value>
+  </data>
+  <data name="ThumbnailPicker_Save.Text" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="ThumbnailPicker_CurrentThumbnail.Text" xml:space="preserve">
+    <value>目前的縮圖</value>
+  </data>
+  <data name="ThumbnailPicker_CandidateThumbnail.Text" xml:space="preserve">
+    <value>新的縮圖</value>
+  </data>
+  <data name="ThumbnailPicker_NoCurrentThumbnail.Text" xml:space="preserve">
+    <value>目前沒有縮圖</value>
+  </data>
+  <data name="ThumbnailPicker_NoCandidateThumbnail.Text" xml:space="preserve">
+    <value>尚未產生預覽</value>
+  </data>
+  <data name="ThumbnailPicker_Saved.Text" xml:space="preserve">
+    <value>已儲存</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHeader.Text" xml:space="preserve">
+    <value>影片預覽</value>
+  </data>
+  <data name="ThumbnailPicker_VideoPreviewHint.Text" xml:space="preserve">
+    <value>請選擇播放位置後按 [重新產生]（, . 移動 1 格畫面，Shift+←→ 移動 1 秒）</value>
+  </data>
+  <data name="ThumbnailPicker_VideoTimeLabel.Text" xml:space="preserve">
+    <value>擷取位置</value>
+  </data>
+  <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
+    <value>頁碼</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
+    <value>封存檔中的圖片</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveNoEntries.Text" xml:space="preserve">
+    <value>封存檔中找不到圖片</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryLabel.Text" xml:space="preserve">
+    <value>項目</value>
+  </data>
+  <data name="ThumbnailPicker_ArchiveEntryInput.PlaceholderText" xml:space="preserve">
+    <value>封存檔中的圖片路徑</value>
+  </data>
+  <data name="ThumbnailPicker_FolderItemsHeader.Text" xml:space="preserve">
+    <value>資料夾中的項目</value>
+  </data>
+  <data name="ThumbnailPicker_FolderNoItems.Text" xml:space="preserve">
+    <value>資料夾中找不到項目</value>
+  </data>
+  <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
+    <value>此檔案格式不支援自動產生。可從 [瀏覽其他圖片...] 選取任意圖片來設定縮圖。</value>
+  </data>
+  <data name="FolderGroup_Badge.Text" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
+    <value>播放 / 暫停</value>
+  </data>
+  <data name="VideoPlayer_PlayPause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>播放 / 暫停</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從頭播放</value>
+  </data>
+  <data name="VideoPlayer_PlayFromStart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>從頭播放</value>
+  </data>
+  <data name="VideoPlayer_Seek.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>播放位置</value>
+  </data>
+  <data name="VideoPlayer_Volume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.ToolTipService.ToolTip" xml:space="preserve">
+    <value>倒轉 10 秒</value>
+  </data>
+  <data name="VideoPlayer_SkipBack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>倒轉 10 秒</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.ToolTipService.ToolTip" xml:space="preserve">
+    <value>上一格畫面 (,)</value>
+  </data>
+  <data name="VideoPlayer_FramePrev.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>上一格畫面</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.ToolTipService.ToolTip" xml:space="preserve">
+    <value>下一格畫面 (.)</value>
+  </data>
+  <data name="VideoPlayer_FrameNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>下一格畫面</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.ToolTipService.ToolTip" xml:space="preserve">
+    <value>快轉 10 秒</value>
+  </data>
+  <data name="VideoPlayer_SkipForward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>快轉 10 秒</value>
+  </data>
+  <data name="VideoPlayer_Speed.ToolTipService.ToolTip" xml:space="preserve">
+    <value>播放速度</value>
+  </data>
+  <data name="VideoPlayer_Speed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>播放速度</value>
+  </data>
+  <data name="VideoPlayer_Mute.ToolTipService.ToolTip" xml:space="preserve">
+    <value>靜音</value>
+  </data>
+  <data name="VideoPlayer_Mute.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>靜音</value>
+  </data>
+  <data name="VideoPlayer_More.ToolTipService.ToolTip" xml:space="preserve">
+    <value>其他操作</value>
+  </data>
+  <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>其他操作</value>
+  </data>
+  <data name="VideoPlayer_Loop.Text" xml:space="preserve">
+    <value>循環播放</value>
+  </data>
+  <data name="VideoPlayer_ClearAB.Text" xml:space="preserve">
+    <value>清除 A-B 重複播放</value>
+  </data>
+  <data name="VideoPlayer_AudioTracks.Text" xml:space="preserve">
+    <value>音軌</value>
+  </data>
+  <data name="VideoPlayer_SubtitleTracks.Text" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="VideoPlayer_SetThumbnail.Text" xml:space="preserve">
+    <value>將目前畫面設為縮圖</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.Text" xml:space="preserve">
+    <value>儲存靜態影像</value>
+  </data>
+  <data name="VideoPlayer_SaveSnapshot.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前顯示的畫面儲存為 PNG 圖片，存放在「圖片」資料夾內的「MediaDeck」資料夾中。</value>
+  </data>
+  <data name="VideoPlayer_PointAMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的播放位置設為重複區間的起點（A 點）。接著設定 B 點後，會重複播放兩點之間的部分。</value>
+  </data>
+  <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將目前的播放位置設為重複區間的終點（B 點）。如果未設定 A 點，則會從影片開頭重複播放到此處。</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
+    <value>瀏覽...</value>
+  </data>
+  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>選取可執行檔</value>
+  </data>
+  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
+    <value>按兩下或按 Enter 鍵開啟時會使用此設定。每種媒體類型只能有一個預設設定。</value>
+  </data>
+</root>

@@ -15,6 +15,14 @@ public class FolderModel() {
 		set;
 	}
 
+	/// <summary>
+	/// 起動時にこのフォルダーを自動でスキャンするかどうか
+	/// </summary>
+	public bool ScanOnStartup {
+		get;
+		set;
+	}
+
 	[ExcludeProperty]
 	public ReactiveProperty<bool> IsScanning {
 		get;

@@ -54,6 +54,11 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 	private int _outstanding;
 	private bool _isDisposed;
 	private bool _holdsHighPriority;
+	private bool _isStopping;
+	/// <summary>
+	/// すべての処理ループの終了を表すタスク
+	/// </summary>
+	private readonly Task _loopsTask;
 
 	/// <inheritdoc />
 	public string Name {
@@ -110,9 +115,10 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 		this.CompletedCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 
 		var disposeToken = this._disposeCts.Token;
-		for (var i = 0; i < this._options.MaxConcurrency; i++) {
-			_ = Task.Run(() => this.RunLoopAsync(disposeToken), disposeToken);
-		}
+		// 停止時に終了を待てるよう、ループのタスクを保持する（キャンセルはループ内で処理するため、タスク自体は取り消さない）
+		this._loopsTask = Task.WhenAll(Enumerable.Range(0, this._options.MaxConcurrency)
+			.Select(_ => Task.Run(() => this.RunLoopAsync(disposeToken), CancellationToken.None))
+			.ToArray());
 	}
 
 	/// <summary>
@@ -140,7 +146,7 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 		var accepted = 0;
 		var pushed = 0;
 		lock (this._stateLock) {
-			if (this._isDisposed) {
+			if (this._isDisposed || this._isStopping) {
 				return 0;
 			}
 			foreach (var item in items) {
@@ -183,12 +189,27 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 
 	/// <inheritdoc />
 	public void Cancel() {
+		this.CancelCore(stopping: false);
+	}
+
+	/// <inheritdoc />
+	public Task StopAsync() {
+		this.CancelCore(stopping: true);
+		return this._loopsTask;
+	}
+
+	/// <summary>
+	/// 処理待ちの項目をすべて破棄し、処理中の項目にキャンセルを通知します。
+	/// </summary>
+	/// <param name="stopping">アプリ終了に向けて停止する場合は true。以後の投入を受け付けず、処理ループも終了させる</param>
+	private void CancelCore(bool stopping) {
 		List<TItem> dropped = [];
 		CancellationTokenSource oldCts;
 		lock (this._stateLock) {
-			if (this._isDisposed) {
+			if (this._isDisposed || this._isStopping) {
 				return;
 			}
+			this._isStopping = stopping;
 			this._generation++;
 			oldCts = this._generationCts;
 			this._generationCts = new CancellationTokenSource();
@@ -208,6 +229,13 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 		// トークンのコールバックがロック内で走らないよう、ロック外でキャンセルする
 		oldCts.Cancel();
 		oldCts.Dispose();
+		if (stopping) {
+			try {
+				this._disposeCts.Cancel();
+			} catch (ObjectDisposedException) {
+				// 同時に破棄された場合は、破棄側で処理ループが止まる
+			}
+		}
 
 		foreach (var item in dropped) {
 			this.InvokeOnItemFinished(item);

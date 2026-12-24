@@ -39,16 +39,17 @@ public class VideoMediaItemFactory :
 		return this._VideoMediaItemOperator;
 	}
 
+	/// <inheritdoc />
 	public override VideoMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var ifm = this._serviceProvider.GetRequiredService<VideoMediaItemModel>();
+		var ifm = UntrackedInstance<VideoMediaItemModel>.Create(this._serviceProvider);
 		ifm.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(ifm, MediaItem);
-		ifm.Duration = MediaItem.VideoFile?.Duration;
 		return ifm;
 	}
 
+	/// <inheritdoc />
 	public override VideoMediaItemViewModel CreateMediaItemViewModel(VideoMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<VideoMediaItemViewModel>();
+		var vm = UntrackedInstance<VideoMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

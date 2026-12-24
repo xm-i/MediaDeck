@@ -53,4 +53,14 @@ public enum GroupKey {
 	/// 拡張子
 	/// </summary>
 	Extension = 9,
+
+	/// <summary>
+	/// 再生時間
+	/// </summary>
+	Duration = 10,
+
+	/// <summary>
+	/// 撮影日時
+	/// </summary>
+	TakenTime = 11,
 }

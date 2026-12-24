@@ -132,7 +132,7 @@ public class TagDetailItemViewModel : ViewModelBase {
 			lines.Add(this._stringProvider.GetString("Details_TagToolTip_AssignedCountFormat", this.AssignedCount, this.TargetFileCount));
 		}
 
-		lines.Add(this._stringProvider.GetString("Details_TagToolTip_UsageCountFormat", this.Tag.UsageCount.Value));
+		lines.Add(this._stringProvider.GetPluralString("Details_TagToolTip_UsageCountFormat", this.Tag.UsageCount.Value));
 
 		if (!string.IsNullOrWhiteSpace(this.Tag.Detail.Value)) {
 			lines.Add(this.Tag.Detail.Value);

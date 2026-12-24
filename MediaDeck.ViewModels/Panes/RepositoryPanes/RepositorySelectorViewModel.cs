@@ -17,32 +17,42 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// <param name="repositorySelector">リポジトリセレクターモデル。</param>
 	/// <param name="folderRepositoryViewModel">フォルダリポジトリ ViewModel。</param>
 	/// <param name="albumRepositoryViewModel">アルバムリポジトリ ViewModel。</param>
+	/// <param name="tagRepositoryViewModel">タグリポジトリ ViewModel。</param>
 	public RepositorySelectorViewModel(
 		TabStateModel tabState,
 		RepositorySelector repositorySelector,
 		FolderRepositoryViewModel folderRepositoryViewModel,
-		AlbumRepositoryViewModel albumRepositoryViewModel) {
-		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel];
+		AlbumRepositoryViewModel albumRepositoryViewModel,
+		TagRepositoryViewModel tagRepositoryViewModel) {
+		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel];
 		this.FolderRepositoryViewModel = folderRepositoryViewModel;
 		this.AlbumRepositoryViewModel = albumRepositoryViewModel;
+		this.TagRepositoryViewModel = tagRepositoryViewModel;
 
 		// Stateと双方向バインドするプロパティの作成
 		this.SelectedRepositoryPane = tabState.ActiveRepository.ToTwoWayBindableReactiveProperty<RepositoryType, RepositoryViewModelBase>(
 			type => type switch {
 				RepositoryType.Folder => folderRepositoryViewModel,
 				RepositoryType.Album => albumRepositoryViewModel,
+				RepositoryType.Tag => tagRepositoryViewModel,
 				_ => folderRepositoryViewModel
 			},
-			vm => vm?.RepositoryType ?? RepositoryType.Folder,
+			// 画面の切り替えボタンは、表示されるときに選択をいったん外して戻す。外れた瞬間に State を書き換えると、
+			// 利用者が切り替えていないのに、新しいタブの既定まで変わってしまうため、今の State のままにする
+			vm => vm?.RepositoryType ?? tabState.ActiveRepository.Value,
 			folderRepositoryViewModel,
 			this.CompositeDisposable
 		);
 
-		// Model への反映
+		// Model への反映。選択が外れたときは、選択なしの表示にしないよう、直前のペインを選び直す
+		var lastPane = this.SelectedRepositoryPane.Value;
 		this.SelectedRepositoryPane.Subscribe(vm => {
-			if (vm is { } v) {
-				repositorySelector.SelectedRepository.Value = v.Model;
+			if (vm is null) {
+				this.SelectedRepositoryPane.Value = lastPane;
+				return;
 			}
+			lastPane = vm;
+			repositorySelector.SelectedRepository.Value = vm.Model;
 		}).AddTo(this.CompositeDisposable);
 
 		this.LoadCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -87,6 +97,13 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// アルバムリポジトリの ViewModel を取得します。
 	/// </summary>
 	public AlbumRepositoryViewModel AlbumRepositoryViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// タグリポジトリの ViewModel を取得します。
+	/// </summary>
+	public TagRepositoryViewModel TagRepositoryViewModel {
 		get;
 	}
 }

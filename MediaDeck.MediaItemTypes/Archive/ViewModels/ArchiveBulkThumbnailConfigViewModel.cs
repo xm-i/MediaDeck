@@ -1,11 +1,6 @@
-using System.IO.Compression;
-using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.MediaItemTypes;
-using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
-using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.Archive.Models;
-using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Base.ViewModels;
 
 namespace MediaDeck.MediaItemTypes.Archive.ViewModels;
@@ -16,13 +11,11 @@ namespace MediaDeck.MediaItemTypes.Archive.ViewModels;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class ArchiveBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase {
-	private readonly ArchiveMediaItemOperator _archiveOperator;
-	private readonly IMediaItemTypeService _mediaItemTypeService;
-
-	public ArchiveBulkThumbnailConfigViewModel(ArchiveMediaItemOperator archiveOperator, IMediaItemTypeService mediaItemTypeService, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
-		: base(MediaType.Archive, thumbnailPickerModel, config) {
-		this._archiveOperator = archiveOperator;
-		this._mediaItemTypeService = mediaItemTypeService;
+	/// <summary>
+	/// <see cref="ArchiveBulkThumbnailConfigViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public ArchiveBulkThumbnailConfigViewModel() : base(MediaType.Archive) {
+		this.EntryIndex.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -32,21 +25,15 @@ public class ArchiveBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelB
 		get;
 	} = new(1);
 
-	protected override async Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target) {
-		var entryIndex = this.EntryIndex.Value;
-		var thumbSize = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
-		uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
-			? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
-			: null;
-		return await Task.Run(() => {
-			using var archive = ZipFile.OpenRead(target.FilePath);
-			var images = archive.Entries.Where(x => this._mediaItemTypeService.IsTargetPath(x.Name, MediaType.Image)).ToList();
-			if (images.Count == 0) {
-				return (ThumbnailGenerationResult?)null;
-			}
-			var index = Math.Clamp(entryIndex - 1, 0, images.Count - 1);
-			var entry = images[index];
-			return this._archiveOperator.CreateThumbnails(archive, thumbSize, largeMaxSize, entry.FullName);
-		});
+	/// <inheritdoc />
+	public override ThumbnailRegenerationSettings CreateSettings() {
+		return new ArchiveThumbnailRegenerationSettings(this.EntryIndex.Value);
+	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is ArchiveThumbnailRegenerationSettings archive) {
+			this.EntryIndex.Value = archive.EntryIndex;
+		}
 	}
 }

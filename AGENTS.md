@@ -8,6 +8,10 @@
 - **Git操作の制限 (重要)**: ユーザーからの明示的な指示がない限り、リポジトリの状態や履歴を変更するGit操作（`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git switch`, `git reset`, `git revert`, `git rebase`, `git merge`, `git stash`, ブランチ・タグの作成/削除/変更、および GitKraken MCP 等の Git 関連ツールによる変更操作など）を勝手に行わないこと。
   - **参照系操作の許可**: `git status`, `git diff`, `git log`, `git show`, `git blame`, 一覧確認のみの `git branch` / `git tag` などの読み取り専用の参照操作（および対応する読み取り専用ツール）は、事前の許可なく実行してよい。
   - **明示的指示がある場合**: ユーザーが明示的に指示した場合は、指示された範囲のGit操作に限り実行してよい。
+- **事前承認が必要な変更 (重要)**: 以下の変更を行う場合は、コードやプロジェクトファイルを編集する前に、**実施内容をユーザーへ提示し、明示的な実施承認を得てから**着手すること。
+  - **DBマイグレーションが発生する変更**: スキーマ変更（テーブル・カラム・インデックス・制約の追加/変更/削除）およびマイグレーション処理の追加・変更。特に、変更内容（対象テーブル・カラム・インデックス・DDL 等）、既存 DB からの移行方針、データ保持・ロールバック上の注意点、影響範囲を提示して承認を得ること。
+  - **参照ライブラリの追加**: 新規 NuGet パッケージ、プロジェクト参照、外部バイナリ/DLL 等の参照追加。追加するライブラリ名（およびバージョン）、追加先のプロジェクト、追加理由・用途、既存ライブラリでの代替可否、ライセンスや配布サイズ・対応プラットフォーム（`win-x64` / `win-arm64`）への影響などを提示して承認を得ること。
+  - **パフォーマンスに悪影響のある変更**: 処理が重くなる、またはその恐れがある変更。例: DB の問い合わせで行ごとにアプリ側（C#）の関数を呼ぶ・インデックスが使えなくなる・全件を読み込むようになる、ファイル I/O や画像・動画の処理が増える、UI スレッドでの処理が増える、メモリ使用量が大きく増える。変更内容、遅くなる処理と影響の大きさの見込み（可能なら計測結果）、代わりの方法を提示して承認を得ること。
 
 ## 2. 技術スタック
 - **言語・フレームワーク**: C#, .NET 11, WinUI 3 (Windows App SDK)
@@ -20,7 +24,7 @@
 
 ## 3. コーディング規約とアーキテクチャルール
 ### プロジェクト構成とファイル定義
-ソリューションは以下のマルチプロジェクト構成（14プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
+ソリューションは以下のマルチプロジェクト構成（15プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
 
 #### アプリケーション本体
 - **`MediaDeck/`** (メインアプリケーション / WinUI 3):
@@ -41,6 +45,9 @@
 - **`MediaDeck.Common/`** (共通基盤):
   - プロジェクト横断で使用される基底クラス（`DisposableBase` 等）とその基底インターフェース（`IDisposableBase`, `IModelBase`, `IViewModelBase`, `IServiceBase`）、共通ヘルパー、拡張メソッド。
   - 他の MediaDeck プロジェクトを参照しない最下層のプロジェクト。`Composition` 以上のプロジェクトから参照される側であり、`Composition`（DB 層を含む）への参照を追加しないこと。
+- **`MediaDeck.WebViewer/`** (LAN 内 Web ビューア):
+  - スマートフォン・タブレットのブラウザからライブラリを閲覧する、アプリのプロセス内で動く HTTP サーバー（ASP.NET Core Minimal API / Kestrel）。アクセス制御（トークン・PIN）、HTTPS 用の証明書（自己署名の作成・ファイルからの読み込み）、一覧・サムネイル・画像変換・ファイル配信の API、埋め込みリソースの画面（`wwwroot/`）を配置。
+  - `Core` / `Composition` / `MediaItemTypes` を参照し、アプリ本体からは `IWebViewerService`（`Composition`）経由で利用する。画面の文言も `MediaDeck/Strings/` の `.resw`（`WebViewerWeb_` プレフィックス）で管理する。
 - **`MediaDeck.Core.Tests/`** (ユニットテスト):
   - `MediaDeck.Core` を対象とした xUnit 単体テスト。
 
@@ -62,12 +69,17 @@
 - **TabState拡張時の必須更新 (重要)**: `TabStateModel` / `SearchStateModel` / `ViewerStateModel` に新しい状態プロパティを追加した場合、必ず次の2箇所も同時に更新すること。
   - `TabStateModel.ApplyDefaultState`: `AppState.DefaultTabState` から新規 `tabState` へ初期値をコピーする処理を追加する（※新規タブ作成時に `MainWindowViewModel.AddTab` や `WindowManager` から本メソッドが呼ばれます）。
   - `TabViewModel.SubscribeDefaultTabStateSync`: タブ側変更を `AppState.DefaultTabState` へ反映する購読処理を追加する。
-- **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
+- **DBスキーマ変更時の必須更新 (重要)**: 既存 DB には `EnsureCreatedAsync()` が適用されないため、`MediaDeckDbContext` や `MediaDeck.Composition/Tables/` でスキーマ（テーブル・カラム・インデックス・制約等）を変更する場合は、**事前に実施内容をユーザーへ提示して実施承認を得た上で**、必ず `MediaDeck.Composition/Database/Migrations/` に `IDatabaseMigration` 実装を追加し、`DatabaseMigrationRegistry` の `LatestVersion` と `Migrations` を更新すること。仕組みと詳細手順は `.agents/skills/db-migration/SKILL.md` を参照すること。
 - **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
-  - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`lgpl-shared` の `win64` / `winarm64`）を指定すること。
+  - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`gpl-shared` の `win64` / `winarm64`）を指定すること。GPL 版を使うのは、Web ビューアの動画の変換で libx264 を使うため（MediaDeck は GPL-3.0 のため組み合わせて配布できる）。`lgpl-shared` に戻す場合は、`THIRD-PARTY-NOTICES.md` と `MediaDeck.ViewModels/Help/licenses.json` の FFmpeg のライセンスもあわせて戻すこと。
   - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - FFmpeg の版を変えたら `python tools/update-ffmpeg-notices.py` を実行し、同梱するライセンス表記（`MediaDeck/Licenses/FFmpeg-components.txt`）を作り直すこと。
   - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
+- **ライセンス表記の更新 (重要)**: パッケージや外部バイナリを追加・削除した場合は、間接的に入るものも含めて、次の 2 箇所を同時に更新すること。一覧にないパッケージと、2 箇所の食い違いは `RepositoryConsistencyTests` で検出される。
+  - `MediaDeck.ViewModels/Help/licenses.json`: ライセンス情報画面の一覧。`Packages` に対象のパッケージ ID を、`LicenseText` に使っている版のパッケージまたはリポジトリにある著作権表示とライセンス文をそのまま書く（記憶や雛形から書かない）。
+  - `THIRD-PARTY-NOTICES.md`: GPL-3.0 と両立するライセンスかどうかも確認して書く。
+  - パッケージに付いているライセンス・表記のファイルは、ビルド時に `MediaDeck.csproj` の `AddPackageNoticeFiles` が出力の `Licenses` フォルダーへコピーするため、リポジトリには置かない。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
@@ -75,7 +87,9 @@
 - **x:Bind を優先すること**: XAML のデータバインディングでは `{Binding}` ではなく `{x:Bind}` を使用すること。型安全性とパフォーマンスの観点から `{x:Bind}` を優先し、`{Binding}` への安易な変更は禁止する。
 - **サイズと余白の統一**: XAML の `FontSize` に数値を直接書かず、`Views/Resources/Styles/Sizes.xaml` のトークン（文字は `CaptionFontSize` / `BodyFontSize` などの Fluent 書体ランプ、アイコンは `IconSizeXSmall` 〜 `IconSizeHero`）を `StaticResource` で参照すること。文字サイズは 12 未満にしない。`Margin` / `Padding` / `Spacing` / `RowSpacing` / `ColumnSpacing` は 4px 刻みの値を使い、細かい調整にだけ 0 / 1 / 2 を使ってよい。角丸 (`CornerRadius`) は、コントロールには `ControlCornerRadius`（4）、カードやパネルには `OverlayCornerRadius`（8）を `StaticResource` で参照し、ピル型（バッジ・チップ）だけ高さの半分の値を直接書くこと。
 - **国際化 (i18n) の遵守 (重要)**:
-  - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ず `Strings/ja/Resources.resw` および `Strings/en/Resources.resw` に定義すること。
+  - UI上の文字列（ラベル、ツールチップ、プレースホルダー等）は、直接ハードコードせず、必ずリソースファイル（`.resw`）に定義すること。
+  - 対応言語は日本語 (`ja`)、英語 (`en`)、簡体字中国語 (`zh-Hans`)、繁体字中国語 (`zh-Hant`)、韓国語 (`ko`)、ドイツ語 (`de`)、スペイン語 (`es`)、フランス語 (`fr`)、ポルトガル語（ブラジル） (`pt-BR`)、ロシア語 (`ru`)、イタリア語 (`it`)。キーを追加・変更・削除した場合は、日本語リソースを正として他のすべての言語の `Resources.resw` も同時に更新すること（`MediaDeck` と `MediaDeck.MediaItemTypes.UI` の両方）。キー・プレースホルダー・改行数の食い違いは `RepositoryConsistencyTests` で検出される。手順と運用方針は `docs/localization.md` を参照すること。
+  - README も同じ 11 言語で用意している（英語は `README.md`、他の言語は `docs/readme/README.<言語>.md`。日本語版が正）。内容を変える場合は、すべての言語を同時に更新すること。
   - XAML要素のローカライズには `x:Uid` を使用すること。リソースキーは `Uid名.プロパティ名` （例: `MyButton.Content`, `MyControl.ToolTipService.ToolTip`）の形式で定義する。
   - **Windowクラスの注意点**: WinUI 3の `Window` 要素は `x:Uid` による `Title` プロパティの設定をネイティブにサポートしていない（ビルドエラーの原因となる）。ウィンドウタイトルをローカライズする場合は、コードビハインドで `IStringProvider` を使用して `this.Title` に直接代入すること。
   - ViewModelやビジネスロジック内で文字列が必要な場合は、`IStringProvider` をコンストラクタで注入して使用すること。
@@ -86,13 +100,20 @@
   - **可読性・保守性・規約準拠**: 責務が肥大化したクラス/メソッドや重複ロジックが残っていないか（単一責務の小さなメソッドや共通ヘルパーへ整理されているか）、日本語コメント・XML ドキュメントコメント・i18n 等の本ファイル内ルールを満たしているか。
   - **テストの網羅性**: 変更仕様および重要な境界条件・競合シナリオがテストで検証されているか。
 - **作業完了前の検証 (重要)**: 作業を終了する前に、必ず `dotnet build`、`dotnet test`、および `dotnet format` を実行し、ビルドエラー、テスト失敗、フォーマット違反がすべて解消されていることを確認すること。
+  - **.NET 11 がない環境（クラウドのコンテナーなど）**: 先に `bash tools/setup-dotnet.sh` を実行する。.NET SDK の配置、サブモジュールの取得、パッケージの復元までを行う（1 分ほど）。.NET の通常の配布元に接続できない環境でも使える。
+  - **Linux での検証**: WinUI のプロジェクト（`MediaDeck` と `MediaDeck.MediaItemTypes.UI`）は Linux ではビルドできない。次の 2 つを push 前に実行し、アプリ本体のビルドは push 後に CI（`build-windows.yml`）の結果で確認する。
+    - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
+    - `dotnet format --verify-no-changes --no-restore`
+- **画面の変更の確認 (重要)**: 画面を変える PR では、CI の `screenshots.yml` がアプリを起動し、各画面の画像をライトとダークの両方で撮る。`python tools/screenshots/fetch.py <PR の番号>` で取り出した画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめてから、レビューを依頼すること。変えた画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足すこと。
 
 ## 4. CHANGELOG の管理ルール
-- **対象読者**: CHANGELOG.md はアプリの**一般ユーザー向け**に書くこと。
-- **言語・記載順序**: **英語 → 日本語の順で日英併記**すること。1つのバージョン見出し（`## vX.Y.Z`）配下に、まず `### English` セクション（`#### New Features` / `#### Improvements` / `#### Bug Fixes`）、続けて `### 日本語` セクション（`#### 新機能` / `#### 改善` / `#### 不具合修正`）を記載する（該当カテゴリのみ記載し、両言語で内容を揃える。`.github/workflows/release.yml` のリリースノート抽出のため、バージョン見出し以外では `## v` を使わないこと）。
+- **対象読者**: CHANGELOG はアプリの**一般ユーザー向け**に書くこと。
+- **言語・ファイル**: README と同じ 11 言語で、**1 言語 1 ファイル**にする（英語は `CHANGELOG.md`、他の言語は `docs/changelog/CHANGELOG.<言語>.md`。日本語版が正）。新しい版は、同じ変更で 11 言語すべてに書くこと。v1.1.1 以前の版は翻訳しない。
+- **構成**: 1 つのバージョン見出し（`## vX.Y.Z`）の下に、カテゴリの見出し（`### 新機能` / `### 改善` / `### 不具合修正`。英語は `### New Features` / `### Improvements` / `### Bug Fixes`、他の言語は直前の版と同じ見出し）を置き、該当するカテゴリだけを書く。バージョン・カテゴリ・箇条書きの数と順序は全言語で揃える（`RepositoryConsistencyTests` で検出される）。
+- **使われる場所**: 英語と日本語は `.github/workflows/release.yml` が GitHub Releases の本文と更新パッケージのリリースノートにまとめる。他の言語は、アプリの更新通知が更新先のタグのファイルを、サイトが既定ブランチのファイルを直接読む。そのため、**タグを付ける前に**全言語を揃え、ファイルの場所・名前とバージョン見出しの形を変えないこと（変える場合は `ReleaseNotesLocalizer` と MediaDeckSite の `fetch-releases.mjs` も直す）。
 - **記載する基準**: 「このアプリを使うユーザーの操作・体験に直接影響する変更か？」を判断軸にする。該当するものだけ記載する。
 - **記載しない基準**: ユーザーから見えない変更（コード品質、開発効率、内部構造の改善など）は記載しない。
-- **文体**: 技術用語・クラス名・メソッド名は使わず、英語・日本語ともに平易な表現で書く（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）。
+- **文体**: 技術用語・クラス名・メソッド名は使わず、どの言語でも平易な表現で書く（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）。日本語以外は日本語版から翻訳し、画面名・機能名は各言語の `.resw` の訳に合わせる（`docs/localization.md` の翻訳ルール・用語集に従う）。
 - **生成方法**: バージョンアップ時は `git log <前回タグ>..HEAD --oneline --no-merges` でコミットログを取得し、上記の基準で取捨選択・意訳する。
 
 ## 5. バージョンアップ手順
@@ -113,8 +134,8 @@
    - `MediaDeck/Package.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する
    - `MediaDeck/Package.Dev.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する（Debugビルドはこちらが使われるため忘れずに更新する）
 
-4. **CHANGELOG.md を更新する**
-   - 手順2のコミットログをセクション4のルールに従って整理し、新バージョンのエントリを先頭に追加する
+4. **CHANGELOG を更新する**
+   - 手順2のコミットログをセクション4のルールに従って整理し、11 言語すべての CHANGELOG に新バージョンのエントリを先頭の版として追加する
 
 5. **ビルドして確認する**
 

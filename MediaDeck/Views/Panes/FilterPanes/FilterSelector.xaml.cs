@@ -50,6 +50,9 @@ public sealed partial class FilterSelector {
 		this.ApplyListPlacement();
 		this.Loaded += this.FilterSelector_Loaded;
 		this.Unloaded += (_, _) => {
+			if (this.IsUnloadedEventStale) {
+				return;
+			}
 			this._vmSubscriptions.Clear();
 		};
 	}

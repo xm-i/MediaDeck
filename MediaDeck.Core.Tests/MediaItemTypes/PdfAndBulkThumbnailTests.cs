@@ -10,7 +10,6 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
-using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using MediaDeck.MediaItemTypes.Archive.Models;
@@ -32,7 +31,7 @@ namespace MediaDeck.Core.Tests.MediaItemTypes;
 
 /// <summary>
 /// <see cref="PdfMediaItemOperator"/>、<see cref="PdfThumbnailPickerViewModel"/>、<see cref="ArchiveThumbnailPickerViewModel"/>、
-/// および各種 <c>*BulkThumbnailConfigViewModel</c> の単体テスト。
+/// および PDF・アーカイブ・画像の <c>*BulkThumbnailConfigViewModel</c> と <c>*ThumbnailRegenerator</c> の単体テスト。
 /// </summary>
 public sealed class PdfAndBulkThumbnailTests : IDisposable {
 	private readonly string _tempDir;
@@ -74,6 +73,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -188,6 +188,9 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		reg1.ShouldNotBeNull();
 		reg1.LargeThumbnailSize.ShouldBe(1920);
 		reg1.ThumbnailFileName.ShouldNotBeNull();
+		// 登録時は 1 ページ目をサムネイルにしたことが記録されること
+		reg1.PdfFile.ShouldNotBeNull();
+		reg1.PdfFile.ThumbnailPage.ShouldBe(1);
 		File.Exists(this._filePathService.Object.GetThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
 		File.Exists(this._filePathService.Object.GetLargeThumbnailAbsoluteFilePath(reg1.ThumbnailFileName!)).ShouldBeTrue();
 		hashMock.Verify(x => x.EnqueueHashUpdate(reg1.MediaItemId), Times.Once);
@@ -207,6 +210,9 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		reg3.ShouldNotBeNull();
 		reg3.ThumbnailFileName.ShouldBeNull();
 		reg3.LargeThumbnailSize.ShouldBeNull();
+		// サムネイルを作れなかった場合はページを記録しないこと
+		reg3.PdfFile.ShouldNotBeNull();
+		reg3.PdfFile.ThumbnailPage.ShouldBeNull();
 
 		// 4. UpdateMetadata（正常・FileNotFoundException）
 		await op.UpdateMetadata(reg1);
@@ -219,22 +225,73 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 	}
 
 	/// <summary>
-	/// パスワード付きや破損でプロパティを読めない PDF も、サイズとメタデータなしで登録され、
-	/// メタデータ更新でも例外を送出せず既存のメタデータを残すことを検証します。
+	/// パスワード付きや破損でサムネイル生成とプロパティ取得の両方に失敗する PDF では例外を送出し、
+	/// フォールバック登録後はエラー状態となり、修復後の再解析で正常状態へ復帰することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task PdfMediaItemOperator_UnreadableProperties_RegistersWithoutMetadata() {
+	public async Task PdfMediaItemOperator_UnreadableProperties_ThrowsAndRecoversOnReanalyze() {
 		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 
 		var pdf = Path.Combine(this._tempDir, "locked.pdf");
 		await File.WriteAllBytesAsync(pdf, [1, 2, 3]);
 
+		var canRead = false;
 		var pdfDocMock = new Mock<IPdfDocumentOperator>();
 		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf, 300, null, 1))
-			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+			.Returns(() => canRead
+				? Task.FromResult(new ThumbnailGenerationResult([1, 2, 3], null))
+				: Task.FromException<ThumbnailGenerationResult>(new UnauthorizedAccessException("password protected")));
 		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdf))
-			.ThrowsAsync(new UnauthorizedAccessException("password protected"));
+			.Returns(() => canRead
+				? Task.FromResult(new PdfProperties { PageCount = 5, Width = 600, Height = 800 })
+				: Task.FromException<PdfProperties>(new UnauthorizedAccessException("password protected")));
+
+		var op = new PdfMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<PdfMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			this._coordinator.Object,
+			pdfDocMock.Object,
+			this._config);
+
+		var ex = await Should.ThrowAsync<UnauthorizedAccessException>(() => op.RegisterMediaItemAsync(pdf));
+		var fallback = await op.RegisterFallbackErrorItemAsync(pdf, ex);
+		fallback.ShouldNotBeNull();
+		fallback.HealthStatus.ShouldBe(FileHealthStatus.ReadError);
+		fallback.ErrorMessage.ShouldBe("password protected");
+
+		canRead = true;
+		var reanalyzed = await op.ReanalyzeMediaItemAsync(fallback.MediaItemId);
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.ErrorMessage.ShouldBeNull();
+		reanalyzed.Width.ShouldBe(600);
+		reanalyzed.Height.ShouldBe(800);
+		reanalyzed.ThumbnailFileName.ShouldBeNull();
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(e => e.Key == "PageCount" && e.Value == "5");
+		pdfDocMock.Verify(x => x.CreateThumbnailsAsync(pdf, 300, null, 1), Times.Once);
+	}
+
+	/// <summary>
+	/// 既にサムネイルと <see cref="PdfFile.ThumbnailPage"/> を持つ PDF を再解析した際、
+	/// サムネイル生成を呼ばずにメタデータ・解像度のみを更新し、既存のサムネイル情報とページ番号を保持することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task PdfMediaItemOperator_ReanalyzeWithExistingThumbnail_PreservesThumbnailAndPage() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+
+		var pdf = Path.Combine(this._tempDir, "picked_page.pdf");
+		await File.WriteAllBytesAsync(pdf, [1, 2, 3]);
+
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdf, 300, null, 1))
+			.ReturnsAsync(new ThumbnailGenerationResult([1, 2, 3], null));
+		pdfDocMock.Setup(x => x.GetPdfPropertiesAsync(pdf))
+			.ReturnsAsync(new PdfProperties { PageCount = 12, Width = 720, Height = 1080 });
 
 		var op = new PdfMediaItemOperator(
 			this._filePathService.Object,
@@ -246,25 +303,45 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			this._config);
 
 		var registered = await op.RegisterMediaItemAsync(pdf);
-
 		registered.ShouldNotBeNull();
-		registered.ThumbnailFileName.ShouldBeNull();
-		registered.Width.ShouldBe(0);
-		registered.Height.ShouldBe(0);
-		registered.Metadata.ShouldBeNull();
+		var originalThumb = registered.ThumbnailFileName.ShouldNotBeNull();
 
-		var existingMetadata = new MediaMetadata { Entries = [new() { Key = "PageCount", Value = "3" }] };
-		registered.Metadata = existingMetadata;
-		await Should.NotThrowAsync(() => op.UpdateMetadata(registered));
-		registered.Metadata.ShouldBeSameAs(existingMetadata);
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var entity = await db.MediaItems.Include(x => x.PdfFile).SingleAsync(x => x.MediaItemId == registered.MediaItemId);
+			entity.ThumbnailSize = 240;
+			entity.LargeThumbnailSize = 960;
+			entity.IsAutoGeneratedThumbnail = false;
+			entity.PdfFile!.ThumbnailPage = 3;
+			await db.SaveChangesAsync();
+		}
+
+		pdfDocMock.Invocations.Clear();
+		this._filePathService.Invocations.Clear();
+
+		var reanalyzed = await op.ReanalyzeMediaItemAsync(registered.MediaItemId);
+
+		reanalyzed.ShouldNotBeNull();
+		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
+		reanalyzed.Width.ShouldBe(720);
+		reanalyzed.Height.ShouldBe(1080);
+		reanalyzed.Metadata.ShouldNotBeNull();
+		reanalyzed.Metadata.Entries.ShouldContain(e => e.Key == "PageCount" && e.Value == "12");
+		reanalyzed.ThumbnailFileName.ShouldBe(originalThumb);
+		reanalyzed.ThumbnailSize.ShouldBe(240);
+		reanalyzed.LargeThumbnailSize.ShouldBe(960);
+		reanalyzed.IsAutoGeneratedThumbnail.ShouldBeFalse();
+		reanalyzed.PdfFile.ShouldNotBeNull();
+		reanalyzed.PdfFile.ThumbnailPage.ShouldBe(3);
+		pdfDocMock.Verify(x => x.CreateThumbnailsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int>()), Times.Never);
+		this._filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 
 	/// <summary>
-	/// <see cref="PdfBulkThumbnailConfigViewModel"/>、<see cref="ArchiveBulkThumbnailConfigViewModel"/>、
-	/// <see cref="ImageBulkThumbnailConfigViewModel"/> および <see cref="BulkThumbnailConfigViewModelBase"/> の一括生成動作を検証します。
+	/// <see cref="PdfThumbnailRegenerator"/>、<see cref="ArchiveThumbnailRegenerator"/>、<see cref="ImageThumbnailRegenerator"/> が、
+	/// 画面の設定値（<see cref="BulkThumbnailConfigViewModelBase.CreateSettings"/>）に従って作り直し、保存することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task BulkThumbnailConfigViewModels_ApplyToAsync_GeneratesAndPersistsExpectedThumbnails() {
+	public async Task ThumbnailRegenerators_WithSettings_GenerateAndPersistExpectedThumbnails() {
 		this._config.ThumbnailConfig.ThumbnailSize.Value = 300;
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
 		this._config.ThumbnailConfig.LargeThumbnailSize.Value = 1920;
@@ -297,25 +374,26 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			.ReturnsAsync(new ThumbnailGenerationResult([5, 6], null));
 
 		var pdfModel = new TestFileModel { Id = 101, MediaType = MediaType.Pdf, DirectoryPath = this._tempDir, FilePath = pdfPath, ThumbnailSize = 300 };
-		var pdfTarget = new Mock<IMediaItemViewModel>();
-		pdfTarget.SetupGet(x => x.FileModel).Returns(pdfModel);
-		pdfTarget.SetupGet(x => x.FilePath).Returns(pdfPath);
 
-		using var pdfBulkVm = new PdfBulkThumbnailConfigViewModel(pdfDocMock.Object, this._basePickerModel, this._config);
+		using var pdfBulkVm = new PdfBulkThumbnailConfigViewModel();
+		var pdfRegenerator = new PdfThumbnailRegenerator(pdfDocMock.Object, this._basePickerModel, this._config);
 		pdfBulkVm.MediaType.ShouldBe(MediaType.Pdf);
+		pdfRegenerator.MediaType.ShouldBe(MediaType.Pdf);
 		pdfBulkVm.PageNumber.Value = 0; // 1 にクランプされること
-		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
+		(await pdfRegenerator.RegenerateAsync(pdfModel, pdfBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		pdfModel.LargeThumbnailSize.ShouldBe(1920);
-		pdfTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+		// サムネイルにしたページ（クランプ後の 1）が記録されること
+		pdfModel.ThumbnailPage.ShouldBe(1);
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
 		pdfBulkVm.PageNumber.Value = 2;
-		await pdfBulkVm.ApplyToAsync(pdfTarget.Object, CancellationToken.None);
+		(await pdfRegenerator.RegenerateAsync(pdfModel, pdfBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		pdfModel.LargeThumbnailSize.ShouldBeNull();
+		pdfModel.ThumbnailPage.ShouldBe(2);
 
 		using (var cts = new CancellationTokenSource()) {
 			await cts.CancelAsync();
-			await Should.ThrowAsync<OperationCanceledException>(() => pdfBulkVm.ApplyToAsync(pdfTarget.Object, cts.Token));
+			await Should.ThrowAsync<OperationCanceledException>(() => pdfRegenerator.RegenerateAsync(pdfModel, pdfBulkVm.CreateSettings(), cts.Token));
 		}
 
 		// 2. ArchiveBulkThumbnailConfigViewModel
@@ -334,28 +412,31 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
 		var archiveModel = new TestFileModel { Id = 102, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipWithImages, ThumbnailSize = 300 };
-		var archiveTarget = new Mock<IMediaItemViewModel>();
-		archiveTarget.SetupGet(x => x.FileModel).Returns(archiveModel);
-		archiveTarget.SetupGet(x => x.FilePath).Returns(zipWithImages);
 
-		using var archiveBulkVm = new ArchiveBulkThumbnailConfigViewModel(archiveOp, typeService.Object, this._basePickerModel, this._config);
+		using var archiveBulkVm = new ArchiveBulkThumbnailConfigViewModel();
+		var archiveRegenerator = new ArchiveThumbnailRegenerator(archiveOp, typeService.Object, this._basePickerModel, this._config);
 		archiveBulkVm.MediaType.ShouldBe(MediaType.Archive);
+		archiveRegenerator.MediaType.ShouldBe(MediaType.Archive);
 		archiveBulkVm.EntryIndex.Value = 2;
-		await archiveBulkVm.ApplyToAsync(archiveTarget.Object, CancellationToken.None);
+		(await archiveRegenerator.RegenerateAsync(archiveModel, archiveBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		archiveModel.LargeThumbnailSize.ShouldBe(1920);
-		archiveTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+		// 画像の 2 番目（自然順）のエントリ名が記録されること
+		archiveModel.ThumbnailEntry.ShouldBe("02.jpg");
 
 		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
-		await archiveBulkVm.ApplyToAsync(archiveTarget.Object, CancellationToken.None);
+		(await archiveRegenerator.RegenerateAsync(archiveModel, archiveBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		archiveModel.LargeThumbnailSize.ShouldBeNull();
 
 		// 画像なし ZIP は result == null でスキップ
 		var emptyModel = new TestFileModel { Id = 103, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = emptyZip, ThumbnailSize = 300 };
-		var emptyTarget = new Mock<IMediaItemViewModel>();
-		emptyTarget.SetupGet(x => x.FileModel).Returns(emptyModel);
-		emptyTarget.SetupGet(x => x.FilePath).Returns(emptyZip);
-		await archiveBulkVm.ApplyToAsync(emptyTarget.Object, CancellationToken.None);
-		emptyTarget.Verify(x => x.RefreshThumbnail(), Times.Never);
+		(await archiveRegenerator.RegenerateAsync(emptyModel, archiveBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeFalse();
+		emptyModel.ThumbnailEntry.ShouldBeNull();
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			(await db.PdfFiles.SingleAsync(x => x.MediaItemId == 101)).ThumbnailPage.ShouldBe(2);
+			(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == 102)).ThumbnailEntry.ShouldBe("02.jpg");
+			(await db.ArchiveFiles.AnyAsync(x => x.MediaItemId == 103)).ShouldBeFalse();
+		}
 
 		// 3. ImageBulkThumbnailConfigViewModel
 		var imageOp = new ImageMediaItemOperator(
@@ -367,15 +448,156 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			new Mock<ILogger<ImageMediaItemOperator>>().Object);
 
 		var imgModel = new TestFileModel { Id = 104, MediaType = MediaType.Image, DirectoryPath = this._tempDir, FilePath = imgPath, ThumbnailSize = 300 };
-		var imgTarget = new Mock<IMediaItemViewModel>();
-		imgTarget.SetupGet(x => x.FileModel).Returns(imgModel);
-		imgTarget.SetupGet(x => x.FilePath).Returns(imgPath);
 
-		using var imageBulkVm = new ImageBulkThumbnailConfigViewModel(imageOp, this._basePickerModel, this._config);
+		using var imageBulkVm = new ImageBulkThumbnailConfigViewModel();
+		var imageRegenerator = new ImageThumbnailRegenerator(imageOp, this._basePickerModel, this._config);
 		imageBulkVm.MediaType.ShouldBe(MediaType.Image);
-		await imageBulkVm.ApplyToAsync(imgTarget.Object, CancellationToken.None);
+		imageRegenerator.MediaType.ShouldBe(MediaType.Image);
+		(await imageRegenerator.RegenerateAsync(imgModel, imageBulkVm.CreateSettings(), CancellationToken.None)).ShouldBeTrue();
 		imgModel.LargeThumbnailSize.ShouldBeNull();
-		imgTarget.Verify(x => x.RefreshThumbnail(), Times.Once);
+	}
+
+	/// <summary>
+	/// 今と同じ方法での作り直し（設定値なし）が、
+	/// 記録したページ・エントリで作り直し、記録がない場合は既定の方法で作るか（別の画像ファイルを指定したものは）スキップすることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ThumbnailRegenerators_WithoutSettings_UseRecordedSourceAndSkipExternalImages() {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 200;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = false;
+
+		var pdfPath = Path.Combine(this._tempDir, "current.pdf");
+		var zipPath = CreateTestZip(
+			Path.Combine(this._tempDir, "current.zip"),
+			("01.jpg", CreateJpegBytes(400, 300)),
+			("02.jpg", CreateJpegBytes(300, 400)));
+		var imgPath = Path.Combine(this._tempDir, "current.jpg");
+		await File.WriteAllBytesAsync(imgPath, CreateJpegBytes(640, 480));
+		var existingThumb = Path.Combine(this._tempDir, "existing.jpg");
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			for (var id = 201; id <= 210; id++) {
+				var mediaType = id switch {
+					<= 204 => MediaType.Pdf,
+					<= 208 => MediaType.Archive,
+					_ => MediaType.Image
+				};
+				var filePath = mediaType switch {
+					MediaType.Pdf => pdfPath,
+					MediaType.Archive => zipPath,
+					_ => imgPath
+				};
+				// DB の FilePath は一意制約があるため ID ごとに変える（処理はモデル側のパスで行う）
+				db.MediaItems.Add(new MediaItem { MediaItemId = id, MediaType = mediaType, DirectoryPath = this._tempDir, FilePath = $"{filePath}#{id}", ThumbnailSize = 300, Description = "", IsUnderFolderGroup = false, IsAutoGeneratedThumbnail = true });
+			}
+			await db.SaveChangesAsync();
+		}
+
+		TestFileModel CreateTarget(long id, MediaType mediaType, string filePath, bool isAuto, string? thumbnailPath, int? page = null, string? entry = null) {
+			var model = new TestFileModel { Id = id, MediaType = mediaType, DirectoryPath = this._tempDir, FilePath = filePath, ThumbnailSize = 300, ThumbnailFilePath = thumbnailPath, ThumbnailPage = page, ThumbnailEntry = entry };
+			model.IsAutoGeneratedThumbnail = isAuto;
+			return model;
+		}
+
+		// 1. PDF
+		var pdfDocMock = new Mock<IPdfDocumentOperator>();
+		pdfDocMock.Setup(x => x.CreateThumbnailsAsync(pdfPath, 200, null, It.IsAny<int>()))
+			.ReturnsAsync(new ThumbnailGenerationResult([1, 2], null));
+		var pdfRegenerator = new PdfThumbnailRegenerator(pdfDocMock.Object, this._basePickerModel, this._config);
+
+		// 選んだページの記録がある → そのページで作り直し、既定の方法でないことを引き継ぐ
+		var pickedPdf = CreateTarget(201, MediaType.Pdf, pdfPath, false, existingThumb, page: 3);
+		(await pdfRegenerator.RegenerateAsync(pickedPdf, null, CancellationToken.None)).ShouldBeTrue();
+		pdfDocMock.Verify(x => x.CreateThumbnailsAsync(pdfPath, 200, null, 3), Times.Once);
+		pickedPdf.ThumbnailPage.ShouldBe(3);
+		pickedPdf.ThumbnailSize.ShouldBe(200);
+		pickedPdf.IsAutoGeneratedThumbnail.ShouldBeFalse();
+
+		// 別の画像ファイルを指定したサムネイル → 作り直さない
+		var externalPdf = CreateTarget(202, MediaType.Pdf, pdfPath, false, existingThumb);
+		(await pdfRegenerator.RegenerateAsync(externalPdf, null, CancellationToken.None)).ShouldBeFalse();
+		externalPdf.ThumbnailSize.ShouldBe(300);
+
+		// 記録はないが既定の方法で作ったサムネイル → 登録時と同じ 1 ページ目
+		var autoPdf = CreateTarget(203, MediaType.Pdf, pdfPath, true, existingThumb);
+		(await pdfRegenerator.RegenerateAsync(autoPdf, null, CancellationToken.None)).ShouldBeTrue();
+		autoPdf.ThumbnailPage.ShouldBe(PdfMediaItemOperator.DefaultThumbnailPage);
+		autoPdf.IsAutoGeneratedThumbnail.ShouldBeTrue();
+
+		// サムネイルがまだない → 既定の方法で作る
+		var noThumbPdf = CreateTarget(204, MediaType.Pdf, pdfPath, false, null);
+		(await pdfRegenerator.RegenerateAsync(noThumbPdf, null, CancellationToken.None)).ShouldBeTrue();
+		noThumbPdf.ThumbnailPage.ShouldBe(PdfMediaItemOperator.DefaultThumbnailPage);
+		noThumbPdf.IsAutoGeneratedThumbnail.ShouldBeTrue();
+
+		// 2. アーカイブ
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+		var archiveOp = new ArchiveMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			this._coordinator.Object,
+			this._serviceProvider,
+			this._config);
+		var archiveRegenerator = new ArchiveThumbnailRegenerator(archiveOp, typeService.Object, this._basePickerModel, this._config);
+
+		var pickedArchive = CreateTarget(205, MediaType.Archive, zipPath, false, existingThumb, entry: "02.jpg");
+		(await archiveRegenerator.RegenerateAsync(pickedArchive, null, CancellationToken.None)).ShouldBeTrue();
+		pickedArchive.ThumbnailEntry.ShouldBe("02.jpg");
+		pickedArchive.IsAutoGeneratedThumbnail.ShouldBeFalse();
+
+		// 記録したエントリがなくなっている → 別の画像に変えず作り直さない
+		var missingArchive = CreateTarget(206, MediaType.Archive, zipPath, false, existingThumb, entry: "missing.jpg");
+		(await archiveRegenerator.RegenerateAsync(missingArchive, null, CancellationToken.None)).ShouldBeFalse();
+		missingArchive.ThumbnailEntry.ShouldBe("missing.jpg");
+
+		var externalArchive = CreateTarget(207, MediaType.Archive, zipPath, false, existingThumb);
+		(await archiveRegenerator.RegenerateAsync(externalArchive, null, CancellationToken.None)).ShouldBeFalse();
+		externalArchive.ThumbnailEntry.ShouldBeNull();
+
+		var autoArchive = CreateTarget(208, MediaType.Archive, zipPath, true, existingThumb);
+		(await archiveRegenerator.RegenerateAsync(autoArchive, null, CancellationToken.None)).ShouldBeTrue();
+		autoArchive.ThumbnailEntry.ShouldBe("01.jpg");
+		autoArchive.IsAutoGeneratedThumbnail.ShouldBeTrue();
+
+		// 3. 画像は常に元ファイルから作り、既定の方法として記録する
+		var imageOp = new ImageMediaItemOperator(
+			this._filePathService.Object,
+			this._config,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			this._coordinator.Object,
+			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+		var imageRegenerator = new ImageThumbnailRegenerator(imageOp, this._basePickerModel, this._config);
+		var image = CreateTarget(209, MediaType.Image, imgPath, false, existingThumb);
+		(await imageRegenerator.RegenerateAsync(image, null, CancellationToken.None)).ShouldBeTrue();
+		image.IsAutoGeneratedThumbnail.ShouldBeTrue();
+
+		// 設定の値で作り直した場合は、ユーザーが選んだ方法として記録する
+		var configPdf = CreateTarget(210, MediaType.Pdf, pdfPath, true, existingThumb);
+		(await pdfRegenerator.RegenerateAsync(configPdf, new PdfThumbnailRegenerationSettings(2), CancellationToken.None)).ShouldBeTrue();
+		configPdf.IsAutoGeneratedThumbnail.ShouldBeFalse();
+
+		using (var cts = new CancellationTokenSource()) {
+			await cts.CancelAsync();
+			await Should.ThrowAsync<OperationCanceledException>(() => pdfRegenerator.RegenerateAsync(pickedPdf, null, cts.Token));
+		}
+
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var flags = await db.MediaItems.Where(x => x.MediaItemId >= 201).ToDictionaryAsync(x => x.MediaItemId, x => x.IsAutoGeneratedThumbnail);
+			flags[201].ShouldBeFalse();
+			flags[203].ShouldBeTrue();
+			flags[205].ShouldBeFalse();
+			flags[209].ShouldBeTrue();
+			flags[210].ShouldBeFalse();
+			// スキップしたアイテムは変更しない
+			flags[202].ShouldBeTrue();
+			(await db.PdfFiles.SingleAsync(x => x.MediaItemId == 201)).ThumbnailPage.ShouldBe(3);
+			(await db.ArchiveFiles.SingleAsync(x => x.MediaItemId == 208)).ThumbnailEntry.ShouldBe("01.jpg");
+		}
 	}
 
 	/// <summary>
@@ -547,6 +769,50 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		await archivePicker.RecreateThumbnailAsync();
 		archivePicker.CandidateThumbnail.Value.ShouldBeNull();
 		archivePicker.HasError.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ArchiveThumbnailPickerViewModel.LoadAsync"/> が ZIP 内の画像エントリを自然順で読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ArchiveThumbnailPickerViewModel_LoadAsync_LoadsEntriesInNaturalOrder() {
+		var zipPath = CreateTestZip(
+			Path.Combine(this._tempDir, "natural_picker.zip"),
+			("m1.jpg", CreateJpegBytes(100, 100)),
+			("m10.jpg", CreateJpegBytes(100, 100)),
+			("m2.jpg", CreateJpegBytes(100, 100)));
+
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
+			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase));
+
+		var archiveOp = new ArchiveMediaItemOperator(
+			this._filePathService.Object,
+			new Mock<ILogger<ArchiveMediaItemOperator>>().Object,
+			this._dbFactory.Object,
+			new Mock<IFileHashUpdaterService>().Object,
+			this._coordinator.Object,
+			this._serviceProvider,
+			this._config);
+
+		var archiveFileModel = new TestFileModel { Id = 203, MediaType = MediaType.Archive, DirectoryPath = this._tempDir, FilePath = zipPath, ThumbnailSize = 300 };
+		var archiveItemVm = new Mock<IMediaItemViewModel>();
+		archiveItemVm.SetupGet(x => x.FileModel).Returns(archiveFileModel);
+		archiveItemVm.SetupGet(x => x.FilePath).Returns(zipPath);
+		archiveItemVm.SetupGet(x => x.MediaType).Returns(MediaType.Archive);
+
+		using var archivePicker = new ArchiveThumbnailPickerViewModel(
+			this._basePickerModel,
+			archiveOp,
+			typeService.Object,
+			new Mock<ILogger<ArchiveThumbnailPickerViewModel>>().Object,
+			new Mock<IFilePickerService>().Object,
+			this._config);
+
+		await archivePicker.LoadAsync(archiveItemVm.Object);
+
+		archivePicker.EntryCount.Value.ShouldBe(3);
+		((IList<string>)archivePicker.Entries).ShouldBe(["m1.jpg", "m2.jpg", "m10.jpg"]);
 	}
 
 	private sealed class InlineSynchronizationContext : SynchronizationContext {

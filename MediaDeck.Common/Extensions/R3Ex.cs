@@ -9,6 +9,41 @@ public static class R3Ex {
 	}
 
 	/// <summary>
+	/// 同じ処理の中で続けて届いた通知を 1 回にまとめ、その処理が終わったあとに流します。
+	/// 多数のファイルを一度に更新したときに、通知のたびに全体を再計算しないようにするために使います。
+	/// </summary>
+	/// <remarks>
+	/// 通知は、最初に届いたスレッドの <see cref="SynchronizationContext"/>（UI スレッドなど）へ後回しにします。
+	/// 同期コンテキストがないスレッドから届いた場合は、まとめずにその場で流します。
+	/// </remarks>
+	/// <typeparam name="T">元の通知の型</typeparam>
+	/// <param name="source">元の通知</param>
+	/// <returns>まとめた通知</returns>
+	public static Observable<Unit> CoalesceOnCurrentContext<T>(this Observable<T> source) {
+		return Observable.Create<Unit>(observer => {
+			var isScheduled = false;
+			return source.Subscribe(
+				_ => {
+					if (isScheduled) {
+						return;
+					}
+					if (SynchronizationContext.Current is not { } context) {
+						observer.OnNext(Unit.Default);
+						return;
+					}
+					isScheduled = true;
+					context.Post(_ => {
+						isScheduled = false;
+						// 待っている間に購読が破棄されていれば、オブザーバー側で無視される
+						observer.OnNext(Unit.Default);
+					}, null);
+				},
+				observer.OnErrorResume,
+				observer.OnCompleted);
+		});
+	}
+
+	/// <summary>
 	/// ReactiveProperty を 双方向バインド可能な BindableReactiveProperty に変換し、指定された CompositeDisposable に登録します。
 	/// </summary>
 	/// <typeparam name="T">値の型</typeparam>

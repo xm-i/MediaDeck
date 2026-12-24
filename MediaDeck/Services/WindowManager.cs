@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -6,11 +7,14 @@ using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.ViewModels.Tabs;
 using MediaDeck.Views;
+using MediaDeck.Views.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using ObservableCollections;
+using Windows.Foundation;
+using Windows.Graphics;
 using WinRT.Interop;
 
 namespace MediaDeck.Services;
@@ -50,7 +54,7 @@ public sealed class WindowContext(IServiceScope scope, Guid windowId) : IWindowC
 /// ウィンドウの生成・管理・終了を一元管理するサービス。
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton)]
-public class WindowManager : DisposableBase {
+public partial class WindowManager : DisposableBase {
 	private readonly IServiceProvider _rootProvider;
 	private readonly IStateStore _stateStore;
 	private readonly ITabScopeFactory _tabScopeFactory;
@@ -243,6 +247,43 @@ public class WindowManager : DisposableBase {
 		}
 	}
 
+	/// <summary>
+	/// 画面上の位置に見えているメインウィンドウを取得します。
+	/// </summary>
+	/// <param name="screenPoint">画面上の位置（物理ピクセル）</param>
+	/// <returns>メインウィンドウ。他のアプリのウィンドウやサブウィンドウなどが手前にある場合は null</returns>
+	public MainWindow? FindMainWindowAt(PointInt32 screenPoint) {
+		var topLevelWindow = ScreenPointerHelper.GetTopLevelWindowAt(screenPoint);
+		return this._windows
+			.Select(x => x.Window)
+			.OfType<MainWindow>()
+			.FirstOrDefault(x => WindowNative.GetWindowHandle(x) == topLevelWindow);
+	}
+
+	/// <summary>
+	/// 指定されたWindowIdのウィンドウを前面に出します。
+	/// </summary>
+	/// <param name="windowId">前面に出すウィンドウID</param>
+	public void ActivateWindow(Guid windowId) {
+		this._windows.FirstOrDefault(x => x.WindowId == windowId)?.Window?.Activate();
+	}
+
+	/// <summary>
+	/// 元のウィンドウと同じ大きさで、ポインターの位置に新しいウィンドウを開くための配置を作ります。
+	/// </summary>
+	/// <param name="sourceWindowId">大きさの基準にするウィンドウID</param>
+	/// <param name="pointer">画面上のポインターの位置（物理ピクセル）</param>
+	/// <param name="pointerOffset">新しいウィンドウの左上からポインターまでの距離（DIP）</param>
+	/// <returns>新しいウィンドウの配置。元のウィンドウが見つからない場合は null</returns>
+	public WindowPlacementStateModel? CreatePlacementAtPointer(Guid sourceWindowId, PointInt32 pointer, Point pointerOffset) {
+		var window = this._windows.FirstOrDefault(x => x.WindowId == sourceWindowId)?.Window;
+		var windowState = this._stateStore.RootState.Windows.FirstOrDefault(x => x.WindowId == sourceWindowId);
+		if (window == null || windowState == null) {
+			return null;
+		}
+		return WindowPlacementHelper.CreateAtPointer(window, windowState.Placement, pointer, pointerOffset);
+	}
+
 	private void OnWindowStateAdded(WindowStateModel windowState) {
 		if (this._windows.Any(x => x.WindowId == windowState.WindowId)) {
 			return;
@@ -266,6 +307,14 @@ public class WindowManager : DisposableBase {
 			this.OnWindowUIClosed(windowContext);
 		};
 
+		if (Application.Current is App app) {
+			SessionEndingHook.Attach(window, app.HandleSessionEnding);
+		}
+
+		// 前回閉じたときの位置・大きさ・最大化状態を復元し、以降の変化を保存する
+		WindowPlacementHelper.Restore(window, windowState.Placement);
+		WindowPlacementHelper.Track(window, windowState.Placement);
+
 		this._windows.Add(windowContext);
 		this._logger.LogInformation("ウィンドウを開きました (WindowId={WindowId})", windowState.WindowId);
 		window.Activate();
@@ -281,7 +330,28 @@ public class WindowManager : DisposableBase {
 		}
 	}
 
+	/// <summary>
+	/// すべてのメインウィンドウへのマウス・キーボード入力の有効・無効を切り替えます。終了処理中に新しい操作が始まらないようにするために使います。
+	/// </summary>
+	/// <param name="enabled">入力を受け付ける場合は true</param>
+	public void SetInputEnabled(bool enabled) {
+		foreach (var context in this._windows) {
+			if (context.Window != null) {
+				NativeMethods.EnableWindow(WindowNative.GetWindowHandle(context.Window), enabled);
+			}
+		}
+	}
+
+	/// <summary>
+	/// ウィンドウが閉じられたときに状態を更新します。最後のウィンドウだった場合はアプリの終了処理を始めます。
+	/// </summary>
+	/// <param name="windowContext">閉じられたウィンドウ</param>
 	private void OnWindowUIClosed(WindowContext windowContext) {
+		if (this._windows.All(x => x == windowContext)) {
+			// 通常は閉じる前に終了処理を始めるが、確認ダイアログの表示中に他のウィンドウが無くなった場合などはここに来る
+			(Application.Current as App)?.RequestShutdown();
+		}
+
 		// 他にウィンドウがある場合のみ状態リストから削除する
 		// （最後の1ウィンドウの場合は削除せずに残すことで、プロセス終了時にそのウィンドウが保存される）
 		if (this.WindowCount > 1) {
@@ -341,10 +411,14 @@ public class WindowManager : DisposableBase {
 	/// </summary>
 	/// <param name="tabId">新しいウィンドウで開くタブID</param>
 	/// <param name="sourceWindowId">元のウィンドウID（参考用、この段階では削除済み）</param>
-	public void MoveTabToNewWindow(Guid tabId, Guid sourceWindowId) {
+	/// <param name="placement">新しいウィンドウの配置。null の場合は既定の位置と大きさで開く</param>
+	public void MoveTabToNewWindow(Guid tabId, Guid sourceWindowId, WindowPlacementStateModel? placement = null) {
 		// 新しいウィンドウ状態を作成
 		var newWindowState = this._rootProvider.GetRequiredService<WindowStateModel>();
 		newWindowState.WindowId = Guid.NewGuid();
+		if (placement != null) {
+			newWindowState.Placement = placement;
+		}
 
 		newWindowState.TabIds.Add(tabId);
 		this._stateStore.RootState.Windows.Add(newWindowState);
@@ -358,5 +432,17 @@ public class WindowManager : DisposableBase {
 			this._windows.Clear();
 		}
 		base.Dispose(disposing);
+	}
+
+	/// <summary>
+	/// Win32 ウィンドウ操作用の P/Invoke 定義を提供します。
+	/// </summary>
+	private static partial class NativeMethods {
+		/// <summary>
+		/// ウィンドウへのマウス・キーボード入力の有効・無効を切り替えます。
+		/// </summary>
+		[LibraryImport("user32.dll")]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		public static partial bool EnableWindow(nint hWnd, [MarshalAs(UnmanagedType.Bool)] bool enable);
 	}
 }

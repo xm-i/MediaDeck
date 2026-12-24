@@ -108,7 +108,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		var filter2 = env.SearchDefinitions.AddFilteringCondition();
 		filter2.DisplayName.Value = "Photos";
-		filter2.FilterItemObjects.Add(new MediaTypeFilterItemObject { IsVideo = false });
+		filter2.FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = MediaType.Image });
 		filter2.FilterItemObjects.Add(new ExistsFilterItemObject { Exists = true });
 
 		var filteringConditions = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
@@ -123,7 +123,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		condVm1.DetailTooltip.Value.ShouldBe("• FilterItem_Rate_GreaterThanOrEqual:4");
 
 		condVm2.ItemCount.Value.ShouldBe(2);
-		condVm2.SummaryText.Value.ShouldBe("FilterItem_MediaType_Image Common_AndMoreCount:1");
+		condVm2.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:FilterItem_MediaType_Image,1");
 		condVm2.DetailTooltip.Value.ShouldBe($"• FilterItem_MediaType_Image{Environment.NewLine}• FilterItem_Exists_True");
 
 		// 複数選択
@@ -231,6 +231,11 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 

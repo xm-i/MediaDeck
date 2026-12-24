@@ -17,6 +17,18 @@
 					 x:Uid="PropertyComparisonDialog_Value"
 					 Loaded="ValueControl_Loaded" />
 		</DataTemplate>
+		<!-- ファイルサイズは「400MB」「1.5GB」のような単位付きの入力を受け付ける -->
+		<DataTemplate x:Key="FileSizeTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
+			<TextBox Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					 x:Uid="PropertyComparisonDialog_FileSizeValue"
+					 Loaded="ValueControl_Loaded" />
+		</DataTemplate>
+		<!-- 再生時間は「600」「10:00」「10m」「1h30m」のような形式の入力を受け付ける -->
+		<DataTemplate x:Key="DurationTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
+			<TextBox Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					 x:Uid="PropertyComparisonDialog_DurationValue"
+					 Loaded="ValueControl_Loaded" />
+		</DataTemplate>
 		<DataTemplate x:Key="NumberTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
 			<NumberBox Value="{x:Bind NumberValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					   x:Uid="PropertyComparisonDialog_Value"
@@ -40,12 +52,14 @@
 		<local:PropertyComparisonTemplateSelector
 			x:Key="TemplateSelector"
 			StringTemplate="{StaticResource StringTemplate}"
+			FileSizeTemplate="{StaticResource FileSizeTemplate}"
+			DurationTemplate="{StaticResource DurationTemplate}"
 			NumberTemplate="{StaticResource NumberTemplate}"
 			DateTimeTemplate="{StaticResource DateTimeTemplate}"
 			EnumTemplate="{StaticResource EnumTemplate}" />
 	</ContentDialog.Resources>
 
-	<StackPanel Margin="0,8" Spacing="8" MinWidth="320">
+	<StackPanel x:Name="ContentRoot" Margin="0,8" Spacing="8" MinWidth="320">
 		<TextBlock Text="{x:Bind ViewModel.PropertyNameText}" FontWeight="SemiBold" />
 		<ComboBox x:Name="OperatorComboBox"
 				  x:Uid="PropertyComparisonDialog_Operator"
@@ -54,7 +68,8 @@
 				  SelectedItem="{x:Bind ViewModel.SelectedOperator.Value, Mode=TwoWay}"
 				  DisplayMemberPath="DisplayString" />
 		
-		<ContentControl Content="{x:Bind ViewModel}"
+		<ContentControl IsTabStop="False"
+						Content="{x:Bind ViewModel}"
 						ContentTemplateSelector="{StaticResource TemplateSelector}"
 						HorizontalContentAlignment="Stretch" />
 

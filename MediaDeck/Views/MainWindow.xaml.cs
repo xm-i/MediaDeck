@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
@@ -30,6 +31,13 @@ public sealed partial class MainWindow : Window {
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
+	/// タブのドラッグによるウィンドウ間の移動と切り離し。
+	/// </summary>
+	internal TabDragHelper TabDragHelper {
+		get;
+	}
+
+	/// <summary>
 	/// ポインターが乗っているタブ（左隣の区切り線を隠すために使う）。
 	/// </summary>
 	private TabViewItem? _hoveredTabItem;
@@ -45,7 +53,23 @@ public sealed partial class MainWindow : Window {
 	private FrameworkElement? _addTabButton;
 	private bool _isClosingConfirmed = false;
 
-	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider) {
+	/// <summary>
+	/// このウィンドウの ViewModel を取得します。
+	/// </summary>
+	public MainWindowViewModel ViewModel {
+		get {
+			return this._viewModel;
+		}
+	}
+
+	/// <summary>
+	/// <see cref="MainWindow"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="viewModel">このウィンドウの ViewModel。</param>
+	/// <param name="configStore">設定ストア。</param>
+	/// <param name="stringProvider">文字列リソース。</param>
+	/// <param name="windowManager">ウィンドウの管理サービス。</param>
+	public MainWindow(MainWindowViewModel viewModel, IConfigStore configStore, IStringProvider stringProvider, WindowManager windowManager) {
 		this._viewModel = viewModel;
 		this._stringProvider = stringProvider;
 		this.InitializeComponent();
@@ -83,6 +107,8 @@ public sealed partial class MainWindow : Window {
 			}
 		}).AddTo(this._disposable);
 
+		this.TabDragHelper = new TabDragHelper(this, this.MainTabView, this.AppTitleBar, this.TabInsertIndicator, this.TabInsertIndicatorTransform, viewModel, windowManager).AddTo(this._disposable);
+
 		this.Closed += (s, e) => this._disposable.Dispose();
 		this.AppWindow.Closing += this.AppWindow_Closing;
 		// 3 ペインとタブが操作できなくなる大きさまで縮められないようにする
@@ -91,7 +117,18 @@ public sealed partial class MainWindow : Window {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
 	}
 
+	/// <summary>
+	/// ウィンドウを閉じる操作を処理します。最後のウィンドウではアプリの終了処理を始め、他にウィンドウがある場合はタブの扱いを確認します。
+	/// </summary>
+	/// <param name="sender">対象の AppWindow。</param>
+	/// <param name="args">イベント引数。</param>
 	private async void AppWindow_Closing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args) {
+		if (Application.Current is App { IsShuttingDown: true } shuttingDownApp) {
+			// 終了処理が済むまではウィンドウを残し、処理中であることが分かるようにする
+			args.Cancel = !shuttingDownApp.IsExiting;
+			return;
+		}
+
 		if (this._isClosingConfirmed) {
 			return;
 		}
@@ -99,8 +136,15 @@ public sealed partial class MainWindow : Window {
 		var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
 		var otherWindows = windowManager.GetOtherWindows(this._viewModel.WindowId);
 
-		// 他にウィンドウがない、またはタブが0個の場合は確認せずそのまま閉じる
-		if (otherWindows.Count == 0 || ((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count == 0) {
+		// 最後のウィンドウの場合は、閉じる代わりにアプリの終了処理を始める（ウィンドウは終了処理の最後に閉じる）
+		if (otherWindows.Count == 0) {
+			args.Cancel = true;
+			(Application.Current as App)?.RequestShutdown();
+			return;
+		}
+
+		// タブが0個の場合は確認せずそのまま閉じる
+		if (((System.Collections.Generic.IReadOnlyCollection<TabViewModel>)this._viewModel.Tabs).Count == 0) {
 			return;
 		}
 
@@ -226,8 +270,34 @@ public sealed partial class MainWindow : Window {
 		}
 	}
 
+	/// <summary>
+	/// 選択中のタブの検索条件を指定した条件に置き換えて検索し、このウィンドウを前面に出します（統計ウィンドウから使用）。
+	/// 利用者の操作として扱うので、戻るで元の検索に戻れます。
+	/// </summary>
+	/// <param name="conditions">検索条件。</param>
+	public void ShowSearchResults(IReadOnlyList<ISearchCondition> conditions) {
+		if (this._viewModel.SelectedTab.Value is not { } tab) {
+			return;
+		}
+		tab.EnsureLoaded();
+		if (tab.Content.Value is not { } content) {
+			return;
+		}
+		content.ViewerSelectorViewModel.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			list.Clear();
+			list.AddRange(conditions.ToArray());
+		});
+		this.Activate();
+	}
+
 	private void Window_Loaded(object sender, RoutedEventArgs e) {
 		this._viewModel.WindowActivatedCommand.Execute(Unit.Default);
+
+		// フロート通知に背景コンテンツへの影を落とす
+		var notificationShadow = new ThemeShadow();
+		notificationShadow.Receivers.Add(this.MainTabView);
+		this.GlobalInfoBarControl.Shadow = notificationShadow;
+		this.GlobalInfoBarControl.Translation = new System.Numerics.Vector3(0, 0, 32);
 
 		// タブ行をタイトルバーとして使うため、キャプションボタン等のシステム領域の幅を確保する（DPI 変更時も追従）
 		this.UpdateTitleBarInsets();
@@ -247,16 +317,27 @@ public sealed partial class MainWindow : Window {
 		this._tabListView = this.MainTabView.FindDescendant("TabListView") as FrameworkElement;
 		this._addTabButton = this.MainTabView.FindDescendant("AddButton") as FrameworkElement;
 		// タブの増減やウィンドウのサイズ変更で位置が変わる要素は、いずれかの大きさも必ず変わる
-		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.NavigationMenuControl];
 		foreach (var element in elements) {
 			element?.SizeChanged += (_, _) => this.UpdateDragRegion();
 		}
+		// ウィンドウを狭めてタブ行が縮んでも、選択中のタブが見える位置に残るようにする
+		this._tabListView?.SizeChanged += (_, _) => this.BringSelectedTabIntoView();
 		this.UpdateDragRegion();
 	}
 
 	/// <summary>
+	/// 選択中のタブが見えるように、タブ行をスクロールします。
+	/// </summary>
+	private void BringSelectedTabIntoView() {
+		if (this.MainTabView.SelectedItem is { } selected && this.MainTabView.ContainerFromItem(selected) is TabViewItem item) {
+			item.StartBringIntoView();
+		}
+	}
+
+	/// <summary>
 	/// タブ行のドラッグ領域を更新します。
-	/// タブ行の全幅（<see cref="AppTitleBar"/>）をドラッグ領域とし、タブ・タブ追加ボタン・通知・メニューの部分だけ操作できるようにします。
+	/// タブ行の全幅（<see cref="AppTitleBar"/>）をドラッグ領域とし、タブ・タブ追加ボタン・メニューの部分だけ操作できるようにします。
 	/// タブより上の余白はタブの上でもドラッグできるよう、操作できる部分から外します。
 	/// </summary>
 	private void UpdateDragRegion() {
@@ -276,7 +357,7 @@ public sealed partial class MainWindow : Window {
 
 		// タブ本体より上の余白はドラッグできるよう、操作できる部分の上端をタブ本体の上端にそろえる
 		var tabTop = this.GetTabBodyTop();
-		FrameworkElement?[] interactiveElements = [this._tabListView, this._addTabButton, this.GlobalInfoBarControl, this.NavigationMenuControl];
+		FrameworkElement?[] interactiveElements = [this._tabListView, this._addTabButton, this.NavigationMenuControl];
 		var passthroughRects = new List<RectInt32>();
 		foreach (var element in interactiveElements) {
 			if (GetWindowBounds(element) is not { } bounds) {
@@ -435,7 +516,7 @@ public sealed partial class MainWindow : Window {
 						if (tabCount <= 1) {
 							itemText = tabName;
 						} else {
-							itemText = string.Format(this._stringProvider.GetString("TabViewModel_OtherTabsFormat"), tabName, tabCount - 1);
+							itemText = this._stringProvider.GetPluralString("TabViewModel_OtherTabsFormat", tabCount - 1, tabName, tabCount - 1);
 						}
 
 						var item = new MenuFlyoutItem {

@@ -38,15 +38,17 @@ public class UnknownMediaItemFactory :
 		return this._UnknownMediaItemOperator;
 	}
 
+	/// <inheritdoc />
 	public override UnknownMediaItemModel CreateMediaItemModelFromRecord(MediaItem MediaItem) {
-		var ifm = this._serviceProvider.GetRequiredService<UnknownMediaItemModel>();
+		var ifm = UntrackedInstance<UnknownMediaItemModel>.Create(this._serviceProvider);
 		ifm.Initialize(MediaItem.MediaItemId, MediaItem.FilePath);
 		this.SetModelProperties(ifm, MediaItem);
 		return ifm;
 	}
 
+	/// <inheritdoc />
 	public override UnknownMediaItemViewModel CreateMediaItemViewModel(UnknownMediaItemModel fileModel) {
-		var vm = this._serviceProvider.GetRequiredService<UnknownMediaItemViewModel>();
+		var vm = UntrackedInstance<UnknownMediaItemViewModel>.Create(this._serviceProvider);
 		vm.Initialize(fileModel);
 		return vm;
 	}

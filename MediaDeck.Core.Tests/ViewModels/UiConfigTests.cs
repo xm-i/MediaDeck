@@ -44,6 +44,54 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 動画の続きから再生する設定が既定で有効（true）で、設定ページから切り替えられることを検証します。
+	/// </summary>
+	[Fact]
+	public void ResumeVideoPlayback_DefaultsToTrueAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.ResumeVideoPlayback.Value.ShouldBeTrue();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.ResumeVideoPlayback.Value.ShouldBeTrue();
+
+		vm.ResumeVideoPlayback.Value = false;
+		uiConfig.ResumeVideoPlayback.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 動画のホバープレビューが既定でオンで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void VideoHoverPreview_IsOnByDefaultAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.VideoHoverPreview.Value.ShouldBeTrue();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.VideoHoverPreview.Value.ShouldBeTrue();
+
+		vm.VideoHoverPreview.Value = false;
+		uiConfig.VideoHoverPreview.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 「評価を付けたら次のファイルへ進む」設定が既定でオフで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UiConfigPageViewModel_AdvanceAfterRating_IsOffByDefaultAndUpdatesModel() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.AdvanceAfterRating.Value.ShouldBeFalse();
+
+		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		vm.AdvanceAfterRating.Value.ShouldBeFalse();
+
+		vm.AdvanceAfterRating.Value = true;
+		uiConfig.AdvanceAfterRating.Value.ShouldBeTrue();
+
+		using var reopened = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		reopened.AdvanceAfterRating.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="TabViewModel.ShowTabCloseButton"/> が <see cref="UiConfigModel.ShowTabCloseButton"/> の変更に追従することを検証します。
 	/// </summary>
 	[Fact]

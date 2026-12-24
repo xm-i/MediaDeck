@@ -35,4 +35,25 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> ShowFilterInToolbar {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか（false の場合は位置の記録もしない）
+	/// </summary>
+	public ReactiveProperty<bool> ResumeVideoPlayback {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> VideoHoverPreview {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
+	/// </summary>
+	public ReactiveProperty<bool> AdvanceAfterRating {
+		get;
+	} = new(false);
 }

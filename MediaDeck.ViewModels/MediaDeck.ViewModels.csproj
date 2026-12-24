@@ -13,6 +13,12 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Help\licenses.json" />
+    <!-- アプリ内のライセンス情報画面に MediaDeck 本体のライセンス全文を表示するため、リポジトリの LICENSE を埋め込む -->
+    <EmbeddedResource Include="..\LICENSE" LogicalName="MediaDeck.LICENSE.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaDeck.Core.Tests" />
   </ItemGroup>
 
 </Project>

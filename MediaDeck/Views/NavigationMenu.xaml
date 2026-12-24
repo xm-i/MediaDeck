@@ -121,7 +121,28 @@
 								<FontIcon Glyph="&#xE8C8;" />
 							</MenuFlyoutItem.Icon>
 						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_Statistics"
+							Click="NavigationItem_Click"
+							Tag="Statistics" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE9D2;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_WebViewer"
+							Click="NavigationItem_Click"
+							Tag="WebViewer" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE774;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 						<MenuFlyoutSeparator />
+						<MenuFlyoutItem x:Uid="NavMenu_Maintenance"
+							Click="NavigationItem_Click"
+							Tag="Maintenance" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE90F;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 						<MenuFlyoutItem x:Uid="NavMenu_Config"
 							Click="NavigationItem_Click"
 							Tag="Config" >
@@ -153,6 +174,13 @@
 								Tag="Feedback" >
 								<MenuFlyoutItem.Icon>
 									<FontIcon Glyph="&#xED15;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
+							<MenuFlyoutItem x:Uid="NavMenu_LogConsole"
+								Click="NavigationItem_Click"
+								Tag="LogConsole" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE756;" />
 								</MenuFlyoutItem.Icon>
 							</MenuFlyoutItem>
 						</MenuFlyoutSubItem>

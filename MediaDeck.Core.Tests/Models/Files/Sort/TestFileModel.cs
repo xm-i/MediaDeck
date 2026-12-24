@@ -1,4 +1,5 @@
 using MediaDeck.Common.Objects;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -45,6 +46,10 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	public string? LargeThumbnailFilePath {
 		get; set;
 	}
+	/// <summary>サムネイルを作り直した回数。</summary>
+	public int ThumbnailRevision {
+		get; set;
+	}
 	public new int? LargeThumbnailSize {
 		get {
 			return base.LargeThumbnailSize;
@@ -62,6 +67,24 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	}
 	public List<ITagModel> Tags { get; set; } = new();
 	public ComparableSize? Resolution {
+		get; set;
+	}
+	public double? Duration {
+		get; set;
+	}
+	public double? ThumbnailTime {
+		get; set;
+	}
+	public double? ResumeTime {
+		get; set;
+	}
+	public int? ThumbnailPage {
+		get; set;
+	}
+	public string? ThumbnailEntry {
+		get; set;
+	}
+	public string? ThumbnailItemPath {
 		get; set;
 	}
 	public new int Rate {
@@ -129,10 +152,6 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 	}
 	public Attributes<string> Properties { get; } = new();
 
-	public Task UpdateRateAsync(int rate) {
-		return Task.CompletedTask;
-	}
-
 	public Task IncrementUsageCountAsync() {
 		return Task.CompletedTask;
 	}
@@ -147,6 +166,14 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 
 	public Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
 		return Task.CompletedTask;
+	}
+
+	public Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
+		return Task.CompletedTask;
+	}
+
+	/// <summary>テスト用スタブのため何もしない。</summary>
+	public void NotifyChanged() {
 	}
 
 	/// <summary>テスト用スタブのため何もしない。</summary>

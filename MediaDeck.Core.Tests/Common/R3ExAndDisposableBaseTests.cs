@@ -67,13 +67,74 @@ public class R3ExAndDisposableBaseTests {
 #endif
 
 	/// <summary>
+	/// 同じ処理の中で続けて届いた通知が 1 回にまとまり、その次の通知はまた流れることを検証します。
+	/// </summary>
+	[Fact]
+	public void CoalesceOnCurrentContext_MergesBurstIntoSingleNotification() {
+		using var context = new ManualSynchronizationContext();
+		using var source = new Subject<int>();
+		var count = 0;
+		using var subscription = source.CoalesceOnCurrentContext().Subscribe(_ => count++);
+
+		source.OnNext(1);
+		source.OnNext(2);
+		source.OnNext(3);
+		count.ShouldBe(0);
+
+		context.RunAll();
+		count.ShouldBe(1);
+
+		source.OnNext(4);
+		context.RunAll();
+		count.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 後回しにしている間に購読を破棄した場合は、通知が流れないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CoalesceOnCurrentContext_DisposedWhileWaiting_DoesNotNotify() {
+		using var context = new ManualSynchronizationContext();
+		using var source = new Subject<int>();
+		var count = 0;
+		var subscription = source.CoalesceOnCurrentContext().Subscribe(_ => count++);
+
+		source.OnNext(1);
+		subscription.Dispose();
+		context.RunAll();
+
+		count.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 同期コンテキストがない場合は、まとめずにその場で通知が流れることを検証します。
+	/// </summary>
+	[Fact]
+	public void CoalesceOnCurrentContext_WithoutContext_NotifiesImmediately() {
+		var original = SynchronizationContext.Current;
+		SynchronizationContext.SetSynchronizationContext(null);
+		try {
+			using var source = new Subject<int>();
+			var count = 0;
+			using var subscription = source.CoalesceOnCurrentContext().Subscribe(_ => count++);
+
+			source.OnNext(1);
+			source.OnNext(2);
+
+			count.ShouldBe(2);
+		} finally {
+			SynchronizationContext.SetSynchronizationContext(original);
+		}
+	}
+
+	/// <summary>
 	/// DetailSelectorModel が ModelBase を継承し、Dispose 時に子モデルも含めて破棄されることを検証します。
 	/// </summary>
 	[Fact]
 	public void DetailSelectorModel_InheritsModelBase_AndDisposesPropertiesOnDispose() {
 		var mockTagsManager = new Moq.Mock<MediaDeck.Composition.Interfaces.Tags.ITagsManager>();
 		mockTagsManager.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<MediaDeck.Composition.Interfaces.Tags.ITagModel>());
-		var propertiesModel = new PropertiesDetailModel();
+		var propertiesModel = new PropertiesDetailModel(null!, null!, null!, null!);
 		var tagsModel = new TagsDetailModel(mockTagsManager.Object);
 		var model = new DetailSelectorModel(propertiesModel, tagsModel);
 		model.ShouldBeAssignableTo<ModelBase>();

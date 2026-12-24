@@ -73,6 +73,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<WebViewerConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -107,7 +108,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		this._fileRegistrar = new FileRegistrar(this._config, new Mock<ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
 		this._stringProvider = this._serviceProvider.GetRequiredService<IStringProvider>();
-		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider, this._filePathServiceMock.Object);
+		this._sut = new FileChangeMonitorService(this._dbFactoryMock.Object, this._tracker, logger.Object, this._appNotifDispatcher, this._fileRegistrar, dbWriteCoord.Object, this._stringProvider, this._filePathServiceMock.Object, TestTagUsageCountUpdater.Create());
 	}
 
 	/// <inheritdoc />
@@ -201,6 +202,31 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			updated.FilePath.ShouldBe(newPath);
 			updated.DirectoryPath.ShouldBe(newDir);
 		}
+	}
+
+	/// <summary>
+	/// 移動前に「見つからない」状態だったファイルの移動・リネームを反映すると、存在する状態に戻ることを検証します（#374）。
+	/// </summary>
+	/// <param name="changeType">変更の種類</param>
+	[Theory]
+	[InlineData(FileChangeType.Moved)]
+	[InlineData(FileChangeType.Renamed)]
+	public async Task ApplyChangesAsync_MovedMissingItem_RestoresIsExists(FileChangeType changeType) {
+		var oldPath = Path.Combine(this._tempRoot, "old.png");
+		var newPath = Path.Combine(this._tempRoot, "new.png");
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.Add(TestMediaItems.Create(100, oldPath, configure: x => x.IsExists = false));
+			await db.SaveChangesAsync();
+		}
+		var item = new FileChangeItem { ChangeType = changeType, MediaItemId = 100, OldPath = oldPath, NewPath = newPath };
+		this._tracker.UnprocessedChanges.Add(item);
+
+		await this._sut.ApplyChangesAsync([item], false);
+
+		await using var verifyDb = new MediaDeckDbContext(this._options);
+		var updated = (await verifyDb.MediaItems.FindAsync(100L)).ShouldNotBeNull();
+		updated.FilePath.ShouldBe(newPath);
+		updated.IsExists.ShouldBeTrue();
 	}
 
 	[Fact]
@@ -466,25 +492,30 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		File.Move(createdTmp, renamedNew);
 
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
-		var deadline = DateTime.UtcNow.AddSeconds(5);
-		while (DateTime.UtcNow < deadline) {
-			if (this._tracker.UnprocessedChanges.Any(x => x.MediaItemId == 50 && x.NewPath == expectedMovedImg)
-				&& this._tracker.UnprocessedChanges.Any(x => x.ChangeType == FileChangeType.Added && x.NewPath == renamedNew)) {
-				break;
-			}
+		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
+		var changes = this._tracker.UnprocessedChanges.ToList();
+		var deadline = DateTime.UtcNow.AddSeconds(30);
+		while (!IsDetected() && DateTime.UtcNow < deadline) {
 			await Task.Delay(50);
+			changes = this._tracker.UnprocessedChanges.ToList();
 		}
 
-		this._tracker.UnprocessedChanges.Count.ShouldBe(2);
-		this._tracker.UnprocessedChanges.ShouldContain(x =>
+		changes.Count.ShouldBe(2);
+		changes.ShouldContain(x =>
 			x.MediaItemId == 50
 			&& x.ChangeType == FileChangeType.Renamed
 			&& x.OldPath == oldImg
 			&& x.NewPath == expectedMovedImg);
-		this._tracker.UnprocessedChanges.ShouldContain(x =>
+		changes.ShouldContain(x =>
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == renamedNew);
+
+		bool IsDetected() {
+			return changes.Count == 2
+				&& changes.Any(x => x.MediaItemId == 50 && x.NewPath == expectedMovedImg)
+				&& changes.Any(x => x.ChangeType == FileChangeType.Added && x.NewPath == renamedNew);
+		}
 	}
 
 	[Fact]
@@ -693,7 +724,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._fileRegistrar,
 			delayedCoord.Object,
 			this._stringProvider,
-			this._filePathServiceMock.Object);
+			this._filePathServiceMock.Object,
+			TestTagUsageCountUpdater.Create());
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();
@@ -809,7 +841,8 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			this._fileRegistrar,
 			delayedCoord.Object,
 			this._stringProvider,
-			this._filePathServiceMock.Object);
+			this._filePathServiceMock.Object,
+			TestTagUsageCountUpdater.Create());
 
 		this._tracker.OnRenamed(pathA, pathB);
 		await this._tracker.ProcessPendingChangesAsync();

@@ -261,6 +261,7 @@ __pycache__/
 *.pyc
 # MediaDeck AI Assistant artifacts
 *.txt
+!/MediaDeck/Licenses/*.txt
 *.log
 
 # SonarScanner for .NET working directory

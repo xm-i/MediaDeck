@@ -6,28 +6,108 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid ColumnSpacing="8" >
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="*" />
-			<ColumnDefinition Width="Auto" />
-		</Grid.ColumnDefinitions>
+	<StackPanel Spacing="8" >
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
 
-		<toolkit:Segmented Grid.Column="0"
+			<!-- 絞り込みの種類（位置情報の有無・座標範囲） -->
+			<toolkit:Segmented Grid.Column="0"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.ModeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Mode.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+
+			<Button Grid.Column="2"
+				Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+				Style="{StaticResource AccentButtonStyle}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- 位置情報の有無 -->
+		<toolkit:Segmented HorizontalAlignment="Left"
+			Visibility="{x:Bind ViewModel.IsContainsMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 			SelectionMode="Single"
 			ItemsSource="{x:Bind ViewModel.HasLocationList, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.HasLocation.Value, Mode=TwoWay}"
 			DisplayMemberPath="DisplayString" />
 
-		<Button Grid.Column="2"
-			Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
-			Style="{StaticResource AccentButtonStyle}" >
-			<StackPanel Orientation="Horizontal"
-				Spacing="8" >
-				<FontIcon Glyph="&#xE710;"
-					FontSize="{StaticResource IconSizeXSmall}" />
-				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
-			</StackPanel>
-		</Button>
-	</Grid>
+		<!-- 座標範囲 -->
+		<StackPanel Spacing="8"
+			Visibility="{x:Bind ViewModel.IsRangeMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<Grid ColumnSpacing="8"
+				RowSpacing="8"
+				HorizontalAlignment="Left" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+
+				<TextBlock Grid.Row="0"
+					Grid.Column="0"
+					x:Uid="FilterCreator_Location_LatitudeLabel"
+					VerticalAlignment="Center" />
+				<TextBox Grid.Row="0"
+					Grid.Column="1"
+					MinWidth="160"
+					Text="{x:Bind ViewModel.SouthText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					x:Uid="FilterCreator_Location_SouthPlaceholder" />
+				<TextBlock Grid.Row="0"
+					Grid.Column="2"
+					x:Uid="FilterCreator_Location_RangeSeparator"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<TextBox Grid.Row="0"
+					Grid.Column="3"
+					MinWidth="160"
+					Text="{x:Bind ViewModel.NorthText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					x:Uid="FilterCreator_Location_NorthPlaceholder" />
+
+				<TextBlock Grid.Row="1"
+					Grid.Column="0"
+					x:Uid="FilterCreator_Location_LongitudeLabel"
+					VerticalAlignment="Center" />
+				<TextBox Grid.Row="1"
+					Grid.Column="1"
+					MinWidth="160"
+					Text="{x:Bind ViewModel.WestText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					x:Uid="FilterCreator_Location_WestPlaceholder" />
+				<TextBlock Grid.Row="1"
+					Grid.Column="2"
+					x:Uid="FilterCreator_Location_RangeSeparator"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<TextBox Grid.Row="1"
+					Grid.Column="3"
+					MinWidth="160"
+					Text="{x:Bind ViewModel.EastText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					x:Uid="FilterCreator_Location_EastPlaceholder" />
+			</Grid>
+
+			<TextBlock x:Uid="FilterCreator_Location_RangeHint"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap" />
+			<TextBlock x:Uid="FilterCreator_Location_AntimeridianNote"
+				Visibility="{x:Bind ViewModel.CrossesAntimeridian.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap" />
+		</StackPanel>
+	</StackPanel>
 </local:LocationFilterControlBase>

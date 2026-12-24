@@ -4,12 +4,16 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.Loaders;
+using MediaDeck.Core.Models.NotificationDispatcher;
 
 namespace MediaDeck.Core.Models.Files;
 
@@ -21,7 +25,12 @@ public class MediaContentLibrary : ModelBase {
 	private readonly SearchConditionManager _searchConditionManager;
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly GroupSelector? _groupSelector;
+	private readonly IMediaItemTypeService? _mediaItemTypeService;
 	private readonly SerialDisposable _searchDisposables = new();
+	private readonly Lock _searchingGate = new();
+
+	/// <summary>現在実行中の検索処理数</summary>
+	private int _activeSearchCount;
 
 	/// <summary>現在の検索結果に読み込み済みのメディアアイテム ID（追加読み込みでの重複防止用）</summary>
 	private readonly HashSet<long> _loadedIds = [];
@@ -39,17 +48,20 @@ public class MediaContentLibrary : ModelBase {
 		SearchConditionManager searchConditionManager,
 		ISearchConditionNotificationDispatcher dispatcher,
 		IUiDispatcher uiDispatcher,
-		GroupSelector? groupSelector = null) {
+		GroupSelector? groupSelector = null,
+		IMediaItemTypeService? mediaItemTypeService = null) {
 		this._filesLoader = filesLoader;
 		this._searchConfig = searchConfig;
 		this._searchConditionManager = searchConditionManager;
 		this._uiDispatcher = uiDispatcher;
 		this._groupSelector = groupSelector;
+		this._mediaItemTypeService = mediaItemTypeService;
 		this._searchDisposables.AddTo(this.CompositeDisposable);
 		this.SearchElapsedMilliseconds.AddTo(this.CompositeDisposable);
 		this.CanLoadMore.AddTo(this.CompositeDisposable);
 		this.TotalCount.AddTo(this.CompositeDisposable);
 		this.LoadedGroupState.AddTo(this.CompositeDisposable);
+		this.IsSearching.AddTo(this.CompositeDisposable);
 
 		// Dispatcher の統合ストリームを監視する。
 		// Switch により、新しい検索リクエストが来たら前の検索タスクを自動キャンセルする。
@@ -57,6 +69,20 @@ public class MediaContentLibrary : ModelBase {
 			.SubscribeAwait(async (_, ct) => {
 				await this.SearchAsync(ct).ConfigureAwait(false);
 			}, AwaitOperation.Switch, false)
+			.AddTo(this.CompositeDisposable);
+
+		// 再解析完了時は検索全体を再実行せず、読み込み済みモデルをインプレース更新する。
+		FileNotifications.FileReanalyzed
+			.SubscribeAwait(async (record, _) => {
+				await this.ApplyReanalyzedRecordAsync(record).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
+		// サムネイルの作り直しも同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.ThumbnailRegenerated
+			.SubscribeAwait(async (thumbnail, ct) => {
+				await this.ApplyRegeneratedThumbnailAsync(thumbnail, ct).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -89,12 +115,30 @@ public class MediaContentLibrary : ModelBase {
 	/// <summary>現在ロード中のリストに適用されているグルーピング状態スナップショット</summary>
 	public ReactiveProperty<LoadedGroupState> LoadedGroupState { get; } = new(new LoadedGroupState(GroupKey.None, DateTime.Today));
 
+	/// <summary>初回検索（追加読み込みは含まない）を実行中かどうか</summary>
+	public ReactiveProperty<bool> IsSearching { get; } = new(false);
+
 	/// <summary>
 	/// 検索を実行する。Switch により呼び出し元のキャンセルトークンが連携されるため、
 	/// 古い検索タスクは自動的にキャンセルされる。
 	/// </summary>
 	private async ValueTask SearchAsync(CancellationToken token) {
-		await this.LoadInternalAsync(true, token).ConfigureAwait(false);
+		this.UpdateSearchingCount(+1);
+		try {
+			await this.LoadInternalAsync(true, token).ConfigureAwait(false);
+		} finally {
+			this.UpdateSearchingCount(-1);
+		}
+	}
+
+	/// <summary>実行中の検索数を増減し、<see cref="IsSearching"/> を更新する。</summary>
+	private void UpdateSearchingCount(int delta) {
+		lock (this._searchingGate) {
+			this._activeSearchCount += delta;
+			if (!this.IsSearching.IsDisposed) {
+				this.IsSearching.Value = this._activeSearchCount > 0;
+			}
+		}
 	}
 
 	/// <summary>
@@ -196,6 +240,45 @@ public class MediaContentLibrary : ModelBase {
 				file.Dispose();
 			}
 		}
+	}
+
+	/// <summary>
+	/// 再解析されたレコードの内容を、現在の検索結果に読み込み済みのモデルへインプレース反映します。
+	/// </summary>
+	/// <param name="record">更新されたメディアアイテムのデータベースレコード。</param>
+	private async Task ApplyReanalyzedRecordAsync(MediaItem record) {
+		if (this._mediaItemTypeService is null || this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var target = this.Files.FirstOrDefault(x => x.Id == record.MediaItemId);
+			if (target is not null) {
+				this._mediaItemTypeService.UpdateMediaItemModelFromRecord(target, record);
+			}
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 作り直されたサムネイルを、現在の検索結果に読み込み済みのモデルへ反映します。
+	/// </summary>
+	/// <param name="thumbnail">作り直されたサムネイルの情報。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ApplyRegeneratedThumbnailAsync(MediaItemThumbnail thumbnail, CancellationToken token) {
+		// 検索の読み込み中は、作り直す前の内容で読み込んだファイルがまだ一覧に加わっていないことがある。
+		// サイズが変わると古いサムネイルのファイルは消えるため、取りこぼさないよう読み込みが終わるのを待ってから反映する
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var target = this.Files.FirstOrDefault(x => x.Id == thumbnail.MediaItemId);
+			if (target is not null) {
+				thumbnail.ApplyTo(target);
+			}
+		}).ConfigureAwait(false);
 	}
 
 	/// <summary>ファイルリストをクリアし、セッションのリソースを破棄してグルーピング状態を更新する。</summary>

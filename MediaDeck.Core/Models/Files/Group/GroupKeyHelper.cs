@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq.Expressions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
@@ -28,6 +29,23 @@ public static class GroupKeyHelper {
 		(40L * 1024L * 1024L * 1024L, "size:12", "Group_FileSize_30GBTo40GB"),
 		(50L * 1024L * 1024L * 1024L, "size:13", "Group_FileSize_40GBTo50GB"),
 	];
+
+	private static readonly (double Threshold, string Id, string ResourceKey)[] DurationBuckets = [
+		(60d, "duration:1", "Group_Duration_Under1Min"),
+		(300d, "duration:2", "Group_Duration_1MinTo5Min"),
+		(600d, "duration:3", "Group_Duration_5MinTo10Min"),
+		(1800d, "duration:4", "Group_Duration_10MinTo30Min"),
+		(3600d, "duration:5", "Group_Duration_30MinTo1Hour"),
+		(7200d, "duration:6", "Group_Duration_1HourTo2Hours"),
+		(10800d, "duration:7", "Group_Duration_2HoursTo3Hours"),
+		(14400d, "duration:8", "Group_Duration_3HoursTo4Hours"),
+		(21600d, "duration:9", "Group_Duration_4HoursTo6Hours"),
+		(28800d, "duration:10", "Group_Duration_6HoursTo8Hours"),
+		(43200d, "duration:11", "Group_Duration_8HoursTo12Hours"),
+		(86400d, "duration:12", "Group_Duration_12HoursTo24Hours"),
+	];
+
+	private static readonly double[] DurationThresholds = [.. DurationBuckets.Select(b => b.Threshold)];
 
 	private const long ResolutionSdArea = 640L * 480L;
 	private const long ResolutionHdArea = 1280L * 720L;
@@ -97,6 +115,8 @@ public static class GroupKeyHelper {
 				query,
 				m => MediaDeckDbContext.GetFileExtension(m.FilePath, m.MediaType),
 				isAscending),
+			GroupKey.Duration => ApplyOrder(query, VideoDurationExpressions.BuildBucketRank(DurationThresholds), isAscending),
+			GroupKey.TakenTime => ApplyOrder(query, BuildNullableDateRankExpression(m => m.TakenTime, referenceDate), isAscending),
 			_ => throw new ArgumentOutOfRangeException(nameof(groupKey), groupKey, null),
 		};
 	}
@@ -124,6 +144,10 @@ public static class GroupKeyHelper {
 			GroupKey.FileSize => GetFileSizeGroupDescriptor(item.FileSize, stringProvider),
 			GroupKey.Resolution => GetResolutionGroupDescriptor(item.Resolution, stringProvider),
 			GroupKey.Extension => GetExtensionGroupDescriptor(item.FilePath, item.MediaType, stringProvider),
+			GroupKey.Duration => GetDurationGroupDescriptor(item.Duration, stringProvider),
+			GroupKey.TakenTime => item.TakenTime is { } takenTime
+				? GetDateGroupDescriptor(takenTime, referenceDate, stringProvider)
+				: new("date:none", stringProvider.GetString("Group_TakenTime_None")),
 			_ => new MediaGroupDescriptor(string.Empty, string.Empty),
 		};
 	}
@@ -147,6 +171,8 @@ public static class GroupKeyHelper {
 			GroupKey.FileSize => new(GetFileSizeRank(item.FileSize), string.Empty),
 			GroupKey.Resolution => new(GetResolutionRank(item.Resolution), string.Empty),
 			GroupKey.Extension => new(0, MediaDeckDbContext.GetFileExtension(item.FilePath, item.MediaType)),
+			GroupKey.Duration => new(GetDurationRank(item.Duration), string.Empty),
+			GroupKey.TakenTime => new(item.TakenTime is { } takenTime ? GetDateRank(takenTime, referenceDate) : 0, string.Empty),
 			_ => new(0, string.Empty),
 		};
 	}
@@ -196,6 +222,21 @@ public static class GroupKeyHelper {
 	}
 
 	/// <summary>
+	/// 再生時間の長さ帯ランクを取得します（<see cref="VideoDurationExpressions.BuildBucketRank"/> と同じ規則）。
+	/// </summary>
+	private static int GetDurationRank(double? duration) {
+		if (duration is not { } seconds || double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds <= 0d) {
+			return 0;
+		}
+		for (var i = 0; i < DurationBuckets.Length; i++) {
+			if (seconds < DurationBuckets[i].Threshold) {
+				return i + 1;
+			}
+		}
+		return DurationBuckets.Length + 1;
+	}
+
+	/// <summary>
 	/// 解像度の解像度帯ランクを取得します（<see cref="ApplyGroupOrder"/> の解像度の式と同じ規則）。
 	/// </summary>
 	private static int GetResolutionRank(Composition.Objects.ComparableSize? resolution) {
@@ -241,6 +282,8 @@ public static class GroupKeyHelper {
 			GroupKey.FileSize => "\uEDA2",
 			GroupKey.Resolution => "\uE740",
 			GroupKey.Extension => "\uE8A5",
+			GroupKey.Duration => "\uE916",
+			GroupKey.TakenTime => "\uE722",
 			_ => "\uF168",
 		};
 	}
@@ -330,6 +373,26 @@ public static class GroupKeyHelper {
 	}
 
 	/// <summary>
+	/// null になりうる日時プロパティから、SQLite で SQL 変換可能な日付バケットランク式を構築します。
+	/// 値が無い場合のランクは 0 です。
+	/// </summary>
+	private static Expression<Func<MediaItem, int>> BuildNullableDateRankExpression(
+		Expression<Func<MediaItem, DateTime?>> dateSelector,
+		DateTime referenceDate) {
+		var param = dateSelector.Parameters[0];
+		var nullableDate = dateSelector.Body;
+		var valueSelector = Expression.Lambda<Func<MediaItem, DateTime>>(
+			Expression.Property(nullableDate, nameof(Nullable<DateTime>.Value)),
+			param);
+		var rank = BuildDateRankExpression(valueSelector, referenceDate);
+		var expr = Expression.Condition(
+			Expression.Equal(nullableDate, Expression.Constant(null, typeof(DateTime?))),
+			Expression.Constant(0),
+			rank.Body);
+		return Expression.Lambda<Func<MediaItem, int>>(expr, param);
+	}
+
+	/// <summary>
 	/// 基準日から相対日付バケットの境界日時一式を算出します。
 	/// </summary>
 	private static (
@@ -343,11 +406,22 @@ public static class GroupKeyHelper {
 		var today = referenceDate.Date;
 		var tomorrow = today.AddDays(1);
 		var yesterday = today.AddDays(-1);
-		var thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+		var thisWeekStart = GetWeekStart(today, CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
 		var lastWeekStart = thisWeekStart.AddDays(-7);
 		var thisMonthStart = new DateTime(today.Year, today.Month, 1);
 		var lastMonthStart = thisMonthStart.AddMonths(-1);
 		return (tomorrow, today, yesterday, thisWeekStart, lastWeekStart, thisMonthStart, lastMonthStart);
+	}
+
+	/// <summary>
+	/// 指定した日を含む週の最初の日を取得します。
+	/// </summary>
+	/// <param name="date">日付（時刻を含まないもの）。</param>
+	/// <param name="firstDayOfWeek">週の始まりの曜日（地域設定の <see cref="DateTimeFormatInfo.FirstDayOfWeek"/>。欧州などでは月曜日）。</param>
+	/// <returns>週の最初の日。</returns>
+	internal static DateTime GetWeekStart(DateTime date, DayOfWeek firstDayOfWeek) {
+		var offset = ((int)date.DayOfWeek - (int)firstDayOfWeek + 7) % 7;
+		return date.AddDays(-offset);
 	}
 
 	/// <summary>
@@ -504,5 +578,22 @@ public static class GroupKeyHelper {
 			return new("ext:", stringProvider.GetString("Group_Extension_None"));
 		}
 		return new($"ext:{ext}", ext.ToUpperInvariant());
+	}
+
+	/// <summary>
+	/// 動画の再生時間から長さ帯グループ記述子を取得します。
+	/// </summary>
+	private static MediaGroupDescriptor GetDurationGroupDescriptor(
+		double? duration,
+		IStringProvider stringProvider) {
+		if (duration is not { } seconds || double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds <= 0d) {
+			return new("duration:0", stringProvider.GetString("Group_Duration_None"));
+		}
+		foreach (var (threshold, id, resourceKey) in DurationBuckets) {
+			if (seconds < threshold) {
+				return new(id, stringProvider.GetString(resourceKey));
+			}
+		}
+		return new($"duration:{DurationBuckets.Length + 1}", stringProvider.GetString("Group_Duration_24HoursPlus"));
 	}
 }

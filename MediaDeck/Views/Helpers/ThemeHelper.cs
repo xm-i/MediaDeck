@@ -34,12 +34,12 @@ public static class ThemeHelper {
 					_ => ElementTheme.Default,
 				};
 
-				AccentColorHelper.Apply(x.AccentColor);
+				var accentChanged = AccentColorHelper.Apply(x.AccentColor);
 				if (window.Content is FrameworkElement fe) {
-					if (appliedAccentColor != x.AccentColor) {
+					if (accentChanged || (appliedAccentColor.HasValue && appliedAccentColor != x.AccentColor)) {
 						RefreshThemeResources(fe);
-						appliedAccentColor = x.AccentColor;
 					}
+					appliedAccentColor = x.AccentColor;
 					fe.RequestedTheme = targetTheme;
 				}
 

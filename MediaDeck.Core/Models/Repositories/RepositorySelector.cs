@@ -2,10 +2,11 @@ namespace MediaDeck.Core.Models.Repositories;
 
 [Inject(InjectServiceLifetime.Scoped)]
 public class RepositorySelector {
-	public RepositorySelector(FolderRepository folderRepository, AlbumRepository albumRepository) {
+	public RepositorySelector(FolderRepository folderRepository, AlbumRepository albumRepository, TagRepository tagRepository) {
 		this.Repositories = [
 			folderRepository,
-			albumRepository
+			albumRepository,
+			tagRepository
 		];
 		this.SelectedRepository.Value = folderRepository;
 	}

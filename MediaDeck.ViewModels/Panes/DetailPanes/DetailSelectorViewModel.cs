@@ -1,5 +1,7 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
@@ -10,6 +12,16 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class DetailSelectorViewModel : ViewModelBase {
+	/// <summary>
+	/// 上段（プロパティ）の最小の高さ。
+	/// </summary>
+	public const double PropertiesPaneMinHeight = 120;
+
+	/// <summary>
+	/// 下段（タグ）の最小の高さ。
+	/// </summary>
+	public const double TagsPaneMinHeight = 120;
+
 	private readonly DetailSelectorModel _model;
 
 	/// <summary>
@@ -40,6 +52,13 @@ public class DetailSelectorViewModel : ViewModelBase {
 		get;
 	}
 
+	/// <summary>
+	/// 下段（タグ）の高さ。境目をドラッグすると変わり、タブの状態に保存されます。
+	/// </summary>
+	public BindableReactiveProperty<double> TagsPaneHeight {
+		get;
+	}
+
 	private IMediaItemModel[] TargetFileModels {
 		get {
 			return this.TargetFiles.Value ?? Array.Empty<IMediaItemModel>();
@@ -52,14 +71,17 @@ public class DetailSelectorViewModel : ViewModelBase {
 	/// <param name="model">詳細セレクターモデル</param>
 	/// <param name="propertiesViewModel">プロパティ詳細 ViewModel</param>
 	/// <param name="tagsViewModel">タグ詳細 ViewModel</param>
+	/// <param name="tabState">タブ状態モデル</param>
 	public DetailSelectorViewModel(
 		DetailSelectorModel model,
 		PropertiesDetailViewModel propertiesViewModel,
-		TagsDetailViewModel tagsViewModel) {
+		TagsDetailViewModel tagsViewModel,
+		TabStateModel tabState) {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this.PropertiesViewModel = propertiesViewModel.AddTo(this.CompositeDisposable);
 		this.TagsViewModel = tagsViewModel.AddTo(this.CompositeDisposable);
 		this.TargetFiles.AddTo(this.CompositeDisposable);
+		this.TagsPaneHeight = tabState.DetailTagsPaneHeight.ToTwoWayBindableReactiveProperty(tabState.DetailTagsPaneHeight.Value, this.CompositeDisposable);
 
 		this.HasSelectedFiles = this.TargetFiles
 			.Select(files => files is { Length: > 0 })
@@ -75,5 +97,18 @@ public class DetailSelectorViewModel : ViewModelBase {
 		this._model.ContentChanged
 			.Subscribe(_ => this._model.Refresh(this.TargetFileModels))
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 上段（プロパティ）が最小の高さを保てるように、下段（タグ）の最大の高さを算出します。
+	/// </summary>
+	/// <param name="containerHeight">上段・境目・下段を合わせた領域の高さ。</param>
+	/// <param name="splitterHeight">境目のスプリッターの高さ。</param>
+	/// <returns>下段の最大の高さ。領域の高さがまだ決まっていない場合は <see cref="double.PositiveInfinity"/>。</returns>
+	public static double CalculateTagsPaneMaxHeight(double containerHeight, double splitterHeight) {
+		if (!double.IsFinite(containerHeight) || containerHeight <= 0) {
+			return double.PositiveInfinity;
+		}
+		return Math.Max(TagsPaneMinHeight, containerHeight - splitterHeight - PropertiesPaneMinHeight);
 	}
 }

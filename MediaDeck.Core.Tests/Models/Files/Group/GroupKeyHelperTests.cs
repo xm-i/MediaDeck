@@ -16,6 +16,8 @@ public sealed class GroupKeyHelperTests {
 
 	[Fact]
 	public void GetGroupDescriptor_CreationTime_ClassifiesAllRelativeBuckets() {
+		// 週の始まりが日曜日の地域設定で検証する
+		using var _ = new TestCultureScope("en-US");
 		// 2026-12-16 (水) を基準日とする (DayOfWeek = 3 -> ThisWeekStart = 12/13, LastWeekStart = 12/06, ThisMonth = 12/01, LastMonth = 11/01)
 		var referenceDate = new DateTime(2026, 12, 16);
 
@@ -31,6 +33,7 @@ public sealed class GroupKeyHelperTests {
 
 	[Fact]
 	public void GetGroupDescriptor_CreationTime_HandlesMonthBoundaryInsideWeek() {
+		using var _ = new TestCultureScope("en-US");
 		// 2026-05-01 (金) -> ThisWeekStart = 04/26, LastWeekStart = 04/19, ThisMonthStart = 05/01, LastMonthStart = 04/01
 		var referenceDate = new DateTime(2026, 5, 1);
 
@@ -40,6 +43,41 @@ public sealed class GroupKeyHelperTests {
 		this.AssertDateBucket(new DateTime(2026, 4, 20, 10, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
 		this.AssertDateBucket(new DateTime(2026, 4, 5, 10, 0, 0), referenceDate, "date:lastmonth", "Group_Date_LastMonth");
 		this.AssertDateBucket(new DateTime(2026, 3, 25, 10, 0, 0), referenceDate, "date:2026-03", "Group_Date_YearMonthFormat:2026,3");
+	}
+
+	/// <summary>
+	/// 週の始まりが月曜日の地域設定では、「今週」「先週」の境界が月曜日になることを検証します。
+	/// </summary>
+	[Fact]
+	public void GetGroupDescriptor_CreationTime_UsesCultureFirstDayOfWeek() {
+		using var _ = new TestCultureScope("de-DE");
+		// 2026-12-16 (水) -> ThisWeekStart = 12/14 (月), LastWeekStart = 12/07 (月)
+		var referenceDate = new DateTime(2026, 12, 16);
+
+		this.AssertDateBucket(new DateTime(2026, 12, 14, 0, 0, 0), referenceDate, "date:thisweek", "Group_Date_ThisWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 13, 23, 59, 59), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 7, 0, 0, 0), referenceDate, "date:lastweek", "Group_Date_LastWeek");
+		this.AssertDateBucket(new DateTime(2026, 12, 6, 23, 59, 59), referenceDate, "date:thismonth", "Group_Date_ThisMonth");
+	}
+
+	/// <summary>
+	/// 週の最初の日が、週の始まりの曜日に応じて求められることを検証します。
+	/// </summary>
+	/// <param name="date">日付</param>
+	/// <param name="firstDayOfWeek">週の始まりの曜日</param>
+	/// <param name="expected">期待する週の最初の日</param>
+	[Theory]
+	[InlineData("2026-12-16", DayOfWeek.Sunday, "2026-12-13")]
+	[InlineData("2026-12-16", DayOfWeek.Monday, "2026-12-14")]
+	[InlineData("2026-12-13", DayOfWeek.Sunday, "2026-12-13")]
+	[InlineData("2026-12-13", DayOfWeek.Monday, "2026-12-07")]
+	[InlineData("2026-12-14", DayOfWeek.Monday, "2026-12-14")]
+	[InlineData("2026-12-18", DayOfWeek.Saturday, "2026-12-12")]
+	[InlineData("2026-12-19", DayOfWeek.Saturday, "2026-12-19")]
+	public void GetWeekStart_ReturnsFirstDayOfWeek(string date, DayOfWeek firstDayOfWeek, string expected) {
+		var parsed = DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture);
+		GroupKeyHelper.GetWeekStart(parsed, firstDayOfWeek)
+			.ShouldBe(DateTime.Parse(expected, System.Globalization.CultureInfo.InvariantCulture));
 	}
 
 	[Theory]
@@ -92,6 +130,72 @@ public sealed class GroupKeyHelperTests {
 		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Resolution, DateTime.Today, this._stringProvider);
 		result.Id.ShouldBe(expectedId);
 		result.DisplayName.ShouldBe(expectedName);
+	}
+
+	[Theory]
+	[InlineData(null, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(0d, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(-1d, "duration:0", "Group_Duration_None", 0)]
+	[InlineData(0.5d, "duration:1", "Group_Duration_Under1Min", 1)]
+	[InlineData(59.9d, "duration:1", "Group_Duration_Under1Min", 1)]
+	[InlineData(60d, "duration:2", "Group_Duration_1MinTo5Min", 2)]
+	[InlineData(299.9d, "duration:2", "Group_Duration_1MinTo5Min", 2)]
+	[InlineData(300d, "duration:3", "Group_Duration_5MinTo10Min", 3)]
+	[InlineData(599.9d, "duration:3", "Group_Duration_5MinTo10Min", 3)]
+	[InlineData(600d, "duration:4", "Group_Duration_10MinTo30Min", 4)]
+	[InlineData(1799.9d, "duration:4", "Group_Duration_10MinTo30Min", 4)]
+	[InlineData(1800d, "duration:5", "Group_Duration_30MinTo1Hour", 5)]
+	[InlineData(3599.9d, "duration:5", "Group_Duration_30MinTo1Hour", 5)]
+	[InlineData(3600d, "duration:6", "Group_Duration_1HourTo2Hours", 6)]
+	[InlineData(7199.9d, "duration:6", "Group_Duration_1HourTo2Hours", 6)]
+	[InlineData(7200d, "duration:7", "Group_Duration_2HoursTo3Hours", 7)]
+	[InlineData(10799.9d, "duration:7", "Group_Duration_2HoursTo3Hours", 7)]
+	[InlineData(10800d, "duration:8", "Group_Duration_3HoursTo4Hours", 8)]
+	[InlineData(14399.9d, "duration:8", "Group_Duration_3HoursTo4Hours", 8)]
+	[InlineData(14400d, "duration:9", "Group_Duration_4HoursTo6Hours", 9)]
+	[InlineData(21599.9d, "duration:9", "Group_Duration_4HoursTo6Hours", 9)]
+	[InlineData(21600d, "duration:10", "Group_Duration_6HoursTo8Hours", 10)]
+	[InlineData(28799.9d, "duration:10", "Group_Duration_6HoursTo8Hours", 10)]
+	[InlineData(28800d, "duration:11", "Group_Duration_8HoursTo12Hours", 11)]
+	[InlineData(43199.9d, "duration:11", "Group_Duration_8HoursTo12Hours", 11)]
+	[InlineData(43200d, "duration:12", "Group_Duration_12HoursTo24Hours", 12)]
+	[InlineData(86399.9d, "duration:12", "Group_Duration_12HoursTo24Hours", 12)]
+	[InlineData(86400d, "duration:13", "Group_Duration_24HoursPlus", 13)]
+	[InlineData(100000d, "duration:13", "Group_Duration_24HoursPlus", 13)]
+	public void GetGroupDescriptor_Duration_ClassifiesThresholdsCorrectly(
+		double? duration,
+		string expectedId,
+		string expectedName,
+		int expectedRank) {
+		var item = CreateMockItem(duration: duration);
+
+		var result = GroupKeyHelper.GetGroupDescriptor(item, GroupKey.Duration, DateTime.Today, this._stringProvider);
+		var sortKey = GroupKeyHelper.GetGroupSortKey(item, GroupKey.Duration, DateTime.Today);
+
+		result.Id.ShouldBe(expectedId);
+		result.DisplayName.ShouldBe(expectedName);
+		sortKey.Number.ShouldBe(expectedRank);
+		GroupKeyHelper.GetKeyIconGlyph(GroupKey.Duration).ShouldBe("\uE916");
+	}
+
+	/// <summary>
+	/// 撮影日時の無いアイテムは「撮影日時なし」グループ（ランク 0）に、あるアイテムは撮影日時の年月グループに入ること。
+	/// </summary>
+	[Fact]
+	public void GetGroupDescriptor_TakenTime_UsesTakenTimeAndNoneBucket() {
+		var reference = new DateTime(2026, 12, 16);
+		var missing = CreateMockItem(creationTime: new DateTime(2026, 12, 16));
+		var taken = CreateMockItem(creationTime: new DateTime(2026, 12, 16), takenTime: new DateTime(2024, 5, 1));
+
+		var missingDescriptor = GroupKeyHelper.GetGroupDescriptor(missing, GroupKey.TakenTime, reference, this._stringProvider);
+		var takenDescriptor = GroupKeyHelper.GetGroupDescriptor(taken, GroupKey.TakenTime, reference, this._stringProvider);
+
+		missingDescriptor.Id.ShouldBe("date:none");
+		missingDescriptor.DisplayName.ShouldBe("Group_TakenTime_None");
+		GroupKeyHelper.GetGroupSortKey(missing, GroupKey.TakenTime, reference).Number.ShouldBe(0);
+		takenDescriptor.Id.ShouldBe("date:2024-05");
+		GroupKeyHelper.GetGroupSortKey(taken, GroupKey.TakenTime, reference).Number.ShouldBe(202405);
+		GroupKeyHelper.GetKeyIconGlyph(GroupKey.TakenTime).ShouldBe("\uE722");
 	}
 
 	[Fact]
@@ -197,7 +301,9 @@ public sealed class GroupKeyHelperTests {
 		int rate = 0,
 		long fileSize = 100,
 		ComparableSize? resolution = null,
-		DateTime? creationTime = null) {
+		double? duration = null,
+		DateTime? creationTime = null,
+		DateTime? takenTime = null) {
 		var mock = new Mock<IMediaItemModel>();
 		mock.SetupGet(x => x.FilePath).Returns(filePath);
 		mock.SetupGet(x => x.DirectoryPath).Returns(directoryPath);
@@ -205,6 +311,8 @@ public sealed class GroupKeyHelperTests {
 		mock.SetupGet(x => x.Rate).Returns(rate);
 		mock.SetupGet(x => x.FileSize).Returns(fileSize);
 		mock.SetupGet(x => x.Resolution).Returns(resolution);
+		mock.SetupGet(x => x.Duration).Returns(duration);
+		mock.SetupGet(x => x.TakenTime).Returns(takenTime);
 		mock.SetupGet(x => x.CreationTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.ModifiedTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
 		mock.SetupGet(x => x.RegisteredTime).Returns(creationTime ?? new DateTime(2026, 1, 1));
@@ -218,6 +326,11 @@ public sealed class GroupKeyHelperTests {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 }

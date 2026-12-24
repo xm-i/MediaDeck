@@ -1,6 +1,7 @@
 using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -37,12 +38,23 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 
 
 	/// <summary>
+	/// フォルダーには再生位置やページがないため、開始位置は渡せません。
+	/// </summary>
+	/// <param name="program">実行プログラム設定</param>
+	/// <returns>常に <c>false</c>。</returns>
+	public override bool CanPassStartPosition(IExecutionProgramObjectModel program) {
+		return false;
+	}
+
+	/// <summary>
 	/// フォルダグループの実行処理。
 	/// 設定に応じて外部プログラムを起動するか、MediaDeck内でそのフォルダを開く。
 	/// </summary>
 	/// <param name="filePath">実行ファイルパス</param>
 	/// <param name="scopedServiceProvider">実行するタブのスコープを切ったサービスプロバイダー</param>
-	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null) {
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <param name="startPosition">開始位置。外部プログラムで開く場合は基底実装へ引き継ぐ（フォルダーでは通常 null）</param>
+	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 		var epo = program as FolderGroupExecutionProgramObjectModel;
 
@@ -64,10 +76,11 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 		}
 
 		// それ以外（External または設定なし）はベースクラスのロジック（外部起動）を使用
-		return base.ExecuteAsync(filePath, scopedServiceProvider, program);
+		return base.ExecuteAsync(filePath, scopedServiceProvider, program, startPosition);
 	}
 
 	public override IQueryable<MediaItem> IncludeTables(IQueryable<MediaItem> MediaItems) {
-		return MediaItems;
+		return MediaItems
+			.Include(mf => mf.FolderGroupFile);
 	}
 }

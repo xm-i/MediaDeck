@@ -27,7 +27,7 @@
 			IsBusy="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}"
 			IsSaved="{x:Bind ViewModel.IsSaved.Value, Mode=OneWay}">
 			<baseControls:ThumbnailPickerFooter.LeftContent>
-				<Button Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
+				<Button x:Uid="ThumbnailPicker_RecreateButton" Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
 					<StackPanel Orientation="Horizontal" Spacing="8">
 						<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 						<TextBlock x:Uid="ThumbnailPicker_Recreate" />

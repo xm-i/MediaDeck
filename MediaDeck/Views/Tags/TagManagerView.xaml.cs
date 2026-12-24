@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace MediaDeck.Views.Tags;
 
@@ -17,6 +18,7 @@ namespace MediaDeck.Views.Tags;
 public sealed partial class TagManagerView {
 	private readonly CompositeDisposable _vmSubscriptions = new();
 	private bool _isDialogOpen;
+	private TagViewModel? _draggingTag;
 
 	/// <summary>
 	/// <see cref="TagManagerView"/> クラスの新しいインスタンスを初期化します。
@@ -101,7 +103,7 @@ public sealed partial class TagManagerView {
 			var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 			var dialog = new ContentDialog {
 				XamlRoot = xamlRoot,
-				Title = string.Format(stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Title"), target.TagCategoryName.Value),
+				Title = stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Title", target.TagCategoryName.Value),
 				Content = stringProvider.GetString("TagManager_DeleteCategoryConfirmation_Content"),
 				PrimaryButtonText = stringProvider.GetString("DialogButton_Delete"),
 				CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
@@ -143,6 +145,60 @@ public sealed partial class TagManagerView {
 
 	private async void DeleteTagCategoryButton_Click(object sender, RoutedEventArgs e) {
 		await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndDeleteTagCategoryAsync(this.ViewModel?.SelectedTagCategory.Value), "タグカテゴリの削除");
+	}
+
+	private void TagList_DragItemsStarting(object sender, DragItemsStartingEventArgs e) {
+		if (e.Items.FirstOrDefault() is TagViewModel tag) {
+			this._draggingTag = tag;
+			e.Data.SetText(tag.TagName.Value);
+			e.Data.RequestedOperation = DataPackageOperation.Move;
+		} else {
+			e.Cancel = true;
+		}
+	}
+
+	private void TagList_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args) {
+		this._draggingTag = null;
+	}
+
+	/// <summary>
+	/// タグを一覧の空白部分へドラッグしたときは、親を外して最上位にする操作として受け付けます。
+	/// </summary>
+	private void TagList_DragOver(object sender, DragEventArgs e) {
+		if (this._draggingTag is { HasParentTag.Value: true }) {
+			e.AcceptedOperation = DataPackageOperation.Move;
+			e.DragUIOverride.Caption = Ioc.Default.GetRequiredService<IStringProvider>().GetString("TagManager_DropAsRoot");
+		} else {
+			e.AcceptedOperation = DataPackageOperation.None;
+		}
+	}
+
+	private async void TagList_Drop(object sender, DragEventArgs e) {
+		var dragging = this._draggingTag;
+		if (dragging is { HasParentTag.Value: true }) {
+			await UiActionHelper.RunSafelyAsync(() => dragging.SetParentTagAsync(null), "親タグの解除");
+		}
+	}
+
+	/// <summary>
+	/// タグを別のタグへドラッグしたときは、そのタグの子にする操作として受け付けます。自分自身や子孫の下へは移動できません。
+	/// </summary>
+	private void TagItem_DragOver(object sender, DragEventArgs e) {
+		e.Handled = true;
+		if (this._draggingTag is { } dragging && sender is FrameworkElement { Tag: TagViewModel target } && target.CanAcceptChild(dragging)) {
+			e.AcceptedOperation = DataPackageOperation.Move;
+			e.DragUIOverride.Caption = Ioc.Default.GetRequiredService<IStringProvider>().GetString("TagManager_DropAsChild", target.TagName.Value);
+		} else {
+			e.AcceptedOperation = DataPackageOperation.None;
+		}
+	}
+
+	private async void TagItem_Drop(object sender, DragEventArgs e) {
+		e.Handled = true;
+		var dragging = this._draggingTag;
+		if (dragging != null && sender is FrameworkElement { Tag: TagViewModel target } && target.CanAcceptChild(dragging)) {
+			await UiActionHelper.RunSafelyAsync(() => dragging.SetParentTagAsync(target.Model), "親タグの設定");
+		}
 	}
 
 	private async void TagDetailView_DeleteTagRequested(object? sender, EventArgs e) {

@@ -197,6 +197,38 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// 撮影日時（画像は EXIF、動画はコンテナの作成日時。ローカル時刻。無い場合は null）
+	/// </summary>
+	public DateTime? TakenTime {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラのメーカー
+	/// </summary>
+	public string? CameraMake {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// カメラの機種
+	/// </summary>
+	public string? CameraModel {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// レンズの機種
+	/// </summary>
+	public string? LensModel {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// ファイルが存在するか否か
 	/// </summary>
 	public bool IsExists {
@@ -224,6 +256,22 @@ public class MediaItem {
 	/// フォルダグループ配下のファイルか
 	/// </summary>
 	public required bool IsUnderFolderGroup {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// ファイルの読み取り状態
+	/// </summary>
+	public FileHealthStatus HealthStatus {
+		get;
+		set;
+	} = FileHealthStatus.Normal;
+
+	/// <summary>
+	/// 読み取り失敗時のエラーメッセージ（正常時は null）
+	/// </summary>
+	public string? ErrorMessage {
 		get;
 		set;
 	}
@@ -260,6 +308,30 @@ public class MediaItem {
 	/// 画像ファイル
 	/// </summary>
 	public virtual ImageFile? ImageFile {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// PDF ファイル
+	/// </summary>
+	public virtual PdfFile? PdfFile {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// アーカイブファイル
+	/// </summary>
+	public virtual ArchiveFile? ArchiveFile {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// フォルダグループ
+	/// </summary>
+	public virtual FolderGroupFile? FolderGroupFile {
 		get;
 		set;
 	}

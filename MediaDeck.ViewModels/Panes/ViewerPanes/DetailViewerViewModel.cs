@@ -20,14 +20,23 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
+	/// <param name="slideshow">スライドショーの ViewModel。</param>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
-		IClipboardService clipboardService)
-		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService) {
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler,
+		FileReanalyzer fileReanalyzer,
+		SlideshowViewModel slideshow,
+		RateShortcutViewModel rateShortcut)
+		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFileThumbnailFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
@@ -37,6 +46,24 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 			this.SelectedFilePath.Value = x?.FilePath;
 			this.SelectedFileThumbnailFilePath.Value = x?.ThumbnailFilePath.Value;
 		}).AddTo(this.CompositeDisposable);
+
+		// 何も選択せずに開いたときは、先頭のファイルを選んで表示する
+		this.IsSelected
+			.Subscribe(isSelected => {
+				if (isSelected) {
+					mediaContentLibraryViewModel.SelectFirstFileIfNoneSelected();
+				} else {
+					mediaContentLibraryViewModel.CancelFirstFileSelection();
+				}
+			})
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// スライドショーの ViewModel を取得します。
+	/// </summary>
+	public SlideshowViewModel Slideshow {
+		get;
 	}
 
 	/// <inheritdoc/>

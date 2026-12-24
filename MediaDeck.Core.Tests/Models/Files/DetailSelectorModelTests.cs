@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
 using R3;
@@ -12,6 +13,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <see cref="DetailSelectorModel"/> の単体テスト。
 /// </summary>
 public sealed class DetailSelectorModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _propertiesModel;
 	private readonly TagsDetailModel _tagsModel;
 	private readonly DetailSelectorModel _sut;
@@ -20,21 +22,21 @@ public sealed class DetailSelectorModelTests : IDisposable {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
-		this._propertiesModel = new PropertiesDetailModel();
+		this._propertiesModel = new PropertiesDetailModel(new MediaItemMetadataReader(this._dbFactory), null!, new FilePropertyListBuilder(new StubStringProvider()), NullLogger<PropertiesDetailModel>.Instance);
 		this._tagsModel = new TagsDetailModel(tagsManagerMock.Object);
 		this._sut = new DetailSelectorModel(this._propertiesModel, this._tagsModel);
 	}
 
 	public void Dispose() {
 		this._sut.Dispose();
+		this._dbFactory.Dispose();
 	}
 
 	[Fact]
 	public void Refresh_EmptyArray_ClearsBothSubModels() {
 		this._sut.Refresh([]);
 		this._sut.PropertiesModel.Properties.Value.ShouldBeEmpty();
-		this._sut.PropertiesModel.Rate.Value.ShouldBe(0);
-		this._sut.PropertiesModel.UsageCount.Value.ShouldBe(0);
+		this._sut.PropertiesModel.RateSummary.Value.Average.ShouldBe(0);
 		this._sut.TagsModel.Tags.ShouldBeEmpty();
 	}
 
@@ -54,8 +56,7 @@ public sealed class DetailSelectorModelTests : IDisposable {
 
 		this._sut.Refresh([fileMock.Object]);
 
-		this._sut.PropertiesModel.Rate.Value.ShouldBe(4);
-		this._sut.PropertiesModel.UsageCount.Value.ShouldBe(10);
+		this._sut.PropertiesModel.RateSummary.Value.Average.ShouldBe(4);
 		this._sut.PropertiesModel.RepresentativeFilePath.Value.ShouldBe("/test.jpg");
 		this._sut.PropertiesModel.Description.Value.ShouldBe("desc");
 		this._sut.TagsModel.Tags.Count.ShouldBe(1);

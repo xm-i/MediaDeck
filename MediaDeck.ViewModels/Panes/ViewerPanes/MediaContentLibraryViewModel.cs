@@ -30,14 +30,36 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	private readonly Dictionary<string, MediaItemGroupViewModel> _groupMap = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, GroupSortKey> _groupSortKeys = new(StringComparer.Ordinal);
 
-	/// <summary>各アイテムが現在属しているグループ</summary>
+	/// <summary>
+	/// 各アイテムが属しているグループ。
+	/// 評価の変更などでグループ分けに使う値が変わってもアイテムは次の検索まで元のグループに留まるため、
+	/// 一覧から外すときは値から求め直さず、この記録から属しているグループを引く
+	/// </summary>
 	private readonly Dictionary<IMediaItemViewModel, MediaItemGroupViewModel> _itemGroups = new(ReferenceEqualityComparer.Instance);
 
-	/// <summary>グループ分けに使う値の変更を検知するための、各アイテムの変更通知の購読</summary>
-	private readonly Dictionary<IMediaItemViewModel, IDisposable> _itemChangeSubscriptions = new(ReferenceEqualityComparer.Instance);
+	/// <summary>戻る・進むで選択を復元したアイテムの通知の発行元</summary>
+	private readonly Subject<IMediaItemViewModel> _selectionRestored = new();
 
-	/// <summary>グループの再判定が必要になったアイテムの通知（UI スレッドでまとめて処理する）</summary>
-	private readonly Subject<IMediaItemViewModel> _regroupRequests = new();
+	/// <summary>
+	/// 戻る・進むのあと、検索結果に現れたら選択し直すメディアアイテムの ID（復元待ちがなければ <c>null</c>）
+	/// </summary>
+	private long? _pendingRestoreItemId;
+
+	/// <summary>
+	/// 復元待ちになってから検索が始まったかどうか（検索が終わっても見つからなければ復元をあきらめる）
+	/// </summary>
+	private bool _pendingRestoreSearchStarted;
+
+	/// <summary>
+	/// 戻る・進むをした回数（選択の復元を待つ間に次の戻る・進むがあったかを判定する）
+	/// </summary>
+	private int _navigationVersion;
+
+	/// <summary>
+	/// 何も選択せずに詳細ビューアを開いたあと、先頭のファイルを選択できるようになるのを待っているかどうか
+	/// </summary>
+	private bool _isFirstFileSelectionPending;
+
 	private LoadedGroupState _currentGroupState;
 
 	public MediaContentLibraryViewModel(
@@ -47,6 +69,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		AlbumRepository albumRepository,
 		BackgroundTasksModel backgroundTasksModel,
 		SearchConfigModel searchConfig,
+		SearchNavigationHistory navigationHistory,
 		IStringProvider stringProvider) {
 		this._albumRepository = albumRepository;
 		this._backgroundTasksModel = backgroundTasksModel;
@@ -66,6 +89,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this.SearchElapsedMilliseconds = mediaContentLibrary.SearchElapsedMilliseconds.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.CanLoadMore = mediaContentLibrary.CanLoadMore.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.TotalCount = mediaContentLibrary.TotalCount.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.IsSearching = mediaContentLibrary.IsSearching.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(mediaContentLibrary.IsSearching.Value).AddTo(this.CompositeDisposable);
 		this.LoadedCount = new BindableReactiveProperty<int>(this._filesView.Count).AddTo(this.CompositeDisposable);
 		this.ActiveGroup = new BindableReactiveProperty<MediaItemGroupViewModel?>(null).AddTo(this.CompositeDisposable);
 
@@ -145,14 +169,16 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFiles = new BindableReactiveProperty<IMediaItemViewModel[]>([]).AddTo(this.CompositeDisposable);
+		this.PendingPreviewStart = new ReactiveProperty<PreviewStartRequest?>(null).AddTo(this.CompositeDisposable);
 
 		this.Files.CollectionChanged += this.OnFilesCollectionChanged;
 		this._filesView.ViewChanged += this.OnFilesViewChanged;
 
-		this._regroupRequests.AddTo(this.CompositeDisposable);
-		this._regroupRequests
-			.ObserveOnCurrentSynchronizationContext()
-			.Subscribe(this.RegroupItem)
+		this.SubscribeSelectionRestore(navigationHistory);
+		// 待つ間に利用者の操作などで選択されたら、先頭のファイルは選ばない
+		this.SelectedFile
+			.Where(file => file is not null)
+			.Subscribe(_ => this._isFirstFileSelectionPending = false)
 			.AddTo(this.CompositeDisposable);
 
 		mediaContentLibrary.LoadedGroupState
@@ -214,7 +240,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 次回の追加読み込み件数を表す表示用テキスト（例: "+50,000"）を取得します。
+	/// 次回の追加読み込み件数を表す表示用テキスト（例: "+3,000"）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<string> NextLoadCountText {
 		get;
@@ -310,7 +336,22 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		get;
 	}
 
+	/// <summary>
+	/// 詳細ビューアがまだ処理していない「指定位置から表示」の要求（動画の再生位置、アーカイブのページ）を取得します。
+	/// 詳細ビューアは対象のメディアアイテムをプレビューに表示したときにこの要求を実行し、null に戻します。
+	/// </summary>
+	public ReactiveProperty<PreviewStartRequest?> PendingPreviewStart {
+		get;
+	}
+
 	public BindableReactiveProperty<long?> SearchElapsedMilliseconds {
+		get;
+	}
+
+	/// <summary>
+	/// 初回検索（追加読み込みは含まない）を実行中かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSearching {
 		get;
 	}
 
@@ -354,12 +395,130 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// UI 同期リストのリセット時に選択状態をクリアします。
+	/// 戻る・進むで選択を復元したときに、そのアイテムを通知します（ビューアーが表示位置までスクロールするために使う）。
+	/// </summary>
+	public Observable<IMediaItemViewModel> SelectionRestored {
+		get {
+			return this._selectionRestored;
+		}
+	}
+
+	/// <summary>
+	/// 戻る・進むの履歴と選択状態を連動させます。
+	/// 選択の変更は現在の履歴に記録し、戻る・進むのあとは、その履歴で選んでいたアイテムが検索結果に現れたら選択し直します。
+	/// </summary>
+	/// <param name="navigationHistory">このタブの戻る・進むの履歴。</param>
+	private void SubscribeSelectionRestore(SearchNavigationHistory navigationHistory) {
+		this._selectionRestored.AddTo(this.CompositeDisposable);
+		navigationHistory.Navigated
+			.Subscribe(id => {
+				this._navigationVersion++;
+				this._pendingRestoreItemId = id;
+				this._pendingRestoreSearchStarted = false;
+			})
+			.AddTo(this.CompositeDisposable);
+		// 復元待ちの間は、検索のやり直しで選択が外れても履歴の記録を上書きしない
+		this.SelectedFile
+			.Where(_ => this._pendingRestoreItemId is null)
+			.Subscribe(file => navigationHistory.UpdateCurrentSelection(file?.FileModel.Id))
+			.AddTo(this.CompositeDisposable);
+		// 検索が終わっても見つからなかった（読み込み件数の上限を超えた・削除されたなど）場合は復元をあきらめる
+		this.SearchElapsedMilliseconds
+			.Subscribe(elapsed => {
+				if (elapsed is null) {
+					this._pendingRestoreSearchStarted = true;
+				} else if (this._pendingRestoreSearchStarted) {
+					this._pendingRestoreItemId = null;
+					this.TrySelectFirstFile();
+				}
+			})
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 何も選択していなければ、一覧の先頭のファイルを選択します（詳細ビューアを開いたときに使う）。
+	/// 一覧がまだ空なら最初のファイルが現れたときに、戻る・進むで選択を復元する途中なら復元できなかったときに選択します。
+	/// </summary>
+	public void SelectFirstFileIfNoneSelected() {
+		this._isFirstFileSelectionPending = this.SelectedFile.Value is null;
+		this.TrySelectFirstFile();
+	}
+
+	/// <summary>
+	/// <see cref="SelectFirstFileIfNoneSelected"/> で先頭のファイルの選択を待っていれば、取りやめます。
+	/// </summary>
+	public void CancelFirstFileSelection() {
+		this._isFirstFileSelectionPending = false;
+	}
+
+	/// <summary>
+	/// 先頭のファイルの選択を待っていて、選択できる状態になっていれば選択します。
+	/// </summary>
+	private void TrySelectFirstFile() {
+		if (this.DisposeState != DisposeState.NotDisposed || !this._isFirstFileSelectionPending || this._pendingRestoreItemId is not null) {
+			return;
+		}
+		// 地図のピンを選んだときは SelectedFiles だけに入っているため、その中から選ぶ
+		var file = this.SelectedFiles.Value.FirstOrDefault(x => this.Files.Contains(x)) ?? this.Files.FirstOrDefault();
+		if (file is null) {
+			return;
+		}
+		this.SelectedFiles.Value = [file];
+		this.SelectedFile.Value = file;
+	}
+
+	/// <summary>
+	/// UI 同期リストのリセット時に選択状態をクリアし、追加時には戻る・進むで復元待ちのアイテム、または選択待ちの先頭のファイルを選択します。
 	/// </summary>
 	private void OnFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
-		if (e.Action == NotifyCollectionChangedAction.Reset) {
-			this.SelectedFile.Value = null;
-			this.SelectedFiles.Value = [];
+		switch (e.Action) {
+			case NotifyCollectionChangedAction.Reset:
+				this.SelectedFile.Value = null;
+				this.SelectedFiles.Value = [];
+				break;
+			case NotifyCollectionChangedAction.Add:
+				if (this._pendingRestoreItemId is { } pendingId
+					&& e.NewItems?.OfType<IMediaItemViewModel>().FirstOrDefault(x => x.FileModel.Id == pendingId) is { } item) {
+					this._pendingRestoreItemId = null;
+					// 復元するアイテムが選ばれるため、先頭のファイルは選ばない
+					this._isFirstFileSelectionPending = false;
+					this.RestoreSelection(item);
+				}
+				if (this._isFirstFileSelectionPending && e.NewStartingIndex == 0) {
+					PostToCurrentContext(this.TrySelectFirstFile);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+
+	/// <summary>
+	/// 戻る・進むで復元するアイテムを選択します。
+	/// </summary>
+	/// <param name="item">選択するアイテム。</param>
+	private void RestoreSelection(IMediaItemViewModel item) {
+		var version = this._navigationVersion;
+		PostToCurrentContext(() => {
+			if (this.DisposeState != DisposeState.NotDisposed || version != this._navigationVersion) {
+				// 破棄済み、または待つ間に次の戻る・進むがあった
+				return;
+			}
+			this.SelectedFiles.Value = [item];
+			this.SelectedFile.Value = item;
+			this._selectionRestored.OnNext(item);
+		});
+	}
+
+	/// <summary>
+	/// ビューアーのリストが一覧の変更を反映してから処理するよう、UI スレッドのキューに積んで実行します。
+	/// </summary>
+	/// <param name="action">実行する処理。</param>
+	private static void PostToCurrentContext(Action action) {
+		if (SynchronizationContext.Current is { } context) {
+			context.Post(_ => action(), null);
+		} else {
+			action();
 		}
 	}
 
@@ -401,19 +560,12 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 指定されたアイテムが属するグループを O(1) で特定して返します。
+	/// 評価の変更などで値が変わっても次の検索までは元のグループに留まるため、値から求め直さず記録から引きます。
 	/// </summary>
 	/// <param name="item">対象のメディアアイテム。</param>
 	/// <returns>対応するグループ ViewModel。該当しない場合は <c>null</c>。</returns>
 	public MediaItemGroupViewModel? FindGroupForItem(IMediaItemViewModel? item) {
-		if (item is null || this._currentGroupState.GroupKey == GroupKey.None) {
-			return null;
-		}
-		var descriptor = GroupKeyHelper.GetGroupDescriptor(
-			item.FileModel,
-			this._currentGroupState.GroupKey,
-			this._currentGroupState.ReferenceDate,
-			this._stringProvider);
-		return this._groupMap.TryGetValue(descriptor.Id, out var group) ? group : null;
+		return item is null ? null : this._itemGroups.GetValueOrDefault(item);
 	}
 
 	/// <summary>
@@ -440,10 +592,6 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this._groupSortKeys.Clear();
 		this._groupedFiles.Clear();
 		this._itemGroups.Clear();
-		foreach (var subscription in this._itemChangeSubscriptions.Values) {
-			subscription.Dispose();
-		}
-		this._itemChangeSubscriptions.Clear();
 		foreach (var group in groupsToDispose) {
 			group.Dispose();
 		}
@@ -485,7 +633,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			}
 			currentGroup.AddItems(currentChunk);
 			foreach (var chunkItem in currentChunk) {
-				this.TrackItem(chunkItem, currentGroup);
+				this._itemGroups[chunkItem] = currentGroup;
 			}
 			currentChunk.Clear();
 		}
@@ -550,8 +698,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 
 		foreach (var item in items) {
 			// 属しているグループは記録から引く（グループ分けに使う値が変わっていても正しいグループから外せる）
-			this._itemGroups.TryGetValue(item, out var targetGroup);
-			this.UntrackItem(item);
+			this._itemGroups.Remove(item, out var targetGroup);
 
 			if (targetGroup is null && groupKey != GroupKey.None) {
 				var descriptor = GroupKeyHelper.GetGroupDescriptor(
@@ -576,59 +723,6 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 				}
 			}
 		}
-	}
-
-	/// <summary>
-	/// アイテムが属するグループを記録し、グループ分けに使う値の変更を監視します。
-	/// </summary>
-	/// <param name="item">対象のメディアアイテム。</param>
-	/// <param name="group">属するグループ。</param>
-	private void TrackItem(IMediaItemViewModel item, MediaItemGroupViewModel group) {
-		this._itemGroups[item] = group;
-		if (!this._itemChangeSubscriptions.ContainsKey(item) && item.FileModel?.Changed is { } changed) {
-			this._itemChangeSubscriptions.Add(item, changed.Subscribe(_ => this._regroupRequests.OnNext(item)));
-		}
-	}
-
-	/// <summary>
-	/// アイテムの所属グループの記録と、変更の監視を解除します。
-	/// </summary>
-	/// <param name="item">対象のメディアアイテム。</param>
-	private void UntrackItem(IMediaItemViewModel item) {
-		this._itemGroups.Remove(item);
-		if (this._itemChangeSubscriptions.Remove(item, out var subscription)) {
-			subscription.Dispose();
-		}
-	}
-
-	/// <summary>
-	/// 評価の変更などでグループ分けに使う値が変わったアイテムを、新しいグループへ移します。
-	/// </summary>
-	/// <param name="item">対象のメディアアイテム。</param>
-	private void RegroupItem(IMediaItemViewModel item) {
-		var groupKey = this._currentGroupState.GroupKey;
-		if (groupKey == GroupKey.None || !this._itemGroups.TryGetValue(item, out var currentGroup)) {
-			return;
-		}
-
-		var referenceDate = this._currentGroupState.ReferenceDate;
-		var descriptor = GroupKeyHelper.GetGroupDescriptor(item.FileModel, groupKey, referenceDate, this._stringProvider);
-		if (string.Equals(currentGroup.GroupId, descriptor.Id, StringComparison.Ordinal)) {
-			return;
-		}
-
-		if (!this._groupMap.TryGetValue(descriptor.Id, out var targetGroup)) {
-			var createdGroup = new MediaItemGroupViewModel(descriptor.Id, descriptor.DisplayName, descriptor.ShortName, descriptor.Context);
-			this._groupMap.Add(descriptor.Id, createdGroup);
-			this._groupSortKeys[descriptor.Id] = GroupKeyHelper.GetGroupSortKey(item.FileModel, groupKey, referenceDate);
-			this.InsertGroupInOrder(createdGroup);
-			targetGroup = createdGroup;
-		}
-
-		currentGroup.RemoveItem(item);
-		targetGroup.AddItems([item]);
-		this._itemGroups[item] = targetGroup;
-		this.RemoveGroupIfEmpty(currentGroup);
 	}
 
 	/// <summary>

@@ -147,6 +147,142 @@ public class FolderManagerModelTests {
 	}
 
 	/// <summary>
+	///     FolderModel.ScanOnStartupの既定値がfalseであることを確認します。
+	/// </summary>
+	[Fact]
+	public void FolderModel_ScanOnStartup_DefaultsToFalse() {
+		var folder = new FolderModel();
+
+		folder.ScanOnStartup.ShouldBeFalse();
+	}
+
+	/// <summary>
+	///     SetScanOnStartupで対象フォルダーのみ値が更新されて保存され、同じ値を再設定しても保存されないことを確認します。
+	/// </summary>
+	[Fact]
+	public void SetScanOnStartup_UpdatesTargetFolderAndSavesOnlyWhenChanged() {
+		var (model, configStoreMock, config) = CreateSut();
+		var folder1 = new FolderModel { FolderPath = Path.Combine(Path.GetTempPath(), "MD_Folder1") };
+		var folder2 = new FolderModel { FolderPath = Path.Combine(Path.GetTempPath(), "MD_Folder2") };
+		config.Folders.Add(folder1);
+		config.Folders.Add(folder2);
+
+		model.SetScanOnStartup(folder1, true);
+
+		folder1.ScanOnStartup.ShouldBeTrue();
+		folder2.ScanOnStartup.ShouldBeFalse();
+		configStoreMock.Verify(x => x.Save(), Times.Once);
+
+		model.SetScanOnStartup(folder1, true);
+
+		configStoreMock.Verify(x => x.Save(), Times.Once);
+	}
+
+	/// <summary>
+	///     ScanStartupFoldersAsyncで、ScanOnStartupがオンのフォルダーのみがスキャンされ、オフのフォルダーはスキップされることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task ScanStartupFoldersAsync_ScansOnlyEnabledFolders() {
+		var (model, configStoreMock, config) = CreateSut();
+		var enabledPath = Path.Combine(Path.GetTempPath(), $"MD_StartupEnabled_{Guid.NewGuid():N}");
+		var disabledPath = Path.Combine(Path.GetTempPath(), $"MD_StartupDisabled_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(enabledPath);
+		Directory.CreateDirectory(disabledPath);
+		try {
+			var enabledFolder = new FolderModel { FolderPath = enabledPath, ScanOnStartup = true };
+			var disabledFolder = new FolderModel { FolderPath = disabledPath, ScanOnStartup = false };
+			enabledFolder.TotalCount.Value = -1;
+			disabledFolder.TotalCount.Value = -1;
+			config.Folders.Add(enabledFolder);
+			config.Folders.Add(disabledFolder);
+
+			var scanned = await model.ScanStartupFoldersAsync();
+
+			scanned.ShouldBeTrue();
+			enabledFolder.TotalCount.Value.ShouldBe(0);
+			disabledFolder.TotalCount.Value.ShouldBe(-1);
+			configStoreMock.Verify(x => x.Save(), Times.Once);
+		} finally {
+			Directory.Delete(enabledPath, true);
+			Directory.Delete(disabledPath, true);
+		}
+	}
+
+	/// <summary>
+	///     全フォルダーでScanOnStartupがオフのとき（欠損パスを含んでいても）、falseを返しスキャン・保存・通知を行わないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task ScanStartupFoldersAsync_WhenAllDisabled_ReturnsFalseWithoutScanningOrNotifying() {
+		var (model, configStoreMock, config, notifications) = CreateSutWithNotifications();
+		var existing = Path.Combine(Path.GetTempPath(), $"MD_AllDisabled_{Guid.NewGuid():N}");
+		var missing = Path.Combine(Path.GetTempPath(), $"MD_AllDisabledMissing_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(existing);
+		try {
+			var existingFolder = new FolderModel { FolderPath = existing, ScanOnStartup = false };
+			var missingFolder = new FolderModel { FolderPath = missing, ScanOnStartup = false };
+			existingFolder.TotalCount.Value = -1;
+			config.Folders.Add(existingFolder);
+			config.Folders.Add(missingFolder);
+
+			var scanned = await model.ScanStartupFoldersAsync();
+
+			scanned.ShouldBeFalse();
+			existingFolder.TotalCount.Value.ShouldBe(-1);
+			configStoreMock.Verify(x => x.Save(), Times.Never);
+			notifications.ShouldBeEmpty();
+		} finally {
+			Directory.Delete(existing, true);
+		}
+	}
+
+	/// <summary>
+	///     登録フォルダーが0件のとき、ScanStartupFoldersAsyncはfalseを返し保存しないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task ScanStartupFoldersAsync_WhenNoFolders_ReturnsFalse() {
+		var (model, configStoreMock, _) = CreateSut();
+
+		var scanned = await model.ScanStartupFoldersAsync();
+
+		scanned.ShouldBeFalse();
+		configStoreMock.Verify(x => x.Save(), Times.Never);
+	}
+
+	/// <summary>
+	///     ScanOnStartupがオンの複数フォルダーのうち1件が失敗しても残りのオンのフォルダーをスキャンし、失敗分のみエラー通知することを確認します。
+	/// </summary>
+	[Fact]
+	public async Task ScanStartupFoldersAsync_WhenOneEnabledFolderFails_ContinuesAndNotifies() {
+		var (model, configStoreMock, config, notifications) = CreateSutWithNotifications();
+		var missingEnabled = Path.Combine(Path.GetTempPath(), $"MD_MissingEnabled_{Guid.NewGuid():N}");
+		var missingDisabled = Path.Combine(Path.GetTempPath(), $"MD_MissingDisabled_{Guid.NewGuid():N}");
+		var existingEnabled = Path.Combine(Path.GetTempPath(), $"MD_ExistingEnabled_{Guid.NewGuid():N}");
+		Directory.CreateDirectory(existingEnabled);
+		try {
+			var missingEnabledFolder = new FolderModel { FolderPath = missingEnabled, ScanOnStartup = true };
+			var missingDisabledFolder = new FolderModel { FolderPath = missingDisabled, ScanOnStartup = false };
+			var existingEnabledFolder = new FolderModel { FolderPath = existingEnabled, ScanOnStartup = true };
+			existingEnabledFolder.TotalCount.Value = -1;
+			config.Folders.Add(missingEnabledFolder);
+			config.Folders.Add(missingDisabledFolder);
+			config.Folders.Add(existingEnabledFolder);
+
+			var scanned = await model.ScanStartupFoldersAsync();
+
+			scanned.ShouldBeTrue();
+			existingEnabledFolder.TotalCount.Value.ShouldBe(0);
+			missingEnabledFolder.IsScanning.Value.ShouldBeFalse();
+			configStoreMock.Verify(x => x.Save(), Times.Once);
+			var error = notifications.ShouldHaveSingleItem();
+			error.Severity.ShouldBe(NotificationSeverity.Error);
+			error.Message.ShouldContain(missingEnabled);
+			error.Message.ShouldNotContain(missingDisabled);
+		} finally {
+			Directory.Delete(existingEnabled, true);
+		}
+	}
+
+	/// <summary>
 	///     キーと引数をそのまま連結して返す文字列プロバイダー（通知に引数が含まれることを検証するため）。
 	/// </summary>
 	private sealed class ArgumentEchoStringProvider : IStringProvider {
@@ -156,6 +292,11 @@ public class FolderManagerModelTests {
 
 		public string GetString(string key, params object?[] args) {
 			return $"{key}: {string.Join(", ", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}: {string.Join(", ", effectiveArgs)}";
 		}
 	}
 }

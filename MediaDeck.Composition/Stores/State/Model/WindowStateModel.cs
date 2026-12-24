@@ -32,4 +32,12 @@ public class WindowStateModel {
 		set;
 	} = new();
 
+	/// <summary>
+	/// ウィンドウの位置と大きさ（次回起動時に復元する）
+	/// </summary>
+	public WindowPlacementStateModel Placement {
+		get;
+		set;
+	} = new();
+
 }

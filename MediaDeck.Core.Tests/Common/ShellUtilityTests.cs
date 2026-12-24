@@ -35,4 +35,39 @@ public class ShellUtilityTests {
 		Should.NotThrow(() => ShellUtility.ShowInExplorer(string.Empty));
 		Should.NotThrow(() => ShellUtility.ShowInExplorer(null!));
 	}
+
+	/// <summary>
+	/// <see cref="ShellUtility.NormalizeFolderPathForExplorer(string?)"/> が通常パスを維持し、
+	/// ドライブ文字のみのパスへ区切り文字を補完し、無効な値を <c>null</c> にすることを検証します。
+	/// </summary>
+	[Fact]
+	public void NormalizeFolderPathForExplorer_HandlesValidDriveAndInvalidPaths() {
+		var normalPath = Path.Combine("media", "photos");
+		ShellUtility.NormalizeFolderPathForExplorer(normalPath).ShouldBe(normalPath);
+
+		ShellUtility.NormalizeFolderPathForExplorer("C:").ShouldBe($"C:{Path.DirectorySeparatorChar}");
+		ShellUtility.NormalizeFolderPathForExplorer("d:").ShouldBe($"d:{Path.DirectorySeparatorChar}");
+
+		ShellUtility.NormalizeFolderPathForExplorer(null).ShouldBeNull();
+		ShellUtility.NormalizeFolderPathForExplorer(string.Empty).ShouldBeNull();
+		ShellUtility.NormalizeFolderPathForExplorer("   ").ShouldBeNull();
+		ShellUtility.NormalizeFolderPathForExplorer("\\").ShouldBeNull();
+		ShellUtility.NormalizeFolderPathForExplorer("/").ShouldBeNull();
+		ShellUtility.NormalizeFolderPathForExplorer("\\\\").ShouldBeNull();
+	}
+
+	/// <summary>
+	/// <see cref="ShellUtility.OpenFolderInExplorer(string?)"/> が null・空・相対パス・存在しないパスに対して
+	/// 例外を投げずに <c>false</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void OpenFolderInExplorer_WhenPathIsInvalidOrMissing_ReturnsFalseWithoutThrowing() {
+		var nonExistentPath = Path.Combine(Path.GetTempPath(), $"MediaDeck_NonExistent_{Guid.NewGuid():N}");
+		var relativePath = Path.Combine("relative", "dir");
+
+		ShellUtility.OpenFolderInExplorer(null).ShouldBeFalse();
+		ShellUtility.OpenFolderInExplorer(string.Empty).ShouldBeFalse();
+		ShellUtility.OpenFolderInExplorer(relativePath).ShouldBeFalse();
+		ShellUtility.OpenFolderInExplorer(nonExistentPath).ShouldBeFalse();
+	}
 }

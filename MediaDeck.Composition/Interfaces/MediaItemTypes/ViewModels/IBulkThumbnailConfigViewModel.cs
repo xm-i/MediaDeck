@@ -1,11 +1,11 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
 /// <summary>
 /// 一括サムネイル再生成ウィンドウに表示する、メディアタイプ毎の生成設定 ViewModel。
-/// 各 MediaType ごとに固有の設定 (動画なら時間、PDF ならページ番号 等) を持ち、
-/// 与えられたアイテムに対してサムネイルを生成・保存する責務を持つ。
+/// 各 MediaType ごとに固有の設定 (動画なら時間、PDF ならページ番号 等) を持つ。
 /// </summary>
 public interface IBulkThumbnailConfigViewModel {
 	/// <summary>
@@ -16,9 +16,14 @@ public interface IBulkThumbnailConfigViewModel {
 	}
 
 	/// <summary>
-	/// 現在の設定値で指定アイテムのサムネイルを再生成し、永続化する。
+	/// 現在の設定値を、画面から独立した値として取り出す。
 	/// </summary>
-	/// <param name="target">対象メディアアイテム ViewModel。</param>
-	/// <param name="cancellationToken">処理中断トークン。</param>
-	public Task ApplyToAsync(IMediaItemViewModel target, CancellationToken cancellationToken);
+	/// <returns>設定値。</returns>
+	public ThumbnailRegenerationSettings CreateSettings();
+
+	/// <summary>
+	/// <see cref="CreateSettings"/> で取り出した設定値を画面に戻す。
+	/// </summary>
+	/// <param name="settings">設定値。</param>
+	public void ApplySettings(ThumbnailRegenerationSettings settings);
 }

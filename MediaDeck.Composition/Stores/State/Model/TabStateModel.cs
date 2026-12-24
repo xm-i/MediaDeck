@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -65,12 +66,36 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(250);
 
 	/// <summary>
+	/// 左ペインを表示するかどうか（false のときは隠し、幅は <see cref="LeftPaneWidth"/> に残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsLeftPaneOpen {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
+	/// 右ペイン（詳細）を表示するかどうか（false のときは隠し、幅は <see cref="RightPaneWidth"/> に残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsRightPaneOpen {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
 	/// Repository ペインの高さ
 	/// </summary>
 	public ReactiveProperty<double> RepositoryPaneHeight {
 		get;
 		set;
 	} = new(250);
+
+	/// <summary>
+	/// 詳細ペインの下段（タグ）の高さ
+	/// </summary>
+	public ReactiveProperty<double> DetailTagsPaneHeight {
+		get;
+		set;
+	} = new(260);
 
 	/// <summary>
 	/// フォルダリポジトリのツリーで展開しているフォルダのパス一覧
@@ -87,6 +112,22 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = [];
 
 	/// <summary>
+	/// タグリポジトリのタグ一覧の並び順
+	/// </summary>
+	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {
+		get;
+		set;
+	} = new(Enum.TagRepositorySortOrder.Count);
+
+	/// <summary>
+	/// タグリポジトリをカテゴリでグループ化して表示するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> IsTagRepositoryGrouped {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
 	///     デフォルトのタブ状態から設定値をコピーして初期化します。
 	/// </summary>
 	/// <param name="defaultTab">デフォルトのタブ状態モデル</param>
@@ -97,6 +138,11 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.ActiveRepository.Value = defaultTab.ActiveRepository.Value;
 		this.LeftPaneWidth.Value = defaultTab.LeftPaneWidth.Value;
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
+		this.IsLeftPaneOpen.Value = defaultTab.IsLeftPaneOpen.Value;
+		this.IsRightPaneOpen.Value = defaultTab.IsRightPaneOpen.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
+		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;
+		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;
+		this.IsTagRepositoryGrouped.Value = defaultTab.IsTagRepositoryGrouped.Value;
 	}
 }

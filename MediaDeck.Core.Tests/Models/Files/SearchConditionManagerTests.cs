@@ -53,10 +53,13 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		dispatcherMock.Setup(x => x.AddRequest).Returns(addSubject);
 		dispatcherMock.Setup(x => x.RemoveRequest).Returns(removeSubject);
 		dispatcherMock.Setup(x => x.UpdateRequest).Returns(updateSubject);
+		dispatcherMock.Setup(x => x.RewriteRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
+		dispatcherMock.Setup(x => x.SearchConditionChanged).Returns(new Subject<Unit>());
 
 		var tags = new ObservableList<ITagModel>();
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(tags);
+		tagsManagerMock.Setup(x => x.FindTagById(It.IsAny<int>())).Returns<int>(id => tags.FirstOrDefault(x => x.TagId == id));
 
 		// FolderRepositoryにSQLiteインメモリDBを渡して空のルートフォルダを返す状態にする
 		var dbFactory = this.CreateSqliteDbFactory();
@@ -130,6 +133,30 @@ public sealed class SearchConditionManagerTests : IDisposable {
 	}
 
 	/// <summary>
+	///     SearchConditionCandidatesにMetadataSearchConditionのサジェストが1件含まれることを確認します。
+	/// </summary>
+	[Fact]
+	public void Candidates_ContainMetadataSearchConditionStub() {
+		using var context = this.CreateSut();
+
+		context.Manager.SearchConditionCandidates.OfType<MetadataSearchCondition>().Count().ShouldBe(1);
+	}
+
+	/// <summary>
+	///     フォルダの候補を選んだとき、サブフォルダのファイルも検索対象になることを確認します（#377）。
+	/// </summary>
+	[Fact]
+	public void Candidates_FolderIncludesSubDirectories() {
+		using var context = this.CreateSut();
+
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("/photos/travel", 8)]);
+
+		var candidates = context.Manager.SearchConditionCandidates.OfType<FolderSearchCondition>().ToArray();
+		candidates.ShouldNotBeEmpty();
+		candidates.ShouldAllBe(x => x.IncludeSubDirectories);
+	}
+
+	/// <summary>
 	///     タグ追加時に候補が更新され、さらにタグ内容編集後も最新のDisplayText・サジェスト判定に追従することを確認します。
 	/// </summary>
 	[Fact]
@@ -200,7 +227,7 @@ public sealed class SearchConditionManagerTests : IDisposable {
 			get;
 		} = updateSubject;
 
-		private FolderRepository FolderRepository {
+		public FolderRepository FolderRepository {
 			get;
 		} = folderRepository;
 

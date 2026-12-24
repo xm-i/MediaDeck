@@ -1,8 +1,5 @@
-using System.Threading.Tasks;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
-using MediaDeck.Composition.Stores.Config.Model;
-using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 
@@ -13,11 +10,11 @@ namespace MediaDeck.MediaItemTypes.Pdf.ViewModels;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class PdfBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase {
-	private readonly IPdfDocumentOperator _pdfDocumentOperator;
-
-	public PdfBulkThumbnailConfigViewModel(IPdfDocumentOperator pdfDocumentOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
-		: base(MediaType.Pdf, thumbnailPickerModel, config) {
-		this._pdfDocumentOperator = pdfDocumentOperator;
+	/// <summary>
+	/// <see cref="PdfBulkThumbnailConfigViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public PdfBulkThumbnailConfigViewModel() : base(MediaType.Pdf) {
+		this.PageNumber.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -27,11 +24,15 @@ public class PdfBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase 
 		get;
 	} = new(1);
 
-	protected override async Task<ThumbnailGenerationResult?> GenerateThumbnailsAsync(IMediaItemViewModel target) {
-		var page = Math.Max(1, this.PageNumber.Value);
-		int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
-			? this._config.ThumbnailConfig.LargeThumbnailSize.Value
-			: null;
-		return await this._pdfDocumentOperator.CreateThumbnailsAsync(target.FilePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, page);
+	/// <inheritdoc />
+	public override ThumbnailRegenerationSettings CreateSettings() {
+		return new PdfThumbnailRegenerationSettings(this.PageNumber.Value);
+	}
+
+	/// <inheritdoc />
+	public override void ApplySettings(ThumbnailRegenerationSettings settings) {
+		if (settings is PdfThumbnailRegenerationSettings pdf) {
+			this.PageNumber.Value = pdf.PageNumber;
+		}
 	}
 }

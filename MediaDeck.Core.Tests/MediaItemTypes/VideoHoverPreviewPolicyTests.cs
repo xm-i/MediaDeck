@@ -1,0 +1,88 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.MediaItemTypes.Video.Utils;
+using Moq;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.MediaItemTypes;
+
+/// <summary>
+/// <see cref="VideoHoverPreviewPolicy"/> の単体テスト。
+/// </summary>
+public sealed class VideoHoverPreviewPolicyTests {
+	/// <summary>
+	/// 実在し、読み取りエラーのない動画だけがプレビューの対象になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "a.mp4", true)]
+	[InlineData(MediaType.Image, true, FileHealthStatus.Normal, "a.jpg", false)]
+	[InlineData(MediaType.Video, false, FileHealthStatus.Normal, "a.mp4", false)]
+	[InlineData(MediaType.Video, true, FileHealthStatus.ReadError, "a.mp4", false)]
+	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "", false)]
+	public void CanPreview_AcceptsOnlyReadableVideos(MediaType mediaType, bool exists, FileHealthStatus healthStatus, string filePath, bool expected) {
+		var file = new Mock<IMediaItemModel>();
+		file.Setup(x => x.MediaType).Returns(mediaType);
+		file.Setup(x => x.Exists).Returns(exists);
+		file.Setup(x => x.HealthStatus).Returns(healthStatus);
+		file.Setup(x => x.FilePath).Returns(filePath);
+
+		VideoHoverPreviewPolicy.CanPreview(file.Object).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// サムネイルの位置から始め、位置が不明・不正・動画の長さ以上の場合は先頭から始めることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(12.5, 60d, 12.5)]
+	[InlineData(12.5, null, 12.5)]
+	[InlineData(12.5, 0d, 12.5)]
+	[InlineData(null, 60d, 0)]
+	[InlineData(60d, 60d, 0)]
+	[InlineData(-1d, 60d, 0)]
+	[InlineData(double.NaN, 60d, 0)]
+	[InlineData(double.PositiveInfinity, null, 0)]
+	[InlineData(1e300, null, 0)]
+	public void GetStartPosition_UsesValidThumbnailTime(double? thumbnailSeconds, double? durationSeconds, double expectedSeconds) {
+		VideoHoverPreviewPolicy.GetStartPosition(thumbnailSeconds, durationSeconds).ShouldBe(TimeSpan.FromSeconds(expectedSeconds));
+	}
+
+	/// <summary>
+	/// カーソルの左右の位置が再生位置に対応し、映像の外では端に、右端では末尾の少し手前になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(0, 200, 100, 0d)]
+	[InlineData(50, 200, 100, 25d)]
+	[InlineData(-30, 200, 100, 0d)]
+	[InlineData(200, 200, 100, 99d)]
+	[InlineData(500, 200, 100, 99d)]
+	// 短い動画では、残す長さも短くする
+	[InlineData(200, 200, 2, 1.8)]
+	// 長さや幅が分からない場合
+	[InlineData(50, 200, 0, null)]
+	[InlineData(50, 0, 100, null)]
+	[InlineData(double.NaN, 200, 100, null)]
+	public void GetScrubPosition_MapsPointerToPlaybackPosition(double pointerX, double width, double durationSeconds, double? expectedSeconds) {
+		VideoHoverPreviewPolicy
+			.GetScrubPosition(pointerX, width, TimeSpan.FromSeconds(durationSeconds))
+			.ShouldBe(expectedSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null);
+	}
+
+	/// <summary>
+	/// 縦横比を保って中央に収め、動画の大きさが不明・不正な場合は範囲の全体を使うことを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(1920d, 1080d, 0, 43.75, 200, 112.5)]
+	[InlineData(1080d, 1920d, 43.75, 0, 112.5, 200)]
+	[InlineData(100d, 100d, 0, 0, 200, 200)]
+	[InlineData(null, 1080d, 0, 0, 200, 200)]
+	[InlineData(0d, 0d, 0, 0, 200, 200)]
+	[InlineData(double.NaN, 1080d, 0, 0, 200, 200)]
+	public void GetDisplayBounds_FitsVideoIntoArea(double? videoWidth, double? videoHeight, double x, double y, double width, double height) {
+		var bounds = VideoHoverPreviewPolicy.GetDisplayBounds(200, 200, videoWidth, videoHeight);
+
+		bounds.X.ShouldBe(x, 1e-9);
+		bounds.Y.ShouldBe(y, 1e-9);
+		bounds.Width.ShouldBe(width, 1e-9);
+		bounds.Height.ShouldBe(height, 1e-9);
+	}
+}

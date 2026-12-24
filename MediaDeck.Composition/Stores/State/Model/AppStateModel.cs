@@ -20,11 +20,49 @@ public class AppStateModel(DefaultTabStateModel defaultTabState) {
 	} = defaultTabState;
 
 	/// <summary>
+	/// スライドショーで次のファイルへ進むまでの秒数
+	/// </summary>
+	public ReactiveProperty<int> SlideshowIntervalSeconds {
+		get;
+	} = new(5);
+
+	/// <summary>
+	/// スライドショーをランダムな順番で表示するかどうか
+	/// </summary>
+	public ReactiveProperty<bool> SlideshowIsRandom {
+		get;
+	} = new(false);
+
+	/// <summary>
 	/// 動画プレイヤーの配置コンテキストごとの音量制御状態リスト
 	/// </summary>
 	public ObservableList<VideoPlayerAudioStateModel> VideoPlayerAudioStates {
 		get;
 	} = CreateDefaultVideoPlayerAudioStates();
+
+	/// <summary>
+	/// サブウィンドウの種類ごとの大きさの保存状態リスト
+	/// </summary>
+	public ObservableList<WindowPlacementStateModel> SubWindowPlacements {
+		get;
+	} = [];
+
+	/// <summary>
+	/// 指定したキーのサブウィンドウの大きさの保存状態を取得します。存在しない場合は作成して追加します。
+	/// </summary>
+	/// <param name="key">サブウィンドウの種類を表すキー</param>
+	/// <returns>サブウィンドウの大きさの保存状態</returns>
+	public WindowPlacementStateModel GetOrCreateSubWindowPlacement(string key) {
+		ArgumentException.ThrowIfNullOrWhiteSpace(key);
+
+		var placement = this.SubWindowPlacements.FirstOrDefault(x => x.Key == key);
+		if (placement is null) {
+			placement = new WindowPlacementStateModel(key);
+			this.SubWindowPlacements.Add(placement);
+		}
+
+		return placement;
+	}
 
 	/// <summary>
 	/// 指定した配置コンテキスト ID に対応する音量制御状態を取得します。存在しない場合は作成して追加します。

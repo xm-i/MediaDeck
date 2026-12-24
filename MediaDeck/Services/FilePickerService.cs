@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -81,6 +82,32 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 		} catch (Exception ex) {
 			// null を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
 			this._logger.LogWarning(ex, "Failed to pick folder");
+			throw;
+		}
+	}
+
+	/// <inheritdoc />
+	public async Task<string?> PickFileAsync(IReadOnlyList<string> fileTypes, object? parentWindow = null) {
+		var hWnd = ResolveWindowHandle(parentWindow);
+
+		var picker = new FileOpenPicker {
+			ViewMode = PickerViewMode.List,
+			SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+		};
+		foreach (var fileType in fileTypes) {
+			picker.FileTypeFilter.Add(fileType);
+		}
+
+		if (hWnd != 0) {
+			InitializeWithWindow.Initialize(picker, hWnd);
+		}
+
+		try {
+			var file = await picker.PickSingleFileAsync();
+			return file?.Path;
+		} catch (Exception ex) {
+			// null を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
+			this._logger.LogWarning(ex, "Failed to pick file");
 			throw;
 		}
 	}

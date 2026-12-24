@@ -355,6 +355,85 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// <see cref="DurationFilterCreatorViewModel"/> の片側・両側指定、範囲逆転・不正値ガード、プリセット、およびクリアを検証します。
+	/// </summary>
+	[Fact]
+	public void DurationFilterCreator_SupportsRangePresetsValidationAndClear() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var creator = vm.DurationFilterCreator;
+
+		// 初期状態（両方空）は追加不可
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 不正文字列は追加不可
+		creator.MinDurationText.Value = "invalid";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// min > max は追加不可
+		creator.MinDurationText.Value = "10:00";
+		creator.MaxDurationText.Value = "1:00";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 下限のみ指定
+		creator.MinDurationText.Value = "10m";
+		creator.MaxDurationText.Value = string.Empty;
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var minOnly = vm.CurrentCondition.Value!.Model.FilterItemObjects[0].ShouldBeOfType<DurationFilterItemObject>();
+		minOnly.MinSeconds.ShouldBe(600d);
+		minOnly.MaxSeconds.ShouldBeNull();
+
+		// 上限のみ指定
+		creator.MinDurationText.Value = string.Empty;
+		creator.MaxDurationText.Value = "1:30";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var maxOnly = vm.CurrentCondition.Value.Model.FilterItemObjects[1].ShouldBeOfType<DurationFilterItemObject>();
+		maxOnly.MinSeconds.ShouldBeNull();
+		maxOnly.MaxSeconds.ShouldBe(90d);
+
+		// プリセット適用（1〜10分）と両側指定
+		creator.ApplyPresetCommand.Execute("1mTo10m");
+		creator.MinDurationText.Value.ShouldBe("1:00");
+		creator.MaxDurationText.Value.ShouldBe("10:00");
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var range = vm.CurrentCondition.Value.Model.FilterItemObjects[2].ShouldBeOfType<DurationFilterItemObject>();
+		range.MinSeconds.ShouldBe(60d);
+		range.MaxSeconds.ShouldBe(600d);
+
+		// クリアで初期状態に戻る
+		creator.ClearDurationCommand.Execute(Unit.Default);
+		creator.MinDurationText.Value.ShouldBe(string.Empty);
+		creator.MaxDurationText.Value.ShouldBe(string.Empty);
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// メディアタイプフィルター作成VMで、画像・動画以外を含むすべてのメディアタイプを選んで追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void MediaTypeFilterCreator_OffersAllRegisteredMediaTypes() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+
+		var expected = new[] { MediaType.Image, MediaType.Video, MediaType.Pdf, MediaType.Archive, MediaType.FolderGroup };
+		vm.MediaTypeFilterCreator.MediaTypeList.Select(x => x.Value).ShouldBe(expected);
+
+		for (var i = 0; i < expected.Length; i++) {
+			vm.MediaTypeFilterCreator.MediaType.Value = vm.MediaTypeFilterCreator.MediaTypeList[i];
+			((ICommand)vm.MediaTypeFilterCreator.AddFilterCommand).Execute(null);
+			condition.Model.FilterItemObjects[i].ShouldBeOfType<MediaTypeFilterItemObject>().MediaType.ShouldBe(expected[i]);
+		}
+	}
+
+	/// <summary>
 	/// メディアタイプ・座標・フォルダグループ・存在フィルター作成VMが期待するフィルターを追加することを検証します。
 	/// </summary>
 	[Fact]
@@ -366,7 +445,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		vm.MediaTypeFilterCreator.MediaType.Value = vm.MediaTypeFilterCreator.MediaTypeList[1];
 		((ICommand)vm.MediaTypeFilterCreator.AddFilterCommand).Execute(null);
-		condition.Model.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>().IsVideo.ShouldBeTrue();
+		condition.Model.FilterItemObjects[0].ShouldBeOfType<MediaTypeFilterItemObject>().MediaType.ShouldBe(MediaType.Video);
 
 		vm.LocationFilterCreator.HasLocation.Value = vm.LocationFilterCreator.HasLocationList[1];
 		((ICommand)vm.LocationFilterCreator.AddFilterCommand).Execute(null);
@@ -383,12 +462,81 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		condition.FilterItemCount.Value.ShouldBe(4);
 		condition.HasFilterItems.Value.ShouldBeTrue();
 		condition.IsEmpty.Value.ShouldBeFalse();
-		condition.SummaryText.Value.ShouldBe("FilterItem_MediaType_Video Common_AndMoreCount:3");
+		condition.SummaryText.Value.ShouldBe("Common_TextAndMoreCountFormat:FilterItem_MediaType_Video,3");
 
 		// FilterItemDisplayViewModel の RemoveCommand で削除できること
 		var filterItems = (IList<FilterItemDisplayViewModel>)condition.FilterItems;
 		((ICommand)filterItems[0].RemoveCommand).Execute(null);
 		condition.FilterItemCount.Value.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 位置情報フィルター作成VMの座標範囲モードで、正しい入力のときだけ座標範囲フィルターを追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterCreator_RangeMode_AddsRangeFilterOnlyForValidInput() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		var creator = vm.LocationFilterCreator;
+
+		creator.ModeList.Select(x => x.Value).ShouldBe([LocationFilterMode.Contains, LocationFilterMode.Range]);
+		creator.IsContainsMode.Value.ShouldBeTrue();
+		creator.Mode.Value = creator.ModeList[1];
+		creator.IsRangeMode.Value.ShouldBeTrue();
+		creator.IsContainsMode.Value.ShouldBeFalse();
+
+		// 入力が揃うまでは追加できない
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+		creator.SouthText.Value = "35.5";
+		creator.NorthText.Value = "35.9";
+		creator.WestText.Value = "139.5";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		// 範囲外の経度は追加できない
+		creator.EastText.Value = "181";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		creator.EastText.Value = "139.9";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
+		creator.CrossesAntimeridian.Value.ShouldBeFalse();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+
+		var added = condition.Model.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		added.Contains.ShouldBeNull();
+		added.South.ShouldBe(35.5);
+		added.North.ShouldBe(35.9);
+		added.West.ShouldBe(139.5);
+		added.East.ShouldBe(139.9);
+
+		// 南端が北端より大きい場合は追加できない
+		creator.SouthText.Value = "36";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 西端が東端より大きい経度を入力すると、経度 180 度の線をまたぐ範囲として案内し、そのまま追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void LocationFilterCreator_RangeMode_AllowsRangeCrossingAntimeridian() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var condition = vm.CurrentCondition.Value!;
+		var creator = vm.LocationFilterCreator;
+		creator.Mode.Value = creator.ModeList[1];
+
+		creator.SouthText.Value = "-20";
+		creator.NorthText.Value = "-15";
+		creator.WestText.Value = "170";
+		creator.EastText.Value = "-170";
+
+		creator.CrossesAntimeridian.Value.ShouldBeTrue();
+		((ICommand)creator.AddFilterCommand).Execute(null);
+		var added = condition.Model.FilterItemObjects[0].ShouldBeOfType<LocationFilterItemObject>();
+		added.West.ShouldBe(170);
+		added.East.ShouldBe(-170);
 	}
 
 	/// <summary>
@@ -403,17 +551,20 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		IFilterItemObject[] items = [
 			new TagFilterItemObject { TagName = "TagA", SearchType = SearchTypeInclude.Include },
-			new ResolutionFilterItemObject { Resolution = new ComparableSize(1920, 1080), SearchType = SearchTypeComparison.GreaterThanOrEqual }
+			new ResolutionFilterItemObject { Resolution = new ComparableSize(1920, 1080), SearchType = SearchTypeComparison.GreaterThanOrEqual },
+			new DurationFilterItemObject { MinSeconds = 60, MaxSeconds = 600 }
 		];
 
 		FilterItemDisplayHelper.GetCategoryTitle(items[0], sp).ShouldBe("FilterCreator_Tag_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[0]).ShouldBe("\uE8EC");
 		FilterItemDisplayHelper.GetCategoryTitle(items[1], sp).ShouldBe("FilterCreator_Resolution_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[1]).ShouldBe("\uE740");
+		FilterItemDisplayHelper.GetCategoryTitle(items[2], sp).ShouldBe("FilterCreator_Duration_ShortTitle");
+		FilterItemDisplayHelper.GetCategoryIconGlyph(items[2]).ShouldBe("\uE916");
 
-		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("FilterItem_Tag_Include:TagA Common_AndMoreCount:1");
+		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("Common_TextAndMoreCountFormat:FilterItem_Tag_Include:TagA,2");
 		FilterItemDisplayHelper.FormatDetailTooltip(items, sp)
-			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920x1080");
+			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920×1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
 	}
 
 	private static ITagModel CreateTagMock(string tagName, int usageCount, params string[] aliases) {
@@ -488,6 +639,11 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 		public string GetString(string key, params object?[] args) {
 			return args.Length == 0 ? key : $"{key}:{string.Join(",", args)}";
+		}
+
+		public string GetPluralString(string baseKey, long count, params object?[] args) {
+			var effectiveArgs = args is { Length: > 0 } ? args : [count];
+			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
 		}
 	}
 

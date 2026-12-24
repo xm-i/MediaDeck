@@ -50,10 +50,22 @@ public static class FileHashUtility {
 	/// ファイル全体からSHA256ハッシュを計算する
 	/// </summary>
 	/// <param name="filePath">ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン（大きなファイルの途中でも中断できるよう、読み取り単位ごとに確認する）</param>
 	/// <returns>ハッシュ文字列（16進数）</returns>
-	public static string ComputeFullFileHash(string filePath) {
+	public static string ComputeFullFileHash(string filePath, CancellationToken cancellationToken = default) {
 		using var fs = File.OpenRead(filePath);
-		var hashBytes = SHA256.HashData(fs);
-		return Convert.ToHexString(hashBytes);
+		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+		var buffer = ArrayPool<byte>.Shared.Rent(MaxBytesToHash);
+		try {
+			int bytesRead;
+			do {
+				cancellationToken.ThrowIfCancellationRequested();
+				bytesRead = fs.Read(buffer);
+				hash.AppendData(buffer, 0, bytesRead);
+			} while (bytesRead > 0);
+			return Convert.ToHexString(hash.GetHashAndReset());
+		} finally {
+			ArrayPool<byte>.Shared.Return(buffer);
+		}
 	}
 }
