@@ -174,12 +174,17 @@ def decode(data: bytes) -> str:
     return text.replace("\r\n", "\n").strip("\n")
 
 
+def is_googlesource(repository: str) -> bool:
+    """取得元が googlesource.com のサブドメイン（aomedia、chromium など）かどうかを、ホスト名だけで判定する。"""
+    return repository.partition("/")[0].endswith(".googlesource.com")
+
+
 def raw_url(repository: str, commit: str, path: str) -> str:
     """リポジトリの種類に応じて、あるコミットのファイルをそのまま返す URL を作る。"""
     host, _, name = repository.partition("/")
     if host == "github.com":
         return f"https://raw.githubusercontent.com/{name}/{commit}/{path}"
-    if host.endswith("googlesource.com"):
+    if is_googlesource(repository):
         return f"https://{repository}/+/{commit}/{path}?format=TEXT"
     if host == "git.code.sf.net":
         return f"https://sourceforge.net/{name}/ci/{commit}/tree/{path}?format=raw"
@@ -190,7 +195,7 @@ def fetch_text(repository: str, commit: str, path: str) -> str:
     """ライセンスのファイルを取得する。取得元に届かないときはミラーを使う。"""
     try:
         data = download(raw_url(repository, commit, path))
-        if "googlesource.com/" in repository:
+        if is_googlesource(repository):
             data = base64.b64decode(data)
     except (urllib.error.URLError, OSError):
         if repository not in MIRRORS:
