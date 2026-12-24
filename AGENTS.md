@@ -100,6 +100,10 @@
   - **可読性・保守性・規約準拠**: 責務が肥大化したクラス/メソッドや重複ロジックが残っていないか（単一責務の小さなメソッドや共通ヘルパーへ整理されているか）、日本語コメント・XML ドキュメントコメント・i18n 等の本ファイル内ルールを満たしているか。
   - **テストの網羅性**: 変更仕様および重要な境界条件・競合シナリオがテストで検証されているか。
 - **作業完了前の検証 (重要)**: 作業を終了する前に、必ず `dotnet build`、`dotnet test`、および `dotnet format` を実行し、ビルドエラー、テスト失敗、フォーマット違反がすべて解消されていることを確認すること。
+  - **.NET 11 がない環境（クラウドのコンテナーなど）**: 先に `bash tools/setup-dotnet.sh` を実行する。.NET SDK の配置、サブモジュールの取得、パッケージの復元までを行う（1 分ほど）。.NET の通常の配布元に接続できない環境でも使える。
+  - **Linux での検証**: WinUI のプロジェクト（`MediaDeck` と `MediaDeck.MediaItemTypes.UI`）は Linux ではビルドできない。次の 2 つを push 前に実行し、アプリ本体のビルドは push 後に CI（`build-windows.yml`）の結果で確認する。
+    - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
+    - `dotnet format --verify-no-changes --no-restore`
 
 ## 4. CHANGELOG の管理ルール
 - **対象読者**: CHANGELOG はアプリの**一般ユーザー向け**に書くこと。
