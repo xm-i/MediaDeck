@@ -14,6 +14,68 @@
   <a href="CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.0.0
+
+### Neue Funktionen
+- Neun Anzeigesprachen hinzugefügt: Chinesisch (vereinfacht), Chinesisch (traditionell), Koreanisch, Deutsch, Spanisch, Französisch, Portugiesisch (Brasilien), Russisch und Italienisch (zusammen mit Japanisch und Englisch 11 Sprachen)
+- „Web-Viewer“ hinzugefügt, mit dem Sie Ihre Bibliothek im Browser eines Smartphones oder Tablets im selben LAN ansehen können (mit Verbindung per QR-Code, Suche und Sortierung sowie Umwandlung von Videos, die der Browser nicht abspielen kann; PIN und HTTPS lassen sich ebenfalls einrichten)
+- „Nebeneinander vergleichen“ hinzugefügt, womit sich 2 bis 4 Bilder mit synchronem Zoom und synchroner Position vergleichen lassen
+- Suchbedingungen können jetzt mit OR verknüpft und Treffer ausgeschlossen werden
+- Intelligente Alben hinzugefügt, die Suchbedingungen speichern und bei jedem Öffnen die neuesten Ergebnisse zeigen
+- Tags können jetzt einem übergeordneten Tag untergeordnet werden (bei der Suche nach dem übergeordneten Tag werden auch Dateien mit den untergeordneten Tags gefunden)
+- Im linken Bereich gibt es jetzt eine Liste „Tag“, mit der sich direkt nach dem ausgewählten Tag suchen lässt
+- Dateien können jetzt nach Angaben wie Aufnahmedatum, Kamera und Objektiv gesucht sowie nach Aufnahmedatum und Dauer sortiert und gruppiert werden
+- Mit den Maustasten für Zurück und Vorwärts oder mit `Alt+←` / `Alt+→` können Sie jetzt durch den Suchverlauf blättern
+- Dateien können jetzt mit den Zifferntasten bewertet werden (`1`–`5` für die Bewertung, `0` für keine Bewertung)
+- Dateien können jetzt in der App umbenannt (`F2`), innerhalb der hinzugefügten Ordner verschoben und in den Papierkorb verschoben werden
+- Per Drag & Drop können Sie Dateien jetzt zu Alben hinzufügen, mit Tags versehen, aus dem Explorer hinzufügen und an andere Apps übergeben
+- Dateien und Bilder können jetzt über das Kontextmenü kopiert werden
+- Registerkarten können jetzt durch Ziehen in ein neues Fenster gelöst oder in ein anderes Fenster verschoben werden
+- In der Detailanzeige können Sie jetzt Bilder zoomen und verschieben, das Vollbild (`F11`) nutzen, zur vorherigen oder nächsten Datei wechseln (`←` / `→`) und eine Diashow (`F5`) starten
+- In der Detailanzeige können Sie jetzt die Seiten von PDFs und die Bilder in Archiven einzeln umblättern
+- Videoplayer um Wiedergabegeschwindigkeit, Sprünge um 10 Sekunden, Endlosschleife, Wiederholung eines Abschnitts sowie Auswahl von Audiospur und Untertiteln erweitert
+- Videos ab 5 Minuten Länge können jetzt an der letzten Position fortgesetzt werden (in den Einstellungen abschaltbar)
+- Im Raster wird jetzt eine Vorschau ohne Ton abgespielt, wenn Sie mit der Maus auf ein Video zeigen (in den Einstellungen abschaltbar)
+- Das Kontextmenü von Videos enthält jetzt „Ab Position der Miniaturansicht abspielen“, womit die Wiedergabe an der Stelle beginnt, die für die Miniaturansicht verwendet wurde. Bei PDFs und Archiven können Sie „Ab Seite der Miniaturansicht anzeigen“ wählen, und externe Programme, die eine Startposition annehmen, lassen sich auf dieselbe Weise öffnen (nicht verfügbar für Miniaturansichten, die mit v1.2.0 oder älter erstellt wurden; erstellen Sie dafür die Miniaturansicht neu)
+- Archive in den Formaten 7z und RAR werden jetzt unterstützt (wenn Sie von einer älteren Version aktualisieren, fügen Sie die Formate in den Einstellungen zu den zu scannenden Dateierweiterungen hinzu)
+- In der Karte können Sie jetzt die Dateien im angezeigten Bereich auflisten und für Dateien ohne Standortinformationen einen Ort festlegen (der Ort wird nur in der Bibliothek gespeichert, die Dateien selbst werden nicht verändert)
+- „Statistik“ hinzugefügt, die unter anderem Anzahl und Größe nach Typ, Aufnahmejahre und häufig verwendete Tags zeigt
+- „Wartung“ hinzugefügt, um die Datenbank zu sichern und wiederherzustellen
+- „Protokollkonsole“ hinzugefügt, um Einzelheiten zu Fehlern anzusehen und zu kopieren
+
+### Verbesserungen
+- Lizenz von der MIT License zur GNU General Public License v3.0 geändert (Versionen bis einschließlich v1.2.0 bleiben unter der MIT License)
+- Speicherformat der Bibliothek erneuert (beim ersten Start wird eine Sicherung erstellt und die Bibliothek anschließend automatisch aktualisiert; eine aktualisierte Bibliothek kann mit v1.2.0 oder älter nicht mehr geöffnet werden)
+- Der linke Bereich und der Detailbereich können jetzt ausgeblendet werden (`Strg+B` / `Strg+Umschalt+B`), und Sortierung, Gruppierung und Filter sind auch in schmalen Fenstern verfügbar
+- Position und Größe der Fenster werden jetzt gespeichert und beim nächsten Öffnen wiederhergestellt
+- Wenn mehrere Dateien ausgewählt sind, zeigt der Detailbereich jetzt Summen, Bereiche und die Anzahl je Wert an
+- In der Duplikatsuche können Sie jetzt Miniaturansichten und Angaben nebeneinander vergleichen und auswählen, welche Dateien Sie behalten möchten
+- Bedingungen im Suchfeld sind jetzt besser zu unterscheiden, und Dateigrößen können mit Einheit eingegeben werden, zum Beispiel „400MB“
+- Dateien in Ordnergruppen werden in den Suchergebnissen nicht mehr einzeln angezeigt (umschaltbar mit „Inhalt von Ordnergruppen anzeigen“)
+- Das Neuerstellen mehrerer Miniaturansichten läuft jetzt auch nach dem Schließen des Fensters weiter und kann dieselbe Stelle oder Seite wie die aktuelle Miniaturansicht verwenden (mit v1.2.0 oder älter erstellte Miniaturansichten werden wie beim Hinzufügen der Datei neu erstellt, auch wenn Sie die Stelle oder das Bild selbst ausgewählt hatten)
+- Dateien, die nicht gelesen werden können, werden jetzt ebenfalls hinzugefügt und als Lesefehler gekennzeichnet
+- Für jeden Ordner lässt sich jetzt festlegen, ob er beim Start automatisch gescannt wird
+- Laden von Listen, Hinzufügen von Dateien, Ändern mehrerer Bewertungen und Anzeige in der Detailanzeige beschleunigt und Speicherverbrauch verringert
+- Der Fortschritt von Hintergrundaufgaben ist jetzt besser zu erkennen, und beim Beenden der App werden sie sicher angehalten
+- Bedienung nur mit der Tastatur und Sprachausgabe verbessert und Erläuterungen zu schwer verständlichen Einträgen hinzugefügt
+- Datumsangaben, Zahlen, Dateigrößen und die Versionshinweise in der Update-Benachrichtigung richten sich jetzt nach der Anzeigesprache
+
+### Fehlerbehebungen
+- Problem der Portable-Version behoben, bei dem ein Update der App die Daten der Bibliothek löschte, wenn der Speicherort mit einem relativen Pfad wie `--base data` angegeben war. Beim Update von v1.2.0 lässt sich das nicht verhindern. Beenden Sie daher vor dem Update die App, und verschieben Sie den Speicherort aus dem Ordner `current` (bei `--base data` ist das `current\data`) an denselben Ort wie `Update.exe`
+- Probleme der Portable-Version behoben, bei denen ein fehlgeschlagenes Update als erfolgreich gemeldet werden konnte und die laufende App zwangsweise beendet wurde, wenn die App bei einem noch ausstehenden Update erneut gestartet wurde
+- Problem behoben, bei dem nach dem Schließen einer Registerkarte neu geöffnete Registerkarten leer blieben, wenn Filter angelegt waren
+- Problem behoben, bei dem die Einstellungen auf die Standardwerte zurückgesetzt werden konnten, wenn die Einstellungsdatei beim Start nicht gelesen werden konnte
+- Problem behoben, bei dem eine Datei mit anderem Inhalt für eine verschobene Datei gehalten werden konnte und Tags und Bewertung dadurch der falschen Datei zugeordnet wurden
+- Probleme behoben, bei denen die App beim Entfernen einer Suchbedingung mit `Rücktaste` einfror und eine eingegebene Zahl beim Drücken von `Enter` zu 0 wurde
+- Problem behoben, bei dem Dateien ohne Bewertung nicht gefunden wurden, wenn in der Suche oder im Filter die Bewertung 0 angegeben war
+- Problem behoben, bei dem Dateien in Unterordnern nicht gefunden wurden, wenn in einem Ordner aus den Suchvorschlägen oder direkt unter einem Laufwerk gesucht wurde
+- Problem behoben, bei dem im Hochformat aufgenommene Videos und Fotos als Querformat hinzugefügt werden konnten (bereits hinzugefügte Dateien lassen sich mit „Erneut analysieren“ korrigieren)
+- Probleme behoben, bei denen das Erstellen eines Tags, dessen Name sich nur in der Groß- und Kleinschreibung unterschied, einen Fehler auslöste, das Hinzufügen von Tags bei gleichzeitigen Änderungen in einer anderen Registerkarte fehlschlug und die Verwendungsanzahl von Tags veraltet blieb
+- Problem behoben, bei dem die für Ordnergruppen eingestellten externen Programme nach einem Neustart der App verloren gingen
+- Problem behoben, bei dem fehlgeschlagene Aktionen in der Liste ohne jede Meldung bleiben konnten
+- Probleme behoben, bei denen Fenster auf Bildschirmen mit hoher Skalierung zu klein geöffnet wurden, die Bewertungssterne in der Listenansicht abgeschnitten waren und die Umschaltung im linken Bereich immer auf Englisch angezeigt wurde
+- Problem verringert, bei dem der Speicherverbrauch bei wiederholtem Suchen oder wiederholtem Öffnen und Schließen von Fenstern wie den Einstellungen immer weiter anstieg
+
 ## v1.2.0
 
 ### Neue Funktionen
