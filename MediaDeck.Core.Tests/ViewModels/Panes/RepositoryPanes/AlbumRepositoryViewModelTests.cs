@@ -277,7 +277,7 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 			uiDispatcher.Object);
 		this._disposables.Add(mediaContentLibrary);
 
-		var vm = new AlbumRepositoryViewModel(albumRepository, mediaContentLibrary);
+		var vm = new AlbumRepositoryViewModel(albumRepository, mediaContentLibrary, new StubStringProvider());
 		this._disposables.Add(vm);
 
 		return (vm, albumRepository, mediaContentLibrary);

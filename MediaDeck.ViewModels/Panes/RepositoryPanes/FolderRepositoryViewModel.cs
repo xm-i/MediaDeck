@@ -1,5 +1,6 @@
 using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.Filter;
@@ -24,12 +25,14 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="folderRepository">フォルダリポジトリモデル。</param>
 	/// <param name="folderManagerConfig">フォルダ管理設定モデル。</param>
 	/// <param name="folderGroupContentsSelector">フォルダグループ配下のファイルの表示切り替え。</param>
+	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
 	public FolderRepositoryViewModel(
 		FolderRepository folderRepository,
 		FolderManagerConfigModel folderManagerConfig,
 		FolderGroupContentsSelector folderGroupContentsSelector,
-		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Folder, "Folder", folderRepository) {
+		IStringProvider stringProvider,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Folder, stringProvider.GetString("Repository_Tab_Folder"), folderRepository) {
 		this._folderRepository = folderRepository;
 		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.ShowFolderGroupContents = folderGroupContentsSelector.ShowFolderGroupContents.ToTwoWayBindableReactiveProperty(folderGroupContentsSelector.ShowFolderGroupContents.Value, this.CompositeDisposable);

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -690,6 +691,9 @@ public sealed class TabLazyLoadTests : IDisposable {
 		repoSelector.FolderRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Folder);
 		repoSelector.AlbumRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Album);
 
+		// 切り替えの表示名は固定の英語ではなく、表示言語のリソースから取得することを確認
+		repoSelector.RepositoryPaneViewModels.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag"]);
+
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
 
@@ -700,6 +704,28 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState.ActiveRepository.Value = RepositoryType.Album;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
+	}
+
+	/// <summary>
+	/// 評価列の幅が星 5 つの収まらない値で保存されていても、最小幅まで広げて表示し、
+	/// それより広い保存済みの幅はそのまま使うことを検証します。
+	/// </summary>
+	/// <param name="savedWidth">保存済みの評価列の幅。</param>
+	/// <param name="expectedWidth">実際に表示する幅。</param>
+	[Theory]
+	[InlineData(60, ListViewerViewModel.MinRateColumnWidth)]
+	[InlineData(140, 140)]
+	public void ListViewer_RateColumn_ShowsAtLeastFiveStars(double savedWidth, double expectedWidth) {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Rate Column Tab", state => {
+			state.ViewerState.GetOrCreateColumnState(ListViewerColumnIds.Rate).Width.Value = savedWidth;
+		});
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var listViewer = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().ViewerSelectorViewModel.ListViewerViewModel;
+
+		listViewer.RateColumn.EffectiveWidth.Value.ShouldBe(expectedWidth);
 	}
 
 	/// <summary>

@@ -23,6 +23,7 @@ public class TabStateModelTests {
 		viewerState.ListColumns.Any(x => x.ColumnId == ListViewerColumnIds.FileSize).ShouldBeTrue();
 		viewerState.ListColumns.Any(x => x.ColumnId == ListViewerColumnIds.CreationTime).ShouldBeTrue();
 		viewerState.ListColumns.Any(x => x.ColumnId == ListViewerColumnIds.Rate).ShouldBeTrue();
+		viewerState.GetOrCreateColumnState(ListViewerColumnIds.Rate).Width.Value.ShouldBe(100);
 	}
 
 	[Fact]

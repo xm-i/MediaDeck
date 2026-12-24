@@ -70,7 +70,7 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		TagRepository tagRepository,
 		TabStateModel tabState,
 		IStringProvider stringProvider,
-		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Tag, "Tag", tagRepository) {
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Tag, stringProvider.GetString("Repository_Tab_Tag"), tagRepository) {
 		this._tagRepository = tagRepository;
 		this._stringProvider = stringProvider;
 		this._searchConditionManagerViewModel = searchConditionManagerViewModel;

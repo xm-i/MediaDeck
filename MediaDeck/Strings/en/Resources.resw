@@ -504,6 +504,15 @@
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Folder Manager</value>
   </data>
+  <data name="Repository_Tab_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Repository_Tab_Album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Repository_Tab_Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Include subfolders</value>
   </data>

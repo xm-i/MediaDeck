@@ -99,7 +99,7 @@ public class ViewerStateModel {
 		new(ListViewerColumnIds.Resolution, 100, true),
 		new(ListViewerColumnIds.FileSize, 100, true),
 		new(ListViewerColumnIds.CreationTime, 150, true),
-		new(ListViewerColumnIds.Rate, 60, true),
+		new(ListViewerColumnIds.Rate, 100, true),
 	];
 	}
 }
