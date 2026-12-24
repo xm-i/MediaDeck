@@ -45,7 +45,7 @@ public static class MediaItemPropertyCatalog {
 
 	private static IReadOnlyList<MediaItemPropertyDescriptor> Build() {
 		return [
-			Comparable("Rate", m => m.Rate),
+			RateComparable("Rate"),
 			Comparable("Width", m => m.Width),
 			Comparable("Height", m => m.Height),
 			Comparable("UsageCount", m => m.UsageCount),
@@ -109,6 +109,20 @@ public static class MediaItemPropertyCatalog {
 				return null;
 			}
 			return SearchTypeConverters.BuildComparisonExpression(SearchTypeComparison.Equal, selector, v);
+		});
+	}
+
+	/// <summary>
+	/// 評価の記述子を生成します。0 と比べるときは、未評価のファイル（DB では -1）も 0 とみなします。
+	/// </summary>
+	/// <param name="name">プロパティ名。</param>
+	/// <returns>記述子。</returns>
+	private static MediaItemPropertyDescriptor RateComparable(string name) {
+		return new MediaItemPropertyDescriptor(name, typeof(int), AllComparisons, (op, raw) => {
+			if (!int.TryParse(raw, CultureInfo.InvariantCulture, out var rate)) {
+				return null;
+			}
+			return RateExpressions.BuildComparison(op, rate);
 		});
 	}
 
