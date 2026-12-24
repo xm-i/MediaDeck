@@ -319,6 +319,10 @@ public partial class App {
 					stringProvider.GetString("UpdateResult_AppliedFormat", appliedVersion)));
 			} else if (status.UnappliedVersionText is { } unappliedVersion) {
 				this._logger.LogWarning("前回の更新が適用されていません。Version: {Version}", unappliedVersion);
+				if (string.Equals(unappliedVersion, this._configStore.Config.EnvironmentConfig.SkippedUpdateVersion.Value, StringComparison.Ordinal)) {
+					// スキップしたバージョンは、起動のたびに知らせない
+					return;
+				}
 				UiActionHelper.Notify(stringProvider => AppNotification.Warning(
 					stringProvider.GetString("UpdateResult_NotAppliedFormat", unappliedVersion),
 					autoCloseMs: 0));

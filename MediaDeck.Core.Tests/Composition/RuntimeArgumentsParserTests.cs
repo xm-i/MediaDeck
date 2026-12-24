@@ -152,4 +152,24 @@ public sealed class RuntimeArgumentsParserTests {
 
 		commandLine.ShouldBe($"--base \"{spacedPath}\\\" \"say \\\"hi\\\"\" \"\" /flag:true");
 	}
+
+	/// <summary>
+	/// どの形式の指定でも、ベースディレクトリが解決済みの絶対パス 1 つにまとまり、他の引数は順序通り残ることを検証します。
+	/// </summary>
+	/// <param name="args">起動引数の配列。</param>
+	/// <param name="expectedOthers">ベースディレクトリの指定の後ろに残る引数の配列。</param>
+	[Theory]
+	[InlineData(new[] { "--base", "data" }, new string[0])]
+	[InlineData(new[] { "--BASE=data", "/flag:true" }, new[] { "/flag:true" })]
+	[InlineData(new[] { "plain", "/base:old", "--other", "value", "--base", "data" }, new[] { "plain", "--other", "value" })]
+	[InlineData(new[] { "--base", "data", "--other" }, new[] { "--other" })]
+	[InlineData(new[] { "--other", "--base", "--base=data" }, new[] { "--other", "--base" })]
+	public void ReplaceBaseDirectory_ReplacesEveryFormatWithResolvedPath(string[] args, string[] expectedOthers) {
+		var resolvedPath = Path.Combine(Path.GetTempPath(), "mediadeck resolved");
+
+		var replaced = RuntimeArgumentsParser.ReplaceBaseDirectory(args, resolvedPath);
+
+		replaced.ShouldBe(["--base", resolvedPath, .. expectedOthers]);
+		RuntimeArgumentsParser.Parse(replaced).BaseDirectory.ShouldBe(resolvedPath);
+	}
 }
