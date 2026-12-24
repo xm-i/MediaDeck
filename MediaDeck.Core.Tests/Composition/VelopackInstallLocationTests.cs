@@ -46,4 +46,70 @@ public sealed class VelopackInstallLocationTests {
 
 		Should.Throw<UnauthorizedAccessException>(() => VelopackInstallLocation.EnsureWritable(current));
 	}
+
+	/// <summary>
+	/// 更新で入れ替わる実行フォルダーの中を指す保存先が、ルートフォルダーを基準にした同じ相対位置に置き換わることを検証します。
+	/// </summary>
+	/// <param name="relativePath">実行フォルダーから見た保存先の相対パス。</param>
+	/// <param name="expectedRelativePath">ルートフォルダーから見た、置き換え後の保存先の相対パス。</param>
+	[Theory]
+	[InlineData("data", "data")]
+	[InlineData("data/library", "data/library")]
+	[InlineData("..data", "..data")]
+	[InlineData(".", "")]
+	public void KeepOutOfAppDirectory_WhenInsideAppDirectory_MovesUnderRoot(string relativePath, string expectedRelativePath) {
+		WithVelopackRoot((root, current) => {
+			var dataDirectory = Path.GetFullPath(relativePath, current);
+			var expected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(expectedRelativePath, root));
+
+			VelopackInstallLocation.KeepOutOfAppDirectory(current, dataDirectory).ShouldBe(expected);
+			VelopackInstallLocation.KeepOutOfAppDirectory(current + Path.DirectorySeparatorChar, dataDirectory).ShouldBe(expected);
+		});
+	}
+
+	/// <summary>
+	/// 実行フォルダーの外を指す保存先は、名前が似ているフォルダーを含めて変わらないことを検証します。
+	/// </summary>
+	/// <param name="relativePath">実行フォルダーから見た保存先の相対パス。</param>
+	[Theory]
+	[InlineData("..")]
+	[InlineData("../data")]
+	[InlineData("../current-data")]
+	[InlineData("../../other")]
+	public void KeepOutOfAppDirectory_WhenOutsideAppDirectory_ReturnsSamePath(string relativePath) {
+		WithVelopackRoot((_, current) => {
+			var dataDirectory = Path.GetFullPath(relativePath, current);
+
+			VelopackInstallLocation.KeepOutOfAppDirectory(current, dataDirectory).ShouldBe(dataDirectory);
+		});
+	}
+
+	/// <summary>
+	/// 更新プログラムのない配置（開発中のビルドなど）では、実行フォルダーの中を指す保存先も変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void KeepOutOfAppDirectory_WithoutUpdater_ReturnsSamePath() {
+		WithVelopackRoot((root, current) => {
+			File.Delete(Path.Combine(root, "Update.exe"));
+			var dataDirectory = Path.Combine(current, "data");
+
+			VelopackInstallLocation.KeepOutOfAppDirectory(current, dataDirectory).ShouldBe(dataDirectory);
+		});
+	}
+
+	/// <summary>
+	/// Velopack と同じ配置の一時フォルダーを作り、検証後に削除します。
+	/// </summary>
+	/// <param name="verify">ルートフォルダーと実行フォルダーを受け取る検証処理。</param>
+	private static void WithVelopackRoot(Action<string, string> verify) {
+		var root = Directory.CreateTempSubdirectory("mediadeck-velopack-").FullName;
+		try {
+			var current = Directory.CreateDirectory(Path.Combine(root, "current")).FullName;
+			File.WriteAllBytes(Path.Combine(root, "Update.exe"), []);
+
+			verify(root, current);
+		} finally {
+			Directory.Delete(root, true);
+		}
+	}
 }

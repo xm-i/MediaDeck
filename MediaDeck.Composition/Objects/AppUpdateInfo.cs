@@ -211,7 +211,23 @@ public enum AppUpdateFailureReason {
 /// </summary>
 /// <param name="AppliedVersionText">更新を適用して再起動した場合は適用したバージョン（例: 1.2.0）、それ以外は <c>null</c></param>
 /// <param name="UnappliedVersionText">ダウンロードしたのに適用されていない更新がある場合はそのバージョン、それ以外は <c>null</c></param>
-public record UpdateLaunchStatus(string? AppliedVersionText, string? UnappliedVersionText);
+public record UpdateLaunchStatus(string? AppliedVersionText, string? UnappliedVersionText) {
+	/// <summary>
+	/// 更新プログラムからの再起動と、適用待ちで残っている更新から、前回の更新の結果を判定します。
+	/// </summary>
+	/// <remarks>
+	/// Velopack の更新プログラムは、適用に失敗したときも成功したときと同じ印を付けて元のバージョンを再起動する。
+	/// そのため、適用待ちの更新が残っていれば、再起動の印があっても適用できなかったものとして扱う。
+	/// </remarks>
+	/// <param name="restartedVersionText">更新プログラムが再起動したアプリのバージョン。更新プログラムからの再起動でない場合は <c>null</c></param>
+	/// <param name="pendingVersionText">今のバージョンより新しい、適用待ちの更新のバージョン。残っていない場合は <c>null</c></param>
+	/// <returns>前回の更新の結果</returns>
+	public static UpdateLaunchStatus Resolve(string? restartedVersionText, string? pendingVersionText) {
+		return pendingVersionText != null
+			? new UpdateLaunchStatus(null, pendingVersionText)
+			: new UpdateLaunchStatus(restartedVersionText, null);
+	}
+}
 
 /// <summary>
 /// 更新ダウンロードおよび適用の実行結果ステータス

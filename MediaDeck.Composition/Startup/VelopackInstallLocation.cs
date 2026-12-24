@@ -5,6 +5,11 @@ namespace MediaDeck.Composition.Startup;
 /// </summary>
 public static class VelopackInstallLocation {
 	/// <summary>
+	/// Velopack がルートフォルダーに置く更新プログラムのファイル名
+	/// </summary>
+	private const string UpdaterFileName = "Update.exe";
+
+	/// <summary>
 	/// アプリの実行フォルダーから、Velopack のルートフォルダーを取得します。
 	/// </summary>
 	/// <param name="baseDirectory">アプリの実行フォルダー（{ルート}\current）</param>
@@ -13,6 +18,29 @@ public static class VelopackInstallLocation {
 		// Velopack は {ルート}\current にアプリを置き、更新時にルート直下でフォルダーを入れ替える
 		var currentDirectory = Path.TrimEndingDirectorySeparator(baseDirectory);
 		return Path.GetDirectoryName(currentDirectory) ?? currentDirectory;
+	}
+
+	/// <summary>
+	/// アプリの実行フォルダーの中を指すデータの保存先を、更新しても消えないルートフォルダーの下に置き換えます。
+	/// </summary>
+	/// <remarks>
+	/// 実行フォルダー（{ルート}\current）は更新のたびに丸ごと入れ替わるため、中に置いたデータは消えてしまう。
+	/// ルートの exe から起動すると作業フォルダーが実行フォルダーになり、相対パスの指定（<c>--base data</c> など）は必ずこの中を指す。
+	/// </remarks>
+	/// <param name="baseDirectory">アプリの実行フォルダー</param>
+	/// <param name="dataDirectory">データの保存先の絶対パス</param>
+	/// <returns>実行フォルダーの中を指す場合は、ルートフォルダーを基準にした同じ相対位置のパス。それ以外と、Velopack の配置でない場合は元のパス</returns>
+	public static string KeepOutOfAppDirectory(string baseDirectory, string dataDirectory) {
+		var rootDirectory = GetRootDirectory(baseDirectory);
+		if (!File.Exists(Path.Combine(rootDirectory, UpdaterFileName))) {
+			return dataDirectory;
+		}
+
+		var relativePath = Path.GetRelativePath(baseDirectory, dataDirectory);
+		var isOutside = Path.IsPathRooted(relativePath)
+			|| (relativePath == "..")
+			|| relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
+		return isOutside ? dataDirectory : Path.GetFullPath(relativePath, rootDirectory);
 	}
 
 	/// <summary>
