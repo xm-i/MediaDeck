@@ -184,9 +184,9 @@ public sealed partial class TabContentPane {
 	/// 検索欄またはツールバーの大きさが変わったときに、ツールバーの位置の見直しを予約します。
 	/// </summary>
 	/// <remarks>
-	/// このイベントは画面の配置を計算している途中で発生する。起動直後にその場でツールバーを別の行へ移すと、
-	/// 作りかけの検索欄がもう一度計算され、「Element is already the child of another element.」の例外でアプリが終了する。
-	/// そのため、配置の計算が終わってから移す。
+	/// このイベントは画面の配置を計算している途中で発生するため、その場では移さず、配置の計算が終わってから移す。
+	/// ツールバーを移すと検索欄の配置がもう一度計算される。以前はここでアプリが終了することがあったが、原因は検索欄の中身が
+	/// 途中まで作り直された状態になっていたことで、<see cref="ViewerPanes.SearchConditionManagerView.TokenItemsProperty"/> で防いでいる。
 	/// </remarks>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>

@@ -37,10 +37,11 @@
 						</Grid.ColumnDefinitions>
 						<Grid Grid.Column="0" >
 							<!-- 説明は、すぐ下にある一覧を隠さないよう、短くして検索欄の上に出す -->
+							<!-- 条件の一覧は ItemsSource に直接バインドすると落ちる原因になるため、TokenItems で渡す（理由は TokenItemsProperty を参照） -->
 							<controls:TokenizingTextBox
 								x:Uid="Search_TokenBox"
 								ToolTipService.Placement="Top"
-								ItemsSource="{x:Bind Items}"
+								local:SearchConditionManagerView.TokenItems="{x:Bind Items}"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
 								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
 								TextChanged="TokenizingTextBox_TextChanged"
