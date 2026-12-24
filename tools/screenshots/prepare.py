@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""画面の撮影（.github/workflows/screenshots.yml）で使う、見本のライブラリーを用意する。
+
+リポジトリの CI の結果は誰でも見られるため、画像や動画はすべて FFmpeg で描いて作り、ほかの人の著作物は使わない。
+
+使い方（take.ps1 が順に呼び出す）:
+  python prepare.py media <作業フォルダー> <ffmpeg>   見本のファイルと、最初にそれを取り込むための設定を作る
+  python prepare.py wait  <作業フォルダー>            アプリが取り込みを終えるまで待つ
+  python prepare.py seed  <作業フォルダー>            取り込んだファイルに評価・タグ・アルバムを付ける
+  python prepare.py state <作業フォルダー> <light|dark>  撮影する画面の状態（テーマとタブ）を作る
+必要なもの: Python 3.12 以降（標準ライブラリのみ）
+"""
+import json
+import pathlib
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+import zipfile
+
+LANGUAGE = "ja-JP"
+WINDOW = {"X": 200, "Y": 60, "Width": 1440, "Height": 900, "Scale": 1.0, "IsMaximized": False}
+
+# ファイルの場所 →（FFmpeg の描画方法, 評価, タグ）。
+# gradients の座標は、画像の大きさ以上にすると毎回ランダムな値になるため、必ず内側の値にする
+IMAGES = {
+    "風景/朝焼け.jpg": ("gradients=s=1600x1000:n=3:c0=0x2b5876:c1=0xff7e5f:c2=0xfeb47b:x0=800:y0=0:x1=800:y1=999", 5, ["空", "暖色"]),
+    "風景/夜空.jpg": ("gradients=s=1600x1000:n=2:t=radial:c0=0x4b6cb7:c1=0x0b1026:x0=1100:y0=300:x1=1599:y1=999", 4, ["空", "寒色"]),
+    "風景/海.png": ("gradients=s=1280x960:n=3:c0=0x89f7fe:c1=0x2193b0:c2=0x134e5e:x0=640:y0=0:x1=640:y1=959", 3, ["海", "寒色"]),
+    "風景/パノラマ.jpg": ("gradients=s=3000x700:n=4:c0=0x134e5e:c1=0x71b280:c2=0xf6d365:c3=0xfda085:x0=0:y0=350:x1=2999:y1=350", 0, ["山"]),
+    "風景/一覧やカードで長い名前がどこで省略されるかを確かめるための画像_2026年12月24日.jpg": ("gradients=s=1920x1080:n=3:t=circular:c0=0xf6d365:c1=0xfda085:c2=0x6a3093:x0=960:y0=540:x1=0:y1=0", 0, []),
+    "図形/フラクタル（縦長）.png": ("mandelbrot=s=1000x1500:start_scale=0.6:end_scale=0.6", 5, ["図形", "寒色"]),
+    "図形/三角形.png": ("sierpinski=s=1200x1200:type=triangle:seed=1", 2, ["図形"]),
+    "図形/渦.png": ("gradients=s=1200x900:n=4:t=spiral:c0=0xee9ca7:c1=0x6a3093:c2=0x2193b0:c3=0xf6d365:x0=600:y0=450:x1=1199:y1=899", 1, ["図形", "暖色"]),
+    "図形/小さい画像.png": ("testsrc2=s=96x96", 0, []),
+}
+VIDEOS = {
+    "動画/テスト映像.mp4": ("testsrc2=s=640x360:r=30:d=12", 4, ["動きのあるもの"]),
+    "動画/縦の動画.mp4": ("mandelbrot=s=360x640:r=30:start_scale=2:end_scale=0.5:end_pts=240,trim=duration=8", 0, ["動きのあるもの", "図形"]),
+}
+DUPLICATES = {"図形/三角形のコピー.png": "図形/三角形.png"}
+# 一覧の先頭に並び、スクロールしなくても選べるフォルダー名にする
+PDF = "PDF・書庫/説明書.pdf"
+ARCHIVE = "PDF・書庫/画像セット.zip"
+
+# カテゴリ → タグ。「その他」とカテゴリの数は、一覧がスクロールする長さにするためのもの
+TAGS = {
+    "場所": ["海", "山", "空"],
+    "色": ["暖色", "寒色"],
+    "内容": ["図形", "動きのあるもの"],
+    "その他": [f"見本のタグ {i:02}" for i in range(1, 31)],
+    **{f"見本のカテゴリ {i:02}": [] for i in range(1, 21)},
+}
+ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"], "旅行/2026年": ["風景/海.png"]}
+
+# 撮影する画面ごとのタブ。take.ps1 が表示名で選ぶ
+VIEWERS = {"grid": 0, "list": 1, "detail": 2}
+REPOSITORIES = {"folder": 0, "album": 1, "tag": 2}
+GROUP_BY_MEDIA_TYPE = 5
+TABS = {
+    "グリッド": {},
+    "グループ": {"group": GROUP_BY_MEDIA_TYPE},
+    "リスト": {"viewer": "list"},
+    "詳細": {"viewer": "detail"},
+    "タグ": {"repository": "tag"},
+    "アルバム": {"repository": "album"},
+    "左右を隠す": {"panes": False},
+}
+
+
+def write_pdf(path: pathlib.Path) -> None:
+    """文字だけの 3 ページの PDF を作る。"""
+    pages = 3
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        f"<< /Type /Pages /Count {pages} /Kids [{' '.join(f'{4 + i * 2} 0 R' for i in range(pages))}] >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    ]
+    for page in range(1, pages + 1):
+        text = f"0.13 0.31 0.37 rg 0 700 595 142 re f 1 g BT /F1 40 Tf 60 750 Td (Sample document) Tj ET 0 g BT /F1 24 Tf 60 620 Td (Page {page} of {pages}) Tj ET"
+        objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents {len(objects) + 2} 0 R /Resources << /Font << /F1 3 0 R >> >> >>")
+        objects.append(f"<< /Length {len(text)} >>\nstream\n{text}\nendstream")
+    body, offsets = "%PDF-1.4\n", []
+    for number, content in enumerate(objects, 1):
+        offsets.append(len(body))
+        body += f"{number} 0 obj\n{content}\nendobj\n"
+    xref = "".join(f"{offset:010} 00000 n \n" for offset in offsets)
+    body += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n{xref}trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{len(body)}\n%%EOF\n"
+    path.write_bytes(body.encode("ascii"))
+
+
+def create_media(work: pathlib.Path, ffmpeg: str) -> None:
+    media = work / "見本"
+
+    def run(source: str, target: pathlib.Path, *options: str) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", source, *options, str(target)], check=True)
+
+    for name, (source, _, _) in IMAGES.items():
+        run(source, media / name, "-frames:v", "1", "-update", "1", "-q:v", "3")
+    for name, (source, _, _) in VIDEOS.items():
+        run(source, media / name, "-f", "lavfi", "-i", "sine=frequency=440", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
+    for name, original in DUPLICATES.items():
+        shutil.copyfile(media / original, media / name)
+    (media / PDF).parent.mkdir(exist_ok=True)
+    write_pdf(media / PDF)
+    with zipfile.ZipFile(media / ARCHIVE, "w") as archive:
+        for name in list(IMAGES)[:3]:
+            archive.write(media / name, pathlib.PurePath(name).name)
+
+    write_config(work, scan=True)
+
+
+def media_files(work: pathlib.Path) -> list[pathlib.Path]:
+    return [path for path in (work / "見本").rglob("*") if path.is_file()]
+
+
+def write_config(work: pathlib.Path, scan: bool, theme: int = 1) -> None:
+    config = {
+        "LanguageConfig": {"Language": LANGUAGE},
+        "EnvironmentConfig": {"Theme": theme, "CheckForUpdatesOnStartup": False},
+        "FolderManagerConfig": {"Folders": [{"FolderPath": str(work / "見本"), "IsGroupingRoot": False, "ScanOnStartup": scan}]},
+    }
+    data = work / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    (data / "MediaDeck.config").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def wait_for_scan(work: pathlib.Path, timeout: float = 120) -> None:
+    expected, deadline, status = len(media_files(work)), time.monotonic() + timeout, "データベースがまだない"
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        try:
+            with sqlite3.connect(f"file:{(work / 'data' / 'pix.db').as_posix()}?mode=ro", uri=True) as db:
+                total, ready = db.execute("SELECT COUNT(*), COUNT(ThumbnailFileName) FROM MediaItems").fetchone()
+        except sqlite3.OperationalError as error:
+            status = str(error)
+            continue
+        status = f"{expected} 件のうち、登録 {total} 件・サムネイル {ready} 件"
+        if ready >= expected:
+            print(status)
+            return
+    sys.exit(f"取り込みが終わりません: {status}")
+
+
+def seed_database(work: pathlib.Path) -> None:
+    now = "2026-01-15 09:30:00"
+    with sqlite3.connect(work / "data" / "pix.db") as db:
+        ids = {pathlib.PureWindowsPath(path).relative_to(work / "見本").as_posix(): media_id for media_id, path in db.execute("SELECT MediaItemId, FilePath FROM MediaItems")}
+        # 登録日時は撮影のたびに変わるため、画面を見比べられるように固定する
+        db.execute("UPDATE MediaItems SET RegisteredTime = ?", (now,))
+
+        tag_ids = {}
+        for category, tags in TAGS.items():
+            category_id = db.execute("INSERT INTO TagCategories (TagCategoryName, Detail) VALUES (?, ?)", (category, "")).lastrowid
+            for tag in tags:
+                tag_ids[tag] = db.execute("INSERT INTO Tags (TagCategoryId, TagName, Ruby, Detail) VALUES (?, ?, ?, ?)", (category_id, tag, "", "")).lastrowid
+        db.executemany("INSERT INTO TagAliases (TagId, TagAliasId, Alias, Ruby) VALUES (?, ?, ?, ?)", [(tag_ids["見本のタグ 01"], i, alias, "") for i, alias in enumerate(["別名 1", "別名 2", "別名 3"], 1)])
+
+        for name, (_, rate, tags) in {**IMAGES, **VIDEOS}.items():
+            db.execute("UPDATE MediaItems SET Rate = ? WHERE MediaItemId = ?", (rate, ids[name]))
+            db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for tag in tags])
+        for album, names in ALBUMS.items():
+            album_id = db.execute("INSERT INTO Albums (Path, CreatedTime, LastAccessedTime) VALUES (?, ?, ?)", (album, now, now)).lastrowid
+            db.executemany("INSERT INTO MediaItemAlbums (MediaItemId, AlbumId, AddedTime) VALUES (?, ?, ?)", [(ids[name], album_id, now) for name in names])
+
+
+def write_state(work: pathlib.Path, theme: str) -> None:
+    write_config(work, scan=False, theme={"light": 1, "dark": 2}[theme])
+    tabs = []
+    for name, tab in TABS.items():
+        tabs.append({
+            "TabId": str(uuid.uuid5(uuid.NAMESPACE_URL, name)),
+            "DisplayName": name,
+            "SearchState": {"GroupKey": tab.get("group", 0)},
+            "ViewerState": {"ItemSize": 180, "ActiveViewer": VIEWERS[tab.get("viewer", "grid")]},
+            "ActiveRepository": REPOSITORIES[tab.get("repository", "folder")],
+            "IsLeftPaneOpen": tab.get("panes", True),
+            "IsRightPaneOpen": tab.get("panes", True),
+            "ExpandedFolderPaths": [str(work), str(work / "見本")],
+        })
+    tab_ids = [tab["TabId"] for tab in tabs]
+    state = {"Tabs": tabs, "Windows": [{"WindowId": str(uuid.uuid5(uuid.NAMESPACE_URL, "window")), "TabIds": tab_ids, "SelectedTabId": tab_ids[0], "Placement": WINDOW}]}
+    (work / "data" / "MediaDeck.states").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    command, work, *rest = sys.argv[1:]
+    work = pathlib.Path(work).resolve()
+    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "state": write_state}[command](work, *rest)
+
+
+if __name__ == "__main__":
+    main()

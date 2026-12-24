@@ -1,0 +1,356 @@
+<#
+.SYNOPSIS
+アプリを起動し、見本のライブラリーを取り込んで、各画面の画像を撮る。.github/workflows/screenshots.yml から呼び出す。
+
+.DESCRIPTION
+画面の操作には UI オートメーションを使う。メニューなどの項目は、表示中の文言（Strings/ja/Resources.resw）で探す。
+撮れなかった画面があっても残りを撮り続け、最後にまとめて報告して終了コード 1 を返す。
+マウスとキーボードを操作し、画面の解像度も変えるため、作業中のパソコンでは実行しないこと。
+#>
+param(
+  [Parameter(Mandatory)] [string]$Exe,
+  [Parameter(Mandatory)] [string]$Work,
+  [Parameter(Mandatory)] [string]$Output,
+  [string[]]$Themes = @('light', 'dark')
+)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+public static class Native {
+  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct DevMode {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+    public short SpecVersion, DriverVersion, Size, DriverExtra; public int Fields, PositionX, PositionY, Orientation, FixedOutput;
+    public short Color, Duplex, YResolution, TTOption, Collate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string FormName;
+    public short LogPixels; public int BitsPerPel, Width, Height, Flags, Frequency, R1, R2, R3, R4, R5, R6, R7, R8;
+  }
+  delegate bool EnumProc(IntPtr window, IntPtr param);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr param);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr window, char[] name, int length);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int EnumDisplaySettingsW(string device, int mode, ref DevMode settings);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DevMode settings, int flags);
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);
+  [DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
+  [DllImport("user32.dll")] public static extern bool SetCaretBlinkTime(uint milliseconds);
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfoW(uint action, uint param, IntPtr value, uint flags);
+  [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+  // アプリのウィンドウだけを、手前にあるものから順に返す（メニューなどの部品は含めない）
+  public static IntPtr[] Windows(int processId) {
+    var result = new List<IntPtr>();
+    EnumWindows((window, _) => {
+      GetWindowThreadProcessId(window, out var owner);
+      var name = new char[64];
+      if (owner == processId && IsWindowVisible(window) && new string(name, 0, GetClassNameW(window, name, name.Length)) == "WinUIDesktopWin32WindowClass") { result.Add(window); }
+      return true;
+    }, IntPtr.Zero);
+    return result.ToArray();
+  }
+  // 2 枚の画像（1 画素 4 バイト）で、色の違う画素の数
+  public static int Difference(byte[] first, byte[] second) {
+    if (first == null || first.Length != second.Length) { return int.MaxValue; }
+    var count = 0;
+    for (var i = 0; i < first.Length; i += 4) { if (BitConverter.ToInt32(first, i) != BitConverter.ToInt32(second, i)) { count++; } }
+    return count;
+  }
+  // 影を除いた、見えているウィンドウの範囲
+  public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
+  public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
+  public static int SetResolution(int width, int height) {
+    var settings = new DevMode(); settings.Size = (short)Marshal.SizeOf<DevMode>();
+    EnumDisplaySettingsW(null, -1, ref settings);
+    settings.Width = width; settings.Height = height; settings.Fields = 0x180000;
+    return ChangeDisplaySettingsW(ref settings, 0);
+  }
+}
+'@
+
+$repository = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$prepare = Join-Path $PSScriptRoot 'prepare.py'
+$data = Join-Path $Work 'data'
+$failures = [System.Collections.Generic.List[string]]::new()
+$automation = [System.Windows.Automation.AutomationElement]
+$types = [System.Windows.Automation.ControlType]
+$descendants = [System.Windows.Automation.TreeScope]::Descendants
+[xml]$resources = Get-Content (Join-Path $repository 'MediaDeck/Strings/ja/Resources.resw') -Raw -Encoding UTF8
+$texts = @{}
+foreach ($entry in $resources.root.data) { $texts[$entry.name] = $entry.value }
+
+function Invoke-Prepare {
+  python $prepare @args
+  if ($LASTEXITCODE -ne 0) { throw "prepare.py $($args[0]) に失敗しました。" }
+}
+
+# 条件を満たすまで繰り返し調べ、見つかった値を返す
+function Wait-For([string]$What, [scriptblock]$Condition, [double]$Seconds = 15) {
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  do {
+    $value = & $Condition
+    if ($value) { return $value }
+    Start-Sleep -Milliseconds 200
+  } while ($watch.Elapsed.TotalSeconds -lt $Seconds)
+  throw "見つかりません: $What"
+}
+
+function Start-App {
+  $script:app = Start-Process -FilePath $Exe -ArgumentList '--base', $data -PassThru
+  $null = $script:app.Handle
+  $script:main = Wait-For 'メインウィンドウ' {
+    if ($script:app.HasExited) { throw "アプリが終了しました（終了コード 0x$('{0:X8}' -f $script:app.ExitCode)）。" }
+    # 起動中の表示が閉じて、メインウィンドウだけになるのを待つ
+    $windows = [Native]::Windows($script:app.Id)
+    if ($windows.Count -eq 1 -and (Find-Element 'Menu' -Root $windows[0])) { $windows[0] }
+  } 60
+}
+
+function Stop-App {
+  $null = [Native]::PostMessageW($script:main, 0x10, 0, 0)
+  if (-not $script:app.WaitForExit(30000)) {
+    $script:app.Kill()
+    throw 'アプリが終了しません。'
+  }
+}
+
+# 名前か AutomationId が一致する、画面に見えている部品を返す。メニューは別のウィンドウになるため、アプリのすべてのウィンドウから探す
+function Find-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type) {
+  $match = [System.Windows.Automation.OrCondition]::new(
+    [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $Name),
+    [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $Name))
+  if ($Type) { $match = [System.Windows.Automation.AndCondition]::new($match, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $Type)) }
+  $roots = if ($Root -ne [IntPtr]::Zero) { , $automation::FromHandle($Root) } else {
+    $automation::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, $script:app.Id))
+  }
+  foreach ($item in $roots) {
+    foreach ($element in $item.FindAll($descendants, $match)) {
+      if (-not $element.Current.IsOffscreen) { return $element }
+    }
+  }
+}
+
+function Get-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type) {
+  Wait-For $Name { Find-Element $Name -Root $Root -Type $Type }
+}
+
+# 部品を操作する。押す・選ぶ・開くの操作を受け付けない部品は、マウスでクリックする
+function Invoke-Element([System.Windows.Automation.AutomationElement]$Element) {
+  $pattern = $null
+  if ($Element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
+    $pattern.Invoke()
+  } elseif ($Element.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {
+    $pattern.Select()
+  } elseif ($Element.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$pattern)) {
+    $pattern.Expand()
+  } else {
+    Invoke-Click $Element
+  }
+}
+
+function Invoke-Click([System.Windows.Automation.AutomationElement]$Element, [switch]$Right) {
+  $box = $Element.Current.BoundingRectangle
+  [Native]::Click($box.X + $box.Width / 2, $box.Y + $box.Height / 2, $Right)
+}
+
+function Get-Picture([IntPtr]$Window) {
+  $box = [Native]::Bounds($Window)
+  $picture = [System.Drawing.Bitmap]::new($box.Right - $box.Left, $box.Bottom - $box.Top)
+  $graphics = [System.Drawing.Graphics]::FromImage($picture)
+  $graphics.CopyFromScreen($box.Left, $box.Top, 0, 0, $picture.Size)
+  $graphics.Dispose()
+  $picture
+}
+
+function Get-Pixel([System.Drawing.Bitmap]$Picture) {
+  $data = $Picture.LockBits([System.Drawing.Rectangle]::new(0, 0, $Picture.Width, $Picture.Height), 'ReadOnly', 'Format32bppArgb')
+  $bytes = [byte[]]::new($data.Stride * $data.Height)
+  [Runtime.InteropServices.Marshal]::Copy($data.Scan0, $bytes, 0, $bytes.Length)
+  $Picture.UnlockBits($data)
+  , $bytes
+}
+
+# 読み込みや動きが落ち着くのを待って保存する。スクロールできることを示す矢印は動き続けるため、ごくわずかな違いは無視する
+function Save-Picture([string]$Name, [IntPtr]$Window) {
+  $null = [Native]::SetCursorPos(0, 0)
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  $previous = $null
+  $same = 0
+  do {
+    Start-Sleep -Milliseconds 300
+    if ($picture) { $picture.Dispose() }
+    $picture = Get-Picture $Window
+    $current = Get-Pixel $picture
+    $same = if ([Native]::Difference($previous, $current) -lt 800) { $same + 1 } else { 0 }
+    $previous = $current
+  } while ($same -lt 2 -and $watch.Elapsed.TotalSeconds -lt 6)
+  $picture.Save((Join-Path $Output "$script:theme-$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $picture.Dispose()
+  Write-Host "撮影: $script:theme-$Name$(if ($same -lt 2) { '（動きが落ち着かないまま撮影）' })"
+}
+
+# 1 画面分の操作と撮影。失敗しても次の画面に進めるように、開いたままのウィンドウとメニューを最後に閉じる
+function Step([string]$Name, [scriptblock]$Action) {
+  if ($script:app.HasExited) {
+    $failures.Add("$script:theme-${Name}: アプリが終了しているため撮れません")
+    return
+  }
+  try {
+    & $Action
+  } catch {
+    $failures.Add("$script:theme-${Name}: $_")
+    Write-Host "::error::$script:theme-${Name}: $_"
+    if (-not $script:app.HasExited) { Save-Picture "$Name-failed" $script:main }
+  } finally {
+    foreach ($window in [Native]::Windows($script:app.Id)) { if ($window -ne $script:main) { Close-Window $window } }
+    $null = [Native]::SetForegroundWindow($script:main)
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}{ESC}')
+  }
+}
+
+function Select-Tab([string]$Name) {
+  $null = [Native]::SetForegroundWindow($script:main)
+  Invoke-Element (Get-Element $Name -Root $script:main -Type $types::TabItem)
+}
+
+# 操作して新しく開いたウィンドウを返す
+function Open-Window([scriptblock]$Action) {
+  $before = [Native]::Windows($script:app.Id)
+  & $Action
+  Wait-For '新しく開いたウィンドウ' { [Native]::Windows($script:app.Id) | Where-Object { $_ -notin $before } | Select-Object -First 1 }
+}
+
+# メインウィンドウのメニューを、文言のキーの順にたどる
+function Invoke-Menu([string[]]$Keys) {
+  Invoke-Element (Get-Element 'Menu' -Root $script:main -Type $types::Button)
+  foreach ($key in $Keys) { Invoke-Element (Get-Element $texts["$key.Text"] -Type $types::MenuItem) }
+}
+
+function Close-Window([IntPtr]$Window) {
+  $null = [Native]::PostMessageW($Window, 0x10, 0, 0)
+  $null = Wait-For 'ウィンドウが閉じること' { $Window -notin [Native]::Windows($script:app.Id) }
+}
+
+New-Item -ItemType Directory -Path $Output -Force | Out-Null
+$null = [Native]::SetResolution(1920, 1080)
+# 動きの途中や、点滅するカーソルの有無で画像が変わらないようにする
+$null = [Native]::SystemParametersInfoW(0x1043, 0, 0, 0)
+$null = [Native]::SetCaretBlinkTime([uint]::MaxValue)
+Start-Sleep -Seconds 1
+
+Invoke-Prepare media $Work (Join-Path (Split-Path $Exe) 'Assets/ffmpeg.exe')
+# 日時は撮影のたびに変わるため、画面を見比べられるように固定する
+Get-ChildItem $Work -Recurse -File | ForEach-Object { $_.CreationTime = $_.LastWriteTime = $_.LastAccessTime = '2026-01-15 09:30:00' }
+Start-App
+Invoke-Prepare wait $Work
+Stop-App
+Invoke-Prepare seed $Work
+
+# 一覧の先頭に近く、スクロールせずに見えるファイル
+$image = 'フラクタル（縦長）.png'
+
+# タブ（prepare.py の TABS）ごとに、ファイルを 1 つ選んで撮るもの
+$tabs = [ordered]@{
+  'main-grid' = 'グリッド', $image; 'main-group' = 'グループ', '説明書.pdf'; 'main-list' = 'リスト', $image
+  'main-detail-image' = '詳細', $image; 'main-detail-video' = '詳細', 'テスト映像.mp4'; 'main-detail-pdf' = '詳細', '説明書.pdf'
+  'main-tags' = 'タグ', $image; 'main-albums' = 'アルバム', $image; 'main-panes-hidden' = '左右を隠す', $image
+}
+
+# メインウィンドウで操作してから撮るもの
+$overlays = [ordered]@{
+  'main-menu' = { Invoke-Menu 'NavMenu_HelpSubMenu' }
+  'main-sort-menu' = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main) }
+  'main-group-menu' = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main) }
+  'main-filter-menu' = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text) }
+  'main-context-menu' = { Invoke-Click (Get-Element $image -Root $main -Type $types::ListItem) -Right }
+  'main-comparison' = {
+    Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+    (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    Invoke-Click (Get-Element '三角形.png' -Root $main -Type $types::ListItem) -Right
+    Invoke-Element (Get-Element $texts['Viewer_ContextCompare'] -Type $types::MenuItem)
+  }
+}
+
+# ウィンドウを開いて撮るもの。Prepare には、開いたあとに撮る前の操作を書く
+$windows = [ordered]@{
+  'tag-manager' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = {
+      Invoke-Click (Get-Element 'その他' -Root $window)
+      Invoke-Click (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
+    } }
+  'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
+  'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
+      Invoke-Element (Get-Element $texts['Duplicate_StartDetection.Content'] -Root $window -Type $types::Button)
+      $null = Get-Element '三角形のコピー.png' -Root $window
+    } }
+  'statistics' = @{ Open = { Invoke-Menu 'NavMenu_Statistics' } }
+  'web-viewer' = @{ Open = { Invoke-Menu 'NavMenu_WebViewer' } }
+  'maintenance' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' } }
+  'sort-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) } }
+  'group-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Group_OpenSettingsMenu'] -Type $types::MenuItem) } }
+  'filter-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) } }
+  'about' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_About' } }
+  'license' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_License' } }
+  'feedback' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_Feedback' } }
+  'log-console' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_LogConsole' } }
+}
+
+foreach ($theme in $Themes) {
+  Invoke-Prepare state $Work $theme
+  Start-App
+
+  foreach ($scene in $tabs.Keys) {
+    Step $scene {
+      Select-Tab $tabs[$scene][0]
+      Invoke-Element (Get-Element $tabs[$scene][1] -Root $main -Type $types::ListItem)
+      Save-Picture $scene $main
+    }
+  }
+
+  Step 'main-grid-again' { Select-Tab 'グリッド' }
+  foreach ($scene in $overlays.Keys) {
+    Step $scene {
+      & $overlays[$scene]
+      Save-Picture $scene $main
+    }
+  }
+
+  foreach ($scene in $windows.Keys) {
+    Step $scene {
+      $window = Open-Window $windows[$scene].Open
+      if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
+      Save-Picture $scene $window
+    }
+  }
+
+  # 設定は、左の一覧にあるページをすべて撮る
+  Step 'config' {
+    $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
+    $pages = (Get-Element 'SettingsNavView' -Root $window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))
+    foreach ($number in 1..$pages.Count) {
+      Write-Host "設定のページ ${number}: $($pages[$number - 1].Current.Name)"
+      Invoke-Click $pages[$number - 1]
+      Save-Picture "config-$number" $window
+    }
+  }
+
+  Step 'main-narrow' {
+    $null = [Native]::MoveWindow($main, 200, 60, 900, 700, $true)
+    Save-Picture 'main-narrow' $main
+  }
+
+  Stop-App
+}
+
+Get-ChildItem $data -Recurse -Filter '*.log' | ForEach-Object { Select-String -Path $_.FullName -Pattern 'EROR|FATL' } | Select-Object -First 30 | ForEach-Object { Write-Host "アプリのログ: $($_.Line)" }
+if ($failures.Count) {
+  Write-Host "撮れなかった画面: $($failures.Count) 件"
+  $failures | ForEach-Object { Write-Host "- $_" }
+  exit 1
+}
