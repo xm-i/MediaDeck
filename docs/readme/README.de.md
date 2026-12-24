@@ -93,7 +93,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 - Integrierte Anzeige für Bilder, Videos und PDFs, oder öffnen Sie Dateien in der App Ihrer Wahl.
 - Wählen Sie 2 bis 4 Bilder aus und klicken Sie im Kontextmenü auf „Nebeneinander vergleichen“, um sie mit synchronem Zoom und synchroner Position zu vergleichen. Dabei können Sie Bilder direkt bewerten, mit Tags versehen und nacheinander aus dem Vergleich entfernen, bis nur noch eines übrig ist.
 - Direkt bei der Miniaturansicht einsteigen: Spielen Sie ein Video ab dem Moment ab, den die Miniaturansicht zeigt, oder öffnen Sie ein PDF oder Archiv auf der dafür verwendeten Seite. Das geht auch mit externen Programmen, die eine Startposition unterstützen.
-- Wenn Sie die Option in den Einstellungen aktivieren, wird im Raster eine Vorschau ohne Ton abgespielt, sobald Sie mit der Maus auf ein Video zeigen.
+- Im Raster wird eine Vorschau ohne Ton abgespielt, sobald Sie mit der Maus auf ein Video zeigen. In den Einstellungen können Sie dies deaktivieren.
 
 ### Auf dem Smartphone oder Tablet ansehen
 

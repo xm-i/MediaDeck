@@ -93,7 +93,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 - Visualizadores integrados para imagens, vídeos e PDFs, ou abra os arquivos no aplicativo de sua preferência.
 - Selecione de 2 a 4 imagens e escolha “Comparar lado a lado” no menu de contexto para compará-las com zoom e movimento sincronizados. Sem sair da comparação, você pode classificá-las, adicionar marcas ou remover as candidatas uma a uma até restar a última.
 - Comece direto na miniatura: reproduza um vídeo a partir do momento mostrado na miniatura ou abra um PDF ou um arquivo compactado na página usada para ela. Programas externos que aceitam uma posição inicial podem fazer o mesmo.
-- Ative a opção nas configurações para reproduzir uma prévia sem som apenas passando o mouse sobre um vídeo na grade.
+- Reproduza uma prévia sem som apenas passando o mouse sobre um vídeo na grade. Você pode desativar essa opção nas configurações.
 
 ### Navegue pelo celular ou tablet
 

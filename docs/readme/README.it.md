@@ -93,7 +93,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 - Visualizzatori integrati per immagini, video e PDF, oppure apertura dei file nell'app preferita.
 - Selezionando da 2 a 4 immagini e scegliendo “Confronta affiancate” dal menu contestuale, si possono confrontare con zoom e spostamento sincronizzati. Senza uscire dal confronto è possibile classificarle, aggiungere tag o rimuovere le candidate una alla volta fino all'ultima.
 - Si può partire direttamente dalla miniatura: riprodurre un video dal momento mostrato nella miniatura o aprire un PDF o un archivio alla pagina usata per crearla. Lo stesso vale per i programmi esterni che accettano una posizione iniziale.
-- Attivando l'opzione nelle impostazioni, basta passare il mouse su un video nella griglia per riprodurne un'anteprima senza audio.
+- Basta passare il mouse su un video nella griglia per riprodurne un'anteprima senza audio. L'opzione si può disattivare nelle impostazioni.
 
 ### Sfogliare la raccolta da telefono o tablet
 

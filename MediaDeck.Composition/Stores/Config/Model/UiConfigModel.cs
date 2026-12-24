@@ -48,7 +48,7 @@ public class UiConfigModel {
 	/// </summary>
 	public ReactiveProperty<bool> VideoHoverPreview {
 		get;
-	} = new(false);
+	} = new(true);
 
 	/// <summary>
 	/// 詳細ビューアと全画面表示で、数字キーで評価を付けたら次のファイルへ進むかどうか
