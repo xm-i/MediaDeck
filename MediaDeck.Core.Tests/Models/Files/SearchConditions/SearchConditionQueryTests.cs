@@ -57,6 +57,41 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 評価を 0（未評価）と比べたとき、-1（未評価の既定値）と 0 のファイルがどちらも 0 として扱われることを検証します。
+	/// フィルターの結果（<c>FilterQueryTests.RateZero_TreatsStoredMinusOneAsUnrated</c>）と同じになります。
+	/// </summary>
+	/// <param name="comparison">比較演算子</param>
+	/// <param name="value">比べる値</param>
+	/// <param name="expected">一致するファイルの ID</param>
+	[Theory]
+	[InlineData(SearchTypeComparison.Equal, "0", new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "0", new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.LessThan, "0", new long[] { })]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, "0", new long[] { 1, 2, 3 })]
+	[InlineData(SearchTypeComparison.GreaterThan, "0", new long[] { 3 })]
+	[InlineData(SearchTypeComparison.Equal, "-1", new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.LessThan, "1", new long[] { 1, 2 })]
+	public async Task Property_RateZero_TreatsStoredMinusOneAsUnrated(SearchTypeComparison comparison, string value, long[] expected) {
+		await this.SeedUnratedItemsAsync();
+
+		var ids = await this.SearchAsync(Property("Rate", comparison, value));
+
+		ids.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 「評価 = 0」を除外にすると、評価を付けたファイルだけが残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Property_RateZero_Excluded_KeepsRatedItemsOnly() {
+		await this.SeedUnratedItemsAsync();
+
+		var ids = await this.SearchAsync(Property("Rate", SearchTypeComparison.Equal, "0").WithExcluded(true));
+
+		ids.ShouldBe([3]);
+	}
+
+	/// <summary>
 	/// 撮影日時の条件は撮影日時がないファイルに一致せず、除外にすると撮影日時がないファイルも残ることを検証します。
 	/// </summary>
 	[Fact]
@@ -295,6 +330,16 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	private async Task<long[]> SearchAsync(params ISearchCondition[] conditions) {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		return await db.MediaItems.Where(conditions).Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync();
+	}
+
+	/// <summary>
+	/// 未評価のファイル（-1 と 0）と、評価が 1 のファイルを登録します。
+	/// </summary>
+	private async Task SeedUnratedItemsAsync() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.Rate = -1),
+			TestMediaItems.Create(2, configure: x => x.Rate = 0),
+			TestMediaItems.Create(3, configure: x => x.Rate = 1));
 	}
 
 	private async Task SeedTagsAsync(params int[] tagIds) {

@@ -1,4 +1,3 @@
-using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -36,7 +35,7 @@ public static class FilterItemFactory {
 				var mediaType = mtf.MediaType;
 				return new FilterItem(x => x.MediaType == mediaType);
 			case RateFilterItemObject rf:
-				return CreateRateFilter(rf);
+				return new FilterItem(RateExpressions.BuildComparison(rf.SearchType, rf.Rate));
 			case ResolutionFilterItemObject resolutionFilter:
 				if (resolutionFilter.Width is { } w) {
 					return new FilterItem(SearchTypeConverters.BuildComparisonExpression<MediaItem, int>(resolutionFilter.SearchType, x => x.Width, w));
@@ -104,28 +103,6 @@ public static class FilterItemFactory {
 				(x.Longitude >= west || x.Longitude <= east));
 		}
 		return new FilterItem(x => false);
-	}
-
-	/// <summary>
-	/// 評価のフィルター条件を作ります。
-	/// </summary>
-	/// <remarks>
-	/// 未評価は画面では 0 と表示しますが、DB には -1 で保存され、0 のものもあります。
-	/// 0 と比べるときは、1 未満をすべて 0（未評価）とみなします（<see cref="RateDisplayUtility.IsUnrated"/> と同じ判定）。
-	/// </remarks>
-	/// <param name="rf">評価フィルターアイテムオブジェクト</param>
-	/// <returns>フィルター条件</returns>
-	private static FilterItem CreateRateFilter(RateFilterItemObject rf) {
-		if (!RateDisplayUtility.IsUnrated(rf.Rate)) {
-			return new FilterItem(SearchTypeConverters.BuildComparisonExpression<MediaItem, int>(rf.SearchType, x => x.Rate, rf.Rate));
-		}
-		return rf.SearchType switch {
-			SearchTypeComparison.Equal or SearchTypeComparison.LessThanOrEqual => new FilterItem(x => x.Rate < 1),
-			SearchTypeComparison.GreaterThan => new FilterItem(x => x.Rate >= 1),
-			SearchTypeComparison.GreaterThanOrEqual => new FilterItem(x => true),
-			SearchTypeComparison.LessThan => new FilterItem(x => false),
-			_ => throw new ArgumentOutOfRangeException(nameof(rf), rf.SearchType, "評価の比較に使えない検索タイプです。"),
-		};
 	}
 
 	/// <summary>
