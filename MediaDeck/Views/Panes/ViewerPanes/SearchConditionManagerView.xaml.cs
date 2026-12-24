@@ -25,6 +25,53 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// 検索条件マネージャの View 実装。
 /// </summary>
 public sealed partial class SearchConditionManagerView {
+	/// <summary>
+	/// 行の検索欄に表示する検索条件の一覧の添付プロパティ。
+	/// </summary>
+	/// <remarks>
+	/// TokenizingTextBox は、渡された一覧を自前の一覧で包み直して ItemsSource に入れ直す。そのため ItemsSource に直接
+	/// x:Bind すると、バインドが評価し直されるたびに（同じ一覧でも）中身が作り直される。行のデータコンテキストの変更通知は
+	/// 検索欄の配置を計算している途中にも届くため、作り直しが「Child collection must not be modified during measure or arrange.」で
+	/// 途中まで進んで失敗し、次に検索欄の配置が計算されたとき（ウィンドウの幅を縮めたときや、狭い幅でツールバーを下の行へ移したときなど）に
+	/// 「Element is already the child of another element.」でアプリが終了する。
+	/// このプロパティは渡された一覧をそのまま覚えているので、一覧が実際に変わったときだけ ItemsSource を設定する。
+	/// </remarks>
+	public static readonly DependencyProperty TokenItemsProperty =
+		DependencyProperty.RegisterAttached(
+			"TokenItems",
+			typeof(object),
+			typeof(SearchConditionManagerView),
+			new PropertyMetadata(null, OnTokenItemsChanged));
+
+	/// <summary>
+	/// 行の検索欄に表示する検索条件の一覧を取得します。
+	/// </summary>
+	/// <param name="element">行の検索欄。</param>
+	/// <returns>検索条件の一覧。</returns>
+	public static object? GetTokenItems(DependencyObject element) {
+		return element.GetValue(TokenItemsProperty);
+	}
+
+	/// <summary>
+	/// 行の検索欄に表示する検索条件の一覧を設定します。
+	/// </summary>
+	/// <param name="element">行の検索欄。</param>
+	/// <param name="value">検索条件の一覧。</param>
+	public static void SetTokenItems(DependencyObject element, object? value) {
+		element.SetValue(TokenItemsProperty, value);
+	}
+
+	/// <summary>
+	/// <see cref="TokenItemsProperty"/> の変更時に、検索欄の ItemsSource を差し替えます。
+	/// </summary>
+	/// <param name="d">行の検索欄。</param>
+	/// <param name="e">変更内容。</param>
+	private static void OnTokenItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is TokenizingTextBox box) {
+			box.ItemsSource = e.NewValue;
+		}
+	}
+
 	private readonly IStringProvider _stringProvider;
 	private bool _isDialogOpen;
 
