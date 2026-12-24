@@ -93,7 +93,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 - Visionneuses intégrées pour les images, les vidéos et les PDF, ou ouverture dans l’application de votre choix.
 - Sélectionnez 2 à 4 images et choisissez « Comparer côte à côte » dans le menu contextuel pour les comparer avec un zoom et un déplacement synchronisés. Sans quitter la comparaison, vous pouvez les classer, leur ajouter des étiquettes ou retirer les candidates une par une jusqu’à la dernière.
 - Commencez directement à la miniature : lisez une vidéo à partir de l’instant montré par sa miniature, ou ouvrez un PDF ou une archive à la page utilisée pour celle-ci. Les programmes externes qui acceptent une position de départ peuvent en faire autant.
-- Activez l’option dans les paramètres pour lire un aperçu sans le son en survolant simplement une vidéo dans la grille.
+- Survolez simplement une vidéo dans la grille pour en lire un aperçu sans le son. Vous pouvez désactiver cette option dans les paramètres.
 
 ### Parcourez depuis votre téléphone ou votre tablette
 
