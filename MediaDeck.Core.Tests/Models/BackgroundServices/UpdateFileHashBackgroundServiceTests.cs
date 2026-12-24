@@ -18,30 +18,25 @@ namespace MediaDeck.Core.Tests.Models.BackgroundServices;
 
 public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	private readonly string _tempDir;
-	private readonly Microsoft.Data.Sqlite.SqliteConnection _connection;
+	/// <summary>
+	/// テスト用のデータベース。
+	/// 件数がそろったあともワーカーが後処理でデータベースを使うため、1 つの接続を共有せず、処理ごとに別の接続を使う。
+	/// </summary>
+	private readonly SqliteTestDbFactory _database = new();
 	private readonly DbContextOptions<MediaDeckDbContext> _options;
 
 	public UpdateFileHashBackgroundServiceTests() {
 		this._tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 		Directory.CreateDirectory(this._tempDir);
 
-		this._connection = new Microsoft.Data.Sqlite.SqliteConnection("DataSource=:memory:");
-		this._connection.Open();
-
-		this._options = new DbContextOptionsBuilder<MediaDeckDbContext>()
-			.UseSqlite(this._connection)
-			.Options;
-
-		using (var context = new MediaDeckDbContext(this._options)) {
-			context.Database.EnsureCreated();
-		}
+		this._options = this._database.CreateOptions();
 	}
 
 	public void Dispose() {
 		if (Directory.Exists(this._tempDir)) {
 			Directory.Delete(this._tempDir, true);
 		}
-		this._connection.Dispose();
+		this._database.Dispose();
 	}
 
 	private Mock<IDbContextFactory<MediaDeckDbContext>> CreateDbFactoryMock(DbContextOptions<MediaDeckDbContext>? options = null) {
@@ -668,10 +663,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		const int duplicateGroupCount = 1200;
 		var baseTime = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 		var interceptor = new SqlCommandCaptureInterceptor();
-		var interceptedOptions = new DbContextOptionsBuilder<MediaDeckDbContext>()
-			.UseSqlite(this._connection)
-			.AddInterceptors(interceptor)
-			.Options;
+		var interceptedOptions = this._database.CreateOptions(interceptor);
 
 		long firstGroupItem1Id;
 		long firstGroupItem2Id;
@@ -880,7 +872,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 	[Fact]
 	public async Task UpdateHashes_TouchOnlyRequiredColumns() {
 		var interceptor = new SqlCommandCaptureInterceptor();
-		var options = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(this._connection).AddInterceptors(interceptor).Options;
+		var options = this._database.CreateOptions(interceptor);
 		var ids = new List<long>();
 		// 内容を同じにして PreHash を重複させ、続けて FullHash も計算させる
 		foreach (var name in new[] { "same1.txt", "same2.txt" }) {
