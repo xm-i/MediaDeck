@@ -14,6 +14,68 @@
   <a href="docs/changelog/CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.0.0
+
+### New Features
+- Added nine display languages: Simplified Chinese, Traditional Chinese, Korean, German, Spanish, French, Portuguese (Brazil), Russian, and Italian (11 languages in total, including Japanese and English)
+- Added the "Web viewer", which lets you browse your library in the browser of a phone or tablet on the same LAN (connect with a QR code, search and sort, and watch videos that browsers cannot play by converting them; a PIN and HTTPS can also be set up)
+- Added "Compare side by side", which shows 2 to 4 images together with zooming and panning kept in sync
+- Added support for combining search conditions with OR and for excluding matches
+- Added smart albums, which save your search conditions and show the latest results each time you open them
+- Added parent tags (searching for a parent tag also finds files that have its child tags)
+- Added a "Tag" list to the left pane, so you can search by a tag right away
+- Added searching by details such as date taken, camera, and lens, and sorting and grouping by date taken and duration
+- Added going back and forward through your search history with the mouse back/forward buttons or `Alt+←` / `Alt+→`
+- Added rating with the number keys (`1`–`5` to rate, `0` for no rating)
+- Added renaming files (`F2`), moving them within registered folders, and moving them to the Recycle Bin from within the app
+- Added drag and drop for adding files to albums, tagging files, registering files from File Explorer, and passing files to other apps
+- Added copying files and images from the context menu
+- Added dragging a tab out into a new window or over to another window
+- Added zooming and panning images, full screen (`F11`), moving to the previous or next file (`←` / `→`), and slideshows (`F5`) in the detail viewer
+- Added turning the pages of PDFs and the images in archives one at a time in the detail viewer
+- Added playback speed, 10-second skip, looping, repeating a section, and switching audio tracks and subtitles to the video player
+- Added resuming videos of 5 minutes or longer from where you left off (can be turned off in Settings)
+- Added silent previews that play when you hover over a video in the grid (can be turned off in Settings)
+- Added "Play from thumbnail position" to the context menu of videos, which starts playback from the scene used for the thumbnail. For PDFs and archives, choose "Show from thumbnail page". External programs that accept a start position can be opened the same way (not available for thumbnails created in v1.2.0 or earlier; regenerate the thumbnail to use it)
+- Added support for 7z and RAR archives (if you are updating from an earlier version, add them to the file extensions to scan in Settings)
+- Added listing the files in the area shown on the map, and setting a location for files that have no location information (the location is saved only in the library, and your files are not changed)
+- Added "Statistics", which shows counts and sizes by type, years taken, frequently used tags, and more
+- Added "Maintenance", where you can back up and restore the database
+- Added the "Log console", where you can check and copy the details of errors
+
+### Improvements
+- Changed the license from the MIT License to the GNU General Public License v3.0 (versions up to v1.2.0 remain under the MIT License)
+- Changed how the library is stored (it is backed up and then updated automatically the first time you start the app; an updated library cannot be opened in v1.2.0 or earlier)
+- Improved the layout so that the left and right panes can be hidden (`Ctrl+B` / `Ctrl+Shift+B`) and sorting, grouping, and filters stay available in narrow windows
+- Improved windows to remember their position and size and restore them the next time they are opened
+- Improved the detail pane to show totals, ranges, and the number of files for each value when multiple files are selected
+- Improved the Duplicate File Finder so that you can compare thumbnails and details side by side and choose which files to keep
+- Improved the search box to make conditions easier to tell apart and to accept file sizes with units, such as "400MB"
+- Improved search results so that files inside folder groups are no longer listed one by one (you can switch this with "Show folder group contents")
+- Improved bulk thumbnail regeneration to continue after you close the window and to recreate thumbnails from the same scene or page as the current ones (thumbnails created in v1.2.0 or earlier are recreated the same way as when the file was registered, even if you had chosen the scene or image yourself)
+- Improved registration so that files that cannot be read are also added and marked with a read error
+- Improved folder settings so that you can choose for each folder whether to scan it automatically on startup
+- Improved the speed of loading lists, registering files, changing ratings in bulk, and showing files in the detail viewer, and reduced memory use
+- Improved the progress display for background tasks and made them stop safely when you exit the app
+- Improved keyboard-only operation and screen reader support, and added descriptions to items that were hard to understand
+- Improved dates, numbers, file sizes, and the release notes in update notifications to match the display language
+
+### Bug Fixes
+- Fixed an issue in the Portable version where updating the app deleted your library data if the data folder was specified with a relative path such as `--base data`. This cannot be prevented when updating from v1.2.0, so before you update, exit the app and move the data folder inside the `current` folder (`current\data` for `--base data`) to the same location as `Update.exe`
+- Fixed issues in the Portable version where the app could report a successful update even though it had failed, and where starting the app again while an update was pending forced the running app to close
+- Fixed an issue where tabs opened after closing another tab were empty if you had any saved filters
+- Fixed an issue where settings could be reset to their defaults if the settings file could not be read at startup
+- Fixed an issue where a file with different content could be mistaken for a moved file, so that its tags and rating were attached to the wrong file
+- Fixed issues where the app froze when you removed a search condition with `Backspace`, and where a number you typed became 0 when you pressed `Enter`
+- Fixed an issue where searching or filtering for a rating of 0 did not find files without a rating
+- Fixed an issue where files in subfolders were not found when you searched in a folder chosen from the search suggestions or in a folder directly under a drive
+- Fixed an issue where videos and photos taken in portrait orientation could be registered as landscape (use "Reanalyze" to correct files that are already registered)
+- Fixed issues where creating a tag whose name differed only in uppercase and lowercase letters caused an error, tagging failed when it overlapped with a change in another tab, and tag usage counts became outdated
+- Fixed an issue where external program settings for folder groups were lost after restarting the app
+- Fixed an issue where nothing was shown when an operation from the list failed
+- Fixed issues where windows opened too small on high-scaling displays, rating stars were cut off in the list view, and the switch in the left pane was always shown in English
+- Fixed an issue where memory use kept growing as you repeatedly searched or opened and closed windows such as Settings
+
 ## v1.2.0
 
 ### New Features
