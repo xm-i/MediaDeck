@@ -13,6 +13,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using ObservableCollections;
+using Windows.Foundation;
+using Windows.Graphics;
 using WinRT.Interop;
 
 namespace MediaDeck.Services;
@@ -245,6 +247,43 @@ public partial class WindowManager : DisposableBase {
 		}
 	}
 
+	/// <summary>
+	/// 画面上の位置に見えているメインウィンドウを取得します。
+	/// </summary>
+	/// <param name="screenPoint">画面上の位置（物理ピクセル）</param>
+	/// <returns>メインウィンドウ。他のアプリのウィンドウやサブウィンドウなどが手前にある場合は null</returns>
+	public MainWindow? FindMainWindowAt(PointInt32 screenPoint) {
+		var topLevelWindow = ScreenPointerHelper.GetTopLevelWindowAt(screenPoint);
+		return this._windows
+			.Select(x => x.Window)
+			.OfType<MainWindow>()
+			.FirstOrDefault(x => WindowNative.GetWindowHandle(x) == topLevelWindow);
+	}
+
+	/// <summary>
+	/// 指定されたWindowIdのウィンドウを前面に出します。
+	/// </summary>
+	/// <param name="windowId">前面に出すウィンドウID</param>
+	public void ActivateWindow(Guid windowId) {
+		this._windows.FirstOrDefault(x => x.WindowId == windowId)?.Window?.Activate();
+	}
+
+	/// <summary>
+	/// 元のウィンドウと同じ大きさで、ポインターの位置に新しいウィンドウを開くための配置を作ります。
+	/// </summary>
+	/// <param name="sourceWindowId">大きさの基準にするウィンドウID</param>
+	/// <param name="pointer">画面上のポインターの位置（物理ピクセル）</param>
+	/// <param name="pointerOffset">新しいウィンドウの左上からポインターまでの距離（DIP）</param>
+	/// <returns>新しいウィンドウの配置。元のウィンドウが見つからない場合は null</returns>
+	public WindowPlacementStateModel? CreatePlacementAtPointer(Guid sourceWindowId, PointInt32 pointer, Point pointerOffset) {
+		var window = this._windows.FirstOrDefault(x => x.WindowId == sourceWindowId)?.Window;
+		var windowState = this._stateStore.RootState.Windows.FirstOrDefault(x => x.WindowId == sourceWindowId);
+		if (window == null || windowState == null) {
+			return null;
+		}
+		return WindowPlacementHelper.CreateAtPointer(window, windowState.Placement, pointer, pointerOffset);
+	}
+
 	private void OnWindowStateAdded(WindowStateModel windowState) {
 		if (this._windows.Any(x => x.WindowId == windowState.WindowId)) {
 			return;
@@ -372,10 +411,14 @@ public partial class WindowManager : DisposableBase {
 	/// </summary>
 	/// <param name="tabId">新しいウィンドウで開くタブID</param>
 	/// <param name="sourceWindowId">元のウィンドウID（参考用、この段階では削除済み）</param>
-	public void MoveTabToNewWindow(Guid tabId, Guid sourceWindowId) {
+	/// <param name="placement">新しいウィンドウの配置。null の場合は既定の位置と大きさで開く</param>
+	public void MoveTabToNewWindow(Guid tabId, Guid sourceWindowId, WindowPlacementStateModel? placement = null) {
 		// 新しいウィンドウ状態を作成
 		var newWindowState = this._rootProvider.GetRequiredService<WindowStateModel>();
 		newWindowState.WindowId = Guid.NewGuid();
+		if (placement != null) {
+			newWindowState.Placement = placement;
+		}
 
 		newWindowState.TabIds.Add(tabId);
 		this._stateStore.RootState.Windows.Add(newWindowState);

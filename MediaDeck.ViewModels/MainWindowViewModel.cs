@@ -156,6 +156,27 @@ public class MainWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// このウィンドウのタブを、指定したウィンドウの指定した位置へ移し、移動先で選択します。
+	/// 最後のタブを移した場合、このウィンドウは閉じられます。
+	/// </summary>
+	/// <param name="tabId">移動するタブID</param>
+	/// <param name="targetWindowId">移動先のウィンドウID</param>
+	/// <param name="insertIndex">移動先での挿入位置。範囲外の場合は先頭または末尾になる</param>
+	/// <returns>移動した場合は <see langword="true"/>。タブや移動先が見つからない場合と、移動先がこのウィンドウの場合は <see langword="false"/></returns>
+	public bool MoveTabToWindow(Guid tabId, Guid targetWindowId, int insertIndex) {
+		var tab = this.Tabs.FirstOrDefault(x => x.TabState.TabId == tabId);
+		var targetWindow = this._rootState.Windows.FirstOrDefault(w => w.WindowId == targetWindowId);
+		if (tab == null || targetWindow == null || targetWindow == this._windowState) {
+			return false;
+		}
+
+		this.DetachTab(tab);
+		targetWindow.TabIds.Insert(Math.Clamp(insertIndex, 0, targetWindow.TabIds.Count), tabId);
+		targetWindow.SelectedTabId.Value = tabId;
+		return true;
+	}
+
+	/// <summary>
 	/// 指定タブを閉じる
 	/// </summary>
 	public void CloseTab(TabViewModel tab) {
