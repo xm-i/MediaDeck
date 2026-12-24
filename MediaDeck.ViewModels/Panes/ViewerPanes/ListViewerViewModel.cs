@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.ViewModels.ImageComparison;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
@@ -58,6 +59,7 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作のViewModel</param>
+	/// <param name="comparison">画像を並べて比較する画面のViewModel</param>
 	public ListViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -68,8 +70,9 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
-		RateShortcutViewModel rateShortcut)
-		: base(ViewerType.List, "List", "\uE8FD", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+		RateShortcutViewModel rateShortcut,
+		ImageComparisonViewModel comparison)
+		: base(ViewerType.List, "List", "\uE8FD", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 		var viewerState = tabState.ViewerState;
 
 		ListViewerColumn CreateBoundColumn(string columnId, string header, double defaultWidth, double minWidth, bool defaultVisible = true) {

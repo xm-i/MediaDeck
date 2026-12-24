@@ -91,6 +91,7 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 - Vistas de cuadrícula, lista, detalles y mapa, que puede cambiar en cualquier momento.
 - Pestañas y varias ventanas, como en un navegador web. Cada pestaña recuerda su propia búsqueda, orden y diseño.
 - Visores integrados para imágenes, vídeos y PDF, o abra los archivos en la aplicación que prefiera.
+- Seleccione de 2 a 4 imágenes y elija «Comparar en paralelo» en el menú contextual para compararlas con el zoom y el desplazamiento sincronizados. Sin salir de la comparación, puede clasificarlas, etiquetarlas o ir quitando candidatas una a una hasta quedarse con la última.
 - Empiece justo en la miniatura: reproduzca un vídeo desde el momento que muestra su miniatura o abra un PDF o un archivo comprimido en la página usada para ella. Los programas externos que admiten una posición inicial pueden hacer lo mismo.
 - Si activa la opción en la configuración, basta con pasar el ratón sobre un vídeo de la cuadrícula para reproducir una vista previa sin sonido.
 
@@ -155,7 +156,8 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 | `F11` | Vista previa a pantalla completa en el visor de detalles (`F11` o `Esc` para salir) |
 | `F5` | Presentación desde el archivo actual en el visor de detalles (`Space` para pausar, `Esc` para finalizar) |
 | `PageUp` / `PageDown` | Pasar las páginas de un PDF o de un archivo ZIP / 7z / RAR en el visor de detalles (también con la rueda del ratón) |
-| `1`–`5` / `0` | Clasificar los archivos seleccionados / dejarlos sin clasificar en la cuadrícula, la lista y el visor de detalles, incluidas la pantalla completa y la presentación (también con el teclado numérico) |
+| `←` / `→` | Cambiar la imagen que se clasifica y etiqueta en la vista de comparación (`Esc` para cerrar) |
+| `1`–`5` / `0` | Clasificar los archivos seleccionados / dejarlos sin clasificar en la cuadrícula, la lista, el visor de detalles (incluidas la pantalla completa y la presentación) y la vista de comparación (también con el teclado numérico) |
 
 ## Configuración y opciones de línea de comandos
 

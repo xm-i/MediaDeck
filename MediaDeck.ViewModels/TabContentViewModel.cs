@@ -192,9 +192,15 @@ public class TabContentViewModel : ViewModelBase {
 		this.RepositorySelectorViewModel = repositorySelectorViewModel;
 		this.StatusBarViewModel = statusBarViewModel.AddTo(this.CompositeDisposable);
 
-		this.ViewerSelectorViewModel.MediaContentLibraryViewModel.SelectedFiles.Subscribe(x => {
-			this.DetailSelectorViewModel.TargetFiles.Value = x.Select(v => v.FileModel).ToArray();
-		}).AddTo(this.CompositeDisposable);
+		// 画像を並べて比較している間は、選択中のファイルの代わりに、比較画面で対象にしている画像だけを詳細ペインに出す
+		var comparisonTarget = this.ViewerSelectorViewModel.Comparison.ActiveItem
+			.Select(x => x is null ? null : new[] { x.Item });
+		this.ViewerSelectorViewModel.MediaContentLibraryViewModel.SelectedFiles
+			.CombineLatest(comparisonTarget, (selected, target) => target ?? selected)
+			.DistinctUntilChanged()
+			.Subscribe(x => {
+				this.DetailSelectorViewModel.TargetFiles.Value = x.Select(v => v.FileModel).ToArray();
+			}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>

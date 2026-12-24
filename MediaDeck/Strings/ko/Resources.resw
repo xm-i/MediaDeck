@@ -2379,6 +2379,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>이미지 복사</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>나란히 비교</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>앨범에 추가</value>
   </data>
@@ -4393,5 +4396,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>변경 내용을 적용하려면 앱을 다시 시작하세요.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>이미지 비교</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>확대 및 이동 동기화</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>모든 이미지를 함께 확대하고 이동합니다. 끄면 이미지를 하나씩 조정할 수 있고, 다시 켜면 조정한 차이를 유지한 채 함께 움직입니다.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>확대 및 이동 동기화</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>닫기(Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>비교에서 제외</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>비교에서 제외</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>찍은 날짜</value>
   </data>
 </root>

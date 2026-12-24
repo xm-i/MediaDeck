@@ -740,7 +740,7 @@ public sealed partial class DetailViewer {
 			&& this._fullScreenPopup == null
 			&& this.List.Items.Count > 0
 			&& this.XamlRoot != null
-			&& !this.HasOpenPopup();
+			&& !KeyboardInputHelper.HasOpenPopup(this.XamlRoot);
 	}
 
 	/// <summary>

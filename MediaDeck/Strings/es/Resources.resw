@@ -2427,6 +2427,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Copiar imagen</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Comparar en paralelo</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Agregar al álbum</value>
   </data>
@@ -4525,5 +4528,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Para aplicar el cambio, reinicie la aplicación.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Comparar imágenes</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Sincronizar zoom y desplazamiento</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Amplía y desplaza todas las imágenes a la vez. Desactive esta opción para ajustar las imágenes de una en una. Al volver a activarla, las imágenes se mueven juntas y se conserva la diferencia.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sincronizar zoom y desplazamiento</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cerrar (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Quitar de la comparación</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quitar de la comparación</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Fecha de captura</value>
   </data>
 </root>

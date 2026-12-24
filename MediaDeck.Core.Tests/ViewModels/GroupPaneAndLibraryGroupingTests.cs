@@ -7,6 +7,7 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
@@ -21,6 +22,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
@@ -624,6 +626,55 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			env.LibraryVm.TotalCount.Value == 1
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		viewerSelector.IsEmptyResult.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 比較している間は、比較画面で対象にした画像だけが詳細ペインに出て、比較を終えると元の選択に戻ることを検証します。
+	/// あわせて、検索し直したときと、表示するビューアを切り替えたときに、比較が終わることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ImageComparison_DrivesDetailPaneAndEndsWhenListChanges() {
+		using var env = new TestEnvironment();
+		var tab = env.GetService<TabContentViewModel>();
+		var comparison = tab.ViewerSelectorViewModel.Comparison;
+		var folder = Path.Combine("media", "FolderA");
+		await env.SeedMediaItemsAsync([
+			(1, Path.Combine(folder, "a1.jpg"), folder),
+			(2, Path.Combine(folder, "a2.jpg"), folder),
+			(3, Path.Combine(folder, "a3.jpg"), folder),
+		]);
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() =>
+			env.LibraryVm.Files.Count == 3
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
+		env.LibraryVm.SelectedFiles.Value = GetFiles();
+		GetTargetIds().ShouldBe([1L, 2L, 3L]);
+
+		// 選んだ順ではなく、一覧に並んでいる順に並べる
+		tab.ViewerSelectorViewModel.WrapViewerViewModel.CompareFiles([.. GetFiles().Reverse()]);
+		comparison.Items.Select(x => x.Item).ShouldBe(GetFiles());
+		GetTargetIds().ShouldBe([1L]);
+		comparison.MoveActive(1);
+		GetTargetIds().ShouldBe([2L]);
+		comparison.End();
+		GetTargetIds().ShouldBe([1L, 2L, 3L]);
+
+		comparison.Start(GetFiles());
+		tab.ViewerSelectorViewModel.SelectedViewerPane.Value = tab.ViewerSelectorViewModel.ViewerPaneViewModels.Last();
+		comparison.IsComparing.Value.ShouldBeFalse();
+
+		comparison.Start(GetFiles());
+		env.LibraryVm.Reload();
+		await WaitForConditionAsync(() => !comparison.IsComparing.Value);
+		comparison.Items.ShouldBeEmpty();
+
+		IMediaItemViewModel[] GetFiles() {
+			return env.LibraryVm.Files.Select(x => x).ToArray();
+		}
+
+		long[] GetTargetIds() {
+			return tab.DetailSelectorViewModel.TargetFiles.Value.ShouldNotBeNull().Select(x => x.Id).ToArray();
+		}
 	}
 
 	/// <summary>

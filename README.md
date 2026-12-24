@@ -91,6 +91,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Grid, list, detail and map views, switchable at any time.
 - Tabs and multiple windows like a web browser. Each tab remembers its own search, sort and layout.
 - Built-in viewers for images, videos and PDFs, or open files in the app of your choice.
+- Select 2 to 4 images and choose "Compare side by side" from the right-click menu to compare them with zoom and pan in sync. Rate and tag them without leaving the comparison, and remove candidates one by one until you are down to the last image.
 - Start right at the thumbnail: play a video from the moment shown in its thumbnail, or open a PDF or an archive at the page used for it. External programs that accept a start position can do the same.
 - Turn on hover previews in Settings to play a silent preview just by pointing at a video in the grid.
 
@@ -155,7 +156,8 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `F11` | Full screen preview in the detail viewer (`F11` or `Esc` to exit) |
 | `F5` | Slideshow from the current file in the detail viewer (`Space` to pause, `Esc` to end) |
 | `PageUp` / `PageDown` | Turn the pages of a PDF or a ZIP / 7z / RAR archive in the detail viewer (the mouse wheel works too) |
-| `1`–`5` / `0` | Rate the selected files / set them back to unrated in the grid, the list and the detail viewer, including full screen and slideshow (the numeric keypad works too) |
+| `←` / `→` | Switch the image to rate and tag in the comparison view (`Esc` to close) |
+| `1`–`5` / `0` | Rate the selected files / set them back to unrated in the grid, the list, the detail viewer (including full screen and slideshow) and the comparison view (the numeric keypad works too) |
 
 ## Settings and command-line options
 

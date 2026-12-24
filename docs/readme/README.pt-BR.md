@@ -91,6 +91,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 - Exibições de grade, lista, detalhes e mapa, que você alterna quando quiser.
 - Guias e várias janelas, como em um navegador. Cada guia lembra sua própria pesquisa, ordenação e layout.
 - Visualizadores integrados para imagens, vídeos e PDFs, ou abra os arquivos no aplicativo de sua preferência.
+- Selecione de 2 a 4 imagens e escolha “Comparar lado a lado” no menu de contexto para compará-las com zoom e movimento sincronizados. Sem sair da comparação, você pode classificá-las, adicionar marcas ou remover as candidatas uma a uma até restar a última.
 - Comece direto na miniatura: reproduza um vídeo a partir do momento mostrado na miniatura ou abra um PDF ou um arquivo compactado na página usada para ela. Programas externos que aceitam uma posição inicial podem fazer o mesmo.
 - Ative a opção nas configurações para reproduzir uma prévia sem som apenas passando o mouse sobre um vídeo na grade.
 
@@ -155,7 +156,8 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 | `F11` | Visualização em tela inteira no visualizador de detalhes (`F11` ou `Esc` para sair) |
 | `F5` | Apresentação de slides a partir do arquivo atual no visualizador de detalhes (`Space` para pausar, `Esc` para encerrar) |
 | `PageUp` / `PageDown` | Virar as páginas de um PDF ou de um arquivo ZIP / 7z / RAR no visualizador de detalhes (a roda do mouse também funciona) |
-| `1`–`5` / `0` | Classificar os arquivos selecionados / deixá-los sem classificação na grade, na lista e no visualizador de detalhes, inclusive em tela cheia e na apresentação de slides (o teclado numérico também funciona) |
+| `←` / `→` | Alternar a imagem a classificar e marcar na exibição de comparação (`Esc` para fechar) |
+| `1`–`5` / `0` | Classificar os arquivos selecionados / deixá-los sem classificação na grade, na lista, no visualizador de detalhes (inclusive em tela cheia e na apresentação de slides) e na exibição de comparação (o teclado numérico também funciona) |
 
 ## Configurações e opções de linha de comando
 

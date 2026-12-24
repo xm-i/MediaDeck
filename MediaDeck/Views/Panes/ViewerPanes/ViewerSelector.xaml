@@ -3,6 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
+	xmlns:comparison="using:MediaDeck.Views.ImageComparison"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
@@ -15,22 +16,29 @@
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 		<!-- 検索欄はツールバーと同じ行に置くため TabContentPane 側に配置している -->
-		<controls:SwitchPresenter Grid.Row="1"
-			TargetType="stateModel:ViewerType"
-			Value="{x:Bind ViewModel.SelectedViewerPane.Value.ViewerType, Mode=OneWay}" >
-			<controls:Case Value="Wrap" >
-				<local:WrapViewer ViewModel="{x:Bind ViewModel.WrapViewerViewModel,Mode=OneWay}" />
-			</controls:Case>
-			<controls:Case Value="List" >
-				<local:ListViewer ViewModel="{x:Bind ViewModel.ListViewerViewModel,Mode=OneWay}" />
-			</controls:Case>
-			<controls:Case Value="Detail" >
-				<local:DetailViewer ViewModel="{x:Bind ViewModel.DetailViewerViewModel,Mode=OneWay}" />
-			</controls:Case>
-			<controls:Case Value="Map" >
-				<local:MapViewer ViewModel="{x:Bind ViewModel.MapViewerViewModel,Mode=OneWay}" />
-			</controls:Case>
-		</controls:SwitchPresenter>
+		<!-- 比較画面を重ねている間は、隠れた一覧がキーで操作されないように無効にする -->
+		<ContentControl x:Name="ViewerHost"
+			Grid.Row="1"
+			IsTabStop="False"
+			HorizontalContentAlignment="Stretch"
+			VerticalContentAlignment="Stretch"
+			IsEnabled="{x:Bind local:ViewerSelector.IsViewerEnabled(ViewModel.Comparison.IsComparing.Value), Mode=OneWay}" >
+			<controls:SwitchPresenter TargetType="stateModel:ViewerType"
+				Value="{x:Bind ViewModel.SelectedViewerPane.Value.ViewerType, Mode=OneWay}" >
+				<controls:Case Value="Wrap" >
+					<local:WrapViewer ViewModel="{x:Bind ViewModel.WrapViewerViewModel,Mode=OneWay}" />
+				</controls:Case>
+				<controls:Case Value="List" >
+					<local:ListViewer ViewModel="{x:Bind ViewModel.ListViewerViewModel,Mode=OneWay}" />
+				</controls:Case>
+				<controls:Case Value="Detail" >
+					<local:DetailViewer ViewModel="{x:Bind ViewModel.DetailViewerViewModel,Mode=OneWay}" />
+				</controls:Case>
+				<controls:Case Value="Map" >
+					<local:MapViewer ViewModel="{x:Bind ViewModel.MapViewerViewModel,Mode=OneWay}" />
+				</controls:Case>
+			</controls:SwitchPresenter>
+		</ContentControl>
 
 		<!-- 検索結果が 0 件のときの空状態（理由と戻し方を示す） -->
 		<Grid Grid.Row="1"
@@ -81,6 +89,13 @@
 				</StackPanel>
 			</StackPanel>
 		</Grid>
+
+		<!-- 画像を並べて比較する画面。終えたら画像のメモリーを残さないよう、画面ごと破棄する -->
+		<comparison:ImageComparisonView x:Name="ComparisonView"
+			x:Load="{x:Bind ViewModel.Comparison.IsComparing.Value, Mode=OneWay}"
+			Grid.Row="1"
+			ViewModel="{x:Bind ViewModel.Comparison, Mode=OneWay}"
+			ClosedByUser="ComparisonView_ClosedByUser" />
 
 		<!-- 検索中の進捗バー（結果が一部表示されたあとも集計完了まで表示する） -->
 		<ProgressBar Grid.Row="1"

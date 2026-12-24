@@ -91,6 +91,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 - Vues Grille, Liste, Détails et Carte, interchangeables à tout moment.
 - Des onglets et plusieurs fenêtres, comme dans un navigateur web. Chaque onglet conserve sa recherche, son tri et sa disposition.
 - Visionneuses intégrées pour les images, les vidéos et les PDF, ou ouverture dans l’application de votre choix.
+- Sélectionnez 2 à 4 images et choisissez « Comparer côte à côte » dans le menu contextuel pour les comparer avec un zoom et un déplacement synchronisés. Sans quitter la comparaison, vous pouvez les classer, leur ajouter des étiquettes ou retirer les candidates une par une jusqu’à la dernière.
 - Commencez directement à la miniature : lisez une vidéo à partir de l’instant montré par sa miniature, ou ouvrez un PDF ou une archive à la page utilisée pour celle-ci. Les programmes externes qui acceptent une position de départ peuvent en faire autant.
 - Activez l’option dans les paramètres pour lire un aperçu sans le son en survolant simplement une vidéo dans la grille.
 
@@ -155,7 +156,8 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 | `F11` | Aperçu en plein écran dans la visionneuse de détails (`F11` ou `Échap` pour quitter) |
 | `F5` | Diaporama à partir du fichier actuel dans la visionneuse de détails (`Espace` pour mettre en pause, `Échap` pour quitter) |
 | `PageUp` / `PageDown` | Tourner les pages d’un PDF ou d’une archive ZIP / 7z / RAR dans la visionneuse de détails (la molette de la souris fonctionne aussi) |
-| `1`–`5` / `0` | Classer les fichiers sélectionnés / les remettre sans classement dans la grille, la liste et la visionneuse de détails, y compris en plein écran et en diaporama (le pavé numérique fonctionne aussi) |
+| `←` / `→` | Changer l’image à classer et à étiqueter dans la vue de comparaison (`Échap` pour fermer) |
+| `1`–`5` / `0` | Classer les fichiers sélectionnés / les remettre sans classement dans la grille, la liste, la visionneuse de détails (y compris en plein écran et en diaporama) et la vue de comparaison (le pavé numérique fonctionne aussi) |
 
 ## Paramètres et options de ligne de commande
 

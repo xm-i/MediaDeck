@@ -2427,6 +2427,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Copia immagine</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Confronta affiancate</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Aggiungi ad album</value>
   </data>
@@ -4525,5 +4528,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Per applicare la modifica, riavviare l'app.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Confronto immagini</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Sincronizza zoom e spostamento</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ingrandisce e sposta tutte le immagini insieme. Disattivare questa opzione per regolare le immagini una alla volta. Quando viene riattivata, le immagini si muovono di nuovo insieme mantenendo la differenza.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sincronizza zoom e spostamento</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Chiudi (Esc)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Rimuovi dal confronto</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rimuovi dal confronto</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Data acquisizione</value>
   </data>
 </root>

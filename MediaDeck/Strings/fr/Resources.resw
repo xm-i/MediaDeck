@@ -2427,6 +2427,9 @@ Switch display language.</value>
   <data name="Viewer_ContextCopyImage" xml:space="preserve">
     <value>Copier l’image</value>
   </data>
+  <data name="Viewer_ContextCompare" xml:space="preserve">
+    <value>Comparer côte à côte</value>
+  </data>
   <data name="Viewer_ContextAddToAlbum" xml:space="preserve">
     <value>Ajouter à l’album</value>
   </data>
@@ -4525,5 +4528,32 @@ Switch display language.</value>
   </data>
   <data name="FolderConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Redémarrez l’application pour appliquer la modification.</value>
+  </data>
+  <data name="Comparison_Title.Text" xml:space="preserve">
+    <value>Comparer des images</value>
+  </data>
+  <data name="Comparison_LinkViewsLabel.Text" xml:space="preserve">
+    <value>Synchroniser le zoom et le déplacement</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Agrandit et déplace toutes les images en même temps. Désactivez cette option pour ajuster les images une par une. Lorsque vous la réactivez, les images se déplacent de nouveau ensemble en conservant le décalage.</value>
+  </data>
+  <data name="Comparison_LinkViewsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Synchroniser le zoom et le déplacement</value>
+  </data>
+  <data name="Comparison_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fermer (Échap)</value>
+  </data>
+  <data name="Comparison_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Comparison_RemoveButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Retirer de la comparaison</value>
+  </data>
+  <data name="Comparison_RemoveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Retirer de la comparaison</value>
+  </data>
+  <data name="Comparison_TakenTime.Text" xml:space="preserve">
+    <value>Date de prise de vue</value>
   </data>
 </root>

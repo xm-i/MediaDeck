@@ -26,12 +26,14 @@
 				<CompositeTransform x:Name="ImageTransform" />
 			</Grid.RenderTransform>
 			<Image x:Name="ImageLayerA"
+				SizeChanged="ImageLayer_SizeChanged"
 				Stretch="Uniform"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Center"
 				IsHitTestVisible="False"
 				Visibility="Collapsed" />
 			<Image x:Name="ImageLayerB"
+				SizeChanged="ImageLayer_SizeChanged"
 				Stretch="Uniform"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Center"
