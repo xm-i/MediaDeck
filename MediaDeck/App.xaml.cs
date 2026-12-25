@@ -18,6 +18,7 @@ using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Utils;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
+using MediaDeck.Core.Services.AutoSave;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Services.Shutdown;
@@ -218,6 +219,9 @@ public partial class App {
 
 		// メインウィンドウが表示されたらスプラッシュ画面を閉じる
 		splashScreen.Close();
+
+		// 異常終了や強制終了で失われる変更を減らすため、ウィンドウの復元が済んでから自動保存を始める
+		Ioc.Default.GetRequiredService<StoreAutoSaveService>().Start();
 
 		this.ReportPreviousUpdateResult();
 		this.ReportRestoreResult();
@@ -422,6 +426,7 @@ public partial class App {
 			return;
 		}
 		this.IsShuttingDown = true;
+		this.StopAutoSave();
 		this._logger.LogInformation("アプリケーションの終了処理を開始します。ForUpdate={ForUpdate}", launchUpdater != null);
 		this._shutdownWatchdog = new Timer(_ => this.ForceExit(), null, WorkerStopTimeout + DatabaseStopTimeout + ShutdownWatchdogMargin, Timeout.InfiniteTimeSpan)
 			.AddTo(this._disposable);
@@ -521,6 +526,17 @@ public partial class App {
 	}
 
 	/// <summary>
+	/// 設定と状態の自動保存を停止します。終了処理でウィンドウを閉じていく途中の状態を保存しないよう、終了処理の最初に呼び出します。
+	/// </summary>
+	private void StopAutoSave() {
+		try {
+			Ioc.Default.GetRequiredService<StoreAutoSaveService>().Stop();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "自動保存の停止に失敗しました。");
+		}
+	}
+
+	/// <summary>
 	/// バックグラウンド処理を停止します。起動処理でまだ開始していない場合は何もしません。
 	/// </summary>
 	/// <param name="workerTimeout">監視とワーカーの停止を待つ時間の上限</param>
@@ -581,6 +597,7 @@ public partial class App {
 		}
 		this._logger.LogInformation("OS の終了要求を受け取ったため、状態を保存して終了します。");
 		this.IsShuttingDown = true;
+		this.StopAutoSave();
 		try {
 			// UI スレッドを止めて待つため、UI スレッドを必要とする処理は待ちきれないことがある（その場合は打ち切る）
 			var stopTask = this.StopBackgroundWorkAsync(SessionEndingStopTimeout, TimeSpan.FromSeconds(1));

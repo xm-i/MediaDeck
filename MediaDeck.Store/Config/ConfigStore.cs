@@ -27,10 +27,9 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	private readonly IStringProvider? _stringProvider;
 
 	/// <summary>
-	/// 保存処理の排他用ロック。UI スレッドとバックグラウンド処理から同時に保存されても、
-	/// 直列に「スナップショット作成 → 書き込み」を行い、古い内容で上書きされたり置き換えが衝突したりしないようにする。
+	/// 設定ファイルへの書き込み。明示的な保存と自動保存を直列にする。
 	/// </summary>
-	private readonly Lock _saveLock = new();
+	private readonly StoreFileWriter _fileWriter;
 
 	/// <summary>
 	/// 読み込めなかった設定ファイルを、まだ退避できていないかどうか。退避できるまでは、保存で元の内容を上書きしない。
@@ -64,6 +63,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 		this._stringProvider = stringProvider ?? service.GetService<IStringProvider>();
 		this._logger = service.GetRequiredService<ILogger<ConfigStore>>();
 		this._notificationDispatcher = service.GetRequiredService<AppNotificationDispatcher>();
+		this._fileWriter = new StoreFileWriter(() => this.ConfigFilePath, this.CreateJson, this.EnsureCorruptedFileBackedUp, this._logger);
 		this.Load();
 	}
 
@@ -98,6 +98,7 @@ public class ConfigStore : DisposableBase, IConfigStore {
 						this.Config = ConfigModelForJson.CreateModel(loaded, scope.ServiceProvider);
 						this.Config.SearchDefinitions.EnsureNormalizedGroupKeyOrder();
 						this.Config.ScanConfig.RemoveDuplicateExtensions();
+						this._fileWriter.SetSavedJson(json);
 						this._logger.LogInformation("アプリケーション設定の読み込みに成功しました");
 						return;
 					}
@@ -134,25 +135,34 @@ public class ConfigStore : DisposableBase, IConfigStore {
 	/// <summary>
 	///     現在の設定をファイルへ保存します。
 	/// </summary>
-	public void Save() {
+	/// <returns>保存できた場合は <c>true</c></returns>
+	public bool Save() {
 		try {
-			lock (this._saveLock) {
-				this.EnsureCorruptedFileBackedUp();
-				Directory.CreateDirectory(Path.GetDirectoryName(this.ConfigFilePath)!);
-
-				var jsonDto = ConfigModelForJson.CreateJson(this.Config);
-				var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
-				// 書き込み途中で終了しても既存の設定ファイルが壊れないよう、一時ファイル経由で置き換える
-				SafeFileUtility.WriteAllTextAtomic(this.ConfigFilePath, json);
-			}
+			this._fileWriter.Save();
 			this._logger.LogInformation("アプリケーション設定を保存しました: {FilePath}", this.ConfigFilePath);
+			return true;
 		} catch (Exception e) {
 			this._logger.LogError(e, "アプリケーション設定ファイルの保存に失敗しました: {FilePath}", this.ConfigFilePath);
 			var message = this.GetLocalizedString("ConfigStore_SaveError_Message");
 			var title = this.GetLocalizedString("ConfigStore_SaveError_Title");
 			this._notificationDispatcher.Notify.OnNext(
 				AppNotification.Error(message, title));
+			return false;
 		}
+	}
+
+	/// <inheritdoc />
+	public Task AutoSaveAsync() {
+		return this._fileWriter.AutoSaveAsync();
+	}
+
+	/// <summary>
+	/// 現在の設定から、保存する JSON を作ります。
+	/// </summary>
+	/// <returns>保存する JSON</returns>
+	private string CreateJson() {
+		var jsonDto = ConfigModelForJson.CreateJson(this.Config);
+		return JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
 	}
 
 	/// <summary>

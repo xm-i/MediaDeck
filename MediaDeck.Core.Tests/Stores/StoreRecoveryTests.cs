@@ -6,9 +6,11 @@ using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Store;
 using MediaDeck.Store.Config;
 using MediaDeck.Store.State;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
 using Shouldly;
@@ -249,6 +251,87 @@ public sealed class StoreRecoveryTests : IDisposable {
 		File.Exists(this._configPath).ShouldBeTrue();
 		File.Exists(this._statePath).ShouldBeTrue();
 		this._notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 自動保存した変更が、明示的に保存せずに終わっても次の起動で復元されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AutoSaveAsync_WhenChanged_ChangeSurvivesWithoutExplicitSave() {
+		this.SaveConfigWithFilter("saved-filter");
+		this.SaveStateWithTab("saved-tab");
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		config.Config.SearchDefinitions.AddFilteringCondition().DisplayName.Value = "new-filter";
+		state.RootState.Tabs[0].DisplayName.Value = "new-tab";
+
+		await config.AutoSaveAsync();
+		await state.AutoSaveAsync();
+
+		using var reloadedConfig = this.CreateConfigStore();
+		using var reloadedState = this.CreateStateStore();
+		reloadedConfig.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "new-filter");
+		reloadedState.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("new-tab");
+	}
+
+	/// <summary>
+	/// 読み込んだあとや保存したあとに変更がなければ、自動保存がファイルに書き込まないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AutoSaveAsync_WhenNotChanged_DoesNotWrite() {
+		this.SaveConfigWithFilter("my-filter");
+		this.SaveStateWithTab("my-tab");
+		using var config = this.CreateConfigStore();
+		using var state = this.CreateStateStore();
+		// 書き込まれればファイルが作り直されるため、消しておいて有無で判定する
+		File.Delete(this._configPath);
+		File.Delete(this._statePath);
+
+		await config.AutoSaveAsync();
+		await state.AutoSaveAsync();
+
+		File.Exists(this._configPath).ShouldBeFalse();
+		File.Exists(this._statePath).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 自動保存に失敗しても例外や通知を出さず、書き込めるようになれば次の自動保存で保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AutoSaveAsync_WhenWriteFails_IsSilentAndRetriesNextTime() {
+		Directory.CreateDirectory(this._statePath);
+		using var state = this.CreateStateStore();
+
+		await state.AutoSaveAsync();
+		await state.AutoSaveAsync();
+		this._notifications.ShouldBeEmpty();
+
+		Directory.Delete(this._statePath);
+		await state.AutoSaveAsync();
+		File.Exists(this._statePath).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 自動保存の書き込みを待っている間に明示的に保存された場合、写し取っておいた古い内容で上書きしないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AutoSaveAsync_WhenNewerContentIsSavedFirst_DoesNotOverwrite() {
+		var path = Path.Combine(this._tempDir, "race.json");
+		var isAutoSave = true;
+		StoreFileWriter? writer = null;
+		writer = new StoreFileWriter(() => path, () => {
+			if (!isAutoSave) {
+				return "newer";
+			}
+			// 自動保存が内容を写し取ってから書き込むまでの間に、新しい内容が保存された状態を作る
+			isAutoSave = false;
+			writer!.Save();
+			return "older";
+		}, () => { }, NullLogger.Instance);
+
+		await writer.AutoSaveAsync();
+
+		(await File.ReadAllTextAsync(path)).ShouldBe("newer");
 	}
 
 	private static FileStream Lock(string path) {
