@@ -53,6 +53,13 @@ public class WebViewerWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 端末から閲覧している間、PC を自動でスリープさせないかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> KeepAwakeWhileViewing {
+		get;
+	}
+
+	/// <summary>
 	/// HTTPS で待ち受けるかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> UseHttps {
@@ -294,6 +301,7 @@ public class WebViewerWindowViewModel : ViewModelBase {
 		this.StartOnLaunch = config.StartOnLaunch.ToTwoWayBindableReactiveProperty(config.StartOnLaunch.Value, this.CompositeDisposable);
 		this.Port = config.Port.ToTwoWayBindableReactiveProperty(config.Port.Value, this.CompositeDisposable);
 		this.IsPinRequired = config.IsPinRequired.ToTwoWayBindableReactiveProperty(config.IsPinRequired.Value, this.CompositeDisposable);
+		this.KeepAwakeWhileViewing = config.KeepAwakeWhileViewing.ToTwoWayBindableReactiveProperty(config.KeepAwakeWhileViewing.Value, this.CompositeDisposable);
 		this.UseHttps = config.UseHttps.ToTwoWayBindableReactiveProperty(config.UseHttps.Value, this.CompositeDisposable);
 
 		this.HostName = new BindableReactiveProperty<string>(config.HostName.Value).AddTo(this.CompositeDisposable);

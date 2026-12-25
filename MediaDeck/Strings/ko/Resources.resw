@@ -4349,6 +4349,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>재발급</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>보는 동안 PC를 절전 모드로 전환하지 않기</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>휴대폰 등으로 보는 동안 PC가 자동으로 절전 모드로 전환되지 않게 합니다. 보기를 마치면 PC 설정에 따라 절전 모드로 전환됩니다.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 인증서가 설정되지 않았거나 찾을 수 없습니다. 인증서를 만들거나 파일에서 가져오세요.</value>
   </data>

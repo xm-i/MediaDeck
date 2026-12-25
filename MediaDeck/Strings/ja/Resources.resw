@@ -4349,6 +4349,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>再発行</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>閲覧中は PC をスリープさせない</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>スマートフォンなどで見ている間、PC が自動でスリープしないようにします。見るのをやめると、PC の設定どおりにスリープします。</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 用の証明書が設定されていないか、見つかりません。証明書を作成するか、ファイルから読み込んでください。</value>
   </data>

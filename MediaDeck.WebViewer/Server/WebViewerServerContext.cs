@@ -1,6 +1,7 @@
 using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
+using MediaDeck.WebViewer.Services;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.WebViewer.Server;
@@ -9,6 +10,7 @@ namespace MediaDeck.WebViewer.Server;
 /// Web サーバーの各エンドポイントが使う、アプリ本体側のサービスと設定をまとめたもの
 /// </summary>
 /// <param name="AccessControl">アクセス制御</param>
+/// <param name="ActivityMonitor">閲覧している間、PC をスリープさせないための監視</param>
 /// <param name="Repository">メディアアイテムのリポジトリ</param>
 /// <param name="Suggestions">検索欄の候補とフォルダーの一覧のリポジトリ</param>
 /// <param name="Library">絞り込みに使うタグ・アルバム・フィルターの一覧のリポジトリ</param>
@@ -21,6 +23,7 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="LoggerFactory">アプリ本体のロガーファクトリー</param>
 internal sealed record WebViewerServerContext(
 	WebViewerAccessControl AccessControl,
+	WebViewerActivityMonitor ActivityMonitor,
 	WebViewerMediaRepository Repository,
 	WebViewerSuggestionRepository Suggestions,
 	WebViewerLibraryRepository Library,

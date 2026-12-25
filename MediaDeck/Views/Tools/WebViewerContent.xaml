@@ -155,6 +155,17 @@
 					<Border Style="{StaticResource WebViewerCardStyle}" >
 						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
 							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
+								<TextBlock x:Name="KeepAwakeLabelText" x:Uid="WebViewerWindow_KeepAwakeLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Uid="WebViewerWindow_KeepAwakeDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
+							</StackPanel>
+							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
+								AutomationProperties.LabeledBy="{x:Bind KeepAwakeLabelText}"
+								IsOn="{x:Bind ViewModel.KeepAwakeWhileViewing.Value, Mode=TwoWay}" />
+						</Grid>
+					</Border>
+					<Border Style="{StaticResource WebViewerCardStyle}" >
+						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
+							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
 								<TextBlock x:Name="PortLabelText" x:Uid="WebViewerWindow_PortLabel" Style="{StaticResource WebViewerLabelStyle}" />
 								<TextBlock x:Uid="WebViewerWindow_PortDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
 							</StackPanel>

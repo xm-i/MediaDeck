@@ -4476,6 +4476,12 @@
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Reissue</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Keep the PC awake while viewing</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Prevents the PC from going to sleep automatically while a phone or other device is viewing. When viewing stops, the PC sleeps according to its own settings.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>The HTTPS certificate is not set or cannot be found. Create a certificate, or import one from a file.</value>
   </data>

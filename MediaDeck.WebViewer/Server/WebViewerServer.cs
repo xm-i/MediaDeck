@@ -74,7 +74,7 @@ internal sealed class WebViewerServer : IAsyncDisposable {
 		});
 
 		var app = builder.Build();
-		app.Use((http, next) => WebViewerAccessMiddleware.InvokeAsync(http, next, context.AccessControl));
+		app.Use((http, next) => WebViewerAccessMiddleware.InvokeAsync(http, next, context.AccessControl, context.ActivityMonitor));
 		WebViewerEndpoints.Map(app, context, assets);
 
 		try {

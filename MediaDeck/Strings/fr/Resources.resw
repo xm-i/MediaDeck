@@ -4478,6 +4478,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Régénérer</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Garder le PC actif pendant la consultation</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Empêche la mise en veille automatique du PC pendant la consultation depuis un téléphone ou un autre appareil. Ensuite, le PC se met en veille selon ses propres paramètres.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Le certificat HTTPS n’est pas défini ou est introuvable. Créez un certificat ou importez-le depuis un fichier.</value>
   </data>

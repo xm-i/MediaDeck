@@ -4478,6 +4478,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Volver a emitir</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Mantener el PC activo durante la visualización</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Evita que el PC se suspenda automáticamente mientras se usa desde un teléfono u otro dispositivo. Al terminar, el PC se suspende según su propia configuración.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>El certificado HTTPS no está configurado o no se encuentra. Cree un certificado o impórtelo desde un archivo.</value>
   </data>

@@ -4,6 +4,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
@@ -40,6 +41,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly ILoggerFactory _loggerFactory;
 	private readonly ILogger<WebViewerService> _logger;
 	private readonly WebViewerAccessControl _accessControl = new();
+	private readonly WebViewerActivityMonitor _activityMonitor;
 
 	/// <summary>
 	/// ドメイン名の名前解決を待つ時間の上限
@@ -125,6 +127,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._stringProvider = stringProvider;
 		this._loggerFactory = loggerFactory;
 		this._logger = loggerFactory.CreateLogger<WebViewerService>();
+		this._activityMonitor = new WebViewerActivityMonitor(TimeProvider.System, static () => SystemSleepUtility.ResetIdleTimer()).AddTo(this.CompositeDisposable);
 		this._lifecycleLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
 		this._state = new ReactiveProperty<WebViewerServerState>(WebViewerServerState.Stopped).AddTo(this.CompositeDisposable);
 		this._accessInfo = new ReactiveProperty<WebViewerAccessInfo?>(null).AddTo(this.CompositeDisposable);
@@ -330,6 +333,10 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			})
 			.AddTo(this.CompositeDisposable);
 
+		this._config.KeepAwakeWhileViewing
+			.Subscribe(x => this._activityMonitor.IsKeepAwakeEnabled = x)
+			.AddTo(this.CompositeDisposable);
+
 		this._config.HostName.AsUnitObservable()
 			.Merge(this._config.QrCodeHost.AsUnitObservable())
 			.Subscribe(_ => this.RefreshAccessInfo())
@@ -400,6 +407,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			// 画面の文言は要求ごとではなく、開始時に表示言語で一度だけ解決する
 			var context = new WebViewerServerContext(
 				this._accessControl,
+				this._activityMonitor,
 				this._repository,
 				this._suggestions,
 				this._library,

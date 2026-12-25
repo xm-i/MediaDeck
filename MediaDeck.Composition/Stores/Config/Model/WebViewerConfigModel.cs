@@ -60,6 +60,13 @@ public class WebViewerConfigModel {
 	} = new(false);
 
 	/// <summary>
+	/// 端末から閲覧している間、PC を自動でスリープさせないかどうか
+	/// </summary>
+	public ReactiveProperty<bool> KeepAwakeWhileViewing {
+		get;
+	} = new(true);
+
+	/// <summary>
 	/// HTTPS で待ち受けるかどうか
 	/// </summary>
 	public ReactiveProperty<bool> UseHttps {

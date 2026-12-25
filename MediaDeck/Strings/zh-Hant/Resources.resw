@@ -4349,6 +4349,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新產生</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>檢視期間不讓電腦進入睡眠</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>使用手機等裝置檢視期間，防止電腦自動進入睡眠。停止檢視後，電腦會依本身的設定進入睡眠。</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>未設定 HTTPS 憑證或找不到憑證。請建立憑證，或從檔案匯入。</value>
   </data>

@@ -4736,6 +4736,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Перевыпустить</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Не переводить компьютер в спящий режим во время просмотра</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Компьютер не будет автоматически переходить в спящий режим, пока вы просматриваете файлы с телефона или другого устройства. После просмотра действуют обычные настройки компьютера.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Сертификат HTTPS не задан или не найден. Создайте сертификат или импортируйте его из файла.</value>
   </data>

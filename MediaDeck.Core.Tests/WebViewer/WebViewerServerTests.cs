@@ -13,6 +13,7 @@ using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
 using MediaDeck.WebViewer.Server;
+using MediaDeck.WebViewer.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
@@ -31,6 +32,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private BrowserImageConverter? _imageConverter;
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
+	private readonly WebViewerActivityMonitor _activityMonitor = new(TimeProvider.System, () => { });
 	private WebViewerServerContext _context = null!;
 	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
@@ -67,6 +69,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
+			this._activityMonitor,
 			new WebViewerMediaRepository(this._dbFactory, Mock.Of<ISearchConditionSerializer>()),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
 			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions),
@@ -86,6 +89,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		if (this._server != null) {
 			await this._server.DisposeAsync();
 		}
+		this._activityMonitor.Dispose();
 		this._imageConverter?.Dispose();
 		this._videoTranscoder?.Dispose();
 		this._dbFactory.Dispose();

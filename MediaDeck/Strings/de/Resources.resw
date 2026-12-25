@@ -4478,6 +4478,12 @@ Switch display language.</value>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Neu generieren</value>
   </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>PC während der Anzeige wach halten</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Verhindert, dass der PC automatisch in den Energiesparmodus wechselt, während ein Smartphone oder ein anderes Gerät darauf zugreift. Danach gelten wieder die Einstellungen des PCs.</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Das HTTPS-Zertifikat ist nicht festgelegt oder wurde nicht gefunden. Erstellen Sie ein Zertifikat oder importieren Sie eines aus einer Datei.</value>
   </data>

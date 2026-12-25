@@ -1,5 +1,6 @@
 using MediaDeck.WebViewer.Network;
 using MediaDeck.WebViewer.Security;
+using MediaDeck.WebViewer.Services;
 using Microsoft.AspNetCore.Http;
 
 namespace MediaDeck.WebViewer.Server;
@@ -24,8 +25,9 @@ internal static class WebViewerAccessMiddleware {
 	/// <param name="context">HTTP コンテキスト</param>
 	/// <param name="next">次の処理</param>
 	/// <param name="accessControl">アクセス制御</param>
+	/// <param name="activityMonitor">閲覧している間、PC をスリープさせないための監視</param>
 	/// <returns>処理を表すタスク</returns>
-	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl) {
+	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl, WebViewerActivityMonitor activityMonitor) {
 		// ルーターのポート開放などでインターネット側から届いた接続は、認証の前に拒否する
 		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress, context.Connection.LocalIpAddress)) {
 			context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -50,12 +52,22 @@ internal static class WebViewerAccessMiddleware {
 			}
 		}
 
+		// 画面の表示とログインに必要なものは、まだ閲覧ではないため記録しない
+		if (WebViewerRoutes.IsPublicPath(request.Path)) {
+			await next(context).ConfigureAwait(false);
+			return;
+		}
+
 		// PIN を必須にしない設定の場合は、LAN 内からの要求をすべて通す
 		if (!accessControl.IsPinRequired
-			|| WebViewerRoutes.IsPublicPath(request.Path)
 			|| accessControl.IsValidSession(request.Cookies[WebViewerAccessControl.SessionCookieName])
 			|| IsSignedItemRequest(request, accessControl)) {
-			await next(context).ConfigureAwait(false);
+			activityMonitor.BeginRequest();
+			try {
+				await next(context).ConfigureAwait(false);
+			} finally {
+				activityMonitor.EndRequest();
+			}
 			return;
 		}
 
