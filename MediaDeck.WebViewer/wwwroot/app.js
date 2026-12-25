@@ -772,13 +772,31 @@
     if ($('viewer').hidden) {
       return;
     }
+    const lastIndex = state.viewerIndex;
     $('viewer-body').replaceChildren();
     $('viewer').hidden = true;
     document.body.classList.remove('viewer-open');
     state.viewerIndex = -1;
+    revealTile(lastIndex);
     if (!fromHistory && history.state && history.state.viewer) {
       history.back();
     }
+  }
+
+  /**
+   * 最後に見た項目が一覧のどこにあるか分かるよう、画面の外にある場合は見える位置までスクロールし、フォーカスを移す。
+   * @param {number} index 項目の位置
+   */
+  function revealTile(index) {
+    const button = $('grid').children[index]?.firstElementChild;
+    if (!button) {
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    if (rect.top < document.querySelector('.toolbar').getBoundingClientRect().bottom || rect.bottom > window.innerHeight) {
+      button.scrollIntoView({ block: 'center' });
+    }
+    button.focus({ preventScroll: true });
   }
 
   /**
@@ -1077,6 +1095,8 @@
 
   /** 画面を初期化する。 */
   async function initialize() {
+    // 表示画面を閉じたときのスクロール位置は revealTile で決めるため、「戻る」でブラウザーが元の位置へ戻さないようにする
+    history.scrollRestoration = 'manual';
     state.strings = readEmbeddedStrings();
     if (!state.strings) {
       try {
