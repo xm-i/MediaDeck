@@ -6,6 +6,40 @@ import { setupTrack } from './track.js';
 const EDGE_RATIO = 0.3;
 /** めくる向きを保存するキー。種別ごとに覚える */
 const DIRECTION_STORAGE_KEY = 'mediadeck.webviewer.reader.direction';
+/** 読みかけのページを保存するキー */
+const PAGES_STORAGE_KEY = 'mediadeck.webviewer.reader.pages';
+/** 読みかけのページを覚えておくファイルの数。超えた場合は、読んだのが古いものから忘れる */
+const MAX_SAVED_PAGES = 200;
+
+/**
+ * 保存してある、読みかけのページを読む。
+ * @returns {[number, number][]} 項目の ID とページの位置の組。最後に読んだものを末尾に置く
+ */
+function readSavedPages() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PAGES_STORAGE_KEY) ?? '[]');
+    return Array.isArray(saved) ? saved.filter((x) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * 読みかけのページを保存する。
+ * @param {number} id 項目の ID
+ * @param {number} page ページの位置。最初から読む場合は 0
+ */
+function savePage(id, page) {
+  const pages = readSavedPages().filter((x) => x[0] !== id);
+  if (page > 0) {
+    pages.push([id, page]);
+  }
+  try {
+    localStorage.setItem(PAGES_STORAGE_KEY, JSON.stringify(pages.slice(-MAX_SAVED_PAGES)));
+  } catch {
+    // 保存できない場合は、次に開いたときに最初から表示する
+  }
+}
 
 /**
  * ページをめくって読む画面を用意する。
@@ -108,7 +142,13 @@ export function setupReader({ t, formatNumber, showToast, onClose }) {
     slider.disabled = count <= 1;
     applyDirection(readDirection());
     setBarsHidden(false);
-    showPage(0);
+    const saved = readSavedPages().find((x) => x[0] === item.id)?.[1] ?? 0;
+    const start = hasPage(saved) ? saved : 0;
+    if (start > 0) {
+      showToast(t('ReadResumedFormat', formatNumber(start + 1)));
+    }
+    index = start;
+    showPage(start);
     reader.focus({ preventScroll: true });
   }
 
@@ -142,6 +182,8 @@ export function setupReader({ t, formatNumber, showToast, onClose }) {
     lastDelta = page < index ? -1 : 1;
     index = page;
     gestures.reset();
+    // 最後まで読んだファイルは、次に開いたときに最初から表示する
+    savePage(item.id, index === count - 1 ? 0 : index);
     renderPosition(index + 1);
     renderSlides();
   }

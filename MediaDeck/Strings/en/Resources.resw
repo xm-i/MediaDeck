@@ -4296,6 +4296,9 @@
   <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
     <value>Read right to left</value>
   </data>
+  <data name="WebViewerWeb_ReadResumedFormat" xml:space="preserve">
+    <value>Continuing from page {0}</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web viewer</value>
   </data>

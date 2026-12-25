@@ -4169,6 +4169,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
     <value>오른쪽에서 왼쪽으로 읽기</value>
   </data>
+  <data name="WebViewerWeb_ReadResumedFormat" xml:space="preserve">
+    <value>{0}페이지부터 계속합니다</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

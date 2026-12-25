@@ -87,6 +87,7 @@ internal static class WebViewerWebStrings {
 		"Page",
 		"ReadLeftToRight",
 		"ReadRightToLeft",
+		"ReadResumedFormat",
 	];
 
 	/// <summary>

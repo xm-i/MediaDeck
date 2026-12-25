@@ -4169,6 +4169,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
     <value>由右至左閱讀</value>
   </data>
+  <data name="WebViewerWeb_ReadResumedFormat" xml:space="preserve">
+    <value>從第 {0} 頁繼續</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
   </data>

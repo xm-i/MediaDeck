@@ -4556,6 +4556,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
     <value>Читать справа налево</value>
   </data>
+  <data name="WebViewerWeb_ReadResumedFormat" xml:space="preserve">
+    <value>Продолжение со страницы {0}</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>
