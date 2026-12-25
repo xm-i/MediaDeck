@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using Windows.Data.Pdf;
+using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 
 namespace MediaDeck.MediaItemTypes.UI.Pdf;
@@ -13,7 +14,7 @@ namespace MediaDeck.MediaItemTypes.UI.Pdf;
 /// 描画した PDF ページを表します。
 /// </summary>
 /// <param name="Index">ページ位置（0 始まり）。</param>
-/// <param name="Bytes">描画した画像（PNG）のバイト列。</param>
+/// <param name="Bytes">描画した画像のバイト列。</param>
 /// <param name="PixelWidth">描画した画像の幅（ピクセル）。</param>
 /// <param name="PixelHeight">描画した画像の高さ（ピクセル）。</param>
 /// <param name="PageWidth">ページの幅（DIP）。表示領域が変わったときの描き直しの判定に使います。</param>
@@ -36,6 +37,7 @@ public sealed class PdfPageSession : IDisposable {
 	public const int MaxCachedPages = 3;
 
 	private readonly string _filePath;
+	private readonly Guid _encoderId;
 	private readonly SemaphoreSlim _gate = new(1, 1);
 	private readonly LinkedList<PdfRenderedPage> _cache = new();
 	private FileStream? _fileStream;
@@ -47,9 +49,11 @@ public sealed class PdfPageSession : IDisposable {
 	/// <see cref="PdfPageSession"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="filePath">PDF ファイルのパス。</param>
-	public PdfPageSession(string filePath) {
+	/// <param name="encoderId">描画した画像の形式（<see cref="BitmapEncoder"/> のエンコーダー ID）。省略した場合は PNG。</param>
+	public PdfPageSession(string filePath, Guid? encoderId = null) {
 		ArgumentException.ThrowIfNullOrEmpty(filePath);
 		this._filePath = filePath;
+		this._encoderId = encoderId ?? BitmapEncoder.PngEncoderId;
 	}
 
 	/// <summary>
@@ -105,7 +109,8 @@ public sealed class PdfPageSession : IDisposable {
 			using var stream = new InMemoryRandomAccessStream();
 			var options = new PdfPageRenderOptions {
 				DestinationWidth = width,
-				DestinationHeight = height
+				DestinationHeight = height,
+				BitmapEncoderId = this._encoderId
 			};
 			await page.RenderToStreamAsync(stream, options).AsTask(cancellationToken).ConfigureAwait(false);
 

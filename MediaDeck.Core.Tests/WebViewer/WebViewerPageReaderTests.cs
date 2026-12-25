@@ -4,6 +4,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Archive.Models;
+using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.WebViewer.Media;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -57,6 +58,24 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 		new MagickImageInfo(converted.Content).Format.ShouldBe(MagickFormat.Jpeg);
 		(await sut.ReadPageAsync(record, 3, CancellationToken.None)).ShouldBeNull();
 		(await sut.ReadPageAsync(record, -1, CancellationToken.None)).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// PDF のページを JPEG の画像として返し、読み終えると PDF を閉じることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Pdf_ReturnsRenderedPages() {
+		var renderer = new Mock<IPdfPageRenderer>();
+		renderer.Setup(x => x.GetPageCountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(2);
+		renderer.Setup(x => x.RenderJpegAsync(1, PdfPageSource.MaxLongEdge, It.IsAny<CancellationToken>())).ReturnsAsync("jpeg"u8.ToArray());
+		using var sut = new WebViewerPageReader(_ => new PdfPageSource(renderer.Object), this._timeProvider);
+
+		var page = (await sut.ReadPageAsync(CreateRecord(1, "a.pdf"), 1, CancellationToken.None)).ShouldNotBeNull();
+		page.ContentType.ShouldBe("image/jpeg");
+		page.Content.ShouldBe("jpeg"u8.ToArray());
+
+		sut.CloseAll();
+		renderer.Verify(x => x.Dispose(), Times.Once);
 	}
 
 	/// <summary>

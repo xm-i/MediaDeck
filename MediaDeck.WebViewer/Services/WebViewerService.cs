@@ -11,6 +11,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.MediaItemTypes.Archive.Models;
+using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Network;
@@ -35,6 +36,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly WebViewerSortCatalog _sortCatalog;
 	private readonly BrowserImageConverter _imageConverter;
 	private readonly ArchivePageReader _archivePageReader;
+	private readonly IPdfDocumentOperator _pdfDocumentOperator;
 	private readonly WebViewerPageReader _pageReader;
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
@@ -98,6 +100,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="archivePageReader">アーカイブの中の画像の読み出し</param>
+	/// <param name="pdfDocumentOperator">PDF のページを画像にする処理</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
 	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
@@ -114,6 +117,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		WebViewerSortCatalog sortCatalog,
 		BrowserImageConverter imageConverter,
 		ArchivePageReader archivePageReader,
+		IPdfDocumentOperator pdfDocumentOperator,
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
 		IVideoResumePositionService resumePositions,
@@ -129,6 +133,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._sortCatalog = sortCatalog;
 		this._imageConverter = imageConverter;
 		this._archivePageReader = archivePageReader;
+		this._pdfDocumentOperator = pdfDocumentOperator;
 		this._pageReader = new WebViewerPageReader(this.CreatePageSource, TimeProvider.System).AddTo(this.CompositeDisposable);
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
@@ -482,6 +487,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private IWebViewerPageSource? CreatePageSource(WebViewerMediaRecord record) {
 		return record.MediaType switch {
 			MediaType.Archive => new ArchivePageSource(this._archivePageReader.CreateSession(record.FilePath), this._imageConverter),
+			MediaType.Pdf => new PdfPageSource(this._pdfDocumentOperator.CreatePageRenderer(record.FilePath)),
 			_ => null
 		};
 	}

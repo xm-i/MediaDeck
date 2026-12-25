@@ -143,7 +143,7 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	}
 
 	/// <summary>
-	/// 画像は常に画像として、動画はブラウザで再生できる形式は動画として、それ以外の動画は変換しながら再生し、アーカイブはページをめくって、それ以外はファイルとして開くことを検証します。
+	/// 画像は常に画像として、動画はブラウザで再生できる形式は動画として、それ以外の動画は変換しながら再生し、アーカイブと PDF はページをめくって、それ以外はファイルとして開くことを検証します。
 	/// </summary>
 	/// <param name="mediaType">メディアの種別</param>
 	/// <param name="path">ファイルのパス</param>
@@ -156,7 +156,7 @@ public sealed class WebViewerNetworkAndRoutesTests {
 	[InlineData(MediaType.Video, "a.mkv", nameof(WebViewerOpenMode.Stream))]
 	[InlineData(MediaType.Video, "a.wmv", nameof(WebViewerOpenMode.Stream))]
 	[InlineData(MediaType.Video, "a.avi", nameof(WebViewerOpenMode.Stream))]
-	[InlineData(MediaType.Pdf, "a.pdf", nameof(WebViewerOpenMode.File))]
+	[InlineData(MediaType.Pdf, "a.pdf", nameof(WebViewerOpenMode.Pages))]
 	[InlineData(MediaType.Archive, "a.zip", nameof(WebViewerOpenMode.Pages))]
 	public void GetOpenMode_ReturnsExpectedMode(MediaType mediaType, string path, string expected) {
 		MediaContentTypes.GetOpenMode(mediaType, path).ShouldBe(Enum.Parse<WebViewerOpenMode>(expected));

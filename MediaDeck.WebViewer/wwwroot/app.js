@@ -1415,7 +1415,7 @@ import { setupTrack } from './track.js';
    * @returns {boolean} 開ける場合は true
    */
   function canOpenFile(item) {
-    return item.openMode === 'file' && item.mediaType !== 'archive';
+    return item.mediaType === 'pdf' || (item.openMode === 'file' && item.mediaType !== 'archive');
   }
 
   /** 下のバーに、一覧の中での位置を表示する。スライドショーと動画では、代わりにそれぞれの操作を表示する。 */
