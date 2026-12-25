@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 
 using MetadataExtractor;
@@ -10,21 +9,16 @@ namespace MediaDeck.MediaItemTypes.Image.Utils.Formats;
 /// <summary>
 /// Rafメタデータ取得クラス
 /// </summary>
-public class Raf : ImageBase {
-	private readonly IReadOnlyList<MetadataExtractor.Directory> _reader;
+/// <remarks>
+/// 幅と高さは、埋め込まれたプレビューのもの。RAW 本体の幅と高さは <see cref="Base.Models.RawImageFile"/> で取得する。
+/// </remarks>
+public class Raf : ExifImageBase {
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="stream">画像ファイルストリーム</param>
-	public Raf(Stream stream) : base(stream) {
-		this._reader = RafMetadataReader.ReadMetadata(stream);
-		var d = this._reader.First(x => x is JpegDirectory);
-		this.Width = d.GetInt32(JpegDirectory.TagImageWidth);
-		this.Height = d.GetInt32(JpegDirectory.TagImageHeight);
+	public Raf(Stream stream) : base(stream, RafMetadataReader.ReadMetadata(stream)) {
+		var d = this.Directories.OfType<JpegDirectory>().First();
+		(this.Width, this.Height) = this.ToDisplaySize(d.GetInt32(JpegDirectory.TagImageWidth), d.GetInt32(JpegDirectory.TagImageHeight));
 	}
-
-	public override Composition.Tables.Metadata.MediaMetadata CreateMetadata() {
-		return base.CreateMetadata(this._reader);
-	}
-
 }

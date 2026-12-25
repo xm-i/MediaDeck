@@ -91,8 +91,7 @@ public static class ThumbnailImageUtility {
 	/// <param name="maxSize">長辺上限サイズ。</param>
 	/// <returns>生成された JPEG バイト配列。</returns>
 	public static byte[] CreateLargeThumbnailFromFile(string filePath, uint maxSize) {
-		using var fileFs = File.OpenRead(filePath);
-		using var mi = new MagickImage(fileFs);
+		using var mi = ImageFileReader.Open(filePath, maxSize);
 		mi.AutoOrient();
 		mi.Thumbnail(new MagickGeometry(maxSize, maxSize) { Greater = true });
 		return ToJpegBytes(mi);

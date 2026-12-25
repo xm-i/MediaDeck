@@ -125,7 +125,7 @@ MediaDeck は、Windows 向けの無料・オープンソースのメディア�
 
 | 種類 | 形式 |
 | --- | --- |
-| 画像 | JPEG, PNG, GIF, BMP, TIFF, HEIF/HEIC, PSD, RAW (RAF), ICO, PCX, Netpbm など |
+| 画像 | JPEG, PNG, GIF, BMP, TIFF, WebP, HEIF/HEIC, PSD, RAW (CR2, CR3, NEF, ARW, DNG, ORF, RW2, RAF, PEF), ICO, PCX, Netpbm など（WebP・PSD・RAW は新規インストール時のみ対象拡張子に入るため、既存の環境では設定で追加してください） |
 | 動画 | MP4, MKV, AVI, MOV, WebM, WMV など、FFmpeg が読める形式 |
 | PDF | ページのプレビューとサムネイル |
 | アーカイブ | ZIP・7z・RAR（中の画像をサムネイルに使用。7z・RAR は新規インストール時のみ対象拡張子に入るため、既存の環境では設定で追加してください） |

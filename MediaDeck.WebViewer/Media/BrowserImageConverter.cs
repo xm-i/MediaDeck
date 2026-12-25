@@ -3,6 +3,7 @@ using System.Globalization;
 using ImageMagick;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.WebViewer.Media;
@@ -154,8 +155,7 @@ internal sealed class BrowserImageConverter : ServiceBase {
 				// 書き込み途中のファイルを配信しないよう、別名で書いてから置き換える
 				var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
 				try {
-					using (var source = File.OpenRead(sourcePath))
-					using (var image = new MagickImage(source)) {
+					using (var image = ImageFileReader.Open(sourcePath, MaxLongEdge)) {
 						ConvertToJpeg(image);
 						image.Write(temporaryPath);
 					}
