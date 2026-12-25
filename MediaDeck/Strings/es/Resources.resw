@@ -4473,7 +4473,7 @@ Switch display language.</value>
     <value>Volver a emitir el código QR y el PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Se cerrará la sesión de todos los dispositivos conectados. El código QR y el PIN también se vuelven a emitir cada vez que se reinicia la aplicación.</value>
+    <value>Se cerrará la sesión de todos los dispositivos. El código QR y el PIN también cambian cada vez que se reinicia la aplicación, pero los dispositivos que ya han iniciado sesión la mantienen durante 30 días desde el último uso.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Volver a emitir</value>
@@ -4488,7 +4488,7 @@ Switch display language.</value>
     <value>Dispositivos recientes</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Dispositivos que han visto archivos de este PC desde que se inició MediaDeck. Si se requiere un PIN, puede desconectar cada dispositivo. Un dispositivo desconectado debe iniciar sesión de nuevo.</value>
+    <value>Dispositivos con la sesión iniciada y dispositivos que han visto archivos de este PC desde que se inició MediaDeck. Si se requiere un PIN, puede desconectar cada dispositivo. Un dispositivo desconectado debe iniciar sesión de nuevo.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>Aún no se ha conectado ningún dispositivo.</value>
@@ -4499,8 +4499,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>Dispositivo desconocido</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, último acceso: {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Último acceso: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>El certificado HTTPS no está configurado o no se encuentra. Cree un certificado o impórtelo desde un archivo.</value>

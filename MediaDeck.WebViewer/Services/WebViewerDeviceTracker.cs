@@ -1,5 +1,6 @@
 using System.Net;
 using MediaDeck.Composition.Objects;
+using MediaDeck.WebViewer.Security;
 
 namespace MediaDeck.WebViewer.Services;
 
@@ -11,9 +12,9 @@ namespace MediaDeck.WebViewer.Services;
 /// </remarks>
 internal sealed class WebViewerDeviceTracker : IDisposable {
 	/// <summary>
-	/// 記録する端末の数の上限。超えた場合は、最後のアクセスが古いものから除く
+	/// 記録する端末の数の上限。超えた場合は、ログインしていない端末、最後のアクセスが古い端末の順に除く
 	/// </summary>
-	public const int MaxDevices = 30;
+	public const int MaxDevices = WebViewerAccessControl.MaxSessions;
 
 	/// <summary>
 	/// 最後にアクセスした日時を更新する間隔。画像 1 枚ごとの要求で一覧を作り直さないようにする
@@ -81,23 +82,40 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 	}
 
 	/// <summary>
+	/// 前回の起動までにログインした端末を一覧に加えます。IP アドレスは、次にアクセスするまで分かりません。
+	/// </summary>
+	/// <param name="sessions">保存したセッション</param>
+	public void Restore(IEnumerable<WebViewerSession> sessions) {
+		lock (this._lock) {
+			foreach (var session in sessions) {
+				this._entries.TryAdd(session.Key, new Entry {
+					SessionKey = session.Key,
+					Name = session.DeviceName,
+					LastAccessedAt = session.LastUsedAt
+				});
+			}
+			this.Publish();
+		}
+	}
+
+	/// <summary>
 	/// 端末からのアクセスを記録します。
 	/// </summary>
-	/// <param name="sessionId">有効なセッション ID。ログインしていない場合は <c>null</c></param>
+	/// <param name="sessionKey">有効なセッションのキー。ログインしていない場合は <c>null</c></param>
 	/// <param name="address">端末の IP アドレス</param>
-	/// <param name="userAgent">User-Agent ヘッダーの値</param>
-	public void Record(string? sessionId, IPAddress? address, string? userAgent) {
+	/// <param name="deviceName">端末とブラウザーの種類（<see cref="CreateDeviceName"/> の結果）。分からない場合は空文字</param>
+	public void Record(string? sessionKey, IPAddress? address, string deviceName) {
 		var addressText = (address is { IsIPv4MappedToIPv6: true } ? address.MapToIPv4() : address)?.ToString() ?? string.Empty;
 		var now = this._timeProvider.GetUtcNow();
 		lock (this._lock) {
-			var key = sessionId ?? addressText;
+			var key = sessionKey ?? addressText;
 			var isNew = !this._entries.TryGetValue(key, out var entry);
 			if (entry == null) {
-				entry = new Entry { SessionId = sessionId };
+				entry = new Entry { SessionKey = sessionKey };
 				this._entries.Add(key, entry);
 			}
 			// 動画の再生では、ブラウザーではなく OS のプレイヤーの名前で届くことがあるため、名前が分かる場合だけ置き換える
-			var name = CreateDeviceName(userAgent) is { Length: > 0 } knownName ? knownName : entry.Name;
+			var name = deviceName.Length > 0 ? deviceName : entry.Name;
 			if (!isNew && entry.Name == name && entry.Address == addressText && now - entry.LastAccessedAt < UpdateInterval) {
 				return;
 			}
@@ -105,7 +123,7 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 			entry.Address = addressText;
 			entry.LastAccessedAt = now;
 			if (this._entries.Count > MaxDevices) {
-				this._entries.Remove(this._entries.MinBy(x => x.Value.LastAccessedAt).Key);
+				this._entries.Remove(this._entries.MinBy(x => (x.Value.SessionKey != null, x.Value.LastAccessedAt)).Key);
 			}
 			this.Publish();
 		}
@@ -115,7 +133,7 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 	/// 端末を一覧から除きます。
 	/// </summary>
 	/// <param name="id">端末の ID</param>
-	/// <returns>端末のセッション ID。見つからない場合やログインしていない場合は <c>null</c></returns>
+	/// <returns>端末のセッションのキー。見つからない場合やログインしていない場合は <c>null</c></returns>
 	public string? Remove(Guid id) {
 		lock (this._lock) {
 			if (this._entries.FirstOrDefault(x => x.Value.Id == id) is not { Key: { } key, Value: { } entry }) {
@@ -123,7 +141,7 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 			}
 			this._entries.Remove(key);
 			this.Publish();
-			return entry.SessionId;
+			return entry.SessionKey;
 		}
 	}
 
@@ -170,7 +188,7 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 	private void Publish() {
 		this._devices.Value = [.. this._entries.Values
 			.OrderByDescending(x => x.LastAccessedAt)
-			.Select(x => new WebViewerDevice(x.Id, x.Name, x.Address, x.LastAccessedAt, this._isPinRequired && x.SessionId != null))];
+			.Select(x => new WebViewerDevice(x.Id, x.Name, x.Address, x.LastAccessedAt, this._isPinRequired && x.SessionKey != null))];
 	}
 
 	/// <summary>
@@ -185,9 +203,9 @@ internal sealed class WebViewerDeviceTracker : IDisposable {
 		} = Guid.NewGuid();
 
 		/// <summary>
-		/// セッション ID。ログインしていない場合は <c>null</c>
+		/// セッションのキー。ログインしていない場合は <c>null</c>
 		/// </summary>
-		public string? SessionId {
+		public string? SessionKey {
 			get;
 			init;
 		}

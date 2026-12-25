@@ -40,7 +40,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly IStringProvider _stringProvider;
 	private readonly ILoggerFactory _loggerFactory;
 	private readonly ILogger<WebViewerService> _logger;
-	private readonly WebViewerAccessControl _accessControl = new();
+	private readonly WebViewerAccessControl _accessControl;
 	private readonly WebViewerActivityMonitor _activityMonitor;
 	private readonly WebViewerDeviceTracker _deviceTracker;
 
@@ -98,6 +98,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
 	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
 	/// <param name="filePathService">サムネイルのパスの解決に使うサービス</param>
+	/// <param name="appPathProvider">ログイン情報の保存先の取得に使うサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="loggerFactory">ロガーファクトリー</param>
 	public WebViewerService(
@@ -112,6 +113,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		WebViewerCertificateStore certificateStore,
 		IVideoResumePositionService resumePositions,
 		IFilePathService filePathService,
+		IAppPathProvider appPathProvider,
 		IStringProvider stringProvider,
 		ILoggerFactory loggerFactory) {
 		this._config = config;
@@ -129,7 +131,9 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._loggerFactory = loggerFactory;
 		this._logger = loggerFactory.CreateLogger<WebViewerService>();
 		this._activityMonitor = new WebViewerActivityMonitor(TimeProvider.System, static () => SystemSleepUtility.ResetIdleTimer()).AddTo(this.CompositeDisposable);
+		this._accessControl = new WebViewerAccessControl(TimeProvider.System, new WebViewerSessionStore(appPathProvider.BaseDirectory, this._logger));
 		this._deviceTracker = new WebViewerDeviceTracker(TimeProvider.System).AddTo(this.CompositeDisposable);
+		this._deviceTracker.Restore(this._accessControl.GetSessions());
 		this._lifecycleLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
 		this._state = new ReactiveProperty<WebViewerServerState>(WebViewerServerState.Stopped).AddTo(this.CompositeDisposable);
 		this._accessInfo = new ReactiveProperty<WebViewerAccessInfo?>(null).AddTo(this.CompositeDisposable);
@@ -175,8 +179,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 
 	/// <inheritdoc />
 	public void DisconnectDevice(Guid deviceId) {
-		if (this._deviceTracker.Remove(deviceId) is { } sessionId) {
-			this._accessControl.RemoveSession(sessionId);
+		if (this._deviceTracker.Remove(deviceId) is { } sessionKey) {
+			this._accessControl.RemoveSession(sessionKey);
 			this._logger.LogInformation("Web ビューアの端末を切断しました。");
 		}
 	}

@@ -4473,7 +4473,7 @@ Switch display language.</value>
     <value>Rigenera il codice QR e il PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tutti i dispositivi connessi verranno disconnessi. Il codice QR e il PIN vengono rigenerati anche a ogni riavvio dell'app.</value>
+    <value>Tutti i dispositivi verranno disconnessi. Il codice QR e il PIN cambiano anche a ogni riavvio dell'app, ma i dispositivi già connessi restano tali per 30 giorni dall'ultimo utilizzo.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Rigenera</value>
@@ -4488,7 +4488,7 @@ Switch display language.</value>
     <value>Dispositivi recenti</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Dispositivi che hanno visualizzato file di questo PC dall’avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Un dispositivo disconnesso deve accedere di nuovo.</value>
+    <value>Dispositivi connessi e dispositivi che hanno visualizzato file di questo PC dall’avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Un dispositivo disconnesso deve accedere di nuovo.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>Nessun dispositivo per il momento.</value>
@@ -4499,8 +4499,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>Dispositivo sconosciuto</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, ultimo accesso: {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Ultimo accesso: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Il certificato HTTPS non è impostato o non è stato trovato. Creare un certificato o importarlo da un file.</value>

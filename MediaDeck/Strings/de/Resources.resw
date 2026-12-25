@@ -4473,7 +4473,7 @@ Switch display language.</value>
     <value>QR-Code und PIN neu generieren</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Dabei werden alle verbundenen Geräte abgemeldet. QR-Code und PIN werden auch bei jedem Neustart der App neu generiert.</value>
+    <value>Dabei werden alle Geräte abgemeldet. QR-Code und PIN ändern sich auch bei jedem Neustart der App, bereits angemeldete Geräte bleiben jedoch bis 30 Tage nach der letzten Verwendung angemeldet.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Neu generieren</value>
@@ -4488,7 +4488,7 @@ Switch display language.</value>
     <value>Zuletzt verwendete Geräte</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Geräte, die seit dem Start von MediaDeck auf Dateien dieses PCs zugegriffen haben. Wenn eine PIN erforderlich ist, können Sie jedes Gerät einzeln trennen. Ein getrenntes Gerät muss sich erneut anmelden.</value>
+    <value>Angemeldete Geräte und Geräte, die seit dem Start von MediaDeck auf Dateien dieses PCs zugegriffen haben. Wenn eine PIN erforderlich ist, können Sie jedes Gerät einzeln trennen. Ein getrenntes Gerät muss sich erneut anmelden.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>Bisher hat kein Gerät zugegriffen.</value>
@@ -4499,8 +4499,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>Unbekanntes Gerät</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, letzter Zugriff: {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Letzter Zugriff: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Das HTTPS-Zertifikat ist nicht festgelegt oder wurde nicht gefunden. Erstellen Sie ein Zertifikat oder importieren Sie eines aus einer Datei.</value>

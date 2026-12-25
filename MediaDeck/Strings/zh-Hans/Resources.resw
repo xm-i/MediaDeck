@@ -4344,7 +4344,7 @@ Switch display language.</value>
     <value>重新生成二维码和 PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>重新生成后，所有已连接的设备都会退出登录。每次重新启动应用时也会重新生成。</value>
+    <value>重新生成后，所有设备都会退出登录。每次重新启动应用时，二维码和 PIN 也会更改，但已登录的设备在最后一次使用后的 30 天内仍可继续查看。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新生成</value>
@@ -4359,7 +4359,7 @@ Switch display language.</value>
     <value>最近查看的设备</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>自 MediaDeck 启动以来查看过此电脑文件的设备。要求输入 PIN 时，可以逐个断开设备。断开的设备需要重新登录才能继续查看。</value>
+    <value>已登录的设备，以及自 MediaDeck 启动以来查看过此电脑文件的设备。要求输入 PIN 时，可以逐个断开设备。断开的设备需要重新登录才能继续查看。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>还没有设备查看过文件。</value>
@@ -4370,8 +4370,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>未知设备</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}，上次访问 {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>上次访问 {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>未设置 HTTPS 证书或找不到证书。请创建证书，或从文件导入。</value>

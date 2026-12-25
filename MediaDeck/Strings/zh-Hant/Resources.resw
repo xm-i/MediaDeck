@@ -4344,7 +4344,7 @@ Switch display language.</value>
     <value>重新產生 QR 碼和 PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>重新產生後，所有已連線的裝置都會登出。每次重新啟動應用程式時也會重新產生。</value>
+    <value>重新產生後，所有裝置都會登出。每次重新啟動應用程式時，QR 碼和 PIN 也會變更，但已登入的裝置在最後一次使用後的 30 天內仍可繼續檢視。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新產生</value>
@@ -4359,7 +4359,7 @@ Switch display language.</value>
     <value>最近檢視的裝置</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>自 MediaDeck 啟動以來檢視過此電腦檔案的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
+    <value>已登入的裝置，以及自 MediaDeck 啟動以來檢視過此電腦檔案的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>尚無裝置檢視過檔案。</value>
@@ -4370,8 +4370,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>未知的裝置</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}，上次存取 {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>上次存取 {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>未設定 HTTPS 憑證或找不到憑證。請建立憑證，或從檔案匯入。</value>

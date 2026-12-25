@@ -4344,7 +4344,7 @@ Switch display language.</value>
     <value>QR 코드와 PIN 재발급</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>재발급하면 연결된 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 재발급됩니다.</value>
+    <value>재발급하면 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 QR 코드와 PIN이 바뀌지만, 이미 로그인한 기기는 마지막으로 사용한 후 30일 동안 그대로 볼 수 있습니다.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>재발급</value>
@@ -4359,7 +4359,7 @@ Switch display language.</value>
     <value>최근에 본 기기</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>MediaDeck를 시작한 후 이 PC의 파일을 본 기기입니다. PIN이 필요하도록 설정하면 기기별로 연결을 끊을 수 있습니다. 연결을 끊은 기기에서 다시 보려면 로그인해야 합니다.</value>
+    <value>로그인한 기기와 MediaDeck를 시작한 후 이 PC의 파일을 본 기기입니다. PIN이 필요하도록 설정하면 기기별로 연결을 끊을 수 있습니다. 연결을 끊은 기기에서 다시 보려면 로그인해야 합니다.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>아직 본 기기가 없습니다.</value>
@@ -4370,8 +4370,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>알 수 없는 기기</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, 마지막 접속 {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>마지막 접속 {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 인증서가 설정되지 않았거나 찾을 수 없습니다. 인증서를 만들거나 파일에서 가져오세요.</value>

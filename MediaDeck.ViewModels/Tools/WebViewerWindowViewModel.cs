@@ -566,10 +566,20 @@ public class WebViewerWindowViewModel : ViewModelBase {
 		this.Devices.Value = [.. devices.Select(x => new WebViewerDeviceItem(
 			x.Id,
 			x.Name.Length > 0 ? x.Name : this._stringProvider.GetString("WebViewerWindow_UnknownDevice"),
-			this._stringProvider.GetString("WebViewerWindow_DeviceDetail", x.Address, x.LastAccessedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)),
+			this.CreateDeviceDetail(x),
 			x.CanDisconnect,
 			this.DisconnectDeviceCommand))];
 		this.HasDevices.Value = devices.Count > 0;
+	}
+
+	/// <summary>
+	/// 端末の IP アドレスと、最後にアクセスした日時の表示文字列を作ります。
+	/// </summary>
+	/// <param name="device">端末</param>
+	/// <returns>表示文字列。IP アドレスが分からない場合は、最後にアクセスした日時だけ</returns>
+	private string CreateDeviceDetail(WebViewerDevice device) {
+		var lastAccess = this._stringProvider.GetString("WebViewerWindow_DeviceLastAccess", device.LastAccessedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+		return device.Address.Length > 0 ? $"{device.Address} · {lastAccess}" : lastAccess;
 	}
 
 	/// <summary>

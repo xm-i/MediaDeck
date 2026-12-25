@@ -8,7 +8,7 @@ namespace MediaDeck.Core.Tests.WebViewer;
 /// <see cref="WebViewerDeviceTracker"/> の単体テスト。
 /// </summary>
 public sealed class WebViewerDeviceTrackerTests : IDisposable {
-	private const string IPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+	private const string IPhone = "iPhone · Safari";
 
 	private readonly ManualTimeProvider _timeProvider = new();
 	private readonly WebViewerDeviceTracker _sut;
@@ -34,11 +34,11 @@ public sealed class WebViewerDeviceTrackerTests : IDisposable {
 		this._sut.Record("a", IPAddress.Parse("::ffff:192.168.1.5"), IPhone);
 		var firstAccess = this._timeProvider.Now;
 		this._timeProvider.Now += TimeSpan.FromSeconds(1);
-		this._sut.Record("a", IPAddress.Parse("192.168.1.5"), "AppleCoreMedia/1.0.0 (iPhone; U; CPU OS 26_0 like Mac OS X)");
+		this._sut.Record("a", IPAddress.Parse("192.168.1.5"), string.Empty);
 		this._sut.Devices.CurrentValue.ShouldHaveSingleItem().LastAccessedAt.ShouldBe(firstAccess);
 
 		this._timeProvider.Now += WebViewerDeviceTracker.UpdateInterval;
-		this._sut.Record("b", IPAddress.Parse("192.168.1.6"), null);
+		this._sut.Record("b", IPAddress.Parse("192.168.1.6"), string.Empty);
 
 		this._sut.Devices.CurrentValue.Select(x => (x.Name, x.Address, x.CanDisconnect))
 			.ShouldBe([("", "192.168.1.6", true), ("iPhone · Safari", "192.168.1.5", true)]);
@@ -59,7 +59,7 @@ public sealed class WebViewerDeviceTrackerTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 端末を除くとセッション ID を返し、上限を超えた分は古いものから除くことを検証します。
+	/// 端末を除くとセッションのキーを返し、上限を超えた分は古いものから除くことを検証します。
 	/// </summary>
 	[Fact]
 	public void RemoveAndLimit() {
@@ -85,6 +85,8 @@ public sealed class WebViewerDeviceTrackerTests : IDisposable {
 	[InlineData("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36", "Android · Chrome")]
 	[InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0", "Windows · Edge")]
 	[InlineData("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0", "Linux · Firefox")]
+	[InlineData("Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", "iPhone · Safari")]
+	[InlineData("AppleCoreMedia/1.0.0 (iPhone; U; CPU OS 26_0 like Mac OS X)", "")]
 	[InlineData("VLC/3.0.21 LibVLC/3.0.21", "")]
 	[InlineData(null, "")]
 	public void CreateDeviceName_DetectsPlatformAndBrowser(string? userAgent, string expected) {

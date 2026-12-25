@@ -4344,7 +4344,7 @@ Switch display language.</value>
     <value>QR コードと PIN の再発行</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>再発行すると、接続中のすべての端末がログアウトします。アプリを再起動したときも再発行されます。</value>
+    <value>再発行すると、すべての端末がログアウトします。アプリを再起動したときも QR コードと PIN は変わりますが、ログイン済みの端末は、最後に見てから 30 日間はそのまま使えます。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>再発行</value>
@@ -4359,7 +4359,7 @@ Switch display language.</value>
     <value>最近見た端末</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>MediaDeck を起動してから、この PC のファイルを見た端末です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度見るには、ログインが必要です。</value>
+    <value>ログイン中の端末と、MediaDeck を起動してからこの PC のファイルを見た端末です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度見るには、ログインが必要です。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>まだどの端末からも見ていません。</value>
@@ -4370,8 +4370,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>不明な端末</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}、最終アクセス {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>最終アクセス {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 用の証明書が設定されていないか、見つかりません。証明書を作成するか、ファイルから読み込んでください。</value>

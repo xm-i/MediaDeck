@@ -4731,7 +4731,7 @@ Switch display language.</value>
     <value>Перевыпустить QR-код и PIN-код</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Все подключенные устройства выйдут из системы. QR-код и PIN-код также перевыпускаются при каждом перезапуске приложения.</value>
+    <value>Все устройства выйдут из системы. QR-код и PIN-код также меняются при каждом перезапуске приложения, но на устройствах, где вход уже выполнен, он сохраняется 30 дней после последнего использования.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Перевыпустить</value>
@@ -4746,7 +4746,7 @@ Switch display language.</value>
     <value>Недавние устройства</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Устройства, с которых просматривали файлы этого компьютера после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Для продолжения просмотра на отключенном устройстве нужно снова войти.</value>
+    <value>Устройства, на которых выполнен вход, и устройства, с которых просматривали файлы этого компьютера после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Для продолжения просмотра на отключенном устройстве нужно снова войти.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>Пока ни с одного устройства не просматривали файлы.</value>
@@ -4757,8 +4757,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>Неизвестное устройство</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, последний доступ: {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Последний доступ: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Сертификат HTTPS не задан или не найден. Создайте сертификат или импортируйте его из файла.</value>

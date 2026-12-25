@@ -111,14 +111,31 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		using var client = this.CreateClient(out _);
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
-		(await client.PostAsJsonAsync("/api/login", new { pin = this._accessControl.Pin })).EnsureSuccessStatusCode();
+		(await client.PostAsJsonAsync("/api/login", new {
+			pin = this._accessControl.Pin
+		})).EnsureSuccessStatusCode();
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-		var sessionId = this._deviceTracker.Remove(this._deviceTracker.Devices.CurrentValue.ShouldHaveSingleItem().Id);
-		this._accessControl.RemoveSession(sessionId.ShouldNotBeNull());
+		var sessionKey = this._deviceTracker.Remove(this._deviceTracker.Devices.CurrentValue.ShouldHaveSingleItem().Id);
+		this._accessControl.RemoveSession(sessionKey.ShouldNotBeNull());
 
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// ログイン済みの端末がページを開くと Cookie の期限を延ばし、QR コードを読み直してもセッションを増やさないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LoggedInDevice_KeepsSameSession() {
+		using var client = this.CreateClient(out _);
+		(await client.GetAsync("/")).Headers.Contains("Set-Cookie").ShouldBeFalse();
+		await client.GetAsync($"/?{WebViewerRoutes.TokenQueryName}={this._accessControl.AccessToken}");
+		this._accessControl.GetSessions().ShouldHaveSingleItem();
+
+		(await client.GetAsync("/")).Headers.GetValues("Set-Cookie").ShouldContain(x => x.Contains("max-age=", StringComparison.OrdinalIgnoreCase));
+		await client.GetAsync($"/?{WebViewerRoutes.TokenQueryName}={this._accessControl.AccessToken}");
+		this._accessControl.GetSessions().ShouldHaveSingleItem();
 	}
 
 	/// <summary>

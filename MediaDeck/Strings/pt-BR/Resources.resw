@@ -4473,7 +4473,7 @@ Switch display language.</value>
     <value>Gerar novamente o código QR e o PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Ao gerar novamente, a sessão de todos os dispositivos conectados será encerrada. O código QR e o PIN também são gerados novamente sempre que o aplicativo reinicia.</value>
+    <value>Ao gerar novamente, a sessão de todos os dispositivos será encerrada. O código QR e o PIN também mudam sempre que o aplicativo reinicia, mas os dispositivos já conectados continuam conectados por 30 dias após o último uso.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Gerar novamente</value>
@@ -4488,7 +4488,7 @@ Switch display language.</value>
     <value>Dispositivos recentes</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Dispositivos que visualizaram arquivos deste PC desde a inicialização do MediaDeck. Quando um PIN é exigido, é possível desconectar cada dispositivo. Um dispositivo desconectado precisa entrar novamente.</value>
+    <value>Dispositivos conectados e dispositivos que visualizaram arquivos deste PC desde a inicialização do MediaDeck. Quando um PIN é exigido, é possível desconectar cada dispositivo. Um dispositivo desconectado precisa entrar novamente.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
     <value>Nenhum dispositivo até o momento.</value>
@@ -4499,8 +4499,8 @@ Switch display language.</value>
   <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
     <value>Dispositivo desconhecido</value>
   </data>
-  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
-    <value>{0}, último acesso: {1}</value>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Último acesso: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>O certificado HTTPS não foi definido ou não foi encontrado. Crie um novo certificado ou importe um arquivo de certificado.</value>
