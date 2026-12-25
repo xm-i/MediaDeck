@@ -39,7 +39,8 @@
     items: [],
     totalCount: 0,
     maxId: null,
-    loading: false,
+    // 次のページの読み込みを表す Promise。読み込んでいない場合は null
+    loadPromise: null,
     completed: false,
     // 読み込みに失敗してから、自動で再試行するのを待っている間のタイマー（待っていない場合は 0）と、続けて失敗した回数
     retryTimer: 0,
@@ -239,7 +240,7 @@
     state.totalCount = 0;
     state.maxId = null;
     state.completed = false;
-    state.loading = false;
+    state.loadPromise = null;
     clearRetry();
     state.generation++;
     $('grid').replaceChildren();
@@ -247,12 +248,33 @@
     void loadMore();
   }
 
-  /** 次のページを読み込む。失敗した後は、自動の再試行か「再試行」を待つ。 */
-  async function loadMore() {
-    if (state.loading || state.completed || state.retryTimer) {
-      return;
+  /**
+   * 次のページを読み込む。すでに読み込んでいる場合はそれを待つ。失敗した後は、自動の再試行か「再試行」を待つ。
+   * @returns {Promise<void>} 読み込みが終わると完了する Promise
+   */
+  function loadMore() {
+    if (state.loadPromise) {
+      return state.loadPromise;
     }
-    state.loading = true;
+    if (state.completed || state.retryTimer) {
+      return Promise.resolve();
+    }
+    const promise = loadPage().finally(() => {
+      if (state.loadPromise !== promise) {
+        return;
+      }
+      state.loadPromise = null;
+      // 画面が埋まらない場合は続けて読み込む
+      if (!state.completed && !state.retryTimer && $('login').hidden && isSentinelVisible()) {
+        void loadMore();
+      }
+    });
+    state.loadPromise = promise;
+    return promise;
+  }
+
+  /** 次のページを 1 回だけ読み込み、一覧に加える。 */
+  async function loadPage() {
     const generation = state.generation;
     setListMessage(t('Loading'));
     $('list-retry').hidden = true;
@@ -281,15 +303,6 @@
       }
       setListMessage(t('LoadFailed'));
       scheduleRetry();
-      return;
-    } finally {
-      if (generation === state.generation) {
-        state.loading = false;
-      }
-    }
-    // 画面が埋まらない場合は続けて読み込む
-    if (generation === state.generation && !state.completed && isSentinelVisible()) {
-      void loadMore();
     }
   }
 
@@ -317,7 +330,7 @@
 
   /** 一覧の読み込みに失敗している場合だけ、待たずに再試行する。 */
   function retryNow() {
-    if ($('list-retry').hidden || state.loading) {
+    if ($('list-retry').hidden || state.loadPromise) {
       return;
     }
     clearRetry();
@@ -1004,7 +1017,8 @@
    * @param {number} delta 移動量（-1 または 1）
    */
   async function move(delta) {
-    const next = state.viewerIndex + delta;
+    const from = state.viewerIndex;
+    const next = from + delta;
     if (next < 0) {
       return;
     }
@@ -1012,8 +1026,16 @@
       if (state.completed) {
         return;
       }
+      retryNow();
       await loadMore();
-      if (next >= state.items.length || $('viewer').hidden) {
+      // 待っている間に閉じたり、別の項目へ移ったりした場合は何もしない
+      if ($('viewer').hidden || state.viewerIndex !== from) {
+        return;
+      }
+      if (next >= state.items.length) {
+        if (state.retryTimer) {
+          showToast(t('LoadFailed'));
+        }
         return;
       }
     }
