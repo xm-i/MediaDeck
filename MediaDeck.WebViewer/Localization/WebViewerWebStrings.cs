@@ -59,6 +59,7 @@ internal static class WebViewerWebStrings {
 		"UnsupportedFile",
 		"ImageLoadFailed",
 		"Retry",
+		"More",
 	];
 
 	/// <summary>

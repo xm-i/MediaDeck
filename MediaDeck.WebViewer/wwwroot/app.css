@@ -445,32 +445,59 @@ select {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
   background: #000000;
   color: #ffffff;
+  outline: none;
+  touch-action: manipulation;
+  /* 上下のバーの高さ。写真以外はバーに重ならないよう、この分だけ内側に表示する */
+  --bar-height: 60px;
+  --bar-top: calc(var(--bar-height) + env(safe-area-inset-top));
+  --bar-bottom: calc(var(--bar-height) + env(safe-area-inset-bottom));
 }
 
 .viewer-header,
 .viewer-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
-  background: rgba(20, 20, 20, 0.92);
+  gap: 4px;
+  padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  background: rgba(20, 20, 20, 0.72);
+  transition: opacity 0.15s, visibility 0.15s;
 }
 
 .viewer-header {
-  padding-top: max(8px, env(safe-area-inset-top));
+  top: 0;
+  height: var(--bar-top);
+  padding-top: env(safe-area-inset-top);
 }
 
 .viewer-footer {
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  bottom: 0;
+  height: var(--bar-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 写真をタップして上下のバーを隠した状態 */
+.viewer.bars-hidden .viewer-header,
+.viewer.bars-hidden .viewer-footer {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 横向きのスマートフォンでは高さが足りないため、バーを低くする */
+@media (max-height: 480px) {
+  .viewer {
+    --bar-height: 48px;
+  }
 }
 
 .viewer .icon-button {
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: transparent;
   color: #ffffff;
   font-size: 20px;
 }
@@ -487,9 +514,8 @@ select {
 }
 
 .viewer-body {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
@@ -515,6 +541,17 @@ select {
   justify-content: center;
 }
 
+/* 動画や案内は、再生の操作やボタンがバーに隠れないようにする */
+.viewer-slide.inset {
+  padding: var(--bar-top) env(safe-area-inset-right) var(--bar-bottom) env(safe-area-inset-left);
+  transition: padding 0.15s;
+}
+
+.viewer.bars-hidden .viewer-slide.inset {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 .viewer-image {
   width: 100%;
   height: 100%;
@@ -535,7 +572,10 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   .viewer-track.animating,
-  .viewer-image {
+  .viewer-image,
+  .viewer-header,
+  .viewer-footer,
+  .viewer-slide.inset {
     transition: none;
   }
 }
@@ -573,13 +613,69 @@ select {
   color: #e0e0e0;
 }
 
-.viewer-actions {
+.viewer-controls {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.viewer-position {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+
+/* ---- その他の操作 ---- */
+
+.viewer-menu {
+  position: absolute;
+  top: calc(var(--bar-top) + 4px);
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 2;
+  min-width: 200px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - var(--bar-top) - 16px);
+  overflow-y: auto;
+  padding: 4px 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius);
+  background: #2b2b2b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.viewer-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: #ffffff;
+  text-align: left;
+  text-decoration: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.viewer-menu-item:hover,
+.viewer-menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.viewer-menu .copy-input {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
 }
 
 .action-button {
@@ -608,8 +704,10 @@ select {
 .viewer-toast {
   position: absolute;
   left: 50%;
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(var(--bar-bottom) + 16px);
+  z-index: 2;
   transform: translateX(-50%);
+  width: max-content;
   max-width: calc(100% - 32px);
   margin: 0;
   padding: 8px 16px;

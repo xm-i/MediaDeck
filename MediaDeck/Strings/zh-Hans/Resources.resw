@@ -4085,6 +4085,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_Retry" xml:space="preserve">
     <value>重试</value>
   </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 查看器</value>
   </data>

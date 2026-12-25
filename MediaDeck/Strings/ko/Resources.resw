@@ -4085,6 +4085,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_Retry" xml:space="preserve">
     <value>다시 시도</value>
   </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>추가 작업</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

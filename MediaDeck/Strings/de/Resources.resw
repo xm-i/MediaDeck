@@ -4214,6 +4214,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_Retry" xml:space="preserve">
     <value>Erneut versuchen</value>
   </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web-Viewer</value>
   </data>

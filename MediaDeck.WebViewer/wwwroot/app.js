@@ -180,6 +180,7 @@ import { setupGestures } from './gestures.js';
       option.textContent = t(option.dataset.string);
     }
     $('viewer-close').setAttribute('aria-label', t('Close'));
+    $('viewer-more').setAttribute('aria-label', t('More'));
     $('viewer-prev').setAttribute('aria-label', t('Previous'));
     $('viewer-next').setAttribute('aria-label', t('Next'));
   }
@@ -865,8 +866,12 @@ import { setupGestures } from './gestures.js';
       history.pushState({ viewer: true }, '');
     }
     $('viewer').hidden = false;
+    // 後ろの一覧にフォーカスが移らないようにする
+    $('main').inert = true;
     document.body.classList.add('viewer-open');
+    setBarsHidden(false);
     showItem(index);
+    $('viewer').focus({ preventScroll: true });
   }
 
   /**
@@ -883,6 +888,7 @@ import { setupGestures } from './gestures.js';
     state.gestures.reset();
     clearSlides();
     $('viewer').hidden = true;
+    $('main').inert = false;
     document.body.classList.remove('viewer-open');
     state.viewerIndex = -1;
     revealTile(lastIndex);
@@ -919,8 +925,12 @@ import { setupGestures } from './gestures.js';
     state.viewerIndex = index;
     state.gestures.reset();
     $('viewer-title').textContent = item.name;
+    if (item.openMode !== 'image') {
+      setBarsHidden(false);
+    }
+    closeMenu();
     renderSlides();
-    renderActions(item);
+    renderControls();
     if (index >= state.items.length - PREFETCH_DISTANCE) {
       void loadMore();
     }
@@ -990,6 +1000,7 @@ import { setupGestures } from './gestures.js';
       element.append(image);
       return { element, isCurrent, load };
     }
+    element.classList.add('inset');
     if (!isCurrent) {
       element.append(createFileContent(item, ''));
     } else if (item.openMode === 'video' || item.openMode === 'stream') {
@@ -1144,9 +1155,27 @@ import { setupGestures } from './gestures.js';
       container.append(image);
     }
     if (message) {
-      container.append(createMessage(message));
+      container.append(createMessage(message), createFileActions(item));
     }
     return container;
+  }
+
+  /**
+   * ブラウザで表示できないファイルに対する操作のボタンを作成する。
+   * @param {any} item 項目
+   * @returns {HTMLElement} 要素
+   */
+  function createFileActions(item) {
+    const actions = document.createElement('div');
+    actions.className = 'viewer-actions';
+    if (canOpenFile(item)) {
+      actions.append(createOpenLink(item));
+    }
+    actions.append(createDownloadLink(item));
+    if (item.mediaType === 'video') {
+      actions.append(createCopyButton(item));
+    }
+    return actions;
   }
 
   /**
@@ -1162,57 +1191,132 @@ import { setupGestures } from './gestures.js';
   }
 
   /**
-   * 表示中の項目に対する操作ボタンを表示する。
+   * ブラウザーの別のタブで開ける項目かどうかを判定する。アーカイブは開いてもダウンロードになるため除く。
    * @param {any} item 項目
+   * @returns {boolean} 開ける場合は true
    */
-  function renderActions(item) {
-    const actions = $('viewer-actions');
-    actions.replaceChildren();
-    if (item.openMode === 'file') {
-      actions.append(createLinkButton(t('OpenFile'), `/api/items/${item.id}/file`, false));
+  function canOpenFile(item) {
+    return item.openMode === 'file' && item.mediaType !== 'archive';
+  }
+
+  /** 下のバーに、一覧の中での位置を表示する。 */
+  function renderControls() {
+    const position = document.createElement('p');
+    position.className = 'viewer-position';
+    position.textContent = `${formatNumber(state.viewerIndex + 1)} / ${formatNumber(state.totalCount)}`;
+    $('viewer-controls').replaceChildren(position);
+  }
+
+  /** 「その他の操作」のメニューを開閉する。 */
+  function toggleMenu() {
+    if (!$('viewer-menu').hidden) {
+      closeMenu();
+      return;
     }
-    actions.append(createLinkButton(t('Download'), `/api/items/${item.id}/file?download=true`, true));
-    if (item.mediaType === 'video') {
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.className = 'action-button';
-      copy.textContent = t('CopyExternalUrl');
-      copy.addEventListener('click', () => copyExternalUrl(item));
-      actions.append(copy);
-    }
+    $('viewer-menu').replaceChildren(...createMenuItems(state.items[state.viewerIndex]));
+    $('viewer-menu').hidden = false;
+    $('viewer-more').setAttribute('aria-expanded', 'true');
+  }
+
+  /** 「その他の操作」のメニューを閉じる。 */
+  function closeMenu() {
+    $('viewer-menu').hidden = true;
+    $('viewer-more').setAttribute('aria-expanded', 'false');
   }
 
   /**
-   * リンクのボタンを作成する。
-   * @param {string} text 表示する文字
-   * @param {string} href リンク先
-   * @param {boolean} download ダウンロードとして開くかどうか
+   * 「その他の操作」のメニューの項目を作成する。
+   * @param {any} item 表示中の項目
+   * @returns {HTMLElement[]} メニューの項目
+   */
+  function createMenuItems(item) {
+    const items = [];
+    if (canOpenFile(item)) {
+      items.push(createOpenLink(item));
+    }
+    items.push(createDownloadLink(item));
+    if (item.mediaType === 'video') {
+      items.push(createCopyButton(item));
+    }
+    for (const element of items) {
+      element.className = 'viewer-menu-item';
+    }
+    return items;
+  }
+
+  /**
+   * ファイルを別のタブで開くリンクを作成する。
+   * @param {any} item 項目
    * @returns {HTMLAnchorElement} 要素
    */
-  function createLinkButton(text, href, download) {
+  function createOpenLink(item) {
     const link = document.createElement('a');
     link.className = 'action-button';
-    link.textContent = text;
-    link.href = href;
-    if (download) {
-      link.setAttribute('download', '');
-    } else {
-      link.target = '_blank';
-      link.rel = 'noopener';
-    }
+    link.textContent = t('OpenFile');
+    link.href = `/api/items/${item.id}/file`;
+    link.target = '_blank';
+    link.rel = 'noopener';
     return link;
+  }
+
+  /**
+   * ファイルをダウンロードするリンクを作成する。
+   * @param {any} item 項目
+   * @returns {HTMLAnchorElement} 要素
+   */
+  function createDownloadLink(item) {
+    const link = document.createElement('a');
+    link.className = 'action-button';
+    link.textContent = t('Download');
+    link.href = `/api/items/${item.id}/file?download=true`;
+    link.setAttribute('download', '');
+    return link;
+  }
+
+  /**
+   * 外部プレイヤー用の URL をコピーするボタンを作成する。
+   * @param {any} item 項目
+   * @returns {HTMLButtonElement} 要素
+   */
+  function createCopyButton(item) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action-button';
+    button.textContent = t('CopyExternalUrl');
+    button.addEventListener('click', () => copyExternalUrl(item, button));
+    return button;
+  }
+
+  /** 上下のバーを表示するか隠す。隠すのは写真を表示しているときだけにする。 */
+  function toggleBars() {
+    if (!$('viewer-menu').hidden) {
+      closeMenu();
+      return;
+    }
+    const isImage = state.items[state.viewerIndex]?.openMode === 'image';
+    setBarsHidden(isImage && !$('viewer').classList.contains('bars-hidden'));
+  }
+
+  /**
+   * 上下のバーを隠すかどうかを設定する。
+   * @param {boolean} hidden 隠す場合は true
+   */
+  function setBarsHidden(hidden) {
+    $('viewer').classList.toggle('bars-hidden', hidden);
   }
 
   /**
    * 外部プレイヤー（VLC 等）で開くための URL をコピーする。
    * LAN 内の http では Clipboard API が使えないことがあるため、使えない場合は選択状態の入力欄を表示して手動でコピーしてもらう。
    * @param {any} item 項目
+   * @param {HTMLElement} button 押したボタン。手動でコピーする入力欄をこの後ろに表示する
    */
-  async function copyExternalUrl(item) {
+  async function copyExternalUrl(item, button) {
     const url = new URL(item.externalUrl, location.origin).href;
     if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(url);
+        closeMenu();
         showToast(t('CopyExternalUrlDone'));
         return;
       } catch {
@@ -1223,7 +1327,7 @@ import { setupGestures } from './gestures.js';
     input.className = 'copy-input';
     input.readOnly = true;
     input.value = url;
-    $('viewer-actions').append(input);
+    button.after(input);
     input.select();
     let copied = false;
     try {
@@ -1233,6 +1337,7 @@ import { setupGestures } from './gestures.js';
     }
     if (copied) {
       input.remove();
+      closeMenu();
       showToast(t('CopyExternalUrlDone'));
     } else {
       showToast(t('CopyExternalUrlManual'));
@@ -1294,7 +1399,7 @@ import { setupGestures } from './gestures.js';
         track.style.transform = `translateX(${offset}px)`;
       },
       onSwipe: animateSwipe,
-      onTap: () => {},
+      onTap: toggleBars,
     });
     track.addEventListener('transitionend', (event) => {
       if (event.target === track) {
@@ -1379,6 +1484,7 @@ import { setupGestures } from './gestures.js';
       }
     });
     $('viewer-close').addEventListener('click', () => closeViewer(false));
+    $('viewer-more').addEventListener('click', toggleMenu);
     $('viewer-prev').addEventListener('click', () => move(-1));
     $('viewer-next').addEventListener('click', () => move(1));
     window.addEventListener('popstate', () => void onPopState());
@@ -1386,8 +1492,17 @@ import { setupGestures } from './gestures.js';
       if ($('viewer').hidden) {
         return;
       }
+      // キーボードで操作するときは、選んでいるボタンが見えるようにバーを出す
+      if (event.key === 'Tab') {
+        setBarsHidden(false);
+      }
       if (event.key === 'Escape') {
-        closeViewer(false);
+        if ($('viewer-menu').hidden) {
+          closeViewer(false);
+        } else {
+          closeMenu();
+          $('viewer-more').focus();
+        }
       } else if (event.key === 'ArrowLeft') {
         void move(-1);
       } else if (event.key === 'ArrowRight') {

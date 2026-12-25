@@ -62,17 +62,20 @@
   </section>
 
   <!-- 表示画面 -->
-  <section id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <section id="viewer" class="viewer" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
     <header class="viewer-header">
       <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
       <h2 id="viewer-title" class="viewer-title">MediaDeck</h2>
+      <button id="viewer-more" class="icon-button" type="button" aria-expanded="false" aria-controls="viewer-menu">&#x22EF;</button>
     </header>
+    <!-- 使う頻度の低い操作。狭い画面で写真を隠さないよう、ボタンを押したときだけ出す -->
+    <div id="viewer-menu" class="viewer-menu" hidden></div>
     <div id="viewer-body" class="viewer-body">
       <div id="viewer-track" class="viewer-track"></div>
     </div>
     <footer class="viewer-footer">
       <button id="viewer-prev" class="icon-button" type="button">&#x2039;</button>
-      <div id="viewer-actions" class="viewer-actions"></div>
+      <div id="viewer-controls" class="viewer-controls"></div>
       <button id="viewer-next" class="icon-button" type="button">&#x203A;</button>
     </footer>
     <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
