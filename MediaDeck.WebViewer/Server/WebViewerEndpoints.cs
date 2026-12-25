@@ -95,6 +95,8 @@ internal static class WebViewerEndpoints {
 			return Results.Json(suggestions.Select(ToDto).ToList(), JsonOptions);
 		});
 
+		endpoints.MapGet(WebViewerRoutes.TagsPath, () => Results.Json(context.Library.GetTags(), JsonOptions));
+
 		endpoints.MapGet(WebViewerRoutes.SortsPath, () =>
 			Results.Json(context.SortCatalog.GetOptions().Select(x => new WebViewerSortDto(x.Id, x.Name)).ToList(), JsonOptions));
 

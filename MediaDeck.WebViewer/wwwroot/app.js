@@ -188,12 +188,12 @@
     $('login-pin').focus();
   }
 
-  /** 一覧画面を表示して検索する。並べ替えの条件を先に読み込み、前回選んだ並べ替えで検索する。 */
+  /** 一覧画面を表示して検索する。並べ替えの条件を先に読み込み、前回選んだ並べ替えと URL の絞り込みで検索する。 */
   async function showMain() {
     $('login').hidden = true;
     $('main').hidden = false;
-    await loadSorts();
-    search();
+    await Promise.all([loadSorts(), restoreConditions()]);
+    search(true);
   }
 
   /**
@@ -227,14 +227,117 @@
     $('login-pin').select();
   }
 
+  // ---- 検索条件と URL ----
+
+  /**
+   * 現在の検索条件をクエリ文字列にする。一覧 API と画面の URL で共通に使う。
+   * @returns {URLSearchParams} クエリ文字列
+   */
+  function buildConditionQuery() {
+    const params = new URLSearchParams();
+    if (state.keyword) {
+      params.set('q', state.keyword);
+    }
+    if (state.type) {
+      params.set('type', state.type);
+    }
+    for (const tag of state.tags) {
+      params.append('tag', tag.value);
+    }
+    if (state.folder) {
+      params.set('folder', state.folder.value);
+    }
+    return params;
+  }
+
+  /**
+   * 再読み込みやブックマークで同じ絞り込みに戻れるよう、検索条件を URL に反映する。
+   * @param {boolean} replace 履歴を増やさずに置き換える場合は true
+   */
+  function updateUrl(replace) {
+    const query = buildConditionQuery().toString();
+    if (query === new URLSearchParams(location.search).toString()) {
+      return;
+    }
+    const url = query ? `/?${query}` : '/';
+    if (replace) {
+      history.replaceState(null, '', url);
+    } else {
+      history.pushState(null, '', url);
+    }
+  }
+
+  /** URL から検索条件を読み取り、検索欄と絞り込みに反映する。 */
+  async function restoreConditions() {
+    const params = new URLSearchParams(location.search);
+    $('search-input').value = params.get('q') ?? '';
+    $('type-select').value = params.get('type') ?? '';
+    if ($('type-select').selectedIndex < 0) {
+      $('type-select').value = '';
+    }
+    const folder = params.get('folder');
+    state.folder = folder ? { kind: 'folder', value: folder, label: getFolderName(folder), detail: folder } : null;
+    state.tags = await restoreTags(params.getAll('tag'));
+    renderFilterChips();
+  }
+
+  /**
+   * URL のタグの ID を絞り込みに戻す。削除されたタグは除く。
+   * @param {string[]} ids タグの ID
+   * @returns {Promise<any[]>} タグの絞り込み
+   */
+  async function restoreTags(ids) {
+    const uniqueIds = [...new Set(ids)].slice(0, MAX_TAG_FILTERS);
+    if (uniqueIds.length === 0) {
+      return [];
+    }
+    try {
+      const names = new Map((await fetchJson('/api/tags')).map((x) => [String(x.id), x.name]));
+      return uniqueIds.filter((id) => names.has(id)).map((id) => ({ kind: 'tag', value: id, label: names.get(id), detail: null }));
+    } catch {
+      // 名前が分からなくても絞り込みは続ける（ログインが必要な場合は検索で案内する）
+      return uniqueIds.map((id) => ({ kind: 'tag', value: id, label: `#${id}`, detail: null }));
+    }
+  }
+
+  /**
+   * フォルダーのパスから表示名を求める。
+   * @param {string} path フォルダーのパス
+   * @returns {string} 最後のフォルダー名。ない場合（ドライブなど）はパス
+   */
+  function getFolderName(path) {
+    return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+  }
+
+  /** ブラウザーの「戻る」「進む」に合わせて、表示画面を閉じるか、検索条件を戻す。 */
+  async function onPopState() {
+    if (!$('viewer').hidden) {
+      closeViewer(true);
+      return;
+    }
+    if ($('main').hidden || buildConditionQuery().toString() === new URLSearchParams(location.search).toString()) {
+      return;
+    }
+    const query = location.search;
+    await restoreConditions();
+    // 復元を待つ間にさらに戻った場合は、そちらの検索に任せる
+    if (query === location.search) {
+      search(true);
+    }
+  }
+
   // ---- 一覧・検索 ----
 
-  /** 検索条件を読み取り、1 ページ目から読み込み直す。 */
-  function search() {
+  /**
+   * 検索条件を読み取り、1 ページ目から読み込み直す。
+   * @param {boolean} replaceUrl URL を、履歴を増やさずに置き換える場合は true
+   */
+  function search(replaceUrl = false) {
     hideSuggestions();
     state.keyword = $('search-input').value.trim();
     state.type = $('type-select').value;
     state.sort = $('sort-select').value;
+    updateUrl(replaceUrl);
     state.seed = Math.floor(Math.random() * 2147483646) + 1;
     state.items = [];
     state.totalCount = 0;
@@ -342,19 +445,9 @@
    * @returns {URLSearchParams} 一覧 API のクエリ
    */
   function buildItemsQuery() {
-    const params = new URLSearchParams({ skip: String(state.items.length), take: String(PAGE_SIZE) });
-    if (state.keyword) {
-      params.set('q', state.keyword);
-    }
-    if (state.type) {
-      params.set('type', state.type);
-    }
-    for (const tag of state.tags) {
-      params.append('tag', tag.value);
-    }
-    if (state.folder) {
-      params.set('folder', state.folder.value);
-    }
+    const params = buildConditionQuery();
+    params.set('skip', String(state.items.length));
+    params.set('take', String(PAGE_SIZE));
     if (state.sort) {
       params.set('sort', state.sort);
       params.set('seed', String(state.seed));
@@ -1113,7 +1206,7 @@
       $('search-input').blur();
       search();
     });
-    $('type-select').addEventListener('change', search);
+    $('type-select').addEventListener('change', () => search());
     $('search-input').addEventListener('input', scheduleSuggest);
     $('search-input').addEventListener('keydown', onSearchKeyDown);
     $('search-input').addEventListener('blur', hideSuggestions);
@@ -1137,7 +1230,7 @@
     $('viewer-close').addEventListener('click', () => closeViewer(false));
     $('viewer-prev').addEventListener('click', () => move(-1));
     $('viewer-next').addEventListener('click', () => move(1));
-    window.addEventListener('popstate', () => closeViewer(true));
+    window.addEventListener('popstate', () => void onPopState());
     document.addEventListener('keydown', (event) => {
       if ($('viewer').hidden) {
         return;

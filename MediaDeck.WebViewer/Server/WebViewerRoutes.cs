@@ -33,6 +33,11 @@ internal static class WebViewerRoutes {
 	public const string SuggestPath = "/api/suggest";
 
 	/// <summary>
+	/// タグの一覧を返す API のパス
+	/// </summary>
+	public const string TagsPath = "/api/tags";
+
+	/// <summary>
 	/// 画面で選べる並べ替えの条件を返す API のパス
 	/// </summary>
 	public const string SortsPath = "/api/sorts";

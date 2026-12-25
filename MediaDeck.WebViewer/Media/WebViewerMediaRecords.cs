@@ -97,6 +97,15 @@ internal enum WebViewerSuggestionKind {
 internal sealed record WebViewerSuggestion(WebViewerSuggestionKind Kind, string Value, string Label, string? Detail, int Count);
 
 /// <summary>
+/// タグの一覧の項目
+/// </summary>
+/// <param name="Id">タグ ID</param>
+/// <param name="Name">タグ名</param>
+/// <param name="ParentId">親タグの ID。親を持たない場合は <c>null</c></param>
+/// <param name="Count">タグを付けたファイル数</param>
+internal sealed record WebViewerTag(int Id, string Name, int? ParentId, int Count);
+
+/// <summary>
 /// Web ビューアの一覧・検索の結果
 /// </summary>
 /// <param name="TotalCount">条件に一致する件数</param>

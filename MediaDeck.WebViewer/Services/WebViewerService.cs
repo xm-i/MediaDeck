@@ -29,6 +29,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly IConfigStore _configStore;
 	private readonly WebViewerMediaRepository _repository;
 	private readonly WebViewerSuggestionRepository _suggestions;
+	private readonly WebViewerLibraryRepository _library;
 	private readonly WebViewerSortCatalog _sortCatalog;
 	private readonly BrowserImageConverter _imageConverter;
 	private readonly HlsTranscoder _videoTranscoder;
@@ -86,6 +87,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
 	/// <param name="suggestions">検索欄の候補のリポジトリ</param>
+	/// <param name="library">絞り込みに使うタグなどの一覧のリポジトリ</param>
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
@@ -98,6 +100,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		IConfigStore configStore,
 		WebViewerMediaRepository repository,
 		WebViewerSuggestionRepository suggestions,
+		WebViewerLibraryRepository library,
 		WebViewerSortCatalog sortCatalog,
 		BrowserImageConverter imageConverter,
 		HlsTranscoder videoTranscoder,
@@ -109,6 +112,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._configStore = configStore;
 		this._repository = repository;
 		this._suggestions = suggestions;
+		this._library = library;
 		this._sortCatalog = sortCatalog;
 		this._imageConverter = imageConverter;
 		this._videoTranscoder = videoTranscoder;
@@ -394,6 +398,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._accessControl,
 				this._repository,
 				this._suggestions,
+				this._library,
 				this._sortCatalog,
 				this._imageConverter,
 				this._videoTranscoder,

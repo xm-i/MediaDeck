@@ -67,6 +67,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._accessControl,
 			new WebViewerMediaRepository(this._dbFactory),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
+			new WebViewerLibraryRepository(tagsManager.Object),
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,
@@ -111,6 +112,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items/1/file")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		(await client.GetAsync("/api/tags")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 	}
 
 	/// <summary>
