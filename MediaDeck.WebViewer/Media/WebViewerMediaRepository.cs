@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -43,13 +44,16 @@ internal sealed class WebViewerMediaRepository {
 	public const int MaxSortKeyCount = 10;
 
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
+	private readonly ISearchConditionSerializer _searchConditionSerializer;
 
 	/// <summary>
 	/// <see cref="WebViewerMediaRepository"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="dbFactory">DB コンテキストのファクトリー</param>
-	public WebViewerMediaRepository(IDbContextFactory<MediaDeckDbContext> dbFactory) {
+	/// <param name="searchConditionSerializer">スマートアルバムの検索条件を読むサービス</param>
+	public WebViewerMediaRepository(IDbContextFactory<MediaDeckDbContext> dbFactory, ISearchConditionSerializer searchConditionSerializer) {
 		this._dbFactory = dbFactory;
+		this._searchConditionSerializer = searchConditionSerializer;
 	}
 
 	/// <summary>
@@ -80,6 +84,16 @@ internal sealed class WebViewerMediaRepository {
 		if (!string.IsNullOrEmpty(request.FolderPath)) {
 			query = query.Where(new FolderSearchCondition { FolderPath = request.FolderPath, IncludeSubDirectories = true }.WherePredicate!);
 		}
+		if (!string.IsNullOrEmpty(request.AlbumPath)
+			&& await this.CreateAlbumPredicateAsync(db, request.AlbumPath, cancellationToken).ConfigureAwait(false) is { } albumPredicate) {
+			query = query.Where(albumPredicate);
+		}
+		if (request.MinRate > 0) {
+			query = query.Where(x => x.Rate >= request.MinRate);
+		}
+		foreach (var condition in request.FilterConditions) {
+			query = query.Where(condition);
+		}
 		foreach (var tagIds in await GetTagConditionsAsync(db, request.TagIds, cancellationToken).ConfigureAwait(false)) {
 			query = query.Where(x => x.MediaItemTags.Any(t => tagIds.Contains(t.TagId)));
 		}
@@ -95,6 +109,25 @@ internal sealed class WebViewerMediaRepository {
 	}
 
 	/// <summary>
+	/// アルバムで絞り込む条件式を作ります。スマートアルバムは、アプリ本体と同じく保存した検索条件で探します。
+	/// </summary>
+	/// <param name="db">DB コンテキスト</param>
+	/// <param name="albumPath">アルバムのパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>条件式。スマートアルバムに絞り込む条件がない場合は <c>null</c></returns>
+	private async Task<Expression<Func<MediaItem, bool>>?> CreateAlbumPredicateAsync(MediaDeckDbContext db, string albumPath, CancellationToken cancellationToken) {
+		var smartConditionJson = await db.Albums
+			.AsNoTracking()
+			.Where(x => x.Path == albumPath)
+			.Select(x => x.SmartSearchConditionJson)
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+		return smartConditionJson == null
+			? new AlbumSearchCondition { AlbumPath = albumPath, IncludeSubAlbums = true }.WherePredicate
+			: SearchConditionRows.BuildPredicate(this._searchConditionSerializer.Deserialize(smartConditionJson));
+	}
+
+	/// <summary>
 	/// 指定した ID のメディアアイテムを取得します。
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテム ID</param>
@@ -105,6 +138,75 @@ internal sealed class WebViewerMediaRepository {
 		return await SelectRecords(db.MediaItems.AsNoTracking().Where(x => x.MediaItemId == mediaItemId))
 			.FirstOrDefaultAsync(cancellationToken)
 			.ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 指定した ID のメディアアイテムの詳しい情報を取得します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>詳しい情報。見つからない場合は <c>null</c></returns>
+	public async Task<WebViewerMediaInfo?> FindInfoAsync(long mediaItemId, CancellationToken cancellationToken) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var item = await db.MediaItems
+			.AsNoTracking()
+			.Where(x => x.MediaItemId == mediaItemId)
+			.Select(x => new {
+				x.DirectoryPath,
+				x.TakenTime,
+				x.ModifiedTime,
+				x.CameraMake,
+				x.CameraModel,
+				x.LensModel,
+				x.Rate,
+				Tags = x.MediaItemTags.Select(t => t.Tag.TagName).ToList()
+			})
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+		if (item == null) {
+			return null;
+		}
+		return new WebViewerMediaInfo(
+			item.DirectoryPath,
+			item.TakenTime,
+			item.ModifiedTime,
+			CreateCameraName(item.CameraMake, item.CameraModel),
+			string.IsNullOrWhiteSpace(item.LensModel) ? null : item.LensModel.Trim(),
+			Math.Max(0, item.Rate),
+			[.. item.Tags.Order(StringComparer.CurrentCultureIgnoreCase)]);
+	}
+
+	/// <summary>
+	/// 指定した ID の動画の、保存済みの再生位置を取得します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>再生位置。見つからない場合や動画でない場合は <c>null</c></returns>
+	public async Task<WebViewerStoredPlayback?> FindPlaybackAsync(long mediaItemId, CancellationToken cancellationToken) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		return await db.MediaItems
+			.AsNoTracking()
+			.Where(x => x.MediaItemId == mediaItemId && x.MediaType == MediaType.Video)
+			.Select(x => new WebViewerStoredPlayback(
+				x.VideoFile != null ? x.VideoFile.ResumeTime : null,
+				x.VideoFile != null ? x.VideoFile.Duration : null))
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// カメラのメーカーと機種から表示名を作ります。機種にメーカー名が含まれている場合は重ねて書きません。
+	/// </summary>
+	/// <param name="make">メーカー</param>
+	/// <param name="model">機種</param>
+	/// <returns>表示名。どちらも分からない場合は <c>null</c></returns>
+	internal static string? CreateCameraName(string? make, string? model) {
+		var trimmedMake = make?.Trim() ?? string.Empty;
+		var trimmedModel = model?.Trim() ?? string.Empty;
+		var name = trimmedModel.StartsWith(trimmedMake, StringComparison.OrdinalIgnoreCase)
+			? trimmedModel
+			: $"{trimmedMake} {trimmedModel}".Trim();
+		return name.Length > 0 ? name : null;
 	}
 
 	/// <summary>

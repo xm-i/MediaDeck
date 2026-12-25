@@ -4082,6 +4082,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>反向排序</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>資訊</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>拍攝日期</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>修改日期</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>解析度</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>檔案大小</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>播放時間</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>相機</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>鏡頭</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>評等</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>投影片放映</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>結束投影片放映</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>顯示間隔（秒）</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>相簿</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>瀏覽</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>返回上一層</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>顯示「{0}」</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>尚無項目</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>評等為「{0}」以上</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>從 {0} 繼續播放</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>倒轉 10 秒</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>快轉 10 秒</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>播放速度</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
   </data>
@@ -4269,10 +4344,34 @@ Switch display language.</value>
     <value>重新產生 QR 碼和 PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>重新產生後，所有已連線的裝置都會登出。每次重新啟動應用程式時也會重新產生。</value>
+    <value>重新產生後，所有裝置都會登出。每次重新啟動應用程式時，QR 碼和 PIN 也會變更，但已登入的裝置在最後一次使用後的 30 天內仍可繼續檢視。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新產生</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>檢視期間不讓電腦進入睡眠</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>使用手機等裝置檢視期間，防止電腦自動進入睡眠。停止檢視後，電腦會依本身的設定進入睡眠。</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>最近檢視的裝置</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>已登入的裝置，以及自 MediaDeck 啟動以來檢視過此電腦檔案的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>尚無裝置檢視過檔案。</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>中斷連線</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>未知的裝置</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>上次存取 {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>未設定 HTTPS 憑證或找不到憑證。請建立憑證，或從檔案匯入。</value>

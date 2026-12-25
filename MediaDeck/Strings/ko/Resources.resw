@@ -4082,6 +4082,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>역순 정렬</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>다시 시도</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>추가 작업</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>찍은 날짜</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>해상도</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>재생 시간</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>카메라</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>렌즈</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>슬라이드 쇼</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>슬라이드 쇼 끝내기</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>표시 간격(초)</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>앨범</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>찾아보기</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>한 단계 위로</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>'{0}' 표시</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>항목이 없습니다</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>등급이 '{0}' 이상</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>{0}부터 이어서 재생합니다</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>10초 뒤로</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>10초 앞으로</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>재생 속도</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>
@@ -4269,10 +4344,34 @@ Switch display language.</value>
     <value>QR 코드와 PIN 재발급</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>재발급하면 연결된 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 재발급됩니다.</value>
+    <value>재발급하면 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 QR 코드와 PIN이 바뀌지만, 이미 로그인한 기기는 마지막으로 사용한 후 30일 동안 그대로 볼 수 있습니다.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>재발급</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>보는 동안 PC를 절전 모드로 전환하지 않기</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>휴대폰 등으로 보는 동안 PC가 자동으로 절전 모드로 전환되지 않게 합니다. 보기를 마치면 PC 설정에 따라 절전 모드로 전환됩니다.</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>최근에 본 기기</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>로그인한 기기와 MediaDeck를 시작한 후 이 PC의 파일을 본 기기입니다. PIN이 필요하도록 설정하면 기기별로 연결을 끊을 수 있습니다. 연결을 끊은 기기에서 다시 보려면 로그인해야 합니다.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>아직 본 기기가 없습니다.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>연결 끊기</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>알 수 없는 기기</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>마지막 접속 {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 인증서가 설정되지 않았거나 찾을 수 없습니다. 인증서를 만들거나 파일에서 가져오세요.</value>

@@ -4,6 +4,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
@@ -29,15 +30,19 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly IConfigStore _configStore;
 	private readonly WebViewerMediaRepository _repository;
 	private readonly WebViewerSuggestionRepository _suggestions;
+	private readonly WebViewerLibraryRepository _library;
 	private readonly WebViewerSortCatalog _sortCatalog;
 	private readonly BrowserImageConverter _imageConverter;
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
+	private readonly IVideoResumePositionService _resumePositions;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
 	private readonly ILoggerFactory _loggerFactory;
 	private readonly ILogger<WebViewerService> _logger;
-	private readonly WebViewerAccessControl _accessControl = new();
+	private readonly WebViewerAccessControl _accessControl;
+	private readonly WebViewerActivityMonitor _activityMonitor;
+	private readonly WebViewerDeviceTracker _deviceTracker;
 
 	/// <summary>
 	/// ドメイン名の名前解決を待つ時間の上限
@@ -85,12 +90,15 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="config">Web ビューア設定</param>
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
-	/// <param name="suggestions">検索欄の候補のリポジトリ</param>
+	/// <param name="suggestions">検索欄の候補とフォルダーの一覧のリポジトリ</param>
+	/// <param name="library">絞り込みに使うタグ・アルバム・フィルターの一覧のリポジトリ</param>
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
+	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
 	/// <param name="filePathService">サムネイルのパスの解決に使うサービス</param>
+	/// <param name="appPathProvider">ログイン情報の保存先の取得に使うサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="loggerFactory">ロガーファクトリー</param>
 	public WebViewerService(
@@ -98,25 +106,34 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		IConfigStore configStore,
 		WebViewerMediaRepository repository,
 		WebViewerSuggestionRepository suggestions,
+		WebViewerLibraryRepository library,
 		WebViewerSortCatalog sortCatalog,
 		BrowserImageConverter imageConverter,
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
+		IVideoResumePositionService resumePositions,
 		IFilePathService filePathService,
+		IAppPathProvider appPathProvider,
 		IStringProvider stringProvider,
 		ILoggerFactory loggerFactory) {
 		this._config = config;
 		this._configStore = configStore;
 		this._repository = repository;
 		this._suggestions = suggestions;
+		this._library = library;
 		this._sortCatalog = sortCatalog;
 		this._imageConverter = imageConverter;
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
+		this._resumePositions = resumePositions;
 		this._filePathService = filePathService;
 		this._stringProvider = stringProvider;
 		this._loggerFactory = loggerFactory;
 		this._logger = loggerFactory.CreateLogger<WebViewerService>();
+		this._activityMonitor = new WebViewerActivityMonitor(TimeProvider.System, static () => SystemSleepUtility.ResetIdleTimer()).AddTo(this.CompositeDisposable);
+		this._accessControl = new WebViewerAccessControl(TimeProvider.System, new WebViewerSessionStore(appPathProvider.BaseDirectory, this._logger));
+		this._deviceTracker = new WebViewerDeviceTracker(TimeProvider.System).AddTo(this.CompositeDisposable);
+		this._deviceTracker.Restore(this._accessControl.GetSessions());
 		this._lifecycleLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
 		this._state = new ReactiveProperty<WebViewerServerState>(WebViewerServerState.Stopped).AddTo(this.CompositeDisposable);
 		this._accessInfo = new ReactiveProperty<WebViewerAccessInfo?>(null).AddTo(this.CompositeDisposable);
@@ -150,6 +167,21 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		get {
 			this.EnsureSubscribed();
 			return this._certificate;
+		}
+	}
+
+	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<IReadOnlyList<WebViewerDevice>> Devices {
+		get {
+			return this._deviceTracker.Devices;
+		}
+	}
+
+	/// <inheritdoc />
+	public void DisconnectDevice(Guid deviceId) {
+		if (this._deviceTracker.Remove(deviceId) is { } sessionKey) {
+			this._accessControl.RemoveSession(sessionKey);
+			this._logger.LogInformation("Web ビューアの端末を切断しました。");
 		}
 	}
 
@@ -194,6 +226,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <inheritdoc />
 	public void RegenerateCredentials() {
 		this._accessControl.Regenerate();
+		this._deviceTracker.Clear();
 		this._logger.LogInformation("Web ビューアのアクセストークンと PIN を再発行しました。");
 		this.RefreshAccessInfo();
 	}
@@ -318,8 +351,13 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._config.IsPinRequired
 			.Subscribe(x => {
 				this._accessControl.IsPinRequired = x;
+				this._deviceTracker.SetPinRequired(x);
 				this.RefreshAccessInfo();
 			})
+			.AddTo(this.CompositeDisposable);
+
+		this._config.KeepAwakeWhileViewing
+			.Subscribe(x => this._activityMonitor.IsKeepAwakeEnabled = x)
 			.AddTo(this.CompositeDisposable);
 
 		this._config.HostName.AsUnitObservable()
@@ -392,11 +430,15 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			// 画面の文言は要求ごとではなく、開始時に表示言語で一度だけ解決する
 			var context = new WebViewerServerContext(
 				this._accessControl,
+				this._activityMonitor,
+				this._deviceTracker,
 				this._repository,
 				this._suggestions,
+				this._library,
 				this._sortCatalog,
 				this._imageConverter,
 				this._videoTranscoder,
+				this._resumePositions,
 				this._filePathService,
 				new WebViewerLocalizedStrings(this._stringProvider),
 				this._loggerFactory);

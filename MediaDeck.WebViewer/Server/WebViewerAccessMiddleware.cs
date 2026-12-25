@@ -1,5 +1,6 @@
 using MediaDeck.WebViewer.Network;
 using MediaDeck.WebViewer.Security;
+using MediaDeck.WebViewer.Services;
 using Microsoft.AspNetCore.Http;
 
 namespace MediaDeck.WebViewer.Server;
@@ -8,11 +9,6 @@ namespace MediaDeck.WebViewer.Server;
 /// Web サーバーへのすべての要求に対し、接続元の制限・セキュリティ関連のヘッダー付与・認証を行うミドルウェア
 /// </summary>
 internal static class WebViewerAccessMiddleware {
-	/// <summary>
-	/// セッション Cookie の有効期間。セッション自体はアプリの再起動や PIN の再発行で無効になる
-	/// </summary>
-	private static readonly TimeSpan SessionCookieMaxAge = TimeSpan.FromDays(30);
-
 	/// <summary>
 	/// 画面と API の Content-Security-Policy。自分自身以外からのスクリプト・画像等の読み込みを禁止する
 	/// </summary>
@@ -24,8 +20,10 @@ internal static class WebViewerAccessMiddleware {
 	/// <param name="context">HTTP コンテキスト</param>
 	/// <param name="next">次の処理</param>
 	/// <param name="accessControl">アクセス制御</param>
+	/// <param name="activityMonitor">閲覧している間、PC をスリープさせないための監視</param>
+	/// <param name="deviceTracker">閲覧した端末の記録</param>
 	/// <returns>処理を表すタスク</returns>
-	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl) {
+	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl, WebViewerActivityMonitor activityMonitor, WebViewerDeviceTracker deviceTracker) {
 		// ルーターのポート開放などでインターネット側から届いた接続は、認証の前に拒否する
 		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress, context.Connection.LocalIpAddress)) {
 			context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -41,8 +39,14 @@ internal static class WebViewerAccessMiddleware {
 		ApplySecurityHeaders(context.Response);
 
 		var request = context.Request;
+		var cookieSessionId = request.Cookies[WebViewerAccessControl.SessionCookieName];
 		// QR コードの URL で開かれた場合は、トークンを照合してセッションを発行し、トークンを含まない URL へ移動させる
 		if (request.Path == "/" && request.Query.TryGetValue(WebViewerRoutes.TokenQueryName, out var token)) {
+			// ログイン済みの端末が QR コードを読み直した場合は、同じ端末が一覧に重ならないよう今のセッションを使い続ける
+			if (accessControl.IsValidSession(cookieSessionId)) {
+				context.Response.Redirect("/");
+				return;
+			}
 			if (accessControl.TryCreateSessionWithToken(token.ToString(), out var sessionId)) {
 				AppendSessionCookie(context.Response, sessionId!);
 				context.Response.Redirect("/");
@@ -50,12 +54,31 @@ internal static class WebViewerAccessMiddleware {
 			}
 		}
 
-		// PIN を必須にしない設定の場合は、LAN 内からの要求をすべて通す
-		if (!accessControl.IsPinRequired
-			|| WebViewerRoutes.IsPublicPath(request.Path)
-			|| accessControl.IsValidSession(request.Cookies[WebViewerAccessControl.SessionCookieName])
-			|| IsSignedItemRequest(request, accessControl)) {
+		// 画面の表示とログインに必要なものは、まだ閲覧ではないため記録しない
+		if (WebViewerRoutes.IsPublicPath(request.Path)) {
+			if (request.Path == "/" && accessControl.IsValidSession(cookieSessionId)) {
+				// 使い続けている間は、Cookie の期限も画面を開くたびに延ばす
+				AppendSessionCookie(context.Response, cookieSessionId!);
+			}
 			await next(context).ConfigureAwait(false);
+			return;
+		}
+
+		// PIN を必須にしない設定の場合は、LAN 内からの要求をすべて通す
+		var deviceName = WebViewerDeviceTracker.CreateDeviceName(request.Headers.UserAgent.ToString());
+		var sessionKey = accessControl.UseSession(cookieSessionId, deviceName);
+		var isDeviceAllowed = sessionKey != null || !accessControl.IsPinRequired;
+		if (isDeviceAllowed || IsSignedItemRequest(request, accessControl)) {
+			if (isDeviceAllowed) {
+				// 署名だけで受け付けた要求は、どの端末の外部プレイヤーか分からないため記録しない
+				deviceTracker.Record(sessionKey, context.Connection.RemoteIpAddress, deviceName);
+			}
+			activityMonitor.BeginRequest();
+			try {
+				await next(context).ConfigureAwait(false);
+			} finally {
+				activityMonitor.EndRequest();
+			}
 			return;
 		}
 
@@ -76,7 +99,7 @@ internal static class WebViewerAccessMiddleware {
 			Secure = response.HttpContext.Request.IsHttps,
 			Path = "/",
 			IsEssential = true,
-			MaxAge = SessionCookieMaxAge
+			MaxAge = WebViewerAccessControl.SessionLifetime
 		});
 #pragma warning restore S2092
 	}

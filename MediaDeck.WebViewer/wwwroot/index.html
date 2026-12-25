@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <title>MediaDeck</title>
   <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" defer></script>
+  <script src="/app.js" type="module"></script>
   <!-- 画面の文言（サーバーがブラウザーの言語の文言を埋め込む） -->
   <script id="app-strings" type="application/json">__MEDIADECK_STRINGS__</script>
 </head>
@@ -35,6 +35,11 @@
           <!-- 入力中の語に一致するタグ・フォルダーの候補 -->
           <ul id="suggest-list" class="suggest-list" role="listbox" hidden></ul>
         </div>
+        <button id="browse-open" class="icon-button" type="button" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 5.5h14M5.5 10h9M8 14.5h4"/>
+          </svg>
+        </button>
         <select id="type-select" class="type-select" aria-label="__MEDIADECK_TYPE_LABEL__">
           <option value="" data-string="TypeAll"></option>
           <option value="image" data-string="TypeImage"></option>
@@ -42,9 +47,9 @@
           <option value="pdf" data-string="TypePdf"></option>
           <option value="archive" data-string="TypeArchive"></option>
         </select>
-        <button id="search-button" class="icon-button" type="submit"></button>
+        <button id="search-button" class="icon-button search-button" type="submit"></button>
       </form>
-      <!-- 候補から選んだタグ・フォルダーの絞り込み -->
+      <!-- 選んだフォルダ・タグなどの絞り込み -->
       <ul id="filter-chips" class="filter-chips" hidden></ul>
       <div class="list-bar">
         <p id="result-count" class="result-count" aria-live="polite"></p>
@@ -56,21 +61,48 @@
     </header>
     <ul id="grid" class="grid"></ul>
     <p id="list-message" class="list-message" hidden></p>
+    <!-- 一覧の読み込みに失敗したときだけ表示する -->
+    <button id="list-retry" class="list-retry" type="button" hidden></button>
     <div id="sentinel" class="sentinel" aria-hidden="true"></div>
   </section>
 
+  <!-- フォルダ・タグ・アルバムをたどって選ぶ画面。狭い画面では全面に、広い画面では右側に出す -->
+  <section id="browse" class="browse" hidden role="dialog" aria-modal="true" aria-label="">
+    <div class="browse-panel">
+      <header class="browse-header">
+        <div id="browse-tabs" class="browse-tabs" role="tablist"></div>
+        <button id="browse-close" class="icon-button" type="button">&#x2715;</button>
+      </header>
+      <ul id="browse-list" class="browse-list"></ul>
+    </div>
+  </section>
+
   <!-- 表示画面 -->
-  <section id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <section id="viewer" class="viewer" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
     <header class="viewer-header">
       <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
       <h2 id="viewer-title" class="viewer-title">MediaDeck</h2>
+      <button id="viewer-info" class="icon-button" type="button" aria-expanded="false" aria-controls="viewer-info-panel">&#x24D8;</button>
+      <button id="viewer-more" class="icon-button" type="button" aria-expanded="false" aria-controls="viewer-menu">&#x22EF;</button>
     </header>
-    <div id="viewer-body" class="viewer-body"></div>
+    <!-- 使う頻度の低い操作。狭い画面で写真を隠さないよう、ボタンを押したときだけ出す -->
+    <div id="viewer-menu" class="viewer-menu" hidden></div>
+    <div id="viewer-body" class="viewer-body">
+      <div id="viewer-track" class="viewer-track"></div>
+    </div>
     <footer class="viewer-footer">
       <button id="viewer-prev" class="icon-button" type="button">&#x2039;</button>
-      <div id="viewer-actions" class="viewer-actions"></div>
+      <div id="viewer-controls" class="viewer-controls"></div>
       <button id="viewer-next" class="icon-button" type="button">&#x203A;</button>
     </footer>
+    <!-- 撮影日時やタグなどの情報。写真を隠しすぎないよう、下から半分の高さまでにする -->
+    <section id="viewer-info-panel" class="viewer-info-panel" aria-labelledby="viewer-info-title" hidden>
+      <header class="viewer-info-header">
+        <h3 id="viewer-info-title" class="viewer-info-title"></h3>
+        <button id="viewer-info-close" class="icon-button" type="button">&#x2715;</button>
+      </header>
+      <dl id="viewer-info-list" class="viewer-info-list"></dl>
+    </section>
     <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
   </section>
 </body>

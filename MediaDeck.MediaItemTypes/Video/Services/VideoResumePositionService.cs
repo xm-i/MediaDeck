@@ -101,38 +101,48 @@ public class VideoResumePositionService : ServiceBase, IVideoResumePositionServi
 	/// <inheritdoc />
 	public TimeSpan? GetResumePosition(IMediaItemModel file) {
 		ArgumentNullException.ThrowIfNull(file);
+		return this.GetResumePosition(file.Id, file.ResumeTime, file.Duration);
+	}
+
+	/// <inheritdoc />
+	public TimeSpan? GetResumePosition(long mediaItemId, double? storedSeconds, double? durationSeconds) {
 		if (!this._uiConfig.ResumeVideoPlayback.Value) {
 			return null;
 		}
 		double? seconds;
 		lock (this._lock) {
-			seconds = this._entries.TryGetValue(file.Id, out var entry) ? entry.Seconds : file.ResumeTime;
+			seconds = this._entries.TryGetValue(mediaItemId, out var entry) ? entry.Seconds : storedSeconds;
 		}
-		return VideoResumePolicy.GetResumePosition(seconds, file.Duration);
+		return VideoResumePolicy.GetResumePosition(seconds, durationSeconds);
 	}
 
 	/// <inheritdoc />
 	public void Report(IMediaItemModel file, TimeSpan position, TimeSpan duration, bool isSuspended) {
 		ArgumentNullException.ThrowIfNull(file);
+		this.Report(file.Id, file.ResumeTime, position, duration, isSuspended);
+	}
+
+	/// <inheritdoc />
+	public void Report(long mediaItemId, double? storedSeconds, TimeSpan position, TimeSpan duration, bool isSuspended) {
 		if (!this._uiConfig.ResumeVideoPlayback.Value) {
 			return;
 		}
 		var seconds = VideoResumePolicy.GetPositionToStore(position, duration);
 		var now = this._timeProvider.GetUtcNow();
 		lock (this._lock) {
-			if (!this._entries.TryGetValue(file.Id, out var entry)) {
+			if (!this._entries.TryGetValue(mediaItemId, out var entry)) {
 				entry = new Entry {
-					Seconds = file.ResumeTime,
+					Seconds = storedSeconds,
 					LastSavedAt = now
 				};
-				this._entries.Add(file.Id, entry);
+				this._entries.Add(mediaItemId, entry);
 			}
 			if (!Nullable.Equals(entry.Seconds, seconds)) {
 				entry.Seconds = seconds;
 				entry.IsDirty = true;
 			}
 			if (entry.IsDirty && (isSuspended || now - entry.LastSavedAt >= SaveInterval)) {
-				this.EnqueueSave(file.Id, entry, now);
+				this.EnqueueSave(mediaItemId, entry, now);
 			}
 		}
 	}

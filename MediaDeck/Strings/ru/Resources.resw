@@ -4469,6 +4469,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>Обратный порядок</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>Дата съемки</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>Дата изменения</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>Разрешение</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>Размер файла</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>Продолжительность</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>Объектив</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>Оценка</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>Слайд-шоу</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>Завершить слайд-шоу</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>Интервал (с)</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>Альбом</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>На уровень выше</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>Показать «{0}»</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>Здесь пока ничего нет</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Оценка не меньше {0}</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>Продолжение с {0}</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>Назад на 10 секунд</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>Вперед на 10 секунд</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>
@@ -4656,10 +4731,34 @@ Switch display language.</value>
     <value>Перевыпустить QR-код и PIN-код</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Все подключенные устройства выйдут из системы. QR-код и PIN-код также перевыпускаются при каждом перезапуске приложения.</value>
+    <value>Все устройства выйдут из системы. QR-код и PIN-код также меняются при каждом перезапуске приложения, но на устройствах, где вход уже выполнен, он сохраняется 30 дней после последнего использования.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Перевыпустить</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Не переводить компьютер в спящий режим во время просмотра</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Компьютер не будет автоматически переходить в спящий режим, пока вы просматриваете файлы с телефона или другого устройства. После просмотра действуют обычные настройки компьютера.</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Недавние устройства</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Устройства, на которых выполнен вход, и устройства, с которых просматривали файлы этого компьютера после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Для продолжения просмотра на отключенном устройстве нужно снова войти.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Пока ни с одного устройства не просматривали файлы.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Неизвестное устройство</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Последний доступ: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Сертификат HTTPS не задан или не найден. Создайте сертификат или импортируйте его из файла.</value>

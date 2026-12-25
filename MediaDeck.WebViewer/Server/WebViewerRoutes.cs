@@ -33,6 +33,26 @@ internal static class WebViewerRoutes {
 	public const string SuggestPath = "/api/suggest";
 
 	/// <summary>
+	/// タグの一覧を返す API のパス
+	/// </summary>
+	public const string TagsPath = "/api/tags";
+
+	/// <summary>
+	/// フォルダーの一覧を返す API のパス
+	/// </summary>
+	public const string FoldersPath = "/api/folders";
+
+	/// <summary>
+	/// アルバムの一覧を返す API のパス
+	/// </summary>
+	public const string AlbumsPath = "/api/albums";
+
+	/// <summary>
+	/// アプリ本体で保存したフィルターの一覧を返す API のパス
+	/// </summary>
+	public const string FiltersPath = "/api/filters";
+
+	/// <summary>
 	/// 画面で選べる並べ替えの条件を返す API のパス
 	/// </summary>
 	public const string SortsPath = "/api/sorts";
@@ -41,6 +61,11 @@ internal static class WebViewerRoutes {
 	/// ファイルそのものを返す API の末尾のパス
 	/// </summary>
 	public const string FileSegment = "file";
+
+	/// <summary>
+	/// 動画の再生位置を取得・記録する API の末尾のパス
+	/// </summary>
+	public const string PlaybackSegment = "playback";
 
 	/// <summary>
 	/// 変換しながら再生する動画（HLS）の API のパス（/api/items/{id}/ の後ろ）

@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -12,6 +13,7 @@ using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
 using MediaDeck.WebViewer.Server;
+using MediaDeck.WebViewer.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ObservableCollections;
@@ -30,7 +32,10 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private BrowserImageConverter? _imageConverter;
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
+	private readonly WebViewerActivityMonitor _activityMonitor = new(TimeProvider.System, () => { });
+	private readonly WebViewerDeviceTracker _deviceTracker = new(TimeProvider.System);
 	private WebViewerServerContext _context = null!;
+	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
 	private Uri _baseUri = null!;
 
@@ -65,11 +70,15 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
-			new WebViewerMediaRepository(this._dbFactory),
+			this._activityMonitor,
+			this._deviceTracker,
+			new WebViewerMediaRepository(this._dbFactory, Mock.Of<ISearchConditionSerializer>()),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
+			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions),
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,
+			this._resumePositions.Object,
 			Mock.Of<IFilePathService>(),
 			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
@@ -82,6 +91,8 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		if (this._server != null) {
 			await this._server.DisposeAsync();
 		}
+		this._activityMonitor.Dispose();
+		this._deviceTracker.Dispose();
 		this._imageConverter?.Dispose();
 		this._videoTranscoder?.Dispose();
 		this._dbFactory.Dispose();
@@ -89,6 +100,67 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			Directory.Delete(this._tempDirectory, true);
 		} catch (IOException) {
 			// 後片付けの失敗はテスト結果に影響させない
+		}
+	}
+
+	/// <summary>
+	/// ログインした端末だけを記録し、セッションを破棄すると API を使えなくなることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemovedSession_IsRejected() {
+		using var client = this.CreateClient(out _);
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
+		(await client.PostAsJsonAsync("/api/login", new {
+			pin = this._accessControl.Pin
+		})).EnsureSuccessStatusCode();
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+		var sessionKey = this._deviceTracker.Remove(this._deviceTracker.Devices.CurrentValue.ShouldHaveSingleItem().Id);
+		this._accessControl.RemoveSession(sessionKey.ShouldNotBeNull());
+
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// ログイン済みの端末がページを開くと Cookie の期限を延ばし、QR コードを読み直してもセッションを増やさないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LoggedInDevice_KeepsSameSession() {
+		using var client = this.CreateClient(out _);
+		(await client.GetAsync("/")).Headers.Contains("Set-Cookie").ShouldBeFalse();
+		await client.GetAsync($"/?{WebViewerRoutes.TokenQueryName}={this._accessControl.AccessToken}");
+		this._accessControl.GetSessions().ShouldHaveSingleItem();
+
+		(await client.GetAsync("/")).Headers.GetValues("Set-Cookie").ShouldContain(x => x.Contains("max-age=", StringComparison.OrdinalIgnoreCase));
+		await client.GetAsync($"/?{WebViewerRoutes.TokenQueryName}={this._accessControl.AccessToken}");
+		this._accessControl.GetSessions().ShouldHaveSingleItem();
+	}
+
+	/// <summary>
+	/// 動画の続きの位置を返し、JSON で届いた正しい再生位置だけを記録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Playback_ReturnsAndReportsPosition() {
+		this._accessControl.IsPinRequired = false;
+		this._resumePositions.Setup(x => x.GetResumePosition(1, null, It.IsAny<double?>())).Returns(TimeSpan.FromSeconds(42));
+		using var client = this.CreateClient(out _);
+
+		(await client.GetStringAsync("/api/items/1/playback")).ShouldBe("""{"position":42}""");
+		(await client.GetAsync("/api/items/2/playback")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+		(await PostAsync("""{"position":90,"duration":600,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.NoContent);
+		(await PostAsync("""{"position":90,"duration":600,"isSuspended":true}""", "text/plain")).ShouldBe(HttpStatusCode.BadRequest);
+		(await PostAsync("""{"position":-1,"duration":600,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.BadRequest);
+		(await PostAsync("""{"position":1e300,"duration":1e300,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.BadRequest);
+		this._resumePositions.Verify(x => x.Report(1, null, TimeSpan.FromSeconds(90), TimeSpan.FromSeconds(600), true), Times.Once);
+		this._resumePositions.Verify(x => x.Report(It.IsAny<long>(), It.IsAny<double?>(), It.IsAny<TimeSpan>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Once);
+
+		async Task<HttpStatusCode> PostAsync(string body, string contentType) {
+			using var content = new StringContent(body, System.Text.Encoding.UTF8, contentType);
+			using var response = await client.PostAsync("/api/items/1/playback", content);
+			return response.StatusCode;
 		}
 	}
 
@@ -111,6 +183,8 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items/1/file")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		(await client.GetAsync("/api/items/1/info")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		(await client.GetAsync("/api/tags")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 	}
 
 	/// <summary>

@@ -4211,6 +4211,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>Orden inverso</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>Más acciones</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>Fecha de captura</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>Fecha de modificación</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>Resolución</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>Tamaño de archivo</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>Cámara</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>Objetivo</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>Clasificación</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>Presentación</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>Finalizar presentación</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>Intervalo (segundos)</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>Álbum</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>Explorar</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>Subir un nivel</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>Mostrar «{0}»</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>Aún no hay nada</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Clasificación de {0} o más</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>Se reanuda desde {0}</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>Retroceder 10 segundos</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>Avanzar 10 segundos</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>Velocidad de reproducción</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visor web</value>
   </data>
@@ -4398,10 +4473,34 @@ Switch display language.</value>
     <value>Volver a emitir el código QR y el PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Se cerrará la sesión de todos los dispositivos conectados. El código QR y el PIN también se vuelven a emitir cada vez que se reinicia la aplicación.</value>
+    <value>Se cerrará la sesión de todos los dispositivos. El código QR y el PIN también cambian cada vez que se reinicia la aplicación, pero los dispositivos que ya han iniciado sesión la mantienen durante 30 días desde el último uso.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Volver a emitir</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Mantener el PC activo durante la visualización</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Evita que el PC se suspenda automáticamente mientras se usa desde un teléfono u otro dispositivo. Al terminar, el PC se suspende según su propia configuración.</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Dispositivos recientes</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Dispositivos con la sesión iniciada y dispositivos que han visto archivos de este PC desde que se inició MediaDeck. Si se requiere un PIN, puede desconectar cada dispositivo. Un dispositivo desconectado debe iniciar sesión de nuevo.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Aún no se ha conectado ningún dispositivo.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Desconectar</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Dispositivo desconocido</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Último acceso: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>El certificado HTTPS no está configurado o no se encuentra. Cree un certificado o impórtelo desde un archivo.</value>

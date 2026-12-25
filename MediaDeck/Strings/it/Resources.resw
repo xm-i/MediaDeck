@@ -4211,6 +4211,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>Ordine inverso</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>Altre azioni</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>Informazioni</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>Data acquisizione</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>Data modifica</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>Risoluzione</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>Dimensioni file</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>Durata</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>Fotocamera</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>Obiettivo</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>Classificazione</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>Presentazione</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>Termina presentazione</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>Intervallo (secondi)</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>Sfoglia</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>Livello superiore</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>Mostra “{0}”</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>Nessun elemento</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Classificazione maggiore o uguale a {0}</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>Ripresa da {0}</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>Indietro di 10 secondi</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>Avanti di 10 secondi</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>Velocità di riproduzione</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visualizzatore web</value>
   </data>
@@ -4398,10 +4473,34 @@ Switch display language.</value>
     <value>Rigenera il codice QR e il PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tutti i dispositivi connessi verranno disconnessi. Il codice QR e il PIN vengono rigenerati anche a ogni riavvio dell'app.</value>
+    <value>Tutti i dispositivi verranno disconnessi. Il codice QR e il PIN cambiano anche a ogni riavvio dell'app, ma i dispositivi già connessi restano tali per 30 giorni dall'ultimo utilizzo.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Rigenera</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>Mantieni attivo il PC durante la visualizzazione</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>Impedisce la sospensione automatica del PC mentre si usa un telefono o un altro dispositivo. Al termine, il PC va in sospensione in base alle proprie impostazioni.</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Dispositivi recenti</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Dispositivi connessi e dispositivi che hanno visualizzato file di questo PC dall’avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Un dispositivo disconnesso deve accedere di nuovo.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Nessun dispositivo per il momento.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Disconnetti</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Dispositivo sconosciuto</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>Ultimo accesso: {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Il certificato HTTPS non è impostato o non è stato trovato. Creare un certificato o importarlo da un file.</value>

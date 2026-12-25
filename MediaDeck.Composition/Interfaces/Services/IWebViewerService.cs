@@ -40,6 +40,13 @@ public interface IWebViewerService {
 	}
 
 	/// <summary>
+	/// 閲覧した端末の一覧（最後のアクセスが新しい順）
+	/// </summary>
+	public ReadOnlyReactiveProperty<IReadOnlyList<WebViewerDevice>> Devices {
+		get;
+	}
+
+	/// <summary>
 	/// 設定への追従を開始し、「MediaDeck の起動時に開始する」設定が有効であればサーバーを開始します。アプリの起動時に 1 回だけ呼び出します。
 	/// </summary>
 	public void Initialize();
@@ -60,6 +67,12 @@ public interface IWebViewerService {
 	/// アクセストークンと PIN を作り直し、接続済みの端末をすべて切断します。
 	/// </summary>
 	public void RegenerateCredentials();
+
+	/// <summary>
+	/// 指定した端末をログアウトさせます。もう一度見るには、PIN か QR コードでのログインが必要になります。
+	/// </summary>
+	/// <param name="deviceId">端末の ID</param>
+	public void DisconnectDevice(Guid deviceId);
 
 	/// <summary>
 	/// この PC のドメイン名・IP アドレスを対象にした自己署名証明書を作成し、HTTPS で使う証明書に設定します。

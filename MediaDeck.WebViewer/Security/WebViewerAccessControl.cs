@@ -11,7 +11,9 @@ namespace MediaDeck.WebViewer.Security;
 /// </summary>
 /// <remarks>
 /// <para>QR コードの URL に含めるアクセストークン、または設定画面に表示する PIN を照合できた端末にセッションを発行します。
-/// トークン・PIN・セッションはメモリ上にだけ保持し、<see cref="Regenerate"/> またはアプリの再起動で無効になります。</para>
+/// トークンと PIN はメモリ上にだけ保持し、<see cref="Regenerate"/> またはアプリの再起動で無効になります。
+/// セッションはハッシュだけを <see cref="WebViewerSessionStore"/> に保存し、<see cref="Regenerate"/> か <see cref="RemoveSession"/> で破棄するか、
+/// 最後に使ってから <see cref="SessionLifetime"/> が過ぎるまで有効です。</para>
 /// <para>PIN の総当たりを防ぐため、照合の失敗が続いた場合は一定時間すべての端末からの照合を受け付けません。</para>
 /// <para>外部プレイヤー（VLC 等）はブラウザの Cookie を持たないため、ファイルごとの署名を付けた URL でも配信を許可します。</para>
 /// <para>DNS rebinding（外部のドメイン名を後から LAN 内のアドレスへ向け直し、ブラウザに同じサイトとして読ませる攻撃）を防ぐため、
@@ -49,9 +51,19 @@ internal sealed class WebViewerAccessControl {
 	public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(1);
 
 	/// <summary>
-	/// 同時に保持するセッション数の上限。超えた場合は古いものから破棄する
+	/// 同時に保持するセッション数の上限。超えた場合は、最後に使った日時が古いものから破棄する
 	/// </summary>
 	public const int MaxSessions = 64;
+
+	/// <summary>
+	/// 最後に使ってからセッションが無効になるまでの時間
+	/// </summary>
+	public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
+
+	/// <summary>
+	/// セッションを最後に使った日時を保存し直す間隔。要求のたびに保存しないようにする
+	/// </summary>
+	private static readonly TimeSpan SessionSaveInterval = TimeSpan.FromHours(1);
 
 	/// <summary>
 	/// アクセストークン・セッション ID・署名鍵の乱数のバイト数
@@ -64,13 +76,18 @@ internal sealed class WebViewerAccessControl {
 	private const int SignatureByteLength = 16;
 
 	private readonly TimeProvider _timeProvider;
+	private readonly WebViewerSessionStore? _sessionStore;
 	private readonly Lock _lock = new();
 
 	/// <summary>
-	/// 発行済みのセッション ID。発行順を保ち、上限を超えたときに古いものから破棄する
+	/// 発行済みのセッション。キーはセッション ID のハッシュ
 	/// </summary>
-	private readonly LinkedList<string> _sessionOrder = new();
-	private readonly Dictionary<string, LinkedListNode<string>> _sessions = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, WebViewerSession> _sessions = new(StringComparer.Ordinal);
+
+	/// <summary>
+	/// セッションを最後に保存した日時
+	/// </summary>
+	private DateTimeOffset _sessionsSavedAt;
 
 	private byte[] _accessToken = [];
 	private byte[] _pin = [];
@@ -85,12 +102,20 @@ internal sealed class WebViewerAccessControl {
 	private HashSet<string> _allowedHostNames = new(StringComparer.OrdinalIgnoreCase) { "localhost" };
 
 	/// <summary>
-	/// <see cref="WebViewerAccessControl"/> クラスの新しいインスタンスを初期化し、アクセストークンと PIN を生成します。
+	/// <see cref="WebViewerAccessControl"/> クラスの新しいインスタンスを初期化し、アクセストークンと PIN を生成して、保存したセッションを読み込みます。
 	/// </summary>
 	/// <param name="timeProvider">現在時刻の取得に使う <see cref="TimeProvider"/>。省略時はシステム時刻</param>
-	public WebViewerAccessControl(TimeProvider? timeProvider = null) {
+	/// <param name="sessionStore">セッションの保存先。省略時は保存しない</param>
+	public WebViewerAccessControl(TimeProvider? timeProvider = null, WebViewerSessionStore? sessionStore = null) {
 		this._timeProvider = timeProvider ?? TimeProvider.System;
-		this.Regenerate();
+		this._sessionStore = sessionStore;
+		this.CreateCredentials();
+		this._sessionsSavedAt = this._timeProvider.GetUtcNow();
+		foreach (var session in sessionStore?.Load() ?? []) {
+			if (!this.IsExpired(session)) {
+				this._sessions[session.Key] = session;
+			}
+		}
 	}
 
 	/// <summary>
@@ -171,14 +196,21 @@ internal sealed class WebViewerAccessControl {
 	/// </summary>
 	public void Regenerate() {
 		lock (this._lock) {
-			this._accessToken = Encoding.ASCII.GetBytes(CreateRandomString());
-			this._pin = Encoding.ASCII.GetBytes(RandomNumberGenerator.GetInt32(0, PinUpperBound).ToString(PinFormat, CultureInfo.InvariantCulture));
-			this._signingKey = RandomNumberGenerator.GetBytes(SecretByteLength);
-			this._sessions.Clear();
-			this._sessionOrder.Clear();
+			this.CreateCredentials();
 			this._failedAttempts = 0;
 			this._lockedUntil = null;
+			this._sessions.Clear();
+			this.SaveSessions();
 		}
+	}
+
+	/// <summary>
+	/// アクセストークン・PIN・署名鍵を作ります。初期化中か、ロックを取得した状態で呼び出します。
+	/// </summary>
+	private void CreateCredentials() {
+		this._accessToken = Encoding.ASCII.GetBytes(CreateRandomString());
+		this._pin = Encoding.ASCII.GetBytes(RandomNumberGenerator.GetInt32(0, PinUpperBound).ToString(PinFormat, CultureInfo.InvariantCulture));
+		this._signingKey = RandomNumberGenerator.GetBytes(SecretByteLength);
 	}
 
 	/// <summary>
@@ -237,7 +269,60 @@ internal sealed class WebViewerAccessControl {
 			return false;
 		}
 		lock (this._lock) {
-			return this._sessions.ContainsKey(sessionId);
+			return this._sessions.TryGetValue(CreateSessionKey(sessionId), out var session) && !this.IsExpired(session);
+		}
+	}
+
+	/// <summary>
+	/// 端末が送ってきたセッション ID を照合し、有効であれば最後に使った日時を更新します。
+	/// </summary>
+	/// <param name="sessionId">セッション ID</param>
+	/// <param name="deviceName">端末とブラウザーの種類。分からない場合は空文字（記録済みの名前を変えない）</param>
+	/// <returns>セッションのキー（<see cref="WebViewerSession.Key"/>）。有効なセッションでない場合は <c>null</c></returns>
+	public string? UseSession(string? sessionId, string deviceName) {
+		if (string.IsNullOrEmpty(sessionId)) {
+			return null;
+		}
+		var key = CreateSessionKey(sessionId);
+		lock (this._lock) {
+			if (!this._sessions.TryGetValue(key, out var session) || this.IsExpired(session)) {
+				return null;
+			}
+			var now = this._timeProvider.GetUtcNow();
+			var isRenamed = deviceName.Length > 0 && deviceName != session.DeviceName;
+			this._sessions[key] = session with {
+				DeviceName = isRenamed ? deviceName : session.DeviceName,
+				LastUsedAt = now
+			};
+			if (isRenamed || now - this._sessionsSavedAt >= SessionSaveInterval) {
+				this.SaveSessions();
+			}
+			return key;
+		}
+	}
+
+	/// <summary>
+	/// 有効なセッションの一覧を取得します。
+	/// </summary>
+	/// <returns>セッションの一覧</returns>
+	public IReadOnlyList<WebViewerSession> GetSessions() {
+		lock (this._lock) {
+			return [.. this._sessions.Values.Where(x => !this.IsExpired(x))];
+		}
+	}
+
+	/// <summary>
+	/// セッションを破棄します。破棄した端末は、もう一度 PIN か QR コードでログインするまで閲覧できません。
+	/// </summary>
+	/// <remarks>
+	/// 外部プレイヤーへ渡した署名付きの URL は、すべての端末で共通の鍵を使うため、<see cref="Regenerate"/> まで無効になりません。
+	/// </remarks>
+	/// <param name="sessionKey">セッションのキー（<see cref="WebViewerSession.Key"/>）</param>
+	public void RemoveSession(string sessionKey) {
+		lock (this._lock) {
+			if (this._sessions.Remove(sessionKey)) {
+				this.SaveSessions();
+			}
 		}
 	}
 
@@ -289,12 +374,42 @@ internal sealed class WebViewerAccessControl {
 	/// <returns>発行したセッション ID</returns>
 	private string CreateSessionCore() {
 		var sessionId = CreateRandomString();
-		this._sessions[sessionId] = this._sessionOrder.AddLast(sessionId);
-		while (this._sessionOrder.Count > MaxSessions && this._sessionOrder.First is { } oldest) {
-			this._sessions.Remove(oldest.Value);
-			this._sessionOrder.RemoveFirst();
+		var key = CreateSessionKey(sessionId);
+		if (this._sessions.Count >= MaxSessions) {
+			this._sessions.Remove(this._sessions.Values.MinBy(x => x.LastUsedAt)!.Key);
 		}
+		this._sessions[key] = new WebViewerSession(key, string.Empty, this._timeProvider.GetUtcNow());
+		this.SaveSessions();
 		return sessionId;
+	}
+
+	/// <summary>
+	/// 期限の切れたセッションを除いて保存します。ロックを取得した状態で呼び出します。
+	/// </summary>
+	private void SaveSessions() {
+		foreach (var expired in this._sessions.Values.Where(this.IsExpired).ToArray()) {
+			this._sessions.Remove(expired.Key);
+		}
+		this._sessionsSavedAt = this._timeProvider.GetUtcNow();
+		this._sessionStore?.Save(this._sessions.Values);
+	}
+
+	/// <summary>
+	/// セッションの期限が切れているかどうかを判定します。
+	/// </summary>
+	/// <param name="session">セッション</param>
+	/// <returns>切れている場合は true</returns>
+	private bool IsExpired(WebViewerSession session) {
+		return this._timeProvider.GetUtcNow() - session.LastUsedAt >= SessionLifetime;
+	}
+
+	/// <summary>
+	/// セッション ID から、保存や照合に使うハッシュを作ります。
+	/// </summary>
+	/// <param name="sessionId">セッション ID</param>
+	/// <returns>ハッシュ</returns>
+	private static string CreateSessionKey(string sessionId) {
+		return Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(sessionId)));
 	}
 
 	/// <summary>

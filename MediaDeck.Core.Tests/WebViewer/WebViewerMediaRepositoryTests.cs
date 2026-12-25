@@ -1,7 +1,11 @@
 using System.ComponentModel;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.WebViewer.Media;
+using Microsoft.EntityFrameworkCore;
+using Moq;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.WebViewer;
@@ -11,13 +15,14 @@ namespace MediaDeck.Core.Tests.WebViewer;
 /// </summary>
 public sealed class WebViewerMediaRepositoryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
+	private readonly Mock<ISearchConditionSerializer> _serializer = new();
 	private readonly WebViewerMediaRepository _sut;
 
 	/// <summary>
 	/// <see cref="WebViewerMediaRepositoryTests"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public WebViewerMediaRepositoryTests() {
-		this._sut = new WebViewerMediaRepository(this._dbFactory);
+		this._sut = new WebViewerMediaRepository(this._dbFactory, this._serializer.Object);
 	}
 
 	/// <inheritdoc />
@@ -79,6 +84,98 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 		first.Items.Select(x => x.Id).ShouldBe([3, 2]);
 		second.Items.Select(x => x.Id).ShouldBe([1]);
 		second.TotalCount.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 評価の下限とフィルターの条件式の両方に一致するものに絞り込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByRateAndConditions() {
+		MediaItem[] items = [CreateItem(1, "/a.jpg", MediaType.Image), CreateItem(2, "/b.jpg", MediaType.Image), CreateItem(3, "/c.mp4", MediaType.Video)];
+		items[0].Rate = -1;
+		items[1].Rate = 4;
+		items[2].Rate = 5;
+		await this.AddAsync(items);
+
+		var rated = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { MinRate = 4 }, CancellationToken.None);
+		rated.Items.Select(x => x.Id).ShouldBe([2, 3], ignoreOrder: true);
+		var filtered = await this._sut.SearchAsync(
+			new WebViewerSearchRequest(null, null, 0, 10, null) { MinRate = 4, FilterConditions = [x => x.MediaType == MediaType.Video] },
+			CancellationToken.None);
+		filtered.Items.Select(x => x.Id).ShouldBe([3]);
+	}
+
+	/// <summary>
+	/// アルバムで絞り込むとサブアルバムのファイルも含め、スマートアルバムは保存した検索条件で探すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByAlbum() {
+		await this.AddAsync(
+			CreateItem(1, "/a.jpg", MediaType.Image),
+			CreateItem(2, "/b.jpg", MediaType.Image),
+			CreateItem(3, "/c.jpg", MediaType.Image));
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.Albums.AddRange(
+				new Album { AlbumId = 1, Path = "trip/2026" },
+				new Album { AlbumId = 2, Path = "tripod" },
+				new Album { AlbumId = 3, Path = "best", SmartSearchConditionJson = "smart" });
+			await db.SaveChangesAsync();
+			await db.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "MediaItemAlbums" ("MediaItemId", "AlbumId", "AddedTime") VALUES (1, 1, '2026-01-01'), (2, 2, '2026-01-01');
+				""");
+		}
+		this._serializer.Setup(x => x.Deserialize("smart")).Returns([new WordSearchCondition { Word = "c.jpg" }]);
+
+		var album = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { AlbumPath = "trip" }, CancellationToken.None);
+		album.Items.Select(x => x.Id).ShouldBe([1]);
+		var smart = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { AlbumPath = "best" }, CancellationToken.None);
+		smart.Items.Select(x => x.Id).ShouldBe([3]);
+	}
+
+	/// <summary>
+	/// 詳しい情報に、評価がない場合は 0、タグは名前の順で返し、見つからない場合は <c>null</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FindInfoAsync_ReturnsDetails() {
+		var item = CreateItem(1, Path.Combine(Path.GetTempPath(), "a.jpg"), MediaType.Image);
+		item.Rate = -1;
+		item.TakenTime = new DateTime(2026, 4, 3, 10, 22, 33);
+		item.CameraMake = "SONY";
+		item.CameraModel = "ILCE-7M4";
+		item.LensModel = " ";
+		await this.AddAsync(item);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			await db.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "Tags" ("TagId", "TagName", "Detail") VALUES (1, 'travel', ''), (2, 'cat', '');
+				INSERT INTO "MediaItemTags" ("MediaItemId", "TagId") VALUES (1, 1), (1, 2);
+				""");
+		}
+
+		var info = await this._sut.FindInfoAsync(1, CancellationToken.None);
+
+		info.ShouldNotBeNull();
+		info.TakenTime.ShouldBe(new DateTime(2026, 4, 3, 10, 22, 33));
+		info.Camera.ShouldBe("SONY ILCE-7M4");
+		info.Lens.ShouldBeNull();
+		info.Rate.ShouldBe(0);
+		info.Tags.ShouldBe(["cat", "travel"]);
+		(await this._sut.FindInfoAsync(2, CancellationToken.None)).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// カメラの表示名は、機種にメーカー名が含まれている場合に重ねて書かないことを検証します。
+	/// </summary>
+	/// <param name="make">メーカー</param>
+	/// <param name="model">機種</param>
+	/// <param name="expected">表示名</param>
+	[Theory]
+	[InlineData("Canon", "Canon EOS R6", "Canon EOS R6")]
+	[InlineData("Apple", "iPhone 15", "Apple iPhone 15")]
+	[InlineData("Apple", null, "Apple")]
+	[InlineData(null, "X100V", "X100V")]
+	[InlineData(null, " ", null)]
+	public void CreateCameraName_AvoidsRepeatingMake(string? make, string? model, string? expected) {
+		WebViewerMediaRepository.CreateCameraName(make, model).ShouldBe(expected);
 	}
 
 	/// <summary>

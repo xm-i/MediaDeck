@@ -7,6 +7,9 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="Type">メディアの種別（image / video / pdf / archive）</param>
 /// <param name="Tag">絞り込むタグの ID（複数指定で AND）</param>
 /// <param name="Folder">絞り込むフォルダーのパス（サブフォルダーを含める）</param>
+/// <param name="Album">絞り込むアルバムのパス（サブアルバムを含める）</param>
+/// <param name="Rate">評価の下限（1～5）</param>
+/// <param name="Filter">アプリ本体で保存したフィルターの ID（複数指定で AND）</param>
 /// <param name="Sort">並べ替えに使うソート条件の ID。指定しない場合は登録日時の新しい順</param>
 /// <param name="Reverse">並べ替えを逆順にするかどうか</param>
 /// <param name="Seed">ランダムの並べ替えに使うシード値</param>
@@ -18,6 +21,9 @@ internal sealed record WebViewerItemsQuery(
 	string? Type,
 	int[]? Tag,
 	string? Folder,
+	string? Album,
+	int? Rate,
+	Guid[]? Filter,
 	Guid? Sort,
 	bool? Reverse,
 	int? Seed,
@@ -78,6 +84,20 @@ internal sealed record WebViewerSuggestionDto(string Kind, string Value, string 
 /// <param name="Id">ソート条件の ID</param>
 /// <param name="Name">表示名</param>
 internal sealed record WebViewerSortDto(Guid Id, string Name);
+
+/// <summary>
+/// 続きから再生する位置の API の応答
+/// </summary>
+/// <param name="Position">続きから再生する位置（秒）。最初から再生する場合は <c>null</c></param>
+internal sealed record WebViewerPlaybackResponse(double? Position);
+
+/// <summary>
+/// 再生位置を記録する API の要求
+/// </summary>
+/// <param name="Position">今の再生位置（秒）</param>
+/// <param name="Duration">動画の長さ（秒）</param>
+/// <param name="IsSuspended">一時停止や別の項目への切り替えなど、再生の区切りかどうか</param>
+internal sealed record WebViewerPlaybackRequest(double Position, double Duration, bool IsSuspended);
 
 /// <summary>
 /// PIN ログイン API の要求

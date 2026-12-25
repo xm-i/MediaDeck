@@ -4082,6 +4082,81 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>逆順に並べる</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="WebViewerWeb_More" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>解像度</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>再生時間</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>レンズ</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>スライドショー</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>スライドショーを終了</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>表示間隔（秒）</value>
+  </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>アルバム</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>フォルダなどから探す</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>1 つ上へ戻る</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>「{0}」を表示</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>何も登録されていません</value>
+  </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>評価が {0} 以上</value>
+  </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>{0} から再生します</value>
+  </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>10 秒戻す</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>10 秒進める</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>再生速度</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web ビューア</value>
   </data>
@@ -4269,10 +4344,34 @@ Switch display language.</value>
     <value>QR コードと PIN の再発行</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>再発行すると、接続中のすべての端末がログアウトします。アプリを再起動したときも再発行されます。</value>
+    <value>再発行すると、すべての端末がログアウトします。アプリを再起動したときも QR コードと PIN は変わりますが、ログイン済みの端末は、最後に見てから 30 日間はそのまま使えます。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>再発行</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeLabel.Text" xml:space="preserve">
+    <value>閲覧中は PC をスリープさせない</value>
+  </data>
+  <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
+    <value>スマートフォンなどで見ている間、PC が自動でスリープしないようにします。見るのをやめると、PC の設定どおりにスリープします。</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>最近見た端末</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>ログイン中の端末と、MediaDeck を起動してからこの PC のファイルを見た端末です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度見るには、ログインが必要です。</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>まだどの端末からも見ていません。</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>切断</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>不明な端末</value>
+  </data>
+  <data name="WebViewerWindow_DeviceLastAccess" xml:space="preserve">
+    <value>最終アクセス {0}</value>
   </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 用の証明書が設定されていないか、見つかりません。証明書を作成するか、ファイルから読み込んでください。</value>

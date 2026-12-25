@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tools"
+	xmlns:vm="using:MediaDeck.ViewModels.Tools"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
@@ -25,6 +26,20 @@
 			<Style x:Key="WebViewerSectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}" >
 				<Setter Property="Margin" Value="0,16,0,0" />
 			</Style>
+			<!-- 閲覧した端末 1 台のカード -->
+			<DataTemplate x:Key="WebViewerDeviceTemplate" x:DataType="vm:WebViewerDeviceItem" >
+				<Border Style="{StaticResource WebViewerCardStyle}" Margin="0,0,0,4" >
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
+						<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
+							<TextBlock Text="{x:Bind Name}" Style="{StaticResource WebViewerLabelStyle}" TextWrapping="Wrap" />
+							<TextBlock Text="{x:Bind Detail}" Style="{StaticResource WebViewerDescriptionStyle}" />
+						</StackPanel>
+						<Button Grid.Column="1" x:Uid="WebViewerWindow_DisconnectButton" VerticalAlignment="Center"
+							Command="{x:Bind DisconnectCommand}" CommandParameter="{x:Bind Id}"
+							Visibility="{x:Bind CanDisconnect, Converter={StaticResource BoolToVisibilityConverter}}" />
+					</Grid>
+				</Border>
+			</DataTemplate>
 		</Grid.Resources>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
@@ -131,6 +146,13 @@
 								</Grid>
 							</Border>
 						</StackPanel>
+
+						<!-- 閲覧した端末 -->
+						<TextBlock x:Uid="WebViewerWindow_DevicesSectionHeader" Style="{StaticResource WebViewerSectionHeaderStyle}" />
+						<TextBlock x:Uid="WebViewerWindow_DevicesSectionDescription" Style="{StaticResource WebViewerDescriptionStyle}" Margin="0,0,0,4" />
+						<TextBlock x:Uid="WebViewerWindow_NoDevices" Style="{StaticResource WebViewerLabelStyle}" TextWrapping="Wrap"
+							Visibility="{x:Bind ViewModel.HasDevices.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+						<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Devices.Value, Mode=OneWay}" ItemTemplate="{StaticResource WebViewerDeviceTemplate}" />
 				</StackPanel>
 				</StackPanel>
 			</ScrollViewer>
@@ -150,6 +172,17 @@
 							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
 								AutomationProperties.LabeledBy="{x:Bind StartOnLaunchLabelText}"
 								IsOn="{x:Bind ViewModel.StartOnLaunch.Value, Mode=TwoWay}" />
+						</Grid>
+					</Border>
+					<Border Style="{StaticResource WebViewerCardStyle}" >
+						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" >
+							<StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" >
+								<TextBlock x:Name="KeepAwakeLabelText" x:Uid="WebViewerWindow_KeepAwakeLabel" Style="{StaticResource WebViewerLabelStyle}" />
+								<TextBlock x:Uid="WebViewerWindow_KeepAwakeDescription" Style="{StaticResource WebViewerDescriptionStyle}" />
+							</StackPanel>
+							<ToggleSwitch Grid.Column="1" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent=""
+								AutomationProperties.LabeledBy="{x:Bind KeepAwakeLabelText}"
+								IsOn="{x:Bind ViewModel.KeepAwakeWhileViewing.Value, Mode=TwoWay}" />
 						</Grid>
 					</Border>
 					<Border Style="{StaticResource WebViewerCardStyle}" >
