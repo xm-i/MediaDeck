@@ -26,6 +26,14 @@ import { trackPlayback } from './playback.js';
   const DEFAULT_SLIDESHOW_INTERVAL = 5;
   /** スライドショーの秒数を保存するキー */
   const SLIDESHOW_STORAGE_KEY = 'mediadeck.webviewer.slideshow';
+  /** 動画の「戻す」「進める」のボタンで移動する秒数 */
+  const SKIP_SECONDS = 10;
+  /** 動画の再生速度の選択肢 */
+  const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  /** 再生中の動画に触れてバーを出したとき、もう一度隠すまでの時間（ミリ秒） */
+  const VIDEO_BARS_DURATION = 4000;
+  /** 高さが足りず、再生中は上下のバーを隠す画面（横向きのスマートフォン） */
+  const SHORT_SCREEN = window.matchMedia('(max-height: 480px)');
   /** 並べ替えの選択を保存するキー */
   const SORT_STORAGE_KEY = 'mediadeck.webviewer.sort';
 
@@ -76,6 +84,9 @@ import { trackPlayback } from './playback.js';
     wakeLock: null,
     // 動画の要素ごとの、再生位置の共有（trackPlayback の戻り値）
     playbacks: new Map(),
+    // 動画の再生速度（画面を開いている間は、ほかの動画にも使う）と、再生中にバーを隠すまでのタイマー
+    playbackRate: 1,
+    videoBarsTimer: 0,
     toastTimer: 0,
     // 検索欄の候補
     suggestions: [],
@@ -1189,6 +1200,14 @@ import { trackPlayback } from './playback.js';
     video.className = 'viewer-video';
     video.controls = true;
     video.playsInline = true;
+    applyPlaybackRate(video);
+    video.addEventListener('playing', () => updateVideoBars());
+    video.addEventListener('pause', () => updateVideoBars());
+    video.addEventListener('pointerup', () => {
+      if (!video.paused) {
+        updateVideoBars(true);
+      }
+    });
     if (item.hasThumbnail) {
       video.poster = `/api/items/${item.id}/thumbnail?large=true`;
     }
@@ -1207,6 +1226,7 @@ import { trackPlayback } from './playback.js';
       if (video.isConnected && video.hasAttribute('src')) {
         state.playbacks.delete(video);
         video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
+        renderControls();
       }
     };
 
@@ -1314,16 +1334,96 @@ import { trackPlayback } from './playback.js';
     return item.openMode === 'file' && item.mediaType !== 'archive';
   }
 
-  /** 下のバーに、一覧の中での位置を表示する。スライドショーの間は、終了のボタンと間隔の選択を表示する。 */
+  /** 下のバーに、一覧の中での位置を表示する。スライドショーと動画では、代わりにそれぞれの操作を表示する。 */
   function renderControls() {
     if (state.isSlideshow) {
       $('viewer-controls').replaceChildren(createSlideshowStopButton(), createSlideshowIntervalSelect());
+      return;
+    }
+    if (getCurrentVideo()) {
+      $('viewer-controls').replaceChildren(createSkipButton(-1), createSpeedSelect(), createSkipButton(1));
       return;
     }
     const position = document.createElement('p');
     position.className = 'viewer-position';
     position.textContent = `${formatNumber(state.viewerIndex + 1)} / ${formatNumber(state.totalCount)}`;
     $('viewer-controls').replaceChildren(position);
+  }
+
+  /** @returns {HTMLVideoElement|null} 表示中の動画。動画を表示していない場合は null */
+  function getCurrentVideo() {
+    return state.slides.get(state.viewerIndex)?.element.querySelector('video') ?? null;
+  }
+
+  /**
+   * 動画を少し戻す、または進めるボタンを作成する。
+   * @param {number} direction 戻す場合は -1、進める場合は 1
+   * @returns {HTMLButtonElement} ボタン
+   */
+  function createSkipButton(direction) {
+    const label = t(direction < 0 ? 'SkipBack' : 'SkipForward');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action-button';
+    button.textContent = `${direction < 0 ? '\u2212' : '+'}${SKIP_SECONDS}`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.addEventListener('click', () => {
+      const video = getCurrentVideo();
+      // 再生を始める前で動画の長さが分からない間は、移動できない
+      if (video && Number.isFinite(video.duration)) {
+        video.currentTime = Math.min(Math.max(video.currentTime + direction * SKIP_SECONDS, 0), video.duration);
+      }
+      updateVideoBars(true);
+    });
+    return button;
+  }
+
+  /** @returns {HTMLSelectElement} 動画の再生速度の選択 */
+  function createSpeedSelect() {
+    const select = document.createElement('select');
+    select.className = 'viewer-select';
+    select.setAttribute('aria-label', t('PlaybackSpeed'));
+    for (const rate of PLAYBACK_RATES) {
+      select.append(new Option(`${formatNumber(rate)}\u00D7`, String(rate)));
+    }
+    select.value = String(state.playbackRate);
+    select.addEventListener('change', () => {
+      state.playbackRate = Number(select.value);
+      const video = getCurrentVideo();
+      if (video) {
+        applyPlaybackRate(video);
+      }
+      updateVideoBars(true);
+    });
+    return select;
+  }
+
+  /**
+   * 選んでいる再生速度を動画に反映する。
+   * @param {HTMLVideoElement} video 動画の要素
+   */
+  function applyPlaybackRate(video) {
+    // 読み込み直すと既定の速度に戻るため、既定の速度も合わせる
+    video.defaultPlaybackRate = state.playbackRate;
+    video.playbackRate = state.playbackRate;
+  }
+
+  /**
+   * 高さの足りない画面では、動画の再生中だけ上下のバーを隠して映像を広く見せる。
+   * @param {boolean} [showBriefly] バーをいったん出し、しばらくしてから隠す場合は true
+   */
+  function updateVideoBars(showBriefly = false) {
+    clearTimeout(state.videoBarsTimer);
+    const video = getCurrentVideo();
+    if (!video) {
+      return;
+    }
+    const shouldHide = !video.paused && SHORT_SCREEN.matches;
+    setBarsHidden(shouldHide && !showBriefly);
+    if (shouldHide && showBriefly) {
+      state.videoBarsTimer = setTimeout(() => updateVideoBars(), VIDEO_BARS_DURATION);
+    }
   }
 
   /** 「その他の操作」のメニューを開閉する。 */
@@ -1913,6 +2013,7 @@ import { trackPlayback } from './playback.js';
         }
       }
     });
+    SHORT_SCREEN.addEventListener('change', () => updateVideoBars());
     $('viewer-close').addEventListener('click', () => closeViewer(false));
     $('viewer-info').addEventListener('click', toggleInfo);
     $('viewer-info-close').addEventListener('click', closeInfo);

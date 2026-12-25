@@ -80,6 +80,9 @@ internal static class WebViewerWebStrings {
 		"SuggestFilter",
 		"RateAtLeast",
 		"ResumedFormat",
+		"SkipBack",
+		"SkipForward",
+		"PlaybackSpeed",
 	];
 
 	/// <summary>

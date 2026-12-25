@@ -4535,6 +4535,15 @@ Switch display language.</value>
   <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
     <value>Продолжение с {0}</value>
   </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>Назад на 10 секунд</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>Вперед на 10 секунд</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>

@@ -4277,6 +4277,15 @@ Switch display language.</value>
   <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
     <value>Ripresa da {0}</value>
   </data>
+  <data name="WebViewerWeb_SkipBack" xml:space="preserve">
+    <value>Indietro di 10 secondi</value>
+  </data>
+  <data name="WebViewerWeb_SkipForward" xml:space="preserve">
+    <value>Avanti di 10 secondi</value>
+  </data>
+  <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
+    <value>Velocità di riproduzione</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visualizzatore web</value>
   </data>
