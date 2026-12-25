@@ -105,6 +105,7 @@
     - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
     - `dotnet format --verify-no-changes --no-restore`
 - **画面の変更の確認 (重要)**: 画面を変える PR では、CI の `screenshots.yml` がアプリを起動し、各画面の画像をライトとダークの両方で撮る。`python tools/screenshots/fetch.py <PR の番号>` で取り出した画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめてから、レビューを依頼すること。変えた画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足すこと。
+- **実物のファイルでの確認**: 写真・RAW・動画・PDF などの実物で動作を確かめるときや、サンプルを追加するときは、開発用 PC のサンプルライブラリ（`C:\Users\admin\MediaDeckSample`）を使うこと。構成と追加の手順は `.agents/skills/sample-library/SKILL.md` を参照すること。
 
 ## 4. CHANGELOG の管理ルール
 - **対象読者**: CHANGELOG はアプリの**一般ユーザー向け**に書くこと。
