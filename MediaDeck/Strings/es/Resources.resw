@@ -4217,6 +4217,33 @@ Switch display language.</value>
   <data name="WebViewerWeb_More" xml:space="preserve">
     <value>Más acciones</value>
   </data>
+  <data name="WebViewerWeb_Info" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="WebViewerWeb_InfoTakenTime" xml:space="preserve">
+    <value>Fecha de captura</value>
+  </data>
+  <data name="WebViewerWeb_InfoModifiedTime" xml:space="preserve">
+    <value>Fecha de modificación</value>
+  </data>
+  <data name="WebViewerWeb_InfoResolution" xml:space="preserve">
+    <value>Resolución</value>
+  </data>
+  <data name="WebViewerWeb_InfoFileSize" xml:space="preserve">
+    <value>Tamaño de archivo</value>
+  </data>
+  <data name="WebViewerWeb_InfoDuration" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="WebViewerWeb_InfoCamera" xml:space="preserve">
+    <value>Cámara</value>
+  </data>
+  <data name="WebViewerWeb_InfoLens" xml:space="preserve">
+    <value>Objetivo</value>
+  </data>
+  <data name="WebViewerWeb_InfoRating" xml:space="preserve">
+    <value>Clasificación</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visor web</value>
   </data>

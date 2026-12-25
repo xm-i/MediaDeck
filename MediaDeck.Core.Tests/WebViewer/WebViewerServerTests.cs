@@ -112,6 +112,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/items/1/file")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		(await client.GetAsync("/api/items/1/info")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 		(await client.GetAsync("/api/tags")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 	}
 

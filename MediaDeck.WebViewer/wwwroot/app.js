@@ -180,6 +180,9 @@ import { setupGestures } from './gestures.js';
       option.textContent = t(option.dataset.string);
     }
     $('viewer-close').setAttribute('aria-label', t('Close'));
+    $('viewer-info').setAttribute('aria-label', t('Info'));
+    $('viewer-info-title').textContent = t('Info');
+    $('viewer-info-close').setAttribute('aria-label', t('Close'));
     $('viewer-more').setAttribute('aria-label', t('More'));
     $('viewer-prev').setAttribute('aria-label', t('Previous'));
     $('viewer-next').setAttribute('aria-label', t('Next'));
@@ -886,6 +889,7 @@ import { setupGestures } from './gestures.js';
     state.swipeTarget = null;
     finishSwipe();
     state.gestures.reset();
+    closeInfo();
     clearSlides();
     $('viewer').hidden = true;
     $('main').inert = false;
@@ -931,6 +935,9 @@ import { setupGestures } from './gestures.js';
     closeMenu();
     renderSlides();
     renderControls();
+    if (!$('viewer-info-panel').hidden) {
+      void loadInfo();
+    }
     if (index >= state.items.length - PREFETCH_DISTANCE) {
       void loadMore();
     }
@@ -1287,10 +1294,148 @@ import { setupGestures } from './gestures.js';
     return button;
   }
 
+  // ---- 情報 ----
+
+  /** 「情報」を開閉する。開いたまま前後の項目へ移ると、その項目の情報に変わる。 */
+  function toggleInfo() {
+    const isOpen = $('viewer-info-panel').hidden;
+    closeMenu();
+    if (isOpen) {
+      $('viewer-info-panel').hidden = false;
+      $('viewer-info').setAttribute('aria-expanded', 'true');
+      void loadInfo();
+    } else {
+      closeInfo();
+    }
+  }
+
+  /** 「情報」を閉じる。 */
+  function closeInfo() {
+    $('viewer-info-panel').hidden = true;
+    $('viewer-info').setAttribute('aria-expanded', 'false');
+  }
+
+  /** 表示中の項目の情報を読み込んで表示する。 */
+  async function loadInfo() {
+    const item = state.items[state.viewerIndex];
+    $('viewer-info-panel').scrollTop = 0;
+    renderInfo(item, null);
+    try {
+      const info = await fetchJson(`/api/items/${item.id}/info`);
+      if (state.items[state.viewerIndex] === item) {
+        renderInfo(item, info);
+      }
+    } catch (e) {
+      if (e instanceof UnauthorizedError) {
+        showLogin();
+      }
+      // 一覧で読み込み済みの情報だけを表示したままにする
+    }
+  }
+
+  /**
+   * 情報を表示する。分からない項目は行ごと省く。
+   * @param {any} item 項目
+   * @param {any} info 詳しい情報。読み込み中の場合は null
+   */
+  function renderInfo(item, info) {
+    const rows = [
+      ['InfoTakenTime', formatDateTime(info?.takenTime)],
+      ['InfoRating', info?.rate > 0 ? '\u2605'.repeat(info.rate) : ''],
+      ['InfoTags', info?.tags.length > 0 ? createInfoTags(info.tags) : ''],
+      ['InfoCamera', info?.camera],
+      ['InfoLens', info?.lens],
+      ['InfoResolution', item.width > 0 && item.height > 0 ? `${item.width} \u00d7 ${item.height}` : ''],
+      ['InfoDuration', typeof item.duration === 'number' ? formatDuration(item.duration) : ''],
+      ['InfoFileSize', formatFileSize(item.fileSize)],
+      ['InfoModifiedTime', formatDateTime(info?.modifiedTime)],
+      ['InfoFolder', info?.folderPath],
+    ];
+    $('viewer-info-list').replaceChildren(...rows.filter(([, value]) => value).flatMap(([name, value]) => {
+      const term = document.createElement('dt');
+      term.textContent = getInfoLabel(name);
+      const description = document.createElement('dd');
+      description.append(value);
+      return [term, description];
+    }));
+  }
+
+  /**
+   * @param {string} name 情報の項目の名前
+   * @returns {string} 表示名
+   */
+  function getInfoLabel(name) {
+    // タグとフォルダーは、検索欄の候補と同じ文言を使う
+    return name === 'InfoTags' ? t('SuggestTag') : name === 'InfoFolder' ? t('SuggestFolder') : t(name);
+  }
+
+  /**
+   * タグ名の並びを作成する。
+   * @param {string[]} tags タグ名
+   * @returns {HTMLElement} 要素
+   */
+  function createInfoTags(tags) {
+    const container = document.createElement('div');
+    container.className = 'viewer-info-tags';
+    container.append(...tags.map((name) => {
+      const tag = document.createElement('span');
+      tag.className = 'viewer-info-tag';
+      tag.textContent = name;
+      return tag;
+    }));
+    return container;
+  }
+
+  /**
+   * 日時を表示言語の書式で文字列にする。
+   * @param {string|null|undefined} value 日時（PC の時刻で、時差を含まない）
+   * @returns {string} 書式化した日時。値がない場合は空文字
+   */
+  function formatDateTime(value) {
+    if (!value) {
+      return '';
+    }
+    // 時差が付いていても、PC に保存されている時刻のまま表示する
+    const date = new Date(value.replace(/(Z|[+-]\d{2}:\d{2})$/, ''));
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    try {
+      return date.toLocaleString(state.strings.LanguageTag || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    } catch {
+      return date.toLocaleString();
+    }
+  }
+
+  /**
+   * ファイルサイズを表示言語の書式で文字列にする。
+   * @param {number} bytes バイト数
+   * @returns {string} 書式化したファイルサイズ
+   */
+  function formatFileSize(bytes) {
+    const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
+    let value = bytes;
+    let index = 0;
+    while (value >= 1024 && index < units.length - 1) {
+      value /= 1024;
+      index++;
+    }
+    const options = { style: 'unit', unit: units[index], unitDisplay: 'short', maximumFractionDigits: index > 1 ? 1 : 0 };
+    try {
+      return new Intl.NumberFormat(state.strings.LanguageTag || undefined, options).format(value);
+    } catch {
+      return new Intl.NumberFormat(undefined, options).format(value);
+    }
+  }
+
   /** 上下のバーを表示するか隠す。隠すのは写真を表示しているときだけにする。 */
   function toggleBars() {
     if (!$('viewer-menu').hidden) {
       closeMenu();
+      return;
+    }
+    if (!$('viewer-info-panel').hidden) {
+      closeInfo();
       return;
     }
     const isImage = state.items[state.viewerIndex]?.openMode === 'image';
@@ -1484,6 +1629,8 @@ import { setupGestures } from './gestures.js';
       }
     });
     $('viewer-close').addEventListener('click', () => closeViewer(false));
+    $('viewer-info').addEventListener('click', toggleInfo);
+    $('viewer-info-close').addEventListener('click', closeInfo);
     $('viewer-more').addEventListener('click', toggleMenu);
     $('viewer-prev').addEventListener('click', () => move(-1));
     $('viewer-next').addEventListener('click', () => move(1));
@@ -1497,11 +1644,14 @@ import { setupGestures } from './gestures.js';
         setBarsHidden(false);
       }
       if (event.key === 'Escape') {
-        if ($('viewer-menu').hidden) {
-          closeViewer(false);
-        } else {
+        if (!$('viewer-menu').hidden) {
           closeMenu();
           $('viewer-more').focus();
+        } else if (!$('viewer-info-panel').hidden) {
+          closeInfo();
+          $('viewer-info').focus();
+        } else {
+          closeViewer(false);
         }
       } else if (event.key === 'ArrowLeft') {
         void move(-1);

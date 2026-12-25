@@ -2,6 +2,7 @@ using System.ComponentModel;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.WebViewer.Media;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.WebViewer;
@@ -79,6 +80,52 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 		first.Items.Select(x => x.Id).ShouldBe([3, 2]);
 		second.Items.Select(x => x.Id).ShouldBe([1]);
 		second.TotalCount.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 詳しい情報に、評価がない場合は 0、タグは名前の順で返し、見つからない場合は <c>null</c> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FindInfoAsync_ReturnsDetails() {
+		var item = CreateItem(1, Path.Combine(Path.GetTempPath(), "a.jpg"), MediaType.Image);
+		item.Rate = -1;
+		item.TakenTime = new DateTime(2026, 4, 3, 10, 22, 33);
+		item.CameraMake = "SONY";
+		item.CameraModel = "ILCE-7M4";
+		item.LensModel = " ";
+		await this.AddAsync(item);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			await db.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "Tags" ("TagId", "TagName", "Detail") VALUES (1, 'travel', ''), (2, 'cat', '');
+				INSERT INTO "MediaItemTags" ("MediaItemId", "TagId") VALUES (1, 1), (1, 2);
+				""");
+		}
+
+		var info = await this._sut.FindInfoAsync(1, CancellationToken.None);
+
+		info.ShouldNotBeNull();
+		info.TakenTime.ShouldBe(new DateTime(2026, 4, 3, 10, 22, 33));
+		info.Camera.ShouldBe("SONY ILCE-7M4");
+		info.Lens.ShouldBeNull();
+		info.Rate.ShouldBe(0);
+		info.Tags.ShouldBe(["cat", "travel"]);
+		(await this._sut.FindInfoAsync(2, CancellationToken.None)).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// カメラの表示名は、機種にメーカー名が含まれている場合に重ねて書かないことを検証します。
+	/// </summary>
+	/// <param name="make">メーカー</param>
+	/// <param name="model">機種</param>
+	/// <param name="expected">表示名</param>
+	[Theory]
+	[InlineData("Canon", "Canon EOS R6", "Canon EOS R6")]
+	[InlineData("Apple", "iPhone 15", "Apple iPhone 15")]
+	[InlineData("Apple", null, "Apple")]
+	[InlineData(null, "X100V", "X100V")]
+	[InlineData(null, " ", null)]
+	public void CreateCameraName_AvoidsRepeatingMake(string? make, string? model, string? expected) {
+		WebViewerMediaRepository.CreateCameraName(make, model).ShouldBe(expected);
 	}
 
 	/// <summary>

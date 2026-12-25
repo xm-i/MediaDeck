@@ -690,6 +690,85 @@ select {
   font-size: 14px;
 }
 
+/* ---- 情報 ---- */
+
+.viewer-info-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  max-height: 50%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-radius: 12px 12px 0 0;
+  background: #2b2b2b;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* 横向きや大きい画面では、写真を見ながら読めるよう右側に出す */
+@media (min-width: 560px) {
+  .viewer-info-panel {
+    top: var(--bar-top);
+    /* 情報を見ながら前後の項目へ移れるよう、下のバーを隠さない */
+    bottom: var(--bar-bottom);
+    left: auto;
+    width: min(320px, 50%);
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+.viewer-info-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  background: inherit;
+}
+
+.viewer-info-title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+}
+
+.viewer-info-header .icon-button {
+  margin-right: -12px;
+}
+
+.viewer-info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.viewer-info-list dt {
+  color: #c5c5c5;
+}
+
+.viewer-info-list dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.viewer-info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.viewer-info-tag {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .copy-input {
   width: 100%;
   min-height: 40px;

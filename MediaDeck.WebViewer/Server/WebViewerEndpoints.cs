@@ -110,6 +110,11 @@ internal static class WebViewerEndpoints {
 			return Results.File(path, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(path));
 		});
 
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/info", async (long id, CancellationToken cancellationToken) => {
+			var info = await context.Repository.FindInfoAsync(id, cancellationToken).ConfigureAwait(false);
+			return info == null ? Results.NotFound() : Results.Json(info, JsonOptions);
+		});
+
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (long id, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
 			if (record is not { MediaType: MediaType.Image } || !File.Exists(record.FilePath)) {

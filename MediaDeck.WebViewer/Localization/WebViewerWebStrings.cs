@@ -60,6 +60,15 @@ internal static class WebViewerWebStrings {
 		"ImageLoadFailed",
 		"Retry",
 		"More",
+		"Info",
+		"InfoTakenTime",
+		"InfoModifiedTime",
+		"InfoResolution",
+		"InfoFileSize",
+		"InfoDuration",
+		"InfoCamera",
+		"InfoLens",
+		"InfoRating",
 	];
 
 	/// <summary>

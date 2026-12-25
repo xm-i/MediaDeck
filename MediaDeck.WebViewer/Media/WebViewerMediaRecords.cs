@@ -97,6 +97,25 @@ internal enum WebViewerSuggestionKind {
 internal sealed record WebViewerSuggestion(WebViewerSuggestionKind Kind, string Value, string Label, string? Detail, int Count);
 
 /// <summary>
+/// 表示画面の「情報」に出す、メディアアイテムの詳しい情報
+/// </summary>
+/// <param name="FolderPath">ファイルがあるフォルダーのパス</param>
+/// <param name="TakenTime">撮影日時。分からない場合は <c>null</c></param>
+/// <param name="ModifiedTime">ファイルの更新日時</param>
+/// <param name="Camera">カメラ（メーカーと機種）。分からない場合は <c>null</c></param>
+/// <param name="Lens">レンズ。分からない場合は <c>null</c></param>
+/// <param name="Rate">評価（1～5）。評価がない場合は 0</param>
+/// <param name="Tags">タグ名の一覧（名前の順）</param>
+internal sealed record WebViewerMediaInfo(
+	string FolderPath,
+	DateTime? TakenTime,
+	DateTime ModifiedTime,
+	string? Camera,
+	string? Lens,
+	int Rate,
+	IReadOnlyList<string> Tags);
+
+/// <summary>
 /// タグの一覧の項目
 /// </summary>
 /// <param name="Id">タグ ID</param>

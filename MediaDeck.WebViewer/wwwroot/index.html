@@ -66,6 +66,7 @@
     <header class="viewer-header">
       <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
       <h2 id="viewer-title" class="viewer-title">MediaDeck</h2>
+      <button id="viewer-info" class="icon-button" type="button" aria-expanded="false" aria-controls="viewer-info-panel">&#x24D8;</button>
       <button id="viewer-more" class="icon-button" type="button" aria-expanded="false" aria-controls="viewer-menu">&#x22EF;</button>
     </header>
     <!-- 使う頻度の低い操作。狭い画面で写真を隠さないよう、ボタンを押したときだけ出す -->
@@ -78,6 +79,14 @@
       <div id="viewer-controls" class="viewer-controls"></div>
       <button id="viewer-next" class="icon-button" type="button">&#x203A;</button>
     </footer>
+    <!-- 撮影日時やタグなどの情報。写真を隠しすぎないよう、下から半分の高さまでにする -->
+    <section id="viewer-info-panel" class="viewer-info-panel" aria-labelledby="viewer-info-title" hidden>
+      <header class="viewer-info-header">
+        <h3 id="viewer-info-title" class="viewer-info-title"></h3>
+        <button id="viewer-info-close" class="icon-button" type="button">&#x2715;</button>
+      </header>
+      <dl id="viewer-info-list" class="viewer-info-list"></dl>
+    </section>
     <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
   </section>
 </body>

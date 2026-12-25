@@ -108,6 +108,57 @@ internal sealed class WebViewerMediaRepository {
 	}
 
 	/// <summary>
+	/// 指定した ID のメディアアイテムの詳しい情報を取得します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>詳しい情報。見つからない場合は <c>null</c></returns>
+	public async Task<WebViewerMediaInfo?> FindInfoAsync(long mediaItemId, CancellationToken cancellationToken) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var item = await db.MediaItems
+			.AsNoTracking()
+			.Where(x => x.MediaItemId == mediaItemId)
+			.Select(x => new {
+				x.DirectoryPath,
+				x.TakenTime,
+				x.ModifiedTime,
+				x.CameraMake,
+				x.CameraModel,
+				x.LensModel,
+				x.Rate,
+				Tags = x.MediaItemTags.Select(t => t.Tag.TagName).ToList()
+			})
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+		if (item == null) {
+			return null;
+		}
+		return new WebViewerMediaInfo(
+			item.DirectoryPath,
+			item.TakenTime,
+			item.ModifiedTime,
+			CreateCameraName(item.CameraMake, item.CameraModel),
+			string.IsNullOrWhiteSpace(item.LensModel) ? null : item.LensModel.Trim(),
+			Math.Max(0, item.Rate),
+			[.. item.Tags.Order(StringComparer.CurrentCultureIgnoreCase)]);
+	}
+
+	/// <summary>
+	/// カメラのメーカーと機種から表示名を作ります。機種にメーカー名が含まれている場合は重ねて書きません。
+	/// </summary>
+	/// <param name="make">メーカー</param>
+	/// <param name="model">機種</param>
+	/// <returns>表示名。どちらも分からない場合は <c>null</c></returns>
+	internal static string? CreateCameraName(string? make, string? model) {
+		var trimmedMake = make?.Trim() ?? string.Empty;
+		var trimmedModel = model?.Trim() ?? string.Empty;
+		var name = trimmedModel.StartsWith(trimmedMake, StringComparison.OrdinalIgnoreCase)
+			? trimmedModel
+			: $"{trimmedMake} {trimmedModel}".Trim();
+		return name.Length > 0 ? name : null;
+	}
+
+	/// <summary>
 	/// キーワードを空白で区切り、語ごとの検索条件（AND）を生成します。
 	/// </summary>
 	/// <param name="keyword">キーワード</param>
