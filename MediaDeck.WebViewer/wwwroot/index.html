@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <title>MediaDeck</title>
   <link rel="stylesheet" href="/app.css">
-  <script src="/app.js" defer></script>
+  <script src="/app.js" type="module"></script>
   <!-- 画面の文言（サーバーがブラウザーの言語の文言を埋め込む） -->
   <script id="app-strings" type="application/json">__MEDIADECK_STRINGS__</script>
 </head>
@@ -67,7 +67,9 @@
       <button id="viewer-close" class="icon-button viewer-close" type="button">&#x2715;</button>
       <h2 id="viewer-title" class="viewer-title">MediaDeck</h2>
     </header>
-    <div id="viewer-body" class="viewer-body"></div>
+    <div id="viewer-body" class="viewer-body">
+      <div id="viewer-track" class="viewer-track"></div>
+    </div>
     <footer class="viewer-footer">
       <button id="viewer-prev" class="icon-button" type="button">&#x2039;</button>
       <div id="viewer-actions" class="viewer-actions"></div>

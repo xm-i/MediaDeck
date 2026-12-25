@@ -1,11 +1,11 @@
 // MediaDeck LAN 内 Web ビューアのスマートフォン向け画面
-'use strict';
+import { setupGestures } from './gestures.js';
 
 (() => {
   /** 1 回に読み込む件数 */
   const PAGE_SIZE = 60;
-  /** スワイプとみなす横方向の移動量（px） */
-  const SWIPE_THRESHOLD = 60;
+  /** スワイプの動きを終わらせるまでの時間の上限（ミリ秒）。app.css の動きの時間より長くする */
+  const SWIPE_ANIMATION_TIMEOUT = 300;
   /** 表示画面で、読み込み済みの項目の残りがこの数を下回ったら続きを読み込む */
   const PREFETCH_DISTANCE = 10;
   /** 通知を表示する時間（ミリ秒） */
@@ -52,6 +52,10 @@
     viewerIndex: -1,
     // 表示画面に置いている項目（表示中の項目と、先に読み込んでおく前後の項目）。キーは項目の位置
     slides: new Map(),
+    // 指の操作の状態（setupGestures の戻り値）と、スワイプの動きの後に表示する項目の位置
+    gestures: null,
+    swipeTarget: null,
+    swipeTimer: 0,
     toastTimer: 0,
     // 検索欄の候補
     suggestions: [],
@@ -874,6 +878,9 @@
       return;
     }
     const lastIndex = state.viewerIndex;
+    state.swipeTarget = null;
+    finishSwipe();
+    state.gestures.reset();
     clearSlides();
     $('viewer').hidden = true;
     document.body.classList.remove('viewer-open');
@@ -910,6 +917,7 @@
       return;
     }
     state.viewerIndex = index;
+    state.gestures.reset();
     $('viewer-title').textContent = item.name;
     renderSlides();
     renderActions(item);
@@ -948,7 +956,7 @@
     state.slides = slides;
     for (const slide of slides.values()) {
       if (!slide.element.isConnected) {
-        $('viewer-body').append(slide.element);
+        $('viewer-track').append(slide.element);
       }
     }
     void loadSlides();
@@ -1275,35 +1283,56 @@
     showItem(next);
   }
 
-  /** スワイプで前後の項目へ移動できるようにする。動画の操作とは競合させない。 */
-  function setupSwipe() {
-    const body = $('viewer-body');
-    let startX = 0;
-    let startY = 0;
-    let tracking = false;
-    body.addEventListener('touchstart', (event) => {
-      // 2 本指（拡大）や動画の操作中はスワイプとして扱わない
-      tracking = event.touches.length === 1 && !(event.target instanceof HTMLVideoElement);
-      if (tracking) {
-        startX = event.touches[0].clientX;
-        startY = event.touches[0].clientY;
+  /** 指の操作で、前後の項目への移動と画像の拡大ができるようにする。 */
+  function setupViewerGestures() {
+    const track = $('viewer-track');
+    state.gestures = setupGestures($('viewer-body'), {
+      getImage: () => state.slides.get(state.viewerIndex)?.element.querySelector('.viewer-image') ?? null,
+      canSwipe: (delta) => !(delta < 0 ? $('viewer-prev') : $('viewer-next')).disabled,
+      onStart: finishSwipe,
+      onDrag: (offset) => {
+        track.style.transform = `translateX(${offset}px)`;
+      },
+      onSwipe: animateSwipe,
+      onTap: () => {},
+    });
+    track.addEventListener('transitionend', (event) => {
+      if (event.target === track) {
+        finishSwipe();
       }
-    }, { passive: true });
-    body.addEventListener('touchend', (event) => {
-      if (!tracking || event.changedTouches.length === 0) {
-        return;
-      }
-      tracking = false;
-      // 拡大表示中は画像の移動を優先する
-      if (window.visualViewport && window.visualViewport.scale > 1.01) {
-        return;
-      }
-      const dx = event.changedTouches[0].clientX - startX;
-      const dy = event.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        void move(dx < 0 ? 1 : -1);
-      }
-    }, { passive: true });
+    });
+  }
+
+  /**
+   * 指を離した位置から、前後の項目または元の位置まで動かす。
+   * @param {number} delta 移動量（-1 または 1）。元の位置へ戻す場合は 0
+   */
+  function animateSwipe(delta) {
+    const track = $('viewer-track');
+    const target = state.viewerIndex + delta;
+    // 次の項目をまだ読み込んでいない場合は、元の位置へ戻してから読み込みを待つ
+    state.swipeTarget = delta !== 0 && state.items[target] ? target : null;
+    track.classList.add('animating');
+    track.style.transform = state.swipeTarget === null ? 'translateX(0)' : `translateX(${-delta * 100}%)`;
+    if (delta !== 0 && state.swipeTarget === null) {
+      void move(delta);
+    }
+    // 動きを減らす設定などで transitionend が届かない場合も、必ず終わらせる
+    clearTimeout(state.swipeTimer);
+    state.swipeTimer = setTimeout(finishSwipe, SWIPE_ANIMATION_TIMEOUT);
+  }
+
+  /** スワイプの動きを終え、移動先の項目を表示する。 */
+  function finishSwipe() {
+    const track = $('viewer-track');
+    clearTimeout(state.swipeTimer);
+    track.classList.remove('animating');
+    track.style.transform = '';
+    const target = state.swipeTarget;
+    state.swipeTarget = null;
+    if (target !== null && !$('viewer').hidden) {
+      showItem(target);
+    }
   }
 
   // ---- 初期化 ----
@@ -1365,7 +1394,7 @@
         void move(1);
       }
     });
-    setupSwipe();
+    setupViewerGestures();
     new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         void loadMore();

@@ -14,6 +14,7 @@ internal sealed class WebViewerStaticAssets {
 	private static readonly (string RequestPath, string ResourceName, string ContentType)[] AssetDefinitions = [
 		(IndexPath, "wwwroot/index.html", "text/html; charset=utf-8"),
 		("/app.js", "wwwroot/app.js", "text/javascript; charset=utf-8"),
+		("/gestures.js", "wwwroot/gestures.js", "text/javascript; charset=utf-8"),
 		("/app.css", "wwwroot/app.css", "text/css; charset=utf-8"),
 	];
 

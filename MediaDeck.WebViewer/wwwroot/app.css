@@ -493,6 +493,16 @@ select {
   overflow: hidden;
 }
 
+/* スワイプで指に合わせて動かす、前後の項目を含む帯 */
+.viewer-track {
+  position: absolute;
+  inset: 0;
+}
+
+.viewer-track.animating {
+  transition: transform 0.2s ease-out;
+}
+
 /* 項目 1 つ分の枠。前後の項目は左右の画面の外に置く */
 .viewer-slide {
   position: absolute;
@@ -512,6 +522,22 @@ select {
   object-fit: scale-down;
   /* 読み込みを終えるまで出すサムネイル */
   background: center / contain no-repeat;
+  /* スワイプと拡大は gestures.js で扱うため、ブラウザーの操作に任せない */
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.2s ease-out;
+}
+
+/* 指の動きに遅れずに付いてくるようにする */
+.viewer-image.zooming {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-track.animating,
+  .viewer-image {
+    transition: none;
+  }
 }
 
 .viewer-video {
@@ -522,6 +548,8 @@ select {
 }
 
 .viewer-file {
+  width: 100%;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   align-items: center;
