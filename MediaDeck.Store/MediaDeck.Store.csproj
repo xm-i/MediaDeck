@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="MediaDeck.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\MediaDeck.Core\MediaDeck.Core.csproj" />
     <ProjectReference Include="..\MediaDeck.MediaItemTypes\MediaDeck.MediaItemTypes.csproj" />
     <ProjectReference Include="..\lib\GenJsonConfig\GenJsonConfig\GenJsonConfig.csproj" />

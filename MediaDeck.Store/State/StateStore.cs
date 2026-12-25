@@ -28,9 +28,9 @@ public class StateStore : DisposableBase, IStateStore {
 	private readonly IStringProvider? _stringProvider;
 
 	/// <summary>
-	/// 保存処理の排他用ロック。複数のスレッドから同時に保存されても、直列に「スナップショット作成 → 書き込み」を行う。
+	/// 状態ファイルへの書き込み。明示的な保存と自動保存を直列にする。
 	/// </summary>
-	private readonly Lock _saveLock = new();
+	private readonly StoreFileWriter _fileWriter;
 
 	/// <summary>
 	/// 読み込めなかった状態ファイルを、まだ退避できていないかどうか。退避できるまでは、保存で元の内容を上書きしない。
@@ -64,6 +64,7 @@ public class StateStore : DisposableBase, IStateStore {
 		this._stringProvider = stringProvider ?? service.GetService<IStringProvider>();
 		this._logger = service.GetRequiredService<ILogger<StateStore>>();
 		this._notificationDispatcher = service.GetRequiredService<AppNotificationDispatcher>();
+		this._fileWriter = new StoreFileWriter(() => this.StateFilePath, this.CreateJson, this.EnsureCorruptedFileBackedUp, this._logger);
 		this.Load();
 	}
 
@@ -92,6 +93,7 @@ public class StateStore : DisposableBase, IStateStore {
 					var loaded = JsonSerializer.Deserialize<RootStateModelForJson>(json, this.JsonSerializerOptions);
 					if (loaded != null) {
 						this.RootState = RootStateModelForJson.CreateModel(loaded, scope.ServiceProvider);
+						this._fileWriter.SetSavedJson(json);
 						this._logger.LogInformation("状態設定の読み込みに成功しました");
 						return;
 					}
@@ -144,16 +146,7 @@ public class StateStore : DisposableBase, IStateStore {
 	/// </summary>
 	public void Save() {
 		try {
-			lock (this._saveLock) {
-				this.EnsureCorruptedFileBackedUp();
-				Directory.CreateDirectory(Path.GetDirectoryName(this.StateFilePath)!);
-
-				var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
-				var json = JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
-				this._logger.LogDebug("状態設定JSONを生成しました。Length: {Length}", json.Length);
-				// 書き込み途中で終了しても既存の状態ファイルが壊れないよう、一時ファイル経由で置き換える
-				SafeFileUtility.WriteAllTextAtomic(this.StateFilePath, json);
-			}
+			this._fileWriter.Save();
 			this._logger.LogInformation("状態設定を保存しました: {FilePath}", this.StateFilePath);
 		} catch (IOException ie) {
 			this._logger.LogError(ie, "状態設定ファイルの保存に失敗しました: {FilePath}", this.StateFilePath);
@@ -174,6 +167,20 @@ public class StateStore : DisposableBase, IStateStore {
 			this._notificationDispatcher.Notify.OnNext(
 				AppNotification.Error(message, title));
 		}
+	}
+
+	/// <inheritdoc />
+	public Task AutoSaveAsync() {
+		return this._fileWriter.AutoSaveAsync();
+	}
+
+	/// <summary>
+	/// 現在の状態から、保存する JSON を作ります。
+	/// </summary>
+	/// <returns>保存する JSON</returns>
+	private string CreateJson() {
+		var jsonDto = RootStateModelForJson.CreateJson(this.RootState);
+		return JsonSerializer.Serialize(jsonDto, this.JsonSerializerOptions);
 	}
 
 	/// <summary>

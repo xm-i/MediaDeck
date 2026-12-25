@@ -8,6 +8,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Stores.Config;
 using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Network;
@@ -25,6 +26,7 @@ namespace MediaDeck.WebViewer.Services;
 [Inject(InjectServiceLifetime.Singleton, typeof(IWebViewerService))]
 internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly WebViewerConfigModel _config;
+	private readonly IConfigStore _configStore;
 	private readonly WebViewerMediaRepository _repository;
 	private readonly WebViewerSuggestionRepository _suggestions;
 	private readonly WebViewerSortCatalog _sortCatalog;
@@ -81,6 +83,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <see cref="WebViewerService"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="config">Web ビューア設定</param>
+	/// <param name="configStore">設定ストア</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
 	/// <param name="suggestions">検索欄の候補のリポジトリ</param>
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
@@ -92,6 +95,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="loggerFactory">ロガーファクトリー</param>
 	public WebViewerService(
 		WebViewerConfigModel config,
+		IConfigStore configStore,
 		WebViewerMediaRepository repository,
 		WebViewerSuggestionRepository suggestions,
 		WebViewerSortCatalog sortCatalog,
@@ -102,6 +106,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		IStringProvider stringProvider,
 		ILoggerFactory loggerFactory) {
 		this._config = config;
+		this._configStore = configStore;
 		this._repository = repository;
 		this._suggestions = suggestions;
 		this._sortCatalog = sortCatalog;
@@ -665,14 +670,28 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._config.CertificateThumbprint.Value = thumbprint;
 		// 同じ拇印で設定し直した場合も、画面の表示を最新にする
 		this.LoadCertificateInfo(thumbprint);
+		// 削除した直後に異常終了しても、次の起動で削除済みの証明書を探すことにならないよう、設定を保存できてから以前の証明書を削除する
+		var isSaved = this._configStore.Save();
 		if (!string.IsNullOrEmpty(previous) && !previous.Equals(thumbprint, StringComparison.OrdinalIgnoreCase)) {
-			try {
-				this._certificateStore.RemoveIfOwned(previous);
-			} catch (Exception ex) {
-				this._logger.LogWarning(ex, "以前の Web ビューアの証明書を削除できませんでした。Thumbprint={Thumbprint}", previous);
+			if (isSaved) {
+				this.RemovePreviousCertificate(previous);
+			} else {
+				this._logger.LogWarning("設定を保存できなかったため、以前の Web ビューアの証明書を残します。Thumbprint={Thumbprint}", previous);
 			}
 		}
 		return this._certificate.Value ?? throw new InvalidOperationException(this._stringProvider.GetString("WebViewer_Error_CertificateMissing"));
+	}
+
+	/// <summary>
+	/// MediaDeck が以前に保存した証明書を削除します。削除できなくても例外は送出しません。
+	/// </summary>
+	/// <param name="thumbprint">以前の証明書の拇印</param>
+	private void RemovePreviousCertificate(string thumbprint) {
+		try {
+			this._certificateStore.RemoveIfOwned(thumbprint);
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "以前の Web ビューアの証明書を削除できませんでした。Thumbprint={Thumbprint}", thumbprint);
+		}
 	}
 
 	/// <summary>
