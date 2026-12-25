@@ -701,7 +701,17 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
-	/// 英語・日本語で表示しているときは、CHANGELOG を取得せずにリリースノートからその言語の部分だけを使うことを確認します。
+	/// 英語と日本語を併記したリリースの本文（JSON の文字列の中身）
+	/// </summary>
+	private const string BilingualBody = @"### English\n- Added\n\n### 日本語\n- 追加しました";
+
+	/// <summary>
+	/// 英語の更新内容と、他の言語の CHANGELOG へのリンクだけのリリースの本文（JSON の文字列の中身）
+	/// </summary>
+	private const string EnglishOnlyBody = @"### English\n- Added\n\n### Other languages\n[日本語](https://github.com/xm-i/MediaDeck/blob/v1.3.0/docs/changelog/CHANGELOG.ja.md#v130)";
+
+	/// <summary>
+	/// 表示言語がリリースノートに載っているときは、CHANGELOG を取得せずにリリースノートからその言語の部分だけを使うことを確認します。
 	/// </summary>
 	/// <param name="culture">UI カルチャ名</param>
 	/// <param name="expected">期待する更新内容</param>
@@ -717,6 +727,28 @@ public class AppUpdateServiceTests {
 		result.UpdateInfo.ShouldNotBeNull();
 		result.UpdateInfo.ReleaseNotes.ShouldBe(expected);
 		requestedUrls.ShouldHaveSingleItem().ShouldBe(TestApiUrl);
+	}
+
+	/// <summary>
+	/// リリースの本文が英語だけのとき、日本語では更新先の版の CHANGELOG を使い、英語ではリンクを除いた本文を使うことを確認します。
+	/// </summary>
+	/// <param name="culture">UI カルチャ名</param>
+	/// <param name="expected">期待する更新内容</param>
+	/// <param name="expectedChangelogUrls">CHANGELOG の取得先として期待する URL</param>
+	[Theory]
+	[InlineData("en-US", "- Added")]
+	[InlineData("ja-JP", "- 追加しました", "https://raw.githubusercontent.com/xm-i/MediaDeck/v1.3.0/docs/changelog/CHANGELOG.ja.md")]
+	public async Task CheckForUpdatesAsync_WhenReleaseBodyIsEnglishOnly_UsesDisplayLanguage(string culture, string expected, params string[] expectedChangelogUrls) {
+		using var cultureScope = new TestCultureScope(culture);
+		var requestedUrls = new List<string>();
+
+		var result = await CheckWithChangelogAsync(requestedUrls, _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+			Content = new StringContent("# 更新履歴\n\n## v1.3.0\n\n- 追加しました\n\n## v1.2.0\n\n- 以前", Encoding.UTF8, "text/plain")
+		}), EnglishOnlyBody);
+
+		result.UpdateInfo.ShouldNotBeNull();
+		result.UpdateInfo.ReleaseNotes.ShouldBe(expected);
+		requestedUrls.ShouldBe([TestApiUrl, .. expectedChangelogUrls]);
 	}
 
 	/// <summary>
@@ -762,14 +794,16 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
-	/// 英語と日本語を併記した v1.3.0 のリリースがある状態で更新を確認します。
+	/// v1.3.0 のリリースがある状態で更新を確認します。
 	/// </summary>
 	/// <param name="requestedUrls">要求した URL の記録先</param>
 	/// <param name="changelogHandler">CHANGELOG の要求への応答</param>
+	/// <param name="body">リリースの本文（JSON の文字列の中身）</param>
 	/// <returns>更新確認の結果</returns>
 	private static async Task<UpdateCheckResult> CheckWithChangelogAsync(
 		List<string> requestedUrls,
-		Func<HttpRequestMessage, Task<HttpResponseMessage>> changelogHandler) {
+		Func<HttpRequestMessage, Task<HttpResponseMessage>> changelogHandler,
+		string body = BilingualBody) {
 		using var handler = new StubHttpMessageHandler((request, _) => {
 			var url = request.RequestUri!.ToString();
 			requestedUrls.Add(url);
@@ -777,7 +811,7 @@ public class AppUpdateServiceTests {
 				return changelogHandler(request);
 			}
 
-			const string json = """{"tag_name":"v1.3.0","name":"Release v1.3.0","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0","body":"### English\n- Added\n\n### 日本語\n- 追加しました","draft":false,"prerelease":false}""";
+			var json = $$"""{"tag_name":"v1.3.0","name":"Release v1.3.0","html_url":"https://github.com/xm-i/MediaDeck/releases/tag/v1.3.0","body":"{{body}}","draft":false,"prerelease":false}""";
 			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
 				Content = new StringContent(json, Encoding.UTF8, "application/json")
 			});

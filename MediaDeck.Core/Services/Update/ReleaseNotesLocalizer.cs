@@ -7,7 +7,7 @@ namespace MediaDeck.Core.Services.Update;
 /// リリースノートと言語ごとの CHANGELOG から、アプリの表示言語の更新内容を取り出すヘルパー
 /// </summary>
 /// <remarks>
-/// リリースノート（Velopack のパッケージと GitHub Releases の本文）には英語と日本語だけを載せ、他の言語はリポジトリの CHANGELOG から読む。
+/// 更新パッケージ（Velopack）のリリースノートには英語と日本語、GitHub Releases の本文には英語だけを載せ、載っていない言語はリポジトリの CHANGELOG から読む。
 /// 言語を選ばずに全文を表示する v1.2.0 以前のアプリに、11 言語分の本文を表示させないため。
 /// </remarks>
 internal static class ReleaseNotesLocalizer {
@@ -17,7 +17,7 @@ internal static class ReleaseNotesLocalizer {
 	private const string FallbackLanguage = "en";
 
 	/// <summary>
-	/// リリースノートの本文に載っている言語と、その見出し（<c>.github/workflows/release.yml</c> が付ける）
+	/// リリースノートに載ることがある言語と、その見出し（<c>tools/build-release-notes.py</c> が付ける）
 	/// </summary>
 	private static readonly Dictionary<string, string> _releaseNotesHeadings = new(StringComparer.Ordinal) {
 		["en"] = "English",
@@ -48,12 +48,13 @@ internal static class ReleaseNotesLocalizer {
 	}
 
 	/// <summary>
-	/// 指定した言語の更新内容が、リリースノートの本文に載っているかどうかを返します。
+	/// 指定した言語の更新内容を、CHANGELOG から取得する必要があるかどうかを返します。
 	/// </summary>
+	/// <param name="releaseNotes">リリースノートの全文</param>
 	/// <param name="language">CHANGELOG の言語</param>
-	/// <returns>本文に載っている言語の場合は <see langword="true"/></returns>
-	public static bool IsIncludedInReleaseNotes(string language) {
-		return _releaseNotesHeadings.ContainsKey(language);
+	/// <returns>英語以外で、リリースノートに載っていない言語の場合は <see langword="true"/></returns>
+	public static bool RequiresChangelog(string releaseNotes, string language) {
+		return (language != FallbackLanguage) && (ExtractLanguage(releaseNotes, language) == null);
 	}
 
 	/// <summary>
@@ -86,7 +87,7 @@ internal static class ReleaseNotesLocalizer {
 	}
 
 	/// <summary>
-	/// 英語と日本語を併記したリリースノートから、指定した言語の部分を取り出します。
+	/// 言語の見出しで分けたリリースノートから、指定した言語の部分を取り出します。
 	/// </summary>
 	/// <param name="releaseNotes">リリースノートの全文</param>
 	/// <param name="language">表示する言語</param>
