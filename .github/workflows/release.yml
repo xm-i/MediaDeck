@@ -75,46 +75,9 @@ jobs:
       - name: Publish
         run: dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }} -o publish/
 
-      - name: Generate release notes from CHANGELOG
-        shell: pwsh
-        run: |
-          $tag = "${{ github.ref_name }}"
-          # CHANGELOG（1 言語 1 ファイル）から、この版の節（「## vX.Y.Z」から次の「## 」まで）を取り出す。
-          # リリースノートでは言語の見出し（###）の下に置くため、見出しを 1 段下げる。
-          function Get-VersionNote([string]$path) {
-            $collecting = $false
-            $collected = [System.Collections.Generic.List[string]]::new()
-            foreach ($line in Get-Content -Path $path -Encoding UTF8) {
-              if ($line -match '^##\s+(\S+)') {
-                if ($collecting) {
-                  break
-                }
-                $collecting = $Matches[1] -eq $tag
-                continue
-              }
-              if ($collecting) {
-                $collected.Add(($line -replace '^(#{3,5}\s)', '#$1'))
-              }
-            }
-            return ($collected -join "`n").Trim()
-          }
-
-          # リリースノートは英語と日本語だけにする。v1.2.0 以前のアプリは言語を選ばずに全文を表示し、
-          # アプリとサイトはこの 2 つの見出しで言語を分けるため。他の言語はアプリとサイトがリポジトリの CHANGELOG から直接読む。
-          $sections = foreach ($language in @(
-              @{ Heading = 'English'; Path = 'CHANGELOG.md' },
-              @{ Heading = '日本語'; Path = 'docs/changelog/CHANGELOG.ja.md' })) {
-            $versionNote = Get-VersionNote $language.Path
-            if (-not [string]::IsNullOrWhiteSpace($versionNote)) {
-              "### $($language.Heading)`n$versionNote"
-            }
-          }
-          $note = $sections -join "`n`n"
-          if ([string]::IsNullOrWhiteSpace($note)) {
-            Write-Host "No changelog entry found for $tag, using default note."
-            $note = "Release $tag"
-          }
-          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'RELEASE_NOTE.md'), $note, [System.Text.UTF8Encoding]::new($false))
+      # 更新パッケージに入れる更新内容（英語と日本語）。GitHub のリリースの本文は release ジョブで別に作る。
+      - name: Generate package release notes from CHANGELOG
+        run: python tools/build-release-notes.py package "${{ github.ref_name }}" RELEASE_NOTE.md
 
       - name: Install Velopack CLI
         run: dotnet tool install -g vpk --version 1.2.161
@@ -173,6 +136,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -214,3 +180,12 @@ jobs:
             --channel win-arm64 \
             --outputDir ./artifacts/MediaDeck-win-arm64 \
             --merge
+
+      # vpk は更新パッケージの更新内容（英語と日本語）をそのまま本文にするため、英語と各言語の CHANGELOG へのリンクだけの本文に置き換える。
+      - name: Replace release body with English notes and changelog links
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/build-release-notes.py github "${GITHUB_REF_NAME}" RELEASE_BODY.md
+          gh release edit "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --notes-file RELEASE_BODY.md

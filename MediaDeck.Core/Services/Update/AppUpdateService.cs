@@ -417,16 +417,16 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 	/// 更新内容をアプリの表示言語のものに置き換えます。
 	/// </summary>
 	/// <remarks>
-	/// 英語と日本語はリリースノートの本文から取り出し、他の言語は更新先の版の CHANGELOG を取得する。取得できない場合は英語にする。
+	/// リリースノートに載っている言語はそこから取り出し、載っていない言語は更新先の版の CHANGELOG を取得する。取得できない場合は英語にする。
 	/// </remarks>
 	/// <param name="updateInfo">更新情報</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>更新内容を表示言語にした更新情報</returns>
 	private async Task<AppUpdateInfo> LocalizeReleaseNotesAsync(AppUpdateInfo updateInfo, CancellationToken cancellationToken) {
 		var language = ReleaseNotesLocalizer.ResolveLanguage(CultureInfo.CurrentUICulture);
-		var translatedNotes = ReleaseNotesLocalizer.IsIncludedInReleaseNotes(language) || string.IsNullOrEmpty(updateInfo.TagName)
-			? null
-			: await this.TryFetchTranslatedNotesAsync(updateInfo.TagName, language, cancellationToken).ConfigureAwait(false);
+		var translatedNotes = ReleaseNotesLocalizer.RequiresChangelog(updateInfo.ReleaseNotes, language) && !string.IsNullOrEmpty(updateInfo.TagName)
+			? await this.TryFetchTranslatedNotesAsync(updateInfo.TagName, language, cancellationToken).ConfigureAwait(false)
+			: null;
 
 		return updateInfo with {
 			ReleaseNotes = translatedNotes ?? ReleaseNotesLocalizer.SelectLanguage(updateInfo.ReleaseNotes, language)
