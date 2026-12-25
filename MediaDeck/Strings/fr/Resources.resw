@@ -4253,6 +4253,21 @@ Switch display language.</value>
   <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
     <value>Intervalle (secondes)</value>
   </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>Parcourir</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>Remonter d’un niveau</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>Afficher « {0} »</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>Aucun élément</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visionneuse web</value>
   </data>

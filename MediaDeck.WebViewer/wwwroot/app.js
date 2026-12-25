@@ -1,4 +1,5 @@
 // MediaDeck LAN 内 Web ビューアのスマートフォン向け画面
+import { setupBrowse } from './browse.js';
 import { setupGestures } from './gestures.js';
 
 (() => {
@@ -35,9 +36,12 @@ import { setupGestures } from './gestures.js';
     pluralRules: null,
     keyword: '',
     type: '',
-    // 候補から選んだ絞り込み（タグは AND、フォルダーは 1 つだけ）
+    // 選んだ絞り込み（タグは AND、フォルダーとアルバムは 1 つだけ）
     tags: [],
     folder: null,
+    album: null,
+    // フォルダなどをたどる画面（setupBrowse の戻り値）
+    browse: null,
     // 並べ替え（sort が空の場合は登録日時の新しい順）
     sort: '',
     reverse: false,
@@ -181,6 +185,10 @@ import { setupGestures } from './gestures.js';
     $('search-input').setAttribute('aria-label', t('SearchPlaceholder'));
     $('type-select').setAttribute('aria-label', t('TypeLabel'));
     $('list-retry').textContent = t('Retry');
+    $('browse-open').setAttribute('aria-label', t('Browse'));
+    $('browse-open').title = t('Browse');
+    $('browse').setAttribute('aria-label', t('Browse'));
+    $('browse-close').setAttribute('aria-label', t('Close'));
     $('search-button').textContent = t('SearchButton');
     $('suggest-list').setAttribute('aria-label', t('SuggestionsLabel'));
     $('sort-select').setAttribute('aria-label', t('SortLabel'));
@@ -203,6 +211,7 @@ import { setupGestures } from './gestures.js';
   /** PIN の入力画面を表示する。 */
   function showLogin() {
     closeViewer(false);
+    closeBrowse(false);
     $('main').hidden = true;
     $('login').hidden = false;
     $('login-error').hidden = true;
@@ -269,6 +278,9 @@ import { setupGestures } from './gestures.js';
     if (state.folder) {
       params.set('folder', state.folder.value);
     }
+    if (state.album) {
+      params.set('album', state.album.value);
+    }
     return params;
   }
 
@@ -299,6 +311,8 @@ import { setupGestures } from './gestures.js';
     }
     const folder = params.get('folder');
     state.folder = folder ? { kind: 'folder', value: folder, label: getFolderName(folder), detail: folder } : null;
+    const album = params.get('album');
+    state.album = album ? { kind: 'album', value: album, label: album.split('/').pop() || album, detail: album } : null;
     state.tags = await restoreTags(params.getAll('tag'));
     renderFilterChips();
   }
@@ -337,6 +351,7 @@ import { setupGestures } from './gestures.js';
       closeViewer(true);
       return;
     }
+    closeBrowse(true);
     if ($('main').hidden || buildConditionQuery().toString() === new URLSearchParams(location.search).toString()) {
       return;
     }
@@ -620,16 +635,18 @@ import { setupGestures } from './gestures.js';
     $('sort-reverse').setAttribute('aria-pressed', String(state.reverse));
   }
 
-  // ---- 絞り込み（タグ・フォルダー） ----
+  // ---- 絞り込み（タグ・フォルダー・アルバム） ----
 
   /**
-   * 候補から選んだタグ・フォルダーで絞り込む。フォルダーは 1 つだけで、選び直すと置き換える。
+   * 選んだタグ・フォルダー・アルバムで絞り込む。フォルダーとアルバムは 1 つだけで、選び直すと置き換える。
    * @param {{kind: string, value: string, label: string, detail: string|null}} suggestion 候補
    */
   function addFilter(suggestion) {
     const filter = { kind: suggestion.kind, value: suggestion.value, label: suggestion.label, detail: suggestion.detail };
     if (filter.kind === 'folder') {
       state.folder = filter;
+    } else if (filter.kind === 'album') {
+      state.album = filter;
     } else if (!state.tags.some((x) => x.value === filter.value) && state.tags.length < MAX_TAG_FILTERS) {
       state.tags.push(filter);
     }
@@ -643,6 +660,8 @@ import { setupGestures } from './gestures.js';
   function removeFilter(filter) {
     if (filter.kind === 'folder') {
       state.folder = null;
+    } else if (filter.kind === 'album') {
+      state.album = null;
     } else {
       state.tags = state.tags.filter((x) => x.value !== filter.value);
     }
@@ -653,7 +672,7 @@ import { setupGestures } from './gestures.js';
   /** 絞り込みのチップを表示する。 */
   function renderFilterChips() {
     const list = $('filter-chips');
-    const filters = state.folder ? [state.folder, ...state.tags] : state.tags;
+    const filters = [state.folder, state.album, ...state.tags].filter(Boolean);
     list.replaceChildren(...filters.map(createFilterChip));
     list.hidden = filters.length === 0;
   }
@@ -666,7 +685,7 @@ import { setupGestures } from './gestures.js';
   function createFilterChip(filter) {
     const chip = document.createElement('li');
     chip.className = 'filter-chip';
-    if (filter.kind === 'folder') {
+    if (filter.kind !== 'tag') {
       chip.title = filter.value;
     }
     const kind = document.createElement('span');
@@ -686,11 +705,53 @@ import { setupGestures } from './gestures.js';
   }
 
   /**
-   * @param {string} kind 候補の種別（tag / folder）
+   * @param {string} kind 絞り込みの種別（tag / folder / album）
    * @returns {string} 種別の表示名
    */
   function getKindLabel(kind) {
-    return kind === 'folder' ? t('SuggestFolder') : t('SuggestTag');
+    return t({ folder: 'SuggestFolder', album: 'SuggestAlbum' }[kind] ?? 'SuggestTag');
+  }
+
+  /** フォルダなどをたどる画面を開く。 */
+  function openBrowse() {
+    // スマートフォンの「戻る」でこの画面だけを閉じられるよう、履歴を 1 つ積む
+    history.pushState({ browse: true }, '');
+    $('main').inert = true;
+    document.body.classList.add('browse-open');
+    state.browse.open();
+  }
+
+  /**
+   * フォルダなどをたどる画面を閉じる。
+   * @param {boolean} fromHistory 「戻る」操作で閉じた場合や、開くときに積んだ履歴を置き換える場合は true
+   */
+  function closeBrowse(fromHistory) {
+    if (!state.browse.isOpen()) {
+      return;
+    }
+    state.browse.close();
+    $('main').inert = false;
+    document.body.classList.remove('browse-open');
+    $('browse-open').focus({ preventScroll: true });
+    if (!fromHistory && history.state?.browse) {
+      history.back();
+    }
+  }
+
+  /**
+   * たどって選んだ項目で絞り込む。
+   * @param {{kind: string, value: string, label: string, detail: string|null}} filter 絞り込み
+   */
+  function selectBrowseFilter(filter) {
+    const query = buildConditionQuery().toString();
+    addFilter(filter);
+    if (buildConditionQuery().toString() === query) {
+      closeBrowse(false);
+      return;
+    }
+    // 画面を開くときに積んだ履歴を、絞り込んだ後の URL で置き換える
+    closeBrowse(true);
+    search(true);
   }
 
   // ---- 検索欄の候補 ----
@@ -1777,6 +1838,21 @@ import { setupGestures } from './gestures.js';
       $('search-input').blur();
       search();
     });
+    state.browse = setupBrowse({
+      t,
+      formatNumber,
+      fetchJson,
+      onSelect: selectBrowseFilter,
+      onClose: () => closeBrowse(false),
+      onError: (error) => {
+        if (!(error instanceof UnauthorizedError)) {
+          return false;
+        }
+        showLogin();
+        return true;
+      },
+    });
+    $('browse-open').addEventListener('click', openBrowse);
     $('type-select').addEventListener('change', () => search());
     $('search-input').addEventListener('input', scheduleSuggest);
     $('search-input').addEventListener('keydown', onSearchKeyDown);

@@ -86,8 +86,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="config">Web ビューア設定</param>
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="repository">メディアアイテムのリポジトリ</param>
-	/// <param name="suggestions">検索欄の候補のリポジトリ</param>
-	/// <param name="library">絞り込みに使うタグなどの一覧のリポジトリ</param>
+	/// <param name="suggestions">検索欄の候補とフォルダーの一覧のリポジトリ</param>
+	/// <param name="library">絞り込みに使うタグやアルバムの一覧のリポジトリ</param>
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>

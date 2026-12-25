@@ -4124,6 +4124,21 @@ Switch display language.</value>
   <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
     <value>표시 간격(초)</value>
   </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>앨범</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>찾아보기</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>한 단계 위로</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>'{0}' 표시</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>항목이 없습니다</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

@@ -38,6 +38,16 @@ internal static class WebViewerRoutes {
 	public const string TagsPath = "/api/tags";
 
 	/// <summary>
+	/// フォルダーの一覧を返す API のパス
+	/// </summary>
+	public const string FoldersPath = "/api/folders";
+
+	/// <summary>
+	/// アルバムの一覧を返す API のパス
+	/// </summary>
+	public const string AlbumsPath = "/api/albums";
+
+	/// <summary>
 	/// 画面で選べる並べ替えの条件を返す API のパス
 	/// </summary>
 	public const string SortsPath = "/api/sorts";

@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -65,9 +66,9 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
-			new WebViewerMediaRepository(this._dbFactory),
+			new WebViewerMediaRepository(this._dbFactory, Mock.Of<ISearchConditionSerializer>()),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
-			new WebViewerLibraryRepository(tagsManager.Object),
+			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object),
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,

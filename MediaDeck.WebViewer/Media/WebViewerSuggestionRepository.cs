@@ -7,7 +7,7 @@ using MediaDeck.Core.Models.Tags;
 namespace MediaDeck.WebViewer.Media;
 
 /// <summary>
-/// 検索欄に出すタグとフォルダーの候補を探すリポジトリ
+/// 検索欄に出すタグとフォルダーの候補と、フォルダーの一覧を探すリポジトリ
 /// </summary>
 /// <remarks>
 /// タグはアプリ本体の検索欄と同じく、タグ名・ふりがな・ローマ字・別名で探します。
@@ -72,6 +72,39 @@ internal sealed class WebViewerSuggestionRepository {
 		}
 		var folders = await this.GetFolderCountsAsync(cancellationToken).ConfigureAwait(false);
 		return [.. this.SuggestTags(text), .. SuggestFolders(folders, text)];
+	}
+
+	/// <summary>
+	/// 指定したフォルダーのすぐ下にあるフォルダーを、名前の順に取得します。
+	/// </summary>
+	/// <param name="parentPath">親フォルダーのパス。空の場合はいちばん上のフォルダーを返す</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>フォルダーの一覧</returns>
+	public async Task<IReadOnlyList<WebViewerFolder>> GetChildFoldersAsync(string? parentPath, CancellationToken cancellationToken) {
+		return SelectChildFolders(await this.GetFolderCountsAsync(cancellationToken).ConfigureAwait(false), parentPath);
+	}
+
+	/// <summary>
+	/// フォルダーの一覧から、指定したフォルダーのすぐ下にあるものを選びます。
+	/// </summary>
+	/// <remarks>
+	/// ファイルを直接含まず、サブフォルダーが 1 つしかないフォルダーは、開く手間を減らすためサブフォルダーとまとめて 1 つの項目にします。
+	/// </remarks>
+	/// <param name="folders">フォルダーとファイル数（サブフォルダーを含む）の一覧</param>
+	/// <param name="parentPath">親フォルダーのパス。空の場合はいちばん上のフォルダーを返す</param>
+	/// <returns>フォルダーの一覧（名前の順）</returns>
+	internal static IReadOnlyList<WebViewerFolder> SelectChildFolders(IReadOnlyList<FolderCount> folders, string? parentPath) {
+		var children = folders.ToLookup(x => Path.GetDirectoryName(x.Path) ?? string.Empty, StringComparer.Ordinal);
+		var result = new List<WebViewerFolder>();
+		foreach (var child in children[parentPath ?? string.Empty]) {
+			var folder = child;
+			while (children[folder.Path].Take(2).ToArray() is [var onlyChild] && onlyChild.Count == folder.Count) {
+				folder = onlyChild;
+			}
+			var label = string.IsNullOrEmpty(parentPath) ? folder.Path : Path.GetRelativePath(parentPath, folder.Path);
+			result.Add(new WebViewerFolder(folder.Path, label, folder.Count, children.Contains(folder.Path)));
+		}
+		return [.. result.OrderBy(x => x.Label, StringComparer.CurrentCultureIgnoreCase)];
 	}
 
 	/// <summary>

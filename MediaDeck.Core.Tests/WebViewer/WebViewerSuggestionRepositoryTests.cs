@@ -141,6 +141,24 @@ public sealed class WebViewerSuggestionRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// すぐ下のフォルダーを名前の順に返し、サブフォルダーが 1 つしかないフォルダーはまとめて 1 つにすることを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectChildFolders_ReturnsChildrenAndCompressesSingleChains() {
+		var root = Path.Combine(Path.DirectorySeparatorChar.ToString(), "root", "photos");
+		var folders = WebViewerSuggestionRepository.AggregateFolders([
+			(Path.Combine(root, "b"), 2),
+			(Path.Combine(root, "a", "x", "y"), 3),
+			(Path.Combine(root, "b", "z"), 4)]);
+
+		WebViewerSuggestionRepository.SelectChildFolders(folders, null).ShouldBe([new WebViewerFolder(root, root, 9, true)]);
+		WebViewerSuggestionRepository.SelectChildFolders(folders, root).ShouldBe([
+			new WebViewerFolder(Path.Combine(root, "a", "x", "y"), Path.Combine("a", "x", "y"), 3, false),
+			new WebViewerFolder(Path.Combine(root, "b"), "b", 6, true)]);
+		WebViewerSuggestionRepository.SelectChildFolders(folders, "unknown").ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// テスト用のタグを生成します。
 	/// </summary>
 	/// <param name="id">タグ ID</param>

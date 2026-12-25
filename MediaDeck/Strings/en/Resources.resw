@@ -4251,6 +4251,21 @@
   <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
     <value>Interval (seconds)</value>
   </data>
+  <data name="WebViewerWeb_SuggestAlbum" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="WebViewerWeb_Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="WebViewerWeb_BrowseUp" xml:space="preserve">
+    <value>Up one level</value>
+  </data>
+  <data name="WebViewerWeb_BrowseShow" xml:space="preserve">
+    <value>Show "{0}"</value>
+  </data>
+  <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
+    <value>Nothing here yet</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web viewer</value>
   </data>

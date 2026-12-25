@@ -62,6 +62,7 @@ body {
   color: var(--text);
 }
 
+body.browse-open,
 body.viewer-open {
   overflow: hidden;
 }
@@ -288,14 +289,17 @@ select {
   margin: 8px 0 0;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
   gap: 4px;
+  /* 絞り込みが増えても一覧の見える範囲が狭くならないよう、1 行で横にスクロールする */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .filter-chip {
+  flex: none;
   display: flex;
   align-items: center;
-  max-width: 100%;
+  max-width: 80%;
   min-height: 32px;
   padding-left: 12px;
   border: 1px solid var(--accent);
@@ -324,6 +328,134 @@ select {
   border: none;
   background: none;
   cursor: pointer;
+}
+
+/* ---- フォルダ・タグ・アルバムをたどる画面 ---- */
+
+#browse-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.browse {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.browse-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: var(--bg);
+}
+
+.browse-header {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.browse-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.browse-tab {
+  flex: none;
+  min-height: 48px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.browse-tab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.browse-header .icon-button {
+  flex: none;
+  border: none;
+  background: none;
+}
+
+.browse-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.browse-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browse-row:hover {
+  background: var(--tile-bg);
+}
+
+.browse-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.browse-back .browse-row {
+  color: var(--text-secondary);
+}
+
+.browse-show .browse-row {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.browse-mark {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.browse-message {
+  padding: 24px 16px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 600px) {
+  .browse-panel {
+    width: 420px;
+  }
+}
+
+/* 狭い画面では検索欄の幅を優先する。検索はキーボードの検索キーでできる */
+@media (max-width: 599px) {
+  .search-button {
+    display: none;
+  }
 }
 
 /* ---- 件数と並べ替え ---- */

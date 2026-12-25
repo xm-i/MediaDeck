@@ -1,8 +1,11 @@
 using System.ComponentModel;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.WebViewer.Media;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.WebViewer;
@@ -12,13 +15,14 @@ namespace MediaDeck.Core.Tests.WebViewer;
 /// </summary>
 public sealed class WebViewerMediaRepositoryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
+	private readonly Mock<ISearchConditionSerializer> _serializer = new();
 	private readonly WebViewerMediaRepository _sut;
 
 	/// <summary>
 	/// <see cref="WebViewerMediaRepositoryTests"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public WebViewerMediaRepositoryTests() {
-		this._sut = new WebViewerMediaRepository(this._dbFactory);
+		this._sut = new WebViewerMediaRepository(this._dbFactory, this._serializer.Object);
 	}
 
 	/// <inheritdoc />
@@ -80,6 +84,33 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 		first.Items.Select(x => x.Id).ShouldBe([3, 2]);
 		second.Items.Select(x => x.Id).ShouldBe([1]);
 		second.TotalCount.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// アルバムで絞り込むとサブアルバムのファイルも含め、スマートアルバムは保存した検索条件で探すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByAlbum() {
+		await this.AddAsync(
+			CreateItem(1, "/a.jpg", MediaType.Image),
+			CreateItem(2, "/b.jpg", MediaType.Image),
+			CreateItem(3, "/c.jpg", MediaType.Image));
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.Albums.AddRange(
+				new Album { AlbumId = 1, Path = "trip/2026" },
+				new Album { AlbumId = 2, Path = "tripod" },
+				new Album { AlbumId = 3, Path = "best", SmartSearchConditionJson = "smart" });
+			await db.SaveChangesAsync();
+			await db.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "MediaItemAlbums" ("MediaItemId", "AlbumId", "AddedTime") VALUES (1, 1, '2026-01-01'), (2, 2, '2026-01-01');
+				""");
+		}
+		this._serializer.Setup(x => x.Deserialize("smart")).Returns([new WordSearchCondition { Word = "c.jpg" }]);
+
+		var album = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { AlbumPath = "trip" }, CancellationToken.None);
+		album.Items.Select(x => x.Id).ShouldBe([1]);
+		var smart = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { AlbumPath = "best" }, CancellationToken.None);
+		smart.Items.Select(x => x.Id).ShouldBe([3]);
 	}
 
 	/// <summary>

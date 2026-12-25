@@ -32,6 +32,14 @@ internal sealed record WebViewerSearchRequest(string? Keyword, MediaType? MediaT
 	}
 
 	/// <summary>
+	/// 絞り込むアルバムのパス（サブアルバムを含める。スマートアルバムは保存した検索条件で探す）。指定しない場合は <c>null</c>
+	/// </summary>
+	public string? AlbumPath {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// 並べ替えの条件。空の場合は登録日時の新しい順
 	/// </summary>
 	public IReadOnlyList<WebViewerSortKey> Sort {
@@ -123,6 +131,23 @@ internal sealed record WebViewerMediaInfo(
 /// <param name="ParentId">親タグの ID。親を持たない場合は <c>null</c></param>
 /// <param name="Count">タグを付けたファイル数</param>
 internal sealed record WebViewerTag(int Id, string Name, int? ParentId, int Count);
+
+/// <summary>
+/// フォルダーの一覧の項目
+/// </summary>
+/// <param name="Value">フォルダーのパス</param>
+/// <param name="Label">表示名（親フォルダーからの相対パス。いちばん上のフォルダーはパスそのもの）</param>
+/// <param name="Count">ファイル数（サブフォルダーを含む）</param>
+/// <param name="HasChildren">サブフォルダーがあるかどうか</param>
+internal sealed record WebViewerFolder(string Value, string Label, int Count, bool HasChildren);
+
+/// <summary>
+/// アルバムの一覧の項目
+/// </summary>
+/// <param name="Path">アルバムのパス（'/' 区切り）</param>
+/// <param name="Count">アルバムに直接入れたファイル数</param>
+/// <param name="IsSmart">保存した検索条件で探すスマートアルバムかどうか</param>
+internal sealed record WebViewerAlbum(string Path, int Count, bool IsSmart);
 
 /// <summary>
 /// Web ビューアの一覧・検索の結果

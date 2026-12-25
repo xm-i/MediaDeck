@@ -35,6 +35,11 @@
           <!-- 入力中の語に一致するタグ・フォルダーの候補 -->
           <ul id="suggest-list" class="suggest-list" role="listbox" hidden></ul>
         </div>
+        <button id="browse-open" class="icon-button" type="button" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 5.5h14M5.5 10h9M8 14.5h4"/>
+          </svg>
+        </button>
         <select id="type-select" class="type-select" aria-label="__MEDIADECK_TYPE_LABEL__">
           <option value="" data-string="TypeAll"></option>
           <option value="image" data-string="TypeImage"></option>
@@ -42,9 +47,9 @@
           <option value="pdf" data-string="TypePdf"></option>
           <option value="archive" data-string="TypeArchive"></option>
         </select>
-        <button id="search-button" class="icon-button" type="submit"></button>
+        <button id="search-button" class="icon-button search-button" type="submit"></button>
       </form>
-      <!-- 候補から選んだタグ・フォルダーの絞り込み -->
+      <!-- 選んだフォルダ・タグなどの絞り込み -->
       <ul id="filter-chips" class="filter-chips" hidden></ul>
       <div class="list-bar">
         <p id="result-count" class="result-count" aria-live="polite"></p>
@@ -59,6 +64,17 @@
     <!-- 一覧の読み込みに失敗したときだけ表示する -->
     <button id="list-retry" class="list-retry" type="button" hidden></button>
     <div id="sentinel" class="sentinel" aria-hidden="true"></div>
+  </section>
+
+  <!-- フォルダ・タグ・アルバムをたどって選ぶ画面。狭い画面では全面に、広い画面では右側に出す -->
+  <section id="browse" class="browse" hidden role="dialog" aria-modal="true" aria-label="">
+    <div class="browse-panel">
+      <header class="browse-header">
+        <div id="browse-tabs" class="browse-tabs" role="tablist"></div>
+        <button id="browse-close" class="icon-button" type="button">&#x2715;</button>
+      </header>
+      <ul id="browse-list" class="browse-list"></ul>
+    </div>
   </section>
 
   <!-- 表示画面 -->

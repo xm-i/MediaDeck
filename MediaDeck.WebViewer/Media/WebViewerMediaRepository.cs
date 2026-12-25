@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -43,13 +44,16 @@ internal sealed class WebViewerMediaRepository {
 	public const int MaxSortKeyCount = 10;
 
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
+	private readonly ISearchConditionSerializer _searchConditionSerializer;
 
 	/// <summary>
 	/// <see cref="WebViewerMediaRepository"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="dbFactory">DB コンテキストのファクトリー</param>
-	public WebViewerMediaRepository(IDbContextFactory<MediaDeckDbContext> dbFactory) {
+	/// <param name="searchConditionSerializer">スマートアルバムの検索条件を読むサービス</param>
+	public WebViewerMediaRepository(IDbContextFactory<MediaDeckDbContext> dbFactory, ISearchConditionSerializer searchConditionSerializer) {
 		this._dbFactory = dbFactory;
+		this._searchConditionSerializer = searchConditionSerializer;
 	}
 
 	/// <summary>
@@ -80,6 +84,10 @@ internal sealed class WebViewerMediaRepository {
 		if (!string.IsNullOrEmpty(request.FolderPath)) {
 			query = query.Where(new FolderSearchCondition { FolderPath = request.FolderPath, IncludeSubDirectories = true }.WherePredicate!);
 		}
+		if (!string.IsNullOrEmpty(request.AlbumPath)
+			&& await this.CreateAlbumPredicateAsync(db, request.AlbumPath, cancellationToken).ConfigureAwait(false) is { } albumPredicate) {
+			query = query.Where(albumPredicate);
+		}
 		foreach (var tagIds in await GetTagConditionsAsync(db, request.TagIds, cancellationToken).ConfigureAwait(false)) {
 			query = query.Where(x => x.MediaItemTags.Any(t => tagIds.Contains(t.TagId)));
 		}
@@ -92,6 +100,25 @@ internal sealed class WebViewerMediaRepository {
 			.ConfigureAwait(false);
 
 		return new(totalCount, maxId, items);
+	}
+
+	/// <summary>
+	/// アルバムで絞り込む条件式を作ります。スマートアルバムは、アプリ本体と同じく保存した検索条件で探します。
+	/// </summary>
+	/// <param name="db">DB コンテキスト</param>
+	/// <param name="albumPath">アルバムのパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>条件式。スマートアルバムに絞り込む条件がない場合は <c>null</c></returns>
+	private async Task<Expression<Func<MediaItem, bool>>?> CreateAlbumPredicateAsync(MediaDeckDbContext db, string albumPath, CancellationToken cancellationToken) {
+		var smartConditionJson = await db.Albums
+			.AsNoTracking()
+			.Where(x => x.Path == albumPath)
+			.Select(x => x.SmartSearchConditionJson)
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+		return smartConditionJson == null
+			? new AlbumSearchCondition { AlbumPath = albumPath, IncludeSubAlbums = true }.WherePredicate
+			: SearchConditionRows.BuildPredicate(this._searchConditionSerializer.Deserialize(smartConditionJson));
 	}
 
 	/// <summary>

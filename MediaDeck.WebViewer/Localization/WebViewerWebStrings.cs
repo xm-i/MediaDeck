@@ -72,6 +72,11 @@ internal static class WebViewerWebStrings {
 		"Slideshow",
 		"SlideshowStop",
 		"SlideshowInterval",
+		"SuggestAlbum",
+		"Browse",
+		"BrowseUp",
+		"BrowseShow",
+		"BrowseEmpty",
 	];
 
 	/// <summary>
