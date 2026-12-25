@@ -52,7 +52,7 @@
 
 | レーン | ワーカー | 項目 | 並行数 | 優先度 | 重複排除 |
 | --- | --- | --- | --- | --- | --- |
-| ファイル登録 | `FileRegistrar.Worker` | ファイルパス | 1 | 高 | あり（大文字小文字を区別しない） |
+| ファイル登録・再解析 | `FileRegistrar.Worker` | ファイルパス（再解析のときは MediaItemId も） | 1 | 高 | あり（パスの大文字小文字を区別しない。登録と再解析は別の項目として扱う） |
 | メタデータ更新 | `MediaItemMetadataUpdaterService.Worker` | MediaItemId | 1 | 高 | あり |
 | サムネイル一括再生成 | `ThumbnailRegenerationService.Worker` | まとまり（1 回の実行）と対象 1 件の組 | 1 | 高 | なし（同じアイテムを別の設定で続けて実行できる） |
 | PreHash | `FileHashUpdaterService.PreHashWorker` | MediaItemId | 1 | 低 | あり |
@@ -88,11 +88,12 @@ DB 書き込みの直列化（`IDatabaseWriteCoordinator`）には優先度を�
 
 - 優先度を引き上げた項目は、古いエントリーをキューに残したまま新しいエントリーを追加する。古いエントリーは取り出し時に読み飛ばす（`PriorityQueue` は要素の並べ替えができないため）。
 - 優先度を下げる方向の再投入は無視する。
-- 現在、項目の優先度を使っているのはファイル登録だけ（`BackgroundLaneSettings` の `ScanRegistrationItemPriority` / `AppliedChangeRegistrationItemPriority`）。
-  - フォルダースキャンで見つかったファイル：`Bulk`
-  - ファイル変更同期画面の「反映」で追加されたファイル：`Interactive`（スキャン中でも先に登録される）
+- 現在、項目の優先度を使っているのはファイル登録・再解析のレーンだけ（`BackgroundLaneSettings` の `ScanRegistrationItemPriority` / `AppliedChangeRegistrationItemPriority` など）。
+  - フォルダースキャン（起動時の自動スキャンを含む）で見つかったファイル：`Bulk`
+  - ファイル変更同期画面の「反映」で追加されたファイルと、ドロップされたファイル：`Interactive`（スキャン中でも先に登録される）
+  - 再解析：利用者の操作と、更新された読み込みエラーのファイルを監視が見つけたときは `Interactive`、ファイル状態更新が見つけたときは `Normal`
 - フォルダーグループは「同じ優先度の中では投入順」に頼って配下ファイルの後に登録している。配下ファイルが `Bulk` で処理待ちの間に、そのフォルダーグループ自体が `Interactive` で投入されると先に登録され、代表サムネイルが取れない。スキャン時点で存在したフォルダーは「追加」として検出されないため、通常は起こらない。
-- 1 つのレーンの中では低い優先度の項目は高い優先度の項目が無くなるまで進まない（飢餓対策はしていない）。`Interactive` はユーザー操作でしか投入されないため、途切れなく続くことは想定していない。
+- 1 つのレーンの中では低い優先度の項目は高い優先度の項目が無くなるまで進まない（飢餓対策はしていない）。`Interactive` で投入されるのは、ユーザー操作によるものと、更新された読み込みエラーのファイルの再解析だけなので、途切れなく続くことは想定していない。
 
 ### 並行数を 1 のままにした理由
 
@@ -144,7 +145,7 @@ SQLite への書き込みはすべて `IDatabaseWriteCoordinator.ExecuteAsync` �
 
 1. サブウィンドウを閉じて内容を保存させ、メインウィンドウの入力を止める。700ms 以内に終わらなければ「終了処理中」を表示する。
 2. `GracefulShutdownService.StopAsync`（`MediaDeck.Core/Services/Shutdown/`）
-   1. フォルダー監視・更新の自動確認・全ワーカーへ同時に停止を依頼し、最大 6 秒待つ。対象ごとの所要時間とタイムアウトをログに残す。
+   1. フォルダー監視・更新の自動確認・Web ビューア・全ワーカーの停止と、動画の再生位置の保存を同時に依頼し、最大 6 秒待つ。対象ごとの所要時間とタイムアウトをログに残す。
    2. 残っている子プロセス（`ffprobe` / `ffmpeg`）を終了する。
    3. `IDatabaseWriteCoordinator.StopAsync` で新しい書き込みを止め、受付済みの書き込みを最大 2 秒待つ。停止後の書き込みは `OperationCanceledException` になる。
 3. メディアエンジンを止め、状態・設定を保存し、DB の最適化（最大 30 秒。更新時と、止まらなかった処理がある場合は省く）と接続の解放、DI コンテナの破棄をして終了する。
