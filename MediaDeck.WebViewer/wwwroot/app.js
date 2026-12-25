@@ -10,6 +10,10 @@
   const TOAST_DURATION = 2500;
   /** 入力が止まってから候補を探すまでの時間（ミリ秒） */
   const SUGGEST_DELAY = 200;
+  /** 一覧の読み込みに失敗したとき、最初に自動で再試行するまでの時間（ミリ秒）。失敗するたびに 2 倍にする */
+  const RETRY_BASE_DELAY = 2000;
+  /** 自動で再試行するまでの時間の上限（ミリ秒） */
+  const RETRY_MAX_DELAY = 60000;
   /** 絞り込みに使えるタグの数の上限（サーバー側の上限と揃える） */
   const MAX_TAG_FILTERS = 10;
   /** 並べ替えの選択を保存するキー */
@@ -37,6 +41,9 @@
     maxId: null,
     loading: false,
     completed: false,
+    // 読み込みに失敗してから、自動で再試行するのを待っている間のタイマー（待っていない場合は 0）と、続けて失敗した回数
+    retryTimer: 0,
+    failureCount: 0,
     // 検索条件を変えたときに、古い検索の応答を捨てるための世代番号
     generation: 0,
     viewerIndex: -1,
@@ -154,6 +161,7 @@
     $('search-input').placeholder = t('SearchPlaceholder');
     $('search-input').setAttribute('aria-label', t('SearchPlaceholder'));
     $('type-select').setAttribute('aria-label', t('TypeLabel'));
+    $('list-retry').textContent = t('Retry');
     $('search-button').textContent = t('SearchButton');
     $('suggest-list').setAttribute('aria-label', t('SuggestionsLabel'));
     $('sort-select').setAttribute('aria-label', t('SortLabel'));
@@ -232,26 +240,29 @@
     state.maxId = null;
     state.completed = false;
     state.loading = false;
+    clearRetry();
     state.generation++;
     $('grid').replaceChildren();
     $('result-count').textContent = '';
     void loadMore();
   }
 
-  /** 次のページを読み込む。 */
+  /** 次のページを読み込む。失敗した後は、自動の再試行か「再試行」を待つ。 */
   async function loadMore() {
-    if (state.loading || state.completed) {
+    if (state.loading || state.completed || state.retryTimer) {
       return;
     }
     state.loading = true;
     const generation = state.generation;
     setListMessage(t('Loading'));
+    $('list-retry').hidden = true;
 
     try {
       const result = await fetchJson(`/api/items?${buildItemsQuery()}`);
       if (generation !== state.generation) {
         return;
       }
+      state.failureCount = 0;
       state.totalCount = result.totalCount;
       state.maxId = result.maxId;
       const startIndex = state.items.length;
@@ -269,6 +280,8 @@
         return;
       }
       setListMessage(t('LoadFailed'));
+      scheduleRetry();
+      return;
     } finally {
       if (generation === state.generation) {
         state.loading = false;
@@ -278,6 +291,37 @@
     if (generation === state.generation && !state.completed && isSentinelVisible()) {
       void loadMore();
     }
+  }
+
+  /** 続けて失敗するほど間隔を空けて、一覧の読み込みを自動で再試行する。PC のスリープなどで端末の電池を使い続けないようにする。 */
+  function scheduleRetry() {
+    const delay = Math.min(RETRY_BASE_DELAY * 2 ** state.failureCount, RETRY_MAX_DELAY);
+    state.failureCount++;
+    state.retryTimer = setTimeout(() => {
+      state.retryTimer = 0;
+      // 画面を見ていない間は再試行せず、画面に戻ったときに再試行する
+      if (document.visibilityState === 'visible') {
+        void loadMore();
+      }
+    }, delay);
+    $('list-retry').hidden = false;
+  }
+
+  /** 自動の再試行を取り消し、失敗の記録を消す。 */
+  function clearRetry() {
+    clearTimeout(state.retryTimer);
+    state.retryTimer = 0;
+    state.failureCount = 0;
+    $('list-retry').hidden = true;
+  }
+
+  /** 一覧の読み込みに失敗している場合だけ、待たずに再試行する。 */
+  function retryNow() {
+    if ($('list-retry').hidden || state.loading) {
+      return;
+    }
+    clearRetry();
+    void loadMore();
   }
 
   /**
@@ -1040,6 +1084,13 @@
       updateReverseButton();
       saveSort();
       search();
+    });
+    $('list-retry').addEventListener('click', retryNow);
+    window.addEventListener('online', retryNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        retryNow();
+      }
     });
     $('viewer-close').addEventListener('click', () => closeViewer(false));
     $('viewer-prev').addEventListener('click', () => move(-1));

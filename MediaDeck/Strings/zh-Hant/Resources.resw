@@ -4082,6 +4082,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>反向排序</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>重試</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
   </data>

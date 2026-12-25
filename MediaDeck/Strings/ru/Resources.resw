@@ -4469,6 +4469,9 @@ Switch display language.</value>
   <data name="WebViewerWeb_SortReverse" xml:space="preserve">
     <value>Обратный порядок</value>
   </data>
+  <data name="WebViewerWeb_Retry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>
