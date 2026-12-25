@@ -4286,6 +4286,18 @@ Switch display language.</value>
   <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
     <value>Wiedergabegeschwindigkeit</value>
   </data>
+  <data name="WebViewerWeb_Read" xml:space="preserve">
+    <value>Lesen</value>
+  </data>
+  <data name="WebViewerWeb_Page" xml:space="preserve">
+    <value>Seite</value>
+  </data>
+  <data name="WebViewerWeb_ReadLeftToRight" xml:space="preserve">
+    <value>Von links nach rechts lesen</value>
+  </data>
+  <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
+    <value>Von rechts nach links lesen</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web-Viewer</value>
   </data>

@@ -37,9 +37,9 @@ internal static class WebViewerEndpoints {
 	private const double MaxPlaybackSeconds = 1_000_000;
 
 	/// <summary>
-	/// サムネイルをブラウザにキャッシュさせる時間
+	/// サムネイルとページの画像をブラウザにキャッシュさせる時間
 	/// </summary>
-	private const string ThumbnailCacheControl = "private, max-age=600";
+	private const string ImageCacheControl = "private, max-age=600";
 
 	/// <summary>
 	/// 変換しながら再生する動画（HLS）のプレイリストとセグメントのキャッシュの指定。
@@ -124,7 +124,7 @@ internal static class WebViewerEndpoints {
 			if (path == null || !File.Exists(path)) {
 				return Results.NotFound();
 			}
-			http.Response.Headers.CacheControl = ThumbnailCacheControl;
+			http.Response.Headers.CacheControl = ImageCacheControl;
 			return Results.File(path, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(path));
 		});
 
@@ -162,6 +162,19 @@ internal static class WebViewerEndpoints {
 				return Results.StatusCode(StatusCodes.Status500InternalServerError);
 			}
 		});
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.PagesSegment}", (long id, CancellationToken cancellationToken) =>
+			ReadPagesAsync(id, context, logger, async record =>
+				Results.Json(new WebViewerPagesResponse(await context.PageReader.GetPageCountAsync(record, cancellationToken).ConfigureAwait(false)), JsonOptions), cancellationToken));
+
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.PagesSegment}/{{number:int}}", (HttpContext http, long id, int number, CancellationToken cancellationToken) =>
+			ReadPagesAsync(id, context, logger, async record => {
+				if (await context.PageReader.ReadPageAsync(record, number - 1, cancellationToken).ConfigureAwait(false) is not { } page) {
+					return Results.NotFound();
+				}
+				http.Response.Headers.CacheControl = ImageCacheControl;
+				return Results.Bytes(page.Content, page.ContentType);
+			}, cancellationToken));
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.FileSegment}", async (long id, bool? download, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
@@ -216,6 +229,29 @@ internal static class WebViewerEndpoints {
 		var result = await context.Repository.SearchAsync(request, cancellationToken).ConfigureAwait(false);
 		var items = result.Items.Select(x => ToDto(x, context)).ToList();
 		return Results.Json(new WebViewerItemsResponse(result.TotalCount, result.MaxMediaItemId, items), JsonOptions);
+	}
+
+	/// <summary>
+	/// ページをめくって読むファイルを読み、応答を返します。
+	/// </summary>
+	/// <param name="id">メディアアイテム ID</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="logger">ロガー</param>
+	/// <param name="read">ファイルを読んで応答を作る処理</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答。ファイルがない場合は 404、壊れているなどで読めない場合は 500</returns>
+	private static async Task<IResult> ReadPagesAsync(long id, WebViewerServerContext context, ILogger logger, Func<WebViewerMediaRecord, Task<IResult>> read, CancellationToken cancellationToken) {
+		var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
+		if (record == null || !File.Exists(record.FilePath)) {
+			return Results.NotFound();
+		}
+		try {
+			return await read(record).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			// 画面側ではダウンロードの案内に切り替えるため、ログに残して失敗を返す
+			logger.LogWarning(ex, "Web ビューア向けのページの読み込みに失敗しました。MediaItemId={MediaItemId}", id);
+			return Results.StatusCode(StatusCodes.Status500InternalServerError);
+		}
 	}
 
 	/// <summary>
@@ -426,6 +462,7 @@ internal static class WebViewerEndpoints {
 			WebViewerOpenMode.Image => "image",
 			WebViewerOpenMode.Video => "video",
 			WebViewerOpenMode.Stream => "stream",
+			WebViewerOpenMode.Pages => "pages",
 			_ => "file"
 		};
 	}

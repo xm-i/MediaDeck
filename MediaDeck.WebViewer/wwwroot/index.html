@@ -103,6 +103,22 @@
       </header>
       <dl id="viewer-info-list" class="viewer-info-list"></dl>
     </section>
+    <!-- アーカイブなどのページをめくって読む画面 -->
+    <section id="reader" class="reader" tabindex="-1" aria-labelledby="reader-title" hidden>
+      <header class="viewer-header">
+        <button id="reader-close" class="icon-button" type="button">&#x2715;</button>
+        <h3 id="reader-title" class="viewer-title"></h3>
+        <!-- めくる向き（左から右 / 右から左） -->
+        <button id="reader-direction" class="icon-button" type="button"></button>
+      </header>
+      <div id="reader-body" class="viewer-body">
+        <div id="reader-track" class="viewer-track"></div>
+      </div>
+      <footer class="viewer-footer">
+        <input id="reader-slider" class="reader-slider" type="range" min="1" step="1">
+        <span id="reader-position" class="reader-position"></span>
+      </footer>
+    </section>
     <p id="viewer-toast" class="viewer-toast" role="status" hidden></p>
   </section>
 </body>

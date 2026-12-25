@@ -10,6 +10,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Stores.Config;
+using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Network;
@@ -33,6 +34,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly WebViewerLibraryRepository _library;
 	private readonly WebViewerSortCatalog _sortCatalog;
 	private readonly BrowserImageConverter _imageConverter;
+	private readonly ArchivePageReader _archivePageReader;
+	private readonly WebViewerPageReader _pageReader;
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
 	private readonly IVideoResumePositionService _resumePositions;
@@ -94,6 +97,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="library">絞り込みに使うタグ・アルバム・フィルターの一覧のリポジトリ</param>
 	/// <param name="sortCatalog">画面で選べる並べ替えの条件</param>
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
+	/// <param name="archivePageReader">アーカイブの中の画像の読み出し</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
 	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
@@ -109,6 +113,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		WebViewerLibraryRepository library,
 		WebViewerSortCatalog sortCatalog,
 		BrowserImageConverter imageConverter,
+		ArchivePageReader archivePageReader,
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
 		IVideoResumePositionService resumePositions,
@@ -123,6 +128,8 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._library = library;
 		this._sortCatalog = sortCatalog;
 		this._imageConverter = imageConverter;
+		this._archivePageReader = archivePageReader;
+		this._pageReader = new WebViewerPageReader(this.CreatePageSource, TimeProvider.System).AddTo(this.CompositeDisposable);
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
 		this._resumePositions = resumePositions;
@@ -437,6 +444,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._library,
 				this._sortCatalog,
 				this._imageConverter,
+				this._pageReader,
 				this._videoTranscoder,
 				this._resumePositions,
 				this._filePathService,
@@ -467,6 +475,18 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	}
 
 	/// <summary>
+	/// ページをめくって読むファイルの読み出し元を作成します。
+	/// </summary>
+	/// <param name="record">メディアアイテム</param>
+	/// <returns>読み出し元。ページをめくれない種別の場合は <c>null</c></returns>
+	private IWebViewerPageSource? CreatePageSource(WebViewerMediaRecord record) {
+		return record.MediaType switch {
+			MediaType.Archive => new ArchivePageSource(this._archivePageReader.CreateSession(record.FilePath), this._imageConverter),
+			_ => null
+		};
+	}
+
+	/// <summary>
 	/// サーバーを停止します。<see cref="_lifecycleLock"/> を取得した状態で呼び出します。
 	/// </summary>
 	/// <returns>処理を表すタスク</returns>
@@ -490,6 +510,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		} finally {
 			certificate?.Dispose();
 		}
+		this._pageReader.CloseAll();
 		this._imageConverter.ClearCache();
 		this._videoTranscoder.ClearCache();
 	}

@@ -20,6 +20,11 @@ internal enum WebViewerOpenMode {
 	Stream,
 
 	/// <summary>
+	/// 1 ページずつ画像にして、めくりながら読む
+	/// </summary>
+	Pages,
+
+	/// <summary>
 	/// ブラウザでは表示せず、ダウンロードや外部アプリで開く
 	/// </summary>
 	File

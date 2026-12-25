@@ -42,6 +42,7 @@ internal static class MediaContentTypes {
 		return mediaType switch {
 			MediaType.Image => WebViewerOpenMode.Image,
 			MediaType.Video => IsBrowserPlayableVideo(filePath) ? WebViewerOpenMode.Video : WebViewerOpenMode.Stream,
+			MediaType.Archive => WebViewerOpenMode.Pages,
 			_ => WebViewerOpenMode.File
 		};
 	}
