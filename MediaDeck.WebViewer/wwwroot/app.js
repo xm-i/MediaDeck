@@ -6,6 +6,8 @@
   const PAGE_SIZE = 60;
   /** スワイプとみなす横方向の移動量（px） */
   const SWIPE_THRESHOLD = 60;
+  /** 表示画面で、読み込み済みの項目の残りがこの数を下回ったら続きを読み込む */
+  const PREFETCH_DISTANCE = 10;
   /** 通知を表示する時間（ミリ秒） */
   const TOAST_DURATION = 2500;
   /** 入力が止まってから候補を探すまでの時間（ミリ秒） */
@@ -48,6 +50,8 @@
     // 検索条件を変えたときに、古い検索の応答を捨てるための世代番号
     generation: 0,
     viewerIndex: -1,
+    // 表示画面に置いている項目（表示中の項目と、先に読み込んでおく前後の項目）。キーは項目の位置
+    slides: new Map(),
     toastTimer: 0,
     // 検索欄の候補
     suggestions: [],
@@ -396,6 +400,10 @@
       appendTiles(result.items, startIndex);
       $('result-count').textContent = tPlural('ResultCountFormat', state.totalCount, formatNumber(state.totalCount));
       setListMessage(state.totalCount === 0 ? t('NoResults') : '');
+      if (!$('viewer').hidden) {
+        // 表示中の項目の次の項目が読み込まれた場合に、先に読み込んでおく
+        renderSlides();
+      }
     } catch (e) {
       if (generation !== state.generation) {
         return;
@@ -866,7 +874,7 @@
       return;
     }
     const lastIndex = state.viewerIndex;
-    $('viewer-body').replaceChildren();
+    clearSlides();
     $('viewer').hidden = true;
     document.body.classList.remove('viewer-open');
     state.viewerIndex = -1;
@@ -903,31 +911,134 @@
     }
     state.viewerIndex = index;
     $('viewer-title').textContent = item.name;
+    renderSlides();
+    renderActions(item);
+    if (index >= state.items.length - PREFETCH_DISTANCE) {
+      void loadMore();
+    }
+  }
+
+  /** 表示中の項目と前後の項目を表示画面に並べる。前後の画像は、表示中の画像を読み終えてから先に読み込む。 */
+  function renderSlides() {
+    const index = state.viewerIndex;
     $('viewer-prev').disabled = index <= 0;
     $('viewer-next').disabled = index >= state.items.length - 1 && state.completed;
 
-    const body = $('viewer-body');
-    body.replaceChildren();
-    if (item.openMode === 'image') {
-      body.append(createImageContent(item));
-    } else if (item.openMode === 'video' || item.openMode === 'stream') {
-      body.append(createVideoContent(item));
-    } else {
-      body.append(createFileContent(item, t('UnsupportedFile')));
+    const slides = new Map();
+    for (const i of [index, index - 1, index + 1]) {
+      const item = state.items[i];
+      if (!item) {
+        continue;
+      }
+      const isCurrent = i === index;
+      const existing = state.slides.get(i);
+      // 画像は前後の項目として読み込んだものをそのまま使う。動画などは、表示中かどうかで中身が違うため作り直す
+      const isReusable = existing && (item.openMode === 'image' || existing.isCurrent === isCurrent);
+      const slide = isReusable ? existing : createSlide(item, isCurrent);
+      slide.isCurrent = isCurrent;
+      slide.element.style.left = `${(i - index) * 100}%`;
+      slide.element.toggleAttribute('inert', !isCurrent);
+      slides.set(i, slide);
     }
-    renderActions(item);
+    for (const [i, slide] of state.slides) {
+      if (slides.get(i) !== slide) {
+        removeSlide(slide);
+      }
+    }
+    state.slides = slides;
+    for (const slide of slides.values()) {
+      if (!slide.element.isConnected) {
+        $('viewer-body').append(slide.element);
+      }
+    }
+    void loadSlides();
+  }
+
+  /** 表示中の画像を読み込み、終わったら前後の画像を読み込む。 */
+  async function loadSlides() {
+    const slides = state.slides;
+    await slides.get(state.viewerIndex)?.load();
+    if (slides !== state.slides) {
+      return;
+    }
+    for (const slide of slides.values()) {
+      if (!slide.isCurrent) {
+        void slide.load();
+      }
+    }
   }
 
   /**
-   * 画像を表示する要素を作成する。表示できない場合は大きいサムネイルに切り替える。
+   * 項目を表示する枠を作成する。
    * @param {any} item 項目
-   * @returns {HTMLElement} 要素
+   * @param {boolean} isCurrent 表示中の項目の場合は true。前後の項目の場合は false（動画などは静止画だけを出す）
+   * @returns {{element: HTMLElement, isCurrent: boolean, load: () => Promise<void>}} 枠と、中身を読み込む関数
+   */
+  function createSlide(item, isCurrent) {
+    const element = document.createElement('div');
+    element.className = 'viewer-slide';
+    if (item.openMode === 'image') {
+      const { image, load } = createImageContent(item);
+      element.append(image);
+      return { element, isCurrent, load };
+    }
+    if (!isCurrent) {
+      element.append(createFileContent(item, ''));
+    } else if (item.openMode === 'video' || item.openMode === 'stream') {
+      element.append(createVideoContent(item));
+    } else {
+      element.append(createFileContent(item, t('UnsupportedFile')));
+    }
+    return { element, isCurrent, load: () => Promise.resolve() };
+  }
+
+  /**
+   * 枠を取り除く。動画は、画面から消えた後も再生や読み込みを続けないよう止める。
+   * @param {{element: HTMLElement}} slide 枠
+   */
+  function removeSlide(slide) {
+    const video = slide.element.querySelector('video');
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    slide.element.remove();
+  }
+
+  /** 表示画面に置いている枠をすべて取り除く。 */
+  function clearSlides() {
+    state.slides.forEach(removeSlide);
+    state.slides = new Map();
+  }
+
+  /**
+   * 画像を表示する要素を作成する。読み込みを終えるまではサムネイルを出し、表示できない場合は大きいサムネイルに切り替える。
+   * @param {any} item 項目
+   * @returns {{image: HTMLImageElement, load: () => Promise<void>}} 要素と、画像を読み込む関数（読み終えるか失敗すると完了する）
    */
   function createImageContent(item) {
     const image = document.createElement('img');
     image.className = 'viewer-image';
-    image.alt = item.name;
-    image.src = `/api/items/${item.id}/image`;
+    image.alt = '';
+    image.draggable = false;
+    if (item.hasThumbnail) {
+      image.style.backgroundImage = `url("/api/items/${item.id}/thumbnail")`;
+    }
+    let loading = null;
+    const load = () => {
+      loading ??= new Promise((resolve) => {
+        image.addEventListener('load', () => {
+          // 透過画像の後ろにサムネイルが見えないようにする
+          image.style.backgroundImage = '';
+          image.alt = item.name;
+          resolve();
+        });
+        image.addEventListener('viewererror', resolve, { once: true });
+        image.src = `/api/items/${item.id}/image`;
+      });
+      return loading;
+    };
     image.addEventListener('error', () => {
       if (item.hasThumbnail && !image.dataset.fallback) {
         image.dataset.fallback = '1';
@@ -935,8 +1046,9 @@
         return;
       }
       image.replaceWith(createMessage(t('ImageLoadFailed')));
+      image.dispatchEvent(new Event('viewererror'));
     });
-    return image;
+    return { image, load };
   }
 
   /**
@@ -954,7 +1066,12 @@
       video.poster = `/api/items/${item.id}/thumbnail?large=true`;
     }
     const canStream = Boolean(item.streamUrl) && canPlayHls(video);
-    const showUnsupported = () => video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
+    const showUnsupported = () => {
+      // 枠を取り除くときに src を外したことによるエラーは無視する
+      if (video.isConnected && video.hasAttribute('src')) {
+        video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
+      }
+    };
 
     if (item.openMode === 'stream') {
       if (!canStream) {
@@ -970,6 +1087,9 @@
     let streaming = false;
     // MP4 などでもコーデックによっては再生できないため、変換しながらの再生に切り替える
     const switchToStream = () => {
+      if (!video.hasAttribute('src')) {
+        return;
+      }
       if (streaming || !canStream) {
         showUnsupported();
         return;
@@ -1015,7 +1135,9 @@
       image.src = `/api/items/${item.id}/thumbnail?large=true`;
       container.append(image);
     }
-    container.append(createMessage(message));
+    if (message) {
+      container.append(createMessage(message));
+    }
     return container;
   }
 
