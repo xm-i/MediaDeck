@@ -1,8 +1,10 @@
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Tools;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using R3;
@@ -174,18 +176,26 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 	[Fact]
 	public async Task CreateAsync_WhenDisposedWhileCreating_NotifiesResult() {
 		await this.CreateDatabaseAsync();
-		var viewModel = this.CreateViewModel(this._service);
+		// 使用中のデータベースは WAL モードで、ロックしても読み取り（バックアップ）は止まらない。データベースを開くところで待たせる
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var resume = new TaskCompletionSource<MediaDeckDbContext>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>())).Returns(() => {
+			started.SetResult();
+			return resume.Task;
+		});
+		using var service = this.CreateService(this._pathProvider, dbFactory.Object);
+		var viewModel = this.CreateViewModel(service);
 
-		Task creating;
-		using (LockDatabase(this._pathProvider.DatabaseFilePath)) {
-			creating = viewModel.CreateAsync();
-			viewModel.IsBusy.Value.ShouldBeTrue();
-			viewModel.CreateCommand.CanExecute().ShouldBeFalse();
-			viewModel.Dispose();
-		}
+		var creating = viewModel.CreateAsync();
+		await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		viewModel.IsBusy.Value.ShouldBeTrue();
+		viewModel.CreateCommand.CanExecute().ShouldBeFalse();
+		viewModel.Dispose();
+		resume.SetResult(new FileTestDbFactory(this._pathProvider.DatabaseFilePath).CreateDbContext());
 		await creating.WaitAsync(TimeSpan.FromSeconds(10));
 
-		this._service.GetBackups().Count.ShouldBe(1);
+		service.GetBackups().Count.ShouldBe(1);
 		this._notification.Verify(x => x.Notify(It.Is<AppNotification>(n => n.Message == "Maintenance_BackupCreated")), Times.Once);
 	}
 
@@ -228,7 +238,7 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 		var item = this._viewModel.Items.Value.Single();
 
 		Task<bool> reserving;
-		using (LockDatabase(item.Backup.FilePath)) {
+		using (LockBackup(item.Backup.FilePath)) {
 			reserving = this._viewModel.ReserveRestoreAsync(item);
 			this._viewModel.Dispose();
 		}
@@ -238,14 +248,19 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// データベースのファイルを、戻り値を破棄するまで他の接続から読めないようにします。読む側は空くまで待つため、処理中の状態を確実に作れます。
+	/// バックアップのファイルを、戻り値を破棄するまで他の接続から読めないようにします。読む側は、空くか待ち時間の上限になるまで待ちます。
 	/// </summary>
-	/// <param name="filePath">データベースファイルのパス。</param>
+	/// <remarks>
+	/// WAL モードのファイルでは、ロックしても他の接続から読めます。使用中のデータベースは WAL モードのため、この方法では待たせられません。
+	/// </remarks>
+	/// <param name="filePath">バックアップファイルのパス。</param>
 	/// <returns>破棄すると読めるようになるオブジェクト。</returns>
-	private static SqliteConnection LockDatabase(string filePath) {
+	private static SqliteConnection LockBackup(string filePath) {
 		var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = filePath, Pooling = false }.ConnectionString);
 		connection.Open();
 		using var command = connection.CreateCommand();
+		command.CommandText = "PRAGMA journal_mode;";
+		command.ExecuteScalar().ShouldBe("delete");
 		command.CommandText = "BEGIN EXCLUSIVE;";
 		command.ExecuteNonQuery();
 		return connection;
@@ -264,10 +279,11 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 	/// バックアップのサービスを作ります。
 	/// </summary>
 	/// <param name="pathProvider">データベースの場所。</param>
+	/// <param name="dbFactory">データベースのファクトリ。省略すると、テスト用のデータベースをそのまま開くもの。</param>
 	/// <returns>バックアップのサービス。</returns>
-	private DatabaseBackupService CreateService(IAppPathProvider pathProvider) {
+	private DatabaseBackupService CreateService(IAppPathProvider pathProvider, IDbContextFactory<MediaDeckDbContext>? dbFactory = null) {
 		return new DatabaseBackupService(
-			new FileTestDbFactory(this._pathProvider.DatabaseFilePath),
+			dbFactory ?? new FileTestDbFactory(this._pathProvider.DatabaseFilePath),
 			pathProvider,
 			this._recycleBin.Object,
 			NullLogger<DatabaseBackupService>.Instance);
