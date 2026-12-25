@@ -1,9 +1,10 @@
 # バックグラウンドタスクの仕組み
 
-本ドキュメントは、MediaDeck が UI スレッドとは別に実行しているバックグラウンド処理（ファイル登録・ファイル状態更新・メタデータ更新・サムネイル作成・ハッシュ作成・ファイル変更監視など）の現状の動作を整理したものです。
-各タスクの **起動契機（トリガー）**、**キュー/スケジューリング**、**並行性**、**タスク間の順序・依存関係**、**エラー処理**、**主要クラス** をまとめています。
+本ドキュメントは、MediaDeck が UI スレッドとは別に実行しているバックグラウンド処理（ファイル登録・再解析・ファイル状態更新・メタデータ更新・サムネイル作成・ハッシュ作成・ファイル変更監視）について、各タスクが **いつ始まり、何をして、次に何が動くか** をまとめたものです。
 
-> 記載内容は `develop` ブランチ（コミット `b10d9cb` 時点）のコードに基づきます。実装を変更した場合は本ドキュメントも更新してください。
+キュー・優先度・並行数・重複排除・キャンセル・アプリ終了時の停止など、共通のワーカーの仕組みは [background-worker.md](background-worker.md) を参照してください。
+
+> 記載内容はコミット `4482dd02` 時点のコードに基づきます。実装を変更した場合は本ドキュメントも更新してください。
 
 ---
 
@@ -11,438 +12,383 @@
 
 ### 1.1 タスク一覧
 
-| タスク | 主クラス | 起動契機 | 実行レーン（直列化単位） | ステータスバー表示 |
-| --- | --- | --- | --- | --- |
-| ファイル登録 | `FileRegistrar` | フォルダースキャン / ファイル変更の「反映」 | 登録キュー（`RegistrationQueue`） | ×（フォルダー単位の残件数のみ） |
-| サムネイル作成（登録時） | 各 `*MediaItemOperator.RegisterMediaItemAsync` | ファイル登録の一部として実行 | 登録キューと同じ | × |
-| ファイル状態更新 | `FileStatusUpdaterService` | アプリ起動時 / 手動再実行 | `BackgroundTasksModel.Actions` | ○ |
-| メタデータ更新 | `MediaItemMetadataUpdaterService` | 右クリックメニュー等から ID 指定 / 手動再実行（全件） | `BackgroundTasksModel.Actions` | ○ |
-| PreHash（部分ハッシュ）作成 | `FileHashUpdaterService` | 登録完了時 / ファイル状態更新 / 手動再実行（全件） | PreHash キュー（`HashUpdateQueue`） | ○ |
-| FullHash（完全ハッシュ）作成 | `FileHashUpdaterService` | PreHash キュー消化後 / ファイル状態更新 / 手動再実行 | FullHash キュー（`FullHashUpdateQueue`） | ○ |
-| ファイル変更監視・差分計算 | `FileChangeMonitorService` / `FileChangeTracker` / `FileChangeReconciler` | `FileSystemWatcher` のイベント | デバウンス + `SemaphoreSlim(1,1)` | ×（未処理変更一覧に表示） |
-| サムネイル一括再生成 | `ThumbnailRegenerationService` | ユーザー操作（一括再生成ウィンドウ） | 専用の `BackgroundWorker` | ○（ウィンドウ内にも進捗表示。一覧から開き直せる） |
+| タスク | 主クラス | 起動契機 | ステータスバー表示 |
+| --- | --- | --- | --- |
+| ファイル登録（サムネイル作成を含む） | `FileRegistrar` | フォルダースキャン（手動・起動時） / ドロップ / ファイル変更の「反映」 | ○ |
+| 再解析 | `FileRegistrar`（登録と同じレーン） | ユーザー操作 / 読み込みエラーのファイルが更新されたとき | ○（ファイル登録に含む） |
+| ファイル状態更新 | `FileStatusUpdaterService` | アプリ起動時 / 再実行ボタン | ○ |
+| メタデータ更新 | `MediaItemMetadataUpdaterService` | 右クリックメニューの「メタデータのみ更新」 / 再実行ボタン（全件） | ○ |
+| PreHash（部分ハッシュ）作成 | `FileHashUpdaterService` | 登録・再解析の完了時 / ファイル状態更新 / 再実行ボタン（全件） | ○ |
+| FullHash（完全ハッシュ）作成 | `FileHashUpdaterService` | PreHash の処理待ちが無くなったとき / ファイル状態更新 / 再実行ボタン | ○ |
+| サムネイル一括再生成 | `ThumbnailRegenerationService` | ユーザー操作（一括再生成ウィンドウ） | ○ |
+| ファイル変更監視・差分計算 | `FileChangeMonitorService` / `FileChangeTracker` / `FileChangeReconciler` | `FileSystemWatcher` のイベント | ×（「ファイルの同期確認」画面に表示） |
 
 ### 1.2 タスク間の関係図
 
 ```mermaid
 flowchart TD
-    subgraph Trigger[起動契機]
-        Startup[アプリ起動<br/>App.InitializeAsync]
-        ScanUI[フォルダー管理画面<br/>スキャン]
-        Watcher[FileSystemWatcher]
-        ApplyUI[ファイル変更同期画面<br/>反映]
-        MetaUI[メタデータ更新メニュー]
-        ReRun[ステータスバー<br/>再実行/キャンセル]
+    subgraph Trigger["起動契機"]
+        Startup["アプリ起動"]
+        ScanUI["フォルダ管理画面<br/>スキャン"]
+        Drop["ファイルのドロップ"]
+        ReanalyzeUI["再解析の操作"]
+        MetaUI["メタデータのみ更新"]
+        BulkUI["サムネイル一括再生成"]
+        Watcher["FileSystemWatcher"]
+        ApplyUI["ファイルの同期確認画面<br/>反映"]
     end
 
-    subgraph BTM[BackgroundTasksModel.Actions<br/>直列実行]
-        FSU[FileStatusUpdaterService<br/>UpdateFileInfo]
-        MU[MediaItemMetadataUpdaterService<br/>UpdateMetadataAsync]
-    end
+    FSU["ファイル状態更新"]
+    REG["ファイル登録・再解析<br/>FileRegistrar"]
+    MU["メタデータ更新"]
+    TH["サムネイル一括再生成"]
+    PH["PreHash"]
+    FH["FullHash"]
+    TR["FileChangeTracker<br/>差分計算"]
+    UC["未処理の変更"]
+    AP["FileChangeMonitorService<br/>ApplyChangesAsync"]
+    UI["一覧・ツリーの更新"]
 
-    subgraph Reg[FileRegistrar<br/>RegistrationQueue]
-        RF[RegisterFilesAsync]
-        OP[IMediaItemOperator<br/>RegisterMediaItemAsync<br/>＋サムネイル作成]
-    end
+    Startup --> FSU
+    Startup -->|"自動スキャンが有効なフォルダー"| REG
+    ScanUI --> REG
+    Drop --> REG
+    ReanalyzeUI --> REG
+    MetaUI --> MU
+    BulkUI --> TH
 
-    subgraph Hash[FileHashUpdaterService]
-        PH[PreHash キュー<br/>UpdateHashAsync]
-        FH[FullHash キュー<br/>UpdateFullHashAsync]
-    end
+    REG -->|"登録・再解析の成功後"| PH
+    REG -->|"FileRegistered / FileReanalyzed"| UI
+    TH -->|"ThumbnailRegenerated"| UI
+    FSU -->|"ハッシュが古いもの"| PH
+    FSU -->|"更新された読み込みエラーのファイル"| REG
+    FSU -->|"PreHash が動いていないとき"| FH
+    PH -->|"PreHash が重複したもの"| FH
 
-    subgraph FCM[ファイル変更監視]
-        TR[FileChangeTracker<br/>デバウンス→Reconcile]
-        UC[UnprocessedChanges]
-        AP[FileChangeMonitorService<br/>ApplyChangesAsync]
-    end
-
-    Startup -->|Start| FSU
-    ReRun --> FSU
-    ReRun --> MU
-    ReRun -->|全件 PreHash / FullHash| Hash
-    MetaUI -->|EnqueueMetadataUpdate| MU
-
-    ScanUI -->|ScanFolderAsync| RF
-    RF --> OP
-    OP -->|EnqueueHashUpdate| PH
-    OP -->|FileNotifications.FileRegistered| UIRefresh[Repository の再読込]
-
-    FSU -->|DB 状態更新後 EnqueueHashUpdate| PH
-    FSU -->|CheckAndEnqueueFullHashUpdatesAsync| FH
-    PH -->|キュー消化後: 重複 PreHash を抽出| FH
-
-    Watcher --> TR --> UC
+    Watcher --> TR
+    TR --> UC
+    TR -->|"更新された読み込みエラーのファイル"| REG
+    UC --> ApplyUI
     ApplyUI --> AP
-    UC -.-> AP
-    AP -->|Added を EnqueueRange| RF
-    AP -->|FileNotifications.FilesChanged| UIRefresh
+    AP -->|"追加されたファイル"| REG
+    AP -->|"FilesChanged"| UI
 ```
 
-### 1.3 並行性の基本方針
+### 1.3 基本方針
 
-- タスクは **レーン（直列化単位）ごとに 1 本ずつ** 実行されます。レーン同士は並行に動きます。
-  - `BackgroundTasksModel.Actions`（ファイル状態更新・メタデータ更新）
-  - `FileRegistrar.RegistrationQueue`（ファイル登録＋サムネイル作成）
-  - `FileHashUpdaterService.HashUpdateQueue`（PreHash）
-  - `FileHashUpdaterService.FullHashUpdateQueue`（FullHash）
-  - `FileChangeTracker`（差分計算。`_processLock` で 1 本に制限）
-- 各キュー型レーンは R3 の共通パターンで実装されています。
-
-  ```csharp
-  queue.ObserveAdd()
-      .ThrottleFirst(TimeSpan.FromSeconds(0.1))   // 連続投入時の起動回数を抑制
-      .ObserveOnThreadPool()                      // スレッドプールで実行
-      .SubscribeAwait(async (_, ct) => await DrainAsync(), AwaitOperation.Sequential, false)
-  ```
-
-  通知 1 件ごとに 1 件処理するのではなく、起動された処理が `while (queue.TryDequeue(...))` で **キューが空になるまで吸い出す** 方式です。`AwaitOperation.Sequential` により、同一レーンの処理が並行に走ることはありません。
-- **SQLite への書き込みは `DatabaseWriteCoordinator`（`IDatabaseWriteCoordinator`）でアプリ全体として直列化** されます。内部は `AsyncLock` 1 本で、レーン間で並行に走っている処理も DB 書き込みの瞬間だけは 1 本ずつになります。読み取りはロックを取りません。
-  - ただし後述のとおり、メタデータ更新とサムネイル差し替え（`BaseThumbnailPickerModel.UpdateThumbnailAsync`）はこのコーディネーターを経由していません（9 章「注意点」参照）。
-- ファイル I/O・画像処理・ハッシュ計算などの重い処理は **ロックの外** で行い、DB 書き込みのみをロック内で行う構成になっています。
+- 処理の種類ごとに別のレーン（`BackgroundWorker<TItem>`）を持ち、レーンの中では 1 件ずつ順番に処理します。レーン同士は並行に動きます。
+- ファイル登録・再解析、メタデータ更新、サムネイル一括再生成が動いている間は、ファイル状態更新・PreHash・FullHash は待ちます。
+- SQLite への書き込みは `IDatabaseWriteCoordinator` でアプリ全体として直列化します。ファイル I/O・画像処理・ハッシュ計算などの重い処理は **ロックの外** で行います。
+- 定期実行（タイマーによる再スキャンなど）はありません。
 
 ---
 
-## 2. BackgroundTasksModel（タスク管理）
+## 2. 起動と表示
 
-`MediaDeck.Core/Models/Tools/BackgroundTasksModel.cs`（Singleton）
+`BackgroundTasksModel`（`MediaDeck.Core/Models/Tools/`、Singleton）が、起動時に始めるタスクと、ステータスバーに表示する一覧（`TaskItems`）を持ちます。一覧の項目・再実行ボタンの有無は [background-worker.md の「ステータスバー表示」](background-worker.md#ステータスバー表示) を参照してください。
 
-- バックグラウンドタスクの **起動口** と、ステータスバーに表示する **タスク項目一覧（`TaskItems`）** を管理します。
-- `Actions`（`Subject<Func<Task>>`）に投入された処理を、`Synchronize()` → `ObserveOnThreadPool()` → `SubscribeAwait(..., AwaitOperation.Sequential)` で **1 本ずつ順番に** 実行します。
-- 各 `BackgroundTaskStatusItemModel` は以下を持ちます。
-  - `DisplayName`（リソースキー `BackgroundTask_*`）
-  - `CompletedCount` / `TargetCount`（各サービスの `ReactiveProperty<long>` をそのまま共有）
-  - `ReRun`（再実行）/ `Cancel`（キャンセル）
-- UI 側は `BackgroundTasksViewModel` / `BackgroundTaskStatusItemViewModel`（`MediaDeck.ViewModels/Panes/StatusPanes/`）がこれを表示します。
-  - ステータスバーには、実行中のタスク名（複数あれば残りの件数も）と、実行中タスク全体の進捗率を表示します。
-  - 一覧の各タスクは「実行中」「完了」「待機中」のいずれかです。件数は次の処理が始まるまで残るため、全件終わったタスクは「完了」、対象が無い（またはキャンセルされた）タスクは「待機中」になります。
+### 2.1 アプリ起動時の順序
 
-| 項目 | ReRun の動作 | Cancel の動作 |
-| --- | --- | --- |
-| ファイル状態更新 (`BackgroundTask_UpdateFileStatus`) | 既存 CTS をキャンセルして新しい CTS を作り、`UpdateFileInfo` を `Actions` に投入 | CTS をキャンセルし、件数を 0 にリセット |
-| PreHash 更新 (`BackgroundTask_UpdateFileHash`) | `EnqueueAllHashUpdatesAsync`（存在する全アイテムを PreHash キューへ）を `Actions` に投入 | `FileHashUpdaterService.CancelUpdate()`：CTS 差し替え＋キュークリア＋件数リセット |
-| FullHash 更新 (`BackgroundTask_UpdateFullHash`) | `CheckAndEnqueueFullHashUpdatesAsync` を `Actions` に投入 | `CancelFullHashUpdate()`：同上 |
-| メタデータ更新 (`BackgroundTask_UpdateMetadata`) | CTS を差し替え、全アイテム対象の `UpdateMetadataAsync` を `Actions` に投入 | CTS をキャンセルし、件数を 0 にリセット |
+1. `App.InitializeAsync`（スプラッシュ画面の表示中）で、DB の復元予約の適用とマイグレーション、タグの初期化などを行う
+2. その最後に `BackgroundTasksModel.Start()` を呼び、**ファイル状態更新** を始める
+3. ウィンドウを復元してスプラッシュ画面を閉じる
+4. `App.StartStartupFolderScan` が、「起動時に自動でスキャンする」（`FolderModel.ScanOnStartup`）が有効なフォルダーの **スキャン** を始める
 
-### 起動
+### 2.2 表示の状態
 
-`App.InitializeAsync`（スプラッシュ画面中、`Splash_PreparingBackgroundTasks`）で `BackgroundTasksModel.Start()` が呼ばれ、**ファイル状態更新** が `Actions` に投入されます。DB マイグレーション・設定読み込み・タグ初期化の **後** に実行されます。
-
-定期実行（タイマーによる再スキャン等）は現状ありません。
+- 一覧の各タスクは「実行中」「完了」「待機中」のいずれかです。件数は次の処理が始まるまで残るため、全件終わったタスクは「完了」、対象が無い（またはキャンセルされた）タスクは「待機中」になります。
+- UI 側は `BackgroundTasksViewModel` / `BackgroundTaskStatusItemViewModel`（`MediaDeck.ViewModels/Panes/StatusPanes/`）が担当します。
 
 ---
 
-## 3. ファイル登録（＋登録時のサムネイル作成）
+## 3. ファイル登録と再解析
 
 ### 3.1 主要クラス
 
 | クラス | 場所 | 役割 |
 | --- | --- | --- |
-| `FileRegistrar`（Singleton） | `MediaDeck.Core/Models/Files/FileRegistrar.cs` | 登録キュー管理・フォルダー走査・登録ループ |
-| `FolderManagerModel` | `MediaDeck.Core/Models/FolderManager/FolderManagerModel.cs` | 管理対象フォルダー一覧とスキャン呼び出し |
-| `IMediaItemOperator` 実装 | `MediaDeck.MediaItemTypes/*/Models/*MediaItemOperator.cs` | メディア種別ごとの登録処理（サムネイル・メタデータ取得・DB 追加） |
-| `MediaItemTypeService` | `MediaDeck.Core/Services/MediaItemTypeService.cs` | パス → メディア種別の判定、Operator の生成 |
+| `FileRegistrar`（Singleton） | `MediaDeck.Core/Models/Files/` | 登録・再解析のワーカー、フォルダー走査、失敗時のやり直し |
+| `FolderManagerModel` | `MediaDeck.Core/Models/FolderManager/` | 管理対象フォルダーの一覧とスキャンの呼び出し |
+| `ExternalDropRegistrar` | `MediaDeck.Core/Models/Files/` | ドロップされたファイル・フォルダーの登録 |
+| `FileReanalyzer` | `MediaDeck.Core/Models/Files/` | ユーザー操作による再解析と、結果の通知 |
+| `FileReadProblemReporter`（Singleton） | `MediaDeck.Core/Models/Files/` | 読み込めなかったファイルの通知をまとめる |
+| `IMediaItemOperator` の実装 | `MediaDeck.MediaItemTypes/*/Models/*MediaItemOperator.cs` | メディア種別ごとの解析・登録（共通部分は `BaseMediaItemOperator`） |
+| `MediaItemTypeService` | `MediaDeck.Core/Services/` | パスからのメディア種別の判定、Operator の生成 |
 
 ### 3.2 トリガー
 
-1. **フォルダースキャン**（`FolderManagerViewModel.ScanCommand` → `FolderManagerModel.Scan()` / `ScanFolder()`）
-   - `FileRegistrar.ScanFolderAsync(folder)` を **フォルダーごとに順番に** 呼びます（`AwaitOperation.Drop` なのでスキャン中の再押下は無視）。
-   - `Task.Run` 内で `Directory.EnumerateFiles`（再帰・アクセス不可は無視）し、`IsTargetPath` で対象拡張子に絞ります。
-   - `folder.IsGroupingRoot` の場合は **直下のディレクトリ** もフォルダーグループ候補として追加します。ファイル → ディレクトリの順でリストに入るため、フォルダーグループは配下ファイルより後に登録されます。
-   - 見つかったパスを `_fileToFolderMap` に記録し、`EnqueueRange` で一括投入します。`folder.TotalCount` / `RemainingCount` / `IsScanning` がフォルダー単位の進捗になります。
-2. **ファイル変更の反映**（`FileChangeMonitorService.ApplyChangesAsync`）
-   - `Added` の変更を `EnqueueRange` します。このときも **通常ファイル → ディレクトリ（フォルダーグループ）** の順に並べ替えます（6 章参照）。
-
-※ アプリ起動時の自動スキャンはありません（起動時に走るのはファイル状態更新のみ）。
-
-### 3.3 処理の流れ
-
-`RegisterFilesAsync()` がキューを空になるまで処理します。
-
-1. `TryDequeue`（`_queueLock` で保護）でパスを取り出す
-2. `MediaItemTypeService.GetMediaItemFactory(path)` で種別を判定。`Unknown` はスキップ
-3. 対応する `IMediaItemOperator.RegisterMediaItemAsync(path)` を実行
-4. 戻り値が非 null（新規登録された）なら `FileNotifications.FileRegistered.OnNext(item)` を発行
-5. `finally` で該当フォルダーの `RemainingCount` を減算し、0 以下で `IsScanning = false`
-
-各 Operator の `RegisterMediaItemAsync` は概ね共通の構成です（`Image` / `Video` / `Pdf` / `Archive`）。
-
-1. **事前重複チェック**：同じ `FilePath` が DB にあれば `null` を返して終了（読み取りのみ）
-2. **サムネイル作成**（ロック外）
-   - `IFilePathService.GetThumbnailRelativeFilePath()` で保存先を決め、小サムネイルを書き出す
-   - Video / Archive / Pdf は設定 `ThumbnailConfig.CreateLargeThumbnail` が有効なら大サムネイルも作成
-   - 失敗しても例外は握りつぶしてログ出力し、`ThumbnailFileName = null` で登録を続行
-3. **メタデータ取得**（Image: `ImageMetadataFactory`、Video: `FFProbe.AnalyseAsync`、等）と位置情報の算出
-4. **DB 追加**（`DatabaseWriteCoordinator.ExecuteAsync` 内・トランザクション）
-   - ロック内で **再度重複チェック**（並行登録との競合対策）
-   - `IsUnderFolderGroup` を計算、位置情報があれば `Positions` を追加
-   - `MediaItems` に追加・コミット
-5. 登録成功時に **`IFileHashUpdaterService.EnqueueHashUpdate(id)` で PreHash 作成を予約**
-
-メディア種別ごとの差分：
-
-| 種別 | サムネイル生成元 | 備考 |
+| 契機 | 入口 | 項目の優先度 |
 | --- | --- | --- |
-| Image | 元画像（Magick.NET）。ファイルを `MemoryStream` に読み込んでから生成 | 小サムネイルのみ作成 |
-| Video | FFmpeg で動画長の 1/5 地点のフレーム | `PrimaryVideoStream` が無いとサムネイル無しで登録 |
-| Archive | Zip 内の先頭画像 | |
-| Pdf | 1 ページ目 | |
-| FolderGroup | **配下で最初にサムネイルを持つアイテムのサムネイルをコピー** | 配下アイテム登録後に処理される必要がある。登録時に配下アイテムの `IsUnderFolderGroup` を `true` に更新。**ハッシュ作成は予約しない** |
-| Unknown | — | 登録不可（`NotSupportedException`） |
+| フォルダ管理画面のスキャン（全体・フォルダー単位） | `FolderManagerModel.Scan` / `ScanFolder` | `Bulk` |
+| 起動時の自動スキャン | `FolderManagerModel.ScanStartupFoldersAsync` | `Bulk` |
+| 登録フォルダーの中にあるファイルのドロップ | `ExternalDropRegistrar.RegisterAsync` | `Interactive` |
+| 登録フォルダーの外にあるフォルダーのドロップ | `ExternalDropRegistrar.AddFoldersAndScanAsync`（フォルダーを追加してスキャン） | `Bulk` |
+| ファイル変更の反映（追加されたもの） | `FileChangeMonitorService.ApplyChangesAsync` | `Interactive` |
+| ユーザーによる再解析 | `FileReanalyzer.ReanalyzeAsync`（1 件ずつ完了を待つ） | `Interactive` |
+| 読み込みエラーのファイルの更新を監視が検出 | `FileChangeTracker.ReanalyzeRequested` | `Interactive` |
+| 読み込みエラーのファイルの更新をファイル状態更新が検出 | `FileStatusUpdaterService` | `Normal` |
 
-### 3.4 登録完了の通知
+### 3.3 フォルダーのスキャン
 
-`FileNotifications.FileRegistered` は `FolderRepository` / `AlbumRepository` などが購読しており、`ThrottleLast(10秒)` でまとめて再読み込みします。大量登録中に UI 側のツリーが更新されるのは最大 10 秒遅れになります。
+`FileRegistrar.ScanFolderAsync(folder)` をフォルダーごとに順番に呼びます。
 
-### 3.5 エラー処理
+- フォルダーを再帰的に列挙し（アクセスできない場所は無視）、`IsTargetPath` で対象の拡張子に絞ります。
+- `folder.IsGroupingRoot` の場合は **直下のディレクトリ** もフォルダーグループとして追加します。ファイル → ディレクトリの順に投入するため、フォルダーグループは配下のファイルより後に登録されます。
+- `folder.TotalCount` / `RemainingCount` / `IsScanning` がフォルダー単位の進捗です。登録が終わる・失敗する・キャンセルされるたびに残りを減らします。
+- スキャンは **追加だけ** を行います。無くなったファイルは、ファイル状態更新（4 章）とファイル変更監視（7 章）が扱います。
+- 列挙に失敗したフォルダーは飛ばして次へ進み、最後にまとめてエラーを通知します。
 
-- 1 ファイルの失敗はログ（`Error while registering file`）を出して次のファイルへ進みます。キュー全体は止まりません。
-- サムネイル作成失敗は登録失敗にはせず、サムネイル無しで登録されます。
-- `ScanFolderAsync` の列挙失敗はログ出力後に再スローされ、`IsScanning` は `false` に戻ります。
+### 3.4 登録の流れ
+
+`FileRegistrar` は 1 件ごとに次の処理をします。
+
+1. パスからメディア種別を判定する。`Unknown` は何もしない
+2. 種別の `IMediaItemOperator.RegisterMediaItemAsync` を呼ぶ
+3. 新しく登録されたら `FileNotifications.FileRegistered` を発行する
+
+各 Operator の `RegisterMediaItemAsync` は、共通して次の順に進みます。
+
+1. **重複の確認**：同じ `FilePath` が DB にあれば終了する
+2. **解析**（`AnalyzeMediaItemAsync`、ロックの外）：サムネイルを作り、サイズ・メタデータ・位置情報を読む
+3. **DB へ追加**（`IDatabaseWriteCoordinator` の中、1 トランザクション）：もう一度重複を確認し、`IsUnderFolderGroup` を計算して、`MediaItems` と `Positions` に追加する。追加しなかったときは、作ったサムネイルを削除する
+4. **PreHash を予約**：`EnqueueHashUpdate(id)`
+
+種別ごとの違い：
+
+| 種別 | サムネイルの元 | 登録に失敗した扱いになる条件 |
+| --- | --- | --- |
+| Image | 画像本体（Magick.NET）。小サムネイルだけを作る。RAW は、埋め込みプレビューの大きさが足りればそれを使う | サムネイル・サイズ・メタデータのどれも取れない |
+| Video | 動画の長さの 1/5 の位置のフレーム（FFmpeg） | 映像も音声も無い、または `ffprobe` で解析できない（上限 1 分） |
+| Pdf | 1 ページ目 | サムネイルとプロパティのどちらも取れない |
+| Archive | 中の画像のうち、名前の自然順で先頭のもの | アーカイブを開けない |
+| FolderGroup | 配下（フォルダーグループを除く）でサムネイルを持つ、パス順で先頭のアイテムのサムネイルを複製 | — |
+
+- サムネイルだけが作れない場合は、サムネイル無しで登録を続けます。
+- Video / Pdf / Archive / FolderGroup は、設定 `ThumbnailConfig.CreateLargeThumbnail` が有効なら大サムネイルも作ります。
+- FolderGroup は、登録時に配下のアイテムの `IsUnderFolderGroup` を `true` にします。ハッシュは作りません。
+
+### 3.5 失敗したとき
+
+| 状況 | 動作 |
+| --- | --- |
+| ほかのプログラムが使用中（共有違反） | 0.5 秒・1 秒・2 秒の間隔で、最大 3 回やり直す |
+| 登録待ちの間にファイルが無くなった | 警告ログだけを残して終わる |
+| 解析に失敗した、またはやり直しても使用中のまま | **読み込みエラー**（`HealthStatus = ReadError`、`ErrorMessage` あり）として登録する。サムネイルとハッシュは作らない |
+| 読み込みエラーとしての登録も失敗した | ログに残し、登録失敗として通知する |
+
+読み込みエラーと登録失敗は `FileReadProblemReporter` が 3 秒分をまとめて通知します。1 件の失敗でレーン全体は止まりません。
+
+### 3.6 再解析
+
+登録済みのアイテムを、ファイルから読み直します（`BaseMediaItemOperator.ReanalyzeMediaItemAsync`）。
+
+- 更新するもの：ファイルサイズ・日時・解像度・メタデータ・撮影情報・動画の長さと回転。成功すると `HealthStatus` が `Normal` に戻ります。
+- 変えないもの：サムネイル、評価、タグ、メモ。位置情報は、ファイルに無ければ登録済みのもの（地図で設定した位置など）を残します。
+- ファイルが無ければ `IsExists = false` にします。
+- 共有違反は登録と同じ間隔でやり直し、それでも読めない場合や解析に失敗した場合は、読み込みエラーにします。
+- 完了すると `FileReanalyzed` と `FilesChanged` を発行し、成功したアイテムの PreHash を予約します（FolderGroup を除く）。
+
+### 3.7 完了の通知を受けるもの
+
+| 通知（`FileNotifications`） | 受け取る側 |
+| --- | --- |
+| `FileRegistered` | `FolderRepository`（1 秒ごとに再読み込み）、`AlbumRepository`（10 秒ごとに再読み込み）、`MetadataKeyProvider` |
+| `FilesChanged` | `FolderRepository`（0.5 秒ごとに再読み込み）、`MetadataKeyProvider` |
+| `FileReanalyzed` / `ThumbnailRegenerated` | `MediaContentLibrary`（検索をやり直さず、読み込み済みのモデルを書き換える） |
 
 ---
 
-## 4. ファイル状態更新 / メタデータ更新
-
-### 4.1 ファイル状態更新（`FileStatusUpdaterService.UpdateFileInfo`）
+## 4. ファイル状態更新
 
 `MediaDeck.Core/Services/FileStatusUpdater/FileStatusUpdaterService.cs`
 
-**目的**：DB に記録されているファイルの存在有無・サイズ・各種日時を、実ファイルの状態に合わせる。あわせてハッシュ再計算が必要なアイテムを洗い出す。
+**目的**：DB に記録しているファイルの有無・サイズ・日時を、実際のファイルに合わせます。あわせて、ハッシュの再計算や再解析が必要なアイテムを見つけます。
 
-**トリガー**：アプリ起動時（`BackgroundTasksModel.Start()`）、ステータスバーからの再実行。
+1. **全件の読み込み**：全 `MediaItems` の基本情報を一括で読む
+2. **状態の確認**（DB アクセスなし）：アイテムごとに実際のファイルを調べ、次の 3 つに振り分ける
+   - 読み込みエラーのファイルで、サイズか更新日時が変わったもの → **再解析** へ（ここでは DB を書き換えない）
+   - それ以外で、有無・サイズ・日時が変わったもの → DB の更新へ
+   - 正常なファイルで、PreHash が無いか、PreHash の計算後に更新されたもの → **PreHash** へ（FolderGroup を除く）
+3. **DB の更新**：100 件ずつ、`IDatabaseWriteCoordinator` とトランザクションの中で更新する。読み込み後に名前が変わったアイテムを上書きしないよう、**`FilePath` が読み込み時と一致する行だけ** を更新する
+4. **後続の予約**：PreHash と再解析を投入し、最後に FullHash の対象を調べる（`CheckAndEnqueueFullHashUpdatesAsync`。PreHash が処理中なら、そちらの完了時に任せる）
 
-**処理フェーズ**
-
-1. **全件読み込み**：全 `MediaItems` の基本情報を `AsNoTracking` で一括取得。`TargetCount` = 件数
-2. **状態チェック（DB アクセスなし）**：各アイテムについて `IMediaItemTypeProvider.GetPathStatus(path)` でディスク状態を取得
-   - 存在有無・サイズ・作成/更新/アクセス日時が変わっていれば更新リストへ
-   - `存在する && FolderGroup でない && (PreHashUpdatedTime が null || PreHashUpdatedTime < 更新日時)` なら PreHash 再計算リストへ
-   - 1 件ごとに `CompletedCount++`
-3. **DB 更新**：100 件ずつのチャンクで `DatabaseWriteCoordinator` + トランザクション内で `ExecuteUpdateAsync`
-   - **`FilePath` が読み込み時と一致する行だけ更新**（スキャン中にファイル変更監視でリネームされたアイテムを上書きしないため）
-   - 消失（`IsExists = false`）も同様に現在のパスを確認してから更新
-4. **ハッシュ予約**：PreHash 再計算リストを `EnqueueHashUpdate`
-5. **FullHash チェック**：`CheckAndEnqueueFullHashUpdatesAsync`（PreHash キューが空の場合のみ、重複 PreHash の FullHash を予約）
-
-**キャンセル**：各フェーズでトークンを確認し、キャンセル時はその時点で終了します（それまでにコミットしたチャンクは残ります）。
-
-### 4.2 メタデータ更新（`MediaItemMetadataUpdaterService`）
-
-`MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs`（Singleton）
-
-**目的**：Exif・動画情報など、登録時に取得したメタデータを再取得して DB を更新する。
-
-**トリガー**
-
-- 一覧の右クリック等 → `MediaContentLibraryViewModel.UpdateMetadata(items)` → `BackgroundTasksModel.EnqueueMetadataUpdate(ids)`
-- ステータスバーからの再実行（全アイテム対象）
-
-**処理**
-
-- 件数管理：前回分が未完了（`CompletedCount < TargetCount`）なら `TargetCount` に加算、完了済みなら新規に設定し直します。
-- ID ごとに DbContext を作り、`IncludeTables` で関連テーブルを含めて読み込み → 種別の `IMediaItemOperator.UpdateMetadata(item)` → `SaveChangesAsync`。
-- 種別ごとの実装：Image（Exif 等）、Video（FFProbe：メタデータ・解像度・長さ・回転）、Pdf（ページ数）、Archive（エントリ情報）。その他は何もしない。
-
-**エラー処理**：1 件ごとに `try/catch`。失敗はログ出力して次へ。`OperationCanceledException` で終了。`finally` で `CompletedCount++`。
-
-**順序**：`BackgroundTasksModel.Actions` 上で実行されるため、起動時のファイル状態更新が終わるまでメタデータ更新は開始されません（逆も同様）。
+途中でキャンセルすると、それまでにコミットした分は残ります。
 
 ---
 
-## 5. ハッシュ作成（PreHash / FullHash）
+## 5. メタデータ更新
+
+`MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs`（Singleton）
+
+**目的**：撮影日時・カメラ・再生時間などのメタデータだけを読み直します。サイズ・日時・位置情報もまとめて更新するのは再解析（3.6）です。
+
+- 再実行ボタンは、読み込みエラー以外の全アイテムを投入します。
+- 1 件ごとに、DB から読み込む → 種別の `IMediaItemOperator.UpdateMetadata` で読み直す（ロックの外）→ 保存する、の順に処理します。
+- 種別ごとの内容：Image（Exif など・撮影情報）、Video（メタデータ・撮影情報・解像度・長さ・回転）、Pdf（ページ数）、Archive（画像の枚数）。それ以外は何もしません。
+- 読めなかったファイルはログに残し、登録済みの内容を変えずに次へ進みます。1 件ごとの通知はしません。
+- 保存後に `IMetadataKeyProvider.Invalidate()` を呼び、検索で使うメタデータのキー一覧を作り直させます。
+
+---
+
+## 6. ハッシュ作成（PreHash / FullHash）
 
 `MediaDeck.Core/Services/FileHashUpdater/FileHashUpdaterService.cs`（Singleton、`IFileHashUpdaterService`）
 ハッシュ計算：`MediaDeck.Common/Utilities/FileHashUtility.cs`
 
-### 5.1 2 種類のハッシュ
+### 6.1 2 種類のハッシュ
 
 | 種類 | 計算方法 | 用途 | 保存列 |
 | --- | --- | --- | --- |
-| PreHash | ファイル先頭 **1MB** の SHA-256 | 高速な重複候補検出、ファイル移動の追跡（差分計算） | `PreHash` / `PreHashUpdatedTime` |
-| FullHash | ファイル全体の SHA-256 | 重複の確定判定（重複ファイル検出ツール） | `FullHash` / `FullHashUpdatedTime` |
+| PreHash | ファイル先頭 **1MB** の SHA-256 | 重複候補の検出、ファイル移動の追跡（差分計算） | `PreHash` / `PreHashUpdatedTime` |
+| FullHash | ファイル全体の SHA-256 | 重複の確定 | `FullHash` / `FullHashUpdatedTime` |
 
-**FullHash は PreHash が重複しているアイテムにのみ計算** し、重複が解消されたアイテムの FullHash はクリアします。大容量ファイルを全件フルスキャンしないための設計です。
+**FullHash は PreHash が重複しているアイテムだけ計算** し、重複が解消したアイテムの FullHash は消します。大きなファイルを全件読まないための設計です。
 
-### 5.2 トリガー
+対象は、存在し、読み込みエラーではなく、FolderGroup ではないアイテムだけです。
 
-| 呼び出し元 | 内容 |
-| --- | --- |
-| 各 Operator の登録成功時 | `EnqueueHashUpdate(id)`（FolderGroup 以外） |
-| `FileStatusUpdaterService` | 更新日時が PreHash 計算時より新しいものを `EnqueueHashUpdate`、最後に `CheckAndEnqueueFullHashUpdatesAsync` |
-| ステータスバー再実行（PreHash） | `EnqueueAllHashUpdatesAsync`：存在する全アイテム（FolderGroup 除く） |
-| ステータスバー再実行（FullHash） | `CheckAndEnqueueFullHashUpdatesAsync` |
-
-### 5.3 処理の流れ
+### 6.2 処理の流れ
 
 ```mermaid
 sequenceDiagram
-    participant Src as 登録 / 状態更新
-    participant PQ as PreHash キュー
-    participant FQ as FullHash キュー
-    participant DB as SQLite (WriteCoordinator)
+    participant Src as 登録・再解析・状態更新
+    participant PH as PreHash レーン
+    participant FH as FullHash レーン
+    participant DB as SQLite
 
-    Src->>PQ: EnqueueHashUpdate(id)
-    loop キューが空になるまで
-        PQ->>PQ: TryDequeue
-        PQ->>PQ: 先頭1MBの SHA-256（ロック外）
-        PQ->>DB: PreHash / PreHashUpdatedTime を保存
+    Src->>PH: EnqueueHashUpdate(id)
+    loop 処理待ちが無くなるまで
+        PH->>PH: 先頭 1MB の SHA-256（ロックの外）
+        PH->>DB: PreHash を保存（古くなった FullHash は消す）
     end
-    PQ->>DB: 重複していない PreHash の FullHash をクリア
-    PQ->>FQ: 重複 PreHash のうち FullHash 未計算/古いものを投入
-    loop キューが空になるまで
-        FQ->>FQ: ファイル全体の SHA-256（ロック外）
-        FQ->>DB: FullHash / FullHashUpdatedTime を保存
+    PH->>DB: PreHash が重複していないアイテムの FullHash を消す
+    PH->>FH: PreHash が重複し、FullHash が無いか古いものを投入
+    loop 処理待ちが無くなるまで
+        FH->>FH: ファイル全体の SHA-256（ロックの外）
+        FH->>DB: FullHash を保存
     end
 ```
 
-**PreHash レーン（`UpdateHashAsync`）**
+- PreHash は先頭だけのハッシュなので、値が変わらなくても中身が変わっていることがあります。そのため、PreHash の値が変わったときに加えて、FullHash の計算後にファイルが書き込まれていたときも FullHash を消します。
+- `CheckAndEnqueueFullHashUpdatesAsync` は、PreHash が処理中・処理待ちのときは何もしません。処理待ちが無くなった時点で同じ確認が行われるためです。
 
-1. キューから ID を取り出し、DB からパスを取得。存在しない / FolderGroup ならスキップ
-2. `FileHashUtility.ComputeFileHash`（ロック外）
-3. `DatabaseWriteCoordinator` 内で `PreHash`・`PreHashUpdatedTime = DateTime.Now` を保存
-4. キューが空になったら：
-   - `ClearFullHashForNonDuplicatePreHashAsync`：PreHash が重複していないアイテムの FullHash をクリア
-   - `EnqueueFullHashUpdatesForDuplicatePreHashAsync`：PreHash が 2 件以上重複し、かつ `FullHash == null` または `PreHashUpdatedTime > FullHashUpdatedTime` のアイテムを FullHash キューへ
+### 6.3 利用先
 
-**FullHash レーン（`UpdateFullHashAsync`）**
-
-1. キューから ID を取り出し、DB からパスを取得。存在しなければスキップ
-2. `FileHashUtility.ComputeFullFileHash`（ロック外）
-3. `DatabaseWriteCoordinator` 内で `FullHash`・`FullHashUpdatedTime` を保存
-
-### 5.4 キャンセル・エラー処理
-
-- PreHash / FullHash それぞれ独立した CTS を持ちます。`CancelUpdate()` / `CancelFullHashUpdate()` は CTS を差し替え、キューをクリアし、件数を 0 に戻します。
-- 1 件ごとの例外はログ出力（`Error while updating PreHash/FullHash ...`）して次へ。`finally` で完了件数を加算します。
-- 件数（`TargetCount` / `FullHashTargetCount`）は投入のたびに加算されるのみで、キャンセル以外ではリセットされません。
-
-### 5.5 ハッシュの利用先
-
-- `DuplicateFileDetectorService`：PreHash または FullHash でグルーピングして重複ファイルを検出
-- `FileChangeReconciler`：未登録ファイルの PreHash と消失 DB レコードの PreHash を照合し、**移動（Moved）** を判定
+- `DuplicateFileDetectorService`：FullHash、または PreHash とファイルサイズの組でまとめて、重複ファイルを検出します。
+- `FileChangeReconciler`：見つかった未登録のファイルと、無くなったアイテムを PreHash とファイルサイズで照合し、**移動（Moved）** を判定します。
 
 ---
 
-## 6. ファイル変更監視と差分計算
+## 7. ファイル変更監視と差分計算
 
 `MediaDeck.Core/Services/FileChangeMonitor/`
 
 | クラス | 役割 |
 | --- | --- |
-| `FileSystemWatcherManager` | 管理対象フォルダーごとに `FileSystemWatcher` を作成し、Created / Deleted / Renamed / Changed / Error をコールバック |
-| `FileChangeMonitorService`（Singleton） | Watcher の生成・フォルダー追加/削除への追従、変更の DB 反映（`ApplyChangesAsync`）、破棄（`DiscardChanges`） |
-| `FileChangeTracker`（Singleton） | イベントの蓄積、デバウンス、差分計算のスケジューリング、未処理変更一覧（`UnprocessedChanges`）の管理 |
-| `FileChangeReconciler` | DB と実ファイルを突き合わせて `Added` / `Deleted` / `Renamed` / `Moved` に分類 |
+| `FileSystemWatcherManager` | 管理対象フォルダーごとに `FileSystemWatcher` を作る。監視を始められない・途中で止まった場合は 30 秒ごとにやり直す |
+| `FileChangeMonitorService`（Singleton） | フォルダーの追加・削除への追従、変更の DB への反映（`ApplyChangesAsync`）、破棄（`DiscardChanges`） |
+| `FileChangeTracker`（Singleton） | イベントの蓄積、差分計算の予約、未処理の変更の一覧（`UnprocessedChanges`）の管理 |
+| `FileChangeReconciler` | DB と実際のファイルを突き合わせて `Added` / `Deleted` / `Renamed` / `Moved` に分類 |
 
-### 6.1 監視と差分計算（自動）
+### 7.1 監視と差分計算（自動）
 
-1. `FileSystemWatcher` のイベントで `FileChangeTracker.OnCreated/OnDeleted/OnRenamed/OnChanged` が呼ばれ、ダーティパス・リネーム履歴を `_lock` 内で記録
-2. `ScheduleReconcile()`：**`StabilityDelay`（500ms）のデバウンス**。新しいイベントが来るたびにタイマーをリセット
-3. タイマー満了で `ProcessPendingChangesCoreAsync` を実行。`_processLock`（`SemaphoreSlim(1,1)`）で差分計算は常に 1 本
-4. `FileChangeReconciler.ReconcileAsync` が DB と実ファイルを照合
-   - リネーム履歴を再生して `Renamed` / `Moved` を判定
-   - 未登録ファイルは **PreHash を計算** し、消失した DB レコードと一致すれば `Moved`、なければ `Added`
-   - 残った消失レコードは `Deleted`
-   - ファイルがロック中などで読めない場合は `RetryPaths` として再試行（最大 `MaxFileReadRetryCount = 5` 回、上限到達時はハッシュ無しで `Added`）
-5. 結果を `UnprocessedChanges` に反映。計算中に DB が別処理で更新された場合は世代番号で検出し、最大 `MaxDbGenerationRetryCount = 3` 回まで再計算
+1. `FileSystemWatcher` のイベントで、変わったパスと名前変更の履歴を記録する
+2. 最後のイベントから **500ms**（`StabilityDelay`）待ってから差分計算を始める。計算は常に 1 本だけ動く
+3. `FileChangeReconciler.ReconcileAsync` が DB と実際のファイルを照合する
+   - 名前変更の履歴をたどって `Renamed` / `Moved` を判定する
+   - 未登録のファイルは **PreHash を計算** し、無くなったアイテムと一致すれば `Moved`、なければ `Added` にする（0 バイトのファイルは照合しない）
+   - 残った、無くなったアイテムは `Deleted` にする
+   - 読み込みエラーのアイテムで、ファイルのサイズか更新日時が変わったものは再解析へ回す
+4. 結果を `UnprocessedChanges` に反映し、「ファイルの同期確認」画面（`FileChangeSyncViewModel`）に表示する
 
-**この段階では DB は変更されません。** 結果はファイル変更同期画面（`FileChangeSyncViewModel`）に「未処理の変更」として表示されます。
+**この段階では DB は変更しません**（再解析に回したものを除く）。
 
-### 6.2 反映（ユーザー操作）
+正常なファイルの **中身だけが変わった** 場合は、未処理の変更には出ません。サイズ・日時・ハッシュは、次のファイル状態更新で反映されます。
 
-ファイル変更同期画面の「すべて反映」/「反映」→ `FileChangeMonitorService.ApplyChangesAsync(items, deleteFromDb: false)`
+### 7.2 反映
 
-1. `Added` 以外（Deleted / Renamed / Moved）を **1 トランザクション** で DB に反映（`DatabaseWriteCoordinator` 内）
-   1. 削除を先に確定（移動先パスのユニーク制約衝突を避けるため）
-   2. 移動・リネーム（スワップや玉突きは一時パスを経由）
-   3. `IsUnderFolderGroup` の再計算
-2. `Added` は **通常ファイル → ディレクトリの順** に `FileRegistrar.EnqueueRange`（以降は 3 章の登録フローへ）
-3. `Tracker.NotifyChangesApplied` で未処理一覧から除去し、必要なら再計算をスケジュール
-4. DB を変更した場合は `FileNotifications.FilesChanged` を発行（Repository が `ThrottleLast(500ms)` で再読み込み）
+「反映」を押すと `FileChangeMonitorService.ApplyChangesAsync` を呼びます。アプリの中でファイルの名前を変えたり移動したりしたとき（`FileRelocator`）も、同じ処理で DB に反映します。
 
-「無視」は `DiscardChanges` → `Tracker.RemoveItems` で一覧から除くだけです。
+1. `Added` 以外を **1 トランザクション** で DB に反映する
+   1. 削除を先に確定する（移動先のパスが一意制約に当たるのを避けるため）
+   2. 移動・名前変更を反映する（入れ替えや玉突きは一時的なパスを経由する）
+   3. `IsUnderFolderGroup` を計算し直す
+2. DB から削除したアイテムのサムネイルを消し、タグの使用回数を減らす
+3. `Added` は **通常のファイル → ディレクトリの順** に `FileRegistrar` へ投入する（以降は 3 章の流れ）
+4. 反映した変更を未処理の一覧から除き、DB を変えた場合は `FilesChanged` を発行する
 
-### 6.3 エラー処理
+「無視」は `DiscardChanges` で一覧から除くだけです。
 
-- `InternalBufferOverflowException`（Watcher のバッファ溢れ）は警告通知（`FileChangeMonitor_BufferOverflow_*`）を表示。
-- 反映時の例外はログ出力＋エラー通知（`FileChangeMonitor_ApplyError_*`）。トランザクションはロールバックされます。
-- 差分計算中の例外はログ出力（`Error while reconciling file changes`）。デバウンスによるキャンセルや破棄との競合は無視します。
+### 7.3 エラー処理
+
+| 状況 | 動作 |
+| --- | --- |
+| ファイルが使用中などで読めない | 最大 5 回やり直し、だめならハッシュ無しで `Added` にする |
+| 差分計算の途中で DB が更新された | 最大 3 回まで計算し直す |
+| 差分計算で想定外の例外が起きた | 変更の記録を戻し、間隔を延ばしながら（最長 1 分）やり直す |
+| 監視のバッファがあふれた | 警告を通知する（`FileChangeMonitor_BufferOverflow_*`） |
+| 反映に失敗した | トランザクションを戻し、エラーを通知する（`FileChangeMonitor_ApplyError_*`） |
 
 ---
 
-## 7. サムネイル一括再生成（ユーザー操作）
+## 8. サムネイル一括再生成（ユーザー操作）
 
 画面：`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs`
 処理：`MediaDeck.Core/Services/ThumbnailRegeneration/ThumbnailRegenerationService.cs`
 種別ごとの設定：`MediaDeck.MediaItemTypes/*/ViewModels/*BulkThumbnailConfigViewModel.cs`（基底 `BulkThumbnailConfigViewModelBase`）
 種別ごとの生成：`MediaDeck.MediaItemTypes/*/Models/*ThumbnailRegenerator.cs`（基底 `ThumbnailRegeneratorBase`）
 
-- `ExecuteCommand` で、アイテムの ID と設定値を `ThumbnailRegenerationBatch`（まとまり）にして `ThumbnailRegenerationService` へ投入します。**ウィンドウを閉じても処理は続きます**。
-- 対象アイテムを **1 件ずつ順番に** 処理します。実行中に別の対象で実行した場合は、後ろに並びます（ウィンドウには待機中と表示）。
-- **FolderGroup は最後に処理** します（配下アイテムのサムネイルを参照するため）。
-- 各アイテム：DB から読み直す → `IThumbnailRegenerator.RegenerateAsync`（種別固有）→ `BaseThumbnailPickerModel.UpdateThumbnailAsync`（ファイル書き出し＋ DB 更新）→ `FileNotifications.ThumbnailRegenerated` で表示中のモデルへ反映。
-- 状態：`Pending` / `Processing` / `Completed` / `Failed` / `Skipped`（Unknown、読み込みエラー、削除済み、画像のないアーカイブや空のフォルダ、同じ方法で作り直せないもの）。全体は `Waiting` / `Running` / `Completed` / `CompletedWithErrors` / `Canceled`。
-- キャンセル：生成処理（ffmpeg など）まで伝わり、処理中アイテムは `Pending` に戻ります。ウィンドウのキャンセルは自分が投入した分だけ、ステータスバーのキャンセルはすべてを止めます。
-- 失敗：アイテムを `Failed` にしてエラーメッセージを保持し、次のアイテムへ進みます。
-- 完了：成功・スキップ・失敗の件数をアプリ内通知で知らせます（キャンセル時は通知しません）。
-- 閉じたあとの確認：ステータスバーのバックグラウンドタスク一覧から、処理中（なければ最後に終わった）の実行をウィンドウで開き直せます。アイテムごとの状態・エラーと、実行したときの設定が戻ります。
-- アプリを終了すると残りは破棄し、次回起動時に再開しません。
+- 実行すると、アイテムの ID と設定値を `ThumbnailRegenerationBatch`（まとまり）にして投入します。**ウィンドウを閉じても処理は続きます**。
+- **FolderGroup は最後に処理** します（配下のアイテムのサムネイルを使うため）。
+- 1 件ごとに、DB から読み直す → `IThumbnailRegenerator.RegenerateAsync`（種別固有）→ `BaseThumbnailPickerModel.UpdateThumbnailAsync`（ファイルの書き出しと DB の更新）→ `FileNotifications.ThumbnailRegenerated` で表示中のモデルへ反映、の順に処理します。
+- 次のものはスキップします：Unknown、削除済み、読み込みエラー（対象に含める設定にした場合を除く）、画像のないアーカイブや空のフォルダー、同じ方法で作り直せないもの。
+- 失敗したアイテムはエラーを記録して次へ進みます。最後まで終わると、成功・スキップ・失敗の件数を通知します（キャンセル時は通知しません）。
 
-仕組みの詳細は `docs/background-worker.md` の「サムネイル一括再生成の設計」を参照してください。
+ウィンドウを開き直す仕組みやキャンセルの範囲は、[background-worker.md の「サムネイル一括再生成の設計」](background-worker.md#サムネイル一括再生成の設計) を参照してください。
 
-個別のサムネイル差し替え（サムネイルピッカー）も同じ `BaseThumbnailPickerModel.UpdateThumbnailAsync` を使います。
+個別のサムネイル差し替え（サムネイル選択画面）も、同じ `BaseThumbnailPickerModel.UpdateThumbnailAsync` を使います。
 
 ---
 
-## 8. タスク間の順序・依存関係まとめ
+## 9. タスク間の順序・依存関係まとめ
 
 | 依存関係 | 保証のされ方 |
 | --- | --- |
-| ファイル登録 → PreHash 作成 | Operator が DB コミット後に `EnqueueHashUpdate` |
-| PreHash 作成 → FullHash 作成 | PreHash キューが空になった時点で重複 PreHash を抽出して FullHash キューへ |
-| ファイル状態更新 → PreHash / FullHash | 状態の DB 反映後にハッシュ予約。PreHash キューが空なら直接 FullHash チェック |
-| 配下ファイルの登録 → FolderGroup の登録 | スキャン時・変更反映時ともに **キュー投入順**（ファイル → ディレクトリ）で担保。登録キューは直列なので順序どおりに処理される |
-| 配下アイテムのサムネイル再生成 → FolderGroup の再生成 | `ThumbnailRegenerationBatch` で FolderGroup を最後に並べ替え |
-| ファイル状態更新 ⇔ メタデータ更新 | 同じ `Actions` レーンで直列 |
-| DB 書き込み全般 | `DatabaseWriteCoordinator` による直列化（例外は 9 章参照） |
-| 状態更新とリネーム反映の競合 | 状態更新は「読み込み時と `FilePath` が一致する行のみ」更新 |
-| 登録の重複 | 事前チェック＋書き込みロック内での再チェック |
+| ファイル登録・再解析 → PreHash 作成 | DB へのコミット後に `EnqueueHashUpdate` |
+| PreHash 作成 → FullHash 作成 | PreHash の処理待ちが無くなった時点で、PreHash が重複したものを FullHash へ投入 |
+| ファイル状態更新 → PreHash / 再解析 / FullHash | 状態の DB 反映後に投入 |
+| 配下のファイルの登録 → FolderGroup の登録 | スキャン時・反映時とも、**投入順**（ファイル → ディレクトリ）と並行数 1 で担保 |
+| 配下のアイテムのサムネイル再生成 → FolderGroup の再生成 | `ThumbnailRegenerationBatch` で FolderGroup を最後に並べ替え |
+| 登録・メタデータ更新・サムネイル再生成と、ハッシュ・状態更新 | `BackgroundWorkPriorityGate` で後者が待つ |
+| DB 書き込み全般 | `IDatabaseWriteCoordinator` で直列化（起動時のマイグレーションは対象外） |
+| 状態更新と名前変更の競合 | 状態更新は、読み込み時と `FilePath` が一致する行だけを更新 |
+| 登録の重複 | 処理待ちの重複排除 ＋ 事前の確認 ＋ 書き込みロックの中での再確認 |
 
 ---
 
-## 9. 注意点（既知の挙動と改善候補）
+## 10. 知っておくとよい挙動
 
-コードを読んだうえで気になった点です。いずれも現時点で不具合として確認したものではありません。
-
-1. **`DatabaseWriteCoordinator` を経由しない書き込みがある**
-   - `MediaItemMetadataUpdaterService` の `SaveChangesAsync`
-   - `BaseThumbnailPickerModel.UpdateThumbnailAsync`（サムネイル差し替え・一括再生成）
-   - 他レーンの書き込みと重なると SQLite の `database is locked` が起きる可能性があります。
-2. **`ThrottleFirst(0.1秒)` による起動漏れの可能性**
-   - キュー型レーンは「最初の通知で起動し、0.1 秒間の後続通知は捨てる」動作です。ドレインループが 0.1 秒以内に終わり、その直後（同じ 0.1 秒の窓内）に投入された項目は、次の投入があるまで処理されない可能性があります（`FileRegistrar` / PreHash / FullHash 共通）。
-3. **FolderGroup の登録順依存**
-   - FolderGroup のサムネイルは「登録時点で DB にある配下アイテム」から取るため、配下アイテムがまだ未登録だとサムネイル無しで登録されます。投入順で担保していますが、フォルダーグループ配下の大量ファイルが登録に失敗した場合などは影響を受けます。
-4. **定期実行がない**
-   - ファイル状態更新は起動時と手動再実行のみです。アプリ起動中の変更は `FileSystemWatcher` 側でのみ検出されます。
-5. **件数表示の累積**
-   - PreHash / FullHash の `TargetCount` / `CompletedCount` は加算のみで、完了後もリセットされません（キャンセル時のみリセット）。
+1. **FolderGroup は登録順に依存する**：サムネイルは、登録した時点で DB にある配下のアイテムから取ります。配下のファイルがまだ登録されていないか、サムネイルを作れなかった場合は、サムネイル無しで登録されます。
+2. **大量の登録中はハッシュと状態更新が進まない**：登録などが途切れるまで待つためです。終われば自動で再開します。
+3. **開いている一覧に、登録されたファイルは自動では加わらない**：`MediaContentLibrary` は `FileRegistered` を受け取りません。検索や再読み込みをすると表示されます。
+4. **終了時に残った処理は引き継がない**：登録は再スキャンで、ハッシュは次回起動時のファイル状態更新で補われます。再解析・メタデータ更新・サムネイル一括再生成は、操作し直す必要があります。
 
 ---
 
-## 10. 関連ファイル一覧
+## 11. 関連ファイル一覧
 
 | 分類 | パス |
 | --- | --- |
-| タスク管理 | `MediaDeck.Core/Models/Tools/BackgroundTasksModel.cs`、`BackgroundTaskStatusItemModel.cs` |
-| タスク表示 | `MediaDeck.ViewModels/Panes/StatusPanes/BackgroundTasksViewModel.cs`、`BackgroundTaskStatusItemViewModel.cs` |
-| 起動 | `MediaDeck/App.xaml.cs`（`InitializeAsync`） |
-| ファイル登録 | `MediaDeck.Core/Models/Files/FileRegistrar.cs`、`MediaDeck.Core/Models/FolderManager/FolderManagerModel.cs` |
+| ワーカーの共通基盤 | `MediaDeck.Core/Services/BackgroundWorkers/*` |
+| タスクの一覧 | `MediaDeck.Core/Models/Tools/BackgroundTasksModel.cs`、`BackgroundTaskStatusItemModel.cs` |
+| タスクの表示 | `MediaDeck.ViewModels/Panes/StatusPanes/BackgroundTasksViewModel.cs`、`BackgroundTaskStatusItemViewModel.cs` |
+| 起動・終了 | `MediaDeck/App.xaml.cs`、`MediaDeck.Core/Services/Shutdown/GracefulShutdownService.cs` |
+| ファイル登録・再解析 | `MediaDeck.Core/Models/Files/FileRegistrar.cs`、`FileReanalyzer.cs`、`ExternalDropRegistrar.cs`、`FileReadProblemReporter.cs`、`MediaDeck.Core/Models/FolderManager/FolderManagerModel.cs` |
 | 種別ごとの登録・サムネイル・メタデータ | `MediaDeck.MediaItemTypes/{Image,Video,Pdf,Archive,FolderGroup,Unknown}/Models/*MediaItemOperator.cs`、`MediaDeck.MediaItemTypes/Base/Models/BaseMediaItemOperator.cs` |
-| サムネイル生成ユーティリティ | `MediaDeck.MediaItemTypes/Base/Models/ThumbnailImageUtility.cs` |
-| サムネイル差し替え・一括再生成 | `MediaDeck.MediaItemTypes/Base/Models/BaseThumbnailPickerModel.cs`、`MediaDeck.MediaItemTypes/Base/Models/ThumbnailRegeneratorBase.cs`、`MediaDeck.MediaItemTypes/Base/ViewModels/BulkThumbnailConfigViewModelBase.cs`、`MediaDeck.Core/Services/ThumbnailRegeneration/*`、`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs` |
+| 画像の読み込みとサムネイル生成 | `MediaDeck.MediaItemTypes/Base/Models/ImageFileReader.cs`、`RawImageFile.cs`、`ThumbnailImageUtility.cs` |
+| サムネイル差し替え・一括再生成 | `MediaDeck.MediaItemTypes/Base/Models/BaseThumbnailPickerModel.cs`、`ThumbnailRegeneratorBase.cs`、`MediaDeck.MediaItemTypes/Base/ViewModels/BulkThumbnailConfigViewModelBase.cs`、`MediaDeck.Core/Services/ThumbnailRegeneration/*`、`MediaDeck.ViewModels/Thumbnails/BulkThumbnailRegenerationViewModel.cs` |
 | ファイル状態更新 | `MediaDeck.Core/Services/FileStatusUpdater/FileStatusUpdaterService.cs` |
 | メタデータ更新 | `MediaDeck.Core/Services/MediaItemMetadataUpdater/MediaItemMetadataUpdaterService.cs` |
 | ハッシュ | `MediaDeck.Core/Services/FileHashUpdater/FileHashUpdaterService.cs`、`MediaDeck.Common/Utilities/FileHashUtility.cs` |
 | ファイル変更監視 | `MediaDeck.Core/Services/FileChangeMonitor/*` |
-| DB 書き込み直列化 | `MediaDeck.Core/Services/Database/DatabaseWriteCoordinator.cs` |
+| DB 書き込みの直列化 | `MediaDeck.Core/Services/Database/DatabaseWriteCoordinator.cs` |
 | 通知 | `MediaDeck.Core/Models/NotificationDispatcher/FileNotifications.cs` |

@@ -17,7 +17,7 @@
 - **言語・フレームワーク**: C#, .NET 11, WinUI 3 (Windows App SDK)
 - **アーキテクチャ**: MVVMパターン
 - **データベース**: SQLite (Entity Framework Core)
-- **主要なライブラリ**: Magick.NET, MetadataExtractor, FFMpegCore, Pdfium.Net.SDK
+- **主要なライブラリ**: Magick.NET, MetadataExtractor, FFMpegCore, FlyleafLib（PDF はライブラリを使わず、Windows 標準の `Windows.Data.Pdf` で描画する）
 - **リアクティブ・状態管理**: R3
 - **設定ファイル管理**: GenJsonConfig
 - **ロギング**: Serilog
@@ -28,7 +28,7 @@
 
 #### アプリケーション本体
 - **`MediaDeck/`** (メインアプリケーション / WinUI 3):
-  - View (XAML) とそのコードビハインド、UI固有のライフサイクル管理、UIダイアログ/ウィンドウ制御サービス（`WindowManager`, `DialogService` 等）を配置。
+  - View (XAML) とそのコードビハインド、UI固有のライフサイクル管理、ウィンドウ制御サービス（`WindowManager`, `WindowService` 等）、UIダイアログ（`Views/Dialogs/` の `ContentDialog`）を配置。
 - **`MediaDeck.ViewModels/`** (ViewModel層):
   - アプリケーション全体の ViewModel（`MainWindowViewModel`, `TabViewModel`, セレクター各種, ペイン・ダイアログ ViewModel 等）。View と Model の調停を R3 でリアクティブに行う。
 - **`MediaDeck.Core/`** (ドメインモデル・ビジネスロジック・サービス):
