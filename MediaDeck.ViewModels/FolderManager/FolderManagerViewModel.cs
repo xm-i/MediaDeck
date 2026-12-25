@@ -92,6 +92,9 @@ public class FolderManagerViewModel : ViewModelBase {
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 
+		// 画面を開いてすぐに設定を確認・変更できるよう、先頭のフォルダーを選択しておく
+		this.SelectedFolder.Value = this.Folders.FirstOrDefault();
+
 		this.IsEmpty = this._folderManager.Folders
 			.ObserveCountChanged()
 			.Select(count => count == 0)
