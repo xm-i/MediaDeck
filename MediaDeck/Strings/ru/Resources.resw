@@ -4526,6 +4526,12 @@ Switch display language.</value>
   <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
     <value>Здесь пока ничего нет</value>
   </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Оценка не меньше {0}</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Веб-просмотр</value>
   </data>

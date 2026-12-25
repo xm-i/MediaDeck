@@ -103,6 +103,8 @@ internal static class WebViewerEndpoints {
 		endpoints.MapGet(WebViewerRoutes.AlbumsPath, async (CancellationToken cancellationToken) =>
 			Results.Json(await context.Library.GetAlbumsAsync(cancellationToken).ConfigureAwait(false), JsonOptions));
 
+		endpoints.MapGet(WebViewerRoutes.FiltersPath, () => Results.Json(context.Library.GetFilters(), JsonOptions));
+
 		endpoints.MapGet(WebViewerRoutes.SortsPath, () =>
 			Results.Json(context.SortCatalog.GetOptions().Select(x => new WebViewerSortDto(x.Id, x.Name)).ToList(), JsonOptions));
 
@@ -182,6 +184,8 @@ internal static class WebViewerEndpoints {
 			TagIds = query.Tag ?? [],
 			FolderPath = string.IsNullOrWhiteSpace(query.Folder) ? null : query.Folder,
 			AlbumPath = string.IsNullOrWhiteSpace(query.Album) ? null : query.Album,
+			MinRate = query.Rate ?? 0,
+			FilterConditions = context.Library.CreateFilterConditions(query.Filter ?? []),
 			// アプリ本体で削除されたソート条件が指定された場合は、既定の並び順にする
 			Sort = query.Sort is { } sortId ? context.SortCatalog.FindKeys(sortId) : [],
 			Reverse = query.Reverse == true,

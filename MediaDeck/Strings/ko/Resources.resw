@@ -4139,6 +4139,12 @@ Switch display language.</value>
   <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
     <value>항목이 없습니다</value>
   </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>등급이 '{0}' 이상</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

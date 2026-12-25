@@ -87,6 +87,25 @@ public sealed class WebViewerMediaRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 評価の下限とフィルターの条件式の両方に一致するものに絞り込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SearchAsync_FiltersByRateAndConditions() {
+		MediaItem[] items = [CreateItem(1, "/a.jpg", MediaType.Image), CreateItem(2, "/b.jpg", MediaType.Image), CreateItem(3, "/c.mp4", MediaType.Video)];
+		items[0].Rate = -1;
+		items[1].Rate = 4;
+		items[2].Rate = 5;
+		await this.AddAsync(items);
+
+		var rated = await this._sut.SearchAsync(new WebViewerSearchRequest(null, null, 0, 10, null) { MinRate = 4 }, CancellationToken.None);
+		rated.Items.Select(x => x.Id).ShouldBe([2, 3], ignoreOrder: true);
+		var filtered = await this._sut.SearchAsync(
+			new WebViewerSearchRequest(null, null, 0, 10, null) { MinRate = 4, FilterConditions = [x => x.MediaType == MediaType.Video] },
+			CancellationToken.None);
+		filtered.Items.Select(x => x.Id).ShouldBe([3]);
+	}
+
+	/// <summary>
 	/// アルバムで絞り込むとサブアルバムのファイルも含め、スマートアルバムは保存した検索条件で探すことを検証します。
 	/// </summary>
 	[Fact]

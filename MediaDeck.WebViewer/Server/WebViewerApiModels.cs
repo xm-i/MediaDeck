@@ -8,6 +8,8 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="Tag">絞り込むタグの ID（複数指定で AND）</param>
 /// <param name="Folder">絞り込むフォルダーのパス（サブフォルダーを含める）</param>
 /// <param name="Album">絞り込むアルバムのパス（サブアルバムを含める）</param>
+/// <param name="Rate">評価の下限（1～5）</param>
+/// <param name="Filter">アプリ本体で保存したフィルターの ID（複数指定で AND）</param>
 /// <param name="Sort">並べ替えに使うソート条件の ID。指定しない場合は登録日時の新しい順</param>
 /// <param name="Reverse">並べ替えを逆順にするかどうか</param>
 /// <param name="Seed">ランダムの並べ替えに使うシード値</param>
@@ -20,6 +22,8 @@ internal sealed record WebViewerItemsQuery(
 	int[]? Tag,
 	string? Folder,
 	string? Album,
+	int? Rate,
+	Guid[]? Filter,
 	Guid? Sort,
 	bool? Reverse,
 	int? Seed,

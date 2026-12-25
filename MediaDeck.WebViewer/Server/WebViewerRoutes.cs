@@ -48,6 +48,11 @@ internal static class WebViewerRoutes {
 	public const string AlbumsPath = "/api/albums";
 
 	/// <summary>
+	/// アプリ本体で保存したフィルターの一覧を返す API のパス
+	/// </summary>
+	public const string FiltersPath = "/api/filters";
+
+	/// <summary>
 	/// 画面で選べる並べ替えの条件を返す API のパス
 	/// </summary>
 	public const string SortsPath = "/api/sorts";

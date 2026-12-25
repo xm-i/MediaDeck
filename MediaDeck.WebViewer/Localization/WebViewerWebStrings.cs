@@ -77,6 +77,8 @@ internal static class WebViewerWebStrings {
 		"BrowseUp",
 		"BrowseShow",
 		"BrowseEmpty",
+		"SuggestFilter",
+		"RateAtLeast",
 	];
 
 	/// <summary>

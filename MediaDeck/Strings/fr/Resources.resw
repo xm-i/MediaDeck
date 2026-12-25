@@ -4268,6 +4268,12 @@ Switch display language.</value>
   <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
     <value>Aucun élément</value>
   </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Filtre</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Classement supérieur ou égal à {0}</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visionneuse web</value>
   </data>

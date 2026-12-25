@@ -4139,6 +4139,12 @@ Switch display language.</value>
   <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
     <value>尚無項目</value>
   </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>評等為「{0}」以上</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
   </data>

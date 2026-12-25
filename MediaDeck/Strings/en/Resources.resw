@@ -4266,6 +4266,12 @@
   <data name="WebViewerWeb_BrowseEmpty" xml:space="preserve">
     <value>Nothing here yet</value>
   </data>
+  <data name="WebViewerWeb_SuggestFilter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
+    <value>Rating is {0} or more</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web viewer</value>
   </data>

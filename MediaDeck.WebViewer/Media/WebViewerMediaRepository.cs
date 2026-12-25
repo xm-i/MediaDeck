@@ -88,6 +88,12 @@ internal sealed class WebViewerMediaRepository {
 			&& await this.CreateAlbumPredicateAsync(db, request.AlbumPath, cancellationToken).ConfigureAwait(false) is { } albumPredicate) {
 			query = query.Where(albumPredicate);
 		}
+		if (request.MinRate > 0) {
+			query = query.Where(x => x.Rate >= request.MinRate);
+		}
+		foreach (var condition in request.FilterConditions) {
+			query = query.Where(condition);
+		}
 		foreach (var tagIds in await GetTagConditionsAsync(db, request.TagIds, cancellationToken).ConfigureAwait(false)) {
 			query = query.Where(x => x.MediaItemTags.Any(t => tagIds.Contains(t.TagId)));
 		}

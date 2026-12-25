@@ -1,15 +1,20 @@
-// フォルダ・タグ・アルバムを階層でたどり、一覧の絞り込みに使うものを選ぶ画面
+// フォルダ・タグ・アルバムを階層でたどるか、評価や保存したフィルターから、一覧の絞り込みに使うものを選ぶ画面
+
+/** 評価の上限 */
+const MAX_RATE = 5;
 
 /** 画面のタブ。kind は選んだ絞り込みの種別、name は表示名の文言の名前 */
 const TABS = [
   { kind: 'folder', name: 'SuggestFolder' },
   { kind: 'tag', name: 'SuggestTag' },
   { kind: 'album', name: 'SuggestAlbum' },
+  { kind: 'filter', name: 'SuggestFilter' },
 ];
 
 /**
  * 一覧に表示する項目
- * @typedef {{value: string, label: string, count: number|null, hasChildren: boolean, isSmart: boolean}} BrowseNode
+ * kind は、タブの種別と違う絞り込みとして扱う場合だけ指定する
+ * @typedef {{kind?: string, value: string, label: string, count: number|null, hasChildren: boolean, isSmart: boolean}} BrowseNode
  */
 
 /**
@@ -18,7 +23,7 @@ const TABS = [
  * @param {(name: string, ...args: (string|number)[]) => string} options.t 文言を取得する関数
  * @param {(value: number) => string} options.formatNumber 件数を文字列にする関数
  * @param {(url: string) => Promise<any>} options.fetchJson API を呼び出す関数
- * @param {(filter: {kind: string, value: string, label: string, detail: string|null}) => void} options.onSelect 項目を選んだときに呼び出す関数
+ * @param {(filter: {kind: string, value: string, label: string}) => void} options.onSelect 項目を選んだときに呼び出す関数
  * @param {() => void} options.onClose 閉じる操作をしたときに呼び出す関数
  * @param {(error: Error) => boolean} options.onError 読み込みに失敗したときに呼び出す関数。別の画面で案内する場合は true を返す
  * @returns {{open: () => void, close: () => void, isOpen: () => boolean}} 画面を開閉する関数
@@ -120,10 +125,29 @@ export function setupBrowse({ t, formatNumber, fetchJson, onSelect, onClose, onE
       const folders = await fetchJson(`/api/folders?${new URLSearchParams({ path: parent?.value ?? '' })}`);
       return folders.map((x) => ({ ...x, isSmart: false }));
     }
-    const url = kind === 'tag' ? '/api/tags' : '/api/albums';
+    const url = { tag: '/api/tags', album: '/api/albums', filter: '/api/filters' }[kind];
     const items = cache.get(url) ?? (await fetchJson(url));
     cache.set(url, items);
+    if (kind === 'filter') {
+      return [...createRateNodes(), ...items.map((x) => createFlatNode('filter', x.id, x.name))];
+    }
     return kind === 'tag' ? selectTags(items, parent) : selectAlbums(items, parent);
+  }
+
+  /** @returns {BrowseNode[]} 評価の下限を選ぶ項目 */
+  function createRateNodes() {
+    return Array.from({ length: MAX_RATE }, (_, i) => MAX_RATE - i).map((rate) => createFlatNode('rate', String(rate), t('RateAtLeast', rate)));
+  }
+
+  /**
+   * 下の階層も件数もない項目を作成する。
+   * @param {string} kind 絞り込みの種別
+   * @param {string} value 絞り込みに使う値
+   * @param {string} label 表示名
+   * @returns {BrowseNode} 項目
+   */
+  function createFlatNode(kind, value, label) {
+    return { kind, value, label, count: null, hasChildren: false, isSmart: false };
   }
 
   /**
@@ -259,8 +283,7 @@ export function setupBrowse({ t, formatNumber, fetchJson, onSelect, onClose, onE
 
   /** @param {BrowseNode} node 絞り込みに使う項目 */
   function select(node) {
-    const { kind } = current;
-    onSelect({ kind, value: node.value, label: node.label, detail: kind === 'tag' ? null : node.value });
+    onSelect({ kind: node.kind ?? current.kind, value: node.value, label: node.label });
   }
 
   return {

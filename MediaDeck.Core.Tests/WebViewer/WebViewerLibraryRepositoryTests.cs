@@ -1,6 +1,9 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.WebViewer.Media;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -16,6 +19,7 @@ namespace MediaDeck.Core.Tests.WebViewer;
 public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly ObservableList<ITagModel> _tags = [];
+	private readonly SearchDefinitionsConfigModel _searchDefinitions = TestConfigModelFactory.Create().SearchDefinitions;
 	private readonly WebViewerLibraryRepository _sut;
 
 	/// <summary>
@@ -24,7 +28,7 @@ public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 	public WebViewerLibraryRepositoryTests() {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.SetupGet(x => x.Tags).Returns(this._tags);
-		this._sut = new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object);
+		this._sut = new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions);
 	}
 
 	/// <inheritdoc />
@@ -40,6 +44,32 @@ public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 		this._tags.AddRange([CreateTag(1, "travel", null, 5), CreateTag(2, "hokkaido", 1, 2)]);
 
 		this._sut.GetTags().ShouldBe([new WebViewerTag(2, "hokkaido", 1, 2), new WebViewerTag(1, "travel", null, 5)]);
+	}
+
+	/// <summary>
+	/// 名前と条件のあるフィルターだけを返し、指定したフィルターの条件式だけを作ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Filters_AreListedAndConverted() {
+		var filter = new FilterObject();
+		filter.DisplayName.Value = "good";
+		filter.FilterItemObjects.AddRange([
+			new RateFilterItemObject { Rate = 4, SearchType = SearchTypeComparison.GreaterThanOrEqual },
+			new MediaTypeFilterItemObject { MediaType = MediaType.Image }]);
+		var empty = new FilterObject();
+		empty.DisplayName.Value = "empty";
+		this._searchDefinitions.FilteringConditions.Clear();
+		this._searchDefinitions.FilteringConditions.AddRange([filter, empty]);
+
+		this._sut.GetFilters().ShouldBe([new WebViewerFilter(filter.Id, "good")]);
+		this._sut.CreateFilterConditions([Guid.NewGuid()]).ShouldBeEmpty();
+		var item = WebViewerMediaRepositoryTests.CreateItem(1, "/a.jpg", MediaType.Image);
+		item.Rate = 4;
+		var conditions = this._sut.CreateFilterConditions([filter.Id]).Select(x => x.Compile()).ToList();
+		conditions.Count.ShouldBe(2);
+		conditions.ShouldAllBe(x => x(item));
+		item.Rate = 3;
+		conditions.Count(x => x(item)).ShouldBe(1);
 	}
 
 	/// <summary>

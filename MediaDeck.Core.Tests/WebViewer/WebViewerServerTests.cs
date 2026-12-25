@@ -68,7 +68,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._accessControl,
 			new WebViewerMediaRepository(this._dbFactory, Mock.Of<ISearchConditionSerializer>()),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
-			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object),
+			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions),
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,

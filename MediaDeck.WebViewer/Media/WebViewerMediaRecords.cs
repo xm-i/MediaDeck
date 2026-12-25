@@ -1,5 +1,7 @@
 using System.ComponentModel;
+using System.Linq.Expressions;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.WebViewer.Media;
 
@@ -38,6 +40,22 @@ internal sealed record WebViewerSearchRequest(string? Keyword, MediaType? MediaT
 		get;
 		init;
 	}
+
+	/// <summary>
+	/// 評価の下限（この評価以上のものに絞り込む）。0 以下の場合は絞り込まない
+	/// </summary>
+	public int MinRate {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// アプリ本体で保存したフィルターの条件式（すべてに一致するものに絞り込む）
+	/// </summary>
+	public IReadOnlyList<Expression<Func<MediaItem, bool>>> FilterConditions {
+		get;
+		init;
+	} = [];
 
 	/// <summary>
 	/// 並べ替えの条件。空の場合は登録日時の新しい順
@@ -140,6 +158,13 @@ internal sealed record WebViewerTag(int Id, string Name, int? ParentId, int Coun
 /// <param name="Count">ファイル数（サブフォルダーを含む）</param>
 /// <param name="HasChildren">サブフォルダーがあるかどうか</param>
 internal sealed record WebViewerFolder(string Value, string Label, int Count, bool HasChildren);
+
+/// <summary>
+/// アプリ本体で保存したフィルターの一覧の項目
+/// </summary>
+/// <param name="Id">フィルターの ID</param>
+/// <param name="Name">表示名</param>
+internal sealed record WebViewerFilter(Guid Id, string Name);
 
 /// <summary>
 /// アルバムの一覧の項目

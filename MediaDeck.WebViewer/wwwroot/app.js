@@ -40,6 +40,9 @@ import { setupGestures } from './gestures.js';
     tags: [],
     folder: null,
     album: null,
+    // 評価の下限（1 つだけ）と、アプリ本体で保存したフィルター（AND）
+    rate: null,
+    filters: [],
     // フォルダなどをたどる画面（setupBrowse の戻り値）
     browse: null,
     // 並べ替え（sort が空の場合は登録日時の新しい順）
@@ -281,6 +284,12 @@ import { setupGestures } from './gestures.js';
     if (state.album) {
       params.set('album', state.album.value);
     }
+    if (state.rate) {
+      params.set('rate', state.rate.value);
+    }
+    for (const filter of state.filters) {
+      params.append('filter', filter.value);
+    }
     return params;
   }
 
@@ -310,29 +319,36 @@ import { setupGestures } from './gestures.js';
       $('type-select').value = '';
     }
     const folder = params.get('folder');
-    state.folder = folder ? { kind: 'folder', value: folder, label: getFolderName(folder), detail: folder } : null;
+    state.folder = folder ? { kind: 'folder', value: folder, label: getFolderName(folder) } : null;
     const album = params.get('album');
-    state.album = album ? { kind: 'album', value: album, label: album.split('/').pop() || album, detail: album } : null;
-    state.tags = await restoreTags(params.getAll('tag'));
+    state.album = album ? { kind: 'album', value: album, label: album.split('/').pop() || album } : null;
+    const rate = params.get('rate') ?? '';
+    state.rate = /^[1-5]$/.test(rate) ? { kind: 'rate', value: rate, label: t('RateAtLeast', rate) } : null;
+    [state.tags, state.filters] = await Promise.all([
+      restoreNamedFilters('tag', '/api/tags', params.getAll('tag').slice(0, MAX_TAG_FILTERS)),
+      restoreNamedFilters('filter', '/api/filters', params.getAll('filter')),
+    ]);
     renderFilterChips();
   }
 
   /**
-   * URL のタグの ID を絞り込みに戻す。削除されたタグは除く。
-   * @param {string[]} ids タグの ID
-   * @returns {Promise<any[]>} タグの絞り込み
+   * URL のタグやフィルターの ID を絞り込みに戻す。削除されたものは除く。
+   * @param {string} kind 絞り込みの種別（tag / filter）
+   * @param {string} url 一覧を返す API の URL
+   * @param {string[]} ids ID
+   * @returns {Promise<any[]>} 絞り込み
    */
-  async function restoreTags(ids) {
-    const uniqueIds = [...new Set(ids)].slice(0, MAX_TAG_FILTERS);
+  async function restoreNamedFilters(kind, url, ids) {
+    const uniqueIds = [...new Set(ids)];
     if (uniqueIds.length === 0) {
       return [];
     }
     try {
-      const names = new Map((await fetchJson('/api/tags')).map((x) => [String(x.id), x.name]));
-      return uniqueIds.filter((id) => names.has(id)).map((id) => ({ kind: 'tag', value: id, label: names.get(id), detail: null }));
+      const names = new Map((await fetchJson(url)).map((x) => [String(x.id), x.name]));
+      return uniqueIds.filter((id) => names.has(id)).map((id) => ({ kind, value: id, label: names.get(id) }));
     } catch {
       // 名前が分からなくても絞り込みは続ける（ログインが必要な場合は検索で案内する）
-      return uniqueIds.map((id) => ({ kind: 'tag', value: id, label: `#${id}`, detail: null }));
+      return uniqueIds.map((id) => ({ kind, value: id, label: kind === 'tag' ? `#${id}` : getKindLabel(kind) }));
     }
   }
 
@@ -638,15 +654,17 @@ import { setupGestures } from './gestures.js';
   // ---- 絞り込み（タグ・フォルダー・アルバム） ----
 
   /**
-   * 選んだタグ・フォルダー・アルバムで絞り込む。フォルダーとアルバムは 1 つだけで、選び直すと置き換える。
-   * @param {{kind: string, value: string, label: string, detail: string|null}} suggestion 候補
+   * 選んだもので絞り込む。フォルダー・アルバム・評価は 1 つだけで、選び直すと置き換える。
+   * @param {{kind: string, value: string, label: string}} source 候補や、たどって選んだ項目
    */
-  function addFilter(suggestion) {
-    const filter = { kind: suggestion.kind, value: suggestion.value, label: suggestion.label, detail: suggestion.detail };
-    if (filter.kind === 'folder') {
-      state.folder = filter;
-    } else if (filter.kind === 'album') {
-      state.album = filter;
+  function addFilter(source) {
+    const filter = { kind: source.kind, value: source.value, label: source.label };
+    if (['folder', 'album', 'rate'].includes(filter.kind)) {
+      state[filter.kind] = filter;
+    } else if (filter.kind === 'filter') {
+      if (!state.filters.some((x) => x.value === filter.value)) {
+        state.filters.push(filter);
+      }
     } else if (!state.tags.some((x) => x.value === filter.value) && state.tags.length < MAX_TAG_FILTERS) {
       state.tags.push(filter);
     }
@@ -658,10 +676,10 @@ import { setupGestures } from './gestures.js';
    * @param {{kind: string, value: string}} filter 外す絞り込み
    */
   function removeFilter(filter) {
-    if (filter.kind === 'folder') {
-      state.folder = null;
-    } else if (filter.kind === 'album') {
-      state.album = null;
+    if (['folder', 'album', 'rate'].includes(filter.kind)) {
+      state[filter.kind] = null;
+    } else if (filter.kind === 'filter') {
+      state.filters = state.filters.filter((x) => x.value !== filter.value);
     } else {
       state.tags = state.tags.filter((x) => x.value !== filter.value);
     }
@@ -672,25 +690,27 @@ import { setupGestures } from './gestures.js';
   /** 絞り込みのチップを表示する。 */
   function renderFilterChips() {
     const list = $('filter-chips');
-    const filters = [state.folder, state.album, ...state.tags].filter(Boolean);
+    const filters = [state.folder, state.album, state.rate, ...state.filters, ...state.tags].filter(Boolean);
     list.replaceChildren(...filters.map(createFilterChip));
     list.hidden = filters.length === 0;
   }
 
   /**
    * 絞り込みのチップを作成する。
-   * @param {{kind: string, value: string, label: string, detail: string|null}} filter 絞り込み
+   * @param {{kind: string, value: string, label: string}} filter 絞り込み
    * @returns {HTMLLIElement} 要素
    */
   function createFilterChip(filter) {
     const chip = document.createElement('li');
     chip.className = 'filter-chip';
-    if (filter.kind !== 'tag') {
+    if (filter.kind === 'folder' || filter.kind === 'album') {
       chip.title = filter.value;
     }
     const kind = document.createElement('span');
     kind.className = 'filter-chip-kind';
-    kind.textContent = getKindLabel(filter.kind);
+    // 評価は、文言だけで何の絞り込みか分かる
+    kind.textContent = filter.kind === 'rate' ? '' : getKindLabel(filter.kind);
+    kind.hidden = !kind.textContent;
     const label = document.createElement('span');
     label.className = 'filter-chip-label';
     label.textContent = filter.label;
@@ -705,11 +725,11 @@ import { setupGestures } from './gestures.js';
   }
 
   /**
-   * @param {string} kind 絞り込みの種別（tag / folder / album）
+   * @param {string} kind 絞り込みの種別（tag / folder / album / filter）
    * @returns {string} 種別の表示名
    */
   function getKindLabel(kind) {
-    return t({ folder: 'SuggestFolder', album: 'SuggestAlbum' }[kind] ?? 'SuggestTag');
+    return t({ folder: 'SuggestFolder', album: 'SuggestAlbum', filter: 'SuggestFilter' }[kind] ?? 'SuggestTag');
   }
 
   /** フォルダなどをたどる画面を開く。 */
@@ -740,7 +760,7 @@ import { setupGestures } from './gestures.js';
 
   /**
    * たどって選んだ項目で絞り込む。
-   * @param {{kind: string, value: string, label: string, detail: string|null}} filter 絞り込み
+   * @param {{kind: string, value: string, label: string}} filter 絞り込み
    */
   function selectBrowseFilter(filter) {
     const query = buildConditionQuery().toString();
