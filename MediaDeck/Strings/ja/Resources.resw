@@ -4115,6 +4115,15 @@ Switch display language.</value>
   <data name="WebViewerWeb_InfoRating" xml:space="preserve">
     <value>評価</value>
   </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>スライドショー</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>スライドショーを終了</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>表示間隔（秒）</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web ビューア</value>
   </data>

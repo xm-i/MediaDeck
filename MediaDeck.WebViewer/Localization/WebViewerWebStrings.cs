@@ -69,6 +69,9 @@ internal static class WebViewerWebStrings {
 		"InfoCamera",
 		"InfoLens",
 		"InfoRating",
+		"Slideshow",
+		"SlideshowStop",
+		"SlideshowInterval",
 	];
 
 	/// <summary>

@@ -4115,6 +4115,15 @@ Switch display language.</value>
   <data name="WebViewerWeb_InfoRating" xml:space="preserve">
     <value>등급</value>
   </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>슬라이드 쇼</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>슬라이드 쇼 끝내기</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>표시 간격(초)</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>웹 뷰어</value>
   </data>

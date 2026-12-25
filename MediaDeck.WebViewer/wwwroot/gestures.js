@@ -38,7 +38,7 @@ function clamp(value, min, max) {
  * @param {(offset: number) => void} options.onDrag 横に動かしている間、動かした量（px）を渡す
  * @param {(delta: number) => void} options.onSwipe 前後の項目へ移る操作で指を離したときに呼び出す。移らない場合は 0 を渡す
  * @param {() => void} options.onTap 1 回だけタップしたときに呼び出す
- * @returns {{reset: () => void}} 拡大を解除する関数
+ * @returns {{reset: () => void, isActive: () => boolean}} 拡大を解除する関数と、指で触れているか拡大している間は true を返す関数
  */
 export function setupGestures(surface, options) {
   /** 触れている指。キーはポインターの ID */
@@ -240,5 +240,5 @@ export function setupGestures(surface, options) {
   // 画面の回転などで大きさが変わった場合に、位置を直す
   window.addEventListener('resize', applyZoom);
 
-  return { reset };
+  return { reset, isActive: () => pointers.size > 0 || zoom.scale > 1 };
 }

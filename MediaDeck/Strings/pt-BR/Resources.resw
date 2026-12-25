@@ -4244,6 +4244,15 @@ Switch display language.</value>
   <data name="WebViewerWeb_InfoRating" xml:space="preserve">
     <value>Classificação</value>
   </data>
+  <data name="WebViewerWeb_Slideshow" xml:space="preserve">
+    <value>Apresentação de slides</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowStop" xml:space="preserve">
+    <value>Encerrar apresentação de slides</value>
+  </data>
+  <data name="WebViewerWeb_SlideshowInterval" xml:space="preserve">
+    <value>Intervalo (segundos)</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Visualizador web</value>
   </data>

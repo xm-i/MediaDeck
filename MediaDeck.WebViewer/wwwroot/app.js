@@ -18,6 +18,12 @@ import { setupGestures } from './gestures.js';
   const RETRY_MAX_DELAY = 60000;
   /** 絞り込みに使えるタグの数の上限（サーバー側の上限と揃える） */
   const MAX_TAG_FILTERS = 10;
+  /** スライドショーで選べる、次の写真へ進むまでの秒数 */
+  const SLIDESHOW_INTERVALS = [3, 5, 10, 30];
+  /** スライドショーの秒数の既定値 */
+  const DEFAULT_SLIDESHOW_INTERVAL = 5;
+  /** スライドショーの秒数を保存するキー */
+  const SLIDESHOW_STORAGE_KEY = 'mediadeck.webviewer.slideshow';
   /** 並べ替えの選択を保存するキー */
   const SORT_STORAGE_KEY = 'mediadeck.webviewer.sort';
 
@@ -56,6 +62,10 @@ import { setupGestures } from './gestures.js';
     gestures: null,
     swipeTarget: null,
     swipeTimer: 0,
+    // スライドショーを再生しているかどうかと、次の写真へ進むまでのタイマー
+    isSlideshow: false,
+    slideshowTimer: 0,
+    wakeLock: null,
     toastTimer: 0,
     // 検索欄の候補
     suggestions: [],
@@ -890,6 +900,7 @@ import { setupGestures } from './gestures.js';
     finishSwipe();
     state.gestures.reset();
     closeInfo();
+    stopSlideshow();
     clearSlides();
     $('viewer').hidden = true;
     $('main').inert = false;
@@ -930,10 +941,14 @@ import { setupGestures } from './gestures.js';
     state.gestures.reset();
     $('viewer-title').textContent = item.name;
     if (item.openMode !== 'image') {
+      stopSlideshow();
       setBarsHidden(false);
     }
     closeMenu();
     renderSlides();
+    if (state.isSlideshow) {
+      void scheduleNextSlide();
+    }
     renderControls();
     if (!$('viewer-info-panel').hidden) {
       void loadInfo();
@@ -1206,8 +1221,12 @@ import { setupGestures } from './gestures.js';
     return item.openMode === 'file' && item.mediaType !== 'archive';
   }
 
-  /** 下のバーに、一覧の中での位置を表示する。 */
+  /** 下のバーに、一覧の中での位置を表示する。スライドショーの間は、終了のボタンと間隔の選択を表示する。 */
   function renderControls() {
+    if (state.isSlideshow) {
+      $('viewer-controls').replaceChildren(createSlideshowStopButton(), createSlideshowIntervalSelect());
+      return;
+    }
     const position = document.createElement('p');
     position.className = 'viewer-position';
     position.textContent = `${formatNumber(state.viewerIndex + 1)} / ${formatNumber(state.totalCount)}`;
@@ -1238,6 +1257,9 @@ import { setupGestures } from './gestures.js';
    */
   function createMenuItems(item) {
     const items = [];
+    if (item.openMode === 'image' && !state.isSlideshow) {
+      items.push(createSlideshowButton());
+    }
     if (canOpenFile(item)) {
       items.push(createOpenLink(item));
     }
@@ -1292,6 +1314,154 @@ import { setupGestures } from './gestures.js';
     button.textContent = t('CopyExternalUrl');
     button.addEventListener('click', () => copyExternalUrl(item, button));
     return button;
+  }
+
+  // ---- スライドショー ----
+
+  /** 表示中の写真からスライドショーを始める。 */
+  function startSlideshow() {
+    state.isSlideshow = true;
+    closeMenu();
+    closeInfo();
+    renderControls();
+    setBarsHidden(true);
+    void requestWakeLock();
+    void scheduleNextSlide();
+  }
+
+  /** スライドショーを終了する。 */
+  function stopSlideshow() {
+    if (!state.isSlideshow) {
+      return;
+    }
+    state.isSlideshow = false;
+    clearTimeout(state.slideshowTimer);
+    releaseWakeLock();
+    renderControls();
+  }
+
+  /** 表示中の写真を読み終えてから、選んだ間隔の後に次の写真へ進める。 */
+  async function scheduleNextSlide() {
+    clearTimeout(state.slideshowTimer);
+    const index = state.viewerIndex;
+    await state.slides.get(index)?.load();
+    if (!state.isSlideshow || state.viewerIndex !== index) {
+      return;
+    }
+    clearTimeout(state.slideshowTimer);
+    state.slideshowTimer = setTimeout(() => void showNextSlide(), readSlideshowInterval() * 1000);
+  }
+
+  /** 次の写真へ進む。触れている間、拡大している間、画面を見ていない間は進めない。 */
+  async function showNextSlide() {
+    const index = state.viewerIndex;
+    const canAdvance = !state.gestures.isActive() && document.visibilityState === 'visible' && $('viewer-menu').hidden;
+    const next = canAdvance ? await findNextImage(index) : index;
+    if (!state.isSlideshow || state.viewerIndex !== index) {
+      return;
+    }
+    if (next === index) {
+      void scheduleNextSlide();
+    } else {
+      showItem(next);
+    }
+  }
+
+  /**
+   * 次の写真を探す。動画などは飛ばし、最後まで進んだら先頭に戻る。
+   * @param {number} index 今の位置
+   * @returns {Promise<number>} 次の写真の位置。ほかに写真がない場合や、続きを読み込めない場合は今の位置
+   */
+  async function findNextImage(index) {
+    for (let i = index + 1; ; i++) {
+      if (i >= state.items.length && !state.completed) {
+        await loadMore();
+        if (i >= state.items.length && !state.completed) {
+          return index;
+        }
+      }
+      if (i >= state.items.length) {
+        const first = state.items.findIndex((x) => x.openMode === 'image');
+        return first < 0 ? index : first;
+      }
+      if (state.items[i].openMode === 'image') {
+        return i;
+      }
+    }
+  }
+
+  /** @returns {number} 次の写真へ進むまでの秒数 */
+  function readSlideshowInterval() {
+    let saved = NaN;
+    try {
+      saved = Number(localStorage.getItem(SLIDESHOW_STORAGE_KEY));
+    } catch {
+      // 保存した値を読めない場合は既定値を使う
+    }
+    return SLIDESHOW_INTERVALS.includes(saved) ? saved : DEFAULT_SLIDESHOW_INTERVAL;
+  }
+
+  /** @returns {HTMLButtonElement} スライドショーを始めるボタン */
+  function createSlideshowButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = t('Slideshow');
+    button.addEventListener('click', startSlideshow);
+    return button;
+  }
+
+  /** @returns {HTMLButtonElement} スライドショーを終了するボタン */
+  function createSlideshowStopButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action-button';
+    // 狭い画面では文言が収まらない言語があるため、記号で表す
+    button.textContent = '\u25A0';
+    button.setAttribute('aria-label', t('SlideshowStop'));
+    button.title = t('SlideshowStop');
+    button.addEventListener('click', stopSlideshow);
+    return button;
+  }
+
+  /** @returns {HTMLSelectElement} スライドショーの間隔の選択 */
+  function createSlideshowIntervalSelect() {
+    const format = new Intl.NumberFormat(state.strings.LanguageTag || undefined, { style: 'unit', unit: 'second', unitDisplay: 'short' });
+    const select = document.createElement('select');
+    select.className = 'viewer-select';
+    select.setAttribute('aria-label', t('SlideshowInterval'));
+    for (const seconds of SLIDESHOW_INTERVALS) {
+      select.append(new Option(format.format(seconds), String(seconds)));
+    }
+    select.value = String(readSlideshowInterval());
+    select.addEventListener('change', () => {
+      try {
+        localStorage.setItem(SLIDESHOW_STORAGE_KEY, select.value);
+      } catch {
+        // 保存できない場合は既定値のまま続ける
+      }
+      void scheduleNextSlide();
+    });
+    return select;
+  }
+
+  /** スライドショーの間、端末の画面が消えないようにする。HTTPS で開いている場合だけ使える。 */
+  async function requestWakeLock() {
+    try {
+      const wakeLock = await navigator.wakeLock?.request('screen');
+      if (state.isSlideshow) {
+        state.wakeLock = wakeLock ?? null;
+      } else {
+        await wakeLock?.release();
+      }
+    } catch {
+      // 使えない場合や電池が少ない場合は、端末の設定どおりに画面が消える
+    }
+  }
+
+  /** 画面が消えないようにするのをやめる。 */
+  function releaseWakeLock() {
+    void state.wakeLock?.release().catch(() => {});
+    state.wakeLock = null;
   }
 
   // ---- 情報 ----
@@ -1626,6 +1796,10 @@ import { setupGestures } from './gestures.js';
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         retryNow();
+        if (state.isSlideshow) {
+          // 別のアプリへ切り替えると、画面が消えないようにする指定が外れるため
+          void requestWakeLock();
+        }
       }
     });
     $('viewer-close').addEventListener('click', () => closeViewer(false));
