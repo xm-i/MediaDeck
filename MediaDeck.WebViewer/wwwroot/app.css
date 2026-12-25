@@ -937,7 +937,8 @@ select {
 .viewer-toast {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--bar-bottom) + 16px);
+  /* 動画の再生位置の操作に重ならないよう、上のバーの下に出す */
+  top: calc(var(--bar-top) + 16px);
   z-index: 2;
   transform: translateX(-50%);
   width: max-content;

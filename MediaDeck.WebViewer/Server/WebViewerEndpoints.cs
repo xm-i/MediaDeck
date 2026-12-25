@@ -27,6 +27,16 @@ internal static class WebViewerEndpoints {
 	private const int MaxLoginRequestBytes = 1024;
 
 	/// <summary>
+	/// 再生位置を記録する API の要求本文の上限（バイト）
+	/// </summary>
+	private const int MaxPlaybackRequestBytes = 1024;
+
+	/// <summary>
+	/// 受け付ける動画の長さの上限（秒）。これより大きい値は <see cref="TimeSpan"/> への変換で失敗することがあるため受け付けない
+	/// </summary>
+	private const double MaxPlaybackSeconds = 1_000_000;
+
+	/// <summary>
 	/// サムネイルをブラウザにキャッシュさせる時間
 	/// </summary>
 	private const string ThumbnailCacheControl = "private, max-age=600";
@@ -123,6 +133,18 @@ internal static class WebViewerEndpoints {
 			return info == null ? Results.NotFound() : Results.Json(info, JsonOptions);
 		});
 
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.PlaybackSegment}", async (long id, CancellationToken cancellationToken) => {
+			var stored = await context.Repository.FindPlaybackAsync(id, cancellationToken).ConfigureAwait(false);
+			if (stored == null) {
+				return Results.NotFound();
+			}
+			var position = context.ResumePositions.GetResumePosition(id, stored.ResumeSeconds, stored.DurationSeconds);
+			return Results.Json(new WebViewerPlaybackResponse(position?.TotalSeconds), JsonOptions);
+		});
+
+		endpoints.MapPost($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.PlaybackSegment}", (HttpContext http, long id, CancellationToken cancellationToken) =>
+			ReportPlaybackAsync(http, id, context, cancellationToken));
+
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (long id, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
 			if (record is not { MediaType: MediaType.Image } || !File.Exists(record.FilePath)) {
@@ -194,6 +216,38 @@ internal static class WebViewerEndpoints {
 		var result = await context.Repository.SearchAsync(request, cancellationToken).ConfigureAwait(false);
 		var items = result.Items.Select(x => ToDto(x, context)).ToList();
 		return Results.Json(new WebViewerItemsResponse(result.TotalCount, result.MaxMediaItemId, items), JsonOptions);
+	}
+
+	/// <summary>
+	/// 動画の今の再生位置を記録します。
+	/// </summary>
+	/// <remarks>
+	/// ほかのサイトのページから書き換えられないよう、JSON 以外の要求は受け付けません（JSON の要求は、別のオリジンからはブラウザが事前に確認して止めます）。
+	/// </remarks>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="id">メディアアイテム ID</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答。要求が不正な場合は 400、動画が見つからない場合は 404</returns>
+	private static async Task<IResult> ReportPlaybackAsync(HttpContext http, long id, WebViewerServerContext context, CancellationToken cancellationToken) {
+		if (http.Request.ContentLength is null or > MaxPlaybackRequestBytes) {
+			return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+		}
+		WebViewerPlaybackRequest? request;
+		try {
+			request = await http.Request.ReadFromJsonAsync<WebViewerPlaybackRequest>(JsonOptions, cancellationToken).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is JsonException or InvalidOperationException) {
+			return Results.BadRequest();
+		}
+		if (request is not { Position: >= 0 and <= MaxPlaybackSeconds, Duration: > 0 and <= MaxPlaybackSeconds }) {
+			return Results.BadRequest();
+		}
+		var stored = await context.Repository.FindPlaybackAsync(id, cancellationToken).ConfigureAwait(false);
+		if (stored == null) {
+			return Results.NotFound();
+		}
+		context.ResumePositions.Report(id, stored.ResumeSeconds, TimeSpan.FromSeconds(request.Position), TimeSpan.FromSeconds(request.Duration), request.IsSuspended);
+		return Results.NoContent();
 	}
 
 	/// <summary>

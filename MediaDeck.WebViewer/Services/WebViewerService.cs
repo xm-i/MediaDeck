@@ -34,6 +34,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly BrowserImageConverter _imageConverter;
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
+	private readonly IVideoResumePositionService _resumePositions;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
 	private readonly ILoggerFactory _loggerFactory;
@@ -92,6 +93,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="imageConverter">ブラウザ向けの画像変換</param>
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
+	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
 	/// <param name="filePathService">サムネイルのパスの解決に使うサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="loggerFactory">ロガーファクトリー</param>
@@ -105,6 +107,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		BrowserImageConverter imageConverter,
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
+		IVideoResumePositionService resumePositions,
 		IFilePathService filePathService,
 		IStringProvider stringProvider,
 		ILoggerFactory loggerFactory) {
@@ -117,6 +120,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._imageConverter = imageConverter;
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
+		this._resumePositions = resumePositions;
 		this._filePathService = filePathService;
 		this._stringProvider = stringProvider;
 		this._loggerFactory = loggerFactory;
@@ -402,6 +406,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._sortCatalog,
 				this._imageConverter,
 				this._videoTranscoder,
+				this._resumePositions,
 				this._filePathService,
 				new WebViewerLocalizedStrings(this._stringProvider),
 				this._loggerFactory);

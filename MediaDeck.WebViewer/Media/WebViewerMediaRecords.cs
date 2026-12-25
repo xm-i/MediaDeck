@@ -142,6 +142,13 @@ internal sealed record WebViewerMediaInfo(
 	IReadOnlyList<string> Tags);
 
 /// <summary>
+/// データベースに保存した、動画の再生位置
+/// </summary>
+/// <param name="ResumeSeconds">再生をやめた位置（秒）。覚えていない場合は <c>null</c></param>
+/// <param name="DurationSeconds">動画の長さ（秒）。分からない場合は <c>null</c></param>
+internal sealed record WebViewerStoredPlayback(double? ResumeSeconds, double? DurationSeconds);
+
+/// <summary>
 /// タグの一覧の項目
 /// </summary>
 /// <param name="Id">タグ ID</param>

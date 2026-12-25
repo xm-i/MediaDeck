@@ -32,6 +32,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
 	private WebViewerServerContext _context = null!;
+	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
 	private Uri _baseUri = null!;
 
@@ -72,6 +73,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
 			this._videoTranscoder,
+			this._resumePositions.Object,
 			Mock.Of<IFilePathService>(),
 			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
@@ -91,6 +93,32 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			Directory.Delete(this._tempDirectory, true);
 		} catch (IOException) {
 			// 後片付けの失敗はテスト結果に影響させない
+		}
+	}
+
+	/// <summary>
+	/// 動画の続きの位置を返し、JSON で届いた正しい再生位置だけを記録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Playback_ReturnsAndReportsPosition() {
+		this._accessControl.IsPinRequired = false;
+		this._resumePositions.Setup(x => x.GetResumePosition(1, null, It.IsAny<double?>())).Returns(TimeSpan.FromSeconds(42));
+		using var client = this.CreateClient(out _);
+
+		(await client.GetStringAsync("/api/items/1/playback")).ShouldBe("""{"position":42}""");
+		(await client.GetAsync("/api/items/2/playback")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+		(await PostAsync("""{"position":90,"duration":600,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.NoContent);
+		(await PostAsync("""{"position":90,"duration":600,"isSuspended":true}""", "text/plain")).ShouldBe(HttpStatusCode.BadRequest);
+		(await PostAsync("""{"position":-1,"duration":600,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.BadRequest);
+		(await PostAsync("""{"position":1e300,"duration":1e300,"isSuspended":true}""", "application/json")).ShouldBe(HttpStatusCode.BadRequest);
+		this._resumePositions.Verify(x => x.Report(1, null, TimeSpan.FromSeconds(90), TimeSpan.FromSeconds(600), true), Times.Once);
+		this._resumePositions.Verify(x => x.Report(It.IsAny<long>(), It.IsAny<double?>(), It.IsAny<TimeSpan>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Once);
+
+		async Task<HttpStatusCode> PostAsync(string body, string contentType) {
+			using var content = new StringContent(body, System.Text.Encoding.UTF8, contentType);
+			using var response = await client.PostAsync("/api/items/1/playback", content);
+			return response.StatusCode;
 		}
 	}
 

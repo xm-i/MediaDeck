@@ -4272,6 +4272,9 @@
   <data name="WebViewerWeb_RateAtLeast" xml:space="preserve">
     <value>Rating is {0} or more</value>
   </data>
+  <data name="WebViewerWeb_ResumedFormat" xml:space="preserve">
+    <value>Resuming from {0}</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web viewer</value>
   </data>

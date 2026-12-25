@@ -1,6 +1,7 @@
 // MediaDeck LAN 内 Web ビューアのスマートフォン向け画面
 import { setupBrowse } from './browse.js';
 import { setupGestures } from './gestures.js';
+import { trackPlayback } from './playback.js';
 
 (() => {
   /** 1 回に読み込む件数 */
@@ -73,6 +74,8 @@ import { setupGestures } from './gestures.js';
     isSlideshow: false,
     slideshowTimer: 0,
     wakeLock: null,
+    // 動画の要素ごとの、再生位置の共有（trackPlayback の戻り値）
+    playbacks: new Map(),
     toastTimer: 0,
     // 検索欄の候補
     suggestions: [],
@@ -1121,6 +1124,8 @@ import { setupGestures } from './gestures.js';
   function removeSlide(slide) {
     const video = slide.element.querySelector('video');
     if (video) {
+      state.playbacks.get(video)?.dispose();
+      state.playbacks.delete(video);
       video.pause();
       video.removeAttribute('src');
       video.load();
@@ -1188,17 +1193,24 @@ import { setupGestures } from './gestures.js';
       video.poster = `/api/items/${item.id}/thumbnail?large=true`;
     }
     const canStream = Boolean(item.streamUrl) && canPlayHls(video);
+    if (item.openMode === 'stream' && !canStream) {
+      return createFileContent(item, t('UnsupportedVideo'));
+    }
+    const playback = trackPlayback(video, {
+      url: `/api/items/${item.id}/playback`,
+      fetchJson,
+      onResume: (seconds) => showToast(t('ResumedFormat', formatDuration(seconds))),
+    });
+    state.playbacks.set(video, playback);
     const showUnsupported = () => {
       // 枠を取り除くときに src を外したことによるエラーは無視する
       if (video.isConnected && video.hasAttribute('src')) {
+        state.playbacks.delete(video);
         video.replaceWith(createFileContent(item, t('UnsupportedVideo')));
       }
     };
 
     if (item.openMode === 'stream') {
-      if (!canStream) {
-        return createFileContent(item, t('UnsupportedVideo'));
-      }
       // 開いただけで変換が始まらないよう、再生されるまで読み込まない
       video.preload = 'none';
       video.src = item.streamUrl;
@@ -1741,7 +1753,7 @@ import { setupGestures } from './gestures.js';
   }
 
   /**
-   * 表示画面の下部に短い通知を表示する。
+   * 表示画面の上部に短い通知を表示する。
    * @param {string} text 文言
    */
   function showToast(text) {
@@ -1890,7 +1902,10 @@ import { setupGestures } from './gestures.js';
     $('list-retry').addEventListener('click', retryNow);
     window.addEventListener('online', retryNow);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'hidden') {
+        // 画面を閉じるときも、スマートフォンでは最後にこのイベントだけが届く
+        state.playbacks.forEach((x) => x.suspend());
+      } else {
         retryNow();
         if (state.isSlideshow) {
           // 別のアプリへ切り替えると、画面が消えないようにする指定が外れるため

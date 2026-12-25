@@ -79,6 +79,7 @@ internal static class WebViewerWebStrings {
 		"BrowseEmpty",
 		"SuggestFilter",
 		"RateAtLeast",
+		"ResumedFormat",
 	];
 
 	/// <summary>

@@ -16,6 +16,7 @@ internal sealed class WebViewerStaticAssets {
 		("/app.js", "wwwroot/app.js", "text/javascript; charset=utf-8"),
 		("/browse.js", "wwwroot/browse.js", "text/javascript; charset=utf-8"),
 		("/gestures.js", "wwwroot/gestures.js", "text/javascript; charset=utf-8"),
+		("/playback.js", "wwwroot/playback.js", "text/javascript; charset=utf-8"),
 		("/app.css", "wwwroot/app.css", "text/css; charset=utf-8"),
 	];
 

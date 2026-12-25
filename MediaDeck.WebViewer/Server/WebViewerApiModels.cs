@@ -86,6 +86,20 @@ internal sealed record WebViewerSuggestionDto(string Kind, string Value, string 
 internal sealed record WebViewerSortDto(Guid Id, string Name);
 
 /// <summary>
+/// 続きから再生する位置の API の応答
+/// </summary>
+/// <param name="Position">続きから再生する位置（秒）。最初から再生する場合は <c>null</c></param>
+internal sealed record WebViewerPlaybackResponse(double? Position);
+
+/// <summary>
+/// 再生位置を記録する API の要求
+/// </summary>
+/// <param name="Position">今の再生位置（秒）</param>
+/// <param name="Duration">動画の長さ（秒）</param>
+/// <param name="IsSuspended">一時停止や別の項目への切り替えなど、再生の区切りかどうか</param>
+internal sealed record WebViewerPlaybackRequest(double Position, double Duration, bool IsSuspended);
+
+/// <summary>
 /// PIN ログイン API の要求
 /// </summary>
 /// <param name="Pin">PIN</param>

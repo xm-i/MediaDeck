@@ -177,6 +177,24 @@ internal sealed class WebViewerMediaRepository {
 	}
 
 	/// <summary>
+	/// 指定した ID の動画の、保存済みの再生位置を取得します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテム ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>再生位置。見つからない場合や動画でない場合は <c>null</c></returns>
+	public async Task<WebViewerStoredPlayback?> FindPlaybackAsync(long mediaItemId, CancellationToken cancellationToken) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		return await db.MediaItems
+			.AsNoTracking()
+			.Where(x => x.MediaItemId == mediaItemId && x.MediaType == MediaType.Video)
+			.Select(x => new WebViewerStoredPlayback(
+				x.VideoFile != null ? x.VideoFile.ResumeTime : null,
+				x.VideoFile != null ? x.VideoFile.Duration : null))
+			.FirstOrDefaultAsync(cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>
 	/// カメラのメーカーと機種から表示名を作ります。機種にメーカー名が含まれている場合は重ねて書きません。
 	/// </summary>
 	/// <param name="make">メーカー</param>
