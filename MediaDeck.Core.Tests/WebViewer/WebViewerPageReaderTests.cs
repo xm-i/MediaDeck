@@ -3,6 +3,7 @@ using ImageMagick;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Tests.MediaItemTypes;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.WebViewer.Media;
@@ -161,6 +162,21 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 			sources.Add(source);
 			return source;
 		}, this._timeProvider);
+	}
+
+	/// <summary>
+	/// RAW ファイルが、先頭の縮小画像ではなく本体の大きさと正しい向きで、JPEG に変換されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ImageConverter_WithRaw_ConvertsFullSizeImage() {
+		var path = Path.Combine(this._directory, "photo.dng");
+		TiffTestFile.WriteDng(path, 240, 160, orientation: 6);
+
+		var converted = new MagickImageInfo(await this._imageConverter.GetConvertedImagePathAsync(CreateRecord(1, path), CancellationToken.None));
+
+		converted.Format.ShouldBe(MagickFormat.Jpeg);
+		converted.Width.ShouldBe(160u);
+		converted.Height.ShouldBe(240u);
 	}
 
 	/// <summary>

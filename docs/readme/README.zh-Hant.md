@@ -125,7 +125,7 @@ MediaDeck 是適用於 Windows 的免費開放原始碼媒體管理應用程式�
 
 | 類型 | 格式 |
 | --- | --- |
-| 影像 | JPEG、PNG、GIF、BMP、TIFF、HEIF/HEIC、PSD、RAW (RAF)、ICO、PCX、Netpbm 等 |
+| 影像 | JPEG、PNG、GIF、BMP、TIFF、WebP、HEIF/HEIC、PSD、RAW (CR2、CR3、NEF、ARW、DNG、ORF、RW2、RAF、PEF)、ICO、PCX、Netpbm 等（WebP、PSD 和 RAW 僅在全新安裝時加入目標副檔名，現有使用者請在設定中新增） |
 | 影片 | MP4、MKV、AVI、MOV、WebM、WMV，以及 FFmpeg 可讀取的其他格式 |
 | PDF | 頁面預覽和縮圖 |
 | 封存檔 | ZIP、7z、RAR（使用其中的影像作為縮圖；7z 和 RAR 僅在全新安裝時加入目標副檔名，現有使用者請在設定中新增） |

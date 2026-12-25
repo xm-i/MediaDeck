@@ -17,7 +17,8 @@ public static class ImageMetadataFactory {
 	public static IImage Create(Stream stream) {
 		return FileTypeDetector.DetectFileType(stream) switch {
 			FileType.Jpeg => new Jpeg(stream),
-			FileType.Tiff or FileType.Arw or FileType.Cr2 or FileType.Nef or FileType.Orf or FileType.Rw2 => throw new ArgumentException("Unsupported file format."),
+			// RAW の多くは中身が TIFF の入れ物になっている（NEF・ARW・PEF などは TIFF と判定される）
+			FileType.Tiff or FileType.Arw or FileType.Cr2 or FileType.Dng or FileType.Kdc or FileType.Nef or FileType.Orf or FileType.Pef or FileType.Rw2 or FileType.Srw or FileType.ThreeFR => new Tiff(stream),
 			FileType.Psd => new Psd(stream),
 			FileType.Png => new Png(stream),
 			FileType.Bmp => new Bmp(stream),
@@ -34,7 +35,7 @@ public static class ImageMetadataFactory {
 			FileType.Avi => throw new NotImplementedException(),
 			FileType.WebP => new WebP(stream),
 			FileType.Crw => throw new NotImplementedException(),
-			FileType.Crx => throw new NotImplementedException(),
+			FileType.Crx => new Cr3(stream),
 			FileType.Eps => throw new NotImplementedException(),
 			FileType.Tga => throw new NotImplementedException(),
 			FileType.Mp3 => throw new NotImplementedException(),

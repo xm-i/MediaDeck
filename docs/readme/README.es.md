@@ -125,7 +125,7 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 
 | Tipo | Formatos |
 | --- | --- |
-| Imágenes | JPEG, PNG, GIF, BMP, TIFF, HEIF/HEIC, PSD, RAW (RAF), ICO, PCX, Netpbm y más |
+| Imágenes | JPEG, PNG, GIF, BMP, TIFF, WebP, HEIF/HEIC, PSD, RAW (CR2, CR3, NEF, ARW, DNG, ORF, RW2, RAF, PEF), ICO, PCX, Netpbm y más (WebP, PSD y RAW solo figuran entre las extensiones incluidas en instalaciones nuevas, por lo que los usuarios existentes deben agregarlas en la configuración) |
 | Vídeos | MP4, MKV, AVI, MOV, WebM, WMV y otros formatos que FFmpeg puede leer |
 | PDF | Vista previa de páginas y miniaturas |
 | Archivos comprimidos | ZIP, 7z, RAR (se usa una imagen del interior como miniatura; 7z y RAR solo figuran entre las extensiones incluidas en instalaciones nuevas, por lo que los usuarios existentes deben agregarlas en la configuración) |

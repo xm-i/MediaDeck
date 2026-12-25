@@ -12,6 +12,7 @@ public class ScanConfigModel {
 
 	public ScanConfigModel(IServiceProvider serviceProvider) {
 		this._serviceProvider = serviceProvider;
+		// 新規インストール時の既定値。ここに足した拡張子は、既存利用者の設定には自動で追加しない
 		(string, MediaType)[] extensions = [
 			(".jpg", MediaType.Image),
 			(".jpeg", MediaType.Image),
@@ -22,6 +23,18 @@ public class ScanConfigModel {
 			(".tif", MediaType.Image),
 			(".heif", MediaType.Image),
 			(".heic", MediaType.Image),
+			(".webp", MediaType.Image),
+			(".psd", MediaType.Image),
+			// カメラの RAW
+			(".arw", MediaType.Image),
+			(".cr2", MediaType.Image),
+			(".cr3", MediaType.Image),
+			(".dng", MediaType.Image),
+			(".nef", MediaType.Image),
+			(".orf", MediaType.Image),
+			(".pef", MediaType.Image),
+			(".raf", MediaType.Image),
+			(".rw2", MediaType.Image),
 			(".avi", MediaType.Video),
 			(".mp4", MediaType.Video),
 			(".m4a", MediaType.Video),
@@ -40,7 +53,6 @@ public class ScanConfigModel {
 			(".ogm", MediaType.Video),
 			(".pdf", MediaType.Pdf),
 			(".zip", MediaType.Archive),
-			// 7z / RAR は新規インストール時の既定値のみ。既存利用者の設定には自動で追加しない
 			(".7z", MediaType.Archive),
 			(".rar", MediaType.Archive)
 		];

@@ -37,6 +37,29 @@ public sealed class ScanConfigPageViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 読み取りに対応している WebP・PSD・カメラの RAW が、既定で画像として対象になることを検証します。
+	/// </summary>
+	/// <param name="extension">拡張子</param>
+	[Theory]
+	[InlineData(".webp")]
+	[InlineData(".psd")]
+	[InlineData(".arw")]
+	[InlineData(".cr2")]
+	[InlineData(".cr3")]
+	[InlineData(".dng")]
+	[InlineData(".nef")]
+	[InlineData(".orf")]
+	[InlineData(".pef")]
+	[InlineData(".raf")]
+	[InlineData(".rw2")]
+	public void ScanConfigModel_DefaultExtensions_IncludeSupportedImageFormats(string extension) {
+		using var sp = CreateServiceProvider();
+		var model = new ScanConfigModel(sp);
+
+		model.TargetExtensions.ShouldContain(x => x.Extension.Value == extension && x.MediaType.Value == MediaType.Image);
+	}
+
+	/// <summary>
 	/// 拡張子の正規化・検証・重複検出・追加・削除とグループ件数の更新を検証します。
 	/// </summary>
 	[Fact]
@@ -69,35 +92,35 @@ public sealed class ScanConfigPageViewModelTests : IDisposable {
 		vm.InputErrorMessage.Value.ShouldBe("ScanConfigPage_InvalidExtensionError");
 
 		// 入力変更でエラーが消える
-		vm.NewExtensionText.Value = "webp";
+		vm.NewExtensionText.Value = "avif";
 		vm.InputErrorMessage.Value.ShouldBe(string.Empty);
 
 		// 正常追加（先頭ドット補完・小文字化・トリム・自動展開）
 		imageGroup.IsExpanded.Value = false;
 		vm.SelectedMediaType.Value = MediaType.Image;
-		vm.NewExtensionText.Value = "  WEBP  ";
+		vm.NewExtensionText.Value = "  AVIF  ";
 		vm.AddExtensionCommand.Execute(Unit.Default);
 
 		vm.InputErrorMessage.Value.ShouldBe(string.Empty);
 		vm.NewExtensionText.Value.ShouldBe(string.Empty);
 		imageGroup.IsExpanded.Value.ShouldBeTrue();
 		imageExtensions.Count.ShouldBe(initialImageCount + 1);
-		imageGroup.Extensions.Any(x => x.Extension.Value == ".webp").ShouldBeTrue();
+		imageGroup.Extensions.Any(x => x.Extension.Value == ".avif").ShouldBeTrue();
 		imageGroup.CountText.Value.ShouldBe($"{initialImageCount + 1} ext");
 
 		// 重複エラー（大文字小文字無視）
-		vm.NewExtensionText.Value = ".WebP";
+		vm.NewExtensionText.Value = ".AvIf";
 		vm.AddExtensionCommand.Execute(Unit.Default);
 		vm.InputErrorMessage.Value.ShouldBe("ScanConfigPage_DuplicateExtensionError");
 		imageExtensions.Count.ShouldBe(initialImageCount + 1);
 
 		// チップ削除と破棄確認
-		var chip = imageGroup.Extensions.Single(x => x.Extension.Value == ".webp");
+		var chip = imageGroup.Extensions.Single(x => x.Extension.Value == ".avif");
 		chip.RemoveCommand.Execute(Unit.Default);
 
 		imageExtensions.Count.ShouldBe(initialImageCount);
 		chip.DisposeState.ShouldNotBe(DisposeState.NotDisposed);
-		model.TargetExtensions.Any(x => x.Extension.Value == ".webp").ShouldBeFalse();
+		model.TargetExtensions.Any(x => x.Extension.Value == ".avif").ShouldBeFalse();
 	}
 
 	/// <summary>

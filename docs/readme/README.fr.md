@@ -125,7 +125,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 
 | Type | Formats |
 | --- | --- |
-| Images | JPEG, PNG, GIF, BMP, TIFF, HEIF/HEIC, PSD, RAW (RAF), ICO, PCX, Netpbm, etc. |
+| Images | JPEG, PNG, GIF, BMP, TIFF, WebP, HEIF/HEIC, PSD, RAW (CR2, CR3, NEF, ARW, DNG, ORF, RW2, RAF, PEF), ICO, PCX, Netpbm, etc. (WebP, PSD et RAW ne font partie des extensions cibles que pour les nouvelles installations, les utilisateurs existants doivent donc les ajouter dans les paramètres) |
 | Vidéos | MP4, MKV, AVI, MOV, WebM, WMV et les autres formats lisibles par FFmpeg |
 | PDF | Aperçu des pages et miniatures |
 | Archives | ZIP, 7z, RAR (une image contenue dans l’archive sert de miniature ; 7z et RAR ne font partie des extensions cibles que pour les nouvelles installations, les utilisateurs existants doivent donc les ajouter dans les paramètres) |

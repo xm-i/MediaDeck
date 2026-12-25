@@ -80,6 +80,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	protected override async Task<MediaItemAnalysisResult?> AnalyzeMediaItemAsync(string filePath, bool createThumbnail, CancellationToken cancellationToken) {
 		// ファイル全体をメモリへ複製せず、シーク可能な FileStream をサムネイル生成とメタデータ取得で共有する
 		using var fileStream = File.OpenRead(filePath);
+		var rawImage = RawImageFile.TryOpen(filePath);
 
 		string? thumbRelativePath = null;
 		Exception? thumbError = null;
@@ -87,7 +88,9 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 			try {
 				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
-				var image = this.CreateThumbnail(fileStream, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value);
+				var size = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
+				using var source = rawImage?.CreateImage(size) ?? new MagickImage(fileStream);
+				var image = CreateThumbnail(source, size, size);
 				new FileInfo(thumbPath).Directory?.Create();
 				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, image, cancellationToken);
 				thumbRelativePath = candidateRelativePath;
@@ -101,7 +104,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		}
 
 		// メタデータが読めない・壊れている場合も、サイズまたはサムネイルが取れていれば登録を続行する
-		var metadata = this.ReadMetadata(fileStream, filePath, out var metaError);
+		var metadata = this.ReadMetadata(fileStream, filePath, rawImage, out var metaError);
 
 		if (thumbRelativePath == null && metadata.Width == 0 && metadata.Height == 0 && metadata.Metadata == null) {
 			var failure = thumbError ?? metaError;
@@ -126,32 +129,51 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 
 	/// <summary>
 	/// 画像のサイズ・メタデータ・GPS 座標を読み取ります。
-	/// メタデータの解析に失敗した場合は警告を記録し、サイズのみ ImageMagick でヘッダーから取得します。
+	/// メタデータの解析に失敗した場合や、メタデータからサイズが分からない場合は、サイズを ImageMagick でヘッダーから取得します。
 	/// </summary>
 	/// <param name="fileStream">画像ファイルのストリーム（成功時は破棄される）</param>
 	/// <param name="filePath">ログ用のファイルパス</param>
+	/// <param name="rawImage">RAW ファイルの場合は、開いた RAW ファイル。サイズはこちらを優先する</param>
 	/// <param name="error">サイズ取得まで失敗した場合の例外</param>
 	/// <returns>読み取り結果</returns>
-	private ImageMetadataReadResult ReadMetadata(Stream fileStream, string filePath, out Exception? error) {
+	private ImageMetadataReadResult ReadMetadata(Stream fileStream, string filePath, RawImageFile? rawImage, out Exception? error) {
+		error = null;
 		try {
 			fileStream.Position = 0;
 			using var meta = ImageMetadataFactory.Create(fileStream);
 			var gps = GpsCoordinateConverter.Convert(meta.Latitude, meta.LatitudeRef, meta.Longitude, meta.LongitudeRef, meta.Altitude, meta.AltitudeRef);
-			error = null;
-			return new(meta.Width, meta.Height, meta.CreateMetadata(), gps);
+			var metadata = meta.CreateMetadata();
+			var (width, height) = rawImage is not null ? (rawImage.Width, rawImage.Height) : (meta.Width, meta.Height);
+			if (width <= 0 || height <= 0) {
+				// ストリームはこのブロックを抜けると破棄されるため、ここで読み取る
+				(width, height) = this.ReadSize(fileStream, filePath, out error);
+			}
+			return new(width, height, metadata, gps);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Failed to read image metadata for file {FilePath}", filePath);
 		}
 
+		var size = rawImage is not null ? (rawImage.Width, rawImage.Height) : this.ReadSize(fileStream, filePath, out error);
+		return new(size.Width, size.Height, null, null);
+	}
+
+	/// <summary>
+	/// 画像を表示したときのサイズを、ImageMagick でヘッダーから取得します。
+	/// </summary>
+	/// <param name="fileStream">画像ファイルのストリーム</param>
+	/// <param name="filePath">ログ用のファイルパス</param>
+	/// <param name="error">取得に失敗した場合の例外</param>
+	/// <returns>幅と高さ。取得できない場合はどちらも 0</returns>
+	private (int Width, int Height) ReadSize(Stream fileStream, string filePath, out Exception? error) {
+		error = null;
 		try {
 			fileStream.Position = 0;
 			var info = new MagickImageInfo(fileStream);
-			error = null;
-			return new((int)info.Width, (int)info.Height, null, null);
+			return ((int)info.Width, (int)info.Height);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Failed to read image size for file {FilePath}", filePath);
 			error = ex;
-			return new(0, 0, null, null);
+			return (0, 0);
 		}
 	}
 
@@ -183,24 +205,43 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		}
 	}
 
+	/// <summary>
+	/// 画像ファイルからサムネイルを作成します。
+	/// </summary>
+	/// <param name="fileModel">対象のメディアアイテム</param>
+	/// <param name="width">サムネイルの幅の上限</param>
+	/// <param name="height">サムネイルの高さの上限</param>
+	/// <returns>JPEG 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(IMediaItemModel fileModel, uint width, uint height) {
-		using var fileFs = File.OpenRead(fileModel.FilePath);
-		using var ms = new MemoryStream();
-		using var mi = new MagickImage(fileFs);
-		mi.AutoOrient();
-		mi.Thumbnail(width, height);
-		mi.Format = MagickFormat.Jpg;
-		mi.Write(ms);
-		return ms.ToArray();
+		using var source = ImageFileReader.Open(fileModel.FilePath, Math.Max(width, height));
+		return CreateThumbnail(source, width, height);
 	}
 
+	/// <summary>
+	/// 画像のストリームからサムネイルを作成します。
+	/// </summary>
+	/// <param name="fileStream">画像のストリーム</param>
+	/// <param name="width">サムネイルの幅の上限</param>
+	/// <param name="height">サムネイルの高さの上限</param>
+	/// <returns>JPEG 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(Stream fileStream, uint width, uint height) {
+		using var source = new MagickImage(fileStream);
+		return CreateThumbnail(source, width, height);
+	}
+
+	/// <summary>
+	/// 読み込んだ画像からサムネイルを作成します。
+	/// </summary>
+	/// <param name="source">元の画像（縮小したものに置き換わる）</param>
+	/// <param name="width">サムネイルの幅の上限</param>
+	/// <param name="height">サムネイルの高さの上限</param>
+	/// <returns>JPEG 形式のサムネイル</returns>
+	private static byte[] CreateThumbnail(MagickImage source, uint width, uint height) {
 		using var ms = new MemoryStream();
-		using var mi = new MagickImage(fileStream);
-		mi.AutoOrient();
-		mi.Thumbnail(width, height);
-		mi.Format = MagickFormat.Jpg;
-		mi.Write(ms);
+		source.AutoOrient();
+		source.Thumbnail(width, height);
+		source.Format = MagickFormat.Jpg;
+		source.Write(ms);
 		return ms.ToArray();
 	}
 }

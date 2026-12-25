@@ -242,13 +242,13 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
-	/// メタデータの解析に対応していない形式（TIFF）でも、サイズを ImageMagick で取得して登録できることを検証します。
+	/// メタデータの解析に対応していない形式（JPEG 2000）でも、サイズを ImageMagick で取得して登録できることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task RegisterMediaItemAsync_WhenMetadataUnsupported_ShouldRegisterWithImageSize() {
-		var path = Path.Combine(this._tempDir, "unsupported.tif");
+		var path = Path.Combine(this._tempDir, "unsupported.jp2");
 		using (var image = new MagickImage(MagickColors.Purple, 50, 40)) {
-			image.Write(path, MagickFormat.Tiff);
+			image.Write(path, MagickFormat.Jp2);
 		}
 
 		var item = await this._sut.RegisterMediaItemAsync(path);
@@ -258,6 +258,97 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		item.Height.ShouldBe(40);
 		item.Metadata.ShouldBeNull();
 		item.Latitude.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// TIFF の撮影情報・位置情報と、表示したときの幅と高さが登録されることを検証します。
+	/// </summary>
+	/// <param name="orientation">EXIF の画像方向</param>
+	/// <param name="expectedWidth">登録される幅</param>
+	/// <param name="expectedHeight">登録される高さ</param>
+	[Theory]
+	[InlineData(1, 50, 40)]
+	[InlineData(6, 40, 50)]
+	public async Task RegisterMediaItemAsync_WithTiff_StoresCaptureInfoAndDisplaySize(ushort orientation, int expectedWidth, int expectedHeight) {
+		var path = Path.Combine(this._tempDir, "scan.tif");
+		TiffTestFile.WriteTiff(path, 50, 40, orientation);
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(expectedWidth);
+		item.Height.ShouldBe(expectedHeight);
+		ShouldHaveTestCaptureInfo(item);
+	}
+
+	/// <summary>
+	/// 複数の画像が入った TIFF では、最初の画像のサイズが登録されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WithMultiPageTiff_StoresSizeOfFirstPage() {
+		var path = Path.Combine(this._tempDir, "pages.tif");
+		using (var pages = new MagickImageCollection { new MagickImage(MagickColors.Red, 30, 20), new MagickImage(MagickColors.Blue, 300, 200) }) {
+			pages.Write(path, MagickFormat.Tiff);
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(30);
+		item.Height.ShouldBe(20);
+	}
+
+	/// <summary>
+	/// RAW の撮影情報・位置情報と、縮小画像ではなく本体の幅と高さが登録され、サムネイルが作成されることを検証します。
+	/// </summary>
+	/// <param name="orientation">EXIF の画像方向</param>
+	/// <param name="expectedWidth">登録される幅</param>
+	/// <param name="expectedHeight">登録される高さ</param>
+	[Theory]
+	[InlineData(1, 240, 160)]
+	[InlineData(8, 160, 240)]
+	public async Task RegisterMediaItemAsync_WithRaw_StoresCaptureInfoAndDisplaySize(ushort orientation, int expectedWidth, int expectedHeight) {
+		var path = Path.Combine(this._tempDir, "photo.dng");
+		TiffTestFile.WriteDng(path, 240, 160, orientation);
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(expectedWidth);
+		item.Height.ShouldBe(expectedHeight);
+		item.IsInvalid.ShouldBeFalse();
+		ShouldHaveTestCaptureInfo(item);
+		var thumbnail = new MagickImageInfo(Path.Combine(this._tempDir, "thumbs", item.ThumbnailFileName.ShouldNotBeNull()));
+		(thumbnail.Width > thumbnail.Height).ShouldBe(expectedWidth > expectedHeight);
+
+		// ハンドルが残っていれば削除に失敗する
+		File.Delete(path);
+	}
+
+	/// <summary>
+	/// 中身が JPEG の <c>.dng</c>（一部のスマートフォンが作る）も、JPEG として登録できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_WhenRawExtensionHasJpegContent_RegistersAsJpeg() {
+		var path = Path.Combine(this._tempDir, "phone.dng");
+		using (var image = new MagickImage(MagickColors.Green, 60, 40)) {
+			image.Write(path, MagickFormat.Jpeg);
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		item.Width.ShouldBe(60);
+		item.Height.ShouldBe(40);
+		item.ThumbnailFileName.ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// <see cref="TiffTestFile"/> で作成したファイルの撮影情報と位置情報が登録されていることを検証します。
+	/// </summary>
+	private static void ShouldHaveTestCaptureInfo(MediaItem item) {
+		item.TakenTime.ShouldBe(TiffTestFile.TakenTime);
+		item.CameraMake.ShouldBe(TiffTestFile.Make);
+		item.CameraModel.ShouldBe(TiffTestFile.Model);
+		item.LensModel.ShouldBe(TiffTestFile.LensModel);
+		item.Latitude.ShouldNotBeNull().ShouldBe(35.5, 0.0001);
+		item.Longitude.ShouldNotBeNull().ShouldBe(139.75, 0.0001);
 	}
 
 	/// <summary>
