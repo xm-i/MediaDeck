@@ -246,7 +246,8 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 		var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = filePath, Pooling = false }.ConnectionString);
 		connection.Open();
 		using var command = connection.CreateCommand();
-		command.CommandText = "BEGIN EXCLUSIVE;";
+		// EF Core が作るデータベースは WAL モードで、そのままでは排他ロック中でも読めてしまうため、WAL を使わないモードに変える
+		command.CommandText = "PRAGMA journal_mode=DELETE; BEGIN EXCLUSIVE;";
 		command.ExecuteNonQuery();
 		return connection;
 	}
