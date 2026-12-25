@@ -21,6 +21,8 @@ public class AppUpdateServiceTests {
 	[Fact]
 	public async Task CheckForUpdatesAsync_WhenNewerReleaseExistsOnUnpackaged_ReturnsUpdateAvailable() {
 		// Arrange
+		// 英語以外では CHANGELOG も取得するため、実行環境の言語によらず英語に固定する
+		using var cultureScope = new TestCultureScope("en-US");
 		string? capturedUserAgent = null;
 		string? capturedAccept = null;
 		Uri? capturedUri = null;
@@ -665,6 +667,8 @@ public class AppUpdateServiceTests {
 	[Fact]
 	public async Task CheckForUpdatesAsync_OnStoreWhenStoreVersionIsOlderThanLatestGitHubRelease_UsesReleaseOfStoreVersion() {
 		// Arrange
+		// 英語以外では CHANGELOG も取得するため、実行環境の言語によらず英語に固定する
+		using var cultureScope = new TestCultureScope("en-US");
 		var requestedUrls = new List<string>();
 		using var handler = new StubHttpMessageHandler((request, _) => {
 			var url = request.RequestUri!.ToString();
