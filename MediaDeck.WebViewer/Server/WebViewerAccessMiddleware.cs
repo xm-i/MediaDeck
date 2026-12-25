@@ -26,8 +26,9 @@ internal static class WebViewerAccessMiddleware {
 	/// <param name="next">次の処理</param>
 	/// <param name="accessControl">アクセス制御</param>
 	/// <param name="activityMonitor">閲覧している間、PC をスリープさせないための監視</param>
+	/// <param name="deviceTracker">閲覧した端末の記録</param>
 	/// <returns>処理を表すタスク</returns>
-	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl, WebViewerActivityMonitor activityMonitor) {
+	public static async Task InvokeAsync(HttpContext context, RequestDelegate next, WebViewerAccessControl accessControl, WebViewerActivityMonitor activityMonitor, WebViewerDeviceTracker deviceTracker) {
 		// ルーターのポート開放などでインターネット側から届いた接続は、認証の前に拒否する
 		if (!LocalNetworkAddresses.IsLocalNetworkAddress(context.Connection.RemoteIpAddress, context.Connection.LocalIpAddress)) {
 			context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -59,9 +60,14 @@ internal static class WebViewerAccessMiddleware {
 		}
 
 		// PIN を必須にしない設定の場合は、LAN 内からの要求をすべて通す
-		if (!accessControl.IsPinRequired
-			|| accessControl.IsValidSession(request.Cookies[WebViewerAccessControl.SessionCookieName])
-			|| IsSignedItemRequest(request, accessControl)) {
+		var cookieSessionId = request.Cookies[WebViewerAccessControl.SessionCookieName];
+		var validSessionId = accessControl.IsValidSession(cookieSessionId) ? cookieSessionId : null;
+		var isDeviceAllowed = validSessionId != null || !accessControl.IsPinRequired;
+		if (isDeviceAllowed || IsSignedItemRequest(request, accessControl)) {
+			if (isDeviceAllowed) {
+				// 署名だけで受け付けた要求は、どの端末の外部プレイヤーか分からないため記録しない
+				deviceTracker.Record(validSessionId, context.Connection.RemoteIpAddress, request.Headers.UserAgent.ToString());
+			}
 			activityMonitor.BeginRequest();
 			try {
 				await next(context).ConfigureAwait(false);

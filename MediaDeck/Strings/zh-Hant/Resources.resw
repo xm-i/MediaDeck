@@ -4355,6 +4355,24 @@ Switch display language.</value>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>使用手機等裝置檢視期間，防止電腦自動進入睡眠。停止檢視後，電腦會依本身的設定進入睡眠。</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>最近檢視的裝置</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>自 MediaDeck 啟動以來檢視過此電腦檔案的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>尚無裝置檢視過檔案。</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>中斷連線</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>未知的裝置</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}，上次存取 {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>未設定 HTTPS 憑證或找不到憑證。請建立憑證，或從檔案匯入。</value>
   </data>

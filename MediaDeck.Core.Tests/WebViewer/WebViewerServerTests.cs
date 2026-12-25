@@ -33,6 +33,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
 	private readonly WebViewerActivityMonitor _activityMonitor = new(TimeProvider.System, () => { });
+	private readonly WebViewerDeviceTracker _deviceTracker = new(TimeProvider.System);
 	private WebViewerServerContext _context = null!;
 	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
@@ -70,6 +71,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		this._context = new WebViewerServerContext(
 			this._accessControl,
 			this._activityMonitor,
+			this._deviceTracker,
 			new WebViewerMediaRepository(this._dbFactory, Mock.Of<ISearchConditionSerializer>()),
 			new WebViewerSuggestionRepository(this._dbFactory, tagsManager.Object),
 			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions),
@@ -90,6 +92,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			await this._server.DisposeAsync();
 		}
 		this._activityMonitor.Dispose();
+		this._deviceTracker.Dispose();
 		this._imageConverter?.Dispose();
 		this._videoTranscoder?.Dispose();
 		this._dbFactory.Dispose();
@@ -98,6 +101,24 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		} catch (IOException) {
 			// 後片付けの失敗はテスト結果に影響させない
 		}
+	}
+
+	/// <summary>
+	/// ログインした端末だけを記録し、セッションを破棄すると API を使えなくなることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RemovedSession_IsRejected() {
+		using var client = this.CreateClient(out _);
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
+		(await client.PostAsJsonAsync("/api/login", new { pin = this._accessControl.Pin })).EnsureSuccessStatusCode();
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+		var sessionId = this._deviceTracker.Remove(this._deviceTracker.Devices.CurrentValue.ShouldHaveSingleItem().Id);
+		this._accessControl.RemoveSession(sessionId.ShouldNotBeNull());
+
+		(await client.GetAsync("/api/session")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+		this._deviceTracker.Devices.CurrentValue.ShouldBeEmpty();
 	}
 
 	/// <summary>

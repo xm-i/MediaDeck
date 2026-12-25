@@ -42,6 +42,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly ILogger<WebViewerService> _logger;
 	private readonly WebViewerAccessControl _accessControl = new();
 	private readonly WebViewerActivityMonitor _activityMonitor;
+	private readonly WebViewerDeviceTracker _deviceTracker;
 
 	/// <summary>
 	/// ドメイン名の名前解決を待つ時間の上限
@@ -128,6 +129,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._loggerFactory = loggerFactory;
 		this._logger = loggerFactory.CreateLogger<WebViewerService>();
 		this._activityMonitor = new WebViewerActivityMonitor(TimeProvider.System, static () => SystemSleepUtility.ResetIdleTimer()).AddTo(this.CompositeDisposable);
+		this._deviceTracker = new WebViewerDeviceTracker(TimeProvider.System).AddTo(this.CompositeDisposable);
 		this._lifecycleLock = new SemaphoreSlim(1, 1).AddTo(this.CompositeDisposable);
 		this._state = new ReactiveProperty<WebViewerServerState>(WebViewerServerState.Stopped).AddTo(this.CompositeDisposable);
 		this._accessInfo = new ReactiveProperty<WebViewerAccessInfo?>(null).AddTo(this.CompositeDisposable);
@@ -161,6 +163,21 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		get {
 			this.EnsureSubscribed();
 			return this._certificate;
+		}
+	}
+
+	/// <inheritdoc />
+	public ReadOnlyReactiveProperty<IReadOnlyList<WebViewerDevice>> Devices {
+		get {
+			return this._deviceTracker.Devices;
+		}
+	}
+
+	/// <inheritdoc />
+	public void DisconnectDevice(Guid deviceId) {
+		if (this._deviceTracker.Remove(deviceId) is { } sessionId) {
+			this._accessControl.RemoveSession(sessionId);
+			this._logger.LogInformation("Web ビューアの端末を切断しました。");
 		}
 	}
 
@@ -205,6 +222,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <inheritdoc />
 	public void RegenerateCredentials() {
 		this._accessControl.Regenerate();
+		this._deviceTracker.Clear();
 		this._logger.LogInformation("Web ビューアのアクセストークンと PIN を再発行しました。");
 		this.RefreshAccessInfo();
 	}
@@ -329,6 +347,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._config.IsPinRequired
 			.Subscribe(x => {
 				this._accessControl.IsPinRequired = x;
+				this._deviceTracker.SetPinRequired(x);
 				this.RefreshAccessInfo();
 			})
 			.AddTo(this.CompositeDisposable);
@@ -408,6 +427,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 			var context = new WebViewerServerContext(
 				this._accessControl,
 				this._activityMonitor,
+				this._deviceTracker,
 				this._repository,
 				this._suggestions,
 				this._library,

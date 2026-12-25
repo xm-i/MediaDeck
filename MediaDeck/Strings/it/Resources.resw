@@ -4484,6 +4484,24 @@ Switch display language.</value>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>Impedisce la sospensione automatica del PC mentre si usa un telefono o un altro dispositivo. Al termine, il PC va in sospensione in base alle proprie impostazioni.</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Dispositivi recenti</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Dispositivi che hanno visualizzato file di questo PC dall’avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Un dispositivo disconnesso deve accedere di nuovo.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Nessun dispositivo per il momento.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Disconnetti</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Dispositivo sconosciuto</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}, ultimo accesso: {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Il certificato HTTPS non è impostato o non è stato trovato. Creare un certificato o importarlo da un file.</value>
   </data>

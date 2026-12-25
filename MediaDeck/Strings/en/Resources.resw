@@ -4482,6 +4482,24 @@
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>Prevents the PC from going to sleep automatically while a phone or other device is viewing. When viewing stops, the PC sleeps according to its own settings.</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Recent devices</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Devices that have viewed files on this PC since MediaDeck started. When a PIN is required, you can disconnect each device. A disconnected device must sign in again to continue viewing.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>No device has viewed files yet.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Unknown device</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}, last access {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>The HTTPS certificate is not set or cannot be found. Create a certificate, or import one from a file.</value>
   </data>

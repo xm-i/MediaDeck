@@ -11,6 +11,7 @@ namespace MediaDeck.WebViewer.Server;
 /// </summary>
 /// <param name="AccessControl">アクセス制御</param>
 /// <param name="ActivityMonitor">閲覧している間、PC をスリープさせないための監視</param>
+/// <param name="DeviceTracker">閲覧した端末の記録</param>
 /// <param name="Repository">メディアアイテムのリポジトリ</param>
 /// <param name="Suggestions">検索欄の候補とフォルダーの一覧のリポジトリ</param>
 /// <param name="Library">絞り込みに使うタグ・アルバム・フィルターの一覧のリポジトリ</param>
@@ -24,6 +25,7 @@ namespace MediaDeck.WebViewer.Server;
 internal sealed record WebViewerServerContext(
 	WebViewerAccessControl AccessControl,
 	WebViewerActivityMonitor ActivityMonitor,
+	WebViewerDeviceTracker DeviceTracker,
 	WebViewerMediaRepository Repository,
 	WebViewerSuggestionRepository Suggestions,
 	WebViewerLibraryRepository Library,

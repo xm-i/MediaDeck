@@ -242,6 +242,21 @@ internal sealed class WebViewerAccessControl {
 	}
 
 	/// <summary>
+	/// セッションを破棄します。破棄した端末は、もう一度 PIN か QR コードでログインするまで閲覧できません。
+	/// </summary>
+	/// <remarks>
+	/// 外部プレイヤーへ渡した署名付きの URL は、すべての端末で共通の鍵を使うため、<see cref="Regenerate"/> まで無効になりません。
+	/// </remarks>
+	/// <param name="sessionId">セッション ID</param>
+	public void RemoveSession(string sessionId) {
+		lock (this._lock) {
+			if (this._sessions.Remove(sessionId, out var node)) {
+				this._sessionOrder.Remove(node);
+			}
+		}
+	}
+
+	/// <summary>
 	/// 外部プレイヤーへ渡す URL に付ける、ファイルごとの署名を作成します。
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテム ID</param>

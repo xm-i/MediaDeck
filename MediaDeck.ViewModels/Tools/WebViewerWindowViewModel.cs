@@ -235,6 +235,27 @@ public class WebViewerWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 閲覧した端末の一覧（最後のアクセスが新しい順）
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<WebViewerDeviceItem>> Devices {
+		get;
+	}
+
+	/// <summary>
+	/// 閲覧した端末があるかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasDevices {
+		get;
+	}
+
+	/// <summary>
+	/// 端末を切断するコマンド
+	/// </summary>
+	public ReactiveCommand<Guid> DisconnectDeviceCommand {
+		get;
+	}
+
+	/// <summary>
 	/// サーバーを開始するコマンド
 	/// </summary>
 	public ReactiveCommand StartCommand {
@@ -338,6 +359,13 @@ public class WebViewerWindowViewModel : ViewModelBase {
 		this.IsCertificateMessageError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsCertificateBusy = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 
+		this.Devices = new BindableReactiveProperty<IReadOnlyList<WebViewerDeviceItem>>([]).AddTo(this.CompositeDisposable);
+		this.HasDevices = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.DisconnectDeviceCommand = new ReactiveCommand<Guid>().AddTo(this.CompositeDisposable);
+		this.DisconnectDeviceCommand
+			.Subscribe(webViewerService.DisconnectDevice)
+			.AddTo(this.CompositeDisposable);
+
 		// 画面で選んだホストを設定に反映する（候補の入れ替えで選択が外れた場合の null は無視する）
 		this.SelectedQrCodeHost
 			.Where(x => !string.IsNullOrEmpty(x))
@@ -351,15 +379,20 @@ public class WebViewerWindowViewModel : ViewModelBase {
 				webViewerService.ErrorMessage.AsObservable(),
 				(state, accessInfo, errorMessage) => (State: state, AccessInfo: accessInfo, ErrorMessage: errorMessage));
 		var certificateObservable = webViewerService.Certificate.AsObservable();
+		var devicesObservable = webViewerService.Devices.AsObservable();
 		if (SynchronizationContext.Current != null) {
 			stateObservable = stateObservable.ObserveOnCurrentSynchronizationContext();
 			certificateObservable = certificateObservable.ObserveOnCurrentSynchronizationContext();
+			devicesObservable = devicesObservable.ObserveOnCurrentSynchronizationContext();
 		}
 		stateObservable
 			.Subscribe(x => this.ApplyServerState(x.State, x.AccessInfo, x.ErrorMessage))
 			.AddTo(this.CompositeDisposable);
 		certificateObservable
 			.Subscribe(this.ApplyCertificate)
+			.AddTo(this.CompositeDisposable);
+		devicesObservable
+			.Subscribe(this.ApplyDevices)
 			.AddTo(this.CompositeDisposable);
 
 		var canStart = webViewerService.State.AsObservable().Select(x => x is WebViewerServerState.Stopped or WebViewerServerState.Failed);
@@ -523,6 +556,20 @@ public class WebViewerWindowViewModel : ViewModelBase {
 		return result.Status == WebViewerHostNameCheckStatus.Matched
 			? stringProvider.GetString("WebViewerWindow_HostNameVerified", string.Join(", ", result.ResolvedAddresses))
 			: string.Empty;
+	}
+
+	/// <summary>
+	/// 閲覧した端末の一覧を画面の表示に反映します。
+	/// </summary>
+	/// <param name="devices">端末の一覧</param>
+	private void ApplyDevices(IReadOnlyList<WebViewerDevice> devices) {
+		this.Devices.Value = [.. devices.Select(x => new WebViewerDeviceItem(
+			x.Id,
+			x.Name.Length > 0 ? x.Name : this._stringProvider.GetString("WebViewerWindow_UnknownDevice"),
+			this._stringProvider.GetString("WebViewerWindow_DeviceDetail", x.Address, x.LastAccessedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)),
+			x.CanDisconnect,
+			this.DisconnectDeviceCommand))];
+		this.HasDevices.Value = devices.Count > 0;
 	}
 
 	/// <summary>

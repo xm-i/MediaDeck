@@ -4484,6 +4484,24 @@ Switch display language.</value>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>Empêche la mise en veille automatique du PC pendant la consultation depuis un téléphone ou un autre appareil. Ensuite, le PC se met en veille selon ses propres paramètres.</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Appareils récents</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Appareils ayant consulté des fichiers de ce PC depuis le démarrage de MediaDeck. Si un code PIN est exigé, vous pouvez déconnecter chaque appareil. Un appareil déconnecté doit se reconnecter pour poursuivre la consultation.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Aucun appareil pour le moment.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Déconnecter</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Appareil inconnu</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}, dernier accès : {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Le certificat HTTPS n’est pas défini ou est introuvable. Créez un certificat ou importez-le depuis un fichier.</value>
   </data>

@@ -4742,6 +4742,24 @@ Switch display language.</value>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>Компьютер не будет автоматически переходить в спящий режим, пока вы просматриваете файлы с телефона или другого устройства. После просмотра действуют обычные настройки компьютера.</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>Недавние устройства</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>Устройства, с которых просматривали файлы этого компьютера после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Для продолжения просмотра на отключенном устройстве нужно снова войти.</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>Пока ни с одного устройства не просматривали файлы.</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>Неизвестное устройство</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}, последний доступ: {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>Сертификат HTTPS не задан или не найден. Создайте сертификат или импортируйте его из файла.</value>
   </data>

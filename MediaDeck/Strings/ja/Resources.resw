@@ -4355,6 +4355,24 @@ Switch display language.</value>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
     <value>スマートフォンなどで見ている間、PC が自動でスリープしないようにします。見るのをやめると、PC の設定どおりにスリープします。</value>
   </data>
+  <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
+    <value>最近見た端末</value>
+  </data>
+  <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
+    <value>MediaDeck を起動してから、この PC のファイルを見た端末です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度見るには、ログインが必要です。</value>
+  </data>
+  <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
+    <value>まだどの端末からも見ていません。</value>
+  </data>
+  <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
+    <value>切断</value>
+  </data>
+  <data name="WebViewerWindow_UnknownDevice" xml:space="preserve">
+    <value>不明な端末</value>
+  </data>
+  <data name="WebViewerWindow_DeviceDetail" xml:space="preserve">
+    <value>{0}、最終アクセス {1}</value>
+  </data>
   <data name="WebViewer_Error_CertificateMissing" xml:space="preserve">
     <value>HTTPS 用の証明書が設定されていないか、見つかりません。証明書を作成するか、ファイルから読み込んでください。</value>
   </data>
