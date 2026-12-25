@@ -84,6 +84,25 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	}
 
 	/// <summary>
+	/// メモリー上の画像を、ブラウザで表示できる JPEG に変換します。結果はキャッシュしません。
+	/// </summary>
+	/// <param name="content">元の画像の内容</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>変換した画像の内容</returns>
+	public async Task<byte[]> ConvertAsync(byte[] content, CancellationToken cancellationToken) {
+		await this._conversionSlots.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try {
+			return await Task.Run(() => {
+				using var image = new MagickImage(content);
+				ConvertToJpeg(image);
+				return image.ToByteArray();
+			}, cancellationToken).ConfigureAwait(false);
+		} finally {
+			this._conversionSlots.Release();
+		}
+	}
+
+	/// <summary>
 	/// キャッシュフォルダーを削除します。サーバーの開始・停止時に呼び出します。
 	/// </summary>
 	public void ClearCache() {
@@ -106,6 +125,19 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	}
 
 	/// <summary>
+	/// 画像を、向きを直して大きすぎる場合は縮め、JPEG で書き出すように設定します。
+	/// </summary>
+	/// <param name="image">画像</param>
+	private static void ConvertToJpeg(MagickImage image) {
+		image.AutoOrient();
+		image.Resize(new MagickGeometry(MaxLongEdge, MaxLongEdge) {
+			Greater = true
+		});
+		image.Quality = JpegQuality;
+		image.Format = MagickFormat.Jpg;
+	}
+
+	/// <summary>
 	/// 画像を JPEG に変換して保存します。
 	/// </summary>
 	/// <param name="sourcePath">元の画像のパス</param>
@@ -124,10 +156,7 @@ internal sealed class BrowserImageConverter : ServiceBase {
 				try {
 					using (var source = File.OpenRead(sourcePath))
 					using (var image = new MagickImage(source)) {
-						image.AutoOrient();
-						image.Resize(new MagickGeometry(MaxLongEdge, MaxLongEdge) { Greater = true });
-						image.Quality = JpegQuality;
-						image.Format = MagickFormat.Jpg;
+						ConvertToJpeg(image);
 						image.Write(temporaryPath);
 					}
 					File.Move(temporaryPath, cachePath, true);

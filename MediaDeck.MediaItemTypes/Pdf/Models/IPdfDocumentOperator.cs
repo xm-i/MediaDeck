@@ -25,6 +25,13 @@ public interface IPdfDocumentOperator {
 	public Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, int smallSize, int? largeSize, int pageNumber = 1);
 
 	public Task<PdfProperties> GetPdfPropertiesAsync(string filePath);
+
+	/// <summary>
+	/// ページを続けて画像にするために、PDF を開きます。
+	/// </summary>
+	/// <param name="filePath">PDFファイルパス</param>
+	/// <returns>ページを画像にする処理。使い終えたら破棄する</returns>
+	public IPdfPageRenderer CreatePageRenderer(string filePath);
 }
 
 public class PdfProperties {

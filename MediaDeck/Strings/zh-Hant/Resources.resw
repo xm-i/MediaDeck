@@ -4157,6 +4157,21 @@ Switch display language.</value>
   <data name="WebViewerWeb_PlaybackSpeed" xml:space="preserve">
     <value>播放速度</value>
   </data>
+  <data name="WebViewerWeb_Read" xml:space="preserve">
+    <value>閱讀</value>
+  </data>
+  <data name="WebViewerWeb_Page" xml:space="preserve">
+    <value>頁</value>
+  </data>
+  <data name="WebViewerWeb_ReadLeftToRight" xml:space="preserve">
+    <value>由左至右閱讀</value>
+  </data>
+  <data name="WebViewerWeb_ReadRightToLeft" xml:space="preserve">
+    <value>由右至左閱讀</value>
+  </data>
+  <data name="WebViewerWeb_ReadResumedFormat" xml:space="preserve">
+    <value>從第 {0} 頁繼續</value>
+  </data>
   <data name="NavMenu_WebViewer.Text" xml:space="preserve">
     <value>Web 檢視器</value>
   </data>

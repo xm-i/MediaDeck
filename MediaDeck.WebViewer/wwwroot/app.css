@@ -615,7 +615,9 @@ select {
 
 /* 写真をタップして上下のバーを隠した状態 */
 .viewer.bars-hidden .viewer-header,
-.viewer.bars-hidden .viewer-footer {
+.viewer.bars-hidden .viewer-footer,
+.reader.bars-hidden .viewer-header,
+.reader.bars-hidden .viewer-footer {
   opacity: 0;
   visibility: hidden;
 }
@@ -789,6 +791,45 @@ select {
   gap: 8px;
 }
 
+/* ---- ページをめくって読む画面 ---- */
+
+.reader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #000000;
+  outline: none;
+}
+
+.reader-slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0 8px;
+  accent-color: var(--accent);
+}
+
+.reader-position {
+  min-width: 72px;
+  padding-right: 8px;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* すぐに読み終えるページでは、文言がちらつかないようにする */
+.reader-loading {
+  position: absolute;
+  animation: reader-loading 0s 0.4s backwards;
+}
+
+@keyframes reader-loading {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* ---- その他の操作 ---- */
 
 .viewer-menu {
@@ -939,7 +980,7 @@ select {
   left: 50%;
   /* 動画の再生位置の操作に重ならないよう、上のバーの下に出す */
   top: calc(var(--bar-top) + 16px);
-  z-index: 2;
+  z-index: 4;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);

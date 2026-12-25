@@ -45,7 +45,7 @@ internal sealed record WebViewerItemsResponse(int TotalCount, long? MaxId, IRead
 /// <param name="Id">メディアアイテム ID</param>
 /// <param name="Name">ファイル名（フォルダーのパスは含めない）</param>
 /// <param name="MediaType">メディアの種別（image / video / pdf / archive / unknown）</param>
-/// <param name="OpenMode">画面での開き方（image / video / stream / file）</param>
+/// <param name="OpenMode">画面での開き方（image / video / stream / pages / file）</param>
 /// <param name="Width">幅（px）</param>
 /// <param name="Height">高さ（px）</param>
 /// <param name="FileSize">ファイルサイズ（バイト）</param>
@@ -90,6 +90,12 @@ internal sealed record WebViewerSortDto(Guid Id, string Name);
 /// </summary>
 /// <param name="Position">続きから再生する位置（秒）。最初から再生する場合は <c>null</c></param>
 internal sealed record WebViewerPlaybackResponse(double? Position);
+
+/// <summary>
+/// ページ数の API の応答
+/// </summary>
+/// <param name="Count">ページ数。読めるページがない場合は 0</param>
+internal sealed record WebViewerPagesResponse(int Count);
 
 /// <summary>
 /// 再生位置を記録する API の要求

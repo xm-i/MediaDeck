@@ -76,6 +76,11 @@ public class PdfDocumentOperator : IPdfDocumentOperator {
 		return buffer;
 	}
 
+	/// <inheritdoc />
+	public IPdfPageRenderer CreatePageRenderer(string filePath) {
+		return new PdfPageRenderer(filePath);
+	}
+
 	/// <summary>
 	/// PDFのプロパティ取得
 	/// </summary>

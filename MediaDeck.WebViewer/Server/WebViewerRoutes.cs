@@ -68,6 +68,11 @@ internal static class WebViewerRoutes {
 	public const string PlaybackSegment = "playback";
 
 	/// <summary>
+	/// ページ数とページの画像を返す API の末尾のパス
+	/// </summary>
+	public const string PagesSegment = "pages";
+
+	/// <summary>
 	/// 変換しながら再生する動画（HLS）の API のパス（/api/items/{id}/ の後ろ）
 	/// </summary>
 	public const string HlsSegment = "hls";

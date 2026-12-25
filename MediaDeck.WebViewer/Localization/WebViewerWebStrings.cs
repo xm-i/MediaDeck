@@ -83,6 +83,11 @@ internal static class WebViewerWebStrings {
 		"SkipBack",
 		"SkipForward",
 		"PlaybackSpeed",
+		"Read",
+		"Page",
+		"ReadLeftToRight",
+		"ReadRightToLeft",
+		"ReadResumedFormat",
 	];
 
 	/// <summary>

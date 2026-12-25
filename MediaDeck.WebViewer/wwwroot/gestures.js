@@ -37,7 +37,8 @@ function clamp(value, min, max) {
  * @param {() => void} options.onStart 指を置いたときに呼び出す
  * @param {(offset: number) => void} options.onDrag 横に動かしている間、動かした量（px）を渡す
  * @param {(delta: number) => void} options.onSwipe 前後の項目へ移る操作で指を離したときに呼び出す。移らない場合は 0 を渡す
- * @param {() => void} options.onTap 1 回だけタップしたときに呼び出す
+ * @param {(point: {x: number, y: number}) => void} options.onTap 1 回だけタップしたときに、画面上の位置を渡して呼び出す
+ * @param {(point: {x: number, y: number}) => boolean} [options.isInstantTap] ダブルタップを待たずに、すぐ 1 回のタップとして扱う位置かどうかを返す
  * @returns {{reset: () => void, isActive: () => boolean}} 拡大を解除する関数と、指で触れているか拡大している間は true を返す関数
  */
 export function setupGestures(surface, options) {
@@ -120,8 +121,8 @@ export function setupGestures(surface, options) {
    * @param {number} time 時刻（ミリ秒）
    */
   function onTap(point, time) {
-    if (!zoom.image) {
-      options.onTap();
+    if (!zoom.image || (zoom.scale === 1 && options.isInstantTap?.(point))) {
+      options.onTap(point);
       return;
     }
     if (lastTap && time - lastTap.time < DOUBLE_TAP_DELAY && Math.hypot(point.x - lastTap.x, point.y - lastTap.y) < DOUBLE_TAP_DISTANCE) {
@@ -134,7 +135,7 @@ export function setupGestures(surface, options) {
     lastTap = { ...point, time };
     tapTimer = setTimeout(() => {
       lastTap = null;
-      options.onTap();
+      options.onTap(point);
     }, DOUBLE_TAP_DELAY);
   }
 

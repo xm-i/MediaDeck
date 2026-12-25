@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.WebViewer.Localization;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
@@ -30,6 +31,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), $"MediaDeckWebViewerTest_{Guid.NewGuid():N}");
 	private readonly byte[] _videoBytes = Enumerable.Range(0, 1000).Select(i => (byte)i).ToArray();
 	private BrowserImageConverter? _imageConverter;
+	private WebViewerPageReader? _pageReader;
 	private HlsTranscoder? _videoTranscoder;
 	private WebViewerServer? _server;
 	private readonly WebViewerActivityMonitor _activityMonitor = new(TimeProvider.System, () => { });
@@ -61,6 +63,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		var pathConfig = new PathConfigModel();
 		pathConfig.TemporaryFolderPath.Value = this._tempDirectory;
 		this._imageConverter = new BrowserImageConverter(pathConfig, NullLogger<BrowserImageConverter>.Instance);
+		this._pageReader = new WebViewerPageReader(x => x.MediaType == MediaType.Archive ? new ArchivePageSource(new ArchivePageSession(x.FilePath, name => !name.EndsWith(".txt", StringComparison.Ordinal)), this._imageConverter) : null, TimeProvider.System);
 		this._videoTranscoder = new HlsTranscoder(pathConfig, NullLogger<HlsTranscoder>.Instance, HlsTranscoderOptions.Default, "ffmpeg");
 
 		var tagsManager = new Mock<ITagsManager>();
@@ -77,6 +80,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions),
 			new WebViewerSortCatalog(this._searchDefinitions),
 			this._imageConverter,
+			this._pageReader,
 			this._videoTranscoder,
 			this._resumePositions.Object,
 			Mock.Of<IFilePathService>(),
@@ -93,6 +97,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		}
 		this._activityMonitor.Dispose();
 		this._deviceTracker.Dispose();
+		this._pageReader?.Dispose();
 		this._imageConverter?.Dispose();
 		this._videoTranscoder?.Dispose();
 		this._dbFactory.Dispose();
@@ -136,6 +141,34 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await client.GetAsync("/")).Headers.GetValues("Set-Cookie").ShouldContain(x => x.Contains("max-age=", StringComparison.OrdinalIgnoreCase));
 		await client.GetAsync($"/?{WebViewerRoutes.TokenQueryName}={this._accessControl.AccessToken}");
 		this._accessControl.GetSessions().ShouldHaveSingleItem();
+	}
+
+	/// <summary>
+	/// アーカイブのページ数とページの画像を返し、ページがない場合と読めない場合は失敗を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Pages_ReturnCountAndImages() {
+		var archivePath = Path.Combine(this._tempDirectory, "book.zip");
+		WebViewerPageReaderTests.CreateArchive(archivePath);
+		var brokenArchivePath = Path.Combine(this._tempDirectory, "broken.zip");
+		await File.WriteAllTextAsync(brokenArchivePath, "broken");
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(
+				WebViewerMediaRepositoryTests.CreateItem(4, archivePath, MediaType.Archive),
+				WebViewerMediaRepositoryTests.CreateItem(5, brokenArchivePath, MediaType.Archive));
+			await db.SaveChangesAsync();
+		}
+		this._accessControl.IsPinRequired = false;
+		using var client = this.CreateClient(out _);
+
+		(await client.GetStringAsync("/api/items/4/pages")).ShouldBe("""{"count":3}""");
+		using var page = await client.GetAsync("/api/items/4/pages/1");
+		page.Content.Headers.ContentType!.MediaType.ShouldBe("image/jpeg");
+		(await page.Content.ReadAsStringAsync()).ShouldBe("page1");
+		(await client.GetAsync("/api/items/4/pages/0")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+		(await client.GetAsync("/api/items/4/pages/4")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+		(await client.GetAsync("/api/items/5/pages")).StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+		(await client.GetStringAsync("/api/items/1/pages")).ShouldBe("""{"count":0}""");
 	}
 
 	/// <summary>

@@ -2,12 +2,12 @@
 import { setupBrowse } from './browse.js';
 import { setupGestures } from './gestures.js';
 import { trackPlayback } from './playback.js';
+import { setupReader } from './reader.js';
+import { setupTrack } from './track.js';
 
 (() => {
   /** 1 回に読み込む件数 */
   const PAGE_SIZE = 60;
-  /** スワイプの動きを終わらせるまでの時間の上限（ミリ秒）。app.css の動きの時間より長くする */
-  const SWIPE_ANIMATION_TIMEOUT = 300;
   /** 表示画面で、読み込み済みの項目の残りがこの数を下回ったら続きを読み込む */
   const PREFETCH_DISTANCE = 10;
   /** 通知を表示する時間（ミリ秒） */
@@ -74,10 +74,11 @@ import { trackPlayback } from './playback.js';
     viewerIndex: -1,
     // 表示画面に置いている項目（表示中の項目と、先に読み込んでおく前後の項目）。キーは項目の位置
     slides: new Map(),
-    // 指の操作の状態（setupGestures の戻り値）と、スワイプの動きの後に表示する項目の位置
+    // 指の操作の状態（setupGestures の戻り値）と、スワイプで動かす帯（setupTrack の戻り値）
     gestures: null,
-    swipeTarget: null,
-    swipeTimer: 0,
+    track: null,
+    // ページをめくって読む画面（setupReader の戻り値）
+    reader: null,
     // スライドショーを再生しているかどうかと、次の写真へ進むまでのタイマー
     isSlideshow: false,
     slideshowTimer: 0,
@@ -377,6 +378,10 @@ import { trackPlayback } from './playback.js';
 
   /** ブラウザーの「戻る」「進む」に合わせて、表示画面を閉じるか、検索条件を戻す。 */
   async function onPopState() {
+    if (state.reader.isOpen()) {
+      closeReader();
+      return;
+    }
     if (!$('viewer').hidden) {
       closeViewer(true);
       return;
@@ -991,8 +996,8 @@ import { trackPlayback } from './playback.js';
       return;
     }
     const lastIndex = state.viewerIndex;
-    state.swipeTarget = null;
-    finishSwipe();
+    closeReader();
+    state.track.cancel();
     state.gestures.reset();
     closeInfo();
     stopSlideshow();
@@ -1003,7 +1008,7 @@ import { trackPlayback } from './playback.js';
     state.viewerIndex = -1;
     revealTile(lastIndex);
     if (!fromHistory && history.state && history.state.viewer) {
-      history.back();
+      history.go(history.state.reader ? -2 : -1);
     }
   }
 
@@ -1122,6 +1127,8 @@ import { trackPlayback } from './playback.js';
       element.append(createFileContent(item, ''));
     } else if (item.openMode === 'video' || item.openMode === 'stream') {
       element.append(createVideoContent(item));
+    } else if (item.openMode === 'pages') {
+      element.append(createPagesContent(item));
     } else {
       element.append(createFileContent(item, t('UnsupportedFile')));
     }
@@ -1296,6 +1303,83 @@ import { trackPlayback } from './playback.js';
   }
 
   /**
+   * ページをめくって読むファイルの、表紙と読み始めるボタンを作成する。
+   * @param {any} item 項目
+   * @returns {HTMLElement} 要素
+   */
+  function createPagesContent(item) {
+    const container = createFileContent(item, '');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'primary-button viewer-read';
+    button.textContent = t('Read');
+    button.addEventListener('click', () => void openReader(item, container, button));
+    container.append(button);
+    return container;
+  }
+
+  /**
+   * ページをめくって読む画面を開く。読めないファイルの場合は、ダウンロードなどの案内に切り替える。
+   * @param {any} item 項目
+   * @param {HTMLElement} container 表紙の要素
+   * @param {HTMLButtonElement} button 読み始めるボタン
+   */
+  async function openReader(item, container, button) {
+    button.disabled = true;
+    button.textContent = t('Loading');
+    let count = 0;
+    try {
+      ({ count } = await fetchJson(`/api/items/${item.id}/pages`));
+    } catch (e) {
+      if (e instanceof UnauthorizedError) {
+        showLogin();
+        return;
+      }
+      if (e instanceof TypeError) {
+        // 接続できない場合は、もう一度押せるように戻す
+        showToast(t('LoadFailed'));
+        count = -1;
+      }
+    }
+    button.disabled = false;
+    button.textContent = t('Read');
+    // 待っている間に閉じたり、別の項目へ移ったりした場合は何もしない
+    if (count < 0 || !container.isConnected || state.items[state.viewerIndex] !== item) {
+      return;
+    }
+    if (count === 0) {
+      container.replaceWith(createFileContent(item, t('UnsupportedFile')));
+      return;
+    }
+    closeMenu();
+    closeInfo();
+    // スマートフォンの「戻る」で表紙に戻れるよう、履歴を 1 つ積む
+    history.pushState({ viewer: true, reader: true }, '');
+    setViewerInert(true);
+    state.reader.open(item, count);
+  }
+
+  /** ページをめくって読む画面を閉じ、表紙に戻る。 */
+  function closeReader() {
+    if (!state.reader.isOpen()) {
+      return;
+    }
+    state.reader.close();
+    setViewerInert(false);
+    $('viewer').focus({ preventScroll: true });
+  }
+
+  /**
+   * ページをめくって読む画面の後ろにフォーカスが移らないようにする。
+   * @param {boolean} inert 移らないようにする場合は true
+   */
+  function setViewerInert(inert) {
+    for (const element of document.querySelectorAll('#viewer > header, #viewer > footer, #viewer-body')) {
+      element.inert = inert;
+    }
+  }
+
+  /**
    * ブラウザで表示できないファイルに対する操作のボタンを作成する。
    * @param {any} item 項目
    * @returns {HTMLElement} 要素
@@ -1331,7 +1415,7 @@ import { trackPlayback } from './playback.js';
    * @returns {boolean} 開ける場合は true
    */
   function canOpenFile(item) {
-    return item.openMode === 'file' && item.mediaType !== 'archive';
+    return item.mediaType === 'pdf' || (item.openMode === 'file' && item.mediaType !== 'archive');
   }
 
   /** 下のバーに、一覧の中での位置を表示する。スライドショーと動画では、代わりにそれぞれの操作を表示する。 */
@@ -1791,14 +1875,19 @@ import { trackPlayback } from './playback.js';
     }
   }
 
-  /** 上下のバーを表示するか隠す。隠すのは写真を表示しているときだけにする。 */
-  function toggleBars() {
+  /** 表示画面のタップを処理する。写真では上下のバーを表示するか隠し、ページをめくって読むファイルでは読み始める。 */
+  function onViewerTap() {
     if (!$('viewer-menu').hidden) {
       closeMenu();
       return;
     }
     if (!$('viewer-info-panel').hidden) {
       closeInfo();
+      return;
+    }
+    if (state.items[state.viewerIndex]?.openMode === 'pages') {
+      // 小さいボタンを狙わなくても読み始められるようにする
+      state.slides.get(state.viewerIndex)?.element.querySelector('.viewer-read')?.click();
       return;
     }
     const isImage = state.items[state.viewerIndex]?.openMode === 'image';
@@ -1898,21 +1987,18 @@ import { trackPlayback } from './playback.js';
 
   /** 指の操作で、前後の項目への移動と画像の拡大ができるようにする。 */
   function setupViewerGestures() {
-    const track = $('viewer-track');
+    state.track = setupTrack($('viewer-track'), (target) => {
+      if (!$('viewer').hidden) {
+        showItem(target);
+      }
+    });
     state.gestures = setupGestures($('viewer-body'), {
       getImage: () => state.slides.get(state.viewerIndex)?.element.querySelector('.viewer-image') ?? null,
       canSwipe: (delta) => !(delta < 0 ? $('viewer-prev') : $('viewer-next')).disabled,
-      onStart: finishSwipe,
-      onDrag: (offset) => {
-        track.style.transform = `translateX(${offset}px)`;
-      },
+      onStart: state.track.finish,
+      onDrag: state.track.drag,
       onSwipe: animateSwipe,
-      onTap: toggleBars,
-    });
-    track.addEventListener('transitionend', (event) => {
-      if (event.target === track) {
-        finishSwipe();
-      }
+      onTap: onViewerTap,
     });
   }
 
@@ -1921,30 +2007,11 @@ import { trackPlayback } from './playback.js';
    * @param {number} delta 移動量（-1 または 1）。元の位置へ戻す場合は 0
    */
   function animateSwipe(delta) {
-    const track = $('viewer-track');
-    const target = state.viewerIndex + delta;
+    const isLoaded = delta !== 0 && Boolean(state.items[state.viewerIndex + delta]);
     // 次の項目をまだ読み込んでいない場合は、元の位置へ戻してから読み込みを待つ
-    state.swipeTarget = delta !== 0 && state.items[target] ? target : null;
-    track.classList.add('animating');
-    track.style.transform = state.swipeTarget === null ? 'translateX(0)' : `translateX(${-delta * 100}%)`;
-    if (delta !== 0 && state.swipeTarget === null) {
+    state.track.animate(delta, isLoaded ? state.viewerIndex + delta : null);
+    if (delta !== 0 && !isLoaded) {
       void move(delta);
-    }
-    // 動きを減らす設定などで transitionend が届かない場合も、必ず終わらせる
-    clearTimeout(state.swipeTimer);
-    state.swipeTimer = setTimeout(finishSwipe, SWIPE_ANIMATION_TIMEOUT);
-  }
-
-  /** スワイプの動きを終え、移動先の項目を表示する。 */
-  function finishSwipe() {
-    const track = $('viewer-track');
-    clearTimeout(state.swipeTimer);
-    track.classList.remove('animating');
-    track.style.transform = '';
-    const target = state.swipeTarget;
-    state.swipeTarget = null;
-    if (target !== null && !$('viewer').hidden) {
-      showItem(target);
     }
   }
 
@@ -1985,6 +2052,8 @@ import { trackPlayback } from './playback.js';
       },
     });
     $('browse-open').addEventListener('click', openBrowse);
+    // 閉じるボタンでも「戻る」と同じ順に閉じ、開くときに積んだ履歴を残さないようにする
+    state.reader = setupReader({ t, formatNumber, showToast, onClose: () => history.back() });
     $('type-select').addEventListener('change', () => search());
     $('search-input').addEventListener('input', scheduleSuggest);
     $('search-input').addEventListener('keydown', onSearchKeyDown);
@@ -2022,7 +2091,7 @@ import { trackPlayback } from './playback.js';
     $('viewer-next').addEventListener('click', () => move(1));
     window.addEventListener('popstate', () => void onPopState());
     document.addEventListener('keydown', (event) => {
-      if ($('viewer').hidden) {
+      if ($('viewer').hidden || state.reader.isOpen()) {
         return;
       }
       // キーボードで操作するときは、選んでいるボタンが見えるようにバーを出す

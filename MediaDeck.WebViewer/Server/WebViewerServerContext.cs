@@ -17,6 +17,7 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="Library">絞り込みに使うタグ・アルバム・フィルターの一覧のリポジトリ</param>
 /// <param name="SortCatalog">画面で選べる並べ替えの条件</param>
 /// <param name="ImageConverter">ブラウザ向けの画像変換</param>
+/// <param name="PageReader">ページをめくって読むファイルの読み出し</param>
 /// <param name="VideoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 /// <param name="ResumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
 /// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
@@ -31,6 +32,7 @@ internal sealed record WebViewerServerContext(
 	WebViewerLibraryRepository Library,
 	WebViewerSortCatalog SortCatalog,
 	BrowserImageConverter ImageConverter,
+	WebViewerPageReader PageReader,
 	HlsTranscoder VideoTranscoder,
 	IVideoResumePositionService ResumePositions,
 	IFilePathService FilePathService,
