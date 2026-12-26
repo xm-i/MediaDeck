@@ -24,7 +24,7 @@
 
 ## 3. コーディング規約とアーキテクチャルール
 ### プロジェクト構成とファイル定義
-ソリューションは以下のマルチプロジェクト構成（15プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
+ソリューションは以下のマルチプロジェクト構成（16プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
 
 #### アプリケーション本体
 - **`MediaDeck/`** (メインアプリケーション / WinUI 3):
@@ -54,7 +54,7 @@
 #### 自社製基盤ライブラリ・Source Generator (`lib/` 配下)
 - **`lib/AutoDiAttributes/`**: `[Inject]` 属性による DI（依存性の注入）登録自動化 Source Generator。
 - **`lib/GenJsonConfig/`**: `ReactiveProperty` や `ObservableList` に対応した JSON DTO / シリアライザー自動生成 Source Generator。
-- **`lib/MediaDeck.Analyzers/`**: R3 の `AddTo(this.CompositeDisposable)` 漏れを静的解析で検出するカスタム Roslyn アナライザー（`RequireAddToAnalyzer` など）。
+- **`lib/MediaDeck.Analyzers/`**: R3 の `AddTo(this.CompositeDisposable)` 漏れを静的解析で検出するカスタム Roslyn アナライザー（`RequireAddToAnalyzer` など）。単体テストは `lib/MediaDeck.Analyzers.Tests/`。
 
 ### 実装上のルール
 - **コメント規約**: コメントは必ず「日本語」で記述すること。また、新規作成・編集したクラス、メソッド、プロパティには必ずXMLドキュメンテーションコメント（`/// <summary>...`）を付与すること。
@@ -130,7 +130,7 @@
    git log <前回タグ>..HEAD --oneline --no-merges
    ```
 
-3. **バージョン番号を更新する**（更新対象ファイルは以下の2箇所）
+3. **バージョン番号を更新する**（更新対象ファイルは以下の3箇所）
    - `Directory.Build.props` — `<Version>`, `<AssemblyVersion>`, `<FileVersion>` を新バージョンに変更する
    - `MediaDeck/Package.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する
    - `MediaDeck/Package.Dev.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する（Debugビルドはこちらが使われるため忘れずに更新する）
@@ -143,4 +143,18 @@
 6. **タグを push したあと、ドラフトのリリースを確認して公開する**
    - `.github/workflows/release.yml` は GitHub のリリースをドラフト（下書き）で作る。公開するまで既存の利用者には自動更新が届かない。
    - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産とリリースノートを確認してから、手動で Publish する。
+
+## 6. 開発者向けドキュメント（docs/）
+- `docs/background-tasks.md`: バックグラウンド処理ごとの起動契機・流れ・依存関係
+- `docs/background-worker.md`: `BackgroundWorker<TItem>` 共通基盤・優先度制御・アプリ終了時の停止
+- `docs/web-viewer.md`: LAN 内 Web ビューア（アクセス制御・HTTPS 証明書・HTTP API・HLS 変換・フロントエンド）
+- `docs/build-and-release.md`: ビルド構成・CI ワークフロー・配布・自動更新・FFmpeg 管理・自動スクリーンショット撮影
+- `docs/media-item-types.md`: メディア種別拡張（全 6 種別の仕様・DI/UI 解決・拡張チェックリスト）
+- `docs/search-and-query.md`: 検索条件（`prop.` / `meta.`）・クエリ実行・SQLite 制約・プリセット設定
+- `docs/data-and-lifecycle.md`: データ配置・ストア永続化・DB バックアップ/予約型復元・起動と終了
+- `docs/localization.md`: 多言語対応（11 言語）の運用方針・用語集・翻訳ルール
+- `docs/sonarqube.md`: SonarQube / Jenkins 連携と Connected Mode 設定
+- `docs/window-memory-leak.md`: 閉じたサブウィンドウがメモリに残る既知の問題（Issue #385）
+- `.agents/skills/`: DB マイグレーション（`db-migration`）、ユニットテスト（`unit-test`）、バージョンアップ（`version-bump`）、サンプルライブラリ（`sample-library`）の手順書
+
 もし「定型的なビルド手順」「特定のテストの実行手順」「新規機能追加時の雛形作成手順」などをAIに自動で行わせたい場合は、プロジェクトルートに `.agents/workflows/` というディレクトリを作成し、その中に手順を書いたマークダウンファイル（例：`build_step.md`）を配置することができます。

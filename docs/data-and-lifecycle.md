@@ -1,0 +1,170 @@
+# データ配置・永続化・バックアップ/復元・起動と終了
+
+本ドキュメントは、MediaDeck のデータディレクトリ構成と `--base` 解決、設定/状態ストアの安全な永続化、SQLite データベースのマイグレーション・バックアップ・予約型復元、およびアプリの起動・終了・OS シャットダウンの流れをまとめたものです。
+
+> 記載内容は `develop` ブランチ（コミット `508f803f` 時点）のコードに基づきます。実装を変更した場合は本ドキュメントも更新してください。
+
+---
+
+## 1. データディレクトリ構造とパス解決
+
+- **基底ディレクトリ（`FilePathConstants.BaseDirectory`）**: 既定は `%APPDATA%\MediaDeck`。
+- **コマンドライン上書き（`RuntimeArgumentsParser.Parse`）**: `--base <path>`, `--base=<path>`, `/base:<path>`（大文字小文字不問、`Path.GetFullPath` で正規化）。
+- **Velopack 更新時の消失防止（`VelopackInstallLocation.KeepOutOfAppDirectory`）**: Unpackaged 版で `{ルート}\Update.exe` が存在し、`--base` が実行フォルダ `{ルート}\current` 配下を指している場合、更新で `current` が丸ごと置換されるのを防ぐため `{ルート}` 基準の同じ相対パスへ自動変換します。
+- **再起動時の引数引き継ぎ**: `Program.StartupArguments` は `FilterRestartArguments` で `--veloapp-*` / `--squirrel-*` 引数を除外し、`--base` 指定時は `ReplaceBaseDirectory` で先頭に絶対パス `--base <absPath>` を付け直します。
+
+| ファイル / フォルダ | 用途 |
+| --- | --- |
+| `MediaDeck.config` | アプリ設定 JSON（`ConfigStore`） |
+| `MediaDeck.states` | タブ・ウィンドウ状態 JSON（`StateStore`） |
+| `pix.db`（＋`pix.db-wal`, `pix.db-shm`） | SQLite データベース本体と WAL ファイル |
+| `pix.db.bak-v<ver>-<yyyyMMdd-HHmmss>[-manual\|-restore][-N]` | DB バックアップファイル |
+| `pix.db.backup.tmp` / `pix.db.restore.tmp` / `pix.db.restore-request` | バックアップ作成・復元予約・入れ替え用の一時/予約ファイル |
+| `MediaDeck.config.corrupted-*` / `MediaDeck.states.corrupted-*` | 破損検出時に退避した設定・状態ファイル |
+| `thumbs/<size>/<xx>/<rest>.jpg`・`thumbs/large/<size>/<xx>/<rest>.jpg` | サムネイル画像（GUID 先頭 2 文字で 256 分割。`PathConfig.ThumbnailFolderPath` で変更可） |
+| `temp/` | 一時作業フォルダ（Web ビューアの変換キャッシュ等。`PathConfig.TemporaryFolderPath` で変更可） |
+| `log/.log` | Serilog 月次ローリングログ（タブ区切り）。メモリ上にも `AppLogBuffer`（上限 2000、Information 以上）を保持し、共有時は `UserInformationMasker` でユーザー名をマスク |
+| `web-viewer-sessions.json` | Web ビューアのログインセッション（SHA-256 ハッシュのみ。詳細は [web-viewer.md](web-viewer.md)） |
+
+---
+
+## 2. 設定・状態ストアの安全な永続化
+
+対象: `ConfigStore` / `StateStore`（`MediaDeck.Store/`）、`StoreFileWriter`、`SafeFileUtility`、`StoreAutoSaveService`。
+
+- **読み込み時のリトライ**: 既存ファイルに対して `SafeFileUtility.ReadAllTextWithRetry` が `IOException` / `UnauthorizedAccessException` を最大 **10 回 × 200ms**（約 2 秒）リトライします。
+- **読込不能時のフェイルセーフ**: リトライ後も読めない場合は `StoreFileUnreadableException` を送出し、`App.LoadStoreOrExit<T>()` が `StartupErrorReporter.Show`（Win32 `MessageBoxW`）で通知して **`Environment.Exit(1)`** します（既定値で上書きしてデータを失うことを防止）。
+- **破損時の自動隔離**: JSON パース等で破損している場合は `SafeFileUtility.BackupCorruptedFile` で `.corrupted-yyyyMMdd-HHmmss[-N]` へ `CopyAtomic` 退避し、永続エラー通知を出して既定値で起動します。退避に失敗した場合は `_isCorruptedFileBackupPending = true` を立て、以後の保存直前（`ensureWritable`）に再退避を試み、失敗する限り上書き保存を阻止します。
+- **原子的書き込み（`StoreFileWriter` + `SafeFileUtility.WriteAllTextAtomic`）**:
+  - 同一ディレクトリの一時ファイル `<file>.<Guid:N>.tmp` へ UTF-8（BOM なし）で書き込み → `Flush(flushToDisk: true)` → `File.Move(..., overwrite: true)` で置換します。
+  - `_writeLock` と単調増加スナップショット番号により、明示保存（`Save`）とバックグラウンド自動保存（`AutoSaveAsync`）の間で古い内容が新しい内容を上書きしないよう保護します。
+- **定期自動保存（`StoreAutoSaveService`）**: ウィンドウ復元完了後に開始し、**5 秒**間隔（`SaveInterval`）で UI スレッド上からスナップショットを取り、`_savedJson` と差分がある場合のみバックグラウンド保存します。終了処理の最初に停止します。
+
+---
+
+## 3. SQLite DB 管理（マイグレーション・書き込み直列化・バックアップ/復元）
+
+### 3.1 初期化とマイグレーション
+
+詳細なスキーマ変更手順は [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) を参照してください。
+
+- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 12`（`Migration002`～`Migration012`）。
+- 新規 DB（または 0 バイト）は `EnsureCreatedAsync` で最新スキーマを一括作成し、`DbVersions` に `LatestVersion` を登録します。
+- 既存 DB が `currentVersion > LatestVersion` の場合は `DatabaseVersionTooNewException` を送出して起動を中止します（ダウングレード破損防止）。
+- 未適用マイグレーションがある場合は、適用前に **`DatabaseBackupKind.BeforeUpdate`** のバックアップを `VACUUM INTO` で作成します（失敗時はマイグレーション中止）。
+- 各ステップは 1 トランザクションで適用し、最後に `PRAGMA journal_mode=WAL;` を試みます（WAL 不可のドライブでは警告ログのみで継続）。
+
+### 3.2 書き込み直列化（`DatabaseWriteCoordinator`）
+
+アプリ全体の SQLite 書き込みを `AsyncLock` 1 本で直列化します。**ロックは再入不可**のため、重い I/O や画像処理はロックの外で行います。終了時は `StopAsync()` が新規書き込みを `OperationCanceledException` で拒否し、受付済み書き込みの完了を待機します。
+
+### 3.3 バックアップ（`DatabaseBackupService` / `DatabaseBackupStorage`）
+
+- 命名規約: `<dbName>.bak-v<version>-<yyyyMMdd-HHmmss>[-(manual|restore)][-<N>]`
+  - `BeforeUpdate`: マーカーなし（マイグレーション前の自動作成）
+  - `Manual`: `-manual`（メンテナンス画面から手動作成）
+  - `BeforeRestore`: `-restore`（復元前の既存 DB 退避）
+- `VACUUM INTO` で `pix.db.backup.tmp` へ整合性のあるオンラインコピーを作成し、完了後に `File.Move` で正式名にします。手動作成は `SemaphoreSlim(1,1)` で直列化し、削除はごみ箱移動（`IRecycleBinService`）です。
+
+### 3.4 予約型復元とクラッシュリカバリ（`DatabaseRestoreService`）
+
+```mermaid
+sequenceDiagram
+    participant UI as メンテナンス画面
+    participant App as App / Startup
+    participant RS as DatabaseRestoreService
+    participant Mig as DatabaseMigrationService
+
+    UI->>RS: CheckAsync (ReadOnly / quick_check(1))
+    RS-->>UI: Restorable / TooNew / Unreadable
+    UI->>RS: Reserve (pix.db.restore-request へファイル名のみ保存)
+    UI->>App: RequestRestart()
+    Note over App: 次回起動時（DB を開く前）
+    App->>RS: InitializeDatabaseAsync()
+    RS->>RS: pix.db.backup.tmp を掃除
+    RS->>RS: FinishInterruptedReplacement (中断復元があれば完了)
+    RS->>RS: restore.tmp へコピー・版検証・restore-request 先消し
+    RS->>RS: 現 DB を journal_mode=DELETE で単一化し BeforeRestore へ退避
+    RS->>RS: restore.tmp を pix.db へ移動
+    RS->>Mig: InitializeAsync()
+    alt マイグレーション失敗
+        Mig-->>RS: 例外
+        RS->>RS: Undo (BeforeRestore を pix.db へ戻し再初期化)
+    end
+    App->>App: ReportRestoreResult()
+```
+
+- 復元予約ファイル（`pix.db.restore-request`）にはパストラバーサル防止のため**ファイル名のみ**を記録します。
+- 入れ替え前に `pix.db.restore-request` を削除することで、クラッシュ時の無限復元ループを防ぎます。
+- 既存 DB 退避直後にクラッシュした場合（`pix.db` 不在・予約なし・`pix.db.restore.tmp` 存在）は、次回起動時の `FinishInterruptedReplacement` が自動で入れ替えを完了します。
+
+---
+
+## 4. 起動シーケンス
+
+1. **`Program.Main`**（`MediaDeck/Program.cs`）:
+   1. （`#if UNPACKAGED`）`VelopackApp.Build().SetAutoApplyOnStartup(false).OnRestarted(...).SetArgs(args).Run()`（自動適用による稼働中プロセス強制終了を防ぐため無効化）。
+   2. `RuntimeArgumentsParser` で引数を整理し、`--base`（Unpackaged では `KeepOutOfAppDirectory` 適用後）を反映。
+   3. `XamlCheckProcessRequirements()`。
+   4. `AppLifeCycleManager.TrySetAsMainInstance()`（単一インスタンス制御キー `"MediaDeck-SingleInstance-Key"`）。既存インスタンスがあればアクティベーションを転送し、転送前に終了した場合は最大 5 回再試行。
+   5. `Application.Start` で `DispatcherQueueSynchronizationContext` を設定して `new App()`。
+2. **`App()` コンストラクタ**（`MediaDeck/App.xaml.cs`）:
+   1. `BaseDirectory` 作成 → `BuildConfigureServices()`（Serilog・各プロジェクトの `AddGeneratedServices`・`AddDbContextFactory<MediaDeckDbContext>`・UI スレッドで `IUiDispatcher` 事前解決）。
+   2. 未処理例外ハンドラ登録（キャンセルや終了時 `ObjectDisposedException` は Debug ログのみ）。
+   3. `ConfigStore` 読み込み（失敗時は終了）。
+   4. UI 初期化前の言語適用（Packaged / Unpackaged で `PrimaryLanguageOverride` を切り分け、Unpackaged は `ProcessUILanguageUtility.TrySet` も実行、`AppCultureResolver.Apply`）。
+   5. `StateStore` 読み込み（エラーを適用済み言語で出せるよう言語適用後）。
+   6. `InitializeComponent()`, `DispatcherShutdownMode = OnExplicitShutdown`, `AppDomain.ProcessExit` へ最終クリーンアップ登録。
+3. **`App.OnLaunched`**:
+   1. `SplashScreenWindow` を表示し、`InitializeAsync` を `Task.Run` で実行:
+      - OpenStreetMap 用 `User-Agent` 設定、Shift_JIS エンコーディング登録
+      - `DatabaseRestoreService.InitializeDatabaseAsync()`（復元→マイグレーション→WAL）
+      - 一時フォルダ作成、`ConfigureFFMpeg()`
+      - `ImageMagickResourceLimiter.Apply()` / `ImageMagickFormatRestriction.Apply()`
+      - `ITagsManager.InitializeAsync()`、`BackgroundTasksModel.Start()`
+   2. `WindowManager.RestoreWindows()`（最低 1 ウィンドウ 1 タブ保証・`SessionEndingHook.Attach`）。登録フォルダ 0 件なら `FolderManagerWindow` を自動表示。
+   3. 起動失敗時は `StartupErrorReporter.Show` で例外種別ごとのメッセージとログフォルダを表示して終了。
+   4. スプラッシュを閉じた後、`StoreAutoSaveService.Start()` → 前回更新結果通知 → 復元結果通知 → `StartStartupFolderScan()` → `AppUpdateCheckScheduler.Start()` → `IWebViewerService.Initialize()`。
+
+- **2 回目起動のリダイレクト**: 通常稼働中は新ウィンドウを開きます。終了処理中（`IsShuttingDown`）に受けた場合は `_isRelaunchRequested = true` として終了完了後に `AppInstance.Restart` します。
+
+---
+
+## 5. 終了・再起動・OS シャットダウン
+
+終了経路は `App.RequestShutdown()`（通常）、`App.RequestRestart()`（復元再起動）、`App.ShutdownForUpdate(launchUpdater)`（Velopack 更新）の 3 つで、すべて `BeginShutdown` → `UpdateShutdownSequence.RunAsync` に集約されます（[background-worker.md](background-worker.md#アプリ終了時の停止) も参照）。
+
+| 定数（`App.xaml.cs`） | 値 | 用途 |
+| --- | --- | --- |
+| `ShutdownProgressDelay` | `700ms` | 「終了処理中」ウィンドウを表示するまでの猶予 |
+| `WorkerStopTimeout` | `6 秒` | 全バックグラウンド対象並列停止の上限 |
+| `DatabaseStopTimeout` | `2 秒` | `DatabaseWriteCoordinator.StopAsync` の上限 |
+| `DatabaseOptimizeTimeout` | `30 秒` | 終了時 `PRAGMA optimize` / `VACUUM` の上限 |
+| `SessionEndingStopTimeout` | `2 秒` | OS シャットダウン時の停止上限 |
+| `ShutdownWatchdogMargin` | `7 秒` | 各段階上限を超過した際の強制終了猶予 |
+
+### 5.1 終了シーケンスの 3 フェーズ
+
+1. **Phase 1（クリーンアップ）**: `StoreAutoSaveService.Stop()` → 監視タイマー開始（初期 15 秒）→ サブウィンドウを閉じてメインウィンドウ入力無効化 → `GracefulShutdownService.StopAsync(6s, 2s)`：
+   - 並列停止対象（10 件）: `FileChangeMonitor`, `UpdateCheckScheduler`, `WebViewer`, `VideoResumePosition`, `FileStatusUpdaterService`, `FileRegistrar.Worker`, `MetadataUpdater.Worker`, `ThumbnailRegenerationService.Worker`, `PreHashWorker`, `FullHashWorker`
+   - 残存子プロセス終了: `ChildProcessUtility.KillChildren(["ffprobe", "ffmpeg"])`（親 PID と開始時刻で自プロセス子のみに限定）
+   - `DatabaseWriteCoordinator.StopAsync()`（2 秒）
+   - メディアエンジン停止・ストア保存後、通常終了かつ正常停止時のみ `DatabaseMaintenance.OptimizeOnShutdown`（`PRAGMA optimize;`＋空きページ比率 `>= 0.25` なら `VACUUM;`）を最大 30 秒実行。その後 `SqliteConnection.ClearAllPools()`。
+2. **Phase 2（引き継ぎ）**: 更新時は `launchUpdater()`（`WaitExitThenApplyUpdates`）、通常時は単一インスタンスキー解除後に必要なら `AppInstance.Restart`。
+3. **Phase 3（終了）**: 全処理が正常停止していれば `_rootServiceProvider.Dispose()` し、`this.Exit()`。
+
+### 5.2 OS シャットダウン / サインアウト（`SessionEndingHook`）
+
+各メインウィンドウへ `SetWindowSubclass` で `WM_ENDSESSION (0x0016)` をフックし、`StoreAutoSaveService.Stop()` → `StopBackgroundWorkAsync(2s, 1s)`（最大 3.5 秒待機）→ ストア保存 → SQLite プール解放 → `Exit()` を同期的に行います。
+
+---
+
+## 6. 関連ファイル一覧
+
+| 分類 | パス |
+| --- | --- |
+| エントリ・起動・終了 | `MediaDeck/Program.cs`、`MediaDeck/App.xaml.cs`、`MediaDeck.Composition/Startup/*`、`MediaDeck.Core/Services/Shutdown/*`、`MediaDeck/Services/SessionEndingHook.cs`、`MediaDeck/Services/StartupErrorReporter.cs` |
+| 設定・状態ストア | `MediaDeck.Store/*`、`MediaDeck.Core/Services/AutoSave/*`、`MediaDeck.Common/Utilities/SafeFileUtility.cs` |
+| DB 管理・バックアップ/復元 | `MediaDeck.Core/Services/Database/*`、`MediaDeck.Composition/Database/Migrations/*` |
+| ログ | `MediaDeck.Core/Services/Logging/*` |
+| テスト | `MediaDeck.Core.Tests/Services/Database/*`、`MediaDeck.Core.Tests/Services/Shutdown/*`、`MediaDeck.Core.Tests/Stores/*` |

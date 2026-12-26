@@ -1,0 +1,195 @@
+# メディア種別拡張（MediaDeck.MediaItemTypes / .UI）
+
+本ドキュメントは、画像・動画・PDF・アーカイブ・フォルダグループ・不明の 6 種別を扱う `MediaDeck.MediaItemTypes` および `MediaDeck.MediaItemTypes.UI` のアーキテクチャ、種別ごとの固有仕様、そして拡張手順をまとめたものです。
+
+> 記載内容は `develop` ブランチ（コミット `508f803f` 時点）のコードに基づきます。実装を変更した場合は本ドキュメントも更新してください。
+
+---
+
+## 1. 全体構成とコア契約
+
+### 1.1 列挙型
+
+- `MediaType`（`MediaDeck.Composition/Enum/MediaType.cs`）: `Image = 0`, `Video = 1`, `Pdf = 2`, `Archive = 3`, `FolderGroup = 4`, `Unknown = 99`
+- `FileHealthStatus`（`MediaDeck.Composition/Enum/FileHealthStatus.cs`）: `Normal = 0`, `ReadError = 1`
+- `ExecutionType`（`MediaDeck.Composition/Enum/ExecutionType.cs`）: フォルダグループの `Internal` / `External` 実行切り替え
+
+### 1.2 主要インターフェース（`MediaDeck.Composition/Interfaces/MediaItemTypes/`）
+
+| インターフェース | 役割 |
+| --- | --- |
+| `IMediaItemTypeProvider` | パス判定（`IsTargetPath`）、ディスク状態取得（`GetPathStatus`）、DB 関連テーブルの `Include`（`IncludeTables`）、実行（`ExecuteAsync`, `CanPassStartPosition`） |
+| `IMediaItemFactory` / `IMediaItemFactoryOf<TViewModel>` | `Operator`・`Model`・`ViewModel`・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel`・実行設定の生成と DB レコード反映 |
+| `IMediaItemTypeService`（実装: `MediaDeck.Core/Services/MediaItemTypeService.cs`） | 全 `Provider` と `Factory` を束ね、パス/種別解決（未対応は `Unknown` フォールバック）と `IncludeTables` 連結を一元提供 |
+| `IMediaItemModel` | 1 アイテムのメモリ表現（`Changed`, パス/サムネイル/`ThumbnailRevision`, 位置/タグ/メタデータ/撮影情報, `ExecuteFileAsync` 等） |
+| `IMediaItemOperator` | 新規登録、エラーフォールバック登録、再解析、読み込みエラー印付け、メタデータ更新、使用回数/説明更新 |
+| `IThumbnailRegenerator` | UI 非依存のサムネイル再生成（`ThumbnailRegenerationService` から呼ばれる） |
+| `IExecutionProgramObjectModel` | 外部/内部プログラム起動設定（`[GenerateJsonConfigDto]`） |
+| `IMediaItemViewModel` / `IThumbnailPickerViewModel` / `IBulkThumbnailConfigViewModel` / `IExecutionProgramConfigViewModel` | View 側で束ねる ViewModel 契約 |
+
+---
+
+## 2. DI 登録・ライフタイム・プラットフォーム分離
+
+### 2.1 `[Inject]` 登録パターン（AutoDiAttributes）
+
+`MediaDeck/App.xaml.cs` が各プロジェクトの `DIRegistration.AddGeneratedServices` を呼び出します。
+
+- `*MediaItemTypeProvider`: `[Inject(Singleton)]` および `[Inject(Singleton, typeof(IMediaItemTypeProvider))]`
+- `*MediaItemFactory`: `[Inject(Scoped, typeof(IMediaItemFactory))]` および `[Inject(Scoped, typeof(IMediaItemFactoryOf<*MediaItemViewModel>))]`
+- `*ThumbnailRegenerator`: `[Inject(Singleton, typeof(IThumbnailRegenerator))]`（`Unknown` には実装なし）
+- `*MediaItemOperator`, `*ThumbnailPickerViewModel`, `*BulkThumbnailConfigViewModel`, `*ExecutionProgramObjectModel`, `*ExecutionProgramConfigViewModel`, `BaseThumbnailPickerModel`, `FolderGroupThumbnailPickerModel`, `ArchivePageReader`: `[Inject(Transient)]`
+
+### 2.2 メモリリーク対策: `UntrackedInstance<T>`
+
+`*MediaItemModel` と `*MediaItemViewModel` には **`[Inject]` を付けず**、`UntrackedInstance<T>.Create(IServiceProvider)`（`ActivatorUtilities.CreateFactory<T>` ベース）で生成します。DI コンテナのタブ用 `IServiceScope` が大量の `IDisposable` モデル/VM を保持し続けるリークを防ぐためです（全 6 種別を `MediaItemInstanceLifetimeTests` で検証）。
+
+### 2.3 Windows / WinRT 依存の反転
+
+`MediaDeck.MediaItemTypes` を Windows 非依存に保って Linux CI でテストできるようにするため、以下のプラットフォーム依存実装は `MediaDeck.MediaItemTypes.UI` 側でインターフェース登録しています。
+
+- `IPdfDocumentOperator` → `PdfDocumentOperator`（`Transient`、WinRT `Windows.Data.Pdf` を使用）
+- `IMediaEngineService` → `FlyleafEngineService`（`Singleton`、FlyleafLib の遅延ロードと終了時解放）
+
+### 2.4 UI 解決機構（5 つの `DataTemplateSelector`）
+
+専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 5 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
+
+1. `MediaItemDetailTemplateSelector`: 詳細ビューア（`*DetailViewerPreviewControlView`）
+2. `MediaItemThumbnailControlTemplateSelector`: 一覧サムネイルカード（`*ThumbnailControlView`）
+3. `MediaItemThumbnailPickerTemplateSelector`: サムネイル選択（`*ThumbnailPickerView`）
+4. `MediaItemExecutionConfigTemplateSelector`: 実行設定（`DefaultExecutionConfigView` / `FolderGroupExecutionConfigView`）
+5. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
+
+プレビュー側の任意機能契約は `MediaDeck.MediaItemTypes.UI/Base/Views/` の `IDeferredDetailPreview`（遅延ロード昇格）、`ILinkableImagePreview`（並べて比較の拡大・移動連動）、`IPagedPreview`（ページ操作）、`ISeekablePreview`（シーク操作）です。
+
+---
+
+## 3. 基底クラスと共通ヘルパー
+
+### 3.1 `MediaDeck.MediaItemTypes/Base/`
+
+- **`BaseMediaItemTypeProvider`**: `ScanConfig.TargetExtensions` による拡張子照合、`FileInfo` ベースの状態取得、`DefaultExecutionProgramObjectModel.BuildArguments` による起動。
+- **`BaseMediaItemFactory<...>`**: DB レコードからモデルへの共通反映（`LargeThumbnailFilePath` 解決含む）。固有列は `ApplyMediaTypeSpecificProperties` をオーバーライドします。
+- **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、共通 `Properties` 構築、`ExecuteFileAsync`（起動後に使用回数加算）。
+- **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時はサムネイル・手動 GPS・`ThumbnailTime` 等を保持）。
+- **`BaseThumbnailPickerModel`**: `SafeFileUtility.WriteAllBytesAtomicAsync` で小/大サムネイルを原子的書き込み → モデル更新 → `IDatabaseWriteCoordinator` 経由で DB 更新 → 差し替えられた旧サムネイル削除。
+- **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットし、現行維持（`settings == null`）時は `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）を守ります。
+- **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
+- **画像・サムネイル支援**:
+  - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小 JPEG を生成。
+  - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。
+  - `ImageMagickResourceLimiter`（最大 65535px / メモリ 25% / ディスク 4 GiB）と `ImageMagickFormatRestriction`（SVG/MVG/PS/PDF/URL 等の危険形式を `Unregister`）。`App.xaml.cs` の起動初期化で適用します。
+  - `DetailImageLoadPlanner`: 詳細画像の 3 段階読み込み（`Thumbnail` / `ViewportFitted` / `FullResolution`）。`.gif`/`.webp`/`.apng` はアニメ維持のため縮小デコードを無効化。
+
+### 3.2 `MediaDeck.MediaItemTypes.UI/Base/`
+
+- `UserControlBase<T>`: `ViewModel` 依存関係プロパティと `DataContext` の双方向同期。
+- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
+
+---
+
+## 4. 全 6 メディア種別の比較と固有仕様
+
+共通のサムネイル既定値（`ThumbnailConfigModel`）: 小 `300px`、大作成 `true`、大上限 `1920px`。
+
+| 種別 | `MediaType` | 既定拡張子数 | DB 詳細テーブル | 主な解析/描画ライブラリ | 大サムネイル |
+| --- | --- | --- | --- | --- | --- |
+| `Image` | `0` | 20 | `ImageFiles`（現行は行未生成） | `MetadataExtractor`, `Magick.NET` | 作らない（元画像を使用） |
+| `Video` | `1` | 16 | `VideoFiles` | `FFMpegCore`, `FlyleafLib` | 作成する |
+| `Pdf` | `2` | 1（`.pdf`） | `PdfFiles` | WinRT `Windows.Data.Pdf` | 作成する |
+| `Archive` | `3` | 3（`.zip`/`.7z`/`.rar`） | `ArchiveFiles` | `ZipArchive`, `SharpCompress` | 作成する |
+| `FolderGroup` | `4` | なし（`Directory.Exists`） | `FolderGroupFiles` | 配下アイテムのサムネイルをコピー | 配下から生成/コピー |
+| `Unknown` | `99` | 対象外 | なし | — | なし |
+
+### 4.1 `Image`
+
+- 既定拡張子（`ScanConfigModel`）: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.tiff`, `.tif`, `.heif`, `.heic`, `.webp`, `.psd` ＋ RAW 9 種（`.arw`, `.cr2`, `.cr3`, `.dng`, `.nef`, `.orf`, `.pef`, `.raf`, `.rw2`）。`RawImageFile.RawExtensions` 自体は 26 種を認識するため、設定で拡張子を追加すれば RAW として扱えます。
+- `ImageMetadataFactory` で形式別（JPEG, TIFF/RAW, CR3, RAF, HEIF, PNG, BMP, GIF, ICO, PCX, PSD, Netpbm, RIFF, WebP）に抽出し、サイズ不明時のみ `MagickImageInfo` で補完します。`ImageFiles` テーブルは定義済みですが現行 `ImageMediaItemOperator` は行を生成しません。
+- サムネイル生成・サイズ取得・メタデータ取得の**すべて**が失敗した場合のみ登録失敗とします。
+- ピッカーは元ファイルからの再生成のみ（別画像指定は非対応）。詳細ビューアは 3 段階読み込みと `ILinkableImagePreview`（`ImageComparisonView` での 2～4 枚並べて比較）に対応します。
+
+### 4.2 `Video`
+
+- 既定拡張子: `.avi`, `.mp4`, `.m4a`, `.mov`, `.qt`, `.m2ts`, `.ts`, `.mpeg`, `.mpg`, `.mkv`, `.wmv`, `.asf`, `.flv`, `.f4v`, `.webm`, `.ogm`。
+- `FFMpegCore`（`FFProbe` 1 分・`FFMpeg.Snapshot` 2 分タイムアウト）で解析し、既定サムネイル位置は動画長の 20%（`VideoFiles.ThumbnailTime` に保存）。
+- 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。
+- **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
+- **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。
+- 一括再生成は「秒指定」または「% 指定」（既定 20%）。
+
+### 4.3 `Pdf`
+
+- 外部 PDF ライブラリは使わず、WinRT **`Windows.Data.Pdf`** を使用します。
+- 既定サムネイルは 1 ページ目（`PdfFiles.ThumbnailPage`、1 始まり）。`Metadata` に `PageCount` を保存します。
+- 詳細ビューア（`PdfDetailViewerPreviewControlView`）は `PdfPageSession` で最大 3 ページキャッシュ、長辺上限 4096、15 秒アイドルで文書ハンドルを解放します。ホイール・`PageUp`/`PageDown`・`ShowPage`・進行方向優先先読みに対応します。
+
+### 4.4 `Archive`
+
+- `.zip` は `System.IO.Compression.ZipArchive`、それ以外（`.7z`, `.rar` 等）は `SharpCompress` を使用します。ZIP 爆弾対策として 1 エントリ最大 **1 GiB**（`ArchiveEntryReadLimitStream`）。
+- エントリ順は `ArchiveEntryNameComparer` による自然順ソート。画像エントリは `IMediaItemTypeService.IsTargetPath(fileName, MediaType.Image)` で判定します。
+- `ArchiveFiles.ThumbnailEntry` は番号ではなく**エントリ名**で保存します。外部実行時に `StartPosition` がエントリ名で渡された場合は、自然順の 1 始まりページ番号へ変換して `{page}` に渡します。
+- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。
+
+### 4.5 `FolderGroup`
+
+- 拡張子ではなく `Directory.Exists(path)` で判定し、`FolderModel.IsGroupingRoot == true` の直下サブディレクトリが対象になります。
+- `FolderGroupFiles.ThumbnailItemPath` は移動・改名に耐えるようルートからの相対パスで保存します。
+- ハッシュ更新・移動/リネーム・ごみ箱移動・`GET_FILE_EXTENSION`・Web ビューアからは除外されます。
+- **順序依存と `IsUnderFolderGroup`**:
+  - 登録キューは並行数 1 で「配下ファイル → 直下ディレクトリ」の投入順に依存します（[background-tasks.md](background-tasks.md)）。
+  - 一括サムネイル再生成は `ThumbnailRegenerationBatch` で `FolderGroup` を最後に並べ替えます。
+  - 配下登録時の `GetIsUnderFolderGroup`、`FolderGroup` 登録時の配下一括更新、削除時の `FilesManager.RemoveFilesAsync` 再計算で `IsUnderFolderGroup` を維持します。
+- 実行設定は `FolderGroupExecutionProgramObjectModel`（`[JsonConfigDerivedType("folder_group")]`）で、`ExecutionType.Internal` なら MediaDeck 内でフォルダ検索として開きます。
+
+### 4.6 `Unknown`
+
+- `IsTargetPath` は常に `false` でスキャン対象外です。未知の拡張子や未対応 enum 値に対する安全弁として使われます。
+- `IThumbnailRegenerator` 実装はなく、ピッカーでの別画像ファイル指定のみ可能です。フィルター/スキャン/実行設定の選択肢からは除外されます。
+
+### 4.7 `FileHealthStatus.ReadError` の共通フロー
+
+- 登録・再解析時の共有違反は `FileRegistrar` が `500ms → 1000ms → 2000ms` でリトライし、なお失敗した例外（ファイル不在を除く）を `ReadError`・`ErrorMessage` 付きで登録して `IFileReadProblemReporter` で通知します。
+- UI では不在オーバーレイ優先でエラーオーバーレイを表示し、`ResolveLargeThumbnailUri` は `null` を返します。ハッシュ更新・ホバープレビューからは除外され、一括再生成は `IncludeReadErrorItems` がオンのときだけ再試行します。
+
+---
+
+## 5. 拡張手順チェックリスト
+
+### 5.1 既存の `MediaType` に拡張子を追加する場合
+
+1. `MediaDeck.Composition/Stores/Config/Model/ScanConfigModel.cs` の既定 `extensions` 配列に追加（※新規インストール時の既定値。既存設定へは自動追加されません）。
+2. 種別ごとの対応確認:
+   - `Image`: `RawImageFile.RawExtensions`、`ImageMetadataFactory`、`DetailImageLoadPlan.AnimatedImageExtensions`、`ImageMagickFormatRestriction.DisabledFormatNames`
+   - `Video`: 同梱 FFmpeg（`FFMpegCore`）と `FlyleafLib` の対応
+   - `Archive`: `ArchiveFileReader.Open`（`ZipArchive` / `SharpCompress`）の対応
+3. `MediaDeck.WebViewer/Media/MediaContentTypes.cs`（`BrowserImageExtensions`, `BrowserVideoExtensions`, MIME マッピング, `IsSafeInlineContentType`）。
+4. `MediaDeck.Core.Tests` にテストを追加。
+5. 11 言語 README（`README.md` / `docs/readme/README.*.md`）を更新。
+
+### 5.2 新しい `MediaType` を追加する場合
+
+1. **`MediaDeck.Composition`**: `Enum/MediaType.cs`、`ScanConfigModel.cs`（拡張子ベースの場合）。詳細テーブルが必要なら事前承認を得た上で [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) に従いエンティティ・`MediaDeckDbContext`・マイグレーションを追加。必要なら `IMediaItemModel`・`MediaCaptureInfoReader`・`ThumbnailRegenerationSettings` を更新。
+2. **`MediaDeck.MediaItemTypes`**: `<NewType>` 配下に `TypeProvider`・`Factory`（Model/VM は `UntrackedInstance<T>.Create`）・`MediaItemModel`（`[Inject]` なし）・`MediaItemOperator`・`ThumbnailRegenerator`・`MediaItemViewModel`（`[Inject]` なし）・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel` を追加し、`Base/` の反映箇所（`BaseMediaItemFactory`, `BaseMediaItemOperator`, `BaseThumbnailPickerModel`, `BaseThumbnailPickerViewModel`, `DefaultExecutionProgramConfigViewModel`）を更新。
+3. **`MediaDeck.MediaItemTypes.UI`**: `*ThumbnailControlView`・`*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`（＋固有実行設定なら `*ExecutionConfigView`）。WinRT/UI 依存はここに実装・登録。
+4. **`MediaDeck.Store`**: 固有 `IExecutionProgramObjectModel` 派生型を追加した場合は `ConfigJsonSerializerContext.cs` に `[JsonSerializable]` を追記。
+5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
+6. **`MediaDeck.ViewModels`**: `MediaTypeFilterCreatorViewModel.cs`、`ScanConfigPageViewModel.cs`、`PropertiesDetailViewModel.cs`、`BulkThumbnailConfigSectionViewModel.cs`、`ThumbnailPickerSelectorViewModel.cs`、`ViewerPaneViewModelBase.cs`。
+7. **`MediaDeck`**: 5 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailViewer.xaml.cs`（`SupportsDeferredPreview`）。
+8. **`MediaDeck.WebViewer`**: `MediaContentTypes.cs`、`WebViewerEndpoints.cs`、`WebViewerService.cs`、`wwwroot/index.html`、`wwwroot/app.js`。
+9. **11 言語 `.resw`**: `MediaDeck/Strings/*`（`Group_MediaType_*`, `FilterCreator_MediaType_*`, `FilterItem_MediaType_*`, `WebViewerWeb_Type*` 等）および `MediaDeck.MediaItemTypes.UI/Strings/*`。
+10. **テスト**: `MediaDeck.Core.Tests/MediaItemTypes/MediaItemInstanceLifetimeTests.cs` への追加と、Operator / Regenerator / Picker / BulkConfig の単体テスト追加。
+
+---
+
+## 6. 関連ファイル一覧
+
+| 分類 | パス |
+| --- | --- |
+| 契約・Enum・設定 | `MediaDeck.Composition/Enum/MediaType.cs`、`MediaDeck.Composition/Interfaces/MediaItemTypes/*`、`MediaDeck.Composition/Stores/Config/Model/ScanConfigModel.cs` |
+| 種別解決サービス | `MediaDeck.Core/Services/MediaItemTypeService.cs` |
+| 共通基底（コア） | `MediaDeck.MediaItemTypes/Base/*` |
+| 各種別（コア） | `MediaDeck.MediaItemTypes/{Image,Video,Pdf,Archive,FolderGroup,Unknown}/*` |
+| 共通基底・各種別（UI） | `MediaDeck.MediaItemTypes.UI/Base/*`、`MediaDeck.MediaItemTypes.UI/{Image,Video,Pdf,Archive,FolderGroup,Unknown}/*` |
+| セレクター・リソース | `MediaDeck/Views/Resources/Resources.xaml`、`MediaDeck/Views/Resources/*TemplateSelector.cs` |
+| テスト | `MediaDeck.Core.Tests/MediaItemTypes/*` |
