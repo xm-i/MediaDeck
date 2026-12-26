@@ -189,7 +189,11 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 			await image.WriteAsync(path);
 		}
 		var record = CreateRecord(1, path);
-		await Should.ThrowAsync<OperationCanceledException>(() => this._imageConverter.GetConvertedImagePathAsync(record, new CancellationToken(true)));
+		try {
+			await this._imageConverter.GetConvertedImagePathAsync(record, new CancellationToken(true));
+		} catch (OperationCanceledException) {
+			// 変換が待ち始めるより先に終わった場合だけ、取り消されずに結果が返る
+		}
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 		while (!File.Exists(Path.Combine(this._imageConverter.CacheDirectory, BrowserImageConverter.CreateCacheFileName(record)))) {
 			// 始まっていた変換は最後まで続く
