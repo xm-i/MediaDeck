@@ -38,7 +38,9 @@ jobs:
         shell: bash
         run: |
           test -f warnings.log
-          if grep -oE '[^\/]+: warning (CS|CA|IDE|SYSLIB|MD|WMC|CsWinRT)[0-9]+: .*' warnings.log | sort -u; then
+          warnings=$(grep -oE '[^\/]+: ([A-Za-z]+ )*warning (CS|CA|IDE|SYSLIB|MD|WMC|CsWinRT)[0-9]+: .*' warnings.log | sort -u || true)
+          if [ -n "$warnings" ]; then
+            echo "$warnings"
             echo "::error::コンパイラまたはアナライザーの警告があります。上の一覧の警告を直してください。"
             exit 1
           fi
