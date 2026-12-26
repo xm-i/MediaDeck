@@ -14,7 +14,8 @@
 
 - **ID は `xmi.MediaDeck` から変えない**: 変えると、すでに入れた人の更新が途切れる。
 - **案内には ID を書く**: 名前だけの `winget install MediaDeck` は、同じ名前のパッケージが 2 つ以上あると止まる。
-- **更新はアプリに任せる**: アプリが自分で更新するため、`RequireExplicitUpgrade` を付けて `winget upgrade --all` の対象から外す。インストーラーは起動中のアプリを強制終了するため、その予防にもなる。
+- **`winget upgrade --all` で更新できるようにする**: マニフェストに `RequireExplicitUpgrade` を付けない。この印は入れた時点で利用者の PC に記録されるため、一度付けて公開すると、あとで外しても、次に winget で入れ直すまで一括更新の対象にならない。
+- **起動中でも更新される**: インストーラーは起動中のアプリを確認なしで終了させ、更新が終わっても起動し直さない。設定と画面の状態は 5 秒ごとに保存しているため、失われるのは直前の数秒分に収まる。一括更新から外したい人には `winget pin add --id xmi.MediaDeck` を案内する。
 - **Windows App Runtime は依存関係で入れる**: インストーラーには入っていない。`Microsoft.WindowsAppSDK` を更新するときは、同じ版の `Microsoft.WindowsAppRuntime.<メジャー番号>` が winget にあることを確かめる。ないと登録の PR が検査で落ちる。
 - **インストール先にデータを置かない**: 上書きインストールとアンインストールで、`%LocalAppData%\MediaDeck` の中身はすべて消える。`--base data` のような指定は、`VelopackInstallLocation` が既定の保存先（`%AppData%\MediaDeck`）の下に置き換える。
 

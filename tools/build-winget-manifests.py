@@ -123,8 +123,6 @@ def build_installer_manifest(tag: str, release: dict) -> dict:
         "UpgradeBehavior": "install",
         "ProductCode": PRODUCT_CODE,
         "ReleaseDate": release["publishedAt"][:10],
-        # アプリが自分で更新するため、winget upgrade --all の対象から外す。インストーラーは起動中のアプリを強制終了する
-        "RequireExplicitUpgrade": True,
         "Dependencies": {"PackageDependencies": [build_runtime_dependency()]},
         "Installers": build_installers(tag, release),
     }
