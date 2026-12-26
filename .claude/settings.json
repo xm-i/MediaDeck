@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Edit(/MediaDeck.Composition/Database/Migrations/**)",
+      "Edit(/**/*.csproj)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-csharp.sh\"",
+            "timeout": 60,
+            "statusMessage": "C# の書式を整えています"
+          }
+        ]
+      }
+    ]
+  }
+}

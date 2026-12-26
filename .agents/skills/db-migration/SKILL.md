@@ -23,8 +23,9 @@ MediaDeck は EF Core のコードファースト自動マイグレーション�
    - `db.Database.EnsureCreatedAsync()` は `false` を返し、既存 DB に対しては何もしない。
    - `DbVersions` テーブル（`v1.0.0` 以降常に存在）の `Id = 1` レコードから現在バージョンを読み取る（レコード欠落時は `InitialVersion = 1` 扱い）。
    - **現在バージョン == `LatestVersion`**: 書き込みなしで即終了する（レコード欠落時のみ登録）。
-   - **現在バージョン > `LatestVersion`**: ダウングレード起動保護として警告ログを出力し、バージョンを変更せずマイグレーションをスキップする。
-   - **現在バージョン < `LatestVersion`**: `TargetVersion` 昇順で未適用ステップを **1 ステップ = 1 トランザクション** で順次実行し、各ステップ内で DDL/DML 適用と `DbVersions.Version` 更新をまとめてコミットする。途中で例外が発生した場合はそのステップをロールバックし、`ChangeTracker.Clear()` して例外を再スローする。
+   - **現在バージョン > `LatestVersion`**: 新しいアプリで更新された DB を古いアプリで壊さないよう、[DatabaseVersionTooNewException](file:///MediaDeck.Composition/Database/Migrations/DatabaseVersionTooNewException.cs) をスローして起動を中止する（DB は変更しない）。この保護を外したり、スキップして起動を続けるように変えたりしないこと。
+   - **現在バージョン < `LatestVersion`**: 適用前に DB のバックアップを作成し、`TargetVersion` 昇順で未適用ステップを **1 ステップ = 1 トランザクション** で順次実行し、各ステップ内で DDL/DML 適用と `DbVersions.Version` 更新をまとめてコミットする。途中で例外が発生した場合はそのステップをロールバックし、`ChangeTracker.Clear()` して例外を再スローする。
+3. **初期化の最後に**、書き込み中の読み取りがブロックされないよう、ジャーナルモードを WAL にする。
 
 ## 2. 関連ファイル一覧
 

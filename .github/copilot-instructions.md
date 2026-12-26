@@ -17,4 +17,4 @@
    - 日本語を正として、対応する 11 言語すべての `Resources.resw` を同時に更新すること（言語の一覧は AGENTS.md を参照）。
    - ロジック内では `IStringProvider` を使用すること。
 5. **バージョンアップ・リリース手順**:
-   - バージョン更新作業を行う際は [.agents/skills/version-bump/SKILL.md](../.agents/skills/version-bump/SKILL.md) または AGENTS.md の手順に従うこと。
+   - バージョン更新作業を行う際は [.agents/skills/version-bump/SKILL.md](../.agents/skills/version-bump/SKILL.md) の手順に従うこと。

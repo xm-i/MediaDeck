@@ -35,15 +35,16 @@ description: >-
 
 ## 3. CHANGELOG の更新（11 言語）
 
-CHANGELOG は 1 言語 1 ファイルです。英語は [CHANGELOG.md](file:///CHANGELOG.md)、他の 10 言語は `docs/changelog/CHANGELOG.<言語>.md` にあります。
-日本語版（[docs/changelog/CHANGELOG.ja.md](file:///docs/changelog/CHANGELOG.ja.md)）に新バージョンのエントリを先頭の版として書き、同じ内容を残りの 10 言語に翻訳して追加します。
+CHANGELOG は README と同じ 11 言語で、1 言語 1 ファイルです。英語は [CHANGELOG.md](file:///CHANGELOG.md)、他の 10 言語は `docs/changelog/CHANGELOG.<言語>.md` にあります。
+日本語版（[docs/changelog/CHANGELOG.ja.md](file:///docs/changelog/CHANGELOG.ja.md)）に新バージョンのエントリを先頭の版として書き、同じ内容を残りの 10 言語に翻訳して追加します。v1.1.1 以前の版は翻訳しません。
+手順 1 のコミットログを、次のルールに従って取捨選択・意訳します。
 
 ### CHANGELOG の記載ルール
 - **対象読者**: 一般ユーザー向け。
 - **構成**: バージョン見出し（`## vX.Y.Z`）の下にカテゴリの見出し（`###`）と箇条書きを置く。バージョン・カテゴリ・箇条書きの数と順序は全言語で揃える（`RepositoryConsistencyTests` で検出される）。カテゴリの見出しの訳は、各ファイルの直前の版に合わせる。
-  - ※ `.github/workflows/release.yml` は英語の `## vX.Y.Z` の節と各言語の CHANGELOG へのリンクを GitHub Releases の本文にし、アプリの更新通知は他の言語の節をタグのファイルから直接読む。**タグを付ける前に**全言語を揃えること。
+- **使われる場所**: GitHub Releases の本文は英語だけにし、他の言語は CHANGELOG へのリンクを載せる。更新パッケージのリリースノートには英語と日本語を入れる（どちらも `.github/workflows/release.yml` が `tools/build-release-notes.py` で作る）。リリースに載っていない言語は、アプリの更新通知が更新先のタグのファイルを、サイトが既定ブランチのファイルを直接読む。そのため、**タグを付ける前に**全言語を揃え、ファイルの場所・名前とバージョン見出しの形を変えないこと（変える場合は `ReleaseNotesLocalizer` と MediaDeckSite の `fetch-releases.mjs` も直す）。
 - **翻訳**: `docs/localization.md` の翻訳ルール・記号のルール・用語集に従い、画面名・機能名は各言語の `.resw` の訳に合わせる。
-- **記載基準**: ユーザーの操作・体験に直接影響する変更のみを記載する。内部的なリファクタリング、コード品質、開発用スクリプトの変更などは記載しない。
+- **記載基準**: 「このアプリを使うユーザーの操作・体験に直接影響する変更か？」で判断し、該当する変更だけを記載する。内部的なリファクタリング、コード品質、開発用スクリプトの変更などは記載しない。
 - **文体**: 技術用語・クラス名・メソッド名は使わず、どの言語でも一般ユーザー向けの平易な表現で書く（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）。
 
 ### 記載フォーマット例（該当するカテゴリのみ記載）
@@ -80,8 +81,8 @@ dotnet format --verify-no-changes
 
 ## 6. リリースの公開と winget の登録
 
-タグを push すると、`.github/workflows/release.yml` がリリースをドラフトで作ります。公開（Publish）はユーザーが行います。
+タグを push すると、`.github/workflows/release.yml` がリリースをドラフトで作ります。公開するまで、既存の利用者には自動更新が届きません。公開（Publish）はユーザーが行います。
 
-- 公開前に、両チャンネル（`win-x64` / `win-arm64`）の `Setup.exe`・`Portable.zip`・更新パッケージが揃っていることを確認する。`Setup.exe` がないと winget に登録できない。
+- 公開前に、両チャンネル（`win-x64` / `win-arm64`）の `Setup.exe`・`Portable.zip`・更新パッケージが揃っていることと、リリースノートの内容を確認する。`Setup.exe` がないと winget に登録できない。
 - 公開すると、`.github/workflows/winget.yml` が microsoft/winget-pkgs へ登録の PR を出す。実行が成功したことと、PR の検査が通ったことを確認する。
 - 失敗したときの対応は [docs/winget.md](file:///docs/winget.md) を参照する。
