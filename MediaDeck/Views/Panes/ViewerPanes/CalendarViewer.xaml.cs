@@ -64,9 +64,13 @@ public sealed partial class CalendarViewer {
 	/// <summary>
 	/// 日の選択を ViewModel に伝えます。
 	/// </summary>
+	/// <remarks>
+	/// 基底クラスの処理は、一覧の項目がファイルであることを前提に、ライブラリの選択中のファイルを置き換えます。
+	/// ここでは項目が日のマスで、呼び出すとファイルの選択が外れるため、基底クラスの処理は呼び出しません。
+	/// </remarks>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
-	private void List_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+	protected override void List_SelectionChanged(object sender, SelectionChangedEventArgs e) {
 		this.ViewModel?.ChangeSelectedCell(
 			e.AddedItems.OfType<CalendarDayCell>().FirstOrDefault(),
 			e.RemovedItems.OfType<CalendarDayCell>().FirstOrDefault());

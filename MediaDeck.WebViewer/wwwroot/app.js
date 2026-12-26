@@ -1669,7 +1669,7 @@ import { setupTrack } from './track.js';
 
   /** @returns {number} 次の写真へ進むまでの秒数 */
   function readSlideshowInterval() {
-    let saved = NaN;
+    let saved = Number.NaN;
     try {
       saved = Number(localStorage.getItem(SLIDESHOW_STORAGE_KEY));
     } catch {

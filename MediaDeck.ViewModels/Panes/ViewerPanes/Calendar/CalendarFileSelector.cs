@@ -118,7 +118,7 @@ public class CalendarFileSelector : ViewModelBase {
 	/// 読み込んだファイルを選択します。一覧に同じファイルがあれば、一覧のほうを使います（評価やタグの変更が一覧にも反映されるようにするため）。
 	/// </summary>
 	/// <param name="models">読み込んだファイルのモデル。</param>
-	private void SelectModels(IReadOnlyList<IMediaItemModel> models) {
+	private void SelectModels(List<IMediaItemModel> models) {
 		var loadedFiles = this._library.Files.ToDictionary(x => x.FileModel.Id);
 		var owned = new List<IDisposable>();
 		var selection = new List<IMediaItemViewModel>(models.Count);
@@ -144,7 +144,7 @@ public class CalendarFileSelector : ViewModelBase {
 	/// </summary>
 	/// <param name="selection">新しい選択。選択を外す場合は <c>null</c>。</param>
 	/// <param name="owned">新しい選択のために作った、後で破棄するもの。</param>
-	private void ReplaceSelection(IMediaItemViewModel[]? selection, IReadOnlyCollection<IDisposable> owned) {
+	private void ReplaceSelection(IMediaItemViewModel[]? selection, List<IDisposable> owned) {
 		if (selection is not null) {
 			this._library.SelectedFile.Value = null;
 			this._library.SelectedFiles.Value = selection;
