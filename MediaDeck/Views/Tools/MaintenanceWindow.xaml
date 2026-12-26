@@ -38,7 +38,8 @@
 			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Padding="16,8,16,16"
 			VerticalScrollBarVisibility="Auto" >
-			<toolkit:SwitchPresenter TargetType="vm:MaintenanceTab"
+			<toolkit:SwitchPresenter VerticalAlignment="Top"
+				TargetType="vm:MaintenanceTab"
 				Value="{x:Bind ViewModel.CurrentTab.Value, Mode=OneWay}" >
 				<toolkit:Case Value="Backup" >
 					<local:DatabaseBackupsSection ViewModel="{x:Bind ViewModel.Backups}" />
