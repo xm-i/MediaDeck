@@ -174,13 +174,15 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 			return;
 		}
 
+		// 読み込みの途中で書き込まれた場合に、次の確認で古いと分かるよう、読み込む前の時刻を記録する
+		var startedAt = DateTime.Now;
 		var lastWriteTime = File.GetLastWriteTime(filePath);
 		var hash = FileHashUtility.ComputeFileHash(filePath);
 
 		// PreHash は先頭だけのハッシュのため、変わっていなくても、FullHash を計算したあとに書き込まれていれば古いとみなす
 		await this.UpdateColumnsAsync(mediaItemId, x => x
 			.SetProperty(m => m.PreHash, hash)
-			.SetProperty(m => m.PreHashUpdatedTime, DateTime.Now)
+			.SetProperty(m => m.PreHashUpdatedTime, startedAt)
 			.SetProperty(m => m.FullHash, m => m.PreHash == hash && m.FullHashUpdatedTime >= lastWriteTime ? m.FullHash : null)
 			.SetProperty(m => m.FullHashUpdatedTime, m => m.PreHash == hash && m.FullHashUpdatedTime >= lastWriteTime ? m.FullHashUpdatedTime : null), ct).ConfigureAwait(false);
 	}
@@ -323,11 +325,12 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 			return;
 		}
 
+		var startedAt = DateTime.Now;
 		var fullHash = FileHashUtility.ComputeFullFileHash(filePath, ct);
 
 		await this.UpdateColumnsAsync(mediaItemId, x => x
 			.SetProperty(m => m.FullHash, fullHash)
-			.SetProperty(m => m.FullHashUpdatedTime, DateTime.Now), ct).ConfigureAwait(false);
+			.SetProperty(m => m.FullHashUpdatedTime, startedAt), ct).ConfigureAwait(false);
 	}
 
 	/// <summary>

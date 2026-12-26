@@ -36,6 +36,30 @@ internal static class FileChangePathUtility {
 	}
 
 	/// <summary>
+	/// パスが、いずれかの基準パスと同じか、その中にあるかを判定します。
+	/// 基準パスの数だけ比べる代わりに、パスの親を順にたどって調べるため、基準パスが多くても時間がかかりません。
+	/// </summary>
+	/// <param name="candidatePath">対象パス</param>
+	/// <param name="normalizedBasePaths">正規化済みの基準パス（大文字と小文字を区別しない集合）</param>
+	/// <returns>いずれかと同じか、その中にある場合は <c>true</c></returns>
+	public static bool IsSelfOrDescendantOfAny(string candidatePath, HashSet<string> normalizedBasePaths) {
+		var path = NormalizePath(candidatePath);
+		if (string.IsNullOrEmpty(path) || normalizedBasePaths.Count == 0) {
+			return false;
+		}
+		if (normalizedBasePaths.Contains(path)) {
+			return true;
+		}
+		for (var index = path.LastIndexOfAny(['\\', '/']); index >= 0; index = index == 0 ? -1 : path.LastIndexOfAny(['\\', '/'], index - 1)) {
+			// ドライブのルート（C:\ など）は、末尾の区切り文字が付いたまま正規化される
+			if (normalizedBasePaths.Contains(path[..index]) || normalizedBasePaths.Contains(path[..(index + 1)])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>
 	/// 対象パスが基準パスと一致する、またはその配下にあるかを判定します。
 	/// </summary>
 	/// <param name="candidatePath">判定対象のパス</param>

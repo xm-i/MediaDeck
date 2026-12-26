@@ -919,4 +919,50 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 		reanalyzedIds.ShouldBe([1L]);
 		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
 	}
+
+	/// <summary>
+	/// 更新日時の古いファイルに差し替えられた場合でも、計算済みのハッシュを消して計算し直すことを検証します。
+	/// 残っていると、内容の違うファイルが重複として検出されます。
+	/// </summary>
+	[Fact]
+	public async Task UpdateFileInfo_ReplacedWithOlderFile_ClearsHashAndQueuesUpdate() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		var hashedTime = DateTime.Now.AddDays(-1);
+		var olderTime = hashedTime.AddDays(-30);
+		var filePath = "C:\\test\\replaced.jpg";
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(new MediaItem {
+				MediaItemId = 1,
+				MediaType = MediaType.Image,
+				FilePath = filePath,
+				DirectoryPath = "C:\\test",
+				Description = string.Empty,
+				IsExists = true,
+				FileSize = 1000,
+				ModifiedTime = hashedTime,
+				PreHash = "pre",
+				PreHashUpdatedTime = hashedTime,
+				FullHash = "full",
+				FullHashUpdatedTime = hashedTime,
+				IsUnderFolderGroup = false
+			});
+			await db.SaveChangesAsync();
+		}
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
+		var providerMock = new Mock<IMediaItemTypeProvider>();
+		providerMock.Setup(x => x.GetPathStatus(filePath)).Returns(new MediaItemPathStatus(true, 1000, olderTime, olderTime, olderTime));
+		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
+		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+
+		await service.UpdateFileInfo();
+
+		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(1), Times.Once);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			var item = (await db.MediaItems.FindAsync(1L))!;
+			item.PreHashUpdatedTime.ShouldBeNull();
+			item.FullHash.ShouldBeNull();
+			item.FullHashUpdatedTime.ShouldBeNull();
+		}
+	}
 }

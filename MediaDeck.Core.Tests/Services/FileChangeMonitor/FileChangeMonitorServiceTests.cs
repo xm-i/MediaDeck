@@ -930,4 +930,38 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 	public void Dispose_DoesNotThrow() {
 		Should.NotThrow(() => this._sut.Dispose());
 	}
+
+	/// <summary>
+	/// 移動先がほかのアイテムとして登録されている変更（検出したあとにスキャンで登録された場合など）と、そこへの玉突きだけを残して、ほかの変更は反映することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyChangesAsync_WhenSomeDestinationsAreRegistered_AppliesOthers() {
+		string Resolve(string name) {
+			return Path.Combine(this._tempRoot, name);
+		}
+		MediaItem CreateItem(long id, string name) {
+			return new MediaItem { MediaItemId = id, MediaType = MediaType.Image, FilePath = Resolve(name), DirectoryPath = this._tempRoot, Description = string.Empty, IsUnderFolderGroup = false };
+		}
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.AddRange(CreateItem(1, "a.jpg"), CreateItem(2, "registered.jpg"), CreateItem(3, "c.jpg"), CreateItem(4, "d.jpg"));
+			await db.SaveChangesAsync();
+		}
+		var conflicted = new FileChangeItem { MediaItemId = 1, ChangeType = FileChangeType.Moved, OldPath = Resolve("a.jpg"), NewPath = Resolve("registered.jpg") };
+		var blocked = new FileChangeItem { MediaItemId = 3, ChangeType = FileChangeType.Renamed, OldPath = Resolve("c.jpg"), NewPath = Resolve("a.jpg") };
+		var applicable = new FileChangeItem { MediaItemId = 4, ChangeType = FileChangeType.Renamed, OldPath = Resolve("d.jpg"), NewPath = Resolve("e.jpg") };
+		foreach (var item in new[] { conflicted, blocked, applicable }) {
+			this._tracker.UnprocessedChanges.Add(item);
+		}
+		var notifications = new List<AppNotification>();
+		using var subscription = this._appNotifDispatcher.Notify.Subscribe(notifications.Add);
+
+		(await this._sut.ApplyChangesAsync([conflicted, blocked, applicable], false)).ShouldBeTrue();
+
+		this._tracker.UnprocessedChanges.ShouldBe([conflicted, blocked]);
+		notifications.ShouldHaveSingleItem().Severity.ShouldBe(NotificationSeverity.Error);
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			(await db.MediaItems.OrderBy(x => x.MediaItemId).Select(x => x.FilePath).ToListAsync())
+				.ShouldBe([Resolve("a.jpg"), Resolve("registered.jpg"), Resolve("c.jpg"), Resolve("e.jpg")]);
+		}
+	}
 }

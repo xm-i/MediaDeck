@@ -56,6 +56,14 @@ internal sealed class FileChangeReconciler {
 	private readonly Action<string> _resetRetryCount;
 
 	/// <summary>
+	/// ドライブや共有フォルダのルートに届くかどうかを確かめる処理を取得または設定します（テストで差し替えるため）。
+	/// </summary>
+	internal Func<string, bool> RootExists {
+		get;
+		set;
+	} = Directory.Exists;
+
+	/// <summary>
 	/// <see cref="FileChangeReconciler"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="dbFactory">DBコンテキストファクトリー</param>
@@ -134,7 +142,7 @@ internal sealed class FileChangeReconciler {
 			cancellationToken);
 
 		EvaluateRemainingMissingItems(
-			classification.MissingDbItems,
+			this.ExcludeItemsOnUnavailableDrives(classification.MissingDbItems),
 			input.UntouchedExistingItems,
 			addedEvaluation.MatchedUntouchedItems,
 			addedEvaluation.UpgradedUntouchedItems,
@@ -963,6 +971,34 @@ internal sealed class FileChangeReconciler {
 			this._logger.LogError(ex, "Failed to inspect added file: {Path}", filePath);
 			return false;
 		}
+	}
+
+	/// <summary>
+	/// 切断されたドライブや共有フォルダにあるアイテムを、消失したものから除きます。
+	/// ファイルが残っていても無いように見えるため、「削除」として反映すると、タグや評価が失われてしまいます。
+	/// </summary>
+	/// <param name="missingDbItems">ファイルが見つからないアイテム。</param>
+	/// <returns>ドライブや共有フォルダに届いていて、ファイルだけが無いアイテム。</returns>
+	private List<MediaItem> ExcludeItemsOnUnavailableDrives(List<MediaItem> missingDbItems) {
+		var unavailableRoots = missingDbItems
+			.Select(x => GetRoot(x.FilePath))
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.Where(x => !this.RootExists(x))
+			.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		if (unavailableRoots.Count == 0) {
+			return missingDbItems;
+		}
+		this._logger.LogWarning("ドライブまたは共有フォルダに接続できないため、削除されたかどうかを判定しません: {Roots}", unavailableRoots);
+		return missingDbItems.Where(x => !unavailableRoots.Contains(GetRoot(x.FilePath))).ToList();
+	}
+
+	/// <summary>
+	/// パスのドライブや共有フォルダのルートを取得します。
+	/// </summary>
+	/// <param name="path">パス。</param>
+	/// <returns>ルート。取得できない場合は空文字列。</returns>
+	private static string GetRoot(string path) {
+		return Path.GetPathRoot(path) ?? string.Empty;
 	}
 
 	/// <summary>
