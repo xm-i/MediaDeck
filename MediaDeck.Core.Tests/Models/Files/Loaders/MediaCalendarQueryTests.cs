@@ -50,12 +50,14 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 	[InlineData(CalendarDateBasis.CreationTime, 2)]
 	[InlineData(CalendarDateBasis.ModifiedTime, 3)]
 	[InlineData(CalendarDateBasis.RegisteredTime, 4)]
+	[InlineData(CalendarDateBasis.LastAccessTime, 5)]
 	public async Task Read_UsesSelectedBasis(CalendarDateBasis basis, int expectedMonth) {
 		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1, configure: x => {
 			x.TakenTime = new DateTime(2026, 1, 1);
 			x.CreationTime = new DateTime(2026, 2, 1);
 			x.ModifiedTime = new DateTime(2026, 3, 1);
 			x.RegisteredTime = new DateTime(2026, 4, 1);
+			x.LastAccessTime = new DateTime(2026, 5, 1);
 		}));
 
 		var calendar = await this.ReadAsync(basis);

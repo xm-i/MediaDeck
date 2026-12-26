@@ -387,6 +387,14 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
     Save-Picture 'main-narrow-calendar-year' $main
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Month'] -Root $main -Type $types::ListItem)
+    # 日付の基準を、一覧の最後（最終アクセス日時）に変える
+    $basis = Get-Element 'DateBasisComboBox' -Root $main
+    Invoke-Element $basis
+    Save-Picture 'main-narrow-calendar-basis' $main
+    Invoke-Element (Wait-For '日付の基準' {
+      $basis.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Select-Object -Last 1
+    })
+    Save-Picture 'main-narrow-calendar-access' $main
     Invoke-Element (Get-Element $texts['Calendar_TodayButton.Content'] -Root $main -Type $types::Button)
     Save-Picture 'main-narrow-calendar-today' $main
   }

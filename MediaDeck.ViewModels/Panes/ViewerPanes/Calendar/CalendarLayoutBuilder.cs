@@ -47,6 +47,8 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 				date.Day.ToString(CultureInfo.CurrentCulture),
 				count,
 				countText,
+				FormatNumber(count),
+				FormatShortCount(count),
 				day is null ? null : getThumbnailUri(day.RepresentativeId),
 				date == today,
 				$"{date.ToString("D", CultureInfo.CurrentCulture)} {countText}");
@@ -132,6 +134,25 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 	/// <returns>表示用の数字。</returns>
 	private static string FormatNumber(int count) {
 		return count.ToString("N0", CultureInfo.CurrentCulture);
+	}
+
+	/// <summary>
+	/// 件数を、狭い場所に収まるように「1.2K」「20K」「1.5M」のような短い文字列にします。端数は切り捨てます。
+	/// </summary>
+	/// <param name="count">件数。</param>
+	/// <returns>表示用の短い件数。</returns>
+	private static string FormatShortCount(int count) {
+		return count switch {
+			>= 1_000_000 => Format(1_000_000, "M"),
+			>= 1_000 => Format(1_000, "K"),
+			_ => FormatNumber(count),
+		};
+
+		// 小数は、数字が 1 桁のときだけ付ける（2 桁以上では幅が足りなくなるため）
+		string Format(int unit, string symbol) {
+			var value = count < unit * 10 ? count / (unit / 10) / 10m : count / unit;
+			return $"{value.ToString("0.#", CultureInfo.CurrentCulture)}{symbol}";
+		}
 	}
 
 	/// <summary>
