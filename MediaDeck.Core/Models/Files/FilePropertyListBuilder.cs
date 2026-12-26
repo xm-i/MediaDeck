@@ -68,6 +68,7 @@ public class FilePropertyListBuilder {
 			this.SummarizeDates("Details_Property_CreationTime", files.Select(x => (DateTime?)x.CreationTime)),
 			this.SummarizeDates("Details_Property_ModifiedTime", files.Select(x => (DateTime?)x.ModifiedTime)),
 			this.SummarizeDates("Details_Property_LastAccessTime", files.Select(x => (DateTime?)x.LastAccessTime)),
+			this.SummarizeDates("Details_Property_LastViewedTime", files.Select(x => x.LastViewedTime)),
 			this.SummarizeDates("Details_Property_RegisteredTime", files.Select(x => (DateTime?)x.RegisteredTime)),
 		];
 		return [.. properties.OfType<FileProperty>()];

@@ -80,8 +80,12 @@ public class CalendarPeriodSearchCondition : IExcludableSearchCondition {
 	public Expression<Func<MediaItem, bool>>? WherePredicate {
 		get {
 			if (this.GetPeriod() is not { } period) {
-				// 撮影日時以外は、どのファイルにもある
-				return this.Basis == CalendarDateBasis.TakenTime ? m => m.TakenTime == null : m => false;
+				return this.Basis switch {
+					CalendarDateBasis.TakenTime => m => m.TakenTime == null,
+					CalendarDateBasis.ViewedTime => m => !m.ViewHistories.Any(),
+					// ほかの日時は、どのファイルにもある
+					_ => m => false,
+				};
 			}
 			if (!period.TryGetRange(out var start, out var end)) {
 				return m => false;
@@ -92,6 +96,7 @@ public class CalendarPeriodSearchCondition : IExcludableSearchCondition {
 				CalendarDateBasis.ModifiedTime => m => m.ModifiedTime >= start && m.ModifiedTime < end,
 				CalendarDateBasis.RegisteredTime => m => m.RegisteredTime >= start && m.RegisteredTime < end,
 				CalendarDateBasis.LastAccessTime => m => m.LastAccessTime >= start && m.LastAccessTime < end,
+				CalendarDateBasis.ViewedTime => m => m.ViewHistories.Any(h => h.ViewedTime >= start && h.ViewedTime < end),
 				_ => m => false,
 			};
 		}

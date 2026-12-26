@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Elementi al giorno</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Nessuna visualizzazione registrata</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Mostra in elenco i file senza data di acquisizione</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Mostra in elenco i file senza visualizzazioni registrate</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Imposta qui la posizione di {0} elemento selezionato</value>
@@ -812,7 +818,10 @@ Restart the app for the change to take effect.</value>
     <value>Data modifica</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Data ultimo accesso</value>
+    <value>Data ultimo accesso (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Data ultima visualizzazione</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Data aggiunta</value>
@@ -1045,7 +1054,13 @@ Restart the app for the change to take effect.</value>
     <value>Data modifica</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Data ultimo accesso</value>
+    <value>Data ultimo accesso (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Data ultima visualizzazione</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Data visualizzazione</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Data aggiunta</value>
@@ -1926,7 +1941,10 @@ Switch display language.</value>
     <value>Data modifica</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Data ultimo accesso</value>
+    <value>Data ultimo accesso (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Data ultima visualizzazione</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Data aggiunta</value>
@@ -3949,6 +3967,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>Nel visualizzatore dettagli e a schermo intero, classificando un file con un tasto numerico viene poi mostrato il file successivo. Non si applica durante una presentazione.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Cronologia visualizzazioni</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Configura la registrazione di quando vengono aperti i file.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Registra la cronologia visualizzazioni</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Registra quando un file viene mostrato per almeno 3 secondi nel visualizzatore dettagli, aperto con un programma esterno o aperto nel visualizzatore web. È possibile usarla per ordinare, cercare e nel calendario. Se disattivato, non viene registrato nulla di nuovo.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Cancella la cronologia visualizzazioni</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Cancella le date di visualizzazione registrate finora per tutti i file. I file non vengono eliminati.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Cancella...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>La cronologia visualizzazioni è stata cancellata.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Impossibile cancellare la cronologia visualizzazioni. Riprovare.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Cancellare la cronologia visualizzazioni?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Le date di visualizzazione registrate finora per tutti i file verranno cancellate. Questa operazione non può essere annullata. I file non vengono eliminati.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Cancella</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Restringe i risultati della ricerca usando le condizioni salvate. Se se ne selezionano più di una, vengono mostrati solo i file che le soddisfano tutte.</value>

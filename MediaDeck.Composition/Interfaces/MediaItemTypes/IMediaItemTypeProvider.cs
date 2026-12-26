@@ -31,6 +31,15 @@ public interface IMediaItemTypeProvider {
 	public bool CanPassStartPosition(Models.IExecutionProgramObjectModel program) {
 		return false;
 	}
+
+	/// <summary>
+	/// 外部のアプリではなく、MediaDeck の中で開くかどうかを判定します。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>MediaDeck の中で開く場合は <c>true</c>。既定では外部のアプリで開く</returns>
+	public bool OpensInApp(Models.IExecutionProgramObjectModel? program = null) {
+		return false;
+	}
 }
 
 public readonly struct MediaItemPathStatus {

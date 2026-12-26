@@ -41,6 +41,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	private readonly HlsTranscoder _videoTranscoder;
 	private readonly WebViewerCertificateStore _certificateStore;
 	private readonly IVideoResumePositionService _resumePositions;
+	private readonly IMediaViewHistoryService _viewHistory;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
 	private readonly ILoggerFactory _loggerFactory;
@@ -104,6 +105,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 	/// <param name="videoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 	/// <param name="certificateStore">HTTPS で使う証明書のストア</param>
 	/// <param name="resumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
+	/// <param name="viewHistory">ファイルを開いた履歴を記録するサービス（アプリ本体と共有する）</param>
 	/// <param name="filePathService">サムネイルのパスの解決に使うサービス</param>
 	/// <param name="appPathProvider">ログイン情報の保存先の取得に使うサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
@@ -121,6 +123,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		HlsTranscoder videoTranscoder,
 		WebViewerCertificateStore certificateStore,
 		IVideoResumePositionService resumePositions,
+		IMediaViewHistoryService viewHistory,
 		IFilePathService filePathService,
 		IAppPathProvider appPathProvider,
 		IStringProvider stringProvider,
@@ -138,6 +141,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._videoTranscoder = videoTranscoder;
 		this._certificateStore = certificateStore;
 		this._resumePositions = resumePositions;
+		this._viewHistory = viewHistory;
 		this._filePathService = filePathService;
 		this._stringProvider = stringProvider;
 		this._loggerFactory = loggerFactory;
@@ -452,6 +456,7 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 				this._pageReader,
 				this._videoTranscoder,
 				this._resumePositions,
+				this._viewHistory,
 				this._filePathService,
 				new WebViewerLocalizedStrings(this._stringProvider),
 				this._loggerFactory);

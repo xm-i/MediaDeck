@@ -27,6 +27,7 @@ public class SortItemFactoryTests {
 	[InlineData(SortItemKey.UsageCount)]
 	[InlineData(SortItemKey.Duration)]
 	[InlineData(SortItemKey.TakenTime)]
+	[InlineData(SortItemKey.LastViewedTime)]
 	[InlineData(SortItemKey.Random)]
 	public void Create_ValidKey_ReturnsSortItemWithCorrectKey(SortItemKey key) {
 		// Arrange

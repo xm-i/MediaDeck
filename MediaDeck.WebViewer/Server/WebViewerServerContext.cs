@@ -20,6 +20,7 @@ namespace MediaDeck.WebViewer.Server;
 /// <param name="PageReader">ページをめくって読むファイルの読み出し</param>
 /// <param name="VideoTranscoder">ブラウザ向けの動画の変換（HLS）</param>
 /// <param name="ResumePositions">動画の続きから再生する位置（アプリ本体のプレイヤーと共有する）</param>
+/// <param name="ViewHistory">ファイルを開いた履歴を記録するサービス（アプリ本体と共有する）</param>
 /// <param name="FilePathService">サムネイルのパスの解決に使うサービス</param>
 /// <param name="Strings">画面で使う文言（ブラウザーの言語ごと）</param>
 /// <param name="LoggerFactory">アプリ本体のロガーファクトリー</param>
@@ -35,6 +36,7 @@ internal sealed record WebViewerServerContext(
 	WebViewerPageReader PageReader,
 	HlsTranscoder VideoTranscoder,
 	IVideoResumePositionService ResumePositions,
+	IMediaViewHistoryService ViewHistory,
 	IFilePathService FilePathService,
 	WebViewerLocalizedStrings Strings,
 	ILoggerFactory LoggerFactory);

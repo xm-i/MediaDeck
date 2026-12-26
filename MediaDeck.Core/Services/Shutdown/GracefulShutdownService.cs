@@ -35,6 +35,7 @@ public class GracefulShutdownService : ServiceBase {
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IWebViewerService _webViewerService;
 	private readonly IVideoResumePositionService _videoResumePositionService;
+	private readonly IMediaViewHistoryService _mediaViewHistoryService;
 	private readonly ILogger<GracefulShutdownService> _logger;
 	private readonly Lock _stopLock = new();
 	private Task<bool>? _stopTask;
@@ -52,6 +53,7 @@ public class GracefulShutdownService : ServiceBase {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="webViewerService">LAN 内 Web ビューアのサービス</param>
 	/// <param name="videoResumePositionService">動画の再生をやめた位置を覚えるサービス</param>
+	/// <param name="mediaViewHistoryService">ファイルを開いた履歴を記録するサービス</param>
 	/// <param name="logger">ロガー</param>
 	public GracefulShutdownService(
 		FileChangeMonitorService fileChangeMonitor,
@@ -64,6 +66,7 @@ public class GracefulShutdownService : ServiceBase {
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IWebViewerService webViewerService,
 		IVideoResumePositionService videoResumePositionService,
+		IMediaViewHistoryService mediaViewHistoryService,
 		ILogger<GracefulShutdownService> logger) {
 		this._fileChangeMonitor = fileChangeMonitor;
 		this._updateCheckScheduler = updateCheckScheduler;
@@ -75,6 +78,7 @@ public class GracefulShutdownService : ServiceBase {
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._webViewerService = webViewerService;
 		this._videoResumePositionService = videoResumePositionService;
+		this._mediaViewHistoryService = mediaViewHistoryService;
 		this._logger = logger;
 	}
 
@@ -125,7 +129,11 @@ public class GracefulShutdownService : ServiceBase {
 		this.KillExternalProcesses();
 
 		stopped &= await ShutdownTargetRunner.StopAllAsync(
-			[new("DatabaseWrite", this._databaseWriteCoordinator.StopAsync)],
+			[new("DatabaseWrite", async () => {
+				// Web ビューアが止まる直前に届いた分も残るよう、ほかの処理が止まってから閲覧履歴の保存を待ち、書き込みを締め切る
+				await this._mediaViewHistoryService.FlushAsync().ConfigureAwait(false);
+				await this._databaseWriteCoordinator.StopAsync().ConfigureAwait(false);
+			})],
 			databaseTimeout,
 			this._logger).ConfigureAwait(false);
 

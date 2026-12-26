@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Itens por dia</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Sem registro de visualização</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Listar os arquivos sem data da foto</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Listar os arquivos sem registro de visualização</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Definir aqui o local de {0} item selecionado</value>
@@ -812,7 +818,10 @@ Restart the app for the change to take effect.</value>
     <value>Data de modificação</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Data do último acesso</value>
+    <value>Data do último acesso (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Data da última visualização</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Data de adição</value>
@@ -1045,7 +1054,13 @@ Restart the app for the change to take effect.</value>
     <value>Data de modificação</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Data do último acesso</value>
+    <value>Data do último acesso (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Data da última visualização</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Data de visualização</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Data de adição</value>
@@ -1926,7 +1941,10 @@ Switch display language.</value>
     <value>Data de modificação</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Data do último acesso</value>
+    <value>Data do último acesso (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Data da última visualização</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Data de adição</value>
@@ -3949,6 +3967,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>No visualizador de detalhes e em tela cheia, classificar um arquivo com uma tecla numérica mostra em seguida o próximo arquivo. Não se aplica durante uma apresentação de slides.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Histórico de visualização</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Configure o registro de quando os arquivos são abertos.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Registrar o histórico de visualização</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Registra quando um arquivo é exibido por 3 segundos ou mais no visualizador de detalhes, aberto em um programa externo ou aberto no visualizador web. Você pode usá-lo para ordenar, pesquisar e no calendário. Quando desativado, nada novo é registrado.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Limpar o histórico de visualização</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Limpa as datas de visualização registradas até agora de todos os arquivos. Os arquivos não são excluídos.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Limpar...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>O histórico de visualização foi limpo.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Não foi possível limpar o histórico de visualização. Tente novamente.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Limpar o histórico de visualização?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>As datas de visualização registradas até agora de todos os arquivos serão limpas. Esta ação não pode ser desfeita. Os arquivos não são excluídos.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Limpar</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Refina os resultados da pesquisa com as condições que você salvou. Se selecionar mais de uma, serão mostrados apenas os arquivos que atendem a todas.</value>

@@ -1,9 +1,11 @@
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Preferences.Config;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 
@@ -33,7 +35,7 @@ public sealed class UiConfigTests {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(k => k);
 
-		using var vm = new UiConfigPageViewModel(uiConfig, stringProvider.Object);
+		using var vm = CreateUiConfigPage(uiConfig, stringProvider.Object);
 		vm.ShowTabCloseButton.Value.ShouldBeFalse();
 
 		vm.ShowTabCloseButton.Value = true;
@@ -51,7 +53,7 @@ public sealed class UiConfigTests {
 		var uiConfig = new UiConfigModel();
 		uiConfig.ResumeVideoPlayback.Value.ShouldBeTrue();
 
-		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		using var vm = CreateUiConfigPage(uiConfig);
 		vm.ResumeVideoPlayback.Value.ShouldBeTrue();
 
 		vm.ResumeVideoPlayback.Value = false;
@@ -66,7 +68,7 @@ public sealed class UiConfigTests {
 		var uiConfig = new UiConfigModel();
 		uiConfig.VideoHoverPreview.Value.ShouldBeTrue();
 
-		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		using var vm = CreateUiConfigPage(uiConfig);
 		vm.VideoHoverPreview.Value.ShouldBeTrue();
 
 		vm.VideoHoverPreview.Value = false;
@@ -81,14 +83,69 @@ public sealed class UiConfigTests {
 		var uiConfig = new UiConfigModel();
 		uiConfig.AdvanceAfterRating.Value.ShouldBeFalse();
 
-		using var vm = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		using var vm = CreateUiConfigPage(uiConfig);
 		vm.AdvanceAfterRating.Value.ShouldBeFalse();
 
 		vm.AdvanceAfterRating.Value = true;
 		uiConfig.AdvanceAfterRating.Value.ShouldBeTrue();
 
-		using var reopened = new UiConfigPageViewModel(uiConfig, new StubStringProvider());
+		using var reopened = CreateUiConfigPage(uiConfig);
 		reopened.AdvanceAfterRating.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 「閲覧履歴を記録する」設定が既定でオンで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UiConfigPageViewModel_RecordViewHistory_IsOnByDefaultAndUpdatesModel() {
+		var uiConfig = new UiConfigModel();
+		using var vm = CreateUiConfigPage(uiConfig);
+		vm.RecordViewHistory.Value.ShouldBeTrue();
+
+		vm.RecordViewHistory.Value = false;
+		uiConfig.RecordViewHistory.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 閲覧履歴の消去が終わるまで次の消去を受け付けず、成功と失敗をそれぞれのメッセージで伝えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UiConfigPageViewModel_ClearViewHistory_ReportsResult() {
+		var clearing = new TaskCompletionSource();
+		var service = new Mock<IMediaViewHistoryService>();
+		service.Setup(x => x.ClearAsync()).Returns(clearing.Task);
+		using var vm = CreateUiConfigPage(new UiConfigModel(), viewHistoryService: service.Object);
+
+		var first = vm.ClearViewHistoryAsync();
+		vm.IsClearingViewHistory.Value.ShouldBeTrue();
+		await vm.ClearViewHistoryAsync();
+		service.Verify(x => x.ClearAsync(), Times.Once);
+		clearing.SetResult();
+		await first;
+		vm.IsClearingViewHistory.Value.ShouldBeFalse();
+		vm.ViewHistorySuccessMessage.Value.ShouldBe("UiConfigPage_ViewHistoryCleared");
+		vm.ViewHistoryErrorMessage.Value.ShouldBeEmpty();
+
+		service.Setup(x => x.ClearAsync()).ThrowsAsync(new InvalidOperationException("write failed"));
+		await vm.ClearViewHistoryAsync();
+		vm.IsClearingViewHistory.Value.ShouldBeFalse();
+		vm.ViewHistorySuccessMessage.Value.ShouldBeEmpty();
+		vm.ViewHistoryErrorMessage.Value.ShouldBe("UiConfigPage_ViewHistoryClearError");
+	}
+
+	/// <summary>
+	/// UI 設定ページの ViewModel を作ります。
+	/// </summary>
+	/// <param name="uiConfig">UI 設定</param>
+	/// <param name="stringProvider">文字列プロバイダー。省略した場合はキーをそのまま返すもの</param>
+	/// <param name="viewHistoryService">閲覧履歴のサービス。省略した場合は何もしないもの</param>
+	/// <returns>ViewModel</returns>
+	private static UiConfigPageViewModel CreateUiConfigPage(UiConfigModel uiConfig, IStringProvider? stringProvider = null, IMediaViewHistoryService? viewHistoryService = null) {
+		return new UiConfigPageViewModel(
+			uiConfig,
+			viewHistoryService ?? Mock.Of<IMediaViewHistoryService>(),
+			stringProvider ?? new StubStringProvider(),
+			NullLogger<UiConfigPageViewModel>.Instance);
 	}
 
 	/// <summary>

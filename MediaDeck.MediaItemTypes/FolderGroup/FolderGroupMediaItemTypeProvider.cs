@@ -46,6 +46,11 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 		return false;
 	}
 
+	/// <inheritdoc />
+	public override bool OpensInApp(IExecutionProgramObjectModel? program = null) {
+		return (program ?? this._config.ExecutionConfig.GetDefaultProgram(this.MediaType)) is FolderGroupExecutionProgramObjectModel { ExecutionType.Value: ExecutionType.Internal };
+	}
+
 	/// <summary>
 	/// フォルダグループの実行処理。
 	/// 設定に応じて外部プログラムを起動するか、MediaDeck内でそのフォルダを開く。
@@ -56,10 +61,8 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 	/// <param name="startPosition">開始位置。外部プログラムで開く場合は基底実装へ引き継ぐ（フォルダーでは通常 null）</param>
 	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
-		var epo = program as FolderGroupExecutionProgramObjectModel;
-
 		// 実行方法が Internal の場合
-		if (epo?.ExecutionType.Value == ExecutionType.Internal) {
+		if (this.OpensInApp(program)) {
 			// 現在のフォルダ条件を削除し、対象のパスを検索トークンとして追加する
 			var searchDispatcher = scopedServiceProvider.GetRequiredService<ISearchConditionNotificationDispatcher>();
 			searchDispatcher.UpdateRequest.OnNext(conditions => {

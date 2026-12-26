@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>하루 항목 수</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>본 기록 없음</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>찍은 날짜가 없는 파일을 목록으로 보기</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>본 기록이 없는 파일을 목록으로 보기</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>선택한 항목 {0}개의 위치를 여기로 설정</value>
@@ -791,7 +797,10 @@ Restart the app for the change to take effect.</value>
     <value>수정한 날짜</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>액세스한 날짜</value>
+    <value>액세스한 날짜(Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>마지막으로 본 날짜</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -1024,7 +1033,13 @@ Restart the app for the change to take effect.</value>
     <value>수정한 날짜</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>액세스한 날짜</value>
+    <value>액세스한 날짜(Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>마지막으로 본 날짜</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>본 날짜</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -1884,7 +1899,10 @@ Switch display language.</value>
     <value>수정한 날짜</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>액세스한 날짜</value>
+    <value>액세스한 날짜(Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>마지막으로 본 날짜</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>등록 날짜</value>
@@ -3844,6 +3862,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>세부 정보 뷰어와 전체 화면에서 숫자 키로 등급을 지정하면 이어서 다음 파일을 표시합니다. 슬라이드 쇼 중에는 이동하지 않습니다.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>보기 기록</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>파일을 연 날짜와 시간의 기록에 관한 설정을 지정합니다.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>보기 기록 저장</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>세부 정보 뷰어에서 3초 이상 표시하거나, 외부 프로그램으로 열거나, 웹 뷰어에서 열면 기록합니다. 정렬, 검색, 달력에서 사용할 수 있습니다. 끄면 새로 기록하지 않습니다.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>보기 기록 지우기</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>지금까지 기록한 모든 파일의 본 날짜를 지웁니다. 파일은 삭제되지 않습니다.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>지우기...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>보기 기록을 지웠습니다.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>보기 기록을 지울 수 없습니다. 다시 시도하세요.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>보기 기록을 지우시겠습니까?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>지금까지 기록한 모든 파일의 본 날짜를 지웁니다. 이 작업은 되돌릴 수 없습니다. 파일은 삭제되지 않습니다.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>지우기</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>

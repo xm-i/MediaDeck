@@ -117,6 +117,7 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		fileModel.CreationTime = mediaItem.CreationTime;
 		fileModel.ModifiedTime = mediaItem.ModifiedTime;
 		fileModel.LastAccessTime = mediaItem.LastAccessTime;
+		fileModel.LastViewedTime = mediaItem.LastViewedTime;
 		fileModel.RegisteredTime = mediaItem.RegisteredTime;
 		fileModel.Location = mediaItem.Latitude is { } lat && mediaItem.Longitude is { } lon
 			? this._locationFactory.Create(lat, lon, mediaItem.Altitude)

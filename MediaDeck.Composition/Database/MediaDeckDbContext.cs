@@ -177,6 +177,14 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	} = null!;
 
 	/// <summary>
+	/// メディアアイテム閲覧履歴テーブル
+	/// </summary>
+	public DbSet<MediaItemViewHistory> MediaItemViewHistories {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
 	/// データベースバージョン
 	/// </summary>
 	public DbSet<DbVersion> DbVersions {
@@ -205,6 +213,7 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<TagCategory>().HasKey(tc => tc.TagCategoryId);
 		modelBuilder.Entity<Album>().HasKey(a => a.AlbumId);
 		modelBuilder.Entity<MediaItemAlbum>().HasKey(mia => new { mia.MediaItemId, mia.AlbumId });
+		modelBuilder.Entity<MediaItemViewHistory>().HasKey(h => h.MediaItemViewHistoryId);
 		modelBuilder.Entity<DbVersion>().HasKey(x => x.Id);
 
 		// Index
@@ -224,6 +233,12 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => new { x.PreHash, x.IsExists });
+
+		modelBuilder.Entity<MediaItemViewHistory>()
+			.HasIndex(x => x.MediaItemId);
+
+		modelBuilder.Entity<MediaItemViewHistory>()
+			.HasIndex(x => new { x.ViewedTime, x.MediaItemId });
 
 		modelBuilder.Entity<Tag>()
 			.HasIndex(x => x.TagName)
@@ -327,6 +342,11 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItemAlbum>()
 			.HasOne(mia => mia.Album)
 			.WithMany(a => a.MediaItemAlbums)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<MediaItemViewHistory>()
+			.HasOne(h => h.MediaItem)
+			.WithMany(m => m.ViewHistories)
 			.OnDelete(DeleteBehavior.Cascade);
 
 		var getFileExtensionMethod = typeof(MediaDeckDbContext).GetMethod(

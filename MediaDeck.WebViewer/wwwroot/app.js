@@ -32,6 +32,8 @@ import { setupTrack } from './track.js';
   const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
   /** 再生中の動画に触れてバーを出したとき、もう一度隠すまでの時間（ミリ秒） */
   const VIDEO_BARS_DURATION = 4000;
+  /** 前後の項目へ移って表示したファイルを、開いたものとして履歴に記録するまでの表示時間（ミリ秒）。通り過ぎただけのファイルを記録しないようにする */
+  const VIEW_REPORT_DELAY = 3000;
   /** 高さが足りず、再生中は上下のバーを隠す画面（横向きのスマートフォン） */
   const SHORT_SCREEN = window.matchMedia('(max-height: 480px)');
   /** 並べ替えの選択を保存するキー */
@@ -89,6 +91,8 @@ import { setupTrack } from './track.js';
     playbackRate: 1,
     videoBarsTimer: 0,
     toastTimer: 0,
+    // 表示中の項目を、開いたものとして知らせるまでのタイマー
+    viewReportTimer: 0,
     // 検索欄の候補
     suggestions: [],
     suggestIndex: -1,
@@ -984,6 +988,8 @@ import { setupTrack } from './track.js';
     document.body.classList.add('viewer-open');
     setBarsHidden(false);
     showItem(index);
+    // 一覧から選んで開いた項目は、すぐに知らせる
+    scheduleViewReport(state.items[index], 0);
     $('viewer').focus({ preventScroll: true });
   }
 
@@ -996,6 +1002,7 @@ import { setupTrack } from './track.js';
       return;
     }
     const lastIndex = state.viewerIndex;
+    clearTimeout(state.viewReportTimer);
     closeReader();
     state.track.cancel();
     state.gestures.reset();
@@ -1038,6 +1045,7 @@ import { setupTrack } from './track.js';
       return;
     }
     state.viewerIndex = index;
+    scheduleViewReport(item, VIEW_REPORT_DELAY);
     state.gestures.reset();
     $('viewer-title').textContent = item.name;
     if (item.openMode !== 'image') {
@@ -1056,6 +1064,22 @@ import { setupTrack } from './track.js';
     if (index >= state.items.length - PREFETCH_DISTANCE) {
       void loadMore();
     }
+  }
+
+  /**
+   * 項目を開いたことを、少し待ってから履歴に記録してもらう。待っている間に別の項目へ移った場合は記録しない。
+   * @param {any} item 項目
+   * @param {number} delay 待つ時間（ミリ秒）
+   */
+  function scheduleViewReport(item, delay) {
+    clearTimeout(state.viewReportTimer);
+    if (!item) {
+      return;
+    }
+    state.viewReportTimer = setTimeout(() => {
+      // 記録できなくても表示には影響しないため、失敗は無視する
+      fetch(`/api/items/${item.id}/view`, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+    }, delay);
   }
 
   /** 表示中の項目と前後の項目を表示画面に並べる。前後の画像は、表示中の画像を読み終えてから先に読み込む。 */

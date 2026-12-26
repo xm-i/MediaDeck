@@ -107,6 +107,21 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 最終閲覧日時の条件は開いた記録がないファイルに一致せず、除外にすると残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Property_LastViewedTime_TreatsMissingValueAsNotMatched() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.LastViewedTime = new DateTime(2025, 12, 31, 23, 59, 59)),
+			TestMediaItems.Create(2, configure: x => x.LastViewedTime = new DateTime(2026, 1, 1)),
+			TestMediaItems.Create(3));
+		var condition = Property("LastViewedTime", SearchTypeComparison.GreaterThanOrEqual, "2026-01-01");
+
+		(await this.SearchAsync(condition)).ShouldBe([2]);
+		(await this.SearchAsync(condition.WithExcluded(true))).ShouldBe([1, 3]);
+	}
+
+	/// <summary>
 	/// 再生時間の除外条件で、動画以外と長さが不明な動画が結果に残ることを検証します。
 	/// </summary>
 	[Fact]

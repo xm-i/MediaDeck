@@ -20,18 +20,31 @@ internal static class MediaCalendarQuery {
 	private const string DateFormat = "yyyy-MM-dd";
 
 	/// <summary>
+	/// 日時の文字列のうち、年と月の部分の書式
+	/// </summary>
+	private const string MonthFormat = "yyyy-MM";
+
+	/// <summary>
+	/// 日時の文字列のうち、年の部分の書式
+	/// </summary>
+	private const string YearFormat = "yyyy";
+
+	/// <summary>
 	/// 代表を選ぶ文字列で、日時とファイルの ID を区切る文字
 	/// </summary>
 	private const char IdSeparator = '|';
 
 	/// <summary>
-	/// 日ごとの件数と、その日を代表するファイルの ID を集計します。
+	/// 日ごとの件数と、その日を代表するファイルの ID を集計します。日付のある件数は、閲覧日時では 1 回でも開いたファイルの数です。
 	/// </summary>
 	/// <param name="query">絞り込みを適用したクエリ。</param>
 	/// <param name="basis">日付の基準。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>集計結果。</returns>
 	public static async Task<MediaCalendar> ReadAsync(IQueryable<MediaItem> query, CalendarDateBasis basis, CancellationToken cancellationToken) {
+		if (basis == CalendarDateBasis.ViewedTime) {
+			return await ReadViewedAsync(query, cancellationToken).ConfigureAwait(false);
+		}
 		var items = basis switch {
 			CalendarDateBasis.TakenTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = x.TakenTime }),
 			CalendarDateBasis.CreationTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = (DateTime?)x.CreationTime }),
@@ -68,6 +81,52 @@ internal static class MediaCalendarQuery {
 			}
 		}
 		return new MediaCalendar(days, undatedCount);
+	}
+
+	/// <summary>
+	/// 開いた日ごとの件数と、その日を代表するファイルの ID を集計します。
+	/// </summary>
+	/// <remarks>
+	/// 1 つのファイルが複数の日に現れるため、日の件数を足しても月や年の件数にはなりません。
+	/// 同じファイルを何度開いても 1 件と数えるよう、日・月・年のそれぞれで数えます。
+	/// </remarks>
+	/// <param name="query">絞り込みを適用したクエリ。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>集計結果。</returns>
+	private static async Task<MediaCalendar> ReadViewedAsync(IQueryable<MediaItem> query, CancellationToken cancellationToken) {
+		var views = query.SelectMany(x => x.ViewHistories, (x, h) => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, h.ViewedTime });
+		var dayRows = await views
+			.GroupBy(x => x.ViewedTime.ToString().Substring(0, DateFormat.Length))
+			.Select(g => new {
+				Date = g.Key,
+				Count = g.Select(x => x.MediaItemId).Distinct().Count(),
+				Representative = g.Min(x =>
+					(x.ThumbnailFileName == null ? 9 : x.Rate > 0 ? 5 - x.Rate : 5).ToString()
+					+ x.ViewedTime.ToString()
+					+ IdSeparator
+					+ x.MediaItemId.ToString()),
+			})
+			.ToListAsync(cancellationToken)
+			.ConfigureAwait(false);
+		var periodCounts = new Dictionary<CalendarPeriod, int>();
+		foreach (var length in (int[])[MonthFormat.Length, YearFormat.Length]) {
+			var rows = await views
+				.GroupBy(x => x.ViewedTime.ToString().Substring(0, length))
+				.Select(g => new { Period = g.Key, Count = g.Select(x => x.MediaItemId).Distinct().Count() })
+				.ToListAsync(cancellationToken)
+				.ConfigureAwait(false);
+			foreach (var row in rows) {
+				var date = DateOnly.ParseExact(row.Period, length == MonthFormat.Length ? MonthFormat : YearFormat, CultureInfo.InvariantCulture);
+				periodCounts.Add(length == MonthFormat.Length ? CalendarPeriod.MonthOf(date) : CalendarPeriod.YearOf(date), row.Count);
+			}
+		}
+		var viewedCount = await query.CountAsync(x => x.ViewHistories.Any(), cancellationToken).ConfigureAwait(false);
+		var unviewedCount = await query.CountAsync(x => !x.ViewHistories.Any(), cancellationToken).ConfigureAwait(false);
+		return new MediaCalendar(
+			dayRows.Select(x => new CalendarDayCount(DateOnly.ParseExact(x.Date, DateFormat, CultureInfo.InvariantCulture), x.Count, ParseId(x.Representative!))),
+			periodCounts,
+			viewedCount,
+			unviewedCount);
 	}
 
 	/// <summary>

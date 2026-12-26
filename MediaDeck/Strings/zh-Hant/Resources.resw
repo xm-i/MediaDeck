@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>每日項目數</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>無檢視記錄</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>以清單檢視沒有拍攝日期的檔案</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>以清單檢視沒有檢視記錄的檔案</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>將選取的 {0} 個項目位置設在這裡</value>
@@ -791,7 +797,10 @@ Restart the app for the change to take effect.</value>
     <value>修改日期</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>上次存取日期</value>
+    <value>上次存取日期（Windows）</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>上次檢視日期</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>登錄日期</value>
@@ -1024,7 +1033,13 @@ Restart the app for the change to take effect.</value>
     <value>修改日期</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>上次存取日期</value>
+    <value>上次存取日期（Windows）</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>上次檢視日期</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>檢視日期</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>登錄日期</value>
@@ -1884,7 +1899,10 @@ Switch display language.</value>
     <value>修改日期</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>上次存取日期</value>
+    <value>上次存取日期（Windows）</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>上次檢視日期</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>登錄日期</value>
@@ -3844,6 +3862,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>在詳細資料檢視器和全螢幕顯示中，使用數字鍵評等後會接著顯示下一個檔案。投影片放映期間不會前往下一個檔案。</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>檢視歷程記錄</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>設定與記錄檔案開啟時間相關的選項。</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>記錄檢視歷程</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>在詳細資料檢視器中顯示 3 秒以上、以外部程式開啟或在 Web 檢視器中開啟檔案時進行記錄。可用於排序、搜尋和行事曆。關閉此選項後不會記錄新的內容。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>清除檢視歷程記錄</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>清除目前為止記錄的所有檔案的檢視日期。檔案本身不會被刪除。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>清除...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>已清除檢視歷程記錄。</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>無法清除檢視歷程記錄。請再試一次。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>要清除檢視歷程記錄嗎？</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>將清除目前為止記錄的所有檔案的檢視日期。此動作無法復原。檔案本身不會被刪除。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>清除</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>使用已儲存的條件進一步縮小搜尋結果範圍。選取多個時，只會顯示符合所有條件的檔案。</value>

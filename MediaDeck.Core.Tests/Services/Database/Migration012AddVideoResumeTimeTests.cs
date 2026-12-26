@@ -67,11 +67,11 @@ public sealed class Migration012AddVideoResumeTimeTests : IDisposable {
 	}
 
 	/// <summary>
-	/// レジストリにバージョン 12 として登録され、最新バージョンになっていることを検証します。
+	/// レジストリにバージョン 12 として登録されていることを検証します。
 	/// </summary>
 	[Fact]
-	public void Registry_IncludesMigration012AsLatest() {
-		DatabaseMigrationRegistry.LatestVersion.ShouldBe(12);
+	public void Registry_IncludesMigration012() {
+		DatabaseMigrationRegistry.LatestVersion.ShouldBeGreaterThanOrEqualTo(12);
 		DatabaseMigrationRegistry.Migrations.ShouldContain(x => x is Migration012AddVideoResumeTime && x.TargetVersion == 12);
 	}
 

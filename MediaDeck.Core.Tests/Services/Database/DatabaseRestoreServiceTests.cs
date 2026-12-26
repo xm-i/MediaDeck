@@ -142,7 +142,7 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	public async Task InitializeDatabaseAsync_UpgradesOldBackup() {
 		var backup = this._backupService.GetBackups().Single();
 		var oldVersion = DatabaseMigrationRegistry.LatestVersion - 1;
-		await ExecuteAsync(backup.FilePath, $"ALTER TABLE VideoFiles DROP COLUMN ResumeTime; UPDATE DbVersions SET Version = {oldVersion};");
+		await ExecuteAsync(backup.FilePath, $"ALTER TABLE MediaItems DROP COLUMN LastViewedTime; DROP TABLE MediaItemViewHistories; UPDATE DbVersions SET Version = {oldVersion};");
 
 		(await this._service.CheckAsync(backup)).ShouldBe(DatabaseBackupCheckResult.Restorable);
 		this._service.Reserve(backup);

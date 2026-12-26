@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +63,36 @@ public sealed class CalendarPeriodSearchConditionTests : IDisposable {
 			(await this.SearchAsync(Create(2026, i, basis: basis))).Length.ShouldBe(i == month ? 1 : 0);
 		}
 		(await this.SearchAsync(CalendarPeriodSearchCondition.Create(basis, null))).ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 閲覧日時では、期間の中で 1 回でも開いたファイルを 1 件ずつ探し、日時なしでは開いた記録のないファイルを探すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task WherePredicate_ViewedTime_MatchesAnyView() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2), TestMediaItems.Create(3));
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.MediaItemViewHistories.AddRange(
+				View(1, new DateTime(2026, 11, 15)),
+				View(1, new DateTime(2026, 11, 15, 12, 0, 0)),
+				View(1, new DateTime(2026, 11, 20)),
+				View(2, new DateTime(2026, 11, 16)));
+			await db.SaveChangesAsync();
+		}
+
+		(await this.SearchAsync(Create(2026, 11, 15, CalendarDateBasis.ViewedTime))).ShouldBe([1]);
+		(await this.SearchAsync(Create(2026, 11, 20, CalendarDateBasis.ViewedTime))).ShouldBe([1]);
+		(await this.SearchAsync(Create(2026, 11, basis: CalendarDateBasis.ViewedTime))).ShouldBe([1, 2]);
+		(await this.SearchAsync((CalendarPeriodSearchCondition)Create(2026, 11, 15, CalendarDateBasis.ViewedTime).WithExcluded(true))).ShouldBe([2, 3]);
+		(await this.SearchAsync(CalendarPeriodSearchCondition.Create(CalendarDateBasis.ViewedTime, null))).ShouldBe([3]);
+
+		static MediaItemViewHistory View(long id, DateTime viewedTime) {
+			return new() {
+				MediaItemId = id,
+				ViewedTime = viewedTime,
+				ViewSource = MediaViewSource.DetailViewer
+			};
+		}
 	}
 
 	/// <summary>

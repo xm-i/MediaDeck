@@ -244,6 +244,8 @@ public sealed partial class DetailViewer {
 			.Subscribe(_ => this.TryStartPendingPreview())
 			.AddTo(cd);
 
+		viewModel.StartRecordingViews().AddTo(cd);
+
 		viewModel.Slideshow.AdvanceRequested
 			.Subscribe(_ => this.AdvanceSlideshow())
 			.AddTo(cd);

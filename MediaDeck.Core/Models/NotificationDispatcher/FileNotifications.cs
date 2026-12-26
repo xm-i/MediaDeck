@@ -34,4 +34,11 @@ public static class FileNotifications {
 	public static Subject<MediaItemThumbnail> ThumbnailRegenerated {
 		get;
 	} = new();
+
+	/// <summary>
+	/// すべての閲覧履歴が消去された際の通知ストリーム
+	/// </summary>
+	public static Subject<Unit> ViewHistoryCleared {
+		get;
+	} = new();
 }

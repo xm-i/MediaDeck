@@ -126,8 +126,9 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		this.IndexItems = new BindableReactiveProperty<IReadOnlyList<CalendarIndexItem>>([]).AddTo(this.CompositeDisposable);
 		this.SelectedIndexItem = new BindableReactiveProperty<CalendarIndexItem?>().AddTo(this.CompositeDisposable);
 		this.HasUndatedItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
-		// 日付がないことがあるのは撮影日時だけ
-		this.UndatedText = stringProvider.GetString("Group_TakenTime_None");
+		// 日付がないことがあるのは、撮影日時と閲覧日時だけ
+		this.UndatedText = this.CreateUndatedText("Group_TakenTime_None", "Calendar_UndatedText_ViewedTime").AddTo(this.CompositeDisposable);
+		this.UndatedToolTip = this.CreateUndatedText("Calendar_UndatedToolTip_TakenTime", "Calendar_UndatedToolTip_ViewedTime").AddTo(this.CompositeDisposable);
 		this.UndatedCountText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.ShowInListText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.CanShowInList = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
@@ -249,7 +250,14 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// <summary>
 	/// 日付のないファイルを表す文言を取得します。
 	/// </summary>
-	public string UndatedText {
+	public BindableReactiveProperty<string> UndatedText {
+		get;
+	}
+
+	/// <summary>
+	/// 日付のないファイルを一覧表示するボタンの説明を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> UndatedToolTip {
 		get;
 	}
 
@@ -436,7 +444,8 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 			// 条件を外したことによる検索の通知で数え直す
 			return;
 		}
-		if (this._isStale) {
+		// ほかのビューアで開いたファイルは検索し直さなくても増えるため、閲覧日時では毎回数え直す
+		if (this._isStale || this._tabState.ViewerState.CalendarDateBasis.Value == CalendarDateBasis.ViewedTime) {
 			this.RequestCount();
 		} else {
 			this.SelectFiles();
@@ -713,6 +722,18 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// <returns>今日の日付。</returns>
 	private DateOnly GetToday() {
 		return DateOnly.FromDateTime(this._timeProvider.GetLocalNow().DateTime);
+	}
+
+	/// <summary>
+	/// 日付の基準に合わせて切り替わる、日付のないファイルについての文言を作ります。
+	/// </summary>
+	/// <param name="takenTimeKey">撮影日時などのときのリソースキー。</param>
+	/// <param name="viewedTimeKey">閲覧日時のときのリソースキー。</param>
+	/// <returns>文言。</returns>
+	private BindableReactiveProperty<string> CreateUndatedText(string takenTimeKey, string viewedTimeKey) {
+		return this._tabState.ViewerState.CalendarDateBasis
+			.Select(x => this._stringProvider.GetString(x == CalendarDateBasis.ViewedTime ? viewedTimeKey : takenTimeKey))
+			.ToBindableReactiveProperty(string.Empty);
 	}
 
 	/// <summary>

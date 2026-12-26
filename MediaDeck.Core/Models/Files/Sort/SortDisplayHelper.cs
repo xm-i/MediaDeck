@@ -39,6 +39,7 @@ public static class SortDisplayHelper {
 			SortItemKey.UsageCount => "\uE9D2",
 			SortItemKey.Duration => "\uE916",
 			SortItemKey.TakenTime => "\uE722",
+			SortItemKey.LastViewedTime => "\uE890",
 			SortItemKey.Random => "\uE8B1",
 			_ => "\uE8CB"
 		};

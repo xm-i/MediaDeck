@@ -316,6 +316,8 @@ foreach ($theme in $Themes) {
       Select-Tab $tabs[$scene][0]
       Invoke-Element (Get-Element $tabs[$scene][1] -Root $main -Type $types::ListItem)
       Save-Picture $scene $main
+      # 3 秒以上表示して閲覧履歴に残し、カレンダーの「閲覧日時」に出るようにする
+      if ($scene -eq 'main-detail-image') { Start-Sleep -Seconds 4 }
     }
   }
 
@@ -369,6 +371,21 @@ foreach ($theme in $Themes) {
       Write-Host "設定のページ ${number}: $($pages[$number - 1].Current.Name)"
       Invoke-Click $pages[$number - 1]
       Save-Picture "config-$number" $window
+      # 閲覧履歴の設定はページの下にあり、開いただけでは見えない（Find-Element は見えている部品だけを返すため使えない）
+      $clearButton = $automation::FromHandle($window).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['UiConfigPage_ClearViewHistoryButton.Content']),
+        [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button)))
+      if ($clearButton) {
+        foreach ($area in $automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::IsScrollPatternAvailableProperty, $true))) {
+          $scroll = $area.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+          if ($scroll.Current.VerticallyScrollable) { $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100) }
+        }
+        Save-Picture 'config-view-history' $window
+        Invoke-Element $clearButton
+        $cancelButton = Get-Element $texts['DialogButton_Cancel'] -Root $window -Type $types::Button
+        Save-Picture 'config-view-history-clear' $window
+        Invoke-Element $cancelButton
+      }
     }
   }
 
@@ -387,14 +404,14 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
     Save-Picture 'main-narrow-calendar-year' $main
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Month'] -Root $main -Type $types::ListItem)
-    # 日付の基準を、一覧の最後（最終アクセス日時）に変える
+    # 日付の基準を、一覧の最後（閲覧日時）に変える
     $basis = Get-Element 'DateBasisComboBox' -Root $main
     Invoke-Element $basis
     Save-Picture 'main-narrow-calendar-basis' $main
     Invoke-Element (Wait-For '日付の基準' {
       $basis.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Select-Object -Last 1
     })
-    Save-Picture 'main-narrow-calendar-access' $main
+    Save-Picture 'main-narrow-calendar-viewed' $main
     Invoke-Element (Get-Element $texts['Calendar_TodayButton.Content'] -Root $main -Type $types::Button)
     Save-Picture 'main-narrow-calendar-today' $main
   }

@@ -119,6 +119,59 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 閲覧日時では、開いたすべての日にファイルを数えることを検証します。
+	/// 同じ日・月・年に何度開いても 1 件とし、日の件数を足した数にはなりません。
+	/// </summary>
+	[Fact]
+	public async Task Read_ViewedTime_CountsItemOncePerPeriod() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			Item(1, null, 5),
+			Item(2, null),
+			Item(3, null),
+			Item(4, Day, 1));
+		await this.SeedViewsAsync(
+			(1, new DateTime(2026, 11, 15, 20, 0, 0)),
+			(2, new DateTime(2026, 11, 15)),
+			(2, new DateTime(2026, 11, 15, 12, 34, 56).AddTicks(1234567)),
+			(2, new DateTime(2026, 11, 16).AddTicks(-1)),
+			(2, new DateTime(2026, 11, 20)),
+			(2, new DateTime(2026, 12, 1)),
+			(2, new DateTime(2025, 1, 1)),
+			(3, new DateTime(2026, 11, 20)));
+
+		var calendar = await this.ReadAsync(CalendarDateBasis.ViewedTime);
+
+		// 評価の高いファイルを代表にする
+		calendar.GetDay(new DateOnly(2026, 11, 15)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 15), 2, 1));
+		calendar.GetDay(new DateOnly(2026, 11, 20)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 20), 2, 2));
+		calendar.GetDay(new DateOnly(2026, 12, 1))!.Count.ShouldBe(1);
+		calendar.GetMonths(2026).ShouldBe([new(new CalendarPeriod(2026, 12), 1), new(new CalendarPeriod(2026, 11), 3)]);
+		calendar.Years.ShouldBe([new(new CalendarPeriod(2026), 3), new(new CalendarPeriod(2025), 1)]);
+		calendar.DatedCount.ShouldBe(3);
+		calendar.UndatedCount.ShouldBe(1);
+
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var filtered = await MediaCalendarQuery.ReadAsync(db.MediaItems.Where(x => x.Rate > 0), CalendarDateBasis.ViewedTime, CancellationToken.None);
+		filtered.GetDay(new DateOnly(2026, 11, 15)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 15), 1, 1));
+		filtered.DatedCount.ShouldBe(1);
+		filtered.UndatedCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 閲覧履歴を登録します。
+	/// </summary>
+	/// <param name="views">メディアアイテム ID と開いた日時。</param>
+	private async Task SeedViewsAsync(params (long Id, DateTime ViewedTime)[] views) {
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		db.MediaItemViewHistories.AddRange(views.Select(x => new MediaItemViewHistory {
+			MediaItemId = x.Id,
+			ViewedTime = x.ViewedTime,
+			ViewSource = MediaViewSource.DetailViewer
+		}));
+		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
 	/// すべてのファイルを対象に集計します。
 	/// </summary>
 	/// <param name="basis">日付の基準。</param>

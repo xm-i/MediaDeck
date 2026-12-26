@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Éléments par jour</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Aucune consultation enregistrée</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Afficher en liste les fichiers sans date de prise de vue</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Afficher en liste les fichiers sans consultation enregistrée</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Définir ici l’emplacement de {0} élément sélectionné</value>
@@ -812,7 +818,10 @@ Restart the app for the change to take effect.</value>
     <value>Date de modification</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Date du dernier accès</value>
+    <value>Date du dernier accès (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Date de dernière consultation</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Date d’ajout</value>
@@ -1045,7 +1054,13 @@ Restart the app for the change to take effect.</value>
     <value>Date de modification</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Date du dernier accès</value>
+    <value>Date du dernier accès (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Date de dernière consultation</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Date de consultation</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Date d’ajout</value>
@@ -1926,7 +1941,10 @@ Switch display language.</value>
     <value>Date de modification</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Date du dernier accès</value>
+    <value>Date du dernier accès (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Date de dernière consultation</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Date d’ajout</value>
@@ -3949,6 +3967,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>Dans la visionneuse de détails et en plein écran, classer un fichier avec une touche numérique affiche ensuite le fichier suivant. Ne s’applique pas pendant un diaporama.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Historique de consultation</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Configurer l’enregistrement des dates d’ouverture des fichiers.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Enregistrer l’historique de consultation</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Enregistre lorsqu’un fichier est affiché au moins 3 secondes dans la visionneuse de détails, ouvert avec un programme externe ou ouvert dans la visionneuse web. Utilisable pour le tri, la recherche et le calendrier. Si cette option est désactivée, rien de nouveau n’est enregistré.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Effacer l’historique de consultation</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Efface les dates de consultation enregistrées jusqu’ici pour tous les fichiers. Les fichiers eux-mêmes ne sont pas supprimés.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Effacer...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>L’historique de consultation a été effacé.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Impossible d’effacer l’historique de consultation. Réessayez.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Effacer l’historique de consultation ?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Les dates de consultation enregistrées jusqu’ici pour tous les fichiers seront effacées. Cette action est irréversible. Les fichiers eux-mêmes ne sont pas supprimés.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Effacer</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Affine les résultats de la recherche à l’aide des conditions que vous avez enregistrées. Si vous en sélectionnez plusieurs, seuls les fichiers qui les remplissent toutes sont affichés.</value>

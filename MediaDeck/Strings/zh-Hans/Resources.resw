@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>每日项数</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>无查看记录</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>列出没有拍摄时间的文件</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>列出没有查看记录的文件</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>将所选 {0} 个项目的位置设置到此处</value>
@@ -791,7 +797,10 @@ Restart the app for the change to take effect.</value>
     <value>修改时间</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>上次访问时间</value>
+    <value>上次访问时间（Windows）</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>上次查看时间</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>添加时间</value>
@@ -1024,7 +1033,13 @@ Restart the app for the change to take effect.</value>
     <value>修改时间</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>上次访问时间</value>
+    <value>上次访问时间（Windows）</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>上次查看时间</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>查看时间</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>添加时间</value>
@@ -1884,7 +1899,10 @@ Switch display language.</value>
     <value>修改时间</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>上次访问时间</value>
+    <value>上次访问时间（Windows）</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>上次查看时间</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>添加时间</value>
@@ -3844,6 +3862,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>在详细信息查看器和全屏显示中，使用数字键评分后会接着显示下一个文件。幻灯片放映期间不会转到下一个文件。</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>查看历史记录</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>设置与记录文件打开时间相关的选项。</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>记录查看历史</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>在详细信息查看器中显示 3 秒以上、用外部程序打开或在 Web 查看器中打开文件时进行记录。可用于排序、搜索和日历。关闭后不再记录新的内容。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>清除查看历史记录</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>清除到目前为止记录的所有文件的查看时间。文件本身不会被删除。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>清除...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>已清除查看历史记录。</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>无法清除查看历史记录。请重试。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>是否清除查看历史记录？</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>将清除到目前为止记录的所有文件的查看时间。此操作无法撤销。文件本身不会被删除。</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>清除</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>使用已保存的条件进一步缩小搜索结果范围。选择多个时，仅显示符合全部条件的文件。</value>
