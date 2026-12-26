@@ -37,6 +37,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(AlbumSearchConditionForJson))]
 [JsonSerializable(typeof(OrSeparatorSearchConditionForJson))]
 [JsonSerializable(typeof(GeoBoundsSearchConditionForJson))]
+[JsonSerializable(typeof(CalendarPeriodSearchConditionForJson))]
 [JsonSerializable(typeof(ListViewerColumnStateModelForJson))]
 [JsonSerializable(typeof(DefaultTabStateModelForJson))]
 [JsonSerializable(typeof(VideoPlayerAudioStateModelForJson))]

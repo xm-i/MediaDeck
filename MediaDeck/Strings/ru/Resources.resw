@@ -161,6 +161,51 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>Показать эту область списком</value>
   </data>
+  <data name="Calendar_PreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Calendar_PreviousButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Calendar_NextButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Вперед</value>
+  </data>
+  <data name="Calendar_NextButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Вперед</value>
+  </data>
+  <data name="Calendar_TodayButton.Content" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="Calendar_DisplayMode.AutomationProperties.Name" xml:space="preserve">
+    <value>Отображаемый период</value>
+  </data>
+  <data name="Calendar_DisplayMode_Month" xml:space="preserve">
+    <value>Месяц</value>
+  </data>
+  <data name="Calendar_DisplayMode_Year" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="Calendar_YearFormat" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Calendar_ShowInListFormat" xml:space="preserve">
+    <value>Показать списком: {0}</value>
+  </data>
+  <data name="Calendar_DateBasis.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Используемая дата</value>
+  </data>
+  <data name="Calendar_DateBasis.AutomationProperties.Name" xml:space="preserve">
+    <value>Используемая дата</value>
+  </data>
+  <data name="Calendar_Index.AutomationProperties.Name" xml:space="preserve">
+    <value>Годы и месяцы</value>
+  </data>
+  <data name="Calendar_LegendTitle.Text" xml:space="preserve">
+    <value>Элементов в день</value>
+  </data>
+  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать списком файлы без даты съемки</value>
+  </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Задать здесь местоположение {0} выбранного элемента</value>
   </data>
@@ -956,6 +1001,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
     <value>С {0} / Ю {1} / З {2} / В {3}</value>
+  </data>
+  <data name="SearchToken_CalendarPeriodNone" xml:space="preserve">
+    <value>Нет</value>
   </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Свойство</value>
@@ -4027,6 +4075,12 @@ Switch display language.</value>
   </data>
   <data name="ViewerType_Map_ToolTip" xml:space="preserve">
     <value>Карта: файлы с данными о местоположении показываются на карте.</value>
+  </data>
+  <data name="ViewerType_Calendar" xml:space="preserve">
+    <value>Календарь</value>
+  </data>
+  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
+    <value>Календарь: для каждого дня показываются один из эскизов и количество файлов.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>

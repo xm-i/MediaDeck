@@ -1,5 +1,6 @@
 using GenJsonConfig.Attributes;
 using MediaDeck.Composition.Constants;
+using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -52,6 +53,20 @@ public class ViewerStateModel {
 	} = new(200);
 
 	/// <summary>
+	/// カレンダー表示: 日付の基準
+	/// </summary>
+	public ReactiveProperty<CalendarDateBasis> CalendarDateBasis {
+		get;
+	} = new(Enum.CalendarDateBasis.TakenTime);
+
+	/// <summary>
+	/// カレンダー表示: 一度に表示する期間（月・年）
+	/// </summary>
+	public ReactiveProperty<CalendarDisplayMode> CalendarDisplayMode {
+		get;
+	} = new(Enum.CalendarDisplayMode.Month);
+
+	/// <summary>
 	/// ListViewer: 列設定リスト
 	/// </summary>
 	public ObservableList<ListViewerColumnStateModel> ListColumns {
@@ -85,6 +100,8 @@ public class ViewerStateModel {
 		this.ShowInfo.Value = source.ShowInfo.Value;
 		this.IsGroupJumpPaneOpen.Value = source.IsGroupJumpPaneOpen.Value;
 		this.GroupJumpPaneWidth.Value = source.GroupJumpPaneWidth.Value;
+		this.CalendarDateBasis.Value = source.CalendarDateBasis.Value;
+		this.CalendarDisplayMode.Value = source.CalendarDisplayMode.Value;
 
 		foreach (var sourceCol in source.ListColumns) {
 			var targetCol = this.GetOrCreateColumnState(sourceCol.ColumnId, sourceCol.Width.Value, sourceCol.IsVisible.Value);

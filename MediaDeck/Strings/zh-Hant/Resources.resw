@@ -161,6 +161,51 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>以清單檢視此範圍</value>
   </data>
+  <data name="Calendar_PreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>上一個</value>
+  </data>
+  <data name="Calendar_PreviousButton.AutomationProperties.Name" xml:space="preserve">
+    <value>上一個</value>
+  </data>
+  <data name="Calendar_NextButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>下一個</value>
+  </data>
+  <data name="Calendar_NextButton.AutomationProperties.Name" xml:space="preserve">
+    <value>下一個</value>
+  </data>
+  <data name="Calendar_TodayButton.Content" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="Calendar_DisplayMode.AutomationProperties.Name" xml:space="preserve">
+    <value>顯示的期間</value>
+  </data>
+  <data name="Calendar_DisplayMode_Month" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Calendar_DisplayMode_Year" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="Calendar_YearFormat" xml:space="preserve">
+    <value>{0}年</value>
+  </data>
+  <data name="Calendar_ShowInListFormat" xml:space="preserve">
+    <value>以清單檢視{0}</value>
+  </data>
+  <data name="Calendar_DateBasis.ToolTipService.ToolTip" xml:space="preserve">
+    <value>日期依據</value>
+  </data>
+  <data name="Calendar_DateBasis.AutomationProperties.Name" xml:space="preserve">
+    <value>日期依據</value>
+  </data>
+  <data name="Calendar_Index.AutomationProperties.Name" xml:space="preserve">
+    <value>年月清單</value>
+  </data>
+  <data name="Calendar_LegendTitle.Text" xml:space="preserve">
+    <value>每日項目數</value>
+  </data>
+  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>以清單檢視沒有拍攝日期的檔案</value>
+  </data>
   <data name="MapViewer_SetLocationHereFormat_Other" xml:space="preserve">
     <value>將選取的 {0} 個項目位置設在這裡</value>
   </data>
@@ -893,6 +938,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
     <value>北 {0} / 南 {1} / 西 {2} / 東 {3}</value>
+  </data>
+  <data name="SearchToken_CalendarPeriodNone" xml:space="preserve">
+    <value>無</value>
   </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>屬性</value>
@@ -3712,6 +3760,12 @@ Switch display language.</value>
   </data>
   <data name="ViewerType_Map_ToolTip" xml:space="preserve">
     <value>地圖: 在地圖上顯示含有位置資訊的檔案。</value>
+  </data>
+  <data name="ViewerType_Calendar" xml:space="preserve">
+    <value>行事曆</value>
+  </data>
+  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
+    <value>行事曆: 依日期顯示代表性的縮圖和檔案數量。</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>

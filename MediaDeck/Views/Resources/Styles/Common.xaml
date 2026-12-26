@@ -78,6 +78,16 @@
 		</Setter>
 	</Style>
 
+	<!-- ===== カレンダーの年表示で、日ごとの件数を表すマス（濃さは CalendarHeatmap が不透明度で変える） ===== -->
+	<Style x:Key="CalendarHeatCellStyle" TargetType="Border" >
+		<Setter Property="CornerRadius" Value="2" />
+		<Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+	</Style>
+	<Style x:Key="CalendarHeatEmptyCellStyle" TargetType="Border" >
+		<Setter Property="CornerRadius" Value="2" />
+		<Setter Property="Background" Value="{ThemeResource ControlAltFillColorQuarternaryBrush}" />
+	</Style>
+
 	<!-- スクロールできる方向の端に出す影と三角。ScrollEdgeShadow がスクロール領域に重ねて表示し、
 	     各方向の Grid (TopEdge など) の Opacity を端までの距離に応じて変える。
 	     三角は見えている間だけ、スクロールできる方向へゆっくり揺れる (アニメーションは ScrollEdgeShadow が制御)。色は ThemeResource で引くため、テーマを切り替えても追従する。 -->

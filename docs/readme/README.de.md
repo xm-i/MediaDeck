@@ -88,7 +88,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/views.webp" width="800" alt="Mehrere Registerkarten in der Titelleiste mit Listenansicht und Detailbereich" />
 
-- Raster-, Listen-, Detail- und Kartenansicht, jederzeit umschaltbar.
+- Raster-, Listen-, Detail-, Karten- und Kalenderansicht, jederzeit umschaltbar.
 - Registerkarten und mehrere Fenster wie im Webbrowser. Jede Registerkarte merkt sich ihre eigene Suche, ihre Sortierung und ihr Layout.
 - Integrierte Anzeige für Bilder, Videos und PDFs, oder öffnen Sie Dateien in der App Ihrer Wahl.
 - Wählen Sie 2 bis 4 Bilder aus und klicken Sie im Kontextmenü auf „Nebeneinander vergleichen“, um sie mit synchronem Zoom und synchroner Position zu vergleichen. Dabei können Sie Bilder direkt bewerten, mit Tags versehen und nacheinander aus dem Vergleich entfernen, bis nur noch eines übrig ist.

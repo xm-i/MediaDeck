@@ -53,10 +53,15 @@ TAGS = {
     "その他": [f"見本のタグ {i:02}" for i in range(1, 31)],
     **{f"見本のカテゴリ {i:02}": [] for i in range(1, 21)},
 }
+# 撮影日。カレンダーに、写真のある日・複数ある日・別の月や年が出るようにする（ほかのファイルは撮影日時なし）
+TAKEN_DATES = {
+    "風景/朝焼け.jpg": "2026-01-03", "風景/夜空.jpg": "2026-01-03", "風景/海.png": "2026-01-12", "風景/パノラマ.jpg": "2026-01-15",
+    "図形/フラクタル（縦長）.png": "2026-01-23", "図形/渦.png": "2025-11-08", "図形/三角形.png": "2024-05-05",
+}
 ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"], "旅行/2026年": ["風景/海.png"]}
 
 # 撮影する画面ごとのタブ。take.ps1 が表示名で選ぶ
-VIEWERS = {"grid": 0, "list": 1, "detail": 2}
+VIEWERS = {"grid": 0, "list": 1, "detail": 2, "calendar": 4}
 REPOSITORIES = {"folder": 0, "album": 1, "tag": 2}
 GROUP_BY_MEDIA_TYPE = 5
 TABS = {
@@ -67,6 +72,7 @@ TABS = {
     "タグ": {"repository": "tag"},
     "アルバム": {"repository": "album"},
     "左右を隠す": {"panes": False},
+    "カレンダー": {"viewer": "calendar"},
 }
 
 
@@ -162,6 +168,7 @@ def seed_database(work: pathlib.Path) -> None:
         for name, (_, rate, tags) in {**IMAGES, **VIDEOS}.items():
             db.execute("UPDATE MediaItems SET Rate = ? WHERE MediaItemId = ?", (rate, ids[name]))
             db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for tag in tags])
+        db.executemany("UPDATE MediaItems SET TakenTime = ? WHERE MediaItemId = ?", [(f"{date} 10:00:00", ids[name]) for name, date in TAKEN_DATES.items()])
         for album, names in ALBUMS.items():
             album_id = db.execute("INSERT INTO Albums (Path, CreatedTime, LastAccessedTime) VALUES (?, ?, ?)", (album, now, now)).lastrowid
             db.executemany("INSERT INTO MediaItemAlbums (MediaItemId, AlbumId, AddedTime) VALUES (?, ?, ?)", [(ids[name], album_id, now) for name in names])

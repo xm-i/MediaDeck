@@ -202,6 +202,12 @@ function Step([string]$Name, [scriptblock]$Action) {
     $failures.Add("$script:theme-${Name}: アプリが終了しているため撮れません")
     return
   }
+  # 固まったアプリの部品を探すと 1 画面に 1 分ほどかかり、全体が制限時間を超えて画像が 1 枚も残らなくなる
+  $script:app.Refresh()
+  if (-not $script:app.Responding) {
+    $failures.Add("$script:theme-${Name}: アプリが応答しないため撮れません")
+    return
+  }
   try {
     & $Action
   } catch {
@@ -313,6 +319,32 @@ foreach ($theme in $Themes) {
     }
   }
 
+  Step 'main-calendar-month' {
+    Select-Tab 'カレンダー'
+    # 日付の書式は環境によって変わるため、件数で日を探す（2 件あるのは 1 日だけ）
+    Invoke-Element (Wait-For 'カレンダーの日' {
+      (Get-Element 'List' -Root $main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Where-Object { $_.Current.Name -like '* 2 件' } | Select-Object -First 1
+    })
+    Save-Picture 'main-calendar-month' $main
+  }
+
+  # 選んだ日のファイルを一覧で開き、カレンダーに戻ると元の月が出る
+  Step 'main-calendar-list' {
+    Select-Tab 'カレンダー'
+    Invoke-Element (Get-Element 'ShowInListButton' -Root $main)
+    Save-Picture 'main-calendar-list' $main
+    $viewers = (Get-Element 'ViewerModeSegmented' -Root $main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))
+    Invoke-Element $viewers[$viewers.Count - 1]
+    $null = Get-Element '2026年1月' -Root $main
+  }
+
+  Step 'main-calendar-year' {
+    Select-Tab 'カレンダー'
+    Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
+    $null = Get-Element '2026年1月 5 件' -Root $main
+    Save-Picture 'main-calendar-year' $main
+  }
+
   Step 'main-grid-again' { Select-Tab 'グリッド' }
   foreach ($scene in $overlays.Keys) {
     Step $scene {
@@ -343,6 +375,20 @@ foreach ($theme in $Themes) {
   Step 'main-narrow' {
     $null = [Native]::MoveWindow($main, 200, 60, 900, 700, $true)
     Save-Picture 'main-narrow' $main
+  }
+
+  Step 'main-narrow-calendar' {
+    # 狭いままではタブが隠れていて選べない
+    $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
+    Select-Tab 'カレンダー'
+    Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Month'] -Root $main -Type $types::ListItem)
+    $null = [Native]::MoveWindow($main, 200, 60, 900, 700, $true)
+    Save-Picture 'main-narrow-calendar' $main
+    Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
+    Save-Picture 'main-narrow-calendar-year' $main
+    Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Month'] -Root $main -Type $types::ListItem)
+    Invoke-Element (Get-Element $texts['Calendar_TodayButton.Content'] -Root $main -Type $types::Button)
+    Save-Picture 'main-narrow-calendar-today' $main
   }
 
   Stop-App

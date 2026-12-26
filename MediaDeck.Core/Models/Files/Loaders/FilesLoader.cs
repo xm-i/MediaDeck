@@ -1,10 +1,12 @@
 using System.Runtime.CompilerServices;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.SearchConditions;
@@ -114,6 +116,31 @@ public class FilesLoader : DisposableBase {
 		var conditions = searchConditions.ToArray();
 		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
 		return await this.BuildFilteredQuery(db, conditions, maxMediaItemId, hideFolderGroupContents).CountAsync(cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 検索条件に基づき、日ごとの件数を集計します。フィルターも適用します。
+	/// </summary>
+	/// <param name="searchConditions">検索条件</param>
+	/// <param name="basis">日付の基準</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>日ごとの件数</returns>
+	public virtual async Task<MediaCalendar> GetCalendarAsync(IEnumerable<ISearchCondition> searchConditions, CalendarDateBasis basis, CancellationToken cancellationToken = default) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var conditions = searchConditions.ToArray();
+		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
+		return await MediaCalendarQuery.ReadAsync(this.BuildFilteredQuery(db, conditions, null, hideFolderGroupContents), basis, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// カレンダーの日に出すサムネイルを取得します。
+	/// </summary>
+	/// <param name="mediaItemIds">メディアアイテムの ID（1 か月の日数まで）</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>ID ごとのサムネイル。サムネイルのないファイルは含みません</returns>
+	public virtual async Task<IReadOnlyDictionary<long, CalendarThumbnail>> GetCalendarThumbnailsAsync(IReadOnlyCollection<long> mediaItemIds, CancellationToken cancellationToken = default) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		return await MediaCalendarQuery.ReadThumbnailsAsync(db, mediaItemIds, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>

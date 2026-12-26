@@ -88,7 +88,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/views.webp" width="800" alt="Più schede nella barra del titolo, con la vista elenco e il riquadro dei dettagli" />
 
-- Viste griglia, elenco, dettagli e mappa, da cambiare in qualsiasi momento.
+- Viste griglia, elenco, dettagli, mappa e calendario, da cambiare in qualsiasi momento.
 - Schede e più finestre come in un browser web. Ogni scheda ricorda la propria ricerca, l'ordinamento e il layout.
 - Visualizzatori integrati per immagini, video e PDF, oppure apertura dei file nell'app preferita.
 - Selezionando da 2 a 4 immagini e scegliendo “Confronta affiancate” dal menu contestuale, si possono confrontare con zoom e spostamento sincronizzati. Senza uscire dal confronto è possibile classificarle, aggiungere tag o rimuovere le candidate una alla volta fino all'ultima.
