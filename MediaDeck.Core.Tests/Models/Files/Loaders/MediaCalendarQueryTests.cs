@@ -134,16 +134,16 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 			(2, new DateTime(2026, 11, 15)),
 			(2, new DateTime(2026, 11, 15, 12, 34, 56).AddTicks(1234567)),
 			(2, new DateTime(2026, 11, 16).AddTicks(-1)),
-			(2, new DateTime(2026, 11, 20)),
+			(2, new DateTime(2026, 11, 20, 10, 0, 0)),
 			(2, new DateTime(2026, 12, 1)),
 			(2, new DateTime(2025, 1, 1)),
-			(3, new DateTime(2026, 11, 20)));
+			(3, new DateTime(2026, 11, 20, 9, 0, 0)));
 
 		var calendar = await this.ReadAsync(CalendarDateBasis.ViewedTime);
 
-		// 評価の高いファイルを代表にする
+		// 評価の高いファイル、同じ評価なら早く開いたファイルを代表にする
 		calendar.GetDay(new DateOnly(2026, 11, 15)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 15), 2, 1));
-		calendar.GetDay(new DateOnly(2026, 11, 20)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 20), 2, 2));
+		calendar.GetDay(new DateOnly(2026, 11, 20)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 20), 2, 3));
 		calendar.GetDay(new DateOnly(2026, 12, 1))!.Count.ShouldBe(1);
 		calendar.GetMonths(2026).ShouldBe([new(new CalendarPeriod(2026, 12), 1), new(new CalendarPeriod(2026, 11), 3)]);
 		calendar.Years.ShouldBe([new(new CalendarPeriod(2026), 3), new(new CalendarPeriod(2025), 1)]);
