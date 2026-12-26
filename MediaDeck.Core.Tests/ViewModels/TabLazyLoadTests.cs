@@ -716,6 +716,81 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 設定で隠したビューが切り替えボタンに出ず、隠したビューのまま保存されていたタブは、一覧のビューで開くことを検証します。
+	/// </summary>
+	/// <param name="hidesGrid">グリッドも隠すかどうか。</param>
+	/// <param name="expectedViewer">代わりに開くビュー。</param>
+	[Theory]
+	[InlineData(false, ViewerType.Wrap)]
+	[InlineData(true, ViewerType.List)]
+	public void ViewerSelector_SavedViewerIsHidden_OpensFileListViewer(bool hidesGrid, ViewerType expectedViewer) {
+		using var env = new TestEnvironment();
+		env.UiConfig.ShowMapViewer.Value = false;
+		env.UiConfig.ShowWrapViewer.Value = !hidesGrid;
+		var tabState = env.CreateTabState("Hidden Viewer Tab", state => state.ViewerState.ActiveViewer.Value = ViewerType.Map);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var viewerSelector = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().ViewerSelectorViewModel;
+
+		viewerSelector.SelectedViewerPane.Value.ViewerType.ShouldBe(expectedViewer);
+		viewerSelector.SelectedViewerPane.Value.IsSelected.Value.ShouldBeTrue();
+		viewerSelector.MapViewerViewModel.IsSelected.Value.ShouldBeFalse();
+		tabState.ViewerState.ActiveViewer.Value.ShouldBe(expectedViewer);
+		ViewerType[] expectedButtons = hidesGrid
+			? [ViewerType.List, ViewerType.Detail, ViewerType.Calendar]
+			: [ViewerType.Wrap, ViewerType.List, ViewerType.Detail, ViewerType.Calendar];
+		viewerSelector.VisibleViewerPaneViewModels.Select(x => x.ViewerType).ShouldBe(expectedButtons);
+	}
+
+	/// <summary>
+	/// 表示中のビューを隠すと一覧のビューに切り替わり、新しいタブの既定も変わること、
+	/// 表示に戻すとボタンが元の並び順に戻り、表示中のビューは変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewerSelector_HidingAndShowingViewers_UpdatesButtonsAndSelection() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Viewer Visibility Tab");
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var viewerSelector = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().ViewerSelectorViewModel;
+		viewerSelector.VisibleViewerPaneViewModels.ShouldBe(viewerSelector.ViewerPaneViewModels);
+		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
+		// 切り替え先がボタンにない瞬間があると、画面の選択が外れてしまう
+		var isAlwaysSelectable = true;
+		using var subscription = viewerSelector.SelectedViewerPane
+			.Subscribe(x => isAlwaysSelectable &= viewerSelector.VisibleViewerPaneViewModels.Contains(x));
+
+		// 表示していないビューを隠しても、表示中のビューは変わらない
+		env.UiConfig.ShowMapViewer.Value = false;
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
+		viewerSelector.VisibleViewerPaneViewModels.Select(x => x.ViewerType)
+			.ShouldBe([ViewerType.Wrap, ViewerType.List, ViewerType.Detail, ViewerType.Calendar]);
+
+		env.UiConfig.ShowDetailViewer.Value = false;
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.WrapViewerViewModel);
+		tabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Wrap);
+		env.StateStore.RootState.AppState.DefaultTabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Wrap);
+
+		env.UiConfig.ShowWrapViewer.Value = false;
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.ListViewerViewModel);
+		viewerSelector.VisibleViewerPaneViewModels.Select(x => x.ViewerType).ShouldBe([ViewerType.List, ViewerType.Calendar]);
+
+		// 設定ファイルを直接書き換えるなどして両方を隠しても、グリッドが残る
+		env.UiConfig.ShowListViewer.Value = false;
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.WrapViewerViewModel);
+		viewerSelector.VisibleViewerPaneViewModels.Select(x => x.ViewerType).ShouldBe([ViewerType.Wrap, ViewerType.Calendar]);
+
+		env.UiConfig.ShowMapViewer.Value = true;
+		env.UiConfig.ShowDetailViewer.Value = true;
+		env.UiConfig.ShowWrapViewer.Value = true;
+		env.UiConfig.ShowListViewer.Value = true;
+		viewerSelector.VisibleViewerPaneViewModels.ShouldBe(viewerSelector.ViewerPaneViewModels);
+		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.WrapViewerViewModel);
+		isAlwaysSelectable.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 評価列の幅が星 5 つの収まらない値で保存されていても、最小幅まで広げて表示し、
 	/// それより広い保存済みの幅はそのまま使うことを検証します。
 	/// </summary>
@@ -818,6 +893,15 @@ public sealed class TabLazyLoadTests : IDisposable {
 		/// </summary>
 		public IStateStore StateStore {
 			get;
+		}
+
+		/// <summary>
+		/// UI 設定を取得します。
+		/// </summary>
+		public UiConfigModel UiConfig {
+			get {
+				return this._rootProvider.GetRequiredService<UiConfigModel>();
+			}
 		}
 
 		/// <summary>

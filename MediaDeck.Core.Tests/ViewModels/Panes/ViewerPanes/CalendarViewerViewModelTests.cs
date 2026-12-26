@@ -241,6 +241,21 @@ public sealed class CalendarViewerViewModelTests {
 	}
 
 	/// <summary>
+	/// グリッドを隠しているときは、一覧表示するとリストに切り替わることを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowInList_GridIsHidden_SwitchesToList() {
+		using var env = new TestEnvironment();
+		env.RootProvider.GetRequiredService<UiConfigModel>().ShowWrapViewer.Value = false;
+		env.Seed((1, new DateTime(2026, 11, 3)));
+		env.Reload();
+
+		env.Calendar.ShowInListCommand.Execute(Unit.Default);
+
+		env.ViewerSelector.SelectedViewerPane.Value.ShouldBe(env.ViewerSelector.ListViewerViewModel);
+	}
+
+	/// <summary>
 	/// 別のビューアを表示している間に検索が行われていれば、カレンダーに切り替えたときに数え直すことを検証します。
 	/// </summary>
 	[Fact]

@@ -138,7 +138,7 @@
 			<controls:Segmented x:Name="ViewerModeSegmented"
 				Grid.Column="3"
 				SelectionMode="Single"
-				ItemsSource="{x:Bind ViewModel.ViewerSelector.ViewerPaneViewModels, Mode=OneWay}"
+				ItemsSource="{x:Bind ViewModel.ViewerSelector.VisibleViewerPaneViewModels, Mode=OneWay}"
 				SelectedItem="{x:Bind ViewModel.ViewerSelector.SelectedViewerPane.Value, Mode=OneWay}"
 				SelectionChanged="ViewerModeSegmented_SelectionChanged" >
 				<controls:Segmented.ItemTemplate>

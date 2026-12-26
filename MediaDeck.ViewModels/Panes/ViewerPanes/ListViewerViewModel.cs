@@ -61,6 +61,7 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="tabState">タブ状態モデル</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="executionConfig">外部実行設定モデル</param>
+	/// <param name="uiConfig">UI 設定モデル</param>
 	/// <param name="clipboardService">クリップボード操作サービス</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス</param>
@@ -73,12 +74,13 @@ public class ListViewerViewModel : ViewerPaneViewModelBase {
 		TabStateModel tabState,
 		IStringProvider stringProvider,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
 		RateShortcutViewModel rateShortcut,
 		ImageComparisonViewModel comparison)
-		: base(ViewerType.List, "List", "\uE8FD", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
+		: base(ViewerType.List, "List", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 		var viewerState = tabState.ViewerState;
 
 		ListViewerColumn CreateBoundColumn(string columnId, string header, double defaultWidth, double minWidth, bool defaultVisible = true) {

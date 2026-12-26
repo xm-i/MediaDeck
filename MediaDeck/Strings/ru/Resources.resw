@@ -4244,6 +4244,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Если выключено, фильтры отображаются на левой панели. На панели инструментов список открывается кнопкой, а активные фильтры отображаются в виде чипов.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Представления</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Отключенные представления не показываются среди кнопок переключения в строке состояния. Всегда доступно хотя бы одно из представлений «Сетка» и «Список».</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Воспроизведение видео</value>
   </data>

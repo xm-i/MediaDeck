@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.Composition.Stores.Config.Model;
 
@@ -37,6 +38,41 @@ public class UiConfigModel {
 	} = new(true);
 
 	/// <summary>
+	/// グリッドを切り替えボタンに出すかどうか。リストも隠している場合は、この値にかかわらず出す（<see cref="IsViewerVisible"/>）
+	/// </summary>
+	public ReactiveProperty<bool> ShowWrapViewer {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// リストを切り替えボタンに出すかどうか
+	/// </summary>
+	public ReactiveProperty<bool> ShowListViewer {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// 詳細を切り替えボタンに出すかどうか
+	/// </summary>
+	public ReactiveProperty<bool> ShowDetailViewer {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// 地図を切り替えボタンに出すかどうか
+	/// </summary>
+	public ReactiveProperty<bool> ShowMapViewer {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// カレンダーを切り替えボタンに出すかどうか
+	/// </summary>
+	public ReactiveProperty<bool> ShowCalendarViewer {
+		get;
+	} = new(true);
+
+	/// <summary>
 	/// ファイルを開いた履歴を記録するかどうか（false にしても、それまでの記録は残る）
 	/// </summary>
 	public ReactiveProperty<bool> RecordViewHistory {
@@ -63,4 +99,39 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> AdvanceAfterRating {
 		get;
 	} = new(false);
+
+	/// <summary>
+	/// 指定したビューを切り替えボタンに出すかどうかの設定を取得します。
+	/// </summary>
+	/// <param name="viewerType">ビューの種類。</param>
+	/// <returns>表示するかどうかの設定。</returns>
+	/// <exception cref="ArgumentOutOfRangeException">設定のない種類を渡した場合。</exception>
+	public ReactiveProperty<bool> GetViewerVisibility(ViewerType viewerType) {
+		return viewerType switch {
+			ViewerType.Wrap => this.ShowWrapViewer,
+			ViewerType.List => this.ShowListViewer,
+			ViewerType.Detail => this.ShowDetailViewer,
+			ViewerType.Map => this.ShowMapViewer,
+			ViewerType.Calendar => this.ShowCalendarViewer,
+			_ => throw new ArgumentOutOfRangeException(nameof(viewerType), viewerType, null)
+		};
+	}
+
+	/// <summary>
+	/// 指定したビューを使えるかどうかを判定します。
+	/// </summary>
+	/// <param name="viewerType">ビューの種類。</param>
+	/// <returns>使える場合は <c>true</c>。グリッドは、リストも隠している場合にも <c>true</c>（ファイルの一覧を出すビューがなくならないようにするため）。</returns>
+	public bool IsViewerVisible(ViewerType viewerType) {
+		return this.GetViewerVisibility(viewerType).Value
+			|| (viewerType == ViewerType.Wrap && !this.ShowListViewer.Value);
+	}
+
+	/// <summary>
+	/// ファイルの一覧を出すビューを取得します。「一覧表示」の操作で開くときと、表示中のビューが隠されたときの切り替え先に使います。
+	/// </summary>
+	/// <returns>グリッド。グリッドを隠している場合はリスト。</returns>
+	public ViewerType GetFileListViewer() {
+		return this.IsViewerVisible(ViewerType.Wrap) ? ViewerType.Wrap : ViewerType.List;
+	}
 }

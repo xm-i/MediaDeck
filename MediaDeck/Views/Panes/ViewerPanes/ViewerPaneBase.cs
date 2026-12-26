@@ -474,7 +474,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// 動画は「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」、
 	/// PDF とアーカイブは「サムネイルのページから表示」と「〈プログラム名〉でサムネイルのページから開く」を追加します。
 	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
-	/// サムネイルの位置が記録されていない場合は、項目を無効にします。
+	/// サムネイルの位置が記録されていない場合は、項目を無効にします。詳細ビューアを隠している場合は、詳細ビューアで開く項目を追加しません。
 	/// </summary>
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
@@ -487,7 +487,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		var isVideo = mediaType == MediaType.Video;
 		var hasThumbnailPosition = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
 
-		if (ViewerPaneViewModelBase.CanOpenFromThumbnailPositionInViewer(mediaType)) {
+		if (this.ViewModel?.CanOpenFromThumbnailPositionInViewer(mediaType) == true) {
 			var playItem = CreateMenuItem(
 				this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
 				PlayFromThumbnailIconGlyph,

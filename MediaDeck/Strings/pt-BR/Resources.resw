@@ -4034,6 +4034,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Quando desativado, eles aparecem no painel esquerdo. Na barra de ferramentas, abra a lista pelo botão para escolhê-los; os filtros aplicados são exibidos como chips.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Modos de exibição</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Os modos de exibição desativados não aparecem entre os botões de exibição da barra de status. Pelo menos um dos modos Grade e Lista é sempre mostrado.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Reprodução de vídeo</value>
   </data>

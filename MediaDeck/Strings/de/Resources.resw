@@ -4034,6 +4034,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Wenn deaktiviert, werden sie im linken Bereich angezeigt. In der Symbolleiste öffnen Sie die Liste über die Schaltfläche, und aktive Filter werden als Chips angezeigt.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Ansichten</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Deaktivierte Ansichten erscheinen nicht unter den Ansichtsschaltflächen in der Statusleiste. Mindestens eine der Ansichten „Raster“ und „Liste“ wird immer angezeigt.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Videowiedergabe</value>
   </data>

@@ -21,6 +21,7 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
+	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
@@ -33,13 +34,14 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
 		SlideshowViewModel slideshow,
 		RateShortcutViewModel rateShortcut,
 		DetailViewHistoryRecorder viewHistoryRecorder)
-		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+		: base(ViewerType.Detail, "Detail", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
 		this._viewHistoryRecorder = viewHistoryRecorder;
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);

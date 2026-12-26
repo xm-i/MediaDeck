@@ -3929,6 +3929,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>关闭后显示在左窗格中。在工具栏中，可通过按钮打开列表进行选择，已应用的筛选器以胶囊形式显示。</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>关闭的视图不会显示在状态栏的视图切换按钮中。网格和列表至少要显示其中一个。</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>视频播放</value>
   </data>

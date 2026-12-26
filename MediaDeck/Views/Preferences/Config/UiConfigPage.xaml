@@ -92,6 +92,36 @@
 					IsOn="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
+			<!-- ビュー -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="UiConfigPage_ViewerSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_ViewerSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.ViewerVisibilities}" >
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Spacing="4" />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+				<ItemsControl.ItemTemplate>
+					<DataTemplate x:DataType="viewModels:ViewerVisibilityViewModel" >
+						<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+							<toolkit:SettingsCard.HeaderIcon>
+								<FontIcon Glyph="{x:Bind IconGlyph}" />
+							</toolkit:SettingsCard.HeaderIcon>
+							<toolkit:SettingsCard.Header>
+								<TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" />
+							</toolkit:SettingsCard.Header>
+							<ToggleSwitch AutomationProperties.Name="{x:Bind Name}"
+								Style="{StaticResource ConfigToggleSwitchStyle}"
+								IsEnabled="{x:Bind CanChange.Value, Mode=OneWay}"
+								IsOn="{x:Bind IsVisible.Value, Mode=TwoWay}" />
+						</toolkit:SettingsCard>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+
 			<!-- 動画の再生 -->
 			<StackPanel Spacing="2" Margin="0,24,0,8" >
 				<TextBlock x:Uid="UiConfigPage_VideoSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />

@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.ImageComparison;
 using MediaDeck.ViewModels.Panes.FilterPanes;
@@ -12,6 +13,23 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	/// <summary>短時間の検索でのちらつきを防ぐための表示遅延</summary>
 	private static readonly TimeSpan SearchIndicatorDelay = TimeSpan.FromMilliseconds(250);
 
+	private readonly UiConfigModel _uiConfig;
+	private readonly ObservableList<ViewerPaneViewModelBase> _visibleViewerPanes = [];
+
+	/// <summary>
+	/// <see cref="ViewerSelectorViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="tabState">タブ状態モデル。</param>
+	/// <param name="mediaContentLibraryViewModel">メディアライブラリ ViewModel。</param>
+	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
+	/// <param name="filterSelectorViewModel">フィルターセレクター ViewModel。</param>
+	/// <param name="wrapViewerViewModel">グリッドの ViewModel。</param>
+	/// <param name="listViewerViewModel">リストの ViewModel。</param>
+	/// <param name="detailViewerViewModel">詳細の ViewModel。</param>
+	/// <param name="mapViewerViewModel">地図の ViewModel。</param>
+	/// <param name="calendarViewerViewModel">カレンダーの ViewModel。</param>
+	/// <param name="comparison">画像を並べて比較する画面の ViewModel。</param>
+	/// <param name="uiConfig">UI 設定モデル。</param>
 	public ViewerSelectorViewModel(
 		TabStateModel tabState,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -22,7 +40,9 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		DetailViewerViewModel detailViewerViewModel,
 		MapViewerViewModel mapViewerViewModel,
 		CalendarViewerViewModel calendarViewerViewModel,
-		ImageComparisonViewModel comparison) {
+		ImageComparisonViewModel comparison,
+		UiConfigModel uiConfig) {
+		this._uiConfig = uiConfig;
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.FilterSelectorViewModel = filterSelectorViewModel;
@@ -55,7 +75,11 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		this.MapViewerViewModel = mapViewerViewModel.AddTo(this.CompositeDisposable);
 		this.CalendarViewerViewModel = calendarViewerViewModel.AddTo(this.CompositeDisposable);
 
-		var initialViewer = this.ViewerPaneViewModels.FirstOrDefault(x => x.ViewerType == tabState.ViewerState.ActiveViewer.Value) ?? wrapViewerViewModel;
+		// 隠しているビューが選ばれたまま保存されているタブは、一覧のビューで開く
+		if (!this.ViewerPaneViewModels.Any(x => x.ViewerType == tabState.ViewerState.ActiveViewer.Value && uiConfig.IsViewerVisible(x.ViewerType))) {
+			tabState.ViewerState.ActiveViewer.Value = uiConfig.GetFileListViewer();
+		}
+		var initialViewer = this.ViewerPaneViewModels.First(x => x.ViewerType == tabState.ViewerState.ActiveViewer.Value);
 		this.SelectedViewerPane.Value = initialViewer;
 		initialViewer.IsSelected.Value = true;
 
@@ -88,6 +112,46 @@ public class ViewerSelectorViewModel : ViewModelBase {
 
 		this.Comparison = comparison.AddTo(this.CompositeDisposable);
 		this.SubscribeComparison();
+
+		this.VisibleViewerPaneViewModels = this._visibleViewerPanes
+			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
+			.AddTo(this.CompositeDisposable);
+		this.SubscribeViewerVisibility(tabState.ViewerState);
+	}
+
+	/// <summary>
+	/// 設定で隠したビューを、切り替えボタンから外します。隠したビューを表示しているときは、一覧のビューに切り替えます。
+	/// </summary>
+	/// <param name="viewerState">ビューの状態モデル。</param>
+	private void SubscribeViewerVisibility(ViewerStateModel viewerState) {
+		this.AddVisibleViewerPanes();
+		Observable.Merge(this.ViewerPaneViewModels.Select(x => this._uiConfig.GetViewerVisibility(x.ViewerType).Skip(1)))
+			.Subscribe(_ => {
+				// 切り替えボタンの選択が外れないように、切り替え先のボタンを足し、切り替えてから、隠すボタンを外す
+				this.AddVisibleViewerPanes();
+				if (!this._uiConfig.IsViewerVisible(viewerState.ActiveViewer.Value)) {
+					viewerState.ActiveViewer.Value = this._uiConfig.GetFileListViewer();
+				}
+				foreach (var pane in this._visibleViewerPanes.Where(x => !this._uiConfig.IsViewerVisible(x.ViewerType)).ToArray()) {
+					this._visibleViewerPanes.Remove(pane);
+				}
+			})
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 切り替えボタンにまだ出していないビューのうち、隠していないものを、決まった並び順の位置に加えます。
+	/// </summary>
+	private void AddVisibleViewerPanes() {
+		var index = 0;
+		foreach (var pane in this.ViewerPaneViewModels) {
+			if (index < this._visibleViewerPanes.Count && ReferenceEquals(this._visibleViewerPanes[index], pane)) {
+				index++;
+			} else if (this._uiConfig.IsViewerVisible(pane.ViewerType)) {
+				this._visibleViewerPanes.Insert(index, pane);
+				index++;
+			}
+		}
 	}
 
 	/// <summary>
@@ -157,7 +221,17 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		get;
 	} = new();
 
+	/// <summary>
+	/// すべてのビューの ViewModel を取得します（設定で隠しているものも含む）。
+	/// </summary>
 	public ViewerPaneViewModelBase[] ViewerPaneViewModels {
+		get;
+	}
+
+	/// <summary>
+	/// 切り替えボタンに出すビュー（設定で隠していないもの）の ViewModel を取得します。
+	/// </summary>
+	public INotifyCollectionChangedSynchronizedViewList<ViewerPaneViewModelBase> VisibleViewerPaneViewModels {
 		get;
 	}
 

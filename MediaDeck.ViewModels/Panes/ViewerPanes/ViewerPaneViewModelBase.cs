@@ -26,6 +26,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 
 	private readonly FilesManager _filesManager;
 	private readonly ExecutionConfigModel _executionConfig;
+	private readonly UiConfigModel _uiConfig;
 	private readonly IClipboardService _clipboardService;
 	private readonly FileRecycler _fileRecycler;
 	private readonly FileReanalyzer? _fileReanalyzer;
@@ -38,12 +39,12 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// </summary>
 	/// <param name="viewerType">ビューア種別。</param>
 	/// <param name="name">表示名。</param>
-	/// <param name="iconGlyph">アイコンのグリフ文字。</param>
 	/// <param name="filesManager">ファイルマネージャ。</param>
 	/// <param name="mediaContentLibraryViewModel">メディアライブラリ ViewModel。</param>
 	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
+	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
@@ -52,12 +53,12 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	protected ViewerPaneViewModelBase(
 		ViewerType viewerType,
 		string name,
-		string iconGlyph,
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer? fileReanalyzer = null,
@@ -68,11 +69,12 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		this._fileReanalyzer = fileReanalyzer;
 		this._tabState = tabState;
 		this._executionConfig = executionConfig;
+		this._uiConfig = uiConfig;
 		this._clipboardService = clipboardService;
 		this._comparison = comparison;
 		this.ViewerType = viewerType;
 		this.Name = name;
-		this.IconGlyph = iconGlyph;
+		this.IconGlyph = ViewerTypeIcon.GetGlyph(viewerType);
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.RateShortcut = rateShortcut;
@@ -355,19 +357,20 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// 動画は再生位置へ、アーカイブと PDF はページへ移動できます。
 	/// </summary>
 	/// <param name="mediaType">メディア種別。</param>
-	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。</returns>
-	public static bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
-		return mediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive;
+	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。設定で詳細ビューアを隠している場合は、種別にかかわらず <c>false</c>。</returns>
+	public bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
+		return mediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive
+			&& this._uiConfig.IsViewerVisible(ViewerType.Detail);
 	}
 
 	/// <summary>
 	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、PDF とアーカイブはそのページを表示します。
 	/// </summary>
 	/// <param name="file">対象のメディアアイテム。</param>
-	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、サムネイルの位置が分からない場合は <c>false</c>。</returns>
+	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、詳細ビューアを隠している場合、サムネイルの位置が分からない場合は <c>false</c>。</returns>
 	public bool OpenFromThumbnailPosition(IMediaItemViewModel file) {
 		ArgumentNullException.ThrowIfNull(file);
-		if (!CanOpenFromThumbnailPositionInViewer(file.MediaType) || GetThumbnailPosition(file) is not { } position) {
+		if (!this.CanOpenFromThumbnailPositionInViewer(file.MediaType) || GetThumbnailPosition(file) is not { } position) {
 			return false;
 		}
 		// 選択より先に要求を置き、詳細ビューアが選択の変化でプレビューを表示したときに要求を拾えるようにする
@@ -377,6 +380,13 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		library.SelectedFile.Value = file;
 		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
 		return true;
+	}
+
+	/// <summary>
+	/// 検索条件に合うファイルを一覧で見るために、グリッドに切り替えます。グリッドを隠している場合はリストに切り替えます。
+	/// </summary>
+	protected void SwitchToFileListViewer() {
+		this._tabState.ViewerState.ActiveViewer.Value = this._uiConfig.GetFileListViewer();
 	}
 
 	/// <summary>

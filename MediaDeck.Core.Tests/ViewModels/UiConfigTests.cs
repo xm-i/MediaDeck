@@ -105,6 +105,64 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// ビューの表示の設定が既定ですべてオンで、設定ページの変更が、対応するビューの設定だけに反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UiConfigPageViewModel_ViewerVisibilities_AreOnByDefaultAndUpdateOwnSetting() {
+		var viewerTypes = Enum.GetValues<ViewerType>();
+		for (var i = 0; i < viewerTypes.Length; i++) {
+			var uiConfig = new UiConfigModel();
+			viewerTypes.ShouldAllBe(x => uiConfig.IsViewerVisible(x));
+			using var vm = CreateUiConfigPage(uiConfig);
+			vm.ViewerVisibilities.Select(x => x.Name).ShouldBe(viewerTypes.Select(x => $"ViewerType_{x}"));
+			vm.ViewerVisibilities.ShouldAllBe(x => x.IsVisible.Value && x.CanChange.Value && x.IconGlyph.Length == 1);
+
+			vm.ViewerVisibilities[i].IsVisible.Value = false;
+
+			viewerTypes.Where(x => !uiConfig.IsViewerVisible(x)).ShouldBe([viewerTypes[i]]);
+			using var reopened = CreateUiConfigPage(uiConfig);
+			reopened.ViewerVisibilities[i].IsVisible.Value.ShouldBeFalse();
+		}
+	}
+
+	/// <summary>
+	/// グリッドとリストは、一方を隠すともう一方を隠せなくなり、表示に戻すと両方を変えられることを検証します。
+	/// </summary>
+	/// <param name="hidden">隠すビュー。</param>
+	/// <param name="remaining">残るビュー。</param>
+	[Theory]
+	[InlineData(ViewerType.Wrap, ViewerType.List)]
+	[InlineData(ViewerType.List, ViewerType.Wrap)]
+	public void ViewerVisibilities_GridAndList_CannotHideBoth(ViewerType hidden, ViewerType remaining) {
+		var uiConfig = new UiConfigModel();
+		using var vm = CreateUiConfigPage(uiConfig);
+
+		vm.ViewerVisibilities[(int)hidden].IsVisible.Value = false;
+
+		vm.ViewerVisibilities.Where(x => !x.CanChange.Value).ShouldHaveSingleItem().ShouldBeSameAs(vm.ViewerVisibilities[(int)remaining]);
+		uiConfig.GetFileListViewer().ShouldBe(remaining);
+
+		vm.ViewerVisibilities[(int)hidden].IsVisible.Value = true;
+		vm.ViewerVisibilities.ShouldAllBe(x => x.CanChange.Value);
+	}
+
+	/// <summary>
+	/// 設定ファイルでグリッドとリストの両方が隠されていても、グリッドを使え、設定ページではどちらも表示に戻せることを検証します。
+	/// </summary>
+	[Fact]
+	public void ViewerVisibilities_BothGridAndListAreHidden_KeepsGridAndCanRestore() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.ShowWrapViewer.Value = false;
+		uiConfig.ShowListViewer.Value = false;
+		using var vm = CreateUiConfigPage(uiConfig);
+
+		uiConfig.IsViewerVisible(ViewerType.Wrap).ShouldBeTrue();
+		uiConfig.IsViewerVisible(ViewerType.List).ShouldBeFalse();
+		uiConfig.GetFileListViewer().ShouldBe(ViewerType.Wrap);
+		vm.ViewerVisibilities.ShouldAllBe(x => x.CanChange.Value);
+	}
+
+	/// <summary>
 	/// UI 設定ページの ViewModel を作ります。
 	/// </summary>
 	/// <param name="uiConfig">UI 設定</param>
