@@ -1,7 +1,7 @@
 name: Build (Windows)
 
 # Core.Tests（ubuntu）では WinUI のアプリ本体がビルドされないため、
-# XAML・画面側の変更のビルドエラーとアナライザー MD0001 の違反をここで検出する。
+# XAML・画面側の変更のビルドエラーと、C# / XAML のコンパイラとアナライザーの警告をここで検出する。
 on:
   push:
     branches: ['**']
@@ -31,7 +31,18 @@ jobs:
         run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Debug-Unpackaged -p:Platform=x64
 
       - name: Build
-        run: dotnet build MediaDeck/MediaDeck.csproj -c Debug-Unpackaged -p:Platform=x64 --no-restore -warnaserror:MD0001
+        run: dotnet build MediaDeck/MediaDeck.csproj -c Debug-Unpackaged -p:Platform=x64 --no-restore -warnaserror:MD0001 "-flp:logfile=warnings.log;warningsonly;encoding=utf-8"
+
+      # -warnaserror では、直しようのないリソースの警告（PRI263）までエラーになる。番号の付いたコンパイラとアナライザーの警告だけを調べる
+      - name: Check compiler warnings
+        shell: bash
+        run: |
+          test -f warnings.log
+          if grep -oE '[^\/]+: warning (CS|CA|IDE|SYSLIB|MD|WMC|CsWinRT)[0-9]+: .*' warnings.log | sort -u; then
+            echo "::error::コンパイラまたはアナライザーの警告があります。上の一覧の警告を直してください。"
+            exit 1
+          fi
+          echo "コンパイラとアナライザーの警告はありません。"
 
       # ライセンス文の同梱は配布の条件のため、出力から抜け落ちていないかを確かめる（パッケージ側でファイル名が変わったときに気付けるようにする）
       - name: Verify license files
