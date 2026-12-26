@@ -51,16 +51,16 @@ public sealed class ThumbnailConfigPageViewModelTests {
 	}
 
 	/// <summary>
-	/// 既定では拡大する設定で、切り替えると設定モデルに反映されることを検証します。
+	/// 既定では拡大しない設定で、切り替えると設定モデルに反映されることを検証します。
 	/// </summary>
 	[Fact]
-	public void DisableEnlargement_DefaultsToFalseAndUpdatesModel() {
+	public void DisableEnlargement_DefaultsToTrueAndUpdatesModel() {
 		var config = new ThumbnailConfigModel();
 		using var vm = new ThumbnailConfigPageViewModel(config, new StubStringProvider());
 
-		vm.DisableEnlargement.Value.ShouldBeFalse();
+		vm.DisableEnlargement.Value.ShouldBeTrue();
 
-		vm.DisableEnlargement.Value = true;
-		config.DisableEnlargement.Value.ShouldBeTrue();
+		vm.DisableEnlargement.Value = false;
+		config.DisableEnlargement.Value.ShouldBeFalse();
 	}
 }

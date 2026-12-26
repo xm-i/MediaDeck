@@ -21,7 +21,7 @@ public class ThumbnailConfigModel {
 	/// </summary>
 	public ReactiveProperty<bool> DisableEnlargement {
 		get;
-	} = new(false);
+	} = new(true);
 
 	/// <summary>
 	/// 小さいサムネイル作成サイズ
