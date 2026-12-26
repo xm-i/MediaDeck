@@ -172,7 +172,7 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
-4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
+4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表、`WebViewerLanguageNegotiator.SupportedLanguageTags`、`tools/build-winget-manifests.py` の `RESOURCE_FOLDERS` に追加する。
 5. `docs/changelog/CHANGELOG.<フォルダ>.md` を日本語版から翻訳して作り、すべての CHANGELOG の言語切り替えリンクと `ReleaseNotesLocalizer.SupportedLanguages` に追加する。
 6. `docs/readme/README.<フォルダ>.md` を日本語版から翻訳して作り、すべての README の言語切り替えリンク・対応言語の一覧・言語数と、`AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 
