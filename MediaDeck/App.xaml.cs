@@ -30,6 +30,7 @@ using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
+using MediaDeck.ViewModels.Tabs;
 using MediaDeck.Views.FolderManager;
 using MediaDeck.Views.Helpers;
 using Microsoft.Data.Sqlite;
@@ -513,6 +514,7 @@ public partial class App {
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "終了時のウィンドウの後始末に失敗しました。");
 		}
+		this.SavePendingEdits();
 
 		var cleanupTask = this.CleanupAsync(optimizeDatabase);
 		// 例外は最後の await で受け取るため、ここでは抑止して完了したかどうかだけを見る（UI スレッドで続ける）
@@ -526,6 +528,17 @@ public partial class App {
 			}
 		}
 		await cleanupTask;
+	}
+
+	/// <summary>
+	/// 入力したまま保存していない内容の保存を始めます。DB への書き込みを締め切ると保存できなくなるため、処理の停止より前に呼び出します。
+	/// </summary>
+	private void SavePendingEdits() {
+		try {
+			Ioc.Default.GetRequiredService<ITabScopeFactory>().SavePendingEdits();
+		} catch (Exception ex) {
+			this._logger.LogError(ex, "終了時の入力内容の保存に失敗しました。");
+		}
 	}
 
 	/// <summary>
@@ -629,6 +642,7 @@ public partial class App {
 		this._logger.LogInformation("OS の終了要求を受け取ったため、状態を保存して終了します。");
 		this.IsShuttingDown = true;
 		this.StopAutoSave();
+		this.SavePendingEdits();
 		try {
 			// UI スレッドを止めて待つため、UI スレッドを必要とする処理は待ちきれないことがある（その場合は打ち切る）
 			var stopTask = this.StopBackgroundWorkAsync(SessionEndingStopTimeout, TimeSpan.FromSeconds(1));

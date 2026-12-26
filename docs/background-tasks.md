@@ -195,7 +195,7 @@ flowchart TD
 | 通知（`FileNotifications`） | 受け取る側 |
 | --- | --- |
 | `FileRegistered` | `FolderRepository`（1 秒ごとに再読み込み）、`AlbumRepository`（10 秒ごとに再読み込み）、`MetadataKeyProvider` |
-| `FilesChanged` | `FolderRepository`（0.5 秒ごとに再読み込み）、`MetadataKeyProvider` |
+| `FilesChanged` | `FolderRepository`・`AlbumRepository`（0.5 秒ごとに再読み込み）、`MetadataKeyProvider` |
 | `FileReanalyzed` / `ThumbnailRegenerated` | `MediaContentLibrary`（検索をやり直さず、読み込み済みのモデルを書き換える） |
 
 ---

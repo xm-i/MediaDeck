@@ -383,6 +383,57 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 登録を削除済みのファイルが混ざっていても、残りのファイルを追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddItemsAsync_WhenSomeItemsDoNotExist_AddsRemainingItems() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = CreateSut(dbFactory);
+
+		await sut.AddItemsAsync("trip", [1, 999, 2]);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItemAlbums.Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe([1, 2]);
+	}
+
+	/// <summary>
+	/// ファイルの登録を削除した通知を受けると、アルバムの件数を読み直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FilesChanged_ReloadsAlbumCounts() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		using var sut = CreateSut(dbFactory);
+		await sut.AddItemsAsync("trip", [1, 2]);
+		var reflected = WaitForRootAlbumAsync(sut, x => x.ChildAlbums is [{ FileCount: 1 }]);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			await db.MediaItems.Where(x => x.MediaItemId == 1).ExecuteDeleteAsync();
+		}
+
+		FileNotifications.FilesChanged.OnNext(Unit.Default);
+
+		await reflected;
+	}
+
+	/// <summary>
+	/// 大文字と小文字だけが違うアルバム（DB では ASCII 以外の文字が区別される）が両方あるときの名前の変更は、
+	/// 例外にせず重複として知らせ、何も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_WhenCaseVariantsCollide_ReturnsDuplicatePath() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		using var sut = CreateSut(dbFactory);
+		await sut.GetOrCreateAsync("ＡＢＣ");
+		await sut.GetOrCreateAsync("ａｂｃ");
+
+		(await sut.RenameAlbumAsync("ａｂｃ", "Trips")).ShouldBe(AlbumRenameResult.DuplicatePath);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.Albums.Select(x => x.Path).ToArrayAsync()).ShouldBe(["ＡＢＣ", "ａｂｃ"], ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// 登録に失敗したときに、ファイルの入っていないアルバムだけが残らないことを検証します。
 	/// </summary>
 	[Fact]

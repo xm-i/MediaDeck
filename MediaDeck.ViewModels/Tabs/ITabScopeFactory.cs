@@ -21,4 +21,10 @@ public interface ITabScopeFactory {
 	/// <param name="tabState">タブ状態モデル</param>
 	/// <returns>構築された <see cref="TabViewModel"/></returns>
 	public TabViewModel GetOrCreateTabViewModel(TabStateModel tabState);
+
+	/// <summary>
+	/// すべてのタブで、まだ保存していない入力（説明文など）の保存を始めます。
+	/// アプリの終了時に、データベースへの書き込みを締め切る前に呼び出します。
+	/// </summary>
+	public void SavePendingEdits();
 }

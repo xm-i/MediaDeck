@@ -250,6 +250,13 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// まだ保存していない入力（説明文）の保存を始めます。
+	/// </summary>
+	public void SavePendingEdits() {
+		this.DetailSelectorViewModel.PropertiesViewModel.CommitDescriptionEdit();
+	}
+
+	/// <summary>
 	/// 並べ替え・グループ・フィルターのうち、左ペインに置くものがあるかどうかを返します。
 	/// </summary>
 	/// <param name="sortInToolbar">並べ替えをツールバーに置くかどうか。</param>

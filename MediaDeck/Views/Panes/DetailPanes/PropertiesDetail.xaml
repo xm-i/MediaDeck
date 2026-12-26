@@ -185,11 +185,10 @@
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 			<TextBox x:Uid="Details_DescriptionInput"
 				Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-				Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay}"
+				Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 				AcceptsReturn="True"
 				MinHeight="80"
 				TextWrapping="Wrap"
-				GotFocus="DescriptionTextBox_GotFocus"
 				LostFocus="DescriptionTextBox_LostFocus"
 				Unloaded="DescriptionTextBox_LostFocus" />
 			<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->

@@ -4,6 +4,7 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -813,6 +814,40 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 詳細ペインに説明文を入力したまま、アプリの終了処理が始まった場合やタブを閉じた場合に、入力した内容を保存することを検証します。
+	/// </summary>
+	/// <param name="closesTab">タブを閉じる場合は <c>true</c>、アプリを終了する場合は <c>false</c>。</param>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void Closing_WhileEditingDescription_SavesInput(bool closesTab) {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Editing Tab");
+		var otherTabState = env.CreateTabState("Not Loaded Tab");
+		var windowState = env.CreateWindowState([tabState, otherTabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var detail = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().DetailSelectorViewModel;
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Id).Returns(1);
+		file.SetupGet(x => x.FilePath).Returns("file.jpg");
+		file.SetupGet(x => x.Description).Returns("AAA");
+		file.SetupGet(x => x.Properties).Returns([]);
+		file.SetupGet(x => x.Tags).Returns([]);
+		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
+		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
+		detail.TargetFiles.Value = [file.Object];
+		detail.PropertiesViewModel.Description.Value = "typed";
+
+		if (closesTab) {
+			env.StateStore.RootState.Tabs.Remove(tabState);
+		} else {
+			env.TabScopeFactory.SavePendingEdits();
+		}
+
+		file.Verify(x => x.UpdateDescriptionAsync("typed"), Times.Once);
+	}
+
+	/// <summary>
 	/// DI コンテナへテスト用の共通サービス群を登録します。
 	/// </summary>
 	/// <param name="services">登録先のサービスコレクション。</param>
@@ -1102,6 +1137,13 @@ public sealed class TabLazyLoadTests : IDisposable {
 			});
 			this._tabViewModels[tabState.TabId] = tabViewModel;
 			return tabViewModel;
+		}
+
+		/// <inheritdoc />
+		public void SavePendingEdits() {
+			foreach (var tabViewModel in this._tabViewModels.Values) {
+				tabViewModel.Content.Value?.SavePendingEdits();
+			}
 		}
 
 		/// <summary>

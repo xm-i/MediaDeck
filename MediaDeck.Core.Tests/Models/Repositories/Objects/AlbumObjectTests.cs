@@ -69,6 +69,17 @@ public class AlbumObjectTests {
 	}
 
 	/// <summary>
+	///     親と同じ名前が続くパスでも、親の部分だけを除いた名前になることを確認します。
+	/// </summary>
+	[Fact]
+	public void Constructor_RepeatedNames_RemovesOnlyParentPart() {
+		var root = new AlbumObject(null, "", [new ValueCountPair<string>("旅行", 0), new ValueCountPair<string>("旅行/旅行/夏", 1)]);
+
+		var child = root.ChildAlbums.ShouldHaveSingleItem().ChildAlbums.ShouldHaveSingleItem();
+		child.AlbumName.ShouldBe("旅行/夏");
+	}
+
+	/// <summary>
 	///     FileCountがすべての子孫を合算した値であることを確認します。
 	/// </summary>
 	[Fact]

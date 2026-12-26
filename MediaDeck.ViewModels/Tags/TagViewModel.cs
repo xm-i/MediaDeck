@@ -367,18 +367,6 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 		}
 	}
 
-	/// <summary>
-	/// 待機しない非同期処理の失敗を、R3 の未処理例外ハンドラーへ渡します。
-	/// </summary>
-	/// <param name="task">監視する処理</param>
-	private static void ObserveFailure(Task task) {
-		_ = task.ContinueWith(
-			t => ObservableSystem.GetUnhandledExceptionHandler()(t.Exception!.GetBaseException()),
-			CancellationToken.None,
-			TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
-			TaskScheduler.Default);
-	}
-
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing) {
 		if (disposing) {
@@ -392,7 +380,7 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 					var aliases = this._tagAliases.Select(x => x.Model).ToArray();
 					// Dispose は待機できないため保存の完了は待たないが、失敗を握りつぶさないよう
 					// R3 の未処理例外ハンドラー（ログ出力と画面への通知）へ渡す
-					ObserveFailure(this._tagsManager.UpdateTagAsync(this.Model, targetCategoryModel, tagName, ruby, detail, aliases));
+					this._tagsManager.UpdateTagAsync(this.Model, targetCategoryModel, tagName, ruby, detail, aliases).ReportFailure();
 				}
 			}
 

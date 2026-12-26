@@ -149,7 +149,7 @@ sequenceDiagram
 
 ### 5.1 終了シーケンスの 3 フェーズ
 
-1. **Phase 1（クリーンアップ）**: `StoreAutoSaveService.Stop()` → 監視タイマー開始（初期 15 秒）→ サブウィンドウを閉じてメインウィンドウ入力無効化 → `GracefulShutdownService.StopAsync(6s, 2s)`：
+1. **Phase 1（クリーンアップ）**: `StoreAutoSaveService.Stop()` → 監視タイマー開始（初期 15 秒）→ サブウィンドウを閉じてメインウィンドウ入力無効化 → 入力したままの説明文などの保存を開始（`ITabScopeFactory.SavePendingEdits()`。DB の書き込みを締め切ると保存できないため）→ `GracefulShutdownService.StopAsync(6s, 2s)`：
    - 並列停止対象（10 件）: `FileChangeMonitor`, `UpdateCheckScheduler`, `WebViewer`, `VideoResumePosition`, `FileStatusUpdaterService`, `FileRegistrar.Worker`, `MetadataUpdater.Worker`, `ThumbnailRegenerationService.Worker`, `PreHashWorker`, `FullHashWorker`
    - 残存子プロセス終了: `ChildProcessUtility.KillChildren(["ffprobe", "ffmpeg"])`（親 PID と開始時刻で自プロセス子のみに限定）
    - `IMediaViewHistoryService.FlushAsync()`（ファイルを開いた履歴の保存待ち。Web ビューアから最後に届いた分も残すため、並列停止のあとに待つ）→ `DatabaseWriteCoordinator.StopAsync()`（合わせて 2 秒）

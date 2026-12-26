@@ -101,6 +101,7 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		Observable.Merge(
 				tagsManager.Tags.ObserveChanged().Select(_ => Unit.Default),
 				tagsManager.TagChanged.Select(_ => Unit.Default),
+				tagsManager.TagCategoryChanged.Select(_ => Unit.Default),
 				tagsManager.UsageCountChanged)
 			.Debounce(TimeSpan.FromMilliseconds(100))
 			.ObserveOnCurrentSynchronizationContext()

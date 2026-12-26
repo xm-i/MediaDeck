@@ -17,6 +17,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="PropertiesDetailViewModel"/> の単体テスト。
 /// </summary>
 public sealed class PropertiesDetailViewModelTests : IDisposable {
+	private static long _lastFileId;
 	private readonly SqliteTestDbFactory _dbFactory = new();
 
 	/// <summary>
@@ -89,10 +90,93 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		var files = Enumerable.Range(0, count).Select(_ => CreateFile(-1)).ToArray();
 		sut.TargetFiles.Value = files;
 
-		sut.BeginDescriptionEdit();
-		sut.CommitDescriptionEdit("new");
+		sut.Description.Value = "new";
+		sut.CommitDescriptionEdit();
 
 		Mock.Get(files[0]).Verify(x => x.UpdateDescriptionAsync("new"), saved ? Times.Once() : Times.Never());
+	}
+
+	/// <summary>
+	/// 説明文を入力したまま別のファイルを選択した場合、入力した内容を元のファイルに保存してから、選択したファイルの説明文を表示することを検証します。
+	/// </summary>
+	/// <param name="nextDescription">次に選択するファイルの説明文（元のファイルと同じ場合も含む）</param>
+	[Theory]
+	[InlineData("BBB")]
+	[InlineData("AAA")]
+	public void TargetFiles_ChangedWhileEditingDescription_SavesInputToPreviousFile(string nextDescription) {
+		using var sut = this.CreateViewModel();
+		var first = CreateFile(-1, description: "AAA");
+		var second = CreateFile(-1, description: nextDescription);
+		sut.TargetFiles.Value = [first];
+
+		sut.Description.Value = "typed";
+		sut.TargetFiles.Value = [second];
+
+		Mock.Get(first).Verify(x => x.UpdateDescriptionAsync("typed"), Times.Once);
+		sut.Description.Value.ShouldBe(nextDescription);
+
+		// フォーカスが外れたことが、選択が切り替わったあとに通知されても、どちらのファイルも書き換えない
+		sut.CommitDescriptionEdit();
+		Mock.Get(first).Verify(x => x.UpdateDescriptionAsync(It.IsAny<string>()), Times.Once);
+		Mock.Get(second).Verify(x => x.UpdateDescriptionAsync(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 説明文を入力していなければ、選択を切り替えても何も保存しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void TargetFiles_ChangedWithoutInput_DoesNotSaveDescription() {
+		using var sut = this.CreateViewModel();
+		var first = CreateFile(-1, description: "1 行目\n2 行目");
+		sut.TargetFiles.Value = [first];
+
+		// 入力欄が改行の種類を書き換えただけでは、入力したことにならない
+		sut.Description.Value = "1 行目\r2 行目";
+		sut.TargetFiles.Value = [CreateFile(-1, description: "BBB")];
+		sut.CommitDescriptionEdit();
+
+		Mock.Get(first).Verify(x => x.UpdateDescriptionAsync(It.IsAny<string>()), Times.Never);
+	}
+
+	/// <summary>
+	/// 説明文の入力中に同じファイルが選び直されたり、ほかの項目が変わったりしても、入力中の内容が残り、あとで保存できることを検証します。
+	/// </summary>
+	[Fact]
+	public void Description_WhileEditing_IsKeptWhenSameFileIsReselectedOrChanged() {
+		using var sut = this.CreateViewModel();
+		var changed = new Subject<Unit>();
+		var file = CreateFile(-1, description: "AAA");
+		var reloaded = CreateFile(-1, description: "AAA");
+		Mock.Get(reloaded).SetupGet(x => x.Id).Returns(file.Id);
+		Mock.Get(reloaded).SetupGet(x => x.Changed).Returns(changed);
+		sut.TargetFiles.Value = [file];
+
+		sut.Description.Value = "typed";
+		sut.TargetFiles.Value = [reloaded];
+		Mock.Get(reloaded).SetupGet(x => x.Description).Returns("other");
+		changed.OnNext(Unit.Default);
+
+		sut.Description.Value.ShouldBe("typed");
+		Mock.Get(file).Verify(x => x.UpdateDescriptionAsync(It.IsAny<string>()), Times.Never);
+
+		sut.CommitDescriptionEdit();
+		Mock.Get(reloaded).Verify(x => x.UpdateDescriptionAsync("typed"), Times.Once);
+	}
+
+	/// <summary>
+	/// 説明文を入力したままタブが閉じられた場合も、入力した内容を保存することを検証します。
+	/// </summary>
+	[Fact]
+	public void Dispose_WhileEditingDescription_SavesInput() {
+		var sut = this.CreateViewModel();
+		var file = CreateFile(-1, description: "AAA");
+		sut.TargetFiles.Value = [file];
+		sut.Description.Value = "typed";
+
+		sut.Dispose();
+		sut.Dispose();
+
+		Mock.Get(file).Verify(x => x.UpdateDescriptionAsync("typed"), Times.Once);
 	}
 
 	/// <summary>
@@ -137,12 +221,14 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		return new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object);
 	}
 
-	private static IMediaItemModel CreateFile(int rate, MediaType mediaType = MediaType.Image) {
+	private static IMediaItemModel CreateFile(int rate, MediaType mediaType = MediaType.Image, string description = "") {
 		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Id).Returns(Interlocked.Increment(ref _lastFileId));
 		file.SetupProperty(x => x.Rate, rate);
 		file.SetupGet(x => x.MediaType).Returns(mediaType);
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
-		file.SetupGet(x => x.Description).Returns(string.Empty);
+		file.SetupGet(x => x.Description).Returns(description);
+		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
 		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		return file.Object;

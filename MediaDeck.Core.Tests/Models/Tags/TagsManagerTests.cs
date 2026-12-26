@@ -554,6 +554,24 @@ public sealed class TagsManagerTests : IDisposable {
 		notifiedTag!.TagName.ShouldBe("RenamedTag");
 	}
 
+	/// <summary>
+	/// カテゴリーの名前を変えると、変わったカテゴリーが 1 回だけ通知されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateTagCategoryAsync_ShouldEmitTagCategoryChanged() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await this.SeedDatabaseAsync(dbFactory);
+		using var manager = new TagsManager(dbFactory, new TagModelFactory(), new DatabaseWriteCoordinator());
+		await manager.InitializeAsync();
+		var category = manager.TagCategories.First(x => x.TagCategoryId == 1);
+		var notifiedNames = new List<string>();
+		using var sub = manager.TagCategoryChanged.Subscribe(x => notifiedNames.Add(x.TagCategoryName));
+
+		await manager.UpdateTagCategoryAsync(category, "Renamed", "");
+
+		notifiedNames.ShouldBe(["Renamed"]);
+	}
+
 	[Fact]
 	public async Task DeleteTagCategoryAsync_ShouldEmitTagChangedForMovedTags() {
 		var dbFactory = this.CreateSqliteDbFactory();

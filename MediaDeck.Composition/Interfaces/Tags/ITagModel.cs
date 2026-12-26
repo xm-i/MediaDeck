@@ -1,9 +1,11 @@
+using MediaDeck.Common.Base;
+
 namespace MediaDeck.Composition.Interfaces.Tags;
 
 /// <summary>
 /// タグのモデルクラスのインターフェース
 /// </summary>
-public interface ITagModel : IDisposable {
+public interface ITagModel : IModelBase {
 	/// <summary>
 	/// タグID
 	/// </summary>
