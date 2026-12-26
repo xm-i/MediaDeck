@@ -10,17 +10,17 @@ namespace MediaDeck.Core.Tests.ViewModels.Preferences;
 /// </summary>
 public sealed class ThumbnailConfigPageViewModelTests {
 	/// <summary>
-	/// 既定では全体を表示する設定で、選択を変えると設定モデルに反映されることを検証します。
+	/// 既定では枠いっぱいに表示する設定で、選択を変えると設定モデルに反映されることを検証します。
 	/// </summary>
 	[Fact]
-	public void SelectedFitMode_DefaultsToContainAndUpdatesModel() {
+	public void SelectedFitMode_DefaultsToCoverAndUpdatesModel() {
 		var config = new ThumbnailConfigModel();
 		using var vm = new ThumbnailConfigPageViewModel(config, new StubStringProvider());
 
-		vm.SelectedFitMode.Value.FitMode.ShouldBe(ThumbnailFitMode.Contain);
+		vm.SelectedFitMode.Value.FitMode.ShouldBe(ThumbnailFitMode.Cover);
 
-		vm.SelectedFitMode.Value = vm.FitModeOptions.Single(x => x.FitMode == ThumbnailFitMode.Cover);
-		config.FitMode.Value.ShouldBe(ThumbnailFitMode.Cover);
+		vm.SelectedFitMode.Value = vm.FitModeOptions.Single(x => x.FitMode == ThumbnailFitMode.Contain);
+		config.FitMode.Value.ShouldBe(ThumbnailFitMode.Contain);
 	}
 
 	/// <summary>
@@ -29,13 +29,13 @@ public sealed class ThumbnailConfigPageViewModelTests {
 	[Fact]
 	public void SelectedFitMode_ReflectsModelAndIgnoresNull() {
 		var config = new ThumbnailConfigModel();
-		config.FitMode.Value = ThumbnailFitMode.Cover;
+		config.FitMode.Value = ThumbnailFitMode.Fill;
 		using var vm = new ThumbnailConfigPageViewModel(config, new StubStringProvider());
 
-		vm.SelectedFitMode.Value.FitMode.ShouldBe(ThumbnailFitMode.Cover);
+		vm.SelectedFitMode.Value.FitMode.ShouldBe(ThumbnailFitMode.Fill);
 
 		vm.SelectedFitMode.Value = null!;
-		config.FitMode.Value.ShouldBe(ThumbnailFitMode.Cover);
+		config.FitMode.Value.ShouldBe(ThumbnailFitMode.Fill);
 	}
 
 	/// <summary>
