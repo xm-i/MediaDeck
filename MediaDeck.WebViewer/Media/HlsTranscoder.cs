@@ -143,9 +143,9 @@ internal sealed class HlsTranscoder : ServiceBase {
 				if (writingJob != null) {
 					writingJob.Positions.Mark(segmentIndex);
 					job = writingJob;
-				} else if (restarts < this._options.MaxRestartsPerRequest && this.ShouldStartJob(item, job ?? item.CurrentJob, segmentIndex)) {
+				} else if (restarts < this._options.MaxRestartsPerRequest && this.ShouldStartJob(job ?? item.CurrentJob, segmentIndex)) {
 					restarts++;
-					this.StartJob(item, record, mediaInfo, item.UsesSoftwareEncoder ? HlsVideoEncoder.Software : encoder, segmentIndex);
+					this.StartJob(item, record, mediaInfo, this.SelectEncoder(item, encoder), segmentIndex);
 					job = item.CurrentJob;
 				} else {
 					return null;
@@ -211,13 +211,11 @@ internal sealed class HlsTranscoder : ServiceBase {
 
 	/// <summary>
 	/// 最後の変換の結果から、指定したセグメントの変換を始めてよいかどうかを判定します。<see cref="_lock"/> を取得した状態で呼び出します。
-	/// GPU のエンコーダーでの変換に失敗していた場合は、以降の変換をソフトウェアのエンコーダーに切り替えます。
 	/// </summary>
-	/// <param name="item">動画の変換の状態</param>
 	/// <param name="lastJob">この要求で最後に待った変換、または動画の最後の変換。まだ変換していない場合は <c>null</c></param>
 	/// <param name="segmentIndex">変換するセグメントの番号</param>
 	/// <returns>変換を始めてよい場合は true。始めても同じ結果になる場合や、失敗したばかりの場合は false</returns>
-	private bool ShouldStartJob(HlsItemCache item, HlsTranscodeJob? lastJob, int segmentIndex) {
+	private bool ShouldStartJob(HlsTranscodeJob? lastJob, int segmentIndex) {
 		if (lastJob?.EndedBefore(segmentIndex) != true) {
 			return true;
 		}
@@ -225,14 +223,26 @@ internal sealed class HlsTranscoder : ServiceBase {
 			// 動画の終わりに達している
 			return false;
 		}
-		if (lastJob.Encoder.IsHardware) {
-			if (!item.UsesSoftwareEncoder) {
-				this._logger.LogInformation("{Encoder} で変換できない動画のため、ソフトウェアで変換します。Item={Item}", lastJob.Encoder.Name, item.Key);
-				item.UsesSoftwareEncoder = true;
-			}
-			return true;
+		// GPU のエンコーダーで失敗した場合は、ソフトウェアのエンコーダーで変換し直す
+		return lastJob.Encoder.IsHardware || lastJob.GetElapsedTime() >= this._options.FailureRetryInterval;
+	}
+
+	/// <summary>
+	/// 動画の変換に使うエンコーダーを選びます。GPU のエンコーダーでの変換に一度でも失敗した動画は、以降の変換をすべてソフトウェアのエンコーダーで行います。
+	/// <see cref="_lock"/> を取得した状態で呼び出します。
+	/// </summary>
+	/// <remarks>
+	/// 同時に届いた要求がそれぞれ変換を始めることがあるため、この要求で待っていた変換だけでなく、動画のすべての変換を調べます。
+	/// </remarks>
+	/// <param name="item">動画の変換の状態</param>
+	/// <param name="encoder">この PC で使えるエンコーダー</param>
+	/// <returns>使うエンコーダー</returns>
+	private HlsVideoEncoder SelectEncoder(HlsItemCache item, HlsVideoEncoder encoder) {
+		if (!item.UsesSoftwareEncoder && item.FailedHardwareJob is { } failedJob) {
+			this._logger.LogInformation("{Encoder} で変換できない動画のため、ソフトウェアで変換します。Item={Item}", failedJob.Encoder.Name, item.Key);
+			item.UsesSoftwareEncoder = true;
 		}
-		return lastJob.GetElapsedTime() >= this._options.FailureRetryInterval;
+		return item.UsesSoftwareEncoder ? HlsVideoEncoder.Software : encoder;
 	}
 
 	/// <summary>

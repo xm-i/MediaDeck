@@ -62,6 +62,15 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	}
 
 	/// <summary>
+	/// GPU のエンコーダーでの変換のうち、失敗して終わったもの。ない場合は <c>null</c>
+	/// </summary>
+	public HlsTranscodeJob? FailedHardwareJob {
+		get {
+			return this._jobs.Find(x => x.Encoder.IsHardware && x.HasFailed);
+		}
+	}
+
+	/// <summary>
 	/// 続いている変換
 	/// </summary>
 	public IEnumerable<HlsTranscodeJob> RunningJobs {

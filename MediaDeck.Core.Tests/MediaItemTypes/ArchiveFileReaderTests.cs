@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using Shouldly;
 
@@ -105,6 +106,62 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 
 		using var text = new StreamReader(reader.OpenEntry("m2.jpg"));
 		text.ReadToEnd().ShouldBe("content:m2.jpg");
+	}
+
+	/// <summary>
+	/// 文字コードの印がない ZIP で、名前が日本語のエントリが 1 つにまとまらず、すべて読み出せることを検証します。
+	/// </summary>
+	[Fact]
+	public void Open_ZipWithoutUtf8Flag_KeepsAllEntries() {
+		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+		var path = Path.Combine(this._tempDir, "names.zip");
+		string[] names = ["上.jpg", "下.jpg", "表紙.jpg"];
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create, Encoding.GetEncoding(932))) {
+			foreach (var name in names) {
+				using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+				writer.Write(name);
+			}
+		}
+
+		using var reader = ArchiveFileReader.Open(path);
+
+		reader.EntryNames.Select(name => {
+			using var text = new StreamReader(reader.OpenEntry(name));
+			return text.ReadToEnd();
+		}).ShouldBe(names, ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 文字コードの印がないエントリ名を、UTF-8 として正しければ UTF-8、それ以外は指定した文字コードで読むことを検証します。
+	/// </summary>
+	/// <param name="codePage">エントリ名を書いた文字コードのコードページ。</param>
+	[Theory]
+	[InlineData(932)]
+	[InlineData(65001)]
+	public void ZipEntryNameEncoding_SelectsEncodingByContent(int codePage) {
+		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+		var target = new ZipEntryNameEncoding(Encoding.GetEncoding(932));
+
+		foreach (var name in new[] { "写真/表紙.jpg", "001.jpg", "" }) {
+			target.GetString(Encoding.GetEncoding(codePage).GetBytes(name)).ShouldBe(name);
+		}
+	}
+
+	/// <summary>
+	/// macOS で作った ZIP に入る付加情報のファイルが、ページとして数えられないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Open_ZipCreatedOnMac_SkipsMetadataFiles() {
+		var path = Path.Combine(this._tempDir, "mac.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			foreach (var name in new[] { "photos/001.jpg", "__MACOSX/photos/._001.jpg", "__MACOSX/._photos", "photos/._002.jpg", "photos/002.jpg" }) {
+				archive.CreateEntry(name);
+			}
+		}
+
+		using var reader = ArchiveFileReader.Open(path);
+
+		reader.EntryNames.ShouldBe(["photos/001.jpg", "photos/002.jpg"]);
 	}
 
 	/// <summary>

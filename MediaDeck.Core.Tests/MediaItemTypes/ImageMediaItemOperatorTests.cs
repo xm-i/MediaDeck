@@ -125,18 +125,23 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	/// <summary>
 	/// EXIF の画像方向で横倒しになっている写真が、表示したときの幅と高さで登録されることを検証します（#382）。
 	/// </summary>
+	/// <param name="format">画像の形式</param>
 	/// <param name="orientation">EXIF の画像方向</param>
 	/// <param name="expectedWidth">登録される幅</param>
 	/// <param name="expectedHeight">登録される高さ</param>
 	[Theory]
-	[InlineData(1, 4, 2)]
-	[InlineData(3, 4, 2)]
-	[InlineData(5, 2, 4)]
-	[InlineData(6, 2, 4)]
-	[InlineData(8, 2, 4)]
-	public async Task RegisterMediaItemAsync_WithExifOrientation_StoresDisplaySize(ushort orientation, int expectedWidth, int expectedHeight) {
-		var path = Path.Combine(this._tempDir, "photo.jpg");
-		using (var image = new MagickImage(MagickColors.Blue, 4, 2) { Format = MagickFormat.Jpg }) {
+	[InlineData(MagickFormat.Jpeg, 1, 4, 2)]
+	[InlineData(MagickFormat.Jpeg, 3, 4, 2)]
+	[InlineData(MagickFormat.Jpeg, 5, 2, 4)]
+	[InlineData(MagickFormat.Jpeg, 6, 2, 4)]
+	[InlineData(MagickFormat.Jpeg, 8, 2, 4)]
+	[InlineData(MagickFormat.Png, 1, 4, 2)]
+	[InlineData(MagickFormat.Png, 6, 2, 4)]
+	[InlineData(MagickFormat.WebP, 1, 4, 2)]
+	[InlineData(MagickFormat.WebP, 6, 2, 4)]
+	public async Task RegisterMediaItemAsync_WithExifOrientation_StoresDisplaySize(MagickFormat format, ushort orientation, int expectedWidth, int expectedHeight) {
+		var path = Path.Combine(this._tempDir, $"photo.{format}");
+		using (var image = new MagickImage(MagickColors.Blue, 4, 2) { Format = format }) {
 			// 書き出しのときに画像の向きで EXIF が上書きされるため、両方に設定する
 			var profile = new ExifProfile();
 			profile.SetValue(ExifTag.Orientation, orientation);
@@ -149,6 +154,50 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 
 		item.Width.ShouldBe(expectedWidth);
 		item.Height.ShouldBe(expectedHeight);
+	}
+
+	/// <summary>
+	/// 中身から形式を判定できないアイコンと TGA も、サムネイルが作られ、大きさが登録されることを検証します。
+	/// 大きさの違う画像が入っているアイコンは、最も大きいものを使います。
+	/// </summary>
+	/// <param name="fileName">ファイル名</param>
+	/// <param name="sizes">入れる画像の一辺の長さ</param>
+	/// <param name="expectedSize">登録される幅と高さ</param>
+	[Theory]
+	[InlineData("icon.ico", new[] { 16, 256, 48 }, 256)]
+	[InlineData("ICON.ICO", new[] { 32, 16 }, 32)]
+	[InlineData("texture.tga", new[] { 64 }, 64)]
+	public async Task RegisterMediaItemAsync_WithoutFormatSignature_UsesExtension(string fileName, int[] sizes, int expectedSize) {
+		var path = Path.Combine(this._tempDir, fileName);
+		using (var images = new MagickImageCollection()) {
+			foreach (var size in sizes) {
+				images.Add(new MagickImage(size == expectedSize ? MagickColors.Blue : MagickColors.Red, (uint)size, (uint)size));
+			}
+			images.Write(path);
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		(item.Width, item.Height).ShouldBe((expectedSize, expectedSize));
+		using var thumbnail = new MagickImage(Path.Combine(this._tempDir, "thumbs", item.ThumbnailFileName.ShouldNotBeNull()));
+		using var pixels = thumbnail.GetPixels();
+		pixels.GetPixel(5, 5).ToColor().ShouldNotBeNull().FuzzyEquals(MagickColors.Blue, new Percentage(5)).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 拡張子を .ico に変えただけの PNG も、中身から形式を判定して読み込まれることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_PngNamedAsIcon_ReadsByContent() {
+		var path = Path.Combine(this._tempDir, "renamed.ico");
+		using (var image = new MagickImage(MagickColors.Blue, 40, 20) { Format = MagickFormat.Png }) {
+			File.WriteAllBytes(path, image.ToByteArray());
+		}
+
+		var item = (await this._sut.RegisterMediaItemAsync(path)).ShouldNotBeNull();
+
+		(item.Width, item.Height).ShouldBe((40, 20));
+		item.ThumbnailFileName.ShouldNotBeNull();
 	}
 
 	/// <summary>

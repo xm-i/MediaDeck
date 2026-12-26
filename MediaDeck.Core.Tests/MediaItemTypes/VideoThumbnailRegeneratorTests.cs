@@ -104,6 +104,20 @@ public sealed class VideoThumbnailRegeneratorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 求めた位置にフレームがなく別の位置から作った場合は、実際に使った位置を記録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegenerateAsync_WhenAnotherFrameIsUsed_RecordsActualTime() {
+		var model = await this.CreateModelAsync(null, true);
+		this._videoOperator.CapturedSeconds = 99.5;
+
+		(await this._sut.RegenerateAsync(model, new VideoThumbnailRegenerationSettings(VideoBulkThumbnailMode.Percentage, 0, 100), CancellationToken.None)).ShouldBeTrue();
+
+		this._videoOperator.RequestedTimes.ShouldBe([TimeSpan.FromSeconds(100)]);
+		model.ThumbnailTime.ShouldBe(99.5);
+	}
+
+	/// <summary>
 	/// キャンセルトークンが動画の処理まで渡り、キャンセル後は保存しないことを検証します。
 	/// </summary>
 	[Fact]
@@ -163,6 +177,14 @@ public sealed class VideoThumbnailRegeneratorTests : IDisposable {
 		} = [];
 
 		/// <summary>
+		/// 実際に取り出せたフレームの再生位置（秒）。求められた位置と同じ場合は <see langword="null"/>。
+		/// </summary>
+		public double? CapturedSeconds {
+			get;
+			set;
+		}
+
+		/// <summary>
 		/// サムネイルを作るときに呼ぶ処理。
 		/// </summary>
 		public Action<CancellationToken>? OnCreate {
@@ -179,7 +201,7 @@ public sealed class VideoThumbnailRegeneratorTests : IDisposable {
 		public override Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
 			this.OnCreate?.Invoke(cancellationToken);
 			this.RequestedTimes.Add(time);
-			return Task.FromResult(new ThumbnailGenerationResult([1, 2], null));
+			return Task.FromResult(new ThumbnailGenerationResult([1, 2], null) { ThumbnailTime = this.CapturedSeconds });
 		}
 	}
 }

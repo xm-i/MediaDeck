@@ -44,6 +44,11 @@ public static class MediaCaptureInfoReader {
 	/// </summary>
 	public const string VideoCreationTimeKey = "creation_time";
 
+	/// <summary>
+	/// iPhone などで撮影した動画の撮影日時（撮影した場所の時刻と時差）のキー。
+	/// </summary>
+	public const string VideoAppleCreationDateKey = "com.apple.quicktime.creationdate";
+
 	private static readonly string[] VideoMakeKeys = ["com.apple.quicktime.make", "make"];
 
 	private static readonly string[] VideoModelKeys = ["com.apple.quicktime.model", "model"];
@@ -124,6 +129,21 @@ public static class MediaCaptureInfoReader {
 	}
 
 	/// <summary>
+	/// iPhone などが動画に記録する撮影日時（例: <c>2024-05-01T12:34:56+0900</c>）を解析します。
+	/// 写真の EXIF と同じく、撮影した場所の時刻をそのまま使います。
+	/// </summary>
+	/// <param name="value">日時文字列。</param>
+	/// <returns>撮影した場所の時刻。解析できない場合は <c>null</c>。</returns>
+	public static DateTime? TryParseAppleCreationDate(string? value) {
+		if (string.IsNullOrWhiteSpace(value)
+			|| !DateTimeOffset.TryParse(value.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var result)
+			|| result.Year <= 1970) {
+			return null;
+		}
+		return DateTime.SpecifyKind(result.DateTime, DateTimeKind.Unspecified);
+	}
+
+	/// <summary>
 	/// 画像の EXIF から撮影情報を読み取ります。
 	/// </summary>
 	private static MediaCaptureInfo ReadImage(Dictionary<string, string> dict) {
@@ -136,7 +156,9 @@ public static class MediaCaptureInfoReader {
 	/// 動画のコンテナのタグから撮影情報を読み取ります。
 	/// </summary>
 	private static MediaCaptureInfo ReadVideo(Dictionary<string, string> dict) {
-		var taken = TryParseVideoCreationTime(Get(dict, VideoCreationTimeKey));
+		// iPhone の動画は、書き出しや切り取りをすると creation_time がその日時に変わるため、撮影日時の記録があれば優先する
+		var taken = TryParseAppleCreationDate(Get(dict, VideoAppleCreationDateKey))
+			?? TryParseVideoCreationTime(Get(dict, VideoCreationTimeKey));
 		return new(taken, GetFirst(dict, VideoMakeKeys), GetFirst(dict, VideoModelKeys), null);
 	}
 

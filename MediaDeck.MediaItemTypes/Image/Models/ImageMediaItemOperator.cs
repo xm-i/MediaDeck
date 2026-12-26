@@ -89,8 +89,8 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
 				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 				var size = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
-				using var source = rawImage?.CreateImage(size) ?? new MagickImage(fileStream);
-				var image = CreateThumbnail(source, size, size);
+				using var source = rawImage?.CreateImage(size) ?? ImageFileReader.Read(fileStream, filePath);
+				var image = ThumbnailImageUtility.CreateThumbnail(source, size, size);
 				new FileInfo(thumbPath).Directory?.Create();
 				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, image, cancellationToken);
 				thumbRelativePath = candidateRelativePath;
@@ -168,8 +168,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		error = null;
 		try {
 			fileStream.Position = 0;
-			var info = new MagickImageInfo(fileStream);
-			return ((int)info.Width, (int)info.Height);
+			return ImageFileReader.ReadSize(fileStream, filePath);
 		} catch (Exception ex) {
 			this._logger.LogWarning(ex, "Failed to read image size for file {FilePath}", filePath);
 			error = ex;
@@ -214,7 +213,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>JPEG 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(IMediaItemModel fileModel, uint width, uint height) {
 		using var source = ImageFileReader.Open(fileModel.FilePath, Math.Max(width, height));
-		return CreateThumbnail(source, width, height);
+		return ThumbnailImageUtility.CreateThumbnail(source, width, height);
 	}
 
 	/// <summary>
@@ -226,22 +225,6 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>JPEG 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(Stream fileStream, uint width, uint height) {
 		using var source = new MagickImage(fileStream);
-		return CreateThumbnail(source, width, height);
-	}
-
-	/// <summary>
-	/// 読み込んだ画像からサムネイルを作成します。
-	/// </summary>
-	/// <param name="source">元の画像（縮小したものに置き換わる）</param>
-	/// <param name="width">サムネイルの幅の上限</param>
-	/// <param name="height">サムネイルの高さの上限</param>
-	/// <returns>JPEG 形式のサムネイル</returns>
-	private static byte[] CreateThumbnail(MagickImage source, uint width, uint height) {
-		using var ms = new MemoryStream();
-		source.AutoOrient();
-		source.Thumbnail(width, height);
-		source.Format = MagickFormat.Jpg;
-		source.Write(ms);
-		return ms.ToArray();
+		return ThumbnailImageUtility.CreateThumbnail(source, width, height);
 	}
 }

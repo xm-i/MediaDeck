@@ -117,15 +117,49 @@ public sealed class VideoMetadataFormatterTests {
 	}
 
 	/// <summary>
-	/// 縦横比の判定が整数除算で丸められないことを検証します。
+	/// フレームを取り出す大きさが、表示するときと同じ縦横比で上限に収まり、元より大きくならないことを検証します。
 	/// </summary>
-	[Fact]
-	public void IsWidthConstrained_ShouldCompareAspectRatiosWithoutTruncation() {
-		// 1920x1080 を 1000x1000 に収める場合は横長なので幅基準（整数除算だと 1 > 1 で false になっていた）
-		VideoMetadataFormatter.IsWidthConstrained(1920, 1080, 1000, 1000).ShouldBeTrue();
-		// 1080x1920 の縦長は高さ基準
-		VideoMetadataFormatter.IsWidthConstrained(1080, 1920, 1000, 1000).ShouldBeFalse();
-		// 元のサイズが 1 未満の比率（サムネイルより小さい動画）でも判定できる
-		VideoMetadataFormatter.IsWidthConstrained(320, 180, 1000, 1000).ShouldBeTrue();
+	/// <param name="width">回転する前の幅。</param>
+	/// <param name="height">回転する前の高さ。</param>
+	/// <param name="rotation">回転角度。</param>
+	/// <param name="aspectWidth">1 画素の縦横比（横）。</param>
+	/// <param name="aspectHeight">1 画素の縦横比（縦）。</param>
+	/// <param name="expectedWidth">期待する幅。元の大きさのまま取り出す場合は <see langword="null"/>。</param>
+	/// <param name="expectedHeight">期待する高さ。</param>
+	[Theory]
+	[InlineData(1920, 1080, 0, 1, 1, 960, 540)]
+	[InlineData(1920, 1080, 90, 1, 1, 540, 960)]
+	[InlineData(1920, 1080, -180, 0, 0, 960, 540)]
+	[InlineData(640, 360, 0, 1, 1, null, null)]
+	[InlineData(640, 360, null, 0, 0, null, null)]
+	[InlineData(1440, 1080, 0, 4, 3, 960, 540)]
+	[InlineData(1440, 1080, 90, 4, 3, 540, 960)]
+	[InlineData(720, 480, 0, 32, 27, 853, 480)]
+	[InlineData(null, null, 0, 1, 1, null, null)]
+	public void GetCaptureSize_KeepsDisplayedAspectRatio(int? width, int? height, int? rotation, int aspectWidth, int aspectHeight, int? expectedWidth, int? expectedHeight) {
+		var size = VideoMetadataFormatter.GetCaptureSize(width, height, rotation, (aspectWidth, aspectHeight), 960);
+
+		(size?.Width, size?.Height).ShouldBe((expectedWidth, expectedHeight));
+	}
+
+	/// <summary>
+	/// フレームを取り出す位置を、求めた位置、映像の終わりの少し前（求めた位置が終わりに近い場合だけ）、先頭の順に試すことを検証します。
+	/// </summary>
+	/// <param name="time">求めた位置（秒）。</param>
+	/// <param name="videoDuration">映像の長さ（秒）。</param>
+	/// <param name="duration">動画全体の長さ（秒）。</param>
+	/// <param name="expected">期待する位置（秒）。</param>
+	[Theory]
+	[InlineData(2, 10, 10, new[] { 2.0, 0 })]
+	[InlineData(10, 10, 10, new[] { 10, 9.5, 0 })]
+	[InlineData(12, 1, 60, new[] { 12, 0.5, 0 })]
+	[InlineData(12, 0, 5, new[] { 12, 4.5, 0 })]
+	[InlineData(12, 0, 0, new[] { 12.0, 0 })]
+	[InlineData(0.01, 0.04, 0.04, new[] { 0.01, 0 })]
+	[InlineData(0, 0, 0, new[] { 0.0 })]
+	public void GetCaptureTimes_FallsBackToEarlierFrames(double time, double videoDuration, double duration, double[] expected) {
+		VideoMetadataFormatter.GetCaptureTimes(TimeSpan.FromSeconds(time), TimeSpan.FromSeconds(videoDuration), TimeSpan.FromSeconds(duration))
+			.Select(x => x.TotalSeconds)
+			.ShouldBe(expected);
 	}
 }

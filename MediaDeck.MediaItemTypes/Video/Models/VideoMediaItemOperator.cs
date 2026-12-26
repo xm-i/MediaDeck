@@ -140,8 +140,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 				var snapshotTime = GetDefaultThumbnailTime(metadata.Duration);
 				var thumbnails = await this.CreateThumbnailsAsync(
 					filePath,
-					displaySize.Width,
-					displaySize.Height,
+					metadata,
 					this._config.ThumbnailConfig.ThumbnailSize.Value,
 					largeMaxSize,
 					snapshotTime,
@@ -155,7 +154,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 					largeThumbSize = ls;
 				}
 				thumbRelativePath = candidateRelativePath;
-				thumbnailTime = snapshotTime.TotalSeconds;
+				thumbnailTime = thumbnails.ThumbnailTime;
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {
@@ -238,23 +237,37 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
-	/// <see cref="SnapshotTimeout"/> を上限として ffmpeg で指定位置のフレームを画像として抽出します。
-	/// <c>FFMpeg.Snapshot(string, ...)</c> は内部で同期的に ffprobe を実行しタイムアウトできないため、
-	/// 先にタイムアウト付きで解析した結果を渡すオーバーロードを使用します。
+	/// 指定位置のフレームを ffmpeg で画像として抽出します。1 回の起動の上限は <see cref="SnapshotTimeout"/> です。
+	/// 指定位置より後ろにフレームがないと何も出力されないため、その場合は映像の終わりの近く、先頭の順にやり直します。
+	/// 1 コマだけの動画、曲のジャケット画像、映像が音声より短い動画で起きます。
 	/// </summary>
 	/// <param name="filePath">動画ファイルパス</param>
+	/// <param name="source">動画の解析結果</param>
 	/// <param name="outputPath">出力画像パス</param>
-	/// <param name="size">出力サイズ</param>
+	/// <param name="size">出力サイズ。元の大きさのまま出力する場合は null</param>
 	/// <param name="time">抽出位置</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
-	/// <exception cref="TimeoutException">ffprobe または ffmpeg が時間内に完了しなかった場合。</exception>
-	private static async Task SnapshotWithTimeoutAsync(string filePath, string outputPath, Size? size, TimeSpan time, CancellationToken cancellationToken) {
-		var source = await AnalyseWithTimeoutAsync(filePath, cancellationToken).ConfigureAwait(false);
-		await TimeoutUtility.RunAsync(
-			token => FFMpeg.Snapshot(source, outputPath, size, time).ProcessAsynchronously(cancellationToken: token),
-			SnapshotTimeout,
-			$"ffmpeg snapshot ({filePath})",
-			cancellationToken).ConfigureAwait(false);
+	/// <returns>実際に抽出した位置</returns>
+	/// <exception cref="TimeoutException">ffmpeg が時間内に完了しなかった場合。</exception>
+	/// <exception cref="InvalidDataException">どの位置からもフレームを抽出できなかった場合。</exception>
+	private async Task<TimeSpan> CaptureFrameAsync(string filePath, IMediaAnalysis source, string outputPath, Size? size, TimeSpan time, CancellationToken cancellationToken) {
+		FFMpegException? lastError = null;
+		foreach (var candidate in VideoMetadataFormatter.GetCaptureTimes(time, source.PrimaryVideoStream?.Duration ?? TimeSpan.Zero, source.Duration)) {
+			try {
+				await TimeoutUtility.RunAsync(
+					token => FFMpeg.Snapshot(source, outputPath, size, candidate).ProcessAsynchronously(cancellationToken: token),
+					SnapshotTimeout,
+					$"ffmpeg snapshot ({filePath})",
+					cancellationToken).ConfigureAwait(false);
+			} catch (FFMpegException ex) when (!cancellationToken.IsCancellationRequested) {
+				lastError = ex;
+			}
+			if (File.Exists(outputPath)) {
+				return candidate;
+			}
+			this._logger.LogDebug(lastError, "No frame was captured at {Time} from file {FilePath}", candidate, filePath);
+		}
+		throw new InvalidDataException("No frame could be captured.", lastError);
 	}
 
 	/// <summary>
@@ -357,102 +370,6 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
-	/// サムネイル作成
-	/// </summary>
-	/// <param name="fileModel">動画ファイル</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="time">時間指定</param>
-	/// <returns>作成されたサムネイルファイル名</returns>
-	public byte[] CreateThumbnail(IMediaItemModel fileModel, int width, int height, TimeSpan time) {
-		var metadata = FFProbe.Analyse(fileModel.FilePath);
-		if (metadata.PrimaryVideoStream is not { } videoStream) {
-			throw new Exception("PrimaryVideoStream is null");
-		}
-		var displaySize = GetDisplaySize(videoStream);
-		return this.CreateThumbnail(fileModel.FilePath, displaySize.Width, displaySize.Height, width, height, time);
-	}
-
-	/// <summary>
-	/// サムネイル作成
-	/// </summary>
-	/// <param name="filePath">動画ファイルパス</param>
-	/// <param name="originalWidth">元動画幅</param>
-	/// <param name="originalHeight">元動画高さ</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="time">時間指定</param>
-	/// <returns>作成されたサムネイルファイル名</returns>
-	public byte[] CreateThumbnail(string filePath, int originalWidth, int originalHeight, int width, int height, TimeSpan time) {
-		if (VideoMetadataFormatter.IsWidthConstrained(originalWidth, originalHeight, width, height)) {
-			height = -1;
-		} else {
-			width = -1;
-		}
-
-		var uuid = Guid.NewGuid();
-		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
-		try {
-			FFMpeg.Snapshot(filePath, temporaryThumbPath, new Size(width, height), time).ProcessSynchronously();
-			return File.ReadAllBytes(temporaryThumbPath);
-		} finally {
-			// 抽出や読み込みに失敗しても一時ファイルを残さない
-			if (File.Exists(temporaryThumbPath)) {
-				File.Delete(temporaryThumbPath);
-			}
-		}
-	}
-
-	/// <summary>
-	/// サムネイルを非同期に作成します。
-	/// </summary>
-	/// <param name="fileModel">動画ファイル</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="time">時間指定</param>
-	/// <param name="cancellationToken">キャンセレーショントークン</param>
-	/// <returns>作成されたサムネイルバイナリ</returns>
-	public async Task<byte[]> CreateThumbnailAsync(IMediaItemModel fileModel, int width, int height, TimeSpan time, CancellationToken cancellationToken = default) {
-		var metadata = await AnalyseWithTimeoutAsync(fileModel.FilePath, cancellationToken).ConfigureAwait(false);
-		if (metadata.PrimaryVideoStream is not { } videoStream) {
-			throw new InvalidOperationException("PrimaryVideoStream is null");
-		}
-		var displaySize = GetDisplaySize(videoStream);
-		return await this.CreateThumbnailAsync(fileModel.FilePath, displaySize.Width, displaySize.Height, width, height, time, cancellationToken).ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// サムネイルを非同期に作成します。
-	/// </summary>
-	/// <param name="filePath">動画ファイルパス</param>
-	/// <param name="originalWidth">元動画幅</param>
-	/// <param name="originalHeight">元動画高さ</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="time">時間指定</param>
-	/// <param name="cancellationToken">キャンセレーショントークン</param>
-	/// <returns>作成されたサムネイルバイナリ</returns>
-	public async Task<byte[]> CreateThumbnailAsync(string filePath, int originalWidth, int originalHeight, int width, int height, TimeSpan time, CancellationToken cancellationToken = default) {
-		if (VideoMetadataFormatter.IsWidthConstrained(originalWidth, originalHeight, width, height)) {
-			height = -1;
-		} else {
-			width = -1;
-		}
-
-		var uuid = Guid.NewGuid();
-		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
-		try {
-			await SnapshotWithTimeoutAsync(filePath, temporaryThumbPath, new Size(width, height), time, cancellationToken).ConfigureAwait(false);
-			var binary = await File.ReadAllBytesAsync(temporaryThumbPath, cancellationToken).ConfigureAwait(false);
-			return binary;
-		} finally {
-			if (File.Exists(temporaryThumbPath)) {
-				File.Delete(temporaryThumbPath);
-			}
-		}
-	}
-
-	/// <summary>
 	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回のフレーム抽出で非同期に作成します。
 	/// </summary>
 	/// <param name="fileModel">動画ファイル。</param>
@@ -460,73 +377,44 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
 	/// <param name="time">抽出時間位置。</param>
 	/// <param name="cancellationToken">キャンセレーショントークン。</param>
-	/// <returns>生成結果。</returns>
+	/// <returns>生成結果。<see cref="ThumbnailGenerationResult.ThumbnailTime"/> に、実際に抽出した位置を設定します。</returns>
 	public virtual async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(IMediaItemModel fileModel, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
-		if (largeMaxSize is null) {
-			var smallBytes = await this.CreateThumbnailAsync(fileModel, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
-			return new(smallBytes, null);
-		}
 		var metadata = await AnalyseWithTimeoutAsync(fileModel.FilePath, cancellationToken).ConfigureAwait(false);
-		if (metadata.PrimaryVideoStream is not { } videoStream) {
-			throw new InvalidOperationException("PrimaryVideoStream is null");
-		}
-		var displaySize = GetDisplaySize(videoStream);
-		return await this.CreateThumbnailsAsync(
-			fileModel.FilePath,
-			displaySize.Width,
-			displaySize.Height,
-			smallSize,
-			largeMaxSize,
-			time,
-			cancellationToken).ConfigureAwait(false);
+		return await this.CreateThumbnailsAsync(fileModel.FilePath, metadata, smallSize, largeMaxSize, time, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
-	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回のフレーム抽出で非同期に作成します。
+	/// 解析済みの動画から、小さいサムネイルおよび（指定時）大きいサムネイルを 1 回のフレーム抽出で非同期に作成します。
 	/// </summary>
 	/// <param name="filePath">動画ファイルパス。</param>
-	/// <param name="originalWidth">元動画幅。</param>
-	/// <param name="originalHeight">元動画高さ。</param>
+	/// <param name="source">動画の解析結果。</param>
 	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
 	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
 	/// <param name="time">抽出時間位置。</param>
 	/// <param name="cancellationToken">キャンセレーショントークン。</param>
-	/// <returns>生成結果。</returns>
-	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, int originalWidth, int originalHeight, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken = default) {
-		if (largeMaxSize is not { } maxSize) {
-			var smallBytes = await this.CreateThumbnailAsync(filePath, originalWidth, originalHeight, smallSize, smallSize, time, cancellationToken).ConfigureAwait(false);
-			return new(smallBytes, null);
+	/// <returns>生成結果。<see cref="ThumbnailGenerationResult.ThumbnailTime"/> に、実際に抽出した位置を設定します。</returns>
+	/// <exception cref="InvalidOperationException">映像がない場合。</exception>
+	private async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, IMediaAnalysis source, int smallSize, int? largeMaxSize, TimeSpan time, CancellationToken cancellationToken) {
+		if (source.PrimaryVideoStream is not { } video) {
+			throw new InvalidOperationException("PrimaryVideoStream is null");
 		}
 
-		var captureSize = CalculateLargeCaptureSize(originalWidth, originalHeight, maxSize);
-		var uuid = Guid.NewGuid();
-		var temporaryThumbPath = Path.Combine(this._config.PathConfig.TemporaryFolderPath.Value, $"{uuid}.png");
-		Directory.CreateDirectory(this._config.PathConfig.TemporaryFolderPath.Value);
+		var captureSize = VideoMetadataFormatter.GetCaptureSize(video.Width, video.Height, video.Rotation, video.SampleAspectRatio, Math.Max(smallSize, largeMaxSize ?? 0));
+		var temporaryFolderPath = this._config.PathConfig.TemporaryFolderPath.Value;
+		var temporaryThumbPath = Path.Combine(temporaryFolderPath, $"{Guid.NewGuid()}.png");
+		Directory.CreateDirectory(temporaryFolderPath);
 		try {
-			await SnapshotWithTimeoutAsync(filePath, temporaryThumbPath, captureSize, time, cancellationToken).ConfigureAwait(false);
+			var capturedTime = await this.CaptureFrameAsync(filePath, source, temporaryThumbPath, captureSize, time, cancellationToken).ConfigureAwait(false);
 			var rawBytes = await File.ReadAllBytesAsync(temporaryThumbPath, cancellationToken).ConfigureAwait(false);
-			return ThumbnailImageUtility.CreateThumbnailsFromBytes(rawBytes, (uint)smallSize, (uint)maxSize);
+			return ThumbnailImageUtility.CreateThumbnailsFromBytes(rawBytes, (uint)smallSize, (uint?)largeMaxSize) with {
+				ThumbnailTime = capturedTime.TotalSeconds
+			};
 		} finally {
+			// 抽出や読み込みに失敗しても一時ファイルを残さない
 			if (File.Exists(temporaryThumbPath)) {
 				File.Delete(temporaryThumbPath);
 			}
 		}
-	}
-
-	/// <summary>
-	/// 大きいサムネイル抽出時の FFmpeg キャプチャサイズを算出します（元動画より大きくしない）。
-	/// </summary>
-	private static Size? CalculateLargeCaptureSize(int originalWidth, int originalHeight, int maxSize) {
-		if (originalWidth <= 0 || originalHeight <= 0) {
-			return new Size(maxSize, -1);
-		}
-		if (Math.Max(originalWidth, originalHeight) <= maxSize) {
-			return null;
-		}
-		if ((double)originalWidth / maxSize > (double)originalHeight / maxSize) {
-			return new Size(maxSize, -1);
-		}
-		return new Size(-1, maxSize);
 	}
 
 	/// <summary>

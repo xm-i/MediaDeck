@@ -29,7 +29,8 @@ public static class ImageMetadataFactory {
 			FileType.Raf => new Raf(stream),
 			FileType.QuickTime => throw new ArgumentException("Unsupported file format."),
 			FileType.Netpbm => new Netpbm(stream),
-			FileType.Heif => new Heif(stream),
+			// AVIF は HEIF と同じ入れ物を使う
+			FileType.Heif or FileType.Avif => new Heif(stream),
 			FileType.Unknown => throw new NotImplementedException(),
 			FileType.Wav => throw new NotImplementedException(),
 			FileType.Avi => throw new NotImplementedException(),
