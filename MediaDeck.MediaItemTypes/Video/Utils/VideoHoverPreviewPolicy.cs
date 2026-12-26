@@ -80,21 +80,24 @@ public static class VideoHoverPreviewPolicy {
 	/// <param name="videoWidth">動画の幅。不明な場合は null。</param>
 	/// <param name="videoHeight">動画の高さ。不明な場合は null。</param>
 	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	/// <param name="maxScale">動画の 1 ピクセルを表示する大きさ（DIP）の上限。上限がない場合は <see cref="double.PositiveInfinity"/>。</param>
 	/// <returns>
 	/// 表示範囲の左上を基準にした位置と大きさ。<see cref="ThumbnailFitMode.Cover"/> では表示範囲からはみ出すことがある。
-	/// <see cref="ThumbnailFitMode.Fill"/> の場合と、動画の大きさが不明な場合は表示範囲の全体。
+	/// 動画の大きさが不明な場合は表示範囲の全体。
 	/// </returns>
-	public static (double X, double Y, double Width, double Height) GetDisplayBounds(double areaWidth, double areaHeight, double? videoWidth, double? videoHeight, ThumbnailFitMode fitMode) {
-		if (fitMode == ThumbnailFitMode.Fill
-			|| videoWidth is not { } width || videoHeight is not { } height
+	public static (double X, double Y, double Width, double Height) GetDisplayBounds(double areaWidth, double areaHeight, double? videoWidth, double? videoHeight, ThumbnailFitMode fitMode, double maxScale = double.PositiveInfinity) {
+		if (videoWidth is not { } width || videoHeight is not { } height
 			|| !double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0) {
 			return (0, 0, areaWidth, areaHeight);
 		}
-		var scale = fitMode == ThumbnailFitMode.Cover
-			? Math.Max(areaWidth / width, areaHeight / height)
-			: Math.Min(areaWidth / width, areaHeight / height);
-		var displayWidth = width * scale;
-		var displayHeight = height * scale;
+		var (scaleX, scaleY) = (areaWidth / width, areaHeight / height);
+		(scaleX, scaleY) = fitMode switch {
+			ThumbnailFitMode.Fill => (scaleX, scaleY),
+			ThumbnailFitMode.Cover => (Math.Max(scaleX, scaleY), Math.Max(scaleX, scaleY)),
+			_ => (Math.Min(scaleX, scaleY), Math.Min(scaleX, scaleY))
+		};
+		var displayWidth = width * Math.Min(scaleX, maxScale);
+		var displayHeight = height * Math.Min(scaleY, maxScale);
 		return ((areaWidth - displayWidth) / 2, (areaHeight - displayHeight) / 2, displayWidth, displayHeight);
 	}
 }

@@ -1833,6 +1833,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>縦長や横長のサムネイルを、枠にどう合わせるかを選択します。変更はすぐに反映され、サムネイルを作り直す必要はありません。</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>小さいものは拡大しない</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>枠より小さい画像と動画を、元の大きさのまま枠の中央に表示します。</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>全体を表示</value>
   </data>

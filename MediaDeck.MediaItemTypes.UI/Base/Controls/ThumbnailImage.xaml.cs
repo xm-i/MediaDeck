@@ -16,13 +16,13 @@ namespace MediaDeck.MediaItemTypes.UI.Base.Controls;
 /// <summary>
 /// 表示サイズ（物理ピクセル）に応じて小さいサムネイルと大きいサムネイル（画像は元ファイル）を
 /// 自動的に切り替え、適切なデコード解像度で表示するコントロール。
-/// 枠への合わせ方は <see cref="ThumbnailConfigModel.FitMode"/> に従い、設定の変更にも追従します。
+/// 枠への合わせ方は <see cref="ThumbnailConfigModel.FitMode"/> と <see cref="ThumbnailConfigModel.DisableEnlargement"/> に従い、設定の変更にも追従します。
 /// </summary>
 public sealed partial class ThumbnailImage : UserControl {
 	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
 
 	private readonly ThumbnailConfigModel? _thumbnailConfig = Ioc.Default.GetService<ThumbnailConfigModel>();
-	private readonly SerialDisposable _fitModeDisposable = new();
+	private readonly SerialDisposable _displayConfigDisposable = new();
 	private readonly SerialDisposable _itemDisposable = new();
 	private DispatcherQueueTimer? _debounceTimer;
 	private XamlRoot? _attachedXamlRoot;
@@ -87,7 +87,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		this._isLoaded = true;
 		this.AttachXamlRoot();
-		this.SubscribeFitMode();
+		this.SubscribeDisplayConfig();
 		this.SubscribeMediaItem(this.MediaItem);
 		this.UpdateImage(immediate: true);
 	}
@@ -95,7 +95,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this._isLoaded = false;
 		this.StopDebounceTimer();
-		this._fitModeDisposable.Disposable = null;
+		this._displayConfigDisposable.Disposable = null;
 		this._itemDisposable.Disposable = null;
 		this.DetachXamlRoot();
 		this._loadGeneration++;
@@ -128,11 +128,37 @@ public sealed partial class ThumbnailImage : UserControl {
 	}
 
 	/// <summary>
-	/// 枠への合わせ方の設定を画像に反映し、以降の変更にも追従します。
+	/// 枠への合わせ方と、拡大するかどうかの設定を画像に反映し、以降の変更にも追従します。
 	/// </summary>
-	private void SubscribeFitMode() {
-		this._fitModeDisposable.Disposable = this._thumbnailConfig?.FitMode
-			.Subscribe(fitMode => this.InnerImage.Stretch = ToStretch(fitMode));
+	private void SubscribeDisplayConfig() {
+		if (this._thumbnailConfig is not { } config) {
+			return;
+		}
+		var cd = new CompositeDisposable();
+		config.FitMode
+			.Subscribe(fitMode => this.InnerImage.Stretch = ToStretch(fitMode))
+			.AddTo(cd);
+		config.DisableEnlargement
+			.Subscribe(_ => this.UpdateMaxImageSize())
+			.AddTo(cd);
+		this._displayConfigDisposable.Disposable = cd;
+	}
+
+	/// <summary>
+	/// 拡大しない設定のときに、画像を元の大きさより大きく表示しないよう、大きさの上限を更新します。
+	/// 上限の範囲の中では、枠への合わせ方がそのまま働きます。
+	/// </summary>
+	private void UpdateMaxImageSize() {
+		var maxSize = (Width: double.PositiveInfinity, Height: double.PositiveInfinity);
+		if (this._thumbnailConfig is { DisableEnlargement.Value: true } && this.MediaItem?.FileModel is { } file) {
+			maxSize = ThumbnailDisplaySelector.GetOriginalDisplaySize(
+				file.MediaType,
+				file.Resolution?.Width,
+				file.Resolution?.Height,
+				this.XamlRoot?.RasterizationScale ?? 1.0);
+		}
+		this.InnerImage.MaxWidth = maxSize.Width;
+		this.InnerImage.MaxHeight = maxSize.Height;
 	}
 
 	/// <summary>
@@ -159,6 +185,9 @@ public sealed partial class ThumbnailImage : UserControl {
 			item.ThumbnailFilePath
 				.Skip(1)
 				.Subscribe(_ => this.OnSourceUriChanged())
+				.AddTo(cd);
+			item.Resolution
+				.Subscribe(_ => this.UpdateMaxImageSize())
 				.AddTo(cd);
 			this._itemDisposable.Disposable = cd;
 		} catch (ObjectDisposedException) {
@@ -199,6 +228,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	}
 
 	private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) {
+		this.UpdateMaxImageSize();
 		this.UpdateImage(immediate: false);
 	}
 

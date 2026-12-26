@@ -1833,6 +1833,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>세로나 가로로 긴 썸네일을 프레임에 어떻게 맞출지 선택합니다. 변경 내용은 바로 적용되며, 썸네일을 다시 만들 필요가 없습니다.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>작은 항목은 확대하지 않기</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>프레임보다 작은 이미지와 동영상을 원래 크기 그대로 프레임 가운데에 표시합니다.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>전체 표시</value>
   </data>

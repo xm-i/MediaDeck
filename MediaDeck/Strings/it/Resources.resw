@@ -1872,6 +1872,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Scegli come adattare al riquadro le miniature verticali o orizzontali. Le modifiche vengono applicate subito e non è necessario ricreare le miniature.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Non ingrandire gli elementi piccoli</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Le immagini e i video più piccoli del riquadro vengono mostrati alle dimensioni originali al centro del riquadro.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Mostra intera</value>
   </data>

@@ -1872,6 +1872,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Wählen Sie, wie hohe oder breite Miniaturansichten an den Rahmen angepasst werden. Änderungen werden sofort übernommen, und die Miniaturansichten müssen nicht neu erstellt werden.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Kleine Elemente nicht vergrößern</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Bilder und Videos, die kleiner als der Rahmen sind, werden in Originalgröße in der Mitte des Rahmens angezeigt.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Vollständig anzeigen</value>
   </data>

@@ -1872,6 +1872,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Elija cómo se ajustan al marco las miniaturas verticales u horizontales. Los cambios se aplican de inmediato y no es necesario volver a crear las miniaturas.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>No ampliar los elementos pequeños</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Las imágenes y los vídeos más pequeños que el marco se muestran a su tamaño original en el centro del marco.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Mostrar completa</value>
   </data>

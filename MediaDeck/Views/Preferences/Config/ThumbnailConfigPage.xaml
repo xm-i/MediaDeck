@@ -88,6 +88,21 @@
 				</RadioButtons>
 			</toolkit:SettingsCard>
 
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE73F;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="DisableEnlargementLabelText" x:Uid="ThumbnailConfigPage_DisableEnlargementLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="ThumbnailConfigPage_DisableEnlargementDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind DisableEnlargementLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
+					IsOn="{x:Bind ViewModel.DisableEnlargement.Value, Mode=TwoWay}" />
+			</toolkit:SettingsCard>
+
 			<!-- 作成 -->
 			<StackPanel Spacing="2" Margin="0,24,0,8" >
 				<TextBlock x:Uid="ThumbnailConfigPage_Header" Style="{StaticResource ConfigSectionHeaderStyle}" />

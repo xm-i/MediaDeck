@@ -1,3 +1,5 @@
+using MediaDeck.Composition.Enum;
+
 namespace MediaDeck.MediaItemTypes.Base.Models;
 
 /// <summary>
@@ -46,6 +48,35 @@ public static class ThumbnailDisplaySelector {
 			: ResolveSmallDecodeSize(effectiveSmallSize, sourceWidth, sourceHeight);
 
 		return new(selectedUri, useLarge, decodeWidth, decodeHeight);
+	}
+
+	/// <summary>
+	/// 拡大しない設定のときに、サムネイルを表示する大きさの上限（DIP）を求めます。元の 1 ピクセルを画面の 1 ピクセルで表示する大きさです。
+	/// </summary>
+	/// <param name="mediaType">メディアの種類。</param>
+	/// <param name="sourceWidth">元メディアの幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元メディアの高さ（不明時は null または 0 以下）。</param>
+	/// <param name="rasterizationScale">ディスプレイの拡大率（例: 100% は 1.0、150% は 1.5）。</param>
+	/// <returns>幅と高さの上限。元の大きさが不明な場合と、画像・動画以外の場合は上限なし（<see cref="double.PositiveInfinity"/>）。</returns>
+	/// <remarks>
+	/// PDF の大きさはピクセル数ではなく、アーカイブとフォルダグループのサムネイルは中のファイルを代表として見せるものなので、対象にしません。
+	/// </remarks>
+	public static (double Width, double Height) GetOriginalDisplaySize(MediaType mediaType, double? sourceWidth, double? sourceHeight, double rasterizationScale) {
+		if (mediaType is not (MediaType.Image or MediaType.Video)
+			|| sourceWidth is not > 0 || sourceHeight is not > 0) {
+			return (double.PositiveInfinity, double.PositiveInfinity);
+		}
+		var scale = GetOriginalScale(rasterizationScale);
+		return (sourceWidth.Value * scale, sourceHeight.Value * scale);
+	}
+
+	/// <summary>
+	/// 元の 1 ピクセルを画面の 1 ピクセルで表示するときの、1 ピクセルあたりの大きさ（DIP）を求めます。
+	/// </summary>
+	/// <param name="rasterizationScale">ディスプレイの拡大率（例: 100% は 1.0、150% は 1.5）。</param>
+	/// <returns>1 ピクセルあたりの大きさ（DIP）。拡大率が 0 以下または非有限値の場合は 1。</returns>
+	public static double GetOriginalScale(double rasterizationScale) {
+		return double.IsFinite(rasterizationScale) && rasterizationScale > 0 ? 1 / rasterizationScale : 1;
 	}
 
 	private static (int Width, int Height) ResolveLargeDecodeSize(int displayPhysicalPixels, int? sourceWidth, int? sourceHeight, int? largeThumbnailSize) {

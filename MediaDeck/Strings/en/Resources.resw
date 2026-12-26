@@ -1870,6 +1870,12 @@
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Choose how tall or wide thumbnails fit their frame. Changes apply immediately, and thumbnails do not need to be created again.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Do not enlarge small items</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Images and videos smaller than the frame are shown at their original size in the center of the frame.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Show entire thumbnail</value>
   </data>

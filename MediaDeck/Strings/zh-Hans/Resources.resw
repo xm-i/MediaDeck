@@ -1833,6 +1833,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>选择竖长或横长的缩略图如何适应边框。更改会立即生效，无需重新生成缩略图。</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>不放大较小的项目</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>小于边框的图像和视频会以原始大小显示在边框中央。</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>显示完整缩略图</value>
   </data>

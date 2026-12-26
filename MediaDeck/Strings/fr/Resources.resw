@@ -1872,6 +1872,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Choisissez comment les miniatures en hauteur ou en largeur s’ajustent au cadre. Les modifications s’appliquent immédiatement, sans recréer les miniatures.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Ne pas agrandir les petits éléments</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Les images et les vidéos plus petites que le cadre s’affichent à leur taille d’origine au centre du cadre.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Afficher en entier</value>
   </data>

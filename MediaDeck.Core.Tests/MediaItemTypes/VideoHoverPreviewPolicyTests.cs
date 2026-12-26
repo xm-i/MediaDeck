@@ -117,4 +117,27 @@ public sealed class VideoHoverPreviewPolicyTests {
 		VideoHoverPreviewPolicy.GetDisplayBounds(210, 200, videoWidth, videoHeight, ThumbnailFitMode.Fill)
 			.ShouldBe((0, 0, 210, 200));
 	}
+
+	/// <summary>
+	/// 大きさの上限があるときは、どの合わせ方でも動画を元の大きさより拡大せず、表示範囲の中央に置くことを検証します。
+	/// </summary>
+	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	/// <param name="videoWidth">動画の幅。</param>
+	/// <param name="videoHeight">動画の高さ。</param>
+	/// <param name="x">期待される左端。</param>
+	/// <param name="y">期待される上端。</param>
+	/// <param name="width">期待される幅。</param>
+	/// <param name="height">期待される高さ。</param>
+	[Theory]
+	[InlineData(ThumbnailFitMode.Contain, 100d, 50d, 50, 75, 100, 50)]
+	[InlineData(ThumbnailFitMode.Cover, 100d, 50d, 50, 75, 100, 50)]
+	[InlineData(ThumbnailFitMode.Fill, 100d, 50d, 50, 75, 100, 50)]
+	[InlineData(ThumbnailFitMode.Contain, 400d, 100d, 0, 75, 200, 50)]
+	[InlineData(ThumbnailFitMode.Cover, 400d, 100d, -100, 50, 400, 100)]
+	[InlineData(ThumbnailFitMode.Fill, 400d, 100d, 0, 50, 200, 100)]
+	[InlineData(ThumbnailFitMode.Cover, 1600d, 800d, -100, 0, 400, 200)]
+	public void GetDisplayBounds_WithMaxScale_DoesNotEnlarge(ThumbnailFitMode fitMode, double? videoWidth, double? videoHeight, double x, double y, double width, double height) {
+		VideoHoverPreviewPolicy.GetDisplayBounds(200, 200, videoWidth, videoHeight, fitMode, maxScale: 1)
+			.ShouldBe((x, y, width, height));
+	}
 }
