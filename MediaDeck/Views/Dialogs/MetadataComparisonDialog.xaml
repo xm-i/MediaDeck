@@ -5,6 +5,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	mc:Ignorable="d"
 	x:Uid="MetadataComparisonDialog"
 	DefaultButton="Primary">
@@ -88,6 +89,8 @@
 		<CalendarDatePicker x:Name="ValueDatePicker"
 							x:Uid="MetadataComparisonDialog_DateValue"
 							Date="{x:Bind ViewModel.DateTimeValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+							FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}"
 							HorizontalAlignment="Stretch"
 							Visibility="{x:Bind ViewModel.IsDateTimeInput.Value, Mode=OneWay}" />
 

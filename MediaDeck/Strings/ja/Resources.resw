@@ -567,6 +567,24 @@ The selected language takes effect after restarting the app.</value>
     <value>変更を反映するには、アプリを再起動してください。
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>「自動」では、表示言語と Windows の地域設定に合わせます。変更はアプリ再起動後に反映されます。</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>日付の形式</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>一覧や詳細などに表示する日付の並び順と区切りです。</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>週の始まり</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>カレンダーの並びと、「今週」「先週」のグループの区切りに使います。</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>ライブラリ</value>
@@ -1707,14 +1725,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>言語 / Language</value>
+    <value>言語と地域 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>アプリの表示言語を切り替えます。
+    <value>アプリの表示言語と日付の表示を設定します。
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>システムの既定 / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>自動</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>環境</value>

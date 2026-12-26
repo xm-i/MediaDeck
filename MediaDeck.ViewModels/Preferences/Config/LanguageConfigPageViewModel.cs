@@ -1,11 +1,16 @@
 using System.Globalization;
 
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
 
+/// <summary>
+/// 表示言語と日付の表示を設定するページの ViewModel。
+/// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	/// <summary>
@@ -61,9 +66,23 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
-	/// 画面初期化時点の言語設定タグ
+	/// 日付の形式の見本に使う日付。月と日を取り違えないよう、12 より大きい日にする
 	/// </summary>
-	private readonly string _initialTag;
+	private static readonly DateOnly SampleDate = new(2026, 12, 31);
+
+	/// <summary>
+	/// 日付の形式の選択肢
+	/// </summary>
+	public DateFormatOption[] DateFormatOptions {
+		get;
+	}
+
+	/// <summary>
+	/// 週の始まりの曜日の選択肢
+	/// </summary>
+	public FirstDayOfWeekOption[] FirstDayOfWeekOptions {
+		get;
+	}
 
 	/// <summary>
 	/// 選択中の言語オプション
@@ -73,12 +92,31 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
-	/// 初期状態から言語が変更され、再起動が必要かどうか
+	/// 選択中の日付の形式
+	/// </summary>
+	public BindableReactiveProperty<DateFormatOption> SelectedDateFormat {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の週の始まりの曜日
+	/// </summary>
+	public BindableReactiveProperty<FirstDayOfWeekOption> SelectedFirstDayOfWeek {
+		get;
+	}
+
+	/// <summary>
+	/// 初期状態からいずれかの設定が変更され、再起動が必要かどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> IsRestartRequired {
 		get;
 	}
 
+	/// <summary>
+	/// <see cref="LanguageConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="languageConfig">表示言語と日付の表示の設定</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
 	public LanguageConfigPageViewModel(LanguageConfigModel languageConfig, IStringProvider stringProvider) {
 		this.PageName = stringProvider.GetString("Config_Language_Name");
 		this.PageDescription = stringProvider.GetString("Config_Language_Description");
@@ -87,22 +125,81 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			new LanguageOption { Tag = string.Empty, DisplayName = stringProvider.GetString("Config_Language_SystemDefault") },
 			..SupportedLanguages,
 		];
+		this.DateFormatOptions = CreateDateFormatOptions(stringProvider);
+		this.FirstDayOfWeekOptions = CreateFirstDayOfWeekOptions(stringProvider);
 
-		this._initialTag = languageConfig.Language.Value;
-		var initial = Array.Find(this.LanguageOptions, x => x.Tag == this._initialTag)
-					  ?? this.LanguageOptions[0];
+		var initialTag = languageConfig.Language.Value;
 
-		this.SelectedLanguage = new BindableReactiveProperty<LanguageOption>(initial).AddTo(this.CompositeDisposable);
+		this.SelectedLanguage = new BindableReactiveProperty<LanguageOption>(
+			Array.Find(this.LanguageOptions, x => x.Tag == initialTag) ?? this.LanguageOptions[0]).AddTo(this.CompositeDisposable);
+		this.SelectedDateFormat = new BindableReactiveProperty<DateFormatOption>(
+			Array.Find(this.DateFormatOptions, x => x.DateFormat == languageConfig.DateFormat.Value) ?? this.DateFormatOptions[0]).AddTo(this.CompositeDisposable);
+		this.SelectedFirstDayOfWeek = new BindableReactiveProperty<FirstDayOfWeekOption>(
+			Array.Find(this.FirstDayOfWeekOptions, x => x.DayOfWeek == languageConfig.FirstDayOfWeek.Value) ?? this.FirstDayOfWeekOptions[0]).AddTo(this.CompositeDisposable);
 		this.IsRestartRequired = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 
-		// ViewModel の選択変更を Model に反映し、初期値から変わっていれば再起動案内を表示する
+		// 設定ファイルに未知の値がある場合は「自動」で起動しているため、保存されている値ではなく選択肢の値と比べる
+		var initialDateFormat = this.SelectedDateFormat.Value.DateFormat;
+		var initialFirstDayOfWeek = this.SelectedFirstDayOfWeek.Value.DayOfWeek;
+
+		// ViewModel の選択変更を Model に反映する
 		this.SelectedLanguage
-			.Subscribe(opt => {
-				var tag = opt?.Tag ?? string.Empty;
-				languageConfig.Language.Value = tag;
-				this.IsRestartRequired.Value = !string.Equals(tag, this._initialTag, StringComparison.Ordinal);
-			})
+			.Subscribe(opt => languageConfig.Language.Value = opt?.Tag ?? string.Empty)
 			.AddTo(this.CompositeDisposable);
+		this.SelectedDateFormat
+			.Subscribe(opt => languageConfig.DateFormat.Value = opt?.DateFormat ?? AppDateFormat.Default)
+			.AddTo(this.CompositeDisposable);
+		this.SelectedFirstDayOfWeek
+			.Subscribe(opt => languageConfig.FirstDayOfWeek.Value = opt?.DayOfWeek)
+			.AddTo(this.CompositeDisposable);
+
+		// どれかが初期値から変わっていれば再起動案内を表示する
+		languageConfig.Language
+			.CombineLatest(languageConfig.DateFormat, languageConfig.FirstDayOfWeek, (tag, dateFormat, firstDayOfWeek) =>
+				!string.Equals(tag, initialTag, StringComparison.Ordinal)
+				|| dateFormat != initialDateFormat
+				|| firstDayOfWeek != initialFirstDayOfWeek)
+			.Subscribe(x => this.IsRestartRequired.Value = x)
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 日付の形式の選択肢を作ります。表示名は、その形式で書いた見本の日付にします。
+	/// </summary>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <returns>選択肢。先頭は「自動」</returns>
+	private static DateFormatOption[] CreateDateFormatOptions(IStringProvider stringProvider) {
+		var automaticCulture = AppCultureResolver.WithoutCustomization(CultureInfo.CurrentCulture);
+		return [.. Enum.GetValues<AppDateFormat>().Select(x => {
+			var sample = SampleDate.ToString("d", AppCultureResolver.Customize(automaticCulture, x.ToShortDatePattern(), null));
+			return new DateFormatOption {
+				DateFormat = x,
+				DisplayName = x == AppDateFormat.Default ? CreateAutomaticText(stringProvider, sample) : sample,
+			};
+		})];
+	}
+
+	/// <summary>
+	/// 週の始まりの曜日の選択肢を作ります。
+	/// </summary>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <returns>選択肢。先頭は「自動」</returns>
+	private static FirstDayOfWeekOption[] CreateFirstDayOfWeekOptions(IStringProvider stringProvider) {
+		var format = AppCultureResolver.WithoutCustomization(CultureInfo.CurrentCulture).DateTimeFormat;
+		return [
+			new FirstDayOfWeekOption { DisplayName = CreateAutomaticText(stringProvider, format.GetDayName(format.FirstDayOfWeek)) },
+			.. Enum.GetValues<DayOfWeek>().Select(x => new FirstDayOfWeekOption { DayOfWeek = x, DisplayName = format.GetDayName(x) }),
+		];
+	}
+
+	/// <summary>
+	/// 「自動」の選択肢の表示名を、実際に使われる値を添えて作ります。
+	/// </summary>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="current">「自動」のときに使われる値</param>
+	/// <returns>表示名（例: 自動（日曜日））</returns>
+	private static string CreateAutomaticText(IStringProvider stringProvider, string current) {
+		return stringProvider.FormatParenthesized(stringProvider.GetString("DateConfig_Automatic"), current);
 	}
 
 	/// <summary>
@@ -151,6 +248,58 @@ public sealed class LanguageOption {
 		init;
 	} = string.Empty;
 
+	public override string ToString() {
+		return this.DisplayName;
+	}
+}
+
+/// <summary>
+/// 日付の形式の選択肢
+/// </summary>
+public sealed class DateFormatOption {
+	/// <summary>
+	/// 日付の形式
+	/// </summary>
+	public AppDateFormat DateFormat {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// 表示名
+	/// </summary>
+	public string DisplayName {
+		get;
+		init;
+	} = string.Empty;
+
+	/// <inheritdoc />
+	public override string ToString() {
+		return this.DisplayName;
+	}
+}
+
+/// <summary>
+/// 週の始まりの曜日の選択肢
+/// </summary>
+public sealed class FirstDayOfWeekOption {
+	/// <summary>
+	/// 週の始まりの曜日。「自動」の場合は <see langword="null"/>
+	/// </summary>
+	public DayOfWeek? DayOfWeek {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// 表示名
+	/// </summary>
+	public string DisplayName {
+		get;
+		init;
+	} = string.Empty;
+
+	/// <inheritdoc />
 	public override string ToString() {
 		return this.DisplayName;
 	}

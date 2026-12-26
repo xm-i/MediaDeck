@@ -582,6 +582,24 @@ The selected language takes effect after restarting the app.</value>
     <value>Para aplicar a alteração, reinicie o aplicativo.
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>Datas</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>“Automático” segue o idioma de exibição e as configurações regionais do Windows. As alterações serão aplicadas depois que o aplicativo for reiniciado.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>Formato de data</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>Ordem e separadores das datas exibidas em listas, detalhes e outros locais.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>Primeiro dia da semana</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>Usado na disposição do calendário e nos grupos “Esta semana” e “Semana passada”.</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Biblioteca</value>
@@ -1746,14 +1764,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>Idioma / Language</value>
+    <value>Idioma e região / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Alterar o idioma de exibição do aplicativo.
+    <value>Definir o idioma de exibição do aplicativo e a apresentação das datas.
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Padrão do sistema / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>Automático</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>Ambiente</value>
