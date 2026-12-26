@@ -16,7 +16,6 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 [Inject(InjectServiceLifetime.Transient)]
 public class MapViewerViewModel : ViewerPaneViewModelBase {
 	private readonly ILocationFactory _locationFactory;
-	private readonly TabStateModel _tabState;
 	private readonly MediaItemLocationEditor _locationEditor;
 
 	/// <summary>
@@ -28,6 +27,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="locationFactory">位置情報ファクトリ。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
+	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
@@ -39,14 +39,13 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		TabStateModel tabState,
 		ILocationFactory locationFactory,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
 		MediaItemLocationEditor locationEditor)
-		// 地図の絵の U+E800 は新しい Segoe Fluent Icons にしかなく、Windows 10 などで □ になるため、どの環境にもある地球を使う
-		: base(ViewerType.Map, "Map", "\uE909", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
+		: base(ViewerType.Map, "Map", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer) {
 		this._locationFactory = locationFactory;
-		this._tabState = tabState;
 		this._locationEditor = locationEditor;
 
 		this.Center = new BindableReactiveProperty<ILocation>(this._locationFactory.Create(35, 135)).AddTo(this.CompositeDisposable);
@@ -106,7 +105,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// 今の地図の表示範囲に入るアイテムを、検索条件に加えてグリッドで一覧表示します。
+	/// 今の地図の表示範囲に入るアイテムを、検索条件に加えて一覧表示します。
 	/// </summary>
 	/// <remarks>
 	/// 範囲の条件は OR のすべての行に加えます（行ごとに範囲外のアイテムが混ざらないようにするため）。
@@ -124,7 +123,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 			East = se.Longitude
 		};
 		this.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => AddToAllRows(list, bounds));
-		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Wrap;
+		this.SwitchToFileListViewer();
 		return true;
 	}
 

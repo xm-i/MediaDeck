@@ -4032,6 +4032,12 @@
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>When off, filters appear in the left pane. In the toolbar, a button opens the filter list, and active filters appear as chips.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Views turned off are hidden from the view buttons in the status bar. At least one of Grid and List is always shown.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Video playback</value>
   </data>

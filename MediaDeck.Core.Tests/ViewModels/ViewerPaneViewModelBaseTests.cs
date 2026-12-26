@@ -473,7 +473,6 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		: ViewerPaneViewModelBase(
 			ViewerType.Wrap,
 			"Test",
-			"\uE80A",
 			filesManager,
 			mediaContentLibraryViewModel,
 			searchConditionManagerViewModel,

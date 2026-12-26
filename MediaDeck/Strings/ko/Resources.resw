@@ -3929,6 +3929,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>끄면 왼쪽 창에 표시합니다. 도구 모음에서는 단추로 목록을 열어 선택하며, 적용 중인 필터를 칩으로 표시합니다.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>보기</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>끈 보기는 상태 표시줄의 보기 전환 단추에서 숨깁니다. 그리드와 목록 중 하나는 항상 표시합니다.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>동영상 재생</value>
   </data>

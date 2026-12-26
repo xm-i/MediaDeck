@@ -3929,6 +3929,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>オフにすると左ペインに表示します。ツールバーでは、ボタンから一覧を開いて選び、適用中のフィルターをチップで表示します。</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>ビュー</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>ステータスバーで切り替えるビューのうち、オフにしたものを隠します。グリッドとリストは、少なくとも一方を表示します。</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>動画の再生</value>
   </data>

@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
 
@@ -55,6 +56,13 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	/// フィルターを結果上部のツールバーに表示するかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> ShowFilterInToolbar {
+		get;
+	}
+
+	/// <summary>
+	/// ビューごとの、切り替えボタンに出すかどうかの設定
+	/// </summary>
+	public IReadOnlyList<ViewerVisibilityViewModel> ViewerVisibilities {
 		get;
 	}
 
@@ -119,6 +127,9 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		this.ShowFilterInToolbar
 			.Subscribe(value => uiConfig.ShowFilterInToolbar.Value = value)
 			.AddTo(this.CompositeDisposable);
+		this.ViewerVisibilities = Enum.GetValues<ViewerType>()
+			.Select(x => new ViewerVisibilityViewModel(x, uiConfig, stringProvider).AddTo(this.CompositeDisposable))
+			.ToArray();
 		this.ResumeVideoPlayback = new BindableReactiveProperty<bool>(uiConfig.ResumeVideoPlayback.Value)
 			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback

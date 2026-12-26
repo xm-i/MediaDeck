@@ -43,7 +43,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 		ImageComparisonViewModel comparison,
 		UiConfigModel uiConfig,
 		ThumbnailConfigModel thumbnailConfig)
-		: base(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
+		: base(ViewerType.Wrap, "Wrap", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 		this._uiConfig = uiConfig;
 		this._thumbnailConfig = thumbnailConfig;
 		this.CardContentWidth = this.ItemSize

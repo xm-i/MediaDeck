@@ -4034,6 +4034,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Si se desactiva, se muestran en el panel izquierdo. En la barra de herramientas, abra la lista con el botón para elegirlos; los filtros aplicados se muestran como chips.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Vistas</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Las vistas desactivadas se ocultan de los botones de vista de la barra de estado. Siempre se muestra al menos una de las vistas Cuadrícula y Lista.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Reproducción de vídeo</value>
   </data>
