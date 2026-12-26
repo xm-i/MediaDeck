@@ -11,6 +11,8 @@
 - **基底ディレクトリ（`FilePathConstants.BaseDirectory`）**: 既定は `%APPDATA%\MediaDeck`。
 - **コマンドライン上書き（`RuntimeArgumentsParser.Parse`）**: `--base <path>`, `--base=<path>`, `/base:<path>`（大文字小文字不問、`Path.GetFullPath` で正規化）。
 - **Velopack 更新時の消失防止（`VelopackInstallLocation.KeepOutOfAppDirectory`）**: Unpackaged 版で `{ルート}\Update.exe` が存在し、`--base` が実行フォルダ `{ルート}\current` 配下を指している場合、更新で `current` が丸ごと置換されてデータが消えるのを防ぐため、同じ相対パスのまま基準のフォルダーを自動変換します。基準は、ポータブル版（`{ルート}\.portable` がある）では `{ルート}`、インストーラー版では既定の保存先（`FilePathConstants.DefaultBaseDirectory`）です。インストーラー版は上書きインストールとアンインストールで `{ルート}` の中身もすべて消えるため、`{ルート}` 配下を指している場合も同じように変換します。
+- **保存先を移動したとき（`PathConfigModel.FollowBaseDirectory`）**: サムネイルと一時フォルダの既定値は絶対パスで設定に保存されます。保存先の移動やドライブ文字の変化で元の場所を指したままにならないよう、両方が同じフォルダの `thumbs` と `temp` を指している場合は、設定の読み込み時に今の保存先へ直します。
+- **保存先を使えないとき**: フォルダーを作れない場合は、`BaseDirectoryUnavailableException` の内容をメッセージで表示して終了します。
 - **再起動時の引数引き継ぎ**: `Program.StartupArguments` は `FilterRestartArguments` で `--veloapp-*` / `--squirrel-*` 引数を除外し、`--base` 指定時は `ReplaceBaseDirectory` で先頭に絶対パス `--base <absPath>` を付け直します。
 
 | ファイル / フォルダ | 用途 |
@@ -97,6 +99,7 @@ sequenceDiagram
 
 - 復元予約ファイル（`pix.db.restore-request`）にはパストラバーサル防止のため**ファイル名のみ**を記録します。
 - 入れ替え前に `pix.db.restore-request` を削除することで、クラッシュ時の無限復元ループを防ぎます。
+- 予約を消してから既存 DB を退避するまでの間にクラッシュした場合（`pix.db` と `pix.db.restore.tmp` が存在・予約なし）は、`DiscardInterruptedReservation` が一時ファイルを消し、復元の失敗として知らせます。
 - 既存 DB 退避直後にクラッシュした場合（`pix.db` 不在・予約なし・`pix.db.restore.tmp` 存在）は、次回起動時の `FinishInterruptedReplacement` が自動で入れ替えを完了します。
 
 ---
@@ -150,7 +153,7 @@ sequenceDiagram
    - 並列停止対象（10 件）: `FileChangeMonitor`, `UpdateCheckScheduler`, `WebViewer`, `VideoResumePosition`, `FileStatusUpdaterService`, `FileRegistrar.Worker`, `MetadataUpdater.Worker`, `ThumbnailRegenerationService.Worker`, `PreHashWorker`, `FullHashWorker`
    - 残存子プロセス終了: `ChildProcessUtility.KillChildren(["ffprobe", "ffmpeg"])`（親 PID と開始時刻で自プロセス子のみに限定）
    - `IMediaViewHistoryService.FlushAsync()`（ファイルを開いた履歴の保存待ち。Web ビューアから最後に届いた分も残すため、並列停止のあとに待つ）→ `DatabaseWriteCoordinator.StopAsync()`（合わせて 2 秒）
-   - メディアエンジン停止・ストア保存後、通常終了かつ正常停止時のみ `DatabaseMaintenance.OptimizeOnShutdown`（`PRAGMA optimize;`＋空きページ比率 `>= 0.25` なら `VACUUM;`）を最大 30 秒実行。その後 `SqliteConnection.ClearAllPools()`。
+   - ストア保存・メディアエンジン停止後（起動に失敗した場合は、新しいバージョンの設定を消さないようストアを保存しない）、通常終了かつ正常停止時のみ `DatabaseMaintenance.OptimizeOnShutdown`（`PRAGMA optimize;`＋空きページ比率 `>= 0.25` なら `VACUUM;`）を最大 30 秒実行。その後 `SqliteConnection.ClearAllPools()`。
 2. **Phase 2（引き継ぎ）**: 更新時は `launchUpdater()`（`WaitExitThenApplyUpdates`）、通常時は単一インスタンスキー解除後に必要なら `AppInstance.Restart`。
 3. **Phase 3（終了）**: 全処理が正常停止していれば `_rootServiceProvider.Dispose()` し、`this.Exit()`。
 

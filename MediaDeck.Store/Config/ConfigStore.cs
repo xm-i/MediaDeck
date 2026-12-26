@@ -98,6 +98,9 @@ public class ConfigStore : DisposableBase, IConfigStore {
 						this.Config = ConfigModelForJson.CreateModel(loaded, scope.ServiceProvider);
 						this.Config.SearchDefinitions.EnsureNormalizedGroupKeyOrder();
 						this.Config.ScanConfig.RemoveDuplicateExtensions();
+						if (this.Config.PathConfig.FollowBaseDirectory(this._pathProvider.BaseDirectory)) {
+							this._logger.LogInformation("データの保存先が変わっていたため、サムネイルと一時ファイルのフォルダを今の保存先に合わせました。");
+						}
 						this._fileWriter.SetSavedJson(json);
 						this._logger.LogInformation("アプリケーション設定の読み込みに成功しました");
 						return;

@@ -1651,6 +1651,10 @@ Restart the app for the change to take effect.</value>
     <value>MediaDeck будет закрыт, так как не удаётся прочитать следующий файл. Возможно, он используется другим приложением. Подождите немного и запустите MediaDeck снова.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>Не удаётся запустить MediaDeck, так как папка данных недоступна. Убедитесь, что диск подключён и в папку можно записывать, и запустите MediaDeck снова.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Подробности см. в папке журналов: {0}</value>
   </data>

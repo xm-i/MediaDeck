@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database.Migrations;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Startup;
 using MediaDeck.Composition.Stores;
 using Microsoft.UI.Xaml;
 using WinRT.Interop;
@@ -53,6 +54,10 @@ internal static partial class StartupErrorReporter {
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <returns>メッセージボックスに表示する本文。</returns>
 	private static string BuildMessage(Exception exception, IStringProvider stringProvider) {
+		if (exception is BaseDirectoryUnavailableException unavailable) {
+			// ログも同じ保存先に置くため、ログフォルダは案内しない
+			return stringProvider.GetString("App_StartupError_BaseDirectoryUnavailable", unavailable.BaseDirectory);
+		}
 		var detail = exception switch {
 			DatabaseVersionTooNewException tooNew => stringProvider.GetString("App_StartupError_DatabaseTooNew", tooNew.DatabaseVersion, tooNew.SupportedVersion),
 			StoreFileUnreadableException unreadable => stringProvider.GetString("App_StartupError_StoreFileUnreadable", unreadable.FilePath),

@@ -110,6 +110,7 @@ public class DatabaseRestoreService : ServiceBase {
 		// 前回の途中でアプリが終了していると残っている
 		DatabaseBackupStorage.TryDelete(DatabaseBackupStorage.GetTemporaryFilePath(databaseFilePath));
 		this.FinishInterruptedReplacement();
+		this.DiscardInterruptedReservation();
 
 		var replacement = File.Exists(this.RequestFilePath) ? this.ReplaceWithReservedBackup() : null;
 		try {
@@ -135,6 +136,18 @@ public class DatabaseRestoreService : ServiceBase {
 		if (!File.Exists(this._appPathProvider.DatabaseFilePath) && !File.Exists(this.RequestFilePath) && File.Exists(this.TemporaryFilePath)) {
 			this._logger.LogWarning("前回の復元が途中で終わっていたため、続きを行います。");
 			this.PlaceTemporaryFile();
+		}
+	}
+
+	/// <summary>
+	/// 前回の入れ替えが、予約を消してから今のデータベースの名前を変えるまでの間に途切れていた場合に、残った一時ファイルを片付けます。
+	/// 残しておくと、あとで利用者がデータベースを消したときに、このときのバックアップの内容が戻ってしまうためです。
+	/// </summary>
+	private void DiscardInterruptedReservation() {
+		if (File.Exists(this._appPathProvider.DatabaseFilePath) && !File.Exists(this.RequestFilePath) && File.Exists(this.TemporaryFilePath)) {
+			this._logger.LogWarning("前回の復元が、データベースを入れ替える前に途切れていたため、取り消します。");
+			DatabaseBackupStorage.TryDelete(this.TemporaryFilePath);
+			this.Outcome = new DatabaseRestoreOutcome(false, null);
 		}
 	}
 

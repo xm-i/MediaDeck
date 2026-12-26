@@ -268,6 +268,22 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// 予約を消した直後（今のデータベースの名前を変える前）にアプリが終了していた場合に、復元できなかったと分かることと、
+	/// 残った一時ファイルを片付けて、あとでデータベースを消してもそのときの内容が戻らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeDatabaseAsync_WhenInterruptedBeforeReplacement_DiscardsTemporaryFile() {
+		var databaseFilePath = this._pathProvider.DatabaseFilePath;
+		File.Copy(this._backupService.GetBackups().Single().FilePath, $"{databaseFilePath}.restore.tmp");
+
+		await this._service.InitializeDatabaseAsync();
+
+		(await ReadContentsAsync(databaseFilePath)).ShouldBe("current");
+		this._service.Outcome.ShouldBe(new DatabaseRestoreOutcome(false, null));
+		this.GetWorkFiles().ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 新しいバージョンのアプリで作られたバックアップと、壊れている・無くなっているバックアップを、復元の前に見分けることを検証します。
 	/// </summary>
 	[Fact]

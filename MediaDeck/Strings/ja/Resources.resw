@@ -1552,6 +1552,10 @@ Restart the app for the change to take effect.</value>
     <value>次のファイルを読み込めないため、MediaDeck を終了します。他のアプリが使用中の可能性があります。しばらく待ってから、もう一度起動してください。
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>データの保存先のフォルダーを使えないため、MediaDeck を起動できません。ドライブが接続されているか、書き込みできる場所かを確認してから、もう一度起動してください。
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>詳細はログフォルダを確認してください: {0}</value>
   </data>

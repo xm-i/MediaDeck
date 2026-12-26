@@ -1585,6 +1585,10 @@ Restart the app for the change to take effect.</value>
     <value>O MediaDeck será fechado porque não é possível ler o arquivo a seguir. Outro aplicativo pode estar usando-o. Aguarde um momento e inicie o MediaDeck novamente.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>O MediaDeck não pode ser iniciado porque a pasta de dados não está disponível. Verifique se a unidade está conectada e se é possível gravar na pasta e inicie o MediaDeck novamente.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Consulte a pasta de logs para obter detalhes: {0}</value>
   </data>

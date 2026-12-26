@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -120,11 +121,12 @@ public partial class App {
 	/// <see cref="App"/> クラスの新しいインスタンスを初期化し、DI・ロガーおよび未処理例外ハンドラを構築する。
 	/// </summary>
 	public App() {
-		if (!Directory.Exists(FilePathConstants.BaseDirectory)) {
-			Directory.CreateDirectory(FilePathConstants.BaseDirectory);
-		}
+		var baseDirectoryError = TryCreateBaseDirectory();
 		BuildConfigureServices();
 		this._logger = Ioc.Default.GetRequiredService<ILogger<App>>();
+		if (baseDirectoryError != null) {
+			this.ExitBeforeStartup(baseDirectoryError);
+		}
 		this.RegisterUnhandledExceptionHandlers();
 
 		this._configStore = this.LoadStoreOrExit<IConfigStore>();
@@ -174,6 +176,32 @@ public partial class App {
 	}
 
 	/// <summary>
+	/// データの保存先のフォルダーを作ります。
+	/// </summary>
+	/// <returns>作れなかった場合（ドライブが接続されていないなど）は、その内容を表す例外。使える場合は <c>null</c>。</returns>
+	private static BaseDirectoryUnavailableException? TryCreateBaseDirectory() {
+		try {
+			Directory.CreateDirectory(FilePathConstants.BaseDirectory);
+			return null;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+			return new BaseDirectoryUnavailableException(FilePathConstants.BaseDirectory, ex);
+		}
+	}
+
+	/// <summary>
+	/// 起動を続けられないエラーを表示して、プロセスを終了します。
+	/// </summary>
+	/// <param name="exception">起動を続けられない原因。</param>
+	[DoesNotReturn]
+	private void ExitBeforeStartup(Exception exception) {
+		this._logger.LogCritical(exception, "起動を続けられないため、アプリケーションを終了します。");
+		StartupErrorReporter.Show(exception, Ioc.Default.GetRequiredService<IStringProvider>(), null);
+		Log.CloseAndFlush();
+		// ウィンドウもディスパッチャーの処理もまだ始まっておらず Exit() では終了できないため、プロセスを直接終了する
+		Environment.Exit(1);
+	}
+
+	/// <summary>
 	/// 設定または状態のストアを読み込みます。ファイルがあるのに読み込めない場合は、
 	/// 既定値での保存で元の内容が失われないよう、エラーを表示してプロセスを終了します。
 	/// </summary>
@@ -183,11 +211,7 @@ public partial class App {
 		try {
 			return Ioc.Default.GetRequiredService<T>();
 		} catch (StoreFileUnreadableException ex) {
-			this._logger.LogCritical(ex, "ファイルを読み込めないため、アプリケーションを終了します: {FilePath}", ex.FilePath);
-			StartupErrorReporter.Show(ex, Ioc.Default.GetRequiredService<IStringProvider>(), null);
-			Log.CloseAndFlush();
-			// ウィンドウもディスパッチャーの処理もまだ始まっておらず Exit() では終了できないため、プロセスを直接終了する
-			Environment.Exit(1);
+			this.ExitBeforeStartup(ex);
 			throw;
 		}
 	}
@@ -516,8 +540,9 @@ public partial class App {
 			return;
 		}
 
-		this.ShutdownMediaEngine();
+		// メディアエンジンの停止が応答しなくなっても状態が残るよう、先に保存する
 		this.TrySaveStores("終了時");
+		this.ShutdownMediaEngine();
 		// 止まらなかった処理が DB を使っている可能性がある場合は、最適化で待たされないよう省く
 		if (optimizeDatabase && stopped && !this._isStartupFailed) {
 			this._shutdownWatchdog?.Change(DatabaseOptimizeTimeout + ShutdownWatchdogMargin, Timeout.InfiniteTimeSpan);
@@ -654,8 +679,8 @@ public partial class App {
 			return;
 		}
 
-		this.ShutdownMediaEngine();
 		this.TrySaveStores("終了時");
+		this.ShutdownMediaEngine();
 		this.TryClearSqlitePools("終了時");
 	}
 
@@ -670,7 +695,16 @@ public partial class App {
 		}
 	}
 
+	/// <summary>
+	/// 状態と設定を保存します。起動に失敗した場合は、利用者による変更がまだ無いため保存しません。
+	/// 新しいバージョンのデータを開けずに終了するときに、このバージョンが知らない設定を消してしまうのを防ぎます。
+	/// </summary>
+	/// <param name="phase">ログに残す、保存のきっかけ。</param>
 	private void TrySaveStores(string phase) {
+		if (this._isStartupFailed) {
+			return;
+		}
+
 		try {
 			this._stateStore.Save();
 		} catch (Exception ex) {
@@ -777,6 +811,18 @@ public partial class App {
 		Ioc.Default.GetRequiredService<IUiDispatcher>();
 	}
 
+	/// <summary>
+	/// 一時フォルダを作ります。作れなくても、動画のサムネイルの作成などが使えないだけのため、起動は続けます。
+	/// </summary>
+	private void CreateTemporaryFolder() {
+		var path = this._configStore.Config.PathConfig.TemporaryFolderPath.Value;
+		try {
+			Directory.CreateDirectory(path);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+			this._logger.LogError(ex, "一時フォルダを作成できませんでした: {Path}", path);
+		}
+	}
+
 	private async Task InitializeAsync(SplashScreenViewModel? splashViewModel = null) {
 
 		await Task.Run(async () => {
@@ -797,7 +843,7 @@ public partial class App {
 			await Ioc.Default.GetRequiredService<DatabaseRestoreService>().InitializeDatabaseAsync();
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_LoadingConfig"));
-			Directory.CreateDirectory(this._configStore.Config.PathConfig.TemporaryFolderPath.Value);
+			this.CreateTemporaryFolder();
 
 			this.ConfigureFFMpeg();
 
