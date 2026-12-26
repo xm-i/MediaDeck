@@ -1833,6 +1833,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>選擇直長或橫長的縮圖如何符合框架。變更會立即套用，不需要重新建立縮圖。</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>不放大較小的項目</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>小於框架的圖片和影片會以原始大小顯示在框架中央。</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>顯示完整縮圖</value>
   </data>
@@ -1849,7 +1855,7 @@ Switch display language.</value>
     <value>延展至框架</value>
   </data>
   <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
-    <value>改變長寬比以符合框架。影像可能會變形。</value>
+    <value>改變長寬比以符合框架。圖片可能會變形。</value>
   </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>將索引標籤移至新視窗</value>

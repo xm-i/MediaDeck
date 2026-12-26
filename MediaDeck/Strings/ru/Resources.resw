@@ -1950,6 +1950,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Выберите, как вытянутые по вертикали или горизонтали эскизы вписываются в рамку. Изменения применяются сразу, создавать эскизы заново не нужно.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Не увеличивать маленькие элементы</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Изображения и видео меньше рамки показываются в исходном размере по центру рамки.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Показывать целиком</value>
   </data>

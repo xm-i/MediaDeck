@@ -17,6 +17,13 @@ public class ThumbnailConfigModel {
 	} = new(ThumbnailFitMode.Contain);
 
 	/// <summary>
+	/// 枠より小さい画像と動画を拡大せず、元の大きさ（1 ピクセルを画面の 1 ピクセル）で表示するか
+	/// </summary>
+	public ReactiveProperty<bool> DisableEnlargement {
+		get;
+	} = new(false);
+
+	/// <summary>
 	/// 小さいサムネイル作成サイズ
 	/// </summary>
 	public ReactiveProperty<int> ThumbnailSize {

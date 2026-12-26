@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Video.Controls;
 using MediaDeck.MediaItemTypes.Video.Utils;
 using MediaDeck.Views.Helpers;
@@ -31,6 +32,7 @@ internal sealed class VideoHoverPreviewController {
 	private readonly string _thumbnailAreaName;
 	private readonly Func<bool> _isEnabled;
 	private readonly Func<ThumbnailFitMode> _getFitMode;
+	private readonly Func<bool> _isEnlargementDisabled;
 	private readonly PointerEventHandler _pointerMovedHandler;
 	private readonly PointerEventHandler _pointerPressedHandler;
 	private readonly KeyEventHandler _keyDownHandler;
@@ -59,6 +61,7 @@ internal sealed class VideoHoverPreviewController {
 	/// <param name="thumbnailAreaName">アイテムテンプレート内の、サムネイルを表示する要素の名前。</param>
 	/// <param name="isEnabled">プレビューが有効かどうかを取得するデリゲート。</param>
 	/// <param name="getFitMode">サムネイルの枠への合わせ方を取得するデリゲート。</param>
+	/// <param name="isEnlargementDisabled">枠より小さい動画を拡大しないかどうかを取得するデリゲート。</param>
 	public VideoHoverPreviewController(
 		ListViewBase listControl,
 		Grid overlay,
@@ -66,7 +69,8 @@ internal sealed class VideoHoverPreviewController {
 		ScaleTransform positionScale,
 		string thumbnailAreaName,
 		Func<bool> isEnabled,
-		Func<ThumbnailFitMode> getFitMode) {
+		Func<ThumbnailFitMode> getFitMode,
+		Func<bool> isEnlargementDisabled) {
 		this._listControl = listControl;
 		this._overlay = overlay;
 		this._positionBar = positionBar;
@@ -74,6 +78,7 @@ internal sealed class VideoHoverPreviewController {
 		this._thumbnailAreaName = thumbnailAreaName;
 		this._isEnabled = isEnabled;
 		this._getFitMode = getFitMode;
+		this._isEnlargementDisabled = isEnlargementDisabled;
 		this._pointerMovedHandler = new PointerEventHandler(this.List_PointerMoved);
 		this._pointerPressedHandler = new PointerEventHandler(this.List_PointerPressed);
 		this._keyDownHandler = new KeyEventHandler(this.List_KeyDown);
@@ -367,7 +372,10 @@ internal sealed class VideoHoverPreviewController {
 	/// <param name="videoHeight">動画の高さ。</param>
 	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
 	private void PlacePlayer(VideoPlayerControl player, SelectorItem container, double? videoWidth, double? videoHeight, ThumbnailFitMode fitMode) {
-		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight, fitMode);
+		var maxScale = this._isEnlargementDisabled()
+			? ThumbnailDisplaySelector.GetOriginalScale(this._listControl.XamlRoot?.RasterizationScale ?? 1.0)
+			: double.PositiveInfinity;
+		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight, fitMode, maxScale);
 		player.Margin = new Thickness(this._bounds.X + x, this._bounds.Y + y, 0, 0);
 		player.Width = width;
 		player.Height = height;

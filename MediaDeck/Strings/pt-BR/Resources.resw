@@ -1872,6 +1872,12 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
     <value>Escolha como as miniaturas verticais ou horizontais se ajustam ao quadro. As alterações são aplicadas imediatamente, sem precisar criar as miniaturas novamente.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementLabel.Text" xml:space="preserve">
+    <value>Não ampliar itens pequenos</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisableEnlargementDescription.Text" xml:space="preserve">
+    <value>Imagens e vídeos menores que o quadro são exibidos no tamanho original, no centro do quadro.</value>
+  </data>
   <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
     <value>Mostrar inteira</value>
   </data>

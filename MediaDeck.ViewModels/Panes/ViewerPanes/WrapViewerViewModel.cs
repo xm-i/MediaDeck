@@ -71,6 +71,15 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
+	/// 枠より小さい画像と動画を拡大せず、元の大きさで表示するかどうかを取得します。
+	/// </summary>
+	public bool IsThumbnailEnlargementDisabled {
+		get {
+			return this._thumbnailConfig.DisableEnlargement.Value;
+		}
+	}
+
+	/// <summary>
 	/// カードの中身の幅（DIP）を取得します。カードの幅いっぱいに広げるときは <see cref="double.NaN"/> です。
 	/// </summary>
 	public BindableReactiveProperty<double> CardContentWidth {

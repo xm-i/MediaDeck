@@ -47,7 +47,8 @@ public sealed partial class WrapViewer {
 			this.VideoHoverPreviewPositionScale,
 			"ThumbnailArea",
 			() => this.ViewModel?.IsVideoHoverPreviewEnabled ?? false,
-			() => this.ViewModel?.ThumbnailFitMode ?? ThumbnailFitMode.Contain);
+			() => this.ViewModel?.ThumbnailFitMode ?? ThumbnailFitMode.Contain,
+			() => this.ViewModel?.IsThumbnailEnlargementDisabled ?? false);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}

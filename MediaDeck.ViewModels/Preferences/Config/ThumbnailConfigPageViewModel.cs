@@ -63,6 +63,9 @@ public class ThumbnailConfigPageViewModel : ViewModelBase, IConfigPageViewModel 
 			.Subscribe(option => thumbnailConfig.FitMode.Value = option.FitMode)
 			.AddTo(this.CompositeDisposable);
 
+		this.DisableEnlargement = thumbnailConfig.DisableEnlargement
+			.ToTwoWayBindableReactiveProperty(thumbnailConfig.DisableEnlargement.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
 		this.ThumbnailSize = thumbnailConfig.ThumbnailSize
 			.ToTwoWayBindableReactiveProperty(thumbnailConfig.ThumbnailSize.Value, this.CompositeDisposable)
 			.AddTo(this.CompositeDisposable);
@@ -85,6 +88,13 @@ public class ThumbnailConfigPageViewModel : ViewModelBase, IConfigPageViewModel 
 	/// 選択中の、サムネイルを枠にどう合わせるか
 	/// </summary>
 	public BindableReactiveProperty<ThumbnailFitModeOption> SelectedFitMode {
+		get;
+	}
+
+	/// <summary>
+	/// 枠より小さい画像と動画を拡大せず、元の大きさで表示するか
+	/// </summary>
+	public BindableReactiveProperty<bool> DisableEnlargement {
 		get;
 	}
 

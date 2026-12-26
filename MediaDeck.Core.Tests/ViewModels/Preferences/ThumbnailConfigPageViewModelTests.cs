@@ -49,4 +49,18 @@ public sealed class ThumbnailConfigPageViewModelTests {
 		vm.FitModeOptions.Select(x => x.DisplayName).ShouldBe(vm.FitModeOptions.Select(x => $"Config_Thumbnail_FitMode_{x.FitMode}"));
 		vm.FitModeOptions.Select(x => x.Description).ShouldBe(vm.FitModeOptions.Select(x => $"Config_Thumbnail_FitMode_{x.FitMode}Description"));
 	}
+
+	/// <summary>
+	/// 既定では拡大する設定で、切り替えると設定モデルに反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void DisableEnlargement_DefaultsToFalseAndUpdatesModel() {
+		var config = new ThumbnailConfigModel();
+		using var vm = new ThumbnailConfigPageViewModel(config, new StubStringProvider());
+
+		vm.DisableEnlargement.Value.ShouldBeFalse();
+
+		vm.DisableEnlargement.Value = true;
+		config.DisableEnlargement.Value.ShouldBeTrue();
+	}
 }

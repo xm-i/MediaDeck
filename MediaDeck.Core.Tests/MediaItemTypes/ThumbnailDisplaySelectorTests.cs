@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Shouldly;
 
@@ -115,5 +116,30 @@ public sealed class ThumbnailDisplaySelectorTests {
 		result.IsLarge.ShouldBeTrue();
 		result.DecodePixelWidth.ShouldBe(0);
 		result.DecodePixelHeight.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 拡大しない設定の上限が、画像と動画では画面の 1 ピクセルに合わせた元の大きさ、それ以外では上限なしになることを検証します。
+	/// </summary>
+	/// <param name="mediaType">メディアの種類。</param>
+	/// <param name="sourceWidth">元メディアの幅。</param>
+	/// <param name="sourceHeight">元メディアの高さ。</param>
+	/// <param name="rasterizationScale">ディスプレイの拡大率。</param>
+	/// <param name="expectedWidth">期待される幅の上限。</param>
+	/// <param name="expectedHeight">期待される高さの上限。</param>
+	[Theory]
+	[InlineData(MediaType.Image, 64d, 48d, 1.0, 64d, 48d)]
+	[InlineData(MediaType.Image, 64d, 48d, 2.0, 32d, 24d)]
+	[InlineData(MediaType.Video, 150d, 300d, 1.5, 100d, 200d)]
+	[InlineData(MediaType.Image, 64d, 48d, 0.0, 64d, 48d)]
+	[InlineData(MediaType.Image, 64d, 48d, double.NaN, 64d, 48d)]
+	[InlineData(MediaType.Image, 0d, 0d, 1.0, double.PositiveInfinity, double.PositiveInfinity)]
+	[InlineData(MediaType.Image, null, 48d, 1.0, double.PositiveInfinity, double.PositiveInfinity)]
+	[InlineData(MediaType.Pdf, 64d, 48d, 1.0, double.PositiveInfinity, double.PositiveInfinity)]
+	[InlineData(MediaType.Archive, 64d, 48d, 1.0, double.PositiveInfinity, double.PositiveInfinity)]
+	[InlineData(MediaType.FolderGroup, 64d, 48d, 1.0, double.PositiveInfinity, double.PositiveInfinity)]
+	public void GetOriginalDisplaySize_LimitsOnlyImagesAndVideos(MediaType mediaType, double? sourceWidth, double? sourceHeight, double rasterizationScale, double expectedWidth, double expectedHeight) {
+		ThumbnailDisplaySelector.GetOriginalDisplaySize(mediaType, sourceWidth, sourceHeight, rasterizationScale)
+			.ShouldBe((expectedWidth, expectedHeight));
 	}
 }
