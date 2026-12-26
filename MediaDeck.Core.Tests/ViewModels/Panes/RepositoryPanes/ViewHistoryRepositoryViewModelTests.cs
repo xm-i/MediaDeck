@@ -159,10 +159,14 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 	}
 
 	/// <summary>
-	/// 続きを読み込んでいる間に並べ方を変えても、前の並べ方の続きが混ざらないことを検証します。
+	/// 読み直しや続きの読み込みが終わる前に並べ方を変えても、前の並べ方の結果が混ざらず、先頭から並べ直すことを検証します。
 	/// </summary>
-	[Fact]
-	public void ShowDuplicates_WhileLoadingMore_RestartsFromTop() {
+	/// <param name="refreshCount">続きを読み込む前に求める読み直しの回数。1 回目はすぐに始まり、2 回目は順番を待ちます。</param>
+	[Theory]
+	[InlineData(0)]
+	[InlineData(1)]
+	[InlineData(2)]
+	public void ShowDuplicates_WhileLoadingMore_RestartsFromTop(int refreshCount) {
 		const int total = ViewHistoryRepositoryViewModel.PageSize + 10;
 		using var env = new TestEnvironment();
 		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
@@ -170,9 +174,18 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.History.Show();
 		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
 
+		// キューを処理するまで読み込みは終わらないため、どれも終わらないうちに並べ方が変わる
+		for (var i = 0; i < refreshCount; i++) {
+			env.History.Show();
+		}
 		env.History.LoadMore();
 		env.History.ShowDuplicates.Value = true;
+		env.History.Items.Count.ShouldBe(0);
+		var changes = new HashSet<NotifyCollectionChangedAction>();
+		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
 		env.WaitForItems([total, .. Enumerable.Range(0, ViewHistoryRepositoryViewModel.PageSize - 1).Select(x => (long)(total - x))]);
+		// 前の並べ方の結果が一時的にでも出ると、その項目を入れ替える通知が届く
+		changes.ShouldBe([NotifyCollectionChangedAction.Reset]);
 		env.History.LoadMore();
 		env.WaitForItems([total, .. Enumerable.Range(0, total).Select(x => (long)(total - x))]);
 	}
@@ -195,6 +208,33 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.History.Hide();
 		env.View((2, BaseTime.AddHours(1)));
 		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.Reload();
+		env.History.Items.Select(x => x.MediaItemId).ShouldBe([1]);
+
+		env.History.Show();
+		env.WaitForItems(2, 1);
+	}
+
+	/// <summary>
+	/// 読み直しが終わる前に画面から外れると、一覧は変わらず、次に表示したときに最新になることを検証します。
+	/// </summary>
+	/// <param name="refreshCount">画面から外れる前に求める読み直しの回数。1 回目はすぐに始まり、2 回目は順番を待ちます。</param>
+	[Theory]
+	[InlineData(1)]
+	[InlineData(2)]
+	public void Hide_WhileReading_KeepsItemsUntilShownAgain(int refreshCount) {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime));
+		env.History.Show();
+		env.WaitForItems(1);
+
+		env.View((2, BaseTime.AddHours(1)));
+		// キューを処理するまで読み込みは終わらないため、どれも終わらないうちに画面から外れる
+		for (var i = 0; i < refreshCount; i++) {
+			env.History.Show();
+		}
+		env.History.Hide();
 		env.Reload();
 		env.History.Items.Select(x => x.MediaItemId).ShouldBe([1]);
 
