@@ -1,5 +1,6 @@
 using System.Globalization;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -21,14 +22,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
-	/// 説明文の編集を始めたときの対象ファイル（編集中に選択が変わっても、編集を始めたファイルに保存するため）
+	/// 説明文を表示しているファイル（1 件だけ選択しているとき以外は null）
 	/// </summary>
-	private IMediaItemModel? _descriptionEditTarget;
+	private IMediaItemModel? _descriptionTarget;
 
 	/// <summary>
-	/// 説明文の編集を始めたときの内容（変更がなければ保存しないため）
+	/// 最後に表示または保存した説明文（<see cref="Description"/> がこれと違えば、保存していない入力がある）
 	/// </summary>
-	private string _descriptionAtEditStart = string.Empty;
+	private string _savedDescription = string.Empty;
 
 	/// <summary>
 	/// 対象ファイル群
@@ -93,7 +94,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 説明文
+	/// 説明文の入力欄の内容。入力のたびに書き換わり、<see cref="CommitDescriptionEdit"/> で保存します
 	/// </summary>
 	public BindableReactiveProperty<string> Description {
 		get;
@@ -142,13 +143,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
-	/// 説明文更新コマンド（対象ファイルと新しい説明文を受け取る）
-	/// </summary>
-	public ReactiveCommand<(IMediaItemModel File, string Description)> UpdateDescriptionCommand {
-		get;
-	} = new();
-
-	/// <summary>
 	/// 代表ファイルのパスをクリップボードにコピーするコマンド
 	/// </summary>
 	public ReactiveCommand CopyFilePathCommand {
@@ -186,7 +180,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.UpdateRateCommand.AddTo(this.CompositeDisposable);
-		this.UpdateDescriptionCommand.AddTo(this.CompositeDisposable);
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
@@ -210,7 +203,8 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.Select(x => x is { Length: > 1 } ? this.CreateMediaTypeSummary(x) : string.Empty)
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
-		this.Description = model.Description.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
+		this.Description = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		model.Description.Subscribe(_ => this.ShowDescription()).AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.HasReadError = model.HasReadError.ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.ReadErrorMessage = model.ReadErrorCount
@@ -258,7 +252,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 
 		this.TargetFiles
 			.Where(x => x != null)
-			.Subscribe(_ => this._model.Refresh(this.TargetFileModels))
+			.Subscribe(_ => this.ApplyTargetFiles())
 			.AddTo(this.CompositeDisposable);
 
 		// 保存中も操作を続けられるため、続けて変更した場合も順に保存する。
@@ -269,10 +263,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.SubscribeAwait(async (x, ct) => {
 				await model.UpdateRateAsync(x.Files, x.Rate);
 			}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
-
-		this.UpdateDescriptionCommand.SubscribeAwait(async (x, ct) => {
-			await model.UpdateDescriptionAsync(x.File, x.Description);
-		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -339,26 +329,66 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 説明文の編集を開始します。編集対象のファイルと、開始時点の内容を記録します。
-	/// 説明文はファイルごとの内容のため、複数選択しているときは編集の対象にしません。
+	/// 選択されたファイルの内容を表示します。保存していない説明文があれば、表示を切り替える前に元のファイルへ保存します。
 	/// </summary>
-	public void BeginDescriptionEdit() {
-		this._descriptionEditTarget = this.TargetFileModels is [var file] ? file : null;
-		this._descriptionAtEditStart = this.Description.Value ?? string.Empty;
+	/// <remarks>
+	/// 入力欄からフォーカスが外れたことは選択が切り替わったあとに通知されるため、
+	/// そのときに入力欄の内容を保存すると、切り替わったあとのファイルの説明文で元のファイルを上書きしてしまう。
+	/// </remarks>
+	private void ApplyTargetFiles() {
+		var files = this.TargetFileModels;
+		var target = files is [var file] ? file : null;
+		// 再検索などで同じファイルが選び直された場合は、入力中の内容を残して編集を続ける
+		if (target is null || target.Id != this._descriptionTarget?.Id) {
+			this.CommitDescriptionEdit();
+		}
+		this._descriptionTarget = target;
+		this._model.Refresh(files);
+		// 説明文が前のファイルと同じ場合は変更が通知されないため、通知を待たずに表示する
+		this.ShowDescription();
 	}
 
 	/// <summary>
-	/// 説明文の編集を確定します。内容が変わっていれば、編集を始めたときのファイルに保存します。
+	/// 選択中のファイルの説明文を表示します。保存していない入力がある場合は、入力を残します。
 	/// </summary>
-	/// <param name="text">入力欄の現在の内容</param>
-	public void CommitDescriptionEdit(string text) {
-		var target = this._descriptionEditTarget;
-		this._descriptionEditTarget = null;
-		if (target is null || text == this._descriptionAtEditStart) {
+	private void ShowDescription() {
+		if (this.HasUnsavedDescription()) {
 			return;
 		}
-		this._descriptionAtEditStart = text;
-		this.UpdateDescriptionCommand.Execute((target, text));
+		this._savedDescription = this._model.Description.Value;
+		this.Description.Value = this._savedDescription;
+	}
+
+	/// <summary>
+	/// 保存していない説明文の入力があるかどうかを返します。入力欄は改行の種類を書き換えることがあるため、改行の種類の違いは無視します。
+	/// </summary>
+	/// <returns>保存していない入力がある場合は <c>true</c></returns>
+	private bool HasUnsavedDescription() {
+		return this._descriptionTarget is not null
+			&& (this.Description.Value ?? string.Empty).ReplaceLineEndings() != this._savedDescription.ReplaceLineEndings();
+	}
+
+	/// <summary>
+	/// 説明文の編集を確定します。保存していない入力があれば、表示しているファイルに保存します。
+	/// 説明文はファイルごとの内容のため、複数選択しているときは保存しません。
+	/// </summary>
+	/// <remarks>
+	/// 保存は呼び出しから戻る前に受け付けられる。タブやアプリを閉じるときは、このあとで書き込みの完了を待てば残る。
+	/// </remarks>
+	public void CommitDescriptionEdit() {
+		if (!this.HasUnsavedDescription() || this._descriptionTarget is not { } target) {
+			return;
+		}
+		this._savedDescription = this.Description.Value ?? string.Empty;
+		this._model.UpdateDescriptionAsync(target, this._savedDescription).ReportFailure();
+	}
+
+	/// <inheritdoc />
+	protected override void Dispose(bool disposing) {
+		if (disposing && this.DisposeState == DisposeState.NotDisposed) {
+			this.CommitDescriptionEdit();
+		}
+		base.Dispose(disposing);
 	}
 
 	/// <summary>

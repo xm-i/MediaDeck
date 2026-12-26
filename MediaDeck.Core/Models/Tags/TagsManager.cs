@@ -17,6 +17,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly ITagModelFactory _tagModelFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly Subject<ITagModel> _tagChanged;
+	private readonly Subject<ITagCategoryModel> _tagCategoryChanged;
 	private readonly Subject<Unit> _tagHierarchyChanged;
 	private readonly Subject<Unit> _usageCountChanged;
 	private bool _isInitialized;
@@ -41,6 +42,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		this._tagModelFactory = tagModelFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
+		this._tagCategoryChanged = new Subject<ITagCategoryModel>().AddTo(this.CompositeDisposable);
 		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 		this._usageCountChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 	}
@@ -70,6 +72,13 @@ public class TagsManager : ModelBase, ITagsManager {
 	public Observable<ITagModel> TagChanged {
 		get {
 			return this._tagChanged.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
+	public Observable<ITagCategoryModel> TagCategoryChanged {
+		get {
+			return this._tagCategoryChanged.AsObservable();
 		}
 	}
 
@@ -230,6 +239,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		categoryModel.TagCategoryName = name;
 		categoryModel.Detail = detail;
 		categoryModel.NotifyChanged();
+		this._tagCategoryChanged.OnNext(categoryModel);
 	}
 
 	/// <inheritdoc />

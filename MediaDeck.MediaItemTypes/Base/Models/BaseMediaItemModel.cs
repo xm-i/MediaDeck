@@ -357,13 +357,13 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	public async Task IncrementUsageCountAsync() {
 		await this.FileOperator.IncrementUsageCountAsync(this.Id);
 		this.UsageCount++;
-		this._changed.OnNext(Unit.Default);
+		this.NotifyChanged();
 	}
 
 	public async Task UpdateDescriptionAsync(string description) {
 		await this.FileOperator.UpdateDescriptionAsync(this.Id, description);
 		this.Description = description;
-		this._changed.OnNext(Unit.Default);
+		this.NotifyChanged();
 	}
 
 	public async Task ExecuteFileAsync() {

@@ -68,6 +68,17 @@ public class AlbumRepository : RepositoryBase {
 				}
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
+		// 登録を削除したファイルはアルバムからも外れるため、件数を読み直す
+		FileNotifications
+			.FilesChanged
+			.ThrottleLast(TimeSpan.FromMilliseconds(500))
+			.SubscribeAwait(async (_, ct) => {
+				try {
+					await this.Load(ct).ConfigureAwait(false);
+				} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+				}
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
 		AlbumNotifications
 			.AlbumUpdated
 			.Where(sender => !ReferenceEquals(sender, this))
@@ -431,11 +442,13 @@ public class AlbumRepository : RepositoryBase {
 		}
 
 		var updates = new List<(Album Album, string UpdatedPath)>(targets.Count);
+		var updatedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var album in targets) {
 			var updatedPath = string.Equals(album.Path, oldPath, StringComparison.OrdinalIgnoreCase)
 				? newPath
 				: $"{newPath}{album.Path[oldPath.Length..]}";
-			if (otherPaths.Contains(updatedPath)) {
+			// 大文字と小文字だけが違うアルバム同士は、変更すると同じパスになることがある
+			if (otherPaths.Contains(updatedPath) || !updatedPaths.Add(updatedPath)) {
 				return AlbumRenameResult.DuplicatePath;
 			}
 			updates.Add((album, updatedPath));
@@ -496,13 +509,23 @@ public class AlbumRepository : RepositoryBase {
 			album.LastAccessedTime = DateTime.UtcNow;
 
 			var existingIds = new HashSet<long>();
+			var registeredIds = new HashSet<long>();
 			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+				registeredIds.UnionWith(await db.MediaItems
+					.Where(x => chunk.Contains(x.MediaItemId))
+					.Select(x => x.MediaItemId)
+					.ToListAsync(ct));
 				existingIds.UnionWith(await db.MediaItemAlbums
 					.Where(mia => mia.AlbumId == album.AlbumId && chunk.Contains(mia.MediaItemId))
 					.Select(mia => mia.MediaItemId)
 					.ToListAsync(ct));
 			}
 
+			if (registeredIds.Count > 0) {
+				// 選択に登録を削除済みのファイルが混ざっていても、残りは追加する。
+				// 1 件も残っていない場合は、追加できなかったことが分かるよう外部キーの違反で失敗させる
+				ids = [.. ids.Where(registeredIds.Contains)];
+			}
 			foreach (var id in ids.Except(existingIds)) {
 				db.MediaItemAlbums.Add(new MediaItemAlbum {
 					AlbumId = album.AlbumId,

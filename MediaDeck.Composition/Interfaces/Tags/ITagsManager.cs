@@ -42,6 +42,13 @@ public interface ITagsManager {
 	}
 
 	/// <summary>
+	/// タグカテゴリーの名前や詳細が更新されたことを通知するストリーム
+	/// </summary>
+	public Observable<ITagCategoryModel> TagCategoryChanged {
+		get;
+	}
+
+	/// <summary>
 	/// タグの親子関係が変わったことを通知するストリーム
 	/// </summary>
 	public Observable<Unit> TagHierarchyChanged {

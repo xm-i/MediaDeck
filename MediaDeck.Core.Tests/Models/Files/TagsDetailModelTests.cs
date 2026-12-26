@@ -1,3 +1,4 @@
+using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
@@ -84,6 +85,52 @@ public sealed class TagsDetailModelTests : IDisposable {
 		await this._sut.RemoveTagAsync([fileMock.Object], 1);
 
 		this._tagsManagerMock.Verify(x => x.RemoveTagAsync(It.IsAny<IMediaItemModel[]>(), 1), Times.Once);
+	}
+
+	/// <summary>
+	/// 選択していない間に削除されたタグが、あとから選んだファイルに表示されないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_RemovesTagsDeletedWhileNotSelected() {
+		var deletedTag = new Mock<ITagModel>();
+		deletedTag.SetupGet(x => x.TagId).Returns(1);
+		deletedTag.SetupGet(x => x.DisposeState).Returns(DisposeState.Disposed);
+		var tag = new Mock<ITagModel>();
+		tag.SetupGet(x => x.TagId).Returns(2);
+		List<ITagModel> tags = [deletedTag.Object, tag.Object];
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Tags).Returns(tags);
+
+		this._sut.Refresh([file.Object]);
+
+		this._sut.Tags.ShouldHaveSingleItem().Value.ShouldBe(tag.Object);
+		tags.ShouldBe([tag.Object]);
+	}
+
+	/// <summary>
+	/// 表示中のファイルのタグが属するカテゴリーの名前が変わったときだけ、表示し直すことを検証します。
+	/// </summary>
+	[Fact]
+	public void TagCategoryChanged_RefreshesOnlyWhenCurrentFilesUseCategory() {
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
+		using var categoryChanged = new Subject<ITagCategoryModel>();
+		tagsManager.Setup(x => x.TagCategoryChanged).Returns(categoryChanged);
+		using var sut = new TagsDetailModel(tagsManager.Object);
+		var category = new Mock<ITagCategoryModel>().Object;
+		var tag = new Mock<ITagModel>();
+		tag.SetupGet(x => x.TagCategory).Returns(category);
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Tags).Returns([tag.Object]);
+		sut.Refresh([file.Object]);
+		var refreshed = 0;
+		using var subscription = sut.Refreshed.Subscribe(_ => refreshed++);
+
+		categoryChanged.OnNext(new Mock<ITagCategoryModel>().Object);
+		refreshed.ShouldBe(0);
+
+		categoryChanged.OnNext(category);
+		refreshed.ShouldBe(1);
 	}
 
 	[Fact]

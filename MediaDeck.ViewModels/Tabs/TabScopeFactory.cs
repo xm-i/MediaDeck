@@ -92,6 +92,13 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 		return tabViewModel;
 	}
 
+	/// <inheritdoc />
+	public void SavePendingEdits() {
+		foreach (var tabViewModel in this._tabViewModels.Values) {
+			tabViewModel.Content.Value?.SavePendingEdits();
+		}
+	}
+
 	/// <summary>
 	/// 指定された <see cref="TabStateModel"/> に対応するタブ固有のDIスコープから <see cref="TabContentViewModel"/> を解決・初期化します。
 	/// </summary>

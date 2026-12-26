@@ -103,6 +103,16 @@ public class TagsDetailModel : ModelBase {
 				})
 				.AddTo(this.CompositeDisposable);
 		}
+
+		if (this._tagsManager.TagCategoryChanged is { } tagCategoryChanged) {
+			tagCategoryChanged
+				.Subscribe(changedCategory => {
+					if (this._currentFiles.Any(file => file.Tags.Any(t => t.TagCategory == changedCategory))) {
+						this.Refresh(this._currentFiles);
+					}
+				})
+				.AddTo(this.CompositeDisposable);
+		}
 	}
 
 	/// <summary>
@@ -112,6 +122,10 @@ public class TagsDetailModel : ModelBase {
 	public void Refresh(IMediaItemModel[] files) {
 		this._currentFiles = files;
 		this.TargetFileCount = files.Length;
+		// 選択していない間に削除されたタグは、読み込み済みのファイルに残っているため、ここで取り除く
+		foreach (var file in files) {
+			file.Tags.RemoveAll(x => x.DisposeState != DisposeState.NotDisposed);
+		}
 		this._tags.Clear();
 		if (files.Length > 0) {
 			this._tags.AddRange(files

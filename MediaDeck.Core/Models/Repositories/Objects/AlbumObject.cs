@@ -140,11 +140,11 @@ public partial class AlbumObject : IExpandableTreeNode {
 			if (album.Value == this.AlbumPath) {
 				continue;
 			}
-			if (children.Any(x => album.Value.StartsWith($"{x.AlbumPath}{Separator}"))) {
+			if (children.Any(x => album.Value.StartsWith($"{x.AlbumPath}{Separator}", StringComparison.Ordinal))) {
 				continue;
 			}
 			children.Add(new(this, album.Value,
-				albumPaths.Where(x => $"{x.Value}{Separator}".StartsWith($"{album.Value}{Separator}")).ToArray()));
+				albumPaths.Where(x => $"{x.Value}{Separator}".StartsWith($"{album.Value}{Separator}", StringComparison.Ordinal)).ToArray()));
 		}
 		this.ChildAlbums = [.. children];
 		// 差分更新で子アルバムが増減したとき、削除可否の表示を更新する
@@ -155,7 +155,8 @@ public partial class AlbumObject : IExpandableTreeNode {
 		} else if (string.IsNullOrWhiteSpace(parent.AlbumPath)) {
 			this.AlbumName = this.AlbumPath;
 		} else {
-			this.AlbumName = this.AlbumPath.Replace($"{parent.AlbumPath}{Separator}", "");
+			// 親と同じ名前が続くパス（"旅行/旅行/夏" など）でも、先頭の親の部分だけを取り除く
+			this.AlbumName = this.AlbumPath[(parent.AlbumPath.Length + 1)..];
 		}
 		this.FileCount = albumPaths.Sum(x => x.Count);
 	}
