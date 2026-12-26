@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Tools;
 
 /// <summary>
-/// ライブラリの手入れ（データベースのバックアップと復元など）を行うメンテナンスウィンドウ。
+/// ライブラリの手入れ（データベースのバックアップと復元、閲覧履歴の消去など）を、種類ごとのタブで行うメンテナンスウィンドウ。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public sealed partial class MaintenanceWindow : Window {
@@ -17,11 +17,11 @@ public sealed partial class MaintenanceWindow : Window {
 	/// <summary>
 	/// <see cref="MaintenanceWindow"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	/// <param name="backupsViewModel">データベースのバックアップの ViewModel</param>
+	/// <param name="maintenanceWindowViewModel">メンテナンス画面の ViewModel</param>
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public MaintenanceWindow(DatabaseBackupsViewModel backupsViewModel, IConfigStore configStore, IStringProvider stringProvider) {
-		this.BackupsViewModel = backupsViewModel.AddTo(this._disposable);
+	public MaintenanceWindow(MaintenanceWindowViewModel maintenanceWindowViewModel, IConfigStore configStore, IStringProvider stringProvider) {
+		this.ViewModel = maintenanceWindowViewModel.AddTo(this._disposable);
 		this.InitializeComponent();
 
 		this.Title = stringProvider.GetString("Maintenance_WindowTitle");
@@ -32,14 +32,14 @@ public sealed partial class MaintenanceWindow : Window {
 	}
 
 	/// <summary>
-	/// データベースのバックアップの ViewModel
+	/// メンテナンス画面の ViewModel
 	/// </summary>
-	public DatabaseBackupsViewModel BackupsViewModel {
+	public MaintenanceWindowViewModel ViewModel {
 		get;
 	}
 
 	/// <summary>
-	/// タイトルバーを設定し、最初の表示のときだけ一覧を読み込みます。
+	/// タイトルバーを設定し、最初の表示のときだけバックアップの一覧を読み込みます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -50,6 +50,6 @@ public sealed partial class MaintenanceWindow : Window {
 			return;
 		}
 		this._isLoaded = true;
-		await UiActionHelper.RunSafelyAsync(this.BackupsViewModel.LoadAsync, "データベースのバックアップ一覧の読み込み");
+		await UiActionHelper.RunSafelyAsync(this.ViewModel.Backups.LoadAsync, "データベースのバックアップ一覧の読み込み");
 	}
 }

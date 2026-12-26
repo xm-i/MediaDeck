@@ -342,7 +342,7 @@
     <value>Maintenance</value>
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Look after your library, such as reviewing and deleting database backups.</value>
+    <value>Look after your library, such as backing up and restoring the database or clearing the viewing history.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Maintenance</value>
@@ -436,6 +436,39 @@
   </data>
   <data name="Maintenance_RestoreFailed" xml:space="preserve">
     <value>Could not restore from the backup. The database is unchanged.</value>
+  </data>
+  <data name="Maintenance_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Maintenance type</value>
+  </data>
+  <data name="Maintenance_Tab_Backup" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
+    <value>Viewing history</value>
+  </data>
+  <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
+    <value>Clear viewing history</value>
+  </data>
+  <data name="Maintenance_ViewHistoryDescription.Text" xml:space="preserve">
+    <value>Clears the viewing dates recorded so far for all files. The files themselves are not deleted.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Clear...</value>
+  </data>
+  <data name="Maintenance_ViewHistoryCleared" xml:space="preserve">
+    <value>Viewing history cleared.</value>
+  </data>
+  <data name="Maintenance_ViewHistoryClearError" xml:space="preserve">
+    <value>Could not clear the viewing history. Try again.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Clear viewing history?</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>The viewing dates recorded so far for all files will be cleared. This cannot be undone. The files themselves are not deleted.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Clear</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Settings</value>
@@ -4012,25 +4045,10 @@
     <value>Clear viewing history</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
-    <value>Clears the viewing dates recorded so far for all files. The files themselves are not deleted.</value>
+    <value>You can clear the viewing dates recorded so far under "Viewing history" in the Maintenance window.</value>
   </data>
-  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
-    <value>Clear...</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
-    <value>Viewing history cleared.</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
-    <value>Could not clear the viewing history. Try again.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
-    <value>Clear viewing history?</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
-    <value>The viewing dates recorded so far for all files will be cleared. This cannot be undone. The files themselves are not deleted.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
-    <value>Clear</value>
+  <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
+    <value>Open Maintenance</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Narrows down the search results using conditions you have saved. If you select more than one, only files that match all of them are shown.</value>

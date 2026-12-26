@@ -65,6 +65,7 @@
   - `Manual`: `-manual`（メンテナンス画面から手動作成）
   - `BeforeRestore`: `-restore`（復元前の既存 DB 退避）
 - `VACUUM INTO` で `pix.db.backup.tmp` へ整合性のあるオンラインコピーを作成し、完了後に `File.Move` で正式名にします。手動作成は `SemaphoreSlim(1,1)` で直列化し、削除はごみ箱移動（`IRecycleBinService`）です。
+- 手動の作成・復元・削除は、メンテナンス画面（`MaintenanceWindow`）の「バックアップ」タブで行います。メンテナンス画面は手入れの種類ごとにタブを分けており、種類を増やす場合は `MaintenanceTab` に値を足し、`MaintenanceWindow.xaml` の `Case` と `Maintenance_Tab_<名前>` の文言（全言語）を追加します。ほかの画面から特定のタブを開くときは `MaintenanceWindowViewModel.SelectTab` を使います。
 
 ### 3.4 予約型復元とクラッシュリカバリ（`DatabaseRestoreService`）
 

@@ -341,7 +341,7 @@
     <value>Manutenção</value>
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cuide da biblioteca, por exemplo, consultando e excluindo backups do banco de dados.</value>
+    <value>Cuide da biblioteca, por exemplo, fazendo e restaurando backups do banco de dados ou limpando o histórico de visualização.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Manutenção</value>
@@ -435,6 +435,39 @@
   </data>
   <data name="Maintenance_RestoreFailed" xml:space="preserve">
     <value>Não foi possível restaurar o backup. O banco de dados não foi alterado.</value>
+  </data>
+  <data name="Maintenance_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tipo de manutenção</value>
+  </data>
+  <data name="Maintenance_Tab_Backup" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
+    <value>Histórico de visualização</value>
+  </data>
+  <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
+    <value>Limpar o histórico de visualização</value>
+  </data>
+  <data name="Maintenance_ViewHistoryDescription.Text" xml:space="preserve">
+    <value>Limpa as datas de visualização registradas até agora de todos os arquivos. Os arquivos não são excluídos.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Limpar...</value>
+  </data>
+  <data name="Maintenance_ViewHistoryCleared" xml:space="preserve">
+    <value>O histórico de visualização foi limpo.</value>
+  </data>
+  <data name="Maintenance_ViewHistoryClearError" xml:space="preserve">
+    <value>Não foi possível limpar o histórico de visualização. Tente novamente.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Limpar o histórico de visualização?</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>As datas de visualização registradas até agora de todos os arquivos serão limpas. Esta ação não pode ser desfeita. Os arquivos não são excluídos.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Limpar</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Configurações / Settings</value>
@@ -4014,25 +4047,10 @@ Switch display language.</value>
     <value>Limpar o histórico de visualização</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
-    <value>Limpa as datas de visualização registradas até agora de todos os arquivos. Os arquivos não são excluídos.</value>
+    <value>Você pode limpar as datas de visualização registradas até agora em “Histórico de visualização”, na janela “Manutenção”.</value>
   </data>
-  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
-    <value>Limpar...</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
-    <value>O histórico de visualização foi limpo.</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
-    <value>Não foi possível limpar o histórico de visualização. Tente novamente.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
-    <value>Limpar o histórico de visualização?</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
-    <value>As datas de visualização registradas até agora de todos os arquivos serão limpas. Esta ação não pode ser desfeita. Os arquivos não são excluídos.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
-    <value>Limpar</value>
+  <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
+    <value>Abrir Manutenção</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Refina os resultados da pesquisa com as condições que você salvou. Se selecionar mais de uma, serão mostrados apenas os arquivos que atendem a todas.</value>

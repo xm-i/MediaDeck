@@ -1,11 +1,9 @@
 using MediaDeck.Composition.Interfaces;
-using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Preferences.Config;
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 
@@ -107,45 +105,13 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
-	/// 閲覧履歴の消去が終わるまで次の消去を受け付けず、成功と失敗をそれぞれのメッセージで伝えることを検証します。
-	/// </summary>
-	[Fact]
-	public async Task UiConfigPageViewModel_ClearViewHistory_ReportsResult() {
-		var clearing = new TaskCompletionSource();
-		var service = new Mock<IMediaViewHistoryService>();
-		service.Setup(x => x.ClearAsync()).Returns(clearing.Task);
-		using var vm = CreateUiConfigPage(new UiConfigModel(), viewHistoryService: service.Object);
-
-		var first = vm.ClearViewHistoryAsync();
-		vm.IsClearingViewHistory.Value.ShouldBeTrue();
-		await vm.ClearViewHistoryAsync();
-		service.Verify(x => x.ClearAsync(), Times.Once);
-		clearing.SetResult();
-		await first;
-		vm.IsClearingViewHistory.Value.ShouldBeFalse();
-		vm.ViewHistorySuccessMessage.Value.ShouldBe("UiConfigPage_ViewHistoryCleared");
-		vm.ViewHistoryErrorMessage.Value.ShouldBeEmpty();
-
-		service.Setup(x => x.ClearAsync()).ThrowsAsync(new InvalidOperationException("write failed"));
-		await vm.ClearViewHistoryAsync();
-		vm.IsClearingViewHistory.Value.ShouldBeFalse();
-		vm.ViewHistorySuccessMessage.Value.ShouldBeEmpty();
-		vm.ViewHistoryErrorMessage.Value.ShouldBe("UiConfigPage_ViewHistoryClearError");
-	}
-
-	/// <summary>
 	/// UI 設定ページの ViewModel を作ります。
 	/// </summary>
 	/// <param name="uiConfig">UI 設定</param>
 	/// <param name="stringProvider">文字列プロバイダー。省略した場合はキーをそのまま返すもの</param>
-	/// <param name="viewHistoryService">閲覧履歴のサービス。省略した場合は何もしないもの</param>
 	/// <returns>ViewModel</returns>
-	private static UiConfigPageViewModel CreateUiConfigPage(UiConfigModel uiConfig, IStringProvider? stringProvider = null, IMediaViewHistoryService? viewHistoryService = null) {
-		return new UiConfigPageViewModel(
-			uiConfig,
-			viewHistoryService ?? Mock.Of<IMediaViewHistoryService>(),
-			stringProvider ?? new StubStringProvider(),
-			NullLogger<UiConfigPageViewModel>.Instance);
+	private static UiConfigPageViewModel CreateUiConfigPage(UiConfigModel uiConfig, IStringProvider? stringProvider = null) {
+		return new UiConfigPageViewModel(uiConfig, stringProvider ?? new StubStringProvider());
 	}
 
 	/// <summary>

@@ -359,7 +359,7 @@
     <value>Обслуживание</value>
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Обслуживание библиотеки: например, просмотр и удаление резервных копий базы данных.</value>
+    <value>Обслуживание библиотеки: например, резервное копирование и восстановление базы данных или очистка истории просмотра.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Обслуживание</value>
@@ -459,6 +459,39 @@
   </data>
   <data name="Maintenance_RestoreFailed" xml:space="preserve">
     <value>Не удалось восстановить резервную копию. База данных осталась без изменений.</value>
+  </data>
+  <data name="Maintenance_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Вид обслуживания</value>
+  </data>
+  <data name="Maintenance_Tab_Backup" xml:space="preserve">
+    <value>Резервные копии</value>
+  </data>
+  <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
+    <value>История просмотра</value>
+  </data>
+  <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
+    <value>Очистить историю просмотра</value>
+  </data>
+  <data name="Maintenance_ViewHistoryDescription.Text" xml:space="preserve">
+    <value>Очищает записанные до сих пор даты просмотра всех файлов. Сами файлы не удаляются.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Очистить...</value>
+  </data>
+  <data name="Maintenance_ViewHistoryCleared" xml:space="preserve">
+    <value>История просмотра очищена.</value>
+  </data>
+  <data name="Maintenance_ViewHistoryClearError" xml:space="preserve">
+    <value>Не удалось очистить историю просмотра. Повторите попытку.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Очистить историю просмотра?</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Записанные до сих пор даты просмотра всех файлов будут очищены. Это действие нельзя отменить. Сами файлы не удаляются.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Очистить</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Параметры / Settings</value>
@@ -4224,25 +4257,10 @@ Switch display language.</value>
     <value>Очистить историю просмотра</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
-    <value>Очищает записанные до сих пор даты просмотра всех файлов. Сами файлы не удаляются.</value>
+    <value>Записанные до сих пор даты просмотра можно очистить в разделе «История просмотра» окна «Обслуживание».</value>
   </data>
-  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
-    <value>Очистить...</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
-    <value>История просмотра очищена.</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
-    <value>Не удалось очистить историю просмотра. Повторите попытку.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
-    <value>Очистить историю просмотра?</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
-    <value>Записанные до сих пор даты просмотра всех файлов будут очищены. Это действие нельзя отменить. Сами файлы не удаляются.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
-    <value>Очистить</value>
+  <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
+    <value>Открыть обслуживание</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>

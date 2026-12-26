@@ -1,11 +1,6 @@
-using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.DependencyInjection;
-using MediaDeck.Composition.Interfaces;
-using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Tools;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views.Tools;
 
@@ -58,7 +53,8 @@ public sealed partial class DatabaseBackupsSection : DatabaseBackupsSectionUserC
 			return;
 		}
 		await UiActionHelper.RunSafelyAsync(async () => {
-			if (await this.ConfirmAsync(
+			if (await ConfirmationDialogHelper.ConfirmAsync(
+				this.XamlRoot,
 				"Maintenance_RestoreBackupDialog_Title",
 				stringProvider => stringProvider.GetString("Maintenance_RestoreBackupDialog_ContentFormat", item.CreatedAtText),
 				"Maintenance_RestoreBackupDialog_PrimaryButton")
@@ -78,39 +74,14 @@ public sealed partial class DatabaseBackupsSection : DatabaseBackupsSectionUserC
 			return;
 		}
 		await UiActionHelper.RunSafelyAsync(async () => {
-			if (await this.ConfirmAsync(
+			if (await ConfirmationDialogHelper.ConfirmAsync(
+				this.XamlRoot,
 				"Maintenance_DeleteBackupDialog_Title",
 				stringProvider => stringProvider.GetString("Maintenance_DeleteBackupDialog_ContentFormat", item.CreatedAtText, item.FileSizeText),
 				"DialogButton_MoveToRecycleBin")) {
 				await vm.DeleteAsync(item);
 			}
 		}, "データベースのバックアップの削除");
-	}
-
-	/// <summary>
-	/// 確認ダイアログを表示します。Enter で誤って実行しないよう、既定のボタンはキャンセルにします。
-	/// </summary>
-	/// <param name="titleKey">タイトルのリソースキー。</param>
-	/// <param name="createContent">文字列プロバイダーから本文を作る関数。</param>
-	/// <param name="primaryButtonKey">実行するボタンのリソースキー。</param>
-	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
-	private async Task<bool> ConfirmAsync(string titleKey, Func<IStringProvider, string> createContent, string primaryButtonKey) {
-		if (this.XamlRoot is null) {
-			return false;
-		}
-		var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
-		var dialog = new ContentDialog {
-			XamlRoot = this.XamlRoot,
-			Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-			Title = stringProvider.GetString(titleKey),
-			Content = createContent(stringProvider),
-			PrimaryButtonText = stringProvider.GetString(primaryButtonKey),
-			CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),
-			DefaultButton = ContentDialogButton.Close,
-		};
-		using var disposable = new CompositeDisposable();
-		ThemeHelper.BindTheme(dialog, Ioc.Default.GetRequiredService<IConfigStore>(), disposable);
-		return await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary;
 	}
 }
 
