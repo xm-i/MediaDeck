@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Maps;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
@@ -30,6 +31,7 @@ public static class SearchConditionDisplayHelper {
 			AlbumSearchCondition album => FormatAlbum(album, stringProvider),
 			AddressSearchCondition address => FormatAddress(address, stringProvider),
 			GeoBoundsSearchCondition bounds => FormatGeoBounds(bounds, stringProvider),
+			CalendarPeriodSearchCondition period => FormatCalendarPeriod(period, stringProvider),
 			PropertySearchCondition property => FormatProperty(property, stringProvider),
 			MetadataSearchCondition metadata => FormatMetadata(metadata, stringProvider),
 			_ => new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false),
@@ -149,6 +151,20 @@ public static class SearchConditionDisplayHelper {
 			FormatCoordinate(bounds.West),
 			FormatCoordinate(bounds.East));
 		return new(SearchConditionKind.GeoBounds, kind, value, stringProvider.FormatParenthesized(Join(stringProvider, kind, value), range), string.Empty, false);
+	}
+
+	/// <summary>
+	/// カレンダーで選んだ期間の検索条件の表示情報を生成します。種類の名前は、日付の基準（撮影日時など）にします。
+	/// </summary>
+	/// <param name="condition">カレンダーの期間の検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatCalendarPeriod(CalendarPeriodSearchCondition condition, IStringProvider stringProvider) {
+		var kind = GetPropertyDisplayName(condition.Basis.ToString(), stringProvider);
+		var value = condition.GetPeriod() is { } period
+			? CalendarPeriodFormatter.Format(period, stringProvider)
+			: stringProvider.GetString("SearchToken_CalendarPeriodNone");
+		return new(SearchConditionKind.CalendarPeriod, kind, value, Join(stringProvider, kind, value), string.Empty, false);
 	}
 
 	/// <summary>

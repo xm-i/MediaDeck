@@ -24,7 +24,7 @@
 
 ## 3. コーディング規約とアーキテクチャルール
 ### プロジェクト構成とファイル定義
-ソリューションは以下のマルチプロジェクト構成（15プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
+ソリューションは以下のマルチプロジェクト構成（16プロジェクト）で責務が分離されています。コードの配置や参照時は各プロジェクトの責務を厳守してください。
 
 #### アプリケーション本体
 - **`MediaDeck/`** (メインアプリケーション / WinUI 3):
@@ -54,7 +54,7 @@
 #### 自社製基盤ライブラリ・Source Generator (`lib/` 配下)
 - **`lib/AutoDiAttributes/`**: `[Inject]` 属性による DI（依存性の注入）登録自動化 Source Generator。
 - **`lib/GenJsonConfig/`**: `ReactiveProperty` や `ObservableList` に対応した JSON DTO / シリアライザー自動生成 Source Generator。
-- **`lib/MediaDeck.Analyzers/`**: R3 の `AddTo(this.CompositeDisposable)` 漏れを静的解析で検出するカスタム Roslyn アナライザー（`RequireAddToAnalyzer` など）。
+- **`lib/MediaDeck.Analyzers/`**: R3 の `AddTo(this.CompositeDisposable)` 漏れを静的解析で検出するカスタム Roslyn アナライザー（`RequireAddToAnalyzer` など）。単体テストは `lib/MediaDeck.Analyzers.Tests/`。
 
 ### 実装上のルール
 - **コメント規約**: コメントは必ず「日本語」で記述すること。また、新規作成・編集したクラス、メソッド、プロパティには必ずXMLドキュメンテーションコメント（`/// <summary>...`）を付与すること。
@@ -104,7 +104,9 @@
   - **Linux での検証**: WinUI のプロジェクト（`MediaDeck` と `MediaDeck.MediaItemTypes.UI`）は Linux ではビルドできない。次の 2 つを push 前に実行し、アプリ本体のビルドは push 後に CI（`build-windows.yml`）の結果で確認する。
     - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
     - `dotnet format --verify-no-changes --no-restore`
-- **画面の変更の確認 (重要)**: 画面を変える PR では、CI の `screenshots.yml` がアプリを起動し、各画面の画像をライトとダークの両方で撮る。`python tools/screenshots/fetch.py <PR の番号>` で取り出した画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめてから、レビューを依頼すること。変えた画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足すこと。
+- **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して各画面の画像をライトとダークの両方で撮る（8 分ほど）。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
+  - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名>` を実行する。
+  - **確認**: 終わったら `python tools/screenshots/fetch.py <PR の番号 | ブランチ名>` で画像を取り出す。表示されるコミットが確かめたいものであることを確認し、画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめる。見たい画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足す。
 - **実物のファイルでの確認**: 写真・RAW・動画・PDF などの実物で動作を確かめるときや、サンプルを追加するときは、開発用 PC のサンプルライブラリ（`C:\Users\admin\MediaDeckSample`）を使うこと。構成と追加の手順は `.agents/skills/sample-library/SKILL.md` を参照すること。
 
 ## 4. CHANGELOG の管理ルール
@@ -130,7 +132,7 @@
    git log <前回タグ>..HEAD --oneline --no-merges
    ```
 
-3. **バージョン番号を更新する**（更新対象ファイルは以下の2箇所）
+3. **バージョン番号を更新する**（更新対象ファイルは以下の3箇所）
    - `Directory.Build.props` — `<Version>`, `<AssemblyVersion>`, `<FileVersion>` を新バージョンに変更する
    - `MediaDeck/Package.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する
    - `MediaDeck/Package.Dev.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する（Debugビルドはこちらが使われるため忘れずに更新する）
@@ -146,5 +148,19 @@
 
 7. **winget の登録を確認する**
    - 公開すると、`.github/workflows/winget.yml` が winget の公式リポジトリ（microsoft/winget-pkgs）へ登録の PR を出す。実行が成功し、PR の検査が通ったことを確認する。仕組み・トークンの準備・失敗したときの対応は `docs/winget.md` を参照すること。
+
+## 6. 開発者向けドキュメント（docs/）
+- `docs/background-tasks.md`: バックグラウンド処理ごとの起動契機・流れ・依存関係
+- `docs/background-worker.md`: `BackgroundWorker<TItem>` 共通基盤・優先度制御・アプリ終了時の停止
+- `docs/web-viewer.md`: LAN 内 Web ビューア（アクセス制御・HTTPS 証明書・HTTP API・HLS 変換・フロントエンド）
+- `docs/build-and-release.md`: ビルド構成・CI ワークフロー・配布・自動更新・FFmpeg 管理・自動スクリーンショット撮影
+- `docs/winget.md`: winget での配布（仕組み・決めごと・トークンの準備・失敗したときの対応）
+- `docs/media-item-types.md`: メディア種別拡張（全 6 種別の仕様・DI/UI 解決・拡張チェックリスト）
+- `docs/search-and-query.md`: 検索条件（`prop.` / `meta.`）・クエリ実行・SQLite 制約・プリセット設定
+- `docs/data-and-lifecycle.md`: データ配置・ストア永続化・DB バックアップ/予約型復元・起動と終了
+- `docs/localization.md`: 多言語対応（11 言語）の運用方針・用語集・翻訳ルール
+- `docs/sonarqube.md`: SonarQube / Jenkins 連携と Connected Mode 設定
+- `docs/window-memory-leak.md`: 閉じたサブウィンドウがメモリに残る既知の問題（Issue #385）
+- `.agents/skills/`: DB マイグレーション（`db-migration`）、ユニットテスト（`unit-test`）、バージョンアップ（`version-bump`）、サンプルライブラリ（`sample-library`）の手順書
 
 もし「定型的なビルド手順」「特定のテストの実行手順」「新規機能追加時の雛形作成手順」などをAIに自動で行わせたい場合は、プロジェクトルートに `.agents/workflows/` というディレクトリを作成し、その中に手順を書いたマークダウンファイル（例：`build_step.md`）を配置することができます。

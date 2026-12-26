@@ -1074,3 +1074,8 @@ public abstract class DetailViewerUserControl : ViewerPaneBase<DetailViewerViewM
 /// MapViewer の基底クラス。UserControlBase を介して MapViewerViewModel を提供します。
 /// </summary>
 public abstract class MapViewerUserControl : ViewerPaneBase<MapViewerViewModel>;
+
+/// <summary>
+/// CalendarViewer の基底クラス。UserControlBase を介して CalendarViewerViewModel を提供します。
+/// </summary>
+public abstract class CalendarViewerUserControl : ViewerPaneBase<CalendarViewerViewModel>;

@@ -37,6 +37,9 @@
 				<controls:Case Value="Map" >
 					<local:MapViewer ViewModel="{x:Bind ViewModel.MapViewerViewModel,Mode=OneWay}" />
 				</controls:Case>
+				<controls:Case Value="Calendar" >
+					<local:CalendarViewer ViewModel="{x:Bind ViewModel.CalendarViewerViewModel, Mode=OneWay}" />
+				</controls:Case>
 			</controls:SwitchPresenter>
 		</ContentControl>
 
