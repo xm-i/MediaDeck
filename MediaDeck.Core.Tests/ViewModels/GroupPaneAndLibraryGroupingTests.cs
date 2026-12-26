@@ -665,7 +665,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		comparison.Start(GetFiles());
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => !comparison.IsComparing.Value);
+		// 比較は検索のスレッドで終わり、IsComparing が false になった時点では、まだ画像が並んでいることがある。
+		// SearchElapsedMilliseconds は、比較が終わる前に null へ戻り、検索が終わると値が入る。
+		// IsComparing の次に確かめれば、比較を終える処理が最後まで済んでいる。
+		await WaitForConditionAsync(() =>
+			!comparison.IsComparing.Value
+			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		comparison.Items.ShouldBeEmpty();
 
 		IMediaItemViewModel[] GetFiles() {

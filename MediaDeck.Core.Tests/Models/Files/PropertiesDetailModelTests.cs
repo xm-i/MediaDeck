@@ -191,16 +191,21 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	public async Task Refresh_SlowPreviousLoad_DoesNotOverwriteCurrentSelection() {
 		await this.AddItemsAsync(1, 2);
 		var firstLoad = new TaskCompletionSource<MediaDeckDbContext>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var firstLoadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
 		dbFactory.SetupSequence(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
-			.Returns(firstLoad.Task)
+			.Returns(() => {
+				firstLoadStarted.SetResult();
+				return firstLoad.Task;
+			})
 			.Returns(() => this._dbFactory.CreateDbContextAsync());
 		using var sut = this.CreateModel(dbFactory.Object);
 		var shown = new List<string?>();
 		using var subscription = sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
 
 		sut.Refresh([CreateFile(1).File]);
-		WaitUntil(() => dbFactory.Invocations.Count == 1);
+		// Invocations には戻り値が決まる前に記録されるため、記録を待つだけでは、終わらない 1 つ目の戻り値が 2 回目の読み込みに渡ることがある
+		await firstLoadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
 		sut.Refresh([CreateFile(2).File]);
 		WaitUntil(() => shown.Count > 0);
 		firstLoad.SetResult(await this._dbFactory.CreateDbContextAsync());
