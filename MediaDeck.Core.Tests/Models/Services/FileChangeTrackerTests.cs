@@ -1588,4 +1588,120 @@ public sealed class FileChangeTrackerTests : IDisposable {
 			return await base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
 		}
 	}
+
+	/// <summary>
+	/// コピーに時間がかかり、ハッシュを計算できないまま「追加」になったファイルでも、コピーの完了後に移動元が消えたら「移動」になることを検証します。
+	/// 「削除」と「追加」のままだと、反映したときにタグや評価が失われます。
+	/// </summary>
+	[Fact]
+	public async Task CrossDriveMove_WhenCopyOutlastsRetries_IsDetectedAsMoved() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var source = this.CreateRealFile("DriveD/movie.jpg", "movie-content");
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItemEntity(1, source, preHash: FileHashUtility.ComputeFileHash(source), fileSize: new FileInfo(source).Length));
+			await db.SaveChangesAsync();
+		}
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig()) { StabilityDelay = TimeSpan.FromMinutes(1) };
+		var destination = this.CreateRealFile("DriveE/movie.jpg", string.Empty);
+
+		await using (var copying = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None)) {
+			tracker.OnCreated(destination);
+			for (var i = 0; i < 10 && tracker.UnprocessedChanges.Count == 0; i++) {
+				await tracker.ProcessPendingChangesAsync();
+			}
+			tracker.UnprocessedChanges.ShouldHaveSingleItem().NewHash.ShouldBeEmpty();
+			copying.Write(File.ReadAllBytes(source));
+		}
+		tracker.OnChanged(destination);
+		await tracker.ProcessPendingChangesAsync();
+		File.Delete(source);
+		tracker.OnDeleted(source);
+		await tracker.ProcessPendingChangesAsync();
+
+		var change = tracker.UnprocessedChanges.ShouldHaveSingleItem();
+		change.ChangeType.ShouldBe(FileChangeType.Moved);
+		change.MediaItemId.ShouldBe(1);
+		change.NewPath.ShouldBe(destination);
+	}
+
+	/// <summary>
+	/// 「無視」した追加ファイルが、そのあとに書き込まれても、もう一度一覧に出てこないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OnChanged_AfterAddedItemIsDiscarded_DoesNotResurrect() {
+		using var tracker = new FileChangeTracker(this.CreateSqliteDbFactory(), NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig());
+		var path = this.CreateRealFile("discarded.jpg");
+		tracker.OnCreated(path);
+		await tracker.ProcessPendingChangesAsync();
+		tracker.RemoveItems(tracker.UnprocessedChanges.ToArray());
+
+		tracker.OnChanged(path);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// ドライブが切断されているあいだは「削除」とせず、つながっていれば「削除」とすることを検証します。
+	/// </summary>
+	/// <param name="isAvailable">ドライブに届く場合は <c>true</c>。</param>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task MissingFile_IsDeletedOnlyWhenDriveIsAvailable(bool isAvailable) {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var path = Path.Combine(this._tempRoot, "usb", "photo.jpg");
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItemEntity(1, path));
+			await db.SaveChangesAsync();
+		}
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig()) { RootExists = _ => isAvailable };
+
+		tracker.OnDeleted(path);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Count.ShouldBe(isAvailable ? 1 : 0);
+	}
+
+	/// <summary>
+	/// 監視を再開したときに、そのフォルダーの中の未処理の変更だけが調べ直され、ファイルが戻っていた「削除」が消えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReevaluatePendingChanges_WhenFilesCameBack_RemovesStaleDeletions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var inside = Path.Combine(this._tempRoot, "usb", "photo.jpg");
+		var outside = Path.Combine(this._tempRoot, "local", "photo.jpg");
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.AddRange(CreateMediaItemEntity(1, inside), CreateMediaItemEntity(2, outside));
+			await db.SaveChangesAsync();
+		}
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig());
+		tracker.OnDeleted(inside);
+		tracker.OnDeleted(outside);
+		await tracker.ProcessPendingChangesAsync();
+		tracker.UnprocessedChanges.Count.ShouldBe(2);
+		this.CreateRealFile("usb/photo.jpg");
+		this.CreateRealFile("local/photo.jpg");
+
+		tracker.ReevaluatePendingChanges(Path.Combine(this._tempRoot, "usb"));
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.ShouldHaveSingleItem().MediaItemId.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 多くの変更から一部だけを除いたときに、残りの変更が元の順序のまま残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void RemoveItems_WhenManyItemsAreRemoved_KeepsOthersInOrder() {
+		using var tracker = new FileChangeTracker(this.CreateSqliteDbFactory(), NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig());
+		var items = Enumerable.Range(0, 500).Select(i => new FileChangeItem { ChangeType = FileChangeType.Added, NewPath = $"/p/{i}.jpg" }).ToArray();
+		foreach (var item in items) {
+			tracker.UnprocessedChanges.Add(item);
+		}
+
+		tracker.RemoveItems(items.Where((_, i) => i % 5 != 0));
+
+		tracker.UnprocessedChanges.ShouldBe(items.Where((_, i) => i % 5 == 0));
+	}
 }

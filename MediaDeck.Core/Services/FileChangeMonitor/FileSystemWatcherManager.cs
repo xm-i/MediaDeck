@@ -26,6 +26,7 @@ public sealed class FileSystemWatcherManager : IDisposable {
 	private readonly Action<string> _onFileCreated;
 	private readonly Action<string> _onFileChanged;
 	private readonly Action<Exception> _onError;
+	private readonly Action<string>? _onResumed;
 	private readonly Timer _retryTimer;
 	private bool _disposed;
 
@@ -38,19 +39,22 @@ public sealed class FileSystemWatcherManager : IDisposable {
 	/// <param name="onFileCreated">ファイル作成時のコールバック</param>
 	/// <param name="onFileChanged">ファイル変更時のコールバック</param>
 	/// <param name="onError">エラー発生時のコールバック</param>
+	/// <param name="onResumed">再試行で監視を始められたときのコールバック</param>
 	public FileSystemWatcherManager(
 		ILogger logger,
 		Action<string> onFileDeleted,
 		Action<string, string> onFileRenamed,
 		Action<string> onFileCreated,
 		Action<string> onFileChanged,
-		Action<Exception> onError) {
+		Action<Exception> onError,
+		Action<string>? onResumed = null) {
 		this._logger = logger;
 		this._onFileDeleted = onFileDeleted;
 		this._onFileRenamed = onFileRenamed;
 		this._onFileCreated = onFileCreated;
 		this._onFileChanged = onFileChanged;
 		this._onError = onError;
+		this._onResumed = onResumed;
 		this._retryTimer = new Timer(_ => this.RetryPendingWatchers(), null, RetryInterval, RetryInterval);
 	}
 
@@ -116,6 +120,7 @@ public sealed class FileSystemWatcherManager : IDisposable {
 					if (this.TryStartWatcher(path)) {
 						this._pendingPaths.TryRemove(path, out _);
 						this._logger.LogInformation("Resumed watching {Path}", path);
+						this._onResumed?.Invoke(path);
 					}
 				}
 			}

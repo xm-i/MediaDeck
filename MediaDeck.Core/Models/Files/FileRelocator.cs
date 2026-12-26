@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -19,6 +20,9 @@ namespace MediaDeck.Core.Models.Files;
 public class FileRelocator {
 	/// <summary>一度の問い合わせで確認するパスの件数。</summary>
 	private const int PathQueryChunkSize = 500;
+
+	/// <summary>移動したファイルを DB へ反映する間隔。</summary>
+	private static readonly TimeSpan MoveBatchDuration = TimeSpan.FromSeconds(1);
 
 	private static readonly SearchValues<char> InvalidFileNameChars = SearchValues.Create("<>:\"/\\|?*");
 
@@ -211,7 +215,7 @@ public class FileRelocator {
 	/// <param name="changes">動かしたファイルの変更。</param>
 	/// <returns>DB へ反映できた場合は <c>true</c>。</returns>
 	private async Task<bool> ApplyOrRevertAsync(IReadOnlyList<FileChangeItem> changes) {
-		if (await this._fileChangeMonitorService.ApplyChangesAsync(changes, false).ConfigureAwait(false)) {
+		if (await this._fileChangeMonitorService.ApplyChangesAsync(changes, false, isAtomic: true).ConfigureAwait(false)) {
 			return true;
 		}
 		await Task.Run(() => {
@@ -250,30 +254,44 @@ public class FileRelocator {
 
 		var registeredItems = await this.GetRegisteredItemsAsync([.. targets.Select(x => GetDestinationPath(x, destinationFolder))]).ConfigureAwait(false);
 		var registeredPaths = registeredItems.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
-		var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(targets, destinationFolder, registeredPaths)).ConfigureAwait(false);
-		var movedCount = changes.Count;
-		if (movedCount > 0 && !await this.ApplyOrRevertAsync(changes).ConfigureAwait(false)) {
-			failed += movedCount;
-			movedCount = 0;
+		var movedCount = 0;
+		var skippedCount = 0;
+		var failedCount = 0;
+		var remaining = new Queue<IMediaItemModel>(targets);
+		while (remaining.Count > 0) {
+			// 別のドライブへの移動は時間がかかる。途中でアプリが終了しても、移動し終えたファイルの登録が古いパスのまま残らないよう、少しずつ反映する
+			var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(remaining, destinationFolder, registeredPaths)).ConfigureAwait(false);
+			skippedCount += skipped;
+			failedCount += failed;
+			if (changes.Count == 0) {
+				continue;
+			}
+			if (!await this.ApplyOrRevertAsync(changes).ConfigureAwait(false)) {
+				// 続けても同じように反映できないおそれが高いため、残りは動かさない
+				failedCount += changes.Count + remaining.Count;
+				break;
+			}
+			movedCount += changes.Count;
 		}
 
-		var result = new FileMoveResult(movedCount, skipped, failed);
+		var result = new FileMoveResult(movedCount, skippedCount, failedCount);
 		this.Notify(result);
 		return result;
 	}
 
 	/// <summary>
-	/// ファイルを順に移動し、DB へ反映する変更を作ります。
+	/// ファイルを順に移動し、DB へ反映する変更を作ります。<see cref="MoveBatchDuration"/> を過ぎたら、残りを <paramref name="remaining"/> に残して戻ります。
 	/// </summary>
-	/// <param name="targets">対象のメディアアイテム。</param>
+	/// <param name="remaining">まだ移動していないメディアアイテム。処理したものは取り除かれます。</param>
 	/// <param name="destinationFolder">移動先フォルダのパス。</param>
 	/// <param name="registeredPaths">移動先のうち、DB に登録されているパス。</param>
 	/// <returns>反映する変更、飛ばした件数、失敗した件数。</returns>
-	private (List<FileChangeItem> Changes, int Skipped, int Failed) MoveFiles(IMediaItemModel[] targets, string destinationFolder, HashSet<string> registeredPaths) {
+	private (List<FileChangeItem> Changes, int Skipped, int Failed) MoveFiles(Queue<IMediaItemModel> remaining, string destinationFolder, HashSet<string> registeredPaths) {
 		var changes = new List<FileChangeItem>();
 		var skipped = 0;
 		var failed = 0;
-		foreach (var item in targets) {
+		var stopwatch = Stopwatch.StartNew();
+		while (stopwatch.Elapsed < MoveBatchDuration && remaining.TryDequeue(out var item)) {
 			var oldPath = item.FilePath;
 			var newPath = GetDestinationPath(item, destinationFolder);
 			if (string.Equals(Path.GetDirectoryName(oldPath), Path.TrimEndingDirectorySeparator(destinationFolder), StringComparison.OrdinalIgnoreCase)

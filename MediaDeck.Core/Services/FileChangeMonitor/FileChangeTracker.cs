@@ -17,6 +17,11 @@ public class FileChangeTracker : ServiceBase {
 	private const int MaxDbGenerationRetryCount = 3;
 
 	/// <summary>
+	/// 未処理の変更を 1 件ずつではなく、残すものを入れ直す形でまとめて除く件数。
+	/// </summary>
+	private const int BulkRemoveThreshold = 100;
+
+	/// <summary>
 	/// 想定外の例外で差分計算に失敗した場合の再試行待機時間の上限です。
 	/// </summary>
 	private static readonly TimeSpan MaxFailureRetryDelay = TimeSpan.FromMinutes(1);
@@ -31,6 +36,8 @@ public class FileChangeTracker : ServiceBase {
 	private readonly HashSet<string> _dirtyPaths = new(StringComparer.OrdinalIgnoreCase);
 	private readonly HashSet<string> _changedCandidatePaths = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<RenameOperation> _renameHistory = [];
+	/// <summary><see cref="UnprocessedChanges"/> のうち、追加されたファイルのパス。</summary>
+	private readonly HashSet<string> _pendingAddedPaths = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, DateTime> _lastWriteTimes = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, int> _retryCounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<(long Generation, FileChangeItem Item)> _removedDuringReconcile = [];
@@ -66,6 +73,15 @@ public class FileChangeTracker : ServiceBase {
 		get;
 		set;
 	} = TimeSpan.FromMilliseconds(500);
+
+	/// <summary>
+	/// ドライブや共有フォルダのルートに届くかどうかを確かめる処理を設定します（テストで差し替えるため）。
+	/// </summary>
+	internal Func<string, bool> RootExists {
+		set {
+			this._reconciler.RootExists = value;
+		}
+	}
 
 	/// <summary>
 	/// <see cref="FileChangeTracker"/> クラスの新しいインスタンスを初期化します。
@@ -183,8 +199,12 @@ public class FileChangeTracker : ServiceBase {
 			if (this._isDisposed) {
 				return;
 			}
-			shouldSchedule = this._dirtyPaths.Contains(normPath)
-				|| this._dirtyPaths.Any(d => FileChangePathUtility.IsSelfOrDescendant(normPath, d));
+			// 登録待ちの追加ファイルは、コピーの途中に計算したハッシュ（または使用中で計算できなかったもの）を持っていることがある。
+			// そのままでは移動元の削除と結び付かず「削除」と「追加」になるため、書き込まれたら計算し直す
+			if (this._pendingAddedPaths.Contains(normPath)) {
+				this._dirtyPaths.Add(normPath);
+			}
+			shouldSchedule = FileChangePathUtility.IsSelfOrDescendantOfAny(normPath, this._dirtyPaths);
 			if (shouldSchedule) {
 				this._lastWriteTimes[normPath] = DateTime.UtcNow;
 			} else if (this.IsTargetFileExtension(normPath)) {
@@ -235,12 +255,11 @@ public class FileChangeTracker : ServiceBase {
 		}
 
 		lock (this._lock) {
+			var targetKeys = itemList.Select(ChangeItemKey.Create).ToHashSet();
 			var targetElements = this.UnprocessedChanges
-				.Where(x => itemList.Any(i => IsSameChangeItem(i, x)))
+				.Where(x => targetKeys.Contains(ChangeItemKey.Create(x)))
 				.ToList();
-			if (targetElements.Count > 0) {
-				this.UnprocessedChanges.RemoveRange(targetElements);
-			}
+			this.RemoveUnprocessedChangesLocked(targetElements);
 			if (this._isReconciling) {
 				foreach (var item in itemList) {
 					this._removedDuringReconcile.Add((this._reconcileGeneration, item));
@@ -327,9 +346,10 @@ public class FileChangeTracker : ServiceBase {
 		var toRemove = new List<FileChangeItem>();
 		var toAdd = new List<FileChangeItem>();
 		var handledMutatedIds = new HashSet<long>();
+		var appliedKeys = itemList.Select(ChangeItemKey.Create).ToHashSet();
 
 		foreach (var existing in this.UnprocessedChanges) {
-			if (itemList.Any(i => IsSameChangeItem(i, existing))) {
+			if (appliedKeys.Contains(ChangeItemKey.Create(existing))) {
 				toRemove.Add(existing);
 				if (existing.MediaItemId.HasValue) {
 					handledMutatedIds.Add(existing.MediaItemId.Value);
@@ -375,12 +395,8 @@ public class FileChangeTracker : ServiceBase {
 			toAdd.Add(CreateRebasedItem(existing, newDbPath));
 		}
 
-		if (toRemove.Count > 0) {
-			this.UnprocessedChanges.RemoveRange(toRemove);
-		}
-		if (toAdd.Count > 0) {
-			this.UnprocessedChanges.AddRange(toAdd);
-		}
+		this.RemoveUnprocessedChangesLocked(toRemove);
+		this.AddUnprocessedChangesLocked(toAdd);
 
 		if (this.QueueUnmatchedAppliedMutationsLocked(itemList, deletedIdSet, updatedPathsById, handledMutatedIds)) {
 			needsReschedule = true;
@@ -680,9 +696,8 @@ public class FileChangeTracker : ServiceBase {
 		var remaining = TimeSpan.Zero;
 		foreach (var kvp in this._lastWriteTimes) {
 			if (kvp.Value > minRequiredTime &&
-				(this._dirtyPaths.Contains(kvp.Key)
-					|| this._changedCandidatePaths.Contains(kvp.Key)
-					|| this._dirtyPaths.Any(d => FileChangePathUtility.IsSelfOrDescendant(kvp.Key, d)))) {
+				(this._changedCandidatePaths.Contains(kvp.Key)
+					|| FileChangePathUtility.IsSelfOrDescendantOfAny(kvp.Key, this._dirtyPaths))) {
 				var diff = kvp.Value - minRequiredTime;
 				if (diff > remaining) {
 					remaining = diff;
@@ -893,8 +908,13 @@ public class FileChangeTracker : ServiceBase {
 				return false;
 			}
 
+			var removedKeys = this._removedDuringReconcile
+				.Where(r => r.Generation == reconcileGeneration)
+				.Select(r => ChangeItemKey.Create(r.Item))
+				.ToHashSet();
+
 			bool IsRemovedInGeneration(FileChangeItem item) {
-				return this._removedDuringReconcile.Any(r => r.Generation == reconcileGeneration && IsSameChangeItem(r.Item, item));
+				return removedKeys.Contains(ChangeItemKey.Create(item));
 			}
 
 			var filteredReconciled = reconciledItems
@@ -904,9 +924,11 @@ public class FileChangeTracker : ServiceBase {
 			var toRemove = new List<FileChangeItem>();
 			var toAdd = new List<FileChangeItem>();
 			var matchedReconciled = new HashSet<FileChangeItem>();
+			var reconciledByKey = filteredReconciled.ToLookup(ChangeItemKey.Create);
 
 			foreach (var existing in scopedExistingItems) {
-				var equivalent = filteredReconciled.FirstOrDefault(r => !matchedReconciled.Contains(r) && AreEquivalent(existing, r));
+				var equivalent = reconciledByKey[ChangeItemKey.Create(existing)]
+					.FirstOrDefault(r => !matchedReconciled.Contains(r) && AreEquivalent(existing, r));
 				if (equivalent != null) {
 					matchedReconciled.Add(equivalent);
 				} else {
@@ -928,12 +950,8 @@ public class FileChangeTracker : ServiceBase {
 				toAdd.Add(newItem);
 			}
 
-			if (toRemove.Count > 0) {
-				this.UnprocessedChanges.RemoveRange(toRemove);
-			}
-			if (toAdd.Count > 0) {
-				this.UnprocessedChanges.AddRange(toAdd);
-			}
+			this.RemoveUnprocessedChangesLocked(toRemove);
+			this.AddUnprocessedChangesLocked(toAdd);
 
 			return true;
 		}
@@ -946,33 +964,87 @@ public class FileChangeTracker : ServiceBase {
 	/// <param name="triggerPaths">トリガーとなったパス集合</param>
 	/// <returns>影響範囲に含まれる場合は true</returns>
 	private static bool IsExistingItemInScope(FileChangeItem existing, HashSet<string> triggerPaths) {
-		var oldNorm = FileChangePathUtility.NormalizePath(existing.OldPath);
-		var newNorm = FileChangePathUtility.NormalizePath(existing.NewPath);
-		foreach (var trigger in triggerPaths) {
-			if (!string.IsNullOrEmpty(oldNorm) && FileChangePathUtility.IsSelfOrDescendant(oldNorm, trigger)) {
-				return true;
-			}
-			if (!string.IsNullOrEmpty(newNorm) && FileChangePathUtility.IsSelfOrDescendant(newNorm, trigger)) {
-				return true;
-			}
-		}
-		return false;
+		return FileChangePathUtility.IsSelfOrDescendantOfAny(existing.OldPath, triggerPaths)
+			|| FileChangePathUtility.IsSelfOrDescendantOfAny(existing.NewPath, triggerPaths);
 	}
 
 	/// <summary>
-	/// 2つの <see cref="FileChangeItem"/> が同一の変更操作（ID・変更種別・旧新パス）を表すかを判定します。
+	/// 監視が止まっていた間の変化を取りこぼしているかもしれない、フォルダーの中の未処理の変更を調べ直します。
 	/// </summary>
-	/// <param name="a">比較対象 A</param>
-	/// <param name="b">比較対象 B</param>
-	/// <returns>同一の変更操作である場合は true</returns>
-	private static bool IsSameChangeItem(FileChangeItem a, FileChangeItem b) {
-		if (ReferenceEquals(a, b)) {
-			return true;
+	/// <param name="folderPath">監視を再開したフォルダー。</param>
+	public void ReevaluatePendingChanges(string folderPath) {
+		lock (this._lock) {
+			if (this._isDisposed) {
+				return;
+			}
+			var paths = this.UnprocessedChanges
+				.SelectMany(x => new[] { x.OldPath, x.NewPath })
+				.Where(x => FileChangePathUtility.IsSelfOrDescendant(x, folderPath))
+				.Select(FileChangePathUtility.NormalizePath)
+				.ToArray();
+			if (paths.Length == 0) {
+				return;
+			}
+			this._dirtyPaths.UnionWith(paths);
 		}
-		return a.MediaItemId == b.MediaItemId
-			&& a.ChangeType == b.ChangeType
-			&& string.Equals(FileChangePathUtility.NormalizePath(a.OldPath), FileChangePathUtility.NormalizePath(b.OldPath), StringComparison.Ordinal)
-			&& string.Equals(FileChangePathUtility.NormalizePath(a.NewPath), FileChangePathUtility.NormalizePath(b.NewPath), StringComparison.Ordinal);
+		this.ScheduleReconcile();
+	}
+
+	/// <summary>
+	/// 未処理の変更の一覧から、指定した変更を除きます（ロック取得済みで呼び出し）。
+	/// </summary>
+	/// <param name="items">除く変更。</param>
+	private void RemoveUnprocessedChangesLocked(List<FileChangeItem> items) {
+		foreach (var item in items.Where(x => x.ChangeType == FileChangeType.Added)) {
+			this._pendingAddedPaths.Remove(FileChangePathUtility.NormalizePath(item.NewPath));
+		}
+		if (items.Count < BulkRemoveThreshold) {
+			this.UnprocessedChanges.RemoveRange(items);
+			return;
+		}
+		// 1 件ずつ除くと件数の 2 乗の時間がかかり、画面への通知も 1 件ごとになるため、残すものを入れ直す
+		var removed = items.ToHashSet();
+		var remaining = this.UnprocessedChanges.Where(x => !removed.Contains(x)).ToArray();
+		this.UnprocessedChanges.Clear();
+		if (remaining.Length > 0) {
+			this.UnprocessedChanges.AddRange(remaining);
+		}
+	}
+
+	/// <summary>
+	/// 未処理の変更の一覧へ、指定した変更を加えます（ロック取得済みで呼び出し）。
+	/// </summary>
+	/// <param name="items">加える変更。</param>
+	private void AddUnprocessedChangesLocked(List<FileChangeItem> items) {
+		if (items.Count == 0) {
+			return;
+		}
+		foreach (var item in items.Where(x => x.ChangeType == FileChangeType.Added)) {
+			this._pendingAddedPaths.Add(FileChangePathUtility.NormalizePath(item.NewPath));
+		}
+		this.UnprocessedChanges.AddRange(items);
+	}
+
+	/// <summary>
+	/// 同じ変更（対象アイテム・変更種別・OldPath・NewPath が同じもの）かどうかを比べるためのキーです。
+	/// </summary>
+	/// <param name="MediaItemId">対象のメディアアイテム ID。</param>
+	/// <param name="ChangeType">変更種別。</param>
+	/// <param name="OldPath">正規化した変更前のパス。</param>
+	/// <param name="NewPath">正規化した変更後のパス。</param>
+	private readonly record struct ChangeItemKey(long? MediaItemId, FileChangeType ChangeType, string OldPath, string NewPath) {
+		/// <summary>
+		/// 変更からキーを作ります。
+		/// </summary>
+		/// <param name="item">変更。</param>
+		/// <returns>キー。</returns>
+		public static ChangeItemKey Create(FileChangeItem item) {
+			return new ChangeItemKey(
+				item.MediaItemId,
+				item.ChangeType,
+				FileChangePathUtility.NormalizePath(item.OldPath),
+				FileChangePathUtility.NormalizePath(item.NewPath));
+		}
 	}
 
 	/// <summary>

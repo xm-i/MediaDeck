@@ -66,7 +66,8 @@ public class FileChangeMonitorService : ModelBase {
 			onFileRenamed: (oldPath, newPath) => this.Tracker.OnRenamed(oldPath, newPath),
 			onFileCreated: path => this.Tracker.OnCreated(path),
 			onFileChanged: path => this.Tracker.OnChanged(path),
-			onError: this.HandleWatcherError)
+			onError: this.HandleWatcherError,
+			onResumed: this.Tracker.ReevaluatePendingChanges)
 			.AddTo(this.CompositeDisposable);
 
 		// 初期フォルダーの監視を開始
@@ -122,8 +123,9 @@ public class FileChangeMonitorService : ModelBase {
 	/// </summary>
 	/// <param name="items">反映対象のアイテム一覧</param>
 	/// <param name="deleteFromDb">強制的に削除するかどうか</param>
+	/// <param name="isAtomic">一部だけの反映を許さない場合は <c>true</c>。<c>false</c> の場合は、移動先がほかのアイテムとして登録されている変更だけを残して、ほかを反映する</param>
 	/// <returns>DB へ反映できた場合は <c>true</c>。できなかった場合は、利用者へ通知したうえで <c>false</c>。</returns>
-	public async Task<bool> ApplyChangesAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb) {
+	public async Task<bool> ApplyChangesAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb, bool isAtomic = false) {
 		var targetItems = items.ToArray();
 		if (targetItems.Length == 0) {
 			return true;
@@ -139,12 +141,18 @@ public class FileChangeMonitorService : ModelBase {
 			var deletedIds = new HashSet<long>();
 			var deletedItems = new List<MediaItem>();
 			var removedTagCounts = new Dictionary<int, int>();
+			var conflictedIds = new HashSet<long>();
 
 			if (dbUpdateItems.Length > 0) {
-				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems, removedTagCounts).ConfigureAwait(false);
+				await this.ApplyDatabaseUpdatesAsync(dbUpdateItems, deleteFromDb, updatedPathsById, deletedIds, deletedItems, removedTagCounts, isAtomic ? null : conflictedIds).ConfigureAwait(false);
 			}
 			// ここから先で失敗しても、DB への反映は済んでいる
 			isDatabaseUpdated = true;
+			if (conflictedIds.Count > 0) {
+				this._logger.LogWarning("移動先のパスがほかのアイテムとして登録されているため、反映しなかった変更があります。Count={Count}", conflictedIds.Count);
+				targetItems = targetItems.Where(x => x.MediaItemId is not { } id || !conflictedIds.Contains(id)).ToArray();
+				this.NotifyApplyError();
+			}
 
 			// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 			foreach (var item in deletedItems) {
@@ -161,10 +169,7 @@ public class FileChangeMonitorService : ModelBase {
 			}
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Error applying file changes to DB");
-			var notif = AppNotification.Error(
-				this._stringProvider.GetString("FileChangeMonitor_ApplyError_Message"),
-				this._stringProvider.GetString("FileChangeMonitor_ApplyError_Title"));
-			this._appNotificationDispatcher.Notify.OnNext(notif);
+			this.NotifyApplyError();
 		}
 		return isDatabaseUpdated;
 	}
@@ -178,16 +183,19 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="deletedIds">削除されたアイテムIDの格納先集合</param>
 	/// <param name="deletedItems">削除されたアイテムの格納先リスト（コミット後のサムネイル削除に使用）</param>
 	/// <param name="removedTagCounts">削除されたアイテムに付いていたタグの、タグIDごとの件数の格納先辞書</param>
+	/// <param name="conflictedIds">移動先がほかのアイテムとして登録されていて反映しなかったアイテムIDの格納先集合。<c>null</c> の場合は、そのような変更があると全体を失敗とする</param>
 	private async Task ApplyDatabaseUpdatesAsync(
 		FileChangeItem[] dbUpdateItems,
 		bool deleteFromDb,
 		Dictionary<long, string> updatedPathsById,
 		HashSet<long> deletedIds,
 		List<MediaItem> deletedItems,
-		Dictionary<int, int> removedTagCounts) {
+		Dictionary<int, int> removedTagCounts,
+		HashSet<long>? conflictedIds) {
 		await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			deletedItems.Clear();
 			removedTagCounts.Clear();
+			conflictedIds?.Clear();
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 
@@ -207,6 +215,9 @@ public class FileChangeMonitorService : ModelBase {
 
 			// 2. 移動・リネームの更新（スワップや玉突き移動時は一時パスを経由してユニーク制約を回避する）
 			var movedOrRenamedEntries = CollectMoveEntries(dbUpdateItems, entitiesById, deleteFromDb, processedIds);
+			if (conflictedIds is not null) {
+				await ExcludeConflictedMovesAsync(db, movedOrRenamedEntries, conflictedIds, ct).ConfigureAwait(false);
+			}
 			if (movedOrRenamedEntries.Count > 0) {
 				await ApplyMovesAndRenamesAsync(
 					db,
@@ -330,6 +341,44 @@ public class FileChangeMonitorService : ModelBase {
 			entries.Add(new MoveEntry(file, item, file.FilePath));
 		}
 		return entries;
+	}
+
+	/// <summary>
+	/// 変更の反映に失敗したことを通知します。
+	/// </summary>
+	private void NotifyApplyError() {
+		this._appNotificationDispatcher.Notify.OnNext(AppNotification.Error(
+			this._stringProvider.GetString("FileChangeMonitor_ApplyError_Message"),
+			this._stringProvider.GetString("FileChangeMonitor_ApplyError_Title")));
+	}
+
+	/// <summary>
+	/// 移動先のパスがほかのアイテムとして登録されている移動・リネームを、反映の対象から除きます。
+	/// 1 件でも残っていると一意制約に反して、ほかの変更もすべて反映できなくなるためです。
+	/// </summary>
+	/// <param name="db">DBコンテキスト</param>
+	/// <param name="entries">移動・リネームのエントリ一覧。除いたものは一覧から消える</param>
+	/// <param name="conflictedIds">除いたアイテムの ID を受け取るセット</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private static async Task ExcludeConflictedMovesAsync(MediaDeckDbContext db, List<MoveEntry> entries, HashSet<long> conflictedIds, CancellationToken ct) {
+		var occupiedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var movingIds = entries.Select(x => x.Entity.MediaItemId).ToHashSet();
+		foreach (var chunk in entries.Select(x => x.ChangeItem.NewPath).Chunk(500)) {
+			var registered = await db.MediaItems
+				.AsNoTracking()
+				.Where(x => chunk.Contains(x.FilePath))
+				.Select(x => new { x.MediaItemId, x.FilePath })
+				.ToListAsync(ct)
+				.ConfigureAwait(false);
+			occupiedPaths.UnionWith(registered.Where(x => !movingIds.Contains(x.MediaItemId)).Select(x => x.FilePath));
+		}
+
+		// 除いたアイテムは今のパスに残るため、そこへ移動してくるものも除く
+		while (entries.Find(x => occupiedPaths.Contains(x.ChangeItem.NewPath)) is { } conflicted) {
+			entries.Remove(conflicted);
+			conflictedIds.Add(conflicted.Entity.MediaItemId);
+			occupiedPaths.Add(conflicted.OriginalFilePath);
+		}
 	}
 
 	/// <summary>

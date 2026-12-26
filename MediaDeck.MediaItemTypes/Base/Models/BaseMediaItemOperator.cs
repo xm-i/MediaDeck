@@ -521,12 +521,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				return null;
 			}
 
-			var (_, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(mediaItem.FilePath);
-			mediaItem.FileSize = fileSize;
-			mediaItem.CreationTime = creationTime;
-			mediaItem.ModifiedTime = modifiedTime;
-			mediaItem.LastAccessTime = lastAccessTime;
-			mediaItem.IsExists = isExists;
+			this.ApplyFileSystemBasicInfo(mediaItem, mediaItem.FilePath);
 
 			mediaItem.Width = analysis.Width;
 			mediaItem.Height = analysis.Height;
@@ -597,12 +592,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				return null;
 			}
 
-			var (_, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
-			mediaItem.FileSize = fileSize;
-			mediaItem.CreationTime = creationTime;
-			mediaItem.ModifiedTime = modifiedTime;
-			mediaItem.LastAccessTime = lastAccessTime;
-			mediaItem.IsExists = isExists;
+			this.ApplyFileSystemBasicInfo(mediaItem, filePath);
 			mediaItem.HealthStatus = FileHealthStatus.ReadError;
 			mediaItem.ErrorMessage = FileLockUtility.FormatErrorMessage(error);
 
@@ -610,6 +600,26 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			await transaction.CommitAsync(ct);
 			return mediaItem;
 		}, cancellationToken);
+	}
+
+	/// <summary>
+	/// ファイルシステムから取得した基本情報を、登録済みのアイテムへ反映します。
+	/// サイズか更新日時が変わっている場合は、内容の違うファイルが重複として検出されないよう、計算済みのハッシュを古いものとして扱います。
+	/// </summary>
+	/// <param name="mediaItem">反映先のアイテム</param>
+	/// <param name="filePath">対象パス</param>
+	private void ApplyFileSystemBasicInfo(MediaItem mediaItem, string filePath) {
+		var (_, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
+		if (mediaItem.FileSize != fileSize || mediaItem.ModifiedTime != modifiedTime) {
+			mediaItem.PreHashUpdatedTime = null;
+			mediaItem.FullHash = null;
+			mediaItem.FullHashUpdatedTime = null;
+		}
+		mediaItem.FileSize = fileSize;
+		mediaItem.CreationTime = creationTime;
+		mediaItem.ModifiedTime = modifiedTime;
+		mediaItem.LastAccessTime = lastAccessTime;
+		mediaItem.IsExists = isExists;
 	}
 
 	/// <summary>

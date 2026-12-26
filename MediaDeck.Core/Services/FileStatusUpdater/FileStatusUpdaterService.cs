@@ -220,7 +220,8 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					pathStatus.Exists ? pathStatus.FileSize : item.FileSize,
 					pathStatus.Exists ? pathStatus.CreationTime : item.CreationTime,
 					pathStatus.Exists ? pathStatus.ModifiedTime : item.ModifiedTime,
-					pathStatus.Exists ? pathStatus.LastAccessTime : item.LastAccessTime
+					pathStatus.Exists ? pathStatus.LastAccessTime : item.LastAccessTime,
+					IsContentChanged(item, pathStatus)
 				));
 			}
 
@@ -304,7 +305,19 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		return pathStatus.Exists
 			&& item.HealthStatus == FileHealthStatus.Normal
 			&& item.MediaType != MediaType.FolderGroup
-			&& (item.PreHashUpdatedTime == null || item.PreHashUpdatedTime < pathStatus.ModifiedTime);
+			&& (item.PreHashUpdatedTime == null || item.PreHashUpdatedTime < pathStatus.ModifiedTime || IsContentChanged(item, pathStatus));
+	}
+
+	/// <summary>
+	/// 記録したあとにファイルの中身が変わったとみなせるかどうかを判定します。
+	/// 更新日時が古いファイルに差し替えられた場合は、ハッシュを計算した日時との比較だけでは分からないため、記録との違いで判定します。
+	/// </summary>
+	/// <param name="item">データベース上のアイテム情報</param>
+	/// <param name="pathStatus">ファイルシステム上の状態</param>
+	/// <returns>サイズか更新日時が記録と違う場合は true</returns>
+	private static bool IsContentChanged(MediaItemBasicInfo item, MediaItemPathStatus pathStatus) {
+		return pathStatus.Exists
+			&& (item.FileSize != pathStatus.FileSize || item.ModifiedTime != pathStatus.ModifiedTime);
 	}
 
 	/// <summary>
@@ -323,7 +336,11 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					.SetProperty(m => m.FileSize, info.FileSize)
 					.SetProperty(m => m.CreationTime, info.CreationTime)
 					.SetProperty(m => m.ModifiedTime, info.ModifiedTime)
-					.SetProperty(m => m.LastAccessTime, info.LastAccessTime),
+					.SetProperty(m => m.LastAccessTime, info.LastAccessTime)
+					// 中身が変わったファイルの FullHash を残すと、内容の違うファイルが重複として検出されてしまう
+					.SetProperty(m => m.PreHashUpdatedTime, m => info.IsContentChanged ? null : m.PreHashUpdatedTime)
+					.SetProperty(m => m.FullHash, m => info.IsContentChanged ? null : m.FullHash)
+					.SetProperty(m => m.FullHashUpdatedTime, m => info.IsContentChanged ? null : m.FullHashUpdatedTime),
 				ct);
 		}
 
@@ -361,7 +378,8 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		long FileSize,
 		DateTime CreationTime,
 		DateTime ModifiedTime,
-		DateTime LastAccessTime
+		DateTime LastAccessTime,
+		bool IsContentChanged
 	);
 
 	private record MediaItemBasicInfo(
