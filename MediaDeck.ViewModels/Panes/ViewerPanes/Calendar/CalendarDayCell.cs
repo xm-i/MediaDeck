@@ -14,7 +14,7 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
 /// <param name="CountText">表示用の件数（「1,234 件」のような文字列）。</param>
 /// <param name="CountNumberText">数字だけの件数。幅が足りないときに使う。</param>
 /// <param name="ShortCountText">さらに短い件数（「1.2K」のような文字列）。数字だけでも幅が足りないときに使う。</param>
-/// <param name="ThumbnailUri">その日を代表するファイルのサムネイルの URI。ない場合は <c>null</c>。</param>
+/// <param name="Thumbnail">その日を代表するファイルのサムネイル。ない場合は <c>null</c>。</param>
 /// <param name="IsToday">今日かどうか。</param>
 /// <param name="AccessibleName">スクリーンリーダー用の名前（日付と件数）。</param>
 public sealed record CalendarDayCell(
@@ -25,7 +25,7 @@ public sealed record CalendarDayCell(
 	string CountText,
 	string CountNumberText,
 	string ShortCountText,
-	string? ThumbnailUri,
+	CalendarDayThumbnail? Thumbnail,
 	bool IsToday,
 	string AccessibleName) {
 	/// <summary>

@@ -1862,7 +1862,7 @@
     <value>Thumbnail display</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Configure how thumbnails are displayed in the grid, list, and detail views.</value>
+    <value>Configure how thumbnails are displayed in the grid, list, detail, and calendar views.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Fit to frame</value>

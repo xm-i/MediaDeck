@@ -1864,7 +1864,7 @@ Switch display language.</value>
     <value>Visualización de miniaturas</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Configure cómo se muestran las miniaturas en las vistas de cuadrícula, lista y detalles.</value>
+    <value>Configure cómo se muestran las miniaturas en las vistas de cuadrícula, lista, detalles y calendario.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Ajuste al marco</value>

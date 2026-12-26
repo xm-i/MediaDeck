@@ -14,7 +14,7 @@ public class ThumbnailConfigModel {
 	/// </summary>
 	public ReactiveProperty<ThumbnailFitMode> FitMode {
 		get;
-	} = new(ThumbnailFitMode.Contain);
+	} = new(ThumbnailFitMode.Cover);
 
 	/// <summary>
 	/// 枠より小さい画像と動画を拡大せず、元の大きさ（1 ピクセルを画面の 1 ピクセル）で表示するか

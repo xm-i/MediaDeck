@@ -136,10 +136,10 @@ internal static class MediaCalendarQuery {
 		var rows = await db.MediaItems
 			.AsNoTracking()
 			.Where(x => mediaItemIds.Contains(x.MediaItemId) && x.ThumbnailFileName != null)
-			.Select(x => new { x.MediaItemId, x.ThumbnailFileName, x.ThumbnailSize })
+			.Select(x => new { x.MediaItemId, x.ThumbnailFileName, x.ThumbnailSize, x.MediaType, x.Width, x.Height })
 			.ToListAsync(cancellationToken)
 			.ConfigureAwait(false);
-		return rows.ToDictionary(x => x.MediaItemId, x => new CalendarThumbnail(x.ThumbnailFileName!, x.ThumbnailSize));
+		return rows.ToDictionary(x => x.MediaItemId, x => new CalendarThumbnail(x.ThumbnailFileName!, x.ThumbnailSize, x.MediaType, x.Width, x.Height));
 	}
 
 	/// <summary>

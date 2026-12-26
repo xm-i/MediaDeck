@@ -1864,7 +1864,7 @@ Switch display language.</value>
     <value>Anzeige der Miniaturansichten</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Konfigurieren Sie, wie Miniaturansichten in der Raster-, Listen- und Detailansicht angezeigt werden.</value>
+    <value>Konfigurieren Sie, wie Miniaturansichten in der Raster-, Listen-, Detail- und Kalenderansicht angezeigt werden.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Anpassung an den Rahmen</value>

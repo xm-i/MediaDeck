@@ -8,8 +8,6 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
@@ -30,15 +28,6 @@ public sealed partial class CalendarViewer {
 		this.InitializeComponent();
 		// アイテムが先に処理したキーも受け取る
 		this.List.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
-	}
-
-	/// <summary>
-	/// サムネイルの URI を画像にします。
-	/// </summary>
-	/// <param name="uri">URI。ない場合は <c>null</c>。</param>
-	/// <returns>画像。ない場合は <c>null</c>。</returns>
-	public static ImageSource? ToImageSource(string? uri) {
-		return uri is null ? null : new BitmapImage(new Uri(uri));
 	}
 
 	/// <summary>

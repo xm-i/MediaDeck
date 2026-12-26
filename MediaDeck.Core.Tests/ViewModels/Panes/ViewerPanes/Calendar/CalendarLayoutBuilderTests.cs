@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
 using Shouldly;
@@ -44,17 +45,17 @@ public class CalendarLayoutBuilderTests {
 	[Fact]
 	public void BuildMonth_SetsCountThumbnailAndToday() {
 		using var _ = new TestCultureScope("ja-JP");
-		var cells = CreateBuilder(DayOfWeek.Sunday).BuildMonth(this._calendar, new DateOnly(2026, 11, 1), Today, id => $"file:///{id}.webp");
+		var cells = CreateBuilder(DayOfWeek.Sunday).BuildMonth(this._calendar, new DateOnly(2026, 11, 1), Today, id => new CalendarDayThumbnail($"file:///{id}.webp", MediaType.Image, 32, 16));
 
 		var first = cells[0];
 		first.DayText.ShouldBe("1");
 		first.Count.ShouldBe(1);
-		first.ThumbnailUri.ShouldBe("file:///1.webp");
+		first.Thumbnail.ShouldBe(new CalendarDayThumbnail("file:///1.webp", MediaType.Image, 32, 16));
 		first.HasItemsAndIsNotToday.ShouldBeTrue();
 
 		var empty = cells[1];
 		empty.HasItems.ShouldBeFalse();
-		empty.ThumbnailUri.ShouldBeNull();
+		empty.Thumbnail.ShouldBeNull();
 		empty.HasItemsAndIsNotToday.ShouldBeFalse();
 
 		var today = cells.Where(x => x.IsToday).ShouldHaveSingleItem();

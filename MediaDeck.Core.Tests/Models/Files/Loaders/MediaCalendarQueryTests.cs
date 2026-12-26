@@ -90,9 +90,12 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task Read_RepresentativePrefersItemWithThumbnail() {
+		var video = Item(2, Day.AddHours(1), 0);
+		video.MediaType = MediaType.Video;
+		(video.Width, video.Height) = (640, 360);
 		await TestMediaItems.SeedAsync(this._dbFactory,
 			Item(1, Day, 5, hasThumbnail: false),
-			Item(2, Day.AddHours(1), 0),
+			video,
 			Item(3, Day.AddDays(1), 5, hasThumbnail: false));
 
 		var calendar = await this.ReadAsync(CalendarDateBasis.TakenTime);
@@ -101,7 +104,7 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		var thumbnails = await MediaCalendarQuery.ReadThumbnailsAsync(db, [2, 3], CancellationToken.None);
-		thumbnails.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<long, CalendarThumbnail>(2, new CalendarThumbnail("2.webp", 300)));
+		thumbnails.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<long, CalendarThumbnail>(2, new CalendarThumbnail("2.webp", 300, MediaType.Video, 640, 360)));
 	}
 
 	/// <summary>

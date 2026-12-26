@@ -41,7 +41,10 @@ public sealed class CalendarViewerViewModelTests {
 		env.Calendar.Title.Value.ShouldBe("2026年9月");
 		env.Calendar.CountText.Value.ShouldBe("Common_ItemCountFormat[3]");
 		env.GetCell(3).Count.ShouldBe(2);
-		env.GetCell(3).ThumbnailUri.ShouldNotBeNull().ShouldEndWith("/1.webp");
+		var thumbnail = env.GetCell(3).Thumbnail.ShouldNotBeNull();
+		thumbnail.Uri.ShouldEndWith("/1.webp");
+		thumbnail.MediaType.ShouldBe(MediaType.Image);
+		(thumbnail.SourceWidth, thumbnail.SourceHeight).ShouldBe((32, 16));
 		env.GetCell(4).HasItems.ShouldBeFalse();
 		env.Calendar.IndexItems.Value.Select(x => x.Period).ShouldBe([new CalendarPeriod(2026), new CalendarPeriod(2026, 9), new CalendarPeriod(2025)]);
 		env.Calendar.SelectedIndexItem.Value.ShouldNotBeNull().Period.ShouldBe(new CalendarPeriod(2026, 9));
@@ -424,7 +427,7 @@ public sealed class CalendarViewerViewModelTests {
 		}
 
 		/// <summary>
-		/// 撮影日時を指定してファイルを登録します。作成日時はすべて 2020 年 5 月 1 日にします。
+		/// 撮影日時を指定してファイルを登録します。作成日時はすべて 2020 年 5 月 1 日、大きさはすべて 32 × 16 にします。
 		/// </summary>
 		public void Seed(params (long Id, DateTime? TakenTime)[] items) {
 			using var db = this._dbFactory.CreateDbContext();
@@ -432,6 +435,7 @@ public sealed class CalendarViewerViewModelTests {
 				x.TakenTime = item.TakenTime;
 				x.CreationTime = new DateTime(2020, 5, 1);
 				x.ThumbnailFileName = $"{item.Id}.webp";
+				(x.Width, x.Height) = (32, 16);
 			})));
 			db.SaveChanges();
 		}

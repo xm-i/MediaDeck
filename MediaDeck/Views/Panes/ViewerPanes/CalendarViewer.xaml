@@ -224,10 +224,7 @@
 						<DataTemplate x:DataType="calendarVm:CalendarDayCell" >
 							<Grid Background="Transparent"
 								DoubleTapped="DayCell_DoubleTapped" >
-								<Image Source="{x:Bind local:CalendarViewer.ToImageSource(ThumbnailUri)}"
-									Stretch="UniformToFill"
-									HorizontalAlignment="Center"
-									VerticalAlignment="Center" />
+								<local:CalendarThumbnailImage Thumbnail="{x:Bind Thumbnail}" />
 								<!-- 日の数字。写真の上では読めるように背景を付け、今日はアクセント色にする -->
 								<Grid MinWidth="24"
 									Height="24"

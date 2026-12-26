@@ -1942,7 +1942,7 @@ Switch display language.</value>
     <value>Отображение эскизов</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Настройка отображения эскизов в сетке, списке и подробном представлении.</value>
+    <value>Настройка отображения эскизов в сетке, списке, подробном представлении и календаре.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Подгонка под рамку</value>
