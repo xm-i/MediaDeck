@@ -91,7 +91,7 @@ dotnet format --verify-no-changes --no-restore
 
 ### 2.3 `RepositoryConsistencyTests` の自動検証項目
 
-`MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests.cs` が以下を CI で検証します。
+`MediaDeck.Core.Tests/Repository/` の `RepositoryConsistencyTests` が以下を CI で検証します（`.CodingRules.cs` は実装上のルール、`.DevelopmentFiles.cs` は開発用のファイル）。
 
 - 11 言語 `.resw`（`MediaDeck/Strings`, `MediaDeck.MediaItemTypes.UI/Strings`）のキー・複数形サフィックス・プレースホルダー・改行数・`x:Uid` 配置・`ExecutionType` 表示名・言語設定導線の英語併記
 - `WebViewerWebStrings` キーと `WebViewerLanguageNegotiator.SupportedLanguageTags` の一致
@@ -101,6 +101,18 @@ dotnet format --verify-no-changes --no-restore
 - `LICENSE` / `Directory.Build.props` / 11 言語 README / アプリ内表記の `GPL-3.0-only` 一致
 - `MediaDeck/obj/project.assets.json` の全パッケージ（間接依存含む、`Microsoft.Windows.SDK.BuildTools*` 除く）が `MediaDeck.ViewModels/Help/licenses.json` に載っていること、`THIRD-PARTY-NOTICES.md` の `Shipped with the app` 表と一致すること、`FFmpeg-components.txt` のリリースタグが `release.yml` と一致すること
 - 11 言語 README および 11 言語 CHANGELOG（v1.2.0 以降）の構造・切り替えリンク・現アプリ版のエントリ存在
+- `Subscribe(async ...)` を使わないこと、`SubscribeAwait` に `AwaitOperation` を明示すること、XAML の `FontSize` に数値を直接書かないこと、余白が 4px 刻み（0 / 1 / 2 は可）であること。検査を始めた時点で残っていた違反は一覧に記録してあり、直したら一覧からも消す
+- 手順書（`.agents/skills/`）と Claude Code 用の入り口（`.claude/skills/`）の対応、手順書のリンク先の存在、`.vscode/launch.json` のターゲットフレームワーク
+
+### 2.4 まれに失敗するテストの調べ方
+
+`tools/repeat-tests.sh` は、ビルド済みの `MediaDeck.Core.Tests` を繰り返し実行し、失敗したテストと回数をまとめます（Linux 用）。毎晩の `flaky-tests.yml` も、このスクリプトを使います。
+
+```bash
+dotnet build MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release
+# 5 回、CPU を 1 つだけ使って、名前に FileRegistrar を含むテストを実行する
+bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
+```
 
 ---
 
@@ -112,12 +124,13 @@ dotnet format --verify-no-changes --no-restore
 | --- | --- | --- | --- |
 | `.github/workflows/test.yml` | push / PR | `ubuntu-latest` | `MediaDeck.csproj` を `Release-Unpackaged/x64` で復元後、全 `*Tests.csproj`（`MediaDeck.Core.Tests`, `lib/MediaDeck.Analyzers.Tests`）を Release で実行 |
 | `.github/workflows/format-check.yml` | push / PR | `ubuntu-latest` | `dotnet restore -p:EnableWindowsTargeting=true` → `dotnet format --verify-no-changes --no-restore` |
-| `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
+| `.github/workflows/flaky-tests.yml` | 毎晩（日本時間 3:23）、手動 | `ubuntu-latest` | まれに失敗するテストを見つけるため、標準・日本語の環境・CPU 1 つの 3 条件で `MediaDeck.Core.Tests` を 5 回ずつ実行（`tools/repeat-tests.sh`）。失敗したテストと回数を Summary に出す |
+| `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、番号の付いたコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあれば失敗させる（NuGet の `NU` とリソースの `PRI263` は対象外）。出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
 | `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
 | `.github/workflows/winget.yml` | リリースの公開、手動 | `windows-latest` | `tools/build-winget-manifests.py` で登録ファイルを作り、winget の公式リポジトリへ PR を提出（[winget.md](winget.md)） |
 | `.github/workflows/installer.yml` | インストーラーの作り方やデータの保存先に関わる変更 PR、手動 | `windows-latest` | `win-x64` のインストーラーを作り、`tools/installer/verify.ps1` でインストール・起動中の上書き・アンインストールとライブラリが残ることを確認。登録ファイルの生成も確認 |
 | `.github/workflows/release-store.yml` | タグ `v*` | `windows-latest` | `ilammy/msvc-dev-cmd`（シンボル用 `mspdbcmf.exe`）後に `Release` で `*.msixupload` を生成して Artifact 化 |
-| `.github/workflows/screenshots.yml` | XAML / 画面 / `ja` resw / 撮影ツール変更 PR、手動 | `windows-latest` | `release.yml` と同じ FFmpeg を取得して `Release-Unpackaged` ビルドし、`tools/screenshots/take.ps1` でライト/ダーク撮影。Artifact 添付と Base64 ログ出力 |
+| `.github/workflows/screenshots.yml` | 手動 | `windows-latest` | `release.yml` と同じ FFmpeg を取得して `Release-Unpackaged` ビルドし、`tools/screenshots/take.ps1` でライト/ダーク撮影。Artifact 添付と Base64 ログ出力 |
 | `Jenkinsfile` | GitHub Webhook / 手動 | Windows エージェント | `dotnet-sonarscanner` による SonarQube 解析・テスト・カバレッジ・Quality Gate 待機（[sonarqube.md](sonarqube.md)） |
 
 ---
@@ -161,7 +174,7 @@ dotnet format --verify-no-changes --no-restore
 
 ## 5. 自動スクリーンショット撮影（`tools/screenshots/`）
 
-画面を変更する PR で見た目の崩れを検知するため、`screenshots.yml` がアプリを起動してライト／ダーク両テーマの画像を撮影します。
+見た目の崩れを確かめるため、`screenshots.yml` を手動で実行すると、アプリを起動してライト／ダーク両テーマの画像を撮影します。
 
 - **FFmpeg の取得元**: 二重管理を避けるため、`screenshots.yml` は `release.yml` から `win64` の `ffmpeg_url` と `ffmpeg_sha256` を正規表現で読み取ります。
 - **見本ライブラリの準備（`tools/screenshots/prepare.py`）**: 著作物を含めず、FFmpeg（`lavfi`）・純粋 ASCII の PDF・ZIP で画像 9・動画 2・重複コピー 1・PDF 1・ZIP 1 を生成します。サブコマンドは `media`（素材生成＋初回スキャン用設定）→ `wait`（`pix.db` のサムネイル生成完了を最大 120 秒待機）→ `seed`（登録日時固定・評価/タグ/別名/アルバム投入）→ `state <light|dark>`（テーマと 7 タブの `MediaDeck.states` 生成）。
@@ -178,7 +191,8 @@ dotnet format --verify-no-changes --no-restore
 | --- | --- |
 | 共通 MSBuild / ソリューション | `Directory.Build.props`、`Directory.Build.targets`、`MediaDeck.slnx` |
 | アプリ本体・マニフェスト | `MediaDeck/MediaDeck.csproj`、`MediaDeck/app.manifest`、`MediaDeck/Package.appxmanifest`、`MediaDeck/Package.Dev.appxmanifest`、`MediaDeck/Properties/PublishProfiles/*` |
-| CI / リリースワークフロー | `.github/workflows/{test,format-check,build-windows,release,winget,installer,release-store,screenshots}.yml`、`Jenkinsfile` |
-| 整合性テスト・ライセンス | `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests.cs`、`MediaDeck.ViewModels/Help/licenses.json`、`THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/FFmpeg-components.txt` |
+| CI / リリースワークフロー | `.github/workflows/{test,format-check,build-windows,flaky-tests,release,winget,installer,release-store,screenshots}.yml`、`Jenkinsfile` |
+| AI アシスタント向けの設定 | `AGENTS.md`、`.agents/skills/`（手順書）、`.claude/skills/`（Claude Code 用の入り口）、`.claude/settings.json`（フックと、マイグレーション・`.csproj` の編集前の確認）、`.claude/hooks/format-csharp.sh` |
+| 整合性テスト・ライセンス | `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests*.cs`、`MediaDeck.ViewModels/Help/licenses.json`、`THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/FFmpeg-components.txt` |
 | 更新機構 | `MediaDeck.Core/Services/Update/*`、`MediaDeck/Services/VelopackUpdatePackageInstaller.cs`、`MediaDeck/Services/StoreUpdatePackageInstaller.cs` |
-| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |
+| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/repeat-tests.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |

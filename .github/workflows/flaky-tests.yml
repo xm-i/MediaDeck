@@ -1,0 +1,65 @@
+name: Flaky tests
+
+# まれに失敗するテストを見つけるため、毎晩、条件を変えて全テストを繰り返す。
+# push ごとの test.yml は 1 回しか実行しないため、実行順・処理の速さ・OS の言語によって失敗するテストは、関係のない変更のときに見つかってしまう。
+# 失敗したときは、実行結果の Summary に、テストの名前と、何回のうち何回失敗したかが出る。
+on:
+  schedule:
+    # 日本時間の午前 3 時 23 分
+    - cron: '23 18 * * *'
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: 条件ごとに繰り返す回数
+        type: number
+        default: 5
+
+concurrency:
+  group: flaky-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repeat:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 標準
+            lang: en_US.UTF-8
+            cpus: 0-3
+          - name: 日本語の環境
+            lang: ja_JP.UTF-8
+            cpus: 0-3
+          - name: CPU が 1 つの環境
+            lang: en_US.UTF-8
+            cpus: '0'
+    name: repeat (${{ matrix.name }})
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      # test.yml と同じく、ライセンスの一覧を調べるテストがアプリ本体の復元結果を読む
+      - name: Restore app
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+
+      - name: Build
+        run: dotnet build MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release
+
+      - name: Repeat tests
+        env:
+          LANG: ${{ matrix.lang }}
+          LC_ALL: ${{ matrix.lang }}
+          CPUS: ${{ matrix.cpus }}
+          REPEAT: ${{ inputs.repeat || 5 }}
+        run: bash tools/repeat-tests.sh "$REPEAT" "$CPUS"

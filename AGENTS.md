@@ -8,6 +8,7 @@
 - **Git操作の制限 (重要)**: ユーザーからの明示的な指示がない限り、リポジトリの状態や履歴を変更するGit操作（`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git switch`, `git reset`, `git revert`, `git rebase`, `git merge`, `git stash`, ブランチ・タグの作成/削除/変更、および GitKraken MCP 等の Git 関連ツールによる変更操作など）を勝手に行わないこと。
   - **参照系操作の許可**: `git status`, `git diff`, `git log`, `git show`, `git blame`, 一覧確認のみの `git branch` / `git tag` などの読み取り専用の参照操作（および対応する読み取り専用ツール）は、事前の許可なく実行してよい。
   - **明示的指示がある場合**: ユーザーが明示的に指示した場合は、指示された範囲のGit操作に限り実行してよい。
+  - **クラウドのセッション**: Claude Code の Web 版など、作業用のブランチが割り当てられたクラウドのセッションでは、コンテナーが消えると変更が失われるため、頼まれた変更をそのブランチへコミットして push してよい。PR の作成・マージ、ほかのブランチへの push、履歴の書き換えには、明示的な指示が必要。
 - **事前承認が必要な変更 (重要)**: 以下の変更を行う場合は、コードやプロジェクトファイルを編集する前に、**実施内容をユーザーへ提示し、明示的な実施承認を得てから**着手すること。
   - **DBマイグレーションが発生する変更**: スキーマ変更（テーブル・カラム・インデックス・制約の追加/変更/削除）およびマイグレーション処理の追加・変更。特に、変更内容（対象テーブル・カラム・インデックス・DDL 等）、既存 DB からの移行方針、データ保持・ロールバック上の注意点、影響範囲を提示して承認を得ること。
   - **参照ライブラリの追加**: 新規 NuGet パッケージ、プロジェクト参照、外部バイナリ/DLL 等の参照追加。追加するライブラリ名（およびバージョン）、追加先のプロジェクト、追加理由・用途、既存ライブラリでの代替可否、ライセンスや配布サイズ・対応プラットフォーム（`win-x64` / `win-arm64`）への影響などを提示して承認を得ること。
@@ -80,6 +81,7 @@
   - `MediaDeck.ViewModels/Help/licenses.json`: ライセンス情報画面の一覧。`Packages` に対象のパッケージ ID を、`LicenseText` に使っている版のパッケージまたはリポジトリにある著作権表示とライセンス文をそのまま書く（記憶や雛形から書かない）。
   - `THIRD-PARTY-NOTICES.md`: GPL-3.0 と両立するライセンスかどうかも確認して書く。
   - パッケージに付いているライセンス・表記のファイルは、ビルド時に `MediaDeck.csproj` の `AddPackageNoticeFiles` が出力の `Licenses` フォルダーへコピーするため、リポジトリには置かない。
+- **リフレクションの禁止 (重要)**: 型のメンバーを名前で探して読み書き・呼び出しする実装（`GetField` / `GetMethod` / `Activator.CreateInstance` など）を新しく加えないこと。AOT コンパイルで気付かないうちに動かなくなり、非公開のメンバーに触れるとライブラリの更新でも壊れるため。ほかに方法がない場合は、実装する前にユーザーへ伝えて判断を仰ぐこと。`MediaDeckDbContext` の `HasDbFunction` に渡すメソッドの取得、アセンブリのバージョンや埋め込みリソースの取得、テストコードは対象外とする。
 - **ロギング**: プロジェクト全体のログ出力には `Serilog` を使用する。
 - **DIとサービス管理**: `AutoDiAttributes` などを活用してDIの自動登録を行い、コンポーネント間は疎結合に保つ。
 - **R3/ObservableCollectionsのバインディング (非常に重要)**: `ObservableList<T>` や `ObservableDictionary<K, V>` はそのままでは WinUI 3 の UI にバインドできません。ViewModel では `.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)` を使用して、UI スレッドへの同期を伴う `INotifyCollectionChangedSynchronizedViewList<T>` 等に変換して公開してください。
@@ -104,52 +106,19 @@
   - **Linux での検証**: WinUI のプロジェクト（`MediaDeck` と `MediaDeck.MediaItemTypes.UI`）は Linux ではビルドできない。次の 2 つを push 前に実行し、アプリ本体のビルドは push 後に CI（`build-windows.yml`）の結果で確認する。
     - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
     - `dotnet format --verify-no-changes --no-restore`
+  - **警告を残さない**: CI の `build-windows.yml` は、C# と XAML のコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあると失敗する。
+  - **ルールの自動検査**: `SubscribeAwait` の `AwaitOperation`、XAML の文字サイズと余白、手順書のリンクなどは `RepositoryConsistencyTests` が検証する。既知の違反の一覧に新しい違反を加えて通さず、コードを直すこと。
+  - **Claude Code のフック**: `.claude/settings.json` により、編集した `.cs` の空白と改行は自動で直る。命名や using などは直らないため、`dotnet format` の実行は必要。
 - **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して各画面の画像をライトとダークの両方で撮る（8 分ほど）。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
   - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名>` を実行する。
   - **確認**: 終わったら `python tools/screenshots/fetch.py <PR の番号 | ブランチ名>` で画像を取り出す。表示されるコミットが確かめたいものであることを確認し、画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめる。見たい画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足す。
 - **実物のファイルでの確認**: 写真・RAW・動画・PDF などの実物で動作を確かめるときや、サンプルを追加するときは、開発用 PC のサンプルライブラリ（`C:\Users\admin\MediaDeckSample`）を使うこと。構成と追加の手順は `.agents/skills/sample-library/SKILL.md` を参照すること。
 
-## 4. CHANGELOG の管理ルール
-- **対象読者**: CHANGELOG はアプリの**一般ユーザー向け**に書くこと。
-- **言語・ファイル**: README と同じ 11 言語で、**1 言語 1 ファイル**にする（英語は `CHANGELOG.md`、他の言語は `docs/changelog/CHANGELOG.<言語>.md`。日本語版が正）。新しい版は、同じ変更で 11 言語すべてに書くこと。v1.1.1 以前の版は翻訳しない。
-- **構成**: 1 つのバージョン見出し（`## vX.Y.Z`）の下に、カテゴリの見出し（`### 新機能` / `### 改善` / `### 不具合修正`。英語は `### New Features` / `### Improvements` / `### Bug Fixes`、他の言語は直前の版と同じ見出し）を置き、該当するカテゴリだけを書く。バージョン・カテゴリ・箇条書きの数と順序は全言語で揃える（`RepositoryConsistencyTests` で検出される）。
-- **使われる場所**: GitHub Releases の本文は英語だけにし、他の言語は CHANGELOG へのリンクを載せる。更新パッケージのリリースノートには英語と日本語を入れる（どちらも `.github/workflows/release.yml` が `tools/build-release-notes.py` で作る）。リリースに載っていない言語は、アプリの更新通知が更新先のタグのファイルを、サイトが既定ブランチのファイルを直接読む。そのため、**タグを付ける前に**全言語を揃え、ファイルの場所・名前とバージョン見出しの形を変えないこと（変える場合は `ReleaseNotesLocalizer` と MediaDeckSite の `fetch-releases.mjs` も直す）。
-- **記載する基準**: 「このアプリを使うユーザーの操作・体験に直接影響する変更か？」を判断軸にする。該当するものだけ記載する。
-- **記載しない基準**: ユーザーから見えない変更（コード品質、開発効率、内部構造の改善など）は記載しない。
-- **文体**: 技術用語・クラス名・メソッド名は使わず、どの言語でも平易な表現で書く（英語は `Added ...` / `Improved ...` / `Fixed ...` 等、日本語は「〜できるようになりました」「〜する問題を修正しました」等）。日本語以外は日本語版から翻訳し、画面名・機能名は各言語の `.resw` の訳に合わせる（`docs/localization.md` の翻訳ルール・用語集に従う）。
-- **生成方法**: バージョンアップ時は `git log <前回タグ>..HEAD --oneline --no-merges` でコミットログを取得し、上記の基準で取捨選択・意訳する。
+## 4. CHANGELOG とバージョンアップ
+- 新バージョンのリリース準備（バージョン番号・CHANGELOG の更新）は、`.agents/skills/version-bump/SKILL.md` を読み、その手順とルールに従うこと。手順はこのファイルに書き写さず、手順書だけを直すこと。
+- CHANGELOG は**一般ユーザー向け**に、11 言語すべて（英語は `CHANGELOG.md`、他の言語は `docs/changelog/CHANGELOG.<言語>.md`。日本語版が正）を同じ変更で更新する。書くのはバージョンアップのときで、機能の変更ごとには書かない。
 
-## 5. バージョンアップ手順
-新バージョンのリリース準備を行う際は、以下の手順をすべて実施すること。
-
-1. **前回タグを確認する**
-   ```
-   git tag --sort=-version:refname
-   ```
-
-2. **コミットログを取得する**
-   ```
-   git log <前回タグ>..HEAD --oneline --no-merges
-   ```
-
-3. **バージョン番号を更新する**（更新対象ファイルは以下の3箇所）
-   - `Directory.Build.props` — `<Version>`, `<AssemblyVersion>`, `<FileVersion>` を新バージョンに変更する
-   - `MediaDeck/Package.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する
-   - `MediaDeck/Package.Dev.appxmanifest` — `<Identity Version="...">` を新バージョン（4桁形式）に変更する（Debugビルドはこちらが使われるため忘れずに更新する）
-
-4. **CHANGELOG を更新する**
-   - 手順2のコミットログをセクション4のルールに従って整理し、11 言語すべての CHANGELOG に新バージョンのエントリを先頭の版として追加する
-
-5. **ビルドして確認する**
-
-6. **タグを push したあと、ドラフトのリリースを確認して公開する**
-   - `.github/workflows/release.yml` は GitHub のリリースをドラフト（下書き）で作る。公開するまで既存の利用者には自動更新が届かない。
-   - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産（インストーラーの `Setup.exe` を含む）とリリースノートを確認してから、手動で Publish する。
-
-7. **winget の登録を確認する**
-   - 公開すると、`.github/workflows/winget.yml` が winget の公式リポジトリ（microsoft/winget-pkgs）へ登録の PR を出す。実行が成功し、PR の検査が通ったことを確認する。仕組み・トークンの準備・失敗したときの対応は `docs/winget.md` を参照すること。
-
-## 6. 開発者向けドキュメント（docs/）
+## 5. 開発者向けドキュメント（docs/）
 - `docs/background-tasks.md`: バックグラウンド処理ごとの起動契機・流れ・依存関係
 - `docs/background-worker.md`: `BackgroundWorker<TItem>` 共通基盤・優先度制御・アプリ終了時の停止
 - `docs/web-viewer.md`: LAN 内 Web ビューア（アクセス制御・HTTPS 証明書・HTTP API・HLS 変換・フロントエンド）
@@ -161,6 +130,6 @@
 - `docs/localization.md`: 多言語対応（11 言語）の運用方針・用語集・翻訳ルール
 - `docs/sonarqube.md`: SonarQube / Jenkins 連携と Connected Mode 設定
 - `docs/window-memory-leak.md`: 閉じたサブウィンドウがメモリに残る既知の問題（Issue #385）
-- `.agents/skills/`: DB マイグレーション（`db-migration`）、ユニットテスト（`unit-test`）、バージョンアップ（`version-bump`）、サンプルライブラリ（`sample-library`）の手順書
+- `.agents/skills/`: DB マイグレーション（`db-migration`）、ユニットテスト（`unit-test`）、バージョンアップ（`version-bump`）、サンプルライブラリ（`sample-library`）の手順書。`.claude/skills/` は Claude Code がこれらを見つけるための入り口で、手順は書かない。手順書を追加・改名したり、`name` や `description` を変えたりした場合は、入り口も同じ変更で直すこと（`RepositoryConsistencyTests` で検出される）
 
 もし「定型的なビルド手順」「特定のテストの実行手順」「新規機能追加時の雛形作成手順」などをAIに自動で行わせたい場合は、プロジェクトルートに `.agents/workflows/` というディレクトリを作成し、その中に手順を書いたマークダウンファイル（例：`build_step.md`）を配置することができます。
