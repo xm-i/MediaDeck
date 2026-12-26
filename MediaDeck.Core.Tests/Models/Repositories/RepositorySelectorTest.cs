@@ -19,16 +19,18 @@ public class RepositorySelectorTest {
 		var dummyFolderRepository = RuntimeHelpers.GetUninitializedObject(typeof(FolderRepository)) as FolderRepository;
 		var dummyAlbumRepository = RuntimeHelpers.GetUninitializedObject(typeof(AlbumRepository)) as AlbumRepository;
 		var dummyTagRepository = RuntimeHelpers.GetUninitializedObject(typeof(TagRepository)) as TagRepository;
+		var dummyViewHistoryRepository = RuntimeHelpers.GetUninitializedObject(typeof(ViewHistoryRepository)) as ViewHistoryRepository;
 
 		// Act
-		var selector = new RepositorySelector(dummyFolderRepository!, dummyAlbumRepository!, dummyTagRepository!);
+		var selector = new RepositorySelector(dummyFolderRepository!, dummyAlbumRepository!, dummyTagRepository!, dummyViewHistoryRepository!);
 
 		// Assert
 		selector.Repositories.ShouldNotBeNull();
-		selector.Repositories.Length.ShouldBe(3);
+		selector.Repositories.Length.ShouldBe(4);
 		selector.Repositories[0].ShouldBeSameAs(dummyFolderRepository);
 		selector.Repositories[1].ShouldBeSameAs(dummyAlbumRepository);
 		selector.Repositories[2].ShouldBeSameAs(dummyTagRepository);
+		selector.Repositories[3].ShouldBeSameAs(dummyViewHistoryRepository);
 
 		selector.SelectedRepository.ShouldNotBeNull();
 		selector.SelectedRepository.Value.ShouldBeSameAs(dummyFolderRepository);

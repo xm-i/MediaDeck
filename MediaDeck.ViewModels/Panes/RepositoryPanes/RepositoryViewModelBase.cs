@@ -32,4 +32,12 @@ public class RepositoryViewModelBase(RepositoryType repositoryType, string name,
 	public RepositoryBase Model {
 		get;
 	} = model;
+
+	/// <summary>
+	/// 表示名を返します。スクリーンリーダーは、タブの名前としてこの文字列を読み上げます。
+	/// </summary>
+	/// <returns>表示名。</returns>
+	public override string ToString() {
+		return this.Name;
+	}
 }

@@ -36,6 +36,13 @@ public static class FileNotifications {
 	} = new();
 
 	/// <summary>
+	/// ファイルを開いたことが閲覧履歴に保存された際の通知ストリーム
+	/// </summary>
+	public static Subject<Unit> ViewHistoryRecorded {
+		get;
+	} = new();
+
+	/// <summary>
 	/// すべての閲覧履歴が消去された際の通知ストリーム
 	/// </summary>
 	public static Subject<Unit> ViewHistoryCleared {

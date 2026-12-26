@@ -569,7 +569,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>存储库</value>
+    <value>媒体库</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>文件夹管理</value>
@@ -582,6 +582,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>标签</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>历史记录</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>包含子文件夹</value>
@@ -624,6 +627,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>可以创建相册来整理媒体。</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>暂无查看历史记录</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>在详细信息查看器中显示 3 秒以上，或用外部程序、Web 查看器打开的文件，可以在这里找到。</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>已在设置中关闭查看历史记录的记录功能。</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>创建相册</value>
@@ -3942,7 +3954,7 @@ Switch display language.</value>
     <value>记录查看历史</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>在详细信息查看器中显示 3 秒以上、用外部程序打开或在 Web 查看器中打开文件时进行记录。可用于排序、搜索和日历。关闭后不再记录新的内容。</value>
+    <value>在详细信息查看器中显示 3 秒以上、用外部程序打开或在 Web 查看器中打开文件时进行记录。可用于左窗格的“历史记录”、排序、搜索和日历。关闭后不再记录新的内容。</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>清除查看历史记录</value>

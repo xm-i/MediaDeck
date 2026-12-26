@@ -18,16 +18,19 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// <param name="folderRepositoryViewModel">フォルダリポジトリ ViewModel。</param>
 	/// <param name="albumRepositoryViewModel">アルバムリポジトリ ViewModel。</param>
 	/// <param name="tagRepositoryViewModel">タグリポジトリ ViewModel。</param>
+	/// <param name="viewHistoryRepositoryViewModel">閲覧履歴の ViewModel。</param>
 	public RepositorySelectorViewModel(
 		TabStateModel tabState,
 		RepositorySelector repositorySelector,
 		FolderRepositoryViewModel folderRepositoryViewModel,
 		AlbumRepositoryViewModel albumRepositoryViewModel,
-		TagRepositoryViewModel tagRepositoryViewModel) {
-		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel];
+		TagRepositoryViewModel tagRepositoryViewModel,
+		ViewHistoryRepositoryViewModel viewHistoryRepositoryViewModel) {
+		this.RepositoryPaneViewModels = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel, viewHistoryRepositoryViewModel];
 		this.FolderRepositoryViewModel = folderRepositoryViewModel;
 		this.AlbumRepositoryViewModel = albumRepositoryViewModel;
 		this.TagRepositoryViewModel = tagRepositoryViewModel;
+		this.ViewHistoryRepositoryViewModel = viewHistoryRepositoryViewModel;
 
 		// Stateと双方向バインドするプロパティの作成
 		this.SelectedRepositoryPane = tabState.ActiveRepository.ToTwoWayBindableReactiveProperty<RepositoryType, RepositoryViewModelBase>(
@@ -35,6 +38,7 @@ public class RepositorySelectorViewModel : ViewModelBase {
 				RepositoryType.Folder => folderRepositoryViewModel,
 				RepositoryType.Album => albumRepositoryViewModel,
 				RepositoryType.Tag => tagRepositoryViewModel,
+				RepositoryType.History => viewHistoryRepositoryViewModel,
 				_ => folderRepositoryViewModel
 			},
 			// 画面の切り替えボタンは、表示されるときに選択をいったん外して戻す。外れた瞬間に State を書き換えると、
@@ -104,6 +108,13 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// タグリポジトリの ViewModel を取得します。
 	/// </summary>
 	public TagRepositoryViewModel TagRepositoryViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// 閲覧履歴の ViewModel を取得します。
+	/// </summary>
+	public ViewHistoryRepositoryViewModel ViewHistoryRepositoryViewModel {
 		get;
 	}
 }

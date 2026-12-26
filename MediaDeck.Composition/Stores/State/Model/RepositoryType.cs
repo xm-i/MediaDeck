@@ -17,5 +17,10 @@ public enum RepositoryType {
 	/// <summary>
 	/// タグリポジトリ
 	/// </summary>
-	Tag
+	Tag,
+
+	/// <summary>
+	/// 閲覧履歴
+	/// </summary>
+	History
 }

@@ -31,7 +31,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	private readonly FilesLoader _filesLoader;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
-	private readonly CalendarFileSelector _fileSelector;
+	private readonly LibraryFileSelector _fileSelector;
 	private readonly TimeProvider _timeProvider;
 	private readonly ILogger<CalendarViewerViewModel> _logger;
 	private readonly CalendarLayoutBuilder _layoutBuilder;
@@ -88,7 +88,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		FilesLoader filesLoader,
 		IFilePathService filePathService,
 		IStringProvider stringProvider,
-		CalendarFileSelector fileSelector,
+		LibraryFileSelector fileSelector,
 		ILogger<CalendarViewerViewModel> logger,
 		TimeProvider? timeProvider = null)
 		: base(ViewerType.Calendar, "Calendar", "\uE787", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {

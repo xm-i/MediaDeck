@@ -569,7 +569,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>存放庫</value>
+    <value>媒體櫃</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>資料夾管理</value>
@@ -582,6 +582,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>標籤</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>歷程記錄</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>包含子資料夾</value>
@@ -624,6 +627,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>您可以建立相簿來整理媒體。</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>尚無檢視歷程記錄</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>在詳細資料檢視器中顯示 3 秒以上，或以外部程式、Web 檢視器開啟的檔案，可以在這裡找到。</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>已在設定中關閉檢視歷程記錄的記錄功能。</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>建立相簿</value>
@@ -3942,7 +3954,7 @@ Switch display language.</value>
     <value>記錄檢視歷程</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>在詳細資料檢視器中顯示 3 秒以上、以外部程式開啟或在 Web 檢視器中開啟檔案時進行記錄。可用於排序、搜尋和行事曆。關閉此選項後不會記錄新的內容。</value>
+    <value>在詳細資料檢視器中顯示 3 秒以上、以外部程式開啟或在 Web 檢視器中開啟檔案時進行記錄。可用於左窗格的「歷程記錄」、排序、搜尋和行事曆。關閉此選項後不會記錄新的內容。</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>清除檢視歷程記錄</value>

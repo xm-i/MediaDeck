@@ -333,6 +333,17 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # 中央の一覧でファイルを選んでから、一覧にないファイルを履歴で選ぶと、その詳細に変わる。「詳細」で開いたファイルは、履歴の先頭に出る
+  Step 'main-history' {
+    Select-Tab '履歴'
+    Invoke-Element (Get-Element '海.png' -Root $main -Type $types::ListItem)
+    # 項目の名前には、最後に開いた日時も付く
+    Invoke-Element (Wait-For '履歴の項目' {
+      $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Where-Object { $_.Current.Name -like '渦.png *' } | Select-Object -First 1
+    })
+    Save-Picture 'main-history' $main
+  }
+
   Step 'main-calendar-month' {
     Select-Tab 'カレンダー'
     # 日付の書式は環境によって変わるため、件数で日を探す（2 件あるのは 1 日だけ）

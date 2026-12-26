@@ -71,6 +71,25 @@ public sealed class MediaViewHistoryServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 保存が終わってから通知するため、通知を受けた時点で閲覧履歴を読み取れることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Record_NotifiesAfterSaved() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1));
+		var savedCounts = new System.Collections.Concurrent.ConcurrentQueue<int>();
+		using var subscription = FileNotifications.ViewHistoryRecorded.Subscribe(_ => {
+			using var db = this._dbFactory.CreateDbContext();
+			savedCounts.Enqueue(db.MediaItemViewHistories.Count());
+		});
+
+		this._sut.Record(1, MediaViewSource.DetailViewer);
+		await this._sut.FlushAsync();
+
+		// ほかのテストの通知も届くため、件数ではなく保存後の通知があったことを確かめる
+		savedCounts.ShouldContain(1);
+	}
+
+	/// <summary>
 	/// 登録を削除されたファイルの履歴は作らないことを検証します。
 	/// </summary>
 	[Fact]

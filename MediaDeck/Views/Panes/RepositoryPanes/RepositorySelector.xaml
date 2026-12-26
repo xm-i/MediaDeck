@@ -8,6 +8,7 @@
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:vControls="using:MediaDeck.Views.Controls"
 	xmlns:stateModel="using:MediaDeck.Composition.Stores.State.Model"
+	xmlns:vm="using:MediaDeck.ViewModels.Panes.RepositoryPanes"
 	mc:Ignorable="d" >
 
 	<Grid>
@@ -19,7 +20,7 @@
 		<!-- Header -->
 		<vControls:PaneHeaderControl Grid.Row="0"
 			x:Uid="Repository_Header"
-			Glyph="&#xE8B7;" >
+			Glyph="&#xE8F1;" >
 			<!-- 左ペインを隠すボタン。隠したあとに出る「開く」ボタンと同じウィンドウの左端側に置く -->
 			<vControls:PaneHeaderControl.LeadingContent>
 				<Button
@@ -46,13 +47,26 @@
 					<RowDefinition Height="*" />
 				</Grid.RowDefinitions>
 
+				<!-- 名前が 1 段に収まらない幅では、折り返す -->
 				<controls:Segmented Grid.Row="0"
 					Margin="8,8,8,0"
 					HorizontalAlignment="Stretch"
 					SelectionMode="Single"
 					ItemsSource="{x:Bind ViewModel.RepositoryPaneViewModels, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedRepositoryPane.Value, Mode=TwoWay}"
-					DisplayMemberPath="Name" />
+					SelectedItem="{x:Bind ViewModel.SelectedRepositoryPane.Value, Mode=TwoWay}" >
+					<controls:Segmented.ItemsPanel>
+						<ItemsPanelTemplate>
+							<vControls:FilledWrapPanel />
+						</ItemsPanelTemplate>
+					</controls:Segmented.ItemsPanel>
+					<controls:Segmented.ItemTemplate>
+						<!-- なるべく 1 段に並ぶように、項目の左右の余白を詰める -->
+						<DataTemplate x:DataType="vm:RepositoryViewModelBase" >
+							<TextBlock Margin="-4,0"
+								Text="{x:Bind Name}" />
+						</DataTemplate>
+					</controls:Segmented.ItemTemplate>
+				</controls:Segmented>
 
 				<controls:SwitchPresenter Grid.Row="1"
 					TargetType="stateModel:RepositoryType"
@@ -67,6 +81,10 @@
 					</controls:Case>
 					<controls:Case Value="Tag" >
 						<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
+							Padding="8" />
+					</controls:Case>
+					<controls:Case Value="History" >
+						<local:ViewHistoryRepository ViewModel="{x:Bind ViewModel.ViewHistoryRepositoryViewModel,Mode=OneWay}"
 							Padding="8" />
 					</controls:Case>
 				</controls:SwitchPresenter>

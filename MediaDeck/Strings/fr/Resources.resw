@@ -584,7 +584,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Référentiel</value>
+    <value>Bibliothèque</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestion des dossiers</value>
@@ -597,6 +597,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Étiquette</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>Historique</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Inclure les sous-dossiers</value>
@@ -639,6 +642,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>Créez un album pour organiser vos médias.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Aucun historique de consultation</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Vous retrouverez ici les fichiers affichés au moins 3 secondes dans la visionneuse de détails, ou ouverts avec un programme externe ou dans la visionneuse web.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>L’enregistrement de l’historique de consultation est désactivé dans les paramètres.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Créer un album</value>
@@ -4047,7 +4059,7 @@ Switch display language.</value>
     <value>Enregistrer l’historique de consultation</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Enregistre lorsqu’un fichier est affiché au moins 3 secondes dans la visionneuse de détails, ouvert avec un programme externe ou ouvert dans la visionneuse web. Utilisable pour le tri, la recherche et le calendrier. Si cette option est désactivée, rien de nouveau n’est enregistré.</value>
+    <value>Enregistre lorsqu’un fichier est affiché au moins 3 secondes dans la visionneuse de détails, ouvert avec un programme externe ou ouvert dans la visionneuse web. Utilisable dans « Historique » du volet gauche, pour le tri, la recherche et le calendrier. Si cette option est désactivée, rien de nouveau n’est enregistré.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Effacer l’historique de consultation</value>

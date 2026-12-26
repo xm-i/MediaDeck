@@ -105,6 +105,21 @@ public class FilesLoader : DisposableBase {
 	}
 
 	/// <summary>
+	/// 指定したファイルを読み込みます。フィルターは適用しません。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムの ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>ファイルのモデル。登録されていない場合は <c>null</c></returns>
+	public virtual async Task<IMediaItemModel?> GetFileAsync(long mediaItemId, CancellationToken cancellationToken = default) {
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+		var query = db.MediaItems.AsNoTracking().Where(x => x.MediaItemId == mediaItemId);
+		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
+			return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+		}
+		return null;
+	}
+
+	/// <summary>
 	/// 検索条件に基づき、全件数を取得します。
 	/// </summary>
 	/// <param name="searchConditions">検索条件</param>
