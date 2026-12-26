@@ -569,7 +569,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>저장소</value>
+    <value>라이브러리</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>폴더 관리</value>
@@ -582,6 +582,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>태그</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>기록</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>하위 디렉터리 포함</value>
@@ -624,6 +627,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>미디어를 정리할 앨범을 만들 수 있습니다.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>보기 기록이 없습니다</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>세부 정보 뷰어에서 3초 이상 표시하거나 외부 프로그램 또는 웹 뷰어에서 연 파일을 여기에서 찾을 수 있습니다.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>설정에서 보기 기록 저장이 꺼져 있습니다.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>앨범 만들기</value>
@@ -3942,7 +3954,7 @@ Switch display language.</value>
     <value>보기 기록 저장</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>세부 정보 뷰어에서 3초 이상 표시하거나, 외부 프로그램으로 열거나, 웹 뷰어에서 열면 기록합니다. 정렬, 검색, 달력에서 사용할 수 있습니다. 끄면 새로 기록하지 않습니다.</value>
+    <value>세부 정보 뷰어에서 3초 이상 표시하거나, 외부 프로그램으로 열거나, 웹 뷰어에서 열면 기록합니다. 왼쪽 창의 '기록', 정렬, 검색, 달력에서 사용할 수 있습니다. 끄면 새로 기록하지 않습니다.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>보기 기록 지우기</value>

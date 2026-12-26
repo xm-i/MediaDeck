@@ -584,7 +584,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Repository</value>
+    <value>Raccolta</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestione cartelle</value>
@@ -597,6 +597,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Tag</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>Cronologia</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Includi sottocartelle</value>
@@ -639,6 +642,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>È possibile creare album per organizzare i contenuti multimediali.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Nessuna cronologia visualizzazioni</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Qui si trovano i file mostrati per almeno 3 secondi nel visualizzatore dettagli oppure aperti con un programma esterno o nel visualizzatore web.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>La registrazione della cronologia visualizzazioni è disattivata nelle Impostazioni.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Crea album</value>
@@ -4047,7 +4059,7 @@ Switch display language.</value>
     <value>Registra la cronologia visualizzazioni</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Registra quando un file viene mostrato per almeno 3 secondi nel visualizzatore dettagli, aperto con un programma esterno o aperto nel visualizzatore web. È possibile usarla per ordinare, cercare e nel calendario. Se disattivato, non viene registrato nulla di nuovo.</value>
+    <value>Registra quando un file viene mostrato per almeno 3 secondi nel visualizzatore dettagli, aperto con un programma esterno o aperto nel visualizzatore web. È possibile usarla in “Cronologia” nel riquadro sinistro, per ordinare, cercare e nel calendario. Se disattivato, non viene registrato nulla di nuovo.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Cancella la cronologia visualizzazioni</value>

@@ -583,7 +583,7 @@
   </data>
   <!-- Repository -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Repository</value>
+    <value>Library</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Folder Manager</value>
@@ -596,6 +596,9 @@
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Tag</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>History</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Include subfolders</value>
@@ -638,6 +641,15 @@
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>Create an album to organize your media.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>No viewing history yet</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Files you view in the detail viewer for 3 seconds or more, or open in an external program or the web viewer, can be found here.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>Recording of the viewing history is turned off in Settings.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Create album</value>
@@ -4045,7 +4057,7 @@
     <value>Record viewing history</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Records when a file is shown in the detail viewer for 3 seconds or more, opened in an external program, or opened in the web viewer. You can use it for sorting, searching, and the calendar. When turned off, nothing new is recorded.</value>
+    <value>Records when a file is shown in the detail viewer for 3 seconds or more, opened in an external program, or opened in the web viewer. You can use it in &quot;History&quot; in the left pane, for sorting and searching, and in the calendar. When turned off, nothing new is recorded.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Clear viewing history</value>

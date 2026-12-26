@@ -1,0 +1,344 @@
+using System.Collections.Specialized;
+using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.MediaItemTypes.Pdf.Models;
+using MediaDeck.ViewModels.Panes.RepositoryPanes;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.ViewModels.Panes.RepositoryPanes;
+
+/// <summary>
+/// <see cref="ViewHistoryRepositoryViewModel"/> と <see cref="LibraryFileSelector"/> の結合テスト。
+/// </summary>
+public sealed class ViewHistoryRepositoryViewModelTests {
+	private static readonly DateTime BaseTime = new(2026, 12, 1, 10, 0, 0);
+
+	/// <summary>
+	/// 表示すると新しい順に並び、表示したままファイルを開くと、ほかの項目を作り直さずに先頭へ移ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Show_ListsRecentFilesAndFollowsNewViews() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2, 3);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)), (3, BaseTime.AddHours(2)));
+
+		env.History.Show();
+		env.WaitForItems(3, 2, 1);
+		var item = env.History.Items[0];
+		item.FileName.ShouldBe(Path.GetFileName(TestMediaItems.Create(3).FilePath));
+		item.ViewedTimeText.ShouldBe("2026/12/01 12:00");
+		item.ToString().ShouldBe($"{item.FileName} 2026/12/01 12:00");
+		item.ThumbnailUri.ShouldNotBeNull().ShouldEndWith("/3.webp");
+		env.History.IsEmpty.Value.ShouldBeFalse();
+
+		var changes = new List<NotifyCollectionChangedAction>();
+		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
+		env.View((1, BaseTime.AddHours(3)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems(1, 3, 2);
+		// スクロール位置を保つため、一覧を作り直さない
+		changes.ShouldBe([NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Add]);
+		env.History.Items[1].ShouldBeSameAs(item);
+	}
+
+	/// <summary>
+	/// 表示していない間は読み込まず、次に表示したときに最新になることを検証します。
+	/// </summary>
+	[Fact]
+	public void Hide_StopsReadingUntilShownAgain() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.History.Items.Count.ShouldBe(0);
+		// 読み込み終わるまでは、履歴がないという案内を出さない
+		env.History.IsEmpty.Value.ShouldBeFalse();
+
+		env.History.Show();
+		env.WaitForItems(1);
+		env.History.Hide();
+		env.View((2, BaseTime.AddHours(1)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.Reload();
+		env.History.Items.Select(x => x.MediaItemId).ShouldBe([1]);
+
+		env.History.Show();
+		env.WaitForItems(2, 1);
+	}
+
+	/// <summary>
+	/// 登録を削除して検索し直すと一覧からも消え、履歴を消去すると案内が出て、記録がオフのときは案内の文が変わることを検証します。
+	/// </summary>
+	[Fact]
+	public void Items_FollowRemovedFilesAndClearedHistory() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)));
+		env.History.Show();
+		env.WaitForItems(2, 1);
+
+		env.UpdateDatabase(db => db.MediaItems.Where(x => x.MediaItemId == 2).ExecuteDelete());
+		env.Reload();
+		env.WaitForItems(1);
+
+		env.UpdateDatabase(db => db.MediaItemViewHistories.ExecuteDelete());
+		FileNotifications.ViewHistoryCleared.OnNext(Unit.Default);
+		env.WaitUntil(() => env.History.IsEmpty.Value);
+		env.History.Items.Count.ShouldBe(0);
+
+		env.History.EmptyDescription.Value.ShouldBe("ViewHistoryRepository_EmptyDescription");
+		env.UiConfig.RecordViewHistory.Value = false;
+		env.History.EmptyDescription.Value.ShouldBe("ViewHistoryRepository_RecordingDisabled");
+	}
+
+	/// <summary>
+	/// ファイルを選ぶと、検索条件を変えずに詳細ペインの対象になり、中央の一覧にあるファイルは一覧の中でも選択されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Select_ShowsFileInDetailPane() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2, 3);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)));
+		env.UpdateConditions(list => list.Add(new WordSearchCondition { Word = "2.jpg" }));
+		env.WaitUntil(() => env.Library.Files.Count == 1);
+		env.History.Show();
+		env.WaitForItems(2, 1);
+
+		// 中央の一覧にあるファイル
+		env.History.Select(env.History.Items[0]);
+		env.WaitForSelection(2);
+		env.Library.SelectedFile.Value.ShouldBeSameAs(env.Library.Files[0]);
+		env.Library.SelectedFiles.Value.ShouldBe([env.Library.Files[0]]);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+
+		// 検索条件に合わず、中央の一覧にないファイル
+		env.History.Select(env.History.Items[1]);
+		env.WaitForSelection(1);
+		env.Library.SelectedFile.Value.ShouldBeNull();
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
+		env.Library.Files.Select(x => x.FileModel.Id).ShouldBe([2]);
+		env.Library.SearchConditions.Count().ShouldBe(1);
+
+		// 開き直して並びが変わっても、選択したままにする
+		env.View((1, BaseTime.AddHours(2)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems(1, 2);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+
+		// 中央の一覧で選び直すと、履歴の選択も移る
+		env.Library.SelectedFiles.Value = [env.Library.Files[0]];
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
+		env.Library.SelectedFiles.Value = [];
+		env.History.SelectedItem.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ファイルを選んだ直後に別のファイルを選ぶと、後から選んだほうだけが残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void Select_KeepsLastSelection() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2, 3);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)));
+		env.UpdateConditions(list => list.Add(new WordSearchCondition { Word = "2.jpg" }));
+		env.WaitUntil(() => env.Library.Files.Count == 1);
+		env.History.Show();
+		env.WaitForItems(2, 1);
+
+		env.History.Select(env.History.Items[1]);
+		env.History.Select(env.History.Items[0]);
+		env.WaitForSelection(2);
+		Thread.Sleep(200);
+		env.WaitForSelection(2);
+	}
+
+	/// <summary>
+	/// 中央の一覧にないファイルも開けて、すでに登録がないファイルでは何もしないことを検証します。
+	/// </summary>
+	[Fact]
+	public void OpenAsync_OpensUnlistedFile() {
+		using var env = new TestEnvironment();
+		env.Seed(1);
+		env.View((1, BaseTime));
+		env.History.Show();
+		env.WaitForItems(1);
+		var item = env.History.Items[0];
+
+		// 実物のないファイルなので、開く処理まで進むと見つからないことが分かる
+		var open = env.History.OpenAsync(item);
+		env.WaitUntil(() => open.IsCompleted);
+		open.Exception.ShouldNotBeNull().InnerException.ShouldBeOfType<FileNotFoundException>().FileName.ShouldBe(item.FilePath);
+
+		env.UpdateDatabase(db => db.MediaItems.ExecuteDelete());
+		open = env.History.OpenAsync(item);
+		env.WaitUntil(() => open.IsCompleted);
+		open.IsCompletedSuccessfully.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 「履歴」タブを、アプリと同じ DI の構成で動かす環境。
+	/// </summary>
+	private sealed class TestEnvironment : IDisposable {
+		private readonly TestCultureScope _culture = new("ja-JP");
+		private readonly ManualSynchronizationContext _uiThread = new();
+		private readonly StubAppPathProvider _pathProvider = new();
+		private readonly ServiceProvider _rootProvider;
+		private readonly IServiceScope _scope;
+		private readonly FileTestDbFactory _dbFactory;
+
+		/// <summary>
+		/// 空のデータベースで準備します。
+		/// </summary>
+		public TestEnvironment() {
+			// 一覧の検索と履歴の読み込みを同時に行うため、接続を共有しないファイルのデータベースを使う
+			this._dbFactory = new FileTestDbFactory(Path.Combine(Directory.CreateDirectory(this._pathProvider.BaseDirectory).FullName, "history.db"));
+			this.UpdateDatabase(db => db.Database.EnsureCreated());
+
+			var strings = new Mock<IStringProvider>();
+			strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
+			strings.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>())).Returns<string, object?[]>((key, _) => key);
+
+			var services = new ServiceCollection();
+			services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.None));
+			global::MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.MediaItemTypes.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.ViewModels.DIRegistration.AddGeneratedServices(services);
+			global::MediaDeck.Store.DIRegistration.AddGeneratedServices(services);
+			services.AddSingleton<IDbContextFactory<MediaDeckDbContext>>(this._dbFactory);
+			services.AddSingleton<IAppPathProvider>(this._pathProvider);
+			services.AddSingleton(strings.Object);
+			services.AddSingleton<IUiDispatcher>(new QueueUiDispatcher(this._uiThread));
+			services.AddSingleton(new Mock<ILocationFactory>().Object);
+			services.AddSingleton(new Mock<IFilePickerService>().Object);
+			services.AddSingleton(new Mock<IClipboardService>().Object);
+			services.AddTransient(_ => new Mock<IPdfDocumentOperator>().Object);
+
+			this._rootProvider = services.BuildServiceProvider();
+			this._scope = this._rootProvider.CreateScope();
+			this.UiConfig = this._scope.ServiceProvider.GetRequiredService<UiConfigModel>();
+			this.Library = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
+			this.History = this._scope.ServiceProvider.GetRequiredService<ViewHistoryRepositoryViewModel>();
+		}
+
+		/// <summary>UI 設定</summary>
+		public UiConfigModel UiConfig {
+			get;
+		}
+
+		/// <summary>中央の一覧</summary>
+		public MediaContentLibraryViewModel Library {
+			get;
+		}
+
+		/// <summary>テスト対象の「履歴」タブ</summary>
+		public ViewHistoryRepositoryViewModel History {
+			get;
+		}
+
+		/// <inheritdoc />
+		public void Dispose() {
+			this._scope.Dispose();
+			this._rootProvider.Dispose();
+			this._uiThread.Dispose();
+			this._culture.Dispose();
+			this._pathProvider.Cleanup();
+		}
+
+		/// <summary>
+		/// ファイルを登録します。
+		/// </summary>
+		/// <param name="ids">登録するファイルの ID</param>
+		public void Seed(params long[] ids) {
+			this.UpdateDatabase(db => {
+				db.MediaItems.AddRange(ids.Select(id => TestMediaItems.Create(id, configure: (MediaItem x) => x.ThumbnailFileName = $"{id}.webp")));
+				db.SaveChanges();
+			});
+		}
+
+		/// <summary>
+		/// ファイルを開いた記録を加えます。
+		/// </summary>
+		/// <param name="views">開いたファイルの ID と日時</param>
+		public void View(params (long Id, DateTime ViewedTime)[] views) {
+			this.UpdateDatabase(db => {
+				db.MediaItemViewHistories.AddRange(views.Select(x => new MediaItemViewHistory {
+					MediaItemId = x.Id,
+					ViewedTime = x.ViewedTime,
+					ViewSource = MediaViewSource.DetailViewer
+				}));
+				db.SaveChanges();
+			});
+		}
+
+		/// <summary>
+		/// データベースを直接書き換えます。
+		/// </summary>
+		/// <param name="update">書き換える処理</param>
+		public void UpdateDatabase(Action<MediaDeckDbContext> update) {
+			using var db = this._dbFactory.CreateDbContext();
+			update(db);
+		}
+
+		/// <summary>
+		/// 検索条件を変えます。
+		/// </summary>
+		/// <param name="update">変える処理</param>
+		public void UpdateConditions(Action<ObservableCollections.ObservableList<ISearchCondition>> update) {
+			this.Library.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(update);
+		}
+
+		/// <summary>
+		/// 検索し直して、終わるまで待ちます。
+		/// </summary>
+		public void Reload() {
+			var finished = false;
+			using var subscription = this.Library.IsSearching.Skip(1).Where(x => !x).Subscribe(_ => finished = true);
+			this.Library.Reload();
+			this.WaitUntil(() => finished);
+		}
+
+		/// <summary>
+		/// 履歴に、指定した ID のファイルがその順に並ぶまで待ちます。
+		/// </summary>
+		/// <param name="ids">ファイルの ID</param>
+		public void WaitForItems(params long[] ids) {
+			this.WaitUntil(() => this.History.Items.Select(x => x.MediaItemId).SequenceEqual(ids));
+		}
+
+		/// <summary>
+		/// 指定した ID のファイルが選択されるまで待ちます。
+		/// </summary>
+		/// <param name="id">ファイルの ID</param>
+		public void WaitForSelection(long id) {
+			this.WaitUntil(() => this.Library.SelectedFiles.Value is [IMediaItemViewModel file] && file.FileModel.Id == id);
+		}
+
+		/// <summary>
+		/// UI スレッドのキューを処理しながら、条件を満たすまで待ちます。
+		/// </summary>
+		/// <param name="condition">待つ条件</param>
+		public void WaitUntil(Func<bool> condition) {
+			SpinWait.SpinUntil(() => {
+				this._uiThread.RunAll();
+				return condition();
+			}, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		}
+	}
+}

@@ -614,7 +614,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Репозиторий</value>
+    <value>Библиотека</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Управление папками</value>
@@ -627,6 +627,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Тег</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>История</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Включать вложенные папки</value>
@@ -669,6 +672,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>Создайте альбом, чтобы упорядочить медиафайлы.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Истории просмотра пока нет</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Здесь можно найти файлы, показанные при подробном просмотре не менее 3 секунд, открытые во внешней программе или через веб-просмотр.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>Запись истории просмотра отключена в параметрах.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Создать альбом</value>
@@ -4257,7 +4269,7 @@ Switch display language.</value>
     <value>Записывать историю просмотра</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Запись выполняется, когда файл показан при подробном просмотре не менее 3 секунд, открыт во внешней программе или через веб-просмотр. Историю можно использовать для сортировки, поиска и в календаре. Если отключено, новые записи не добавляются.</value>
+    <value>Запись выполняется, когда файл показан при подробном просмотре не менее 3 секунд, открыт во внешней программе или через веб-просмотр. Историю можно использовать в разделе «История» на левой панели, для сортировки, поиска и в календаре. Если отключено, новые записи не добавляются.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Очистить историю просмотра</value>

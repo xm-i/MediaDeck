@@ -116,6 +116,7 @@ public class MediaViewHistoryService : ServiceBase, IMediaViewHistoryService {
 	private async Task SaveAsync(long mediaItemId, DateTime viewedTime, MediaViewSource source) {
 		try {
 			await this._databaseWriteCoordinator.ExecuteAsync(ct => this.InsertAsync(mediaItemId, viewedTime, source, ct)).ConfigureAwait(false);
+			FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
 		} catch (OperationCanceledException) {
 			// アプリの終了処理が始まったあとの書き込みは受け付けられないため、保存せずに終える
 		} catch (Exception ex) {

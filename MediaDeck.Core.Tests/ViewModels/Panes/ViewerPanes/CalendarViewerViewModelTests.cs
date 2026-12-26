@@ -24,7 +24,7 @@ using Shouldly;
 namespace MediaDeck.Core.Tests.ViewModels.Panes.ViewerPanes;
 
 /// <summary>
-/// <see cref="CalendarViewerViewModel"/> と <see cref="CalendarFileSelector"/> の結合テスト。
+/// <see cref="CalendarViewerViewModel"/> と <see cref="LibraryFileSelector"/> の結合テスト。
 /// </summary>
 public sealed class CalendarViewerViewModelTests {
 	/// <summary>
@@ -515,34 +515,6 @@ public sealed class CalendarViewerViewModelTests {
 		/// <inheritdoc />
 		public override DateTimeOffset GetUtcNow() {
 			return new DateTimeOffset(localNow, TimeSpan.Zero);
-		}
-	}
-
-	/// <summary>
-	/// 処理を UI スレッドのキューに積むディスパッチャー。
-	/// </summary>
-	/// <param name="uiThread">UI スレッドの代わりのキュー。</param>
-	private sealed class QueueUiDispatcher(ManualSynchronizationContext uiThread) : IUiDispatcher {
-		/// <inheritdoc />
-		public Task RunAsync(Action action) {
-			return this.RunAsync(() => {
-				action();
-				return Task.CompletedTask;
-			});
-		}
-
-		/// <inheritdoc />
-		public Task RunAsync(Func<Task> func) {
-			var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-			uiThread.Post(async _ => {
-				try {
-					await func();
-					completion.SetResult();
-				} catch (Exception ex) {
-					completion.SetException(ex);
-				}
-			}, null);
-			return completion.Task;
 		}
 	}
 }

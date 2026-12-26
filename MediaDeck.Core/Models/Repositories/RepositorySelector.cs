@@ -2,11 +2,19 @@ namespace MediaDeck.Core.Models.Repositories;
 
 [Inject(InjectServiceLifetime.Scoped)]
 public class RepositorySelector {
-	public RepositorySelector(FolderRepository folderRepository, AlbumRepository albumRepository, TagRepository tagRepository) {
+	/// <summary>
+	/// <see cref="RepositorySelector"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="folderRepository">フォルダリポジトリ。</param>
+	/// <param name="albumRepository">アルバムリポジトリ。</param>
+	/// <param name="tagRepository">タグリポジトリ。</param>
+	/// <param name="viewHistoryRepository">閲覧履歴のリポジトリ。</param>
+	public RepositorySelector(FolderRepository folderRepository, AlbumRepository albumRepository, TagRepository tagRepository, ViewHistoryRepository viewHistoryRepository) {
 		this.Repositories = [
 			folderRepository,
 			albumRepository,
-			tagRepository
+			tagRepository,
+			viewHistoryRepository
 		];
 		this.SelectedRepository.Value = folderRepository;
 	}

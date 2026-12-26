@@ -49,6 +49,26 @@ internal static class TestMediaItems {
 	}
 
 	/// <summary>
+	/// 登録済みのメディアを開いた記録をデータベースへ保存し、最後に開いた日時も合わせます。
+	/// </summary>
+	/// <param name="dbFactory">データベースファクトリ</param>
+	/// <param name="views">開いたメディアの ID と日時</param>
+	/// <returns>完了を表すタスク</returns>
+	public static async Task SeedViewsAsync(SqliteTestDbFactory dbFactory, params (long Id, DateTime ViewedTime)[] views) {
+		await using var db = await dbFactory.CreateDbContextAsync();
+		foreach (var group in views.GroupBy(x => x.Id)) {
+			var item = await db.MediaItems.SingleAsync(x => x.MediaItemId == group.Key);
+			item.LastViewedTime = group.Max(x => x.ViewedTime);
+			db.MediaItemViewHistories.AddRange(group.Select(x => new MediaItemViewHistory {
+				MediaItemId = x.Id,
+				ViewedTime = x.ViewedTime,
+				ViewSource = MediaViewSource.DetailViewer
+			}));
+		}
+		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
 	/// <see cref="OverSqliteVariableLimit"/> 件のメディアのレコードをデータベースへ保存します。
 	/// </summary>
 	/// <param name="dbFactory">データベースファクトリ</param>

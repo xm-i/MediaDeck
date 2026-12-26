@@ -692,7 +692,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		repoSelector.AlbumRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Album);
 
 		// 切り替えの表示名は固定の英語ではなく、表示言語のリソースから取得することを確認
-		repoSelector.RepositoryPaneViewModels.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag"]);
+		repoSelector.RepositoryPaneViewModels.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History"]);
 
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
@@ -700,6 +700,10 @@ public sealed class TabLazyLoadTests : IDisposable {
 		repoSelector.SelectedRepositoryPane.Value = repoSelector.FolderRepositoryViewModel;
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Folder);
 		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+
+		repoSelector.SelectedRepositoryPane.Value = repoSelector.ViewHistoryRepositoryViewModel;
+		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.History);
+		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.History);
 
 		tabState.ActiveRepository.Value = RepositoryType.Album;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);

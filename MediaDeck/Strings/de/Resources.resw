@@ -584,7 +584,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Repository</value>
+    <value>Bibliothek</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ordnerverwaltung</value>
@@ -597,6 +597,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Tag</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>Verlauf</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Unterordner einbeziehen</value>
@@ -639,6 +642,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>Erstellen Sie ein Album, um Ihre Medien zu organisieren.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Noch kein Ansichtsverlauf</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Hier finden Sie Dateien, die Sie mindestens 3 Sekunden in der Detailanzeige angezeigt, mit einem externen Programm oder im Web-Viewer geöffnet haben.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>Die Aufzeichnung des Ansichtsverlaufs ist in den Einstellungen deaktiviert.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Album erstellen</value>
@@ -4047,7 +4059,7 @@ Switch display language.</value>
     <value>Ansichtsverlauf aufzeichnen</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Zeichnet auf, wenn eine Datei mindestens 3 Sekunden in der Detailanzeige angezeigt, mit einem externen Programm geöffnet oder im Web-Viewer geöffnet wird. Kann zum Sortieren, Suchen und im Kalender verwendet werden. Wenn deaktiviert, wird nichts Neues aufgezeichnet.</value>
+    <value>Zeichnet auf, wenn eine Datei mindestens 3 Sekunden in der Detailanzeige angezeigt, mit einem externen Programm geöffnet oder im Web-Viewer geöffnet wird. Kann unter „Verlauf“ im linken Bereich, zum Sortieren, Suchen und im Kalender verwendet werden. Wenn deaktiviert, wird nichts Neues aufgezeichnet.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Ansichtsverlauf leeren</value>

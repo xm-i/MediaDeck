@@ -569,7 +569,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>リポジトリ</value>
+    <value>ライブラリ</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>フォルダ管理</value>
@@ -582,6 +582,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>タグ</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>履歴</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>サブフォルダを含める</value>
@@ -624,6 +627,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>メディアを整理するためのアルバムを作成できます。</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>閲覧履歴がありません</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>詳細ビューアで 3 秒以上表示したり、外部プログラムや Web ビューアで開いたりすると、ここから探せるようになります。</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>閲覧履歴の記録は、設定でオフになっています。</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>アルバムを作成</value>
@@ -3942,7 +3954,7 @@ Switch display language.</value>
     <value>閲覧履歴を記録する</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>詳細ビューアで 3 秒以上表示したとき、外部プログラムで開いたとき、Web ビューアで開いたときに記録します。並べ替え・検索・カレンダーで使えます。オフにすると新しく記録しません。</value>
+    <value>詳細ビューアで 3 秒以上表示したとき、外部プログラムで開いたとき、Web ビューアで開いたときに記録します。左ペインの「履歴」・並べ替え・検索・カレンダーで使えます。オフにすると新しく記録しません。</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>閲覧履歴を消去</value>

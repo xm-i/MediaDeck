@@ -584,7 +584,7 @@ Restart the app for the change to take effect.</value>
   </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
-    <value>Repositorio</value>
+    <value>Biblioteca</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Administrador de carpetas</value>
@@ -597,6 +597,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="Repository_Tab_Tag" xml:space="preserve">
     <value>Etiqueta</value>
+  </data>
+  <data name="Repository_Tab_History" xml:space="preserve">
+    <value>Historial</value>
   </data>
   <data name="FolderRepository_IncludeSubDirectories.Content" xml:space="preserve">
     <value>Incluir subcarpetas</value>
@@ -639,6 +642,15 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="AlbumRepository_EmptyDescription.Text" xml:space="preserve">
     <value>Puede crear álbumes para organizar sus elementos multimedia.</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Todavía no hay historial de visualización</value>
+  </data>
+  <data name="ViewHistoryRepository_EmptyDescription" xml:space="preserve">
+    <value>Aquí encontrará los archivos que muestre 3 segundos o más en el visor de detalles o que abra con un programa externo o en el visor web.</value>
+  </data>
+  <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
+    <value>El registro del historial de visualización está desactivado en Configuración.</value>
   </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Crear álbum</value>
@@ -4047,7 +4059,7 @@ Switch display language.</value>
     <value>Registrar el historial de visualización</value>
   </data>
   <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
-    <value>Se registra cuando un archivo se muestra 3 segundos o más en el visor de detalles, se abre con un programa externo o se abre en el visor web. Puede usarlo para ordenar, buscar y en el calendario. Si se desactiva, no se registra nada nuevo.</value>
+    <value>Se registra cuando un archivo se muestra 3 segundos o más en el visor de detalles, se abre con un programa externo o se abre en el visor web. Puede usarlo en «Historial» del panel izquierdo, para ordenar, buscar y en el calendario. Si se desactiva, no se registra nada nuevo.</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
     <value>Borrar el historial de visualización</value>

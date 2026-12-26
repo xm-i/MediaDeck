@@ -7,25 +7,25 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.Files.Loaders;
 using Microsoft.Extensions.Logging;
 
-namespace MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
+namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
 /// <summary>
-/// カレンダーで選んだ日のファイルを、ライブラリの選択中のファイル（詳細ペインの対象）にするクラス。
+/// カレンダーの日や閲覧履歴など、一覧の外で選んだファイルを、ライブラリの選択中のファイル（詳細ペインの対象）にするクラス。
 /// </summary>
 /// <remarks>
-/// 検索結果の一覧は先頭から決まった件数までしか読み込まないため、選んだ日のファイルが一覧にないことがあります。
+/// 検索結果の一覧は条件に合うファイルを先頭から決まった件数までしか読み込まないため、選んだファイルが一覧にないことがあります。
 /// 一覧にあるファイルはその ViewModel をそのまま使い、ないものだけをこのクラスで作って、選択を外すときに破棄します。
 /// </remarks>
 [Inject(InjectServiceLifetime.Transient)]
-public class CalendarFileSelector : ViewModelBase {
+public class LibraryFileSelector : ViewModelBase {
 	private readonly MediaContentLibraryViewModel _library;
 	private readonly FilesLoader _filesLoader;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly SearchConfigModel _searchConfig;
-	private readonly ILogger<CalendarFileSelector> _logger;
+	private readonly ILogger<LibraryFileSelector> _logger;
 
-	/// <summary>選択するファイルの条件の通知（<c>null</c> は選択の解除）</summary>
-	private readonly Subject<IReadOnlyList<ISearchCondition>?> _requested = new();
+	/// <summary>選択するファイルを読み込む処理の通知（<c>null</c> は選択の解除）</summary>
+	private readonly Subject<Func<CancellationToken, Task<List<IMediaItemModel>>>?> _requested = new();
 
 	/// <summary>一覧にないためにこのクラスで作ったファイル</summary>
 	private readonly SerialDisposable _ownedFiles = new();
@@ -34,14 +34,14 @@ public class CalendarFileSelector : ViewModelBase {
 	private IMediaItemViewModel[]? _selection;
 
 	/// <summary>
-	/// <see cref="CalendarFileSelector"/> クラスの新しいインスタンスを初期化します。
+	/// <see cref="LibraryFileSelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="library">メディアライブラリ ViewModel。</param>
 	/// <param name="filesLoader">ファイルの読み込みに使うローダー。</param>
 	/// <param name="mediaItemTypeService">ファイルの ViewModel を作るサービス。</param>
 	/// <param name="searchConfig">検索設定（読み込む件数の上限）。</param>
 	/// <param name="logger">ロガー。</param>
-	public CalendarFileSelector(MediaContentLibraryViewModel library, FilesLoader filesLoader, IMediaItemTypeService mediaItemTypeService, SearchConfigModel searchConfig, ILogger<CalendarFileSelector> logger) {
+	public LibraryFileSelector(MediaContentLibraryViewModel library, FilesLoader filesLoader, IMediaItemTypeService mediaItemTypeService, SearchConfigModel searchConfig, ILogger<LibraryFileSelector> logger) {
 		this._library = library;
 		this._filesLoader = filesLoader;
 		this._mediaItemTypeService = mediaItemTypeService;
@@ -50,7 +50,7 @@ public class CalendarFileSelector : ViewModelBase {
 		this._ownedFiles.AddTo(this.CompositeDisposable);
 		this._requested.AddTo(this.CompositeDisposable);
 		this._requested
-			.SubscribeAwait(async (conditions, ct) => await this.ApplyAsync(conditions, ct), AwaitOperation.Switch)
+			.SubscribeAwait(async (read, ct) => await this.ApplyAsync(read, ct), AwaitOperation.Switch)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -59,7 +59,22 @@ public class CalendarFileSelector : ViewModelBase {
 	/// </summary>
 	/// <param name="conditions">選択するファイルの条件。</param>
 	public void Select(IReadOnlyList<ISearchCondition> conditions) {
-		this._requested.OnNext(conditions);
+		this._requested.OnNext(ct => this.ReadAsync(conditions, ct));
+	}
+
+	/// <summary>
+	/// 指定したファイルを選択します。前の読み込みが終わっていなければ取りやめます。登録が削除されていれば、選択を外します。
+	/// </summary>
+	/// <param name="mediaItemId">選択するファイルの ID。</param>
+	public void Select(long mediaItemId) {
+		// 一覧にあれば、一覧の中でも選択された状態にする
+		if (this._library.Files.FirstOrDefault(x => x.FileModel.Id == mediaItemId) is { } loadedFile) {
+			this.Clear();
+			this._library.SelectedFiles.Value = [loadedFile];
+			this._library.SelectedFile.Value = loadedFile;
+			return;
+		}
+		this._requested.OnNext(async ct => await this._filesLoader.GetFileAsync(mediaItemId, ct).ConfigureAwait(false) is { } file ? [file] : []);
 	}
 
 	/// <summary>
@@ -70,28 +85,28 @@ public class CalendarFileSelector : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 条件に一致するファイルを読み込んで選択します。
+	/// ファイルを読み込んで選択します。
 	/// </summary>
-	/// <param name="conditions">選択するファイルの条件。選択を外す場合は <c>null</c>。</param>
+	/// <param name="read">選択するファイルを読み込む処理。選択を外す場合は <c>null</c>。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
-	private async ValueTask ApplyAsync(IReadOnlyList<ISearchCondition>? conditions, CancellationToken cancellationToken) {
-		if (conditions is null) {
+	private async ValueTask ApplyAsync(Func<CancellationToken, Task<List<IMediaItemModel>>>? read, CancellationToken cancellationToken) {
+		if (read is null) {
 			this.ReplaceSelection(null, []);
 			return;
 		}
 		try {
 			// 一覧の検索を始めるときに選択が外れるため、検索が終わるのを待ってから選択する
 			await this._library.IsSearching.Where(x => !x).FirstAsync(cancellationToken);
-			var models = await Task.Run(() => this.ReadAsync(conditions, cancellationToken), cancellationToken);
+			var models = await Task.Run(() => read(cancellationToken), cancellationToken);
 			if (cancellationToken.IsCancellationRequested || this.DisposeState != DisposeState.NotDisposed) {
 				DisposeAll(models);
 				return;
 			}
 			this.SelectModels(models);
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-			// 別の日が選ばれた、またはタブが閉じられた
+			// 別のファイルが選ばれた、またはタブが閉じられた
 		} catch (Exception ex) {
-			this._logger.LogError(ex, "カレンダーで選んだ日のファイルの読み込みに失敗しました。");
+			this._logger.LogError(ex, "選んだファイルの読み込みに失敗しました。");
 		}
 	}
 

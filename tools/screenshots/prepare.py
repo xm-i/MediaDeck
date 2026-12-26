@@ -58,11 +58,18 @@ TAKEN_DATES = {
     "風景/朝焼け.jpg": "2026-01-03", "風景/夜空.jpg": "2026-01-03", "風景/海.png": "2026-01-12", "風景/パノラマ.jpg": "2026-01-15",
     "図形/フラクタル（縦長）.png": "2026-01-23", "図形/渦.png": "2025-11-08", "図形/三角形.png": "2024-05-05",
 }
+# 最後に開いた日時。左ペインの「履歴」に、新しい順に並ぶ
+VIEWED_TIMES = {
+    "風景/朝焼け.jpg": "2026-01-14 21:05:00", "動画/テスト映像.mp4": "2026-01-14 20:48:00", "図形/渦.png": "2026-01-12 08:30:00", "PDF・書庫/説明書.pdf": "2025-12-28 13:15:00",
+    "風景/一覧やカードで長い名前がどこで省略されるかを確かめるための画像_2026年12月24日.jpg": "2025-12-28 13:10:00", "風景/海.png": "2025-11-03 09:00:00",
+}
 ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"], "旅行/2026年": ["風景/海.png"]}
 
 # 撮影する画面ごとのタブ。take.ps1 が表示名で選ぶ
 VIEWERS = {"grid": 0, "list": 1, "detail": 2, "calendar": 4}
-REPOSITORIES = {"folder": 0, "album": 1, "tag": 2}
+REPOSITORIES = {"folder": 0, "album": 1, "tag": 2, "history": 3}
+# 左ペインを狭くすると、フォルダ・アルバムなどを切り替えるタブが 2 段に折り返す
+NARROW_PANE = 180
 GROUP_BY_MEDIA_TYPE = 5
 TABS = {
     "グリッド": {},
@@ -70,7 +77,9 @@ TABS = {
     "リスト": {"viewer": "list"},
     "詳細": {"viewer": "detail"},
     "タグ": {"repository": "tag"},
-    "アルバム": {"repository": "album"},
+    "アルバム": {"repository": "album", "left_width": NARROW_PANE},
+    # 中央の一覧にないファイルも履歴から選べることが分かるように、履歴のファイルの一部だけが出る条件にする
+    "履歴": {"repository": "history", "conditions": [{"___Type": "word", "Word": "風景"}]},
     "左右を隠す": {"panes": False},
     "カレンダー": {"viewer": "calendar"},
 }
@@ -169,6 +178,8 @@ def seed_database(work: pathlib.Path) -> None:
             db.execute("UPDATE MediaItems SET Rate = ? WHERE MediaItemId = ?", (rate, ids[name]))
             db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for tag in tags])
         db.executemany("UPDATE MediaItems SET TakenTime = ? WHERE MediaItemId = ?", [(f"{date} 10:00:00", ids[name]) for name, date in TAKEN_DATES.items()])
+        db.executemany("UPDATE MediaItems SET LastViewedTime = ? WHERE MediaItemId = ?", [(time, ids[name]) for name, time in VIEWED_TIMES.items()])
+        db.executemany("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, ?, 1)", [(ids[name], time) for name, time in VIEWED_TIMES.items()])
         for album, names in ALBUMS.items():
             album_id = db.execute("INSERT INTO Albums (Path, CreatedTime, LastAccessedTime) VALUES (?, ?, ?)", (album, now, now)).lastrowid
             db.executemany("INSERT INTO MediaItemAlbums (MediaItemId, AlbumId, AddedTime) VALUES (?, ?, ?)", [(ids[name], album_id, now) for name in names])
@@ -181,9 +192,10 @@ def write_state(work: pathlib.Path, theme: str) -> None:
         tabs.append({
             "TabId": str(uuid.uuid5(uuid.NAMESPACE_URL, name)),
             "DisplayName": name,
-            "SearchState": {"GroupKey": tab.get("group", 0)},
+            "SearchState": {"GroupKey": tab.get("group", 0), "SearchCondition": tab.get("conditions", [])},
             "ViewerState": {"ItemSize": 180, "ActiveViewer": VIEWERS[tab.get("viewer", "grid")]},
             "ActiveRepository": REPOSITORIES[tab.get("repository", "folder")],
+            "LeftPaneWidth": tab.get("left_width", 250),
             "IsLeftPaneOpen": tab.get("panes", True),
             "IsRightPaneOpen": tab.get("panes", True),
             "ExpandedFolderPaths": [str(work), str(work / "見本")],
