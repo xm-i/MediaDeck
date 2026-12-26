@@ -14,6 +14,31 @@
   <a href="docs/changelog/CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.1.0
+
+### New Features
+- Added the "Calendar" view, which shows your files by date (the month view shows a representative thumbnail and the number of files for each day, and the year view shows the number of files by color intensity; you can use the date taken, created, modified, or added)
+- Added an installer version to GitHub Releases, which you install by running `Setup.exe` (the zip of the Portable version is still available)
+- Added reading archives and PDFs one page at a time in the Web viewer (they open at the page you were last reading, and you can choose the page direction)
+- Added browsing by folder, tag, and album, and narrowing down by rating or by the filters saved in the app, in the Web viewer
+- Added photo slideshows and details such as date taken, tags, and rating to the Web viewer
+- Added resuming videos in the Web viewer from where you left off in the app, along with playback speed and 10-second skip
+- Added a list of the devices that recently used the Web viewer, and disconnecting them one by one (disconnecting is available when "Require a PIN" is on)
+
+### Improvements
+- Improved photos in the Web viewer so that they follow your finger as you swipe and can be zoomed by pinching or double-tapping, and made switching to the previous or next photo faster
+- Improved the Web viewer to keep your search and filters after reloading, and to scroll the list to the last file you viewed when you close it
+- Improved the Web viewer to stay signed in after the app restarts (you need to sign in again after 30 days without use)
+- Improved the Web viewer to keep the PC from going to sleep automatically while you are viewing (can be turned off with "Keep the PC awake while viewing")
+- Improved the app to save changes to tabs, search conditions, and settings automatically while it is running, so that they are less likely to be lost if the app closes unexpectedly
+- Improved the default file extensions to scan for new installations by adding WebP, PSD, and the RAW formats of major cameras (if you are updating from an earlier version, add them to the file extensions to scan in Settings)
+- Improved the Folder Manager to show the settings of the first folder as soon as you open it
+
+### Bug Fixes
+- Fixed issues with TIFF and camera RAW files where details such as date taken and camera could not be read, and where the dimensions or thumbnail were wrong or a read error occurred (use "Reanalyze" to correct files that are already registered, and regenerate their thumbnails separately)
+- Fixed an issue in the Web viewer where you could not move on from the last file while more of the list was loading
+- Fixed an issue in the Web viewer where loading was retried without a pause after the list failed to load
+
 ## v2.0.0
 
 ### New Features
