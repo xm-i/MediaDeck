@@ -4034,6 +4034,12 @@ Switch display language.</value>
   <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
     <value>Si cette option est désactivée, ils apparaissent dans le volet gauche. Dans la barre d’outils, ouvrez la liste à partir du bouton ; les filtres actifs sont affichés sous forme de puces.</value>
   </data>
+  <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
+    <value>Affichages</value>
+  </data>
+  <data name="UiConfigPage_ViewerSectionDescription.Text" xml:space="preserve">
+    <value>Les affichages désactivés n’apparaissent pas parmi les boutons d’affichage de la barre d’état. Au moins l’un des affichages Grille et Liste reste toujours visible.</value>
+  </data>
   <data name="UiConfigPage_VideoSectionHeader.Text" xml:space="preserve">
     <value>Lecture des vidéos</value>
   </data>

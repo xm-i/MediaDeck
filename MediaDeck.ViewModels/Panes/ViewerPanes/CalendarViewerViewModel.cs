@@ -65,6 +65,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="searchConditionManagerViewModel">検索条件マネージャ ViewModel。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="executionConfig">外部実行設定モデル。</param>
+	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
@@ -81,6 +82,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
@@ -91,7 +93,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		LibraryFileSelector fileSelector,
 		ILogger<CalendarViewerViewModel> logger,
 		TimeProvider? timeProvider = null)
-		: base(ViewerType.Calendar, "Calendar", "\uE787", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
+		: base(ViewerType.Calendar, "Calendar", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer) {
 		this._tabState = tabState;
 		this._library = library;
 		this._filesLoader = filesLoader;
@@ -386,7 +388,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択中の日または表示中の期間のファイルを、検索条件に加えてグリッドで一覧表示します。1 件もない場合は何もしません。
+	/// 選択中の日または表示中の期間のファイルを、検索条件に加えて一覧表示します。1 件もない場合は何もしません。
 	/// </summary>
 	public void ShowInList() {
 		if (this.CanShowInList.Value) {
@@ -395,13 +397,13 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// 期間を検索条件に加えて、グリッドで一覧表示します。
+	/// 期間を検索条件に加えて、一覧表示します。
 	/// </summary>
 	/// <param name="period">期間。日付のないファイルを一覧表示する場合は <c>null</c>。</param>
 	private void ShowInList(CalendarPeriod? period) {
 		var basis = this._tabState.ViewerState.CalendarDateBasis.Value;
 		this.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => CalendarPeriodSearchCondition.ApplyToAllRows(list, basis, period));
-		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Wrap;
+		this.SwitchToFileListViewer();
 	}
 
 	/// <summary>

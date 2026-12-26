@@ -331,6 +331,49 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 詳細ビューアを隠しているときは、サムネイルの位置から開けず、要求も選択も表示も変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void OpenFromThumbnailPosition_DetailViewerIsHidden_ReturnsFalseAndChangesNothing() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
+		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, 42);
+		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Video).ShouldBeTrue();
+		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Image).ShouldBeFalse();
+		env.GetService<UiConfigModel>().ShowDetailViewer.Value = false;
+
+		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Video).ShouldBeFalse();
+		vm.OpenFromThumbnailPosition(item).ShouldBeFalse();
+
+		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
+		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeNull();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
+	}
+
+	/// <summary>
+	/// 地図の範囲を一覧表示するとグリッドに切り替わり、グリッドを隠しているときはリストに切り替わることを検証します。
+	/// </summary>
+	/// <param name="showsGrid">グリッドを表示しているかどうか。</param>
+	/// <param name="expectedViewer">切り替え先のビュー。</param>
+	[Theory]
+	[InlineData(true, ViewerType.Wrap)]
+	[InlineData(false, ViewerType.List)]
+	public void ShowItemsInView_SwitchesToVisibleFileListViewer(bool showsGrid, ViewerType expectedViewer) {
+		using var env = new TestEnvironment();
+		env.GetService<UiConfigModel>().ShowWrapViewer.Value = showsGrid;
+		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Map;
+		using var vm = env.GetService<MapViewerViewModel>();
+		var locationFactory = env.GetService<ILocationFactory>();
+		vm.BoundsNorthWest.Value = locationFactory.Create(36, 135);
+		vm.BoundsSouthEast.Value = locationFactory.Create(35, 136);
+
+		vm.ShowItemsInView().ShouldBeTrue();
+
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(expectedViewer);
+	}
+
+	/// <summary>
 	/// 外部プログラムでサムネイルの位置から開くと、各ファイルにサムネイルの再生位置を渡し、分からないファイルは 0 を渡すことを検証します。
 	/// </summary>
 	[Fact]
@@ -467,18 +510,19 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		SearchConditionManagerViewModel searchConditionManagerViewModel,
 		TabStateModel tabState,
 		ExecutionConfigModel executionConfig,
+		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
 		ImageComparisonViewModel comparison)
 		: ViewerPaneViewModelBase(
 			ViewerType.Wrap,
 			"Test",
-			"\uE80A",
 			filesManager,
 			mediaContentLibraryViewModel,
 			searchConditionManagerViewModel,
 			tabState,
 			executionConfig,
+			uiConfig,
 			clipboardService,
 			fileRecycler,
 			comparison: comparison);
