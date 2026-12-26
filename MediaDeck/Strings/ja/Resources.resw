@@ -637,6 +637,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>閲覧履歴の記録は、設定でオフになっています。</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>重複を含める</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同じファイルを何度も開いた場合に、開いた回数だけ並べます。オフにすると、最後に開いた 1 件だけを並べます。</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>アルバムを作成</value>
   </data>

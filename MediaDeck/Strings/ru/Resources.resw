@@ -682,6 +682,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>Запись истории просмотра отключена в параметрах.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>Включать повторы</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показывать файл столько раз, сколько он был открыт. Если выключено, показывается только последнее открытие.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Создать альбом</value>
   </data>

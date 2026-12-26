@@ -494,6 +494,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Count;
 		tabState2.IsTagRepositoryGrouped.Value = false;
 		tabState2.IsTagRepositoryGrouped.Value = true;
+		tabState2.ShowViewHistoryDuplicates.Value = true;
+		tabState2.ShowViewHistoryDuplicates.Value = false;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(300);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.None);
@@ -502,6 +504,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
 		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
 		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
+		defaultTabState.ShowViewHistoryDuplicates.Value.ShouldBeFalse();
 
 		// ロード直後も初期値で DefaultTabState を上書きしない（Skip(1) による保護）
 		vm.SelectedTab.Value = tab2;
@@ -527,6 +530,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		tabState2.IsTagRepositoryGrouped.Value = true;
 		tabState2.IsTagRepositoryGrouped.Value = false;
+		tabState2.ShowViewHistoryDuplicates.Value = true;
 		defaultTabState.LeftPaneWidth.Value.ShouldBe(260);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 		defaultTabState.SearchState.GroupKey.Value.ShouldBe(GroupKey.CreationTime);
@@ -535,6 +539,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(275);
 		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeFalse();
+		defaultTabState.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
 	}
 
 	/// <summary>

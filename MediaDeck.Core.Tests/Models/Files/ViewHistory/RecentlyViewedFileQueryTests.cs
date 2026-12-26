@@ -65,6 +65,19 @@ public sealed class RecentlyViewedFileQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 重複を含めると、同じファイルも開いた回数だけ返し、続きも記録の単位で読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReadAsync_WithDuplicates_ReturnsEveryView() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		await TestMediaItems.SeedViewsAsync(this._dbFactory, (1, BaseTime), (2, BaseTime.AddHours(1)), (1, BaseTime.AddHours(2)), (1, BaseTime.AddHours(3)));
+
+		var firstPage = await this.ReadAsync(3, includesDuplicates: true);
+		firstPage.Select(x => (x.MediaItemId, x.ViewedTime)).ShouldBe([(1, BaseTime.AddHours(3)), (1, BaseTime.AddHours(2)), (2, BaseTime.AddHours(1))]);
+		(await this.ReadAsync(3, firstPage[^1].ViewHistoryId, includesDuplicates: true)).Select(x => x.MediaItemId).ShouldBe([1]);
+	}
+
+	/// <summary>
 	/// 一度も開いていなければ、空の一覧を返すことを検証します。
 	/// </summary>
 	[Fact]
@@ -77,11 +90,12 @@ public sealed class RecentlyViewedFileQueryTests : IDisposable {
 	/// <summary>
 	/// 最近開いたファイルを読み込みます。
 	/// </summary>
-	/// <param name="maxCount">読み込むファイルの数の上限</param>
+	/// <param name="maxCount">読み込む件数の上限</param>
 	/// <param name="beforeViewHistoryId">この記録より古いものを読み込む。先頭から読み込む場合は <c>null</c></param>
+	/// <param name="includesDuplicates">同じファイルを開いた回数だけ返すかどうか</param>
 	/// <returns>最近開いたファイル</returns>
-	private async Task<IReadOnlyList<RecentlyViewedFile>> ReadAsync(int maxCount, long? beforeViewHistoryId = null) {
+	private async Task<IReadOnlyList<RecentlyViewedFile>> ReadAsync(int maxCount, long? beforeViewHistoryId = null, bool includesDuplicates = false) {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
-		return await RecentlyViewedFileQuery.ReadAsync(db, beforeViewHistoryId, maxCount, CancellationToken.None);
+		return await RecentlyViewedFileQuery.ReadAsync(db, includesDuplicates, beforeViewHistoryId, maxCount, CancellationToken.None);
 	}
 }

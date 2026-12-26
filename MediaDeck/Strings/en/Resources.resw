@@ -651,6 +651,12 @@
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>Recording of the viewing history is turned off in Settings.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>Include repeats</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>List a file once for every time you opened it. When off, only the most recent time is listed.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Create album</value>
   </data>

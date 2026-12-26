@@ -20,7 +20,7 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// <summary>
-	/// 一度に読み込むファイルの数。
+	/// 一度に読み込む件数。
 	/// </summary>
 	public const int PageSize = 500;
 
@@ -47,6 +47,9 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// <summary>一覧に続きがあるかどうか</summary>
 	private bool _hasMore;
 
+	/// <summary>一覧で最後に選んだ項目。同じファイルが何行もあるときに、選んだ行を見分けるために使う</summary>
+	private ViewHistoryItem? _lastSelectedItem;
+
 	/// <summary>
 	/// <see cref="ViewHistoryRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -55,6 +58,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="fileSelector">選んだファイルを詳細ペインの対象にするクラス。</param>
 	/// <param name="filesLoader">開くファイルの読み込みに使うローダー。</param>
 	/// <param name="filePathService">サムネイルのファイルの場所を求めるサービス。</param>
+	/// <param name="tabState">タブの状態。</param>
 	/// <param name="uiConfig">UI 設定。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <param name="logger">ロガー。</param>
@@ -64,6 +68,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 		LibraryFileSelector fileSelector,
 		FilesLoader filesLoader,
 		IFilePathService filePathService,
+		TabStateModel tabState,
 		UiConfigModel uiConfig,
 		IStringProvider stringProvider,
 		ILogger<ViewHistoryRepositoryViewModel> logger) : base(RepositoryType.History, stringProvider.GetString("Repository_Tab_History"), repository) {
@@ -78,6 +83,9 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 		this.Items = this._items.ToNotifyCollectionChangedResetOnRange().AddTo(this.CompositeDisposable);
 		this.SelectedItem = new BindableReactiveProperty<ViewHistoryItem?>(null).AddTo(this.CompositeDisposable);
 		this.IsEmpty = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.ShowDuplicates = tabState.ShowViewHistoryDuplicates
+			.ToTwoWayBindableReactiveProperty(tabState.ShowViewHistoryDuplicates.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
 		this.EmptyDescription = uiConfig.RecordViewHistory
 			.Select(this.GetEmptyDescription)
 			.ToBindableReactiveProperty(this.GetEmptyDescription(uiConfig.RecordViewHistory.Value))
@@ -105,6 +113,11 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 			.Subscribe(_ => this.Refresh())
 			.AddTo(this.CompositeDisposable);
 
+		this.ShowDuplicates
+			.Skip(1)
+			.Subscribe(_ => this.Restart())
+			.AddTo(this.CompositeDisposable);
+
 		library.SelectedFiles
 			.Subscribe(_ => this.UpdateSelectedItem())
 			.AddTo(this.CompositeDisposable);
@@ -128,6 +141,13 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// 閲覧履歴が 1 件もないかどうかを取得します。最初に読み込み終わるまでは <c>false</c> です。
 	/// </summary>
 	public BindableReactiveProperty<bool> IsEmpty {
+		get;
+	}
+
+	/// <summary>
+	/// 同じファイルを開いた回数だけ並べるかどうかを取得します。<c>false</c> のときは、最後に開いた 1 件だけを並べます。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowDuplicates {
 		get;
 	}
 
@@ -169,7 +189,14 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	/// <param name="item">選んだファイル。</param>
 	public void Select(ViewHistoryItem item) {
-		if (item != this.SelectedItem.Value) {
+		if (item == this.SelectedItem.Value) {
+			return;
+		}
+		this._lastSelectedItem = item;
+		if (item.MediaItemId == this.SelectedItem.Value?.MediaItemId) {
+			// 同じファイルの別の行なので、詳細ペインはそのままにする
+			this.UpdateSelectedItem();
+		} else {
 			this._fileSelector.Select(item.MediaItemId);
 		}
 	}
@@ -204,6 +231,17 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
+	/// 並べ方が変わったときに、一覧を空にして先頭から読み込みます。
+	/// </summary>
+	private void Restart() {
+		this._items.Clear();
+		this.UpdateSelectedItem();
+		if (this._isShown) {
+			this.Refresh();
+		}
+	}
+
+	/// <summary>
 	/// 一覧を読み直します。続きを読み込んであるときは、その分も含めて読み直します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
@@ -224,7 +262,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	private async Task LoadMoreAsync(CancellationToken cancellationToken) {
 		try {
 			if (this._items.Count == 0) {
-				// 順番を待っている間に履歴が消去された
+				// 順番を待っている間に、履歴が消去されたか、並べ方が変わった
 				return;
 			}
 			var files = await this.ReadAsync(this._items[^1].ViewHistoryId, PageSize, cancellationToken);
@@ -242,11 +280,11 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// 最近開いたファイルを読み込み、続きがあるかどうかを更新します。
 	/// </summary>
 	/// <param name="beforeViewHistoryId">この記録より古いものを読み込みます。先頭から読み込む場合は <c>null</c>。</param>
-	/// <param name="maxCount">読み込むファイルの数の上限。</param>
+	/// <param name="maxCount">読み込む件数の上限。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>最近開いたファイル。</returns>
 	private async Task<IReadOnlyList<RecentlyViewedFile>> ReadAsync(long? beforeViewHistoryId, int maxCount, CancellationToken cancellationToken) {
-		var files = await this._repository.ReadRecentFilesAsync(beforeViewHistoryId, maxCount, cancellationToken);
+		var files = await this._repository.ReadRecentFilesAsync(this.ShowDuplicates.Value, beforeViewHistoryId, maxCount, cancellationToken);
 		cancellationToken.ThrowIfCancellationRequested();
 		this._hasMore = files.Count == maxCount;
 		return files;
@@ -285,8 +323,19 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	private void UpdateSelectedItem() {
 		this.SelectedItem.Value = this._library.SelectedFiles.Value is [var file]
-			? this._items.FirstOrDefault(x => x.MediaItemId == file.FileModel.Id)
+			? this.FindItem(file.FileModel.Id)
 			: null;
+	}
+
+	/// <summary>
+	/// 一覧から、指定したファイルの項目を探します。何行もあるときは、最後に選んだ行を優先し、なければ最も新しい行を返します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムの ID。</param>
+	/// <returns>項目。一覧にない場合は <c>null</c>。</returns>
+	private ViewHistoryItem? FindItem(long mediaItemId) {
+		return this._lastSelectedItem is { } item && item.MediaItemId == mediaItemId && this._items.Contains(item)
+			? item
+			: this._items.FirstOrDefault(x => x.MediaItemId == mediaItemId);
 	}
 
 	/// <summary>

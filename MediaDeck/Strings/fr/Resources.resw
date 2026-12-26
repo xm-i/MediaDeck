@@ -652,6 +652,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>L’enregistrement de l’historique de consultation est désactivé dans les paramètres.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>Inclure les répétitions</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Affiche un fichier autant de fois que vous l’avez ouvert. Si cette option est désactivée, seule la dernière ouverture est affichée.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Créer un album</value>
   </data>

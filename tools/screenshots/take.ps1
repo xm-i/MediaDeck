@@ -342,6 +342,9 @@ foreach ($theme in $Themes) {
       $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Where-Object { $_.Current.Name -like '渦.png *' } | Select-Object -First 1
     })
     Save-Picture 'main-history' $main
+    # 2 つ目のテーマでは「詳細」で開いた回数が 2 回になるため、同じファイルが 2 行並ぶ。選んだ行はそのまま残る
+    Invoke-Element (Get-Element $texts['ViewHistoryRepository_ShowDuplicates.Content'] -Root $main -Type $types::CheckBox)
+    Save-Picture 'main-history-duplicates' $main
   }
 
   Step 'main-calendar-month' {

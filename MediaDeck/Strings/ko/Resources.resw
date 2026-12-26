@@ -637,6 +637,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>설정에서 보기 기록 저장이 꺼져 있습니다.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>중복 포함</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>같은 파일을 여러 번 연 경우 연 횟수만큼 표시합니다. 끄면 마지막으로 연 기록 하나만 표시합니다.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>앨범 만들기</value>
   </data>

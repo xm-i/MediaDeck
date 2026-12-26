@@ -8,6 +8,7 @@ using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -113,6 +114,67 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.History.LoadMore();
 		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
 		env.WaitForItems([total - 1, 5, .. Enumerable.Range(1, total).Reverse().Where(x => x is not (5 or (total - 1))).Select(x => (long)x)]);
+	}
+
+	/// <summary>
+	/// 重複を含めるように変えると、開いた回数だけ並べ直してタブの状態に残し、選んだ行はその行のまま保つことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowDuplicates_ListsEveryViewAndKeepsSelectedRow() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)), (1, BaseTime.AddHours(2)));
+		env.History.Show();
+		env.WaitForItems(1, 2);
+		env.History.Select(env.History.Items[0]);
+		env.WaitForSelection(1);
+
+		env.History.ShowDuplicates.Value = true;
+		env.TabState.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
+		env.WaitForItems(1, 2, 1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+
+		// 同じファイルの別の行を選んでも、詳細ペインのファイルは読み込み直さない
+		var selection = env.Library.SelectedFiles.Value;
+		env.History.Select(env.History.Items[2]);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[2]);
+		env.Library.SelectedFiles.Value.ShouldBeSameAs(selection);
+
+		// 開き直すと行が増えるだけで、選んだ行は変わらない
+		env.View((1, BaseTime.AddHours(3)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems(1, 1, 2, 1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[3]);
+
+		// 別のファイルから、2 行目以降を直接選んでも、その行が選ばれる
+		env.History.Select(env.History.Items[2]);
+		env.WaitForSelection(2);
+		env.History.Select(env.History.Items[1]);
+		env.WaitForSelection(1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
+
+		env.History.ShowDuplicates.Value = false;
+		env.WaitForItems(1, 2);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+	}
+
+	/// <summary>
+	/// 続きを読み込んでいる間に並べ方を変えても、前の並べ方の続きが混ざらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowDuplicates_WhileLoadingMore_RestartsFromTop() {
+		const int total = ViewHistoryRepositoryViewModel.PageSize + 10;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x))), (total, BaseTime.AddDays(2))]);
+		env.History.Show();
+		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
+
+		env.History.LoadMore();
+		env.History.ShowDuplicates.Value = true;
+		env.WaitForItems([total, .. Enumerable.Range(0, ViewHistoryRepositoryViewModel.PageSize - 1).Select(x => (long)(total - x))]);
+		env.History.LoadMore();
+		env.WaitForItems([total, .. Enumerable.Range(0, total).Select(x => (long)(total - x))]);
 	}
 
 	/// <summary>
@@ -290,9 +352,15 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 
 			this._rootProvider = services.BuildServiceProvider();
 			this._scope = this._rootProvider.CreateScope();
+			this.TabState = this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
 			this.UiConfig = this._scope.ServiceProvider.GetRequiredService<UiConfigModel>();
 			this.Library = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
 			this.History = this._scope.ServiceProvider.GetRequiredService<ViewHistoryRepositoryViewModel>();
+		}
+
+		/// <summary>タブの状態</summary>
+		public TabStateModel TabState {
+			get;
 		}
 
 		/// <summary>UI 設定</summary>
