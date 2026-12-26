@@ -1,3 +1,5 @@
+using CommunityToolkit.WinUI;
+using MediaDeck.Common.Utilities;
 using MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
@@ -18,6 +20,8 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 public sealed partial class CalendarViewer {
 	/// <summary>見出しと操作を 1 段に並べ、右側に年月の一覧を出す、最小の幅 (px)</summary>
 	private const double MinWideWidth = 720;
+
+	private readonly WheelStepCounter _wheelStepCounter = new();
 
 	/// <summary>
 	/// <see cref="CalendarViewer"/> クラスの新しいインスタンスを初期化します。
@@ -97,6 +101,46 @@ public sealed partial class CalendarViewer {
 	private void DayCell_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
 		e.Handled = true;
 		this.ViewModel?.ShowInList();
+	}
+
+	/// <summary>
+	/// マスや月のカードの上でホイールを回したら、前後の月（年表示では前後の年）に移ります。下へ回すと次に移ります。
+	/// </summary>
+	/// <remarks>
+	/// ウィンドウが低くてすべてのマスが収まらないときは、回した方向の端に着くまでは、標準の動作でスクロールします。
+	/// 一覧のコントロールがスクロールする前の位置で判定できるよう、その内側のパネルでイベントを受け取ります。
+	/// </remarks>
+	/// <param name="sender">イベント発生元（マスまたは月のカードを並べるパネル）。</param>
+	/// <param name="e">イベント引数。</param>
+	private void CellsPanel_PointerWheelChanged(object sender, PointerRoutedEventArgs e) {
+		var properties = e.GetCurrentPoint(this).Properties;
+		var delta = properties.MouseWheelDelta;
+		if (delta == 0 || properties.IsHorizontalMouseWheel || KeyboardInputHelper.IsModifierKeyDown()) {
+			return;
+		}
+		if (CanScroll((ItemsWrapGrid)sender, delta)) {
+			this._wheelStepCounter.IgnoreUntilPause();
+			return;
+		}
+		e.Handled = true;
+		var steps = this._wheelStepCounter.Add(delta);
+		if (steps != 0) {
+			this.ViewModel?.MoveBy(steps);
+		}
+	}
+
+	/// <summary>
+	/// パネルを、ホイールを回した方向へまだスクロールできるかどうかを判定します。
+	/// </summary>
+	/// <param name="panel">マスまたは月のカードを並べるパネル。</param>
+	/// <param name="delta">ホイールの回転量。上へ回した場合は正の値。</param>
+	/// <returns>スクロールできる場合は <c>true</c>。</returns>
+	private static bool CanScroll(ItemsWrapGrid panel, int delta) {
+		if (panel.FindAscendant<ScrollViewer>() is not { } scrollViewer) {
+			return false;
+		}
+		var distance = ScrollEdgeDistance.FromPixels(scrollViewer.VerticalOffset, scrollViewer.ScrollableHeight);
+		return (delta > 0 ? distance.Leading : distance.Trailing) > 0;
 	}
 
 	/// <summary>
