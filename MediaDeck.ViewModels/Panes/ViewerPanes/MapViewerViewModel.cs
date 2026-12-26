@@ -43,7 +43,8 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
 		MediaItemLocationEditor locationEditor)
-		: base(ViewerType.Map, "Map", "\uE800", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
+		// 地図の絵の U+E800 は新しい Segoe Fluent Icons にしかなく、Windows 10 などで □ になるため、どの環境にもある地球を使う
+		: base(ViewerType.Map, "Map", "\uE909", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer) {
 		this._locationFactory = locationFactory;
 		this._tabState = tabState;
 		this._locationEditor = locationEditor;
