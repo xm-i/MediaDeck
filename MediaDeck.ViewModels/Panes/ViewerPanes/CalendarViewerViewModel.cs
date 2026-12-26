@@ -348,6 +348,20 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
+	/// 前後の月（年表示では前後の年）に移ります。
+	/// </summary>
+	/// <param name="offset">移る数。負の場合は前に移ります。</param>
+	public void MoveBy(int offset) {
+		var months = this._tabState.ViewerState.CalendarDisplayMode.Value == CalendarDisplayMode.Year ? offset * 12 : offset;
+		var month = this._month ?? this.GetToday();
+		var target = (month.Year * 12) + month.Month - 1 + months;
+		if (target / 12 is < 1 or > 9999) {
+			return;
+		}
+		this.MoveTo(month.AddMonths(months));
+	}
+
+	/// <summary>
 	/// 指定した月を月表示で開きます。
 	/// </summary>
 	/// <param name="month">開く月に含まれる日。</param>
@@ -534,20 +548,6 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		this.UpdateView();
 		// 検索し直すと一覧の選択が外れるため、選んでいた日のファイルを選択し直す
 		this.SelectFiles();
-	}
-
-	/// <summary>
-	/// 前後の月（年表示では前後の年）に移ります。
-	/// </summary>
-	/// <param name="offset">移る数。負の場合は前に移ります。</param>
-	private void MoveBy(int offset) {
-		var months = this._tabState.ViewerState.CalendarDisplayMode.Value == CalendarDisplayMode.Year ? offset * 12 : offset;
-		var month = this._month ?? this.GetToday();
-		var target = (month.Year * 12) + month.Month - 1 + months;
-		if (target / 12 is < 1 or > 9999) {
-			return;
-		}
-		this.MoveTo(month.AddMonths(months));
 	}
 
 	/// <summary>

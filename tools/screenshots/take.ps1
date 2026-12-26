@@ -66,6 +66,8 @@ public static class Native {
   // 影を除いた、見えているウィンドウの範囲
   public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
   public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
+  // 1 で上、-1 で下へ 1 ノッチ回す
+  public static void Wheel(int x, int y, int notches) { SetCursorPos(x, y); mouse_event(0x800u, 0, 0, unchecked((uint)(notches * 120)), UIntPtr.Zero); }
   public static int SetResolution(int width, int height) {
     var settings = new DevMode(); settings.Size = (short)Marshal.SizeOf<DevMode>();
     EnumDisplaySettingsW(null, -1, ref settings);
@@ -158,6 +160,12 @@ function Invoke-Element([System.Windows.Automation.AutomationElement]$Element) {
 function Invoke-Click([System.Windows.Automation.AutomationElement]$Element, [switch]$Right) {
   $box = $Element.Current.BoundingRectangle
   [Native]::Click($box.X + $box.Width / 2, $box.Y + $box.Height / 2, $Right)
+}
+
+# 部品の左上の角に近い位置で、ホイールを 1 ノッチ回す
+function Invoke-Wheel([System.Windows.Automation.AutomationElement]$Element, [int]$Notches) {
+  $box = $Element.Current.BoundingRectangle
+  [Native]::Wheel($box.X + 20, $box.Y + 20, $Notches)
 }
 
 function Get-Picture([IntPtr]$Window) {
@@ -340,6 +348,16 @@ foreach ($theme in $Themes) {
     $null = Get-Element '2026年1月' -Root $main
   }
 
+  # マスの上でホイールを回すと、前後の月に移る。左上のマスは、1 月では月の外、2 月では 1 日
+  Step 'main-calendar-wheel' {
+    Select-Tab 'カレンダー'
+    $cells = Get-Element 'List' -Root $main
+    Invoke-Wheel $cells -1
+    $null = Get-Element '2026年2月' -Root $main
+    Invoke-Wheel $cells 1
+    $null = Get-Element '2026年1月' -Root $main
+  }
+
   Step 'main-calendar-year' {
     Select-Tab 'カレンダー'
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
@@ -403,6 +421,13 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-narrow-calendar' $main
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Year'] -Root $main -Type $types::ListItem)
     Save-Picture 'main-narrow-calendar-year' $main
+    # 月のカードが収まらないときは、端までスクロールしてから次の年に移る
+    $cards = Get-Element 'MonthCards' -Root $main
+    Invoke-Wheel $cards -1
+    Save-Picture 'main-narrow-calendar-year-scrolled' $main
+    $null = Get-Element '2026年' -Root $main
+    $null = Wait-For '2027年' { Invoke-Wheel $cards -1; Start-Sleep -Milliseconds 500; Find-Element '2027年' -Root $main }
+    $null = Wait-For '2026年' { Invoke-Wheel $cards 1; Start-Sleep -Milliseconds 500; Find-Element '2026年' -Root $main }
     Invoke-Element (Get-Element $texts['Calendar_DisplayMode_Month'] -Root $main -Type $types::ListItem)
     # 日付の基準を、一覧の最後（閲覧日時）に変える
     $basis = Get-Element 'DateBasisComboBox' -Root $main

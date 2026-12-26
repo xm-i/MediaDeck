@@ -100,6 +100,11 @@ public sealed class CalendarViewerViewModelTests {
 		env.Calendar.Title.Value.ShouldBe("2025年12月");
 		env.Calendar.TodayCommand.Execute(Unit.Default);
 		env.Calendar.Title.Value.ShouldBe("2026年11月");
+		// ホイールをまとめて回すと、一度に複数の月を移る
+		env.Calendar.MoveBy(3);
+		env.Calendar.Title.Value.ShouldBe("2027年2月");
+		env.Calendar.MoveBy(-14);
+		env.Calendar.Title.Value.ShouldBe("2025年12月");
 
 		// 月表示で年を選ぶと、その年のファイルのある最も新しい月に移る
 		env.Calendar.OpenIndexItem(env.Calendar.IndexItems.Value.Single(x => x.Period == new CalendarPeriod(2024)));
@@ -114,6 +119,8 @@ public sealed class CalendarViewerViewModelTests {
 		env.Calendar.SelectedIndexItem.Value.ShouldNotBeNull().Period.ShouldBe(new CalendarPeriod(2024));
 		env.Calendar.NextCommand.Execute(Unit.Default);
 		env.Calendar.Title.Value.ShouldBe("Calendar_YearFormat[2025]");
+		env.Calendar.MoveBy(-2);
+		env.Calendar.Title.Value.ShouldBe("Calendar_YearFormat[2023]");
 
 		env.Calendar.OpenMonth(new DateOnly(2024, 2, 1));
 		env.Calendar.IsYearMode.Value.ShouldBeFalse();

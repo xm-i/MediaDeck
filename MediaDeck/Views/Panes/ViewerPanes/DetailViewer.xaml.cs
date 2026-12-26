@@ -1,4 +1,5 @@
 using CommunityToolkit.WinUI;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -28,7 +29,6 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// 詳細ビューアの View 実装。
 /// </summary>
 public sealed partial class DetailViewer {
-	private const int WheelDeltaThreshold = 120;
 	private const double ItemHorizontalMargin = 8.0;
 	private const double ScrollSmoothingSpeed = 25.0;
 
@@ -42,8 +42,7 @@ public sealed partial class DetailViewer {
 	private bool _isWheelHandlerAttached;
 	private readonly DetailPreviewStagingCoordinator _stagingCoordinator = new();
 	private readonly DetailPreviewViewPool<MediaType, FrameworkElement> _normalPreviewPool = new();
-	private int _wheelDeltaAccumulator;
-	private DateTime _lastWheelTime = DateTime.MinValue;
+	private readonly WheelStepCounter _wheelStepCounter = new();
 	private DateTime _lastRenderTime = DateTime.MinValue;
 	private bool _isInitialLoaded;
 	private bool _isAnimating;
@@ -1161,7 +1160,7 @@ public sealed partial class DetailViewer {
 		var ctrlKeyState = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);
 		if (ctrlKeyState.HasFlag(CoreVirtualKeyStates.Down)) {
 			// Ctrl+ホイール: サムネイルサイズ変更
-			this._wheelDeltaAccumulator = 0;
+			this._wheelStepCounter.Reset();
 			var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
 			this.ViewModel?.AdjustItemSize(delta);
 			e.Handled = true;
@@ -1176,40 +1175,7 @@ public sealed partial class DetailViewer {
 		// デフォルトの水平スクロール（ScrollViewer による勝手な横移動）を抑止
 		e.Handled = true;
 
-		this.HandleWheelStep(wheelDelta);
-	}
-
-	/// <summary>
-	/// ホイールの回転デルタを累積し、閾値に達するごとに選択を移動します。
-	/// </summary>
-	/// <param name="delta">ホイールデルタ値。</param>
-	private void HandleWheelStep(int delta) {
-		var now = DateTime.UtcNow;
-		if ((now - this._lastWheelTime).TotalMilliseconds > 300) {
-			this._wheelDeltaAccumulator = 0;
-		}
-		this._lastWheelTime = now;
-
-		// 回転方向が逆転した場合はアキュムレータをリセット
-		if ((this._wheelDeltaAccumulator > 0 && delta < 0) || (this._wheelDeltaAccumulator < 0 && delta > 0)) {
-			this._wheelDeltaAccumulator = 0;
-		}
-
-		this._wheelDeltaAccumulator += delta;
-
-		int steps = 0;
-		// 下スクロール (delta < 0) で右に移動 (Index + 1)
-		while (this._wheelDeltaAccumulator <= -WheelDeltaThreshold) {
-			this._wheelDeltaAccumulator += WheelDeltaThreshold;
-			steps++;
-		}
-
-		// 上スクロール (delta > 0) で左に移動 (Index - 1)
-		while (this._wheelDeltaAccumulator >= WheelDeltaThreshold) {
-			this._wheelDeltaAccumulator -= WheelDeltaThreshold;
-			steps--;
-		}
-
+		var steps = this._wheelStepCounter.Add(wheelDelta);
 		if (steps != 0) {
 			this.MoveSelection(steps);
 		}

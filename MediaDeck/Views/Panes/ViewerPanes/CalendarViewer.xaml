@@ -215,7 +215,9 @@
 					</controls:FillGridView.ItemContainerTransitions>
 					<controls:FillGridView.ItemsPanel>
 						<ItemsPanelTemplate>
-							<ItemsWrapGrid Orientation="Horizontal" />
+							<ItemsWrapGrid Orientation="Horizontal"
+								Background="Transparent"
+								PointerWheelChanged="CellsPanel_PointerWheelChanged" />
 						</ItemsPanelTemplate>
 					</controls:FillGridView.ItemsPanel>
 					<controls:FillGridView.ItemTemplate>
@@ -303,7 +305,9 @@
 					</controls:FillGridView.ItemContainerTransitions>
 					<controls:FillGridView.ItemsPanel>
 						<ItemsPanelTemplate>
-							<ItemsWrapGrid Orientation="Horizontal" />
+							<ItemsWrapGrid Orientation="Horizontal"
+								Background="Transparent"
+								PointerWheelChanged="CellsPanel_PointerWheelChanged" />
 						</ItemsPanelTemplate>
 					</controls:FillGridView.ItemsPanel>
 					<controls:FillGridView.ItemTemplate>
