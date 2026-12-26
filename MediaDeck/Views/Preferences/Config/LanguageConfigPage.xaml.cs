@@ -3,7 +3,7 @@ using MediaDeck.ViewModels.Preferences.Config;
 namespace MediaDeck.Views.Preferences.Config;
 
 /// <summary>
-/// 言語設定ページ。
+/// 表示言語と日付の表示の設定ページ。
 /// </summary>
 public sealed partial class LanguageConfigPage : LanguageConfigPageBase {
 	/// <summary>

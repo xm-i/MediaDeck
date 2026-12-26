@@ -8,6 +8,7 @@ using FFMpegCore;
 using MapControl;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -153,8 +154,13 @@ public partial class App {
 #endif
 		if (Ioc.Default.GetService<IStringProvider>() is Services.Localization.StringProvider stringProvider) {
 			stringProvider.ResetResources();
-			// 日付・数値の書式やファイルサイズの単位が文言の言語と食い違わないよう、.NET のカルチャを表示言語に合わせる
-			Common.Utilities.AppCultureResolver.Apply(stringProvider.LanguageTag);
+			// 日付・数値の書式やファイルサイズの単位が文言の言語と食い違わないよう、.NET のカルチャを表示言語に合わせる。
+			// 日付の形式と週の始まりは、設定で選ばれていればそれに置き換える
+			var languageConfig = this._configStore.Config.LanguageConfig;
+			Common.Utilities.AppCultureResolver.Apply(
+				stringProvider.LanguageTag,
+				languageConfig.DateFormat.Value.ToShortDatePattern(),
+				languageConfig.FirstDayOfWeek.Value);
 		}
 		// 読み込めなかったときのエラーを設定された言語で表示できるよう、言語設定の適用後に読み込む
 		this._stateStore = this.LoadStoreOrExit<IStateStore>();

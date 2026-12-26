@@ -113,7 +113,7 @@ sequenceDiagram
    1. `BaseDirectory` 作成 → `BuildConfigureServices()`（Serilog・各プロジェクトの `AddGeneratedServices`・`AddDbContextFactory<MediaDeckDbContext>`・UI スレッドで `IUiDispatcher` 事前解決）。
    2. 未処理例外ハンドラ登録（キャンセルや終了時 `ObjectDisposedException` は Debug ログのみ）。
    3. `ConfigStore` 読み込み（失敗時は終了）。
-   4. UI 初期化前の言語適用（Packaged / Unpackaged で `PrimaryLanguageOverride` を切り分け、Unpackaged は `ProcessUILanguageUtility.TrySet` も実行、`AppCultureResolver.Apply`）。
+   4. UI 初期化前の言語適用（Packaged / Unpackaged で `PrimaryLanguageOverride` を切り分け、Unpackaged は `ProcessUILanguageUtility.TrySet` も実行、設定された日付の形式と週の始まりを含めて `AppCultureResolver.Apply`）。
    5. `StateStore` 読み込み（エラーを適用済み言語で出せるよう言語適用後）。
    6. `InitializeComponent()`, `DispatcherShutdownMode = OnExplicitShutdown`, `AppDomain.ProcessExit` へ最終クリーンアップ登録。
 3. **`App.OnLaunched`**:

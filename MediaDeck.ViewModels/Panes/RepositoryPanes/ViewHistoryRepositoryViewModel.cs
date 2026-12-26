@@ -47,6 +47,9 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// <summary>一覧に続きがあるかどうか</summary>
 	private bool _hasMore;
 
+	/// <summary>並べ方が変わって一覧を空にした回数。読み込みが終わるまでに変わっていれば、前の並べ方の結果なので一覧に反映しない</summary>
+	private int _restartCount;
+
 	/// <summary>一覧で最後に選んだ項目。同じファイルが何行もあるときに、選んだ行を見分けるために使う</summary>
 	private ViewHistoryItem? _lastSelectedItem;
 
@@ -181,7 +184,8 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 			return;
 		}
 		this._isLoadingMore = true;
-		this._requested.OnNext(this.LoadMoreAsync);
+		var restartCount = this._restartCount;
+		this._requested.OnNext(ct => this.LoadMoreAsync(restartCount, ct));
 	}
 
 	/// <summary>
@@ -231,9 +235,11 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 並べ方が変わったときに、一覧を空にして先頭から読み込みます。
+	/// 並べ方が変わったときに、一覧を空にして先頭から読み込みます。終わっていない読み込みの結果は使いません。
 	/// </summary>
 	private void Restart() {
+		this._restartCount++;
+		this._hasMore = false;
 		this._items.Clear();
 		this.UpdateSelectedItem();
 		if (this._isShown) {
@@ -243,29 +249,43 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 
 	/// <summary>
 	/// 一覧を読み直します。続きを読み込んであるときは、その分も含めて読み直します。
+	/// 終わる前に画面から外れたときは、次に表示したときに読み直すため、一覧を変えません。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>非同期タスク。</returns>
 	private async Task RefreshAsync(CancellationToken cancellationToken) {
 		// 読み込みを始めたあとの変化は、次の読み直しで拾う
 		this._isRefreshQueued = false;
-		var pageCount = Math.Max(1, (this._items.Count + PageSize - 1) / PageSize);
-		var files = await this.ReadAsync(null, pageCount * PageSize, cancellationToken);
+		if (!this._isShown) {
+			return;
+		}
+		var restartCount = this._restartCount;
+		var maxCount = Math.Max(1, (this._items.Count + PageSize - 1) / PageSize) * PageSize;
+		var files = await this.ReadAsync(null, maxCount, cancellationToken);
+		if (!this._isShown || restartCount != this._restartCount) {
+			return;
+		}
+		this._hasMore = files.Count == maxCount;
 		this.Apply(files);
 	}
 
 	/// <summary>
-	/// 一覧の続きを読み込み、末尾に加えます。
+	/// 一覧の続きを読み込み、末尾に加えます。終わる前に並べ方が変わったときは、何も加えません。
 	/// </summary>
+	/// <param name="restartCount">続きを求めたときの <see cref="_restartCount"/>。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>非同期タスク。</returns>
-	private async Task LoadMoreAsync(CancellationToken cancellationToken) {
+	private async Task LoadMoreAsync(int restartCount, CancellationToken cancellationToken) {
 		try {
-			if (this._items.Count == 0) {
-				// 順番を待っている間に、履歴が消去されたか、並べ方が変わった
+			if (restartCount != this._restartCount || this._items.Count == 0) {
+				// 順番を待っている間に、並べ方が変わったか、履歴が消去された
 				return;
 			}
 			var files = await this.ReadAsync(this._items[^1].ViewHistoryId, PageSize, cancellationToken);
+			if (restartCount != this._restartCount) {
+				return;
+			}
+			this._hasMore = files.Count == PageSize;
 			// まとめて加えると一覧全体の作り直しとして通知されるため、スクロール位置を保てるように 1 件ずつ加える
 			foreach (var file in files) {
 				this._items.Add(this.CreateItem(file));
@@ -277,7 +297,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 最近開いたファイルを読み込み、続きがあるかどうかを更新します。
+	/// 今の並べ方で、最近開いたファイルを読み込みます。
 	/// </summary>
 	/// <param name="beforeViewHistoryId">この記録より古いものを読み込みます。先頭から読み込む場合は <c>null</c>。</param>
 	/// <param name="maxCount">読み込む件数の上限。</param>
@@ -286,7 +306,6 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	private async Task<IReadOnlyList<RecentlyViewedFile>> ReadAsync(long? beforeViewHistoryId, int maxCount, CancellationToken cancellationToken) {
 		var files = await this._repository.ReadRecentFilesAsync(this.ShowDuplicates.Value, beforeViewHistoryId, maxCount, cancellationToken);
 		cancellationToken.ThrowIfCancellationRequested();
-		this._hasMore = files.Count == maxCount;
 		return files;
 	}
 

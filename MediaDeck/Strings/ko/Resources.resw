@@ -567,6 +567,24 @@ The selected language takes effect after restarting the app.</value>
     <value>변경 내용을 적용하려면 앱을 다시 시작하세요.
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>'자동'을 선택하면 표시 언어와 Windows 국가별 설정을 따릅니다. 변경 내용은 앱을 다시 시작한 후 적용됩니다.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>날짜 형식</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>목록, 세부 정보 등에 표시되는 날짜의 순서와 구분 기호입니다.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>한 주의 시작 요일</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>달력의 배열과 '이번 주', '지난주' 그룹을 나누는 데 사용됩니다.</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>라이브러리</value>
@@ -1707,14 +1725,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>언어 / Language</value>
+    <value>언어 및 지역 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>앱 표시 언어를 전환합니다.
+    <value>앱 표시 언어와 날짜 표시 방식을 설정합니다.
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>시스템 기본값 / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>자동</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>환경</value>

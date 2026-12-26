@@ -567,6 +567,24 @@ The selected language takes effect after restarting the app.</value>
     <value>若要应用更改，请重启应用。
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>选择“自动”时，将遵循显示语言和 Windows 的区域设置。更改将在重启应用后生效。</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>日期格式</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>列表、详细信息等处所显示日期的顺序和分隔符。</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>一周的第一天</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>用于日历的排列，以及“本周”和“上周”分组的划分。</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>媒体库</value>
@@ -1707,14 +1725,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>语言 / Language</value>
+    <value>语言和区域 / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>切换应用的显示语言。
+    <value>设置应用的显示语言和日期的显示方式。
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>系统默认 / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>自动</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>环境</value>

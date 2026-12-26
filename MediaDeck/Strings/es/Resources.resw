@@ -582,6 +582,24 @@ The selected language takes effect after restarting the app.</value>
     <value>Para aplicar el cambio, reinicie la aplicación.
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>Fechas</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>«Automático» sigue el idioma de la interfaz y la configuración regional de Windows. Los cambios se aplicarán después de reiniciar la aplicación.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>Formato de fecha</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>Orden y separadores de las fechas que se muestran en listas, detalles y otros lugares.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>Primer día de la semana</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>Se usa para la disposición del calendario y para los grupos «Esta semana» y «La semana pasada».</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Biblioteca</value>
@@ -1746,14 +1764,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>Idioma / Language</value>
+    <value>Idioma y región / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Cambiar el idioma de la aplicación.
+    <value>Configurar el idioma de la aplicación y la presentación de las fechas.
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Predeterminado del sistema / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>Automático</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>Entorno</value>

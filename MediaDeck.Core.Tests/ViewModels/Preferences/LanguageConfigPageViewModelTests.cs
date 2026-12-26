@@ -1,4 +1,6 @@
 using System.Globalization;
+using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.ViewModels.Preferences.Config;
 using Shouldly;
@@ -63,5 +65,77 @@ public sealed class LanguageConfigPageViewModelTests {
 		vm.SelectedLanguage.Value = japaneseOption;
 		vm.IsRestartRequired.Value.ShouldBeFalse();
 		model.Language.Value.ShouldBe("ja-JP");
+	}
+
+	/// <summary>
+	/// 日付の形式と週の始まりの変更が設定に反映され、どちらか一方でも初期値と違う間は再起動案内が出ることを検証します。
+	/// </summary>
+	[Fact]
+	public void DateSettings_UpdateModelAndRequireRestartWhileChanged() {
+		var model = new LanguageConfigModel();
+		using var vm = new LanguageConfigPageViewModel(model, new StubStringProvider());
+		vm.SelectedDateFormat.Value.DateFormat.ShouldBe(AppDateFormat.Default);
+		vm.SelectedFirstDayOfWeek.Value.DayOfWeek.ShouldBeNull();
+		vm.IsRestartRequired.Value.ShouldBeFalse();
+
+		vm.SelectedDateFormat.Value = vm.DateFormatOptions.Single(x => x.DateFormat == AppDateFormat.YearMonthDayHyphen);
+		vm.SelectedFirstDayOfWeek.Value = vm.FirstDayOfWeekOptions.Single(x => x.DayOfWeek == DayOfWeek.Monday);
+		model.DateFormat.Value.ShouldBe(AppDateFormat.YearMonthDayHyphen);
+		model.FirstDayOfWeek.Value.ShouldBe(DayOfWeek.Monday);
+		vm.IsRestartRequired.Value.ShouldBeTrue();
+
+		vm.SelectedDateFormat.Value = vm.DateFormatOptions[0];
+		vm.IsRestartRequired.Value.ShouldBeTrue();
+
+		vm.SelectedFirstDayOfWeek.Value = vm.FirstDayOfWeekOptions[0];
+		model.FirstDayOfWeek.Value.ShouldBeNull();
+		vm.IsRestartRequired.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 保存済みの設定が選択された状態で開くことを検証します。設定ファイルに未知の値がある場合は「自動」にします。
+	/// </summary>
+	[Fact]
+	public void DateSettings_SelectSavedValuesAndFallBackToAutomatic() {
+		var model = new LanguageConfigModel();
+		model.DateFormat.Value = AppDateFormat.DayMonthYearDot;
+		model.FirstDayOfWeek.Value = DayOfWeek.Saturday;
+		using (var vm = new LanguageConfigPageViewModel(model, new StubStringProvider())) {
+			vm.SelectedDateFormat.Value.DateFormat.ShouldBe(AppDateFormat.DayMonthYearDot);
+			vm.SelectedFirstDayOfWeek.Value.DayOfWeek.ShouldBe(DayOfWeek.Saturday);
+			vm.IsRestartRequired.Value.ShouldBeFalse();
+		}
+
+		model.DateFormat.Value = (AppDateFormat)999;
+		model.FirstDayOfWeek.Value = (DayOfWeek)9;
+		using (var vm = new LanguageConfigPageViewModel(model, new StubStringProvider())) {
+			vm.SelectedDateFormat.Value.ShouldBeSameAs(vm.DateFormatOptions[0]);
+			vm.SelectedFirstDayOfWeek.Value.ShouldBeSameAs(vm.FirstDayOfWeekOptions[0]);
+			vm.IsRestartRequired.Value.ShouldBeFalse();
+		}
+	}
+
+	/// <summary>
+	/// 選択肢の表示名が見本の日付と曜日の名前になり、「自動」には設定で置き換える前の値が添えられることを検証します。
+	/// </summary>
+	[Fact]
+	public void DateOptions_ShowSamplesAndUncustomizedAutomaticValue() {
+		using var _ = new TestCultureScope("en-US");
+		CultureInfo.CurrentCulture = AppCultureResolver.Customize(CultureInfo.CurrentCulture, "dd.MM.yyyy", DayOfWeek.Monday);
+		using var vm = new LanguageConfigPageViewModel(new LanguageConfigModel(), new StubStringProvider());
+
+		vm.DateFormatOptions[0].DisplayName.ShouldContain("12/31/2026");
+		vm.DateFormatOptions.Skip(1).Select(x => x.DisplayName).ShouldBe([
+			"2026/12/31",
+			"2026-12-31",
+			"2026.12.31",
+			"31/12/2026",
+			"31-12-2026",
+			"31.12.2026",
+			"12/31/2026",
+		]);
+		vm.FirstDayOfWeekOptions[0].DisplayName.ShouldContain("Sunday");
+		vm.FirstDayOfWeekOptions.Skip(1).Select(x => x.DisplayName).ShouldBe(
+			["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
 	}
 }

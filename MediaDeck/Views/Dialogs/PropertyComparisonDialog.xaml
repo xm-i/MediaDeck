@@ -6,6 +6,7 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:local="using:MediaDeck.Views.Dialogs"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:viewmodels="using:MediaDeck.ViewModels.Dialogs"
 	mc:Ignorable="d"
 	x:Uid="PropertyComparisonDialog"
@@ -36,6 +37,8 @@
 		</DataTemplate>
 		<DataTemplate x:Key="DateTimeTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
 			<CalendarDatePicker Date="{x:Bind DateTimeValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+								DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+								FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}"
 								x:Uid="PropertyComparisonDialog_Date"
 								Loaded="ValueControl_Loaded" />
 		</DataTemplate>

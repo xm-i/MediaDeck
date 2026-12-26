@@ -612,6 +612,24 @@ The selected language takes effect after restarting the app.</value>
     <value>Чтобы применить изменение, перезапустите приложение.
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>Даты</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>При выборе «Автоматически» используются язык интерфейса и региональные параметры Windows. Изменения вступят в силу после перезапуска приложения.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>Формат даты</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>Порядок и разделители дат в списках, сведениях и других местах.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>Первый день недели</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>Используется в календаре и для групп «На этой неделе» и «На прошлой неделе».</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Библиотека</value>
@@ -1824,14 +1842,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>Язык / Language</value>
+    <value>Язык и регион / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Переключение языка интерфейса приложения.
+    <value>Настройка языка интерфейса и отображения дат в приложении.
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Язык системы / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>Автоматически</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>Среда</value>

@@ -41,6 +41,48 @@
 					DisplayMemberPath="DisplayName" />
 			</toolkit:SettingsCard>
 
+			<!-- 日付 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="DateConfig_SectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="DateConfig_SectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE787;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="DateFormatLabelText" x:Uid="DateConfig_FormatLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="DateConfig_FormatDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind DateFormatLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="240"
+					ItemsSource="{x:Bind ViewModel.DateFormatOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedDateFormat.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayName" />
+			</toolkit:SettingsCard>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE8C0;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="FirstDayOfWeekLabelText" x:Uid="DateConfig_FirstDayOfWeekLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="DateConfig_FirstDayOfWeekDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind FirstDayOfWeekLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="240"
+					ItemsSource="{x:Bind ViewModel.FirstDayOfWeekOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedFirstDayOfWeek.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayName" />
+			</toolkit:SettingsCard>
+
 			<InfoBar x:Uid="LanguageConfigPage_RestartNotice"
 				IsOpen="{x:Bind ViewModel.IsRestartRequired.Value, Mode=OneWay}"
 				IsClosable="False"
