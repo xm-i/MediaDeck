@@ -1,17 +1,9 @@
 name: Screenshots
 
-# 画面を変える PR で、アプリを Windows で起動して各画面の画像を撮る。見た目の崩れは、ビルドとテストでは見つけられないため。
+# アプリを Windows で起動して各画面の画像を撮る。見た目の崩れは、ビルドとテストでは見つけられないため。
+# 時間がかかるため PR では自動で動かさず、見た目を確かめたいときにだけ、ブランチを指定して手動で実行する。
 # 画像は実行結果の Artifacts からダウンロードできる。AI アシスタントは tools/screenshots/fetch.py で取り出して見る。
 on:
-  pull_request:
-    paths:
-      - '**.xaml'
-      - '**.xaml.cs'
-      - 'MediaDeck/Views/**'
-      - 'MediaDeck/Strings/ja/**'
-      - 'MediaDeck.MediaItemTypes.UI/**'
-      - 'tools/screenshots/**'
-      - '.github/workflows/screenshots.yml'
   workflow_dispatch:
 
 concurrency:
