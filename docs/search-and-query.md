@@ -28,7 +28,7 @@
   - `CreateSaveableSnapshot`: 未確定スタブ（`IsConfigured == false`）を除いて正規化します（スマートアルバム保存用）。
 - 入力時（`SearchConditionManagerViewModel`）: 先頭が `-` / `－`（`\uFF0D`）/ `−`（`\u2212`）かつ 2 文字以上の単語は除外条件になります。区切り文字は `,` のほか IME の `、` `､` `，` も受け付けます。
 
-### 1.3 全 9 種の `ISearchCondition` 実装
+### 1.3 全 10 種の `ISearchCondition` 実装
 
 配置: `MediaDeck.Core/Models/Files/SearchConditions/`
 
@@ -40,6 +40,7 @@
 | `AlbumSearchCondition` | `"album"` | 不可 | サブアルバム含む場合は `Path == p \|\| Path.StartsWith($"{p}/")`。リネーム追従ヘルパーあり |
 | `AddressSearchCondition` | `"address"` | 可 | 親階層を遡って `Position.Addresses` の AND 条件を生成（`IsYet`/`IsFailure` ノードにも対応） |
 | `GeoBoundsSearchCondition` | `"geobounds"` | 可 | 緯度範囲と経度範囲（`-180..180` 正規化・日付変更線またぎ対応）。地図の「この範囲を一覧表示」から全 OR 行に追加される |
+| `CalendarPeriodSearchCondition` | `"calendarperiod"` | 可 | 日付の基準（`CalendarDateBasis`: `TakenTime`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `LastAccessTime`）と年・月・日で、始まりを含み終わりを含まない範囲を絞り込む。年がない場合は撮影日時のないファイルを探す。カレンダーの「一覧表示」から全 OR 行に追加され、カレンダーに戻ると外れる |
 | `PropertySearchCondition` | `"property"` | 可 | `IsConfigured` 時のみ `MediaItemPropertyCatalog.Find(PropertyName)?.Build(...)` へ委譲 |
 | `MetadataSearchCondition` | `"metadata"` | 可 | `meta.` 条件（2.3 節参照） |
 | `OrSeparatorSearchCondition` | `"or"` | 不可 | 行区切りマーカー（`WherePredicate => null`） |
@@ -112,6 +113,7 @@ flowchart LR
   - `IncrementalLoadCount`（既定 `1000`）: 2 回目以降のフラッシュ単位
   - `MaxLoadCount`（既定 `3000`）: 1 回のロード操作の最大取得件数
   - `_loadedIds` で重複排除しつつ `_nextOffset` を進め、初回で `MaxLoadCount` 到達時のみ総件数を問い合わせます。
+- **カレンダーの集計（`MediaCalendarQuery`）**: `BuildFilteredQuery` の結果の全体を、件数と代表のファイルの ID だけ日ごとに 1 回でまとめます（段階的読み込みの件数には左右されません）。日時は文字列で保存されているため、日付の関数を使わず先頭の 10 文字でまとめます。月や年を切り替えても数え直さず、代表のサムネイルだけを月ごとに読み込みます。
 - **リポジトリ層（`MediaDeck.Core/Models/Repositories/`）**:
   - `FolderRepository`: `DirectoryPath` ごとの集計からツリーを構築し `MergeFrom` で展開状態を維持。
   - `AlbumRepository`: 通常アルバムとスマートアルバムを管理。アイテム追加は `IdChunkSize = 500` 分割。リネーム時は配下パス・スマートアルバム JSON・通知・未ロードタブの状態も書き換えます。
