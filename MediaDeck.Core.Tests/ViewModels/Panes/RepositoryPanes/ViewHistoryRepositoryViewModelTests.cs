@@ -73,9 +73,11 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 
 		var changes = new HashSet<NotifyCollectionChangedAction>();
 		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
-		// 末尾の項目が何度も表示されても、続きは一度だけ読み込む
-		env.History.LoadMore();
-		env.History.LoadMore();
+		// 続きを読み込んでいる間に末尾の項目が何度も表示されても、続きは一度だけ読み込む
+		using (env.HoldReads()) {
+			env.History.LoadMore();
+			env.History.LoadMore();
+		}
 		env.WaitForItems(Descending(total, ViewHistoryRepositoryViewModel.PageSize * 2));
 		// 一覧を作り直すとスクロール位置が失われる
 		changes.ShouldBe([NotifyCollectionChangedAction.Add]);
@@ -174,15 +176,17 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.History.Show();
 		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
 
-		// キューを処理するまで読み込みは終わらないため、どれも終わらないうちに並べ方が変わる
-		for (var i = 0; i < refreshCount; i++) {
-			env.History.Show();
-		}
-		env.History.LoadMore();
-		env.History.ShowDuplicates.Value = true;
-		env.History.Items.Count.ShouldBe(0);
 		var changes = new HashSet<NotifyCollectionChangedAction>();
-		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
+		// どの読み込みも終わらないうちに並べ方が変わる
+		using (env.HoldReads()) {
+			for (var i = 0; i < refreshCount; i++) {
+				env.History.Show();
+			}
+			env.History.LoadMore();
+			env.History.ShowDuplicates.Value = true;
+			env.History.Items.Count.ShouldBe(0);
+			env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
+		}
 		env.WaitForItems([total, .. Enumerable.Range(0, ViewHistoryRepositoryViewModel.PageSize - 1).Select(x => (long)(total - x))]);
 		// 前の並べ方の結果が一時的にでも出ると、その項目を入れ替える通知が届く
 		changes.ShouldBe([NotifyCollectionChangedAction.Reset]);
@@ -230,11 +234,13 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.WaitForItems(1);
 
 		env.View((2, BaseTime.AddHours(1)));
-		// キューを処理するまで読み込みは終わらないため、どれも終わらないうちに画面から外れる
-		for (var i = 0; i < refreshCount; i++) {
-			env.History.Show();
+		// どの読み込みも終わらないうちに画面から外れる
+		using (env.HoldReads()) {
+			for (var i = 0; i < refreshCount; i++) {
+				env.History.Show();
+			}
+			env.History.Hide();
 		}
-		env.History.Hide();
 		env.Reload();
 		env.History.Items.Select(x => x.MediaItemId).ShouldBe([1]);
 
@@ -361,6 +367,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		private readonly ServiceProvider _rootProvider;
 		private readonly IServiceScope _scope;
 		private readonly FileTestDbFactory _dbFactory;
+		private readonly HoldableDbFactory _readDbFactory;
 
 		/// <summary>
 		/// 空のデータベースで準備します。
@@ -368,6 +375,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		public TestEnvironment() {
 			// 一覧の検索と履歴の読み込みを同時に行うため、接続を共有しないファイルのデータベースを使う
 			this._dbFactory = new FileTestDbFactory(Path.Combine(Directory.CreateDirectory(this._pathProvider.BaseDirectory).FullName, "history.db"));
+			this._readDbFactory = new HoldableDbFactory(this._dbFactory);
 			this.UpdateDatabase(db => db.Database.EnsureCreated());
 
 			var strings = new Mock<IStringProvider>();
@@ -381,7 +389,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 			global::MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
 			global::MediaDeck.ViewModels.DIRegistration.AddGeneratedServices(services);
 			global::MediaDeck.Store.DIRegistration.AddGeneratedServices(services);
-			services.AddSingleton<IDbContextFactory<MediaDeckDbContext>>(this._dbFactory);
+			services.AddSingleton<IDbContextFactory<MediaDeckDbContext>>(this._readDbFactory);
 			services.AddSingleton<IAppPathProvider>(this._pathProvider);
 			services.AddSingleton(strings.Object);
 			services.AddSingleton<IUiDispatcher>(new QueueUiDispatcher(this._uiThread));
@@ -463,6 +471,15 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		}
 
 		/// <summary>
+		/// 戻り値を破棄するまで、データベースの読み込みを終わらせないようにします。
+		/// 読み込みは別のスレッドで行うため、止めておかないと、求めた直後に終わって一覧に反映されることがあります。
+		/// </summary>
+		/// <returns>破棄すると読み込みを再開するオブジェクト</returns>
+		public IDisposable HoldReads() {
+			return this._readDbFactory.Hold();
+		}
+
+		/// <summary>
 		/// 検索条件を変えます。
 		/// </summary>
 		/// <param name="update">変える処理</param>
@@ -505,6 +522,35 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 				this._uiThread.RunAll();
 				return condition();
 			}, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		}
+	}
+
+	/// <summary>
+	/// 非同期での接続を、許可するまで待たせられるファクトリ。
+	/// </summary>
+	/// <param name="inner">実際に接続するファクトリ</param>
+	private sealed class HoldableDbFactory(IDbContextFactory<MediaDeckDbContext> inner) : IDbContextFactory<MediaDeckDbContext> {
+		private volatile Task _ready = Task.CompletedTask;
+
+		/// <summary>
+		/// 戻り値を破棄するまで、これから始まる非同期での接続を待たせます。
+		/// </summary>
+		/// <returns>破棄すると接続を再開するオブジェクト</returns>
+		public IDisposable Hold() {
+			var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			this._ready = released.Task;
+			return Disposable.Create(released.SetResult);
+		}
+
+		/// <inheritdoc />
+		public MediaDeckDbContext CreateDbContext() {
+			return inner.CreateDbContext();
+		}
+
+		/// <inheritdoc />
+		public async Task<MediaDeckDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) {
+			await this._ready.WaitAsync(cancellationToken).ConfigureAwait(false);
+			return inner.CreateDbContext();
 		}
 	}
 }
