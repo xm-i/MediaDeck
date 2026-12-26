@@ -5,9 +5,9 @@
     <Nullable>enable</Nullable>
     <AnalysisLevel>preview</AnalysisLevel>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>2.0.0</Version>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <Version>2.1.0</Version>
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.0.0</FileVersion>
     <!-- 破棄漏れ検出（独自アナライザー MD0001）は見逃すとメモリリークにつながるため、警告ではなくエラーにする -->
     <WarningsAsErrors>$(WarningsAsErrors);MD0001</WarningsAsErrors>
   </PropertyGroup>
