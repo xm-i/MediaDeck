@@ -456,6 +456,24 @@ public class AppUpdateServiceTests {
 	}
 
 	/// <summary>
+	/// ダウンロードが通信の時間切れで終わった場合は、中断ではなく、通信の失敗として知らせることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadAndApplyUpdateAsync_WhenRequestTimesOut_ReportsNetworkFailure() {
+		using var handler = CreateJsonResponseHandler("{}");
+		var installer = new StubUpdatePackageInstaller(
+			isAutoUpdateInstalled: true,
+			downloadAction: (_, _) => throw new TaskCanceledException("timeout", new TimeoutException()));
+		var env = new StubAppEnvironmentService(true, new Version(1, 1, 0, 0));
+		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
+
+		(await service.DownloadAndApplyUpdateAsync()).Status.ShouldBe(UpdateInstallStatus.Failed);
+
+		service.InstallState.CurrentValue.ShouldBe(AppUpdateInstallState.Failed);
+		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.Network);
+	}
+
+	/// <summary>
 	/// ダウンロード中に <see cref="AppUpdateService.CancelInstall"/> を呼ぶと <see cref="UpdateInstallStatus.Canceled"/> を返し、状態と進捗が初期化されることを確認します。
 	/// </summary>
 	[Fact]
@@ -849,6 +867,8 @@ public class AppUpdateServiceTests {
 	public void ClassifyFailure_ReturnsReasonForException() {
 		AppUpdateService.ClassifyFailure(new HttpRequestException("network")).ShouldBe(AppUpdateFailureReason.Network);
 		AppUpdateService.ClassifyFailure(new InvalidOperationException("wrapped", new HttpRequestException("network"))).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new HttpIOException(HttpRequestError.ResponseEnded)).ShouldBe(AppUpdateFailureReason.Network);
+		AppUpdateService.ClassifyFailure(new TaskCanceledException("timeout", new TimeoutException())).ShouldBe(AppUpdateFailureReason.Network);
 		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.Forbidden)).ShouldBe(AppUpdateFailureReason.RateLimited);
 		AppUpdateService.ClassifyFailure(new HttpRequestException("limit", null, HttpStatusCode.TooManyRequests)).ShouldBe(AppUpdateFailureReason.RateLimited);
 		AppUpdateService.ClassifyFailure(new HttpRequestException("server", null, HttpStatusCode.InternalServerError)).ShouldBe(AppUpdateFailureReason.Unknown);

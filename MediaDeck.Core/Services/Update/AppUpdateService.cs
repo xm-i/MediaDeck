@@ -275,7 +275,8 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				this._installState.Value = AppUpdateInstallState.Idle;
 			}
 			throw;
-		} catch (OperationCanceledException) {
+		} catch (OperationCanceledException ex) when (installCts.IsCancellationRequested || (ex.InnerException is not TimeoutException)) {
+			// HttpClient の時間切れもこの例外になるが、利用者が中断したのではないため、通信の失敗として下で扱う
 			if (this.DisposeState == DisposeState.NotDisposed) {
 				this._downloadProgress.Value = 0;
 				this._installState.Value = AppUpdateInstallState.Idle;
@@ -666,6 +667,7 @@ public class AppUpdateService : ServiceBase, IAppUpdateService {
 				case HttpRequestException { StatusCode: not null }:
 					return AppUpdateFailureReason.Unknown;
 				case HttpRequestException:
+				case HttpIOException:
 				case System.Net.Sockets.SocketException:
 				case TimeoutException:
 					return AppUpdateFailureReason.Network;
