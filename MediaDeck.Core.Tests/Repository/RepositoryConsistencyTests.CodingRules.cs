@@ -9,17 +9,6 @@ namespace MediaDeck.Core.Tests.Repository;
 /// </summary>
 public partial class RepositoryConsistencyTests {
 	/// <summary>
-	/// 検査を始めた時点（2026-12-26）で残っていた違反。直したらここからも消し、新しい違反は加えずに直すこと。
-	/// </summary>
-	private static readonly string[] _knownCodingRuleViolations = [
-		"MediaDeck.ViewModels/FileChangeSyncViewModel.cs: AwaitOperation の指定がない SubscribeAwait",
-		"MediaDeck.ViewModels/FileChangeSyncViewModel.cs: AwaitOperation の指定がない SubscribeAwait",
-		"MediaDeck/Views/Resources/Styles/TabView.xaml: FontSize の直書き 12",
-		"MediaDeck/Views/Resources/Styles/TabView.xaml: 4px 刻みでない余白 0,6,0,0",
-		"MediaDeck/Views/Resources/Styles/TagChip.xaml: FontSize の直書き 12",
-	];
-
-	/// <summary>
 	/// 非同期の購読に <c>SubscribeAwait</c> を使い、<c>AwaitOperation</c> を明示していることを検証します。
 	/// </summary>
 	[Fact]
@@ -27,7 +16,7 @@ public partial class RepositoryConsistencyTests {
 		var sources = LoadAppSources("*.cs");
 		sources.Values.Sum(x => SubscribeAwaitRegex().Count(x)).ShouldBeGreaterThan(0, "SubscribeAwait が 1 つも見つかりません。検査の対象を確認してください。");
 
-		ShouldHaveOnlyKnownViolations(".cs", sources.SelectMany(x => FindSubscriptionViolations(x.Value).Select(violation => $"{x.Key}: {violation}")));
+		ShouldHaveNoViolations(sources.SelectMany(x => FindSubscriptionViolations(x.Value).Select(violation => $"{x.Key}: {violation}")));
 	}
 
 	/// <summary>
@@ -38,7 +27,7 @@ public partial class RepositoryConsistencyTests {
 		var sources = LoadAppSources("*.xaml");
 		sources.Values.Sum(x => XamlSpacingRegex().Count(x)).ShouldBeGreaterThan(0, "余白の指定が 1 つも見つかりません。検査の対象を確認してください。");
 
-		ShouldHaveOnlyKnownViolations(".xaml", sources.SelectMany(x => FindXamlSizeViolations(x.Value).Select(violation => $"{x.Key}: {violation}")));
+		ShouldHaveNoViolations(sources.SelectMany(x => FindXamlSizeViolations(x.Value).Select(violation => $"{x.Key}: {violation}")));
 	}
 
 	/// <summary>
@@ -76,15 +65,11 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
-	/// 見つかった違反が、既知のものと過不足なく一致することを検証します。
+	/// 違反が 1 件もないことを検証します。
 	/// </summary>
-	/// <param name="extension">検査したファイルの拡張子</param>
 	/// <param name="violations">見つかった違反</param>
-	private static void ShouldHaveOnlyKnownViolations(string extension, IEnumerable<string> violations) {
-		var known = _knownCodingRuleViolations.Where(x => x.Contains($"{extension}: ", StringComparison.Ordinal)).Order(StringComparer.Ordinal);
-		violations.Order(StringComparer.Ordinal).ShouldBe(
-			known,
-			$"AGENTS.md の「実装上のルール」に合わせて直してください。既知の違反を直した場合は、{nameof(_knownCodingRuleViolations)} からも消してください。");
+	private static void ShouldHaveNoViolations(IEnumerable<string> violations) {
+		violations.Order(StringComparer.Ordinal).ShouldBeEmpty("AGENTS.md の「実装上のルール」に合わせて直してください。");
 	}
 
 	/// <summary>
