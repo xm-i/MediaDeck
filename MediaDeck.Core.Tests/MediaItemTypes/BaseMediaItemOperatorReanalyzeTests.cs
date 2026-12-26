@@ -130,10 +130,10 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 	/// <summary>
 	/// <see cref="VideoFile"/> が未登録（<c>null</c>）のエラー状態動画アイテムを再解析した際、
 	/// <see cref="VideoFile.Duration"/> と <see cref="VideoFile.Rotation"/> が設定され、
-	/// <see cref="VideoFile.ThumbnailTime"/> とサムネイル関連列は <c>null</c> のままになることを検証します。
+	/// 無かったサムネイルと <see cref="VideoFile.ThumbnailTime"/> も設定されることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ReanalyzeMediaItemAsync_WithoutExistingVideoFile_CreatesVideoFileWithoutThumbnailTime() {
+	public async Task ReanalyzeMediaItemAsync_WithoutExistingVideoFile_CreatesVideoFileAndThumbnail() {
 		var videoPath = Path.Combine(this._tempDir, "recovered.mp4");
 		await File.WriteAllBytesAsync(videoPath, [5, 6, 7, 8]);
 
@@ -162,7 +162,7 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 			this._coordinator.Object,
 			this._filePathService.Object,
 			new MediaItemAnalysisResult {
-				ThumbnailFileName = "should_be_ignored.jpg",
+				ThumbnailFileName = "created.jpg",
 				ThumbnailSize = 300,
 				Width = 1280,
 				Height = 720,
@@ -175,16 +175,16 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 
 		var reanalyzed = await sut.ReanalyzeMediaItemAsync(2);
 
-		sut.LastCreateThumbnail.ShouldBe(false);
+		sut.LastCreateThumbnail.ShouldBe(true);
 		reanalyzed.ShouldNotBeNull();
 		reanalyzed.HealthStatus.ShouldBe(FileHealthStatus.Normal);
-		reanalyzed.ThumbnailFileName.ShouldBeNull();
-		reanalyzed.ThumbnailSize.ShouldBe(0);
+		reanalyzed.ThumbnailFileName.ShouldBe("created.jpg");
+		reanalyzed.ThumbnailSize.ShouldBe(300);
 		reanalyzed.LargeThumbnailSize.ShouldBeNull();
 		reanalyzed.VideoFile.ShouldNotBeNull();
 		reanalyzed.VideoFile.Duration.ShouldBe(60.0);
 		reanalyzed.VideoFile.Rotation.ShouldBe(180);
-		reanalyzed.VideoFile.ThumbnailTime.ShouldBeNull();
+		reanalyzed.VideoFile.ThumbnailTime.ShouldBe(12.0);
 		this._filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 

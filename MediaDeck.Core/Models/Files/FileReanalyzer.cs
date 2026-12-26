@@ -62,7 +62,8 @@ public class FileReanalyzer(
 			if (updated == null) {
 				continue;
 			}
-			if (updated.HealthStatus == FileHealthStatus.Normal) {
+			// ファイルが無い場合は、状態を変えずに IsExists だけが false になる
+			if (updated is { IsExists: true, HealthStatus: FileHealthStatus.Normal }) {
 				succeededCount++;
 			} else {
 				failedCount++;

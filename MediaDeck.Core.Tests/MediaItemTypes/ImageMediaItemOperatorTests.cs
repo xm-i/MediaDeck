@@ -469,8 +469,10 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		reanalyzed.Height.ShouldBe(8);
 		reanalyzed.Rate.ShouldBe(4);
 		reanalyzed.Description.ShouldBe("KeepMe");
-		reanalyzed.ThumbnailFileName.ShouldBeNull();
-		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		// 読み込みエラーで登録したときはサムネイルが無いため、再解析で作る
+		reanalyzed.ThumbnailFileName.ShouldNotBeNull();
+		reanalyzed.ThumbnailSize.ShouldBeGreaterThan(0);
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Once);
 		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 		hashService.Verify(x => x.EnqueueHashUpdate(fallback.MediaItemId), Times.Once);
 	}
@@ -653,5 +655,19 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			}
 		}
 		return ~crc;
+	}
+
+	/// <summary>
+	/// 登録の途中で消えたファイルを、実体のない読み込みエラーとして登録しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterFallbackErrorItemAsync_WhenFileDisappeared_DoesNotRegister() {
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		var sut = this.CreateOperator(this.CreateFilePathServiceMock().Object, coordinator.Object);
+
+		var result = await sut.RegisterFallbackErrorItemAsync(Path.Combine(this._tempDir, "disappeared.png"), new IOException("The network path was not found."));
+
+		result.ShouldBeNull();
+		coordinator.VerifyNoOtherCalls();
 	}
 }
