@@ -1825,7 +1825,7 @@ Switch display language.</value>
     <value>縮圖顯示</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>設定網格、清單和詳細資料檢視中縮圖的顯示方式。</value>
+    <value>設定網格、清單、詳細資料和行事曆檢視中縮圖的顯示方式。</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>符合框架的方式</value>

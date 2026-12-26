@@ -1825,7 +1825,7 @@ Switch display language.</value>
     <value>缩略图显示</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>设置网格、列表和详细信息视图中缩略图的显示方式。</value>
+    <value>设置网格、列表、详细信息和日历视图中缩略图的显示方式。</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>适应边框的方式</value>

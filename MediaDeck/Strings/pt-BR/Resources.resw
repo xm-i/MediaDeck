@@ -1864,7 +1864,7 @@ Switch display language.</value>
     <value>Exibição das miniaturas</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Configure como as miniaturas são exibidas nos modos de exibição de grade, lista e detalhes.</value>
+    <value>Configure como as miniaturas são exibidas nos modos de exibição de grade, lista, detalhes e calendário.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Ajuste ao quadro</value>

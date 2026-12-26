@@ -34,9 +34,9 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 	/// <param name="calendar">日ごとの集計結果。</param>
 	/// <param name="month">表示する月の 1 日。</param>
 	/// <param name="today">今日の日付。</param>
-	/// <param name="getThumbnailUri">その日を代表するファイルの ID から、サムネイルの URI を求める関数。</param>
+	/// <param name="getThumbnail">その日を代表するファイルの ID から、サムネイルを求める関数。</param>
 	/// <returns>マスの一覧。</returns>
-	public IReadOnlyList<CalendarDayCell> BuildMonth(MediaCalendar calendar, DateOnly month, DateOnly today, Func<long, string?> getThumbnailUri) {
+	public IReadOnlyList<CalendarDayCell> BuildMonth(MediaCalendar calendar, DateOnly month, DateOnly today, Func<long, CalendarDayThumbnail?> getThumbnail) {
 		return this.LayOutMonth(month, CalendarDayCell.CreateBlank, (index, date) => {
 			var day = calendar.GetDay(date);
 			var count = day?.Count ?? 0;
@@ -49,7 +49,7 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 				countText,
 				FormatNumber(count),
 				FormatShortCount(count),
-				day is null ? null : getThumbnailUri(day.RepresentativeId),
+				day is null ? null : getThumbnail(day.RepresentativeId),
 				date == today,
 				$"{date.ToString("D", CultureInfo.CurrentCulture)} {countText}");
 		});

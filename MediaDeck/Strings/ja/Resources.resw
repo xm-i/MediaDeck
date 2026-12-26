@@ -1825,7 +1825,7 @@ Switch display language.</value>
     <value>サムネイルの表示</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>グリッド・リスト・詳細に並ぶサムネイルの表示方法を設定します。</value>
+    <value>グリッド・リスト・詳細・カレンダーに並ぶサムネイルの表示方法を設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>枠への合わせ方</value>

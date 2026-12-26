@@ -1864,7 +1864,7 @@ Switch display language.</value>
     <value>Affichage des miniatures</value>
   </data>
   <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
-    <value>Configurez l’affichage des miniatures dans la grille, la liste et la visionneuse.</value>
+    <value>Configurez l’affichage des miniatures dans la grille, la liste, la visionneuse et le calendrier.</value>
   </data>
   <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
     <value>Ajustement au cadre</value>

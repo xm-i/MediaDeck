@@ -85,7 +85,7 @@
 ### 3.2 `MediaDeck.MediaItemTypes.UI/Base/`
 
 - `UserControlBase<T>`: `ViewModel` 依存関係プロパティと `DataContext` の双方向同期。
-- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
+- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない。カレンダーのマスは、ViewModel を持たないため別の `CalendarThumbnailImage` が表示し、同じ 2 つの設定に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
 
 ---
 

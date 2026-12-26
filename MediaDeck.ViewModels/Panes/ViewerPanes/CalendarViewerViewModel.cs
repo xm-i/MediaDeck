@@ -664,13 +664,13 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// 月の日ごとの代表のファイルの、サムネイルの URI を読み込みます。読み込めない場合は、サムネイルなしで表示します。
+	/// 月の日ごとの代表のファイルの、サムネイルを読み込みます。読み込めない場合は、サムネイルなしで表示します。
 	/// </summary>
 	/// <param name="calendar">日ごとの集計結果。</param>
 	/// <param name="month">月。</param>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
-	/// <returns>ファイルの ID ごとの URI。</returns>
-	private async Task<Dictionary<long, string>> ReadThumbnailsAsync(MediaCalendar calendar, DateOnly month, CancellationToken cancellationToken) {
+	/// <returns>ファイルの ID ごとのサムネイル。</returns>
+	private async Task<Dictionary<long, CalendarDayThumbnail>> ReadThumbnailsAsync(MediaCalendar calendar, DateOnly month, CancellationToken cancellationToken) {
 		var ids = Enumerable.Range(1, DateTime.DaysInMonth(month.Year, month.Month))
 			.Select(x => calendar.GetDay(new DateOnly(month.Year, month.Month, x))?.RepresentativeId)
 			.OfType<long>()
@@ -680,7 +680,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		}
 		try {
 			var thumbnails = await Task.Run(() => this._filesLoader.GetCalendarThumbnailsAsync(ids, cancellationToken), cancellationToken);
-			return thumbnails.ToDictionary(x => x.Key, x => this.GetThumbnailUri(x.Value));
+			return thumbnails.ToDictionary(x => x.Key, x => new CalendarDayThumbnail(this.GetThumbnailUri(x.Value), x.Value.MediaType, x.Value.SourceWidth, x.Value.SourceHeight));
 		} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 			return [];
 		} catch (Exception ex) {
