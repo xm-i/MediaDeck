@@ -1585,6 +1585,10 @@ Restart the app for the change to take effect.</value>
     <value>MediaDeck wird beendet, weil die folgende Datei nicht gelesen werden kann. Möglicherweise wird sie von einer anderen App verwendet. Warten Sie einen Moment und starten Sie MediaDeck dann erneut.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>MediaDeck kann nicht gestartet werden, weil der Datenordner nicht verfügbar ist. Prüfen Sie, ob das Laufwerk angeschlossen ist und Sie in den Ordner schreiben können, und starten Sie MediaDeck dann erneut.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Details finden Sie im Protokollordner: {0}</value>
   </data>

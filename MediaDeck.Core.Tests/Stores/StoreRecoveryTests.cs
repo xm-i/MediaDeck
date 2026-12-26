@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
@@ -37,6 +38,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		this._statePath = Path.Combine(this._tempDir, "MediaDeck.states");
 		var pathProvider = new Mock<IAppPathProvider>();
 		pathProvider.SetupGet(x => x.ConfigFilePath).Returns(this._configPath);
+		pathProvider.SetupGet(x => x.BaseDirectory).Returns(FilePathConstants.BaseDirectory);
 		pathProvider.SetupGet(x => x.StateFilePath).Returns(this._statePath);
 
 		var services = new ServiceCollection();
@@ -375,6 +377,34 @@ public sealed class StoreRecoveryTests : IDisposable {
 		extensions.Count.ShouldBe(originalCount + 1);
 		extensions.Where(x => x.Extension.Value.Equals(".wmv", StringComparison.OrdinalIgnoreCase)).ShouldHaveSingleItem().Extension.Value.ShouldBe(".wmv");
 		extensions.Count(x => x.Extension.Value == ".ts").ShouldBe(2);
+	}
+
+	/// <summary>
+	/// データの保存先を移動したあとの起動で、自動で保存されていたサムネイルと一時ファイルのフォルダが、今の保存先に合うことを検証します。
+	/// 片方だけが既定の名前の場合は、利用者が指定したものとして変えません。
+	/// </summary>
+	/// <param name="thumbnailFolder">保存されていたサムネイルのフォルダ（以前の保存先からの相対パス）。</param>
+	/// <param name="temporaryFolder">保存されていた一時フォルダ（以前の保存先からの相対パス）。</param>
+	/// <param name="isFollowed">今の保存先に合わせる場合は <c>true</c>。</param>
+	[Theory]
+	[InlineData("thumbs", "temp", true)]
+	[InlineData("my-thumbs", "temp", false)]
+	[InlineData("other/thumbs", "temp", false)]
+	public void Config_WhenDataFolderIsMoved_FollowsNewLocation(string thumbnailFolder, string temporaryFolder, bool isFollowed) {
+		var previous = Path.Combine(this._tempDir, "previous");
+		var savedThumbnailFolder = Path.Combine(previous, thumbnailFolder);
+		var savedTemporaryFolder = Path.Combine(previous, temporaryFolder);
+		using (var store = this.CreateConfigStore()) {
+			store.Config.PathConfig.ThumbnailFolderPath.Value = savedThumbnailFolder;
+			store.Config.PathConfig.TemporaryFolderPath.Value = savedTemporaryFolder;
+			store.Save();
+		}
+
+		using var reloaded = this.CreateConfigStore();
+
+		var paths = reloaded.Config.PathConfig;
+		paths.ThumbnailFolderPath.Value.ShouldBe(isFollowed ? FilePathConstants.ThumbnailDirectoryPath : savedThumbnailFolder);
+		paths.TemporaryFolderPath.Value.ShouldBe(isFollowed ? Path.Combine(FilePathConstants.BaseDirectory, "temp") : savedTemporaryFolder);
 	}
 
 	private ConfigStore CreateConfigStore() {

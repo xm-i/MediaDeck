@@ -1584,6 +1584,10 @@
     <value>MediaDeck will close because the following file can't be read. Another app may be using it. Wait a moment, then start MediaDeck again.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>MediaDeck can't start because its data folder isn't available. Check that the drive is connected and that you can write to the folder, then start MediaDeck again.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>See the log folder for details: {0}</value>
   </data>

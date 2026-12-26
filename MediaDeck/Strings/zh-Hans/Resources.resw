@@ -1552,6 +1552,10 @@ Restart the app for the change to take effect.</value>
     <value>无法读取以下文件，MediaDeck 将关闭。该文件可能正被其他应用使用。请稍候片刻，然后重新启动 MediaDeck。
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>无法使用数据保存文件夹，MediaDeck 无法启动。请确认驱动器已连接且该位置可写入，然后重新启动 MediaDeck。
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>有关详细信息，请查看日志文件夹：{0}</value>
   </data>

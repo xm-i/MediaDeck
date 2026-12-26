@@ -1585,6 +1585,10 @@ Restart the app for the change to take effect.</value>
     <value>MediaDeck va se fermer, car le fichier suivant ne peut pas être lu. Il est peut-être utilisé par une autre application. Patientez un instant, puis redémarrez MediaDeck.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>MediaDeck ne peut pas démarrer, car son dossier de données n'est pas disponible. Vérifiez que le lecteur est connecté et que vous pouvez écrire dans le dossier, puis redémarrez MediaDeck.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Pour plus de détails, consultez le dossier des journaux : {0}</value>
   </data>

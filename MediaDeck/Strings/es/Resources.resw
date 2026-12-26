@@ -1585,6 +1585,10 @@ Restart the app for the change to take effect.</value>
     <value>MediaDeck se cerrará porque no se puede leer el siguiente archivo. Es posible que otra aplicación lo esté usando. Espere un momento y vuelva a iniciar MediaDeck.
 {0}</value>
   </data>
+  <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
+    <value>MediaDeck no se puede iniciar porque la carpeta de datos no está disponible. Compruebe que la unidad esté conectada y que se pueda escribir en la carpeta, y vuelva a iniciar MediaDeck.
+{0}</value>
+  </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
     <value>Consulte la carpeta de registros para obtener más información: {0}</value>
   </data>
