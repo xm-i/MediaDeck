@@ -31,7 +31,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
   - キーは日本語版と完全に一致させる。
   - `{0}` などの書式プレースホルダーと改行の数を日本語版と揃える。引数番号は揃える必要があるが、書式指定（`{1:D2}` の `:D2` など）は言語の慣習に合わせて変えてよい（例: 年月のグループ見出しは `ja` が `{0}年{1}月`、`de` が `{1:D2}.{0}`）。
   - 製品名（MediaDeck）、ライセンス名、ファイル形式名（PDF など）、キー名（F2 など）、`AND` / `OR` は翻訳しない。
-  - 言語変更までの導線（`NavMenu_Config.Text`、`Config_Language_*`、`LanguageConfigPage_*` など）は、読めない言語で起動しても言語設定にたどり着けるよう、日本語版と同じく「各言語の訳 / 英語」または「各言語の訳＋改行＋英語」の形にし、英語部分は変えない。`Menu` のキーは英語のまま。
+  - 言語変更までの導線（`NavMenu_Config.Text`、`Config_Language_*`、`LanguageConfigPage_*` など）は、読めない言語で起動しても言語設定にたどり着けるよう、日本語版と同じく「各言語の訳 / 英語」または「各言語の訳＋改行＋英語」の形にし、英語部分は変えない。「言語と地域」のページ名（`Config_Language_Name`）も、設定の一覧に収まるよう、併記する英語は `Language` だけにする（英語版は `Language & region`）。`Menu` のキーは英語のまま。
 - 上記の食い違いは `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests.cs` が CI で検出する。
 
 ### 誤訳を防ぐ翻訳ルール
@@ -121,10 +121,15 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 ## 書式・カルチャ
 
 - **.NET のカルチャは表示言語に合わせる**: 起動時に `AppCultureResolver.Apply` で、`CultureInfo.CurrentUICulture` を実際に読み込まれたリソースの言語にする。`CultureInfo.CurrentCulture`（日付・数値の書式）は、Windows の地域設定の言語が表示言語と同じならその地域設定を尊重し（英語表示で英国の日付書式など）、異なる場合は表示言語の既定の地域の書式にする（繁体字中国語は、.NET に任せると香港になるため台湾を指定している）。言語設定の変更はアプリの再起動後に反映されるため、起動時の 1 回だけでよい。
+- **日付の形式と週の始まり**: 利用者は設定の「言語と地域」ページで、日付の形式（`LanguageConfigModel.DateFormat`）と週の始まりの曜日（`FirstDayOfWeek`）を選べる。既定の「自動」は上のカルチャのまま使い、選ばれている場合は `AppCultureResolver.Customize` が `CurrentCulture` の `ShortDatePattern` / `DateSeparator` / `FirstDayOfWeek` だけを置き換える。画面側は設定を直接見ず、次のとおりカルチャに従えばよい。
+  - 日付は `d` / `g` / `G` の書式で表示する。年月（`Y`）・月日（`M`）・長い日付（`D`）は設定の対象外で、表示言語の書式のまま。
+  - WinUI の日付のコントロール（`CalendarDatePicker` など）は .NET のカルチャを参照しないため、`Views/Helpers/CalendarDatePickerHelper` の値を `DateFormat` と `FirstDayOfWeek` に渡す。
+  - 形式を追加する場合は `AppDateFormat` と `AppDateFormatExtensions.ToShortDatePattern` に加える。選択肢の表示名は見本の日付から作られるため、文言の追加は要らない。
+  - LAN 内 Web ビューアの日付は、見ている端末の言語に従う（この設定は使わない）。
 - **表示用の書式は現在のカルチャを使い、保存・受け渡し用の値は `InvariantCulture` で作る**: 検索条件やデータベースに保存する日付（`yyyy-MM-dd`）・数値（フレームレートなど）は、地域設定に左右されないよう `CultureInfo.InvariantCulture` を明示する（タイの仏暦や、カンマ小数点で保存されるのを防ぐ）。
 - **ファイルサイズ**: 表示は `FileSizeText.Format`（`StringUtility.LongToFileSize` も同じ）を使う。単位は UI の言語に合わせ（`fr` は `o` / `Ko` / `Mo` / `Go`、`ru` は `Б` / `КБ` / `МБ` / `ГБ`、それ以外は `B` / `KB` / `MB` / `GB`）、入力ではどの言語の単位も受け付ける。
 - **再生時間の入力**: `DurationText.TryParse` はカンマの小数点（`1,5 min`）と、対応言語の単位（`1分30秒`、`1 Std. 30 Min.`、`2 ч 5 мин` など）を受け付ける。単位を追加する場合は `DurationText` の単位表に追加する。
-- **週の始まり**: 「今週」「先週」のグループは `CurrentCulture.DateTimeFormat.FirstDayOfWeek` に従う（欧州などでは月曜日）。
+- **週の始まり**: カレンダー表示と、「今週」「先週」のグループは `CurrentCulture.DateTimeFormat.FirstDayOfWeek` に従う（欧州などでは月曜日。設定で選ばれている場合はその曜日）。
 - **座標**: 緯度・経度は地図サービスなどへそのまま貼り付けられるよう、表示言語にかかわらず小数点を `.`、区切りを `, ` にする（`GpsLocationExtensions.ToCoordinateText`）。方位の文字（北・南・西・東）はリソース（`SearchToken_GeoBoundsRangeFormat`）で切り替える。
 - **解像度**: 表示は乗算記号 `×` で統一する（`1920×1080`）。動画のメタデータとして保存する値は従来どおり `x` のまま。
 

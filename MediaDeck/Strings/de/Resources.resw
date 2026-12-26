@@ -582,6 +582,24 @@ The selected language takes effect after restarting the app.</value>
     <value>Starten Sie die App neu, damit die Änderung wirksam wird.
 Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>„Automatisch“ richtet sich nach der Anzeigesprache und den Regionseinstellungen von Windows. Änderungen werden nach einem Neustart der App wirksam.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>Datumsformat</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>Reihenfolge und Trennzeichen der Datumsangaben in Listen, Details usw.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>Erster Tag der Woche</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>Wird für die Anordnung im Kalender und für die Gruppen „Diese Woche“ und „Letzte Woche“ verwendet.</value>
+  </data>
   <!-- リポジトリ -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Bibliothek</value>
@@ -1746,14 +1764,17 @@ Restart the app for the change to take effect.</value>
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>Sprache / Language</value>
+    <value>Sprache und Region / Language</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Anzeigesprache der App wechseln.
+    <value>Anzeigesprache und Datumsanzeige der App festlegen.
 Switch display language.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>Systemstandard / System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>Automatisch</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>Umgebung</value>

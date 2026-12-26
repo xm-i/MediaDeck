@@ -581,6 +581,24 @@
   <data name="LanguageConfigPage_RestartNotice.Message" xml:space="preserve">
     <value>Restart the app for the change to take effect.</value>
   </data>
+  <data name="DateConfig_SectionHeader.Text" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="DateConfig_SectionDescription.Text" xml:space="preserve">
+    <value>"Automatic" follows the display language and your Windows regional settings. Changes take effect after restarting the app.</value>
+  </data>
+  <data name="DateConfig_FormatLabel.Text" xml:space="preserve">
+    <value>Date format</value>
+  </data>
+  <data name="DateConfig_FormatDescription.Text" xml:space="preserve">
+    <value>The order and separators of dates shown in lists, details, and elsewhere.</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekLabel.Text" xml:space="preserve">
+    <value>First day of the week</value>
+  </data>
+  <data name="DateConfig_FirstDayOfWeekDescription.Text" xml:space="preserve">
+    <value>Used for the calendar layout and for the "This week" and "Last week" groups.</value>
+  </data>
   <!-- Repository -->
   <data name="Repository_Header.Text" xml:space="preserve">
     <value>Library</value>
@@ -1745,13 +1763,16 @@
   </data>
 
   <data name="Config_Language_Name" xml:space="preserve">
-    <value>Language</value>
+    <value>Language &amp; region</value>
   </data>
   <data name="Config_Language_Description" xml:space="preserve">
-    <value>Switch the display language of the app.</value>
+    <value>Switch the display language of the app and choose how dates are shown.</value>
   </data>
   <data name="Config_Language_SystemDefault" xml:space="preserve">
     <value>System Default</value>
+  </data>
+  <data name="DateConfig_Automatic" xml:space="preserve">
+    <value>Automatic</value>
   </data>
   <data name="Config_Environment_Name" xml:space="preserve">
     <value>Environment</value>

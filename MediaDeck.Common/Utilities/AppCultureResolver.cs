@@ -12,6 +12,7 @@ namespace MediaDeck.Common.Utilities;
 /// <item><description>UI カルチャ（<see cref="CultureInfo.CurrentUICulture"/>）は常に表示言語にする。</description></item>
 /// <item><description>書式のカルチャ（<see cref="CultureInfo.CurrentCulture"/>）は、Windows の地域設定の言語が表示言語と同じならその地域設定を尊重し
 /// （英語表示で英国の日付書式を使う場合など）、異なる場合は表示言語の既定の地域の書式にする。</description></item>
+/// <item><description>日付の形式と週の始まりの曜日は、利用者がアプリの設定で選んでいれば、書式のカルチャのその部分だけを置き換える。</description></item>
 /// </list>
 /// </remarks>
 public static class AppCultureResolver {
@@ -58,18 +59,60 @@ public static class AppCultureResolver {
 	}
 
 	/// <summary>
-	/// 表示言語に合わせたカルチャを、現在のスレッドと以降に作られるスレッドの既定に設定します。
+	/// 書式のカルチャのうち、アプリの設定で選ばれた日付の形式と週の始まりの曜日だけを置き換えます。
+	/// </summary>
+	/// <param name="formatCulture">元になる書式のカルチャ。</param>
+	/// <param name="shortDatePattern">短い日付の書式（<c>yyyy/MM/dd</c> など）。置き換えない場合は <see langword="null"/>。</param>
+	/// <param name="firstDayOfWeek">週の始まりの曜日。置き換えない場合は <see langword="null"/>。存在しない曜日は無視する。</param>
+	/// <returns>置き換えた読み取り専用のカルチャ。置き換えるものがない場合は <paramref name="formatCulture"/> のまま。</returns>
+	public static CultureInfo Customize(CultureInfo formatCulture, string? shortDatePattern, DayOfWeek? firstDayOfWeek) {
+		ArgumentNullException.ThrowIfNull(formatCulture);
+		var firstDay = firstDayOfWeek is { } day && Enum.IsDefined(day) ? firstDayOfWeek : null;
+		if (string.IsNullOrEmpty(shortDatePattern) && firstDay is null) {
+			return formatCulture;
+		}
+
+		var customized = (CultureInfo)formatCulture.Clone();
+		var format = customized.DateTimeFormat;
+		if (!string.IsNullOrEmpty(shortDatePattern)) {
+			// 地域設定が和暦などの場合も、選んだ形式の見本どおり西暦で表示する
+			if (format.Calendar is not GregorianCalendar
+				&& customized.OptionalCalendars.OfType<GregorianCalendar>().FirstOrDefault() is { } gregorianCalendar) {
+				format.Calendar = gregorianCalendar;
+			}
+			format.ShortDatePattern = shortDatePattern;
+			// 書式の中の「/」は区切りの記号に置き換えられるため、ドイツ語の「.」などにならないよう、区切りも書式に合わせる
+			format.DateSeparator = shortDatePattern.FirstOrDefault(x => !char.IsAsciiLetter(x), '/').ToString();
+		}
+		if (firstDay is { } value) {
+			format.FirstDayOfWeek = value;
+		}
+		return CultureInfo.ReadOnly(customized);
+	}
+
+	/// <summary>
+	/// アプリの設定で日付の形式や週の始まりを置き換える前の、書式のカルチャを取得します。
+	/// </summary>
+	/// <param name="formatCulture">書式のカルチャ。</param>
+	/// <returns>置き換える前のカルチャ。Windows の地域設定で利用者が変えた書式は残る。</returns>
+	public static CultureInfo WithoutCustomization(CultureInfo formatCulture) {
+		ArgumentNullException.ThrowIfNull(formatCulture);
+		return new CultureInfo(formatCulture.Name);
+	}
+
+	/// <summary>
+	/// 表示言語とアプリの設定に合わせたカルチャを、現在のスレッドと以降に作られるスレッドの既定に設定します。
 	/// </summary>
 	/// <param name="languageTag">表示言語の言語タグ。</param>
-	/// <returns>カルチャを変更した場合は <see langword="true"/>。</returns>
-	public static bool Apply(string? languageTag) {
-		if (Resolve(languageTag, CultureInfo.CurrentCulture) is not var (uiCulture, formatCulture)) {
-			return false;
-		}
+	/// <param name="shortDatePattern">アプリの設定で選ばれた短い日付の書式。選ばれていない場合は <see langword="null"/>。</param>
+	/// <param name="firstDayOfWeek">アプリの設定で選ばれた週の始まりの曜日。選ばれていない場合は <see langword="null"/>。</param>
+	public static void Apply(string? languageTag, string? shortDatePattern, DayOfWeek? firstDayOfWeek) {
+		// 表示言語が分からない場合も、日付の形式と週の始まりの設定は反映する
+		var (uiCulture, baseFormatCulture) = Resolve(languageTag, CultureInfo.CurrentCulture) ?? (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
+		var formatCulture = Customize(baseFormatCulture, shortDatePattern, firstDayOfWeek);
 		CultureInfo.DefaultThreadCurrentUICulture = uiCulture;
 		CultureInfo.DefaultThreadCurrentCulture = formatCulture;
 		CultureInfo.CurrentUICulture = uiCulture;
 		CultureInfo.CurrentCulture = formatCulture;
-		return true;
 	}
 }

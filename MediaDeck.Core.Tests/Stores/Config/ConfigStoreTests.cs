@@ -342,6 +342,47 @@ public sealed class ConfigStoreTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 日付の形式と週の始まりのない旧設定JSONでは「自動」になり、変更した値と「自動」に戻した値がどちらも保存・復元できることを検証します。
+	/// </summary>
+	[Fact]
+	public void LoadAndSave_DateSettings_PreservesDefaultsAndPersistsChanges() {
+		File.WriteAllText(this._testConfigFilePath, """
+			{
+			  "Version": 1,
+			  "LanguageConfig": {
+			    "Language": "ja-JP"
+			  }
+			}
+			""");
+
+		LoadThenSave(x => {
+			x.Language.Value.ShouldBe("ja-JP");
+			x.DateFormat.Value.ShouldBe(AppDateFormat.Default);
+			x.FirstDayOfWeek.Value.ShouldBeNull();
+			x.DateFormat.Value = AppDateFormat.DayMonthYearDot;
+			x.FirstDayOfWeek.Value = DayOfWeek.Sunday;
+		});
+		LoadThenSave(x => {
+			x.DateFormat.Value.ShouldBe(AppDateFormat.DayMonthYearDot);
+			x.FirstDayOfWeek.Value.ShouldBe(DayOfWeek.Sunday);
+			x.DateFormat.Value = AppDateFormat.Default;
+			x.FirstDayOfWeek.Value = null;
+		});
+		LoadThenSave(x => {
+			x.DateFormat.Value.ShouldBe(AppDateFormat.Default);
+			x.FirstDayOfWeek.Value.ShouldBeNull();
+		});
+
+		// 設定のモデルは DI のシングルトンのため、アプリの再起動と同じく毎回プロバイダーから作り直す
+		static void LoadThenSave(Action<LanguageConfigModel> action) {
+			using var serviceProvider = CreateConfigStoreTestServices().BuildServiceProvider();
+			using var store = new TestableConfigStore(serviceProvider, serviceProvider.GetRequiredService<IAppPathProvider>());
+			action(store.Config.LanguageConfig);
+			store.Save().ShouldBeTrue();
+		}
+	}
+
+	/// <summary>
 	/// 複数のスレッドから同時に保存しても、保存エラーにならず、読み込める設定ファイルが残ることを検証します。
 	/// </summary>
 	[Fact]

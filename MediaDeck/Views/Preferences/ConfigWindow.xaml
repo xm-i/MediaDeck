@@ -17,15 +17,17 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 一覧の幅は、英語を併記した「言語と地域」の名前が、いちばん長いイタリア語でも切れない広さにする。
+			一覧の幅を変えるときは、本文が狭くなりすぎないよう、一覧を折りたたむ境目（ExpandedModeThresholdWidth）も同じだけ変える -->
 		<NavigationView x:Name="SettingsNavView"
 			Grid.Row="1"
 			IsBackButtonVisible="Collapsed"
 			IsSettingsVisible="False"
 			AlwaysShowHeader="False"
 			PaneDisplayMode="Auto"
-			OpenPaneLength="248"
+			OpenPaneLength="320"
 			CompactModeThresholdWidth="720"
-			ExpandedModeThresholdWidth="900"
+			ExpandedModeThresholdWidth="972"
 			SelectionChanged="SettingsNavView_SelectionChanged" >
 
 			<!-- コンテンツ領域（変更は即時反映され、ウィンドウを閉じるときに保存する） -->
