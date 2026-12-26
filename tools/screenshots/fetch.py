@@ -18,16 +18,26 @@ import tempfile
 LINE = re.compile(r"^\S+ SCREENSHOT (\S+) (\d+) (\S+)$")
 
 
-def gh(path: str) -> str:
-    return subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/{path}"], check=True, capture_output=True, text=True, encoding="utf-8").stdout
+def gh(*args: str) -> str:
+    return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def get(path: str, *options: str) -> str:
+    return gh(f"repos/{{owner}}/{{repo}}/{path}", *options)
+
+
+def log_options() -> list[str]:
+    """新しい gh は、制御文字を含むログをこの指定なしでは出力しない。古い gh にはこの指定がないため、あるときだけ付ける。"""
+    option = "--allow-escape-sequences"
+    return [option] if option in gh("--help") else []
 
 
 def main() -> None:
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     target = sys.argv[1]
-    branch = json.loads(gh(f"pulls/{target}"))["head"]["ref"] if target.isdecimal() else target
-    runs = json.loads(gh(f"actions/workflows/screenshots.yml/runs?branch={branch}&per_page=1"))["workflow_runs"]
+    branch = json.loads(get(f"pulls/{target}"))["head"]["ref"] if target.isdecimal() else target
+    runs = json.loads(get(f"actions/workflows/screenshots.yml/runs?branch={branch}&per_page=1"))["workflow_runs"]
     if not runs:
         sys.exit(f"{branch} では撮影が実行されていません。")
     run = runs[0]
@@ -38,8 +48,9 @@ def main() -> None:
     output = pathlib.Path(sys.argv[2] if len(sys.argv) == 3 else tempfile.mkdtemp(prefix="mediadeck-screenshots-"))
     output.mkdir(parents=True, exist_ok=True)
     pictures: dict[str, tuple[int, list[str]]] = {}
-    for job in json.loads(gh(f"actions/runs/{run['id']}/jobs"))["jobs"]:
-        for line in gh(f"actions/jobs/{job['id']}/logs").splitlines():
+    options = log_options()
+    for job in json.loads(get(f"actions/runs/{run['id']}/jobs"))["jobs"]:
+        for line in get(f"actions/jobs/{job['id']}/logs", *options).splitlines():
             if match := LINE.match(line):
                 pictures.setdefault(match[1], (int(match[2]), []))[1].append(match[3])
     for name, (length, parts) in pictures.items():
