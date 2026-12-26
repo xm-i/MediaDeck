@@ -128,6 +128,14 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(true);
 
 	/// <summary>
+	/// 閲覧履歴の一覧に、同じファイルを開いた回数だけ並べるかどうか（false のときは最後に開いた 1 件だけを並べる）
+	/// </summary>
+	public ReactiveProperty<bool> ShowViewHistoryDuplicates {
+		get;
+		set;
+	} = new(false);
+
+	/// <summary>
 	///     デフォルトのタブ状態から設定値をコピーして初期化します。
 	/// </summary>
 	/// <param name="defaultTab">デフォルトのタブ状態モデル</param>
@@ -144,5 +152,6 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;
 		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;
 		this.IsTagRepositoryGrouped.Value = defaultTab.IsTagRepositoryGrouped.Value;
+		this.ShowViewHistoryDuplicates.Value = defaultTab.ShowViewHistoryDuplicates.Value;
 	}
 }

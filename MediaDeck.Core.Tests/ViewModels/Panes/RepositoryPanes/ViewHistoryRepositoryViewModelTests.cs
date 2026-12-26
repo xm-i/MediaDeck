@@ -8,6 +8,7 @@ using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -55,6 +56,125 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		// スクロール位置を保つため、一覧を作り直さない
 		changes.ShouldBe([NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Add]);
 		env.History.Items[1].ShouldBeSameAs(item);
+	}
+
+	/// <summary>
+	/// 続きは末尾に 1 件ずつ加わり、続きを読み込んだあとに読み直しても読み込んだ数を保ち、最後まで重複も抜けもないことを検証します。
+	/// </summary>
+	[Fact]
+	public void LoadMore_AppendsOlderFilesUntilEnd() {
+		const int total = (ViewHistoryRepositoryViewModel.PageSize * 2) + 3;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x)))]);
+		env.History.LoadMore();
+		env.History.Show();
+		env.WaitForItems(Descending(total, ViewHistoryRepositoryViewModel.PageSize));
+
+		var changes = new HashSet<NotifyCollectionChangedAction>();
+		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
+		// 末尾の項目が何度も表示されても、続きは一度だけ読み込む
+		env.History.LoadMore();
+		env.History.LoadMore();
+		env.WaitForItems(Descending(total, ViewHistoryRepositoryViewModel.PageSize * 2));
+		// 一覧を作り直すとスクロール位置が失われる
+		changes.ShouldBe([NotifyCollectionChangedAction.Add]);
+
+		// まだ一覧にないファイルを開くと先頭に加わり、押し出された分は続きとして読み込める
+		env.View((1, BaseTime.AddDays(1)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([1, .. Descending(total, (ViewHistoryRepositoryViewModel.PageSize * 2) - 1)]);
+		env.History.LoadMore();
+		env.WaitForItems([1, .. Descending(total, total - 1)]);
+
+		// 続きがなくなったあとに読み直しても、全件がそろったままになる
+		env.History.LoadMore();
+		env.View((2, BaseTime.AddDays(2)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([2, 1, .. Descending(total, total - 2)]);
+
+		static long[] Descending(int first, int count) {
+			return [.. Enumerable.Range(0, count).Select(x => (long)(first - x))];
+		}
+	}
+
+	/// <summary>
+	/// 続きの読み込みと読み直しを同時に求めても、重複や抜けがないことを検証します。
+	/// </summary>
+	[Fact]
+	public void LoadMore_WithRefresh_KeepsItemsConsistent() {
+		const int total = ViewHistoryRepositoryViewModel.PageSize + 10;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x)))]);
+		env.History.Show();
+		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
+
+		env.View((5, BaseTime.AddDays(1)), (total - 1, BaseTime.AddDays(2)));
+		env.History.LoadMore();
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([total - 1, 5, .. Enumerable.Range(1, total).Reverse().Where(x => x is not (5 or (total - 1))).Select(x => (long)x)]);
+	}
+
+	/// <summary>
+	/// 重複を含めるように変えると、開いた回数だけ並べ直してタブの状態に残し、選んだ行はその行のまま保つことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowDuplicates_ListsEveryViewAndKeepsSelectedRow() {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime), (2, BaseTime.AddHours(1)), (1, BaseTime.AddHours(2)));
+		env.History.Show();
+		env.WaitForItems(1, 2);
+		env.History.Select(env.History.Items[0]);
+		env.WaitForSelection(1);
+
+		env.History.ShowDuplicates.Value = true;
+		env.TabState.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
+		env.WaitForItems(1, 2, 1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+
+		// 同じファイルの別の行を選んでも、詳細ペインのファイルは読み込み直さない
+		var selection = env.Library.SelectedFiles.Value;
+		env.History.Select(env.History.Items[2]);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[2]);
+		env.Library.SelectedFiles.Value.ShouldBeSameAs(selection);
+
+		// 開き直すと行が増えるだけで、選んだ行は変わらない
+		env.View((1, BaseTime.AddHours(3)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems(1, 1, 2, 1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[3]);
+
+		// 別のファイルから、2 行目以降を直接選んでも、その行が選ばれる
+		env.History.Select(env.History.Items[2]);
+		env.WaitForSelection(2);
+		env.History.Select(env.History.Items[1]);
+		env.WaitForSelection(1);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
+
+		env.History.ShowDuplicates.Value = false;
+		env.WaitForItems(1, 2);
+		env.History.SelectedItem.Value.ShouldBe(env.History.Items[0]);
+	}
+
+	/// <summary>
+	/// 続きを読み込んでいる間に並べ方を変えても、前の並べ方の続きが混ざらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowDuplicates_WhileLoadingMore_RestartsFromTop() {
+		const int total = ViewHistoryRepositoryViewModel.PageSize + 10;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x))), (total, BaseTime.AddDays(2))]);
+		env.History.Show();
+		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
+
+		env.History.LoadMore();
+		env.History.ShowDuplicates.Value = true;
+		env.WaitForItems([total, .. Enumerable.Range(0, ViewHistoryRepositoryViewModel.PageSize - 1).Select(x => (long)(total - x))]);
+		env.History.LoadMore();
+		env.WaitForItems([total, .. Enumerable.Range(0, total).Select(x => (long)(total - x))]);
 	}
 
 	/// <summary>
@@ -232,9 +352,15 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 
 			this._rootProvider = services.BuildServiceProvider();
 			this._scope = this._rootProvider.CreateScope();
+			this.TabState = this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
 			this.UiConfig = this._scope.ServiceProvider.GetRequiredService<UiConfigModel>();
 			this.Library = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
 			this.History = this._scope.ServiceProvider.GetRequiredService<ViewHistoryRepositoryViewModel>();
+		}
+
+		/// <summary>タブの状態</summary>
+		public TabStateModel TabState {
+			get;
 		}
 
 		/// <summary>UI 設定</summary>

@@ -96,4 +96,12 @@ public class DefaultTabStateModel(SearchStateModel searchState, ViewerStateModel
 		get;
 		set;
 	} = new(true);
+
+	/// <summary>
+	/// 閲覧履歴の一覧に、同じファイルを開いた回数だけ並べるかどうか（false のときは最後に開いた 1 件だけを並べる）
+	/// </summary>
+	public ReactiveProperty<bool> ShowViewHistoryDuplicates {
+		get;
+		set;
+	} = new(false);
 }

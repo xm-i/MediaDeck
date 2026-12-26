@@ -637,6 +637,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>已在設定中關閉檢視歷程記錄的記錄功能。</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>包含重複記錄</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>多次開啟同一檔案時，依開啟次數逐筆顯示。關閉時，只會顯示最近一次開啟的記錄。</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>建立相簿</value>
   </data>

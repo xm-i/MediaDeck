@@ -652,6 +652,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>La registrazione della cronologia visualizzazioni è disattivata nelle Impostazioni.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>Includi ripetizioni</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Mostra un file una volta per ogni apertura. Se disattivata, viene mostrata solo l'apertura più recente.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Crea album</value>
   </data>

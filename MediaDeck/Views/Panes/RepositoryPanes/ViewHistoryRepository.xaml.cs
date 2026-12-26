@@ -61,6 +61,17 @@ public sealed partial class ViewHistoryRepository {
 	}
 
 	/// <summary>
+	/// 末尾の項目の表示が準備されたときに、続きを読み込みます。一覧は少し先の項目まで準備するため、末尾が見える前に始まります。
+	/// </summary>
+	/// <param name="sender">項目を表示しているリスト。</param>
+	/// <param name="args">イベント引数。</param>
+	private void HistoryListView_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args) {
+		if (!args.InRecycleQueue && args.ItemIndex == sender.Items.Count - 1) {
+			this.ViewModel?.LoadMore();
+		}
+	}
+
+	/// <summary>
 	/// 選んだファイルを詳細ペインに出します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>

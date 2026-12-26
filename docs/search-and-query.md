@@ -118,7 +118,7 @@ flowchart LR
   - `FolderRepository`: `DirectoryPath` ごとの集計からツリーを構築し `MergeFrom` で展開状態を維持。
   - `AlbumRepository`: 通常アルバムとスマートアルバムを管理。アイテム追加は `IdChunkSize = 500` 分割。リネーム時は配下パス・スマートアルバム JSON・通知・未ロードタブの状態も書き換えます。
   - `TagRepository`: `ITagsManager` をラップし、AND 追加/置換およびドロップ時のタグ付けを担当。
-  - `ViewHistoryRepository`: 最近開いたファイルを `RecentlyViewedFileQuery` で新しい順に `MaxCount = 500` 件まで読み込みます。検索条件にはせず、左ペインの「履歴」タブに直接並べます。`MediaItems.LastViewedTime` にはインデックスがないため、`MediaItemViewHistories` のインデックスを新しいほうからたどり、500 件のファイルが見つかったところで読むのをやめます。「履歴」タブを表示している間だけ、`FileNotifications` の通知（`ViewHistoryRecorded` など）と検索の終わりに読み直します。
+  - `ViewHistoryRepository`: 最近開いたファイルを `RecentlyViewedFileQuery` で `MediaItemViewHistoryId` の降順に 500 件ずつ（`ViewHistoryRepositoryViewModel.PageSize`）読み込みます。検索条件にはせず、左ペインの「履歴」タブに直接並べ、下までスクロールすると続きを読み込みます。同じファイルは最後の記録の 1 件だけにし、一覧の下の「重複を含める」（`TabStateModel.ShowViewHistoryDuplicates`、既定はオフ）をオンにすると、開いた回数だけ並べます。続きは件数ではなく末尾の ID を目印に読むため、途中で記録が増えても重複や抜けは起きません。「履歴」タブを表示している間だけ、`FileNotifications` の通知（`ViewHistoryRecorded` など）と検索の終わりに、読み込み済みの分を読み直します。
 - ※ `MediaDeck.WebViewer/Media/WebViewerMediaRepository.cs` も `SearchConditionRows.BuildPredicate`・`ISearchConditionSerializer`・`SortItemFactory`・`maxMediaItemId` スナップショットを共有しています（`MaxTake = 200`）。
 
 ---

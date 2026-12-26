@@ -101,6 +101,7 @@ public class TabStateModelTests {
 		defaultTab.RepositoryPaneHeight.Value = 400;
 		defaultTab.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		defaultTab.IsTagRepositoryGrouped.Value = false;
+		defaultTab.ShowViewHistoryDuplicates.Value = true;
 		defaultTab.ViewerState.ItemSize.Value = 220;
 		defaultTab.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		defaultTab.ViewerState.GroupJumpPaneWidth.Value = 280;
@@ -117,6 +118,7 @@ public class TabStateModelTests {
 		newTab.RepositoryPaneHeight.Value.ShouldBe(400);
 		newTab.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		newTab.IsTagRepositoryGrouped.Value.ShouldBeFalse();
+		newTab.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
 		newTab.ViewerState.ItemSize.Value.ShouldBe(220);
 		newTab.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
 		newTab.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(280);
@@ -184,6 +186,7 @@ public class TabStateModelTests {
 		original.LeftPaneWidth.Value = 350;
 		original.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		original.IsTagRepositoryGrouped.Value = false;
+		original.ShowViewHistoryDuplicates.Value = true;
 		original.SearchState.GroupKey.Value = GroupKey.MediaType;
 		original.SearchState.GroupDirection.Value = ListSortDirection.Ascending;
 		original.ViewerState.ItemSize.Value = 180;
@@ -206,6 +209,7 @@ public class TabStateModelTests {
 		restored.LeftPaneWidth.Value.ShouldBe(350);
 		restored.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		restored.IsTagRepositoryGrouped.Value.ShouldBeFalse();
+		restored.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
 		restored.SearchState.GroupKey.Value.ShouldBe(GroupKey.MediaType);
 		restored.SearchState.GroupDirection.Value.ShouldBe(ListSortDirection.Ascending);
 		restored.ViewerState.ItemSize.Value.ShouldBe(180);

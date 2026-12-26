@@ -342,6 +342,9 @@ foreach ($theme in $Themes) {
       $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) | Where-Object { $_.Current.Name -like '渦.png *' } | Select-Object -First 1
     })
     Save-Picture 'main-history' $main
+    # 2 つ目のテーマでは「詳細」で開いた回数が 2 回になるため、同じファイルが 2 行並ぶ。選んだ行はそのまま残る
+    Invoke-Element (Get-Element $texts['ViewHistoryRepository_ShowDuplicates.Content'] -Root $main -Type $types::CheckBox)
+    Save-Picture 'main-history-duplicates' $main
   }
 
   Step 'main-calendar-month' {
@@ -461,6 +464,25 @@ foreach ($theme in $Themes) {
 
   Stop-App
 }
+
+# ほかの画面に写らないように、「履歴」のファイルは最後に足す。下までスクロールすると続きが読み込まれ、最も古い「海.png」まで見える
+Invoke-Prepare history $Work
+Invoke-Prepare state $Work $theme
+Start-App
+Step 'main-history-more' {
+  Select-Tab '履歴'
+  $listItem = [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)
+  $row = Wait-For '履歴の先頭' { $automation::FromHandle($main).FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '履歴0600.jpg *' } | Select-Object -First 1 }
+  $list = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
+  $scroll = $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+  $null = Wait-For '履歴の末尾' {
+    $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+    Start-Sleep -Milliseconds 500
+    $list.FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '海.png *' -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+  }
+  Save-Picture 'main-history-more' $main
+}
+Stop-App
 
 Get-ChildItem $data -Recurse -Filter '*.log' | ForEach-Object { Select-String -Path $_.FullName -Pattern 'EROR|FATL' } | Select-Object -First 30 | ForEach-Object { Write-Host "アプリのログ: $($_.Line)" }
 if ($failures.Count) {

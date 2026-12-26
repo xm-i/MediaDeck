@@ -652,6 +652,12 @@ Restart the app for the change to take effect.</value>
   <data name="ViewHistoryRepository_RecordingDisabled" xml:space="preserve">
     <value>Die Aufzeichnung des Ansichtsverlaufs ist in den Einstellungen deaktiviert.</value>
   </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.Content" xml:space="preserve">
+    <value>Wiederholungen einbeziehen</value>
+  </data>
+  <data name="ViewHistoryRepository_ShowDuplicates.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Listet eine Datei für jedes Öffnen einzeln auf. Wenn deaktiviert, wird nur das letzte Öffnen angezeigt.</value>
+  </data>
   <data name="AlbumRepository_CreateAlbum.Text" xml:space="preserve">
     <value>Album erstellen</value>
   </data>
