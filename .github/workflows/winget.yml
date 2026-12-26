@@ -1,0 +1,59 @@
+name: Winget
+
+# リリースを公開したときに、winget の公式リポジトリ（microsoft/winget-pkgs）へ登録の PR を出す。
+# PR が審査を通ると、winget install xmi.MediaDeck で入る版が新しくなる。
+# やり直すときは、Run workflow の「Use workflow from」でリリースのタグを選ぶ。
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  submit:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    # トークンは、公開リポジトリすべてに書き込める種類しか使えない。v* のタグからの実行だけが読めるように、環境のシークレットに置く
+    environment: winget
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build manifests
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --json assets,publishedAt | Set-Content release.json
+          if ($LASTEXITCODE -ne 0) { throw "gh release view failed with exit code $LASTEXITCODE" }
+          python tools/build-winget-manifests.py $env:GITHUB_REF_NAME release.json manifests
+          if ($LASTEXITCODE -ne 0) { throw "build-winget-manifests.py failed with exit code $LASTEXITCODE" }
+
+      # 送信に失敗したときに、手元の wingetcreate submit で送れるように残す
+      - name: Upload manifests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget-manifests
+          path: manifests/
+
+      - name: Download WingetCreate
+        shell: pwsh
+        run: |
+          curl.exe -fL -o wingetcreate.exe https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
+          if ($LASTEXITCODE -ne 0) { throw "curl.exe failed with exit code $LASTEXITCODE" }
+          # トークンを渡すプログラムのため、固定した版と同じかを確かめる
+          $expectedHash = '63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413'
+          $actualHash = (Get-FileHash wingetcreate.exe -Algorithm SHA256).Hash
+          if ($actualHash -ne $expectedHash) { throw "WingetCreate SHA256 mismatch. Expected $expectedHash, got $actualHash" }
+
+      - name: Submit to winget-pkgs
+        shell: pwsh
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+        run: |
+          # トークンがないと、wingetcreate はブラウザーでのサインインを待ち続ける
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { throw "WINGET_CREATE_GITHUB_TOKEN is not set in the winget environment." }
+          ./wingetcreate.exe submit --no-open manifests
+          if ($LASTEXITCODE -ne 0) { throw "wingetcreate submit failed with exit code $LASTEXITCODE" }

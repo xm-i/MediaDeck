@@ -144,13 +144,17 @@
 
 6. **タグを push したあと、ドラフトのリリースを確認して公開する**
    - `.github/workflows/release.yml` は GitHub のリリースをドラフト（下書き）で作る。公開するまで既存の利用者には自動更新が届かない。
-   - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産とリリースノートを確認してから、手動で Publish する。
+   - リリース画面で両チャンネル（`win-x64` / `win-arm64`）の資産（インストーラーの `Setup.exe` を含む）とリリースノートを確認してから、手動で Publish する。
+
+7. **winget の登録を確認する**
+   - 公開すると、`.github/workflows/winget.yml` が winget の公式リポジトリ（microsoft/winget-pkgs）へ登録の PR を出す。実行が成功し、PR の検査が通ったことを確認する。仕組み・トークンの準備・失敗したときの対応は `docs/winget.md` を参照すること。
 
 ## 6. 開発者向けドキュメント（docs/）
 - `docs/background-tasks.md`: バックグラウンド処理ごとの起動契機・流れ・依存関係
 - `docs/background-worker.md`: `BackgroundWorker<TItem>` 共通基盤・優先度制御・アプリ終了時の停止
 - `docs/web-viewer.md`: LAN 内 Web ビューア（アクセス制御・HTTPS 証明書・HTTP API・HLS 変換・フロントエンド）
 - `docs/build-and-release.md`: ビルド構成・CI ワークフロー・配布・自動更新・FFmpeg 管理・自動スクリーンショット撮影
+- `docs/winget.md`: winget での配布（仕組み・決めごと・トークンの準備・失敗したときの対応）
 - `docs/media-item-types.md`: メディア種別拡張（全 6 種別の仕様・DI/UI 解決・拡張チェックリスト）
 - `docs/search-and-query.md`: 検索条件（`prop.` / `meta.`）・クエリ実行・SQLite 制約・プリセット設定
 - `docs/data-and-lifecycle.md`: データ配置・ストア永続化・DB バックアップ/予約型復元・起動と終了

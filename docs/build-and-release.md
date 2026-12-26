@@ -1,6 +1,6 @@
 # ビルド構成・CI・配布・自動更新・開発ツール
 
-本ドキュメントは、MediaDeck のビルド構成（Packaged / Unpackaged）、CI ワークフロー、Store 版とポータブル版のリリースおよび自動更新、FFmpeg の固定バージョン管理、ならびに `tools/` 配下の開発・撮影ツールの仕組みをまとめたものです。
+本ドキュメントは、MediaDeck のビルド構成（Packaged / Unpackaged）、CI ワークフロー、Store 版・ポータブル版・インストーラー版のリリースおよび自動更新、FFmpeg の固定バージョン管理、ならびに `tools/` 配下の開発・撮影ツールの仕組みをまとめたものです。
 
 > 記載内容は `develop` ブランチ（コミット `508f803f` 時点）のコードに基づきます。実装を変更した場合は本ドキュメントも更新してください。
 
@@ -113,7 +113,9 @@ dotnet format --verify-no-changes --no-restore
 | `.github/workflows/test.yml` | push / PR | `ubuntu-latest` | `MediaDeck.csproj` を `Release-Unpackaged/x64` で復元後、全 `*Tests.csproj`（`MediaDeck.Core.Tests`, `lib/MediaDeck.Analyzers.Tests`）を Release で実行 |
 | `.github/workflows/format-check.yml` | push / PR | `ubuntu-latest` | `dotnet restore -p:EnableWindowsTargeting=true` → `dotnet format --verify-no-changes --no-restore` |
 | `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
-| `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
+| `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
+| `.github/workflows/winget.yml` | リリースの公開、手動 | `windows-latest` | `tools/build-winget-manifests.py` で登録ファイルを作り、winget の公式リポジトリへ PR を提出（[winget.md](winget.md)） |
+| `.github/workflows/installer.yml` | インストーラーの作り方やデータの保存先に関わる変更 PR、手動 | `windows-latest` | `win-x64` のインストーラーを作り、`tools/installer/verify.ps1` でインストール・起動中の上書き・アンインストールとライブラリが残ることを確認。登録ファイルの生成も確認 |
 | `.github/workflows/release-store.yml` | タグ `v*` | `windows-latest` | `ilammy/msvc-dev-cmd`（シンボル用 `mspdbcmf.exe`）後に `Release` で `*.msixupload` を生成して Artifact 化 |
 | `.github/workflows/screenshots.yml` | XAML / 画面 / `ja` resw / 撮影ツール変更 PR、手動 | `windows-latest` | `release.yml` と同じ FFmpeg を取得して `Release-Unpackaged` ビルドし、`tools/screenshots/take.ps1` でライト/ダーク撮影。Artifact 添付と Base64 ログ出力 |
 | `Jenkinsfile` | GitHub Webhook / 手動 | Windows エージェント | `dotnet-sonarscanner` による SonarQube 解析・テスト・カバレッジ・Quality Gate 待機（[sonarqube.md](sonarqube.md)） |
@@ -124,15 +126,15 @@ dotnet format --verify-no-changes --no-restore
 
 バージョンアップとタグ作成のチェックリストは [../.agents/skills/version-bump/SKILL.md](../.agents/skills/version-bump/SKILL.md) および `AGENTS.md` を参照してください。
 
-### 4.1 ポータブル版（`release.yml` / Velopack）
+### 4.1 ポータブル版とインストーラー版（`release.yml` / Velopack）
 
 1. タグが `^v(\d+\.\d+\.\d+)$` に一致し（プレリリース不可）、`Directory.Build.props` の `<Version>` と完全一致することを検証します。
 2. 固定月末ビルドの FFmpeg（`gpl-shared`）を `curl.exe -fL` で取得・SHA-256 検証し、`MediaDeck/Assets/` へ配置します。
 3. `dotnet publish -c Release-Unpackaged -r <runtime> -p:Platform=<platform> -o publish/` を実行します。
 4. `python tools/build-release-notes.py package <tag> RELEASE_NOTE.md` で英・日併記の更新パッケージ用ノートを生成します（v2.0.0 以前のアプリが日本語更新内容をパッケージから読むため）。
-5. `vpk download github` で既存リリースを取得して差分生成に備え、`vpk pack --noInst`（ポータブル版のみ）でパックします。
+5. `vpk download github` で既存リリースを取得して差分生成に備え、`tools/installer/pack.ps1`（`vpk pack`）でポータブル版の zip・インストーラー（`MediaDeck-<runtime>-Setup.exe`）・更新パッケージを作ります。
 6. `release` ジョブが `win-x64` / `win-arm64` を `--merge` で**ドラフトリリース**としてアップロードし、`python3 tools/build-release-notes.py github <tag> RELEASE_BODY.md` と `gh release edit` で本文を英語＋各言語 CHANGELOG リンクに置換します。
-7. 資産とリリースノートを確認した後、リリース画面で手動 Publish すると既存利用者へ自動更新が届きます。
+7. 資産とリリースノートを確認した後、リリース画面で手動 Publish すると既存利用者へ自動更新が届き、`winget.yml` が winget の公式リポジトリへ登録の PR を出します（[winget.md](winget.md)）。
 
 ### 4.2 Microsoft Store 版（`release-store.yml`）
 
@@ -176,7 +178,7 @@ dotnet format --verify-no-changes --no-restore
 | --- | --- |
 | 共通 MSBuild / ソリューション | `Directory.Build.props`、`Directory.Build.targets`、`MediaDeck.slnx` |
 | アプリ本体・マニフェスト | `MediaDeck/MediaDeck.csproj`、`MediaDeck/app.manifest`、`MediaDeck/Package.appxmanifest`、`MediaDeck/Package.Dev.appxmanifest`、`MediaDeck/Properties/PublishProfiles/*` |
-| CI / リリースワークフロー | `.github/workflows/{test,format-check,build-windows,release,release-store,screenshots}.yml`、`Jenkinsfile` |
+| CI / リリースワークフロー | `.github/workflows/{test,format-check,build-windows,release,winget,installer,release-store,screenshots}.yml`、`Jenkinsfile` |
 | 整合性テスト・ライセンス | `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests.cs`、`MediaDeck.ViewModels/Help/licenses.json`、`THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/FFmpeg-components.txt` |
 | 更新機構 | `MediaDeck.Core/Services/Update/*`、`MediaDeck/Services/VelopackUpdatePackageInstaller.cs`、`MediaDeck/Services/StoreUpdatePackageInstaller.cs` |
-| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/build-release-notes.py`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |
+| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |

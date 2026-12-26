@@ -10,7 +10,7 @@
 
 - **基底ディレクトリ（`FilePathConstants.BaseDirectory`）**: 既定は `%APPDATA%\MediaDeck`。
 - **コマンドライン上書き（`RuntimeArgumentsParser.Parse`）**: `--base <path>`, `--base=<path>`, `/base:<path>`（大文字小文字不問、`Path.GetFullPath` で正規化）。
-- **Velopack 更新時の消失防止（`VelopackInstallLocation.KeepOutOfAppDirectory`）**: Unpackaged 版で `{ルート}\Update.exe` が存在し、`--base` が実行フォルダ `{ルート}\current` 配下を指している場合、更新で `current` が丸ごと置換されるのを防ぐため `{ルート}` 基準の同じ相対パスへ自動変換します。
+- **Velopack 更新時の消失防止（`VelopackInstallLocation.KeepOutOfAppDirectory`）**: Unpackaged 版で `{ルート}\Update.exe` が存在し、`--base` が実行フォルダ `{ルート}\current` 配下を指している場合、更新で `current` が丸ごと置換されてデータが消えるのを防ぐため、同じ相対パスのまま基準のフォルダーを自動変換します。基準は、ポータブル版（`{ルート}\.portable` がある）では `{ルート}`、インストーラー版では既定の保存先（`FilePathConstants.DefaultBaseDirectory`）です。インストーラー版は上書きインストールとアンインストールで `{ルート}` の中身もすべて消えるため、`{ルート}` 配下を指している場合も同じように変換します。
 - **再起動時の引数引き継ぎ**: `Program.StartupArguments` は `FilterRestartArguments` で `--veloapp-*` / `--squirrel-*` 引数を除外し、`--base` 指定時は `ReplaceBaseDirectory` で先頭に絶対パス `--base <absPath>` を付け直します。
 
 | ファイル / フォルダ | 用途 |

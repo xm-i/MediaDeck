@@ -1,0 +1,97 @@
+name: Installer
+
+# インストーラー（Setup.exe）の作り方やデータの保存先を変える PR で、実際に入れて消すところまでを Windows で確かめる。
+# winget で公開したインストーラーの問題は、入れた人のライブラリーが消えるなど、あとから取り返せないことがあるため。
+on:
+  pull_request:
+    paths:
+      - 'tools/installer/**'
+      - 'tools/build-winget-manifests.py'
+      - '.github/workflows/installer.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/winget.yml'
+      - 'Directory.Build.targets'
+      - 'MediaDeck/MediaDeck.csproj'
+      - 'MediaDeck/Program.cs'
+      - 'MediaDeck.Composition/Startup/**'
+      - 'MediaDeck.Composition/Constants/FilePathConstants.cs'
+  workflow_dispatch:
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      # FFmpeg と vpk は配布版と同じ版を使う。二重に管理しないよう、release.yml から読み取る
+      - name: Prepare FFmpeg and Velopack CLI
+        shell: pwsh
+        run: |
+          $release = Get-Content .github/workflows/release.yml -Raw
+          $url = [regex]::Match($release, 'ffmpeg_url: (\S+win64\S+)').Groups[1].Value
+          $hash = [regex]::Match($release, 'win64\S+\s+ffmpeg_sha256: (\w+)').Groups[1].Value
+          curl.exe -fL -o "$env:RUNNER_TEMP/ffmpeg.zip" $url
+          if ($LASTEXITCODE -ne 0) { throw "curl.exe failed with exit code $LASTEXITCODE" }
+          $actualHash = (Get-FileHash "$env:RUNNER_TEMP/ffmpeg.zip" -Algorithm SHA256).Hash
+          if ($actualHash -ne $hash) { throw "FFmpeg SHA256 mismatch. Expected $hash, got $actualHash" }
+          Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" "$env:RUNNER_TEMP/ffmpeg"
+          Copy-Item "$env:RUNNER_TEMP/ffmpeg/*/bin/*" MediaDeck/Assets/
+
+          $vpkVersion = [regex]::Match($release, 'dotnet tool install -g vpk --version (\S+)').Groups[1].Value
+          dotnet tool install -g vpk --version $vpkVersion
+          if ($LASTEXITCODE -ne 0) { throw "dotnet tool install failed with exit code $LASTEXITCODE" }
+
+      - name: Restore dependencies
+        run: dotnet restore MediaDeck/MediaDeck.csproj -p:Configuration=Release-Unpackaged -p:Platform=x64
+
+      - name: Publish
+        run: dotnet publish MediaDeck/MediaDeck.csproj -c Release-Unpackaged -r win-x64 -p:Platform=x64 -o publish/
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Encoding UTF8
+          $version = @($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          "VERSION=$version" >> $env:GITHUB_ENV
+          ./tools/installer/pack.ps1 -Version $version -Runtime win-x64 -PackDir publish -Output Releases
+
+      # winget では依存関係として入るもの。ここでは NuGet パッケージに入っているものを入れる
+      - name: Install Windows App SDK runtime
+        shell: powershell
+        run: |
+          $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
+          $runtime = Get-ChildItem "$packages\microsoft.windowsappsdk.runtime" -Directory | Select-Object -Last 1
+          Get-ChildItem "$($runtime.FullName)\tools\MSIX\win10-x64" -Filter *.msix | ForEach-Object { Write-Host $_.Name; Add-AppxPackage -Path $_.FullName }
+
+      - name: Verify installer
+        shell: pwsh
+        run: ./tools/installer/verify.ps1 -Setup (Resolve-Path Releases/MediaDeck-win-x64-Setup.exe) -Version $env:VERSION
+
+      # 登録ファイルを作れなくなっていることに、リリースを公開する前に気付けるようにする。arm64 は作っていないため、x64 のハッシュで代用する
+      - name: Build winget manifests
+        shell: pwsh
+        run: |
+          $digest = 'sha256:' + (Get-FileHash Releases/MediaDeck-win-x64-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{
+            publishedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            assets = @('x64', 'arm64' | ForEach-Object { @{ name = "MediaDeck-win-$_-Setup.exe"; digest = $digest } })
+          } | ConvertTo-Json -Depth 3 | Set-Content release.json
+          python tools/build-winget-manifests.py "v$env:VERSION" release.json manifests
+          if ($LASTEXITCODE -ne 0) { throw "build-winget-manifests.py failed with exit code $LASTEXITCODE" }
+          Get-Content manifests/xmi.MediaDeck.installer.yaml
