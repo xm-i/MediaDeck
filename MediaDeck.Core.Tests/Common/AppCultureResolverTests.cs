@@ -19,6 +19,7 @@ public sealed class AppCultureResolverTests {
 	[InlineData("de", "ja-JP", "de", "de-DE")]
 	[InlineData("ja", "en-US", "ja", "ja-JP")]
 	[InlineData("zh-Hans", "en-US", "zh-Hans", "zh-CN")]
+	[InlineData("zh-Hant", "ja-JP", "zh-Hant", "zh-TW")]
 	[InlineData("pt-BR", "de-DE", "pt-BR", "pt-BR")]
 	public void Resolve_DifferentLanguage_UsesDefaultRegionOfDisplayLanguage(string languageTag, string regional, string expectedUi, string expectedFormat) {
 		var result = AppCultureResolver.Resolve(languageTag, new CultureInfo(regional));
@@ -37,6 +38,7 @@ public sealed class AppCultureResolverTests {
 	[InlineData("en", "en-GB")]
 	[InlineData("de", "de-CH")]
 	[InlineData("zh-Hant", "zh-TW")]
+	[InlineData("zh-Hant", "zh-HK")]
 	public void Resolve_SameLanguage_KeepsRegionalCulture(string languageTag, string regional) {
 		var regionalCulture = new CultureInfo(regional);
 

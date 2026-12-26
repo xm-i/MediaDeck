@@ -42,10 +42,19 @@ public static class AppCultureResolver {
 		}
 
 		try {
-			return (uiCulture, CultureInfo.CreateSpecificCulture(uiCulture.Name));
+			return (uiCulture, CultureInfo.CreateSpecificCulture(GetDefaultRegionCultureName(uiCulture.Name)));
 		} catch (ArgumentException) {
 			return (uiCulture, regionalCulture);
 		}
+	}
+
+	/// <summary>
+	/// 表示言語の既定の地域を決めるときに使う、カルチャの名前を取得します。
+	/// </summary>
+	/// <param name="cultureName">表示言語のカルチャの名前。</param>
+	/// <returns>繁体字中国語は台湾。.NET に任せると香港になり、日付が「日/月/年」の順になるため。それ以外は渡された名前のまま。</returns>
+	private static string GetDefaultRegionCultureName(string cultureName) {
+		return string.Equals(cultureName, "zh-Hant", StringComparison.OrdinalIgnoreCase) ? "zh-TW" : cultureName;
 	}
 
 	/// <summary>

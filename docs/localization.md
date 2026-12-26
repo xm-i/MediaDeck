@@ -120,7 +120,7 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 
 ## 書式・カルチャ
 
-- **.NET のカルチャは表示言語に合わせる**: 起動時に `AppCultureResolver.Apply` で、`CultureInfo.CurrentUICulture` を実際に読み込まれたリソースの言語にする。`CultureInfo.CurrentCulture`（日付・数値の書式）は、Windows の地域設定の言語が表示言語と同じならその地域設定を尊重し（英語表示で英国の日付書式など）、異なる場合は表示言語の既定の地域の書式にする。言語設定の変更はアプリの再起動後に反映されるため、起動時の 1 回だけでよい。
+- **.NET のカルチャは表示言語に合わせる**: 起動時に `AppCultureResolver.Apply` で、`CultureInfo.CurrentUICulture` を実際に読み込まれたリソースの言語にする。`CultureInfo.CurrentCulture`（日付・数値の書式）は、Windows の地域設定の言語が表示言語と同じならその地域設定を尊重し（英語表示で英国の日付書式など）、異なる場合は表示言語の既定の地域の書式にする（繁体字中国語は、.NET に任せると香港になるため台湾を指定している）。言語設定の変更はアプリの再起動後に反映されるため、起動時の 1 回だけでよい。
 - **表示用の書式は現在のカルチャを使い、保存・受け渡し用の値は `InvariantCulture` で作る**: 検索条件やデータベースに保存する日付（`yyyy-MM-dd`）・数値（フレームレートなど）は、地域設定に左右されないよう `CultureInfo.InvariantCulture` を明示する（タイの仏暦や、カンマ小数点で保存されるのを防ぐ）。
 - **ファイルサイズ**: 表示は `FileSizeText.Format`（`StringUtility.LongToFileSize` も同じ）を使う。単位は UI の言語に合わせ（`fr` は `o` / `Ko` / `Mo` / `Go`、`ru` は `Б` / `КБ` / `МБ` / `ГБ`、それ以外は `B` / `KB` / `MB` / `GB`）、入力ではどの言語の単位も受け付ける。
 - **再生時間の入力**: `DurationText.TryParse` はカンマの小数点（`1,5 min`）と、対応言語の単位（`1分30秒`、`1 Std. 30 Min.`、`2 ч 5 мин` など）を受け付ける。単位を追加する場合は `DurationText` の単位表に追加する。
