@@ -82,7 +82,8 @@ jobs:
       - name: Install Velopack CLI
         run: dotnet tool install -g vpk --version 1.2.161
 
-      - name: Pack with Velopack (Portable only)
+      # ポータブル版の zip とインストーラー（Setup.exe）を作る。インストーラーは winget（winget.yml）が使う。
+      - name: Pack with Velopack
         shell: pwsh
         run: |
           $version = "${{ github.ref_name }}".TrimStart('v', 'V')
@@ -100,23 +101,7 @@ jobs:
 
           $oldPackages = @(Get-ChildItem -Path Releases -Filter *.nupkg -File -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
 
-          vpk pack `
-            --skip-updates `
-            --yes `
-            --packId MediaDeck `
-            --packTitle "MediaDeck" `
-            --packVersion $version `
-            --packDir publish `
-            --mainExe MediaDeck.exe `
-            --icon MediaDeck/Assets/icon.ico `
-            --channel "${{ matrix.runtime }}" `
-            --runtime "${{ matrix.runtime }}" `
-            --releaseNotes RELEASE_NOTE.md `
-            --outputDir Releases `
-            --noInst
-          if ($LASTEXITCODE -ne 0) {
-            throw "vpk pack failed with exit code $LASTEXITCODE"
-          }
+          ./tools/installer/pack.ps1 -Version $version -Runtime "${{ matrix.runtime }}" -PackDir publish -Output Releases -ReleaseNotes RELEASE_NOTE.md
 
           foreach ($oldPkg in $oldPackages) {
             if (Test-Path $oldPkg) {

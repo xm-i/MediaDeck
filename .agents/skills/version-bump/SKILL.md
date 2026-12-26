@@ -77,3 +77,11 @@ dotnet format --verify-no-changes
 検証に合格し、**ユーザーからコミット作成の明示的な指示がある場合のみ**、更新した設定ファイルと 11 言語の CHANGELOG をコミットします（明示的な指示がない場合は勝手にコミットせず、変更内容の報告に留めること）。
 
 - **コミットメッセージ形式**: `vX.Y.Z`（例: `v1.0.3`）
+
+## 6. リリースの公開と winget の登録
+
+タグを push すると、`.github/workflows/release.yml` がリリースをドラフトで作ります。公開（Publish）はユーザーが行います。
+
+- 公開前に、両チャンネル（`win-x64` / `win-arm64`）の `Setup.exe`・`Portable.zip`・更新パッケージが揃っていることを確認する。`Setup.exe` がないと winget に登録できない。
+- 公開すると、`.github/workflows/winget.yml` が microsoft/winget-pkgs へ登録の PR を出す。実行が成功したことと、PR の検査が通ったことを確認する。
+- 失敗したときの対応は [docs/winget.md](file:///docs/winget.md) を参照する。

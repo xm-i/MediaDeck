@@ -4,8 +4,14 @@ namespace MediaDeck.Composition.Constants;
 /// アプリケーションで使用する各種ファイル・ディレクトリパスの定数および解決ロジックを提供します。
 /// </summary>
 public static class FilePathConstants {
-	private static readonly string DefaultBaseDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MediaDeck");
 	private static string? _baseDirectory;
+
+	/// <summary>
+	/// 起動オプションで指定がないときの、アプリケーションデータ保存先のベースディレクトリを取得します。
+	/// </summary>
+	public static string DefaultBaseDirectory {
+		get;
+	} = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MediaDeck");
 
 	/// <summary>
 	/// アプリケーションデータ保存先のベースディレクトリを取得します。

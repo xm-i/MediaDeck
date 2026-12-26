@@ -54,7 +54,7 @@ public static partial class Program {
 
 		if (RuntimeArgumentsParser.Parse(args).BaseDirectory is { } baseDirectory) {
 #if UNPACKAGED
-			baseDirectory = VelopackInstallLocation.KeepOutOfAppDirectory(AppContext.BaseDirectory, baseDirectory);
+			baseDirectory = VelopackInstallLocation.KeepOutOfAppDirectory(AppContext.BaseDirectory, baseDirectory, FilePathConstants.DefaultBaseDirectory);
 #endif
 			FilePathConstants.OverrideBaseDirectory(baseDirectory);
 			StartupArguments = RuntimeArgumentsParser.ReplaceBaseDirectory(StartupArguments, baseDirectory);

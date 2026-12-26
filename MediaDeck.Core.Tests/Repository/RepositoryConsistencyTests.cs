@@ -290,6 +290,19 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
+	/// winget の登録ファイルを作るスクリプトの言語が、アプリの対応言語と一致していることを検証します。
+	/// </summary>
+	[Fact]
+	public void SupportedLanguages_MatchWingetManifestScript() {
+		var script = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "tools", "build-winget-manifests.py"));
+
+		var folders = WingetResourceFolderRegex().Matches(script)
+			.ToDictionary(x => x.Groups["tag"].Value, x => x.Groups["folder"].Value, StringComparer.Ordinal);
+
+		folders.ShouldBe(_languageResourceFolders, ignoreOrder: true);
+	}
+
+	/// <summary>
 	/// 言語設定の選択肢のタグが、すべて地域まで含むことを検証します。
 	/// WinUI に内蔵された文言は地域付きの言語名で用意されており、言語だけのタグでは OS の言語で表示されてしまうため。
 	/// </summary>
@@ -875,6 +888,9 @@ public partial class RepositoryConsistencyTests {
 
 	[GeneratedRegex(@"GetPluralString\(\s*""(?<key>[^""]+)""")]
 	private static partial Regex GetPluralStringCallRegex();
+
+	[GeneratedRegex("""^    "(?<tag>[a-z]{2}-[A-Z]{2})": "(?<folder>[^"]+)",\r?$""", RegexOptions.Multiline)]
+	private static partial Regex WingetResourceFolderRegex();
 
 	[GeneratedRegex(@"CreateMessage\(\s*[^,]+,\s*""[^""]+""\s*,\s*""(?<key>[^""]+)""")]
 	private static partial Regex CreateMessageMultipleKeyRegex();

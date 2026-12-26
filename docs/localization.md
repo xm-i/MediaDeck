@@ -8,15 +8,15 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | --- | --- | --- | --- |
 | 日本語 | `ja-JP` | `Strings/ja` | 対応済み（マスター） |
 | 英語 | `en-US` | `Strings/en` | 対応済み |
-| 簡体字中国語 | `zh-CN` | `Strings/zh-Hans` | 第 1 段階で対応 |
-| 繁体字中国語 | `zh-TW` | `Strings/zh-Hant` | 第 1 段階で対応 |
-| 韓国語 | `ko-KR` | `Strings/ko` | 第 1 段階で対応 |
-| ドイツ語 | `de-DE` | `Strings/de` | 第 2 段階で対応（レイアウト崩れの実機確認が必要） |
-| スペイン語 | `es-ES` | `Strings/es` | 第 2 段階で対応 |
-| フランス語 | `fr-FR` | `Strings/fr` | 第 2 段階で対応 |
-| ポルトガル語（ブラジル） | `pt-BR` | `Strings/pt-BR` | 第 3 段階で対応 |
-| ロシア語 | `ru-RU` | `Strings/ru` | 第 3 段階で対応 |
-| イタリア語 | `it-IT` | `Strings/it` | 第 3 段階で対応 |
+| 簡体字中国語 | `zh-CN` | `Strings/zh-Hans` | 対応済み |
+| 繁体字中国語 | `zh-TW` | `Strings/zh-Hant` | 対応済み |
+| 韓国語 | `ko-KR` | `Strings/ko` | 対応済み |
+| ドイツ語 | `de-DE` | `Strings/de` | 対応済み |
+| スペイン語 | `es-ES` | `Strings/es` | 対応済み |
+| フランス語 | `fr-FR` | `Strings/fr` | 対応済み |
+| ポルトガル語（ブラジル） | `pt-BR` | `Strings/pt-BR` | 対応済み |
+| ロシア語 | `ru-RU` | `Strings/ru` | 対応済み |
+| イタリア語 | `it-IT` | `Strings/it` | 対応済み |
 
 - アラビア語・ヘブライ語などの RTL 言語は当面対象外とする。
 - 中国語のリソースフォルダは地域ではなく文字体系（`zh-Hans` / `zh-Hant`）で分ける。Windows のリソース解決は `zh-CN`・`zh-SG` を `zh-Hans` に、`zh-TW`・`zh-HK` を `zh-Hant` に対応付けるため、地域違いのシステム言語でも同じリソースが使われる。
@@ -90,7 +90,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 
 ※ `{path}` やキー名（`F2` 等）、ショートカット併記（`(F5)` / `(Space)`）、コード寄りの書式表記（`SearchToken_ToolTipFormat` 等）は視認性を優先して半角のままとする。
 
-### 主要用語集（第 1〜第 3 段階）
+### 主要用語集
 
 | 概念 | 日本語 (`ja`) | 英語 (`en`) | 簡体字 (`zh-Hans`) | 繁体字 (`zh-Hant`) | 韓国語 (`ko`) | ドイツ語 (`de`) | スペイン語 (`es`) | フランス語 (`fr`) | ポルトガル語 (`pt-BR`) | ロシア語 (`ru`) | イタリア語 (`it`) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
 1. `MediaDeck/Strings/<フォルダ>/Resources.resw` と `MediaDeck.MediaItemTypes.UI/Strings/<フォルダ>/Resources.resw` を日本語版から翻訳して作る。作成時は上の「誤訳を防ぐ翻訳ルール」「記号・括弧のルール」「主要用語集」「翻訳・更新後のレビュー観点」を適用する。
 2. `LanguageConfigPageViewModel.SupportedLanguages` に言語タグと表示名（その言語自身の表記）を追加する。
 3. `MediaDeck/Package.appxmanifest` と `MediaDeck/Package.Dev.appxmanifest` の `<Resources>` に同じ言語タグを追加する。
-4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表と、`WebViewerLanguageNegotiator.SupportedLanguageTags` に追加する。
+4. `RepositoryConsistencyTests` の言語タグとリソースフォルダの対応表、`WebViewerLanguageNegotiator.SupportedLanguageTags`、`tools/build-winget-manifests.py` の `RESOURCE_FOLDERS` に追加する。
 5. `docs/changelog/CHANGELOG.<フォルダ>.md` を日本語版から翻訳して作り、すべての CHANGELOG の言語切り替えリンクと `ReleaseNotesLocalizer.SupportedLanguages` に追加する。
 6. `docs/readme/README.<フォルダ>.md` を日本語版から翻訳して作り、すべての README の言語切り替えリンク・対応言語の一覧・言語数と、`AGENTS.md` の対応言語の記述を更新する。ドイツ語などのラテン文字の言語は語が長くなりやすいので、ボタンやラベルが切れないかを実機で確認する。
 

@@ -13,7 +13,7 @@ using Velopack.Sources;
 namespace MediaDeck.Services;
 
 /// <summary>
-/// Velopack を使用して、Unpackaged 版（ポータブル版）の更新パッケージの確認・ダウンロード・適用を行うサービス
+/// Velopack を使用して、Unpackaged 版（ポータブル版・インストーラー版）の更新パッケージの確認・ダウンロード・適用を行うサービス
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IUpdatePackageInstaller))]
 public class VelopackUpdatePackageInstaller : ServiceBase, IUpdatePackageInstaller {
