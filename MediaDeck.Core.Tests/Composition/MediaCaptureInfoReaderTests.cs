@@ -74,6 +74,31 @@ public sealed class MediaCaptureInfoReaderTests {
 	}
 
 	/// <summary>
+	/// iPhone などの動画は、書き出した日時になることがある作成日時より、撮影した場所の時刻を優先すること。
+	/// 撮影した場所の時刻が読めない場合は、作成日時を使うこと。
+	/// </summary>
+	/// <param name="appleCreationDate">撮影した場所の時刻。</param>
+	/// <param name="usesAppleCreationDate">撮影した場所の時刻が使われるかどうか。</param>
+	[Theory]
+	[InlineData("2024-05-01T12:34:56+0900", true)]
+	[InlineData("2024-05-01T12:34:56-08:00", true)]
+	[InlineData("2024-05-01T12:34:56Z", true)]
+	[InlineData("invalid", false)]
+	[InlineData("1904-01-01T00:00:00Z", false)]
+	[InlineData("", false)]
+	public void Read_Video_PrefersAppleCreationDate(string appleCreationDate, bool usesAppleCreationDate) {
+		var info = MediaCaptureInfoReader.Read(MediaType.Video, [
+			Entry("creation_time", "2024-06-10T00:00:00.000000Z"),
+			Entry("com.apple.quicktime.creationdate", appleCreationDate),
+		]);
+
+		var expected = usesAppleCreationDate
+			? new DateTime(2024, 5, 1, 12, 34, 56)
+			: new DateTimeOffset(2024, 6, 10, 0, 0, 0, TimeSpan.Zero).ToLocalTime().DateTime;
+		info.TakenTime.ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 画像・動画以外のメディアやメタデータの無いメディアは撮影情報を持たないこと。
 	/// </summary>
 	[Fact]

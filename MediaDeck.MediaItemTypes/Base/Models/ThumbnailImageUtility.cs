@@ -41,9 +41,20 @@ public static class ThumbnailImageUtility {
 
 	private static byte[] CreateThumbnailFromSeekableStream(Stream seekableStream, uint width, uint height) {
 		using var mi = new MagickImage(seekableStream);
-		mi.AutoOrient();
-		mi.Thumbnail(width, height);
-		return ToJpegBytes(mi);
+		return CreateThumbnail(mi, width, height);
+	}
+
+	/// <summary>
+	/// 読み込んだ画像から、指定した枠に収まる JPEG のサムネイルを生成します。
+	/// </summary>
+	/// <param name="source">元の画像（縮小したものに置き換わる）。</param>
+	/// <param name="width">幅の上限。</param>
+	/// <param name="height">高さの上限。</param>
+	/// <returns>JPEG 形式のサムネイル。</returns>
+	public static byte[] CreateThumbnail(MagickImage source, uint width, uint height) {
+		source.AutoOrient();
+		source.Thumbnail(width, height);
+		return ToJpegBytes(source);
 	}
 
 	private static ThumbnailGenerationResult CreateThumbnailsFromSeekableStream(Stream seekableStream, uint smallSize, uint? largeMaxSize) {
@@ -111,7 +122,33 @@ public static class ThumbnailImageUtility {
 		return ToJpegBytes(mi);
 	}
 
+	/// <summary>
+	/// 画像の色を、JPEG で画面に表示できるものに揃えます。
+	/// 透明な部分は白で塗り、印刷用の CMYK の画像は sRGB に変換します。
+	/// </summary>
+	/// <remarks>
+	/// JPEG は透明を記録できず、そのまま書き出すと透明な部分がたいてい黒になり、黒い線の図が見えなくなります。
+	/// CMYK のまま書き出すと、500 KB ほどある印刷用のカラープロファイルがサムネイル 1 枚ごとに付きます。
+	/// </remarks>
+	/// <param name="image">画像。変換の時間を抑えるため、縮小したあとに渡してください。</param>
+	public static void NormalizeColorsForJpeg(IMagickImage<ushort> image) {
+		ArgumentNullException.ThrowIfNull(image);
+		if (image.ColorSpace == ColorSpace.CMYK) {
+			// カラープロファイルがない場合は変換されずに false が返るため、一般的な計算式で変換する
+			if (image.TransformColorSpace(ColorProfiles.SRGB)) {
+				image.RemoveProfile("icc");
+			} else {
+				image.ColorSpace = ColorSpace.sRGB;
+			}
+		}
+		if (image.HasAlpha) {
+			image.BackgroundColor = MagickColors.White;
+			image.Alpha(AlphaAction.Remove);
+		}
+	}
+
 	private static byte[] ToJpegBytes(IMagickImage<ushort> image) {
+		NormalizeColorsForJpeg(image);
 		using var ms = new MemoryStream();
 		image.Format = MagickFormat.Jpg;
 		image.Write(ms);

@@ -28,7 +28,7 @@ public sealed class ArchiveFileReader : IDisposable {
 	private ArchiveFileReader(ZipArchive zipArchive) {
 		this._zipArchive = zipArchive;
 		foreach (var entry in zipArchive.Entries) {
-			if (!IsDirectoryName(entry.FullName)) {
+			if (!IsDirectoryName(entry.FullName) && !IsMacMetadataName(entry.FullName)) {
 				this._zipEntries.TryAdd(entry.FullName, entry);
 			}
 		}
@@ -38,7 +38,7 @@ public sealed class ArchiveFileReader : IDisposable {
 	private ArchiveFileReader(IArchive archive) {
 		this._archive = archive;
 		foreach (var entry in archive.Entries) {
-			if (!entry.IsDirectory && entry.Key is { } key) {
+			if (!entry.IsDirectory && entry.Key is { } key && !IsMacMetadataName(key)) {
 				this._archiveEntries.TryAdd(key, entry);
 			}
 		}
@@ -61,7 +61,7 @@ public sealed class ArchiveFileReader : IDisposable {
 		if (IsZipPath(filePath)) {
 			var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 			try {
-				return new ArchiveFileReader(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false));
+				return new ArchiveFileReader(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false, ZipEntryNameEncoding.CreateForSystem()));
 			} catch {
 				stream.Dispose();
 				throw;
@@ -144,6 +144,17 @@ public sealed class ArchiveFileReader : IDisposable {
 	public static string GetFileName(string entryName) {
 		var index = entryName.LastIndexOfAny(['/', '\\']);
 		return index < 0 ? entryName : entryName[(index + 1)..];
+	}
+
+	/// <summary>
+	/// macOS で作ったアーカイブに入る付加情報のファイルかどうかを判定します。
+	/// 写真 <c>001.jpg</c> に対して <c>__MACOSX/._001.jpg</c> のような名前で入り、拡張子は同じでも画像ではありません。
+	/// </summary>
+	/// <param name="entryName">エントリ名。</param>
+	/// <returns>付加情報のファイルの場合は true。</returns>
+	private static bool IsMacMetadataName(string entryName) {
+		return entryName.StartsWith("__MACOSX/", StringComparison.Ordinal)
+			|| GetFileName(entryName).StartsWith("._", StringComparison.Ordinal);
 	}
 
 	private static bool IsDirectoryName(string entryName) {

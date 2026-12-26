@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -15,6 +16,11 @@ public static partial class VideoMetadataFormatter {
 		"location",
 		"com.apple.quicktime.location.ISO6709"
 	];
+
+	/// <summary>
+	/// 映像の終わりの近くからフレームを取り出すときに、終わりから戻す長さ。1 秒に数コマの動画でも、最後のフレームより前になるようにする。
+	/// </summary>
+	private static readonly TimeSpan NearEndMargin = TimeSpan.FromSeconds(0.5);
 
 	/// <summary>
 	/// タグの一覧から位置情報（ISO 6709 形式）を探して座標に変換します。
@@ -86,18 +92,38 @@ public static partial class VideoMetadataFormatter {
 	}
 
 	/// <summary>
-	/// 元の縦横比から、サムネイルを幅基準（横長）で縮小するかどうかを判定します。
+	/// サムネイル用にフレームを取り出すときの大きさを求めます。表示するときと同じ縦横比にし、元より大きくはしません。
+	/// 録画したテレビ番組など、記録した画素を横に伸ばして表示する動画（1440x1080 を 16:9 で表示するものなど）は、伸ばした縦横比にします。
 	/// </summary>
-	/// <param name="originalWidth">元の幅</param>
-	/// <param name="originalHeight">元の高さ</param>
-	/// <param name="width">サムネイルの幅</param>
-	/// <param name="height">サムネイルの高さ</param>
-	/// <returns>幅に合わせて縮小する場合は true、高さに合わせる場合は false</returns>
-	public static bool IsWidthConstrained(int originalWidth, int originalHeight, int width, int height) {
-		if (width <= 0 || height <= 0) {
-			return width > 0;
+	/// <param name="width">回転する前の幅。不明な場合は null。</param>
+	/// <param name="height">回転する前の高さ。不明な場合は null。</param>
+	/// <param name="rotation">回転角度（度）。回転情報がない場合は null。</param>
+	/// <param name="sampleAspectRatio">1 画素の縦横比。不明な場合はどちらかが 0。</param>
+	/// <param name="maxSize">長辺の上限。</param>
+	/// <returns>取り出す大きさ。元の大きさのまま取り出す場合と、元の大きさが分からない場合は <see langword="null"/>。</returns>
+	public static Size? GetCaptureSize(int? width, int? height, int? rotation, (int Width, int Height) sampleAspectRatio, int maxSize) {
+		if (width is not > 0 || height is not > 0) {
+			return null;
 		}
-		return (double)originalWidth / width > (double)originalHeight / height;
+		var pixelAspect = sampleAspectRatio is { Width: > 0, Height: > 0 } ? (double)sampleAspectRatio.Width / sampleAspectRatio.Height : 1;
+		var (displayWidth, displayHeight) = GetDisplaySize((int)Math.Round(width.Value * pixelAspect), height, rotation);
+		var scale = Math.Min(1, (double)maxSize / Math.Max(displayWidth, displayHeight));
+		if (scale >= 1 && pixelAspect == 1) {
+			return null;
+		}
+		return new Size(Math.Max(1, (int)Math.Round(displayWidth * scale)), Math.Max(1, (int)Math.Round(displayHeight * scale)));
+	}
+
+	/// <summary>
+	/// フレームを取り出す位置の候補を、試す順に求めます。
+	/// </summary>
+	/// <param name="time">取り出したい位置。</param>
+	/// <param name="videoDuration">映像の長さ。不明な場合は 0。</param>
+	/// <param name="duration">動画全体の長さ。不明な場合は 0。</param>
+	/// <returns>取り出したい位置、その位置が映像の終わりを過ぎているか終わりに近い場合は終わりの少し前、先頭の順。</returns>
+	public static IReadOnlyList<TimeSpan> GetCaptureTimes(TimeSpan time, TimeSpan videoDuration, TimeSpan duration) {
+		var nearEnd = (videoDuration > TimeSpan.Zero ? videoDuration : duration) - NearEndMargin;
+		return [.. new[] { time, nearEnd < time ? nearEnd : time, TimeSpan.Zero }.Where(x => x >= TimeSpan.Zero).Distinct()];
 	}
 
 	/// <summary>

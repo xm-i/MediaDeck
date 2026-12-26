@@ -156,6 +156,7 @@ internal sealed class BrowserImageConverter : ServiceBase {
 		image.Resize(new MagickGeometry(MaxLongEdge, MaxLongEdge) {
 			Greater = true
 		});
+		ThumbnailImageUtility.NormalizeColorsForJpeg(image);
 		image.Quality = JpegQuality;
 		image.Format = MagickFormat.Jpg;
 	}

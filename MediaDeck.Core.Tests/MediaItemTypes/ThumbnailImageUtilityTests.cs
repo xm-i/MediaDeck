@@ -50,6 +50,51 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 透明な部分が、黒ではなく白で塗られることを検証します。黒で塗ると、背景が透明な黒い線の図が見えなくなるためです。
+	/// </summary>
+	/// <param name="format">元の画像の形式。</param>
+	[Theory]
+	[InlineData(MagickFormat.Png)]
+	[InlineData(MagickFormat.WebP)]
+	[InlineData(MagickFormat.Gif)]
+	public void CreateThumbnailsFromBytes_FillsTransparentAreaWithWhite(MagickFormat format) {
+		using var source = new MagickImage(MagickColors.Transparent, 400, 200) { Format = format };
+
+		var result = ThumbnailImageUtility.CreateThumbnailsFromBytes(source.ToByteArray(), 100, 300);
+
+		foreach (var bytes in new[] { result.Small, result.Large.ShouldNotBeNull() }) {
+			using var thumbnail = new MagickImage(bytes);
+			using var pixels = thumbnail.GetPixels();
+			pixels.GetPixel(10, 10).ToColor().ShouldNotBeNull().FuzzyEquals(MagickColors.White, new Percentage(1)).ShouldBeTrue();
+		}
+	}
+
+	/// <summary>
+	/// 印刷用の CMYK の画像が sRGB に変換され、大きなカラープロファイルが付かないことを検証します。
+	/// </summary>
+	/// <param name="hasProfile">元の画像にカラープロファイルが付いているかどうか。</param>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void CreateThumbnail_ConvertsCmykToSrgb(bool hasProfile) {
+		using var source = new MagickImage(MagickColors.Red, 400, 200);
+		if (hasProfile) {
+			source.TransformColorSpace(ColorProfiles.SRGB, ColorProfiles.USWebCoatedSWOP).ShouldBeTrue();
+		} else {
+			source.ColorSpace = ColorSpace.CMYK;
+		}
+		source.ColorSpace.ShouldBe(ColorSpace.CMYK);
+
+		var bytes = ThumbnailImageUtility.CreateThumbnail(source, 100, 100);
+
+		bytes.Length.ShouldBeLessThan(20_000);
+		using var thumbnail = new MagickImage(bytes);
+		thumbnail.ColorSpace.ShouldBe(ColorSpace.sRGB);
+		using var pixels = thumbnail.GetPixels();
+		pixels.GetPixel(10, 10).ToColor().ShouldNotBeNull().FuzzyEquals(MagickColors.Red, new Percentage(15)).ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// <c>CreateThumbnailsFromBytes</c> で <c>largeMaxSize</c> の指定（null / small 以上 / small 未満）に応じて
 	/// 小・大サムネイルが適切なサイズとフォーマットで生成され、アップスケールされないことを検証します。
 	/// </summary>

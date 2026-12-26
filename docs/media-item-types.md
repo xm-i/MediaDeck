@@ -77,8 +77,8 @@
 - **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
 - **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
 - **画像・サムネイル支援**:
-  - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小 JPEG を生成。
-  - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。
+  - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小 JPEG を生成。書き出す前に `NormalizeColorsForJpeg` で透明な部分を白で塗り、CMYK を sRGB へ変換（印刷用の大きなカラープロファイルは付けない）。
+  - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。ファイルの先頭に形式の印がなく ImageMagick が判定できない `.ico` / `.cur` / `.tga` は拡張子で読み、大きさの違う画像が入っているアイコンは最も大きいものを使います。
   - `ImageMagickResourceLimiter`（最大 65535px / メモリ 25% / ディスク 4 GiB）と `ImageMagickFormatRestriction`（SVG/MVG/PS/PDF/URL 等の危険形式を `Unregister`）。`App.xaml.cs` の起動初期化で適用します。
   - `DetailImageLoadPlanner`: 詳細画像の 3 段階読み込み（`Thumbnail` / `ViewportFitted` / `FullResolution`）。`.gif`/`.webp`/`.apng` はアニメ維持のため縮小デコードを無効化。
 
@@ -105,7 +105,7 @@
 ### 4.1 `Image`
 
 - 既定拡張子（`ScanConfigModel`）: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.tiff`, `.tif`, `.heif`, `.heic`, `.webp`, `.psd` ＋ RAW 9 種（`.arw`, `.cr2`, `.cr3`, `.dng`, `.nef`, `.orf`, `.pef`, `.raf`, `.rw2`）。`RawImageFile.RawExtensions` 自体は 26 種を認識するため、設定で拡張子を追加すれば RAW として扱えます。
-- `ImageMetadataFactory` で形式別（JPEG, TIFF/RAW, CR3, RAF, HEIF, PNG, BMP, GIF, ICO, PCX, PSD, Netpbm, RIFF, WebP）に抽出し、サイズ不明時のみ `MagickImageInfo` で補完します。`ImageFiles` テーブルは定義済みですが現行 `ImageMediaItemOperator` は行を生成しません。
+- `ImageMetadataFactory` で形式別（JPEG, TIFF/RAW, CR3, RAF, HEIF/AVIF, PNG, BMP, GIF, ICO, PCX, PSD, Netpbm, RIFF, WebP）に抽出し、サイズ不明時のみ `ImageFileReader.ReadSize`（ImageMagick）で補完します。EXIF の向きを反映した表示サイズと位置情報は、JPEG・TIFF・HEIF/AVIF・PNG・WebP で共通の `ExifImageBase` が読みます。`ImageFiles` テーブルは定義済みですが現行 `ImageMediaItemOperator` は行を生成しません。
 - サムネイル生成・サイズ取得・メタデータ取得の**すべて**が失敗した場合のみ登録失敗とします。
 - ピッカーは元ファイルからの再生成のみ（別画像指定は非対応）。詳細ビューアは 3 段階読み込みと `ILinkableImagePreview`（`ImageComparisonView` での 2～4 枚並べて比較）に対応します。
 
@@ -113,6 +113,9 @@
 
 - 既定拡張子: `.avi`, `.mp4`, `.m4a`, `.mov`, `.qt`, `.m2ts`, `.ts`, `.mpeg`, `.mpg`, `.mkv`, `.wmv`, `.asf`, `.flv`, `.f4v`, `.webm`, `.ogm`。
 - `FFMpegCore`（`FFProbe` 1 分・`FFMpeg.Snapshot` 2 分タイムアウト）で解析し、既定サムネイル位置は動画長の 20%（`VideoFiles.ThumbnailTime` に保存）。
+- サムネイルのフレームは、`VideoMetadataFormatter.GetCaptureTimes` の順（求めた位置 → 映像の終わりの 0.5 秒前 → 先頭）に、取り出せるまで試します。1 コマだけの動画、曲のジャケット画像（`.m4a`）、映像が音声より短い動画では、求めた位置より後ろにフレームがないためです。`ThumbnailTime` には実際に取り出せた位置を保存します。
+- 記録した画素を横に伸ばして表示する動画（1440x1080 を 16:9 で表示する録画番組など）のサムネイルは、伸ばした縦横比で作ります（`GetCaptureSize`）。`MediaItems` の幅と高さは、記録された画素数のままです。
+- 撮影日時は、iPhone などが記録する `com.apple.quicktime.creationdate`（撮影した場所の時刻）を優先し、なければ `creation_time`（UTC）をローカル時刻に直して使います。
 - 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
@@ -121,12 +124,14 @@
 ### 4.3 `Pdf`
 
 - 外部 PDF ライブラリは使わず、WinRT **`Windows.Data.Pdf`** を使用します。
+- 解析とサムネイルの作成（`PdfDocumentOperator`）は、削除・名前の変更を妨げない共有モードで開いた `FileStream` を渡し、終わったらすぐに閉じます。`PdfDocument.LoadFromFileAsync` はメモリーが回収されるまでファイルを開いたままにするため使いません。
 - 既定サムネイルは 1 ページ目（`PdfFiles.ThumbnailPage`、1 始まり）。`Metadata` に `PageCount` を保存します。
 - 詳細ビューア（`PdfDetailViewerPreviewControlView`）は `PdfPageSession` で最大 3 ページキャッシュ、長辺上限 4096、15 秒アイドルで文書ハンドルを解放します。ホイール・`PageUp`/`PageDown`・`ShowPage`・進行方向優先先読みに対応します。
 
 ### 4.4 `Archive`
 
 - `.zip` は `System.IO.Compression.ZipArchive`、それ以外（`.7z`, `.rar` 等）は `SharpCompress` を使用します。ZIP 爆弾対策として 1 エントリ最大 **1 GiB**（`ArchiveEntryReadLimitStream`）。
+- 文字コードの印がない ZIP のエントリ名は、`ZipEntryNameEncoding` で UTF-8 として正しければ UTF-8、それ以外は Windows の言語の文字コード（日本語なら Shift_JIS）で読みます。macOS が入れる付加情報（`__MACOSX/` と `._` で始まるファイル）は、すべての形式で除きます。
 - エントリ順は `ArchiveEntryNameComparer` による自然順ソート。画像エントリは `IMediaItemTypeService.IsTargetPath(fileName, MediaType.Image)` で判定します。
 - `ArchiveFiles.ThumbnailEntry` は番号ではなく**エントリ名**で保存します。外部実行時に `StartPosition` がエントリ名で渡された場合は、自然順の 1 始まりページ番号へ変換して `{page}` に渡します。
 - 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。
