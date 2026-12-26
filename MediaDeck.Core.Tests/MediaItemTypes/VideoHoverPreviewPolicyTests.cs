@@ -78,11 +78,43 @@ public sealed class VideoHoverPreviewPolicyTests {
 	[InlineData(0d, 0d, 0, 0, 200, 200)]
 	[InlineData(double.NaN, 1080d, 0, 0, 200, 200)]
 	public void GetDisplayBounds_FitsVideoIntoArea(double? videoWidth, double? videoHeight, double x, double y, double width, double height) {
-		var bounds = VideoHoverPreviewPolicy.GetDisplayBounds(200, 200, videoWidth, videoHeight);
+		var bounds = VideoHoverPreviewPolicy.GetDisplayBounds(200, 200, videoWidth, videoHeight, ThumbnailFitMode.Contain);
 
 		bounds.X.ShouldBe(x, 1e-9);
 		bounds.Y.ShouldBe(y, 1e-9);
 		bounds.Width.ShouldBe(width, 1e-9);
 		bounds.Height.ShouldBe(height, 1e-9);
+	}
+
+	/// <summary>
+	/// 枠いっぱいに表示する設定では、縦横比を保って範囲を覆い、はみ出す分を両側に均等に振り分けることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(1600d, 800d, -100, 0, 400, 200)]
+	[InlineData(800d, 1600d, 0, -100, 200, 400)]
+	[InlineData(100d, 100d, 0, 0, 200, 200)]
+	[InlineData(null, 1080d, 0, 0, 200, 200)]
+	[InlineData(0d, 0d, 0, 0, 200, 200)]
+	public void GetDisplayBounds_Cover_FillsArea(double? videoWidth, double? videoHeight, double x, double y, double width, double height) {
+		var bounds = VideoHoverPreviewPolicy.GetDisplayBounds(200, 200, videoWidth, videoHeight, ThumbnailFitMode.Cover);
+
+		bounds.X.ShouldBe(x, 1e-9);
+		bounds.Y.ShouldBe(y, 1e-9);
+		bounds.Width.ShouldBe(width, 1e-9);
+		bounds.Height.ShouldBe(height, 1e-9);
+	}
+
+	/// <summary>
+	/// 引き伸ばす設定では、動画の縦横比によらず表示範囲の全体を使うことを検証します。
+	/// </summary>
+	/// <param name="videoWidth">動画の幅。</param>
+	/// <param name="videoHeight">動画の高さ。</param>
+	[Theory]
+	[InlineData(1600d, 800d)]
+	[InlineData(800d, 1600d)]
+	[InlineData(null, null)]
+	public void GetDisplayBounds_Fill_UsesWholeArea(double? videoWidth, double? videoHeight) {
+		VideoHoverPreviewPolicy.GetDisplayBounds(210, 200, videoWidth, videoHeight, ThumbnailFitMode.Fill)
+			.ShouldBe((0, 0, 210, 200));
 	}
 }

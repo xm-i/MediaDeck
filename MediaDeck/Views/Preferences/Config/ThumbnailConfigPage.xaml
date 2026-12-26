@@ -1,6 +1,8 @@
 <local:ThumbnailConfigPageBase x:Class="MediaDeck.Views.Preferences.Config.ThumbnailConfigPage"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:configviewmodels="using:MediaDeck.ViewModels.Preferences.Config"
+	xmlns:controls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Preferences.Config"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -18,7 +20,76 @@
 			</Grid.ColumnDefinitions>
 			<StackPanel Grid.Column="0" Spacing="4" >
 
+			<!-- 表示 -->
 			<StackPanel Spacing="2" Margin="0,0,0,8" >
+				<TextBlock x:Uid="ThumbnailConfigPage_DisplaySectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="ThumbnailConfigPage_DisplaySectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}"
+				HorizontalContentAlignment="Left"
+				ContentAlignment="Vertical" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE9A6;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="FitModeLabelText" x:Uid="ThumbnailConfigPage_FitModeLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="ThumbnailConfigPage_FitModeDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<RadioButtons AutomationProperties.LabeledBy="{x:Bind FitModeLabelText}"
+					ItemsSource="{x:Bind ViewModel.FitModeOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedFitMode.Value, Mode=TwoWay}"
+					MaxColumns="3" >
+					<RadioButtons.ItemTemplate>
+						<DataTemplate x:DataType="configviewmodels:ThumbnailFitModeOption" >
+							<RadioButton Style="{StaticResource ConfigPictureRadioButtonStyle}"
+								Width="224"
+								AutomationProperties.Name="{x:Bind DisplayName}"
+								AutomationProperties.HelpText="{x:Bind Description}" >
+								<StackPanel Spacing="4" >
+									<!-- 同じ絵を、一覧のサムネイルと同じ拡大縮小のしかたで枠に入れて見せる -->
+									<Grid Width="144"
+										Height="96"
+										Margin="0,0,0,8"
+										HorizontalAlignment="Center" >
+										<!-- 枠からはみ出して切り取られる部分 -->
+										<Image Source="ms-appx:///Assets/ThumbnailFitSample.svg"
+											AutomationProperties.AccessibilityView="Raw"
+											Opacity="0.3"
+											Visibility="{x:Bind local:ThumbnailConfigPage.GetCroppedPartVisibility(FitMode)}" />
+										<Border Width="96"
+											Height="96"
+											Background="{ThemeResource ControlFillColorTertiaryBrush}" >
+											<Image AutomationProperties.AccessibilityView="Raw"
+												HorizontalAlignment="Center"
+												VerticalAlignment="Center"
+												Stretch="{x:Bind controls:ThumbnailImage.ToStretch(FitMode)}" >
+												<!-- 描く大きさを決めておかないと、引き伸ばしても SVG の縦横比が保たれる -->
+												<Image.Source>
+													<SvgImageSource UriSource="ms-appx:///Assets/ThumbnailFitSample.svg"
+														RasterizePixelWidth="288"
+														RasterizePixelHeight="192" />
+												</Image.Source>
+											</Image>
+										</Border>
+										<Border Width="96"
+											Height="96"
+											BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+											BorderThickness="1" />
+									</Grid>
+									<TextBlock Text="{x:Bind DisplayName}" Style="{StaticResource ConfigSectionHeaderStyle}" />
+									<TextBlock Text="{x:Bind Description}" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+								</StackPanel>
+							</RadioButton>
+						</DataTemplate>
+					</RadioButtons.ItemTemplate>
+				</RadioButtons>
+			</toolkit:SettingsCard>
+
+			<!-- 作成 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
 				<TextBlock x:Uid="ThumbnailConfigPage_Header" Style="{StaticResource ConfigSectionHeaderStyle}" />
 				<TextBlock x:Uid="ThumbnailConfigPage_Description" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 			</StackPanel>

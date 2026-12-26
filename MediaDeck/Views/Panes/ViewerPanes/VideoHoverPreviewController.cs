@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.UI.Video.Controls;
 using MediaDeck.MediaItemTypes.Video.Utils;
@@ -29,6 +30,7 @@ internal sealed class VideoHoverPreviewController {
 	private readonly ScaleTransform _positionScale;
 	private readonly string _thumbnailAreaName;
 	private readonly Func<bool> _isEnabled;
+	private readonly Func<ThumbnailFitMode> _getFitMode;
 	private readonly PointerEventHandler _pointerMovedHandler;
 	private readonly PointerEventHandler _pointerPressedHandler;
 	private readonly KeyEventHandler _keyDownHandler;
@@ -56,19 +58,22 @@ internal sealed class VideoHoverPreviewController {
 	/// <param name="positionScale">バーの塗りつぶしの長さを決める変形。</param>
 	/// <param name="thumbnailAreaName">アイテムテンプレート内の、サムネイルを表示する要素の名前。</param>
 	/// <param name="isEnabled">プレビューが有効かどうかを取得するデリゲート。</param>
+	/// <param name="getFitMode">サムネイルの枠への合わせ方を取得するデリゲート。</param>
 	public VideoHoverPreviewController(
 		ListViewBase listControl,
 		Grid overlay,
 		FrameworkElement positionBar,
 		ScaleTransform positionScale,
 		string thumbnailAreaName,
-		Func<bool> isEnabled) {
+		Func<bool> isEnabled,
+		Func<ThumbnailFitMode> getFitMode) {
 		this._listControl = listControl;
 		this._overlay = overlay;
 		this._positionBar = positionBar;
 		this._positionScale = positionScale;
 		this._thumbnailAreaName = thumbnailAreaName;
 		this._isEnabled = isEnabled;
+		this._getFitMode = getFitMode;
 		this._pointerMovedHandler = new PointerEventHandler(this.List_PointerMoved);
 		this._pointerPressedHandler = new PointerEventHandler(this.List_PointerPressed);
 		this._keyDownHandler = new KeyEventHandler(this.List_KeyDown);
@@ -284,8 +289,9 @@ internal sealed class VideoHoverPreviewController {
 		}
 
 		var file = item.FileModel;
-		var player = this.GetOrCreatePlayer();
-		this.PlacePlayer(player, container, file.Resolution?.Width, file.Resolution?.Height);
+		var fitMode = this._getFitMode();
+		var player = this.GetOrCreatePlayer(fitMode == ThumbnailFitMode.Fill);
+		this.PlacePlayer(player, container, file.Resolution?.Width, file.Resolution?.Height, fitMode);
 
 		var duration = file.Duration is { } seconds && double.IsFinite(seconds) && seconds > 0 && seconds < TimeSpan.MaxValue.TotalSeconds
 			? TimeSpan.FromSeconds(seconds)
@@ -296,15 +302,19 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// プレイヤーを取得します。まだない場合は作ります。
+	/// プレイヤーを取得します。まだない場合と、映像を引き伸ばすかどうかが変わった場合は作ります。
 	/// </summary>
+	/// <param name="isStretched">映像を表示領域いっぱいに引き伸ばすかどうか。</param>
 	/// <returns>プレビュー用のプレイヤー。</returns>
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private VideoPlayerControl GetOrCreatePlayer() {
+	private VideoPlayerControl GetOrCreatePlayer(bool isStretched) {
 		if (this._player is { } existing) {
-			return existing;
+			if (existing.IsVideoStretched == isStretched) {
+				return existing;
+			}
+			this.ReleasePlayer();
 		}
-		var player = new VideoPlayerControl(isPreviewOnly: true) {
+		var player = new VideoPlayerControl(isPreviewOnly: true, isVideoStretched: isStretched) {
 			HorizontalAlignment = HorizontalAlignment.Left,
 			VerticalAlignment = VerticalAlignment.Top
 		};
@@ -349,20 +359,27 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// プレイヤーと再生位置のバーをカードのサムネイルに重ね、リストの外と、上端に固定されるグループ見出しの下にはみ出す部分を切り取ります。
+	/// プレイヤーと再生位置のバーをカードのサムネイルに重ね、サムネイルの外・リストの外と、上端に固定されるグループ見出しの下にはみ出す部分を切り取ります。
 	/// </summary>
 	/// <param name="player">配置するプレイヤー。</param>
 	/// <param name="container">対象のカード。</param>
 	/// <param name="videoWidth">動画の幅。</param>
 	/// <param name="videoHeight">動画の高さ。</param>
-	private void PlacePlayer(VideoPlayerControl player, SelectorItem container, double? videoWidth, double? videoHeight) {
-		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight);
-		this._videoBounds = new Rect(this._bounds.X + x, this._bounds.Y + y, width, height);
-		player.Margin = new Thickness(this._videoBounds.X, this._videoBounds.Y, 0, 0);
+	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	private void PlacePlayer(VideoPlayerControl player, SelectorItem container, double? videoWidth, double? videoHeight, ThumbnailFitMode fitMode) {
+		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight, fitMode);
+		player.Margin = new Thickness(this._bounds.X + x, this._bounds.Y + y, 0, 0);
 		player.Width = width;
 		player.Height = height;
+
+		// 枠いっぱいに表示するときは動画が枠からはみ出すため、見えている範囲をバーとカーソルの位置の基準にする
+		this._videoBounds = new Rect(
+			this._bounds.X + Math.Max(x, 0),
+			this._bounds.Y + Math.Max(y, 0),
+			Math.Min(width, this._bounds.Width),
+			Math.Min(height, this._bounds.Height));
 		this._positionBar.Margin = new Thickness(this._videoBounds.X, this._videoBounds.Bottom - this._positionBar.Height, 0, 0);
-		this._positionBar.Width = width;
+		this._positionBar.Width = this._videoBounds.Width;
 		this._positionScale.ScaleX = 0;
 
 		var top = 0.0;
@@ -370,8 +387,12 @@ internal sealed class VideoHoverPreviewController {
 			var headerTop = header.TransformToVisual(this._overlay).TransformPoint(default).Y;
 			top = Math.Clamp(headerTop + header.ActualHeight, 0, this._overlay.ActualHeight);
 		}
+		var clipLeft = Math.Max(this._bounds.Left, 0);
+		var clipTop = Math.Max(this._bounds.Top, top);
+		var clipRight = Math.Min(this._bounds.Right, this._overlay.ActualWidth);
+		var clipBottom = Math.Min(this._bounds.Bottom, this._overlay.ActualHeight);
 		this._overlay.Clip = new RectangleGeometry {
-			Rect = new Rect(0, top, this._overlay.ActualWidth, this._overlay.ActualHeight - top)
+			Rect = new Rect(clipLeft, clipTop, Math.Max(clipRight - clipLeft, 0), Math.Max(clipBottom - clipTop, 0))
 		};
 	}
 

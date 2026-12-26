@@ -1827,6 +1827,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>Spécifiez la taille maximale du côté le plus long des grandes miniatures (ou la taille de rendu pour les PDF). Les modifications s’appliquent aux miniatures créées par la suite.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>Affichage des miniatures</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>Configurez l’affichage des miniatures dans la grille, la liste et la visionneuse.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>Ajustement au cadre</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>Choisissez comment les miniatures en hauteur ou en largeur s’ajustent au cadre. Les modifications s’appliquent immédiatement, sans recréer les miniatures.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>Afficher en entier</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>Ajuste le côté long au cadre. Un espace vide peut rester autour de la miniature.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>Remplir le cadre</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>Ajuste le côté court au cadre. Les parties qui dépassent sont rognées.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>Étirer au cadre</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>Modifie les proportions pour s’adapter au cadre. L’image peut paraître déformée.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Déplacer l’onglet vers une nouvelle fenêtre</value>
   </data>

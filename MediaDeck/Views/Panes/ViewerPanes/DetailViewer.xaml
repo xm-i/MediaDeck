@@ -148,8 +148,7 @@
 							<uiControls:ThumbnailImage
 								MediaItem="{x:Bind}"
 								Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-								Stretch="Uniform" />
+								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" />
 
 							<!-- Missing File Overlay -->
 							<controls:MissingFileOverlay IsCompact="True" Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />

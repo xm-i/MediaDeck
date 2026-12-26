@@ -1,4 +1,5 @@
 using CommunityToolkit.WinUI;
+using MediaDeck.Composition.Enum;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
 using Microsoft.UI.Dispatching;
@@ -45,7 +46,8 @@ public sealed partial class WrapViewer {
 			this.VideoHoverPreviewPositionBar,
 			this.VideoHoverPreviewPositionScale,
 			"ThumbnailArea",
-			() => this.ViewModel?.IsVideoHoverPreviewEnabled ?? false);
+			() => this.ViewModel?.IsVideoHoverPreviewEnabled ?? false,
+			() => this.ViewModel?.ThumbnailFitMode ?? ThumbnailFitMode.Contain);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}

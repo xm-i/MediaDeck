@@ -124,7 +124,7 @@
 					<Grid DoubleTapped="File_DoubleTapped" Height="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" >
 						<StackPanel Orientation="Horizontal" >
 							<Border Width="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" Padding="4" >
-								<uiControls:ThumbnailImage MediaItem="{x:Bind}" Stretch="Uniform" />
+								<uiControls:ThumbnailImage MediaItem="{x:Bind}" />
 							</Border>
 							<Border Width="{Binding DataContext.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileNameColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<TextBlock Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}" ToolTipService.ToolTip="{x:Bind FilePath}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />

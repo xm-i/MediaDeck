@@ -1827,6 +1827,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>Geben Sie die maximale Länge der längeren Seite großer Miniaturansichten an (bei PDFs die Rendergröße). Änderungen gelten für neu erstellte Miniaturansichten.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>Anzeige der Miniaturansichten</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>Konfigurieren Sie, wie Miniaturansichten in der Raster-, Listen- und Detailansicht angezeigt werden.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>Anpassung an den Rahmen</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>Wählen Sie, wie hohe oder breite Miniaturansichten an den Rahmen angepasst werden. Änderungen werden sofort übernommen, und die Miniaturansichten müssen nicht neu erstellt werden.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>Vollständig anzeigen</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>Passt die lange Seite an den Rahmen an. Am Rand kann leerer Platz bleiben.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>Rahmen ausfüllen</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>Passt die kurze Seite an den Rahmen an. Überstehende Bereiche werden abgeschnitten.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>Auf Rahmen strecken</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>Ändert das Seitenverhältnis passend zum Rahmen. Das Bild kann verzerrt wirken.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Registerkarte in neues Fenster verschieben</value>
   </data>

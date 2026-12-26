@@ -313,6 +313,17 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 映像の縦横比を変えて、表示領域いっぱいに引き伸ばすかどうかを取得します。
+	/// <c>false</c> の場合は縦横比を保ち、余った部分を空けます。
+	/// </summary>
+	/// <remarks>
+	/// Flyleaf は、回転情報のある動画を開いたあとに引き伸ばしへ切り替えると比率を取り違えるため、作るときにだけ指定できます。
+	/// </remarks>
+	public bool IsVideoStretched {
+		get;
+	}
+
+	/// <summary>
 	/// 現在開いている（または遅延待機中の）動画ファイルパスを取得します。
 	/// </summary>
 	public string? CurrentFilePath {
@@ -397,8 +408,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// 用途を指定して、<see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="isPreviewOnly">映像だけを再生するプレビュー用にする場合は <c>true</c>。</param>
-	public VideoPlayerControl(bool isPreviewOnly) {
+	/// <param name="isVideoStretched">映像の縦横比を変えて、表示領域いっぱいに引き伸ばす場合は <c>true</c>。</param>
+	public VideoPlayerControl(bool isPreviewOnly, bool isVideoStretched = false) {
 		this.IsPreviewOnly = isPreviewOnly;
+		this.IsVideoStretched = isVideoStretched;
 		this._audioSyncCoordinator = new VideoPlayerAudioSyncCoordinator(
 			this.ApplyAudioToPlayer,
 			this.OnAudioDisplayValuesChanged,
@@ -893,6 +906,9 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				if (this.IsPreviewOnly) {
 					this._ownedPlayer.Audio.Enabled = false;
 					this._ownedPlayer.Subtitles.Enabled = false;
+				}
+				if (this.IsVideoStretched) {
+					this._ownedPlayer.Renderer.AspectRatio = FlyleafLib.AspectRatio.Fill;
 				}
 				this.Player = this._ownedPlayer;
 				player = this._ownedPlayer;

@@ -87,14 +87,16 @@
 			</GridView.GroupStyle>
 			<GridView.Resources>
 				<DataTemplate x:Key="NoOverlayThumbnailTpl" x:DataType="vmIf:IMediaItemViewModel" >
-					<uiControls:ThumbnailImage MediaItem="{x:Bind}" Stretch="Uniform" />
+					<uiControls:ThumbnailImage MediaItem="{x:Bind}" />
 				</DataTemplate>
 			</GridView.Resources>
 			<GridView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
 					<!-- カードの背景・枠・角丸・ホバーはコンテナ（MediaCardStyle）が描くので、ここでは重ねない -->
-					<Grid Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-						HorizontalAlignment="Center" >
+					<!-- 列の幅が決まる前に中身の幅が 0 になると、多数のカードが作られてしまうため、最小の幅も指定する -->
+					<Grid Width="{Binding DataContext.CardContentWidth.Value, Mode=OneWay, ElementName=List}"
+						MinWidth="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
+						HorizontalAlignment="Stretch" >
 						<Grid.RowDefinitions>
 							<RowDefinition Height="*" />
 							<RowDefinition Height="Auto" />

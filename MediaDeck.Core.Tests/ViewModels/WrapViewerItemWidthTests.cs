@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Shouldly;
 
@@ -7,6 +8,18 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="WrapViewerViewModel.CalculateColumnCount"/> および <see cref="WrapViewerViewModel.CalculateItemWidth"/> の単体テスト。
 /// </summary>
 public sealed class WrapViewerItemWidthTests {
+	/// <summary>
+	/// 全体を表示するときはサムネイルサイズ、枠いっぱいに表示するときと引き伸ばすときはカードの幅まで広げる指定（NaN）になることを検証します。
+	/// </summary>
+	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	/// <param name="expected">期待される幅（DIP）。</param>
+	[Theory]
+	[InlineData(ThumbnailFitMode.Contain, 150)]
+	[InlineData(ThumbnailFitMode.Cover, double.NaN)]
+	public void CalculateCardContentWidth_DependsOnFitMode(ThumbnailFitMode fitMode, double expected) {
+		WrapViewerViewModel.CalculateCardContentWidth(150, fitMode).Equals(expected).ShouldBeTrue();
+	}
+
 	/// <summary>
 	/// 利用可能幅とサムネイルサイズから想定される列数を返すことを検証します。
 	/// </summary>

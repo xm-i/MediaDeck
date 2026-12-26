@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Composition.Stores.Config.Model;
 
@@ -8,6 +9,13 @@ namespace MediaDeck.Composition.Stores.Config.Model;
 [Inject(InjectServiceLifetime.Singleton)]
 [GenerateJsonConfigDto]
 public class ThumbnailConfigModel {
+	/// <summary>
+	/// 縦横比が枠と違うサムネイルを、一覧の枠にどう合わせるか
+	/// </summary>
+	public ReactiveProperty<ThumbnailFitMode> FitMode {
+		get;
+	} = new(ThumbnailFitMode.Contain);
+
 	/// <summary>
 	/// 小さいサムネイル作成サイズ
 	/// </summary>
