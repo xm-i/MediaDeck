@@ -65,13 +65,18 @@ public class CalendarLayoutBuilderTests {
 	}
 
 	/// <summary>
-	/// 狭いマスに出す短い件数が、1,000 件以上のときだけ「999+」になることを検証します。
+	/// 狭いマスに出す短い件数が、1,000 件以上のときだけ「1.2K」のような書き方になることを検証します。
 	/// </summary>
 	[Theory]
 	[InlineData(14, "14", "14")]
 	[InlineData(999, "999", "999")]
-	[InlineData(1000, "1,000", "999+")]
-	[InlineData(20000, "20,000", "999+")]
+	[InlineData(1000, "1,000", "1K")]
+	[InlineData(1999, "1,999", "1.9K")]
+	[InlineData(9999, "9,999", "9.9K")]
+	[InlineData(20345, "20,345", "20K")]
+	[InlineData(999999, "999,999", "999K")]
+	[InlineData(1500000, "1,500,000", "1.5M")]
+	[InlineData(int.MaxValue, "2,147,483,647", "2147M")]
 	public void BuildMonth_SetsShorterCountTexts(int count, string expectedNumber, string expectedShort) {
 		using var _ = new TestCultureScope("ja-JP");
 		var calendar = new MediaCalendar([new CalendarDayCount(new DateOnly(2026, 11, 1), count, 1)], 0);
