@@ -52,7 +52,7 @@
 
 ### 1.4 FFmpeg バイナリとライセンス表記の同梱
 
-- **FFmpeg**: `MediaDeck/Assets/` に配置された `ffmpeg.exe`, `ffprobe.exe`, `avcodec-*.dll`, `avdevice-*.dll`, `avfilter-*.dll`, `avformat-*.dll`, `avutil-*.dll`, `swresample-*.dll`, `swscale-*.dll` が `PreserveNewest` で出力へコピーされます。
+- **FFmpeg**: `MediaDeck/Assets/.gitignore` で除外されているため、FFmpeg の実行ファイルと DLL 自体はリポジトリに含まれません。`MediaDeck.csproj` は `<None Update="Assets\...">` 相当の指定のためファイルが無くてもビルド自体は通りますが、`MediaDeck/Assets/` に配置した `ffmpeg.exe`, `ffprobe.exe`, `avcodec-*.dll`, `avdevice-*.dll`, `avfilter-*.dll`, `avformat-*.dll`, `avutil-*.dll`, `swresample-*.dll`, `swscale-*.dll` が `PreserveNewest` で出力へコピーされます。
 - **ライセンス表記（`AddPackageNoticeFiles` ターゲット）**:
   - `LICENSE` → `Licenses/LICENSE.txt`、`THIRD-PARTY-NOTICES.md` → `Licenses/THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/*.txt`（`FFmpeg-components.txt` 等）をコピーします。
   - ビルド時に NuGet キャッシュから `LICENSE*` と `*NOTICE*` を自動抽出し `Licenses/<PackageName>/` へコピーするため、各パッケージのライセンスファイル自体はリポジトリに置きません。
@@ -65,10 +65,17 @@
 
 ```powershell
 git clone --recursive https://github.com/xm-i/MediaDeck.git
+# FFmpeg バイナリを配置（リポジトリには含まれないため、.github/workflows/release.yml の対象プラットフォーム win64 / winarm64 の ffmpeg_url を取得・ffmpeg_sha256 を検証して展開）
+Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_temp
+$binDir = Get-ChildItem -Path ffmpeg_temp -Filter bin -Recurse | Select-Object -First 1
+Copy-Item -Path "$($binDir.FullName)\*" -Destination "MediaDeck/Assets/" -Force
+
 dotnet build MediaDeck.slnx -p:Platform=x64
 dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release
 dotnet format MediaDeck.slnx --verify-no-changes --no-restore
 ```
+
+※ FFmpeg バイナリを `MediaDeck/Assets/` に配置せず、アプリ設定で FFmpeg フォルダーも指定しない場合、ビルドは成功しても動画の解析・サムネイル作成・再生が失敗します。
 
 ※ `MediaDeck.Core.Tests` 内の `RepositoryConsistencyTests.Licenses_CoverAllPackagesOfApp` は `MediaDeck/obj/project.assets.json` を読むため、単体テストだけを実行する場合も先に `dotnet restore MediaDeck/MediaDeck.csproj` が必要です。
 

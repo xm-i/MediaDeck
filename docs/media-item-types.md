@@ -74,7 +74,7 @@
 - **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、共通 `Properties` 構築、`ExecuteFileAsync`（起動後に使用回数加算）。
 - **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時はサムネイル・手動 GPS・`ThumbnailTime` 等を保持）。
 - **`BaseThumbnailPickerModel`**: `SafeFileUtility.WriteAllBytesAtomicAsync` で小/大サムネイルを原子的書き込み → モデル更新 → `IDatabaseWriteCoordinator` 経由で DB 更新 → 差し替えられた旧サムネイル削除。
-- **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットし、現行維持（`settings == null`）時は `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）を守ります。
+- **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
 - **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
 - **画像・サムネイル支援**:
   - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小 JPEG を生成。
