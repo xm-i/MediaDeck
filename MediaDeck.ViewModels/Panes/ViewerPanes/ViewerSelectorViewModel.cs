@@ -21,6 +21,7 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		ListViewerViewModel listViewerViewModel,
 		DetailViewerViewModel detailViewerViewModel,
 		MapViewerViewModel mapViewerViewModel,
+		CalendarViewerViewModel calendarViewerViewModel,
 		ImageComparisonViewModel comparison) {
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
@@ -45,12 +46,14 @@ public class ViewerSelectorViewModel : ViewModelBase {
 			wrapViewerViewModel,
 			listViewerViewModel,
 			detailViewerViewModel,
-			mapViewerViewModel
+			mapViewerViewModel,
+			calendarViewerViewModel
 		];
 		this.WrapViewerViewModel = wrapViewerViewModel.AddTo(this.CompositeDisposable);
 		this.ListViewerViewModel = listViewerViewModel.AddTo(this.CompositeDisposable);
 		this.DetailViewerViewModel = detailViewerViewModel.AddTo(this.CompositeDisposable);
 		this.MapViewerViewModel = mapViewerViewModel.AddTo(this.CompositeDisposable);
+		this.CalendarViewerViewModel = calendarViewerViewModel.AddTo(this.CompositeDisposable);
 
 		var initialViewer = this.ViewerPaneViewModels.FirstOrDefault(x => x.ViewerType == tabState.ViewerState.ActiveViewer.Value) ?? wrapViewerViewModel;
 		this.SelectedViewerPane.Value = initialViewer;
@@ -171,6 +174,13 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	}
 
 	public MapViewerViewModel MapViewerViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// カレンダービューの ViewModel を取得します。
+	/// </summary>
+	public CalendarViewerViewModel CalendarViewerViewModel {
 		get;
 	}
 

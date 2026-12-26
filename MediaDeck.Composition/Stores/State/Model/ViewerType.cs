@@ -22,5 +22,10 @@ public enum ViewerType {
 	/// <summary>
 	/// マップ表示
 	/// </summary>
-	Map
+	Map,
+
+	/// <summary>
+	/// カレンダー表示
+	/// </summary>
+	Calendar
 }

@@ -88,7 +88,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/views.webp" width="800" alt="Várias guias na barra de título, com a exibição de lista e o painel de detalhes" />
 
-- Exibições de grade, lista, detalhes e mapa, que você alterna quando quiser.
+- Exibições de grade, lista, detalhes, mapa e calendário, que você alterna quando quiser.
 - Guias e várias janelas, como em um navegador. Cada guia lembra sua própria pesquisa, ordenação e layout.
 - Visualizadores integrados para imagens, vídeos e PDFs, ou abra os arquivos no aplicativo de sua preferência.
 - Selecione de 2 a 4 imagens e escolha “Comparar lado a lado” no menu de contexto para compará-las com zoom e movimento sincronizados. Sem sair da comparação, você pode classificá-las, adicionar marcas ou remover as candidatas uma a uma até restar a última.

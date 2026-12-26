@@ -161,6 +161,51 @@
   <data name="MapViewer_ShowItemsInViewMenu" xml:space="preserve">
     <value>Ver esta área en lista</value>
   </data>
+  <data name="Calendar_PreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="Calendar_PreviousButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="Calendar_NextButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Calendar_NextButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Calendar_TodayButton.Content" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="Calendar_DisplayMode.AutomationProperties.Name" xml:space="preserve">
+    <value>Período que se muestra</value>
+  </data>
+  <data name="Calendar_DisplayMode_Month" xml:space="preserve">
+    <value>Mes</value>
+  </data>
+  <data name="Calendar_DisplayMode_Year" xml:space="preserve">
+    <value>Año</value>
+  </data>
+  <data name="Calendar_YearFormat" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="Calendar_ShowInListFormat" xml:space="preserve">
+    <value>Ver en lista: {0}</value>
+  </data>
+  <data name="Calendar_DateBasis.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fecha que se usa</value>
+  </data>
+  <data name="Calendar_DateBasis.AutomationProperties.Name" xml:space="preserve">
+    <value>Fecha que se usa</value>
+  </data>
+  <data name="Calendar_Index.AutomationProperties.Name" xml:space="preserve">
+    <value>Años y meses</value>
+  </data>
+  <data name="Calendar_LegendTitle.Text" xml:space="preserve">
+    <value>Elementos por día</value>
+  </data>
+  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ver en lista los archivos sin fecha de captura</value>
+  </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Establecer aquí la ubicación de {0} elemento seleccionado</value>
   </data>
@@ -914,6 +959,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchToken_GeoBoundsRangeFormat" xml:space="preserve">
     <value>N {0} / S {1} / O {2} / E {3}</value>
+  </data>
+  <data name="SearchToken_CalendarPeriodNone" xml:space="preserve">
+    <value>Ninguna</value>
   </data>
   <data name="SearchToken_Kind_Property" xml:space="preserve">
     <value>Propiedad</value>
@@ -3817,6 +3865,12 @@ Switch display language.</value>
   </data>
   <data name="ViewerType_Map_ToolTip" xml:space="preserve">
     <value>Mapa: muestra en un mapa los archivos que tienen información de ubicación.</value>
+  </data>
+  <data name="ViewerType_Calendar" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
+    <value>Calendario: muestra para cada día una miniatura representativa y el número de archivos.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>

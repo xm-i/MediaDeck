@@ -80,7 +80,7 @@ public static class LocalizedTextHelper {
 	}
 
 	/// <summary>
-	/// 表示方法（折り返し・一覧・詳細・地図）の切り替えボタンに出す、見え方の説明を取得します。
+	/// 表示方法（折り返し・一覧・詳細・地図・カレンダー）の切り替えボタンに出す、見え方の説明を取得します。
 	/// </summary>
 	/// <param name="viewerType">表示方法の種類。</param>
 	/// <returns>ツールチップの文字列。</returns>

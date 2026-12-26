@@ -88,7 +88,7 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 
 <img src="https://raw.githubusercontent.com/wiki/xm-i/MediaDeck/images/views.webp" width="800" alt="Varias pestañas en la barra de título, con la vista de lista y el panel de detalles" />
 
-- Vistas de cuadrícula, lista, detalles y mapa, que puede cambiar en cualquier momento.
+- Vistas de cuadrícula, lista, detalles, mapa y calendario, que puede cambiar en cualquier momento.
 - Pestañas y varias ventanas, como en un navegador web. Cada pestaña recuerda su propia búsqueda, orden y diseño.
 - Visores integrados para imágenes, vídeos y PDF, o abra los archivos en la aplicación que prefiera.
 - Seleccione de 2 a 4 imágenes y elija «Comparar en paralelo» en el menú contextual para compararlas con el zoom y el desplazamiento sincronizados. Sin salir de la comparación, puede clasificarlas, etiquetarlas o ir quitando candidatas una a una hasta quedarse con la última.

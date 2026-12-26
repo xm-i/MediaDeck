@@ -16,6 +16,8 @@ public enum SearchConditionKind {
 	Address,
 	/// <summary>地図の範囲</summary>
 	GeoBounds,
+	/// <summary>カレンダーの期間</summary>
+	CalendarPeriod,
 	/// <summary>プロパティ比較</summary>
 	Property,
 	/// <summary>メタデータ</summary>

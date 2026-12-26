@@ -32,6 +32,7 @@ public class JsonPolymorphismTests {
 		services.AddTransient<TagSearchCondition>();
 		services.AddTransient<WordSearchCondition>();
 		services.AddTransient<OrSeparatorSearchCondition>();
+		services.AddTransient<CalendarPeriodSearchCondition>();
 		services.AddTransient<TagFilterItemObject>();
 		services.AddTransient<RateFilterItemObject>();
 		services.AddTransient<MediaTypeFilterItemObject>();
@@ -88,6 +89,25 @@ public class JsonPolymorphismTests {
 		var restored = ISearchConditionForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<WordSearchCondition>();
 
 		restored.Word.ShouldBe("cat");
+		restored.IsExcluded.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// カレンダーの期間の条件が、省略した月・日も含めて保存・復元できることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(2026, 11, 15)]
+	[InlineData(2026, null, null)]
+	[InlineData(null, null, null)]
+	public void CalendarPeriodSearchCondition_RoundTrip_KeepsPeriod(int? year, int? month, int? day) {
+		var condition = new CalendarPeriodSearchCondition { Basis = CalendarDateBasis.ModifiedTime, Year = year, Month = month, Day = day, IsExcluded = true };
+
+		var json = JsonSerializer.Serialize(ISearchConditionForJson.CreateJson(condition), this.DefaultOptions);
+		json.ShouldContain("\"___Type\":\"calendarperiod\"");
+		var dto = JsonSerializer.Deserialize<ISearchConditionForJson>(json, this.DefaultOptions);
+		var restored = ISearchConditionForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<CalendarPeriodSearchCondition>();
+
+		restored.DisplayText.ShouldBe(condition.DisplayText);
 		restored.IsExcluded.ShouldBeTrue();
 	}
 
