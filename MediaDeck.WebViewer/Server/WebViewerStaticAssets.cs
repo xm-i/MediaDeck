@@ -53,6 +53,21 @@ internal sealed class WebViewerStaticAssets {
 	public const string SortLabelPlaceholder = "__MEDIADECK_SORT_LABEL__";
 
 	/// <summary>
+	/// 画面の HTML で、フォルダ・タグ・アルバムをたどって選ぶ画面のラベルに置き換える目印
+	/// </summary>
+	public const string BrowseLabelPlaceholder = "__MEDIADECK_BROWSE_LABEL__";
+
+	/// <summary>
+	/// 画面の HTML で、情報パネルの見出しに置き換える目印
+	/// </summary>
+	public const string InfoTitlePlaceholder = "__MEDIADECK_INFO_TITLE__";
+
+	/// <summary>
+	/// 画面の HTML で、ページを選ぶスライダーのラベルに置き換える目印
+	/// </summary>
+	public const string PageLabelPlaceholder = "__MEDIADECK_PAGE_LABEL__";
+
+	/// <summary>
 	/// 画面の HTML で、文言の JSON に置き換える目印
 	/// </summary>
 	public const string StringsPlaceholder = "__MEDIADECK_STRINGS__";
@@ -112,6 +127,9 @@ internal sealed class WebViewerStaticAssets {
 			.Replace(SearchLabelPlaceholder, EncodeString(strings, "SearchPlaceholder"), StringComparison.Ordinal)
 			.Replace(TypeLabelPlaceholder, EncodeString(strings, "TypeLabel"), StringComparison.Ordinal)
 			.Replace(SortLabelPlaceholder, EncodeString(strings, "SortLabel"), StringComparison.Ordinal)
+			.Replace(BrowseLabelPlaceholder, EncodeString(strings, "Browse"), StringComparison.Ordinal)
+			.Replace(InfoTitlePlaceholder, EncodeString(strings, "Info"), StringComparison.Ordinal)
+			.Replace(PageLabelPlaceholder, EncodeString(strings, "Page"), StringComparison.Ordinal)
 			// 文言 JSON 内にプレースホルダー文字列が含まれる場合に誤置換されないよう最後に置き換える
 			.Replace(StringsPlaceholder, stringsJson, StringComparison.Ordinal);
 		return Encoding.UTF8.GetBytes(html);

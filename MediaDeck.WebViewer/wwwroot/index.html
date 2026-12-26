@@ -67,7 +67,7 @@
   </section>
 
   <!-- フォルダ・タグ・アルバムをたどって選ぶ画面。狭い画面では全面に、広い画面では右側に出す -->
-  <section id="browse" class="browse" hidden role="dialog" aria-modal="true" aria-label="">
+  <section id="browse" class="browse" hidden role="dialog" aria-modal="true" aria-label="__MEDIADECK_BROWSE_LABEL__">
     <div class="browse-panel">
       <header class="browse-header">
         <div id="browse-tabs" class="browse-tabs" role="tablist"></div>
@@ -98,7 +98,7 @@
     <!-- 撮影日時やタグなどの情報。写真を隠しすぎないよう、下から半分の高さまでにする -->
     <section id="viewer-info-panel" class="viewer-info-panel" aria-labelledby="viewer-info-title" hidden>
       <header class="viewer-info-header">
-        <h3 id="viewer-info-title" class="viewer-info-title"></h3>
+        <h3 id="viewer-info-title" class="viewer-info-title">__MEDIADECK_INFO_TITLE__</h3>
         <button id="viewer-info-close" class="icon-button" type="button">&#x2715;</button>
       </header>
       <dl id="viewer-info-list" class="viewer-info-list"></dl>
@@ -107,7 +107,7 @@
     <section id="reader" class="reader" tabindex="-1" aria-labelledby="reader-title" hidden>
       <header class="viewer-header">
         <button id="reader-close" class="icon-button" type="button">&#x2715;</button>
-        <h3 id="reader-title" class="viewer-title"></h3>
+        <h3 id="reader-title" class="viewer-title">MediaDeck</h3>
         <!-- めくる向き（左から右 / 右から左） -->
         <button id="reader-direction" class="icon-button" type="button"></button>
       </header>
@@ -115,7 +115,7 @@
         <div id="reader-track" class="viewer-track"></div>
       </div>
       <footer class="viewer-footer">
-        <input id="reader-slider" class="reader-slider" type="range" min="1" step="1">
+        <input id="reader-slider" class="reader-slider" type="range" min="1" step="1" aria-label="__MEDIADECK_PAGE_LABEL__">
         <span id="reader-position" class="reader-position"></span>
       </footer>
     </section>
