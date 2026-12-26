@@ -347,6 +347,7 @@ select {
   display: flex;
   justify-content: flex-end;
   background: rgba(0, 0, 0, 0.4);
+  outline: none;
 }
 
 .browse-panel {

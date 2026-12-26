@@ -78,6 +78,53 @@ public sealed class HlsTranscoderTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// 映像が音声より先に終わる動画や、数秒に 1 枚しかフレームがない動画でも、プレイリストに書いたセグメントを最後まで変換できることを検証します。
+	/// </summary>
+	/// <param name="videoSeconds">映像の長さ（秒）</param>
+	/// <param name="audioSeconds">音声の長さ（秒）</param>
+	/// <param name="frameRate">フレームレート</param>
+	/// <param name="segmentCount">プレイリストに書くセグメントの数</param>
+	[Theory]
+	[InlineData(11.9, 12.5, "25", 3)]
+	[InlineData(1, 15, "25", 3)]
+	[InlineData(40, 40, "1/5", 7)]
+	[InlineData(40, 40, "1/20", 7)]
+	public async Task GetSegmentPathAsync_WritesAllSegmentsInPlaylist(double videoSeconds, double audioSeconds, string frameRate, int segmentCount) {
+		if (!FFmpegTestMedia.IsAvailable) {
+			return;
+		}
+		var path = Path.Combine(this._tempDirectory, "uneven.mkv");
+		await FFmpegTestMedia.CreateMkvAsync(path, videoSeconds, audioSeconds, frameRate);
+		var record = CreateRecord(3, path);
+		using var transcoder = this.CreateTranscoder(HlsTranscoderOptions.Default);
+
+		HlsPlaylist.GetSegmentCount((await transcoder.GetMediaInfoAsync(record, CancellationToken.None)).ShouldNotBeNull().DurationSeconds).ShouldBe(segmentCount);
+		for (var i = 0; i < segmentCount; i++) {
+			var segment = await transcoder.GetSegmentPathAsync(record, i, CancellationToken.None);
+			var expectedStart = HlsTranscodeArguments.TimestampBaseSeconds + (i * HlsPlaylist.SegmentSeconds);
+			(await FFmpegTestMedia.GetStartTimeAsync(segment.ShouldNotBeNull($"segment {i}"))).ShouldBeInRange(expectedStart, expectedStart + StartTimeTolerance);
+		}
+	}
+
+	/// <summary>
+	/// 解析に失敗した動画（ファイルの使用中など）は、次の要求で解析し直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetMediaInfoAsync_AfterFailure_ProbesAgain() {
+		if (!FFmpegTestMedia.IsAvailable) {
+			return;
+		}
+		var hiddenPath = $"{this._record.FilePath}.hidden";
+		using var transcoder = this.CreateTranscoder(HlsTranscoderOptions.Default);
+		File.Move(this._record.FilePath, hiddenPath);
+		(await transcoder.GetMediaInfoAsync(this._record, CancellationToken.None)).ShouldBeNull();
+
+		File.Move(hiddenPath, this._record.FilePath);
+
+		(await transcoder.GetMediaInfoAsync(this._record, CancellationToken.None)).ShouldNotBeNull();
+	}
+
+	/// <summary>
 	/// 範囲外のセグメントは変換せずに <c>null</c> を返すことを検証します。
 	/// </summary>
 	[Fact]

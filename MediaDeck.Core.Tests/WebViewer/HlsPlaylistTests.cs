@@ -84,8 +84,21 @@ public sealed class HlsPlaylistTests {
 		ValueAfter(arguments, "-hls_time").ShouldBe("6");
 		ValueAfter(arguments, "-hls_segment_options").ShouldBe("mpegts_flags=+initial_discontinuity");
 		ValueAfter(arguments, "-hls_segment_filename").ShouldBe(Path.Combine(outputDirectory, "%d.ts"));
-		ValueAfter(arguments, "-vf").ShouldEndWith(",format=yuv420p");
+		ValueAfter(arguments, "-vf").ShouldEndWith(",tpad=stop=-1:stop_mode=clone,format=yuv420p");
+		ValueAfter(arguments, "-vf").ShouldNotContain("fps=");
+		ValueAfter(arguments, "-t").ShouldBe("42.000");
 		arguments[^1].ShouldBe(Path.Combine(outputDirectory, HlsTranscodeArguments.FFmpegPlaylistFileName));
+	}
+
+	/// <summary>
+	/// 数秒に 1 枚しかフレームがない動画では、セグメントの境界に置くフレームができるよう、フレームを増やすことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateTranscodeArguments_LowFrameRate_AddsFrames() {
+		var arguments = HlsTranscodeArguments.CreateTranscodeArguments("a.mkv", "out", 0, new HlsMediaInfo(60, 0.2), HlsVideoEncoder.Software);
+
+		ValueAfter(arguments, "-vf").ShouldContain(",fps=5:start_time=0,");
+		ValueAfter(arguments, "-g").ShouldBe("30");
 	}
 
 	/// <summary>
@@ -110,7 +123,7 @@ public sealed class HlsPlaylistTests {
 	[InlineData(0d, 180)]
 	[InlineData(double.NaN, 180)]
 	[InlineData(1000d, 600)]
-	[InlineData(0.01d, 1)]
+	[InlineData(0.01d, 30)]
 	public void GetGopSize_ReturnsExpected(double frameRate, int expected) {
 		HlsTranscodeArguments.GetGopSize(frameRate).ShouldBe(expected);
 	}

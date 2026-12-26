@@ -48,6 +48,12 @@ internal static class WebViewerEndpoints {
 	private const string StreamCacheControl = "no-cache";
 
 	/// <summary>
+	/// ファイルのキャッシュの指定（ブラウザーに保存してよいが、使う前に変わっていないかを必ず確認させる）。
+	/// 指定しないと、ブラウザーが更新日時の古さから有効期間を推測し、編集したファイルの古い内容を何日も表示することがある
+	/// </summary>
+	private const string FileCacheControl = "private, no-cache";
+
+	/// <summary>
 	/// API の JSON の書式（キャメルケース）
 	/// </summary>
 	private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -148,17 +154,17 @@ internal static class WebViewerEndpoints {
 		endpoints.MapPost($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.ViewSegment}", (HttpContext http, long id, CancellationToken cancellationToken) =>
 			RecordViewAsync(http, id, context, cancellationToken));
 
-		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (long id, CancellationToken cancellationToken) => {
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (HttpContext http, long id, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
 			if (record is not { MediaType: MediaType.Image } || !File.Exists(record.FilePath)) {
 				return Results.NotFound();
 			}
 			if (MediaContentTypes.IsBrowserDisplayableImage(record.FilePath)) {
-				return Results.File(record.FilePath, MediaContentTypes.GetContentType(record.FilePath), lastModified: File.GetLastWriteTimeUtc(record.FilePath), enableRangeProcessing: true);
+				return CreateFileResult(http, record.FilePath, MediaContentTypes.GetContentType(record.FilePath));
 			}
 			try {
 				var convertedPath = await context.ImageConverter.GetConvertedImagePathAsync(record, cancellationToken).ConfigureAwait(false);
-				return Results.File(convertedPath, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(convertedPath));
+				return CreateFileResult(http, convertedPath, "image/jpeg");
 			} catch (Exception ex) when (ex is not OperationCanceledException) {
 				// 画面側では大きいサムネイルの表示に切り替えるため、ログに残して失敗を返す
 				logger.LogWarning(ex, "Web ビューア向けの画像の変換に失敗しました。MediaItemId={MediaItemId}", id);
@@ -179,7 +185,7 @@ internal static class WebViewerEndpoints {
 				return Results.Bytes(page.Content, page.ContentType);
 			}, cancellationToken));
 
-		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.FileSegment}", async (long id, bool? download, CancellationToken cancellationToken) => {
+		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.FileSegment}", async (HttpContext http, long id, bool? download, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
 			if (record == null || record.MediaType == MediaType.FolderGroup || !File.Exists(record.FilePath)) {
 				return Results.NotFound();
@@ -188,12 +194,7 @@ internal static class WebViewerEndpoints {
 			// 画像・動画・音声・PDF 以外（HTML や SVG など）は、Web ビューアの画面と同じオリジンで動かないようダウンロードとして返す
 			var asAttachment = download == true || !MediaContentTypes.IsSafeInlineContentType(contentType);
 			// シークと iOS Safari での動画再生には Range 要求への対応が必須
-			return Results.File(
-				record.FilePath,
-				contentType,
-				fileDownloadName: asAttachment ? Path.GetFileName(record.FilePath) : null,
-				lastModified: File.GetLastWriteTimeUtc(record.FilePath),
-				enableRangeProcessing: true);
+			return CreateFileResult(http, record.FilePath, contentType, asAttachment ? Path.GetFileName(record.FilePath) : null);
 		});
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.HlsSegment}/{WebViewerRoutes.HlsPlaylistFileName}", (HttpContext http, long id, CancellationToken cancellationToken) =>
@@ -201,6 +202,21 @@ internal static class WebViewerEndpoints {
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.HlsSegment}/{{fileName}}", (HttpContext http, long id, string fileName, CancellationToken cancellationToken) =>
 			GetHlsSegmentAsync(http, id, fileName, context, logger, cancellationToken));
+	}
+
+	/// <summary>
+	/// ファイルを、ブラウザーが内容の変化を確認できる形（更新日時と大きさから作る ETag と、更新日時を付けた形）で返します。
+	/// </summary>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="path">ファイルのパス</param>
+	/// <param name="contentType">Content-Type</param>
+	/// <param name="downloadName">ダウンロードとして返す場合のファイル名。画面に表示させる場合は <c>null</c></param>
+	/// <returns>応答</returns>
+	private static IResult CreateFileResult(HttpContext http, string path, string contentType, string? downloadName = null) {
+		var file = new FileInfo(path);
+		var entityTag = new EntityTagHeaderValue(string.Create(CultureInfo.InvariantCulture, $"\"{file.LastWriteTimeUtc.Ticks:x}-{file.Length:x}\""));
+		http.Response.Headers.CacheControl = FileCacheControl;
+		return Results.File(path, contentType, downloadName, file.LastWriteTimeUtc, entityTag, enableRangeProcessing: true);
 	}
 
 	/// <summary>

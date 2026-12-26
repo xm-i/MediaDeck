@@ -94,11 +94,17 @@ internal sealed class HlsTranscoder : ServiceBase {
 	/// <param name="record">動画のメディアアイテム</param>
 	/// <param name="cancellationToken">待機をやめるためのキャンセルトークン（解析自体は続ける）</param>
 	/// <returns>動画の情報。解析できない場合や映像がない場合は <c>null</c></returns>
-	public Task<HlsMediaInfo?> GetMediaInfoAsync(WebViewerMediaRecord record, CancellationToken cancellationToken) {
+	public async Task<HlsMediaInfo?> GetMediaInfoAsync(WebViewerMediaRecord record, CancellationToken cancellationToken) {
+		var key = CreateCacheKey(record);
 		var info = this._mediaInfo.GetOrAdd(
-			CreateCacheKey(record),
+			key,
 			_ => new Lazy<Task<HlsMediaInfo?>>(() => Task.Run(() => this.ProbeMediaInfoAsync(record), CancellationToken.None)));
-		return info.Value.WaitAsync(cancellationToken);
+		var mediaInfo = await info.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
+		if (mediaInfo == null) {
+			// ファイルの使用中や時間切れなど、一時的な理由で失敗した場合に再生できないままにならないよう、次の要求で解析し直す
+			this._mediaInfo.TryRemove(new(key, info));
+		}
+		return mediaInfo;
 	}
 
 	/// <summary>
@@ -137,10 +143,9 @@ internal sealed class HlsTranscoder : ServiceBase {
 				if (writingJob != null) {
 					writingJob.Positions.Mark(segmentIndex);
 					job = writingJob;
-				} else if (restarts < this._options.MaxRestartsPerRequest && (job ?? item.CurrentJob)?.EndedBefore(segmentIndex) != true) {
-					// 動画の終わりに達した変換や失敗した変換は、やり直しても同じ結果になるため始め直さない
+				} else if (restarts < this._options.MaxRestartsPerRequest && this.ShouldStartJob(item, job ?? item.CurrentJob, segmentIndex)) {
 					restarts++;
-					this.StartJob(item, record, mediaInfo, encoder, segmentIndex);
+					this.StartJob(item, record, mediaInfo, item.UsesSoftwareEncoder ? HlsVideoEncoder.Software : encoder, segmentIndex);
 					job = item.CurrentJob;
 				} else {
 					return null;
@@ -205,6 +210,32 @@ internal sealed class HlsTranscoder : ServiceBase {
 	}
 
 	/// <summary>
+	/// 最後の変換の結果から、指定したセグメントの変換を始めてよいかどうかを判定します。<see cref="_lock"/> を取得した状態で呼び出します。
+	/// GPU のエンコーダーでの変換に失敗していた場合は、以降の変換をソフトウェアのエンコーダーに切り替えます。
+	/// </summary>
+	/// <param name="item">動画の変換の状態</param>
+	/// <param name="lastJob">この要求で最後に待った変換、または動画の最後の変換。まだ変換していない場合は <c>null</c></param>
+	/// <param name="segmentIndex">変換するセグメントの番号</param>
+	/// <returns>変換を始めてよい場合は true。始めても同じ結果になる場合や、失敗したばかりの場合は false</returns>
+	private bool ShouldStartJob(HlsItemCache item, HlsTranscodeJob? lastJob, int segmentIndex) {
+		if (lastJob?.EndedBefore(segmentIndex) != true) {
+			return true;
+		}
+		if (!lastJob.HasFailed) {
+			// 動画の終わりに達している
+			return false;
+		}
+		if (lastJob.Encoder.IsHardware) {
+			if (!item.UsesSoftwareEncoder) {
+				this._logger.LogInformation("{Encoder} で変換できない動画のため、ソフトウェアで変換します。Item={Item}", lastJob.Encoder.Name, item.Key);
+				item.UsesSoftwareEncoder = true;
+			}
+			return true;
+		}
+		return lastJob.GetElapsedTime() >= this._options.FailureRetryInterval;
+	}
+
+	/// <summary>
 	/// 指定したセグメントから変換を始めます。<see cref="_lock"/> を取得した状態で呼び出します。
 	/// </summary>
 	/// <param name="item">動画の変換の状態</param>
@@ -216,7 +247,7 @@ internal sealed class HlsTranscoder : ServiceBase {
 		this.StopJobsOverLimit(item);
 		var outputDirectory = Path.Combine(item.Directory, (++this._jobSequence).ToString(CultureInfo.InvariantCulture));
 		var arguments = HlsTranscodeArguments.CreateTranscodeArguments(record.FilePath, outputDirectory, segmentIndex, mediaInfo, encoder);
-		var job = HlsTranscodeJob.Start(this.GetFFmpegPath(), arguments, outputDirectory, segmentIndex, this._logger);
+		var job = HlsTranscodeJob.Start(this.GetFFmpegPath(), arguments, outputDirectory, segmentIndex, encoder, this._logger);
 		job.Positions.Mark(segmentIndex);
 		item.AddJob(job);
 		this._logger.LogDebug("Web ビューア向けの動画の変換を開始しました。MediaItemId={MediaItemId}, Segment={Segment}, Encoder={Encoder}", record.Id, segmentIndex, encoder.Name);
@@ -350,8 +381,8 @@ internal sealed class HlsTranscoder : ServiceBase {
 		} catch (OperationCanceledException) {
 			try {
 				process.Kill(true);
-			} catch (InvalidOperationException) {
-				// すでに終了している
+			} catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException) {
+				// すでに終了している場合などは、止められなくても次のエンコーダーの確認を続ける
 			}
 			this._logger.LogDebug("エンコーダー {Encoder} の確認が時間内に終わりませんでした。", encoder.Name);
 			return false;

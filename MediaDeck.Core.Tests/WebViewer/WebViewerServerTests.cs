@@ -486,6 +486,37 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// 画像と元のファイルは、使う前に変わっていないかをブラウザーに確認させ、変わっていなければ 304、書き換わっていれば新しい内容を返すことを検証します。
+	/// </summary>
+	/// <param name="path">要求のパス</param>
+	[Theory]
+	[InlineData("/api/items/4/image")]
+	[InlineData("/api/items/4/file")]
+	public async Task Files_AreRevalidatedByBrowser(string path) {
+		var imagePath = Path.Combine(this._tempDirectory, "edited.jpg");
+		await File.WriteAllBytesAsync(imagePath, [1, 2, 3]);
+		File.SetLastWriteTimeUtc(imagePath, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(WebViewerMediaRepositoryTests.CreateItem(4, imagePath, MediaType.Image));
+			await db.SaveChangesAsync();
+		}
+		this._accessControl.IsPinRequired = false;
+		using var client = this.CreateClient(out _);
+
+		using var first = await client.GetAsync(path);
+		first.Headers.CacheControl.ShouldNotBeNull().NoCache.ShouldBeTrue();
+		client.DefaultRequestHeaders.IfNoneMatch.Add(first.Headers.ETag.ShouldNotBeNull());
+		client.DefaultRequestHeaders.IfModifiedSince = first.Content.Headers.LastModified;
+		(await client.GetAsync(path)).StatusCode.ShouldBe(HttpStatusCode.NotModified);
+
+		// 更新日時を変えない書き換え（編集ソフトの設定によってはありうる）でも、大きさの違いで気付ける
+		await File.WriteAllBytesAsync(imagePath, [4, 5, 6, 7]);
+		File.SetLastWriteTimeUtc(imagePath, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+		(await client.GetByteArrayAsync(path)).ShouldBe([4, 5, 6, 7]);
+	}
+
+	/// <summary>
 	/// ファイルが見つからない場合やサムネイルが未作成の場合は 404 を返すことを検証します。
 	/// </summary>
 	[Fact]

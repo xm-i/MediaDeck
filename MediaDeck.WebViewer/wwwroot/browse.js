@@ -95,6 +95,10 @@ export function setupBrowse({ t, formatNumber, fetchJson, onSelect, onClose, onE
     const { kind } = current;
     const path = paths.get(kind);
     const parent = path.at(-1) ?? null;
+    if (list.contains(document.activeElement)) {
+      // 押した行は作り直して消えるため、キーボードの操作（Esc で閉じるなど）を続けられるよう、読み込む間はこの画面を選んでおく
+      root.focus({ preventScroll: true });
+    }
     list.replaceChildren(...createHeaderRows(path), createMessage(t('Loading')));
     list.scrollTop = 0;
     try {
@@ -106,11 +110,20 @@ export function setupBrowse({ t, formatNumber, fetchJson, onSelect, onClose, onE
       if (nodes.length === 0) {
         list.append(createMessage(t('BrowseEmpty')));
       }
+      focusFirstRow();
     } catch (e) {
       if (id !== request || onError(e)) {
         return;
       }
       list.replaceChildren(...createHeaderRows(path), createMessage(t('LoadFailed')), createRow(t('Retry'), () => void show()));
+      focusFirstRow();
+    }
+  }
+
+  /** 行を押して一覧を作り直した場合に、作り直した一覧の行（あれば「表示」の行）を選ぶ。 */
+  function focusFirstRow() {
+    if (document.activeElement === root) {
+      (list.querySelector('.browse-show button') ?? list.querySelector('button'))?.focus({ preventScroll: true });
     }
   }
 
@@ -228,7 +241,6 @@ export function setupBrowse({ t, formatNumber, fetchJson, onSelect, onClose, onE
         }
         paths.get(current.kind).push(node);
         void show();
-        list.querySelector('.browse-show button')?.focus();
       },
       node.count,
     );

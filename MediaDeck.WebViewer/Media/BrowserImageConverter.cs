@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Globalization;
 using ImageMagick;
 using MediaDeck.Common.Base;
@@ -40,7 +39,8 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	private readonly PathConfigModel _pathConfig;
 	private readonly ILogger<BrowserImageConverter> _logger;
 	private readonly SemaphoreSlim _conversionSlots;
-	private readonly ConcurrentDictionary<string, Lazy<Task<string>>> _inProgress = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Lock _lock = new();
+	private readonly Dictionary<string, Conversion> _inProgress = new(StringComparer.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// <see cref="BrowserImageConverter"/> クラスの新しいインスタンスを初期化します。
@@ -74,14 +74,36 @@ internal sealed class BrowserImageConverter : ServiceBase {
 			return cachePath;
 		}
 
-		var conversion = this._inProgress.GetOrAdd(cachePath, path => new Lazy<Task<string>>(() => this.ConvertAsync(record.FilePath, path)));
-		try {
-			return await conversion.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
-		} finally {
-			if (conversion.Value.IsCompleted) {
-				this._inProgress.TryRemove(new(cachePath, conversion));
+		Conversion? conversion;
+		lock (this._lock) {
+			if (!this._inProgress.TryGetValue(cachePath, out conversion)) {
+				conversion = new Conversion(token => this.ConvertAsync(record.FilePath, cachePath, token));
+				this._inProgress.Add(cachePath, conversion);
 			}
+			conversion.WaiterCount++;
 		}
+		try {
+			return await conversion.Result.WaitAsync(cancellationToken).ConfigureAwait(false);
+		} finally {
+			this.Release(cachePath, conversion);
+		}
+	}
+
+	/// <summary>
+	/// 変換を待つのをやめます。ほかに待っている要求がなければ、変換の結果を忘れ、まだ順番を待っている変換は取りやめます。
+	/// </summary>
+	/// <param name="cachePath">保存先のパス</param>
+	/// <param name="conversion">待っていた変換</param>
+	private void Release(string cachePath, Conversion conversion) {
+		lock (this._lock) {
+			conversion.WaiterCount--;
+			if (conversion.WaiterCount > 0) {
+				return;
+			}
+			this._inProgress.Remove(cachePath);
+		}
+		// 続けてめくって通り過ぎた画像の変換で、表示中の画像の変換を待たせないようにする
+		conversion.Cancel();
 	}
 
 	/// <summary>
@@ -143,9 +165,10 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	/// </summary>
 	/// <param name="sourcePath">元の画像のパス</param>
 	/// <param name="cachePath">保存先のパス</param>
+	/// <param name="cancellationToken">順番を待つのをやめるためのキャンセルトークン（始まった変換は続ける）</param>
 	/// <returns>保存先のパス</returns>
-	private async Task<string> ConvertAsync(string sourcePath, string cachePath) {
-		await this._conversionSlots.WaitAsync().ConfigureAwait(false);
+	private async Task<string> ConvertAsync(string sourcePath, string cachePath, CancellationToken cancellationToken) {
+		await this._conversionSlots.WaitAsync(cancellationToken).ConfigureAwait(false);
 		try {
 			return await Task.Run(() => {
 				if (File.Exists(cachePath)) {
@@ -167,6 +190,43 @@ internal sealed class BrowserImageConverter : ServiceBase {
 			}).ConfigureAwait(false);
 		} finally {
 			this._conversionSlots.Release();
+		}
+	}
+
+	/// <summary>
+	/// 同じファイルへの複数の要求で共有する、実行中の変換
+	/// </summary>
+	private sealed class Conversion {
+		private readonly CancellationTokenSource _cancellation = new();
+
+		/// <summary>
+		/// <see cref="Conversion"/> クラスの新しいインスタンスを初期化し、変換を始めます。
+		/// </summary>
+		/// <param name="convert">変換の処理</param>
+		public Conversion(Func<CancellationToken, Task<string>> convert) {
+			this.Result = convert(this._cancellation.Token);
+		}
+
+		/// <summary>
+		/// 変換の結果（保存先のパス）
+		/// </summary>
+		public Task<string> Result {
+			get;
+		}
+
+		/// <summary>
+		/// 変換を待っている要求の数。<see cref="_lock"/> を取得した状態で参照・変更します
+		/// </summary>
+		public int WaiterCount {
+			get;
+			set;
+		}
+
+		/// <summary>
+		/// まだ順番を待っている場合に、変換を取りやめます。
+		/// </summary>
+		public void Cancel() {
+			this._cancellation.Cancel();
 		}
 	}
 }

@@ -28,10 +28,13 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 			case "$1" in
 				-hls_segment_filename) directory=$(dirname "$2") ;;
 				-start_number) number=$2 ;;
+				-c:v) encoder=$2 ;;
 			esac
 			shift
 		done
 		[ -z "$directory" ] && exit 0
+		echo "$encoder" >> "$(dirname "$0")/encoders"
+		[ -f "$(dirname "$0")/fail-$encoder" ] && exit 1
 		echo $$ > "$directory/pid"
 		end=$((number + 40))
 		while [ "$number" -lt "$end" ]; do
@@ -218,6 +221,64 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 
 		var returned = await GetSegmentAsync(transcoder, this._record, 0);
 		Path.GetDirectoryName(returned).ShouldNotBe(Path.GetDirectoryName(first));
+	}
+
+	/// <summary>
+	/// GPU のエンコーダーで変換できない動画は、ソフトウェアのエンコーダーに切り替えて変換し、以降も使い続けることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetSegmentPathAsync_HardwareEncoderFails_UsesSoftwareEncoder() {
+		if (!IsAvailable) {
+			return;
+		}
+		await this.SetEncoderFailureAsync("h264_nvenc", true);
+		using var transcoder = this.CreateTranscoder(ManualMaintenance);
+
+		(await transcoder.GetEncoderAsync(CancellationToken.None)).ShouldNotBeNull().Name.ShouldBe("h264_nvenc");
+		// 同じ変換の失敗に当たった要求は、どちらもソフトウェアの変換を待てる
+		await Task.WhenAll(GetSegmentAsync(transcoder, this._record, 1), GetSegmentAsync(transcoder, this._record, 0));
+		await GetSegmentAsync(transcoder, this._record, DistantSegment);
+
+		var encoders = await File.ReadAllLinesAsync(Path.Combine(this._tempDirectory, "encoders"));
+		encoders[^1].ShouldBe("libx264");
+		encoders.Count(x => x == "h264_nvenc").ShouldBeLessThanOrEqualTo(2);
+	}
+
+	/// <summary>
+	/// 変換に失敗した直後は変換を始め直さず、しばらく経ってからの要求では変換し直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task GetSegmentPathAsync_AfterFailure_RetriesLater() {
+		if (!IsAvailable) {
+			return;
+		}
+		var retryInterval = TimeSpan.FromMilliseconds(500);
+		await this.SetEncoderFailureAsync("h264_nvenc", true);
+		await this.SetEncoderFailureAsync("libx264", true);
+		using var transcoder = this.CreateTranscoder(ManualMaintenance with {
+			FailureRetryInterval = retryInterval
+		});
+		(await transcoder.GetSegmentPathAsync(this._record, 0, CancellationToken.None)).ShouldBeNull();
+		await this.SetEncoderFailureAsync("libx264", false);
+
+		await Task.Delay(retryInterval);
+
+		(await transcoder.GetSegmentPathAsync(this._record, 0, CancellationToken.None)).ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// 偽の ffmpeg で、指定したエンコーダーでの変換を失敗させるかどうかを設定します。
+	/// </summary>
+	/// <param name="encoderName">エンコーダー名</param>
+	/// <param name="fails">失敗させる場合は true</param>
+	/// <returns>処理を表すタスク</returns>
+	private async Task SetEncoderFailureAsync(string encoderName, bool fails) {
+		var path = Path.Combine(this._tempDirectory, $"fail-{encoderName}");
+		if (fails) {
+			await File.WriteAllTextAsync(path, string.Empty);
+		} else {
+			File.Delete(path);
+		}
 	}
 
 	/// <summary>
