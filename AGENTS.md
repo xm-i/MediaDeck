@@ -104,7 +104,9 @@
   - **Linux での検証**: WinUI のプロジェクト（`MediaDeck` と `MediaDeck.MediaItemTypes.UI`）は Linux ではビルドできない。次の 2 つを push 前に実行し、アプリ本体のビルドは push 後に CI（`build-windows.yml`）の結果で確認する。
     - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
     - `dotnet format --verify-no-changes --no-restore`
-- **画面の変更の確認 (重要)**: 画面を変える PR では、CI の `screenshots.yml` がアプリを起動し、各画面の画像をライトとダークの両方で撮る。`python tools/screenshots/fetch.py <PR の番号>` で取り出した画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめてから、レビューを依頼すること。変えた画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足すこと。
+- **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して各画面の画像をライトとダークの両方で撮る（8 分ほど）。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
+  - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名>` を実行する。
+  - **確認**: 終わったら `python tools/screenshots/fetch.py <PR の番号 | ブランチ名>` で画像を取り出す。表示されるコミットが確かめたいものであることを確認し、画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめる。見たい画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足す。
 - **実物のファイルでの確認**: 写真・RAW・動画・PDF などの実物で動作を確かめるときや、サンプルを追加するときは、開発用 PC のサンプルライブラリ（`C:\Users\admin\MediaDeckSample`）を使うこと。構成と追加の手順は `.agents/skills/sample-library/SKILL.md` を参照すること。
 
 ## 4. CHANGELOG の管理ルール
