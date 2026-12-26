@@ -269,10 +269,11 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		reanalyzed.ErrorMessage.ShouldBeNull();
 		reanalyzed.Width.ShouldBe(600);
 		reanalyzed.Height.ShouldBe(800);
-		reanalyzed.ThumbnailFileName.ShouldBeNull();
+		reanalyzed.ThumbnailFileName.ShouldNotBeNull();
+		reanalyzed.PdfFile.ShouldNotBeNull().ThumbnailPage.ShouldBe(1);
 		reanalyzed.Metadata.ShouldNotBeNull();
 		reanalyzed.Metadata.Entries.ShouldContain(e => e.Key == "PageCount" && e.Value == "5");
-		pdfDocMock.Verify(x => x.CreateThumbnailsAsync(pdf, 300, null, 1), Times.Once);
+		pdfDocMock.Verify(x => x.CreateThumbnailsAsync(pdf, 300, null, 1), Times.Exactly(2));
 	}
 
 	/// <summary>

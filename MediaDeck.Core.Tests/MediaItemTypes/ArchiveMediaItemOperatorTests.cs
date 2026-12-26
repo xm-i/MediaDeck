@@ -273,7 +273,8 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		reanalyzed.ErrorMessage.ShouldBeNull();
 		reanalyzed.Width.ShouldBe(20);
 		reanalyzed.Height.ShouldBe(10);
-		reanalyzed.ThumbnailFileName.ShouldBeNull();
+		reanalyzed.ThumbnailFileName.ShouldNotBeNull();
+		reanalyzed.ArchiveFile.ShouldNotBeNull().ThumbnailEntry.ShouldNotBeNull();
 		reanalyzed.Rate.ShouldBe(5);
 		reanalyzed.Description.ShouldBe("大事な書庫");
 		reanalyzed.Metadata.ShouldNotBeNull();

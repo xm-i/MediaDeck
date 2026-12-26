@@ -52,7 +52,7 @@ public sealed class FileReanalyzerTests : IDisposable {
 		var op = new Mock<IMediaItemOperator>();
 		op.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
 		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
-			.ReturnsAsync(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, HealthStatus = FileHealthStatus.Normal });
+			.ReturnsAsync(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, IsExists = true, HealthStatus = FileHealthStatus.Normal });
 
 		using var registrar = this.CreateRegistrar(op.Object);
 		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());
@@ -67,6 +67,24 @@ public sealed class FileReanalyzerTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ファイルが見つからなかった場合は、成功ではなく失敗として通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeAsync_FileMissing_NotifiesError() {
+		var op = new Mock<IMediaItemOperator>();
+		op.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, IsExists = false, HealthStatus = FileHealthStatus.Normal });
+		using var registrar = this.CreateRegistrar(op.Object);
+		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());
+
+		var result = await sut.ReanalyzeAsync([new TestFileModel { Id = 1, FilePath = "a.jpg", MediaType = MediaType.Image }]);
+
+		result.FailedCount.ShouldBe(1);
+		this._notifications.ShouldHaveSingleItem().Severity.ShouldBe(NotificationSeverity.Error);
+	}
+
+	/// <summary>
 	/// 成功と失敗が混在した場合、警告通知を発行して件数を返すことを検証します。
 	/// </summary>
 	[Fact]
@@ -74,9 +92,9 @@ public sealed class FileReanalyzerTests : IDisposable {
 		var op = new Mock<IMediaItemOperator>();
 		op.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
 		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
-			.ReturnsAsync(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, HealthStatus = FileHealthStatus.Normal });
+			.ReturnsAsync(new MediaItem { MediaItemId = 1, MediaType = MediaType.Image, FilePath = "a.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, IsExists = true, HealthStatus = FileHealthStatus.Normal });
 		op.Setup(x => x.ReanalyzeMediaItemAsync(2, It.IsAny<CancellationToken>()))
-			.ReturnsAsync(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, HealthStatus = FileHealthStatus.ReadError });
+			.ReturnsAsync(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, IsExists = true, HealthStatus = FileHealthStatus.ReadError });
 
 		using var registrar = this.CreateRegistrar(op.Object);
 		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());
@@ -102,7 +120,7 @@ public sealed class FileReanalyzerTests : IDisposable {
 		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
 			.ThrowsAsync(new InvalidOperationException("db locked"));
 		op.Setup(x => x.ReanalyzeMediaItemAsync(2, It.IsAny<CancellationToken>()))
-			.ReturnsAsync(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, HealthStatus = FileHealthStatus.Normal });
+			.ReturnsAsync(new MediaItem { MediaItemId = 2, MediaType = MediaType.Image, FilePath = "b.jpg", DirectoryPath = ".", Description = "", IsUnderFolderGroup = false, IsExists = true, HealthStatus = FileHealthStatus.Normal });
 
 		using var registrar = this.CreateRegistrar(op.Object);
 		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());

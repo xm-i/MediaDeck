@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -7,6 +8,8 @@ using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.NotificationDispatcher;
+
+using Microsoft.EntityFrameworkCore;
 
 using Moq;
 using R3;
@@ -481,5 +484,91 @@ public class FileRegistrarTests {
 	[Fact]
 	public void Dispose_DoesNotThrow() {
 		Should.NotThrow(() => this._sut.Dispose());
+	}
+
+	/// <summary>
+	/// 結果を受け取った直後に同じ対象の再解析を頼んでも、待機タスクが取り消されないことを検証します。
+	/// </summary>
+	[Fact(Timeout = 30_000)]
+	public async Task ReanalyzeAndWaitAsync_RequestedAgainRightAfterResult_IsNotCanceled() {
+		const string filePath = "again.png";
+		var updated = new MediaDeck.Composition.Tables.MediaItem {
+			MediaItemId = 7001,
+			MediaType = MediaType.Image,
+			IsUnderFolderGroup = false,
+			FilePath = filePath,
+			DirectoryPath = string.Empty,
+			Description = string.Empty
+		};
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator.Setup(x => x.ReanalyzeMediaItemAsync(7001, It.IsAny<CancellationToken>())).ReturnsAsync(updated);
+		var factory = new Mock<IMediaItemFactory>();
+		factory.Setup(x => x.MediaType).Returns(MediaType.Image);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([fileOperator.Object]);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(filePath)).Returns(factory.Object);
+		using var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
+		Task<MediaDeck.Composition.Tables.MediaItem?>? second = null;
+		// 1 回目の結果を返してから後始末をするまでの間に、2 回目を頼む
+		using var subscription = MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FilesChanged
+			.Subscribe(_ => second ??= sut.ReanalyzeAndWaitAsync(7001, filePath));
+
+		(await sut.ReanalyzeAndWaitAsync(7001, filePath)).ShouldBe(updated);
+		while (sut.Worker.CompletedCount.Value < 1 || !sut.Worker.IsIdle) {
+			await Task.Delay(10);
+		}
+
+		(await second!).ShouldBe(updated);
+	}
+
+	/// <summary>
+	/// 登録済みのファイルは、パスの大文字と小文字だけが違っていても、スキャンで登録し直さないことを検証します。
+	/// </summary>
+	[Fact(Timeout = 30_000)]
+	public async Task ScanFolderAsync_SkipsRegisteredPathsIgnoringCase() {
+		var root = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
+		Directory.CreateDirectory(root);
+		File.WriteAllText(Path.Combine(root, "photo.png"), "dummy");
+		File.WriteAllText(Path.Combine(root, "new.png"), "dummy");
+		using var connection = new Microsoft.Data.Sqlite.SqliteConnection("DataSource=:memory:");
+		connection.Open();
+		var options = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(connection).Options;
+		await using (var db = new MediaDeckDbContext(options)) {
+			await db.Database.EnsureCreatedAsync();
+			db.MediaItems.Add(new MediaDeck.Composition.Tables.MediaItem {
+				MediaType = MediaType.Image,
+				IsUnderFolderGroup = false,
+				FilePath = Path.Combine(root, "PHOTO.PNG"),
+				DirectoryPath = root,
+				Description = string.Empty
+			});
+			await db.SaveChangesAsync();
+		}
+		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
+		dbFactory.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => new MediaDeckDbContext(options));
+		var processed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var factory = new Mock<IMediaItemFactory>();
+		factory.Setup(x => x.MediaType).Returns(MediaType.Unknown);
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
+		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns(true);
+		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Callback<string>(processed.Enqueue).Returns(factory.Object);
+		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object, dbFactory: dbFactory.Object);
+		try {
+			var folder = new FolderModel { FolderPath = root };
+
+			await sut.ScanFolderAsync(folder);
+			while (folder.IsScanning.Value) {
+				await Task.Delay(10);
+			}
+
+			processed.ShouldBe([Path.Combine(root, "new.png")]);
+			folder.TotalCount.Value.ShouldBe(2);
+			folder.RemainingCount.Value.ShouldBe(0);
+		} finally {
+			sut.Dispose();
+			Directory.Delete(root, true);
+		}
 	}
 }

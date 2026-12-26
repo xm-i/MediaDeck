@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -38,9 +39,12 @@ public class FileRegistrar : ServiceBase {
 	private readonly Lock _fileToFolderLock = new();
 	private readonly Dictionary<RegistrationRequest, List<TaskCompletionSource<MediaItem?>>> _pendingWaiters = new(RegistrationRequestComparer.Instance);
 	private readonly Lock _waiterLock = new();
+	/// <summary>最後に待機タスクへ結果を返した要求（<see cref="_waiterLock"/> で保護します）。</summary>
+	private RegistrationRequest? _settledRequest;
 	private readonly ILogger<FileRegistrar> _logger;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IFileReadProblemReporter? _problemReporter;
+	private readonly IDbContextFactory<MediaDeckDbContext>? _dbFactory;
 	private readonly TimeSpan[] _sharingViolationRetryDelays;
 	private readonly BackgroundWorker<RegistrationRequest> _worker;
 
@@ -68,8 +72,9 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="mediaItemTypeService">メディアアイテム種別サービス</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	/// <param name="problemReporter">登録に失敗したファイルを利用者へ知らせるサービス（省略時は通知しない）</param>
-	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null, IFileReadProblemReporter? problemReporter = null)
-		: this(config, logger, mediaItemTypeService, priorityGate, problemReporter, DefaultSharingViolationRetryDelays) {
+	/// <param name="dbFactory">登録済みのパスを調べる DB コンテキストのファクトリ（省略時はスキャンで登録済みのパスを除かない）</param>
+	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null, IFileReadProblemReporter? problemReporter = null, IDbContextFactory<MediaDeckDbContext>? dbFactory = null)
+		: this(config, logger, mediaItemTypeService, priorityGate, problemReporter, DefaultSharingViolationRetryDelays, dbFactory) {
 	}
 
 	/// <summary>
@@ -81,12 +86,14 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="priorityGate">優先度制御の関所</param>
 	/// <param name="problemReporter">登録に失敗したファイルを利用者へ知らせるサービス</param>
 	/// <param name="sharingViolationRetryDelays">共有違反時のリトライ待機時間配列</param>
-	internal FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate, IFileReadProblemReporter? problemReporter, TimeSpan[] sharingViolationRetryDelays) {
+	/// <param name="dbFactory">登録済みのパスを調べる DB コンテキストのファクトリ</param>
+	internal FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate, IFileReadProblemReporter? problemReporter, TimeSpan[] sharingViolationRetryDelays, IDbContextFactory<MediaDeckDbContext>? dbFactory = null) {
 		this.Config = config;
 		this._logger = logger;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._problemReporter = problemReporter;
 		this._sharingViolationRetryDelays = sharingViolationRetryDelays;
+		this._dbFactory = dbFactory;
 		this._fileOperators = mediaItemTypeService.CreateMediaItemOperators();
 		this._worker = new BackgroundWorker<RegistrationRequest>(
 			"FileRegistration",
@@ -216,17 +223,13 @@ public class FileRegistrar : ServiceBase {
 					.ToList();
 			}).ConfigureAwait(false);
 
-			folder.RemainingCount.Value = files.Count;
-			folder.TotalCount.Value = files.Count;
-
-			if (files.Count == 0) {
-				folder.IsScanning.Value = false;
-				enqueued = true;
-				return;
-			}
-
+			var unregistered = await this.ExcludeRegisteredPathsAsync(files, folder.FolderPath).ConfigureAwait(false);
 			lock (this._fileToFolderLock) {
-				foreach (var file in files) {
+				folder.TotalCount.Value = files.Count;
+				folder.RemainingCount.Value = unregistered.Count;
+				// 前のスキャンの登録が残っているうちに始めた場合、列挙している間に前の分が終わって表示が消えていることがある
+				folder.IsScanning.Value = unregistered.Count > 0;
+				foreach (var file in unregistered) {
 					if (!this._fileToFolderMap.TryGetValue(file, out var folders)) {
 						folders = [];
 						this._fileToFolderMap[file] = folders;
@@ -234,9 +237,13 @@ public class FileRegistrar : ServiceBase {
 					folders.Add(folder);
 				}
 			}
+			if (unregistered.Count == 0) {
+				enqueued = true;
+				return;
+			}
 
 			// 一括スキャンは件数が多いため、ファイル変更の反映など後から来た登録を先に処理できるよう低い優先度で投入する
-			this.EnqueueRange(files, BackgroundLaneSettings.ScanRegistrationItemPriority);
+			this.EnqueueRange(unregistered, BackgroundLaneSettings.ScanRegistrationItemPriority);
 			enqueued = true;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to scan folder: {FolderPath}", folder.FolderPath);
@@ -249,11 +256,49 @@ public class FileRegistrar : ServiceBase {
 	}
 
 	/// <summary>
+	/// 登録済みのパスを除きます。
+	/// 1 件ずつデータベースで確かめるより速く、また大文字と小文字だけが違うパス（アプリの終了中に名前の大文字と小文字を変えた場合など）で、同じファイルを二重に登録しないようにします。
+	/// </summary>
+	/// <param name="paths">対象のパス。</param>
+	/// <param name="folderPath">スキャンするフォルダーのパス。</param>
+	/// <returns>まだ登録されていないパス。</returns>
+	private async Task<List<string>> ExcludeRegisteredPathsAsync(List<string> paths, string folderPath) {
+		if (this._dbFactory is null || paths.Count == 0) {
+			return paths;
+		}
+		await using var db = await this._dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+		var registered = await db.MediaItems
+			.Where(x => x.FilePath.StartsWith(folderPath))
+			.Select(x => x.FilePath)
+			.ToListAsync()
+			.ConfigureAwait(false);
+		var registeredSet = registered.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		return paths.Where(x => !registeredSet.Contains(x)).ToList();
+	}
+
+	/// <summary>
 	/// キューから取り出した 1 件のリクエスト（新規登録または再解析）を処理します。
 	/// </summary>
 	/// <param name="request">処理リクエスト</param>
 	/// <param name="ct">キャンセルトークン</param>
 	private async Task ProcessRequestAsync(RegistrationRequest request, CancellationToken ct) {
+		try {
+			await this.ProcessRequestCoreAsync(request, ct).ConfigureAwait(false);
+		} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+			this.CancelWaiters(request, ct);
+			throw;
+		} catch (Exception ex) {
+			this.FailWaiters(request, ex);
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// 登録または再解析を行い、待機タスクへ結果を返します。
+	/// </summary>
+	/// <param name="request">処理する要求。</param>
+	/// <param name="ct">キャンセルトークン。</param>
+	private async Task ProcessRequestCoreAsync(RegistrationRequest request, CancellationToken ct) {
 		ct.ThrowIfCancellationRequested();
 		var mediaItemFactory = this._mediaItemTypeService.GetMediaItemFactory(request.FilePath);
 		if (mediaItemFactory.MediaType == MediaType.Unknown) {
@@ -263,20 +308,11 @@ public class FileRegistrar : ServiceBase {
 
 		var fileOperator = this._fileOperators.First(x => x.TargetMediaType == mediaItemFactory.MediaType);
 		if (request.ReanalyzeMediaItemId is { } mediaItemId) {
-			MediaItem? updated = null;
-			try {
-				updated = await this.ReanalyzeItemCoreAsync(fileOperator, mediaItemId, request.FilePath, ct).ConfigureAwait(false);
-				if (updated != null) {
-					FileNotifications.FileReanalyzed.OnNext(updated);
-				}
-				this.CompleteWaiters(request, updated);
-			} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
-				this.CancelWaiters(request, ct);
-				throw;
-			} catch (Exception ex) {
-				this.FailWaiters(request, ex);
-				throw;
+			var updated = await this.ReanalyzeItemCoreAsync(fileOperator, mediaItemId, request.FilePath, ct).ConfigureAwait(false);
+			if (updated != null) {
+				FileNotifications.FileReanalyzed.OnNext(updated);
 			}
+			this.CompleteWaiters(request, updated);
 			if (updated != null) {
 				FileNotifications.FilesChanged.OnNext(Unit.Default);
 			}
@@ -419,10 +455,23 @@ public class FileRegistrar : ServiceBase {
 	}
 
 	/// <summary>
+	/// 要求の待機タスクへ、結果を返し終えているかどうかを取得します。
+	/// </summary>
+	/// <param name="request">確かめる要求。</param>
+	/// <returns>返し終えている場合は <c>true</c>。</returns>
+	private bool IsSettled(RegistrationRequest request) {
+		lock (this._waiterLock) {
+			// パスが同じ別の要求と区別するため、参照で比べる
+			return ReferenceEquals(this._settledRequest, request);
+		}
+	}
+
+	/// <summary>
 	/// 指定リクエストの待機リストを取り出します。
 	/// </summary>
 	private List<TaskCompletionSource<MediaItem?>>? TakeWaiters(RegistrationRequest request) {
 		lock (this._waiterLock) {
+			this._settledRequest = request;
 			if (this._pendingWaiters.Remove(request, out var list)) {
 				return list;
 			}
@@ -436,22 +485,24 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="request">処理が終わったリクエスト</param>
 	private void OnRegistrationFinished(RegistrationRequest request) {
 		// キャンセル等で未完了のまま終了した待機タスクがあれば取り残さない
-		this.CancelWaiters(request, CancellationToken.None);
+		// 結果を返し終えた要求では何もしない。返したあとに同じ対象の再解析が頼まれていると、その待機タスクを取り消してしまう
+		if (!this.IsSettled(request)) {
+			this.CancelWaiters(request, CancellationToken.None);
+		}
 
 		if (request.ReanalyzeMediaItemId.HasValue) {
 			return;
 		}
 
-		HashSet<FolderModel>? folders;
 		lock (this._fileToFolderLock) {
-			if (!this._fileToFolderMap.Remove(request.FilePath, out folders)) {
+			if (!this._fileToFolderMap.Remove(request.FilePath, out var folders)) {
 				return;
 			}
-		}
-		foreach (var folder in folders) {
-			folder.RemainingCount.Value--;
-			if (folder.RemainingCount.Value <= 0) {
-				folder.IsScanning.Value = false;
+			foreach (var folder in folders) {
+				folder.RemainingCount.Value--;
+				if (folder.RemainingCount.Value <= 0) {
+					folder.IsScanning.Value = false;
+				}
 			}
 		}
 	}
