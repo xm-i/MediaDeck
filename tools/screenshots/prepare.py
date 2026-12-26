@@ -8,6 +8,7 @@
   python prepare.py wait  <作業フォルダー>            アプリが取り込みを終えるまで待つ
   python prepare.py seed  <作業フォルダー>            取り込んだファイルに評価・タグ・アルバムを付ける
   python prepare.py state <作業フォルダー> <light|dark>  撮影する画面の状態（テーマとタブ）を作る
+  python prepare.py history <作業フォルダー>          「履歴」に、一度に読み込む数より多いファイルを足す
 必要なもの: Python 3.12 以降（標準ライブラリのみ）
 """
 import json
@@ -63,6 +64,8 @@ VIEWED_TIMES = {
     "風景/朝焼け.jpg": "2026-01-14 21:05:00", "動画/テスト映像.mp4": "2026-01-14 20:48:00", "図形/渦.png": "2026-01-12 08:30:00", "PDF・書庫/説明書.pdf": "2025-12-28 13:15:00",
     "風景/一覧やカードで長い名前がどこで省略されるかを確かめるための画像_2026年12月24日.jpg": "2025-12-28 13:10:00", "風景/海.png": "2025-11-03 09:00:00",
 }
+# 「履歴」を下までスクロールする画面で足すファイルの数。一度に読み込む数（500 件）より多くする
+HISTORY_COUNT = 600
 ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"], "旅行/2026年": ["風景/海.png"]}
 
 # 撮影する画面ごとのタブ。take.ps1 が表示名で選ぶ
@@ -179,10 +182,22 @@ def seed_database(work: pathlib.Path) -> None:
             db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for tag in tags])
         db.executemany("UPDATE MediaItems SET TakenTime = ? WHERE MediaItemId = ?", [(f"{date} 10:00:00", ids[name]) for name, date in TAKEN_DATES.items()])
         db.executemany("UPDATE MediaItems SET LastViewedTime = ? WHERE MediaItemId = ?", [(time, ids[name]) for name, time in VIEWED_TIMES.items()])
-        db.executemany("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, ?, 1)", [(ids[name], time) for name, time in VIEWED_TIMES.items()])
+        # 「履歴」は記録した順（ID の降順）に並ぶため、古いものから入れる
+        db.executemany("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, ?, 1)", [(ids[name], time) for name, time in reversed(VIEWED_TIMES.items())])
         for album, names in ALBUMS.items():
             album_id = db.execute("INSERT INTO Albums (Path, CreatedTime, LastAccessedTime) VALUES (?, ?, ?)", (album, now, now)).lastrowid
             db.executemany("INSERT INTO MediaItemAlbums (MediaItemId, AlbumId, AddedTime) VALUES (?, ?, ?)", [(ids[name], album_id, now) for name in names])
+
+
+def add_view_history(work: pathlib.Path) -> None:
+    """「履歴」に、一度に読み込む数より多いファイルを足す。実物はなく、データベースにだけ登録する。"""
+    with sqlite3.connect(work / "data" / "pix.db") as db:
+        columns = [name for (name,) in db.execute("SELECT name FROM pragma_table_info('MediaItems') WHERE name <> 'MediaItemId'")]
+        values = {"FilePath": "?", "ThumbnailFileName": "NULL"}
+        copy = f"INSERT INTO MediaItems ({', '.join(columns)}) SELECT {', '.join(values.get(column, column) for column in columns)} FROM MediaItems ORDER BY MediaItemId LIMIT 1"
+        for number in range(1, HISTORY_COUNT + 1):
+            media_id = db.execute(copy, (str(work / "見本" / f"履歴{number:04}.jpg"),)).lastrowid
+            db.execute("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, '2026-01-15 09:00:00', 1)", (media_id,))
 
 
 def write_state(work: pathlib.Path, theme: str) -> None:
@@ -209,7 +224,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     command, work, *rest = sys.argv[1:]
     work = pathlib.Path(work).resolve()
-    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "state": write_state}[command](work, *rest)
+    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state}[command](work, *rest)
 
 
 if __name__ == "__main__":

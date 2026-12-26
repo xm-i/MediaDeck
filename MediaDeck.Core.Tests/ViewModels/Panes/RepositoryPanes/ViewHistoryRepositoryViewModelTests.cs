@@ -58,6 +58,64 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 	}
 
 	/// <summary>
+	/// 続きは末尾に 1 件ずつ加わり、続きを読み込んだあとに読み直しても読み込んだ数を保ち、最後まで重複も抜けもないことを検証します。
+	/// </summary>
+	[Fact]
+	public void LoadMore_AppendsOlderFilesUntilEnd() {
+		const int total = (ViewHistoryRepositoryViewModel.PageSize * 2) + 3;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x)))]);
+		env.History.LoadMore();
+		env.History.Show();
+		env.WaitForItems(Descending(total, ViewHistoryRepositoryViewModel.PageSize));
+
+		var changes = new HashSet<NotifyCollectionChangedAction>();
+		env.History.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
+		// 末尾の項目が何度も表示されても、続きは一度だけ読み込む
+		env.History.LoadMore();
+		env.History.LoadMore();
+		env.WaitForItems(Descending(total, ViewHistoryRepositoryViewModel.PageSize * 2));
+		// 一覧を作り直すとスクロール位置が失われる
+		changes.ShouldBe([NotifyCollectionChangedAction.Add]);
+
+		// まだ一覧にないファイルを開くと先頭に加わり、押し出された分は続きとして読み込める
+		env.View((1, BaseTime.AddDays(1)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([1, .. Descending(total, (ViewHistoryRepositoryViewModel.PageSize * 2) - 1)]);
+		env.History.LoadMore();
+		env.WaitForItems([1, .. Descending(total, total - 1)]);
+
+		// 続きがなくなったあとに読み直しても、全件がそろったままになる
+		env.History.LoadMore();
+		env.View((2, BaseTime.AddDays(2)));
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([2, 1, .. Descending(total, total - 2)]);
+
+		static long[] Descending(int first, int count) {
+			return [.. Enumerable.Range(0, count).Select(x => (long)(first - x))];
+		}
+	}
+
+	/// <summary>
+	/// 続きの読み込みと読み直しを同時に求めても、重複や抜けがないことを検証します。
+	/// </summary>
+	[Fact]
+	public void LoadMore_WithRefresh_KeepsItemsConsistent() {
+		const int total = ViewHistoryRepositoryViewModel.PageSize + 10;
+		using var env = new TestEnvironment();
+		env.Seed([.. Enumerable.Range(1, total).Select(x => (long)x)]);
+		env.View([.. Enumerable.Range(1, total).Select(x => ((long)x, BaseTime.AddMinutes(x)))]);
+		env.History.Show();
+		env.WaitUntil(() => env.History.Items.Count == ViewHistoryRepositoryViewModel.PageSize);
+
+		env.View((5, BaseTime.AddDays(1)), (total - 1, BaseTime.AddDays(2)));
+		env.History.LoadMore();
+		FileNotifications.ViewHistoryRecorded.OnNext(Unit.Default);
+		env.WaitForItems([total - 1, 5, .. Enumerable.Range(1, total).Reverse().Where(x => x is not (5 or (total - 1))).Select(x => (long)x)]);
+	}
+
+	/// <summary>
 	/// 表示していない間は読み込まず、次に表示したときに最新になることを検証します。
 	/// </summary>
 	[Fact]

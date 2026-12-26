@@ -18,8 +18,15 @@
 			SelectedItem="{x:Bind ViewModel.SelectedItem.Value, Mode=OneWay}"
 			SelectionMode="Single"
 			SelectionChanged="HistoryListView_SelectionChanged"
+			ContainerContentChanging="HistoryListView_ContainerContentChanging"
 			ScrollViewer.HorizontalScrollMode="Disabled"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled" >
+			<!-- 既定では、先頭に加わった項目が画面の外に隠れるように位置が調整されるため、位置を保つ設定にする -->
+			<ListView.ItemsPanel>
+				<ItemsPanelTemplate>
+					<ItemsStackPanel ItemsUpdatingScrollMode="KeepScrollOffset" />
+				</ItemsPanelTemplate>
+			</ListView.ItemsPanel>
 			<ListView.ItemContainerStyle>
 				<Style TargetType="ListViewItem"
 					BasedOn="{StaticResource DefaultListViewItemStyle}" >

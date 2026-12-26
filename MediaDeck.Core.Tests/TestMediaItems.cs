@@ -49,7 +49,7 @@ internal static class TestMediaItems {
 	}
 
 	/// <summary>
-	/// 登録済みのメディアを開いた記録をデータベースへ保存し、最後に開いた日時も合わせます。
+	/// 登録済みのメディアを開いた記録を、渡した順にデータベースへ保存し、最後に開いた日時も合わせます。
 	/// </summary>
 	/// <param name="dbFactory">データベースファクトリ</param>
 	/// <param name="views">開いたメディアの ID と日時</param>
@@ -59,12 +59,12 @@ internal static class TestMediaItems {
 		foreach (var group in views.GroupBy(x => x.Id)) {
 			var item = await db.MediaItems.SingleAsync(x => x.MediaItemId == group.Key);
 			item.LastViewedTime = group.Max(x => x.ViewedTime);
-			db.MediaItemViewHistories.AddRange(group.Select(x => new MediaItemViewHistory {
-				MediaItemId = x.Id,
-				ViewedTime = x.ViewedTime,
-				ViewSource = MediaViewSource.DetailViewer
-			}));
 		}
+		db.MediaItemViewHistories.AddRange(views.Select(x => new MediaItemViewHistory {
+			MediaItemId = x.Id,
+			ViewedTime = x.ViewedTime,
+			ViewSource = MediaViewSource.DetailViewer
+		}));
 		await db.SaveChangesAsync();
 	}
 

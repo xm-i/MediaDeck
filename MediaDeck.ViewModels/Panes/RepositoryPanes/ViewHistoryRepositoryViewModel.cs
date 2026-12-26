@@ -15,20 +15,37 @@ using Microsoft.Extensions.Logging;
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左ペインの「履歴」タブの ViewModel。最近開いたファイルを、開いた日時の新しい順に並べます。
+/// 左ペインの「履歴」タブの ViewModel。最近開いたファイルを、開いた記録の新しい順に並べます。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
+	/// <summary>
+	/// 一度に読み込むファイルの数。
+	/// </summary>
+	public const int PageSize = 500;
+
+	private readonly ViewHistoryRepository _repository;
 	private readonly MediaContentLibraryViewModel _library;
 	private readonly LibraryFileSelector _fileSelector;
 	private readonly FilesLoader _filesLoader;
 	private readonly IFilePathService _filePathService;
 	private readonly IStringProvider _stringProvider;
-	private readonly ReactiveCommand _refreshCommand = new();
 	private readonly ObservableList<ViewHistoryItem> _items = [];
+
+	/// <summary>一覧を読み込む処理の通知。読み直しと続きの読み込みが重ならないように、順に行う</summary>
+	private readonly Subject<Func<CancellationToken, Task>> _requested = new();
 
 	/// <summary>一覧が画面に表示されているかどうか</summary>
 	private bool _isShown;
+
+	/// <summary>読み直しが順番を待っているかどうか</summary>
+	private bool _isRefreshQueued;
+
+	/// <summary>続きの読み込みが、順番を待っているか、始まっているかどうか</summary>
+	private bool _isLoadingMore;
+
+	/// <summary>一覧に続きがあるかどうか</summary>
+	private bool _hasMore;
 
 	/// <summary>
 	/// <see cref="ViewHistoryRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -50,12 +67,13 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 		UiConfigModel uiConfig,
 		IStringProvider stringProvider,
 		ILogger<ViewHistoryRepositoryViewModel> logger) : base(RepositoryType.History, stringProvider.GetString("Repository_Tab_History"), repository) {
+		this._repository = repository;
 		this._library = library;
 		this._fileSelector = fileSelector.AddTo(this.CompositeDisposable);
 		this._filesLoader = filesLoader;
 		this._filePathService = filePathService;
 		this._stringProvider = stringProvider;
-		this._refreshCommand.AddTo(this.CompositeDisposable);
+		this._requested.AddTo(this.CompositeDisposable);
 
 		this.Items = this._items.ToNotifyCollectionChangedResetOnRange().AddTo(this.CompositeDisposable);
 		this.SelectedItem = new BindableReactiveProperty<ViewHistoryItem?>(null).AddTo(this.CompositeDisposable);
@@ -65,15 +83,15 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 			.ToBindableReactiveProperty(this.GetEmptyDescription(uiConfig.RecordViewHistory.Value))
 			.AddTo(this.CompositeDisposable);
 
-		this._refreshCommand.SubscribeAwait(async (_, ct) => {
+		this._requested.SubscribeAwait(async (load, ct) => {
 			try {
-				this.Apply(await repository.ReadRecentFilesAsync(ct));
+				await load(ct);
 			} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
-				// 読み込んでいる間に次の更新が始まったか、タブが閉じられた
+				// 読み込んでいる間にタブが閉じられた
 			} catch (Exception ex) {
 				logger.LogError(ex, "閲覧履歴の読み込みに失敗しました。");
 			}
-		}, AwaitOperation.Switch).AddTo(this.CompositeDisposable);
+		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 
 		// 表示していない間は読み込まず、次に表示したときに最新にする。
 		// 登録の削除は専用の通知がなく、削除した画面が検索し直すため、検索の終わりにも読み直す
@@ -84,7 +102,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 				library.IsSearching.Skip(1).Where(x => !x).AsUnitObservable())
 			.ObserveOnCurrentSynchronizationContext()
 			.Where(_ => this._isShown)
-			.Subscribe(_ => this._refreshCommand.Execute(Unit.Default))
+			.Subscribe(_ => this.Refresh())
 			.AddTo(this.CompositeDisposable);
 
 		library.SelectedFiles
@@ -125,7 +143,7 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	public void Show() {
 		this._isShown = true;
-		this._refreshCommand.Execute(Unit.Default);
+		this.Refresh();
 	}
 
 	/// <summary>
@@ -133,6 +151,17 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	public void Hide() {
 		this._isShown = false;
+	}
+
+	/// <summary>
+	/// 一覧の続きを読み込みます。続きがないときと、続きを読み込んでいる間は何もしません。
+	/// </summary>
+	public void LoadMore() {
+		if (!this._hasMore || this._isLoadingMore) {
+			return;
+		}
+		this._isLoadingMore = true;
+		this._requested.OnNext(this.LoadMoreAsync);
 	}
 
 	/// <summary>
@@ -164,16 +193,77 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 読み込んだ結果を一覧に反映します。スクロール位置を保つため、変わった項目だけを入れ替えます。
+	/// 一覧を読み直します。すでに順番を待っている読み直しがあれば、それに任せます。
+	/// </summary>
+	private void Refresh() {
+		if (this._isRefreshQueued) {
+			return;
+		}
+		this._isRefreshQueued = true;
+		this._requested.OnNext(this.RefreshAsync);
+	}
+
+	/// <summary>
+	/// 一覧を読み直します。続きを読み込んであるときは、その分も含めて読み直します。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task RefreshAsync(CancellationToken cancellationToken) {
+		// 読み込みを始めたあとの変化は、次の読み直しで拾う
+		this._isRefreshQueued = false;
+		var pageCount = Math.Max(1, (this._items.Count + PageSize - 1) / PageSize);
+		var files = await this.ReadAsync(null, pageCount * PageSize, cancellationToken);
+		this.Apply(files);
+	}
+
+	/// <summary>
+	/// 一覧の続きを読み込み、末尾に加えます。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task LoadMoreAsync(CancellationToken cancellationToken) {
+		try {
+			if (this._items.Count == 0) {
+				// 順番を待っている間に履歴が消去された
+				return;
+			}
+			var files = await this.ReadAsync(this._items[^1].ViewHistoryId, PageSize, cancellationToken);
+			// まとめて加えると一覧全体の作り直しとして通知されるため、スクロール位置を保てるように 1 件ずつ加える
+			foreach (var file in files) {
+				this._items.Add(this.CreateItem(file));
+			}
+			this.UpdateSelectedItem();
+		} finally {
+			this._isLoadingMore = false;
+		}
+	}
+
+	/// <summary>
+	/// 最近開いたファイルを読み込み、続きがあるかどうかを更新します。
+	/// </summary>
+	/// <param name="beforeViewHistoryId">この記録より古いものを読み込みます。先頭から読み込む場合は <c>null</c>。</param>
+	/// <param name="maxCount">読み込むファイルの数の上限。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>最近開いたファイル。</returns>
+	private async Task<IReadOnlyList<RecentlyViewedFile>> ReadAsync(long? beforeViewHistoryId, int maxCount, CancellationToken cancellationToken) {
+		var files = await this._repository.ReadRecentFilesAsync(beforeViewHistoryId, maxCount, cancellationToken);
+		cancellationToken.ThrowIfCancellationRequested();
+		this._hasMore = files.Count == maxCount;
+		return files;
+	}
+
+	/// <summary>
+	/// 読み直した結果を一覧に反映します。スクロール位置を保つため、変わった項目だけを入れ替えます。
 	/// </summary>
 	/// <param name="files">最近開いたファイル。</param>
 	private void Apply(IReadOnlyList<RecentlyViewedFile> files) {
 		var items = files.Select(this.CreateItem).ToArray();
-		if (this._items.Count == 0 || items.Length == 0) {
+		var remaining = items.ToHashSet();
+		if (!this._items.Any(remaining.Contains)) {
+			// 残る項目がなければ、1 件ずつ入れ替えずにまとめて作り直す
 			this._items.Clear();
 			this._items.AddRange(items);
 		} else {
-			var remaining = items.ToHashSet();
 			for (var i = this._items.Count - 1; i >= 0; i--) {
 				if (!remaining.Contains(this._items[i])) {
 					this._items.RemoveAt(i);
@@ -207,10 +297,10 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	private ViewHistoryItem CreateItem(RecentlyViewedFile file) {
 		var fileName = Path.GetFileName(Path.TrimEndingDirectorySeparator(file.FilePath));
 		return new ViewHistoryItem(
+			file.ViewHistoryId,
 			file.MediaItemId,
 			file.FilePath,
 			fileName.Length == 0 ? file.FilePath : fileName,
-			file.ViewedTime,
 			file.ViewedTime.ToString("g", CultureInfo.CurrentCulture),
 			this.GetThumbnailUri(file));
 	}

@@ -462,6 +462,25 @@ foreach ($theme in $Themes) {
   Stop-App
 }
 
+# ほかの画面に写らないように、「履歴」のファイルは最後に足す。下までスクロールすると続きが読み込まれ、最も古い「海.png」まで見える
+Invoke-Prepare history $Work
+Invoke-Prepare state $Work $theme
+Start-App
+Step 'main-history-more' {
+  Select-Tab '履歴'
+  $listItem = [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)
+  $row = Wait-For '履歴の先頭' { $automation::FromHandle($main).FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '履歴0600.jpg *' } | Select-Object -First 1 }
+  $list = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
+  $scroll = $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+  $null = Wait-For '履歴の末尾' {
+    $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+    Start-Sleep -Milliseconds 500
+    $list.FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '海.png *' -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+  }
+  Save-Picture 'main-history-more' $main
+}
+Stop-App
+
 Get-ChildItem $data -Recurse -Filter '*.log' | ForEach-Object { Select-String -Path $_.FullName -Pattern 'EROR|FATL' } | Select-Object -First 30 | ForEach-Object { Write-Host "アプリのログ: $($_.Line)" }
 if ($failures.Count) {
   Write-Host "撮れなかった画面: $($failures.Count) 件"
