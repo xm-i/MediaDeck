@@ -1788,6 +1788,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>作成される大きいサムネイルの長辺の最大サイズ（PDF の場合は生成サイズ）を指定します。変更は今後作成されるサムネイルに適用されます。</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>サムネイルの表示</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>グリッド・リスト・詳細に並ぶサムネイルの表示方法を設定します。</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>枠への合わせ方</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>縦長や横長のサムネイルを、枠にどう合わせるかを選択します。変更はすぐに反映され、サムネイルを作り直す必要はありません。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>全体を表示</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>長い辺を枠に合わせます。上下や左右に余白が残ることがあります。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>枠いっぱいに表示</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>短い辺を枠に合わせます。はみ出した部分は切り取られます。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>引き伸ばして表示</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>縦横比を変えて枠に合わせます。形がゆがんで見えることがあります。</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>タブを新しいウィンドウに移動</value>
   </data>

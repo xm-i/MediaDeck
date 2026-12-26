@@ -1,21 +1,28 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Foundation;
 
 namespace MediaDeck.MediaItemTypes.UI.Base.Controls;
 
 /// <summary>
 /// 表示サイズ（物理ピクセル）に応じて小さいサムネイルと大きいサムネイル（画像は元ファイル）を
 /// 自動的に切り替え、適切なデコード解像度で表示するコントロール。
+/// 枠への合わせ方は <see cref="ThumbnailConfigModel.FitMode"/> に従い、設定の変更にも追従します。
 /// </summary>
 public sealed partial class ThumbnailImage : UserControl {
 	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
 
+	private readonly ThumbnailConfigModel? _thumbnailConfig = Ioc.Default.GetService<ThumbnailConfigModel>();
+	private readonly SerialDisposable _fitModeDisposable = new();
 	private readonly SerialDisposable _itemDisposable = new();
 	private DispatcherQueueTimer? _debounceTimer;
 	private XamlRoot? _attachedXamlRoot;
@@ -37,16 +44,6 @@ public sealed partial class ThumbnailImage : UserControl {
 			new PropertyMetadata(null, OnMediaItemPropertyChanged));
 
 	/// <summary>
-	/// 画像の拡大縮小モードの依存関係プロパティ。
-	/// </summary>
-	public static readonly DependencyProperty StretchProperty =
-		DependencyProperty.Register(
-			nameof(Stretch),
-			typeof(Stretch),
-			typeof(ThumbnailImage),
-			new PropertyMetadata(Stretch.Uniform));
-
-	/// <summary>
 	/// 表示対象のメディアアイテム ViewModel を取得または設定します。
 	/// </summary>
 	public IMediaItemViewModel? MediaItem {
@@ -55,18 +52,6 @@ public sealed partial class ThumbnailImage : UserControl {
 		}
 		set {
 			this.SetValue(MediaItemProperty, value);
-		}
-	}
-
-	/// <summary>
-	/// 画像の拡大縮小モードを取得または設定します。
-	/// </summary>
-	public Stretch Stretch {
-		get {
-			return (Stretch)this.GetValue(StretchProperty);
-		}
-		set {
-			this.SetValue(StretchProperty, value);
 		}
 	}
 
@@ -80,6 +65,19 @@ public sealed partial class ThumbnailImage : UserControl {
 		this.SizeChanged += this.OnSizeChanged;
 	}
 
+	/// <summary>
+	/// 必要な大きさを、与えられた範囲までに抑えて返します。
+	/// 枠いっぱいに表示するときの画像は枠より大きな範囲を求めるため、そのまま伝えると、行の高さなど周りの配置がずれます。
+	/// </summary>
+	/// <param name="availableSize">与えられた範囲。</param>
+	/// <returns>必要な大きさ。</returns>
+	protected override Size MeasureOverride(Size availableSize) {
+		var desiredSize = base.MeasureOverride(availableSize);
+		return new Size(
+			Math.Min(desiredSize.Width, availableSize.Width),
+			Math.Min(desiredSize.Height, availableSize.Height));
+	}
+
 	private static void OnMediaItemPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
 		if (d is ThumbnailImage control) {
 			control.OnMediaItemChanged(e.NewValue as IMediaItemViewModel);
@@ -89,6 +87,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	private void OnLoaded(object sender, RoutedEventArgs e) {
 		this._isLoaded = true;
 		this.AttachXamlRoot();
+		this.SubscribeFitMode();
 		this.SubscribeMediaItem(this.MediaItem);
 		this.UpdateImage(immediate: true);
 	}
@@ -96,6 +95,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
 		this._isLoaded = false;
 		this.StopDebounceTimer();
+		this._fitModeDisposable.Disposable = null;
 		this._itemDisposable.Disposable = null;
 		this.DetachXamlRoot();
 		this._loadGeneration++;
@@ -125,6 +125,27 @@ public sealed partial class ThumbnailImage : UserControl {
 			this.SubscribeMediaItem(newItem);
 			this.UpdateImage(immediate: true);
 		}
+	}
+
+	/// <summary>
+	/// 枠への合わせ方の設定を画像に反映し、以降の変更にも追従します。
+	/// </summary>
+	private void SubscribeFitMode() {
+		this._fitModeDisposable.Disposable = this._thumbnailConfig?.FitMode
+			.Subscribe(fitMode => this.InnerImage.Stretch = ToStretch(fitMode));
+	}
+
+	/// <summary>
+	/// 枠への合わせ方に対応する、画像の拡大縮小モードを取得します。
+	/// </summary>
+	/// <param name="fitMode">枠への合わせ方。</param>
+	/// <returns>画像の拡大縮小モード。</returns>
+	public static Stretch ToStretch(ThumbnailFitMode fitMode) {
+		return fitMode switch {
+			ThumbnailFitMode.Cover => Stretch.UniformToFill,
+			ThumbnailFitMode.Fill => Stretch.Fill,
+			_ => Stretch.Uniform
+		};
 	}
 
 	private void SubscribeMediaItem(IMediaItemViewModel? item) {

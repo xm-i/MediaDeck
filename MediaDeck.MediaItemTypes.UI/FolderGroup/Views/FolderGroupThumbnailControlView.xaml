@@ -15,8 +15,7 @@
             Padding="2"
             Margin="2"
             Background="{ThemeResource LayerFillColorDefaultBrush}" >
-            <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}"
-                Stretch="Uniform" />
+            <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}" />
         </Border>
         <Border Background="{ThemeResource ThumbnailBadgeBackgroundBrush}"
             CornerRadius="0,0,0,4" Padding="4,2"

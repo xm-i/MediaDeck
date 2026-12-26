@@ -85,7 +85,7 @@
 ### 3.2 `MediaDeck.MediaItemTypes.UI/Base/`
 
 - `UserControlBase<T>`: `ViewModel` 依存関係プロパティと `DataContext` の双方向同期。
-- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
+- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
 
 ---
 
@@ -115,7 +115,7 @@
 - `FFMpegCore`（`FFProbe` 1 分・`FFMpeg.Snapshot` 2 分タイムアウト）で解析し、既定サムネイル位置は動画長の 20%（`VideoFiles.ThumbnailTime` に保存）。
 - 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
-- **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。
+- **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
 - 一括再生成は「秒指定」または「% 指定」（既定 20%）。
 
 ### 4.3 `Pdf`

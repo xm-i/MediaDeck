@@ -6,5 +6,9 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d">
-	<Image x:Name="InnerImage" Stretch="{x:Bind Stretch, Mode=OneWay}" />
+	<!-- 枠いっぱいに表示するとき、上下または左右を均等に切り取るよう中央に置く -->
+	<Image x:Name="InnerImage"
+		Stretch="Uniform"
+		HorizontalAlignment="Center"
+		VerticalAlignment="Center" />
 </UserControl>

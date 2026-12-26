@@ -1788,6 +1788,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>指定所建立大型縮圖的長邊上限大小（PDF 則為產生大小）。變更會套用至之後建立的縮圖。</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>縮圖顯示</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>設定網格、清單和詳細資料檢視中縮圖的顯示方式。</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>符合框架的方式</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>選擇直長或橫長的縮圖如何符合框架。變更會立即套用，不需要重新建立縮圖。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>顯示完整縮圖</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>讓長邊符合框架。四周可能會留有空白。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>填滿框架</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>讓短邊符合框架。超出的部分會被裁切。</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>延展至框架</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>改變長寬比以符合框架。影像可能會變形。</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>將索引標籤移至新視窗</value>
   </data>

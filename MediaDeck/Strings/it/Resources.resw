@@ -1827,6 +1827,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>Specifica la dimensione massima del lato lungo delle miniature grandi (per i PDF, la dimensione di rendering). Le modifiche vengono applicate alle miniature create in seguito.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>Visualizzazione delle miniature</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>Configura come vengono visualizzate le miniature nelle visualizzazioni griglia, elenco e dettagli.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>Adattamento al riquadro</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>Scegli come adattare al riquadro le miniature verticali o orizzontali. Le modifiche vengono applicate subito e non è necessario ricreare le miniature.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>Mostra intera</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>Adatta il lato lungo al riquadro. Può restare dello spazio vuoto intorno.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>Riempi il riquadro</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>Adatta il lato corto al riquadro. Le parti che sporgono vengono ritagliate.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>Allunga fino al riquadro</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>Modifica le proporzioni per adattarsi al riquadro. L’immagine può apparire deformata.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Sposta la scheda in una nuova finestra</value>
   </data>

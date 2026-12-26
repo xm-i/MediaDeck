@@ -1827,6 +1827,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>Especifique el tamaño máximo del lado largo de las miniaturas grandes (en PDF, el tamaño de representación). Los cambios se aplican a las miniaturas que se creen a partir de ahora.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>Visualización de miniaturas</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>Configure cómo se muestran las miniaturas en las vistas de cuadrícula, lista y detalles.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>Ajuste al marco</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>Elija cómo se ajustan al marco las miniaturas verticales u horizontales. Los cambios se aplican de inmediato y no es necesario volver a crear las miniaturas.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>Mostrar completa</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>Ajusta el lado largo al marco. Puede quedar espacio vacío alrededor.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>Llenar el marco</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>Ajusta el lado corto al marco. Se recortan las partes que sobresalen.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>Estirar hasta el marco</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>Cambia la relación de aspecto para ajustarse al marco. La imagen puede verse deformada.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Mover la pestaña a una ventana nueva</value>
   </data>

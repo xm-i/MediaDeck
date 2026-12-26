@@ -73,19 +73,26 @@ public static class VideoHoverPreviewPolicy {
 	}
 
 	/// <summary>
-	/// サムネイルの表示範囲の中で、縦横比を保った動画が占める範囲を求めます。
+	/// サムネイルの表示範囲に合わせて、動画を置く範囲を求めます。サムネイルと同じ合わせ方にして、ぴったり重なるようにします。
 	/// </summary>
 	/// <param name="areaWidth">表示範囲の幅。</param>
 	/// <param name="areaHeight">表示範囲の高さ。</param>
 	/// <param name="videoWidth">動画の幅。不明な場合は null。</param>
 	/// <param name="videoHeight">動画の高さ。不明な場合は null。</param>
-	/// <returns>表示範囲の左上を基準にした位置と大きさ。動画の大きさが不明な場合は表示範囲の全体。</returns>
-	public static (double X, double Y, double Width, double Height) GetDisplayBounds(double areaWidth, double areaHeight, double? videoWidth, double? videoHeight) {
-		if (videoWidth is not { } width || videoHeight is not { } height
+	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	/// <returns>
+	/// 表示範囲の左上を基準にした位置と大きさ。<see cref="ThumbnailFitMode.Cover"/> では表示範囲からはみ出すことがある。
+	/// <see cref="ThumbnailFitMode.Fill"/> の場合と、動画の大きさが不明な場合は表示範囲の全体。
+	/// </returns>
+	public static (double X, double Y, double Width, double Height) GetDisplayBounds(double areaWidth, double areaHeight, double? videoWidth, double? videoHeight, ThumbnailFitMode fitMode) {
+		if (fitMode == ThumbnailFitMode.Fill
+			|| videoWidth is not { } width || videoHeight is not { } height
 			|| !double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0) {
 			return (0, 0, areaWidth, areaHeight);
 		}
-		var scale = Math.Min(areaWidth / width, areaHeight / height);
+		var scale = fitMode == ThumbnailFitMode.Cover
+			? Math.Max(areaWidth / width, areaHeight / height)
+			: Math.Min(areaWidth / width, areaHeight / height);
 		var displayWidth = width * scale;
 		var displayHeight = height * scale;
 		return ((areaWidth - displayWidth) / 2, (areaHeight - displayHeight) / 2, displayWidth, displayHeight);

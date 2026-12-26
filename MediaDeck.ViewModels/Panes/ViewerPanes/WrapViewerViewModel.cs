@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
@@ -10,20 +11,46 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 /// メディアアイテムをグリッド状に折り返して並べるビューの ViewModel。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
-public class WrapViewerViewModel(
-	FilesManager filesManager,
-	MediaContentLibraryViewModel mediaContentLibraryViewModel,
-	SearchConditionManagerViewModel searchConditionManagerViewModel,
-	TabStateModel tabState,
-	ExecutionConfigModel executionConfig,
-	IClipboardService clipboardService,
-	FileRecycler fileRecycler,
-	FileReanalyzer fileReanalyzer,
-	RateShortcutViewModel rateShortcut,
-	ImageComparisonViewModel comparison,
-	UiConfigModel uiConfig)
-	: ViewerPaneViewModelBase(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
-	private readonly UiConfigModel _uiConfig = uiConfig;
+public class WrapViewerViewModel : ViewerPaneViewModelBase {
+	private readonly UiConfigModel _uiConfig;
+	private readonly ThumbnailConfigModel _thumbnailConfig;
+
+	/// <summary>
+	/// <see cref="WrapViewerViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="filesManager">ファイル管理モデル</param>
+	/// <param name="mediaContentLibraryViewModel">メディアコンテンツライブラリ ViewModel</param>
+	/// <param name="searchConditionManagerViewModel">検索条件管理 ViewModel</param>
+	/// <param name="tabState">タブ状態モデル</param>
+	/// <param name="executionConfig">外部実行設定モデル</param>
+	/// <param name="clipboardService">クリップボード操作サービス</param>
+	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
+	/// <param name="fileReanalyzer">ファイルを再解析するサービス</param>
+	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel</param>
+	/// <param name="comparison">画像を並べて比較する画面の ViewModel</param>
+	/// <param name="uiConfig">UI 設定モデル</param>
+	/// <param name="thumbnailConfig">サムネイル設定モデル</param>
+	public WrapViewerViewModel(
+		FilesManager filesManager,
+		MediaContentLibraryViewModel mediaContentLibraryViewModel,
+		SearchConditionManagerViewModel searchConditionManagerViewModel,
+		TabStateModel tabState,
+		ExecutionConfigModel executionConfig,
+		IClipboardService clipboardService,
+		FileRecycler fileRecycler,
+		FileReanalyzer fileReanalyzer,
+		RateShortcutViewModel rateShortcut,
+		ImageComparisonViewModel comparison,
+		UiConfigModel uiConfig,
+		ThumbnailConfigModel thumbnailConfig)
+		: base(ViewerType.Wrap, "Wrap", "\uE80A", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
+		this._uiConfig = uiConfig;
+		this._thumbnailConfig = thumbnailConfig;
+		this.CardContentWidth = this.ItemSize
+			.CombineLatest(thumbnailConfig.FitMode, CalculateCardContentWidth)
+			.ToBindableReactiveProperty(CalculateCardContentWidth(this.ItemSize.Value, thumbnailConfig.FitMode.Value))
+			.AddTo(this.CompositeDisposable);
+	}
 
 	/// <summary>
 	/// 動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうかを取得します。
@@ -32,6 +59,33 @@ public class WrapViewerViewModel(
 		get {
 			return this._uiConfig.VideoHoverPreview.Value;
 		}
+	}
+
+	/// <summary>
+	/// サムネイルの枠への合わせ方を取得します。
+	/// </summary>
+	public ThumbnailFitMode ThumbnailFitMode {
+		get {
+			return this._thumbnailConfig.FitMode.Value;
+		}
+	}
+
+	/// <summary>
+	/// カードの中身の幅（DIP）を取得します。カードの幅いっぱいに広げるときは <see cref="double.NaN"/> です。
+	/// </summary>
+	public BindableReactiveProperty<double> CardContentWidth {
+		get;
+	}
+
+	/// <summary>
+	/// カードの中身の幅を求めます。カードはサムネイルサイズより少し広いため、
+	/// 枠いっぱいに表示するときと引き伸ばすときはカードの幅まで広げ、左右に帯が残らないようにします。
+	/// </summary>
+	/// <param name="itemSize">サムネイルサイズ（DIP）。</param>
+	/// <param name="fitMode">サムネイルの枠への合わせ方。</param>
+	/// <returns>カードの中身の幅（DIP）。カードの幅いっぱいに広げるときは <see cref="double.NaN"/>。</returns>
+	public static double CalculateCardContentWidth(int itemSize, ThumbnailFitMode fitMode) {
+		return fitMode == ThumbnailFitMode.Contain ? itemSize : double.NaN;
 	}
 
 	/// <summary>

@@ -9,7 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" >
     <Grid>
-        <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}" Stretch="Uniform" />
+        <controls:ThumbnailImage MediaItem="{x:Bind ViewModel, Mode=OneWay}" />
         <Border Background="{ThemeResource ThumbnailBadgeBackgroundBrush}"
             CornerRadius="0,0,0,4" Padding="4,2"
             HorizontalAlignment="Right" VerticalAlignment="Top" >

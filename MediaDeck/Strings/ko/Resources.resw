@@ -1788,6 +1788,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>생성되는 큰 썸네일의 긴 쪽 최대 크기(PDF의 경우 렌더링 크기)를 지정합니다. 변경 내용은 이후 생성되는 썸네일에 적용됩니다.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>썸네일 표시</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>그리드, 목록, 상세 보기에 나열되는 썸네일의 표시 방법을 설정합니다.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>프레임에 맞추는 방법</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>세로나 가로로 긴 썸네일을 프레임에 어떻게 맞출지 선택합니다. 변경 내용은 바로 적용되며, 썸네일을 다시 만들 필요가 없습니다.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>전체 표시</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>긴 쪽을 프레임에 맞춥니다. 주위에 여백이 남을 수 있습니다.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>프레임 가득 표시</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>짧은 쪽을 프레임에 맞춥니다. 벗어나는 부분은 잘립니다.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>늘려서 표시</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>가로 세로 비율을 바꿔 프레임에 맞춥니다. 모양이 일그러져 보일 수 있습니다.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>탭을 새 창으로 이동</value>
   </data>

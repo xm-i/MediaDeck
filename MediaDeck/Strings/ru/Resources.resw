@@ -1905,6 +1905,36 @@ Switch display language.</value>
   <data name="ThumbnailConfigPage_LargeThumbnailSizeDesc.Text" xml:space="preserve">
     <value>Укажите максимальный размер длинной стороны больших эскизов (для PDF — размер отрисовки). Изменения применяются к эскизам, которые будут созданы позже.</value>
   </data>
+  <data name="ThumbnailConfigPage_DisplaySectionHeader.Text" xml:space="preserve">
+    <value>Отображение эскизов</value>
+  </data>
+  <data name="ThumbnailConfigPage_DisplaySectionDescription.Text" xml:space="preserve">
+    <value>Настройка отображения эскизов в сетке, списке и подробном представлении.</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeLabel.Text" xml:space="preserve">
+    <value>Подгонка под рамку</value>
+  </data>
+  <data name="ThumbnailConfigPage_FitModeDescription.Text" xml:space="preserve">
+    <value>Выберите, как вытянутые по вертикали или горизонтали эскизы вписываются в рамку. Изменения применяются сразу, создавать эскизы заново не нужно.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Contain" xml:space="preserve">
+    <value>Показывать целиком</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_ContainDescription" xml:space="preserve">
+    <value>Подгоняет длинную сторону под рамку. По краям может остаться пустое место.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Cover" xml:space="preserve">
+    <value>Заполнять рамку</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_CoverDescription" xml:space="preserve">
+    <value>Подгоняет короткую сторону под рамку. Выступающие части обрезаются.</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_Fill" xml:space="preserve">
+    <value>Растягивать по рамке</value>
+  </data>
+  <data name="Config_Thumbnail_FitMode_FillDescription" xml:space="preserve">
+    <value>Меняет соотношение сторон под рамку. Изображение может выглядеть искажённым.</value>
+  </data>
   <data name="TabViewModel_MoveToNewWindow" xml:space="preserve">
     <value>Переместить вкладку в новое окно</value>
   </data>
