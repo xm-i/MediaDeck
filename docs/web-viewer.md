@@ -110,6 +110,7 @@ flowchart TD
   - 上限 `MaxSessions = 64`（超過時は最古の `LastUsedAt` を破棄）、有効期限 `SessionLifetime = 30日`、保存間引き `SessionSaveInterval = 1時間`（発行・削除・再発行・端末名変更時は即時保存）。
 - **追加の API 防御**:
   - `POST /api/items/{id}/playback`: `ReadFromJsonAsync` で `application/json` を必須化し、`ContentLength <= 1024`（超過時 413）、`Position`（`0..1_000_000`）/ `Duration`（`>0..1_000_000`）を検証します。
+  - `POST /api/items/{id}/view`: ほかのサイトのフォームから送れないよう、`application/json` 以外を 400 にします。
   - `GET /api/items/{id}/file`: `MediaContentTypes.IsSafeInlineContentType`（`image/svg+xml` を除く `image/*`, `video/*`, `audio/*`, `application/pdf`）以外、または `?download=true` では `Content-Disposition: attachment` で返し、HTML/SVG 等の同一オリジン実行を防ぎます。
 
 ### 2.3 端末追跡とスリープ抑止
@@ -154,6 +155,7 @@ flowchart TD
 | `GET /api/items/{id}/info` | 要認証 | 詳細情報（`folderPath`, `takenTime`, `modifiedTime`, `camera`, `lens`, `rate`, `tags`） |
 | `GET /api/items/{id}/playback` | 要認証 | 動画の続き再生位置 `{ position }`（`IVideoResumePositionService` 経由で本体と共有） |
 | `POST /api/items/{id}/playback` | 要認証 | `{ position, duration, isSuspended }`（JSON 必須・上限 1024B）。本体と共有し `204` |
+| `POST /api/items/{id}/view` | 要認証 | ファイルを開いたことを閲覧履歴に記録（`IMediaViewHistoryService`）。`204` / `400`（JSON 以外）/ `404`。画面は、一覧から開いたファイルはすぐに、めくって表示したファイルは 3 秒表示したあとに送る |
 | `GET /api/items/{id}/image` | 要認証 | ブラウザ対応画像（`.jpg/.jpeg/.jfif/.png/.gif/.webp/.bmp/.avif`）は直接配信（Range 対応）、非対応（HEIC/RAW/PSD/TIFF 等）は `BrowserImageConverter` で JPEG 変換配信 |
 | `GET /api/items/{id}/pages` | 要認証 | Archive / PDF のページ数 `{ count }` |
 | `GET /api/items/{id}/pages/{number}` | 要認証 | 1 始まりのページ画像（`private, max-age=600`） |

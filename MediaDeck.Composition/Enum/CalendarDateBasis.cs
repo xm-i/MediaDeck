@@ -4,7 +4,7 @@ namespace MediaDeck.Composition.Enum;
 /// カレンダー表示で、ファイルをどの日付に並べるかの基準。
 /// </summary>
 /// <remarks>
-/// 名前は <see cref="Tables.MediaItem"/> の日時のプロパティ名と揃えており、表示名のリソース（<c>SearchProperty_*</c>）を引くのにも使います。
+/// 名前は <see cref="Tables.MediaItem"/> の日時のプロパティ名（閲覧日時は <see cref="Tables.MediaItemViewHistory"/> のもの）と揃えており、表示名のリソース（<c>SearchProperty_*</c>）を引くのにも使います。
 /// </remarks>
 public enum CalendarDateBasis {
 	/// <summary>
@@ -31,4 +31,9 @@ public enum CalendarDateBasis {
 	/// 最終アクセス日時。
 	/// </summary>
 	LastAccessTime = 4,
+
+	/// <summary>
+	/// 閲覧日時。何度も開いたファイルは、開いたすべての日に並べる（開いた記録がないファイルもある）。
+	/// </summary>
+	ViewedTime = 5,
 }

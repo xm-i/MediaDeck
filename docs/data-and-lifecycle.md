@@ -48,7 +48,7 @@
 
 詳細なスキーマ変更手順は [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) を参照してください。
 
-- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 12`（`Migration002`～`Migration012`）。
+- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 13`（`Migration002`～`Migration013`）。
 - 新規 DB（または 0 バイト）は `EnsureCreatedAsync` で最新スキーマを一括作成し、`DbVersions` に `LatestVersion` を登録します。
 - 既存 DB が `currentVersion > LatestVersion` の場合は `DatabaseVersionTooNewException` を送出して起動を中止します（ダウングレード破損防止）。
 - 未適用マイグレーションがある場合は、適用前に **`DatabaseBackupKind.BeforeUpdate`** のバックアップを `VACUUM INTO` で作成します（失敗時はマイグレーション中止）。
@@ -148,7 +148,7 @@ sequenceDiagram
 1. **Phase 1（クリーンアップ）**: `StoreAutoSaveService.Stop()` → 監視タイマー開始（初期 15 秒）→ サブウィンドウを閉じてメインウィンドウ入力無効化 → `GracefulShutdownService.StopAsync(6s, 2s)`：
    - 並列停止対象（10 件）: `FileChangeMonitor`, `UpdateCheckScheduler`, `WebViewer`, `VideoResumePosition`, `FileStatusUpdaterService`, `FileRegistrar.Worker`, `MetadataUpdater.Worker`, `ThumbnailRegenerationService.Worker`, `PreHashWorker`, `FullHashWorker`
    - 残存子プロセス終了: `ChildProcessUtility.KillChildren(["ffprobe", "ffmpeg"])`（親 PID と開始時刻で自プロセス子のみに限定）
-   - `DatabaseWriteCoordinator.StopAsync()`（2 秒）
+   - `IMediaViewHistoryService.FlushAsync()`（ファイルを開いた履歴の保存待ち。Web ビューアから最後に届いた分も残すため、並列停止のあとに待つ）→ `DatabaseWriteCoordinator.StopAsync()`（合わせて 2 秒）
    - メディアエンジン停止・ストア保存後、通常終了かつ正常停止時のみ `DatabaseMaintenance.OptimizeOnShutdown`（`PRAGMA optimize;`＋空きページ比率 `>= 0.25` なら `VACUUM;`）を最大 30 秒実行。その後 `SqliteConnection.ClearAllPools()`。
 2. **Phase 2（引き継ぎ）**: 更新時は `launchUpdater()`（`WaitExitThenApplyUpdates`）、通常時は単一インスタンスキー解除後に必要なら `AppInstance.Restart`。
 3. **Phase 3（終了）**: 全処理が正常停止していれば `_rootServiceProvider.Dispose()` し、`this.Exit()`。

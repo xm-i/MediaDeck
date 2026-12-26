@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Elementos por día</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Sin registro de visualización</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Ver en lista los archivos sin fecha de captura</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Ver en lista los archivos sin registro de visualización</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Establecer aquí la ubicación de {0} elemento seleccionado</value>
@@ -812,7 +818,10 @@ Restart the app for the change to take effect.</value>
     <value>Fecha de modificación</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Fecha de último acceso</value>
+    <value>Fecha de último acceso (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Fecha de última visualización</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Fecha de registro</value>
@@ -1045,7 +1054,13 @@ Restart the app for the change to take effect.</value>
     <value>Fecha de modificación</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Fecha de último acceso</value>
+    <value>Fecha de último acceso (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Fecha de última visualización</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Fecha de visualización</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Fecha de registro</value>
@@ -1926,7 +1941,10 @@ Switch display language.</value>
     <value>Fecha de modificación</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Fecha de último acceso</value>
+    <value>Fecha de último acceso (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Fecha de última visualización</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Fecha de registro</value>
@@ -3949,6 +3967,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>En el visor de detalles y en pantalla completa, al clasificar un archivo con una tecla numérica se muestra a continuación el archivo siguiente. No se aplica durante una presentación.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Historial de visualización</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Configure el registro de cuándo se abren los archivos.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Registrar el historial de visualización</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Se registra cuando un archivo se muestra 3 segundos o más en el visor de detalles, se abre con un programa externo o se abre en el visor web. Puede usarlo para ordenar, buscar y en el calendario. Si se desactiva, no se registra nada nuevo.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Borrar el historial de visualización</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Borra las fechas de visualización registradas hasta ahora de todos los archivos. Los archivos no se eliminan.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Borrar...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>Se ha borrado el historial de visualización.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>No se pudo borrar el historial de visualización. Inténtelo de nuevo.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>¿Desea borrar el historial de visualización?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Se borrarán las fechas de visualización registradas hasta ahora de todos los archivos. Esta acción no se puede deshacer. Los archivos no se eliminan.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Borrar</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Limita los resultados de la búsqueda con las condiciones que haya guardado. Si selecciona varias, solo se muestran los archivos que cumplen todas.</value>

@@ -440,11 +440,11 @@
 				<Button x:Name="ShowUndatedButton"
 					Grid.Row="2"
 					Grid.ColumnSpan="2"
-					x:Uid="Calendar_ShowUndatedButton"
+					ToolTipService.ToolTip="{x:Bind ViewModel.UndatedToolTip.Value, Mode=OneWay}"
 					HorizontalAlignment="Stretch"
 					HorizontalContentAlignment="Stretch"
 					Command="{x:Bind ViewModel.ShowUndatedInListCommand, Mode=OneWay}"
-					AutomationProperties.Name="{x:Bind helpers:AutomationNameHelper.Join(ViewModel.UndatedText, ViewModel.UndatedCountText.Value), Mode=OneWay}"
+					AutomationProperties.Name="{x:Bind helpers:AutomationNameHelper.Join(ViewModel.UndatedText.Value, ViewModel.UndatedCountText.Value), Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.HasUndatedItems.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<Grid ColumnSpacing="8" >
 						<Grid.ColumnDefinitions>
@@ -452,7 +452,7 @@
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<TextBlock Grid.Column="0"
-							Text="{x:Bind ViewModel.UndatedText, Mode=OneWay}"
+							Text="{x:Bind ViewModel.UndatedText.Value, Mode=OneWay}"
 							TextTrimming="CharacterEllipsis"
 							TextWrapping="NoWrap" />
 						<TextBlock Grid.Column="1"

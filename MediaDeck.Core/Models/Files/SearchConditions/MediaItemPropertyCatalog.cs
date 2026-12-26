@@ -59,6 +59,7 @@ public static class MediaItemPropertyCatalog {
 			Comparable("ModifiedTime", m => m.ModifiedTime),
 			Comparable("LastAccessTime", m => m.LastAccessTime),
 			Comparable("RegisteredTime", m => m.RegisteredTime),
+			NullableComparable("LastViewedTime", m => m.LastViewedTime),
 			NullableComparable("TakenTime", m => m.TakenTime),
 			EnumEqual("MediaType", m => m.MediaType),
 			EnumEqual("HealthStatus", m => m.HealthStatus),

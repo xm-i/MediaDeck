@@ -83,6 +83,11 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 			&& defaultProgram.HasPositionArgs;
 	}
 
+	/// <inheritdoc />
+	public virtual bool OpensInApp(IExecutionProgramObjectModel? program = null) {
+		return false;
+	}
+
 	/// <summary>
 	/// 実行対象のファイルまたはフォルダーが存在することを確認します。
 	/// 存在しないパスをシェルに渡すと、外部プログラム側で分かりにくいエラーになるため、事前に検出します。

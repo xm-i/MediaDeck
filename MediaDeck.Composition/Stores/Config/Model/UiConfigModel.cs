@@ -37,6 +37,13 @@ public class UiConfigModel {
 	} = new(true);
 
 	/// <summary>
+	/// ファイルを開いた履歴を記録するかどうか（false にしても、それまでの記録は残る）
+	/// </summary>
+	public ReactiveProperty<bool> RecordViewHistory {
+		get;
+	} = new(true);
+
+	/// <summary>
 	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか（false の場合は位置の記録もしない）
 	/// </summary>
 	public ReactiveProperty<bool> ResumeVideoPlayback {

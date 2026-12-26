@@ -60,6 +60,7 @@ internal static class MediaItemListQuery {
 					CreationTime = m.CreationTime,
 					ModifiedTime = m.ModifiedTime,
 					LastAccessTime = m.LastAccessTime,
+					LastViewedTime = m.LastViewedTime,
 					RegisteredTime = m.RegisteredTime,
 					TakenTime = m.TakenTime,
 					CameraMake = m.CameraMake,

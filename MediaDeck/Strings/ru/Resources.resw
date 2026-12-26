@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Элементов в день</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Нет записей о просмотре</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Показать списком файлы без даты съемки</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Показать списком файлы без записей о просмотре</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Задать здесь местоположение {0} выбранного элемента</value>
@@ -854,7 +860,10 @@ Restart the app for the change to take effect.</value>
     <value>Дата изменения</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Дата последнего доступа</value>
+    <value>Дата последнего доступа (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Дата последнего просмотра</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Дата добавления</value>
@@ -1087,7 +1096,13 @@ Restart the app for the change to take effect.</value>
     <value>Дата изменения</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Дата последнего доступа</value>
+    <value>Дата последнего доступа (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Дата последнего просмотра</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Дата просмотра</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Дата добавления</value>
@@ -2010,7 +2025,10 @@ Switch display language.</value>
     <value>Дата изменения</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Дата последнего доступа</value>
+    <value>Дата последнего доступа (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Дата последнего просмотра</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Дата добавления</value>
@@ -4159,6 +4177,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>При подробном просмотре и в полноэкранном режиме после оценки файла цифровой клавишей сразу показывается следующий файл. Во время слайд-шоу переход не выполняется.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>История просмотра</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Настройка записи времени открытия файлов.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Записывать историю просмотра</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Запись выполняется, когда файл показан при подробном просмотре не менее 3 секунд, открыт во внешней программе или через веб-просмотр. Историю можно использовать для сортировки, поиска и в календаре. Если отключено, новые записи не добавляются.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Очистить историю просмотра</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Очищает записанные до сих пор даты просмотра всех файлов. Сами файлы не удаляются.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Очистить...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>История просмотра очищена.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Не удалось очистить историю просмотра. Повторите попытку.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Очистить историю просмотра?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Записанные до сих пор даты просмотра всех файлов будут очищены. Это действие нельзя отменить. Сами файлы не удаляются.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Очистить</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>

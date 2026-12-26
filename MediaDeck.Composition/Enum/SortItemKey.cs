@@ -19,5 +19,9 @@ public enum SortItemKey {
 	/// <summary>
 	/// 撮影日時（保存済みの設定の値を変えないよう末尾に追加。表示順ではランダムより前に並べる）
 	/// </summary>
-	TakenTime
+	TakenTime,
+	/// <summary>
+	/// 最終閲覧日時（MediaDeck で最後に開いた日時）
+	/// </summary>
+	LastViewedTime
 }

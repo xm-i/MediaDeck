@@ -114,7 +114,9 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 			Increment(creationCounts, ConfigPageKind.Ui);
 			return new UiConfigPageViewModel(
 				sp.GetRequiredService<UiConfigModel>(),
-				sp.GetRequiredService<IStringProvider>());
+				Mock.Of<IMediaViewHistoryService>(),
+				sp.GetRequiredService<IStringProvider>(),
+				NullLogger<UiConfigPageViewModel>.Instance);
 		});
 		services.AddTransient(sp => {
 			Increment(creationCounts, ConfigPageKind.Language);

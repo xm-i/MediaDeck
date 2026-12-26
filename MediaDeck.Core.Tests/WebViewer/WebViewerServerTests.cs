@@ -38,6 +38,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private readonly WebViewerDeviceTracker _deviceTracker = new(TimeProvider.System);
 	private WebViewerServerContext _context = null!;
 	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
+	private readonly Mock<IMediaViewHistoryService> _viewHistory = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
 	private Uri _baseUri = null!;
 
@@ -83,6 +84,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._pageReader,
 			this._videoTranscoder,
 			this._resumePositions.Object,
+			this._viewHistory.Object,
 			Mock.Of<IFilePathService>(),
 			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
@@ -193,6 +195,29 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		async Task<HttpStatusCode> PostAsync(string body, string contentType) {
 			using var content = new StringContent(body, System.Text.Encoding.UTF8, contentType);
 			using var response = await client.PostAsync("/api/items/1/playback", content);
+			return response.StatusCode;
+		}
+	}
+
+	/// <summary>
+	/// ログイン済みの画面から JSON で届いた、登録されているファイルの閲覧だけを記録することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task View_RecordsOnlyRegisteredItem() {
+		using var client = this.CreateClient(out _);
+		(await PostAsync("/api/items/2/view", "application/json")).ShouldBe(HttpStatusCode.Unauthorized);
+		this._accessControl.IsPinRequired = false;
+
+		(await PostAsync("/api/items/2/view", "application/json")).ShouldBe(HttpStatusCode.NoContent);
+		(await PostAsync("/api/items/2/view", "text/plain")).ShouldBe(HttpStatusCode.BadRequest);
+		(await PostAsync("/api/items/99/view", "application/json")).ShouldBe(HttpStatusCode.NotFound);
+
+		this._viewHistory.Verify(x => x.Record(2, MediaViewSource.WebViewer), Times.Once);
+		this._viewHistory.Verify(x => x.Record(It.IsAny<long>(), It.IsAny<MediaViewSource>()), Times.Once);
+
+		async Task<HttpStatusCode> PostAsync(string path, string contentType) {
+			using var content = new StringContent("{}", System.Text.Encoding.UTF8, contentType);
+			using var response = await client.PostAsync(path, content);
 			return response.StatusCode;
 		}
 	}

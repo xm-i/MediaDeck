@@ -5,28 +5,37 @@ namespace MediaDeck.Core.Models.Files.Calendar;
 /// </summary>
 public sealed class MediaCalendar {
 	private readonly Dictionary<DateOnly, CalendarDayCount> _days;
-	private readonly Dictionary<CalendarPeriod, int> _periodCounts = [];
+	private readonly IReadOnlyDictionary<CalendarPeriod, int> _periodCounts;
 	private readonly Dictionary<int, CalendarPeriodCount[]> _months;
 
 	/// <summary>
-	/// <see cref="MediaCalendar"/> クラスの新しいインスタンスを初期化します。
+	/// 1 つのファイルが 1 つの日にだけ現れる場合の、<see cref="MediaCalendar"/> クラスの新しいインスタンスを初期化します。月と年の件数は日の件数の合計です。
 	/// </summary>
 	/// <param name="days">日ごとの件数。同じ日が 2 回以上現れてはいけません。</param>
 	/// <param name="undatedCount">日付のないファイルの件数。</param>
-	public MediaCalendar(IEnumerable<CalendarDayCount> days, int undatedCount) {
+	public MediaCalendar(IReadOnlyCollection<CalendarDayCount> days, int undatedCount)
+		: this(days, SumByPeriod(days), days.Sum(x => x.Count), undatedCount) {
+	}
+
+	/// <summary>
+	/// 1 つのファイルが複数の日に現れる場合の、<see cref="MediaCalendar"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="days">日ごとの件数。同じ日が 2 回以上現れてはいけません。</param>
+	/// <param name="periodCounts">月と年ごとの件数。</param>
+	/// <param name="datedCount">日付のあるファイルの件数。</param>
+	/// <param name="undatedCount">日付のないファイルの件数。</param>
+	public MediaCalendar(IEnumerable<CalendarDayCount> days, IReadOnlyDictionary<CalendarPeriod, int> periodCounts, int datedCount, int undatedCount) {
 		ArgumentNullException.ThrowIfNull(days);
+		ArgumentNullException.ThrowIfNull(periodCounts);
 		this._days = days.ToDictionary(x => x.Date);
+		this._periodCounts = periodCounts;
+		this.DatedCount = datedCount;
 		this.UndatedCount = undatedCount;
-		foreach (var day in this._days.Values) {
-			this.AddCount(CalendarPeriod.YearOf(day.Date), day.Count);
-			this.AddCount(CalendarPeriod.MonthOf(day.Date), day.Count);
-		}
 		this.Years = this._periodCounts
 			.Where(x => x.Key.Month is null)
 			.OrderByDescending(x => x.Key.Year)
 			.Select(x => new CalendarPeriodCount(x.Key, x.Value))
 			.ToArray();
-		this.DatedCount = this.Years.Sum(x => x.Count);
 		this._months = this._periodCounts
 			.Where(x => x.Key.Month is not null)
 			.GroupBy(x => x.Key.Year)
@@ -109,12 +118,19 @@ public sealed class MediaCalendar {
 	}
 
 	/// <summary>
-	/// 期間の件数に加えます。
+	/// 日の件数を、月と年ごとに合計します。
 	/// </summary>
-	/// <param name="period">期間。</param>
-	/// <param name="count">加える件数。</param>
-	private void AddCount(CalendarPeriod period, int count) {
-		this._periodCounts[period] = this._periodCounts.GetValueOrDefault(period) + count;
+	/// <param name="days">日ごとの件数。</param>
+	/// <returns>月と年ごとの件数。</returns>
+	private static Dictionary<CalendarPeriod, int> SumByPeriod(IReadOnlyCollection<CalendarDayCount> days) {
+		ArgumentNullException.ThrowIfNull(days);
+		var counts = new Dictionary<CalendarPeriod, int>();
+		foreach (var day in days) {
+			foreach (var period in (CalendarPeriod[])[CalendarPeriod.YearOf(day.Date), CalendarPeriod.MonthOf(day.Date)]) {
+				counts[period] = counts.GetValueOrDefault(period) + day.Count;
+			}
+		}
+		return counts;
 	}
 
 	/// <summary>

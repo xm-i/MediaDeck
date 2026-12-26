@@ -68,6 +68,11 @@ internal static class WebViewerRoutes {
 	public const string PlaybackSegment = "playback";
 
 	/// <summary>
+	/// ファイルを開いたことを記録する API の末尾のパス
+	/// </summary>
+	public const string ViewSegment = "view";
+
+	/// <summary>
 	/// ページ数とページの画像を返す API の末尾のパス
 	/// </summary>
 	public const string PagesSegment = "pages";

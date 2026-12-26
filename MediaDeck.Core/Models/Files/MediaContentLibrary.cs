@@ -84,6 +84,13 @@ public class MediaContentLibrary : ModelBase {
 				await this.ApplyRegeneratedThumbnailAsync(thumbnail, ct).ConfigureAwait(false);
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
+
+		// 閲覧履歴の消去も同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.ViewHistoryCleared
+			.SubscribeAwait(async (_, ct) => {
+				await this.ClearLastViewedTimesAsync(ct).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>検索結果ファイルリスト</summary>
@@ -277,6 +284,24 @@ public class MediaContentLibrary : ModelBase {
 			var target = this.Files.FirstOrDefault(x => x.Id == thumbnail.MediaItemId);
 			if (target is not null) {
 				thumbnail.ApplyTo(target);
+			}
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 読み込み済みモデルの最終閲覧日時を空にします。消去のあとに開いたファイルの日時も空になりますが、次の検索で正しい値になります。
+	/// </summary>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ClearLastViewedTimesAsync(CancellationToken token) {
+		// 検索の読み込み中は、消去する前の内容で読み込んだファイルがまだ一覧に加わっていないことがある
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			foreach (var file in this.Files.Where(x => x.LastViewedTime is not null).ToArray()) {
+				file.LastViewedTime = null;
+				file.NotifyChanged();
 			}
 		}).ConfigureAwait(false);
 	}

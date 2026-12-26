@@ -145,6 +145,9 @@ internal static class WebViewerEndpoints {
 		endpoints.MapPost($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.PlaybackSegment}", (HttpContext http, long id, CancellationToken cancellationToken) =>
 			ReportPlaybackAsync(http, id, context, cancellationToken));
 
+		endpoints.MapPost($"{WebViewerRoutes.ItemsPath}/{{id:long}}/{WebViewerRoutes.ViewSegment}", (HttpContext http, long id, CancellationToken cancellationToken) =>
+			RecordViewAsync(http, id, context, cancellationToken));
+
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/image", async (long id, CancellationToken cancellationToken) => {
 			var record = await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false);
 			if (record is not { MediaType: MediaType.Image } || !File.Exists(record.FilePath)) {
@@ -283,6 +286,29 @@ internal static class WebViewerEndpoints {
 			return Results.NotFound();
 		}
 		context.ResumePositions.Report(id, stored.ResumeSeconds, TimeSpan.FromSeconds(request.Position), TimeSpan.FromSeconds(request.Duration), request.IsSuspended);
+		return Results.NoContent();
+	}
+
+	/// <summary>
+	/// ファイルを開いたことを履歴に記録します。
+	/// </summary>
+	/// <remarks>
+	/// 画面は前後の画像を先に読み込むため、画像の要求ではなく、画面からの知らせで記録します。
+	/// ほかのサイトのページから記録されないよう、再生位置の記録と同じく JSON 以外の要求は受け付けません。
+	/// </remarks>
+	/// <param name="http">HTTP コンテキスト</param>
+	/// <param name="id">メディアアイテム ID</param>
+	/// <param name="context">エンドポイントが使うサービス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>応答。要求が不正な場合は 400、ファイルが見つからない場合は 404</returns>
+	private static async Task<IResult> RecordViewAsync(HttpContext http, long id, WebViewerServerContext context, CancellationToken cancellationToken) {
+		if (!http.Request.HasJsonContentType()) {
+			return Results.BadRequest();
+		}
+		if (await context.Repository.FindAsync(id, cancellationToken).ConfigureAwait(false) == null) {
+			return Results.NotFound();
+		}
+		context.ViewHistory.Record(id, MediaViewSource.WebViewer);
 		return Results.NoContent();
 	}
 

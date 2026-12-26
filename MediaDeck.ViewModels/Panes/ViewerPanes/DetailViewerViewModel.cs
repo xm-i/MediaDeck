@@ -11,6 +11,8 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewModel {
+	private readonly DetailViewHistoryRecorder _viewHistoryRecorder;
+
 	/// <summary>
 	/// <see cref="DetailViewerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -24,6 +26,7 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
 	/// <param name="slideshow">スライドショーの ViewModel。</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
+	/// <param name="viewHistoryRecorder">表示したファイルを履歴に記録するクラス。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -34,8 +37,10 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		FileRecycler fileRecycler,
 		FileReanalyzer fileReanalyzer,
 		SlideshowViewModel slideshow,
-		RateShortcutViewModel rateShortcut)
+		RateShortcutViewModel rateShortcut,
+		DetailViewHistoryRecorder viewHistoryRecorder)
 		: base(ViewerType.Detail, "Detail", "\uE954", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
+		this._viewHistoryRecorder = viewHistoryRecorder;
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
@@ -79,5 +84,14 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <inheritdoc/>
 	public BindableReactiveProperty<string?> SelectedFileThumbnailFilePath {
 		get;
+	}
+
+	/// <summary>
+	/// 表示したファイルを履歴に記録し始めます。
+	/// 起動時に復元された裏のタブなど、表示していないファイルを記録しないよう、View が表示されたときに呼び出します。
+	/// </summary>
+	/// <returns>記録を止める <see cref="IDisposable"/>。View が表示されなくなったときに破棄します。</returns>
+	public IDisposable StartRecordingViews() {
+		return this._viewHistoryRecorder.Start(this.SelectedFile);
 	}
 }

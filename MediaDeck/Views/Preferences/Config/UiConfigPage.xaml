@@ -149,6 +149,50 @@
 					IsOn="{x:Bind ViewModel.AdvanceAfterRating.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
+			<!-- 閲覧履歴 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="UiConfigPage_ViewHistorySectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_ViewHistorySectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE890;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="RecordViewHistoryLabelText" x:Uid="UiConfigPage_RecordViewHistoryLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_RecordViewHistoryDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind RecordViewHistoryLabelText}"
+					Style="{StaticResource ConfigToggleSwitchStyle}"
+					IsOn="{x:Bind ViewModel.RecordViewHistory.Value, Mode=TwoWay}" />
+			</toolkit:SettingsCard>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE74D;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Uid="UiConfigPage_ClearViewHistoryLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_ClearViewHistoryDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<Button x:Uid="UiConfigPage_ClearViewHistoryButton"
+					IsEnabled="{x:Bind local:UiConfigPage.IsIdle(ViewModel.IsClearingViewHistory.Value), Mode=OneWay}"
+					Click="ClearViewHistoryButton_Click" />
+			</toolkit:SettingsCard>
+			<InfoBar Severity="Success"
+				IsClosable="False"
+				IsOpen="{x:Bind local:UiConfigPage.HasText(ViewModel.ViewHistorySuccessMessage.Value), Mode=OneWay}"
+				Message="{x:Bind ViewModel.ViewHistorySuccessMessage.Value, Mode=OneWay}" />
+			<InfoBar Severity="Error"
+				IsClosable="False"
+				IsOpen="{x:Bind local:UiConfigPage.HasText(ViewModel.ViewHistoryErrorMessage.Value), Mode=OneWay}"
+				Message="{x:Bind ViewModel.ViewHistoryErrorMessage.Value, Mode=OneWay}" />
+
 			</StackPanel>
 		</Grid>
 	</ScrollViewer>

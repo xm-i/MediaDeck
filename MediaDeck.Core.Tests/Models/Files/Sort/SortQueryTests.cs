@@ -180,6 +180,9 @@ public sealed class SortQueryTests : IDisposable {
 				case SortItemKey.RegisteredTime:
 					x.RegisteredTime = time;
 					break;
+				case SortItemKey.LastViewedTime:
+					x.LastViewedTime = time;
+					break;
 				case SortItemKey.TakenTime:
 					x.TakenTime = time;
 					break;

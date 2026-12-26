@@ -197,6 +197,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// 最終閲覧日時（MediaDeck で最後に開いた日時。ローカル時刻。閲覧の記録が無い場合は null）
+	/// </summary>
+	public DateTime? LastViewedTime {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 撮影日時（画像は EXIF、動画はコンテナの作成日時。ローカル時刻。無い場合は null）
 	/// </summary>
 	public DateTime? TakenTime {
@@ -290,6 +298,16 @@ public class MediaItem {
 	/// 所属アルバムリスト
 	/// </summary>
 	public virtual ICollection<MediaItemAlbum> MediaItemAlbums {
+		get {
+			return field ?? throw new InvalidOperationException();
+		}
+		set;
+	}
+
+	/// <summary>
+	/// 閲覧履歴リスト
+	/// </summary>
+	public virtual ICollection<MediaItemViewHistory> ViewHistories {
 		get {
 			return field ?? throw new InvalidOperationException();
 		}

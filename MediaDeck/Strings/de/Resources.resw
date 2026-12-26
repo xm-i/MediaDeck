@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Elemente pro Tag</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>Keine Ansicht aufgezeichnet</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>Dateien ohne Aufnahmedatum auflisten</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>Dateien ohne aufgezeichnete Ansicht auflisten</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Ort für {0} ausgewähltes Element hier festlegen</value>
@@ -812,7 +818,10 @@ Restart the app for the change to take effect.</value>
     <value>Änderungsdatum</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Letzter Zugriff</value>
+    <value>Letzter Zugriff (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Zuletzt angesehen</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Hinzugefügt am</value>
@@ -1045,7 +1054,13 @@ Restart the app for the change to take effect.</value>
     <value>Änderungsdatum</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Letzter Zugriff</value>
+    <value>Letzter Zugriff (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Zuletzt angesehen</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Angesehen am</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Hinzugefügt am</value>
@@ -1926,7 +1941,10 @@ Switch display language.</value>
     <value>Änderungsdatum</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Letzter Zugriff</value>
+    <value>Letzter Zugriff (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Zuletzt angesehen</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Hinzugefügt am</value>
@@ -3949,6 +3967,42 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>Wenn Sie in der Detailanzeige oder im Vollbild eine Datei mit einer Zifferntaste bewerten, wird anschließend die nächste Datei angezeigt. Während einer Diashow wird nicht gewechselt.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Ansichtsverlauf</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Aufzeichnung konfigurieren, wann Dateien geöffnet wurden.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Ansichtsverlauf aufzeichnen</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Zeichnet auf, wenn eine Datei mindestens 3 Sekunden in der Detailanzeige angezeigt, mit einem externen Programm geöffnet oder im Web-Viewer geöffnet wird. Kann zum Sortieren, Suchen und im Kalender verwendet werden. Wenn deaktiviert, wird nichts Neues aufgezeichnet.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Ansichtsverlauf leeren</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Setzt die bisher aufgezeichneten Ansichtszeiten aller Dateien zurück. Die Dateien selbst werden nicht gelöscht.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Leeren...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>Der Ansichtsverlauf wurde geleert.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Der Ansichtsverlauf konnte nicht geleert werden. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Ansichtsverlauf leeren?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Die bisher aufgezeichneten Ansichtszeiten aller Dateien werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden. Die Dateien selbst werden nicht gelöscht.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Leeren</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Grenzt die Suchergebnisse mit gespeicherten Bedingungen weiter ein. Wenn Sie mehrere auswählen, werden nur Dateien angezeigt, die alle erfüllen.</value>

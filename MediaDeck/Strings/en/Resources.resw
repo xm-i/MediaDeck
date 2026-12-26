@@ -203,8 +203,14 @@
   <data name="Calendar_LegendTitle.Text" xml:space="preserve">
     <value>Items per day</value>
   </data>
-  <data name="Calendar_ShowUndatedButton.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Calendar_UndatedText_ViewedTime" xml:space="preserve">
+    <value>No viewing record</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_TakenTime" xml:space="preserve">
     <value>List files without a date taken</value>
+  </data>
+  <data name="Calendar_UndatedToolTip_ViewedTime" xml:space="preserve">
+    <value>List files with no viewing record</value>
   </data>
   <data name="MapViewer_SetLocationHereFormat_One" xml:space="preserve">
     <value>Set location of {0} selected item here</value>
@@ -811,7 +817,10 @@
     <value>Date modified</value>
   </data>
   <data name="Details_Property_LastAccessTime" xml:space="preserve">
-    <value>Date accessed</value>
+    <value>Date accessed (Windows)</value>
+  </data>
+  <data name="Details_Property_LastViewedTime" xml:space="preserve">
+    <value>Last viewed</value>
   </data>
   <data name="Details_Property_RegisteredTime" xml:space="preserve">
     <value>Date added</value>
@@ -1044,7 +1053,13 @@
     <value>Date modified</value>
   </data>
   <data name="SearchProperty_LastAccessTime" xml:space="preserve">
-    <value>Date accessed</value>
+    <value>Date accessed (Windows)</value>
+  </data>
+  <data name="SearchProperty_LastViewedTime" xml:space="preserve">
+    <value>Last viewed</value>
+  </data>
+  <data name="SearchProperty_ViewedTime" xml:space="preserve">
+    <value>Date viewed</value>
   </data>
   <data name="SearchProperty_RegisteredTime" xml:space="preserve">
     <value>Date added</value>
@@ -1924,7 +1939,10 @@
     <value>Date modified</value>
   </data>
   <data name="SortItemKey_LastAccessTime" xml:space="preserve">
-    <value>Date accessed</value>
+    <value>Date accessed (Windows)</value>
+  </data>
+  <data name="SortItemKey_LastViewedTime" xml:space="preserve">
+    <value>Last viewed</value>
   </data>
   <data name="SortItemKey_RegisteredTime" xml:space="preserve">
     <value>Date added</value>
@@ -3947,6 +3965,42 @@
   </data>
   <data name="UiConfigPage_AdvanceAfterRatingDescription.Text" xml:space="preserve">
     <value>In the detail viewer and in full screen, rating a file with a number key also shows the next file. This does not apply during a slideshow.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionHeader.Text" xml:space="preserve">
+    <value>Viewing history</value>
+  </data>
+  <data name="UiConfigPage_ViewHistorySectionDescription.Text" xml:space="preserve">
+    <value>Configure how MediaDeck records when you open files.</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryLabel.Text" xml:space="preserve">
+    <value>Record viewing history</value>
+  </data>
+  <data name="UiConfigPage_RecordViewHistoryDescription.Text" xml:space="preserve">
+    <value>Records when a file is shown in the detail viewer for 3 seconds or more, opened in an external program, or opened in the web viewer. You can use it for sorting, searching, and the calendar. When turned off, nothing new is recorded.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryLabel.Text" xml:space="preserve">
+    <value>Clear viewing history</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
+    <value>Clears the viewing dates recorded so far for all files. The files themselves are not deleted.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Clear...</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
+    <value>Viewing history cleared.</value>
+  </data>
+  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
+    <value>Could not clear the viewing history. Try again.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Clear viewing history?</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>The viewing dates recorded so far for all files will be cleared. This cannot be undone. The files themselves are not deleted.</value>
+  </data>
+  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Clear</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Narrows down the search results using conditions you have saved. If you select more than one, only files that match all of them are shown.</value>

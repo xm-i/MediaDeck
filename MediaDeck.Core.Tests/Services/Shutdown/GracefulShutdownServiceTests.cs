@@ -44,6 +44,7 @@ public sealed class GracefulShutdownServiceTests {
 		sut.WebViewer.Verify(x => x.StopAsync(), Times.Once);
 		sut.VideoResumePosition.Verify(x => x.FlushAsync(), Times.Once);
 		sut.IsVideoResumePositionSaved.ShouldBeTrue();
+		sut.IsMediaViewHistorySaved.ShouldBeTrue();
 		sut.Service.KillExternalProcessesCallCount.ShouldBe(1);
 		await Should.ThrowAsync<OperationCanceledException>(() => sut.Coordinator.ExecuteAsync(_ => Task.CompletedTask));
 		sut.Registrar.EnqueueRange(["late"]);
@@ -151,6 +152,21 @@ public sealed class GracefulShutdownServiceTests {
 		} = new();
 
 		/// <summary>
+		/// ファイルを開いた履歴を記録するサービスのモック
+		/// </summary>
+		public Mock<IMediaViewHistoryService> MediaViewHistory {
+			get;
+		} = new();
+
+		/// <summary>
+		/// ファイルを開いた履歴を、Web ビューアが止まったあとに DB へ書き込めたかどうか
+		/// </summary>
+		public bool IsMediaViewHistorySaved {
+			get;
+			private set;
+		}
+
+		/// <summary>
 		/// 動画の再生をやめた位置を DB へ書き込めたかどうか
 		/// </summary>
 		public bool IsVideoResumePositionSaved {
@@ -194,6 +210,18 @@ public sealed class GracefulShutdownServiceTests {
 					this.IsVideoResumePositionSaved = true;
 					return Task.CompletedTask;
 				}));
+			// Web ビューアが止まる直前に届いた分も含めて、書き込みを締め切る前に保存する必要がある
+			var isWebViewerStopped = false;
+			this.WebViewer.Setup(x => x.StopAsync()).Returns(async () => {
+				await Task.Delay(TimeSpan.FromMilliseconds(50));
+				isWebViewerStopped = true;
+			});
+			this.MediaViewHistory
+				.Setup(x => x.FlushAsync())
+				.Returns(() => this.Coordinator.ExecuteAsync(_ => {
+					this.IsMediaViewHistorySaved = isWebViewerStopped;
+					return Task.CompletedTask;
+				}));
 			this._statusUpdater = new FileStatusUpdaterService(dbFactory.Object, hashUpdater.Object, typeService.Object, this.Coordinator);
 			this._monitor = new FileChangeMonitorService(
 				dbFactory.Object,
@@ -222,6 +250,7 @@ public sealed class GracefulShutdownServiceTests {
 				this.Coordinator,
 				this.WebViewer.Object,
 				this.VideoResumePosition.Object,
+				this.MediaViewHistory.Object,
 				NullLogger<GracefulShutdownService>.Instance);
 		}
 
@@ -279,6 +308,7 @@ public sealed class GracefulShutdownServiceTests {
 			IDatabaseWriteCoordinator databaseWriteCoordinator,
 			IWebViewerService webViewerService,
 			IVideoResumePositionService videoResumePositionService,
+			IMediaViewHistoryService mediaViewHistoryService,
 			ILogger<GracefulShutdownService> logger)
 			: base(
 				fileChangeMonitor,
@@ -291,6 +321,7 @@ public sealed class GracefulShutdownServiceTests {
 				databaseWriteCoordinator,
 				webViewerService,
 				videoResumePositionService,
+				mediaViewHistoryService,
 				logger) {
 		}
 

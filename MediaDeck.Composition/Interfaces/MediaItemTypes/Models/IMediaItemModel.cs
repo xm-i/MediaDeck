@@ -255,6 +255,14 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
+	/// 最終閲覧日時（MediaDeck で最後に開いた日時。閲覧の記録が無い場合は null）
+	/// </summary>
+	public DateTime? LastViewedTime {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 登録日時
 	/// </summary>
 	public DateTime RegisteredTime {

@@ -494,6 +494,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public DateTime? LastViewedTime {
+			get;
+			set;
+		}
+
 		public DateTime RegisteredTime {
 			get;
 			set;

@@ -533,6 +533,35 @@ public sealed class MediaContentLibraryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 閲覧履歴を消去すると、読み込み済みのモデルの最終閲覧日時も空になることを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ViewHistoryCleared_ClearsLoadedModels() {
+		var viewed = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_100_001, FilePath = "1.jpg", LastViewedTime = new DateTime(2026, 12, 26) };
+		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<int?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(new MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel[] { viewed }.ToAsyncEnumerable());
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 1);
+
+		FileNotifications.ViewHistoryCleared.OnNext(Unit.Default);
+
+		await WaitForConditionAsync(() => viewed.LastViewedTime is null);
+	}
+
+	/// <summary>
 	/// 検索の読み込み中にサムネイルが作り直された場合でも、読み込みの終了を待って、ID が一致するモデルだけに反映することを確認する。
 	/// </summary>
 	[Fact]

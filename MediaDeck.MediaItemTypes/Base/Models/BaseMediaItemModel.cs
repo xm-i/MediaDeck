@@ -301,6 +301,13 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 		set;
 	}
 
+	/// <summary>
+	/// 最終閲覧日時（MediaDeck で最後に開いた日時。閲覧の記録が無い場合は null）
+	/// </summary>
+	public DateTime? LastViewedTime {
+		get;
+		set;
+	}
 
 	/// <summary>
 	/// 登録日時
@@ -337,6 +344,9 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 			properties.Add(this._stringProvider.GetString("Details_Property_CreationTime"), $"{this.CreationTime}");
 			properties.Add(this._stringProvider.GetString("Details_Property_ModifiedTime"), $"{this.ModifiedTime}");
 			properties.Add(this._stringProvider.GetString("Details_Property_LastAccessTime"), $"{this.LastAccessTime}");
+			if (this.LastViewedTime is { } lastViewedTime) {
+				properties.Add(this._stringProvider.GetString("Details_Property_LastViewedTime"), $"{lastViewedTime}");
+			}
 			properties.Add(this._stringProvider.GetString("Details_Property_RegisteredTime"), $"{this.RegisteredTime}");
 			properties.Add(this._stringProvider.GetString("Details_Property_FileSize"), $"{StringUtility.LongToFileSize(this.FileSize)}");
 			properties.Add(this._stringProvider.GetString("Details_Property_Resolution"), $"{this.Resolution?.ToString()}");
@@ -358,12 +368,12 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 
 	public async Task ExecuteFileAsync() {
 		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider);
-		await this.IncrementUsageCountAsync();
+		await this.OnExecutedAsync(null);
 	}
 
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
 		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program);
-		await this.IncrementUsageCountAsync();
+		await this.OnExecutedAsync(program);
 	}
 
 	/// <inheritdoc />
@@ -374,6 +384,17 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	/// <inheritdoc />
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
 		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startPosition);
+		await this.OnExecutedAsync(program);
+	}
+
+	/// <summary>
+	/// 開いたあとに、使用回数と閲覧履歴へ反映します。フォルダグループを MediaDeck の中で開いた場合は、中のファイルを見たときに記録するため、履歴には残しません。
+	/// </summary>
+	/// <param name="program">使った実行プログラム。null の場合は既定のプログラム</param>
+	private async Task OnExecutedAsync(IExecutionProgramObjectModel? program) {
+		if (!this._mediaItemTypeProvider.OpensInApp(program)) {
+			this._scopedServiceProvider.GetRequiredService<IMediaViewHistoryService>().Record(this, MediaViewSource.ExternalProgram);
+		}
 		await this.IncrementUsageCountAsync();
 	}
 

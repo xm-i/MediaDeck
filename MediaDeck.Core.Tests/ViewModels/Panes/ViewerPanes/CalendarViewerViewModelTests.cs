@@ -256,7 +256,8 @@ public sealed class CalendarViewerViewModelTests {
 		using var env = new TestEnvironment();
 		env.Seed((1, new DateTime(2026, 11, 3)), (2, null));
 		env.Reload();
-		env.Calendar.UndatedText.ShouldBe("Group_TakenTime_None");
+		env.Calendar.UndatedText.Value.ShouldBe("Group_TakenTime_None");
+		env.Calendar.UndatedToolTip.Value.ShouldBe("Calendar_UndatedToolTip_TakenTime");
 
 		env.Calendar.SelectedDateBasis.Value = env.Calendar.DateBases.Single(x => x.Value == CalendarDateBasis.CreationTime);
 
@@ -265,6 +266,31 @@ public sealed class CalendarViewerViewModelTests {
 		env.Calendar.CountText.Value.ShouldBe("Common_ItemCountFormat[2]");
 		env.Calendar.HasUndatedItems.Value.ShouldBeFalse();
 		env.TabState.ViewerState.CalendarDateBasis.Value.ShouldBe(CalendarDateBasis.CreationTime);
+	}
+
+	/// <summary>
+	/// 閲覧日時を基準にすると、日付のないファイルの文言が変わり、ほかのビューアで開いて戻ると検索し直さなくても増えることを検証します。
+	/// </summary>
+	[Fact]
+	public void DateBasis_ViewedTime_CountsAgainWhenShown() {
+		using var env = new TestEnvironment();
+		env.Seed((1, new DateTime(2026, 11, 3)), (2, null));
+		env.Reload();
+		env.Calendar.SelectedDateBasis.Value = env.Calendar.DateBases.Single(x => x.Value == CalendarDateBasis.ViewedTime);
+		env.WaitUntil(() => env.Calendar.UndatedCountText.Value == "Common_ItemCountFormat[2]");
+		env.Calendar.UndatedText.Value.ShouldBe("Calendar_UndatedText_ViewedTime");
+		env.Calendar.UndatedToolTip.Value.ShouldBe("Calendar_UndatedToolTip_ViewedTime");
+
+		env.ViewerSelector.SelectedViewerPane.Value = env.ViewerSelector.DetailViewerViewModel;
+		var history = env.RootProvider.GetRequiredService<IMediaViewHistoryService>();
+		history.Record(2, MediaViewSource.DetailViewer);
+		var saving = history.FlushAsync();
+		env.WaitUntil(() => saving.IsCompletedSuccessfully);
+		env.ViewerSelector.SelectedViewerPane.Value = env.Calendar;
+
+		env.WaitUntil(() => env.Calendar.CountText.Value == "Common_ItemCountFormat[1]");
+		env.Calendar.Title.Value.ShouldBe("2026年11月");
+		env.Calendar.UndatedCountText.Value.ShouldBe("Common_ItemCountFormat[1]");
 	}
 
 	/// <summary>
