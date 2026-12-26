@@ -5,6 +5,8 @@
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tools"
 	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+	xmlns:vm="using:MediaDeck.ViewModels.Tools"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
@@ -15,20 +17,36 @@
 		Loaded="Window_Loaded" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
-		<!-- 手入れの項目ごとの区画を、縦に並べる -->
-		<ScrollViewer Grid.Row="1"
+		<!-- 手入れの種類を切り替えるタブ。種類を増やすときは、MaintenanceTab と下の Case に足す -->
+		<toolkit:Segmented Grid.Row="1"
+			x:Uid="Maintenance_Tabs"
+			Margin="16,8,16,4"
+			HorizontalAlignment="Left"
+			SelectionMode="Single"
+			ItemsSource="{x:Bind ViewModel.Tabs}"
+			SelectedItem="{x:Bind ViewModel.SelectedTab.Value, Mode=TwoWay}"
+			DisplayMemberPath="DisplayString" />
+
+		<ScrollViewer Grid.Row="2"
 			helpers:ScrollEdgeShadow.IsEnabled="True"
 			Padding="16,8,16,16"
 			VerticalScrollBarVisibility="Auto" >
-			<StackPanel Spacing="12" >
-				<local:DatabaseBackupsSection ViewModel="{x:Bind BackupsViewModel}" />
-			</StackPanel>
+			<toolkit:SwitchPresenter TargetType="vm:MaintenanceTab"
+				Value="{x:Bind ViewModel.CurrentTab.Value, Mode=OneWay}" >
+				<toolkit:Case Value="Backup" >
+					<local:DatabaseBackupsSection ViewModel="{x:Bind ViewModel.Backups}" />
+				</toolkit:Case>
+				<toolkit:Case Value="ViewHistory" >
+					<local:ViewHistorySection ViewModel="{x:Bind ViewModel.ViewHistory}" />
+				</toolkit:Case>
+			</toolkit:SwitchPresenter>
 		</ScrollViewer>
 	</Grid>
 </Window>

@@ -341,7 +341,7 @@
     <value>Wartung</value>
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Bibliothek pflegen, z. B. Datenbanksicherungen anzeigen und löschen.</value>
+    <value>Bibliothek pflegen, z. B. Datenbank sichern und wiederherstellen oder Ansichtsverlauf leeren.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Wartung</value>
@@ -435,6 +435,39 @@
   </data>
   <data name="Maintenance_RestoreFailed" xml:space="preserve">
     <value>Die Sicherung konnte nicht wiederhergestellt werden. Die Datenbank ist unverändert.</value>
+  </data>
+  <data name="Maintenance_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Art der Wartung</value>
+  </data>
+  <data name="Maintenance_Tab_Backup" xml:space="preserve">
+    <value>Sicherungen</value>
+  </data>
+  <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
+    <value>Ansichtsverlauf</value>
+  </data>
+  <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
+    <value>Ansichtsverlauf leeren</value>
+  </data>
+  <data name="Maintenance_ViewHistoryDescription.Text" xml:space="preserve">
+    <value>Setzt die bisher aufgezeichneten Ansichtszeiten aller Dateien zurück. Die Dateien selbst werden nicht gelöscht.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryButton.Content" xml:space="preserve">
+    <value>Leeren...</value>
+  </data>
+  <data name="Maintenance_ViewHistoryCleared" xml:space="preserve">
+    <value>Der Ansichtsverlauf wurde geleert.</value>
+  </data>
+  <data name="Maintenance_ViewHistoryClearError" xml:space="preserve">
+    <value>Der Ansichtsverlauf konnte nicht geleert werden. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Title" xml:space="preserve">
+    <value>Ansichtsverlauf leeren?</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_Content" xml:space="preserve">
+    <value>Die bisher aufgezeichneten Ansichtszeiten aller Dateien werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden. Die Dateien selbst werden nicht gelöscht.</value>
+  </data>
+  <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
+    <value>Leeren</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Einstellungen / Settings</value>
@@ -3984,25 +4017,10 @@ Switch display language.</value>
     <value>Ansichtsverlauf leeren</value>
   </data>
   <data name="UiConfigPage_ClearViewHistoryDescription.Text" xml:space="preserve">
-    <value>Setzt die bisher aufgezeichneten Ansichtszeiten aller Dateien zurück. Die Dateien selbst werden nicht gelöscht.</value>
+    <value>Die bisher aufgezeichneten Ansichtszeiten können Sie im Fenster „Wartung“ unter „Ansichtsverlauf“ zurücksetzen.</value>
   </data>
-  <data name="UiConfigPage_ClearViewHistoryButton.Content" xml:space="preserve">
-    <value>Leeren...</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryCleared" xml:space="preserve">
-    <value>Der Ansichtsverlauf wurde geleert.</value>
-  </data>
-  <data name="UiConfigPage_ViewHistoryClearError" xml:space="preserve">
-    <value>Der Ansichtsverlauf konnte nicht geleert werden. Versuchen Sie es erneut.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Title" xml:space="preserve">
-    <value>Ansichtsverlauf leeren?</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_Content" xml:space="preserve">
-    <value>Die bisher aufgezeichneten Ansichtszeiten aller Dateien werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden. Die Dateien selbst werden nicht gelöscht.</value>
-  </data>
-  <data name="UiConfigPage_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
-    <value>Leeren</value>
+  <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
+    <value>Wartung öffnen</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Grenzt die Suchergebnisse mit gespeicherten Bedingungen weiter ein. Wenn Sie mehrere auswählen, werden nur Dateien angezeigt, die alle erfüllen.</value>

@@ -180,18 +180,9 @@
 				<toolkit:SettingsCard.Description>
 					<TextBlock x:Uid="UiConfigPage_ClearViewHistoryDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 				</toolkit:SettingsCard.Description>
-				<Button x:Uid="UiConfigPage_ClearViewHistoryButton"
-					IsEnabled="{x:Bind local:UiConfigPage.IsIdle(ViewModel.IsClearingViewHistory.Value), Mode=OneWay}"
-					Click="ClearViewHistoryButton_Click" />
+				<Button x:Uid="UiConfigPage_OpenMaintenanceButton"
+					Click="OpenMaintenanceButton_Click" />
 			</toolkit:SettingsCard>
-			<InfoBar Severity="Success"
-				IsClosable="False"
-				IsOpen="{x:Bind local:UiConfigPage.HasText(ViewModel.ViewHistorySuccessMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.ViewHistorySuccessMessage.Value, Mode=OneWay}" />
-			<InfoBar Severity="Error"
-				IsClosable="False"
-				IsOpen="{x:Bind local:UiConfigPage.HasText(ViewModel.ViewHistoryErrorMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.ViewHistoryErrorMessage.Value, Mode=OneWay}" />
 
 			</StackPanel>
 		</Grid>

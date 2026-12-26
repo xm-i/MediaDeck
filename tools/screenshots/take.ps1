@@ -298,6 +298,10 @@ $windows = [ordered]@{
   'statistics' = @{ Open = { Invoke-Menu 'NavMenu_Statistics' } }
   'web-viewer' = @{ Open = { Invoke-Menu 'NavMenu_WebViewer' } }
   'maintenance' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' } }
+  'maintenance-view-history' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' }; Prepare = {
+      Invoke-Element (Get-Element $texts['Maintenance_Tab_ViewHistory'] -Root $window -Type $types::ListItem)
+      $null = Get-Element $texts['Maintenance_ClearViewHistoryButton.Content'] -Root $window -Type $types::Button
+    } }
   'sort-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'group-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Group_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'filter-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) } }
@@ -372,19 +376,22 @@ foreach ($theme in $Themes) {
       Invoke-Click $pages[$number - 1]
       Save-Picture "config-$number" $window
       # 閲覧履歴の設定はページの下にあり、開いただけでは見えない（Find-Element は見えている部品だけを返すため使えない）
-      $clearButton = $automation::FromHandle($window).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
-        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['UiConfigPage_ClearViewHistoryButton.Content']),
+      $maintenanceButton = $automation::FromHandle($window).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['UiConfigPage_OpenMaintenanceButton.Content']),
         [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button)))
-      if ($clearButton) {
+      if ($maintenanceButton) {
         foreach ($area in $automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::IsScrollPatternAvailableProperty, $true))) {
           $scroll = $area.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
           if ($scroll.Current.VerticallyScrollable) { $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100) }
         }
         Save-Picture 'config-view-history' $window
-        Invoke-Element $clearButton
-        $cancelButton = Get-Element $texts['DialogButton_Cancel'] -Root $window -Type $types::Button
-        Save-Picture 'config-view-history-clear' $window
+        # メンテナンス画面が、閲覧履歴のタブを選んだ状態で開く
+        $maintenance = Open-Window { Invoke-Element $maintenanceButton }
+        Invoke-Element (Get-Element $texts['Maintenance_ClearViewHistoryButton.Content'] -Root $maintenance -Type $types::Button)
+        $cancelButton = Get-Element $texts['DialogButton_Cancel'] -Root $maintenance -Type $types::Button
+        Save-Picture 'config-view-history-clear' $maintenance
         Invoke-Element $cancelButton
+        Close-Window $maintenance
       }
     }
   }
