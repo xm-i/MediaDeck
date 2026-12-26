@@ -21,7 +21,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabViewItem">
-                    <Grid x:Name="LayoutRoot" Margin="0,6,0,0">
+                    <Grid x:Name="LayoutRoot" Margin="0,4,0,0">
 
                         <Border x:Name="TabContainer"
                                 Background="{TemplateBinding Background}"
@@ -54,7 +54,7 @@
                                         x:Uid="TabView_CloseButton"
                                         Content="&#xE711;"
                                         FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                        FontSize="12"
+                                        FontSize="{StaticResource IconSizeXSmall}"
                                         Width="24" Height="24"
                                         Background="Transparent"
                                         BorderThickness="0"

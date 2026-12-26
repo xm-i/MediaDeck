@@ -107,7 +107,7 @@
     - `dotnet test MediaDeck.Core.Tests/MediaDeck.Core.Tests.csproj --configuration Release`
     - `dotnet format --verify-no-changes --no-restore`
   - **警告を残さない**: CI の `build-windows.yml` は、C# と XAML のコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあると失敗する。
-  - **ルールの自動検査**: `SubscribeAwait` の `AwaitOperation`、XAML の文字サイズと余白、手順書のリンクなどは `RepositoryConsistencyTests` が検証する。既知の違反の一覧に新しい違反を加えて通さず、コードを直すこと。
+  - **ルールの自動検査**: `SubscribeAwait` の `AwaitOperation`、XAML の文字サイズと余白、手順書のリンクなどは `RepositoryConsistencyTests` が検証する。違反が見つかったら、検査に例外を加えて通さず、コードを直すこと。
   - **Claude Code のフック**: `.claude/settings.json` により、編集した `.cs` の空白と改行は自動で直る。命名や using などは直らないため、`dotnet format` の実行は必要。
 - **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して各画面の画像をライトとダークの両方で撮る（8 分ほど）。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
   - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名>` を実行する。

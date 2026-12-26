@@ -24,7 +24,7 @@ public sealed partial class MainWindow : Window {
 	/// タブの上に残すドラッグ用の余白の高さ（DIP）。タブ本体の位置が取得できない場合にだけ使う。
 	/// タブのテンプレート（ModernTabViewItemStyle の LayoutRoot の上マージン）と合わせる。
 	/// </summary>
-	private const double TabStripTopDragHeight = 6;
+	private const double TabStripTopDragHeight = 4;
 
 	private readonly MainWindowViewModel _viewModel;
 	private readonly CompositeDisposable _disposable = new();

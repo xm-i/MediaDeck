@@ -16,7 +16,10 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// 絞り込みの表示と、一括操作の対象が一致することを検証する。
 /// </summary>
 public sealed class FileChangeSyncViewModelTests : IDisposable {
+	private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(10);
+
 	private readonly ManualSynchronizationContext _context = new();
+	private readonly Mock<IDatabaseWriteCoordinator> _coordinator = new();
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly FileRegistrar _fileRegistrar;
 	private readonly FileChangeMonitorService _service;
@@ -35,7 +38,7 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 			NullLogger<FileChangeMonitorService>.Instance,
 			new AppNotificationDispatcher(),
 			this._fileRegistrar,
-			Mock.Of<IDatabaseWriteCoordinator>(),
+			this._coordinator.Object,
 			new StubStringProvider(),
 			Mock.Of<IFilePathService>(),
 			TestTagUsageCountUpdater.Create());
@@ -124,6 +127,65 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 反映中に「すべて反映」をもう一度押しても、反映中に見つかった変更までは反映しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyAll_PressedWhileApplying_DoesNotApplyChangesFoundMeanwhile() {
+		var gate = this.BlockDatabaseWrites();
+		using var sut = new FileChangeSyncViewModel(this._service);
+		var first = this.AddDeleted(1);
+		sut.ApplyAllCommand.Execute(Unit.Default);
+		var foundMeanwhile = this.AddDeleted(2);
+
+		sut.ApplyAllCommand.Execute(Unit.Default);
+		gate.SetResult();
+		this.PumpUntil(() => !this.IsUnprocessed(first));
+
+		// あとから実行される反映がないことは待って確かめるしかないため、少しの間だけ様子を見る
+		SpinWait.SpinUntil(() => {
+			this._context.RunAll();
+			return !this.IsUnprocessed(foundMeanwhile);
+		}, TimeSpan.FromMilliseconds(200)).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 反映が終わったあとは、もう一度「すべて反映」を押して残りの変更を反映できることを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyAll_PressedAfterApplying_AppliesRemainingChanges() {
+		using var sut = new FileChangeSyncViewModel(this._service);
+		var first = this.AddDeleted(1);
+		sut.ApplyAllCommand.Execute(Unit.Default);
+		this.PumpUntil(() => !this.IsUnprocessed(first));
+		var second = this.AddDeleted(2);
+
+		// 一覧から消えてから次を受け付けるまでにわずかな間があるため、受け付けられるまで押す
+		this.PumpUntil(() => {
+			sut.ApplyAllCommand.Execute(Unit.Default);
+			return !this.IsUnprocessed(second);
+		});
+	}
+
+	/// <summary>
+	/// 1 件の反映が終わらないうちに別の変更の反映を押しても、どちらも反映することを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplySingle_PressedWhileApplying_AppliesEveryPressedItem() {
+		var gate = this.BlockDatabaseWrites();
+		using var sut = new FileChangeSyncViewModel(this._service);
+		var first = this.AddDeleted(1);
+		var second = this.AddDeleted(2);
+		var notPressed = this.AddDeleted(3);
+
+		sut.ApplySingleCommand.Execute(first);
+		sut.ApplySingleCommand.Execute(second);
+		gate.SetResult();
+
+		this.PumpUntil(() => !this.IsUnprocessed(first) && !this.IsUnprocessed(second));
+		this.IsUnprocessed(notPressed).ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 画面を閉じたあとに変更が見つかっても、破棄済みの画面の状態が更新されないことを検証します。
 	/// </summary>
 	[Fact]
@@ -135,6 +197,37 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 		this._context.RunAll();
 
 		sut.FileChangeItems.Value.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 戻り値を完了させるまで、データベースへの書き込みが終わらないようにします。
+	/// </summary>
+	private TaskCompletionSource BlockDatabaseWrites() {
+		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		this._coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
+			.Returns(gate.Task);
+		return gate;
+	}
+
+	/// <summary>
+	/// 同期コンテキストにたまった処理を実行しながら、条件が満たされるまで待ちます。
+	/// </summary>
+	private void PumpUntil(Func<bool> condition) {
+		SpinWait.SpinUntil(() => {
+			this._context.RunAll();
+			return condition();
+		}, ApplyTimeout).ShouldBeTrue();
+	}
+
+	private bool IsUnprocessed(FileChangeItem item) {
+		return this._service.Tracker.UnprocessedChanges.Contains(item);
+	}
+
+	private FileChangeItem AddDeleted(long id) {
+		var item = new FileChangeItem { MediaItemId = id, ChangeType = FileChangeType.Deleted, OldPath = $"/a/{id}.jpg" };
+		this._service.Tracker.UnprocessedChanges.Add(item);
+		return item;
 	}
 
 	private void AddOneOfEachType() {
