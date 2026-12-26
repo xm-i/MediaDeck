@@ -559,6 +559,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		FileNotifications.ViewHistoryCleared.OnNext(Unit.Default);
 
 		await WaitForConditionAsync(() => viewed.LastViewedTime is null);
+		viewed.LastViewedTime.ShouldBeNull();
 	}
 
 	/// <summary>
