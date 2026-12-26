@@ -16,6 +16,9 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 	/// <summary>1 年の月数</summary>
 	private const int MonthsPerYear = 12;
 
+	/// <summary>短い書き方で、そのまま出す最大の件数</summary>
+	private const int MaxShortCount = 999;
+
 	/// <summary>年表示の色の濃さの段階が 1 つ上がる件数</summary>
 	private static readonly int[] LevelThresholds = [1, 10, 50, 100];
 
@@ -47,6 +50,8 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 				date.Day.ToString(CultureInfo.CurrentCulture),
 				count,
 				countText,
+				FormatNumber(count),
+				FormatShortCount(count),
 				day is null ? null : getThumbnailUri(day.RepresentativeId),
 				date == today,
 				$"{date.ToString("D", CultureInfo.CurrentCulture)} {countText}");
@@ -132,6 +137,15 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 	/// <returns>表示用の数字。</returns>
 	private static string FormatNumber(int count) {
 		return count.ToString("N0", CultureInfo.CurrentCulture);
+	}
+
+	/// <summary>
+	/// 件数を、狭い場所に収まる短い文字列にします。多い場合は「999+」のように表します。
+	/// </summary>
+	/// <param name="count">件数。</param>
+	/// <returns>表示用の短い件数。</returns>
+	private static string FormatShortCount(int count) {
+		return count > MaxShortCount ? $"{FormatNumber(MaxShortCount)}+" : FormatNumber(count);
 	}
 
 	/// <summary>

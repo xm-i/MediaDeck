@@ -11,7 +11,9 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
 /// <param name="Date">日付。月の外の空きマスの場合は <c>null</c>。</param>
 /// <param name="DayText">日の数字。空きマスの場合は空文字。</param>
 /// <param name="Count">件数。</param>
-/// <param name="CountText">表示用の件数。</param>
+/// <param name="CountText">表示用の件数（「1,234 件」のような文字列）。</param>
+/// <param name="CountNumberText">数字だけの件数。幅が足りないときに使う。</param>
+/// <param name="ShortCountText">さらに短い件数（「999+」のような文字列）。数字だけでも幅が足りないときに使う。</param>
 /// <param name="ThumbnailUri">その日を代表するファイルのサムネイルの URI。ない場合は <c>null</c>。</param>
 /// <param name="IsToday">今日かどうか。</param>
 /// <param name="AccessibleName">スクリーンリーダー用の名前（日付と件数）。</param>
@@ -21,6 +23,8 @@ public sealed record CalendarDayCell(
 	string DayText,
 	int Count,
 	string CountText,
+	string CountNumberText,
+	string ShortCountText,
 	string? ThumbnailUri,
 	bool IsToday,
 	string AccessibleName) {
@@ -30,7 +34,7 @@ public sealed record CalendarDayCell(
 	/// <param name="index">マスの位置（0 始まり）。</param>
 	/// <returns>空きマス。</returns>
 	public static CalendarDayCell CreateBlank(int index) {
-		return new CalendarDayCell(index, null, string.Empty, 0, string.Empty, null, false, string.Empty);
+		return new CalendarDayCell(index, null, string.Empty, 0, string.Empty, string.Empty, string.Empty, null, false, string.Empty);
 	}
 
 	/// <summary>

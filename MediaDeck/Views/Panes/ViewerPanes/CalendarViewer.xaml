@@ -257,10 +257,19 @@
 									CornerRadius="{StaticResource ControlCornerRadius}"
 									Background="{ThemeResource ThumbnailBadgeBackgroundBrush}"
 									Visibility="{x:Bind HasItems, Converter={StaticResource BoolToVisibilityConverter}}" >
-									<TextBlock Text="{x:Bind CountText}"
-										Style="{StaticResource CaptionTextBlockStyle}"
-										TextTrimming="CharacterEllipsis"
-										TextWrapping="NoWrap" />
+									<!-- 1 日に多くのファイルがあると、狭いマスでは件数が切れるため、収まる書き方を選ぶ -->
+									<controls:FirstFitPanel>
+										<TextBlock Text="{x:Bind CountText}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											TextWrapping="NoWrap" />
+										<TextBlock Text="{x:Bind CountNumberText}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											TextWrapping="NoWrap" />
+										<TextBlock Text="{x:Bind ShortCountText}"
+											Style="{StaticResource CaptionTextBlockStyle}"
+											TextTrimming="CharacterEllipsis"
+											TextWrapping="NoWrap" />
+									</controls:FirstFitPanel>
 								</Border>
 							</Grid>
 						</DataTemplate>

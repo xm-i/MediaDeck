@@ -65,6 +65,25 @@ public class CalendarLayoutBuilderTests {
 	}
 
 	/// <summary>
+	/// 狭いマスに出す短い件数が、1,000 件以上のときだけ「999+」になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(14, "14", "14")]
+	[InlineData(999, "999", "999")]
+	[InlineData(1000, "1,000", "999+")]
+	[InlineData(20000, "20,000", "999+")]
+	public void BuildMonth_SetsShorterCountTexts(int count, string expectedNumber, string expectedShort) {
+		using var _ = new TestCultureScope("ja-JP");
+		var calendar = new MediaCalendar([new CalendarDayCount(new DateOnly(2026, 11, 1), count, 1)], 0);
+
+		var cell = CreateBuilder(DayOfWeek.Sunday).BuildMonth(calendar, new DateOnly(2026, 11, 1), Today, _ => null)[0];
+
+		cell.Count.ShouldBe(count);
+		cell.CountNumberText.ShouldBe(expectedNumber);
+		cell.ShortCountText.ShouldBe(expectedShort);
+	}
+
+	/// <summary>
 	/// 年表示の 12 か月分のカードに、月の件数と、日ごとの件数の段階が入ることを検証します。
 	/// </summary>
 	[Fact]
