@@ -37,6 +37,7 @@ internal static class MediaCalendarQuery {
 			CalendarDateBasis.CreationTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = (DateTime?)x.CreationTime }),
 			CalendarDateBasis.ModifiedTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = (DateTime?)x.ModifiedTime }),
 			CalendarDateBasis.RegisteredTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = (DateTime?)x.RegisteredTime }),
+			CalendarDateBasis.LastAccessTime => query.Select(x => new { x.MediaItemId, x.Rate, x.ThumbnailFileName, Time = (DateTime?)x.LastAccessTime }),
 			_ => throw new ArgumentOutOfRangeException(nameof(basis), basis, null),
 		};
 

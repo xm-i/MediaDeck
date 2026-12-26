@@ -40,11 +40,22 @@
 		<VisualStateManager.VisualStateGroups>
 			<VisualStateGroup>
 				<VisualState x:Name="Wide" />
-				<!-- 年月の一覧を隠し、見出しの右の操作を次の段に移す -->
+				<!-- 見出しの右の操作を次の段に移す。年月の一覧は隠し、日付の基準と日付のないファイルのボタンをカレンダーの上に並べる -->
 				<VisualState x:Name="Narrow">
 					<VisualState.Setters>
-						<Setter Target="IndexPane.Visibility" Value="Collapsed" />
 						<Setter Target="BodyGrid.ColumnSpacing" Value="0" />
+						<Setter Target="IndexColumn.Width" Value="0" />
+						<Setter Target="IndexPane.(Grid.Row)" Value="0" />
+						<Setter Target="IndexPane.(Grid.Column)" Value="0" />
+						<Setter Target="IndexPane.(Grid.ColumnSpan)" Value="2" />
+						<Setter Target="IndexPane.Margin" Value="0,0,0,8" />
+						<Setter Target="IndexPane.ColumnSpacing" Value="4" />
+						<Setter Target="IndexPane.RowSpacing" Value="0" />
+						<Setter Target="DateBasisComboBox.(Grid.ColumnSpan)" Value="1" />
+						<Setter Target="IndexList.Visibility" Value="Collapsed" />
+						<Setter Target="ShowUndatedButton.(Grid.Row)" Value="0" />
+						<Setter Target="ShowUndatedButton.(Grid.Column)" Value="1" />
+						<Setter Target="ShowUndatedButton.(Grid.ColumnSpan)" Value="1" />
 						<Setter Target="HeadingPanel.(Grid.ColumnSpan)" Value="2" />
 						<Setter Target="HeaderActions.(Grid.Row)" Value="1" />
 						<Setter Target="HeaderActions.(Grid.Column)" Value="0" />
@@ -150,13 +161,19 @@
 		<Grid x:Name="BodyGrid"
 			Grid.Row="1"
 			ColumnSpacing="12" >
+			<Grid.RowDefinitions>
+				<!-- 幅が狭いときだけ使う -->
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="*" />
+			</Grid.RowDefinitions>
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition x:Name="IndexColumn" Width="184" />
 			</Grid.ColumnDefinitions>
 
 			<!-- 月表示 -->
-			<Grid Grid.Column="0"
+			<Grid Grid.Row="1"
+				Grid.Column="0"
 				RowSpacing="4"
 				Visibility="{x:Bind ViewModel.IsYearMode.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 				<Grid.RowDefinitions>
@@ -252,7 +269,8 @@
 			</Grid>
 
 			<!-- 年表示 -->
-			<Grid Grid.Column="0"
+			<Grid Grid.Row="1"
+				Grid.Column="0"
 				RowSpacing="8"
 				Visibility="{x:Bind ViewModel.IsYearMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<Grid.RowDefinitions>
@@ -346,15 +364,21 @@
 
 			<!-- 日付の基準と、年月の一覧 -->
 			<Grid x:Name="IndexPane"
+				Grid.Row="1"
 				Grid.Column="1"
-				Width="184"
 				RowSpacing="8" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
 					<RowDefinition Height="*" />
 					<RowDefinition Height="Auto" />
 				</Grid.RowDefinitions>
-				<ComboBox Grid.Row="0"
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<ComboBox x:Name="DateBasisComboBox"
+					Grid.Row="0"
+					Grid.ColumnSpan="2"
 					x:Uid="Calendar_DateBasis"
 					HorizontalAlignment="Stretch"
 					ItemsSource="{x:Bind ViewModel.DateBases, Mode=OneWay}"
@@ -362,6 +386,7 @@
 					ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
 				<ListView x:Name="IndexList"
 					Grid.Row="1"
+					Grid.ColumnSpan="2"
 					x:Uid="Calendar_Index"
 					helpers:ScrollEdgeShadow.IsEnabled="True"
 					ItemsSource="{x:Bind ViewModel.IndexItems.Value, Mode=OneWay}"
@@ -403,7 +428,9 @@
 						</DataTemplate>
 					</ListView.ItemTemplate>
 				</ListView>
-				<Button Grid.Row="2"
+				<Button x:Name="ShowUndatedButton"
+					Grid.Row="2"
+					Grid.ColumnSpan="2"
 					x:Uid="Calendar_ShowUndatedButton"
 					HorizontalAlignment="Stretch"
 					HorizontalContentAlignment="Stretch"

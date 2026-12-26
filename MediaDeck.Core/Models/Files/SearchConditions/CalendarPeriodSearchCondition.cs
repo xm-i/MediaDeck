@@ -91,6 +91,7 @@ public class CalendarPeriodSearchCondition : IExcludableSearchCondition {
 				CalendarDateBasis.CreationTime => m => m.CreationTime >= start && m.CreationTime < end,
 				CalendarDateBasis.ModifiedTime => m => m.ModifiedTime >= start && m.ModifiedTime < end,
 				CalendarDateBasis.RegisteredTime => m => m.RegisteredTime >= start && m.RegisteredTime < end,
+				CalendarDateBasis.LastAccessTime => m => m.LastAccessTime >= start && m.LastAccessTime < end,
 				_ => m => false,
 			};
 		}

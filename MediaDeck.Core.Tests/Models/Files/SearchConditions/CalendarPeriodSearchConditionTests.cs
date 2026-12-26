@@ -48,15 +48,17 @@ public sealed class CalendarPeriodSearchConditionTests : IDisposable {
 	[InlineData(CalendarDateBasis.CreationTime, 2)]
 	[InlineData(CalendarDateBasis.ModifiedTime, 3)]
 	[InlineData(CalendarDateBasis.RegisteredTime, 4)]
+	[InlineData(CalendarDateBasis.LastAccessTime, 5)]
 	public async Task WherePredicate_UsesSelectedBasis(CalendarDateBasis basis, int month) {
 		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1, configure: x => {
 			x.TakenTime = new DateTime(2026, 1, 1);
 			x.CreationTime = new DateTime(2026, 2, 1);
 			x.ModifiedTime = new DateTime(2026, 3, 1);
 			x.RegisteredTime = new DateTime(2026, 4, 1);
+			x.LastAccessTime = new DateTime(2026, 5, 1);
 		}));
 
-		for (var i = 1; i <= 4; i++) {
+		for (var i = 1; i <= 5; i++) {
 			(await this.SearchAsync(Create(2026, i, basis: basis))).Length.ShouldBe(i == month ? 1 : 0);
 		}
 		(await this.SearchAsync(CalendarPeriodSearchCondition.Create(basis, null))).ShouldBeEmpty();

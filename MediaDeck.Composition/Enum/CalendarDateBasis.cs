@@ -26,4 +26,9 @@ public enum CalendarDateBasis {
 	/// 登録日時。
 	/// </summary>
 	RegisteredTime = 3,
+
+	/// <summary>
+	/// 最終アクセス日時。
+	/// </summary>
+	LastAccessTime = 4,
 }
