@@ -507,9 +507,12 @@ internal sealed class WebViewerService : ServiceBase, IWebViewerService {
 		this._server = null;
 		this._serverCertificate = null;
 		this._serverCertificateInfo = null;
-		this._accessInfo.Value = null;
-		this._errorMessage.Value = null;
-		this._state.Value = WebViewerServerState.Stopped;
+		lock (this._accessInfoLock) {
+			// 作り直している途中の接続情報が、停止したあとに公開されないようにする
+			this._accessInfo.Value = null;
+			this._errorMessage.Value = null;
+			this._state.Value = WebViewerServerState.Stopped;
+		}
 		if (server == null) {
 			return;
 		}

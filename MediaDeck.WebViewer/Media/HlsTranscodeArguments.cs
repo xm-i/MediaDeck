@@ -38,6 +38,18 @@ internal static class HlsTranscodeArguments {
 	private const int MaxGopSize = 600;
 
 	/// <summary>
+	/// フレームレートの下限。これより低い動画（数秒に 1 枚のスライドショーなど）は、セグメントの境界に置くフレームがなくならず、
+	/// 映像が音声より大きく遅れて書き出されることもないよう、同じ絵を繰り返して増やす
+	/// </summary>
+	private const int MinFrameRate = 5;
+
+	/// <summary>
+	/// 映像が終わったあとも、最後のフレームを繰り返して延ばすフィルター。
+	/// 映像が音声より先に終わる動画では、延ばさないと終わりのセグメントが書き出されず、プレイリストの最後まで再生できない
+	/// </summary>
+	private const string ExtendVideoFilter = "tpad=stop=-1:stop_mode=clone";
+
+	/// <summary>
 	/// セグメントのファイル名を取得します。
 	/// </summary>
 	/// <param name="segmentIndex">セグメントの番号</param>
@@ -66,8 +78,7 @@ internal static class HlsTranscodeArguments {
 		arguments.AddRange([
 			"-i", sourcePath,
 			"-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn",
-			"-vf", string.Create(CultureInfo.InvariantCulture,
-				$"scale=w='min({MaxVideoSize},iw)':h='min({MaxVideoSize},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format={encoder.PixelFormat}"),
+			"-vf", CreateVideoFilter(mediaInfo, encoder),
 			"-c:v", encoder.Name,
 		]);
 		arguments.AddRange(encoder.Options);
@@ -77,6 +88,8 @@ internal static class HlsTranscodeArguments {
 			"-force_key_frames", $"expr:gte(t,n_forced*{segmentSeconds})",
 			"-c:a", "aac", "-ac", "2", "-ar", "48000", "-b:a", "160k",
 			"-max_muxing_queue_size", "1024",
+			// 映像を延ばした分も含めて、プレイリストに書いた長さで終える
+			"-t", Math.Max(mediaInfo.DurationSeconds - startSeconds, 0).ToString("0.000", CultureInfo.InvariantCulture),
 			// シークして変換した場合も、元の動画の時刻に一定のずれを足したタイムスタンプにそろえる
 			"-output_ts_offset", (startSeconds + TimestampBaseSeconds).ToString(CultureInfo.InvariantCulture),
 			"-f", "hls",
@@ -93,6 +106,20 @@ internal static class HlsTranscodeArguments {
 			Path.Combine(outputDirectory, FFmpegPlaylistFileName),
 		]);
 		return arguments;
+	}
+
+	/// <summary>
+	/// 映像の大きさ・フレームレート・長さを整えて、エンコーダーへ渡す画素形式に変換するフィルターを組み立てます。
+	/// </summary>
+	/// <param name="mediaInfo">動画の情報</param>
+	/// <param name="encoder">使うエンコーダー</param>
+	/// <returns>フィルターの指定</returns>
+	private static string CreateVideoFilter(HlsMediaInfo mediaInfo, HlsVideoEncoder encoder) {
+		var scale = string.Create(CultureInfo.InvariantCulture, $"scale=w='min({MaxVideoSize},iw)':h='min({MaxVideoSize},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2");
+		var frameRate = mediaInfo.FrameRate is > 0 and < MinFrameRate
+			? string.Create(CultureInfo.InvariantCulture, $",fps={MinFrameRate}:start_time=0")
+			: string.Empty;
+		return $"{scale}{frameRate},{ExtendVideoFilter},format={encoder.PixelFormat}";
 	}
 
 	/// <summary>
@@ -122,6 +149,6 @@ internal static class HlsTranscodeArguments {
 		if (!double.IsFinite(frameRate) || frameRate <= 0) {
 			return FallbackGopSize;
 		}
-		return (int)Math.Clamp(Math.Round(frameRate * HlsPlaylist.SegmentSeconds), 1, MaxGopSize);
+		return (int)Math.Clamp(Math.Round(Math.Max(frameRate, MinFrameRate) * HlsPlaylist.SegmentSeconds), 1, MaxGopSize);
 	}
 }

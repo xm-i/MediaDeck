@@ -108,4 +108,13 @@ internal sealed record HlsTranscoderOptions {
 		get;
 		init;
 	} = 2;
+
+	/// <summary>
+	/// 失敗した変換を、始めてからこの時間が経つまではやり直さない。
+	/// ディスクの空き容量やファイルの使用中など、一時的な理由の失敗から戻れるようにしつつ、再生側の再試行のたびに変換を始めないようにする
+	/// </summary>
+	public TimeSpan FailureRetryInterval {
+		get;
+		init;
+	} = TimeSpan.FromSeconds(10);
 }

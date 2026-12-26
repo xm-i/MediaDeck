@@ -21,14 +21,12 @@ internal sealed class ArchivePageSource : IWebViewerPageSource {
 
 	/// <inheritdoc />
 	public async Task<int> GetPageCountAsync(CancellationToken cancellationToken) {
-		var opened = await this._session.OpenAndReadFirstPageAsync(cancellationToken).ConfigureAwait(false);
-		return opened.Pages.Count;
+		return (await this._session.GetPagesAsync(cancellationToken).ConfigureAwait(false)).Count;
 	}
 
 	/// <inheritdoc />
 	public async Task<WebViewerPageImage> ReadPageAsync(int index, CancellationToken cancellationToken) {
-		var opened = await this._session.OpenAndReadFirstPageAsync(cancellationToken).ConfigureAwait(false);
-		var entryName = opened.Pages[index];
+		var entryName = (await this._session.GetPagesAsync(cancellationToken).ConfigureAwait(false))[index];
 		var content = await this._session.ReadPageAsync(index, cancellationToken).ConfigureAwait(false);
 		if (MediaContentTypes.IsBrowserDisplayableImage(entryName)) {
 			return new WebViewerPageImage(content, MediaContentTypes.GetContentType(entryName));

@@ -25,4 +25,24 @@ internal sealed record HlsVideoEncoder(string Name, string PixelFormat, IReadOnl
 		new("libopenh264", "yuv420p", ["-b:v", "5M", "-maxrate", "8M"]),
 		new("h264_mf", "nv12", ["-b:v", "6M"]),
 	];
+
+	/// <summary>
+	/// GPU のエンコーダーかどうか
+	/// </summary>
+	public bool IsHardware {
+		get {
+			return this.Name is "h264_nvenc" or "h264_qsv" or "h264_amf";
+		}
+	}
+
+	/// <summary>
+	/// GPU のエンコーダーで変換できなかった動画に使う、ソフトウェアのエンコーダー
+	/// </summary>
+	/// <remarks>
+	/// GPU のエンコーダーには、縦横の大きさの下限（NVENC では幅 145 ピクセルなど）や同時に使える数の上限があり、
+	/// エンコーダーの確認に成功しても、動画によっては変換できないことがあるため。
+	/// </remarks>
+	public static HlsVideoEncoder Software {
+		get;
+	} = Candidates.First(x => x.Name == "libx264");
 }

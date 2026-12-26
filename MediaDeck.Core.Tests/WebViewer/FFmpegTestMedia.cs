@@ -38,6 +38,22 @@ internal static class FFmpegTestMedia {
 	}
 
 	/// <summary>
+	/// 映像と音声の長さや、フレームレートを指定して、テスト用の MKV（MPEG-4 Part 2 / AAC）を作成します。
+	/// </summary>
+	/// <param name="path">保存先</param>
+	/// <param name="videoSeconds">映像の長さ（秒）</param>
+	/// <param name="audioSeconds">音声の長さ（秒）</param>
+	/// <param name="frameRate">フレームレート（ffmpeg の書式。1 秒に 1 枚より少ない場合は「1/20」など）</param>
+	/// <returns>処理を表すタスク</returns>
+	public static async Task CreateMkvAsync(string path, double videoSeconds, double audioSeconds, string frameRate) {
+		await RunAsync("ffmpeg",
+			"-hide_banner", "-loglevel", "error", "-y",
+			"-f", "lavfi", "-i", string.Create(CultureInfo.InvariantCulture, $"testsrc=s=320x240:r={frameRate}:d={videoSeconds}"),
+			"-f", "lavfi", "-i", string.Create(CultureInfo.InvariantCulture, $"sine=frequency=440:d={audioSeconds}"),
+			"-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", path);
+	}
+
+	/// <summary>
 	/// 動画を変換せずに繰り返しつなげて、長い動画を短時間で作成します。
 	/// </summary>
 	/// <param name="sourcePath">元の動画のパス</param>

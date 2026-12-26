@@ -156,10 +156,10 @@ flowchart TD
 | `GET /api/items/{id}/playback` | 要認証 | 動画の続き再生位置 `{ position }`（`IVideoResumePositionService` 経由で本体と共有） |
 | `POST /api/items/{id}/playback` | 要認証 | `{ position, duration, isSuspended }`（JSON 必須・上限 1024B）。本体と共有し `204` |
 | `POST /api/items/{id}/view` | 要認証 | ファイルを開いたことを閲覧履歴に記録（`IMediaViewHistoryService`）。`204` / `400`（JSON 以外）/ `404`。画面は、一覧から開いたファイルはすぐに、めくって表示したファイルは 3 秒表示したあとに送る |
-| `GET /api/items/{id}/image` | 要認証 | ブラウザ対応画像（`.jpg/.jpeg/.jfif/.png/.gif/.webp/.bmp/.avif`）は直接配信（Range 対応）、非対応（HEIC/RAW/PSD/TIFF 等）は `BrowserImageConverter` で JPEG 変換配信 |
+| `GET /api/items/{id}/image` | 要認証 | ブラウザ対応画像（`.jpg/.jpeg/.jfif/.png/.gif/.webp/.bmp/.avif`）は直接配信（Range 対応）、非対応（HEIC/RAW/PSD/TIFF 等）は `BrowserImageConverter` で JPEG 変換配信。`private, no-cache`, `ETag`（更新日時とサイズ）, `Last-Modified` |
 | `GET /api/items/{id}/pages` | 要認証 | Archive / PDF のページ数 `{ count }` |
 | `GET /api/items/{id}/pages/{number}` | 要認証 | 1 始まりのページ画像（`private, max-age=600`） |
-| `GET /api/items/{id}/file` | 認証 / `?sig=` | 元ファイル配信（Range 対応、`?download=true` または非安全 Content-Type は attachment） |
+| `GET /api/items/{id}/file` | 認証 / `?sig=` | 元ファイル配信（Range 対応、`?download=true` または非安全 Content-Type は attachment）。`private, no-cache`, `ETag`, `Last-Modified` |
 | `GET /api/items/{id}/hls/index.m3u8` | 認証 / `?sig=` | 動画 VOD HLS プレイリスト（`no-cache`、各セグメント URI に `?sig=` を付与） |
 | `GET /api/items/{id}/hls/{fileName}` | 認証 / `?sig=` | `{n}.ts` セグメント（`video/mp2t`, `no-cache`, Range 対応）。タイムアウト `503`、失敗 `500`、範囲外 `404` |
 
@@ -170,7 +170,7 @@ flowchart TD
 ### 5.1 画像変換（`BrowserImageConverter`）
 
 - Magick.NET（ディスクファイルは `ImageFileReader.Open(sourcePath, MaxLongEdge)`、アーカイブ内バイト列は `new MagickImage(content)`）で `AutoOrient()` → 長辺上限 `MaxLongEdge = 4096`（拡大なし）→ JPEG 品質 `90` に変換します。
-- 同時変換上限は `MaxConcurrentConversions = 2`、同一ファイルの重複要求は `ConcurrentDictionary<string, Lazy<Task<string>>>` で 1 回に集約します。
+- 同時変換上限は `MaxConcurrentConversions = 2`、同一ファイルの重複要求は 1 回に集約します。待っている要求がすべて取り消された変換は、順番待ちのうちなら取りやめます（続けてめくって通り過ぎた画像で、表示中の画像を待たせないため）。始まった変換は最後まで続けます。
 - キャッシュ先: `<TemporaryFolderPath>/web-viewer/{id}-{modifiedTicks:x}-{fileSize:x}.jpg`（`.tmp` 経由の原子的配置、サーバー開始・停止時に全削除）。
 
 ### 5.2 HLS オンデマンド変換（`Hls*.cs`）
@@ -182,10 +182,12 @@ flowchart TD
   4. `libx264`（同梱 GPL 版 FFmpeg によるソフトウェアフォールバック）
   5. `libopenh264`（LGPL 版差し替え時）
   6. `h264_mf`
-- **プレイリスト（`HlsPlaylist`）**: `FFProbe.AnalyseAsync`（タイムアウト 30 秒、取得不可時は DB の `Duration`）から、1 セグメント `SegmentSeconds = 6秒`（末尾端数 `0.1秒` 未満切捨て）の VOD プレイリスト（`#EXT-X-VERSION:3`, `#EXT-X-ENDLIST`）を先行返却します。
+  - GPU のエンコーダー（`IsHardware`）での変換に失敗した動画（エンコーダーが対応しない大きさなど）は、その動画だけ `libx264` に切り替えます。
+- **プレイリスト（`HlsPlaylist`）**: `FFProbe.AnalyseAsync`（タイムアウト 30 秒、取得不可時は DB の `Duration`）から、1 セグメント `SegmentSeconds = 6秒`（末尾端数 `0.1秒` 未満切捨て）の VOD プレイリスト（`#EXT-X-VERSION:3`, `#EXT-X-ENDLIST`）を先行返却します。解析に失敗した結果は覚えず、次の要求で解析し直します。
 - **変換引数（`HlsTranscodeArguments`）**:
   - `startSegment > 0` では `-i` の前に `-ss <startSeconds>` を置き高速シーク。
-  - 最大解像度 `MaxVideoSize = 1920`（偶数サイズ維持）、`-g`（`clamp(round(fps * 6), 1, 600)`, 不明時 `180`）と `-force_key_frames expr:gte(t,n_forced*6)` でキーフレーム境界を全ジョブ間で一致。
+  - 最大解像度 `MaxVideoSize = 1920`（偶数サイズ維持）、`-g`（`clamp(round(max(fps, 5) * 6), 1, 600)`, 不明時 `180`）と `-force_key_frames expr:gte(t,n_forced*6)` でキーフレーム境界を全ジョブ間で一致。
+  - `tpad=stop=-1:stop_mode=clone` と `-t <残りの長さ>` で、映像が音声より先に終わる動画でも、プレイリストに書いた最後のセグメントまで書き出す。5 fps 未満の動画は `fps=5` でフレームを増やし、境界に置くフレームがなくならないようにする。
   - 音声は AAC 2ch / 48kHz / 160kbps、`-max_muxing_queue_size 1024`。
   - `-output_ts_offset (startSeconds + TimestampBaseSeconds)`（`TimestampBaseSeconds = 10`）で負 PTS ずれとシーク変換時の不整合を防止。
   - `-hls_flags temp_file+independent_segments` で書き込み完了後のリネームを保証（出力先パスの `%` は `%%` エスケープ）。
@@ -193,6 +195,7 @@ flowchart TD
   - 出力先: `<TemporaryFolderPath>/web-viewer-hls/{id}-{modifiedTicks:x}-{fileSize:x}/{jobSeq}/`（ジョブごとに別ディレクトリ）。
   - 同時実行上限 `MaxRunningJobs = 2`。上限到達時の停止優先順は ① `SupersededIdleTimeout (10秒)` 超えの未使用ジョブ → ② 同一動画のジョブ → ③ 最古アクセス。
   - 待機/再起動判定: `RestartDistance = 3` セグメント以内なら `100ms` 間隔で待機（上限 60 秒）、超えていれば新規ジョブ起動（1 要求あたり最大 2 回再起動）。
+  - 失敗したジョブの範囲への要求は、失敗から `FailureRetryInterval = 10秒` を過ぎていれば変換し直す（一時的な失敗で、キャッシュがなくなるまで再生できないままにしない）。
   - 複数端末追跡（`HlsRequestedPositions`）: `SamePlaybackDistance = 3` セグメント以内を同一再生カーソルとして扱い、離れた位置の同時視聴を許容。
   - 定期メンテナンス（`MaintenanceInterval = 5秒`）: 最新ジョブ 60 秒 / 旧ジョブ 10 秒無要求で停止、先読み `MaxSegmentsAhead (30)` 超過で停止、`KeepSegmentsBehind (10)` より前のセグメントを削除、10 分無要求の動画キャッシュを削除。
   - 停止時は `Process.Kill(true)` でプロセスツリーごと終了します。
@@ -201,7 +204,7 @@ flowchart TD
 
 - 更新日時とサイズを含むキーで `IWebViewerPageSource` をキャッシュ保持します（上限 `MaxOpenSources = 4`、`IdleTimeout = 30秒`、15 秒間隔回収、参照カウント `UserCount` により読出中の破棄を遅延）。
 - `PdfPageSource`: `IPdfPageRenderer.RenderJpegAsync(index, MaxLongEdge = 2400)` で JPEG 描画。
-- `ArchivePageSource`: `ArchivePageSession` からページ画像を読み、ブラウザ対応形式はそのまま、非対応形式は `BrowserImageConverter.ConvertAsync(byte[])`（キャッシュなし）で JPEG 化します。
+- `ArchivePageSource`: `ArchivePageSession` の `GetPagesAsync`（中身を読まないため、壊れたページがあっても数えられる）でページの一覧を、`ReadPageAsync` でページ画像を読み、ブラウザ対応形式はそのまま、非対応形式は `BrowserImageConverter.ConvertAsync(byte[])`（キャッシュなし）で JPEG 化します。
 
 ---
 
@@ -214,7 +217,7 @@ flowchart TD
 | ファイル | 役割 |
 | --- | --- |
 | `wwwroot/index.html` | SPA シェル（`#login`, `#main`, `#browse`, `#viewer`, `#reader`）とサーバー置換プレースホルダー 6 種 |
-| `wwwroot/app.js` | メイン制御（セッション確認、URL 同期検索、200ms デバウンス候補検索、無限スクロール `PAGE_SIZE = 60`、3 スライド先読み、ネイティブ再生→HLS 自動切替、スライドショー、署名 URL コピー、History API） |
+| `wwwroot/app.js` | メイン制御（セッション確認、URL 同期検索、200ms デバウンス候補検索、無限スクロール `PAGE_SIZE = 60`、3 スライド先読み（失敗した画像は、次に表示するときに読み込み直す）、ネイティブ再生→HLS 自動切替、スライドショー、署名 URL コピー、History API） |
 | `wwwroot/browse.js` | フォルダー・タグ・アルバム・フィルター/評価の階層ドリルダウンダイアログ |
 | `wwwroot/playback.js` | `trackPlayback`（続き位置取得・再生中 10 秒間隔 / `pause` / `visibilitychange` / スライド破棄時の `keepalive` 報告） |
 | `wwwroot/reader.js` | Archive / PDF ページリーダー（左右端タップ・スワイプ・LTR/RTL 切替・進行方向優先先読み・読みかけ保存最大 200 件） |

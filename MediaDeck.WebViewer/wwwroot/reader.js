@@ -207,13 +207,15 @@ export function setupReader({ t, formatNumber, showToast, onClose }) {
       if (!hasPage(page)) {
         continue;
       }
-      const slide = slides.get(page) ?? createSlide(page);
+      // 読み込みに失敗したページは、通信が戻ったあとに表示できるよう作り直す
+      const existing = slides.get(page);
+      const slide = existing?.image ? existing : createSlide(page);
       slide.element.style.left = `${(isRtl ? index - page : page - index) * 100}%`;
       slide.element.toggleAttribute('inert', page !== index);
       next.set(page, slide);
     }
     for (const [page, slide] of slides) {
-      if (!next.has(page)) {
+      if (next.get(page) !== slide) {
         removeSlide(slide);
       }
     }

@@ -45,6 +45,14 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	} = Stopwatch.GetTimestamp();
 
 	/// <summary>
+	/// GPU のエンコーダーでの変換に失敗したため、この動画をソフトウェアのエンコーダーで変換するかどうか
+	/// </summary>
+	public bool UsesSoftwareEncoder {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 最後に開始した変換。まだ変換していない場合は <c>null</c>
 	/// </summary>
 	public HlsTranscodeJob? CurrentJob {

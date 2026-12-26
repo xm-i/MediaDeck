@@ -1096,8 +1096,9 @@ import { setupTrack } from './track.js';
       }
       const isCurrent = i === index;
       const existing = state.slides.get(i);
-      // 画像は前後の項目として読み込んだものをそのまま使う。動画などは、表示中かどうかで中身が違うため作り直す
-      const isReusable = existing && (item.openMode === 'image' || existing.isCurrent === isCurrent);
+      // 画像は前後の項目として読み込んだものをそのまま使う。動画などは、表示中かどうかで中身が違うため作り直す。
+      // 読み込みに失敗した画像も、通信が戻ったあとに表示できるよう作り直す
+      const isReusable = existing && !existing.hasFailed() && (item.openMode === 'image' || existing.isCurrent === isCurrent);
       const slide = isReusable ? existing : createSlide(item, isCurrent);
       slide.isCurrent = isCurrent;
       slide.element.style.left = `${(i - index) * 100}%`;
@@ -1136,15 +1137,15 @@ import { setupTrack } from './track.js';
    * 項目を表示する枠を作成する。
    * @param {any} item 項目
    * @param {boolean} isCurrent 表示中の項目の場合は true。前後の項目の場合は false（動画などは静止画だけを出す）
-   * @returns {{element: HTMLElement, isCurrent: boolean, load: () => Promise<void>}} 枠と、中身を読み込む関数
+   * @returns {{element: HTMLElement, isCurrent: boolean, load: () => Promise<void>, hasFailed: () => boolean}} 枠と、中身を読み込む関数、読み込みに失敗したかどうかを返す関数
    */
   function createSlide(item, isCurrent) {
     const element = document.createElement('div');
     element.className = 'viewer-slide';
     if (item.openMode === 'image') {
-      const { image, load } = createImageContent(item);
+      const { image, load, hasFailed } = createImageContent(item);
       element.append(image);
-      return { element, isCurrent, load };
+      return { element, isCurrent, load, hasFailed };
     }
     element.classList.add('inset');
     if (!isCurrent) {
@@ -1156,7 +1157,7 @@ import { setupTrack } from './track.js';
     } else {
       element.append(createFileContent(item, t('UnsupportedFile')));
     }
-    return { element, isCurrent, load: () => Promise.resolve() };
+    return { element, isCurrent, load: () => Promise.resolve(), hasFailed: () => false };
   }
 
   /**
@@ -1172,6 +1173,8 @@ import { setupTrack } from './track.js';
       video.removeAttribute('src');
       video.load();
     }
+    // 続けてめくったときに、通り過ぎた画像の読み込みで表示中の画像を待たせない
+    slide.element.querySelector('.viewer-image')?.removeAttribute('src');
     slide.element.remove();
   }
 
@@ -1184,7 +1187,7 @@ import { setupTrack } from './track.js';
   /**
    * 画像を表示する要素を作成する。読み込みを終えるまではサムネイルを出し、表示できない場合は大きいサムネイルに切り替える。
    * @param {any} item 項目
-   * @returns {{image: HTMLImageElement, load: () => Promise<void>}} 要素と、画像を読み込む関数（読み終えるか失敗すると完了する）
+   * @returns {{image: HTMLImageElement, load: () => Promise<void>, hasFailed: () => boolean}} 要素と、画像を読み込む関数（読み終えるか失敗すると完了する）、読み込みに失敗したかどうかを返す関数
    */
   function createImageContent(item) {
     const image = document.createElement('img');
@@ -1194,6 +1197,7 @@ import { setupTrack } from './track.js';
     if (item.hasThumbnail) {
       image.style.backgroundImage = `url("/api/items/${item.id}/thumbnail")`;
     }
+    let hasFailed = false;
     let loading = null;
     const load = () => {
       loading ??= new Promise((resolve) => {
@@ -1209,6 +1213,7 @@ import { setupTrack } from './track.js';
       return loading;
     };
     image.addEventListener('error', () => {
+      hasFailed = true;
       if (item.hasThumbnail && !image.dataset.fallback) {
         image.dataset.fallback = '1';
         image.src = `/api/items/${item.id}/thumbnail?large=true`;
@@ -1217,7 +1222,7 @@ import { setupTrack } from './track.js';
       image.replaceWith(createMessage(t('ImageLoadFailed')));
       image.dispatchEvent(new Event('viewererror'));
     });
-    return { image, load };
+    return { image, load, hasFailed: () => hasFailed };
   }
 
   /**

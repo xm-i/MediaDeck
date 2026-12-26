@@ -180,6 +180,52 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 待っていた要求がすべて取り消された変換の結果を使い回さず、キャッシュを削除したあとの要求では変換し直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ImageConverter_AfterCancelledRequest_ConvertsAgain() {
+		var path = Path.Combine(this._directory, "photo.tiff");
+		using (var image = new MagickImage(MagickColors.Blue, 8, 8)) {
+			await image.WriteAsync(path);
+		}
+		var record = CreateRecord(1, path);
+		await Should.ThrowAsync<OperationCanceledException>(() => this._imageConverter.GetConvertedImagePathAsync(record, new CancellationToken(true)));
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+		while (!File.Exists(Path.Combine(this._imageConverter.CacheDirectory, BrowserImageConverter.CreateCacheFileName(record)))) {
+			// 始まっていた変換は最後まで続く
+			await Task.Delay(10, timeout.Token);
+		}
+		this._imageConverter.ClearCache();
+
+		File.Exists(await this._imageConverter.GetConvertedImagePathAsync(record, CancellationToken.None)).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 先頭のページが壊れているアーカイブでも、ページ数と、ほかのページを返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Archive_WithBrokenFirstPage_ReturnsOtherPages() {
+		var path = Path.Combine(this._directory, "broken-first.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			foreach (var name in new[] { "1.jpg", "2.jpg" }) {
+				using var stream = archive.CreateEntry(name).Open();
+				stream.Write(new byte[1000]);
+			}
+		}
+		// 先頭のエントリの圧縮データ（30 バイトのヘッダーとファイル名の後ろ）を、Deflate として読めない値で上書きする
+		await using (var file = File.OpenWrite(path)) {
+			file.Position = 30 + "1.jpg".Length;
+			file.WriteByte(0xFF);
+		}
+		using var sut = new WebViewerPageReader(x => new ArchivePageSource(new ArchivePageSession(x.FilePath, _ => true), this._imageConverter), this._timeProvider);
+		var record = CreateRecord(1, path);
+
+		(await sut.GetPageCountAsync(record, CancellationToken.None)).ShouldBe(2);
+		await Should.ThrowAsync<InvalidDataException>(() => sut.ReadPageAsync(record, 0, CancellationToken.None));
+		(await sut.ReadPageAsync(record, 1, CancellationToken.None)).ShouldNotBeNull().Content.Length.ShouldBe(1000);
+	}
+
+	/// <summary>
 	/// メディアアイテムを作成します。
 	/// </summary>
 	/// <param name="id">メディアアイテム ID</param>

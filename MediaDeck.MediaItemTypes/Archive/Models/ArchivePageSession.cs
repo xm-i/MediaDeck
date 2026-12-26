@@ -69,6 +69,30 @@ public sealed class ArchivePageSession : IDisposable {
 	}
 
 	/// <summary>
+	/// 画像ページの一覧を取得します。ページの中身は読まないため、壊れたページがあっても取得できます。
+	/// </summary>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>ページ（画像エントリ）の一覧。</returns>
+	public Task<IReadOnlyList<string>> GetPagesAsync(CancellationToken cancellationToken = default) {
+		ObjectDisposedException.ThrowIf(Volatile.Read(ref this._disposed) != 0, this);
+
+		if (Volatile.Read(ref this._pages) is { } knownPages) {
+			return Task.FromResult<IReadOnlyList<string>>(knownPages);
+		}
+
+		return Task.Run<IReadOnlyList<string>>(async () => {
+			await this._gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				ObjectDisposedException.ThrowIf(Volatile.Read(ref this._disposed) != 0, this);
+				return this.GetPagesCore();
+			} finally {
+				this.CleanupIfDisposedCore();
+				this._gate.Release();
+			}
+		}, cancellationToken);
+	}
+
+	/// <summary>
 	/// 1 回のアーカイブオープンで画像ページ一覧と 1 ページ目のバイト列をまとめて取得します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
@@ -81,12 +105,7 @@ public sealed class ArchivePageSession : IDisposable {
 			try {
 				ObjectDisposedException.ThrowIf(Volatile.Read(ref this._disposed) != 0, this);
 
-				if (this._pages is not { } pages) {
-					var reader = this.EnsureReaderOpen();
-					pages = reader.GetEntryNames(this._isImageEntry);
-					this._pages = pages;
-				}
-
+				var pages = this.GetPagesCore();
 				if (pages.Count == 0) {
 					return new ArchiveOpenResult(pages, null);
 				}
@@ -133,13 +152,7 @@ public sealed class ArchivePageSession : IDisposable {
 					return cached;
 				}
 
-				var pages = this._pages;
-				if (pages == null) {
-					var initReader = this.EnsureReaderOpen();
-					pages = initReader.GetEntryNames(this._isImageEntry);
-					this._pages = pages;
-				}
-
+				var pages = this.GetPagesCore();
 				if ((uint)pageIndex >= (uint)pages.Count) {
 					throw new ArgumentOutOfRangeException(nameof(pageIndex));
 				}
@@ -184,13 +197,7 @@ public sealed class ArchivePageSession : IDisposable {
 					return;
 				}
 
-				var pages = this._pages;
-				if (pages == null) {
-					var initReader = this.EnsureReaderOpen();
-					pages = initReader.GetEntryNames(this._isImageEntry);
-					this._pages = pages;
-				}
-
+				var pages = this.GetPagesCore();
 				if ((uint)pageIndex >= (uint)pages.Count) {
 					return;
 				}
@@ -256,6 +263,19 @@ public sealed class ArchivePageSession : IDisposable {
 				this._gate.Release();
 			}
 		}
+	}
+
+	/// <summary>
+	/// 画像ページの一覧を取得します。読み込み済みであれば、アーカイブを開かずに返します。<see cref="_gate"/> を取得した状態で呼び出します。
+	/// </summary>
+	/// <returns>ページの一覧</returns>
+	private List<string> GetPagesCore() {
+		if (this._pages is { } knownPages) {
+			return knownPages;
+		}
+		var pages = this.EnsureReaderOpen().GetEntryNames(this._isImageEntry);
+		Volatile.Write(ref this._pages, pages);
+		return pages;
 	}
 
 	private ArchiveFileReader EnsureReaderOpen() {
