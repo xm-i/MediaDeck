@@ -36,10 +36,11 @@ internal static partial class StartupErrorReporter {
 	/// <param name="exception">起動処理で発生した例外。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <param name="owner">メッセージボックスのオーナーウィンドウ。<c>null</c> の場合はオーナーなしで表示します。</param>
-	public static void Show(Exception exception, IStringProvider stringProvider, Window? owner) {
+	/// <param name="guidance">例外の種類から決まる文言の代わりに表示する、対処方法の案内。<c>null</c> の場合は例外の種類から決めます。</param>
+	public static void Show(Exception exception, IStringProvider stringProvider, Window? owner, string? guidance = null) {
 		try {
 			var title = stringProvider.GetString("App_StartupError_Title");
-			var message = BuildMessage(exception, stringProvider);
+			var message = BuildMessage(exception, stringProvider, guidance);
 			var ownerHandle = owner != null ? WindowNative.GetWindowHandle(owner) : 0;
 			_ = MessageBox(ownerHandle, message, title, MessageBoxOk | MessageBoxIconError | MessageBoxSetForeground);
 		} catch {
@@ -52,13 +53,14 @@ internal static partial class StartupErrorReporter {
 	/// </summary>
 	/// <param name="exception">起動処理で発生した例外。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
+	/// <param name="guidance">例外の種類から決まる文言の代わりに表示する案内。</param>
 	/// <returns>メッセージボックスに表示する本文。</returns>
-	private static string BuildMessage(Exception exception, IStringProvider stringProvider) {
+	private static string BuildMessage(Exception exception, IStringProvider stringProvider, string? guidance) {
 		if (exception is BaseDirectoryUnavailableException unavailable) {
 			// ログも同じ保存先に置くため、ログフォルダは案内しない
 			return stringProvider.GetString("App_StartupError_BaseDirectoryUnavailable", unavailable.BaseDirectory);
 		}
-		var detail = exception switch {
+		var detail = guidance ?? exception switch {
 			DatabaseVersionTooNewException tooNew => stringProvider.GetString("App_StartupError_DatabaseTooNew", tooNew.DatabaseVersion, tooNew.SupportedVersion),
 			StoreFileUnreadableException unreadable => stringProvider.GetString("App_StartupError_StoreFileUnreadable", unreadable.FilePath),
 			_ => stringProvider.GetString("App_StartupError_Message", stringProvider.GetErrorMessage(exception))

@@ -1656,6 +1656,19 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>Il database è stato aggiornato da una versione più recente di MediaDeck e non può essere aperto da questa versione (versione del database: {0}, versione supportata: {1}). Aggiornare MediaDeck alla versione più recente.</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>Impossibile avviare MediaDeck perché il database è danneggiato. Per tornare a un backup, aprire la cartella seguente e procedere come indicato.
+{0}
+
+1. Spostare “{1}”, “{1}-wal” e “{1}-shm” in un’altra cartella. Ignorare quelli non presenti.
+2. Creare una copia di “{2}” e rinominarla in “{1}”.
+3. Avviare MediaDeck.</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>Impossibile avviare MediaDeck perché il database è danneggiato. Non è stato trovato alcun backup ripristinabile.
+Per avviare con un database vuoto, spostare “{1}”, “{1}-wal” e “{1}-shm” (quelli presenti) dalla cartella seguente a un’altra cartella. I file aggiunti, i tag e le classificazioni non verranno mantenuti.
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>MediaDeck verrà chiuso perché non è possibile leggere il file seguente. Potrebbe essere in uso da un'altra app. Attendere qualche istante, quindi riavviare MediaDeck.
 {0}</value>

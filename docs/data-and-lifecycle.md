@@ -29,6 +29,7 @@
 | `MediaDeck.states` | タブ・ウィンドウ状態 JSON（`StateStore`） |
 | `pix.db`（＋`pix.db-wal`, `pix.db-shm`） | SQLite データベース本体と WAL ファイル |
 | `pix.db.bak-v<ver>-<yyyyMMdd-HHmmss>[-manual\|-restore][-N]` | DB バックアップファイル |
+| `pix.db.corrupted-<yyyyMMdd-HHmmss>[-N]`（＋`-wal`） | 壊れてバージョンも読み取れない DB を、復元で入れ替えるときに残したもの。バックアップの一覧には出ない |
 | `pix.db.backup.tmp` / `pix.db.restore.tmp` / `pix.db.restore-request` | バックアップ作成・復元予約・入れ替え用の一時/予約ファイル |
 | `MediaDeck.config.corrupted-*` / `MediaDeck.states.corrupted-*` | 破損検出時に退避した設定・状態ファイル |
 | `thumbs/<size>/<xx>/<rest>.webp`・`thumbs/large/<size>/<xx>/<rest>.webp` | サムネイル画像（GUID 先頭 2 文字で 256 分割。`PathConfig.ThumbnailFolderPath` で変更可）。透明な部分がある画像は末尾を `-alpha.webp` にする。以前のバージョンや、WebP を表示できない PC で作ったものは `.jpg` で、作り直すまでそのまま使う。使われずに残ったものは、メンテナンス画面で削除する（下記） |
@@ -105,7 +106,7 @@ sequenceDiagram
     RS->>RS: pix.db.backup.tmp を掃除
     RS->>RS: FinishInterruptedReplacement (中断復元があれば完了)
     RS->>RS: restore.tmp へコピー・版検証・restore-request 先消し
-    RS->>RS: 現 DB を journal_mode=DELETE で単一化し BeforeRestore へ退避
+    RS->>RS: 現 DB を journal_mode=DELETE で単一化し BeforeRestore へ退避（読み取れなければ corrupted へ）
     RS->>RS: restore.tmp を pix.db へ移動
     RS->>Mig: InitializeAsync()
     alt マイグレーション失敗
@@ -118,7 +119,15 @@ sequenceDiagram
 - 復元予約ファイル（`pix.db.restore-request`）にはパストラバーサル防止のため**ファイル名のみ**を記録します。
 - 入れ替え前に `pix.db.restore-request` を削除することで、クラッシュ時の無限復元ループを防ぎます。
 - 予約を消してから既存 DB を退避するまでの間にクラッシュした場合（`pix.db` と `pix.db.restore.tmp` が存在・予約なし）は、`DiscardInterruptedReservation` が一時ファイルを消し、復元の失敗として知らせます。
+- 今の DB が壊れていてバージョンを読み取れない場合も、復元を続けます。DB は `-wal` と一緒に `pix.db.corrupted-*` として残します（`KeepUnreadableDatabase`）。使用中で開けないだけの場合は、壊れているとはみなさず、復元を取り消します。判定は `DatabaseCorruption` にまとめています。
 - 既存 DB 退避直後にクラッシュした場合（`pix.db` 不在・予約なし・`pix.db.restore.tmp` 存在）は、次回起動時の `FinishInterruptedReplacement` が自動で入れ替えを完了します。
+
+### 3.5 壊れて起動できないとき（`DatabaseRecoveryGuide`）
+
+復元の操作はメンテナンス画面にあり、起動できないと使えません。DB の破損（SQLite のエラーコード 11 と 26）で起動に失敗したときは、起動の失敗のメッセージに、DB のフォルダと、手でバックアップに戻す手順を表示します（Issue #533）。
+
+- 案内するのは、中身を調べて復元できると分かったもののうち、最も新しいバックアップです（`DatabaseRestoreService.CheckAsync`）。
+- 復元できるバックアップがなければ、そのことと、空の DB で始める方法を表示します。
 
 ---
 
@@ -145,7 +154,7 @@ sequenceDiagram
       - `ImageMagickResourceLimiter.Apply()` / `ImageMagickFormatRestriction.Apply()`
       - `ITagsManager.InitializeAsync()`、`BackgroundTasksModel.Start()`
    2. `WindowManager.RestoreWindows()`（最低 1 ウィンドウ 1 タブ保証・`SessionEndingHook.Attach`）。登録フォルダ 0 件なら `FolderManagerWindow` を自動表示。
-   3. 起動失敗時は `StartupErrorReporter.Show` で例外種別ごとのメッセージとログフォルダを表示して終了。
+   3. 起動失敗時は `StartupErrorReporter.Show` で例外種別ごとのメッセージとログフォルダを表示して終了（DB の破損では、バックアップから戻す手順を案内する。3.5）。
    4. スプラッシュを閉じた後、`StoreAutoSaveService.Start()` → 前回更新結果通知 → 復元結果通知 → サムネイルの場所の変更の通知 → `StartStartupFolderScan()` → `AppUpdateCheckScheduler.Start()` → `IWebViewerService.Initialize()`。
 
 - **2 回目起動のリダイレクト**: 通常稼働中は新ウィンドウを開きます。終了処理中（`IsShuttingDown`）に受けた場合は `_isRelaunchRequested = true` として終了完了後に `AppInstance.Restart` します。

@@ -1,7 +1,9 @@
 using MediaDeck.Composition.Database.Migrations;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -190,6 +192,129 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// 今のデータベースが壊れていてバージョンも読み取れない場合に、復元を続けることと、
+	/// 壊れたデータベースを取り込まれていない変更（WAL）と一緒に残し、復元できるバックアップとしては扱わないことを検証します。
+	/// </summary>
+	/// <param name="damage">壊し方。</param>
+	[Theory]
+	[InlineData(DatabaseDamage.Header)]
+	[InlineData(DatabaseDamage.VersionTable)]
+	[InlineData(DatabaseDamage.MissingVersionTable)]
+	public async Task InitializeDatabaseAsync_WhenCurrentDatabaseIsUnreadable_KeepsItAndRestores(DatabaseDamage damage) {
+		var databaseFilePath = this._pathProvider.DatabaseFilePath;
+		await DamageAsync(databaseFilePath, damage);
+		if (damage == DatabaseDamage.Header) {
+			// 内容は読み取れなくても、復旧に使えるかもしれないため、消さずに残す
+			File.WriteAllText($"{databaseFilePath}-wal", "unmerged changes");
+		}
+		var damagedLength = new FileInfo(databaseFilePath).Length;
+
+		this._service.Reserve(this._backupService.GetBackups().Single());
+		await this._service.InitializeDatabaseAsync();
+
+		(await ReadContentsAsync(databaseFilePath)).ShouldBe("backup");
+		this._service.Outcome.ShouldNotBeNull().IsSucceeded.ShouldBeTrue();
+		this._backupService.GetBackups().Single().Kind.ShouldBe(DatabaseBackupKind.Manual);
+		var kept = Directory.GetFiles(this._pathProvider.BaseDirectory, "pix.db.corrupted-*");
+		new FileInfo(kept.Single(x => !x.EndsWith("-wal", StringComparison.Ordinal))).Length.ShouldBe(damagedLength);
+		if (damage == DatabaseDamage.Header) {
+			File.ReadAllText(kept.Single(x => x.EndsWith("-wal", StringComparison.Ordinal))).ShouldBe("unmerged changes");
+		}
+		this.GetWorkFiles().ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 壊れたデータベースの代わりに復元したものも使えなかった場合に、壊れたデータベースを取り込まれていない変更（WAL）と一緒に元に戻し、
+	/// 起動の失敗として伝えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeDatabaseAsync_WhenBothDatabasesAreUnusable_PutsUnreadableDatabaseBack() {
+		var databaseFilePath = this._pathProvider.DatabaseFilePath;
+		await DamageAsync(databaseFilePath, DatabaseDamage.Header);
+		File.WriteAllText($"{databaseFilePath}-wal", "unmerged changes");
+		var damaged = File.ReadAllBytes(databaseFilePath);
+		var migration = new Mock<IDatabaseMigrationService>();
+		migration.Setup(x => x.InitializeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("failed"));
+		using var service = this.CreateService(migration.Object);
+		service.Reserve(this._backupService.GetBackups().Single());
+
+		await Should.ThrowAsync<InvalidOperationException>(() => service.InitializeDatabaseAsync());
+
+		File.ReadAllBytes(databaseFilePath).ShouldBe(damaged);
+		File.ReadAllText($"{databaseFilePath}-wal").ShouldBe("unmerged changes");
+		Directory.GetFiles(this._pathProvider.BaseDirectory, "pix.db.corrupted-*").ShouldBeEmpty();
+		this._backupService.GetBackups().Single().Kind.ShouldBe(DatabaseBackupKind.Manual);
+	}
+
+	/// <summary>
+	/// 今のデータベースを別のプロセスが使っているときは、壊れているとはみなさず、復元を取り消してそのまま残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InitializeDatabaseAsync_WhenCurrentDatabaseIsInUse_DoesNotReplaceIt() {
+		var databaseFilePath = this._pathProvider.DatabaseFilePath;
+		this._service.Reserve(this._backupService.GetBackups().Single());
+
+		await using (var db = this._dbFactory.CreateDbContext()) {
+			await db.Database.OpenConnectionAsync();
+			await using var transaction = await db.Database.BeginTransactionAsync();
+			await db.TagCategories.ExecuteUpdateAsync(x => x.SetProperty(c => c.Detail, "editing"));
+			using var service = this.CreateService(Mock.Of<IDatabaseMigrationService>());
+
+			await service.InitializeDatabaseAsync();
+
+			service.Outcome.ShouldBe(new DatabaseRestoreOutcome(false, null));
+		}
+
+		(await ReadContentsAsync(databaseFilePath)).ShouldBe("current");
+		Directory.GetFiles(this._pathProvider.BaseDirectory, "pix.db.corrupted-*").ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 起動の失敗がデータベースの破損によるものであれば、復元できる最も新しいバックアップと、データベースの場所を案内することを検証します。
+	/// </summary>
+	/// <param name="damage">壊し方。</param>
+	[Theory]
+	[InlineData(DatabaseDamage.Header)]
+	[InlineData(DatabaseDamage.VersionTable)]
+	public async Task RecoveryGuide_WhenDatabaseIsDamaged_ShowsLatestRestorableBackup(DatabaseDamage damage) {
+		var restorable = this._backupService.GetBackups().Single();
+		// 壊れているものと、このアプリでは開けないものは、新しくても案内しない
+		var newer = restorable.CreatedAt.AddDays(1);
+		var broken = DatabaseBackupStorage.CreateFilePath(this._pathProvider.DatabaseFilePath, DatabaseBackupKind.BeforeRestore, DatabaseMigrationRegistry.LatestVersion, newer);
+		File.WriteAllText(broken, "this is not a database file, so SQLite refuses to read it.");
+		File.Copy(restorable.FilePath, DatabaseBackupStorage.CreateFilePath(this._pathProvider.DatabaseFilePath, DatabaseBackupKind.Manual, DatabaseMigrationRegistry.LatestVersion + 1, newer));
+		await DamageAsync(this._pathProvider.DatabaseFilePath, damage);
+		var exception = await Should.ThrowAsync<Exception>(() => this._service.InitializeDatabaseAsync());
+
+		(await this.CreateGuideMessageAsync(exception)).ShouldBe(
+			$"App_StartupError_DatabaseCorrupted|{this._pathProvider.BaseDirectory}|pix.db|{Path.GetFileName(restorable.FilePath)}");
+	}
+
+	/// <summary>
+	/// 復元できるバックアップが無い場合は、無いことを案内することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RecoveryGuide_WithoutRestorableBackup_TellsNoBackup() {
+		TestFiles.Delete(this._backupService.GetBackups().Single().FilePath);
+		await DamageAsync(this._pathProvider.DatabaseFilePath, DatabaseDamage.Header);
+		var exception = await Should.ThrowAsync<Exception>(() => this._service.InitializeDatabaseAsync());
+
+		(await this.CreateGuideMessageAsync(exception)).ShouldBe(
+			$"App_StartupError_DatabaseCorrupted_NoBackup|{this._pathProvider.BaseDirectory}|pix.db");
+	}
+
+	/// <summary>
+	/// データベースの破損と関係のない失敗では、バックアップから戻す案内を出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RecoveryGuide_WhenDatabaseIsNotDamaged_ReturnsNull() {
+		(await this.CreateGuideMessageAsync(new InvalidOperationException("failed"))).ShouldBeNull();
+		// 5 は SQLITE_BUSY（使用中）
+		(await this.CreateGuideMessageAsync(new SqliteException("database is locked", 5))).ShouldBeNull();
+		(await this.CreateGuideMessageAsync(new DatabaseVersionTooNewException(99, 1))).ShouldBeNull();
+	}
+
+	/// <summary>
 	/// 予約したあとにバックアップが使えなくなっていた場合に、今のデータベースのまま起動し、次の起動では繰り返さないことを検証します。
 	/// </summary>
 	/// <param name="contents">バックアップの中身。<c>null</c> の場合はファイルを消す。</param>
@@ -316,6 +441,45 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// 起動に失敗したときの案内を作ります。文言は、リソースキーと引数を <c>|</c> でつないだものになります。
+	/// </summary>
+	/// <param name="exception">起動の失敗の原因。</param>
+	/// <returns>案内。破損による失敗でない場合は <c>null</c>。</returns>
+	private async Task<string?> CreateGuideMessageAsync(Exception exception) {
+		var stringProvider = new Mock<IStringProvider>();
+		stringProvider
+			.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
+			.Returns((string key, object?[] args) => string.Join('|', args.Prepend(key)));
+		using var guide = new DatabaseRecoveryGuide(this._pathProvider, this._backupService, this._service, stringProvider.Object);
+		return await guide.CreateMessageAsync(exception);
+	}
+
+	/// <summary>
+	/// データベースを、起動できないように壊します。
+	/// </summary>
+	/// <param name="filePath">データベースファイルのパス。</param>
+	/// <param name="damage">壊し方。</param>
+	/// <returns>処理を表すタスク。</returns>
+	private static async Task DamageAsync(string filePath, DatabaseDamage damage) {
+		switch (damage) {
+			case DatabaseDamage.Header:
+				// 実行した SQL が WAL に残っていると、あとで本体の先頭が書き直されるため、先に取り込む
+				await ExecuteAsync(filePath, "PRAGMA journal_mode=DELETE;");
+				using (var stream = TestFiles.OpenExclusive(filePath)) {
+					stream.Write([.. Enumerable.Repeat((byte)0xFF, 100)]);
+				}
+				break;
+			case DatabaseDamage.VersionTable:
+				await ExecuteAsync(filePath, "PRAGMA journal_mode=DELETE;");
+				CorruptTable(filePath, "DbVersions");
+				break;
+			default:
+				await ExecuteAsync(filePath, "DROP TABLE DbVersions;");
+				break;
+		}
+	}
+
+	/// <summary>
 	/// 復元やバックアップの途中でだけ使うファイルのうち、残っているものを取得します。
 	/// </summary>
 	/// <returns>残っているファイルのパス。</returns>
@@ -368,5 +532,25 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 		using var stream = TestFiles.OpenExclusive(filePath);
 		stream.Position = (long)(rootPage - 1) * pageSize;
 		stream.Write([.. Enumerable.Repeat((byte)0xFF, pageSize)]);
+	}
+
+	/// <summary>
+	/// テストで使う、データベースの壊し方。
+	/// </summary>
+	public enum DatabaseDamage {
+		/// <summary>
+		/// ファイルの先頭を壊す。SQLite はデータベースのファイルとして認識できない。
+		/// </summary>
+		Header,
+
+		/// <summary>
+		/// バージョンの表のページを壊す。開くことはできるが、バージョンを読み取れない。
+		/// </summary>
+		VersionTable,
+
+		/// <summary>
+		/// バージョンの表を消す。
+		/// </summary>
+		MissingVersionTable,
 	}
 }
