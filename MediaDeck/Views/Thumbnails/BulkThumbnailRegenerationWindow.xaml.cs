@@ -26,7 +26,7 @@ public sealed partial class BulkThumbnailRegenerationWindow : Microsoft.UI.Xaml.
 
 		WindowSizeHelper.SetInitialSize(this, 1120, 720);
 
-		this.ViewModel.CurrentProcessingItem
+		var scrollSubscription = this.ViewModel.CurrentProcessingItem
 			.Where(item => item is not null)
 			.Subscribe(item => {
 				if (item is not null && this.TargetItemsListView.IsLoaded) {
@@ -35,7 +35,9 @@ public sealed partial class BulkThumbnailRegenerationWindow : Microsoft.UI.Xaml.
 			})
 			.AddTo(this._disposable);
 
-		this.Closed += (s, e) => this._disposable.Dispose();
+		// 破棄は入力の確定を待つため、閉じたあとの一覧をスクロールしないよう、こちらは先に止める
+		this.Closed += (_, _) => scrollSubscription.Dispose();
+		WindowCloseHelper.DisposeOnClosed(this, this._disposable);
 	}
 
 	/// <summary>

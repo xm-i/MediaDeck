@@ -314,6 +314,17 @@ $windows = [ordered]@{
       Invoke-Element (Get-Element $texts['Duplicate_StartDetection.Content'] -Root $window -Type $types::Button)
       $null = Get-Element '三角形のコピー.png' -Root $window
     } }
+  'thumbnail-bulk' = @{ Open = {
+      Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+      (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+      Invoke-Click (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -Right
+      Invoke-Element (Get-Element $texts['Viewer_ContextRecreateThumbnail'] -Type $types::MenuItem)
+    }; Prepare = {
+      (Get-Element $texts['BulkThumbnailRegeneration_UseCurrentMethod.Content'] -Root $window -Type $types::CheckBox).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+      # 動画の抽出位置の欄に入力したまま閉じる。閉じるときにアプリが落ちると、次の画面から撮れなくなるため気付ける
+      (Wait-For '入力できる抽出位置の欄' { Find-Element 'InputBox' -Root $window | Where-Object { $_.Current.IsEnabled } }).SetFocus()
+      [System.Windows.Forms.SendKeys]::SendWait('7')
+    } }
   'statistics' = @{ Open = { Invoke-Menu 'NavMenu_Statistics' } }
   'web-viewer' = @{ Open = { Invoke-Menu 'NavMenu_WebViewer' } }
   'maintenance' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' } }

@@ -193,7 +193,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Failed);
 		itemList[0].ErrorMessage.Value.ShouldBe("thumbnail failed");
 		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
-		itemList[1].ErrorMessage.Value.ShouldBeNull();
+		// null にすると、x:Bind の関数が呼ばれず、画面のエラー行が隠れない
+		itemList[1].ErrorMessage.Value.ShouldBe(string.Empty);
 	}
 
 	/// <summary>
@@ -628,7 +629,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.SucceededCount.Value.ShouldBe(1);
 		vm.FailedCount.Value.ShouldBe(0);
 		item.Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
-		item.ErrorMessage.Value.ShouldBeNull();
+		item.ErrorMessage.Value.ShouldBe(string.Empty);
 		item.ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
 	}
 
@@ -793,6 +794,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.SucceededCount.Value.ShouldBe(2);
 		vm.FailedCount.Value.ShouldBe(0);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		items[0].ErrorMessage.Value.ShouldBe(string.Empty);
 	}
 
 	/// <summary>

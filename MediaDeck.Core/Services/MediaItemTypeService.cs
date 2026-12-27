@@ -52,6 +52,10 @@ public class MediaItemTypeService(IEnumerable<IMediaItemFactory> mediaItemFactor
 
 	/// <inheritdoc />
 	public IMediaItemFactory GetMediaItemFactory(string path) {
+		// 「Backup.zip」のように拡張子の付いた名前のフォルダーを、拡張子だけを見てファイルと間違えないよう、フォルダーかどうかを先に確かめる
+		if (this.IsTargetPath(path, MediaType.FolderGroup)) {
+			return this.GetMediaItemFactory(MediaType.FolderGroup);
+		}
 		var type = this._mediaItemTypeProviders.FirstOrDefault(x => x.IsTargetPath(path))?.MediaType ?? this._unknownMediaItemFactory.MediaType;
 		return this.GetMediaItemFactory(type);
 	}

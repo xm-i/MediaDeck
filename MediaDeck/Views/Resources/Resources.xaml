@@ -20,6 +20,7 @@
 	<uiConverters:ParenthesizedCountConverter x:Key="ParenthesizedCountConverter" />
 	<uiConverters:ParenthesizedCountConverter x:Key="CountSuffixConverter" IsSuffix="True" />
 	<uiConverters:NumberBoxIntConverter x:Key="NumberBoxIntConverter" />
+	<uiConverters:NumberBoxDoubleConverter x:Key="NumberBoxDoubleConverter" />
 
 	<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
 	<converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />

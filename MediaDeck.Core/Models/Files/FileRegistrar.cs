@@ -157,11 +157,12 @@ public class FileRegistrar : ServiceBase {
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテムID</param>
 	/// <param name="filePath">ファイルパス</param>
+	/// <param name="mediaType">登録されているメディア種別</param>
 	/// <param name="ct">キャンセルトークン</param>
 	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c></returns>
-	public async Task<MediaItem?> ReanalyzeAndWaitAsync(long mediaItemId, string filePath, CancellationToken ct = default) {
+	public async Task<MediaItem?> ReanalyzeAndWaitAsync(long mediaItemId, string filePath, MediaType mediaType, CancellationToken ct = default) {
 		ct.ThrowIfCancellationRequested();
-		var request = new RegistrationRequest(filePath, mediaItemId);
+		var request = new RegistrationRequest(filePath, mediaItemId, mediaType);
 		var tcs = new TaskCompletionSource<MediaItem?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		lock (this._waiterLock) {
@@ -306,13 +307,14 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="ct">キャンセルトークン。</param>
 	private async Task ProcessRequestCoreAsync(RegistrationRequest request, CancellationToken ct) {
 		ct.ThrowIfCancellationRequested();
-		var mediaItemFactory = this._mediaItemTypeService.GetMediaItemFactory(request.FilePath);
-		if (mediaItemFactory.MediaType == MediaType.Unknown) {
+		// 種別が分かっている登録済みのアイテムは、パスから判定し直さない。無くなったフォルダーは、パスだけではフォルダーグループだと分からない
+		var mediaType = request.MediaType ?? this._mediaItemTypeService.GetMediaItemFactory(request.FilePath).MediaType;
+		if (mediaType == MediaType.Unknown) {
 			this.CompleteWaiters(request, null);
 			return;
 		}
 
-		var fileOperator = this._fileOperators.First(x => x.TargetMediaType == mediaItemFactory.MediaType);
+		var fileOperator = this._fileOperators.First(x => x.TargetMediaType == mediaType);
 		if (request.ReanalyzeMediaItemId is { } mediaItemId) {
 			var updated = await this.ReanalyzeItemCoreAsync(fileOperator, mediaItemId, request.FilePath, ct).ConfigureAwait(false);
 			if (updated != null) {
@@ -535,7 +537,8 @@ public class FileRegistrar : ServiceBase {
 	/// </summary>
 	/// <param name="FilePath">対象ファイルパス</param>
 	/// <param name="ReanalyzeMediaItemId">再解析対象のメディアアイテム ID（新規登録時は null）</param>
-	private sealed record RegistrationRequest(string FilePath, long? ReanalyzeMediaItemId);
+	/// <param name="MediaType">登録されているメディア種別（パスから判定する場合は null）</param>
+	private sealed record RegistrationRequest(string FilePath, long? ReanalyzeMediaItemId, MediaType? MediaType = null);
 
 	/// <summary>
 	/// <see cref="RegistrationRequest"/> の重複判定用比較器です。

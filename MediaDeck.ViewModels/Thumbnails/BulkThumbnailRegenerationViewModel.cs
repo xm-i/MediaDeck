@@ -437,7 +437,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this.CurrentProcessingItem.Value = null;
 		foreach (var item in this._items) {
 			item.Status.Value = BulkRegenerationStatus.Pending;
-			item.ErrorMessage.Value = null;
+			item.ErrorMessage.Value = string.Empty;
 		}
 
 		// 一覧の順に処理するため、順序の保証されない Dictionary からではなくリストから渡す
@@ -501,7 +501,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 				break;
 			case ThumbnailRegenerationStatus.Failed:
 				item.Status.Value = BulkRegenerationStatus.Failed;
-				item.ErrorMessage.Value = progress.Exception is { } exception ? this._stringProvider.GetErrorMessage(exception) : null;
+				item.ErrorMessage.Value = progress.Exception is { } exception ? this._stringProvider.GetErrorMessage(exception) : string.Empty;
 				this.FailedCount.Value++;
 				break;
 		}

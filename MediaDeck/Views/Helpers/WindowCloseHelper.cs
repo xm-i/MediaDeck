@@ -44,4 +44,14 @@ public static class WindowCloseHelper {
 			}
 		};
 	}
+
+	/// <summary>
+	/// ウィンドウが閉じられたときに、入力中の値の確定を待ってから ViewModel などを破棄するよう登録します。
+	/// 閉じるときの保存が要らないウィンドウに使います。待つ理由は <see cref="SaveAndDisposeOnClosed"/> を参照してください。
+	/// </summary>
+	/// <param name="window">対象のウィンドウ</param>
+	/// <param name="disposable">破棄するもの</param>
+	public static void DisposeOnClosed(Window window, IDisposable disposable) {
+		SaveAndDisposeOnClosed(window, static () => { }, disposable);
+	}
 }
