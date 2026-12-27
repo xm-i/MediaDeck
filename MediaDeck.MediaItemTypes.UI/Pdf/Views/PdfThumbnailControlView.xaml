@@ -16,7 +16,7 @@
             <StackPanel Orientation="Horizontal" Spacing="4" >
                 <FontIcon Glyph="&#xEA90;"
                     FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                <TextBlock Text="{x:Bind ViewModel.FilePath, Converter={StaticResource FilePathToExtensionConverter}}"
+                <TextBlock Text="{x:Bind ViewModel.FilePath, Converter={StaticResource FilePathToExtensionConverter}, Mode=OneWay}"
                     FontSize="{StaticResource CaptionFontSize}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </StackPanel>
         </Border>
