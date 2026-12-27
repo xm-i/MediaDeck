@@ -29,7 +29,7 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 	public DatabaseBackupsViewModelTests() {
 		this._recycleBin.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns<IReadOnlyList<string>>(paths => {
 			foreach (var path in paths) {
-				File.Delete(path);
+				TestFiles.Delete(path);
 			}
 			return paths;
 		});
@@ -120,18 +120,18 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 		using var resume = new ManualResetEventSlim();
 		pathProvider.SetupGet(x => x.DatabaseFilePath).Returns(() => {
 			started.Set();
-			resume.Wait(TimeSpan.FromSeconds(5));
+			resume.Wait(TestTimeouts.Wait);
 			return this._pathProvider.DatabaseFilePath;
 		});
 		using var service = this.CreateService(pathProvider.Object);
 		var viewModel = this.CreateViewModel(service);
 
 		var loading = viewModel.LoadAsync();
-		started.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+		started.Wait(TestTimeouts.Wait).ShouldBeTrue();
 		viewModel.Dispose();
 		resume.Set();
 
-		await loading.WaitAsync(TimeSpan.FromSeconds(5));
+		await loading.WaitAsync(TestTimeouts.Wait);
 	}
 
 	/// <summary>
@@ -183,7 +183,7 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 			viewModel.CreateCommand.CanExecute().ShouldBeFalse();
 			viewModel.Dispose();
 		}
-		await creating.WaitAsync(TimeSpan.FromSeconds(10));
+		await creating.WaitAsync(TestTimeouts.Wait);
 
 		this._service.GetBackups().Count.ShouldBe(1);
 		this._notification.Verify(x => x.Notify(It.Is<AppNotification>(n => n.Message == "Maintenance_BackupCreated")), Times.Once);
@@ -233,7 +233,7 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 			this._viewModel.Dispose();
 		}
 
-		(await reserving.WaitAsync(TimeSpan.FromSeconds(10))).ShouldBeFalse();
+		(await reserving.WaitAsync(TestTimeouts.Wait)).ShouldBeFalse();
 		File.Exists(this.RequestFilePath).ShouldBeFalse();
 	}
 

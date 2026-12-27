@@ -199,7 +199,7 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	public async Task InitializeDatabaseAsync_WhenBackupIsUnusable_KeepsDatabase(string? contents) {
 		var backup = this._backupService.GetBackups().Single();
 		this._service.Reserve(backup);
-		File.Delete(backup.FilePath);
+		TestFiles.Delete(backup.FilePath);
 		if (contents is not null) {
 			File.WriteAllText(backup.FilePath, contents);
 		}
@@ -259,7 +259,7 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 	public async Task InitializeDatabaseAsync_WhenPreviousReplacementWasInterrupted_FinishesIt() {
 		var databaseFilePath = this._pathProvider.DatabaseFilePath;
 		File.Copy(this._backupService.GetBackups().Single().FilePath, $"{databaseFilePath}.restore.tmp");
-		File.Move(databaseFilePath, DatabaseBackupStorage.CreateFilePath(databaseFilePath, DatabaseBackupKind.BeforeRestore, 12, new DateTime(2026, 1, 2, 3, 4, 5)));
+		TestFiles.Move(databaseFilePath, DatabaseBackupStorage.CreateFilePath(databaseFilePath, DatabaseBackupKind.BeforeRestore, 12, new DateTime(2026, 1, 2, 3, 4, 5)));
 
 		await this._service.InitializeDatabaseAsync();
 
@@ -301,7 +301,7 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 		File.WriteAllText(backup.FilePath, string.Empty);
 		(await this._service.CheckAsync(backup)).ShouldBe(DatabaseBackupCheckResult.Unreadable);
 
-		File.Delete(backup.FilePath);
+		TestFiles.Delete(backup.FilePath);
 		(await this._service.CheckAsync(backup)).ShouldBe(DatabaseBackupCheckResult.Unreadable);
 		File.Exists(backup.FilePath).ShouldBeFalse();
 	}
@@ -365,7 +365,7 @@ public sealed class DatabaseRestoreServiceTests : IAsyncLifetime {
 		using var db = new FileTestDbFactory(filePath).CreateDbContext();
 		var pageSize = db.Database.SqlQueryRaw<int>("SELECT page_size AS Value FROM pragma_page_size").Single();
 		var rootPage = db.Database.SqlQueryRaw<int>("SELECT rootpage AS Value FROM sqlite_master WHERE name = {0}", tableName).Single();
-		using var stream = File.OpenWrite(filePath);
+		using var stream = TestFiles.OpenExclusive(filePath);
 		stream.Position = (long)(rootPage - 1) * pageSize;
 		stream.Write([.. Enumerable.Repeat((byte)0xFF, pageSize)]);
 	}

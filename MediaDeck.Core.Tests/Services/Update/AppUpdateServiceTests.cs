@@ -493,9 +493,9 @@ public class AppUpdateServiceTests {
 
 		// Act
 		var task = service.DownloadAndApplyUpdateAsync();
-		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await downloadStarted.Task.WaitAsync(TestTimeouts.Wait);
 		service.CancelInstall();
-		var result = await task.WaitAsync(TimeSpan.FromSeconds(5));
+		var result = await task.WaitAsync(TestTimeouts.Wait);
 
 		// Assert
 		result.Status.ShouldBe(UpdateInstallStatus.Canceled);
@@ -524,7 +524,7 @@ public class AppUpdateServiceTests {
 		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
 		await service.CheckForUpdatesAsync();
 		var installTask = service.DownloadAndApplyUpdateAsync();
-		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await downloadStarted.Task.WaitAsync(TestTimeouts.Wait);
 
 		// Act
 		var result = await service.CheckForUpdatesAsync();
@@ -535,7 +535,7 @@ public class AppUpdateServiceTests {
 		result.UpdateInfo.ShouldBe(service.AvailableUpdate.CurrentValue);
 
 		service.CancelInstall();
-		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
+		(await installTask.WaitAsync(TestTimeouts.Wait)).Status.ShouldBe(UpdateInstallStatus.Canceled);
 	}
 
 	/// <summary>
@@ -557,7 +557,7 @@ public class AppUpdateServiceTests {
 		using var service = new AppUpdateService(env, NullLogger<AppUpdateService>.Instance, handler, TestApiUrl, installer);
 		await service.CheckForUpdatesAsync();
 		var installTask = service.DownloadAndApplyUpdateAsync();
-		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await downloadStarted.Task.WaitAsync(TestTimeouts.Wait);
 
 		// Act
 		var result = await service.DownloadAndApplyUpdateAsync();
@@ -568,7 +568,7 @@ public class AppUpdateServiceTests {
 		service.FailureReason.CurrentValue.ShouldBe(AppUpdateFailureReason.None);
 
 		service.CancelInstall();
-		(await installTask.WaitAsync(TimeSpan.FromSeconds(5))).Status.ShouldBe(UpdateInstallStatus.Canceled);
+		(await installTask.WaitAsync(TestTimeouts.Wait)).Status.ShouldBe(UpdateInstallStatus.Canceled);
 	}
 
 	/// <summary>

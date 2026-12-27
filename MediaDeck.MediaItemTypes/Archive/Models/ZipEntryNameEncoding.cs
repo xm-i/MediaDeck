@@ -12,6 +12,11 @@ namespace MediaDeck.MediaItemTypes.Archive.Models;
 /// すべてを UTF-8 として読むと、文字化けするだけでなく、別の名前が同じ文字列になって一部のページが見つからなくなる。
 /// </remarks>
 public sealed class ZipEntryNameEncoding : Encoding {
+	/// <summary>
+	/// 専用の文字コードがない言語の Windows が、コマンド プロンプトで使う文字コード（英語の IBM437）。
+	/// </summary>
+	private const int DefaultOemCodePage = 437;
+
 	private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 	private readonly Encoding _fallback;
 
@@ -35,14 +40,29 @@ public sealed class ZipEntryNameEncoding : Encoding {
 		if (!systemEncoding.IsSingleByte && systemEncoding.CodePage != UTF8.CodePage) {
 			return new ZipEntryNameEncoding(systemEncoding);
 		}
+		// 欧米の言語では、それとは別の、コマンド プロンプト用の文字コードで書かれている。
+		// CurrentCulture はアプリの表示言語の設定で変わるため、Windows の言語を使う
+		return new ZipEntryNameEncoding(GetOemEncoding(CultureInfo.InstalledUICulture));
+	}
+
+	/// <summary>
+	/// 指定した言語の、コマンド プロンプト用の文字コードを取得します。
+	/// </summary>
+	/// <param name="culture">言語</param>
+	/// <returns>文字コード。ヒンディー語のように専用のものがない言語では、IBM437</returns>
+	internal static Encoding GetOemEncoding(CultureInfo culture) {
+		// 言語ごとの文字コードは登録しないと使えない。何度登録しても問題ない
+		RegisterProvider(CodePagesEncodingProvider.Instance);
+		var codePage = culture.TextInfo.OEMCodePage;
 		try {
-			// 欧米の言語では、それとは別の、コマンド プロンプト用の文字コードで書かれている。
-			// CurrentCulture はアプリの表示言語の設定で変わるため、Windows の言語を使う
-			return new ZipEntryNameEncoding(GetEncoding(CultureInfo.InstalledUICulture.TextInfo.OEMCodePage));
+			if (codePage != UTF8.CodePage) {
+				return GetEncoding(codePage);
+			}
 		} catch (Exception ex) when (ex is ArgumentException or NotSupportedException) {
 			// 専用の文字コードがない言語
-			return new ZipEntryNameEncoding(UTF8);
 		}
+		// UTF-8 を使うと、読めない文字がすべて同じ文字に置き換わり、別の名前が同じになることがある
+		return GetEncoding(DefaultOemCodePage);
 	}
 
 	/// <inheritdoc />

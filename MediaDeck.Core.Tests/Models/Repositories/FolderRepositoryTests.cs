@@ -20,6 +20,7 @@ namespace MediaDeck.Core.Tests.Models.Repositories;
 /// <summary>
 /// <see cref="FolderRepository"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FolderRepositoryTests : IDisposable {
 	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 
@@ -282,7 +283,7 @@ public sealed class FolderRepositoryTests : IDisposable {
 		});
 		thread.IsBackground = true;
 		thread.Start();
-		thread.Join(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		thread.Join(TestTimeouts.Wait).ShouldBeTrue();
 
 		threadException.ShouldBeNull();
 		callerThreadId.ShouldNotBeNull();
@@ -376,7 +377,7 @@ public sealed class FolderRepositoryTests : IDisposable {
 		using var sut = CreateSut(gateFactory);
 
 		var firstLoadTask = sut.Load();
-		await gateFactory.FirstCallEntered.WaitAsync(TimeSpan.FromSeconds(5));
+		await gateFactory.FirstCallEntered.WaitAsync(TestTimeouts.Wait);
 
 		await using (var db = await baseFactory.CreateDbContextAsync()) {
 			db.MediaItems.Add(new MediaItem {

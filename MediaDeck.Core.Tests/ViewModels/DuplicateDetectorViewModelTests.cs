@@ -43,7 +43,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 
 		this._recycleBin.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns<IReadOnlyList<string>>(paths => {
 			foreach (var path in paths) {
-				File.Delete(path);
+				TestFiles.Delete(path);
 			}
 			return paths;
 		});
@@ -69,7 +69,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 		this._detector.Dispose();
 		this._tracker.Dispose();
 		this._dbFactory.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>
@@ -177,7 +177,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 	/// <returns>完了を表すタスク</returns>
 	private async Task DetectAsync(DuplicateDetectorViewModel sut) {
 		sut.DetectCommand.Execute(Unit.Default);
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (sut.SelectedGroupFiles.Value == null) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内に検出が終わりませんでした");
 			await Task.Delay(10);

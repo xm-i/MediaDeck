@@ -27,6 +27,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="ViewerPaneViewModelBase"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	/// <summary>
 	/// <see cref="CopyFilesAsync_CopiesDistinctFilePaths"/> でコピーされるはずのパス一覧。

@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Core.Models.Files.Calendar;
 using Shouldly;
 
@@ -19,8 +20,8 @@ public class CalendarPeriodTests {
 	public void TryGetRange_ReturnsHalfOpenRange(int year, int? month, int? day, string start, string end) {
 		new CalendarPeriod(year, month, day).TryGetRange(out var actualStart, out var actualEnd).ShouldBeTrue();
 
-		actualStart.ShouldBe(DateTime.Parse(start));
-		actualEnd.ShouldBe(DateTime.Parse(end));
+		actualStart.ShouldBe(DateTime.Parse(start, CultureInfo.InvariantCulture));
+		actualEnd.ShouldBe(DateTime.Parse(end, CultureInfo.InvariantCulture));
 	}
 
 	/// <summary>

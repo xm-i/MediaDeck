@@ -36,7 +36,7 @@ public sealed class DatabaseMaintenanceTests : IDisposable {
 	public void Dispose() {
 		SqliteConnection.ClearAllPools();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 

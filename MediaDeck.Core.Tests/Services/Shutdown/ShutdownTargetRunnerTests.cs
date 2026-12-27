@@ -24,7 +24,7 @@ public sealed class ShutdownTargetRunnerTests {
 				stopped = true;
 				return Task.CompletedTask;
 			}),
-		], TimeSpan.FromSeconds(5), this._logger.Object);
+		], TestTimeouts.Wait, this._logger.Object);
 
 		result.ShouldBeTrue();
 		stopped.ShouldBeTrue();
@@ -46,7 +46,7 @@ public sealed class ShutdownTargetRunnerTests {
 				release.Wait();
 				return Task.CompletedTask;
 			}),
-		], TimeSpan.FromMilliseconds(100), this._logger.Object).WaitAsync(TimeSpan.FromSeconds(5));
+		], TimeSpan.FromMilliseconds(100), this._logger.Object).WaitAsync(TestTimeouts.Wait);
 		release.Set();
 
 		result.ShouldBeFalse();

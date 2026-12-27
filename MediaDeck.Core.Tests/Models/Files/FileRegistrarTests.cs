@@ -300,7 +300,7 @@ public class FileRegistrarTests {
 	}
 
 	private static async Task WaitUntilIdleAsync(FileRegistrar sut) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!sut.Worker.IsIdle && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);
 		}
@@ -328,7 +328,7 @@ public class FileRegistrarTests {
 			folder.TotalCount.Value.ShouldBe(0);
 			folder.RemainingCount.Value.ShouldBe(0);
 		} finally {
-			Directory.Delete(tempDir, true);
+			TestFiles.DeleteDirectory(tempDir);
 		}
 	}
 
@@ -351,7 +351,7 @@ public class FileRegistrarTests {
 			await sut.ScanFolderAsync(folder);
 
 			// バックグラウンドでの登録処理完了を待機
-			var timeout = DateTime.UtcNow.AddSeconds(5);
+			var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 			while (folder.IsScanning.Value && DateTime.UtcNow < timeout) {
 				await Task.Delay(50);
 			}
@@ -361,7 +361,7 @@ public class FileRegistrarTests {
 			folder.RemainingCount.Value.ShouldBe(0);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(tempDir, true);
+			TestFiles.DeleteDirectory(tempDir);
 		}
 	}
 
@@ -395,7 +395,7 @@ public class FileRegistrarTests {
 			processed.ShouldBe([photo, child]);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 
@@ -417,7 +417,7 @@ public class FileRegistrarTests {
 		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
 		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns(true);
 		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Returns(() => {
-			gate.Wait(TimeSpan.FromSeconds(5));
+			gate.Wait(TestTimeouts.Wait);
 			throw new InvalidOperationException("登録処理はこのテストの対象外");
 		});
 
@@ -429,7 +429,7 @@ public class FileRegistrarTests {
 			await sut.ScanFolderAsync(child);
 			gate.Set();
 
-			var timeout = DateTime.UtcNow.AddSeconds(5);
+			var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 			while ((parent.IsScanning.Value || child.IsScanning.Value) && DateTime.UtcNow < timeout) {
 				await Task.Delay(50);
 			}
@@ -440,7 +440,7 @@ public class FileRegistrarTests {
 			child.RemainingCount.Value.ShouldBe(0);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(parentDir, true);
+			TestFiles.DeleteDirectory(parentDir);
 		}
 	}
 
@@ -490,7 +490,7 @@ public class FileRegistrarTests {
 	/// <summary>
 	/// 結果を受け取った直後に同じ対象の再解析を頼んでも、待機タスクが取り消されないことを検証します。
 	/// </summary>
-	[Fact(Timeout = 30_000)]
+	[Fact(Timeout = TestTimeouts.WaitMilliseconds)]
 	public async Task ReanalyzeAndWaitAsync_RequestedAgainRightAfterResult_IsNotCanceled() {
 		const string filePath = "again.png";
 		var updated = new MediaDeck.Composition.Tables.MediaItem {
@@ -516,8 +516,9 @@ public class FileRegistrarTests {
 			.Subscribe(_ => second ??= sut.ReanalyzeAndWaitAsync(7001, filePath));
 
 		(await sut.ReanalyzeAndWaitAsync(7001, filePath)).ShouldBe(updated);
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 		while (sut.Worker.CompletedCount.Value < 1 || !sut.Worker.IsIdle) {
-			await Task.Delay(10);
+			await Task.Delay(10, timeout.Token);
 		}
 
 		(await second!).ShouldBe(updated);
@@ -528,7 +529,7 @@ public class FileRegistrarTests {
 	/// </summary>
 	/// <param name="registeredName">登録済みのファイル名。</param>
 	/// <param name="currentName">名前が変わったあとの、今のファイル名。</param>
-	[Theory(Timeout = 30_000)]
+	[Theory(Timeout = TestTimeouts.WaitMilliseconds)]
 	[InlineData("PHOTO.PNG", "photo.png")]
 	[InlineData("ＡＢＣ.png", "ａｂｃ.png")]
 	[InlineData("ÉTÉ.png", "été.png")]
@@ -546,7 +547,7 @@ public class FileRegistrarTests {
 	/// </summary>
 	/// <param name="registeredNames">登録済みのファイル名（区切りは |）。</param>
 	/// <param name="expectedNames">登録されるファイル名（区切りは |）。</param>
-	[Theory(Timeout = 30_000)]
+	[Theory(Timeout = TestTimeouts.WaitMilliseconds)]
 	[InlineData("", "ＡＢＣ.png|ａｂｃ.png")]
 	[InlineData("ＡＢＣ.png", "ａｂｃ.png")]
 	[InlineData("ＡＢＣ.png|ａｂｃ.png", "")]
@@ -606,13 +607,14 @@ public class FileRegistrarTests {
 			var folder = new FolderModel { FolderPath = root };
 
 			await sut.ScanFolderAsync(folder);
+			using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 			while (folder.IsScanning.Value) {
-				await Task.Delay(10);
+				await Task.Delay(10, timeout.Token);
 			}
 			return ([.. processed.Select(x => Path.GetFileName(x)!)], folder);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 }

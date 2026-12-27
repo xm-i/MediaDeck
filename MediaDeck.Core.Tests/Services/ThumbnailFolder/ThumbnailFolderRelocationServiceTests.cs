@@ -28,7 +28,7 @@ public sealed class ThumbnailFolderRelocationServiceTests : IDisposable {
 
 	/// <inheritdoc />
 	public void Dispose() {
-		Directory.Delete(this._root, true);
+		TestFiles.DeleteDirectory(this._root);
 	}
 
 	/// <summary>
@@ -115,7 +115,7 @@ public sealed class ThumbnailFolderRelocationServiceTests : IDisposable {
 		(await this.IsConfirmedAsync(next)).ShouldBeFalse();
 		this.ShouldUse(ThumbnailsOf(this.Previous), next, true);
 
-		Directory.Delete(ThumbnailsOf(this.Previous), true);
+		TestFiles.DeleteDirectory(ThumbnailsOf(this.Previous));
 		(await this.IsConfirmedAsync(next)).ShouldBeTrue();
 	}
 

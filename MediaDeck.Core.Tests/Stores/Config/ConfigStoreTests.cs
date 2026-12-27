@@ -42,7 +42,7 @@ public sealed class ConfigStoreTests : IDisposable {
 
 	public void Dispose() {
 		if (Directory.Exists(this._tempDirectory)) {
-			Directory.Delete(this._tempDirectory, true);
+			TestFiles.DeleteDirectory(this._tempDirectory);
 		}
 	}
 
@@ -146,7 +146,7 @@ public sealed class ConfigStoreTests : IDisposable {
 
 		var store = new TestableConfigStore(serviceProvider, mockPathProvider.Object);
 		// Lock the file to force an IOException when Save tries to write to it
-		using var fs = new FileStream(this._testConfigFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+		using var fs = TestFiles.OpenExclusive(this._testConfigFilePath, FileMode.OpenOrCreate);
 
 		// Act & Assert
 		// Should not throw
@@ -204,7 +204,7 @@ public sealed class ConfigStoreTests : IDisposable {
 			Should.NotThrow(() => store.Save());
 		} finally {
 			if (File.Exists(tempFile)) {
-				File.Delete(tempFile);
+				TestFiles.Delete(tempFile);
 			}
 		}
 	}

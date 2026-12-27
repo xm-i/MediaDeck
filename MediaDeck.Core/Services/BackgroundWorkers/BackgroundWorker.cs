@@ -313,6 +313,8 @@ public sealed class BackgroundWorker<TItem> : ServiceBase, IBackgroundWorker whe
 				// 高優先度の処理が動いている間は次の項目に進まない
 				await gate.WaitForHighPriorityIdleAsync(token).ConfigureAwait(false);
 			}
+			// 取り出してからここまでの間にキャンセルされた項目は、処理を始めない
+			token.ThrowIfCancellationRequested();
 			await this._processAsync(work.Item, token).ConfigureAwait(false);
 		} catch (OperationCanceledException) when (token.IsCancellationRequested) {
 			// キャンセルによる中断

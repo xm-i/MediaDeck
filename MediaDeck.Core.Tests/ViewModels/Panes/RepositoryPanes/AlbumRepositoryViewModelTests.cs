@@ -28,6 +28,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.RepositoryPanes;
 /// <summary>
 /// <see cref="AlbumRepositoryViewModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class AlbumRepositoryViewModelTests : IDisposable {
 	private readonly SynchronizationContext? _originalSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
@@ -256,7 +257,8 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 			uiDispatcher.Object,
 			new DatabaseWriteCoordinator(),
 			stateStore.Object,
-			serializer);
+			serializer,
+			new AlbumRenameGate());
 		this._disposables.Add(albumRepository);
 
 		var tagsManager = new Mock<ITagsManager>();

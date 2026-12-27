@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
@@ -72,7 +71,6 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		tagsManager.SetupGet(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		this._searchDefinitions = TestConfigModelFactory.Create().SearchDefinitions;
 
-		var port = GetFreePort();
 		this._context = new WebViewerServerContext(
 			this._accessControl,
 			this._activityMonitor,
@@ -89,8 +87,9 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._filePathService.Object,
 			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
-		this._server = await WebViewerServer.StartAsync(port, null, this._context, CancellationToken.None);
-		this._baseUri = new Uri($"http://127.0.0.1:{port}/");
+		// 空いているポートを調べてから使うと、その間にほかのプログラムに使われることがあるため、待ち受けるときに OS に選ばせる
+		this._server = await WebViewerServer.StartAsync(0, null, this._context, CancellationToken.None);
+		this._baseUri = new Uri($"http://127.0.0.1:{this._server.Port}/");
 	}
 
 	/// <inheritdoc />
@@ -621,9 +620,8 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		using var generated = WebViewerCertificatesTests.CreateCertificate();
 		// 一時的な鍵のままでは TLS に使えない環境があるため、PFX を経由して読み込み直す
 		using var certificate = X509CertificateLoader.LoadPkcs12(generated.Export(X509ContentType.Pkcs12), null);
-		var port = GetFreePort();
-		await using var server = await WebViewerServer.StartAsync(port, certificate, this._context, CancellationToken.None);
-		var baseUri = new Uri($"https://127.0.0.1:{port}/");
+		await using var server = await WebViewerServer.StartAsync(0, certificate, this._context, CancellationToken.None);
+		var baseUri = new Uri($"https://127.0.0.1:{server.Port}/");
 		var cookies = new CookieContainer();
 		using var handler = new HttpClientHandler {
 			CookieContainer = cookies,
@@ -674,16 +672,6 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	/// <returns>秒単位に切り捨てた更新日時</returns>
 	private static DateTimeOffset GetExpectedLastModified(string filePath) {
 		return DateTimeOffset.FromUnixTimeSeconds(new DateTimeOffset(File.GetLastWriteTimeUtc(filePath)).ToUnixTimeSeconds());
-	}
-
-	/// <summary>
-	/// 空いている TCP ポートを取得します。
-	/// </summary>
-	/// <returns>ポート番号</returns>
-	private static int GetFreePort() {
-		using var listener = new TcpListener(IPAddress.Loopback, 0);
-		listener.Start();
-		return ((IPEndPoint)listener.LocalEndpoint).Port;
 	}
 
 	/// <summary>

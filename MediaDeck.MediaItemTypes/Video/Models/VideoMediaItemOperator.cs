@@ -402,9 +402,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 			};
 		} finally {
 			// 抽出や読み込みに失敗しても一時ファイルを残さない
-			if (File.Exists(temporaryThumbPath)) {
-				File.Delete(temporaryThumbPath);
-			}
+			SafeFileUtility.TryDelete(temporaryThumbPath);
 		}
 	}
 

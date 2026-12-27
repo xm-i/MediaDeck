@@ -201,7 +201,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.TargetFiles.Value = [third];
 		gate.SetResult();
 
-		SpinWait.SpinUntil(() => second.Rate == 5, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		SpinWait.SpinUntil(() => second.Rate == 5, TestTimeouts.Wait).ShouldBeTrue();
 		first.Rate.ShouldBe(3);
 		third.Rate.ShouldBe(0);
 	}

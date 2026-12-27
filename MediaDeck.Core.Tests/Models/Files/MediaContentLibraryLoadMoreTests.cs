@@ -23,6 +23,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// 一覧を見ている間に検索結果が変わっても、追加読み込みでファイルが抜けないことを、実際のデータベースで検証するテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly SearchConditionNotificationDispatcher _conditionDispatcher = new();
@@ -123,7 +124,7 @@ public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	private async Task SearchByRateAsync() {
 		this._conditionManager.SearchConditions.Add(new PropertySearchCondition { PropertyName = "Rate", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "3", IsConfigured = true });
 		this._searchRequested.OnNext(Unit.Default);
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!this._library.CanLoadMore.Value) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内に検索が終わりませんでした");
 			await Task.Delay(10);

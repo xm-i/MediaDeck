@@ -92,7 +92,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 
 		// Act 1: Start update
 		vm.UpdateAndRestartCommand.Execute(Unit.Default);
-		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await downloadStarted.Task.WaitAsync(TestTimeouts.Wait);
 
 		// Assert 1: Downloading state & reentrancy prevention
 		vm.IsInstalling.Value.ShouldBeTrue();
@@ -107,8 +107,8 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 
 		// Act 2: Complete with failure
 		releaseDownload.TrySetResult(new UpdateInstallResult(UpdateInstallStatus.Failed));
-		await commandFinished.Task.WaitAsync(TimeSpan.FromSeconds(5));
-		await downloadCallCompleted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await commandFinished.Task.WaitAsync(TestTimeouts.Wait);
+		await downloadCallCompleted.Task.WaitAsync(TestTimeouts.Wait);
 
 		// Assert 2: Error message shown and retry allowed
 		vm.IsInstalling.Value.ShouldBeFalse();
@@ -140,7 +140,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 
 		// Act
 		vm.UpdateAndRestartCommand.Execute(Unit.Default);
-		await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await downloadStarted.Task.WaitAsync(TestTimeouts.Wait);
 		vm.Dispose();
 
 		// Assert
@@ -298,7 +298,7 @@ public sealed class UpdateNotificationWindowViewModelTests : IDisposable {
 			// Assert initial & NotSupported
 			aboutVm.IsUpdateCheckSupported.ShouldBeTrue();
 			aboutVm.CheckForUpdatesCommand.Execute(Unit.Default);
-			await checkCompleted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			await checkCompleted.Task.WaitAsync(TestTimeouts.Wait);
 			aboutVm.UpdateStatusMessage.Value.ShouldBe("About_UpdateStatus_NotSupported");
 
 			// Act & Assert empty VersionText update

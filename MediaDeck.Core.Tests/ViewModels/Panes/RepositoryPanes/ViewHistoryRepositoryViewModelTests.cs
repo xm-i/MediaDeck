@@ -401,6 +401,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 
 			this._rootProvider = services.BuildServiceProvider();
 			this._scope = this._rootProvider.CreateScope();
+			this._rootProvider.GetRequiredService<PathConfigModel>().ThumbnailFolderPath.Value = Path.Combine(this._pathProvider.BaseDirectory, "thumbs");
 			this.TabState = this._scope.ServiceProvider.GetRequiredService<TabStateModel>();
 			this.UiConfig = this._scope.ServiceProvider.GetRequiredService<UiConfigModel>();
 			this.Library = this._scope.ServiceProvider.GetRequiredService<MediaContentLibraryViewModel>();
@@ -522,7 +523,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 			SpinWait.SpinUntil(() => {
 				this._uiThread.RunAll();
 				return condition();
-			}, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+			}, TestTimeouts.Wait).ShouldBeTrue();
 		}
 	}
 

@@ -31,7 +31,7 @@ public sealed class FileHashUpdaterServiceTests : IDisposable {
 		this._sut.Dispose();
 		this._writeCoordinator.Dispose();
 		this._dbFactory.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>
@@ -172,7 +172,7 @@ public sealed class FileHashUpdaterServiceTests : IDisposable {
 	/// <param name="condition">待ち終える条件</param>
 	/// <returns>完了を表すタスク</returns>
 	private async Task WaitUntilAsync(Func<Dictionary<long, MediaItem>, bool> condition) {
-		var timeout = DateTime.UtcNow.AddSeconds(10);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition(await this.GetItemsAsync())) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内にハッシュの更新が終わりませんでした");
 			await Task.Delay(20);

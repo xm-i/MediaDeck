@@ -12,7 +12,7 @@ public sealed class TimeoutUtilityTests {
 	/// </summary>
 	[Fact]
 	public async Task RunAsync_WhenCompletedInTime_ReturnsResult() {
-		var result = await TimeoutUtility.RunAsync(_ => Task.FromResult(42), TimeSpan.FromSeconds(30), "test");
+		var result = await TimeoutUtility.RunAsync(_ => Task.FromResult(42), TestTimeouts.Wait, "test");
 
 		result.ShouldBe(42);
 	}

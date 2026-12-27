@@ -34,7 +34,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 
 	public void Dispose() {
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 		this._database.Dispose();
 	}
@@ -96,7 +96,7 @@ public sealed class UpdateFileHashBackgroundServiceTests : IDisposable {
 		return new FileHashUpdaterService(dbFactory, databaseWriteCoordinatorMock.Object, logger);
 	}
 
-	private async Task WaitUntilAsync<T>(ReactiveProperty<T> property, T expectedValue, int timeoutMs = 5000) {
+	private async Task WaitUntilAsync<T>(ReactiveProperty<T> property, T expectedValue, int timeoutMs = TestTimeouts.WaitMilliseconds) {
 		var stopwatch = Stopwatch.StartNew();
 		while (!EqualityComparer<T>.Default.Equals(property.Value, expectedValue)) {
 			if (stopwatch.ElapsedMilliseconds > timeoutMs) {

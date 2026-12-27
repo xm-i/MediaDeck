@@ -205,7 +205,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		sut.Refresh([CreateFile(1).File]);
 		// Invocations には戻り値が決まる前に記録されるため、記録を待つだけでは、終わらない 1 つ目の戻り値が 2 回目の読み込みに渡ることがある
-		await firstLoadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await firstLoadStarted.Task.WaitAsync(TestTimeouts.Wait);
 		sut.Refresh([CreateFile(2).File]);
 		WaitUntil(() => shown.Count > 0);
 		firstLoad.SetResult(await this._dbFactory.CreateDbContextAsync());
@@ -218,27 +218,38 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	/// ファイルの変更で読み直しても、内容が同じ間は表示を作り直さず、内容が変われば反映することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task Refresh_FileChanged_UpdatesMetadataOnlyWhenContentDiffers() {
-		await this.AddItemsAsync(1);
+	public void Refresh_FileChanged_UpdatesMetadataOnlyWhenContentDiffers() {
+		using (var db = this._dbFactory.CreateDbContext()) {
+			db.MediaItems.Add(CreateItem(1));
+			db.SaveChanges();
+		}
 		var (file, changed) = CreateFile(1);
-		// 値が変わってから通知が届くまでに間があるため、値ではなく通知を待つ
 		var shown = new List<string?>();
 		using var subscription = this._sut.Metadata.Skip(1).Subscribe(x => shown.Add(x?.Entries.Single().Value));
+		// 変更の通知と、通知を受けた読み直しは、アプリではどちらも UI スレッドで動く。別々のスレッドで動かすと、読み直しの途中に届いた通知が失われることがある
+		using var context = new ManualSynchronizationContext();
 		this._sut.Refresh([file]);
-		WaitUntil(() => shown.Count > 0);
+		PumpUntil(() => shown.Count > 0, TestTimeouts.Wait).ShouldBeTrue();
 
 		changed.OnNext(Unit.Default);
-		await Task.Delay(100);
+		PumpUntil(() => shown.Count > 1, TimeSpan.FromMilliseconds(100)).ShouldBeFalse();
 		shown.ShouldBe(["1"]);
 
-		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
-			(await db.MediaItems.SingleAsync()).Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = "changed" }] };
-			await db.SaveChangesAsync();
+		using (var db = this._dbFactory.CreateDbContext()) {
+			db.MediaItems.Single().Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = "changed" }] };
+			db.SaveChanges();
 		}
 		changed.OnNext(Unit.Default);
 
-		WaitUntil(() => shown.Count > 1);
+		PumpUntil(() => shown.Count > 1, TestTimeouts.Wait).ShouldBeTrue();
 		shown.ShouldBe(["1", "changed"]);
+
+		bool PumpUntil(Func<bool> condition, TimeSpan timeout) {
+			return SpinWait.SpinUntil(() => {
+				context.RunAll();
+				return condition();
+			}, timeout);
+		}
 	}
 
 	/// <summary>
@@ -287,7 +298,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	/// </summary>
 	/// <param name="condition">待つ条件</param>
 	private static void WaitUntil(Func<bool> condition) {
-		SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		SpinWait.SpinUntil(condition, TestTimeouts.Wait).ShouldBeTrue();
 	}
 
 	/// <summary>
@@ -312,7 +323,17 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	/// <param name="ids">追加する ID</param>
 	private async Task AddItemsAsync(params long[] ids) {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
-		db.MediaItems.AddRange(ids.Select(id => new MediaItem {
+		db.MediaItems.AddRange(ids.Select(CreateItem));
+		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
+	/// 「Name=ID」のメタデータを持つメディアアイテムを作成します。
+	/// </summary>
+	/// <param name="id">メディアアイテムの ID</param>
+	/// <returns>DB へ追加する前のメディアアイテム</returns>
+	private static MediaItem CreateItem(long id) {
+		return new MediaItem {
 			MediaItemId = id,
 			MediaType = MediaType.Image,
 			DirectoryPath = "/photos",
@@ -320,8 +341,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 			Description = string.Empty,
 			IsUnderFolderGroup = false,
 			Metadata = new MediaMetadata { Entries = [new() { Key = "Name", Value = id.ToString() }] }
-		}));
-		await db.SaveChangesAsync();
+		};
 	}
 
 	[Fact]

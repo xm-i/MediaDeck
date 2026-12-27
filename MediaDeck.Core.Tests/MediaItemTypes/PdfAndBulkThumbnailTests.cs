@@ -126,7 +126,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 		this._serviceProvider.Dispose();
 		this._connection.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -744,7 +744,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 			}
 		});
 		archivePicker.SelectedEntry.Value = "cover.jpg";
-		await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await tcs.Task.WaitAsync(TestTimeouts.Wait);
 		archivePicker.CandidateThumbnail.Value.ShouldNotBeNull();
 		await archivePicker.SaveAsync();
 		archiveFileModel.LargeThumbnailSize.ShouldBe(1920);

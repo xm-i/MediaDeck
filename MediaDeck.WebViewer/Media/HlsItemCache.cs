@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 
 namespace MediaDeck.WebViewer.Media;
@@ -11,7 +10,8 @@ namespace MediaDeck.WebViewer.Media;
 /// </remarks>
 /// <param name="key">キャッシュのキー（メディアアイテム ID・更新日時・サイズ）</param>
 /// <param name="directory">セグメントを保存するフォルダー</param>
-internal sealed class HlsItemCache(string key, string directory) : IDisposable {
+/// <param name="timeProvider">時刻の提供元</param>
+internal sealed class HlsItemCache(string key, string directory, TimeProvider timeProvider) : IDisposable {
 	private readonly List<HlsTranscodeJob> _jobs = [];
 
 	/// <summary>
@@ -37,12 +37,12 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	}
 
 	/// <summary>
-	/// 最後に要求された時刻（<see cref="Stopwatch.GetTimestamp"/> の値）
+	/// 最後に要求された時刻（<see cref="TimeProvider.GetTimestamp"/> の値）
 	/// </summary>
 	public long LastAccessTimestamp {
 		get;
 		private set;
-	} = Stopwatch.GetTimestamp();
+	} = timeProvider.GetTimestamp();
 
 	/// <summary>
 	/// GPU のエンコーダーでの変換に失敗したため、この動画をソフトウェアのエンコーダーで変換するかどうか
@@ -85,7 +85,7 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	/// <param name="segmentIndex">要求されたセグメントの番号</param>
 	public void MarkRequested(int segmentIndex) {
 		this.LastRequestedSegment = segmentIndex;
-		this.LastAccessTimestamp = Stopwatch.GetTimestamp();
+		this.LastAccessTimestamp = timeProvider.GetTimestamp();
 	}
 
 	/// <summary>
@@ -93,7 +93,7 @@ internal sealed class HlsItemCache(string key, string directory) : IDisposable {
 	/// </summary>
 	/// <returns>経過時間</returns>
 	public TimeSpan GetIdleTime() {
-		return Stopwatch.GetElapsedTime(this.LastAccessTimestamp);
+		return timeProvider.GetElapsedTime(this.LastAccessTimestamp);
 	}
 
 	/// <summary>

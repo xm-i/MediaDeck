@@ -118,7 +118,7 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 		this._serviceProvider.Dispose();
 		this._connection.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -496,7 +496,7 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 				}
 			});
 			pickerVm.SelectedItem.Value = items[0];
-			await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			await tcs.Task.WaitAsync(TestTimeouts.Wait);
 			pickerVm.CandidateThumbnail.Value.ShouldNotBeNull();
 
 			await pickerVm.SaveAsync();

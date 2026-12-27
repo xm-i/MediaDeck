@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- 同時に動くテストの中には、スレッドをふさいで待つものがある。既定の最小数（CPU の数）では、足りなくなったスレッドが少しずつしか増えず、
+         CPU が忙しいときに、待っている処理がなかなか始まらずに時間切れになるため、多めに用意する -->
+    <ThreadPoolMinThreads>200</ThreadPoolMinThreads>
   </PropertyGroup>
 
   <ItemGroup>

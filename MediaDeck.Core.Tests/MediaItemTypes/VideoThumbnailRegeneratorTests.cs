@@ -53,7 +53,7 @@ public sealed class VideoThumbnailRegeneratorTests : IDisposable {
 	public void Dispose() {
 		this._dbFactory.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 

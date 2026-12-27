@@ -48,7 +48,7 @@ public sealed class FileRecyclerTests : IDisposable {
 		this._tracker.Dispose();
 		this._dbFactory.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -64,7 +64,7 @@ public sealed class FileRecyclerTests : IDisposable {
 		this._recycleBinMock
 			.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>()))
 			.Returns<IReadOnlyList<string>>(_ => {
-				File.Delete(recycled);
+				TestFiles.Delete(recycled);
 				return (IReadOnlyList<string>)[recycled];
 			});
 

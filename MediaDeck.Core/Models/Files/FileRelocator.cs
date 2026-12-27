@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Diagnostics;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -221,7 +222,7 @@ public class FileRelocator {
 		await Task.Run(() => {
 			foreach (var change in changes) {
 				try {
-					File.Move(change.NewPath!, change.OldPath!);
+					SafeFileUtility.MoveWithRetry(change.NewPath!, change.OldPath!);
 				} catch (Exception ex) {
 					this._logger.LogError(ex, "DB へ反映できなかったファイルを元の場所へ戻せませんでした。Path={Path} OldPath={OldPath}", change.NewPath, change.OldPath);
 				}

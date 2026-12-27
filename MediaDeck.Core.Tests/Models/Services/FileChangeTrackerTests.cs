@@ -434,7 +434,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.UnprocessedChanges[0].NewPath.ShouldBe(midFile);
 
 		// 実ディレクトリを DirB -> DirC に移動してバッチ2
-		Directory.Move(dirB, dirC);
+		TestFiles.MoveDirectory(dirB, dirC);
 		var finalFile = Path.Combine(dirC, "img.jpg");
 		tracker.OnRenamed(dirB, dirC);
 		await tracker.ProcessPendingChangesAsync();
@@ -483,7 +483,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.UnprocessedChanges[0].NewPath.ShouldBe(createdPath);
 
 		// バッチ2: 確定済みの新規ファイルを名前変更
-		File.Move(createdPath, renamedPath);
+		TestFiles.Move(createdPath, renamedPath);
 		tracker.OnRenamed(createdPath, renamedPath);
 		await tracker.ProcessPendingChangesAsync();
 
@@ -514,7 +514,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.Count.ShouldBe(1);
 
-		File.Delete(tempFile2);
+		TestFiles.Delete(tempFile2);
 		tracker.OnDeleted(tempFile2);
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.ShouldBeEmpty();
@@ -762,13 +762,13 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.UnprocessedChanges.ShouldBeEmpty();
 
 		// バッチを跨いで往復リネーム
-		File.Move(fileA, fileB);
+		TestFiles.Move(fileA, fileB);
 		tracker.OnRenamed(fileA, fileB);
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.Count.ShouldBe(1);
 		tracker.UnprocessedChanges[0].ChangeType.ShouldBe(FileChangeType.Renamed);
 
-		File.Move(fileB, fileA);
+		TestFiles.Move(fileB, fileA);
 		tracker.OnRenamed(fileB, fileA);
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.ShouldBeEmpty();
@@ -839,7 +839,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		}
 
 		// 大文字・小文字を区別するファイルシステム（Linux等）でも移動先が実在するよう実際にリネームする
-		File.Move(oldPath, newPath);
+		TestFiles.Move(oldPath, newPath);
 
 		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
 		tracker.OnRenamed(oldPath, newPath);
@@ -888,7 +888,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.OnRenamed(createdPath, renamedPath);
 
 		// ProcessPendingChangesAsync を手動呼び出しせずにデバウンス完了を待つ
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (tracker.UnprocessedChanges.Count == 0 && DateTime.UtcNow < deadline) {
 			await Task.Delay(25);
 		}
@@ -904,16 +904,17 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		var lockedPath = this.CreateRealFile("locked.jpg", "locked-content");
 
 		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
-		tracker.StabilityDelay = TimeSpan.FromMilliseconds(50);
+		// ロックしている間に自動リトライの上限（5 回）を使い切らない長さにする
+		tracker.StabilityDelay = TimeSpan.FromMilliseconds(500);
 
-		using (var lockStream = new FileStream(lockedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
+		using (var lockStream = TestFiles.OpenExclusive(lockedPath)) {
 			tracker.OnCreated(lockedPath);
 			await tracker.ProcessPendingChangesAsync();
 			tracker.UnprocessedChanges.ShouldBeEmpty();
 		}
 
 		// ロック解放後、自動リトライによって Added が確定する
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (tracker.UnprocessedChanges.Count == 0 && DateTime.UtcNow < deadline) {
 			await Task.Delay(25);
 		}
@@ -1028,7 +1029,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 
 		var itemAtoB = tracker.UnprocessedChanges.Single();
 
-		File.Move(pathB, pathC);
+		TestFiles.Move(pathB, pathC);
 		tracker.OnRenamed(pathB, pathC);
 		await tracker.ProcessPendingChangesAsync();
 
@@ -1060,7 +1061,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		var appliedItemAtoB = tracker.UnprocessedChanges.Single();
 
 		// 反映中に実体が B -> C に変わり、先に Reconcile されてリスト上が A -> C に更新された状況
-		File.Move(pathB, pathC);
+		TestFiles.Move(pathB, pathC);
 		tracker.OnRenamed(pathB, pathC);
 		await tracker.ProcessPendingChangesAsync();
 		tracker.UnprocessedChanges.Single().NewPath.ShouldBe(pathC);
@@ -1123,7 +1124,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.OnRenamed(pathB, pathC);
 		var reconcileTask = tracker.ProcessPendingChangesAsync();
 
-		await pausedOnSecondQuery.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedOnSecondQuery.Task.WaitAsync(TestTimeouts.Wait);
 
 		// Reconcile が古い DB (A) を抱えている間に、A -> B の DB 反映が完了する
 		await using (var db = new MediaDeckDbContext(plainOptions)) {
@@ -1191,7 +1192,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.OnRenamed(pathA, pathB);
 		tracker.OnCreated(extraFile);
 		var reconcileTask = tracker.ProcessPendingChangesAsync();
-		await pausedOnSecondQuery.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedOnSecondQuery.Task.WaitAsync(TestTimeouts.Wait);
 
 		await using (var db = new MediaDeckDbContext(plainOptions)) {
 			var entity = await db.MediaItems.FindAsync(1L);
@@ -1245,7 +1246,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.OnDeleted(Path.Combine(this._tempRoot, "gone.jpg"));
 
 		var reconcileTask = tracker.ProcessPendingChangesAsync();
-		await enteredDbFactory.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await enteredDbFactory.Task.WaitAsync(TestTimeouts.Wait);
 
 		tracker.Dispose();
 		tracker.Dispose();
@@ -1324,7 +1325,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		tracker.UnprocessedChanges.ShouldContain(x => x.MediaItemId == 2 && x.ChangeType == FileChangeType.Deleted && x.OldPath == pathB);
 
 		// Batch 2: B -> C
-		File.Move(pathB, pathC);
+		TestFiles.Move(pathB, pathC);
 		tracker.OnRenamed(pathB, pathC);
 		await tracker.ProcessPendingChangesAsync();
 
@@ -1446,10 +1447,10 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		var vanishedPath = this.CreateRealFile("vanished_after_lock.jpg", "temp-content");
 
 		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
-		tracker.StabilityDelay = TimeSpan.FromSeconds(30);
+		tracker.StabilityDelay = TimeSpan.FromMinutes(10); // 自動再試行を待たず、明示的な再処理で検証する
 
-		using var persistentLock = new FileStream(persistentLockedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-		using (var vanishedLock = new FileStream(vanishedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
+		using var persistentLock = TestFiles.OpenExclusive(persistentLockedPath);
+		using (var vanishedLock = TestFiles.OpenExclusive(vanishedPath)) {
 			tracker.OnCreated(persistentLockedPath);
 			tracker.OnCreated(vanishedPath);
 
@@ -1461,7 +1462,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		}
 
 		// 6回目実行前に vanishedPath を削除する
-		File.Delete(vanishedPath);
+		TestFiles.Delete(vanishedPath);
 		await tracker.ProcessPendingChangesAsync();
 
 		tracker.UnprocessedChanges.Count.ShouldBe(1);
@@ -1491,7 +1492,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		}
 
 		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, this.CreateTestConfig((this._tempRoot, false)));
-		tracker.StabilityDelay = TimeSpan.FromSeconds(30);
+		tracker.StabilityDelay = TimeSpan.FromMinutes(10); // 自動再試行を待たず、明示的な再処理で検証する
 
 		// ケース1: UnprocessedChanges から A -> B が既に相殺消去された後、DB が B へ更新された通知が来る
 		var appliedRename = new FileChangeItem { MediaItemId = 1, ChangeType = FileChangeType.Renamed, OldPath = pathA, NewPath = pathB };
@@ -1614,7 +1615,7 @@ public sealed class FileChangeTrackerTests : IDisposable {
 		}
 		tracker.OnChanged(destination);
 		await tracker.ProcessPendingChangesAsync();
-		File.Delete(source);
+		TestFiles.Delete(source);
 		tracker.OnDeleted(source);
 		await tracker.ProcessPendingChangesAsync();
 

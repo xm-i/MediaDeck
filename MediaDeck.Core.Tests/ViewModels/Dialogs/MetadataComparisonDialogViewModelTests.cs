@@ -89,14 +89,14 @@ public class MetadataComparisonDialogViewModelTests {
 
 		var vm = new MetadataComparisonDialogViewModel(new StubStringProvider(), provider.Object);
 		var loadTask = vm.LoadKeysAsync();
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 
 		vm.Dispose();
 		capturedToken.IsCancellationRequested.ShouldBeTrue();
 
 		// 待機中タスクが結果を返しても、破棄済みオブジェクトへアクセスして例外にならない
 		tcs.SetResult([new MetadataKeyCount { Key = "Exif IFD0/Make", Count = 1 }]);
-		await loadTask.WaitAsync(TimeSpan.FromSeconds(5));
+		await loadTask.WaitAsync(TestTimeouts.Wait);
 
 		// 二重 Dispose でも例外にならない
 		vm.Dispose();
@@ -195,7 +195,7 @@ public class MetadataComparisonDialogViewModelTests {
 			new MetadataValueCount { Value = "NIKON CORPORATION", Count = 2 },
 		]);
 		// LoadValuesAsync の継続完了を待つ
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (vm.IsLoadingValues.Value && DateTime.UtcNow < deadline) {
 			await Task.Delay(10);
 		}

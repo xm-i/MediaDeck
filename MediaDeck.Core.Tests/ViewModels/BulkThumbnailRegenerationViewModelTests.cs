@@ -215,13 +215,13 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var sub = vm.IsRunning.Skip(1).Where(r => !r).Subscribe(_ => finishedTcs.TrySetResult());
 
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 
 		vm.IsRunning.Value.ShouldBeTrue();
 		vm.IsNotRunning.Value.ShouldBeFalse();
 
 		((ICommand)vm.CancelCommand).Execute(null);
-		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await finishedTcs.Task.WaitAsync(TestTimeouts.Wait);
 
 		vm.IsRunning.Value.ShouldBeFalse();
 		vm.IsNotRunning.Value.ShouldBeTrue();
@@ -251,7 +251,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([this.CreateMediaItem("old.jpg", MediaType.Image), this.CreateMediaItem("old2.jpg", MediaType.Image)]);
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 
 		vm.Initialize([this.CreateMediaItem("new.mp4", MediaType.Video)]);
 
@@ -286,7 +286,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		var vm = this.CreateViewModel(typeService);
 		vm.Initialize([this.CreateMediaItem("first.jpg", MediaType.Image), this.CreateMediaItem("second.mp4", MediaType.Video)]);
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 
 		vm.Dispose();
 		release.SetResult();
@@ -308,7 +308,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		second.Initialize([this.CreateMediaItem("second.jpg", MediaType.Image)]);
 
 		var firstFinished = ExecuteAndWaitAsync(first);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 		first.RunState.Value.ShouldBe(BulkRegenerationRunState.Running);
 		var secondFinished = ExecuteAndWaitAsync(second);
 
@@ -338,7 +338,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var second = this.CreateViewModel(typeService);
 		second.Initialize([this.CreateMediaItem("second.jpg", MediaType.Image)]);
 		var firstFinished = ExecuteAndWaitAsync(first);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 		var secondFinished = ExecuteAndWaitAsync(second);
 
 		((ICommand)second.CancelCommand).Execute(null);
@@ -573,10 +573,10 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var sub = vm.IsRunning.Skip(1).Where(r => !r).Subscribe(_ => finishedTcs.TrySetResult());
 
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 
 		((ICommand)vm.CancelCommand).Execute(null);
-		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await finishedTcs.Task.WaitAsync(TestTimeouts.Wait);
 
 		vm.CurrentProcessingItem.Value.ShouldBeNull();
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Canceled);
@@ -729,7 +729,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 			]);
 			closed.UseCurrentMethod.Value = false;
 			((ICommand)closed.ExecuteCommand).Execute(null);
-			await started.WaitAsync(TimeSpan.FromSeconds(5));
+			await started.WaitAsync(TestTimeouts.Wait);
 		}
 
 		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
@@ -749,7 +749,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 		var finished = vm.IsRunning.Where(x => !x).FirstAsync();
 		release.SetResult();
-		await finished.WaitAsync(TimeSpan.FromSeconds(5));
+		await finished.WaitAsync(TestTimeouts.Wait);
 
 		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Completed, BulkRegenerationStatus.Skipped]);
 		vm.CompletedCount.Value.ShouldBe(3);
@@ -804,7 +804,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
 		vm.Initialize([this.CreateMediaItem("running.mp4", MediaType.Video)]);
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 		vm.Initialize([this.CreateMediaItem("other.jpg", MediaType.Image)]);
 
 		vm.ShowCurrentRun();
@@ -818,7 +818,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 
 		var finished = vm.IsRunning.Where(x => !x).FirstAsync();
 		release.SetResult();
-		await finished.WaitAsync(TimeSpan.FromSeconds(5));
+		await finished.WaitAsync(TestTimeouts.Wait);
 
 		// 終わったあとも、結果を表示したまま何もしない
 		vm.ShowCurrentRun();
@@ -890,7 +890,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		});
 
 		((ICommand)vm.ExecuteCommand).Execute(null);
-		await finishedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await finishedTcs.Task.WaitAsync(TestTimeouts.Wait);
 	}
 
 	private sealed class TestTargetMediaItemViewModel(MediaType mediaType) : BaseMediaItemViewModel(mediaType);

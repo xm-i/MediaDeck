@@ -52,14 +52,16 @@ MediaDeck プロジェクトで [MediaDeck.Core.Tests](file:///MediaDeck.Core.Te
   - DB エンティティ `MediaItem` を継承したテスト用モデル。
 - **ViewModel / `ObservableList` テストの `SynchronizationContext`**
   - `SynchronizationContextCollectionEventDispatcher.Current` を使う ViewModel をテストする際は、テストクラスで `InlineSynchronizationContext` を設定し、`IDisposable.Dispose()` で元の `SynchronizationContext` へ必ず復元する（他テストへの波及防止）。
-- **アプリ全体の通知（`FileNotifications`）を使うテスト**
-  - 静的な通知のため、同時に動くほかのテストにも届き、同じ ID のファイルの内容を書き換える。直接、または `FileRegistrar` や `MediaContentLibrary` などを通して通知を送る・受け取るテストクラスには `[Collection(FileNotificationsCollection.Name)]` を付け、1 つずつ順に動かす。
+- **アプリ全体の通知（`FileNotifications` と `AlbumNotifications`）を使うテスト**
+  - 静的な通知のため、同時に動くほかのテストにも届き、同じ ID のファイルの内容や、同じ名前のアルバムを指す検索条件を書き換える。直接、または `FileRegistrar` / `MediaContentLibrary` / `FolderRepository` / `AlbumRepository` などを通して通知を送る・受け取るテストクラスには `[Collection(FileNotificationsCollection.Name)]` を付け、1 つずつ順に動かす。
 - **非同期コマンド・R3 購読の決定的待機**
-  - `ReactiveCommand` や `SubscribeAwait` の完了待ちに固定時間の `Task.Delay` を使わない。`TaskCompletionSource`（`RunContinuationsAsynchronously`）と `.WaitAsync(TimeSpan.FromSeconds(5))` 等を用いて決定的に待機する。
+  - `ReactiveCommand` や `SubscribeAwait` の完了待ちに固定時間の `Task.Delay` を使わない。`TaskCompletionSource`（`RunContinuationsAsynchronously`）と `.WaitAsync(TestTimeouts.Wait)` 等を用いて決定的に待機する。
+  - 起きるはずのことを待つ時間の上限には、必ず [TestTimeouts.cs](file:///MediaDeck.Core.Tests/TestTimeouts.cs) の値を使う。5 秒などの短い上限は、CPU が忙しくて処理がなかなか始まらないだけのときにも失敗する。時間切れになること自体を確かめるテストだけは、短い時間を直接指定する。
   - `IsBusy` / `IsRunning` の遷移を待つ場合は、`seenBusy`（`true` を観測した後の `false` 遷移）を確認して完了とする。
   - **注意（`AwaitOperation.Drop` との競合）**: `finally` で `IsBusy.Value = false`（または `IsRunning.Value = false`）にリセットした後、`SubscribeAwait(..., AwaitOperation.Drop)` の内部フラグ解放前に次の `Command.Execute` が呼ばれると正当な再実行が Drop されタイムアウトすることがある。`IsBusy` / `IsNotRunning` を `CanExecute` に組み込んで再入防止しているコマンドでは、テスト・実装側の `SubscribeAwait` に `AwaitOperation.Sequential` を用いること。
 - **一時ファイル・一時ディレクトリの後始末**
   - 一時領域は `Path.Combine(Path.GetTempPath(), $"MediaDeck_..._{Guid.NewGuid():N}")` のようにテストごとに分離し、`Dispose()` で確実に削除する。
+  - 準備と後片付けでの削除や移動には、[TestFiles.cs](file:///MediaDeck.Core.Tests/TestFiles.cs) を使う。Windows では、ウイルス対策ソフトなどが作ったばかりのファイルを一瞬開いていて、`Directory.Delete` などが失敗することがある。
 
 ## 4. コーディング規約と設計観点
 

@@ -123,7 +123,7 @@ public class DatabaseWriteCoordinatorTests {
 		stop.IsCompleted.ShouldBeFalse();
 		await Should.ThrowAsync<OperationCanceledException>(() => coordinator.ExecuteAsync(_ => Task.CompletedTask));
 		gate.SetResult();
-		await stop.WaitAsync(TimeSpan.FromSeconds(5));
+		await stop.WaitAsync(TestTimeouts.Wait);
 		await Task.WhenAll(running, waiting);
 		completed.ShouldBe([1, 2]);
 	}
@@ -139,6 +139,6 @@ public class DatabaseWriteCoordinatorTests {
 			coordinator.ExecuteAsync(_ => Task.FromException(new InvalidOperationException())));
 
 		// Act & Assert
-		await coordinator.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+		await coordinator.StopAsync().WaitAsync(TestTimeouts.Wait);
 	}
 }

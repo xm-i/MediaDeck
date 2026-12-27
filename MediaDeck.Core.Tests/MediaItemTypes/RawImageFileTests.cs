@@ -33,7 +33,7 @@ public sealed class RawImageFileTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 

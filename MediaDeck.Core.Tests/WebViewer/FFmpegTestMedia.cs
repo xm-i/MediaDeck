@@ -78,7 +78,7 @@ internal static class FFmpegTestMedia {
 	}
 
 	/// <summary>
-	/// プログラムを実行し、標準出力を返します。失敗した場合は例外をスローします。
+	/// プログラムを実行し、標準出力を返します。失敗した場合や、時間内に終わらない場合は例外をスローします。
 	/// </summary>
 	/// <param name="fileName">プログラム</param>
 	/// <param name="arguments">引数</param>
@@ -86,6 +86,8 @@ internal static class FFmpegTestMedia {
 	private static async Task<string> RunAsync(string fileName, params string[] arguments) {
 		var startInfo = new ProcessStartInfo(fileName) {
 			UseShellExecute = false,
+			// ffmpeg はキー入力でも操作できるため、テストを動かしている端末の入力を渡さない
+			RedirectStandardInput = true,
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 		};
@@ -93,9 +95,20 @@ internal static class FFmpegTestMedia {
 			startInfo.ArgumentList.Add(argument);
 		}
 		using var process = Process.Start(startInfo)!;
+		process.StandardInput.Close();
 		var output = process.StandardOutput.ReadToEndAsync();
 		var error = process.StandardError.ReadToEndAsync();
-		await process.WaitForExitAsync();
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
+		try {
+			await process.WaitForExitAsync(timeout.Token);
+		} catch (OperationCanceledException) {
+			try {
+				process.Kill(true);
+			} catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException) {
+				// ちょうど終わった場合などは、止められなくても時間切れを知らせる
+			}
+			throw new TimeoutException($"{fileName} が時間内に終わりませんでした: {string.Join(' ', arguments)}");
+		}
 		if (process.ExitCode != 0) {
 			throw new InvalidOperationException($"{fileName} が失敗しました（終了コード {process.ExitCode}）: {await error}");
 		}

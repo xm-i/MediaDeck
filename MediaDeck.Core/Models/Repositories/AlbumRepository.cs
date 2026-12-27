@@ -27,6 +27,7 @@ public class AlbumRepository : RepositoryBase {
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IStateStore _stateStore;
 	private readonly ISearchConditionSerializer _searchConditionSerializer;
+	private readonly AlbumRenameGate _renameGate;
 	private readonly AsyncLock _asyncLock = new();
 	private ValueCountPair<string>[] _currentAlbumStatusList = [];
 	private string[] _currentSmartAlbumPaths = [];
@@ -41,6 +42,7 @@ public class AlbumRepository : RepositoryBase {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス。</param>
 	/// <param name="stateStore">全タブの状態を保持する状態ストア。</param>
 	/// <param name="searchConditionSerializer">スマートアルバムの検索条件の保存・復元に使うサービス。</param>
+	/// <param name="renameGate">リネームの途中の状態をツリーに反映しないための関所。</param>
 	public AlbumRepository(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
@@ -48,8 +50,10 @@ public class AlbumRepository : RepositoryBase {
 		IUiDispatcher uiDispatcher,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IStateStore stateStore,
-		ISearchConditionSerializer searchConditionSerializer) {
+		ISearchConditionSerializer searchConditionSerializer,
+		AlbumRenameGate renameGate) {
 		this._dbFactory = dbFactory;
+		this._renameGate = renameGate;
 		this._searchConditionSerializer = searchConditionSerializer;
 		this._stateStore = stateStore;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
@@ -114,8 +118,21 @@ public class AlbumRepository : RepositoryBase {
 		cancellationToken.ThrowIfCancellationRequested();
 
 		using var _ = await this._asyncLock.LockAsync(cancellationToken).ConfigureAwait(false);
+		long renameVersion;
+		do {
+			renameVersion = await this._renameGate.WaitForIdleAsync(cancellationToken).ConfigureAwait(false);
+		} while (!await this.TryLoadAsync(renameVersion, cancellationToken).ConfigureAwait(false));
+	}
+
+	/// <summary>
+	/// アルバム階層を 1 回読み込み、UI スレッド上でツリーを反映します。<see cref="_asyncLock"/> を取得した状態で呼び出します。
+	/// </summary>
+	/// <param name="renameVersion">読み込みを始める時点の <see cref="AlbumRenameGate"/> の版。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>読み込んでいる間にリネームが始まり、反映しなかった場合は <c>false</c>。それ以外は <c>true</c>。</returns>
+	private async Task<bool> TryLoadAsync(long renameVersion, CancellationToken cancellationToken) {
 		if (this.DisposeState != DisposeState.NotDisposed) {
-			return;
+			return true;
 		}
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -150,10 +167,10 @@ public class AlbumRepository : RepositoryBase {
 
 		if (!loadResult.Changed) {
 			if (this.RootAlbum.Value != null) {
-				return;
+				return true;
 			}
 			if (this.DisposeState != DisposeState.NotDisposed) {
-				return;
+				return true;
 			}
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -165,17 +182,23 @@ public class AlbumRepository : RepositoryBase {
 				this.RootAlbum.Value ??= emptyRoot;
 			}).ConfigureAwait(false);
 			cancellationToken.ThrowIfCancellationRequested();
-			return;
+			return true;
 		}
 
 		if (this.DisposeState != DisposeState.NotDisposed) {
-			return;
+			return true;
 		}
 		cancellationToken.ThrowIfCancellationRequested();
 
 		var newRoot = loadResult.RootAlbum!;
+		var isStale = false;
 		await this._uiDispatcher.RunAsync(() => {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
+				return;
+			}
+			if (!this._renameGate.IsCurrent(renameVersion)) {
+				// リネームの前と後の状態が混ざると、名前を変えたアルバムの展開状態が失われるため、反映せずに読み直す
+				isStale = true;
 				return;
 			}
 			this._currentAlbumStatusList = loadResult.StatusList;
@@ -197,6 +220,7 @@ public class AlbumRepository : RepositoryBase {
 			this.RootAlbum.ForceNotify();
 		}).ConfigureAwait(false);
 		cancellationToken.ThrowIfCancellationRequested();
+		return !isStale;
 	}
 
 	/// <summary>
@@ -376,12 +400,16 @@ public class AlbumRepository : RepositoryBase {
 			return AlbumRenameResult.InvalidDestinationUnderSource;
 		}
 
-		var result = await this._databaseWriteCoordinator.ExecuteAsync(
-			ct => this.RenameAlbumCoreAsync(oldPath, newPath, oldPrefix, ct));
+		AlbumRenameResult result;
+		// 別のタブの操作などでツリーが読み直され、DB と展開状態のパスの片方だけが新しい状態で反映されるのを防ぐ
+		using (this._renameGate.BeginRename()) {
+			result = await this._databaseWriteCoordinator.ExecuteAsync(
+				ct => this.RenameAlbumCoreAsync(oldPath, newPath, oldPrefix, ct));
 
-		if (result == AlbumRenameResult.Success) {
-			// 再読み込みで旧パスの展開状態が取り除かれる前に、新しいパスへ書き換えておく
-			await this.ApplyAlbumPathChangeToExpandedPathsAsync(oldPath, newPath);
+			if (result == AlbumRenameResult.Success) {
+				// 再読み込みで旧パスの展開状態が取り除かれる前に、新しいパスへ書き換えておく
+				await this.ApplyAlbumPathChangeToExpandedPathsAsync(oldPath, newPath);
+			}
 		}
 		// 見つからなかった場合も、他画面での変更を反映するため再読み込みする（重複などの検証エラー時は再読み込みしない）
 		if (result is AlbumRenameResult.Success or AlbumRenameResult.NotFound) {

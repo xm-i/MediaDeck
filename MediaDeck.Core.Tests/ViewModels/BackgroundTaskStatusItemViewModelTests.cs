@@ -62,7 +62,7 @@ public class BackgroundTaskStatusItemViewModelTests {
 		// 値は同期コンテキストを経由して反映されるため、反映されるまで待つ
 		var opened = vm.CanOpenDetail.FirstAsync(x => x);
 		canOpenDetail.Value = true;
-		await opened.WaitAsync(TimeSpan.FromSeconds(5));
+		await opened.WaitAsync(TestTimeouts.Wait);
 
 		vmWithoutDetail.CanOpenDetail.Value.ShouldBeFalse();
 	}
@@ -74,17 +74,19 @@ public class BackgroundTaskStatusItemViewModelTests {
 	[InlineData(0, 0, "BackgroundTask_StatusIdle")]
 	[InlineData(3, 10, "BackgroundTask_StatusRunning")]
 	[InlineData(10, 10, "BackgroundTask_StatusCompleted")]
-	public async Task StatusText_ReflectsCounts(long completedCount, long targetCount, string expected) {
+	public void StatusText_ReflectsCounts(long completedCount, long targetCount, string expected) {
+		// 完了件数と対象件数は別々に届く。アプリと同じく 1 つのスレッドで順に反映する
+		using var context = new ManualSynchronizationContext();
 		using var completed = new ReactiveProperty<long>(completedCount);
 		using var target = new ReactiveProperty<long>(targetCount);
 		using var model = new BackgroundTaskStatusItemModel("タスク", completed, target, null);
 		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
 
-		// 件数は間引いて反映されるため、反映されるまで待つ
-		var deadline = DateTime.UtcNow.AddSeconds(5);
-		while ((vm.StatusText.Value != expected || vm.TargetCount.Value != targetCount) && DateTime.UtcNow < deadline) {
-			await Task.Delay(20);
-		}
+		// 件数は間引いて反映されるため、両方とも反映されるまで待つ
+		SpinWait.SpinUntil(() => {
+			context.RunAll();
+			return vm.CompletedCount.Value == completedCount && vm.TargetCount.Value == targetCount;
+		}, TestTimeouts.Wait).ShouldBeTrue();
 
 		vm.StatusText.Value.ShouldBe(expected);
 		new[] { vm.IsIdle.Value, vm.IsRunning.Value, vm.IsCompleted.Value }.Count(x => x).ShouldBe(1);

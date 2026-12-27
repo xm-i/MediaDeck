@@ -128,7 +128,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 	}
 
 	private async Task WaitForRegisteredCountAsync(int expectedCount) {
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (DateTime.UtcNow < deadline) {
 			lock (this._registeredPaths) {
 				if (this._registeredPaths.Count >= expectedCount) {
@@ -486,19 +486,19 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		});
 
 		// 実OS上でフォルダ移動と新規作成→即リネームを実行
-		Directory.Move(folderA, folderB);
+		TestFiles.MoveDirectory(folderA, folderB);
 		var createdTmp = Path.Combine(this._tempRoot, "temp_created.jpg");
 		var renamedNew = Path.Combine(this._tempRoot, "final_created.jpg");
 		File.WriteAllText(createdTmp, "brand-new-image-data");
-		File.Move(createdTmp, renamedNew);
+		TestFiles.Move(createdTmp, renamedNew);
 
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
 		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
-		var changes = this._tracker.UnprocessedChanges.ToList();
-		var deadline = DateTime.UtcNow.AddSeconds(30);
+		var changes = GetChanges();
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!IsDetected() && DateTime.UtcNow < deadline) {
 			await Task.Delay(50);
-			changes = this._tracker.UnprocessedChanges.ToList();
+			changes = GetChanges();
 		}
 
 		changes.Count.ShouldBe(2);
@@ -511,6 +511,13 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == renamedNew);
+
+		// 別のスレッドが追加している途中で写さないよう、ロックを取得する
+		List<FileChangeItem> GetChanges() {
+			lock (this._tracker.UnprocessedChanges.SyncRoot) {
+				return this._tracker.UnprocessedChanges.ToList();
+			}
+		}
 
 		bool IsDetected() {
 			return changes.Count == 2
@@ -734,10 +741,10 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		// A -> B の反映を開始し、DB更新の前に一時停止させる
 		var applyTask = service.ApplyChangesAsync([itemAtoB], false);
-		await pausedBeforeDbCommit.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映中に実体が B -> C へ変更され、Reconcile が UnprocessedChanges を A -> C へ更新
-		File.Move(pathB, pathC);
+		TestFiles.Move(pathB, pathC);
 		this._tracker.OnRenamed(pathB, pathC);
 		await this._tracker.ProcessPendingChangesAsync();
 		this._tracker.UnprocessedChanges.Single().NewPath.ShouldBe(pathC);
@@ -851,10 +858,10 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		// A -> B の反映を開始し、DB更新の前に一時停止させる
 		var applyTask = service.ApplyChangesAsync([itemAtoB], false);
-		await pausedBeforeDbCommit.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映完了前に実体が B -> A へ戻り、Reconcile で UnprocessedChanges が空へ相殺される
-		File.Move(pathB, pathA);
+		TestFiles.Move(pathB, pathA);
 		this._tracker.OnRenamed(pathB, pathA);
 		await this._tracker.ProcessPendingChangesAsync();
 		this._tracker.UnprocessedChanges.ShouldBeEmpty();
@@ -863,7 +870,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		resumeDbCommit.SetResult();
 		await applyTask;
 
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (this._tracker.UnprocessedChanges.Count == 0 && DateTime.UtcNow < deadline) {
 			await Task.Delay(25);
 		}

@@ -38,9 +38,18 @@ internal sealed class WebViewerServer : IAsyncDisposable {
 	}
 
 	/// <summary>
+	/// 待ち受けているポート番号
+	/// </summary>
+	public int Port {
+		get {
+			return new Uri(this._app.Urls.First()).Port;
+		}
+	}
+
+	/// <summary>
 	/// すべてのネットワークアダプターの指定したポートで待ち受けるサーバーを開始します。
 	/// </summary>
-	/// <param name="port">待ち受けポート番号</param>
+	/// <param name="port">待ち受けポート番号。0 の場合は、空いているポートを OS が選ぶ（<see cref="Port"/> で取得できる）</param>
 	/// <param name="certificate">HTTPS で使う秘密鍵付きの証明書。HTTP で待ち受ける場合は <c>null</c></param>
 	/// <param name="context">エンドポイントが使うサービス</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>

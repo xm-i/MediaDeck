@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using MediaDeck.MediaItemTypes.Archive.Models;
@@ -39,7 +40,7 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -145,6 +146,26 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 		foreach (var name in new[] { "写真/表紙.jpg", "001.jpg", "" }) {
 			target.GetString(Encoding.GetEncoding(codePage).GetBytes(name)).ShouldBe(name);
 		}
+	}
+
+	/// <summary>
+	/// どの言語の Windows でも、UTF-8 として読めない別の名前が、同じ名前にならないことを検証します（#625）。
+	/// 専用の文字コードがない言語（ヒンディー語）を含みます。
+	/// </summary>
+	/// <param name="cultureName">Windows の言語。</param>
+	/// <param name="codePage">エントリ名を読むのに使う文字コードのコードページ。</param>
+	[Theory]
+	[InlineData("en-US", 437)]
+	[InlineData("de-DE", 850)]
+	[InlineData("ru-RU", 866)]
+	[InlineData("hi-IN", 437)]
+	public void ZipEntryNameEncoding_GetOemEncoding_KeepsDifferentNamesDifferent(string cultureName, int codePage) {
+		var oemEncoding = ZipEntryNameEncoding.GetOemEncoding(new CultureInfo(cultureName));
+		var target = new ZipEntryNameEncoding(oemEncoding);
+
+		oemEncoding.CodePage.ShouldBe(codePage);
+		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+		new[] { "上.jpg", "下.jpg" }.Select(x => target.GetString(Encoding.GetEncoding(932).GetBytes(x))).ShouldBeUnique();
 	}
 
 	/// <summary>

@@ -257,7 +257,7 @@ internal sealed class HlsTranscoder : ServiceBase {
 		this.StopJobsOverLimit(item);
 		var outputDirectory = Path.Combine(item.Directory, (++this._jobSequence).ToString(CultureInfo.InvariantCulture));
 		var arguments = HlsTranscodeArguments.CreateTranscodeArguments(record.FilePath, outputDirectory, segmentIndex, mediaInfo, encoder);
-		var job = HlsTranscodeJob.Start(this.GetFFmpegPath(), arguments, outputDirectory, segmentIndex, encoder, this._logger);
+		var job = HlsTranscodeJob.Start(this.GetFFmpegPath(), arguments, outputDirectory, segmentIndex, encoder, this._options.TimeProvider, this._logger);
 		job.Positions.Mark(segmentIndex);
 		item.AddJob(job);
 		this._logger.LogDebug("Web ビューア向けの動画の変換を開始しました。MediaItemId={MediaItemId}, Segment={Segment}, Encoder={Encoder}", record.Id, segmentIndex, encoder.Name);
@@ -315,7 +315,7 @@ internal sealed class HlsTranscoder : ServiceBase {
 		if (this._items.TryGetValue(key, out var existing)) {
 			return existing;
 		}
-		var item = new HlsItemCache(key, Path.Combine(this.CacheDirectory, key));
+		var item = new HlsItemCache(key, Path.Combine(this.CacheDirectory, key), this._options.TimeProvider);
 		this._items.Add(key, item);
 		return item;
 	}

@@ -21,9 +21,11 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	private readonly ILogger _logger;
 	private readonly Queue<string> _errorLines = new();
 	private readonly Lock _errorLinesLock = new();
+	private readonly CancellationTokenSource _disposeCancellation = new();
 	private int _nextSegment;
 	private volatile bool _stopped;
-	private readonly long _startTimestamp = Stopwatch.GetTimestamp();
+	private readonly TimeProvider _timeProvider;
+	private readonly long _startTimestamp;
 
 	/// <summary>
 	/// <see cref="HlsTranscodeJob"/> クラスの新しいインスタンスを初期化します。
@@ -32,14 +34,18 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
 	/// <param name="startSegment">変換を始めるセグメントの番号</param>
 	/// <param name="encoder">使うエンコーダー</param>
+	/// <param name="timeProvider">時刻の提供元</param>
 	/// <param name="logger">ロガー</param>
-	private HlsTranscodeJob(Process process, string outputDirectory, int startSegment, HlsVideoEncoder encoder, ILogger logger) {
+	private HlsTranscodeJob(Process process, string outputDirectory, int startSegment, HlsVideoEncoder encoder, TimeProvider timeProvider, ILogger logger) {
 		this._process = process;
+		this._timeProvider = timeProvider;
+		this._startTimestamp = timeProvider.GetTimestamp();
 		this._logger = logger;
 		this.OutputDirectory = outputDirectory;
 		this.StartSegment = startSegment;
 		this.Encoder = encoder;
 		this._nextSegment = startSegment;
+		this.Positions = new HlsRequestedPositions(timeProvider);
 	}
 
 	/// <summary>
@@ -61,7 +67,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// </summary>
 	public HlsRequestedPositions Positions {
 		get;
-	} = new();
+	}
 
 	/// <summary>
 	/// 変換が続いているかどうか
@@ -112,11 +118,19 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	}
 
 	/// <summary>
+	/// ffmpeg が終わるのを待ち、失敗していた場合にログへ残す処理。破棄した場合は、ffmpeg が終わっていなくても完了する
+	/// </summary>
+	public Task FailureLogging {
+		get;
+		private set;
+	} = Task.CompletedTask;
+
+	/// <summary>
 	/// 変換を始めてからの経過時間を取得します。
 	/// </summary>
 	/// <returns>経過時間</returns>
 	public TimeSpan GetElapsedTime() {
-		return Stopwatch.GetElapsedTime(this._startTimestamp);
+		return this._timeProvider.GetElapsedTime(this._startTimestamp);
 	}
 
 	/// <summary>
@@ -127,22 +141,23 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
 	/// <param name="startSegment">変換を始めるセグメントの番号</param>
 	/// <param name="encoder">引数で指定しているエンコーダー</param>
+	/// <param name="timeProvider">時刻の提供元</param>
 	/// <param name="logger">ロガー</param>
 	/// <returns>開始した変換</returns>
 	/// <exception cref="Win32Exception">ffmpeg を起動できなかった場合</exception>
-	public static HlsTranscodeJob Start(string ffmpegPath, IReadOnlyList<string> arguments, string outputDirectory, int startSegment, HlsVideoEncoder encoder, ILogger logger) {
+	public static HlsTranscodeJob Start(string ffmpegPath, IReadOnlyList<string> arguments, string outputDirectory, int startSegment, HlsVideoEncoder encoder, TimeProvider timeProvider, ILogger logger) {
 		Directory.CreateDirectory(outputDirectory);
 		var process = CreateProcess(ffmpegPath, arguments);
-		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, encoder, logger);
+		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, encoder, timeProvider, logger);
 		process.ErrorDataReceived += job.OnErrorDataReceived;
-		process.Exited += job.OnExited;
 		try {
 			process.Start();
 			process.BeginErrorReadLine();
 		} catch {
-			process.Dispose();
+			job.Dispose();
 			throw;
 		}
+		job.FailureLogging = job.LogFailureAsync();
 		return job;
 	}
 
@@ -163,7 +178,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 		foreach (var argument in arguments) {
 			startInfo.ArgumentList.Add(argument);
 		}
-		return new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+		return new Process { StartInfo = startInfo };
 	}
 
 	/// <summary>
@@ -230,7 +245,13 @@ internal sealed class HlsTranscodeJob : IDisposable {
 
 	/// <inheritdoc />
 	public void Dispose() {
+		if (this._disposeCancellation.IsCancellationRequested) {
+			return;
+		}
 		this.Stop();
+		// 終わる前にプロセスを破棄すると、終わったことが知らされず、待つ処理が完了しなくなる
+		this._disposeCancellation.Cancel();
+		this._disposeCancellation.Dispose();
 		this._process.Dispose();
 	}
 
@@ -252,23 +273,24 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	}
 
 	/// <summary>
-	/// ffmpeg が失敗して終了した場合に、エラー出力をログへ残します。
+	/// ffmpeg が終わるのを待ち、失敗していた場合はエラー出力をログへ残します。
 	/// </summary>
-	/// <param name="sender">送信元</param>
-	/// <param name="e">イベント引数</param>
-	private void OnExited(object? sender, EventArgs e) {
-		if (this._stopped) {
-			return;
-		}
+	/// <remarks>
+	/// <see cref="Process.Exited"/> の処理の中で待つと、<see cref="Process.HasExited"/> を参照したスレッドが、
+	/// <see cref="HlsTranscoder"/> のロックを取得したまま待つことがあり、すべての動画の要求が止まります。そのため、変換を始めたときから非同期で待ちます。
+	/// </remarks>
+	/// <returns>処理を表すタスク</returns>
+	private async Task LogFailureAsync() {
 		int exitCode;
 		try {
 			// エラー出力を最後まで受け取ってから参照する
-			this._process.WaitForExit();
+			await this._process.WaitForExitAsync(this._disposeCancellation.Token).ConfigureAwait(false);
 			exitCode = this._process.ExitCode;
-		} catch (InvalidOperationException) {
+		} catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) {
+			// 待っている間に破棄された
 			return;
 		}
-		if (exitCode == 0) {
+		if (this._stopped || exitCode == 0) {
 			return;
 		}
 		string errors;

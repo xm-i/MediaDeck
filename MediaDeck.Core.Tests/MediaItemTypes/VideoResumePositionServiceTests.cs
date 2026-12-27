@@ -100,7 +100,7 @@ public sealed class VideoResumePositionServiceTests : IDisposable {
 
 		sut.Report(file, TimeSpan.FromSeconds(130), Duration, isSuspended: false);
 		sut.Report(file, TimeSpan.FromSeconds(131), Duration, isSuspended: false);
-		await written.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await written.Task.WaitAsync(TestTimeouts.Wait);
 		(await this.LoadAsync(1))!.ResumeTime.ShouldBe(130);
 		coordinator.Verify(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()), Times.Once);
 

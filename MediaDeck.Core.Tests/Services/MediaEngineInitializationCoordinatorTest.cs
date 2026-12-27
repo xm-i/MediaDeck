@@ -38,7 +38,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				throw new InvalidOperationException("UIスレッド上でディスパッチは呼ばれない想定です。");
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var initTask = coordinator.EnsureInitializedAsync();
 
@@ -83,7 +84,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var result = await coordinator.EnsureInitializedAsync();
 
@@ -124,7 +126,8 @@ public class MediaEngineInitializationCoordinatorTest {
 				Interlocked.Increment(ref dispatchCount);
 				Task.Run(action);
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var tasks = Enumerable.Range(0, 8)
 			.Select(_ => {
@@ -178,7 +181,8 @@ public class MediaEngineInitializationCoordinatorTest {
 				dispatched = true;
 				Task.Run(action);
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var initTask = coordinator.EnsureInitializedAsync();
 		await started.Task;
@@ -226,7 +230,8 @@ public class MediaEngineInitializationCoordinatorTest {
 				}
 				action();
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var firstResult = await coordinator.EnsureInitializedAsync();
 		firstResult.ShouldBeFalse();
@@ -262,7 +267,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var result = await coordinator.EnsureInitializedAsync();
 
@@ -303,7 +309,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			validatePrerequisites: () => {
 				return prerequisitesMet;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var firstResult = await coordinator.EnsureInitializedAsync();
 		firstResult.ShouldBeFalse();
@@ -348,7 +355,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		var firstResult = await coordinator.EnsureInitializedAsync();
 		firstResult.ShouldBeFalse();
@@ -422,7 +430,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		using var cts1 = new CancellationTokenSource();
 		var task1 = coordinator.EnsureInitializedAsync(cts1.Token);
@@ -466,7 +475,8 @@ public class MediaEngineInitializationCoordinatorTest {
 			},
 			dispatchToUiThread: _ => {
 				return true;
-			});
+			},
+			timeout: TestTimeouts.Wait);
 
 		using var cts = new CancellationTokenSource();
 		cts.Cancel();

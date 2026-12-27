@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace MediaDeck.WebViewer.Media;
 
 /// <summary>
@@ -9,7 +7,8 @@ namespace MediaDeck.WebViewer.Media;
 /// どの端末からの要求かは区別できない（同じ PC の別のブラウザや、Cookie を送らないプレイヤーもある）ため、
 /// 直前の要求に近い番号の要求を、同じ再生の続きとみなします。
 /// </remarks>
-internal sealed class HlsRequestedPositions {
+/// <param name="timeProvider">時刻の提供元</param>
+internal sealed class HlsRequestedPositions(TimeProvider timeProvider) {
 	/// <summary>
 	/// 同じ再生の続きとみなす、セグメントの番号の差の上限
 	/// </summary>
@@ -18,12 +17,12 @@ internal sealed class HlsRequestedPositions {
 	private readonly List<(int Segment, long Timestamp)> _positions = [];
 
 	/// <summary>
-	/// 最後に要求された時刻（<see cref="Stopwatch.GetTimestamp"/> の値）
+	/// 最後に要求された時刻（<see cref="TimeProvider.GetTimestamp"/> の値）
 	/// </summary>
 	public long LastAccessTimestamp {
 		get;
 		private set;
-	} = Stopwatch.GetTimestamp();
+	} = timeProvider.GetTimestamp();
 
 	/// <summary>
 	/// 最も前の再生位置。再生中の端末がない場合は <c>null</c>
@@ -48,7 +47,7 @@ internal sealed class HlsRequestedPositions {
 	/// </summary>
 	/// <returns>経過時間</returns>
 	public TimeSpan GetIdleTime() {
-		return Stopwatch.GetElapsedTime(this.LastAccessTimestamp);
+		return timeProvider.GetElapsedTime(this.LastAccessTimestamp);
 	}
 
 	/// <summary>
@@ -56,7 +55,7 @@ internal sealed class HlsRequestedPositions {
 	/// </summary>
 	/// <param name="segmentIndex">要求されたセグメントの番号</param>
 	public void Mark(int segmentIndex) {
-		this.LastAccessTimestamp = Stopwatch.GetTimestamp();
+		this.LastAccessTimestamp = timeProvider.GetTimestamp();
 		var index = this._positions.FindIndex(x => Math.Abs(x.Segment - segmentIndex) <= SamePlaybackDistance);
 		if (index >= 0) {
 			this._positions[index] = (segmentIndex, this.LastAccessTimestamp);
@@ -70,6 +69,6 @@ internal sealed class HlsRequestedPositions {
 	/// </summary>
 	/// <param name="retention">要求がないまま残す時間</param>
 	public void RemoveExpired(TimeSpan retention) {
-		this._positions.RemoveAll(x => Stopwatch.GetElapsedTime(x.Timestamp) > retention);
+		this._positions.RemoveAll(x => timeProvider.GetElapsedTime(x.Timestamp) > retention);
 	}
 }

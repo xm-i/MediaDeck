@@ -36,6 +36,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// 起動時およびウィンドウ・タブ操作時における非アクティブタブ遅延ロードの動作を検証する単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class TabLazyLoadTests : IDisposable {
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;

@@ -105,7 +105,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		this._serviceProvider.Dispose();
 		this._connection.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -261,7 +261,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		item.Height.ShouldBe(200);
 
 		// ハンドルが残っていれば削除に失敗する
-		File.Delete(path);
+		TestFiles.Delete(path);
 		File.Exists(path).ShouldBeFalse();
 	}
 
@@ -368,7 +368,7 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 		(thumbnail.Width > thumbnail.Height).ShouldBe(expectedWidth > expectedHeight);
 
 		// ハンドルが残っていれば削除に失敗する
-		File.Delete(path);
+		TestFiles.Delete(path);
 	}
 
 	/// <summary>

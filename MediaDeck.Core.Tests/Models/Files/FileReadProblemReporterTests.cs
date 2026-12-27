@@ -113,7 +113,7 @@ public sealed class FileReadProblemReporterTests : IDisposable {
 
 		sut.ReportUnreadable("a.rar");
 
-		(await notified.WaitAsync(TimeSpan.FromSeconds(5))).ShouldBeTrue();
+		(await notified.WaitAsync(TestTimeouts.Wait)).ShouldBeTrue();
 	}
 
 	/// <summary>

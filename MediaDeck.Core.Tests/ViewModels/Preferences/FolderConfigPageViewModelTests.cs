@@ -103,7 +103,7 @@ public sealed class FolderConfigPageViewModelTests {
 	/// <param name="condition">待つ条件。</param>
 	/// <returns>非同期処理を表すタスク。</returns>
 	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition()) {
 			if (DateTime.UtcNow > deadline) {
 				throw new TimeoutException("条件が満たされませんでした。");

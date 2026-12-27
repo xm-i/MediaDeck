@@ -1,5 +1,6 @@
 using System.Globalization;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Extensions.Logging;
@@ -155,9 +156,9 @@ internal sealed class BrowserImageConverter : ServiceBase {
 						DisplayableJpegConverter.Prepare(image);
 						image.Write(temporaryPath);
 					}
-					File.Move(temporaryPath, cachePath, true);
+					SafeFileUtility.MoveWithRetry(temporaryPath, cachePath, overwrite: true);
 				} finally {
-					File.Delete(temporaryPath);
+					SafeFileUtility.TryDelete(temporaryPath);
 				}
 				return cachePath;
 			}).ConfigureAwait(false);

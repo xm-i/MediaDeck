@@ -17,7 +17,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Tools;
 /// <see cref="StatisticsViewModel"/> の集計の読み込みと、行の組み立てを検証します。
 /// </summary>
 public sealed class StatisticsViewModelTests {
-	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+	private static readonly TimeSpan Timeout = TestTimeouts.Wait;
 	private static readonly LibraryStatistics Statistics = new(
 		TotalCount: 10,
 		TotalFileSize: 3072,

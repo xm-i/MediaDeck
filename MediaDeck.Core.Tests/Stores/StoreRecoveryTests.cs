@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Runtime.ExceptionServices;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -58,7 +60,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 	public void Dispose() {
 		this._subscription.Dispose();
 		this._serviceProvider.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>
@@ -128,7 +130,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		// 退避先と同じ名前のフォルダを置いて、退避を失敗させる
 		var now = DateTime.Now;
 		var blockers = Enumerable.Range(-1, 120)
-			.Select(x => $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}")
+			.Select(x => string.Create(CultureInfo.InvariantCulture, $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}"))
 			.SelectMany(x => new[] { this._configPath + x, this._statePath + x })
 			.ToArray();
 		foreach (var blocker in blockers) {
@@ -182,7 +184,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		this.SaveConfigWithFilter("my-filter");
 		var original = File.ReadAllText(this._configPath);
 
-		using (Lock(this._configPath)) {
+		using (TestFiles.OpenExclusive(this._configPath)) {
 			Should.Throw<StoreFileUnreadableException>(this.CreateConfigStore).FilePath.ShouldBe(this._configPath);
 		}
 
@@ -199,7 +201,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		this.SaveStateWithTab("my-tab");
 		var original = File.ReadAllText(this._statePath);
 
-		using (Lock(this._statePath)) {
+		using (TestFiles.OpenExclusive(this._statePath)) {
 			Should.Throw<StoreFileUnreadableException>(this.CreateStateStore).FilePath.ShouldBe(this._statePath);
 		}
 
@@ -215,22 +217,9 @@ public sealed class StoreRecoveryTests : IDisposable {
 	public void Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
 		this.SaveConfigWithFilter("my-filter");
 		this.SaveStateWithTab("my-tab");
-		using var configLock = Lock(this._configPath);
-		using var stateLock = Lock(this._statePath);
-		var isReleased = false;
-		// 並列に動くほかのテストでスレッドプールが混んでも、読み直しをあきらめる前に閉じられるように、専用のスレッドで待つ
-		var release = new Thread(() => {
-			Thread.Sleep(300);
-			Volatile.Write(ref isReleased, true);
-			configLock.Dispose();
-			stateLock.Dispose();
-		});
-		release.Start();
 
-		using var config = this.CreateConfigStore();
-		Volatile.Read(ref isReleased).ShouldBeTrue();
-		using var state = this.CreateStateStore();
-		release.Join();
+		using var config = LoadWhileLocked(this._configPath, this.CreateConfigStore);
+		using var state = LoadWhileLocked(this._statePath, this.CreateStateStore);
 
 		config.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
 		state.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
@@ -287,8 +276,8 @@ public sealed class StoreRecoveryTests : IDisposable {
 		using var config = this.CreateConfigStore();
 		using var state = this.CreateStateStore();
 		// 書き込まれればファイルが作り直されるため、消しておいて有無で判定する
-		File.Delete(this._configPath);
-		File.Delete(this._statePath);
+		TestFiles.Delete(this._configPath);
+		TestFiles.Delete(this._statePath);
 
 		await config.AutoSaveAsync();
 		await state.AutoSaveAsync();
@@ -335,10 +324,6 @@ public sealed class StoreRecoveryTests : IDisposable {
 		await writer.AutoSaveAsync();
 
 		(await File.ReadAllTextAsync(path)).ShouldBe("newer");
-	}
-
-	private static FileStream Lock(string path) {
-		return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 	}
 
 	private void SaveConfigWithFilter(string name) {
@@ -399,6 +384,34 @@ public sealed class StoreRecoveryTests : IDisposable {
 		paths.ThumbnailFolderPath.Value.ShouldBe(Path.Combine(previous, "thumbs"));
 		paths.TemporaryFolderPath.Value.ShouldBe(Path.Combine(previous, "temp"));
 		paths.KeepsPreviousThumbnails.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// ファイルをほかのソフトが開いている状態で読み込みを始め、1 回目に読めなかったところで閉じます。
+	/// 決めた時間のあとに別のスレッドで閉じると、CPU が忙しいときに、読み直しをあきらめるほうが先になることがあるためです。
+	/// </summary>
+	/// <typeparam name="T">読み込むストアの型</typeparam>
+	/// <param name="path">開いておくファイルのパス</param>
+	/// <param name="load">呼び出したスレッドで読み込む処理</param>
+	/// <returns>読み込んだストア</returns>
+	private static T LoadWhileLocked<T>(string path, Func<T> load) {
+		using var fileLock = TestFiles.OpenExclusive(path);
+		var threadId = Environment.CurrentManagedThreadId;
+		var isReleased = false;
+		void ReleaseOnFailure(object? sender, FirstChanceExceptionEventArgs e) {
+			if (e.Exception is IOException && Environment.CurrentManagedThreadId == threadId) {
+				isReleased = true;
+				fileLock.Dispose();
+			}
+		}
+		AppDomain.CurrentDomain.FirstChanceException += ReleaseOnFailure;
+		try {
+			var store = load();
+			isReleased.ShouldBeTrue();
+			return store;
+		} finally {
+			AppDomain.CurrentDomain.FirstChanceException -= ReleaseOnFailure;
+		}
 	}
 
 	private ConfigStore CreateConfigStore() {

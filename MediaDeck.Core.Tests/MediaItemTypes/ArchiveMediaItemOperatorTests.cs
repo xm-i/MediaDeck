@@ -120,7 +120,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		this._serviceProvider.Dispose();
 		this._connection.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 
@@ -129,7 +129,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		using var image = new MagickImage(MagickColors.Red, width, height) { Format = MagickFormat.Jpg };
 		var imageBytes = image.ToByteArray();
 
-		using var fs = File.Create(zipPath);
+		using var fs = TestFiles.OpenExclusive(zipPath, FileMode.Create);
 		using var archive = new ZipArchive(fs, ZipArchiveMode.Create);
 		var entry = archive.CreateEntry("page1.jpg");
 		using var entryStream = entry.Open();
@@ -346,7 +346,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		// ページ数・解像度の異なる ZIP に差し替える
 		using (var image1 = new MagickImage(MagickColors.Blue, 32, 16) { Format = MagickFormat.Jpg })
 		using (var image2 = new MagickImage(MagickColors.Green, 32, 16) { Format = MagickFormat.Jpg })
-		using (var fs = File.Create(zipPath))
+		using (var fs = TestFiles.OpenExclusive(zipPath, FileMode.Create))
 		using (var archive = new ZipArchive(fs, ZipArchiveMode.Create)) {
 			var bytes1 = image1.ToByteArray();
 			using (var entry1 = archive.CreateEntry("page1.jpg").Open()) {
