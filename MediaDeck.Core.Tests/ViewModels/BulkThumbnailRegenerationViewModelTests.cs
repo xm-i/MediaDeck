@@ -79,10 +79,9 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		// メディア種別は enum 名ではなくローカライズ済みの表示名で表示する
 		vm.TargetMediaTypesSummary.Value.ShouldBe("Group_MediaType_Image (2), Group_MediaType_Video (1), Group_MediaType_Pdf (1)");
 
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList.Count.ShouldBe(4);
-		itemList.Select(x => x.FilePath).ShouldBe(["a.pdf", "b.jpg", "c.mp4", "d.png"]);
-		itemList.Select(x => x.MediaType).ShouldBe([MediaType.Pdf, MediaType.Image, MediaType.Video, MediaType.Image]);
+		vm.Items.Count.ShouldBe(4);
+		vm.Items.Select(x => x.FilePath).ShouldBe(["a.pdf", "b.jpg", "c.mp4", "d.png"]);
+		vm.Items.Select(x => x.MediaType).ShouldBe([MediaType.Pdf, MediaType.Image, MediaType.Video, MediaType.Image]);
 
 		var configs = (IList<IBulkThumbnailConfigViewModel>)vm.ConfigViewModels;
 		configs.Count.ShouldBe(3);
@@ -115,8 +114,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.CompletedCount.Value.ShouldBe(4);
 		vm.TotalCount.Value.ShouldBe(4);
 
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList.ShouldAllBe(x => x.Status.Value == BulkRegenerationStatus.Completed);
+		vm.Items.ShouldAllBe(x => x.Status.Value == BulkRegenerationStatus.Completed);
 
 		this._host.Calls.ShouldBe([
 			new("1.jpg", new TestSettings(MediaType.Image)),
@@ -162,10 +160,9 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		await ExecuteAndWaitAsync(vm);
 
 		vm.CompletedCount.Value.ShouldBe(2);
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
-		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
-		itemList[1].StatusText.Value.ShouldBe("BulkThumbnail_Status_Skipped");
+		vm.Items[0].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
+		vm.Items[1].Status.Value.ShouldBe(BulkRegenerationStatus.Skipped);
+		vm.Items[1].StatusText.Value.ShouldBe("BulkThumbnail_Status_Skipped");
 		this._host.Calls.Select(x => x.FilePath).ShouldBe(["a.jpg"]);
 	}
 
@@ -189,12 +186,11 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		await ExecuteAndWaitAsync(vm);
 
 		vm.CompletedCount.Value.ShouldBe(2);
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Failed);
-		itemList[0].ErrorMessage.Value.ShouldBe("thumbnail failed");
-		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
+		vm.Items[0].Status.Value.ShouldBe(BulkRegenerationStatus.Failed);
+		vm.Items[0].ErrorMessage.Value.ShouldBe("thumbnail failed");
+		vm.Items[1].Status.Value.ShouldBe(BulkRegenerationStatus.Completed);
 		// null にすると、x:Bind の関数が呼ばれず、画面のエラー行が隠れない
-		itemList[1].ErrorMessage.Value.ShouldBe(string.Empty);
+		vm.Items[1].ErrorMessage.Value.ShouldBe(string.Empty);
 	}
 
 	/// <summary>
@@ -229,9 +225,8 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.CompletedCount.Value.ShouldBe(0);
 		this._host.Calls.Select(x => x.FilePath).ShouldBe(["first.jpg"]);
 
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList[0].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
-		itemList[1].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+		vm.Items[0].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+		vm.Items[1].Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
 	}
 
 	/// <summary>
@@ -272,8 +267,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.CompletedCount.Value.ShouldBe(0);
 		vm.SucceededCount.Value.ShouldBe(0);
 		createdConfigs[1].IsDisposed.ShouldBeFalse();
-		var itemList = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		itemList.Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+		vm.Items.Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
 	}
 
 	/// <summary>
@@ -346,7 +340,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		await secondFinished;
 
 		second.RunState.Value.ShouldBe(BulkRegenerationRunState.Canceled);
-		((IList<BulkThumbnailItemViewModel>)second.Items).Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
+		second.Items.Single().Status.Value.ShouldBe(BulkRegenerationStatus.Pending);
 		first.IsRunning.Value.ShouldBeTrue();
 
 		release.SetResult();
@@ -617,7 +611,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(typeService);
 		vm.Initialize([targetVm]);
 
-		var item = ((IList<BulkThumbnailItemViewModel>)vm.Items).Single();
+		var item = vm.Items.Single();
 		item.ThumbnailFilePath.Value.ShouldNotBeNullOrEmpty();
 
 		// 別の検索により元の ViewModel が破棄された状況を模擬する
@@ -736,12 +730,11 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
 		vm.ShowCurrentRun();
 
-		var items = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		items.Select(x => x.FilePath).ShouldBe(["a.jpg", "b.mp4", "broken.jpg"]);
-		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Processing, BulkRegenerationStatus.Pending]);
+		vm.Items.Select(x => x.FilePath).ShouldBe(["a.jpg", "b.mp4", "broken.jpg"]);
+		vm.Items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Processing, BulkRegenerationStatus.Pending]);
 		vm.TotalCount.Value.ShouldBe(3);
 		vm.CompletedCount.Value.ShouldBe(1);
-		vm.CurrentProcessingItem.Value.ShouldBeSameAs(items[1]);
+		vm.CurrentProcessingItem.Value.ShouldBeSameAs(vm.Items[1]);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Running);
 		vm.IsRunning.Value.ShouldBeTrue();
 		vm.HasReadErrorItems.Value.ShouldBeTrue();
@@ -752,7 +745,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		release.SetResult();
 		await finished.WaitAsync(TestTimeouts.Wait);
 
-		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Completed, BulkRegenerationStatus.Skipped]);
+		vm.Items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Completed, BulkRegenerationStatus.Completed, BulkRegenerationStatus.Skipped]);
 		vm.CompletedCount.Value.ShouldBe(3);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
 	}
@@ -777,10 +770,9 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		using var vm = this.CreateViewModel(typeService);
 		vm.ShowCurrentRun();
 
-		var items = (IList<BulkThumbnailItemViewModel>)vm.Items;
-		items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Failed, BulkRegenerationStatus.Completed]);
-		items[0].ErrorMessage.Value.ShouldBe(errorMessage);
-		items[1].ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
+		vm.Items.Select(x => x.Status.Value).ShouldBe([BulkRegenerationStatus.Failed, BulkRegenerationStatus.Completed]);
+		vm.Items[0].ErrorMessage.Value.ShouldBe(errorMessage);
+		vm.Items[1].ThumbnailFilePath.Value.ShouldContain("new.jpg?refresh=");
 		vm.FailedCount.Value.ShouldBe(1);
 		vm.SucceededCount.Value.ShouldBe(1);
 		vm.CompletedCount.Value.ShouldBe(2);
@@ -794,7 +786,7 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 		vm.SucceededCount.Value.ShouldBe(2);
 		vm.FailedCount.Value.ShouldBe(0);
 		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
-		items[0].ErrorMessage.Value.ShouldBe(string.Empty);
+		vm.Items[0].ErrorMessage.Value.ShouldBe(string.Empty);
 	}
 
 	/// <summary>
