@@ -6,7 +6,7 @@ namespace MediaDeck.Core.Tests.WebViewer;
 
 /// <summary>
 /// <see cref="HlsTranscodeJob"/> の単体テスト。
-/// ffmpeg の代わりにシェルスクリプトを動かすため、Windows では何もせずに終えます。
+/// ffmpeg の代わりにシェルなどを動かすため、Windows では何もせずに終えます。
 /// </summary>
 public sealed class HlsTranscodeJobTests : IDisposable {
 	/// <summary>
@@ -67,6 +67,23 @@ public sealed class HlsTranscodeJobTests : IDisposable {
 
 		await File.WriteAllTextAsync(Path.Combine(this._tempDirectory, "release"), string.Empty);
 		(await logger.Warning.WaitAsync(TestTimeouts.Wait)).ShouldContain("invalid data");
+	}
+
+	/// <summary>
+	/// 変換の途中で破棄したとき、ffmpeg が終わるのを待つ処理も終わり、警告を残さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Dispose_WhileRunning_StopsWaiting() {
+		if (OperatingSystem.IsWindows()) {
+			return;
+		}
+		var logger = new CaptureLogger();
+		var job = HlsTranscodeJob.Start("/bin/sleep", ["60"], this._tempDirectory, 0, HlsVideoEncoder.Software, TimeProvider.System, logger);
+
+		job.Dispose();
+
+		await job.FailureLogging.WaitAsync(TestTimeouts.Wait);
+		logger.Warning.IsCompleted.ShouldBeFalse();
 	}
 
 	/// <summary>

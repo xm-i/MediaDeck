@@ -21,6 +21,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	private readonly ILogger _logger;
 	private readonly Queue<string> _errorLines = new();
 	private readonly Lock _errorLinesLock = new();
+	private readonly CancellationTokenSource _disposeCancellation = new();
 	private int _nextSegment;
 	private volatile bool _stopped;
 	private readonly TimeProvider _timeProvider;
@@ -117,6 +118,14 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	}
 
 	/// <summary>
+	/// ffmpeg が終わるのを待ち、失敗していた場合にログへ残す処理。破棄した場合は、ffmpeg が終わっていなくても完了する
+	/// </summary>
+	public Task FailureLogging {
+		get;
+		private set;
+	} = Task.CompletedTask;
+
+	/// <summary>
 	/// 変換を始めてからの経過時間を取得します。
 	/// </summary>
 	/// <returns>経過時間</returns>
@@ -145,10 +154,10 @@ internal sealed class HlsTranscodeJob : IDisposable {
 			process.Start();
 			process.BeginErrorReadLine();
 		} catch {
-			process.Dispose();
+			job.Dispose();
 			throw;
 		}
-		_ = job.LogFailureAsync();
+		job.FailureLogging = job.LogFailureAsync();
 		return job;
 	}
 
@@ -169,7 +178,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 		foreach (var argument in arguments) {
 			startInfo.ArgumentList.Add(argument);
 		}
-		return new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+		return new Process { StartInfo = startInfo };
 	}
 
 	/// <summary>
@@ -236,7 +245,13 @@ internal sealed class HlsTranscodeJob : IDisposable {
 
 	/// <inheritdoc />
 	public void Dispose() {
+		if (this._disposeCancellation.IsCancellationRequested) {
+			return;
+		}
 		this.Stop();
+		// 終わる前にプロセスを破棄すると、終わったことが知らされず、待つ処理が完了しなくなる
+		this._disposeCancellation.Cancel();
+		this._disposeCancellation.Dispose();
 		this._process.Dispose();
 	}
 
@@ -269,9 +284,9 @@ internal sealed class HlsTranscodeJob : IDisposable {
 		int exitCode;
 		try {
 			// エラー出力を最後まで受け取ってから参照する
-			await this._process.WaitForExitAsync().ConfigureAwait(false);
+			await this._process.WaitForExitAsync(this._disposeCancellation.Token).ConfigureAwait(false);
 			exitCode = this._process.ExitCode;
-		} catch (InvalidOperationException) {
+		} catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException) {
 			// 待っている間に破棄された
 			return;
 		}
