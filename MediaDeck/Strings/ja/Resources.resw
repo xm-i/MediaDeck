@@ -433,6 +433,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>閲覧履歴</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>サムネイル</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>閲覧履歴を消去</value>
   </data>
@@ -456,6 +459,42 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>消去</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>未使用のサムネイルを削除</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>ライブラリから削除したファイルのものなど、使われずに残っているサムネイルを削除して、空き容量を増やします。画像や動画などのファイルと、使用中のサムネイルは消えません。MediaDeck の起動後に作られたものは、次に起動したときから対象になります。バックアップを復元したあとに削除すると、復元前のデータベースに戻したときに、一部のサムネイルの作り直しが必要になります。</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>調べる</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>削除...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>未使用のサムネイル: {0} 件・合計 {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>未使用のサムネイルはありません。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>未使用のサムネイルを調べられませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>未使用のサムネイルを削除しました。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>削除できないサムネイルがありました。もう一度調べてから削除してください。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>未使用のサムネイルを削除しますか？</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>見つかったサムネイルを、ごみ箱に移動せずに削除します。元に戻すことはできません。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>今は、前のデータの保存先にあるサムネイルを使っています。その保存先のデータベースを今も別に使っている場合は、そちらで使用中のサムネイルも消えます。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定 / Settings</value>

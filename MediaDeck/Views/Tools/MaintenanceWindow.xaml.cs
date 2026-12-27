@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Tools;
 
 /// <summary>
-/// ライブラリの手入れ（データベースのバックアップと復元、閲覧履歴の消去など）を、種類ごとのタブで行うメンテナンスウィンドウ。
+/// ライブラリの手入れ（データベースのバックアップと復元、閲覧履歴の消去、未使用のサムネイルの削除など）を、種類ごとのタブで行うメンテナンスウィンドウ。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public sealed partial class MaintenanceWindow : Window {

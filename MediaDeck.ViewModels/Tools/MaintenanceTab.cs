@@ -14,4 +14,9 @@ public enum MaintenanceTab {
 	/// 閲覧履歴の消去
 	/// </summary>
 	ViewHistory,
+
+	/// <summary>
+	/// 未使用のサムネイルの削除
+	/// </summary>
+	Thumbnail,
 }

@@ -445,6 +445,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>Cronologia visualizzazioni</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>Miniature</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>Cancella la cronologia visualizzazioni</value>
   </data>
@@ -468,6 +471,45 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>Cancella</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>Elimina le miniature non utilizzate</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>È possibile liberare spazio su disco eliminando le miniature non più utilizzate, come quelle dei file rimossi dalla raccolta. I file come immagini e video e le miniature in uso non vengono eliminati. Le miniature create dopo l’avvio di MediaDeck verranno incluse a partire dal prossimo avvio. Se si eliminano dopo aver ripristinato un backup e poi si torna al database precedente, alcune miniature dovranno essere rigenerate.</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Elimina...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_One" xml:space="preserve">
+    <value>{0} miniatura non utilizzata, {1} in totale</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>{0} miniature non utilizzate, {1} in totale</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>Non ci sono miniature non utilizzate.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>Impossibile cercare le miniature non utilizzate. Riprovare.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>Le miniature non utilizzate sono state eliminate.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>Impossibile eliminare alcune miniature. Fare di nuovo clic su “Cerca”, quindi eliminarle.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>Eliminare le miniature non utilizzate?</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>Le miniature trovate verranno eliminate senza essere spostate nel Cestino. Questa operazione non può essere annullata.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>Al momento vengono usate le miniature della cartella dei dati precedente. Se il database in quella cartella è ancora usato separatamente, verranno eliminate anche le miniature in uso lì.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Impostazioni / Settings</value>
