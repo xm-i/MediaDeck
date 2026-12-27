@@ -20,6 +20,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="BulkThumbnailRegenerationViewModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	/// <summary>
 	/// 進捗率の表示（"100%" など）はカルチャで変わるため、英語の書式に固定する。

@@ -29,6 +29,7 @@ namespace MediaDeck.Core.Tests.Services.FileChangeMonitor;
 /// <summary>
 /// <see cref="FileChangeMonitorService"/> の単体テストクラスです。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FileChangeMonitorServiceTests : IDisposable {
 	private readonly SqliteConnection _connection;
 	private readonly DbContextOptions<MediaDeckDbContext> _options;

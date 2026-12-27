@@ -279,6 +279,7 @@ public sealed partial class ThumbnailImage : UserControl {
 		}
 
 		this.StopDebounceTimer();
+		TransparencyBackground.SetThumbnailPath(this.Backdrop, item.ThumbnailFilePath.Value);
 		this.ApplySelection(selection);
 	}
 

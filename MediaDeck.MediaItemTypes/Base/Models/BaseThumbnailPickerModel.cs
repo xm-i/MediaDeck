@@ -7,6 +7,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Composition.Utils;
 
 using Microsoft.Extensions.Logging;
 
@@ -61,10 +62,11 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			var smallRoot = this._filePathService.GetThumbnailAbsoluteFilePath(string.Empty, fileModel.ThumbnailSize);
 			var rel = Path.GetRelativePath(smallRoot, fileModel.ThumbnailFilePath);
 			thumbRelativePath = (!Path.IsPathRooted(rel) && !rel.StartsWith("..", StringComparison.Ordinal))
-				? rel
-				: this._filePathService.GetThumbnailRelativeFilePath();
+				// 形式や透明な部分の有無が変わることがあるため、名前の末尾は新しい中身に合わせる
+				? ThumbnailFileName.ReplaceSuffix(rel, thumbnail)
+				: this._filePathService.GetThumbnailRelativeFilePath(thumbnail);
 		} else {
-			thumbRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
+			thumbRelativePath = this._filePathService.GetThumbnailRelativeFilePath(thumbnail);
 		}
 
 		var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(thumbRelativePath, size);
@@ -128,7 +130,7 @@ public class BaseThumbnailPickerModel(IDbContextFactory<MediaDeckDbContext> dbFa
 			await transaction.CommitAsync(ct);
 		});
 
-		// サイズの変更や大きいサムネイルの無効化で参照されなくなった古いファイルを削除する
+		// サイズや形式の変更、大きいサムネイルの無効化で参照されなくなった古いファイルを削除する
 		this.DeleteIfReplaced(oldThumbPath, thumbPath);
 		this.DeleteIfReplaced(oldLargeThumbPath, largeThumbPath);
 	}

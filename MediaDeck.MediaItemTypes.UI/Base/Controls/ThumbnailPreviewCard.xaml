@@ -32,12 +32,18 @@
 					CornerRadius="{StaticResource OverlayCornerRadius}"
 					Padding="8">
 					<Grid>
-						<Image
-							x:Name="PreviewImage"
-							Stretch="Uniform"
+						<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの -->
+						<Border
+							x:Name="PreviewBackdrop"
 							HorizontalAlignment="Center"
-							VerticalAlignment="Center"
-							Visibility="Collapsed" />
+							VerticalAlignment="Center">
+							<Image
+								x:Name="PreviewImage"
+								Stretch="Uniform"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center"
+								Visibility="Collapsed" />
+						</Border>
 
 						<StackPanel
 							x:Name="EmptyPlaceholder"

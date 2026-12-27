@@ -9,6 +9,7 @@
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	mc:Ignorable="d" >
 	<UserControl.Resources>
 		<!-- 比較カードで強調する行の背景。凡例の見本も同じ色になるように共用する -->
@@ -173,8 +174,10 @@
 									Height="40"
 									CornerRadius="4"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
-									<Image Stretch="UniformToFill"
-										Source="{x:Bind ThumbnailUri}" />
+									<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}">
+										<Image Stretch="UniformToFill"
+											Source="{x:Bind ThumbnailUri}" />
+									</Border>
 								</Border>
 								<StackPanel Grid.Column="1"
 									VerticalAlignment="Center" >
@@ -270,8 +273,10 @@
 								<Border Grid.Row="0"
 									Height="112"
 									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
-									<Image Stretch="UniformToFill"
-										Source="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}" />
+									<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}">
+										<Image Stretch="UniformToFill"
+											Source="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}" />
+									</Border>
 								</Border>
 								<StackPanel Grid.Row="1"
 									Padding="12,8"

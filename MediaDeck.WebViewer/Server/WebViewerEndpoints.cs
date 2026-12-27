@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Utils;
 using MediaDeck.WebViewer.Media;
 using MediaDeck.WebViewer.Security;
 using Microsoft.AspNetCore.Builder;
@@ -131,7 +132,7 @@ internal static class WebViewerEndpoints {
 				return Results.NotFound();
 			}
 			http.Response.Headers.CacheControl = ImageCacheControl;
-			return Results.File(path, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(path));
+			return Results.File(path, MediaContentTypes.GetContentType(path), lastModified: File.GetLastWriteTimeUtc(path));
 		});
 
 		endpoints.MapGet($"{WebViewerRoutes.ItemsPath}/{{id:long}}/info", async (long id, CancellationToken cancellationToken) => {
@@ -455,6 +456,7 @@ internal static class WebViewerEndpoints {
 			record.Duration,
 			record.ThumbnailFileName != null,
 			record.ThumbnailFileName != null && record.LargeThumbnailSize != null,
+			ThumbnailFileName.IsTransparent(record.ThumbnailFileName),
 			WebViewerRoutes.CreateSignedFilePath(record.Id, signature),
 			record.MediaType == MediaType.Video ? WebViewerRoutes.CreateSignedHlsPlaylistPath(record.Id, signature) : null);
 	}

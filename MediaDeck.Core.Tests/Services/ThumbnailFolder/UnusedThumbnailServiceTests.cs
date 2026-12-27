@@ -79,23 +79,11 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 
 	/// <summary>
 	/// アプリの起動後に作られたファイルは、登録の途中かもしれないため対象にしないことを検証します。
-	/// 更新日時だけが古いもの（フォルダグループのサムネイルとしてコピーしたもの）も対象にしません。
 	/// </summary>
-	/// <param name="hasOldWriteTime">更新日時を起動より前にする場合は <c>true</c>。</param>
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public async Task Find_IgnoresFilesCreatedAfterAppStart(bool hasOldWriteTime) {
-		var appStartedAt = DateTime.UtcNow.AddMinutes(-1);
-		var file = this.AddFile($"300/{UnusedPath}");
-		if (hasOldWriteTime) {
-			File.SetLastWriteTimeUtc(file, appStartedAt.AddDays(-1));
-			if (File.GetCreationTimeUtc(file) < appStartedAt) {
-				// 作成日時を記録しないファイルシステムでは、更新日時と区別できない
-				return;
-			}
-		}
-		using var sut = this.CreateSut(appStartedAt);
+	[Fact]
+	public async Task Find_IgnoresFilesCreatedAfterAppStart() {
+		this.AddFile($"300/{UnusedPath}");
+		using var sut = this.CreateSut(DateTime.UtcNow.AddMinutes(-1));
 
 		(await sut.FindAsync()).ShouldBeEmpty();
 	}

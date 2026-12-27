@@ -886,6 +886,8 @@ public partial class App {
 			ImageMagickResourceLimiter.Apply();
 			// 中身が SVG や MVG などのファイルを、拡張子が画像でも描画命令として処理しないよう、画像に使わない危険な形式を無効にする
 			ImageMagickFormatRestriction.Apply();
+			// サムネイルを作る処理が動き出す前に、この PC で表示できる形式に決める
+			ThumbnailImageUtility.UseJpeg = !await WebPDisplaySupport.IsAvailableAsync(this._logger);
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingTags"));
 			var tagsManager = Ioc.Default.GetRequiredService<ITagsManager>();

@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -163,7 +164,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 		if (this.ThumbnailFilePath.IsCompletedOrDisposed || string.IsNullOrEmpty(thumbnailFilePath)) {
 			return;
 		}
-		this.ThumbnailFilePath.Value = ToFileUri(thumbnailFilePath, DateTime.Now.Ticks);
+		this.ThumbnailFilePath.Value = FileUriUtility.ToFileUri(thumbnailFilePath, DateTime.Now.Ticks);
 	}
 
 	/// <summary>
@@ -176,13 +177,6 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 			ThumbnailUri = source.ThumbnailFilePath is { IsCompletedOrDisposed: false } thumbnail ? thumbnail.Value : string.Empty,
 			HasReadError = source.HasReadError
 		};
-	}
-
-	private static string ToFileUri(string filePath, long refreshTicks) {
-		var baseUri = Uri.TryCreate(filePath, UriKind.Absolute, out var uri) && uri.IsFile
-			? uri.AbsoluteUri
-			: $"file:///{filePath}";
-		return $"{baseUri}?refresh={refreshTicks}";
 	}
 
 	private string GetStatusDisplayText(BulkRegenerationStatus status) {

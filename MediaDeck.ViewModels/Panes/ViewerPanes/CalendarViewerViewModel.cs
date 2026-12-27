@@ -1,6 +1,7 @@
 using System.Globalization;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
@@ -697,8 +698,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="thumbnail">サムネイルのファイル。</param>
 	/// <returns>URI。</returns>
 	private string GetThumbnailUri(CalendarThumbnail thumbnail) {
-		var path = this._filePathService.GetThumbnailAbsoluteFilePath(thumbnail.FileName, thumbnail.Size);
-		return Uri.TryCreate(path, UriKind.Absolute, out var uri) ? uri.AbsoluteUri : $"file:///{path}";
+		return FileUriUtility.ToFileUri(this._filePathService.GetThumbnailAbsoluteFilePath(thumbnail.FileName, thumbnail.Size));
 	}
 
 	/// <summary>

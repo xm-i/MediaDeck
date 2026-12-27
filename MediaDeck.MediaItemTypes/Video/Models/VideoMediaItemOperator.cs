@@ -132,8 +132,6 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		double? thumbnailTime = null;
 		if (createThumbnail && metadata.PrimaryVideoStream is not null) {
 			try {
-				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
-				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 				int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 					? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 					: null;
@@ -145,15 +143,8 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 					largeMaxSize,
 					snapshotTime,
 					cancellationToken);
-				new FileInfo(thumbPath).Directory?.Create();
-				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
-				if (thumbnails.Large != null && largeMaxSize is { } ls) {
-					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
-					new FileInfo(largeThumbPath).Directory?.Create();
-					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
-					largeThumbSize = ls;
-				}
-				thumbRelativePath = candidateRelativePath;
+				thumbRelativePath = await SaveThumbnailsAsync(this._filePathService, thumbnails, cancellationToken);
+				largeThumbSize = thumbnails.Large != null ? largeMaxSize : null;
 				thumbnailTime = thumbnails.ThumbnailTime;
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;

@@ -52,6 +52,7 @@ internal sealed record WebViewerItemsResponse(int TotalCount, long? MaxId, IRead
 /// <param name="Duration">動画の長さ（秒）。動画以外は <c>null</c></param>
 /// <param name="HasThumbnail">サムネイルがあるかどうか</param>
 /// <param name="HasLargeThumbnail">大きいサムネイルがあるかどうか</param>
+/// <param name="IsTransparent">画像に透明な部分があり、下に市松模様を敷くかどうか</param>
 /// <param name="ExternalUrl">外部プレイヤーへ渡す、署名付きのファイルのパス</param>
 /// <param name="StreamUrl">変換しながら再生するための、署名付きの HLS のプレイリストのパス。動画以外は <c>null</c></param>
 internal sealed record WebViewerItemDto(
@@ -65,6 +66,7 @@ internal sealed record WebViewerItemDto(
 	double? Duration,
 	bool HasThumbnail,
 	bool HasLargeThumbnail,
+	bool IsTransparent,
 	string ExternalUrl,
 	string? StreamUrl);
 

@@ -1,4 +1,6 @@
 using ImageMagick;
+using ImageMagick.Drawing;
+using MediaDeck.Composition.Utils;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Shouldly;
 
@@ -50,23 +52,44 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 透明な部分が、黒ではなく白で塗られることを検証します。黒で塗ると、背景が透明な黒い線の図が見えなくなるためです。
+	/// 透明な部分が、塗られずに透明なまま残ることを検証します。
 	/// </summary>
 	/// <param name="format">元の画像の形式。</param>
 	[Theory]
 	[InlineData(MagickFormat.Png)]
 	[InlineData(MagickFormat.WebP)]
 	[InlineData(MagickFormat.Gif)]
-	public void CreateThumbnailsFromBytes_FillsTransparentAreaWithWhite(MagickFormat format) {
+	public void CreateThumbnailsFromBytes_KeepsTransparentArea(MagickFormat format) {
 		using var source = new MagickImage(MagickColors.Transparent, 400, 200) { Format = format };
+		source.Draw(new Drawables().FillColor(MagickColors.Black).Rectangle(200, 0, 399, 199));
 
 		var result = ThumbnailImageUtility.CreateThumbnailsFromBytes(source.ToByteArray(), 100, 300);
 
 		foreach (var bytes in new[] { result.Small, result.Large.ShouldNotBeNull() }) {
+			ThumbnailFileName.GetSuffix(bytes).ShouldBe(ThumbnailFileName.TransparentSuffix);
 			using var thumbnail = new MagickImage(bytes);
 			using var pixels = thumbnail.GetPixels();
-			pixels.GetPixel(10, 10).ToColor().ShouldNotBeNull().FuzzyEquals(MagickColors.White, new Percentage(1)).ShouldBeTrue();
+			pixels.GetPixel(10, 10).ToColor().ShouldNotBeNull().A.ShouldBe((ushort)0);
+			pixels.GetPixel((int)thumbnail.Width - 10, 10).ToColor().ShouldNotBeNull().FuzzyEquals(MagickColors.Black, new Percentage(1)).ShouldBeTrue();
 		}
+	}
+
+	/// <summary>
+	/// 透明度を持っていても透明な部分がない画像には、透明な部分があるという印が付かないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnailsFromBytes_OpaqueImageWithAlphaChannel_IsNotMarkedAsTransparent() {
+		using var source = new MagickImage(MagickColors.Coral, 400, 200) { Format = MagickFormat.Png32 };
+		source.Alpha(AlphaAction.Set);
+		var bytes = source.ToByteArray();
+		using (var reloaded = new MagickImage(bytes)) {
+			reloaded.HasAlpha.ShouldBeTrue();
+		}
+
+		var result = ThumbnailImageUtility.CreateThumbnailsFromBytes(bytes, 100, 300);
+
+		ThumbnailFileName.GetSuffix(result.Small).ShouldBe(ThumbnailFileName.OpaqueSuffix);
+		ThumbnailFileName.GetSuffix(result.Large).ShouldBe(ThumbnailFileName.OpaqueSuffix);
 	}
 
 	/// <summary>
@@ -106,7 +129,7 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 		var smallOnly = ThumbnailImageUtility.CreateThumbnailsFromBytes(sourceBytes, 300, null);
 		smallOnly.Large.ShouldBeNull();
 		var smallInfo = InspectBytes(smallOnly.Small);
-		smallInfo.Format.ShouldBe(MagickFormat.Jpeg);
+		smallInfo.Format.ShouldBe(MagickFormat.WebP);
 		smallInfo.Width.ShouldBe(300u);
 		smallInfo.Height.ShouldBe(150u);
 
@@ -114,7 +137,7 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 		var bothNormal = ThumbnailImageUtility.CreateThumbnailsFromBytes(sourceBytes, 300, 1000);
 		bothNormal.Large.ShouldNotBeNull();
 		var largeNormalInfo = InspectBytes(bothNormal.Large);
-		largeNormalInfo.Format.ShouldBe(MagickFormat.Jpeg);
+		largeNormalInfo.Format.ShouldBe(MagickFormat.WebP);
 		largeNormalInfo.Width.ShouldBe(1000u);
 		largeNormalInfo.Height.ShouldBe(500u);
 		InspectBytes(bothNormal.Small).Width.ShouldBe(300u);
@@ -136,14 +159,14 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 
 	/// <summary>
 	/// <c>CreateThumbnailsFromStream</c> と <c>CreateThumbnailFromStream</c> が
-	/// シーク可能・非シーク両方のストリームで JPEG サムネイルを生成できることを検証します。
+	/// シーク可能・非シーク両方のストリームで WebP サムネイルを生成できることを検証します。
 	/// </summary>
 	[Fact]
 	public void StreamMethods_SupportSeekableAndNonSeekableStreams() {
 		var sourceBytes = CreatePngBytes(800, 600);
 
 		using (var nonSeekable = new NonSeekableReadStream(sourceBytes)) {
-			var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, 200, 500);
+			var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, "page.png", 200, 500);
 			result.Large.ShouldNotBeNull();
 			InspectBytes(result.Small).Width.ShouldBe(200u);
 			InspectBytes(result.Large).Width.ShouldBe(500u);
@@ -152,41 +175,44 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 		using (var seekable = new MemoryStream(sourceBytes)) {
 			var thumb = ThumbnailImageUtility.CreateThumbnailFromStream(seekable, 250, 250);
 			var info = InspectBytes(thumb);
-			info.Format.ShouldBe(MagickFormat.Jpeg);
+			info.Format.ShouldBe(MagickFormat.WebP);
 			info.Width.ShouldBe(250u);
 		}
 
 		using (var nonSeekableSingle = new NonSeekableReadStream(sourceBytes)) {
 			var thumb = ThumbnailImageUtility.CreateThumbnailFromStream(nonSeekableSingle, 250, 250);
 			var info = InspectBytes(thumb);
-			info.Format.ShouldBe(MagickFormat.Jpeg);
+			info.Format.ShouldBe(MagickFormat.WebP);
 			info.Width.ShouldBe(250u);
 		}
 	}
 
 	/// <summary>
-	/// <c>CreateLargeThumbnailFromFile</c> と <c>CreateLargeThumbnailFromBytes</c> が
-	/// 長辺上限以下へのリサイズ（元より大きい上限ならそのまま）を行うことを検証します。
+	/// <c>CreateThumbnailsFromFile</c> がファイルから小・大サムネイルを生成し、拡大しないことを検証します。
 	/// </summary>
 	[Fact]
-	public void CreateLargeThumbnailFromFileAndBytes_ResizesDownOrKeepsOriginalSize() {
-		var largeBytes = CreatePngBytes(2000, 1000);
+	public void CreateThumbnailsFromFile_CreatesSmallAndLargeWithoutUpscaling() {
 		var filePath = Path.Combine(this._tempDir, "large.png");
-		File.WriteAllBytes(filePath, largeBytes);
+		File.WriteAllBytes(filePath, CreatePngBytes(2000, 1000));
 
-		var fromFileDown = ThumbnailImageUtility.CreateLargeThumbnailFromFile(filePath, 1000);
-		var fileDownInfo = InspectBytes(fromFileDown);
-		fileDownInfo.Format.ShouldBe(MagickFormat.Jpeg);
-		fileDownInfo.Width.ShouldBe(1000u);
-		fileDownInfo.Height.ShouldBe(500u);
+		var both = ThumbnailImageUtility.CreateThumbnailsFromFile(filePath, 300, 1000);
+		InspectBytes(both.Small).ShouldBe((300u, 150u, MagickFormat.WebP));
+		InspectBytes(both.Large.ShouldNotBeNull()).ShouldBe((1000u, 500u, MagickFormat.WebP));
 
-		var fromFileNoUp = ThumbnailImageUtility.CreateLargeThumbnailFromFile(filePath, 4000);
-		InspectBytes(fromFileNoUp).Width.ShouldBe(2000u);
+		var noUpscale = ThumbnailImageUtility.CreateThumbnailsFromFile(filePath, 300, 4000);
+		InspectBytes(noUpscale.Large.ShouldNotBeNull()).Width.ShouldBe(2000u);
 
-		var fromBytesDown = ThumbnailImageUtility.CreateLargeThumbnailFromBytes(largeBytes, 800);
-		var bytesDownInfo = InspectBytes(fromBytesDown);
-		bytesDownInfo.Format.ShouldBe(MagickFormat.Jpeg);
-		bytesDownInfo.Width.ShouldBe(800u);
-		bytesDownInfo.Height.ShouldBe(400u);
+		ThumbnailImageUtility.CreateThumbnailsFromFile(filePath, 300, null).Large.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// <c>CreateThumbnailFromBytes</c> が上限までの大きさに縮小し、上限より小さい画像を拡大しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void CreateThumbnailFromBytes_ResizesDownOrKeepsOriginalSize() {
+		var bytes = CreatePngBytes(2000, 1000);
+
+		InspectBytes(ThumbnailImageUtility.CreateThumbnailFromBytes(bytes, 800)).ShouldBe((800u, 400u, MagickFormat.WebP));
+		InspectBytes(ThumbnailImageUtility.CreateThumbnailFromBytes(bytes, 4000)).ShouldBe((2000u, 1000u, MagickFormat.WebP));
 	}
 }

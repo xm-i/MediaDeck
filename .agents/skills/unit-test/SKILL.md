@@ -52,6 +52,8 @@ MediaDeck プロジェクトで [MediaDeck.Core.Tests](file:///MediaDeck.Core.Te
   - DB エンティティ `MediaItem` を継承したテスト用モデル。
 - **ViewModel / `ObservableList` テストの `SynchronizationContext`**
   - `SynchronizationContextCollectionEventDispatcher.Current` を使う ViewModel をテストする際は、テストクラスで `InlineSynchronizationContext` を設定し、`IDisposable.Dispose()` で元の `SynchronizationContext` へ必ず復元する（他テストへの波及防止）。
+- **アプリ全体の通知（`FileNotifications`）を使うテスト**
+  - 静的な通知のため、同時に動くほかのテストにも届き、同じ ID のファイルの内容を書き換える。直接、または `FileRegistrar` や `MediaContentLibrary` などを通して通知を送る・受け取るテストクラスには `[Collection(FileNotificationsCollection.Name)]` を付け、1 つずつ順に動かす。
 - **非同期コマンド・R3 購読の決定的待機**
   - `ReactiveCommand` や `SubscribeAwait` の完了待ちに固定時間の `Task.Delay` を使わない。`TaskCompletionSource`（`RunContinuationsAsynchronously`）と `.WaitAsync(TimeSpan.FromSeconds(5))` 等を用いて決定的に待機する。
   - `IsBusy` / `IsRunning` の遷移を待つ場合は、`seenBusy`（`true` を観測した後の `false` 遷移）を確認して完了とする。

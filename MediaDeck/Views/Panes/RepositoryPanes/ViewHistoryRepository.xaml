@@ -6,6 +6,7 @@
 	xmlns:local="using:MediaDeck.Views.Panes.RepositoryPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:vm="using:MediaDeck.ViewModels.Panes.RepositoryPanes"
 	mc:Ignorable="d"
 	Loaded="ViewHistoryRepository_Loaded"
@@ -58,10 +59,12 @@
 							Height="40"
 							CornerRadius="{StaticResource ControlCornerRadius}"
 							Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
-							<Image Source="{x:Bind local:ViewHistoryRepository.CreateThumbnail(ThumbnailUri)}"
-								Stretch="UniformToFill"
-								HorizontalAlignment="Center"
-								VerticalAlignment="Center" />
+							<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}">
+								<Image Source="{x:Bind local:ViewHistoryRepository.CreateThumbnail(ThumbnailUri)}"
+									Stretch="UniformToFill"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center" />
+							</Border>
 						</Border>
 						<StackPanel Grid.Column="1"
 							VerticalAlignment="Center" >

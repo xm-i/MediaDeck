@@ -1,4 +1,5 @@
 using System.IO;
+using MediaDeck.Composition.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -177,6 +178,7 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 			using var randomAccessStream = stream.AsRandomAccessStream();
 			bitmap.SetSource(randomAccessStream);
 			this.PreviewImage.Source = bitmap;
+			TransparencyBackground.SetIsTransparent(this.PreviewBackdrop, ThumbnailFileName.IsTransparent(ThumbnailFileName.GetSuffix(bytes)));
 			this._hasImage = true;
 		} catch {
 			this.PreviewImage.Source = null;

@@ -2,6 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
 
@@ -93,12 +94,11 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 		}
 
 		var fileModel = selectedItem.FileModel;
-		var createLarge = this._config.ThumbnailConfig.CreateLargeThumbnail.Value;
-		var largeMaxSize = (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value;
+		var size = new ThumbnailGenerationSize(
+			this._config.ThumbnailConfig.ThumbnailSize.Value,
+			this._config.ThumbnailConfig.CreateLargeThumbnail.Value ? this._config.ThumbnailConfig.LargeThumbnailSize.Value : null);
 		try {
-			var (smallBytes, largeBytes) = await Task.Run(() => (
-				this.thumbnailPickerModel.GetThumbnailBinary(fileModel),
-				createLarge ? this.thumbnailPickerModel.GetLargeThumbnailBinary(fileModel, largeMaxSize) : null), cancellationToken);
+			var thumbnails = await Task.Run(() => this.thumbnailPickerModel.CreateThumbnails(fileModel, size), cancellationToken);
 			if (cancellationToken.IsCancellationRequested || !ReferenceEquals(this.SelectedItem.Value, selectedItem)) {
 				return;
 			}
@@ -106,7 +106,7 @@ public class FolderGroupThumbnailPickerViewModel : BaseThumbnailPickerViewModel<
 			var thumbnailItemPath = this.targetFileViewModel is { } target
 				? FolderGroupThumbnailPickerModel.GetThumbnailItemPath(target.FilePath, selectedItem.FilePath)
 				: null;
-			this.SetCandidateThumbnails(smallBytes, largeBytes, thumbnailItemPath: thumbnailItemPath);
+			this.SetCandidateThumbnails(thumbnails?.Small, thumbnails?.Large, thumbnailItemPath: thumbnailItemPath);
 		} catch (OperationCanceledException) {
 			return;
 		}

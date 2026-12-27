@@ -528,6 +528,13 @@ select {
   display: block;
 }
 
+/* 透明な部分のある画像の下に敷く模様。黒い線も白い線も見えるように、ライトでもダークでも同じ色にする */
+.tile-button img.transparent,
+.viewer-image.transparent,
+.viewer-file-thumbnail.transparent {
+  background: repeating-conic-gradient(#bcbcbc 0 25%, #d6d6d6 0 50%) 0 0 / 16px 16px;
+}
+
 .tile-name {
   display: block;
   padding: 8px;
@@ -698,6 +705,17 @@ select {
   touch-action: none;
   user-select: none;
   transition: transform 0.2s ease-out;
+}
+
+/* 余白に模様が出ないように、要素の大きさを画像に合わせる。画面より小さい画像を拡大しないのは、透明な部分がない画像と同じ */
+.viewer-image.transparent {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
 }
 
 /* 指の動きに遅れずに付いてくるようにする */

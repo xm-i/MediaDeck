@@ -21,6 +21,10 @@ public sealed partial class CalendarThumbnailImage : UserControl {
 		HorizontalAlignment = HorizontalAlignment.Center,
 		VerticalAlignment = VerticalAlignment.Center,
 	};
+	private readonly Border _backdrop = new() {
+		HorizontalAlignment = HorizontalAlignment.Center,
+		VerticalAlignment = VerticalAlignment.Center,
+	};
 	private XamlRoot? _attachedXamlRoot;
 
 	/// <summary>
@@ -49,7 +53,8 @@ public sealed partial class CalendarThumbnailImage : UserControl {
 	/// <see cref="CalendarThumbnailImage"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public CalendarThumbnailImage() {
-		this.Content = this._image;
+		this._backdrop.Child = this._image;
+		this.Content = this._backdrop;
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -133,6 +138,7 @@ public sealed partial class CalendarThumbnailImage : UserControl {
 	/// </summary>
 	private void UpdateImage() {
 		this.UpdateMaxImageSize();
+		TransparencyBackground.SetThumbnailPath(this._backdrop, this.Thumbnail?.Uri);
 		this._image.Source = this.Thumbnail is { } thumbnail ? new BitmapImage(new Uri(thumbnail.Uri)) : null;
 	}
 

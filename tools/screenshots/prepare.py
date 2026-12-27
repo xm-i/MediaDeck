@@ -38,12 +38,15 @@ IMAGES = {
     "図形/三角形.png": ("sierpinski=s=1200x1200:type=triangle:seed=1", 2, ["図形"]),
     "図形/渦.png": ("gradients=s=1200x900:n=4:t=spiral:c0=0xee9ca7:c1=0x6a3093:c2=0x2193b0:c3=0xf6d365:x0=600:y0=450:x1=1199:y1=899", 1, ["図形", "暖色"]),
     "図形/小さい画像.png": ("testsrc2=s=96x96", 0, []),
+    # 背景が透明な画像。左から、黒い線の円・塗りが半透明の円・白い線の円
+    "図形/ロゴ（背景が透明）.png": ("color=c=black:s=1200x600,format=rgba,geq=r='if(gt(X,800),255,if(gt(X,400),255*lt(hypot(X-600,Y-300),150),0))':g='if(gt(X,800),255,0)':b='if(gt(X,800),255,0)':a='if(lt(abs(hypot(mod(X,400)-200,Y-300)-160),10),255,if(between(X,400,799),128*lt(hypot(X-600,Y-300),150),0))'", 0, ["図形"]),
 }
 VIDEOS = {
     "動画/テスト映像.mp4": ("testsrc2=s=640x360:r=30:d=12", 4, ["動きのあるもの"]),
     "動画/縦の動画.mp4": ("mandelbrot=s=360x640:r=30:start_scale=2:end_scale=0.5:end_pts=240,trim=duration=8", 0, ["動きのあるもの", "図形"]),
 }
 DUPLICATES = {"図形/三角形のコピー.png": "図形/三角形.png"}
+TRANSPARENT_IMAGE = "図形/ロゴ（背景が透明）.png"
 # 一覧の先頭に並び、スクロールしなくても選べるフォルダー名にする
 PDF = "PDF・書庫/説明書.pdf"
 ARCHIVE = "PDF・書庫/画像セット.zip"
@@ -127,8 +130,9 @@ def create_media(work: pathlib.Path, ffmpeg: str) -> None:
     (media / PDF).parent.mkdir(exist_ok=True)
     write_pdf(media / PDF)
     with zipfile.ZipFile(media / ARCHIVE, "w") as archive:
-        for name in list(IMAGES)[:3]:
-            archive.write(media / name, pathlib.PurePath(name).name)
+        # 名前の順がページの順になる。先頭のページは、サムネイルに使われる
+        for page, name in enumerate([*list(IMAGES)[:3], TRANSPARENT_IMAGE], 1):
+            archive.write(media / name, f"{page}{pathlib.PurePath(name).suffix}")
 
     write_config(work, scan=True)
 
@@ -205,7 +209,7 @@ def add_view_history(work: pathlib.Path) -> None:
 
 def write_moved_config(work: pathlib.Path, theme: str) -> None:
     previous = work / "前の保存先"
-    (previous / "thumbs" / "300").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(work / "data" / "thumbs", previous / "thumbs", dirs_exist_ok=True)
     write_config(work, scan=False, theme=THEMES[theme], PathConfig={"ThumbnailFolderPath": str(previous / "thumbs"), "TemporaryFolderPath": str(previous / "temp")})
 
 

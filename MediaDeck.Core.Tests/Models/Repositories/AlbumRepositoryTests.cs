@@ -25,6 +25,7 @@ namespace MediaDeck.Core.Tests.Models.Repositories;
 /// <summary>
 /// <see cref="AlbumRepository"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class AlbumRepositoryTests : IDisposable {
 	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 

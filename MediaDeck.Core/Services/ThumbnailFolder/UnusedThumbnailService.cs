@@ -133,8 +133,7 @@ public partial class UnusedThumbnailService : ServiceBase {
 	/// <param name="file">調べるファイル。</param>
 	/// <returns>起動より前に作られた場合は <c>true</c>。</returns>
 	private bool IsCreatedBeforeAppStart(FileInfo file) {
-		// フォルダグループのサムネイルはコピーして作るため、更新日時は元のファイルの古い日時のままになる。作成日時も確かめる
-		return file.LastWriteTimeUtc < this._appStartedAtUtc && file.CreationTimeUtc < this._appStartedAtUtc;
+		return file.LastWriteTimeUtc < this._appStartedAtUtc;
 	}
 
 	/// <summary>
@@ -156,7 +155,7 @@ public partial class UnusedThumbnailService : ServiceBase {
 	}
 
 	/// <summary>
-	/// アプリが付けるサムネイルの相対パス（<c>300/ab/….jpg</c>、<c>large/1920/ab/….jpg</c>）と、その書きかけの一時ファイルに一致する正規表現。
+	/// アプリが付けるサムネイルの相対パス（<c>300/ab/….webp</c>、<c>large/1920/ab/….webp</c>。以前のバージョンなどのものは <c>.jpg</c>）と、その書きかけの一時ファイルに一致する正規表現。
 	/// </summary>
 	/// <returns>正規表現。</returns>
 	[GeneratedRegex(@"\A(?:large/)?[0-9]+/[0-9a-f]{2}/[0-9a-f]{30}(?:-alpha)?\.(?:jpg|webp)(?:\.[0-9a-f]{32}\.tmp)?\z", RegexOptions.CultureInvariant)]

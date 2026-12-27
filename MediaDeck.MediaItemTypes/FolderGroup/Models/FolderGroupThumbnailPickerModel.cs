@@ -30,7 +30,6 @@ public class FolderGroupThumbnailPickerModel(
 	IDatabaseWriteCoordinator databaseWriteCoordinator)
 	: BaseThumbnailPickerModel(dbFactory, logger, filePathService, databaseWriteCoordinator) {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory = dbFactory;
-	private readonly IFilePathService _filePathService = filePathService;
 	private readonly IMediaItemTypeService _mediaItemTypeService = mediaItemTypeService;
 	private readonly ILogger<FolderGroupThumbnailPickerModel> _logger = logger;
 
@@ -123,40 +122,18 @@ public class FolderGroupThumbnailPickerModel(
 	}
 
 	/// <summary>
-	/// モデルからサムネイルのバイナリデータを取得します。
+	/// フォルダ内のアイテムから、フォルダグループのサムネイルを用意します。
 	/// </summary>
-	/// <param name="model">メディアアイテムモデル</param>
-	/// <returns>サムネイルバイナリデータ。存在しない場合は null。</returns>
-	public byte[]? GetThumbnailBinary(IMediaItemModel model) {
-		if (model.ThumbnailFilePath == null) {
-			return null;
-		}
-		var path = this._filePathService.GetThumbnailAbsoluteFilePath(model.ThumbnailFilePath);
-		return File.Exists(path) ? File.ReadAllBytes(path) : null;
-	}
-
-	/// <summary>
-	/// モデルから大きいサムネイルのバイナリデータを取得または生成します。
-	/// 画像アイテムの場合は元画像から上限サイズで生成し、画像以外の場合は保存済みの大きいサムネイルから取得します。
-	/// </summary>
-	/// <param name="model">メディアアイテムモデル</param>
-	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ</param>
-	/// <returns>大きいサムネイルバイナリデータ。利用不可の場合は null。</returns>
-	public byte[]? GetLargeThumbnailBinary(IMediaItemModel model, uint largeMaxSize) {
-		try {
-			if (model.MediaType == MediaType.Image) {
-				return File.Exists(model.FilePath)
-					? ThumbnailImageUtility.CreateLargeThumbnailFromFile(model.FilePath, largeMaxSize)
-					: null;
-			}
-			if (!string.IsNullOrEmpty(model.LargeThumbnailFilePath) && File.Exists(model.LargeThumbnailFilePath)) {
-				return model.LargeThumbnailSize == (int)largeMaxSize
-					? File.ReadAllBytes(model.LargeThumbnailFilePath)
-					: ThumbnailImageUtility.CreateLargeThumbnailFromFile(model.LargeThumbnailFilePath, largeMaxSize);
-			}
-		} catch (Exception ex) {
-			this._logger.LogError(ex, "Failed to get large thumbnail binary for model {FilePath}", model.FilePath);
-		}
-		return null;
+	/// <param name="model">フォルダ内のアイテムのモデル</param>
+	/// <param name="size">用意するサムネイルのサイズ</param>
+	/// <returns>サムネイル。用意できない場合は null。</returns>
+	public ThumbnailGenerationResult? CreateThumbnails(IMediaItemModel model, ThumbnailGenerationSize size) {
+		ArgumentNullException.ThrowIfNull(model);
+		var source = new FolderGroupThumbnailSource(
+			model.ThumbnailFilePath,
+			model.LargeThumbnailFilePath,
+			model.LargeThumbnailSize,
+			model.MediaType == MediaType.Image ? model.FilePath : null);
+		return source.Create(size, this._logger);
 	}
 }

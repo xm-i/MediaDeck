@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using FlyleafLib.MediaPlayer;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
 using MediaDeck.MediaItemTypes.Video.Services;
 using MediaDeck.MediaItemTypes.Video.Utils;
@@ -494,6 +495,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		}
 
 		var smallBitmap = CreateThumbnailBitmapImage(smallUri, thumbPlan.DecodePixelWidth, thumbPlan.DecodePixelHeight);
+		TransparencyBackground.SetThumbnailPath(this.thumbnailBackdropA, smallThumbnailUri);
+		TransparencyBackground.SetThumbnailPath(this.thumbnailBackdropB, smallThumbnailUri);
 		var active = this.ActiveThumbnailLayer;
 		active.Opacity = 1;
 		active.Visibility = Visibility.Visible;

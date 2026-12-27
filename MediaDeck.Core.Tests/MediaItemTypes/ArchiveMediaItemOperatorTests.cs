@@ -70,7 +70,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
@@ -94,7 +94,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		var mediaTypeService = new Mock<IMediaItemTypeService>();
 		mediaTypeService
 			.Setup(x => x.IsTargetPath(It.IsAny<string>(), MediaType.Image))
-			.Returns<string, MediaType>((name, _) => name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+			.Returns<string, MediaType>((name, _) => new[] { ".jpg", ".png", ".tga", ".ico" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase));
 
 		var mockServiceProvider = new Mock<IServiceProvider>();
 		mockServiceProvider
@@ -293,7 +293,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	public async Task ReanalyzeMediaItemAsync_WithExistingThumbnail_UpdatesMetadataAndPreservesThumbnailAndEntry() {
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
@@ -376,7 +376,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		reanalyzed.ArchiveFile.ThumbnailEntry.ShouldBe("page2.jpg");
 		File.Exists(originalThumbPath).ShouldBeTrue();
 		(await File.ReadAllBytesAsync(originalThumbPath)).ShouldBe(originalThumbBytes);
-		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()), Times.Never);
 		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 
@@ -494,11 +494,39 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		using var sourceImage = new MagickImage(MagickColors.Green, 800, 600) { Format = MagickFormat.Jpg };
 		using var nonSeekable = new NonSeekableMemoryStream(sourceImage.ToByteArray());
 
-		var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, 300, 600);
+		var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, "page.jpg", 300, 600);
 
 		result.Small.ShouldNotBeEmpty();
 		result.Large.ShouldNotBeNull();
 		result.Large!.ShouldNotBeEmpty();
+	}
+
+	/// <summary>
+	/// 中身だけでは形式を判定できない TGA や ICO の画像でも、拡張子で判定して、サムネイルを作り、大きさを読み取れることを検証します。
+	/// </summary>
+	/// <param name="entryName">アーカイブの中の画像の名前。</param>
+	/// <param name="format">画像の形式。</param>
+	[Theory]
+	[InlineData("表紙/page1.tga", MagickFormat.Tga)]
+	[InlineData("表紙/page1.ICO", MagickFormat.Ico)]
+	public async Task RegisterMediaItemAsync_WithFormatWithoutSignature_CreatesThumbnailsAndReadsSize(string entryName, MagickFormat format) {
+		this._config.ThumbnailConfig.ThumbnailSize.Value = 100;
+		this._config.ThumbnailConfig.CreateLargeThumbnail.Value = true;
+		var zipPath = Path.Combine(this._tempDir, "no_signature.zip");
+		using (var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+		using (var stream = archive.CreateEntry(entryName).Open())
+		using (var image = new MagickImage(MagickColors.Coral, 200, 100)) {
+			stream.Write(image.ToByteArray(format));
+		}
+
+		var registered = (await this._sut.RegisterMediaItemAsync(zipPath)).ShouldNotBeNull();
+
+		(registered.Width, registered.Height).ShouldBe((200, 100));
+		var relativePath = registered.ThumbnailFileName.ShouldNotBeNull();
+		var small = new MagickImageInfo(Path.Combine(this._tempDir, "thumbs", relativePath));
+		(small.Width, small.Height).ShouldBe((100u, 50u));
+		var large = new MagickImageInfo(Path.Combine(this._tempDir, "thumbs", "large", relativePath));
+		(large.Width, large.Height).ShouldBe((200u, 100u));
 	}
 
 	private sealed class NonSeekableMemoryStream(byte[] data) : Stream {

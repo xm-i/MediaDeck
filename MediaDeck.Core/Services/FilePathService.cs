@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Utils;
 
 using Microsoft.Extensions.Logging;
 
@@ -21,9 +22,9 @@ public class FilePathService : IFilePathService {
 	}
 
 	/// <inheritdoc/>
-	public string GetThumbnailRelativeFilePath() {
+	public string GetThumbnailRelativeFilePath(byte[] thumbnail) {
 		var uuid = Guid.NewGuid().ToString("N");
-		return @$"{uuid[..2]}\{uuid[2..]}.jpg";
+		return @$"{uuid[..2]}\{uuid[2..]}{ThumbnailFileName.GetSuffix(thumbnail)}";
 	}
 
 	/// <inheritdoc/>

@@ -151,7 +151,7 @@ flowchart TD
 | `GET /api/albums` | 要認証 | 全アルバム一覧（`path`, `count`, `isSmart`） |
 | `GET /api/filters` | 要認証 | 本体保存済みフィルター一覧（`id`, `name`） |
 | `GET /api/sorts` | 要認証 | 本体保存済みソート条件一覧（`id`, `name`、再起動なしで反映） |
-| `GET /api/items/{id}/thumbnail` | 要認証 | `?large=bool`。`image/jpeg`, `private, max-age=600`, `Last-Modified`（大サイズ未作成時は小サイズへフォールバック） |
+| `GET /api/items/{id}/thumbnail` | 要認証 | `?large=bool`。`image/webp`（以前のバージョンや、WebP を表示できない PC で作ったサムネイルは `image/jpeg`）, `private, max-age=600`, `Last-Modified`（大サイズ未作成時は小サイズへフォールバック） |
 | `GET /api/items/{id}/info` | 要認証 | 詳細情報（`folderPath`, `takenTime`, `modifiedTime`, `camera`, `lens`, `rate`, `tags`） |
 | `GET /api/items/{id}/playback` | 要認証 | 動画の続き再生位置 `{ position }`（`IVideoResumePositionService` 経由で本体と共有） |
 | `POST /api/items/{id}/playback` | 要認証 | `{ position, duration, isSuspended }`（JSON 必須・上限 1024B）。本体と共有し `204` |
@@ -223,7 +223,7 @@ flowchart TD
 | `wwwroot/reader.js` | Archive / PDF ページリーダー（左右端タップ・スワイプ・LTR/RTL 切替・進行方向優先先読み・読みかけ保存最大 200 件） |
 | `wwwroot/gestures.js` | Pointer Events ベースの横スワイプ・ピンチズーム（最大 8×）・ダブルタップ拡大（2.5×） |
 | `wwwroot/track.js` | スライド帯のドラッグ追従と遷移アニメーション（`transitionend` 未発火時 300ms フォールバック） |
-| `wwwroot/app.css` | ライト/ダーク追従、`:lang(ja\|zh-Hans\|zh-Hant\|ko)` 書体指定、Safe Area・狭画面・`prefers-reduced-motion` 対応 |
+| `wwwroot/app.css` | ライト/ダーク追従、`:lang(ja\|zh-Hans\|zh-Hant\|ko)` 書体指定、Safe Area・狭画面・`prefers-reduced-motion` 対応、透明な画像の下に敷く市松模様（一覧の項目の `isTransparent` が `true` の画像に `transparent` クラスを付ける。JPEG へ変換して配信する画像は透明な部分が白くなるため、模様は見えない） |
 
 `localStorage` の主なキー: `mediadeck.webviewer.sort`, `mediadeck.webviewer.slideshow`, `mediadeck.webviewer.reader.direction.<mediaType>`, `mediadeck.webviewer.reader.pages`。
 
