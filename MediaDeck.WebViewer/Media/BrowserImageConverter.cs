@@ -161,7 +161,7 @@ internal sealed class BrowserImageConverter : ServiceBase {
 					SafeFileUtility.TryDelete(temporaryPath);
 				}
 				return cachePath;
-			}).ConfigureAwait(false);
+			}, CancellationToken.None).ConfigureAwait(false);
 		} finally {
 			this._conversionSlots.Release();
 		}
@@ -197,10 +197,11 @@ internal sealed class BrowserImageConverter : ServiceBase {
 		}
 
 		/// <summary>
-		/// まだ順番を待っている場合に、変換を取りやめます。
+		/// まだ順番を待っている場合に、変換を取りやめます。待っている要求がなくなったときに、1 回だけ呼び出します。
 		/// </summary>
 		public void Cancel() {
 			this._cancellation.Cancel();
+			this._cancellation.Dispose();
 		}
 	}
 }

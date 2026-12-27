@@ -105,10 +105,12 @@ public static partial class VideoMetadataFormatter {
 		if (width is not > 0 || height is not > 0) {
 			return null;
 		}
-		var pixelAspect = sampleAspectRatio is { Width: > 0, Height: > 0 } ? (double)sampleAspectRatio.Width / sampleAspectRatio.Height : 1;
+		// 1 画素の縦横比が不明な場合は、正方形とみなす
+		var isSquarePixel = sampleAspectRatio is not { Width: > 0, Height: > 0 } || sampleAspectRatio.Width == sampleAspectRatio.Height;
+		var pixelAspect = isSquarePixel ? 1 : (double)sampleAspectRatio.Width / sampleAspectRatio.Height;
 		var (displayWidth, displayHeight) = GetDisplaySize((int)Math.Round(width.Value * pixelAspect), height, rotation);
 		var scale = Math.Min(1, (double)maxSize / Math.Max(displayWidth, displayHeight));
-		if (scale >= 1 && pixelAspect == 1) {
+		if (scale >= 1 && isSquarePixel) {
 			return null;
 		}
 		return new Size(Math.Max(1, (int)Math.Round(displayWidth * scale)), Math.Max(1, (int)Math.Round(displayHeight * scale)));

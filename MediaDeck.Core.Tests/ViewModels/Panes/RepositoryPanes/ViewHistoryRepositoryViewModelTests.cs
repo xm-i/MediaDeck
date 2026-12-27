@@ -300,7 +300,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.Library.SelectedFile.Value.ShouldBeNull();
 		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
 		env.Library.Files.Select(x => x.FileModel.Id).ShouldBe([2]);
-		env.Library.SearchConditions.Count().ShouldBe(1);
+		env.Library.SearchConditions.ShouldHaveSingleItem();
 
 		// 開き直して並びが変わっても、選択したままにする
 		env.View((1, BaseTime.AddHours(2)));

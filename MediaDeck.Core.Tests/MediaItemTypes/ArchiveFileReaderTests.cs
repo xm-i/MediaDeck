@@ -162,10 +162,11 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 	public void ZipEntryNameEncoding_GetOemEncoding_KeepsDifferentNamesDifferent(string cultureName, int codePage) {
 		var oemEncoding = ZipEntryNameEncoding.GetOemEncoding(new CultureInfo(cultureName));
 		var target = new ZipEntryNameEncoding(oemEncoding);
+		string[] names = ["上.jpg", "下.jpg"];
 
 		oemEncoding.CodePage.ShouldBe(codePage);
 		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-		new[] { "上.jpg", "下.jpg" }.Select(x => target.GetString(Encoding.GetEncoding(932).GetBytes(x))).ShouldBeUnique();
+		names.Select(x => target.GetString(Encoding.GetEncoding(932).GetBytes(x))).ShouldBeUnique();
 	}
 
 	/// <summary>
