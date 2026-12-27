@@ -248,7 +248,7 @@ public partial class App {
 				windowService.ActivateCentered<FolderManagerWindow>(mainWindow);
 			}
 		} catch (Exception ex) {
-			this.HandleStartupFailure(ex, stringProvider, splashScreen);
+			await this.HandleStartupFailureAsync(ex, stringProvider, splashScreen);
 			return;
 		}
 
@@ -297,11 +297,12 @@ public partial class App {
 	/// <param name="exception">起動処理で発生した例外。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <param name="splashScreen">表示中のスプラッシュ画面。</param>
-	private void HandleStartupFailure(Exception exception, IStringProvider stringProvider, Views.SplashScreenWindow splashScreen) {
+	/// <returns>アプリケーションの終了を要求するまでの処理を表すタスク。</returns>
+	private async Task HandleStartupFailureAsync(Exception exception, IStringProvider stringProvider, Views.SplashScreenWindow splashScreen) {
 		this._isStartupFailed = true;
 		this._logger.LogCritical(exception, "起動時の初期化に失敗したため、アプリケーションを終了します。");
 
-		StartupErrorReporter.Show(exception, stringProvider, splashScreen);
+		StartupErrorReporter.Show(exception, stringProvider, splashScreen, await this.CreateDatabaseRecoveryMessageAsync(exception));
 
 		try {
 			splashScreen.Close();
@@ -309,6 +310,21 @@ public partial class App {
 			this._logger.LogWarning(ex, "起動失敗時のスプラッシュ画面のクローズに失敗しました。");
 		}
 		this.Exit();
+	}
+
+	/// <summary>
+	/// 起動の失敗がデータベースの破損によるものであれば、バックアップから戻す方法の案内を作る。
+	/// </summary>
+	/// <param name="exception">起動処理で発生した例外。</param>
+	/// <returns>案内の文言。データベースの破損による失敗でない場合や、案内を作れない場合は <c>null</c>。</returns>
+	private async Task<string?> CreateDatabaseRecoveryMessageAsync(Exception exception) {
+		try {
+			return await Ioc.Default.GetRequiredService<DatabaseRecoveryGuide>().CreateMessageAsync(exception);
+		} catch (Exception ex) {
+			// 案内を作れなくても、起動に失敗したこと自体は必ず知らせる
+			this._logger.LogWarning(ex, "データベースを戻す方法の案内を作れませんでした。");
+			return null;
+		}
 	}
 
 	/// <summary>

@@ -1728,6 +1728,19 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>База данных была обновлена более новой версией MediaDeck и не может быть открыта этой версией (версия базы данных: {0}, поддерживаемая версия: {1}). Обновите MediaDeck до последней версии.</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>Не удалось запустить MediaDeck, так как база данных повреждена. Чтобы вернуться к резервной копии, откройте следующую папку и выполните указанные действия.
+{0}
+
+1. Переместите «{1}», «{1}-wal» и «{1}-shm» в другую папку. Отсутствующие файлы пропустите.
+2. Скопируйте «{2}» и переименуйте копию в «{1}».
+3. Запустите MediaDeck.</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>Не удалось запустить MediaDeck, так как база данных повреждена. Резервная копия, которую можно восстановить, не найдена.
+Чтобы запустить программу с пустой базой данных, переместите «{1}», «{1}-wal» и «{1}-shm» (те, что есть) из следующей папки в другую. Добавленные файлы, теги и оценки не сохранятся.
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>MediaDeck будет закрыт, так как не удаётся прочитать следующий файл. Возможно, он используется другим приложением. Подождите немного и запустите MediaDeck снова.
 {0}</value>

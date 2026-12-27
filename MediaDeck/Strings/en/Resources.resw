@@ -1655,6 +1655,19 @@
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>The database was updated by a newer version of MediaDeck and can't be opened by this version (database version: {0}, supported version: {1}). Update MediaDeck to the latest version.</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>MediaDeck could not start because its database is damaged. To go back to a backup, open the following folder and follow these steps.
+{0}
+
+1. Move "{1}", "{1}-wal", and "{1}-shm" to another folder. Skip any that don't exist.
+2. Make a copy of "{2}" and rename the copy to "{1}".
+3. Start MediaDeck.</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>MediaDeck could not start because its database is damaged. No backup that can be restored was found.
+To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those that exist) from the following folder to another folder. Your added files, tags, and ratings won't be carried over.
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>MediaDeck will close because the following file can't be read. Another app may be using it. Wait a moment, then start MediaDeck again.
 {0}</value>
