@@ -177,7 +177,7 @@ public class DatabaseRestoreService : ServiceBase {
 				this.PlaceTemporaryFile();
 			} catch {
 				if (previousFilePath is not null) {
-					File.Move(previousFilePath, databaseFilePath);
+					SafeFileUtility.MoveWithRetry(previousFilePath, databaseFilePath);
 				}
 				throw;
 			}
@@ -198,7 +198,7 @@ public class DatabaseRestoreService : ServiceBase {
 	/// </summary>
 	private void PlaceTemporaryFile() {
 		this.DeleteWriteAheadLog();
-		File.Move(this.TemporaryFilePath, this._appPathProvider.DatabaseFilePath);
+		SafeFileUtility.MoveWithRetry(this.TemporaryFilePath, this._appPathProvider.DatabaseFilePath);
 	}
 
 	/// <summary>
@@ -245,7 +245,7 @@ public class DatabaseRestoreService : ServiceBase {
 			}
 		}
 		var keptFilePath = DatabaseBackupStorage.CreateFilePath(databaseFilePath, DatabaseBackupKind.BeforeRestore, version, DateTime.Now);
-		File.Move(databaseFilePath, keptFilePath);
+		SafeFileUtility.MoveWithRetry(databaseFilePath, keptFilePath);
 		return keptFilePath;
 	}
 
@@ -256,7 +256,7 @@ public class DatabaseRestoreService : ServiceBase {
 	private void Undo(string previousFilePath) {
 		SqliteConnection.ClearAllPools();
 		this.DeleteWriteAheadLog();
-		File.Move(previousFilePath, this._appPathProvider.DatabaseFilePath, overwrite: true);
+		SafeFileUtility.MoveWithRetry(previousFilePath, this._appPathProvider.DatabaseFilePath, overwrite: true);
 	}
 
 	/// <summary>

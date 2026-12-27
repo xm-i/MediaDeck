@@ -120,4 +120,82 @@ public sealed class SafeFileUtilityTests : IDisposable {
 		File.ReadAllBytes(path).ShouldBe([9]);
 		Directory.GetFiles(this._tempDirectory).ShouldBe([path]);
 	}
+
+	/// <summary>
+	/// 地域の設定が西暦と違う暦を使う場合も、退避ファイルの名前の日付が西暦になることを検証します（#625）。
+	/// </summary>
+	[Fact]
+	public void BackupCorruptedFile_WhenCultureUsesAnotherCalendar_UsesGregorianDate() {
+		using var _ = new TestCultureScope("th-TH");
+		var path = Path.Combine(this._tempDirectory, "MediaDeck.config");
+		File.WriteAllText(path, "broken");
+
+		SafeFileUtility.BackupCorruptedFile(path, new DateTime(2026, 12, 11, 15, 30, 45)).ShouldBe($"{path}.corrupted-20261211-153045");
+	}
+
+	/// <summary>
+	/// 保存先をほかのソフトが一瞬開いていても、閉じられたあとで置き換えられることを検証します（#625）。
+	/// Linux では、開いているファイルも置き換えられるため、Windows でだけ確かめます。
+	/// </summary>
+	/// <param name="name">保存する処理の名前。</param>
+	/// <param name="save">保存する処理。</param>
+	[Theory]
+	[MemberData(nameof(AtomicSaves))]
+	public async Task AtomicSave_WhenDestinationIsBrieflyOpen_ReplacesAfterItIsClosed(string name, Func<string, Task> save) {
+		if (!OperatingSystem.IsWindows()) {
+			return;
+		}
+		var path = Path.Combine(this._tempDirectory, $"{name}.config");
+		File.WriteAllText(path, "old");
+		Task saving;
+		using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+			saving = Task.Run(() => save(path));
+			// 一時ファイルができたら、置き換えを試し始めている
+			while (Directory.GetFiles(this._tempDirectory).Length == 1 && !saving.IsCompleted) {
+				Thread.Yield();
+			}
+		}
+		await saving;
+
+		File.ReadAllText(path).ShouldBe("new");
+		Directory.GetFiles(this._tempDirectory).ShouldBe([path]);
+	}
+
+	/// <summary>
+	/// 「new」という内容で保存する、アトミックな保存の一覧。
+	/// </summary>
+	public static TheoryData<string, Func<string, Task>> AtomicSaves {
+		get {
+			return new() {
+				{
+					"text", path => {
+						SafeFileUtility.WriteAllTextAtomic(path, "new");
+						return Task.CompletedTask;
+					}
+				},
+				{ "bytes", path => SafeFileUtility.WriteAllBytesAtomicAsync(path, "new"u8.ToArray()) },
+			};
+		}
+	}
+
+	/// <summary>
+	/// 待っても成功しない移動は、元の例外のまま失敗し、ファイルを変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveWithRetry_WhenMoveCanNeverSucceed_ThrowsAndKeepsFiles() {
+		var source = Path.Combine(this._tempDirectory, "source.txt");
+		var existing = Path.Combine(this._tempDirectory, "existing.txt");
+		var directory = Path.Combine(this._tempDirectory, "directory");
+		File.WriteAllText(source, "source");
+		File.WriteAllText(existing, "existing");
+		Directory.CreateDirectory(directory);
+
+		Should.Throw<FileNotFoundException>(() => SafeFileUtility.MoveWithRetry(Path.Combine(this._tempDirectory, "missing.txt"), existing, overwrite: true));
+		Should.Throw<IOException>(() => SafeFileUtility.MoveWithRetry(source, existing));
+		await Should.ThrowAsync<IOException>(() => SafeFileUtility.MoveWithRetryAsync(source, existing));
+		await Should.ThrowAsync<Exception>(() => SafeFileUtility.MoveWithRetryAsync(source, directory, overwrite: true));
+
+		File.ReadAllText(source).ShouldBe("source");
+		File.ReadAllText(existing).ShouldBe("existing");
+	}
 }

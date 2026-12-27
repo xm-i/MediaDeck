@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 
 namespace MediaDeck.Core.Services.Database;
@@ -92,7 +93,7 @@ internal static partial class DatabaseBackupStorage {
 		try {
 			await db.Database.ExecuteSqlRawAsync("VACUUM INTO {0}", [temporaryPath], cancellationToken).ConfigureAwait(false);
 			var backupPath = CreateFilePath(databaseFilePath, kind, databaseVersion, DateTime.Now);
-			File.Move(temporaryPath, backupPath);
+			await SafeFileUtility.MoveWithRetryAsync(temporaryPath, backupPath, cancellationToken: cancellationToken).ConfigureAwait(false);
 			return backupPath;
 		} catch {
 			TryDelete(temporaryPath);
