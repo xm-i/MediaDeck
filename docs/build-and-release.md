@@ -123,9 +123,9 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 
 | ファイル | トリガー | 環境 | 主な内容 |
 | --- | --- | --- | --- |
-| `.github/workflows/test.yml` | push / PR | `ubuntu-latest` | `MediaDeck.csproj` を `Release-Unpackaged/x64` で復元後、全 `*Tests.csproj`（`MediaDeck.Core.Tests`, `lib/MediaDeck.Analyzers.Tests`）を Release で実行 |
+| `.github/workflows/test.yml` | push / PR | `ubuntu-latest` | `MediaDeck.csproj` を `Release-Unpackaged/x64` で復元後、全 `*Tests.csproj`（`MediaDeck.Core.Tests`, `lib/MediaDeck.Analyzers.Tests`）を Release で実行。動画を変換するテストのために、配布版と同じ版の FFmpeg を入れる（`tools/setup-ffmpeg.sh`） |
 | `.github/workflows/format-check.yml` | push / PR | `ubuntu-latest` | `dotnet restore -p:EnableWindowsTargeting=true` → `dotnet format --verify-no-changes --no-restore` |
-| `.github/workflows/flaky-tests.yml` | 毎晩（日本時間 3:23）、手動 | `ubuntu-latest` | まれに失敗するテストを見つけるため、標準・日本語の環境・CPU 1 つの 3 条件で `MediaDeck.Core.Tests` を 5 回ずつ実行（`tools/repeat-tests.sh`）。失敗したテストと回数を Summary に出す |
+| `.github/workflows/flaky-tests.yml` | 毎晩（日本時間 3:23）、手動 | `ubuntu-latest` | まれに失敗するテストを見つけるため、標準・日本語の環境・CPU 1 つの 3 条件で `MediaDeck.Core.Tests` を 5 回ずつ実行（`tools/repeat-tests.sh`）。FFmpeg は `test.yml` と同じ。失敗したテストと回数を Summary に出す |
 | `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、番号の付いたコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあれば失敗させる（NuGet の `NU` とリソースの `PRI263` は対象外）。出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
 | `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
 | `.github/workflows/winget.yml` | リリースの公開、手動 | `windows-latest` | `tools/build-winget-manifests.py` で登録ファイルを作り、winget の公式リポジトリへ PR を提出（[winget.md](winget.md)） |
@@ -159,6 +159,7 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 
 - `FlyleafLib` は `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン・構造体レイアウトに依存するため、`release.yml` / `release-store.yml` では `latest` を使わず、`FFmpeg-Builds` の長期保持される**月末ビルド**（`gpl-shared`、Web ビューアの `libx264` 用）の固定 URL と SHA-256 を指定します。
 - FFmpeg の版を更新したときは、`release.yml` / `release-store.yml` とローカルの `MediaDeck/Assets/` を揃え、`python tools/update-ffmpeg-notices.py`（Python 3.12+ と `cargo` が必要）を実行して `MediaDeck/Licenses/FFmpeg-components.txt` を再生成します。
+- 動画を変換するテストも、同じ版で動かします。`tools/setup-ffmpeg.sh` が、`release.yml` の URL から同じビルドの Linux 版を取得します。版を更新したときは、このスクリプトの SHA-256 も書き換えます。GitHub Actions に FFmpeg がないときは、これらのテストは失敗します。手元にないときは、何も確かめずに成功になります。
 
 ### 4.4 アプリ内更新の仕組み
 
@@ -197,4 +198,4 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 | AI アシスタント向けの設定 | `AGENTS.md`、`.agents/skills/`（手順書）、`.claude/skills/`（Claude Code 用の入り口）、`.claude/settings.json`（フックと、マイグレーション・`.csproj` の編集前の確認）、`.claude/hooks/format-csharp.sh` |
 | 整合性テスト・ライセンス | `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests*.cs`、`MediaDeck.ViewModels/Help/licenses.json`、`THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/FFmpeg-components.txt` |
 | 更新機構 | `MediaDeck.Core/Services/Update/*`、`MediaDeck/Services/VelopackUpdatePackageInstaller.cs`、`MediaDeck/Services/StoreUpdatePackageInstaller.cs` |
-| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/repeat-tests.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |
+| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/setup-ffmpeg.sh`、`tools/repeat-tests.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |

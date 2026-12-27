@@ -75,7 +75,7 @@
 - **FFmpeg と Flyleaf のバージョン整合性管理 (重要)**:
   - `FlyleafLib` は依存する `Flyleaf.FFmpeg.ABI` が要求する FFmpeg バージョン（DLL のメジャー番号および内部構造体レイアウト）に依存するため、`.github/workflows/release.yml` および `.github/workflows/release-store.yml` の FFmpeg ダウンロードに `latest` タグや動的解決を使用しないこと。
   - `FFmpeg-Builds/FFmpeg-Builds` のリリースは月中の日次ビルド（`autobuild-YYYY-MM-DD-...`）が直近約 14 日で自動削除される一方、**毎月末のビルド**は長期保持される。必ず `Flyleaf.FFmpeg.ABI` のバージョンと一致する**月末ビルドの固定 URL**（`gpl-shared` の `win64` / `winarm64`）を指定すること。GPL 版を使うのは、Web ビューアの動画の変換で libx264 を使うため（MediaDeck は GPL-3.0 のため組み合わせて配布できる）。`lgpl-shared` に戻す場合は、`THIRD-PARTY-NOTICES.md` と `MediaDeck.ViewModels/Help/licenses.json` の FFmpeg のライセンスもあわせて戻すこと。
-  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）とローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
+  - `FlyleafLib` / `Flyleaf.FFmpeg.ABI` の NuGet パッケージを更新する際は、対応する FFmpeg バージョンを確認し、上記 2 ワークフローの `ffmpeg_url` と `ffmpeg_sha256`（配布元の `checksums.sha256` の値）、テスト用の `tools/setup-ffmpeg.sh` の SHA256（`linux64-gpl` の値）、ローカルの `MediaDeck/Assets/` 内 FFmpeg バイナリをあわせて更新すること。
   - FFmpeg の版を変えたら `python tools/update-ffmpeg-notices.py` を実行し、同梱するライセンス表記（`MediaDeck/Licenses/FFmpeg-components.txt`）を作り直すこと。
   - ワークフローでのダウンロードには `curl.exe -fL` と終了コード確認を行い、404 等の取得失敗を確実に検知すること。
 - **ライセンス表記の更新 (重要)**: パッケージや外部バイナリを追加・削除した場合は、間接的に入るものも含めて、次の 2 箇所を同時に更新すること。一覧にないパッケージと、2 箇所の食い違いは `RepositoryConsistencyTests` で検出される。

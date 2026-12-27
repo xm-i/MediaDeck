@@ -6,6 +6,7 @@ namespace MediaDeck.Core.Tests.WebViewer;
 
 /// <summary>
 /// 実際の ffmpeg を使うテストのためのヘルパー。PATH に ffmpeg / ffprobe がない環境では、テストを何もせずに終えるために使います。
+/// GitHub Actions では、何も確かめないまま成功にならないよう、テストを失敗にします。
 /// </summary>
 internal static class FFmpegTestMedia {
 	/// <summary>
@@ -14,10 +15,13 @@ internal static class FFmpegTestMedia {
 	private static readonly Lazy<bool> Available = new(() => CanRun("ffmpeg") && CanRun("ffprobe"));
 
 	/// <summary>
-	/// ffmpeg / ffprobe が使えるかどうか
+	/// ffmpeg / ffprobe が使えるかどうか。GitHub Actions で使えない場合は例外をスローします。
 	/// </summary>
 	public static bool IsAvailable {
 		get {
+			if (!Available.Value && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") {
+				throw new InvalidOperationException("ffmpeg / ffprobe がないため、動画を変換するテストを実行できません。ワークフローで tools/setup-ffmpeg.sh を実行してください。");
+			}
 			return Available.Value;
 		}
 	}
