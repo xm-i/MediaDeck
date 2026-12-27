@@ -525,24 +525,70 @@ public class FileRegistrarTests {
 	/// <summary>
 	/// 登録済みのファイルは、パスの大文字と小文字だけが違っていても、スキャンで登録し直さないことを検証します。
 	/// </summary>
-	[Fact(Timeout = 30_000)]
-	public async Task ScanFolderAsync_SkipsRegisteredPathsIgnoringCase() {
+	/// <param name="registeredName">登録済みのファイル名。</param>
+	/// <param name="currentName">名前が変わったあとの、今のファイル名。</param>
+	[Theory(Timeout = 30_000)]
+	[InlineData("PHOTO.PNG", "photo.png")]
+	[InlineData("ＡＢＣ.png", "ａｂｃ.png")]
+	[InlineData("ÉTÉ.png", "été.png")]
+	public async Task ScanFolderAsync_SkipsRegisteredPathsIgnoringCase(string registeredName, string currentName) {
+		var (processed, folder) = await ScanAsync(this._config, [currentName, "new.png"], [registeredName]);
+
+		processed.ShouldBe(["new.png"]);
+		folder.TotalCount.Value.ShouldBe(2);
+		folder.RemainingCount.Value.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 大文字と小文字だけが違うファイルが両方あるときは、別のファイルとして、まだのものだけを登録することを検証します。
+	/// 大文字と小文字を区別する設定のフォルダーで起こるため、区別するファイルシステムの上でだけ確かめます。
+	/// </summary>
+	/// <param name="registeredNames">登録済みのファイル名（区切りは |）。</param>
+	/// <param name="expectedNames">登録されるファイル名（区切りは |）。</param>
+	[Theory(Timeout = 30_000)]
+	[InlineData("", "ＡＢＣ.png|ａｂｃ.png")]
+	[InlineData("ＡＢＣ.png", "ａｂｃ.png")]
+	[InlineData("ＡＢＣ.png|ａｂｃ.png", "")]
+	public async Task ScanFolderAsync_WhenBothCaseVariantsExist_RegistersEach(string registeredNames, string expectedNames) {
+		if (OperatingSystem.IsWindows()) {
+			return;
+		}
+
+		var (processed, folder) = await ScanAsync(
+			this._config,
+			["ＡＢＣ.png", "ａｂｃ.png"],
+			registeredNames.Split('|', StringSplitOptions.RemoveEmptyEntries));
+
+		processed.Order(StringComparer.Ordinal).ShouldBe(expectedNames.Split('|', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal));
+		folder.TotalCount.Value.ShouldBe(2);
+		folder.RemainingCount.Value.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 一時フォルダーに空のファイルを作ってスキャンし、登録に回されたファイルを調べます。
+	/// </summary>
+	/// <param name="config">設定。</param>
+	/// <param name="fileNames">フォルダーに置くファイル名。</param>
+	/// <param name="registeredNames">データベースに登録しておくファイル名。</param>
+	/// <returns>登録に回されたファイル名と、スキャンしたフォルダー。</returns>
+	private static async Task<(string[] Processed, FolderModel Folder)> ScanAsync(ConfigModel config, string[] fileNames, string[] registeredNames) {
 		var root = Path.Combine(Path.GetTempPath(), $"MD_Test_{Guid.NewGuid()}");
 		Directory.CreateDirectory(root);
-		File.WriteAllText(Path.Combine(root, "photo.png"), "dummy");
-		File.WriteAllText(Path.Combine(root, "new.png"), "dummy");
+		foreach (var name in fileNames) {
+			File.WriteAllText(Path.Combine(root, name), "dummy");
+		}
 		using var connection = new Microsoft.Data.Sqlite.SqliteConnection("DataSource=:memory:");
 		connection.Open();
 		var options = new DbContextOptionsBuilder<MediaDeckDbContext>().UseSqlite(connection).Options;
 		await using (var db = new MediaDeckDbContext(options)) {
 			await db.Database.EnsureCreatedAsync();
-			db.MediaItems.Add(new MediaDeck.Composition.Tables.MediaItem {
+			db.MediaItems.AddRange(registeredNames.Select(name => new MediaDeck.Composition.Tables.MediaItem {
 				MediaType = MediaType.Image,
 				IsUnderFolderGroup = false,
-				FilePath = Path.Combine(root, "PHOTO.PNG"),
+				FilePath = Path.Combine(root, name),
 				DirectoryPath = root,
 				Description = string.Empty
-			});
+			}));
 			await db.SaveChangesAsync();
 		}
 		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
@@ -554,7 +600,7 @@ public class FileRegistrarTests {
 		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
 		mediaItemTypeService.Setup(x => x.IsTargetPath(It.IsAny<string>())).Returns(true);
 		mediaItemTypeService.Setup(x => x.GetMediaItemFactory(It.IsAny<string>())).Callback<string>(processed.Enqueue).Returns(factory.Object);
-		var sut = new FileRegistrar(this._config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object, dbFactory: dbFactory.Object);
+		var sut = new FileRegistrar(config, new Mock<Microsoft.Extensions.Logging.ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object, dbFactory: dbFactory.Object);
 		try {
 			var folder = new FolderModel { FolderPath = root };
 
@@ -562,10 +608,7 @@ public class FileRegistrarTests {
 			while (folder.IsScanning.Value) {
 				await Task.Delay(10);
 			}
-
-			processed.ShouldBe([Path.Combine(root, "new.png")]);
-			folder.TotalCount.Value.ShouldBe(2);
-			folder.RemainingCount.Value.ShouldBe(0);
+			return ([.. processed.Select(x => Path.GetFileName(x)!)], folder);
 		} finally {
 			sut.Dispose();
 			Directory.Delete(root, true);
