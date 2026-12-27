@@ -105,8 +105,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		events.ShouldBeEmpty();
 	}
 
+	/// <summary>
+	/// 表示中のグループに続きを読み込んだとき、表示中のカードが作り直されないよう、Reset ではなく末尾への Add だけが通知されることを検証します。
+	/// </summary>
 	[Fact]
-	public void MediaContentLibraryViewModel_Grouping_BatchAppendRaisesSingleResetOnGroupItems() {
+	public void MediaContentLibraryViewModel_Grouping_BatchAppendRaisesOnlyAddsOnGroupItems() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.InitialLoadCount.Value = 2;
 		env.SearchConfig.IncrementalLoadCount.Value = 3;
@@ -119,11 +122,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			(5, @"C:\SameFolder\a5.jpg", @"C:\SameFolder"),
 		]);
 
-		var itemEvents = new List<NotifyCollectionChangedAction>();
+		var itemEvents = new List<(NotifyCollectionChangedAction Action, int Index)>();
 		env.LibraryVm.GroupedFiles.CollectionChanged += (_, e) => {
 			if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is { Count: > 0 }) {
 				foreach (MediaItemGroupViewModel group in e.NewItems) {
-					group.Items.CollectionChanged += (_, args) => itemEvents.Add(args.Action);
+					group.Items.CollectionChanged += (_, args) => itemEvents.Add((args.Action, args.NewStartingIndex));
 				}
 			}
 		};
@@ -139,8 +142,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		env.LibraryVm.GroupedFiles.Count.ShouldBe(1);
 		env.LibraryVm.GroupedFiles[0].ItemCount.Value.ShouldBe(5);
-		// 1 チャンク目 (2件) はグループ生成時に追加済みのため、2 チャンク目 (3件) の追記のみ 1 回の Reset として通知される
-		itemEvents.ShouldBe([NotifyCollectionChangedAction.Reset]);
+		// 1 チャンク目 (2件) はグループ生成時に追加済みのため、2 チャンク目 (3件) の追記だけが 1 件ずつ通知される
+		itemEvents.ShouldBe([
+			(NotifyCollectionChangedAction.Add, 2),
+			(NotifyCollectionChangedAction.Add, 3),
+			(NotifyCollectionChangedAction.Add, 4),
+		]);
 	}
 
 	[Fact]
