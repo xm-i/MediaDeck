@@ -50,10 +50,13 @@ public static class ThumbnailFileName {
 	/// <summary>
 	/// 透明な部分があるサムネイルかどうかを、ファイル名から判定します。
 	/// </summary>
-	/// <param name="path">サムネイルのパス。ない場合は null</param>
+	/// <param name="pathOrUri">サムネイルのパスまたは URI。ない場合は null</param>
 	/// <returns>透明な部分がある場合は true</returns>
-	public static bool IsTransparent(string? path) {
-		return path != null && path.EndsWith(TransparentSuffix, StringComparison.OrdinalIgnoreCase);
+	public static bool IsTransparent(string? pathOrUri) {
+		var path = pathOrUri.AsSpan();
+		// 作り直したサムネイルの URI には、読み込み直すための値が「?」に続けて付いている
+		var query = path.IndexOf('?');
+		return (query < 0 ? path : path[..query]).EndsWith(TransparentSuffix, StringComparison.OrdinalIgnoreCase);
 	}
 
 	/// <summary>

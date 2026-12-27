@@ -77,7 +77,8 @@
 - **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
 - **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
 - **画像・サムネイル支援**:
-  - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小 JPEG を生成。書き出す前に `NormalizeColorsForJpeg` で透明な部分を白で塗り、CMYK を sRGB へ変換（印刷用の大きなカラープロファイルは付けない）。
+  - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小の順に WebP（品質 85）を生成。CMYK は sRGB へ変換し（印刷用の大きなカラープロファイルは付けない）、透明な部分はそのまま残す（透明度の情報があっても実際には透明な部分がない画像からは取り除く）。`NormalizeColorsForJpeg`（透明な部分を白で塗る）は、表示用に JPEG へ変換する `DisplayableJpegConverter` が使う。
+  - `ThumbnailFileName`（`MediaDeck.Composition/Utils/`）: サムネイルのファイル名の末尾を中身から決める。透明な部分があれば `-alpha.webp`、なければ `.webp`。画面は、この末尾だけで市松模様を敷くかどうかを判定する（一覧を表示するたびに画像の中身を調べないため）。以前のバージョンで作った `.jpg` は、作り直すまでそのまま使う。大小のファイル名は、フォルダーを除いて同じにする。
   - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。ファイルの先頭に形式の印がなく ImageMagick が判定できない `.ico` / `.cur` / `.tga` は拡張子で読み、大きさの違う画像が入っているアイコンは最も大きいものを使います。
   - `ImageMagickResourceLimiter`（最大 65535px / メモリ 25% / ディスク 4 GiB）と `ImageMagickFormatRestriction`（SVG/MVG/PS/PDF/URL 等の危険形式を `Unregister`）。`App.xaml.cs` の起動初期化で適用します。
   - `DetailImageLoadPlanner`: 詳細画像の 3 段階読み込み（`Thumbnail` / `ViewportFitted` / `FullResolution`）。`.gif`/`.webp`/`.apng` はアニメ維持のため縮小デコードを無効化。
@@ -86,6 +87,7 @@
 
 - `UserControlBase<T>`: `ViewModel` 依存関係プロパティと `DataContext` の双方向同期。
 - 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない。カレンダーのマスは、ViewModel を持たないため別の `CalendarThumbnailImage` が表示し、同じ 2 つの設定に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
+- **透明な画像の背景（`TransparencyBackground`）**: 透明な部分のある画像の下に、灰色の市松模様を敷く添付プロパティ。画像を囲む `Border` に `ThumbnailPath`（パスまたは URI）か `IsTransparent` を付けて使う。余白に模様が出ないよう、`Border` の大きさは画像に合わせる。色は、黒い線も白い線も見えるように、ライトとダークで同じにする。サムネイルを表示する場所を増やしたら、同じように付けること。
 
 ---
 
@@ -99,7 +101,7 @@
 | `Video` | `1` | 16 | `VideoFiles` | `FFMpegCore`, `FlyleafLib` | 作成する |
 | `Pdf` | `2` | 1（`.pdf`） | `PdfFiles` | WinRT `Windows.Data.Pdf` | 作成する |
 | `Archive` | `3` | 3（`.zip`/`.7z`/`.rar`） | `ArchiveFiles` | `ZipArchive`, `SharpCompress` | 作成する |
-| `FolderGroup` | `4` | なし（`Directory.Exists`） | `FolderGroupFiles` | 配下アイテムのサムネイルをコピー | 配下から生成/コピー |
+| `FolderGroup` | `4` | なし（`Directory.Exists`） | `FolderGroupFiles` | 配下アイテムのサムネイルをコピー | 配下からコピー（なければ大小とも生成） |
 | `Unknown` | `99` | 対象外 | なし | — | なし |
 
 ### 4.1 `Image`
@@ -142,6 +144,7 @@
 
 - 拡張子ではなく `Directory.Exists(path)` で判定し、`FolderModel.IsGroupingRoot == true` の直下サブディレクトリが対象になります。
 - `FolderGroupFiles.ThumbnailItemPath` は移動・改名に耐えるようルートからの相対パスで保存します。
+- サムネイルは `FolderGroupThumbnailSource` が用意します。代表のアイテムのサムネイルが大小ともそろっていればコピーし、大きいサムネイルのコピー元がない場合（代表が画像のときや、設定のサイズを変えたあと）は、大小とも作ります。
 - ハッシュ更新・移動/リネーム・ごみ箱移動・`GET_FILE_EXTENSION`・Web ビューアからは除外されます。
 - **順序依存と `IsUnderFolderGroup`**:
   - 登録キューは並行数 1 で「配下ファイル → 直下ディレクトリ」の投入順に依存します（[background-tasks.md](background-tasks.md)）。

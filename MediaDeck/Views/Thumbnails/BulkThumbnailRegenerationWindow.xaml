@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:local="using:MediaDeck.Views.Thumbnails"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:vm="using:MediaDeck.ViewModels.Thumbnails"
@@ -198,9 +199,11 @@
 										BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
 										BorderThickness="1"
 										VerticalAlignment="Center" >
-										<Image
-											Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
-											Stretch="UniformToFill" />
+										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}">
+											<Image
+												Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
+												Stretch="UniformToFill" />
+										</Border>
 									</Border>
 
 									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" >

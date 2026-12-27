@@ -79,9 +79,11 @@
 											Height="44"
 											CornerRadius="{StaticResource ControlCornerRadius}"
 											Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-											<Image
-												Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
-												Stretch="UniformToFill" />
+											<Border baseControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}">
+												<Image
+													Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
+													Stretch="UniformToFill" />
+											</Border>
 										</Border>
 										<TextBlock
 											Grid.Column="1"

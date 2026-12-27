@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
@@ -204,6 +205,9 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 
 		this._isFullResolutionRequested = false;
 		this._isHighResDeferred = !startStage2Immediately;
+		// 高解像度では元の画像を読み込むため、透明な部分があるかどうかは、どの段階でもサムネイルの名前から判定する
+		TransparencyBackground.SetThumbnailPath(this.BackdropA, vm.ThumbnailFilePath.Value);
+		TransparencyBackground.SetThumbnailPath(this.BackdropB, vm.ThumbnailFilePath.Value);
 
 		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
 			vm.ThumbnailFilePath.Value,

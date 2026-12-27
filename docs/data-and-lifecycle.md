@@ -31,7 +31,7 @@
 | `pix.db.bak-v<ver>-<yyyyMMdd-HHmmss>[-manual\|-restore][-N]` | DB バックアップファイル |
 | `pix.db.backup.tmp` / `pix.db.restore.tmp` / `pix.db.restore-request` | バックアップ作成・復元予約・入れ替え用の一時/予約ファイル |
 | `MediaDeck.config.corrupted-*` / `MediaDeck.states.corrupted-*` | 破損検出時に退避した設定・状態ファイル |
-| `thumbs/<size>/<xx>/<rest>.jpg`・`thumbs/large/<size>/<xx>/<rest>.jpg` | サムネイル画像（GUID 先頭 2 文字で 256 分割。`PathConfig.ThumbnailFolderPath` で変更可） |
+| `thumbs/<size>/<xx>/<rest>.webp`・`thumbs/large/<size>/<xx>/<rest>.webp` | サムネイル画像（GUID 先頭 2 文字で 256 分割。`PathConfig.ThumbnailFolderPath` で変更可）。透明な部分がある画像は末尾を `-alpha.webp` にする。以前のバージョンで作ったものは `.jpg` で、作り直すまでそのまま使う |
 | `temp/` | 一時作業フォルダ（Web ビューアの変換キャッシュ等。`PathConfig.TemporaryFolderPath` で変更可） |
 | `log/.log` | Serilog 月次ローリングログ（タブ区切り）。メモリ上にも `AppLogBuffer`（上限 2000、Information 以上）を保持し、共有時は `UserInformationMasker` でユーザー名をマスク |
 | `web-viewer-sessions.json` | Web ビューアのログインセッション（SHA-256 ハッシュのみ。詳細は [web-viewer.md](web-viewer.md)） |

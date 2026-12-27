@@ -65,7 +65,7 @@ public class ThumbnailFileNameTests {
 	/// <summary>
 	/// 透明な部分があるかどうかを、ファイル名から判定できることを検証します。
 	/// </summary>
-	/// <param name="path">サムネイルのパス</param>
+	/// <param name="path">サムネイルのパスまたは URI</param>
 	/// <param name="expected">期待する結果</param>
 	[Theory]
 	[InlineData(null, false)]
@@ -74,6 +74,8 @@ public class ThumbnailFileNameTests {
 	[InlineData(@"C:\thumbs\300\ab\cdef.webp", false)]
 	[InlineData(@"C:\thumbs\300\ab\cdef-alpha.webp", true)]
 	[InlineData(@"C:\thumbs\300\ab\CDEF-ALPHA.WEBP", true)]
+	[InlineData("file:///C:/thumbs/300/ab/cdef-alpha.webp?639029952000000000", true)]
+	[InlineData("file:///C:/thumbs/300/ab/cdef.webp?639029952000000000", false)]
 	public void IsTransparent_ReadsMarkInFileName(string? path, bool expected) {
 		ThumbnailFileName.IsTransparent(path).ShouldBe(expected);
 	}

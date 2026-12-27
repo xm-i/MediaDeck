@@ -13,16 +13,27 @@
 			Visibility="{x:Bind ThumbnailVisibility, Mode=OneWay}"
 			SizeChanged="ThumbnailHost_SizeChanged"
 			IsHitTestVisible="False">
-			<Image x:Name="imgThumbnailA"
-				Stretch="Uniform"
+			<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの。画像と一緒に見え隠れさせる -->
+			<Border x:Name="thumbnailBackdropA"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Center"
-				Visibility="Collapsed" />
-			<Image x:Name="imgThumbnailB"
-				Stretch="Uniform"
+				Opacity="{x:Bind imgThumbnailA.Opacity, Mode=OneWay}">
+				<Image x:Name="imgThumbnailA"
+					Stretch="Uniform"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Visibility="Collapsed" />
+			</Border>
+			<Border x:Name="thumbnailBackdropB"
 				HorizontalAlignment="Center"
 				VerticalAlignment="Center"
-				Visibility="Collapsed" />
+				Opacity="{x:Bind imgThumbnailB.Opacity, Mode=OneWay}">
+				<Image x:Name="imgThumbnailB"
+					Stretch="Uniform"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Visibility="Collapsed" />
+			</Border>
 		</Grid>
 	</Grid>
 </UserControl>

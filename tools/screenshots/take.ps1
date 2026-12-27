@@ -276,6 +276,7 @@ $image = 'フラクタル（縦長）.png'
 $tabs = [ordered]@{
   'main-grid' = 'グリッド', $image; 'main-group' = 'グループ', '説明書.pdf'; 'main-list' = 'リスト', $image
   'main-detail-image' = '詳細', $image; 'main-detail-video' = '詳細', 'テスト映像.mp4'; 'main-detail-pdf' = '詳細', '説明書.pdf'
+  'main-detail-transparent' = '詳細', '透明な線画.png'
   'main-tags' = 'タグ', $image; 'main-albums' = 'アルバム', $image; 'main-panes-hidden' = '左右を隠す', $image
 }
 

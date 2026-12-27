@@ -39,6 +39,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 	private WebViewerServerContext _context = null!;
 	private readonly Mock<IVideoResumePositionService> _resumePositions = new();
 	private readonly Mock<IMediaViewHistoryService> _viewHistory = new();
+	private readonly Mock<IFilePathService> _filePathService = new();
 	private SearchDefinitionsConfigModel _searchDefinitions = null!;
 	private Uri _baseUri = null!;
 
@@ -85,7 +86,7 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 			this._videoTranscoder,
 			this._resumePositions.Object,
 			this._viewHistory.Object,
-			Mock.Of<IFilePathService>(),
+			this._filePathService.Object,
 			new WebViewerLocalizedStrings(new LanguageStubStringProvider("ja")),
 			NullLoggerFactory.Instance);
 		this._server = await WebViewerServer.StartAsync(port, null, this._context, CancellationToken.None);
@@ -527,6 +528,38 @@ public sealed class WebViewerServerTests : IAsyncLifetime {
 		(await client.GetAsync("/api/items/2/image")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 		(await client.GetAsync("/api/items/1/thumbnail")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 		(await client.GetAsync("/api/items/999/file")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+	}
+
+	/// <summary>
+	/// サムネイルを中身に合った種類で返し、透明な部分があるかどうかを一覧の項目で伝えることを検証します。
+	/// </summary>
+	/// <param name="fileName">サムネイルのファイル名</param>
+	/// <param name="contentType">応答に付ける種類</param>
+	/// <param name="isTransparent">透明な部分があるサムネイルかどうか</param>
+	[Theory]
+	[InlineData("thumb.jpg", "image/jpeg", false)]
+	[InlineData("thumb.webp", "image/webp", false)]
+	[InlineData("thumb-alpha.webp", "image/webp", true)]
+	public async Task Thumbnail_ReturnsContentTypeAndTransparency(string fileName, string contentType, bool isTransparent) {
+		var thumbnailPath = Path.Combine(this._tempDirectory, fileName);
+		await File.WriteAllBytesAsync(thumbnailPath, [1, 2, 3]);
+		this._filePathService.Setup(x => x.GetThumbnailAbsoluteFilePath(fileName, 300)).Returns(thumbnailPath);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			var item = WebViewerMediaRepositoryTests.CreateItem(4, Path.Combine(this._tempDirectory, "logo.png"), MediaType.Image);
+			item.ThumbnailFileName = fileName;
+			item.ThumbnailSize = 300;
+			db.MediaItems.Add(item);
+			await db.SaveChangesAsync();
+		}
+		this._accessControl.IsPinRequired = false;
+		using var client = this.CreateClient(out _);
+
+		using var thumbnail = await client.GetAsync("/api/items/4/thumbnail");
+		thumbnail.Content.Headers.ContentType!.MediaType.ShouldBe(contentType);
+		var json = await client.GetFromJsonAsync<JsonElement>("/api/items");
+		var items = json.GetProperty("items").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetInt64(), x => x.GetProperty("isTransparent").GetBoolean());
+		items[4].ShouldBe(isTransparent);
+		items[1].ShouldBeFalse();
 	}
 
 	/// <summary>
