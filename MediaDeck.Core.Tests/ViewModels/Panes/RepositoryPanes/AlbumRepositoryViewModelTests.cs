@@ -256,7 +256,8 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 			uiDispatcher.Object,
 			new DatabaseWriteCoordinator(),
 			stateStore.Object,
-			serializer);
+			serializer,
+			new AlbumRenameGate());
 		this._disposables.Add(albumRepository);
 
 		var tagsManager = new Mock<ITagsManager>();

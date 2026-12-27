@@ -2,6 +2,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
@@ -132,6 +133,8 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		IUiDispatcher? uiDispatcher = null,
 		TabStateModel? tabState = null,
 		ISearchConditionNotificationDispatcher? dispatcher = null,
+		IDatabaseWriteCoordinator? writeCoordinator = null,
+		AlbumRenameGate? renameGate = null,
 		params TabStateModel[] allTabs) {
 		if (dispatcher == null) {
 			var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
@@ -146,7 +149,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		rootState.Tabs.AddRange(allTabs);
 		var stateStore = new Mock<IStateStore>();
 		stateStore.Setup(x => x.RootState).Returns(rootState);
-		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), new DatabaseWriteCoordinator(), stateStore.Object, CreateSerializer());
+		return new AlbumRepository(dbFactory, dispatcher, tabState, uiDispatcher ?? new RecordingUiDispatcher(), writeCoordinator ?? new DatabaseWriteCoordinator(), stateStore.Object, CreateSerializer(), renameGate ?? new AlbumRenameGate());
 	}
 
 	private static SearchConditionSerializer CreateSerializer() {
@@ -698,6 +701,81 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// リネームを DB に保存してから展開状態のパスを書き換えるまでの間に、ほかの通知でツリーが読み直されても、
+	/// 展開していたアルバムが閉じないことを確認します（#625）。
+	/// </summary>
+	[Fact]
+	public async Task RenameAlbumAsync_ReloadedBeforeExpandedPathsAreRewritten_KeepsExpandedState() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await SeedAlbumsAsync(dbFactory, "Old/Child1", "Old/Child2");
+		var tabState = CreateTabState();
+		var afterSave = () => Task.CompletedTask;
+		var writeCoordinator = new Mock<IDatabaseWriteCoordinator>();
+		writeCoordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<AlbumRenameResult>>>(), It.IsAny<CancellationToken>()))
+			.Returns(async (Func<CancellationToken, Task<AlbumRenameResult>> operation, CancellationToken ct) => {
+				var result = await operation(ct);
+				await afterSave();
+				return result;
+			});
+		using var sut = CreateSut(dbFactory, tabState: tabState, writeCoordinator: writeCoordinator.Object, allTabs: [tabState]);
+		await sut.Load();
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Old").IsExpanded = true;
+		var reload = Task.CompletedTask;
+		afterSave = () => {
+			reload = sut.Load();
+			// リネームの途中の状態を反映する場合に、反映し終わるだけの時間を与える（反映しない場合は、リネームが終わるまで完了しない）
+			return Task.WhenAny(reload, Task.Delay(TimeSpan.FromMilliseconds(200)));
+		};
+
+		await sut.RenameAlbumAsync("Old", "New");
+		await reload;
+
+		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "New").IsExpanded.ShouldBeTrue();
+		tabState.ExpandedAlbumPaths.ShouldBe(["New"]);
+	}
+
+	/// <summary>
+	/// 別のタブがリネーム前に読み込んだ内容を、リネームのあとで反映しようとしても、展開していたアルバムが閉じないことを確認します（#625）。
+	/// </summary>
+	[Fact]
+	public async Task Load_WhenAlbumIsRenamedWhileLoading_KeepsExpandedState() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		await SeedAlbumsAsync(dbFactory, "Old/Child1", "Old/Child2");
+		var tabState = CreateTabState();
+		var otherTab = CreateTabState();
+		var uiDispatcher = new PausableUiDispatcher();
+		using var renameGate = new AlbumRenameGate();
+		using var sut = CreateSut(dbFactory, tabState: tabState, renameGate: renameGate, allTabs: [tabState, otherTab]);
+		using var other = CreateSut(dbFactory, uiDispatcher, otherTab, renameGate: renameGate, allTabs: [tabState, otherTab]);
+		await other.Load();
+		other.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Old").IsExpanded = true;
+		await SeedAlbumsAsync(dbFactory, "Added");
+		var (paused, resume) = uiDispatcher.Pause();
+		var load = other.Load();
+		await paused.WaitAsync(TimeSpan.FromSeconds(60));
+
+		await sut.RenameAlbumAsync("Old", "New");
+		resume();
+		await load;
+
+		other.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "New").IsExpanded.ShouldBeTrue();
+		otherTab.ExpandedAlbumPaths.ShouldBe(["New"]);
+	}
+
+	/// <summary>
+	/// 指定したパスのアルバムをデータベースに追加します。
+	/// </summary>
+	/// <param name="dbFactory">追加先のデータベースのファクトリ。</param>
+	/// <param name="paths">アルバムのパス。</param>
+	/// <returns>処理を表すタスク。</returns>
+	private static async Task SeedAlbumsAsync(IDbContextFactory<MediaDeckDbContext> dbFactory, params string[] paths) {
+		await using var db = await dbFactory.CreateDbContextAsync();
+		db.Albums.AddRange(paths.Select(x => new Album { Path = x }));
+		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
 	/// RenameAlbumAsync で親ノードをリネームすると配下の全サブアルバムのプレフィックスも一括更新されることを確認します。
 	/// </summary>
 	[Fact]
@@ -1025,6 +1103,39 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		/// <inheritdoc />
 		public Task RunAsync(Func<Task> action) {
 			return action();
+		}
+	}
+
+	/// <summary>
+	/// UI スレッドへの反映を、テストの指示で止めておけるテスト用 <see cref="IUiDispatcher"/> 実装。
+	/// </summary>
+	private sealed class PausableUiDispatcher : IUiDispatcher {
+		private Func<Task> _beforeRun = () => Task.CompletedTask;
+
+		/// <summary>
+		/// 以降の反映を止めます。
+		/// </summary>
+		/// <returns>最初の反映が止まると完了するタスクと、止めた反映を再開させる処理。</returns>
+		public (Task Paused, Action Resume) Pause() {
+			var paused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			this._beforeRun = () => {
+				paused.TrySetResult();
+				return resumed.Task;
+			};
+			return (paused.Task, resumed.SetResult);
+		}
+
+		/// <inheritdoc />
+		public async Task RunAsync(Action action) {
+			await this._beforeRun();
+			action();
+		}
+
+		/// <inheritdoc />
+		public async Task RunAsync(Func<Task> action) {
+			await this._beforeRun();
+			await action();
 		}
 	}
 
