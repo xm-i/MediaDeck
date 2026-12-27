@@ -92,7 +92,16 @@ public sealed partial class ThumbnailImage : UserControl {
 		this.UpdateImage(immediate: true);
 	}
 
+	/// <summary>
+	/// 設定・アイテム・ディスプレイの拡大率の変更に追従するのをやめ、読み込み中の画像の結果を無視します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._isLoaded = false;
 		this.StopDebounceTimer();
 		this._displayConfigDisposable.Disposable = null;

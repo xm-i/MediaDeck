@@ -31,11 +31,8 @@ public sealed partial class MapViewer {
 				if (this.ViewModel is not { } mapVm) {
 					return;
 				}
-				var leftTop = map.ViewToLocation(new(0, 0));
-				var rightBottom = map.ViewToLocation(new(map.ActualWidth, map.ActualHeight));
-
-				mapVm.BoundsNorthWest.Value = new MediaDeckLocation(leftTop.Latitude, leftTop.Longitude);
-				mapVm.BoundsSouthEast.Value = new MediaDeckLocation(rightBottom.Latitude, rightBottom.Longitude);
+				mapVm.FitToItemsIfPending(map.ActualWidth, map.ActualHeight);
+				this.UpdateBounds(mapVm);
 
 				mapVm.UpdateItemsForMapView(loc => {
 					var viewPoint = map.LocationToView(new Location(loc.Latitude, loc.Longitude));
@@ -45,7 +42,7 @@ public sealed partial class MapViewer {
 	}
 
 	/// <summary>
-	/// マップコントロールがロードされた際の処理。イベントを接続し初期状態にフィットさせます。
+	/// マップコントロールがロードされた際の処理。イベントを接続し、必要ならすべてのファイルが入るように合わせます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -57,13 +54,10 @@ public sealed partial class MapViewer {
 			return;
 		}
 
-		// 初期状態で全アイテムが入るように調整
-		// Files が空でない場合は即座に、空の場合は最初の更新を待つ
-		if (vm.MediaContentLibraryViewModel.Files.Count > 0) {
-			vm.FitToItems(this.Map.ActualWidth, this.Map.ActualHeight);
-		}
-
+		vm.FitToItemsIfPending(this.Map.ActualWidth, this.Map.ActualHeight);
 		this.SubscribeFiles(vm);
+		// 表示していない間にファイルが変わっていても、地図の位置が同じだと ViewportChanged は届かない
+		this.PinUpdateRequest.OnNext(Unit.Default);
 	}
 
 	/// <summary>
@@ -72,6 +66,10 @@ public sealed partial class MapViewer {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void Map_Unloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.Map.IsLoaded) {
+			return;
+		}
 		this.Map.ViewportChanged -= this.Map_ViewportChanged;
 		this._filesSubscription.Disposable = null;
 	}
@@ -85,23 +83,25 @@ public sealed partial class MapViewer {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		if (this.Map.IsLoaded) {
 			this.SubscribeFiles(newViewModel);
-			if (newViewModel?.MediaContentLibraryViewModel.Files.Count > 0) {
-				newViewModel.FitToItems(this.Map.ActualWidth, this.Map.ActualHeight);
-			}
+			newViewModel?.FitToItemsIfPending(this.Map.ActualWidth, this.Map.ActualHeight);
+			this.PinUpdateRequest.OnNext(Unit.Default);
 		}
 	}
 
 	/// <summary>
-	/// ファイルコレクションの変更を購読します。古い購読は自動的に破棄されます。
+	/// ファイルの増減と検索の終わりを購読します。古い購読は自動的に破棄されます。
 	/// </summary>
 	/// <param name="vm">ViewModel。</param>
 	private void SubscribeFiles(MapViewerViewModel? vm) {
-		if (vm?.MediaContentLibraryViewModel?.Files is { } files) {
+		if (vm?.MediaContentLibraryViewModel is { Files: { } files } library) {
 			this._filesSubscription.Disposable = Observable.FromEvent<NotifyCollectionChangedEventHandler, NotifyCollectionChangedEventArgs>(
 				h => (s, e) => h(e),
 				h => files.CollectionChanged += h,
 				h => files.CollectionChanged -= h
-			).Subscribe(_ => {
+			)
+			.Select(_ => Unit.Default)
+			.Merge(library.IsSearching.Where(isSearching => !isSearching).Select(_ => Unit.Default))
+			.Subscribe(_ => {
 				this.DispatcherQueue.TryEnqueue(() => {
 					this.PinUpdateRequest.OnNext(Unit.Default);
 				});

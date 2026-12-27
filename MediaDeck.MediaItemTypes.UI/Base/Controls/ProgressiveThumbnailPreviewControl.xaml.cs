@@ -134,6 +134,10 @@ public sealed partial class ProgressiveThumbnailPreviewControl : UserControl {
 	/// コントロールアンロード時のクリーンアップ処理。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._isLoaded = false;
 		this.StopResizeDebounceTimer();
 		this._itemDisposable.Disposable = null;

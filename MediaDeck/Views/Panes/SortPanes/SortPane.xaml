@@ -72,7 +72,7 @@
 
 		<!-- ツールバー向けのコンパクト表示: 1 つのボタンにまとめ、条件・向き・設定はメニューから選ぶ -->
 		<DropDownButton x:Name="CompactMenuButton"
-			AutomationProperties.Name="{x:Bind helpers:AutomationNameHelper.Join(CompactLabelText.Text, ViewModel.CurrentCondition.Value.DisplayName.Value), Mode=OneWay}"
+			AutomationProperties.Name="{x:Bind helpers:AutomationNameHelper.Join(CompactLabelText.Text, ViewModel.CurrentConditionName.Value), Mode=OneWay}"
 			Grid.Row="0" Grid.RowSpan="2"
 			MinHeight="34"
 			Padding="12,4"
@@ -98,7 +98,7 @@
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				<TextBlock Grid.Column="2"
 					Margin="8,0,0,0"
-					Text="{x:Bind ViewModel.CurrentCondition.Value.DisplayName.Value, Mode=OneWay, Converter={StaticResource StringNullOrEmptyToDefaultConverter}, ConverterParameter=SortManager_Untitled}"
+					Text="{x:Bind ViewModel.CurrentConditionName.Value, Mode=OneWay}"
 					VerticalAlignment="Center"
 					MaxWidth="200"
 					TextTrimming="CharacterEllipsis" />

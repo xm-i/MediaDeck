@@ -18,6 +18,9 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	private readonly ILocationFactory _locationFactory;
 	private readonly MediaItemLocationEditor _locationEditor;
 
+	/// <summary>すべてのファイルが入るように、地図の中心と縮尺を合わせる必要があるか</summary>
+	private bool _isFitPending = true;
+
 	/// <summary>
 	/// <see cref="MapViewerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -57,6 +60,12 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 		// 選択ファイルの変化を監視してピンの PinState を更新
 		mediaContentLibraryViewModel.SelectedFiles
 			.Subscribe(selectedFiles => this.UpdatePinStates(selectedFiles))
+			.AddTo(this.CompositeDisposable);
+
+		// ほかのビューアを表示している間に検索し直したら、次に地図を表示したときに合わせ直す
+		mediaContentLibraryViewModel.IsSearching
+			.Where(isSearching => isSearching && !this.IsSelected.Value)
+			.Subscribe(_ => this._isFitPending = true)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -176,14 +185,21 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
-	/// ピンが選択されたときに呼び出す。対応するメディアを SelectedFiles に設定し、カメラ位置を更新する。
+	/// ピンが選択されたときに呼び出す。ピンに含まれるメディアをすべて選択状態にする。
 	/// </summary>
+	/// <param name="pinVm">選択されたピン。</param>
 	public void SelectPin(MapPinViewModel pinVm) {
 		if (pinVm is null) {
 			return;
 		}
-		// ピンに含まれるメディアをすべて選択状態にする
-		this.MediaContentLibraryViewModel.SelectedFiles.Value = pinVm.Items.ToArray();
+		var library = this.MediaContentLibraryViewModel;
+		var items = pinVm.Items.ToArray();
+		// 前に選んでいたファイルを残すと、詳細表示に切り替えたときに、ピンに含まれないファイルが表示される
+		library.SelectedFile.Value = null;
+		library.SelectedFiles.Value = items;
+		if (items.Length == 1) {
+			library.SelectedFile.Value = items[0];
+		}
 	}
 
 	/// <summary>
@@ -285,18 +301,34 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 	}
 
 	/// <summary>
+	/// 地図を初めて表示したときと、ほかのビューアで検索し直したあとに表示したときだけ、すべてのファイルが入るように地図を合わせる。
+	/// 詳細ビューアなどから戻ったときは、見ていた場所のままにする。
+	/// </summary>
+	/// <remarks>
+	/// ファイルの読み込みは表示のあとに終わることがあるため、読み込みが進むたびに呼ぶ。検索が終わるまでは何度でも合わせ直す。
+	/// </remarks>
+	/// <param name="mapWidth">地図コントロールの幅</param>
+	/// <param name="mapHeight">地図コントロールの高さ</param>
+	public void FitToItemsIfPending(double mapWidth, double mapHeight) {
+		if (this._isFitPending && this.FitToItems(mapWidth, mapHeight)) {
+			this._isFitPending = this.MediaContentLibraryViewModel.IsSearching.Value;
+		}
+	}
+
+	/// <summary>
 	/// すべてのアイテムが表示されるように地図の中心とズームレベルを調整する
 	/// </summary>
 	/// <param name="mapWidth">地図コントロールの幅</param>
 	/// <param name="mapHeight">地図コントロールの高さ</param>
-	public void FitToItems(double mapWidth, double mapHeight) {
+	/// <returns>調整できたかどうか。位置のあるファイルがない場合と、地図の大きさが決まっていない場合は <see langword="false"/></returns>
+	private bool FitToItems(double mapWidth, double mapHeight) {
 		var locations = this.MediaContentLibraryViewModel.Files
 			.Select(x => x.Location)
 			.Where(x => x is { })
 			.ToList();
 
-		if (locations.Count == 0) {
-			return;
+		if (locations.Count == 0 || mapWidth <= 0 || mapHeight <= 0) {
+			return false;
 		}
 
 		var minLat = locations.Min(x => x!.Latitude);
@@ -306,10 +338,6 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 
 		this.Center.Value = this._locationFactory.Create((minLat + maxLat) / 2, (minLon + maxLon) / 2);
 
-		if (mapWidth <= 0 || mapHeight <= 0) {
-			return;
-		}
-
 		double lonDiff = maxLon - minLon;
 		if (lonDiff < 0) {
 			lonDiff += 360;
@@ -317,7 +345,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 
 		if (lonDiff == 0 && maxLat - minLat == 0) {
 			this.ZoomLevel.Value = 15;
-			return;
+			return true;
 		}
 
 		// 簡易的なズームレベル計算（Webメルカトル投影を考慮）
@@ -337,6 +365,7 @@ public class MapViewerViewModel : ViewerPaneViewModelBase {
 			: Math.Log(mapHeight * 2 * Math.PI / (latDiffMerc * tileSize / padding), 2);
 
 		this.ZoomLevel.Value = Math.Clamp(Math.Min(zoomLon, zoomLat), 2, 21);
+		return true;
 	}
 
 	/// <inheritdoc />

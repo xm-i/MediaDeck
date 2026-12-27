@@ -85,6 +85,10 @@ public sealed partial class CalendarThumbnailImage : UserControl {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._configDisposable.Disposable = null;
 		this.DetachXamlRoot();
 	}
