@@ -116,6 +116,27 @@ public sealed class LanguageConfigPageViewModelTests {
 	}
 
 	/// <summary>
+	/// 画面側の選択が外れて値なしが届いても、設定が変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectedOptions_IgnoreNull() {
+		var model = new LanguageConfigModel();
+		model.Language.Value = "de-DE";
+		model.DateFormat.Value = AppDateFormat.DayMonthYearDot;
+		model.FirstDayOfWeek.Value = DayOfWeek.Saturday;
+		using var vm = new LanguageConfigPageViewModel(model, new StubStringProvider());
+
+		vm.SelectedLanguage.Value = null!;
+		vm.SelectedDateFormat.Value = null!;
+		vm.SelectedFirstDayOfWeek.Value = null!;
+
+		model.Language.Value.ShouldBe("de-DE");
+		model.DateFormat.Value.ShouldBe(AppDateFormat.DayMonthYearDot);
+		model.FirstDayOfWeek.Value.ShouldBe(DayOfWeek.Saturday);
+		vm.IsRestartRequired.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 選択肢の表示名が見本の日付と曜日の名前になり、「自動」には設定で置き換える前の値が添えられることを検証します。
 	/// </summary>
 	[Fact]

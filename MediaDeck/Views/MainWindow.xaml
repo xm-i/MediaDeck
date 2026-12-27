@@ -50,7 +50,7 @@
 					<DataTemplate x:DataType="viewmodels:TabViewModel">
 						<TabViewItem IsClosable="{x:Bind ShowTabCloseButton.Value, Mode=OneWay}" KeyDown="TabViewItem_KeyDown" Loaded="TabViewItem_Loaded" PointerEntered="TabViewItem_PointerEntered" PointerExited="TabViewItem_PointerExited" Style="{StaticResource ModernTabViewItemStyle}">
 							<TabViewItem.ContextFlyout>
-								<MenuFlyout Opening="TabContextFlyout_Opening">
+								<MenuFlyout Opening="TabContextFlyout_Opening" Closed="TabContextFlyout_Closed">
 									<MenuFlyoutItem x:Name="RenameTabItem" Click="RenameTab_Click" />
 									<MenuFlyoutSeparator />
 									<MenuFlyoutItem x:Name="OpenInNewWindowItem" Click="OpenInNewWindow_Click" />
@@ -129,11 +129,24 @@
 		<statusPanes:StatusBarPane Grid.Row="1"
 			ViewModel="{x:Bind _viewModel.SelectedTab.Value.Content.Value.StatusBarViewModel, Mode=OneWay}" />
 
-		<!-- ウィンドウのボーダー (活性状態に応じて色が変わる) -->
-		<Border x:Name="RootBorder"
+		<!-- ウィンドウの枠線。色がウィンドウのテーマに追従するよう、状態ごとに用意して表示を切り替える -->
+		<Border x:Name="DeactivatedBorder"
 				Grid.RowSpan="2"
 				BorderThickness="1"
 				BorderBrush="{ThemeResource WindowBorderDeactivatedBrush}"
 				IsHitTestVisible="False" />
+		<Border x:Name="ActivatedBorder"
+				Grid.RowSpan="2"
+				BorderThickness="1"
+				BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
+		<!-- タブのメニューで移動先として選んでいる間の枠線 -->
+		<Border x:Name="MoveTargetBorder"
+				Grid.RowSpan="2"
+				BorderThickness="1"
+				BorderBrush="#FFFFC800"
+				IsHitTestVisible="False"
+				Visibility="Collapsed" />
 	</Grid>
 </Window>

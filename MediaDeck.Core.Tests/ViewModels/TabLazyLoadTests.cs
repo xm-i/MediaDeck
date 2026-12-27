@@ -384,6 +384,45 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// すべてのタブを、並びを保ったまま別のウィンドウの末尾へ移せることを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveAllTabsToWindow_AppendsAllTabsToTargetWindow() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var tabState3 = env.CreateTabState("Tab 3");
+		var windowState1 = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
+		var windowState2 = env.CreateWindowState([tabState3], tabState3.TabId);
+		var vm1 = env.CreateMainWindowViewModel(windowState1);
+
+		vm1.MoveAllTabsToWindow(windowState2.WindowId).ShouldBeTrue();
+
+		windowState1.TabIds.ShouldBeEmpty();
+		windowState2.TabIds.ShouldBe([tabState3.TabId, tabState1.TabId, tabState2.TabId]);
+		// 元のウィンドウを閉じても、移したタブは残る
+		vm1.Dispose();
+		env.StateStore.RootState.Tabs.ShouldBe([tabState1, tabState2, tabState3]);
+	}
+
+	/// <summary>
+	/// 移動先のウィンドウが見つからない場合は、失敗を返し、タブが元のウィンドウに残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void MoveAllTabsToWindow_KeepsTabsWhenTargetIsMissing() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var windowState1 = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
+		using var vm1 = env.CreateMainWindowViewModel(windowState1);
+
+		vm1.MoveAllTabsToWindow(Guid.NewGuid()).ShouldBeFalse();
+
+		windowState1.TabIds.ShouldBe([tabState1.TabId, tabState2.TabId]);
+		env.StateStore.RootState.Tabs.ShouldBe([tabState1, tabState2]);
+	}
+
+	/// <summary>
 	/// 移動先が同じウィンドウの場合や、移動先またはタブが見つからない場合は、何も変えないことを検証します。
 	/// </summary>
 	[Fact]

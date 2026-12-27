@@ -248,6 +248,15 @@ public partial class WindowManager : DisposableBase {
 	}
 
 	/// <summary>
+	/// すべてのウィンドウのボーダーハイライトを解除する。
+	/// </summary>
+	public void UnhighlightAllWindows() {
+		foreach (var mainWindow in this._windows.Select(x => x.Window).OfType<MainWindow>()) {
+			mainWindow.HighlightBorder(false);
+		}
+	}
+
+	/// <summary>
 	/// 画面上の位置に見えているメインウィンドウを取得します。
 	/// </summary>
 	/// <param name="screenPoint">画面上の位置（物理ピクセル）</param>
@@ -384,23 +393,6 @@ public partial class WindowManager : DisposableBase {
 				return (x.WindowId, TabName: representativeTab?.DisplayName.Value ?? x.WindowId.ToString(), TabCount: tabCount);
 			})
 			.ToList();
-	}
-
-	/// <summary>
-	/// タブを別のウィンドウへ移動する。
-	/// 呼び出し前に元ウィンドウのTabIdsからは既に削除されていることを前提とする。
-	/// ターゲットウィンドウのTabIdsに追加する。
-	/// </summary>
-	/// <param name="tabId">移動するタブID</param>
-	/// <param name="sourceWindowId">元のウィンドウID（参考用、この段階では削除済み）</param>
-	/// <param name="targetWindowId">移動先ウィンドウID</param>
-	public void MoveTabToWindow(Guid tabId, Guid sourceWindowId, Guid targetWindowId) {
-		var targetWindow = this._stateStore.RootState.Windows.FirstOrDefault(w => w.WindowId == targetWindowId);
-		if (targetWindow == null) {
-			return;
-		}
-
-		targetWindow.TabIds.Add(tabId);
 	}
 
 	/// <summary>
