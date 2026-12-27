@@ -179,6 +179,23 @@ public sealed class SafeFileUtilityTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 削除できないファイルや、ないファイルを指定しても、例外を送出しないことを検証します。
+	/// Linux では、開いているファイルも削除できます。
+	/// </summary>
+	[Fact]
+	public void TryDelete_WhenFileIsOpenOrMissing_DoesNotThrow() {
+		var path = Path.Combine(this._tempDirectory, "open.tmp");
+		File.WriteAllText(path, "content");
+		using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+			SafeFileUtility.TryDelete(path);
+
+			File.Exists(path).ShouldBe(OperatingSystem.IsWindows());
+		}
+
+		SafeFileUtility.TryDelete(Path.Combine(this._tempDirectory, "missing.tmp"));
+	}
+
+	/// <summary>
 	/// 待っても成功しない移動は、元の例外のまま失敗し、ファイルを変えないことを検証します。
 	/// </summary>
 	[Fact]

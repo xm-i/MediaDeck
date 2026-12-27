@@ -158,7 +158,7 @@ internal sealed class BrowserImageConverter : ServiceBase {
 					}
 					SafeFileUtility.MoveWithRetry(temporaryPath, cachePath, overwrite: true);
 				} finally {
-					File.Delete(temporaryPath);
+					SafeFileUtility.TryDelete(temporaryPath);
 				}
 				return cachePath;
 			}).ConfigureAwait(false);

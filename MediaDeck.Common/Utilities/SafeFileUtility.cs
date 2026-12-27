@@ -214,9 +214,10 @@ public static class SafeFileUtility {
 
 	/// <summary>
 	/// ファイルが存在すれば削除します。削除に失敗しても例外は送出しません。
+	/// 一時ファイルの後始末のように、削除できなくても、それまでの処理の結果を変えたくない場合に使います。
 	/// </summary>
 	/// <param name="path">削除するファイルのパス。</param>
-	private static void TryDelete(string path) {
+	public static void TryDelete(string path) {
 		try {
 			if (File.Exists(path)) {
 				File.Delete(path);

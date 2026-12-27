@@ -56,7 +56,7 @@
 - **破損時の自動隔離**: JSON パース等で破損している場合は `SafeFileUtility.BackupCorruptedFile` で `.corrupted-yyyyMMdd-HHmmss[-N]` へ `CopyAtomic` 退避し、永続エラー通知を出して既定値で起動します。退避に失敗した場合は `_isCorruptedFileBackupPending = true` を立て、以後の保存直前（`ensureWritable`）に再退避を試み、失敗する限り上書き保存を阻止します。
 - **原子的書き込み（`StoreFileWriter` + `SafeFileUtility.WriteAllTextAtomic`）**:
   - 同一ディレクトリの一時ファイル `<file>.<Guid:N>.tmp` へ UTF-8（BOM なし）で書き込み → `Flush(flushToDisk: true)` → `SafeFileUtility.MoveWithRetry(..., overwrite: true)` で置換します。
-  - ウイルス対策ソフトなどが一瞬でも保存先を開いていると置換できないため、`MoveWithRetry` が最大 **20 回 × 50ms**（約 1 秒）リトライします。移動元がない・移動先が読み取り専用など、待っても成功しない場合はすぐに失敗させます。DB のバックアップと復元、名前の変更・移動を取り消すときの移動でも使います。
+  - ウイルス対策ソフトなどが一瞬でも保存先を開いていると置換できないため、`MoveWithRetry` が **50ms 間隔で最大 20 回**（約 1 秒）試します。移動元がない・移動先が読み取り専用など、待っても成功しない場合はすぐに失敗させます。DB のバックアップと復元、名前の変更・移動を取り消すときの移動でも使います。
   - `_writeLock` と単調増加スナップショット番号により、明示保存（`Save`）とバックグラウンド自動保存（`AutoSaveAsync`）の間で古い内容が新しい内容を上書きしないよう保護します。
 - **定期自動保存（`StoreAutoSaveService`）**: ウィンドウ復元完了後に開始し、**5 秒**間隔（`SaveInterval`）で UI スレッド上からスナップショットを取り、`_savedJson` と差分がある場合のみバックグラウンド保存します。終了処理の最初に停止します。
 
