@@ -48,7 +48,7 @@ public sealed class HlsRequestedPositionsTests {
 		this._positions.RemoveExpired(TimeSpan.FromMinutes(1));
 		this._positions.Earliest.ShouldBe(10);
 
-		SpinWait.SpinUntil(() => this._positions.GetIdleTime() > TimeSpan.Zero, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+		SpinWait.SpinUntil(() => this._positions.GetIdleTime() > TimeSpan.Zero, TestTimeouts.Wait).ShouldBeTrue();
 		this._positions.RemoveExpired(TimeSpan.Zero);
 		this._positions.Earliest.ShouldBeNull();
 		this._positions.Latest.ShouldBeNull();

@@ -16,7 +16,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// 絞り込みの表示と、一括操作の対象が一致することを検証する。
 /// </summary>
 public sealed class FileChangeSyncViewModelTests : IDisposable {
-	private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(10);
+	private static readonly TimeSpan ApplyTimeout = TestTimeouts.Wait;
 
 	private readonly Mock<IDatabaseWriteCoordinator> _coordinator = new();
 	private readonly SqliteTestDbFactory _dbFactory = new();

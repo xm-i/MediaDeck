@@ -225,7 +225,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			.Subscribe(bytes => tcs.TrySetResult(bytes));
 
 		vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
-		var candidate = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		var candidate = await tcs.Task.WaitAsync(TestTimeouts.Wait);
 		candidate.ShouldNotBeNull();
 
 		await vm.SaveAsync();
@@ -368,6 +368,6 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			}
 		});
 		vm.PickThumbnailFromFileCommand.Execute(Unit.Default);
-		await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await tcs.Task.WaitAsync(TestTimeouts.Wait);
 	}
 }

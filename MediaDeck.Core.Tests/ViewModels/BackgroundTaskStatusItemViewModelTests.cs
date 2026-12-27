@@ -62,7 +62,7 @@ public class BackgroundTaskStatusItemViewModelTests {
 		// 値は同期コンテキストを経由して反映されるため、反映されるまで待つ
 		var opened = vm.CanOpenDetail.FirstAsync(x => x);
 		canOpenDetail.Value = true;
-		await opened.WaitAsync(TimeSpan.FromSeconds(5));
+		await opened.WaitAsync(TestTimeouts.Wait);
 
 		vmWithoutDetail.CanOpenDetail.Value.ShouldBeFalse();
 	}
@@ -81,7 +81,7 @@ public class BackgroundTaskStatusItemViewModelTests {
 		using var vm = new BackgroundTaskStatusItemViewModel(model, new StubStringProvider());
 
 		// 件数は間引いて反映されるため、反映されるまで待つ
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while ((vm.StatusText.Value != expected || vm.TargetCount.Value != targetCount) && DateTime.UtcNow < deadline) {
 			await Task.Delay(20);
 		}

@@ -95,7 +95,7 @@ public sealed class BackgroundWorkerTests {
 		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true });
 
 		worker.Enqueue(1).ShouldBeTrue();
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.Enqueue(1).ShouldBeTrue();
 
 		gate.SetResult();
@@ -203,11 +203,11 @@ public sealed class BackgroundWorkerTests {
 		});
 
 		worker.EnqueueRange([1, 2, 3]);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 
 		worker.Cancel();
 
-		await processingCanceled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await processingCanceled.Task.WaitAsync(TestTimeouts.Wait);
 		await WaitUntilAsync(() => finished.Count == 3);
 
 		processed.ShouldBeEmpty();
@@ -299,7 +299,7 @@ public sealed class BackgroundWorkerTests {
 
 		// 0 の処理中に、優先度の異なる項目を投入する
 		worker.Enqueue(0);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.EnqueueRange([1, 2], BackgroundItemPriority.Bulk).ShouldBe(2);
 		worker.EnqueueRange([3, 4]).ShouldBe(2);
 		worker.EnqueueRange([5, 6], BackgroundItemPriority.Interactive).ShouldBe(2);
@@ -331,7 +331,7 @@ public sealed class BackgroundWorkerTests {
 		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
 
 		worker.Enqueue(0);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.EnqueueRange([1, 2, 3], BackgroundItemPriority.Bulk).ShouldBe(3);
 
 		// 引き上げは新たな受け付けではないため false を返し、件数も増えない
@@ -363,7 +363,7 @@ public sealed class BackgroundWorkerTests {
 		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true });
 
 		worker.Enqueue(0);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.Enqueue(1).ShouldBeTrue();
 		worker.Enqueue(2, BackgroundItemPriority.Interactive).ShouldBeTrue();
 		worker.Enqueue(2, BackgroundItemPriority.Bulk).ShouldBeFalse();
@@ -393,7 +393,7 @@ public sealed class BackgroundWorkerTests {
 		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
 
 		worker.Enqueue(0);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.EnqueueRange([1, 2], BackgroundItemPriority.Bulk);
 		worker.Enqueue(2, BackgroundItemPriority.Interactive);
 
@@ -417,7 +417,7 @@ public sealed class BackgroundWorkerTests {
 	/// </summary>
 	/// <param name="condition">待機条件</param>
 	/// <param name="timeoutMs">タイムアウト（ミリ秒）</param>
-	private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000) {
+	private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = TestTimeouts.WaitMilliseconds) {
 		var stopwatch = Stopwatch.StartNew();
 		while (!condition()) {
 			if (stopwatch.ElapsedMilliseconds > timeoutMs) {
@@ -444,7 +444,7 @@ public sealed class BackgroundWorkerTests {
 			}
 		}, new BackgroundWorkerOptions<int> { DeduplicatePendingItems = true, OnItemFinished = finished.Enqueue });
 		worker.EnqueueRange([1, 2, 3]);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.Enqueue(4, BackgroundItemPriority.Interactive);
 
 		var stop = worker.StopAsync();
@@ -452,7 +452,7 @@ public sealed class BackgroundWorkerTests {
 		stop.IsCompleted.ShouldBeFalse();
 		worker.Enqueue(5).ShouldBeFalse();
 		cleanup.SetResult();
-		await stop.WaitAsync(TimeSpan.FromSeconds(5));
+		await stop.WaitAsync(TestTimeouts.Wait);
 		worker.IsIdle.ShouldBeTrue();
 		finished.Order().ShouldBe([1, 2, 3, 4]);
 	}
@@ -468,11 +468,11 @@ public sealed class BackgroundWorkerTests {
 			await Task.Delay(Timeout.Infinite, ct);
 		}, new BackgroundWorkerOptions<int> { MaxConcurrency = 2 });
 		worker.EnqueueRange([1, 2, 3]);
-		await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.Task.WaitAsync(TestTimeouts.Wait);
 		worker.Cancel();
 
-		await worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
-		await worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+		await worker.StopAsync().WaitAsync(TestTimeouts.Wait);
+		await worker.StopAsync().WaitAsync(TestTimeouts.Wait);
 
 		worker.IsIdle.ShouldBeTrue();
 		worker.Enqueue(9).ShouldBeFalse();

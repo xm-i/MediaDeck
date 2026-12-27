@@ -687,7 +687,7 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 	/// </summary>
 	/// <param name="condition">待機条件</param>
 	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition() && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);
 		}
@@ -735,7 +735,7 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 
 		service.Start();
-		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await firstRunning.Task.WaitAsync(TestTimeouts.Wait);
 		service.Start();
 		service.Start();
 		service.Start();
@@ -772,7 +772,7 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, new Mock<IMediaItemTypeService>().Object, CreateDatabaseWriteCoordinator());
 
 		service.Start();
-		await firstRunning.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await firstRunning.Task.WaitAsync(TestTimeouts.Wait);
 
 		service.Restart();
 
@@ -914,7 +914,7 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 			fileRegistrar: registrar);
 
 		await service.UpdateFileInfo();
-		await reanalyzeDone.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await reanalyzeDone.Task.WaitAsync(TestTimeouts.Wait);
 
 		reanalyzedIds.ShouldBe([1L]);
 		hashUpdaterMock.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);

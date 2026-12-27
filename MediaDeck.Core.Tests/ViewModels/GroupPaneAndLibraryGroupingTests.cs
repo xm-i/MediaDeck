@@ -1146,7 +1146,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
-	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
+	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = TestTimeouts.WaitMilliseconds) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		while (!condition()) {
 			if (sw.ElapsedMilliseconds > timeoutMs) {

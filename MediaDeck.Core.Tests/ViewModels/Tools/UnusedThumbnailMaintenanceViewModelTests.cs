@@ -152,11 +152,11 @@ public sealed class UnusedThumbnailMaintenanceViewModelTests : IDisposable {
 		// コマンドの購読は別のスレッドで動くことがあるため、始まるのと終わるのを待ってから確かめる
 		var started = this._viewModel.IsBusy.FirstAsync(x => x);
 		this._viewModel.FindCommand.Execute(Unit.Default);
-		await started.WaitAsync(TimeSpan.FromSeconds(5));
+		await started.WaitAsync(TestTimeouts.Wait);
 		this._viewModel.FindCommand.CanExecute().ShouldBeFalse();
 		var finished = this._viewModel.IsBusy.FirstAsync(x => !x);
 		gate.SetResult();
-		await finished.WaitAsync(TimeSpan.FromSeconds(5));
+		await finished.WaitAsync(TestTimeouts.Wait);
 
 		this._viewModel.CanDelete.Value.ShouldBeTrue();
 		this._viewModel.FindCommand.CanExecute().ShouldBeTrue();

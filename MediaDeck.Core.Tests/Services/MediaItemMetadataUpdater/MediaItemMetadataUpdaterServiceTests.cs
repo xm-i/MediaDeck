@@ -90,7 +90,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// </summary>
 	/// <param name="service">対象のサービス</param>
 	private static async Task WaitUntilIdleAsync(MediaItemMetadataUpdaterService service) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!service.Worker.IsIdle && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);
 		}
@@ -102,7 +102,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// </summary>
 	/// <param name="condition">待機条件</param>
 	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition() && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);
 		}
@@ -201,7 +201,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue(Enumerable.Range(1, 10).Select(x => (long)x));
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await firstStarted.Task.WaitAsync(TestTimeouts.Wait);
 
 		service.Worker.Cancel();
 		release.SetResult();
@@ -252,7 +252,7 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1]);
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await firstStarted.Task.WaitAsync(TestTimeouts.Wait);
 		service.Enqueue([2, 2, 3]);
 		service.Enqueue([3]);
 
@@ -350,11 +350,11 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		var service = this.CreateService(dbFactory, operatorMock);
 
 		service.Enqueue([1]);
-		await reading.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await reading.Task.WaitAsync(TestTimeouts.Wait);
 		service.Worker.Cancel();
 		resume.SetResult();
 		// 処理ループが終わるまで待てば、保存されるならその時点で終わっている
-		await service.Worker.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+		await service.Worker.StopAsync().WaitAsync(TestTimeouts.Wait);
 
 		await using var db = await dbFactory.CreateDbContextAsync();
 		(await db.MediaItems.SingleAsync()).Width.ShouldBe(0);

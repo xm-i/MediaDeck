@@ -179,7 +179,7 @@ public sealed class WebViewerAccessInfoTests {
 				return Task.FromResult(new[] { IPAddress.Parse("192.168.1.50"), IPAddress.Parse("10.0.0.5") });
 			},
 			() => lan,
-			TimeSpan.FromSeconds(5),
+			TestTimeouts.Wait,
 			CancellationToken.None);
 		requested.ShouldBe("mediadeck.home");
 		matched.Status.ShouldBe(WebViewerHostNameCheckStatus.Matched);
@@ -188,7 +188,7 @@ public sealed class WebViewerAccessInfoTests {
 			"proxy.home",
 			(_, _) => Task.FromResult(new[] { IPAddress.Parse("192.168.1.50"), IPAddress.Parse("192.168.1.50"), IPAddress.IPv6Loopback }),
 			() => lan,
-			TimeSpan.FromSeconds(5),
+			TestTimeouts.Wait,
 			CancellationToken.None);
 		mismatched.Status.ShouldBe(WebViewerHostNameCheckStatus.Mismatched);
 		mismatched.ResolvedAddresses.ShouldBe(["192.168.1.50"]);
@@ -222,13 +222,13 @@ public sealed class WebViewerAccessInfoTests {
 		IReadOnlyList<IPAddress> lan = [IPAddress.Parse("192.168.1.20")];
 		Func<string, CancellationToken, Task<IPAddress[]>> resolve = (_, _) => throw new InvalidOperationException("名前解決は呼ばれない想定");
 
-		(await WebViewerService.CheckHostNameAsync(string.Empty, resolve, () => lan, TimeSpan.FromSeconds(5), CancellationToken.None))
+		(await WebViewerService.CheckHostNameAsync(string.Empty, resolve, () => lan, TestTimeouts.Wait, CancellationToken.None))
 			.Status.ShouldBe(WebViewerHostNameCheckStatus.NotChecked);
-		(await WebViewerService.CheckHostNameAsync("http://bad", resolve, () => lan, TimeSpan.FromSeconds(5), CancellationToken.None))
+		(await WebViewerService.CheckHostNameAsync("http://bad", resolve, () => lan, TestTimeouts.Wait, CancellationToken.None))
 			.Status.ShouldBe(WebViewerHostNameCheckStatus.NotChecked);
-		(await WebViewerService.CheckHostNameAsync("192.168.1.20", resolve, () => lan, TimeSpan.FromSeconds(5), CancellationToken.None))
+		(await WebViewerService.CheckHostNameAsync("192.168.1.20", resolve, () => lan, TestTimeouts.Wait, CancellationToken.None))
 			.Status.ShouldBe(WebViewerHostNameCheckStatus.Matched);
-		(await WebViewerService.CheckHostNameAsync("192.168.1.99", resolve, () => lan, TimeSpan.FromSeconds(5), CancellationToken.None))
+		(await WebViewerService.CheckHostNameAsync("192.168.1.99", resolve, () => lan, TestTimeouts.Wait, CancellationToken.None))
 			.Status.ShouldBe(WebViewerHostNameCheckStatus.Mismatched);
 	}
 
@@ -244,7 +244,7 @@ public sealed class WebViewerAccessInfoTests {
 			"mediadeck.home",
 			(_, ct) => Task.FromCanceled<IPAddress[]>(ct),
 			() => [],
-			TimeSpan.FromSeconds(5),
+			TestTimeouts.Wait,
 			cancellation.Token));
 	}
 

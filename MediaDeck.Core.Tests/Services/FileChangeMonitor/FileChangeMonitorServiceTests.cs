@@ -128,7 +128,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 	}
 
 	private async Task WaitForRegisteredCountAsync(int expectedCount) {
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (DateTime.UtcNow < deadline) {
 			lock (this._registeredPaths) {
 				if (this._registeredPaths.Count >= expectedCount) {
@@ -495,7 +495,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
 		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
 		var changes = this._tracker.UnprocessedChanges.ToList();
-		var deadline = DateTime.UtcNow.AddSeconds(30);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!IsDetected() && DateTime.UtcNow < deadline) {
 			await Task.Delay(50);
 			changes = this._tracker.UnprocessedChanges.ToList();
@@ -734,7 +734,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		// A -> B の反映を開始し、DB更新の前に一時停止させる
 		var applyTask = service.ApplyChangesAsync([itemAtoB], false);
-		await pausedBeforeDbCommit.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映中に実体が B -> C へ変更され、Reconcile が UnprocessedChanges を A -> C へ更新
 		File.Move(pathB, pathC);
@@ -851,7 +851,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		// A -> B の反映を開始し、DB更新の前に一時停止させる
 		var applyTask = service.ApplyChangesAsync([itemAtoB], false);
-		await pausedBeforeDbCommit.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映完了前に実体が B -> A へ戻り、Reconcile で UnprocessedChanges が空へ相殺される
 		File.Move(pathB, pathA);
@@ -863,7 +863,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		resumeDbCommit.SetResult();
 		await applyTask;
 
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (this._tracker.UnprocessedChanges.Count == 0 && DateTime.UtcNow < deadline) {
 			await Task.Delay(25);
 		}

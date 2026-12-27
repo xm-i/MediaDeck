@@ -120,9 +120,9 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 		var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		this._stream = (_, ct) => StreamThenWaitAsync([6], Task.Delay(Timeout.Infinite, CancellationToken.None), [], ct, waiting);
 		var loading = sut.LoadMoreAsync(cts.Token).AsTask();
-		await waiting.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await waiting.Task.WaitAsync(TestTimeouts.Wait);
 		await cts.CancelAsync();
-		await loading.WaitAsync(TimeSpan.FromSeconds(5));
+		await loading.WaitAsync(TestTimeouts.Wait);
 		sut.Files.Select(x => x.Id).ShouldBe([1L, 2L, 3L, 4L, 5L]);
 		sut.CanLoadMore.Value.ShouldBeTrue();
 
@@ -162,7 +162,7 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 	}
 
 	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition()) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内に条件が満たされませんでした");
 			await Task.Delay(10);

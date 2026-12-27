@@ -24,7 +24,7 @@ namespace MediaDeck.Core.Tests.Services.Shutdown;
 /// <see cref="GracefulShutdownService"/> の単体テスト。
 /// </summary>
 public sealed class GracefulShutdownServiceTests {
-	private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(10);
+	private static readonly TimeSpan WaitLimit = TestTimeouts.Wait;
 
 	/// <summary>
 	/// 何も処理していない場合はすべて停止し、以後の DB 書き込みと登録を受け付けないことを検証します。

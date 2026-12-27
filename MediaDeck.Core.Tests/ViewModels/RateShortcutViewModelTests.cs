@@ -18,7 +18,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="RateShortcutViewModel"/> の単体テスト。
 /// </summary>
 public sealed class RateShortcutViewModelTests {
-	private static readonly TimeSpan SaveTimeout = TimeSpan.FromSeconds(10);
+	private static readonly TimeSpan SaveTimeout = TestTimeouts.Wait;
 
 	private readonly UiConfigModel _uiConfig = new();
 	private readonly Mock<IDatabaseWriteCoordinator> _coordinator = new();

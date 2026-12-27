@@ -194,7 +194,7 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 		} catch (OperationCanceledException) {
 			// 変換が待ち始めるより先に終わった場合だけ、取り消されずに結果が返る
 		}
-		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 		while (!File.Exists(Path.Combine(this._imageConverter.CacheDirectory, BrowserImageConverter.CreateCacheFileName(record)))) {
 			// 始まっていた変換は最後まで続く
 			await Task.Delay(10, timeout.Token);

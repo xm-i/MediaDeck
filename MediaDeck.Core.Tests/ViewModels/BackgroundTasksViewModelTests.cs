@@ -104,7 +104,7 @@ public sealed class BackgroundTasksViewModelTests : IDisposable {
 	/// <param name="text">期待する概要テキスト</param>
 	/// <param name="percentText">期待する進捗率</param>
 	private async Task WaitForSummaryAsync(string text, string percentText) {
-		var deadline = DateTime.UtcNow.AddSeconds(5);
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while ((this._sut.SummaryText.Value != text || this._sut.SummaryPercentText.Value != percentText) && DateTime.UtcNow < deadline) {
 			await Task.Delay(20);
 		}

@@ -255,7 +255,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 				});
 
 			sut.TaskItems[PreHashIndex].ReRun!();
-			await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			await tcs.Task.WaitAsync(TestTimeouts.Wait);
 
 			tcs.Task.IsCompletedSuccessfully.ShouldBeTrue();
 			hashService.Verify(x => x.EnqueueAllHashUpdatesAsync(CancellationToken.None), Times.Once);
@@ -280,7 +280,7 @@ public sealed class BackgroundTasksModelTests : IDisposable {
 				});
 
 			sut.TaskItems[FullHashIndex].ReRun!();
-			await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			await tcs.Task.WaitAsync(TestTimeouts.Wait);
 
 			tcs.Task.IsCompletedSuccessfully.ShouldBeTrue();
 			hashService.Verify(x => x.CheckAndEnqueueFullHashUpdatesAsync(CancellationToken.None), Times.Once);

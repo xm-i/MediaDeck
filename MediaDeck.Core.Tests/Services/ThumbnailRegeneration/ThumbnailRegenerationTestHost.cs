@@ -19,7 +19,7 @@ internal sealed class ThumbnailRegenerationTestHost : IDisposable {
 	/// <summary>
 	/// 待機の上限時間。
 	/// </summary>
-	public static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(10);
+	public static readonly TimeSpan WaitLimit = TestTimeouts.Wait;
 
 	/// <summary>
 	/// 次に割り当てる ID。<see cref="FileNotifications"/> は全テストで共有されるため、ほかのテストの ID と重ならない値から始める。

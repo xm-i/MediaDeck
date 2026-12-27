@@ -133,7 +133,7 @@ public class DefaultExecutionProgramConfigViewModelTests {
 
 		viewModel.BrowseFileCommand.Execute(Unit.Default);
 		tcs.SetResult(selectedPath);
-		await pathUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pathUpdated.Task.WaitAsync(TestTimeouts.Wait);
 
 		viewModel.Path.Value.ShouldBe(selectedPath);
 		viewModel.Name.Value.ShouldBe("vlc");
@@ -169,14 +169,14 @@ public class DefaultExecutionProgramConfigViewModelTests {
 
 		viewModel.BrowseFileCommand.Execute(Unit.Default);
 		firstPick.SetResult(selectedPath);
-		await pathUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await pathUpdated.Task.WaitAsync(TestTimeouts.Wait);
 
 		viewModel.Path.Value.ShouldBe(selectedPath);
 		viewModel.Name.Value.ShouldBe("Custom Player");
 
 		viewModel.BrowseFileCommand.Execute(Unit.Default);
 		secondPick.SetResult(null);
-		await secondPick.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await secondPick.Task.WaitAsync(TestTimeouts.Wait);
 
 		viewModel.Path.Value.ShouldBe(selectedPath);
 		viewModel.Name.Value.ShouldBe("Custom Player");

@@ -44,7 +44,7 @@ public sealed class BackgroundWorkPriorityTests {
 		gate.IsHighPriorityBusy.ShouldBeTrue();
 
 		gate.ExitHighPriority();
-		await wait.WaitAsync(TimeSpan.FromSeconds(5));
+		await wait.WaitAsync(TestTimeouts.Wait);
 		gate.IsHighPriorityBusy.ShouldBeFalse();
 	}
 
@@ -95,7 +95,7 @@ public sealed class BackgroundWorkPriorityTests {
 		});
 
 		high.Enqueue(1);
-		await highStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await highStarted.Task.WaitAsync(TestTimeouts.Wait);
 		low.EnqueueRange([10, 11]);
 		await Task.Delay(NotRunWait);
 
@@ -129,7 +129,7 @@ public sealed class BackgroundWorkPriorityTests {
 		});
 
 		low.EnqueueRange([1, 2]);
-		await lowStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await lowStarted.Task.WaitAsync(TestTimeouts.Wait);
 		high.Enqueue(100);
 		releaseLow.SetResult();
 		await WaitUntilAsync(() => lowProcessed.Count == 1);
@@ -161,7 +161,7 @@ public sealed class BackgroundWorkPriorityTests {
 		});
 
 		high.EnqueueRange([1, 2]);
-		await highStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await highStarted.Task.WaitAsync(TestTimeouts.Wait);
 		low.Enqueue(10);
 		await Task.Delay(NotRunWait);
 		lowProcessed.ShouldBeEmpty();
@@ -186,7 +186,7 @@ public sealed class BackgroundWorkPriorityTests {
 		});
 
 		high.Enqueue(1);
-		await highStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await highStarted.Task.WaitAsync(TestTimeouts.Wait);
 		gate.IsHighPriorityBusy.ShouldBeTrue();
 
 		high.Dispose();
@@ -265,7 +265,7 @@ public sealed class BackgroundWorkPriorityTests {
 	/// </summary>
 	/// <param name="condition">待機条件</param>
 	private static async Task WaitUntilAsync(Func<bool> condition) {
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!condition() && DateTime.UtcNow < timeout) {
 			await Task.Delay(10);
 		}

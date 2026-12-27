@@ -205,7 +205,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 
 		sut.Refresh([CreateFile(1).File]);
 		// Invocations には戻り値が決まる前に記録されるため、記録を待つだけでは、終わらない 1 つ目の戻り値が 2 回目の読み込みに渡ることがある
-		await firstLoadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await firstLoadStarted.Task.WaitAsync(TestTimeouts.Wait);
 		sut.Refresh([CreateFile(2).File]);
 		WaitUntil(() => shown.Count > 0);
 		firstLoad.SetResult(await this._dbFactory.CreateDbContextAsync());
@@ -287,7 +287,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	/// </summary>
 	/// <param name="condition">待つ条件</param>
 	private static void WaitUntil(Func<bool> condition) {
-		SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		SpinWait.SpinUntil(condition, TestTimeouts.Wait).ShouldBeTrue();
 	}
 
 	/// <summary>

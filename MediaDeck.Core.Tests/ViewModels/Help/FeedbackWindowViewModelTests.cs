@@ -13,7 +13,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Help;
 public sealed class FeedbackWindowViewModelTests {
 	private const string EnvironmentInfo = "App Version: 1.0.0";
 	private const string SampleStatistics = "Total Items: 42\nDatabase Size: 1.50 MB";
-	private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
+	private static readonly TimeSpan DefaultTimeout = TestTimeouts.Wait;
 
 	/// <summary>
 	/// 初期状態で統計情報の添付がオン、環境情報がオン、ログがオフとなり、プレビューに統計情報が入ることを検証します。

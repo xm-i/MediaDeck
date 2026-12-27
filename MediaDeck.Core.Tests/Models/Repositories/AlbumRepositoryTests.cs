@@ -59,7 +59,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 	private static async Task WaitForRootAlbumAsync(AlbumRepository sut, Func<AlbumObject, bool> condition) {
 		var reflected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var subscription = sut.RootAlbum.Where(condition).Subscribe(_ => reflected.TrySetResult());
-		await reflected.Task.WaitAsync(TimeSpan.FromSeconds(30));
+		await reflected.Task.WaitAsync(TestTimeouts.Wait);
 	}
 
 	/// <summary>
@@ -753,7 +753,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		await SeedAlbumsAsync(dbFactory, "Added");
 		var (paused, resume) = uiDispatcher.Pause();
 		var load = other.Load();
-		await paused.WaitAsync(TimeSpan.FromSeconds(60));
+		await paused.WaitAsync(TestTimeouts.Wait);
 
 		await sut.RenameAlbumAsync("Old", "New");
 		resume();
@@ -877,7 +877,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		});
 		thread.IsBackground = true;
 		thread.Start();
-		thread.Join(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		thread.Join(TestTimeouts.Wait).ShouldBeTrue();
 
 		threadException.ShouldBeNull();
 		callerThreadId.ShouldNotBeNull();

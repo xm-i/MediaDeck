@@ -110,7 +110,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		return mock;
 	}
 
-	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = 5000) {
+	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = TestTimeouts.WaitMilliseconds) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		while (!condition()) {
 			if (sw.ElapsedMilliseconds > timeoutMs) {
@@ -226,7 +226,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		// 1. 初回検索を開始し、GetTotalCountAsync で待機状態にする（Files.Count == 2 かつ CanLoadMore == false）
 		searchRequested.OnNext(Unit.Default);
-		await totalCountEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await totalCountEntered.Task.WaitAsync(TestTimeouts.Wait);
 		await WaitForConditionAsync(() => sut.Files.Count == 2);
 		sut.CanLoadMore.Value.ShouldBeFalse();
 
@@ -237,7 +237,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		// 3. GetTotalCountAsync を完了させると、LoadMoreAsync が空振りせず 3 件目を読み込むこと
 		totalCountResult.SetResult(3);
-		await loadMoreTask.WaitAsync(TimeSpan.FromSeconds(5));
+		await loadMoreTask.WaitAsync(TestTimeouts.Wait);
 
 		sut.Files.Count.ShouldBe(3);
 		sut.TotalCount.Value.ShouldBe(3);
@@ -356,7 +356,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		sut.IsSearching.Value.ShouldBeFalse();
 
 		searchRequested.OnNext(Unit.Default);
-		await totalCountEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await totalCountEntered.Task.WaitAsync(TestTimeouts.Wait);
 		sut.IsSearching.Value.ShouldBeTrue();
 
 		totalCountResult.SetResult(2);
@@ -374,10 +374,10 @@ public sealed class MediaContentLibraryTests : IDisposable {
 			.Returns(WaitAndReturnAsync(mockFile2.Object, loadMoreEntered, loadMoreGate));
 
 		var loadMoreTask = sut.LoadMoreAsync(CancellationToken.None).AsTask();
-		await loadMoreEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await loadMoreEntered.Task.WaitAsync(TestTimeouts.Wait);
 		sut.IsSearching.Value.ShouldBeFalse();
 		loadMoreGate.SetResult();
-		await loadMoreTask.WaitAsync(TimeSpan.FromSeconds(5));
+		await loadMoreTask.WaitAsync(TestTimeouts.Wait);
 		sut.IsSearching.Value.ShouldBeFalse();
 
 		static async IAsyncEnumerable<MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel> WaitAndReturnAsync(
@@ -432,12 +432,12 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		// 1回目の検索を開始して待機させる
 		searchRequested.OnNext(Unit.Default);
-		await firstSearchEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await firstSearchEntered.Task.WaitAsync(TestTimeouts.Wait);
 		sut.IsSearching.Value.ShouldBeTrue();
 
 		// 2回目の検索を発行（Switch により 1回目はキャンセルされる）
 		searchRequested.OnNext(Unit.Default);
-		await secondSearchEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await secondSearchEntered.Task.WaitAsync(TestTimeouts.Wait);
 		sut.IsSearching.Value.ShouldBeTrue();
 
 		// 2回目の検索を完了させる
@@ -518,7 +518,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		await WaitForConditionAsync(() => sut.Files.Count == 1);
 
 		MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FileReanalyzed.OnNext(updatedRecord);
-		await updatedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await updatedTcs.Task.WaitAsync(TestTimeouts.Wait);
 
 		sut.Files.Count.ShouldBe(1);
 		sut.Files[0].ShouldBeSameAs(existingModel.Object);
@@ -590,7 +590,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
 
 		searchRequested.OnNext(Unit.Default);
-		await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+		await entered.Task.WaitAsync(TestTimeouts.Wait);
 		FileNotifications.ThumbnailRegenerated.OnNext(new MediaDeck.Composition.Objects.MediaItemThumbnail(target.Id) {
 			FilePath = "new.jpg",
 			Size = 240

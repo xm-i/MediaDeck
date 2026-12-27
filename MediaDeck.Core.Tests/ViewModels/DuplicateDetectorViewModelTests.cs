@@ -177,7 +177,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 	/// <returns>完了を表すタスク</returns>
 	private async Task DetectAsync(DuplicateDetectorViewModel sut) {
 		sut.DetectCommand.Execute(Unit.Default);
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (sut.SelectedGroupFiles.Value == null) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内に検出が終わりませんでした");
 			await Task.Delay(10);

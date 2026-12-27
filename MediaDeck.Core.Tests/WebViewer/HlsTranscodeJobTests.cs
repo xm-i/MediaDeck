@@ -66,7 +66,7 @@ public sealed class HlsTranscodeJobTests : IDisposable {
 		logger.Warning.IsCompleted.ShouldBeFalse();
 
 		await File.WriteAllTextAsync(Path.Combine(this._tempDirectory, "release"), string.Empty);
-		(await logger.Warning.WaitAsync(TimeSpan.FromSeconds(60))).ShouldContain("invalid data");
+		(await logger.Warning.WaitAsync(TestTimeouts.Wait)).ShouldContain("invalid data");
 	}
 
 	/// <summary>

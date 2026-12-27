@@ -123,7 +123,7 @@ public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	private async Task SearchByRateAsync() {
 		this._conditionManager.SearchConditions.Add(new PropertySearchCondition { PropertyName = "Rate", Operator = SearchTypeComparison.GreaterThanOrEqual, Value = "3", IsConfigured = true });
 		this._searchRequested.OnNext(Unit.Default);
-		var timeout = DateTime.UtcNow.AddSeconds(5);
+		var timeout = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!this._library.CanLoadMore.Value) {
 			(DateTime.UtcNow < timeout).ShouldBeTrue("時間内に検索が終わりませんでした");
 			await Task.Delay(10);

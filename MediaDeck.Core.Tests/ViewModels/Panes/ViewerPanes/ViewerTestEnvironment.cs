@@ -199,7 +199,7 @@ internal sealed class ViewerTestEnvironment : IDisposable {
 		SpinWait.SpinUntil(() => {
 			this._uiThread.RunAll();
 			return condition();
-		}, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+		}, TestTimeouts.Wait).ShouldBeTrue();
 	}
 
 	/// <summary>

@@ -522,7 +522,7 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 			SpinWait.SpinUntil(() => {
 				this._uiThread.RunAll();
 				return condition();
-			}, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+			}, TestTimeouts.Wait).ShouldBeTrue();
 		}
 	}
 

@@ -51,7 +51,7 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 	private static readonly HlsTranscoderOptions ManualMaintenance = HlsTranscoderOptions.Default with {
 		MaintenanceInterval = TimeSpan.FromHours(1),
 		PollInterval = TimeSpan.FromMilliseconds(10),
-		SegmentTimeout = TimeSpan.FromSeconds(10),
+		SegmentTimeout = TestTimeouts.Wait,
 		// 先に進みすぎた変換を止める処理は、ここでは確かめない
 		MaxSegmentsAhead = int.MaxValue,
 	};
@@ -313,7 +313,7 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 	/// <param name="segmentPath">セグメントのパス</param>
 	/// <returns>処理を表すタスク</returns>
 	private static async Task WaitUntilStoppedAsync(string segmentPath) {
-		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 		while (IsTranscoding(segmentPath)) {
 			await Task.Delay(10, timeout.Token);
 		}

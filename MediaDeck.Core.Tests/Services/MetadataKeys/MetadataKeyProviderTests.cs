@@ -122,11 +122,11 @@ public class MetadataKeyProviderTests {
 
 		try {
 			var loadTask = provider.GetKeysAsync();
-			await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+			await entered.Task.WaitAsync(TestTimeouts.Wait);
 			loadTask.IsCompleted.ShouldBeFalse();
 
 			release.TrySetResult();
-			var keys = await loadTask.WaitAsync(TimeSpan.FromSeconds(5));
+			var keys = await loadTask.WaitAsync(TestTimeouts.Wait);
 			keys.Select(x => x.Key).ShouldBe(["Exif IFD0/Make"]);
 		} finally {
 			release.TrySetResult();
