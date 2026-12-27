@@ -205,7 +205,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="fileModel">対象のメディアアイテム</param>
 	/// <param name="width">サムネイルの幅の上限</param>
 	/// <param name="height">サムネイルの高さの上限</param>
-	/// <returns>WebP 形式のサムネイル</returns>
+	/// <returns>サムネイル</returns>
 	public byte[] CreateThumbnail(IMediaItemModel fileModel, uint width, uint height) {
 		using var source = ImageFileReader.Open(fileModel.FilePath, Math.Max(width, height));
 		return ThumbnailImageUtility.CreateThumbnail(source, width, height);
@@ -217,7 +217,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="fileStream">画像のストリーム</param>
 	/// <param name="width">サムネイルの幅の上限</param>
 	/// <param name="height">サムネイルの高さの上限</param>
-	/// <returns>WebP 形式のサムネイル</returns>
+	/// <returns>サムネイル</returns>
 	public byte[] CreateThumbnail(Stream fileStream, uint width, uint height) {
 		using var source = new MagickImage(fileStream);
 		return ThumbnailImageUtility.CreateThumbnail(source, width, height);
