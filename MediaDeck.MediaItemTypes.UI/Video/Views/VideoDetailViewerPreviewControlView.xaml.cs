@@ -27,6 +27,7 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 /// ビデオプレビュー詳細ビューのコントロール。
 /// </summary>
 public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview {
+	private readonly ILogger<VideoDetailViewerPreviewControlView>? _logger = Ioc.Default.GetService<ILogger<VideoDetailViewerPreviewControlView>>();
 	private readonly IVideoResumePositionService? _resumePositionService = Ioc.Default.GetService<IVideoResumePositionService>();
 	private IMediaItemModel? _playbackFile;
 	private bool _isSettingThumbnail;
@@ -52,6 +53,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.DetailViewer);
 		this.PlayerControl.CurTimeChanged += this.OnPlayerCurTimeChanged;
 		this.PlayerControl.PlaybackPositionReported += this.OnPlaybackPositionReported;
+		this.PlayerControl.OpenFailed += this.OnPlayerOpenFailed;
 		this.Unloaded += this.OnUnloaded;
 	}
 
@@ -63,6 +65,16 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// <inheritdoc />
 	public bool PlayFrom(TimeSpan position) {
 		return this.PlayerControl.PlayFrom(position);
+	}
+
+	/// <summary>
+	/// 動画を開けなかったことを通知します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">開けなかった動画と理由。</param>
+	private void OnPlayerOpenFailed(object? sender, VideoOpenFailure e) {
+		this._logger?.LogWarning("Failed to open video {FilePath}: {Reason}", e.FilePath, e.Reason);
+		Ioc.Default.GetService<IAppNotificationService>()?.Notify(AppNotification.Error(GetString("VideoPlayer_OpenFailed", Path.GetFileName(e.FilePath))));
 	}
 
 	/// <summary>
@@ -391,7 +403,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			var message = stringProvider?.GetString(key) ?? key;
 			notificationService?.Notify(succeeded ? AppNotification.Success(message) : AppNotification.Error(message));
 		} catch (Exception ex) {
-			Ioc.Default.GetService<ILogger<VideoDetailViewerPreviewControlView>>()?.LogError(ex, "動画のサムネイル設定に失敗しました。Path={Path}", fileViewModel.FilePath);
+			this._logger?.LogError(ex, "動画のサムネイル設定に失敗しました。Path={Path}", fileViewModel.FilePath);
 			var message = stringProvider?.GetString("VideoPlayer_ThumbnailFailed") ?? "VideoPlayer_ThumbnailFailed";
 			notificationService?.Notify(AppNotification.Error(message));
 		} finally {
@@ -417,9 +429,14 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 				ObjectDisposedException.ThrowIf(player.IsDisposed, player);
 				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 				player.TakeSnapshotToFile(path);
+				if (!File.Exists(path)) {
+					// 保存できる映像がないときは、例外を投げずに終わる
+					throw new IOException($"The snapshot was not saved: {path}");
+				}
 			});
 			notificationService?.Notify(AppNotification.Success(GetString("VideoPlayer_SnapshotSaved", path)));
-		} catch (Exception) {
+		} catch (Exception ex) {
+			this._logger?.LogWarning(ex, "Failed to save a snapshot of {FilePath}", this.PlayerControl.CurrentFilePath);
 			notificationService?.Notify(AppNotification.Error(GetString("VideoPlayer_SnapshotFailed")));
 		}
 	}

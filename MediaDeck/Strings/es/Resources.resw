@@ -3750,6 +3750,9 @@ Switch display language.</value>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>Ninguna</value>
   </data>
+  <data name="VideoPlayer_OpenFailed" xml:space="preserve">
+    <value>No se pudo reproducir el vídeo: {0}</value>
+  </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
     <value>Se ha guardado la imagen fija: {0}</value>
   </data>

@@ -35,6 +35,45 @@ public class BaseMediaItemTypeProviderExecuteTests {
 	}
 
 	/// <summary>
+	/// <c>I</c> の小文字が <c>i</c> にならない言語（トルコ語）でも、大文字の拡張子を対象と判定することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task IsTargetPath_IgnoresCaseRegardlessOfCulture() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var sp = services.BuildServiceProvider();
+		var config = sp.GetRequiredService<MediaDeck.Composition.Stores.Config.Model.ConfigModel>();
+		var provider = new ImageMediaItemTypeProvider(config);
+		var previous = System.Globalization.CultureInfo.CurrentCulture;
+		try {
+			System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
+
+			provider.IsTargetPath("PHOTO.GIF").ShouldBeTrue();
+			provider.IsTargetPath("photo.gif").ShouldBeTrue();
+			provider.IsTargetPath("photo.txt").ShouldBeFalse();
+		} finally {
+			System.Globalization.CultureInfo.CurrentCulture = previous;
+		}
+	}
+
+	/// <summary>
+	/// パスを入れていないプログラムを、起動するプログラムが設定されていないものとして判定することを検証します。
+	/// </summary>
+	/// <param name="path">起動するプログラムのパス。追加したばかりの場合は null。</param>
+	/// <param name="expected">期待する判定結果。</param>
+	[Theory]
+	[InlineData(null, false)]
+	[InlineData(" ", false)]
+	[InlineData(@"C:\Tools\mpv.exe", true)]
+	public void HasPath_IsFalseWhenPathIsBlank(string? path, bool expected) {
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Path.Value = path!;
+
+		program.HasPath.ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 起動するプログラムが指定されていて、位置を指定して開くときの引数が設定されている場合だけ、開始位置を渡せると判定することを検証します。
 	/// </summary>
 	/// <param name="path">起動するプログラムのパス。</param>

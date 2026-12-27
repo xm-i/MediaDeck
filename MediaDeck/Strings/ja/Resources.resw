@@ -3669,6 +3669,9 @@ Switch display language.</value>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>なし</value>
   </data>
+  <data name="VideoPlayer_OpenFailed" xml:space="preserve">
+    <value>動画を再生できませんでした: {0}</value>
+  </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
     <value>静止画を保存しました: {0}</value>
   </data>

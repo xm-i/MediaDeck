@@ -3669,6 +3669,9 @@ Switch display language.</value>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>無</value>
   </data>
+  <data name="VideoPlayer_OpenFailed" xml:space="preserve">
+    <value>無法播放影片: {0}</value>
+  </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
     <value>已儲存靜態影像: {0}</value>
   </data>

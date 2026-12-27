@@ -35,6 +35,15 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	public ReactiveProperty<string> PositionArgs { get; } = new(string.Empty);
 
 	/// <summary>
+	/// 起動するプログラムのパス（<see cref="Path"/>）が設定されているかどうか。
+	/// </summary>
+	public bool HasPath {
+		get {
+			return !string.IsNullOrWhiteSpace(this.Path.Value);
+		}
+	}
+
+	/// <summary>
 	/// 位置を指定して開く引数（<see cref="PositionArgs"/>）が設定されているかどうか。
 	/// </summary>
 	public bool HasPositionArgs {

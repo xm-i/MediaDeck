@@ -50,6 +50,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	private DetailImageDecodePlan? _appliedPagePlan;
 	private int _currentPagePixelWidth;
 	private int _currentPagePixelHeight;
+	private int? _displayedPageIndex;
 
 	/// <summary>
 	/// <see cref="ArchiveDetailViewerPreviewControlView"/> クラスの新しいインスタンスを初期化します。
@@ -117,7 +118,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		if (index != this._pageIndex) {
 			this._lastPageDelta = delta < 0 ? -1 : 1;
 			this._pageIndex = index;
-			_ = this.ShowPageAsync(session, index, this.RestartLoading());
+			_ = this.ShowPageAsync(session, index, null, this.RestartLoading());
 		}
 		return true;
 	}
@@ -140,7 +141,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		if (index != this._pageIndex) {
 			this._lastPageDelta = index < this._pageIndex ? -1 : 1;
 			this._pageIndex = index;
-			_ = this.ShowPageAsync(session, index, this.RestartLoading());
+			_ = this.ShowPageAsync(session, index, null, this.RestartLoading());
 		}
 		return true;
 	}
@@ -231,9 +232,11 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		this._appliedPagePlan = null;
 		this._currentPagePixelWidth = 0;
 		this._currentPagePixelHeight = 0;
+		this._displayedPageIndex = null;
 
 		this.PageImage.Source = null;
 		this.PageImage.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Collapsed;
 		this.FallbackThumbnailPreview.Visibility = Visibility.Visible;
 		this.FallbackThumbnailPreview.SetItem(item, startStage2Immediately: false);
 		this.PageIndicator.Visibility = Visibility.Collapsed;
@@ -272,24 +275,14 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			this._isOpeningArchive = false;
 			this._pages = result.Pages;
 
-			if (result.Pages.Count == 0 || result.FirstPageBytes is null) {
+			if (result.Pages.Count == 0) {
 				this.FallbackThumbnailPreview.Promote();
 				return;
 			}
 
 			var targetIndex = this.TakePendingPageIndex(result.Pages);
 			this._pageIndex = targetIndex;
-			if (targetIndex == 0) {
-				this.UpdatePageIndicator();
-				await this.DisplayPageBytesAsync(session, 0, result.Pages[0], result.FirstPageBytes, token);
-			} else {
-				await this.ShowPageAsync(session, targetIndex, token);
-			}
-
-			if (!token.IsCancellationRequested && ReferenceEquals(this._session, session)) {
-				this.StartPrefetch(session, this._pageIndex);
-				this.ScheduleReaderIdleRelease();
-			}
+			await this.ShowPageAsync(session, targetIndex, targetIndex == 0 ? result.FirstPageBytes : null, token);
 		} catch (OperationCanceledException) {
 			if (ReferenceEquals(this._session, session)) {
 				this._isOpeningArchive = false;
@@ -328,29 +321,81 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	}
 
 	/// <summary>
-	/// 指定されたページを読み込んで表示し、隣接ページの先読みとアイドル解放タイマーを更新します。
+	/// 指定されたページを読み込んで表示し、隣接ページの先読みとアイドル解放タイマーを更新します。表示できないページでは、その旨を表示します。
 	/// </summary>
-	private async Task ShowPageAsync(ArchivePageSession session, int index, CancellationToken token) {
+	/// <param name="session">ページを読むセッション。</param>
+	/// <param name="index">表示するページの位置（0 始まり）。</param>
+	/// <param name="loadedBytes">読み込み済みのページの内容。まだ読んでいない場合は null。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ShowPageAsync(ArchivePageSession session, int index, byte[]? loadedBytes, CancellationToken token) {
 		if (this._pages.Count == 0) {
 			return;
 		}
 		this.UpdatePageIndicator();
 		try {
-			var bytes = await session.ReadPageAsync(index, token);
-			if (token.IsCancellationRequested || !ReferenceEquals(this._session, session) || this._pageIndex != index) {
+			var bytes = loadedBytes ?? await session.ReadPageAsync(index, token);
+			if (!this.IsCurrentPage(session, index, token)) {
 				return;
 			}
-
-			await this.DisplayPageBytesAsync(session, index, this._pages[index], bytes, token);
-
-			if (!token.IsCancellationRequested && ReferenceEquals(this._session, session) && this._pageIndex == index) {
-				this.StartPrefetch(session, index);
-				this.ScheduleReaderIdleRelease();
-			}
+			await this.DisplayPageAsync(session, index, bytes, token);
 		} catch (OperationCanceledException) {
 			// 別のページやファイルに切り替わった
+			return;
 		} catch (Exception ex) {
 			this._logger?.LogWarning(ex, "Failed to show archive page {Index} of {FilePath}", index, session.FilePath);
+			if (this.IsCurrentPage(session, index, token)) {
+				this.ShowPageError(index);
+			}
+		}
+
+		if (this.IsCurrentPage(session, index, token)) {
+			this.StartPrefetch(session, index);
+			this.ScheduleReaderIdleRelease();
+		}
+	}
+
+	/// <summary>
+	/// 読み込みを始めたときのページを、今も表示しようとしているかどうかを判定します。
+	/// </summary>
+	/// <param name="session">読み込みに使っているセッション。</param>
+	/// <param name="index">読み込んでいるページの位置（0 始まり）。</param>
+	/// <param name="token">読み込みのキャンセルトークン。</param>
+	/// <returns>別のページやファイルに切り替わっていない場合は <c>true</c>。</returns>
+	private bool IsCurrentPage(ArchivePageSession session, int index, CancellationToken token) {
+		return !token.IsCancellationRequested && ReferenceEquals(this._session, session) && this._pageIndex == index;
+	}
+
+	/// <summary>
+	/// 前のページの絵を消して、このページを表示できないことを示します。表示中のページを描き直せなかっただけの場合は、今の絵を残します。
+	/// </summary>
+	/// <param name="index">表示できなかったページの位置（0 始まり）。</param>
+	private void ShowPageError(int index) {
+		if (this._displayedPageIndex == index) {
+			return;
+		}
+		this._displayedPageIndex = null;
+		this._appliedPagePlan = null;
+		this.PageImage.Source = null;
+		this.PageImage.Visibility = Visibility.Collapsed;
+		this.FallbackThumbnailPreview.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Visible;
+	}
+
+	/// <summary>
+	/// ページの内容を表示します。Windows が標準で読めない形式（HEIC・PSD・TGA など）は、JPEG に変換してから表示します。
+	/// </summary>
+	/// <param name="session">ページを読んだセッション。</param>
+	/// <param name="index">ページの位置（0 始まり）。</param>
+	/// <param name="bytes">ページの内容。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task DisplayPageAsync(ArchivePageSession session, int index, byte[] bytes, CancellationToken token) {
+		var entryName = this._pages[index];
+		try {
+			await this.DisplayPageBytesAsync(session, index, entryName, bytes, token);
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			this._logger?.LogDebug(ex, "Converting archive page {Index} of {FilePath} to JPEG", index, session.FilePath);
+			var jpeg = await session.ConvertPageToJpegAsync(index, bytes, token);
+			await this.DisplayPageBytesAsync(session, index, entryName, jpeg, token);
 		}
 	}
 
@@ -380,7 +425,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			stream.Seek(0);
 		}
 
-		if (token.IsCancellationRequested || !ReferenceEquals(this._session, session) || this._pageIndex != pageIndex) {
+		if (!this.IsCurrentPage(session, pageIndex, token)) {
 			return;
 		}
 
@@ -404,13 +449,15 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		}
 
 		await bitmap.SetSourceAsync(stream);
-		if (token.IsCancellationRequested || !ReferenceEquals(this._session, session) || this._pageIndex != pageIndex) {
+		if (!this.IsCurrentPage(session, pageIndex, token)) {
 			return;
 		}
 
 		this.PageImage.Source = bitmap;
 		this.PageImage.Visibility = Visibility.Visible;
 		this.FallbackThumbnailPreview.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Collapsed;
+		this._displayedPageIndex = pageIndex;
 		this._currentPagePixelWidth = pixelWidth;
 		this._currentPagePixelHeight = pixelHeight;
 		this._appliedPagePlan = new DetailImageDecodePlan(
@@ -498,14 +545,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			return;
 		}
 
-		var index = this._pageIndex;
-		var entryName = this._pages[index];
-		if (session.TryGetCachedPage(index, out var cachedBytes)) {
-			var token = this.RestartCurrentLoadOnly();
-			_ = this.DisplayPageBytesAsync(session, index, entryName, cachedBytes, token);
-		} else {
-			_ = this.ShowPageAsync(session, index, this.RestartLoading());
-		}
+		_ = this.ShowPageAsync(session, this._pageIndex, null, this.RestartLoading());
 	}
 
 	private void StopResizeDebounceTimer() {
@@ -535,7 +575,10 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	}
 
 	private void OnIdleReleaseTimerTick(DispatcherQueueTimer sender, object args) {
-		this._session?.ReleaseReader();
+		if (this._session is { } session && !session.ReleaseReader()) {
+			// 先読み中で閉じられなかった場合は、しばらくしてからもう一度試す
+			this.ScheduleReaderIdleRelease();
+		}
 	}
 
 	private void AttachXamlRoot() {
@@ -574,20 +617,6 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		var cts = new CancellationTokenSource();
 		this._loadCts = cts;
 		return cts.Token;
-	}
-
-	/// <summary>
-	/// 先読みは維持したまま現在ページの表示処理だけを取り消し、新しいトークンを返します。
-	/// </summary>
-	private CancellationToken RestartCurrentLoadOnly() {
-		if (this._loadCts is { } cts) {
-			this._loadCts = null;
-			cts.Cancel();
-			cts.Dispose();
-		}
-		var newCts = new CancellationTokenSource();
-		this._loadCts = newCts;
-		return newCts.Token;
 	}
 
 	/// <summary>

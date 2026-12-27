@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Ordner</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>Diese Seite kann nicht angezeigt werden</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>Wiedergabe / Pause</value>
   </data>

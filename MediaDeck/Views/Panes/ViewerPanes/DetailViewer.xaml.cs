@@ -859,7 +859,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、スライドショー中は Space で一時停止、数字キーで評価を付け、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、数字キーで評価を付け、F11 または Esc で全画面表示を終えます。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
@@ -888,11 +888,27 @@ public sealed partial class DetailViewer {
 		} else if (e.Key == VirtualKey.F5) {
 			this.StartSlideshow();
 			e.Handled = true;
-		} else if (e.Key == VirtualKey.Space && this.ViewModel?.Slideshow.IsRunning.Value == true) {
-			this.ViewModel.Slideshow.TogglePause();
-			this._slideshowBar?.Reveal();
-			e.Handled = true;
 		}
+	}
+
+	/// <summary>
+	/// スライドショー中の Space で、一時停止と再開を切り替えます。
+	/// 映像をクリックしたあとは動画プレイヤーが Space を再生 / 一時停止に使うため、先に受け取れるトンネルイベントで処理します。操作バーのボタンと入力欄では、それぞれの操作を優先します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">キー入力のイベント引数。</param>
+	private void FullScreenRoot_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Handled
+			|| e.Key != VirtualKey.Space
+			|| e.OriginalSource is ButtonBase
+			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
+			|| IsAnyModifierKeyDown()
+			|| this.ViewModel?.Slideshow is not { IsRunning.Value: true } slideshow) {
+			return;
+		}
+		slideshow.TogglePause();
+		this._slideshowBar?.Reveal();
+		e.Handled = true;
 	}
 
 	/// <summary>
@@ -1002,6 +1018,7 @@ public sealed partial class DetailViewer {
 		root.Children.Add(quickThumbnail);
 		root.Children.Add(fullScreenPreviewHost);
 		root.Children.Add(rateFeedback);
+		root.PreviewKeyDown += this.FullScreenRoot_PreviewKeyDown;
 		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
 		root.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.FullScreenRoot_PointerWheelChanged), handledEventsToo: false);
 		root.AddHandler(DoubleTappedEvent, new DoubleTappedEventHandler(this.FullScreenRoot_DoubleTapped), handledEventsToo: false);

@@ -1,5 +1,4 @@
 using System.Globalization;
-using ImageMagick;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -16,16 +15,6 @@ namespace MediaDeck.WebViewer.Media;
 /// </remarks>
 [Inject(InjectServiceLifetime.Singleton)]
 internal sealed class BrowserImageConverter : ServiceBase {
-	/// <summary>
-	/// 変換後の画像の長辺の上限（px）。スマートフォンでの表示に十分な大きさに抑え、転送量と変換時間を減らす
-	/// </summary>
-	public const uint MaxLongEdge = 4096;
-
-	/// <summary>
-	/// 変換後の JPEG の品質
-	/// </summary>
-	private const uint JpegQuality = 90;
-
 	/// <summary>
 	/// 一時フォルダー内のキャッシュフォルダー名
 	/// </summary>
@@ -110,16 +99,13 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	/// メモリー上の画像を、ブラウザで表示できる JPEG に変換します。結果はキャッシュしません。
 	/// </summary>
 	/// <param name="content">元の画像の内容</param>
+	/// <param name="fileName">元の画像のファイル名。中身から判定できない形式を拡張子で判定するために使う</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>変換した画像の内容</returns>
-	public async Task<byte[]> ConvertAsync(byte[] content, CancellationToken cancellationToken) {
+	public async Task<byte[]> ConvertAsync(byte[] content, string fileName, CancellationToken cancellationToken) {
 		await this._conversionSlots.WaitAsync(cancellationToken).ConfigureAwait(false);
 		try {
-			return await Task.Run(() => {
-				using var image = new MagickImage(content);
-				ConvertToJpeg(image);
-				return image.ToByteArray();
-			}, cancellationToken).ConfigureAwait(false);
+			return await Task.Run(() => DisplayableJpegConverter.Convert(content, fileName), cancellationToken).ConfigureAwait(false);
 		} finally {
 			this._conversionSlots.Release();
 		}
@@ -148,20 +134,6 @@ internal sealed class BrowserImageConverter : ServiceBase {
 	}
 
 	/// <summary>
-	/// 画像を、向きを直して大きすぎる場合は縮め、JPEG で書き出すように設定します。
-	/// </summary>
-	/// <param name="image">画像</param>
-	private static void ConvertToJpeg(MagickImage image) {
-		image.AutoOrient();
-		image.Resize(new MagickGeometry(MaxLongEdge, MaxLongEdge) {
-			Greater = true
-		});
-		ThumbnailImageUtility.NormalizeColorsForJpeg(image);
-		image.Quality = JpegQuality;
-		image.Format = MagickFormat.Jpg;
-	}
-
-	/// <summary>
 	/// 画像を JPEG に変換して保存します。
 	/// </summary>
 	/// <param name="sourcePath">元の画像のパス</param>
@@ -179,8 +151,8 @@ internal sealed class BrowserImageConverter : ServiceBase {
 				// 書き込み途中のファイルを配信しないよう、別名で書いてから置き換える
 				var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
 				try {
-					using (var image = ImageFileReader.Open(sourcePath, MaxLongEdge)) {
-						ConvertToJpeg(image);
+					using (var image = ImageFileReader.Open(sourcePath, DisplayableJpegConverter.MaxLongEdge)) {
+						DisplayableJpegConverter.Prepare(image);
 						image.Write(temporaryPath);
 					}
 					File.Move(temporaryPath, cachePath, true);

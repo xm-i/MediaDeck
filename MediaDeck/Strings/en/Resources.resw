@@ -3745,6 +3745,9 @@
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>None</value>
   </data>
+  <data name="VideoPlayer_OpenFailed" xml:space="preserve">
+    <value>Could not play the video: {0}</value>
+  </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
     <value>Still image saved: {0}</value>
   </data>
