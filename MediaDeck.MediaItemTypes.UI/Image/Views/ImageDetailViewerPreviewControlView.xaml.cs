@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Controls;
@@ -574,9 +575,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		if (!string.IsNullOrEmpty(vm.LargeThumbnailFilePath.Value)) {
 			return vm.LargeThumbnailFilePath.Value;
 		}
-		return Uri.TryCreate(vm.FilePath, UriKind.Absolute, out var uri) && uri.IsFile
-			? uri.AbsoluteUri
-			: null;
+		return string.IsNullOrEmpty(vm.FilePath) ? null : FileUriUtility.ToFileUri(vm.FilePath);
 	}
 
 	private static BitmapImage CreateBitmapImage(Uri uri, int decodeWidth, int decodeHeight) {

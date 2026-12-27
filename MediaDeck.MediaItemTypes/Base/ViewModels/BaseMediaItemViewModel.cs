@@ -20,7 +20,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 	public virtual void Initialize(IMediaItemModel fileModel) {
 		this._fileModel = fileModel;
 		this._filePath = fileModel.FilePath;
-		var smallUri = ToFileUri(fileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath);
+		var smallUri = FileUriUtility.ToFileUri(fileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath);
 		var largeUri = ResolveLargeThumbnailUri(fileModel, null);
 		this._thumbnailFilePath = new(smallUri);
 		this._largeThumbnailFilePath = new(largeUri);
@@ -271,7 +271,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 				return;
 			}
 			this._thumbnailRefreshTicks = DateTime.Now.Ticks;
-			var smallUri = ToFileUri(this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath, this._thumbnailRefreshTicks);
+			var smallUri = FileUriUtility.ToFileUri(this.FileModel.ThumbnailFilePath ?? FilePathConstants.NoThumbnailFilePath, this._thumbnailRefreshTicks);
 			var largeUri = ResolveLargeThumbnailUri(this.FileModel, this._thumbnailRefreshTicks);
 			if (!this.LargeThumbnailFilePath.IsCompletedOrDisposed) {
 				this.LargeThumbnailFilePath.Value = largeUri;
@@ -311,27 +311,12 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 		if (fileModel.MediaType == MediaType.Image) {
 			return fileModel.Exists && !string.IsNullOrEmpty(fileModel.FilePath)
-				? ToFileUri(fileModel.FilePath, refreshTicks)
+				? FileUriUtility.ToFileUri(fileModel.FilePath, refreshTicks)
 				: null;
 		}
 		return !string.IsNullOrEmpty(fileModel.LargeThumbnailFilePath)
-			? ToFileUri(fileModel.LargeThumbnailFilePath, refreshTicks)
+			? FileUriUtility.ToFileUri(fileModel.LargeThumbnailFilePath, refreshTicks)
 			: null;
-	}
-
-	/// <summary>
-	/// ファイルパスを安全な <c>file://</c> URI 文字列に変換します。
-	/// </summary>
-	/// <param name="filePath">ファイルパス。</param>
-	/// <param name="refreshTicks">キャッシュバスター用タイムスタンプ。</param>
-	/// <returns>URI 文字列。</returns>
-	private static string ToFileUri(string filePath, long? refreshTicks = null) {
-		var baseUri = Uri.TryCreate(filePath, UriKind.Absolute, out var uri) && uri.IsFile
-			? uri.AbsoluteUri
-			: $"file:///{filePath}";
-		return refreshTicks is { } ticks
-			? $"{baseUri}?refresh={ticks}"
-			: baseUri;
 	}
 
 	/// <summary>

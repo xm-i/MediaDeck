@@ -501,6 +501,8 @@ foreach ($theme in $Themes) {
       Save-Picture 'thumbnail-folder-dialog' ([Native]::Windows($script:app.Id)[0])
       Invoke-Element $element
     }
+    # 前の保存先を選んだときは、日本語のフォルダーに置いたサムネイルが表示されることも確かめる
+    Step 'main-thumbnail-folder-chosen' { Save-Picture 'main-thumbnail-folder-chosen' $main }
     Stop-App
     $folder = (Get-Content (Join-Path $data 'MediaDeck.config') -Raw -Encoding UTF8 | ConvertFrom-Json).PathConfig.ThumbnailFolderPath
     if ($folder -ne (Join-Path $chosen 'thumbs')) { throw "選んだ場所になっていません: $folder" }
