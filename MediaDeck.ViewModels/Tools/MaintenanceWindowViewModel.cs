@@ -15,10 +15,12 @@ public class MaintenanceWindowViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="backups">データベースのバックアップの ViewModel。</param>
 	/// <param name="viewHistory">閲覧履歴の消去の ViewModel。</param>
+	/// <param name="unusedThumbnail">未使用のサムネイルの削除の ViewModel。</param>
 	/// <param name="stringProvider">文字列リソース。</param>
-	public MaintenanceWindowViewModel(DatabaseBackupsViewModel backups, ViewHistoryMaintenanceViewModel viewHistory, IStringProvider stringProvider) {
+	public MaintenanceWindowViewModel(DatabaseBackupsViewModel backups, ViewHistoryMaintenanceViewModel viewHistory, UnusedThumbnailMaintenanceViewModel unusedThumbnail, IStringProvider stringProvider) {
 		this.Backups = backups.AddTo(this.CompositeDisposable);
 		this.ViewHistory = viewHistory.AddTo(this.CompositeDisposable);
+		this.UnusedThumbnail = unusedThumbnail.AddTo(this.CompositeDisposable);
 		this.Tabs = Enum.GetValues<MaintenanceTab>()
 			.Select(x => new DisplayObject<MaintenanceTab>(stringProvider.GetString($"Maintenance_Tab_{x}"), x))
 			.ToArray();
@@ -63,6 +65,13 @@ public class MaintenanceWindowViewModel : ViewModelBase {
 	/// 閲覧履歴の消去の ViewModel を取得します。
 	/// </summary>
 	public ViewHistoryMaintenanceViewModel ViewHistory {
+		get;
+	}
+
+	/// <summary>
+	/// 未使用のサムネイルの削除の ViewModel を取得します。
+	/// </summary>
+	public UnusedThumbnailMaintenanceViewModel UnusedThumbnail {
 		get;
 	}
 

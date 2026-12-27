@@ -445,6 +445,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>Ansichtsverlauf</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>Miniaturansichten</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>Ansichtsverlauf leeren</value>
   </data>
@@ -468,6 +471,45 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>Leeren</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>Nicht verwendete Miniaturansichten löschen</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>Geben Sie Speicherplatz frei, indem Sie Miniaturansichten löschen, die nicht mehr verwendet werden, zum Beispiel die von Dateien, die Sie aus der Bibliothek entfernt haben. Dateien wie Bilder und Videos sowie verwendete Miniaturansichten werden nicht gelöscht. Miniaturansichten, die seit dem Start von MediaDeck erstellt wurden, werden ab dem nächsten Start berücksichtigt. Wenn Sie nach dem Wiederherstellen einer Sicherung löschen und später zur vorherigen Datenbank zurückkehren, müssen einige Miniaturansichten neu erstellt werden.</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Löschen...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_One" xml:space="preserve">
+    <value>{0} nicht verwendete Miniaturansicht, insgesamt {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>{0} nicht verwendete Miniaturansichten, insgesamt {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>Es gibt keine nicht verwendeten Miniaturansichten.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>Nicht verwendete Miniaturansichten konnten nicht gesucht werden. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>Die nicht verwendeten Miniaturansichten wurden gelöscht.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>Einige Miniaturansichten konnten nicht gelöscht werden. Klicken Sie erneut auf „Suchen“ und löschen Sie sie dann.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>Nicht verwendete Miniaturansichten löschen?</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>Die gefundenen Miniaturansichten werden gelöscht, ohne in den Papierkorb verschoben zu werden. Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>Derzeit werden die Miniaturansichten im vorherigen Datenordner verwendet. Wenn die Datenbank in diesem Ordner weiterhin separat genutzt wird, werden auch die dort verwendeten Miniaturansichten gelöscht.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Einstellungen / Settings</value>

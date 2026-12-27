@@ -47,6 +47,9 @@
 				<toolkit:Case Value="ViewHistory" >
 					<local:ViewHistorySection ViewModel="{x:Bind ViewModel.ViewHistory}" />
 				</toolkit:Case>
+				<toolkit:Case Value="Thumbnail" >
+					<local:UnusedThumbnailSection ViewModel="{x:Bind ViewModel.UnusedThumbnail}" />
+				</toolkit:Case>
 			</toolkit:SwitchPresenter>
 		</ScrollViewer>
 	</Grid>

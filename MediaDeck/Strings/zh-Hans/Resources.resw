@@ -433,6 +433,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>查看历史记录</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>缩略图</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>清除查看历史记录</value>
   </data>
@@ -456,6 +459,42 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>清除</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>删除未使用的缩略图</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>删除不再使用的缩略图（例如已从媒体库中移除的文件的缩略图），以释放磁盘空间。图片、视频等文件以及正在使用的缩略图不会被删除。MediaDeck 启动后创建的缩略图，将从下次启动起纳入查找范围。如果在还原备份后执行删除，之后再恢复到还原前的数据库时，部分缩略图需要重新生成。</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>删除...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>未使用的缩略图：{0} 个 · 共 {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>没有未使用的缩略图。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>无法查找未使用的缩略图。请重试。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>已删除未使用的缩略图。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>部分缩略图无法删除。请重新查找后再删除。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>是否删除未使用的缩略图？</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>找到的缩略图将被直接删除，不会移到回收站。此操作无法撤销。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>当前使用的是之前的数据保存位置中的缩略图。如果该位置的数据库仍在单独使用，那边正在使用的缩略图也会被删除。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>设置 / Settings</value>

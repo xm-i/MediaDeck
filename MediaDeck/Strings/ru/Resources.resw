@@ -469,6 +469,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>История просмотра</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>Эскизы</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>Очистить историю просмотра</value>
   </data>
@@ -492,6 +495,51 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>Очистить</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>Удаление неиспользуемых эскизов</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>Освободите место на диске, удалив эскизы, которые больше не используются, например эскизы файлов, убранных из библиотеки. Сами файлы, такие как изображения и видео, и используемые эскизы не удаляются. Эскизы, созданные после запуска MediaDeck, будут учитываться со следующего запуска. Если удалить эскизы после восстановления из резервной копии, а затем вернуться к прежней базе данных, некоторые эскизы придется пересоздать.</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>Удалить...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_One" xml:space="preserve">
+    <value>{0} неиспользуемый эскиз, всего {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Few" xml:space="preserve">
+    <value>{0} неиспользуемых эскиза, всего {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Many" xml:space="preserve">
+    <value>{0} неиспользуемых эскизов, всего {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>{0} неиспользуемых эскизов, всего {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>Неиспользуемых эскизов нет.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>Не удалось найти неиспользуемые эскизы. Повторите попытку.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>Неиспользуемые эскизы удалены.</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>Некоторые эскизы не удалось удалить. Снова нажмите «Найти», а затем удалите их.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>Удалить неиспользуемые эскизы?</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>Найденные эскизы будут удалены без перемещения в корзину. Это действие нельзя отменить.</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>Сейчас используются эскизы из прежней папки данных. Если база данных в этой папке по-прежнему используется отдельно, эскизы, которые нужны ей, тоже будут удалены.</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>Параметры / Settings</value>

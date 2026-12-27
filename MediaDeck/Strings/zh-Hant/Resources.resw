@@ -433,6 +433,9 @@
   <data name="Maintenance_Tab_ViewHistory" xml:space="preserve">
     <value>檢視歷程記錄</value>
   </data>
+  <data name="Maintenance_Tab_Thumbnail" xml:space="preserve">
+    <value>縮圖</value>
+  </data>
   <data name="Maintenance_ViewHistoryHeader.Text" xml:space="preserve">
     <value>清除檢視歷程記錄</value>
   </data>
@@ -456,6 +459,42 @@
   </data>
   <data name="Maintenance_ClearViewHistoryDialog_PrimaryButton" xml:space="preserve">
     <value>清除</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailHeader.Text" xml:space="preserve">
+    <value>刪除未使用的縮圖</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
+    <value>刪除不再使用的縮圖（例如已從媒體櫃移除的檔案的縮圖），以釋出磁碟空間。圖片、影片等檔案以及使用中的縮圖不會被刪除。MediaDeck 啟動後建立的縮圖，會從下次啟動起納入尋找範圍。如果在還原備份後執行刪除，之後再恢復到還原前的資料庫時，部分縮圖需要重新產生。</value>
+  </data>
+  <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>尋找</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsButton.Content" xml:space="preserve">
+    <value>刪除...</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailSummary_Other" xml:space="preserve">
+    <value>未使用的縮圖：{0} 個，共 {1}</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailNone" xml:space="preserve">
+    <value>沒有未使用的縮圖。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailFindError" xml:space="preserve">
+    <value>無法尋找未使用的縮圖。請再試一次。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleted" xml:space="preserve">
+    <value>已刪除未使用的縮圖。</value>
+  </data>
+  <data name="Maintenance_UnusedThumbnailDeleteError" xml:space="preserve">
+    <value>部分縮圖無法刪除。請重新尋找後再刪除。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Title" xml:space="preserve">
+    <value>要刪除未使用的縮圖嗎？</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_Content" xml:space="preserve">
+    <value>找到的縮圖將直接刪除，不會移至資源回收筒。此動作無法復原。</value>
+  </data>
+  <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
+    <value>目前使用的是先前的資料儲存位置中的縮圖。如果該位置的資料庫仍在另外使用，那邊使用中的縮圖也會被刪除。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定 / Settings</value>

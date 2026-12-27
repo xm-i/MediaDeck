@@ -321,6 +321,10 @@ $windows = [ordered]@{
       Invoke-Element (Get-Element $texts['Maintenance_Tab_ViewHistory'] -Root $window -Type $types::ListItem)
       $null = Get-Element $texts['Maintenance_ClearViewHistoryButton.Content'] -Root $window -Type $types::Button
     } }
+  'maintenance-thumbnail' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' }; Prepare = {
+      Invoke-Element (Get-Element $texts['Maintenance_Tab_Thumbnail'] -Root $window -Type $types::ListItem)
+      $null = Get-Element $texts['Maintenance_FindUnusedThumbnailsButton.Content'] -Root $window -Type $types::Button
+    } }
   'sort-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'group-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Group_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'filter-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) } }
