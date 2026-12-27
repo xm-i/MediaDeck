@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -128,7 +129,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		// 退避先と同じ名前のフォルダを置いて、退避を失敗させる
 		var now = DateTime.Now;
 		var blockers = Enumerable.Range(-1, 120)
-			.Select(x => $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}")
+			.Select(x => string.Create(CultureInfo.InvariantCulture, $".corrupted-{now.AddSeconds(x):yyyyMMdd-HHmmss}"))
 			.SelectMany(x => new[] { this._configPath + x, this._statePath + x })
 			.ToArray();
 		foreach (var blocker in blockers) {

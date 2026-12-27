@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Services.Logging;
@@ -26,7 +27,7 @@ public sealed class AppLogTextFormatterTests {
 
 		var header = AppLogTextFormatter.FormatHeader(entry);
 
-		header.ShouldBe($"{_timestamp.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff} [WARN] (07) 読み込みに失敗しました <MediaDeck.Core.FileReader>");
+		header.ShouldBe(string.Create(CultureInfo.InvariantCulture, $"{_timestamp.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff} [WARN] (07) 読み込みに失敗しました <MediaDeck.Core.FileReader>"));
 	}
 
 	/// <summary>

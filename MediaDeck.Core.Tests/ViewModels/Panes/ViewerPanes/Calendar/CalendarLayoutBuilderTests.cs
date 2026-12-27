@@ -29,6 +29,7 @@ public class CalendarLayoutBuilderTests {
 	[InlineData(2026, 8, DayOfWeek.Sunday, 6, 42)]
 	[InlineData(9999, 12, DayOfWeek.Sunday, 3, 35)]
 	public void BuildMonth_FillsWeeksWithBlankCells(int year, int month, DayOfWeek firstDayOfWeek, int blanksBefore, int cellCount) {
+		using var _ = new TestCultureScope("ja-JP");
 		var cells = CreateBuilder(firstDayOfWeek).BuildMonth(this._calendar, new DateOnly(year, month, 1), Today, _ => null);
 
 		cells.Count.ShouldBe(cellCount);

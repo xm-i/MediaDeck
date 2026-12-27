@@ -23,6 +23,7 @@ public sealed class FileSizeTextTests {
 	[InlineData("2TiB", 2L * 1024 * 1024 * 1024 * 1024)]
 	[InlineData("1,024KB", 1024L * 1024)]
 	public void TryParse_ValidText_ReturnsBytes(string text, long expected) {
+		using var _ = new TestCultureScope("ja-JP");
 		FileSizeText.TryParse(text, out var bytes).ShouldBeTrue();
 		bytes.ShouldBe(expected);
 	}
