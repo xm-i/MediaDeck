@@ -12,6 +12,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="DetailSelectorModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class DetailSelectorModelTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _propertiesModel;

@@ -843,6 +843,73 @@ public sealed class BulkThumbnailRegenerationViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 複数件で <see cref="BulkThumbnailRegenerationViewModel.Initialize"/> した際に、
+	/// <see cref="BulkThumbnailRegenerationViewModel.Items"/> のコレクション変更通知が 1 回の Reset にまとまることを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_MultipleItems_RaisesSingleResetCollectionChanged() {
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
+		var actions = new List<System.Collections.Specialized.NotifyCollectionChangedAction>();
+		vm.Items.CollectionChanged += (_, e) => actions.Add(e.Action);
+
+		vm.Initialize([
+			this.CreateMediaItem("1.jpg", MediaType.Image),
+			this.CreateMediaItem("2.jpg", MediaType.Image),
+			this.CreateMediaItem("3.jpg", MediaType.Image)
+		]);
+
+		actions.ShouldBe([System.Collections.Specialized.NotifyCollectionChangedAction.Reset]);
+		vm.Items.Count.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// UI ターンに溜まった複数の進捗通知をまとめて反映した際に、カウンター通知が 1 回ずつに集約され、
+	/// 最終件数と状態が一致することを検証します。
+	/// </summary>
+	[Fact]
+	public void ExecuteCommand_QueuedProgressUpdates_BatchesCounterNotificationsPerUiTurn() {
+		using var manualContext = new ManualSynchronizationContext();
+		using var vm = this.CreateViewModel(CreateTypeServiceMock(mt => new TestBulkThumbnailConfigViewModel(mt)));
+		var items = Enumerable.Range(1, 10)
+			.Select(i => this.CreateMediaItem($"{i}.jpg", MediaType.Image))
+			.ToArray();
+		vm.Initialize(items);
+
+		var succeededNotifications = 0;
+		var completedNotifications = 0;
+		using var succeededSub = vm.SucceededCount.Skip(1).Subscribe(_ => succeededNotifications++);
+		using var completedSub = vm.CompletedCount.Skip(1).Subscribe(_ => completedNotifications++);
+
+		var batchCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var progressSub = new SerialDisposable();
+		using var batchSub = this._host.Service.CurrentBatch.Skip(1).Take(1).Subscribe(batch => {
+			if (batch is null) {
+				batchCompleted.TrySetResult();
+				return;
+			}
+			progressSub.Disposable = batch.Progress.Subscribe(
+				_ => { },
+				_ => batchCompleted.TrySetResult());
+		});
+
+		((ICommand)vm.ExecuteCommand).Execute(null);
+		// await すると ManualSynchronizationContext に継続が積まれて止まるため、完了フラグをポーリングで待つ
+		SpinWait.SpinUntil(() => batchCompleted.Task.IsCompleted, TestTimeouts.Wait).ShouldBeTrue();
+		succeededNotifications.ShouldBe(0);
+		completedNotifications.ShouldBe(0);
+
+		manualContext.RunAll();
+
+		vm.IsRunning.Value.ShouldBeFalse();
+		vm.RunState.Value.ShouldBe(BulkRegenerationRunState.Completed);
+		vm.SucceededCount.Value.ShouldBe(10);
+		vm.CompletedCount.Value.ShouldBe(10);
+		succeededNotifications.ShouldBe(1);
+		completedNotifications.ShouldBe(1);
+		vm.Items.ShouldAllBe(x => x.Status.Value == BulkRegenerationStatus.Completed);
+	}
+
+	/// <summary>
 	/// 実物のサービスを使うテスト対象を作ります。
 	/// </summary>
 	/// <param name="typeService">種別ごとの設定 ViewModel を作るモック。</param>

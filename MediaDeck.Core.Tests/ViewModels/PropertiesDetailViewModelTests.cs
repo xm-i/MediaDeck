@@ -16,6 +16,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="PropertiesDetailViewModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class PropertiesDetailViewModelTests : IDisposable {
 	private static long _lastFileId;
 	private readonly SqliteTestDbFactory _dbFactory = new();

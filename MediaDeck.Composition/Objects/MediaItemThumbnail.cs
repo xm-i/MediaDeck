@@ -100,7 +100,7 @@ public sealed record MediaItemThumbnail(long MediaItemId) {
 	}
 
 	/// <summary>
-	/// 表示中のモデルへサムネイルの情報だけを反映し、変更を通知します。
+	/// 表示中のモデルへサムネイルの情報だけを反映し、サムネイル変更通知を発行します。
 	/// 同じパスのファイルを上書きした場合でも表示が更新されるよう、<see cref="IMediaItemModel.ThumbnailRevision"/> を進めます。
 	/// </summary>
 	/// <param name="model">反映先のモデル。</param>
@@ -116,6 +116,6 @@ public sealed record MediaItemThumbnail(long MediaItemId) {
 		model.ThumbnailEntry = this.Entry;
 		model.ThumbnailItemPath = this.ItemPath;
 		model.ThumbnailRevision++;
-		model.NotifyChanged();
+		model.NotifyThumbnailChanged();
 	}
 }

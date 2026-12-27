@@ -100,6 +100,13 @@ public class DetailSelectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 現在の選択対象ファイル群で詳細ペイン（プロパティ・タグ）を再計算します。
+	/// </summary>
+	public void Refresh() {
+		this._model.Refresh(this.TargetFileModels);
+	}
+
+	/// <summary>
 	/// 上段（プロパティ）が最小の高さを保てるように、下段（タグ）の最大の高さを算出します。
 	/// </summary>
 	/// <param name="containerHeight">上段・境目・下段を合わせた領域の高さ。</param>

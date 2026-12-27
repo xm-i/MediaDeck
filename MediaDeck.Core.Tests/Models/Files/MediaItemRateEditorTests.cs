@@ -14,6 +14,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="MediaItemRateEditor"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaItemRateEditorTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 

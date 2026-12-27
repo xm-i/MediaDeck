@@ -92,6 +92,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		this.IsSearching = mediaContentLibrary.IsSearching.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(mediaContentLibrary.IsSearching.Value).AddTo(this.CompositeDisposable);
 		this.LoadedCount = new BindableReactiveProperty<int>(this._filesView.Count).AddTo(this.CompositeDisposable);
 		this.ActiveGroup = new BindableReactiveProperty<MediaItemGroupViewModel?>(null).AddTo(this.CompositeDisposable);
+		this.BatchUpdated = mediaContentLibrary.BatchUpdated;
 
 		this._currentGroupState = mediaContentLibrary.LoadedGroupState.Value;
 		this.IsGrouped = new BindableReactiveProperty<bool>(this._currentGroupState.GroupKey != GroupKey.None)
@@ -401,6 +402,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		get {
 			return this._selectionRestored;
 		}
+	}
+
+	/// <summary>
+	/// 一括再解析のまとまり完了または閲覧履歴消去の反映後に UI スレッドで発行される通知を取得します。
+	/// </summary>
+	public Observable<Unit> BatchUpdated {
+		get;
 	}
 
 	/// <summary>

@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Core.Models.NotificationDispatcher;
 
 namespace MediaDeck.Core.Models.Files;
 
@@ -52,6 +53,7 @@ public class MediaItemRateEditor {
 		foreach (var file in files) {
 			file.NotifyChanged();
 		}
+		FileNotifications.RatesUpdated.OnNext(files);
 		return changes;
 	}
 

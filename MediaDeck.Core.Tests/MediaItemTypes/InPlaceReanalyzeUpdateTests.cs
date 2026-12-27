@@ -297,13 +297,19 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 		using var vm = new VideoMediaItemViewModel();
 		vm.Initialize(displayed);
 		var thumbChangedCount = 0;
+		var modelChangedCount = 0;
+		var modelThumbChangedCount = 0;
 		using var thumbSub = vm.ThumbnailFilePath.Skip(1).Subscribe(_ => thumbChangedCount++);
+		using var modelChangedSub = displayed.Changed.Subscribe(_ => modelChangedCount++);
+		using var modelThumbChangedSub = displayed.ThumbnailChanged.Subscribe(_ => modelThumbChangedCount++);
 
 		var thumbnail = MediaItemThumbnail.FromModel(source);
 		thumbnail.ApplyTo(displayed);
 
 		MediaItemThumbnail.FromModel(displayed).ShouldBe(thumbnail);
 		displayed.Rate.ShouldBe(4);
+		modelChangedCount.ShouldBe(0);
+		modelThumbChangedCount.ShouldBe(1);
 		thumbChangedCount.ShouldBe(1);
 		vm.ThumbnailFilePath.Value.ShouldNotBeNull().ShouldContain("thumb.jpg?refresh=");
 	}

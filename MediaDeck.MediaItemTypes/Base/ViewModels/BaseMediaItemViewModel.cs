@@ -46,6 +46,8 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 
 		fileModel.Changed?.Subscribe(_ => this.OnModelChanged())
 				.AddTo(this.CompositeDisposable);
+		fileModel.ThumbnailChanged?.Subscribe(_ => this.OnThumbnailChanged())
+				.AddTo(this.CompositeDisposable);
 	}
 
 	private readonly record struct ThumbnailSnapshot(
@@ -248,6 +250,20 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 
 		var nextSnapshot = CreateThumbnailSnapshot(model);
+		if (nextSnapshot != this._thumbnailSnapshot) {
+			this._thumbnailSnapshot = nextSnapshot;
+			this.RefreshThumbnail();
+		}
+	}
+
+	/// <summary>
+	/// モデルのサムネイル変更通知を受信した際に、サムネイルスナップショットを更新して表示をリフレッシュします。
+	/// </summary>
+	protected virtual void OnThumbnailChanged() {
+		if (this.DisposeState != DisposeState.NotDisposed || this._fileModel is null) {
+			return;
+		}
+		var nextSnapshot = CreateThumbnailSnapshot(this._fileModel);
 		if (nextSnapshot != this._thumbnailSnapshot) {
 			this._thumbnailSnapshot = nextSnapshot;
 			this.RefreshThumbnail();

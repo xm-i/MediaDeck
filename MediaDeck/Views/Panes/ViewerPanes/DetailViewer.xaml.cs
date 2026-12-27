@@ -212,21 +212,24 @@ public sealed partial class DetailViewer {
 
 		viewModel.SelectedFile
 			.Subscribe(file => {
-				if (file != null && file.FileModel.Changed != null) {
+				if (file != null && (file.FileModel.Changed != null || file.FileModel.ThumbnailChanged != null)) {
 					var lastSnapshot = CreatePreviewStateSnapshot(file.FileModel);
-					selectedFileChangedDisposable.Disposable = file.FileModel.Changed
-						.Subscribe(_ => {
-							if (!ReferenceEquals(this.ViewModel?.SelectedFile.Value, file)) {
-								return;
-							}
-							var nextSnapshot = CreatePreviewStateSnapshot(file.FileModel);
-							if (nextSnapshot == lastSnapshot) {
-								return;
-							}
-							lastSnapshot = nextSnapshot;
-							this.ApplyStagingAction(this._stagingCoordinator.Reset());
-							this.UpdatePreview(file, forceImmediate: true);
-						});
+					var fileChangedCd = new CompositeDisposable();
+					void OnSelectedFileChanged(Unit _) {
+						if (!ReferenceEquals(this.ViewModel?.SelectedFile.Value, file)) {
+							return;
+						}
+						var nextSnapshot = CreatePreviewStateSnapshot(file.FileModel);
+						if (nextSnapshot == lastSnapshot) {
+							return;
+						}
+						lastSnapshot = nextSnapshot;
+						this.ApplyStagingAction(this._stagingCoordinator.Reset());
+						this.UpdatePreview(file, forceImmediate: true);
+					}
+					file.FileModel.Changed?.Subscribe(OnSelectedFileChanged).AddTo(fileChangedCd);
+					file.FileModel.ThumbnailChanged?.Subscribe(OnSelectedFileChanged).AddTo(fileChangedCd);
+					selectedFileChangedDisposable.Disposable = fileChangedCd;
 				} else {
 					selectedFileChangedDisposable.Disposable = null;
 				}
