@@ -32,6 +32,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	private readonly FileRegistrar? _fileRegistrar;
 	private readonly BackgroundWorker<Unit> _worker;
 	private readonly BackgroundWorkPriorityGate? _priorityGate;
+	private readonly ILogger _logger;
 
 	/// <summary>
 	/// FileStatusUpdaterServiceクラスの新しいインスタンスを初期化します。
@@ -57,12 +58,13 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._fileRegistrar = fileRegistrar;
+		this._logger = (ILogger?)logger ?? NullLogger.Instance;
 
 		this.TargetCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 		this.CompletedCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
 		this._worker = new BackgroundWorker<Unit>(
 			"FileStatusUpdate",
-			(ILogger?)logger ?? NullLogger.Instance,
+			this._logger,
 			(_, ct) => this.UpdateFileInfo(ct),
 			new BackgroundWorkerOptions<Unit> {
 				Priority = BackgroundLaneSettings.FileStatusPriority,
@@ -151,11 +153,13 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	/// </summary>
 	/// <param name="ct">キャンセルトークン</param>
 	public async Task UpdateFileInfo(CancellationToken ct = default) {
+		var isCompleted = false;
 		try {
 			await this.UpdateFileInfoCoreAsync(ct);
+			isCompleted = !ct.IsCancellationRequested;
 		} finally {
-			// キャンセル時は、読み込み直後に設定した件数が残って「実行中」表示のままにならないよう 0 に戻す
-			if (ct.IsCancellationRequested) {
+			// キャンセルや例外で途中で終わったときは、件数が残って「実行中」や「完了」の表示にならないよう 0 に戻す
+			if (!isCompleted) {
 				this.ResetCounts();
 			}
 		}
@@ -204,7 +208,15 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 			}
 
 			var mediaItemTypeProvider = this._mediaItemTypeService.GetMediaItemTypeProvider(item.MediaType);
-			var pathStatus = mediaItemTypeProvider.GetPathStatus(item.FilePath);
+			MediaItemPathStatus pathStatus;
+			try {
+				pathStatus = mediaItemTypeProvider.GetPathStatus(item.FilePath);
+			} catch (Exception ex) {
+				// 1 件の状態を読めないだけで、残りのファイルの確認まで止めない。実際の状態が分からないため、記録は変えない
+				this._logger.LogWarning(ex, "Failed to read the file status. Skipping: {FilePath}", item.FilePath);
+				this.CompletedCount.Value++;
+				continue;
+			}
 
 			if (item.HealthStatus == FileHealthStatus.ReadError
 				&& pathStatus.Exists

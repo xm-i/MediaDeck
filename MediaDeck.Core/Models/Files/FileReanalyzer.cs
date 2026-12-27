@@ -31,6 +31,7 @@ public class FileReanalyzer(
 
 	/// <summary>
 	/// 指定されたメディアアイテム群を再解析し、結果に応じて通知を発行します。
+	/// 途中で登録レーンが中止された場合は、残りを再解析せずに終えます。
 	/// </summary>
 	/// <param name="fileModels">再解析対象のメディアアイテム一覧。</param>
 	/// <param name="ct">キャンセルトークン。</param>
@@ -50,9 +51,13 @@ public class FileReanalyzer(
 			ct.ThrowIfCancellationRequested();
 			MediaItem? updated;
 			try {
-				updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, ct).ConfigureAwait(false);
+				updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, target.MediaType, ct).ConfigureAwait(false);
 			} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
 				throw;
+			} catch (OperationCanceledException) {
+				// 登録レーンが中止された（ステータスバーの中止ボタンなど）。続けると中止したことにならないため、
+				// 残りは再解析せず、中止した分は失敗に数えずに、ここまでの結果だけを通知する
+				break;
 			} catch (Exception) {
 				// 例外の内容は登録レーン（BackgroundWorker）がログへ記録済みのため、ここでは失敗として数えて残りの再解析を続ける。
 				// 途中で止めると結果が通知されず、利用者には何も起きなかったように見えてしまう

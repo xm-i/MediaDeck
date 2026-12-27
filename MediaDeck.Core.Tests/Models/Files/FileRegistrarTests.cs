@@ -252,10 +252,10 @@ public class FileRegistrarTests {
 
 		using var sut = this.CreateWithOperator(fileOperator.Object, reporter.Object, [TimeSpan.FromMilliseconds(5)]);
 
-		var result1 = await sut.ReanalyzeAndWaitAsync(100, "repaired.png");
+		var result1 = await sut.ReanalyzeAndWaitAsync(100, "repaired.png", MediaType.Image);
 		result1.ShouldBeSameAs(normalItem);
 
-		var result2 = await sut.ReanalyzeAndWaitAsync(101, "locked-reanalyze.png");
+		var result2 = await sut.ReanalyzeAndWaitAsync(101, "locked-reanalyze.png", MediaType.Image);
 		result2.ShouldBeSameAs(lockedErrorItem);
 		fileOperator.Verify(x => x.MarkReadErrorAsync(101, "locked-reanalyze.png", It.IsAny<IOException>(), It.IsAny<CancellationToken>()), Times.Once);
 	}
@@ -476,7 +476,7 @@ public class FileRegistrarTests {
 		var emitted = new List<MediaDeck.Composition.Tables.MediaItem>();
 		using var sub = MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FileReanalyzed.Subscribe(item => emitted.Add(item));
 
-		var result = await sut.ReanalyzeAndWaitAsync(99, filePath, CancellationToken.None);
+		var result = await sut.ReanalyzeAndWaitAsync(99, filePath, MediaType.Image, CancellationToken.None);
 
 		result.ShouldBeSameAs(updatedRecord);
 		emitted.ShouldContain(updatedRecord);
@@ -513,9 +513,9 @@ public class FileRegistrarTests {
 		Task<MediaDeck.Composition.Tables.MediaItem?>? second = null;
 		// 1 回目の結果を返してから後始末をするまでの間に、2 回目を頼む
 		using var subscription = MediaDeck.Core.Models.NotificationDispatcher.FileNotifications.FilesChanged
-			.Subscribe(_ => second ??= sut.ReanalyzeAndWaitAsync(7001, filePath));
+			.Subscribe(_ => second ??= sut.ReanalyzeAndWaitAsync(7001, filePath, MediaType.Image));
 
-		(await sut.ReanalyzeAndWaitAsync(7001, filePath)).ShouldBe(updated);
+		(await sut.ReanalyzeAndWaitAsync(7001, filePath, MediaType.Image)).ShouldBe(updated);
 		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 		while (sut.Worker.CompletedCount.Value < 1 || !sut.Worker.IsIdle) {
 			await Task.Delay(10, timeout.Token);

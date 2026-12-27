@@ -157,6 +157,27 @@ public class MediaItemTypeServiceTest {
 		result.ShouldBeSameAs(ImageMediaItemFactory);
 	}
 
+	/// <summary>
+	/// 対象の拡張子が付いた名前でも、フォルダーならフォルダーグループとして扱うことを確認する。
+	/// </summary>
+	[Fact]
+	public void GetMediaItemType_ByPath_DirectoryWithTargetExtension_ReturnsFolderGroup() {
+		var folderGroupFactory = new TestMediaItemFactory(MediaType.FolderGroup, "folderGroup");
+		// 登録の順番に左右されないことを確かめるため、フォルダーグループを後ろに置く
+		var service = new MediaItemTypeService(
+			[UnknownMediaItemFactory, ImageMediaItemFactory, folderGroupFactory],
+			[UnknownMediaItemProvider, ImageMediaItemProvider, new TestMediaItemTypeProvider(MediaType.FolderGroup, "folderGroup")]);
+		var directory = Directory.CreateTempSubdirectory();
+		try {
+			var folderPath = directory.CreateSubdirectory("Backup.jpg").FullName;
+
+			service.GetMediaItemFactory(folderPath).ShouldBeSameAs(folderGroupFactory);
+			service.GetMediaItemFactory(Path.Combine(directory.FullName, "photo.jpg")).ShouldBeSameAs(ImageMediaItemFactory);
+		} finally {
+			directory.Delete(true);
+		}
+	}
+
 	[Fact]
 	public void GetMediaItemType_ByMediaItem_UsesItemTypeMapping() {
 		var mediaItem = CreateMediaItem(@"C:\media\sample.mp4");
@@ -298,6 +319,7 @@ public class MediaItemTypeServiceTest {
 			return this.MediaType switch {
 				MediaType.Image => Path.GetExtension(path).Equals(".jpg", StringComparison.OrdinalIgnoreCase),
 				MediaType.Video => Path.GetExtension(path).Equals(".mp4", StringComparison.OrdinalIgnoreCase),
+				MediaType.FolderGroup => Directory.Exists(path),
 				_ => false
 			};
 		}

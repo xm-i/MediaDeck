@@ -827,6 +827,71 @@ public sealed class FileStatusUpdaterServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 状態を読めないファイルがあっても、そのファイルの記録は変えずに、残りのファイルの確認を続けることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateFileInfo_GetPathStatusThrows_SkipsItemAndContinues() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		await AddImageAsync(dbFactory, 1, "broken.jpg");
+		await AddImageAsync(dbFactory, 2, "deleted.jpg");
+		var providerMock = new Mock<IMediaItemTypeProvider>();
+		providerMock.Setup(x => x.GetPathStatus("broken.jpg")).Throws(new IOException("broken timestamp"));
+		providerMock.Setup(x => x.GetPathStatus("deleted.jpg")).Returns(new MediaItemPathStatus(false, 0, default, default, default));
+		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
+		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
+		using var service = new FileStatusUpdaterService(dbFactory, new Mock<IFileHashUpdaterService>().Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+
+		await service.UpdateFileInfo();
+
+		service.CompletedCount.Value.ShouldBe(2);
+		service.TargetCount.Value.ShouldBe(2);
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.FindAsync(1L))!.IsExists.ShouldBeTrue();
+		(await db.MediaItems.FindAsync(2L))!.IsExists.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 更新が例外で途中で終わったときに、件数が残って「実行中」や「完了」の表示にならないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateFileInfo_Throws_ResetsCounts() {
+		var dbFactory = this.CreateInMemoryDbFactory();
+		await AddImageAsync(dbFactory, 1, "deleted.jpg");
+		var providerMock = new Mock<IMediaItemTypeProvider>();
+		providerMock.Setup(x => x.GetPathStatus("deleted.jpg")).Returns(new MediaItemPathStatus(false, 0, default, default, default));
+		var mediaTypeServiceMock = new Mock<IMediaItemTypeService>();
+		mediaTypeServiceMock.Setup(x => x.GetMediaItemTypeProvider(MediaType.Image)).Returns(providerMock.Object);
+		var hashUpdaterMock = new Mock<IFileHashUpdaterService>();
+		hashUpdaterMock.Setup(x => x.CheckAndEnqueueFullHashUpdatesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("db locked"));
+		using var service = new FileStatusUpdaterService(dbFactory, hashUpdaterMock.Object, mediaTypeServiceMock.Object, CreateDatabaseWriteCoordinator());
+
+		await Should.ThrowAsync<InvalidOperationException>(() => service.UpdateFileInfo());
+
+		service.TargetCount.Value.ShouldBe(0);
+		service.CompletedCount.Value.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 存在するものとして記録された画像を 1 件追加します。
+	/// </summary>
+	/// <param name="dbFactory">DB コンテキストのファクトリ。</param>
+	/// <param name="id">メディアアイテム ID。</param>
+	/// <param name="filePath">ファイルパス。</param>
+	private static async Task AddImageAsync(IDbContextFactory<MediaDeckDbContext> dbFactory, long id, string filePath) {
+		await using var db = await dbFactory.CreateDbContextAsync();
+		db.MediaItems.Add(new MediaItem {
+			MediaItemId = id,
+			MediaType = MediaType.Image,
+			FilePath = filePath,
+			IsExists = true,
+			DirectoryPath = string.Empty,
+			Description = string.Empty,
+			IsUnderFolderGroup = false
+		});
+		await db.SaveChangesAsync();
+	}
+
+	/// <summary>
 	/// ReadError 状態のファイルについて、サイズまたは更新日時が変化した場合のみ再解析キューへ投入され、
 	/// 変化がない場合やハッシュ更新判定ではスキップされることを検証します。
 	/// </summary>
