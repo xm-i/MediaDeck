@@ -34,8 +34,9 @@ public class FileRegistrar : ServiceBase {
 	/// 登録待ちのファイルと、そのファイルを残件数に数えているフォルダー。
 	/// 入れ子の登録フォルダーでは同じファイルを親と子の両方が数えるが、登録キューでは 1 件にまとめられるため、
 	/// 1 回の登録完了で両方の残件数を減らせるようにフォルダーを複数保持する。<see cref="_fileToFolderLock"/> で保護する。
+	/// 残件数が合わなくならないよう、キーは登録キューの重複の判定（<see cref="RegistrationRequestComparer"/>）と同じ規則で比べる。
 	/// </summary>
-	private readonly Dictionary<string, HashSet<FolderModel>> _fileToFolderMap = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, HashSet<FolderModel>> _fileToFolderMap = new(SqliteNoCaseComparer.Instance);
 	private readonly Lock _fileToFolderLock = new();
 	private readonly Dictionary<RegistrationRequest, List<TaskCompletionSource<MediaItem?>>> _pendingWaiters = new(RegistrationRequestComparer.Instance);
 	private readonly Lock _waiterLock = new();
@@ -104,7 +105,7 @@ public class FileRegistrar : ServiceBase {
 				MaxConcurrency = BackgroundLaneSettings.RegistrationConcurrency,
 				Priority = BackgroundLaneSettings.RegistrationPriority,
 				PriorityGate = priorityGate,
-				// Windows のパスは大文字小文字を区別しないため、同一パスの多重登録を防ぐ
+				// 同一パスの多重登録を防ぐ
 				DeduplicatePendingItems = true,
 				ItemComparer = RegistrationRequestComparer.Instance,
 				OnItemFinished = this.OnRegistrationFinished,
@@ -218,8 +219,9 @@ public class FileRegistrar : ServiceBase {
 					targets.AddRange(Directory.EnumerateDirectories(folder.FolderPath, "*", dirEnumOptions));
 				}
 
+				// 大文字と小文字を区別する設定のフォルダーには、違いがそれだけのファイルが並ぶことがある。DB の一意制約で同じとみなされるものだけをまとめる
 				return targets
-					.Distinct(StringComparer.OrdinalIgnoreCase)
+					.Distinct(SqliteNoCaseComparer.Instance)
 					.ToList();
 			}).ConfigureAwait(false);
 
@@ -258,6 +260,7 @@ public class FileRegistrar : ServiceBase {
 	/// <summary>
 	/// 登録済みのパスを除きます。
 	/// 1 件ずつデータベースで確かめるより速く、また大文字と小文字だけが違うパス（アプリの終了中に名前の大文字と小文字を変えた場合など）で、同じファイルを二重に登録しないようにします。
+	/// 大文字と小文字だけが違うファイルが両方ある場合（Windows の設定で区別するようにしたフォルダー）は、別のファイルとして残します。
 	/// </summary>
 	/// <param name="paths">対象のパス。</param>
 	/// <param name="folderPath">スキャンするフォルダーのパス。</param>
@@ -272,8 +275,11 @@ public class FileRegistrar : ServiceBase {
 			.Select(x => x.FilePath)
 			.ToListAsync()
 			.ConfigureAwait(false);
-		var registeredSet = registered.ToHashSet(StringComparer.OrdinalIgnoreCase);
-		return paths.Where(x => !registeredSet.Contains(x)).ToList();
+		var registeredSet = registered.ToHashSet(SqliteNoCaseComparer.Instance);
+		var existingSet = paths.ToHashSet(SqliteNoCaseComparer.Instance);
+		// 登録済みの名前のファイルが見つからないときだけ、名前の大文字と小文字が変わった同じファイルとみなす
+		var renamedSet = registered.Where(x => !existingSet.Contains(x)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+		return paths.Where(x => !registeredSet.Contains(x) && !renamedSet.Contains(x)).ToList();
 	}
 
 	/// <summary>
@@ -532,7 +538,8 @@ public class FileRegistrar : ServiceBase {
 	private sealed record RegistrationRequest(string FilePath, long? ReanalyzeMediaItemId);
 
 	/// <summary>
-	/// <see cref="RegistrationRequest"/> の重複判定用比較器です（パスは大文字小文字を無視）。
+	/// <see cref="RegistrationRequest"/> の重複判定用比較器です。
+	/// パスは DB の一意制約と同じ規則で比べ、制約で別のものとして扱われるファイルを 1 件にまとめないようにします。
 	/// </summary>
 	private sealed class RegistrationRequestComparer : IEqualityComparer<RegistrationRequest> {
 		public static readonly RegistrationRequestComparer Instance = new();
@@ -545,12 +552,12 @@ public class FileRegistrar : ServiceBase {
 				return false;
 			}
 			return x.ReanalyzeMediaItemId == y.ReanalyzeMediaItemId
-				&& string.Equals(x.FilePath, y.FilePath, StringComparison.OrdinalIgnoreCase);
+				&& SqliteNoCaseComparer.Instance.Equals(x.FilePath, y.FilePath);
 		}
 
 		public int GetHashCode(RegistrationRequest obj) {
 			return HashCode.Combine(
-				StringComparer.OrdinalIgnoreCase.GetHashCode(obj.FilePath),
+				SqliteNoCaseComparer.Instance.GetHashCode(obj.FilePath),
 				obj.ReanalyzeMediaItemId);
 		}
 	}

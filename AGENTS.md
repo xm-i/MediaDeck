@@ -129,6 +129,7 @@
 - `docs/data-and-lifecycle.md`: データ配置・ストア永続化・DB バックアップ/予約型復元・起動と終了
 - `docs/localization.md`: 多言語対応（11 言語）の運用方針・用語集・翻訳ルール
 - `docs/sonarqube.md`: SonarQube / Jenkins 連携と Connected Mode 設定
+- `docs/known-issues.md`: 直さないと決めた既知の問題の一覧（影響・原因・直さない理由）
 - `docs/window-memory-leak.md`: 閉じたサブウィンドウがメモリに残る既知の問題（Issue #385）
 - `.agents/skills/`: DB マイグレーション（`db-migration`）、ユニットテスト（`unit-test`）、バージョンアップ（`version-bump`）、サンプルライブラリ（`sample-library`）の手順書。`.claude/skills/` は Claude Code がこれらを見つけるための入り口で、手順は書かない。手順書を追加・改名したり、`name` や `description` を変えたりした場合は、入り口も同じ変更で直すこと（`RepositoryConsistencyTests` で検出される）
 
