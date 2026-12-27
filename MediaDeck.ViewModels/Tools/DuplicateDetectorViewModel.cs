@@ -256,7 +256,7 @@ public class DuplicateDetectorViewModel : ViewModelBase {
 		var path = first?.ThumbnailFileName is { } name
 			? this._filePathService.GetThumbnailAbsoluteFilePath(name, first.ThumbnailSize)
 			: FilePathConstants.NoThumbnailFilePath;
-		return Uri.TryCreate(path, UriKind.Absolute, out var uri) ? uri.AbsoluteUri : $"file:///{path}";
+		return FileUriUtility.ToFileUri(path);
 	}
 
 	/// <summary>

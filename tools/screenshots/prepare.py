@@ -207,7 +207,7 @@ def add_view_history(work: pathlib.Path) -> None:
 
 def write_moved_config(work: pathlib.Path, theme: str) -> None:
     previous = work / "前の保存先"
-    (previous / "thumbs" / "300").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(work / "data" / "thumbs", previous / "thumbs", dirs_exist_ok=True)
     write_config(work, scan=False, theme=THEMES[theme], PathConfig={"ThumbnailFolderPath": str(previous / "thumbs"), "TemporaryFolderPath": str(previous / "temp")})
 
 

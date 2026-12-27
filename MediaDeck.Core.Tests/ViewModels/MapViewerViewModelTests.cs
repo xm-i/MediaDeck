@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <summary>
 /// <see cref="MapViewerViewModel"/> のテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public class MapViewerViewModelTests {
 	/// <summary>
 	/// 地図の範囲の条件を OR のすべての行に加えることを検証します。

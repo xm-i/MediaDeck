@@ -17,6 +17,7 @@ using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files;
 
+[Collection(FileNotificationsCollection.Name)]
 public class FileRegistrarTests {
 	private readonly FileRegistrar _sut;
 	private readonly ConfigModel _config;

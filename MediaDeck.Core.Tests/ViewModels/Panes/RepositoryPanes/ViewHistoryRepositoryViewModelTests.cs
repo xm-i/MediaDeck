@@ -27,6 +27,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.RepositoryPanes;
 /// <summary>
 /// <see cref="ViewHistoryRepositoryViewModel"/> と <see cref="LibraryFileSelector"/> の結合テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class ViewHistoryRepositoryViewModelTests {
 	private static readonly DateTime BaseTime = new(2026, 12, 1, 10, 0, 0);
 

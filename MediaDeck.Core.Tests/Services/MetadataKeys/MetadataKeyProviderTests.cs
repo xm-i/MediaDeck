@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Tests.Services.MetadataKeys;
 /// <summary>
 /// <see cref="MetadataKeyProvider"/> の集計・除外・キャッシュ無効化のテストクラスです。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public class MetadataKeyProviderTests {
 	/// <summary>
 	/// キーが件数の降順（同数ならキー昇順）で返り、空白キーや <c>Unknown tag (0x...)</c> が除外されることを確認します。

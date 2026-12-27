@@ -16,6 +16,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="FileReanalyzer"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FileReanalyzerTests : IDisposable {
 	private readonly AppNotificationDispatcher _dispatcher = new();
 	private readonly List<AppNotification> _notifications = [];

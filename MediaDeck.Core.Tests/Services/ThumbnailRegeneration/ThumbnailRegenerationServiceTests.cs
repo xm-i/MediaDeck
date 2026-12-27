@@ -11,6 +11,7 @@ namespace MediaDeck.Core.Tests.Services.ThumbnailRegeneration;
 /// <summary>
 /// <see cref="ThumbnailRegenerationService"/> と <see cref="ThumbnailRegenerationBatch"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 	private readonly ThumbnailRegenerationTestHost _host = new();
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using MediaDeck.Common.Collections;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -380,9 +381,8 @@ public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {
 	/// <returns>URI。サムネイルがない場合は <c>null</c>。</returns>
 	private string? GetThumbnailUri(RecentlyViewedFile file) {
 		return file.ThumbnailFileName is { } thumbnailFileName
-			&& Uri.TryCreate(this._filePathService.GetThumbnailAbsoluteFilePath(thumbnailFileName, file.ThumbnailSize), UriKind.Absolute, out var uri)
-				? uri.AbsoluteUri
-				: null;
+			? FileUriUtility.ToFileUri(this._filePathService.GetThumbnailAbsoluteFilePath(thumbnailFileName, file.ThumbnailSize))
+			: null;
 	}
 
 	/// <summary>

@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.ViewerPanes;
 /// <summary>
 /// <see cref="CalendarViewerViewModel"/> と <see cref="LibraryFileSelector"/> の結合テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class CalendarViewerViewModelTests {
 	/// <summary>
 	/// 検索が終わると、今日に最も近いファイルのある月を開き、件数・マス・年月の一覧を出すことを検証します。
