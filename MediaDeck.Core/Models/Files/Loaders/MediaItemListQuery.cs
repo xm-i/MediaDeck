@@ -100,6 +100,28 @@ internal static class MediaItemListQuery {
 	}
 
 	/// <summary>
+	/// 指定した ID のファイルを、渡した順に読み込みます。読み込む間に登録がなくなったファイルは飛ばします。
+	/// </summary>
+	/// <param name="db">DB コンテキスト</param>
+	/// <param name="mediaItemIds">メディアアイテムの ID</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>一覧の表示に必要な列だけを持つエンティティの列</returns>
+	public static async IAsyncEnumerable<MediaItem> StreamListItemsByIdAsync(MediaDeckDbContext db, IReadOnlyList<long> mediaItemIds, [EnumeratorCancellation] CancellationToken cancellationToken) {
+		foreach (var chunk in mediaItemIds.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+			var items = new Dictionary<long, MediaItem>(chunk.Length);
+			var query = db.MediaItems.AsNoTracking().Where(x => chunk.Contains(x.MediaItemId));
+			await foreach (var item in StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
+				items.Add(item.MediaItemId, item);
+			}
+			foreach (var id in chunk) {
+				if (items.TryGetValue(id, out var item)) {
+					yield return item;
+				}
+			}
+		}
+	}
+
+	/// <summary>
 	/// 指定したメディアアイテムに付いているタグの ID を読み込みます。タグの名前などは TagsManager が持つため読みません。
 	/// </summary>
 	/// <param name="db">データベースコンテキスト</param>

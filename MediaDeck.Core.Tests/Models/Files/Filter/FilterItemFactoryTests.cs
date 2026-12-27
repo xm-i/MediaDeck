@@ -94,6 +94,23 @@ public class FilterItemFactoryTests {
 		exclude(car).ShouldBeTrue();
 	}
 
+	/// <summary>
+	/// フィルターとタグの名前で大文字と小文字だけが違っても、子孫のタグが付いたファイルを含めることを検証します。
+	/// </summary>
+	[Fact]
+	public void Create_WithTagFilterItemObjectInDifferentCase_IncludesDescendantTags() {
+		var tags = new ObservableList<ITagModel>([CreateTagModel(1, "Animal"), CreateTagModel(2, "Cat")]);
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(tags);
+		tagsManager.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1, 2]);
+		var cat = CreateDummyMediaItem();
+		cat.MediaItemTags = [new MediaItemTag { Tag = new Tag { TagName = "Cat", Detail = string.Empty } }];
+
+		var filterItem = FilterItemFactory.Create(new TagFilterItemObject { TagName = "animal", SearchType = SearchTypeInclude.Include }, tagsManager.Object);
+
+		filterItem.Condition.Compile()(cat).ShouldBeTrue();
+	}
+
 	[Fact]
 	public void Create_WithTagFilterItemObjectAndTagsManager_RecomputesDescendantsOnEachUse() {
 		var tags = new ObservableList<ITagModel>([CreateTagModel(1, "Animal"), CreateTagModel(2, "Cat")]);
@@ -157,11 +174,15 @@ public class FilterItemFactoryTests {
 	[InlineData(60d, 600d, 59.9d, false)]
 	[InlineData(60d, 600d, 60d, true)]
 	[InlineData(60d, 600d, 600d, true)]
-	[InlineData(60d, 600d, 600.1d, false)]
+	// 画面では 1 秒未満を切り捨てて 10:00 と表示されるため、10:00 以下に含める
+	[InlineData(60d, 600d, 600.9d, true)]
+	[InlineData(60d, 600d, 601d, false)]
 	[InlineData(60d, null, 59.9d, false)]
 	[InlineData(60d, null, 60d, true)]
 	[InlineData(null, 600d, 600d, true)]
-	[InlineData(null, 600d, 600.1d, false)]
+	[InlineData(null, 600d, 600.9d, true)]
+	[InlineData(null, 600d, 601d, false)]
+	[InlineData(null, 600.5d, 600.6d, false)]
 	public void Create_WithDurationFilterItemObject_EvaluatesBoundsAndExcludesNonVideos(double? min, double? max, double duration, bool expected) {
 		var filterObject = new DurationFilterItemObject {
 			MinSeconds = min,

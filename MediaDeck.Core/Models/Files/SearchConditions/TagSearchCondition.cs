@@ -101,6 +101,19 @@ public class TagSearchCondition : IExcludableSearchCondition {
 		return result;
 	}
 
+	/// <summary>
+	/// 削除されたタグを指す条件を、検索条件リストから取り除きます。残すと、名前のない条件のまま、どのファイルにも一致しなくなるため。
+	/// </summary>
+	/// <param name="conditions">更新する検索条件リスト</param>
+	/// <param name="tagId">削除されたタグの ID</param>
+	public static void RemoveDeletedTag(IList<ISearchCondition> conditions, int tagId) {
+		for (var i = conditions.Count - 1; i >= 0; i--) {
+			if (conditions[i] is TagSearchCondition condition && condition.TagId == tagId) {
+				conditions.RemoveAt(i);
+			}
+		}
+	}
+
 	/// <inheritdoc />
 	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
 		return new TagSearchCondition(this._tagsManager) {

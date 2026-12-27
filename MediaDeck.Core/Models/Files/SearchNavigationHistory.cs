@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
@@ -34,7 +35,8 @@ public class SearchNavigationHistory : ModelBase {
 	/// </summary>
 	/// <param name="searchConditionManager">このタブの検索条件マネージャー。</param>
 	/// <param name="dispatcher">このタブの検索条件通知ディスパッチャ。</param>
-	public SearchNavigationHistory(SearchConditionManager searchConditionManager, ISearchConditionNotificationDispatcher dispatcher) {
+	/// <param name="tagsManager">タグの削除を知るためのタグマネージャー。</param>
+	public SearchNavigationHistory(SearchConditionManager searchConditionManager, ISearchConditionNotificationDispatcher dispatcher, ITagsManager tagsManager) {
 		this._searchConditionManager = searchConditionManager;
 		this._dispatcher = dispatcher;
 		this._canGoBack.AddTo(this.CompositeDisposable);
@@ -53,6 +55,10 @@ public class SearchNavigationHistory : ModelBase {
 		// リネーム・削除されたアルバムを指す履歴も書き換える（現在の条件は AlbumRepository が書き換える）
 		AlbumNotifications.AlbumPathChanged
 			.Subscribe(change => this.RewriteEntries(conditions => AlbumSearchCondition.ApplyAlbumPathChange(conditions, change.OldPath, change.NewPath)))
+			.AddTo(this.CompositeDisposable);
+		// 削除されたタグを指す履歴も書き換える（現在の条件は SearchConditionManager が書き換える）
+		tagsManager.Tags.ObserveRemove()
+			.Subscribe(x => this.RewriteEntries(conditions => TagSearchCondition.RemoveDeletedTag(conditions, x.Value.TagId)))
 			.AddTo(this.CompositeDisposable);
 	}
 

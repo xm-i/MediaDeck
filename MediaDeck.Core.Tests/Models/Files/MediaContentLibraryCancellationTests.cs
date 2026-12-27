@@ -30,9 +30,9 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 	private readonly SearchConfigModel _searchConfig = new();
 
 	/// <summary>
-	/// 検索のたびに呼ばれる、ファイルの読み込み元。引数は読み飛ばす件数とキャンセルトークン
+	/// 検索のたびに呼ばれる、ファイルの読み込み元。引数は読み込み済みのファイルの ID とキャンセルトークン
 	/// </summary>
-	private Func<int, CancellationToken, IAsyncEnumerable<IMediaItemModel>> _stream = static (_, _) => AsyncEnumerable.Empty<IMediaItemModel>();
+	private Func<IReadOnlySet<long>, CancellationToken, IAsyncEnumerable<IMediaItemModel>> _stream = static (_, _) => AsyncEnumerable.Empty<IMediaItemModel>();
 
 	/// <summary>
 	/// <see cref="MediaContentLibraryCancellationTests"/> クラスの新しいインスタンスを初期化します。
@@ -46,8 +46,8 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 			return Task.CompletedTask;
 		});
 		this._uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(x => x());
-		this._filesLoader.Setup(x => x.GetFilesStreamAsync(It.IsAny<IEnumerable<ISearchCondition>>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<long?>(), It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<ISearchCondition> _, int? skip, int? _, long? _, CancellationToken ct) => this._stream(skip ?? 0, ct));
+		this._filesLoader.Setup(x => x.GetFilesStreamAsync(It.IsAny<IEnumerable<ISearchCondition>>(), It.IsAny<IReadOnlySet<long>?>(), It.IsAny<int?>(), It.IsAny<long?>(), It.IsAny<CancellationToken>()))
+			.Returns((IEnumerable<ISearchCondition> _, IReadOnlySet<long>? loadedIds, int? _, long? _, CancellationToken ct) => this._stream(loadedIds ?? new HashSet<long>(), ct));
 		this._searchConfig.InitialLoadCount.Value = 1;
 		this._searchConfig.IncrementalLoadCount.Value = 2;
 	}
@@ -126,7 +126,7 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 		sut.Files.Select(x => x.Id).ShouldBe([1L, 2L, 3L, 4L, 5L]);
 		sut.CanLoadMore.Value.ShouldBeTrue();
 
-		this._stream = (skip, _) => CreateFiles(1, 2, 3, 4, 5, 6, 7, 8).Skip(skip).ToAsyncEnumerable();
+		this._stream = (loadedIds, _) => CreateFiles(1, 2, 3, 4, 5, 6, 7, 8).Where(x => !loadedIds.Contains(x.Id)).ToAsyncEnumerable();
 		await sut.LoadMoreAsync(CancellationToken.None);
 
 		sut.Files.Select(x => x.Id).ShouldBe([1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L]);

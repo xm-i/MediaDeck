@@ -1,17 +1,24 @@
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.FileChangeMonitor;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ObservableCollections;
 using R3;
 using Shouldly;
 
@@ -176,6 +183,40 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 		tag.TagName.ShouldBe("Travel");
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		(await db.Tags.SingleAsync()).TagName.ShouldBe("Travel");
+	}
+
+	/// <summary>
+	/// タグの名前を変えると、保存されているフィルター条件の中の名前も変わり、同じファイルに一致し続けることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateTag_Rename_UpdatesSavedFilters() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var provider = services.BuildServiceProvider();
+		var searchDefinitions = provider.GetRequiredService<SearchDefinitionsConfigModel>();
+		var filter = new FilterObject();
+		filter.FilterItemObjects.AddRange([
+			new TagFilterItemObject { TagName = "TRAVEL", SearchType = SearchTypeInclude.Exclude },
+			new TagFilterItemObject { TagName = "work" },
+			new RateFilterItemObject { Rate = 3 },
+		]);
+		searchDefinitions.FilteringConditions.Add(filter);
+		using var sut = new TagsManager(this._dbFactory, new TagModelFactory(), this._writeCoordinator, searchDefinitions);
+		await sut.InitializeAsync();
+		var tag = await CreateTagAsync(sut, "travel");
+		var changeCount = 0;
+		using var subscription = filter.FilterItemObjects.ObserveChanged().Subscribe(_ => changeCount++);
+
+		// 名前以外の変更では、フィルターを変えない（検索のやり直しを起こさない）
+		await sut.UpdateTagAsync(tag, sut.NoCategory, "travel", null, "detail", []);
+		changeCount.ShouldBe(0);
+
+		await sut.UpdateTagAsync(tag, sut.NoCategory, "trip", null, string.Empty, []);
+
+		changeCount.ShouldBe(1);
+		var items = filter.FilterItemObjects.OfType<TagFilterItemObject>().ToArray();
+		items.Select(x => (x.TagName, x.SearchType)).ShouldBe([("trip", SearchTypeInclude.Exclude), ("work", SearchTypeInclude.Include)]);
 	}
 
 	/// <summary>

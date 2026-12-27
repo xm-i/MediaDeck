@@ -1,3 +1,4 @@
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -109,7 +110,7 @@ public static class FilterItemFactory {
 	/// 指定した名前のタグと、その子孫タグの名前を取得します。タグが見つからない場合は指定した名前だけを返します。
 	/// </summary>
 	private static string[] GetSelfAndDescendantTagNames(ITagsManager tagsManager, string tagName) {
-		var tag = tagsManager.Tags.FirstOrDefault(x => x.TagName == tagName);
+		var tag = tagsManager.Tags.FirstOrDefault(x => SqliteNoCaseComparer.Instance.Equals(x.TagName, tagName));
 		if (tag == null) {
 			return [tagName];
 		}

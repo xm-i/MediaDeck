@@ -109,12 +109,47 @@ public static class FileSizeText {
 	/// <returns>変換できた場合は <c>true</c>。</returns>
 	/// <remarks>判定規則は <see cref="DecimalSeparatorNormalizer"/> を参照。</remarks>
 	public static bool TryParse(string? text, IFormatProvider? provider, out long bytes) {
+		return TryParse(text, provider, out bytes, out _);
+	}
+
+	/// <summary>
+	/// ファイルサイズ表記と同じ値に見えるバイト数の範囲を求めます。
+	/// </summary>
+	/// <param name="text">入力文字列（例: <c>1.5 GB</c>）。</param>
+	/// <param name="minBytes">範囲の下限（この値を含む）。</param>
+	/// <param name="maxBytes">範囲の上限（この値を含む）。</param>
+	/// <returns>変換できた場合は <c>true</c>。</returns>
+	/// <remarks>
+	/// <see cref="Format(long)"/> は KB 以上を小数 2 桁へ丸めるため、画面で「1.50 GB」と表示されるファイルの実際のサイズには幅がある。
+	/// 単位が付かないバイト数は丸めないため、範囲の両端が同じになる。
+	/// </remarks>
+	public static bool TryParseDisplayedRange(string? text, out long minBytes, out long maxBytes) {
+		if (!TryParse(text, CultureInfo.CurrentCulture, out var bytes, out var multiplier)) {
+			minBytes = 0;
+			maxBytes = 0;
+			return false;
+		}
+		var tolerance = (long)(multiplier * 0.005);
+		minBytes = Math.Max(0, bytes - tolerance);
+		maxBytes = bytes > long.MaxValue - tolerance ? long.MaxValue : bytes + tolerance;
+		return true;
+	}
+
+	/// <summary>
+	/// 単位付きのファイルサイズ表記を、バイト数と、付いていた単位の倍率に変換します。
+	/// </summary>
+	/// <param name="text">入力文字列。</param>
+	/// <param name="provider">小数点記号の判定に使う書式プロバイダー。</param>
+	/// <param name="bytes">変換後のバイト数。</param>
+	/// <param name="multiplier">単位の倍率。単位が無い場合は 1。</param>
+	/// <returns>変換できた場合は <c>true</c>。</returns>
+	private static bool TryParse(string? text, IFormatProvider? provider, out long bytes, out double multiplier) {
 		bytes = 0;
+		multiplier = 1d;
 		if (string.IsNullOrWhiteSpace(text)) {
 			return false;
 		}
 		var trimmed = DecimalSeparatorNormalizer.Normalize(text.Trim(), provider);
-		var multiplier = 1d;
 		foreach (var (unit, value) in Units) {
 			if (trimmed.EndsWith(unit, StringComparison.OrdinalIgnoreCase)) {
 				multiplier = value;

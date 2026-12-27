@@ -14,12 +14,18 @@ internal static class VideoDurationExpressions {
 	/// 単一比較演算子に基づく再生時間フィルタ式を生成します。
 	/// 非動画または再生時間未取得のアイテムは一致しません。
 	/// </summary>
+	/// <remarks>
+	/// 画面では再生時間の 1 秒未満を切り捨てて表示するため、秒までの値は「その秒と表示される長さ」として比べます
+	/// （「1:30」と表示されている 90.5 秒の動画は「1:30 と等しい」「1:30 以下」に一致し、「1:30 より長い」には一致しません）。
+	/// </remarks>
 	/// <param name="op">比較演算子。</param>
 	/// <param name="seconds">比較対象の秒数。</param>
 	/// <returns>EF Core SQLite に変換可能な比較式。</returns>
 	public static Expression<Func<MediaItem, bool>> BuildComparison(SearchTypeComparison op, double seconds) {
 		var (param, hasDuration, durationValue) = CreateAccess();
-		var comparison = SearchTypeConverters.BuildComparisonBody(op, durationValue, Expression.Constant(seconds, typeof(double)));
+		var comparison = IsWholeSeconds(seconds)
+			? SearchTypeConverters.BuildRangeComparisonBody(op, durationValue, Expression.Constant(seconds, typeof(double)), Expression.Constant(seconds + 1, typeof(double)))
+			: SearchTypeConverters.BuildComparisonBody(op, durationValue, Expression.Constant(seconds, typeof(double)));
 		var body = Expression.AndAlso(hasDuration, comparison);
 		return Expression.Lambda<Func<MediaItem, bool>>(body, param);
 	}
@@ -29,7 +35,7 @@ internal static class VideoDurationExpressions {
 	/// 非動画または再生時間未取得のアイテムは一致しません。
 	/// </summary>
 	/// <param name="minSeconds">最小秒数（以上）。下限なしの場合は <c>null</c>。</param>
-	/// <param name="maxSeconds">最大秒数（以下）。上限なしの場合は <c>null</c>。</param>
+	/// <param name="maxSeconds">最大秒数（以下）。秒までの値は、その秒と表示される長さを含みます。上限なしの場合は <c>null</c>。</param>
 	/// <returns>EF Core SQLite に変換可能な範囲式。</returns>
 	public static Expression<Func<MediaItem, bool>> BuildRange(double? minSeconds, double? maxSeconds) {
 		if (!minSeconds.HasValue && !maxSeconds.HasValue) {
@@ -43,7 +49,9 @@ internal static class VideoDurationExpressions {
 			rangeCondition = Expression.GreaterThanOrEqual(durationValue, Expression.Constant(min, typeof(double)));
 		}
 		if (maxSeconds is { } max) {
-			var maxCondition = Expression.LessThanOrEqual(durationValue, Expression.Constant(max, typeof(double)));
+			var maxCondition = IsWholeSeconds(max)
+				? Expression.LessThan(durationValue, Expression.Constant(max + 1, typeof(double)))
+				: Expression.LessThanOrEqual(durationValue, Expression.Constant(max, typeof(double)));
 			rangeCondition = rangeCondition is null
 				? maxCondition
 				: Expression.AndAlso(rangeCondition, maxCondition);
@@ -79,6 +87,15 @@ internal static class VideoDurationExpressions {
 			Expression.Constant(0));
 
 		return Expression.Lambda<Func<MediaItem, int>>(expr, param);
+	}
+
+	/// <summary>
+	/// 秒までの値（1 秒未満を含まない値）かどうかを判定します。
+	/// </summary>
+	/// <param name="seconds">秒数。</param>
+	/// <returns>1 秒未満を含まない場合は <see langword="true"/>。</returns>
+	private static bool IsWholeSeconds(double seconds) {
+		return Math.Truncate(seconds) == seconds;
 	}
 
 	private static (ParameterExpression Param, Expression HasDuration, Expression DurationValue) CreateAccess() {

@@ -73,17 +73,21 @@ public class FilesLoader : DisposableBase {
 	/// 列挙中のみ DbContext が維持されます。
 	/// </summary>
 	/// <param name="searchConditions">検索条件</param>
-	/// <param name="skip">スキップ件数</param>
+	/// <param name="loadedIds">
+	/// 読み込み済みのメディアアイテムの ID。渡すと、並び順の先頭から見て、これに含まれないファイルだけを取得する。
+	/// 件数で読み飛ばすと、読み込み済みのファイルの評価やタグを変えて検索結果から外れた分だけ、まだ読み込んでいないファイルが抜けるため、ID で除く。
+	/// 最初の 1 件を返す前に読み終えるため、列挙の途中で変更してもよい。
+	/// </param>
 	/// <param name="take">取得件数</param>
 	/// <param name="maxMediaItemId">
 	/// 対象とするメディアアイテム ID の上限。検索開始時点の <see cref="GetMaxMediaItemIdAsync"/> を渡すと、
-	/// 追加読み込みの間に登録されたファイルで OFFSET がずれて重複・取りこぼしが起きるのを防げる。
+	/// 検索のあとに登録されたファイルを追加読み込みに含めないようにできる。
 	/// </param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>IMediaItemModelのストリーム</returns>
 	public virtual async IAsyncEnumerable<IMediaItemModel> GetFilesStreamAsync(
 		IEnumerable<ISearchCondition> searchConditions,
-		int? skip = null,
+		IReadOnlySet<long>? loadedIds = null,
 		int? take = null,
 		long? maxMediaItemId = null,
 		[EnumeratorCancellation] CancellationToken cancellationToken = default) {
@@ -92,8 +96,12 @@ public class FilesLoader : DisposableBase {
 		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
 		var query = this.BuildQuery(db, conditions, maxMediaItemId, hideFolderGroupContents);
 
-		if (skip.HasValue) {
-			query = query.Skip(skip.Value);
+		if (loadedIds is { Count: > 0 }) {
+			var ids = await ReadUnloadedIdsAsync(query, loadedIds, take, cancellationToken).ConfigureAwait(false);
+			await foreach (var item in MediaItemListQuery.StreamListItemsByIdAsync(db, ids, cancellationToken).ConfigureAwait(false)) {
+				yield return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+			}
+			yield break;
 		}
 		if (take.HasValue) {
 			query = query.Take(take.Value);
@@ -102,6 +110,27 @@ public class FilesLoader : DisposableBase {
 		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
 			yield return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
 		}
+	}
+
+	/// <summary>
+	/// まだ読み込んでいないファイルの ID を、並び順に読み込みます。
+	/// </summary>
+	/// <param name="query">並び替え済みのクエリ</param>
+	/// <param name="loadedIds">読み込み済みのメディアアイテムの ID</param>
+	/// <param name="take">取得件数</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>並び順のメディアアイテムの ID</returns>
+	private static async Task<IReadOnlyList<long>> ReadUnloadedIdsAsync(IQueryable<MediaItem> query, IReadOnlySet<long> loadedIds, int? take, CancellationToken cancellationToken) {
+		var ids = new List<long>();
+		await foreach (var id in query.Select(x => x.MediaItemId).AsAsyncEnumerable().WithCancellation(cancellationToken).ConfigureAwait(false)) {
+			if (ids.Count >= take) {
+				break;
+			}
+			if (!loadedIds.Contains(id)) {
+				ids.Add(id);
+			}
+		}
+		return ids;
 	}
 
 	/// <summary>
@@ -214,7 +243,7 @@ public class FilesLoader : DisposableBase {
 		}
 
 		// ソートキーが同値の行の順序は SQLite では不定のため、ID で順序を確定させる。
-		// 確定させないと OFFSET による追加読み込みで同じファイルの重複や取りこぼしが起きる。
+		// 確定させないと、追加読み込みのたびに同じ評価などのファイルの順序が入れ替わる。
 		return orderedQuery?.ThenBy(x => x.MediaItemId) ?? query.OrderBy(x => x.MediaItemId);
 	}
 }
