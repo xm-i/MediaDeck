@@ -100,17 +100,20 @@ public class MediaItemGroupViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 指定されたメディアアイテム群をこのグループの末尾へ追加し、件数を更新します。
-	/// 複数件追加時は単一の <c>Reset</c> 通知が発行されます。
+	/// 表示中のグループへの追加は 1 件ずつの <c>Add</c> 通知にし、空のグループへの追加は単一の <c>Reset</c> 通知にまとめます。
 	/// </summary>
 	/// <param name="items">追加するメディアアイテム一覧。</param>
 	public void AddItems(IReadOnlyList<IMediaItemViewModel> items) {
 		if (items.Count == 0) {
 			return;
 		}
-		if (items.Count == 1) {
-			this._items.Add(items[0]);
-		} else {
+		if (this._items.Count == 0) {
 			this._items.AddRange(items);
+		} else {
+			// Reset で通知すると、表示中のカードがすべて作り直され、続きを読み込むたびに一覧がちらつく
+			foreach (var item in items) {
+				this._items.Add(item);
+			}
 		}
 		this.ItemCount.Value = this._items.Count;
 	}
