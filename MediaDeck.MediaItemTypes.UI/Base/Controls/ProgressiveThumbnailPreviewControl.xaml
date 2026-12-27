@@ -7,15 +7,26 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d">
 	<Grid x:Name="RootGrid" SizeChanged="RootGrid_SizeChanged">
-		<Image x:Name="ImageLayerA"
-			Stretch="Uniform"
+		<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの。画像と一緒に見え隠れさせる -->
+		<Border x:Name="BackdropA"
 			HorizontalAlignment="Center"
 			VerticalAlignment="Center"
-			Visibility="Collapsed" />
-		<Image x:Name="ImageLayerB"
-			Stretch="Uniform"
+			Opacity="{x:Bind ImageLayerA.Opacity, Mode=OneWay}">
+			<Image x:Name="ImageLayerA"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="Collapsed" />
+		</Border>
+		<Border x:Name="BackdropB"
 			HorizontalAlignment="Center"
 			VerticalAlignment="Center"
-			Visibility="Collapsed" />
+			Opacity="{x:Bind ImageLayerB.Opacity, Mode=OneWay}">
+			<Image x:Name="ImageLayerB"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="Collapsed" />
+		</Border>
 	</Grid>
 </UserControl>

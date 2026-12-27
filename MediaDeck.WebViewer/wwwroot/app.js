@@ -579,6 +579,7 @@ import { setupTrack } from './track.js';
         image.decoding = 'async';
         image.alt = '';
         image.src = `/api/items/${item.id}/thumbnail`;
+        image.classList.toggle('transparent', item.isTransparent);
         button.append(image);
       } else {
         const name = document.createElement('span');
@@ -1204,6 +1205,7 @@ import { setupTrack } from './track.js';
         image.addEventListener('load', () => {
           // 透過画像の後ろにサムネイルが見えないようにする
           image.style.backgroundImage = '';
+          image.classList.toggle('transparent', item.isTransparent);
           image.alt = item.name;
           resolve();
         });
@@ -1321,6 +1323,7 @@ import { setupTrack } from './track.js';
     if (item.hasThumbnail) {
       const image = document.createElement('img');
       image.className = 'viewer-file-thumbnail';
+      image.classList.toggle('transparent', item.isTransparent);
       image.alt = '';
       image.src = `/api/items/${item.id}/thumbnail?large=true`;
       container.append(image);

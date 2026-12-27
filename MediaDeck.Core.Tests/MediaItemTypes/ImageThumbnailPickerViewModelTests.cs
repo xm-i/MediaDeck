@@ -81,7 +81,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))

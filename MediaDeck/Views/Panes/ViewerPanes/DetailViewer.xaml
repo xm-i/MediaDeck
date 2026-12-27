@@ -29,12 +29,16 @@
 			Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
 			PointerWheelChanged="PreviewArea_PointerWheelChanged"
 			DoubleTapped="PreviewArea_DoubleTapped">
-			<Image x:Name="QuickThumbnailImage"
-				Stretch="Uniform"
-				HorizontalAlignment="Center"
+			<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの -->
+			<Border HorizontalAlignment="Center"
 				VerticalAlignment="Center"
-				IsHitTestVisible="False"
-				Visibility="Collapsed" />
+				IsHitTestVisible="False">
+				<Image x:Name="QuickThumbnailImage"
+					Stretch="Uniform"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Visibility="Collapsed" />
+			</Border>
 			<Grid x:Name="PreviewHost"
 				HorizontalAlignment="Stretch"
 				VerticalAlignment="Stretch" />

@@ -1,3 +1,4 @@
+using ImageMagick;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
@@ -45,7 +46,7 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(@"ab\generated.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
@@ -132,6 +133,60 @@ public sealed class BaseThumbnailPickerModelTests : IDisposable {
 			var record = await db.MediaItems.SingleAsync(x => x.MediaItemId == 10);
 			record.ThumbnailSize.ShouldBe(400);
 			record.LargeThumbnailSize.ShouldBeNull();
+		}
+	}
+
+	/// <summary>
+	/// 以前のバージョンで作った JPEG のサムネイルを作り直すと、名前の末尾が新しい中身に合ったものに変わり、
+	/// 古いファイルが大小とも削除されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UpdateThumbnailAsync_ReplacesSuffixAndDeletesOldFiles() {
+		await using (var setupDb = new MediaDeckDbContext(this._dbOptions)) {
+			setupDb.MediaItems.Add(new MediaItem {
+				MediaItemId = 11,
+				MediaType = MediaType.Video,
+				DirectoryPath = @"C:\videos",
+				FilePath = @"C:\videos\legacy.mp4",
+				ThumbnailFileName = @"11\legacy.jpg",
+				ThumbnailSize = 300,
+				LargeThumbnailSize = 1920,
+				Description = string.Empty,
+				IsUnderFolderGroup = false
+			});
+			await setupDb.SaveChangesAsync();
+		}
+		var fileModel = new TestFileModel {
+			Id = 11,
+			MediaType = MediaType.Video,
+			DirectoryPath = @"C:\videos",
+			FilePath = @"C:\videos\legacy.mp4",
+			ThumbnailSize = 300,
+			ThumbnailFilePath = Path.Combine(this._tempDir, "300", @"11\legacy.jpg"),
+			LargeThumbnailSize = 1920,
+			LargeThumbnailFilePath = Path.Combine(this._tempDir, "large", "1920", @"11\legacy.jpg")
+		};
+		foreach (var path in new[] { fileModel.ThumbnailFilePath!, fileModel.LargeThumbnailFilePath! }) {
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+			await File.WriteAllBytesAsync(path, [1]);
+		}
+
+		foreach (var (color, expected) in new[] {
+			(MagickColors.Teal, @"11\legacy.webp"),
+			(MagickColors.Transparent, @"11\legacy-alpha.webp")
+		}) {
+			var oldPaths = new[] { fileModel.ThumbnailFilePath!, fileModel.LargeThumbnailFilePath! };
+			using var image = new MagickImage(color, 16, 16) { Format = MagickFormat.WebP };
+
+			await this._sut.UpdateThumbnailAsync(fileModel, image.ToByteArray(), 300, image.ToByteArray(), 1920);
+
+			fileModel.ThumbnailFilePath.ShouldBe(Path.Combine(this._tempDir, "300", expected));
+			fileModel.LargeThumbnailFilePath.ShouldBe(Path.Combine(this._tempDir, "large", "1920", expected));
+			File.Exists(fileModel.ThumbnailFilePath).ShouldBeTrue();
+			File.Exists(fileModel.LargeThumbnailFilePath).ShouldBeTrue();
+			oldPaths.ShouldAllBe(x => !File.Exists(x));
+			await using var db = new MediaDeckDbContext(this._dbOptions);
+			(await db.MediaItems.SingleAsync(x => x.MediaItemId == 11)).ThumbnailFileName.ShouldBe(expected);
 		}
 	}
 

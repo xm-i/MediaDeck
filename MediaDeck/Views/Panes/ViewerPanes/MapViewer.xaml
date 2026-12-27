@@ -5,6 +5,7 @@
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:map="using:MapControl"
 	xmlns:maps="using:MediaDeck.Core.Models.Maps"
 	xmlns:vm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
@@ -40,6 +41,11 @@
 								Height="100"
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center" >
+								<!-- 透明な部分の下に模様を敷くための要素 -->
+								<Border Width="96"
+									Height="96"
+									CornerRadius="{StaticResource OverlayCornerRadius}"
+									uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Core.ThumbnailFilePath.Value, Mode=OneWay}" />
 								<Border Width="96"
 									Height="96"
 									CornerRadius="{StaticResource OverlayCornerRadius}"

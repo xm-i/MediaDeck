@@ -23,6 +23,13 @@ jobs:
         with:
           submodules: recursive
 
+      # サムネイルは WebP で保存する。Windows Server には、Windows 10 / 11 にある WebP の拡張機能が入っていないため、Microsoft Store から入れる
+      - name: Install WebP Image Extensions
+        shell: powershell
+        run: |
+          winget install --id 9PG2DK419DRG --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if (-not (Get-AppxPackage Microsoft.WebpImageExtension)) { throw "WebP Image Extensions was not installed (winget exit code $LASTEXITCODE)." }
+
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:

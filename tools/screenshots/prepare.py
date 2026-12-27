@@ -38,6 +38,8 @@ IMAGES = {
     "図形/三角形.png": ("sierpinski=s=1200x1200:type=triangle:seed=1", 2, ["図形"]),
     "図形/渦.png": ("gradients=s=1200x900:n=4:t=spiral:c0=0xee9ca7:c1=0x6a3093:c2=0x2193b0:c3=0xf6d365:x0=600:y0=450:x1=1199:y1=899", 1, ["図形", "暖色"]),
     "図形/小さい画像.png": ("testsrc2=s=96x96", 0, []),
+    # 背景が透明な画像。左から、黒い線の円・塗りが半透明の円・白い線の円
+    "図形/ロゴ（背景が透明）.png": ("color=c=black:s=1200x600,format=rgba,geq=r='if(gt(X,800),255,if(gt(X,400),255*lt(hypot(X-600,Y-300),150),0))':g='if(gt(X,800),255,0)':b='if(gt(X,800),255,0)':a='if(lt(abs(hypot(mod(X,400)-200,Y-300)-160),10),255,if(between(X,400,799),128*lt(hypot(X-600,Y-300),150),0))'", 0, ["図形"]),
 }
 VIDEOS = {
     "動画/テスト映像.mp4": ("testsrc2=s=640x360:r=30:d=12", 4, ["動きのあるもの"]),

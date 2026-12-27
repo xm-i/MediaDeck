@@ -5,16 +5,6 @@ namespace MediaDeck.MediaItemTypes.Pdf.Models;
 
 public interface IPdfDocumentOperator {
 	/// <summary>
-	/// サムネイル作成
-	/// </summary>
-	/// <param name="filePath">PDFファイルパス</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="pageNumber">サムネイルにするページ番号</param>
-	/// <returns>作成されたサムネイルのバイト配列</returns>
-	public Task<byte[]> CreateThumbnailAsync(string filePath, int width, int height, int pageNumber = 1);
-
-	/// <summary>
 	/// 小さいサムネイルおよび（指定時）大きいサムネイルを作成します。
 	/// </summary>
 	/// <param name="filePath">PDFファイルパス</param>

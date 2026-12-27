@@ -91,7 +91,7 @@ public sealed class PdfAndBulkThumbnailTests : IDisposable {
 
 		this._filePathService = new Mock<IFilePathService>();
 		this._filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		this._filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))

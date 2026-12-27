@@ -96,21 +96,12 @@ public partial class PdfMediaItemOperator : BaseMediaItemOperator {
 		Exception? thumbError = null;
 		if (createThumbnail) {
 			try {
-				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
-				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 				int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 					? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 					: null;
 				var thumbnails = await this._pdfDocumentOperator.CreateThumbnailsAsync(filePath, this._config.ThumbnailConfig.ThumbnailSize.Value, largeSize, DefaultThumbnailPage);
-				new FileInfo(thumbPath).Directory?.Create();
-				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
-				if (thumbnails.Large != null && largeSize is { } ls) {
-					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
-					new FileInfo(largeThumbPath).Directory?.Create();
-					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
-					largeThumbSize = ls;
-				}
-				thumbRelativePath = candidateRelativePath;
+				thumbRelativePath = await SaveThumbnailsAsync(this._filePathService, thumbnails, cancellationToken);
+				largeThumbSize = thumbnails.Large != null ? largeSize : null;
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (FileNotFoundException) {

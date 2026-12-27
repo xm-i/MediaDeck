@@ -199,6 +199,8 @@ public sealed partial class ProgressiveThumbnailPreviewControl : UserControl {
 	/// </summary>
 	/// <param name="item">表示対象のアイテム。</param>
 	private void ApplyStage1Thumbnail(IMediaItemViewModel item) {
+		TransparencyBackground.SetThumbnailPath(this.BackdropA, item.ThumbnailFilePath.Value);
+		TransparencyBackground.SetThumbnailPath(this.BackdropB, item.ThumbnailFilePath.Value);
 		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
 			item.ThumbnailFilePath.Value,
 			item.FileModel.ThumbnailSize,

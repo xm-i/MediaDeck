@@ -205,8 +205,8 @@ public sealed class RawImageFileTests : IDisposable {
 	[Theory]
 	[InlineData(60, 40, 60)]
 	[InlineData(210, 140, 210)]
-	public void CreateLargeThumbnailFromFile_WithRaw_CreatesOrientedThumbnail(uint maxSize, int expectedWidth, int expectedHeight) {
-		var bytes = ThumbnailImageUtility.CreateLargeThumbnailFromFile(this.CreateDng("photo.dng", orientation: 6), maxSize);
+	public void CreateThumbnailsFromFile_WithRaw_CreatesOrientedThumbnail(uint maxSize, int expectedWidth, int expectedHeight) {
+		var bytes = ThumbnailImageUtility.CreateThumbnailsFromFile(this.CreateDng("photo.dng", orientation: 6), 30, maxSize).Large.ShouldNotBeNull();
 
 		var info = new MagickImageInfo(bytes);
 		info.Width.ShouldBe((uint)expectedWidth);

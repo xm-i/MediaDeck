@@ -33,7 +33,7 @@ public sealed class VideoThumbnailRegeneratorTests : IDisposable {
 	/// </summary>
 	public VideoThumbnailRegeneratorTests() {
 		var filePathService = new Mock<IFilePathService>();
-		filePathService.Setup(x => x.GetThumbnailRelativeFilePath()).Returns("thumb.jpg");
+		filePathService.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>())).Returns("thumb.jpg");
 		filePathService.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
 			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, $"{size}", rel));
 		filePathService.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))

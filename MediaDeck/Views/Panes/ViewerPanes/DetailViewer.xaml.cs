@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
@@ -374,7 +375,7 @@ public sealed partial class DetailViewer {
 	/// <summary>
 	/// 共通サムネイル層に 300px サムネイルを表示します。
 	/// </summary>
-	/// <param name="target">表示先の Image コントロール。</param>
+	/// <param name="target">表示先の Image コントロール。透明な部分の下に模様を敷くため、<see cref="Border"/> で囲んでおきます。</param>
 	/// <param name="item">表示対象のファイル ViewModel。null の場合はクリアします。</param>
 	private static void SetQuickThumbnail(Image target, IMediaItemViewModel? item) {
 		if (item == null) {
@@ -404,6 +405,9 @@ public sealed partial class DetailViewer {
 		}
 		bitmap.UriSource = uri;
 
+		if (target.Parent is Border backdrop) {
+			TransparencyBackground.SetThumbnailPath(backdrop, item.ThumbnailFilePath.Value);
+		}
 		target.Source = bitmap;
 		target.Visibility = Visibility.Visible;
 	}
@@ -998,8 +1002,13 @@ public sealed partial class DetailViewer {
 			Stretch = Stretch.Uniform,
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
-			IsHitTestVisible = false,
 			Visibility = Visibility.Collapsed,
+		};
+		var quickThumbnailBackdrop = new Border {
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false,
+			Child = quickThumbnail,
 		};
 		var fullScreenPreviewHost = new Grid {
 			HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -1015,7 +1024,7 @@ public sealed partial class DetailViewer {
 		var rateFeedback = new RateFeedbackOverlay {
 			Margin = new Thickness(0, 0, 0, FullScreenRateFeedbackBottomMargin),
 		};
-		root.Children.Add(quickThumbnail);
+		root.Children.Add(quickThumbnailBackdrop);
 		root.Children.Add(fullScreenPreviewHost);
 		root.Children.Add(rateFeedback);
 		root.PreviewKeyDown += this.FullScreenRoot_PreviewKeyDown;
