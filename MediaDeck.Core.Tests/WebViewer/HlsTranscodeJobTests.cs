@@ -59,7 +59,7 @@ public sealed class HlsTranscodeJobTests : IDisposable {
 		var logger = new CaptureLogger();
 		using var job = HlsTranscodeJob.Start("/bin/sh", [scriptPath, this._tempDirectory], this._tempDirectory, 0, HlsVideoEncoder.Software, TimeProvider.System, logger);
 
-		SpinWait.SpinUntil(() => !job.IsRunning);
+		SpinWait.SpinUntil(() => !job.IsRunning, TestTimeouts.Wait).ShouldBeTrue();
 
 		File.Exists(Path.Combine(this._tempDirectory, "finished")).ShouldBeFalse();
 		job.HasFailed.ShouldBeTrue();

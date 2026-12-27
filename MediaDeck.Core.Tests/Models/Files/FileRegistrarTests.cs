@@ -516,8 +516,9 @@ public class FileRegistrarTests {
 			.Subscribe(_ => second ??= sut.ReanalyzeAndWaitAsync(7001, filePath));
 
 		(await sut.ReanalyzeAndWaitAsync(7001, filePath)).ShouldBe(updated);
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 		while (sut.Worker.CompletedCount.Value < 1 || !sut.Worker.IsIdle) {
-			await Task.Delay(10);
+			await Task.Delay(10, timeout.Token);
 		}
 
 		(await second!).ShouldBe(updated);
@@ -606,8 +607,9 @@ public class FileRegistrarTests {
 			var folder = new FolderModel { FolderPath = root };
 
 			await sut.ScanFolderAsync(folder);
+			using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
 			while (folder.IsScanning.Value) {
-				await Task.Delay(10);
+				await Task.Delay(10, timeout.Token);
 			}
 			return ([.. processed.Select(x => Path.GetFileName(x)!)], folder);
 		} finally {
