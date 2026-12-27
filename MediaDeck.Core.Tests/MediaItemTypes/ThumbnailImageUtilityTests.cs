@@ -166,7 +166,7 @@ public sealed class ThumbnailImageUtilityTests : IDisposable {
 		var sourceBytes = CreatePngBytes(800, 600);
 
 		using (var nonSeekable = new NonSeekableReadStream(sourceBytes)) {
-			var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, 200, 500);
+			var result = ThumbnailImageUtility.CreateThumbnailsFromStream(nonSeekable, "page.png", 200, 500);
 			result.Large.ShouldNotBeNull();
 			InspectBytes(result.Small).Width.ShouldBe(200u);
 			InspectBytes(result.Large).Width.ShouldBe(500u);

@@ -79,7 +79,7 @@
 - **画像・サムネイル支援**:
   - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小の順に WebP（品質 85）を生成。CMYK は sRGB へ変換し（印刷用の大きなカラープロファイルは付けない）、透明な部分はそのまま残す（透明度の情報があっても実際には透明な部分がない画像からは取り除く）。Windows の「WebP 画像拡張機能」がなく WebP を表示できない PC では、透明な部分を白で塗った JPEG（品質 90）にする（`UseJpeg`）。どちらにするかは、起動時に `WebPDisplaySupport`（`MediaDeck/Services/`）が小さな WebP を実際に読み込んで決める。すでに作ったサムネイルは変換しない。
   - `ThumbnailFileName`（`MediaDeck.Composition/Utils/`）: サムネイルのファイル名の末尾を中身から決める。透明な部分があれば `-alpha.webp`、なければ `.webp`。画面は、この末尾だけで市松模様を敷くかどうかを判定する（一覧を表示するたびに画像の中身を調べないため）。JPEG（以前のバージョンや、WebP を表示できない PC で作ったもの）は `.jpg` で、作り直すまでそのまま使う。大小のファイル名は、フォルダーを除いて同じにする。
-  - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。ファイルの先頭に形式の印がなく ImageMagick が判定できない `.ico` / `.cur` / `.tga` は拡張子で読み、大きさの違う画像が入っているアイコンは最も大きいものを使います。
+  - `ImageFileReader` / `RawImageFile`: RAW 26 拡張子を `MagickFormat.Dng` で `Ping` し、埋め込み `dng:thumbnail` が要求長辺の 95% 以上なら現像せず高速利用。富士フイルム斜め配列センサー補正や現像失敗時のプレビューフォールバックも内蔵。ファイルの先頭に形式の印がなく ImageMagick が判定できない `.ico` / `.cur` / `.tga` は、アーカイブの中の画像も含めて拡張子で読み、大きさの違う画像が入っているアイコンは最も大きいものを使います。
   - `ImageMagickResourceLimiter`（最大 65535px / メモリ 25% / ディスク 4 GiB）と `ImageMagickFormatRestriction`（SVG/MVG/PS/PDF/URL 等の危険形式を `Unregister`）。`App.xaml.cs` の起動初期化で適用します。
   - `DetailImageLoadPlanner`: 詳細画像の 3 段階読み込み（`Thumbnail` / `ViewportFitted` / `FullResolution`）。`.gif`/`.webp`/`.apng` はアニメ維持のため縮小デコードを無効化。
 

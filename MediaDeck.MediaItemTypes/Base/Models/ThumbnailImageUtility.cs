@@ -38,11 +38,12 @@ public static class ThumbnailImageUtility {
 	/// ソースストリームから 1 回のデコードで小さいサムネイルおよび（指定時）大きいサムネイルを生成します。
 	/// </summary>
 	/// <param name="sourceStream">入力画像ストリーム。</param>
+	/// <param name="fileName">画像ファイルの名前。中身から判定できない形式（TGA・ICO など）を拡張子で判定するために使います。</param>
 	/// <param name="smallSize">小さいサムネイルの長辺サイズ。</param>
 	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
 	/// <returns>生成結果。</returns>
-	public static ThumbnailGenerationResult CreateThumbnailsFromStream(Stream sourceStream, uint smallSize, uint? largeMaxSize) {
-		return ExecuteWithSeekableStream(sourceStream, seekable => CreateThumbnailsFromSeekableStream(seekable, smallSize, largeMaxSize));
+	public static ThumbnailGenerationResult CreateThumbnailsFromStream(Stream sourceStream, string fileName, uint smallSize, uint? largeMaxSize) {
+		return ExecuteWithSeekableStream(sourceStream, seekable => CreateThumbnailsFromSeekableStream(seekable, fileName, smallSize, largeMaxSize));
 	}
 
 	/// <summary>
@@ -84,8 +85,8 @@ public static class ThumbnailImageUtility {
 		return ToThumbnailBytes(source);
 	}
 
-	private static ThumbnailGenerationResult CreateThumbnailsFromSeekableStream(Stream seekableStream, uint smallSize, uint? largeMaxSize) {
-		using var mi = new MagickImage(seekableStream);
+	private static ThumbnailGenerationResult CreateThumbnailsFromSeekableStream(Stream seekableStream, string fileName, uint smallSize, uint? largeMaxSize) {
+		using var mi = ImageFileReader.Read(seekableStream, fileName);
 		return CreateThumbnails(mi, smallSize, largeMaxSize);
 	}
 
@@ -122,8 +123,8 @@ public static class ThumbnailImageUtility {
 	/// <param name="largeMaxSize">大きいサムネイルの長辺上限サイズ。生成しない場合は null。</param>
 	/// <returns>生成結果。</returns>
 	public static ThumbnailGenerationResult CreateThumbnailsFromBytes(byte[] sourceBytes, uint smallSize, uint? largeMaxSize) {
-		using var ms = new MemoryStream(sourceBytes);
-		return CreateThumbnailsFromStream(ms, smallSize, largeMaxSize);
+		using var mi = new MagickImage(sourceBytes);
+		return CreateThumbnails(mi, smallSize, largeMaxSize);
 	}
 
 	/// <summary>
