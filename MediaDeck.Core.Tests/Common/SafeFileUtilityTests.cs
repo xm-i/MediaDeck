@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using MediaDeck.Common.Utilities;
 using Shouldly;
 
@@ -134,7 +135,7 @@ public sealed class SafeFileUtilityTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 保存先をほかのソフトが一瞬開いていても、閉じられたあとで置き換えられることを検証します（#625）。
+	/// 保存先をほかのソフトが開いていて 1 回目に置き換えられなくても、閉じられたあとで置き換えられることを検証します（#625）。
 	/// Linux では、開いているファイルも置き換えられるため、Windows でだけ確かめます。
 	/// </summary>
 	/// <param name="name">保存する処理の名前。</param>
@@ -147,16 +148,24 @@ public sealed class SafeFileUtilityTests : IDisposable {
 		}
 		var path = Path.Combine(this._tempDirectory, $"{name}.config");
 		File.WriteAllText(path, "old");
-		Task saving;
-		using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) {
-			saving = Task.Run(() => save(path));
-			// 一時ファイルができたら、置き換えを試し始めている
-			while (Directory.GetFiles(this._tempDirectory).Length == 1 && !saving.IsCompleted) {
-				Thread.Yield();
+		using var opened = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+		// 非同期の保存は途中でスレッドが変わるため、スレッドではなく、処理の流れに付けた印で、ほかのテストの例外と見分ける
+		var isSaving = new AsyncLocal<bool> { Value = true };
+		var isReleased = false;
+		void ReleaseOnFailure(object? sender, FirstChanceExceptionEventArgs e) {
+			if (e.Exception is IOException or UnauthorizedAccessException && isSaving.Value) {
+				isReleased = true;
+				opened.Dispose();
 			}
 		}
-		await saving;
+		AppDomain.CurrentDomain.FirstChanceException += ReleaseOnFailure;
+		try {
+			await save(path);
+		} finally {
+			AppDomain.CurrentDomain.FirstChanceException -= ReleaseOnFailure;
+		}
 
+		isReleased.ShouldBeTrue();
 		File.ReadAllText(path).ShouldBe("new");
 		Directory.GetFiles(this._tempDirectory).ShouldBe([path]);
 	}
