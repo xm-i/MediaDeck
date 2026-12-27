@@ -145,7 +145,7 @@ public partial class FileChangeSyncViewModel : ViewModelBase {
 		this.ApplyAllCommand.SubscribeAwait(async (_, ct) => {
 			// 現在表示（フィルタリング）されているアイテムのみを対象に反映を実行
 			var items = this._view.ToArray();
-			await this._service.ApplyChangesAsync(items, false);
+			await this._service.ApplyDetectedChangesAsync(items);
 		}, AwaitOperation.Drop)
 			.AddTo(this.CompositeDisposable);
 
@@ -161,7 +161,7 @@ public partial class FileChangeSyncViewModel : ViewModelBase {
 		// 単一反映コマンド。別々の行を続けて押せるため、反映中に押された分も捨てずに順番に反映する
 		this.ApplySingleCommand = new ReactiveCommand<FileChangeItem>().AddTo(this.CompositeDisposable);
 		this.ApplySingleCommand.SubscribeAwait(async (item, ct) => {
-			await this._service.ApplyChangesAsync(new[] { item }, false);
+			await this._service.ApplyDetectedChangesAsync([item]);
 		}, AwaitOperation.Sequential)
 			.AddTo(this.CompositeDisposable);
 

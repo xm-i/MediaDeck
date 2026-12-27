@@ -2973,6 +2973,9 @@ Switch display language.</value>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Ошибка синхронизации</value>
   </data>
+  <data name="FileChangeMonitor_AppliedSearchAgain_Message" xml:space="preserve">
+    <value>Изменения файлов применены к библиотеке. Чтобы обновить открытые списки, повторите поиск.</value>
+  </data>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
@@ -4654,8 +4657,14 @@ Switch display language.</value>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Открыть консоль журнала</value>
   </data>
-  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+  <data name="GlobalInfoBar_ShowLog" xml:space="preserve">
     <value>Показать журнал</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain" xml:space="preserve">
+    <value>Повторить поиск</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain_ToolTip" xml:space="preserve">
+    <value>Повторяет поиск во всех вкладках этого окна. Выделение снимается, а списки возвращаются к началу.</value>
   </data>
   <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
     <value>ru</value>

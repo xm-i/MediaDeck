@@ -2865,6 +2865,9 @@ Switch display language.</value>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>Erro ao aplicar a sincronização</value>
   </data>
+  <data name="FileChangeMonitor_AppliedSearchAgain_Message" xml:space="preserve">
+    <value>As alterações dos arquivos foram aplicadas à biblioteca. Pesquise novamente para atualizar as listas abertas.</value>
+  </data>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
@@ -4396,8 +4399,14 @@ Switch display language.</value>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Abrir o console de log</value>
   </data>
-  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+  <data name="GlobalInfoBar_ShowLog" xml:space="preserve">
     <value>Mostrar log</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain" xml:space="preserve">
+    <value>Pesquisar novamente</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain_ToolTip" xml:space="preserve">
+    <value>Pesquisa novamente em todas as guias desta janela. A seleção é desfeita e as listas voltam ao início.</value>
   </data>
   <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
     <value>pt-BR</value>

@@ -291,7 +291,7 @@ sequenceDiagram
 | クラス | 役割 |
 | --- | --- |
 | `FileSystemWatcherManager` | 管理対象フォルダーごとに `FileSystemWatcher` を作る。監視を始められない・途中で止まった場合は 30 秒ごとにやり直す |
-| `FileChangeMonitorService`（Singleton） | フォルダーの追加・削除への追従、変更の DB への反映（`ApplyChangesAsync`）、破棄（`DiscardChanges`） |
+| `FileChangeMonitorService`（Singleton） | フォルダーの追加・削除への追従、変更の DB への反映（`ApplyDetectedChangesAsync` / `ApplyChangesAsync`）、破棄（`DiscardChanges`） |
 | `FileChangeTracker`（Singleton） | イベントの蓄積、差分計算の予約、未処理の変更の一覧（`UnprocessedChanges`）の管理 |
 | `FileChangeReconciler` | DB と実際のファイルを突き合わせて `Added` / `Deleted` / `Renamed` / `Moved` に分類 |
 
@@ -316,7 +316,7 @@ sequenceDiagram
 
 ### 7.2 反映
 
-「反映」を押すと `FileChangeMonitorService.ApplyChangesAsync` を呼びます。アプリの中でファイルの名前を変えたり移動したりしたとき（`FileRelocator`）も、同じ処理で DB に反映します。
+「反映」を押すと `FileChangeMonitorService.ApplyDetectedChangesAsync` を呼びます。アプリの中でファイルの名前を変えたり移動したりしたとき（`FileRelocator`）は `ApplyChangesAsync` を呼び、同じ処理で DB に反映します。
 
 1. `Added` 以外を **1 トランザクション** で DB に反映する
    1. 削除を先に確定する（移動先のパスが一意制約に当たるのを避けるため）
@@ -325,6 +325,8 @@ sequenceDiagram
 2. DB から削除したアイテムのサムネイルを消し、タグの使用回数を減らす
 3. `Added` は **通常のファイル → ディレクトリの順** に `FileRegistrar` へ投入する（以降は 3 章の流れ）
 4. 反映した変更を未処理の一覧から除き、DB を変えた場合は `FilesChanged` を発行する
+
+開いている一覧は、検索し直すまで古いままです（名前・場所と「見つからないファイル」の表示）。選択とスクロールの位置を勝手に戻さないよう、自動では検索し直しません。その代わり、登録済みのアイテムの場所を変えたか削除した場合は、`ApplyDetectedChangesAsync` が検索し直すボタンの付いた通知を出します（`NotificationAction.SearchAgain`）。ボタンを押すと、通知を出したウィンドウの読み込み済みのタブすべてで検索し直します。アプリの中での移動・名前変更は、操作したタブで自動的に検索し直すため、通知を出しません。
 
 「無視」は `DiscardChanges` で一覧から除くだけです。
 

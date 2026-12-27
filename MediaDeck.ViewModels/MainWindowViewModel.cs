@@ -72,6 +72,8 @@ public class MainWindowViewModel : ViewModelBase {
 		}).AddTo(this.CompositeDisposable);
 
 		this.CloseTabCommand.Subscribe(this.CloseTab).AddTo(this.CompositeDisposable);
+
+		this.GlobalInfoBarViewModel.SearchAgainCommand.Subscribe(_ => this.SearchAgainInAllTabs()).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -133,6 +135,15 @@ public class MainWindowViewModel : ViewModelBase {
 		var createdTabContext = this.Tabs.FirstOrDefault(x => x.TabState.TabId == tabState.TabId);
 		if (createdTabContext != null) {
 			this.SelectedTab.Value = createdTabContext;
+		}
+	}
+
+	/// <summary>
+	/// このウィンドウの読み込み済みのタブすべてで検索し直します。未読み込みのタブは、開いたときに検索するため対象にしません。
+	/// </summary>
+	private void SearchAgainInAllTabs() {
+		foreach (var tab in this.Tabs) {
+			tab.Content.Value?.Reload();
 		}
 	}
 

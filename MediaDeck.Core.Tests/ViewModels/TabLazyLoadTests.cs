@@ -292,6 +292,28 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 通知の検索し直すボタンを押すと、そのウィンドウの読み込み済みのタブだけで検索し直し、未ロードのタブと別のウィンドウのタブには影響しないことを検証します（#589）。
+	/// </summary>
+	[Fact]
+	public void SearchAgainFromNotification_ReloadsOnlyLoadedTabsInWindow() {
+		using var env = new TestEnvironment();
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
+		var tabState3 = env.CreateTabState("Tab 3");
+		var otherWindowTab = env.CreateTabState("Tab 4");
+		using var vm = env.CreateMainWindowViewModel(env.CreateWindowState([tabState1, tabState2, tabState3], tabState1.TabId));
+		using var otherVm = env.CreateMainWindowViewModel(env.CreateWindowState([otherWindowTab], otherWindowTab.TabId));
+		vm.SelectedTab.Value = vm.Tabs.First(t => t.TabState.TabId == tabState2.TabId);
+
+		vm.GlobalInfoBarViewModel.SearchAgainCommand.Execute(Unit.Default);
+
+		env.GetTracker(tabState1.TabId).ReloadCallCount.ShouldBe(2);
+		env.GetTracker(tabState2.TabId).ReloadCallCount.ShouldBe(2);
+		env.GetTracker(tabState3.TabId).FactoryCallCount.ShouldBe(0);
+		env.GetTracker(otherWindowTab.TabId).ReloadCallCount.ShouldBe(1);
+	}
+
+	/// <summary>
 	/// 未ロードタブを別ウィンドウへ移動しても移動時点ではロードされず、移動先ウィンドウで選択された際に初めてロードされることを検証します。
 	/// </summary>
 	[Fact]

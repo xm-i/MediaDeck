@@ -2811,6 +2811,9 @@ Switch display language.</value>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>更改同步错误</value>
   </data>
+  <data name="FileChangeMonitor_AppliedSearchAgain_Message" xml:space="preserve">
+    <value>文件更改已应用到媒体库。重新搜索后，打开的列表会更新。</value>
+  </data>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
@@ -4267,8 +4270,14 @@ Switch display language.</value>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>打开日志控制台</value>
   </data>
-  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+  <data name="GlobalInfoBar_ShowLog" xml:space="preserve">
     <value>显示日志</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain" xml:space="preserve">
+    <value>重新搜索</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain_ToolTip" xml:space="preserve">
+    <value>在此窗口的所有选项卡中重新搜索。所选内容会取消选择，列表会回到顶部。</value>
   </data>
   <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
     <value>zh-Hans</value>

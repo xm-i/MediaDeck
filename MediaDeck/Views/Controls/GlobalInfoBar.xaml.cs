@@ -44,11 +44,15 @@ public sealed partial class GlobalInfoBar {
 	}
 
 	/// <summary>
-	/// 通知の「ログを表示」ボタンがクリックされたときに、ログコンソールを開きます。
+	/// 通知のボタンがクリックされたときに、検索し直すか、ログコンソールを開きます。
 	/// </summary>
 	/// <param name="sender">イベント送信元</param>
 	/// <param name="e">イベント引数</param>
-	private void ShowLogButton_Click(object sender, RoutedEventArgs e) {
+	private void ActionButton_Click(object sender, RoutedEventArgs e) {
+		if (this.ViewModel is { IsSearchAgainAction.Value: true } viewModel) {
+			viewModel.SearchAgainCommand.Execute(R3.Unit.Default);
+			return;
+		}
 		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<LogConsoleWindow>(this);
 	}
 }

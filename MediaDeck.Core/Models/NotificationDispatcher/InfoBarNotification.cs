@@ -39,6 +39,14 @@ public record InfoBarNotification {
 	} = 3000;
 
 	/// <summary>
+	/// 通知に付けるボタンの操作
+	/// </summary>
+	public NotificationAction Action {
+		get;
+		init;
+	} = NotificationAction.None;
+
+	/// <summary>
 	/// AppNotificationからInfoBarNotificationに変換
 	/// </summary>
 	/// <param name="appNotification">変換元のアプリケーション通知</param>
@@ -48,7 +56,8 @@ public record InfoBarNotification {
 			Message = appNotification.Message,
 			Title = appNotification.Title,
 			Severity = appNotification.Severity,
-			AutoCloseMilliseconds = appNotification.AutoCloseMilliseconds
+			AutoCloseMilliseconds = appNotification.AutoCloseMilliseconds,
+			Action = appNotification.Action
 		};
 	}
 
