@@ -18,6 +18,7 @@ namespace MediaDeck.Core.Tests.Services.ViewHistory;
 /// <summary>
 /// <see cref="MediaViewHistoryService"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaViewHistoryServiceTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly DatabaseWriteCoordinator _coordinator = new();

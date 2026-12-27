@@ -17,6 +17,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="MediaContentLibrary"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaContentLibraryTests : IDisposable {
 	private readonly MediaContentLibrary _sut;
 	private readonly SearchConditionManager _searchConditionManager;

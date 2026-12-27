@@ -8,6 +8,7 @@ using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.NotificationDispatcher;
 
+[Collection(FileNotificationsCollection.Name)]
 public class FileNotificationsTests {
 	[Fact]
 	public void FileRegistered_IsNotNull() {
