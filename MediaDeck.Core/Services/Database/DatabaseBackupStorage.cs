@@ -44,7 +44,27 @@ internal static partial class DatabaseBackupStorage {
 			_ => string.Empty
 		};
 		var time = timestamp.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-		var basePath = string.Create(CultureInfo.InvariantCulture, $"{Path.GetFullPath(databaseFilePath)}.bak-v{databaseVersion}-{time}{marker}");
+		return AvoidExistingFile(string.Create(CultureInfo.InvariantCulture, $"{Path.GetFullPath(databaseFilePath)}.bak-v{databaseVersion}-{time}{marker}"));
+	}
+
+	/// <summary>
+	/// 壊れていて読み取れないデータベースを残すときの、ファイルパスを生成します。既存ファイルと重複する場合は連番を付与します。
+	/// 復元できないため、バックアップの一覧に出ない名前にします。
+	/// </summary>
+	/// <param name="databaseFilePath">壊れた DB のファイルパス。</param>
+	/// <param name="timestamp">ファイル名に含める日時。</param>
+	/// <returns>まだ存在しないファイルのフルパス。</returns>
+	public static string CreateCorruptedFilePath(string databaseFilePath, DateTime timestamp) {
+		var time = timestamp.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+		return AvoidExistingFile($"{Path.GetFullPath(databaseFilePath)}.corrupted-{time}");
+	}
+
+	/// <summary>
+	/// 同じ名前のファイルがすでにある場合に、連番を付けた名前にします。
+	/// </summary>
+	/// <param name="basePath">付けたい名前のフルパス。</param>
+	/// <returns>まだ存在しないファイルのフルパス。</returns>
+	private static string AvoidExistingFile(string basePath) {
 		var candidate = basePath;
 		for (var i = 1; File.Exists(candidate); i++) {
 			candidate = $"{basePath}-{i}";

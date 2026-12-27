@@ -4,6 +4,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database.Migrations;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
+using SQLitePCL;
 
 namespace MediaDeck.Core.Services.Database;
 
@@ -115,9 +116,9 @@ public class DatabaseRestoreService : ServiceBase {
 		var replacement = File.Exists(this.RequestFilePath) ? this.ReplaceWithReservedBackup() : null;
 		try {
 			await this._migrationService.InitializeAsync(databaseFilePath, cancellationToken).ConfigureAwait(false);
-		} catch (Exception ex) when (replacement?.PreviousFilePath is not null && ex is not OperationCanceledException) {
+		} catch (Exception ex) when (replacement?.Previous is not null && ex is not OperationCanceledException) {
 			this._logger.LogError(ex, "復元したデータベースを使える状態にできなかったため、復元前のデータベースに戻します。");
-			this.Undo(replacement.PreviousFilePath);
+			this.Undo(replacement.Previous);
 			this.Outcome = new DatabaseRestoreOutcome(false, null);
 			await this._migrationService.InitializeAsync(databaseFilePath, cancellationToken).ConfigureAwait(false);
 			return;
@@ -158,7 +159,7 @@ public class DatabaseRestoreService : ServiceBase {
 	/// <returns>入れ替えの内容。入れ替えられなかった場合は <c>null</c>。</returns>
 	private Replacement? ReplaceWithReservedBackup() {
 		var databaseFilePath = this._appPathProvider.DatabaseFilePath;
-		string? previousFilePath = null;
+		KeptDatabase? previous = null;
 		try {
 			var backup = this.ReadReservedBackup();
 			// 時間のかかるコピーを先に済ませ、入れ替えは名前の変更だけで終わるようにする
@@ -172,18 +173,18 @@ public class DatabaseRestoreService : ServiceBase {
 
 			// 入れ替えたあとに予約が残ると、次の起動でもう一度復元してしまう。消せない場合は入れ替えない
 			File.Delete(this.RequestFilePath);
-			previousFilePath = this.KeepCurrentDatabase();
+			previous = this.KeepCurrentDatabase();
 			try {
 				this.PlaceTemporaryFile();
 			} catch {
-				if (previousFilePath is not null) {
-					SafeFileUtility.MoveWithRetry(previousFilePath, databaseFilePath);
+				if (previous is not null) {
+					this.PutBack(previous);
 				}
 				throw;
 			}
-			this._logger.LogInformation("データベースを復元しました: {FilePath}（復元前のデータベース: {PreviousFilePath}）", backup.FilePath, previousFilePath);
-			return new Replacement(backup, previousFilePath);
-		} catch (Exception ex) when (previousFilePath is null || File.Exists(databaseFilePath)) {
+			this._logger.LogInformation("データベースを復元しました: {FilePath}（復元前のデータベース: {PreviousFilePath}）", backup.FilePath, previous?.FilePath);
+			return new Replacement(backup, previous);
+		} catch (Exception ex) when (previous is null || File.Exists(databaseFilePath)) {
 			// 名前を変えたデータベースを元に戻せなかった場合は、空のデータベースで起動しないよう、起動の失敗として扱う（次の起動で続きを行う）
 			this._logger.LogError(ex, "データベースを復元できませんでした。復元前のデータベースのまま起動します。");
 			DatabaseBackupStorage.TryDelete(this.RequestFilePath);
@@ -205,7 +206,7 @@ public class DatabaseRestoreService : ServiceBase {
 	/// 別のデータベースの変更（WAL）が残っていると、入れ替えたデータベースに混ざって壊れるため削除します。
 	/// </summary>
 	private void DeleteWriteAheadLog() {
-		File.Delete($"{this._appPathProvider.DatabaseFilePath}-wal");
+		File.Delete(GetWriteAheadLogPath(this._appPathProvider.DatabaseFilePath));
 		File.Delete($"{this._appPathProvider.DatabaseFilePath}-shm");
 	}
 
@@ -226,37 +227,91 @@ public class DatabaseRestoreService : ServiceBase {
 	/// <summary>
 	/// 今のデータベースの名前を変えて、復元前のバックアップとして残します。
 	/// 中身を読み直さずに済むため、一部が壊れたデータベースでもそのまま残せます。
+	/// 壊れていてバージョンも読み取れない場合は、復元できるバックアップには含めず、別の名前で残します。
 	/// </summary>
-	/// <returns>残したバックアップのフルパス。データベースが無い場合は <c>null</c>。</returns>
+	/// <returns>残したデータベース。データベースが無い場合は <c>null</c>。</returns>
 	/// <exception cref="IOException">別のプロセスが使っているなどで、1 つのファイルにまとめられない場合。</exception>
-	private string? KeepCurrentDatabase() {
+	private KeptDatabase? KeepCurrentDatabase() {
 		var databaseFilePath = this._appPathProvider.DatabaseFilePath;
 		if (!File.Exists(databaseFilePath)) {
 			return null;
 		}
 
 		int version;
-		using (var connection = OpenFile(databaseFilePath, SqliteOpenMode.ReadWrite)) {
+		try {
+			using var connection = OpenFile(databaseFilePath, SqliteOpenMode.ReadWrite);
+			// 閉じるときに WAL を取り込んで消す動作を止める。壊れていて読み取れなかった場合に、手を加えずに残すため
+			_ = raw.sqlite3_db_config(connection.Handle, raw.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, 1, out _);
 			version = ReadVersion(connection);
 			// 前回異常終了していると、直近の変更が別ファイル（WAL）に残っている。本体に取り込んでから名前を変える
 			var journalMode = ExecuteScalar(connection, "PRAGMA journal_mode=DELETE;") as string;
 			if (!string.Equals(journalMode, "delete", StringComparison.OrdinalIgnoreCase)) {
 				throw new IOException($"The current database could not be merged into a single file (journal mode: {journalMode}).");
 			}
+		} catch (Exception ex) when (DatabaseCorruption.IsVersionUnreadable(ex)) {
+			this._logger.LogWarning(ex, "今のデータベースは壊れていて読み取れないため、別の名前で残して復元を続けます。");
+			return this.KeepUnreadableDatabase();
 		}
 		var keptFilePath = DatabaseBackupStorage.CreateFilePath(databaseFilePath, DatabaseBackupKind.BeforeRestore, version, DateTime.Now);
 		SafeFileUtility.MoveWithRetry(databaseFilePath, keptFilePath);
-		return keptFilePath;
+		return new KeptDatabase(keptFilePath, null);
+	}
+
+	/// <summary>
+	/// 壊れていて読み取れないデータベースを、本体に取り込めない変更（WAL）と一緒に、別の名前で残します。
+	/// </summary>
+	/// <returns>残したデータベース。</returns>
+	private KeptDatabase KeepUnreadableDatabase() {
+		var databaseFilePath = this._appPathProvider.DatabaseFilePath;
+		var keptFilePath = DatabaseBackupStorage.CreateCorruptedFilePath(databaseFilePath, DateTime.Now);
+		var writeAheadLogPath = GetWriteAheadLogPath(databaseFilePath);
+		string? keptWriteAheadLogPath = null;
+		if (File.Exists(writeAheadLogPath)) {
+			// 移動だと、途中で終了したときに本体と離れてしまう。元のファイルは、入れ替えるときに消す
+			keptWriteAheadLogPath = GetWriteAheadLogPath(keptFilePath);
+			File.Copy(writeAheadLogPath, keptWriteAheadLogPath);
+		}
+		try {
+			SafeFileUtility.MoveWithRetry(databaseFilePath, keptFilePath);
+		} catch {
+			if (keptWriteAheadLogPath is not null) {
+				DatabaseBackupStorage.TryDelete(keptWriteAheadLogPath);
+			}
+			throw;
+		}
+		return new KeptDatabase(keptFilePath, keptWriteAheadLogPath);
 	}
 
 	/// <summary>
 	/// 復元したデータベースを捨て、復元前のデータベースに戻します。
 	/// </summary>
-	/// <param name="previousFilePath">復元前のデータベースを残したバックアップのフルパス。</param>
-	private void Undo(string previousFilePath) {
+	/// <param name="previous">残しておいた復元前のデータベース。</param>
+	private void Undo(KeptDatabase previous) {
 		SqliteConnection.ClearAllPools();
 		this.DeleteWriteAheadLog();
-		SafeFileUtility.MoveWithRetry(previousFilePath, this._appPathProvider.DatabaseFilePath, overwrite: true);
+		this.PutBack(previous);
+	}
+
+	/// <summary>
+	/// 残しておいたデータベースを、元の場所に戻します。
+	/// </summary>
+	/// <param name="kept">残しておいたデータベース。</param>
+	private void PutBack(KeptDatabase kept) {
+		var databaseFilePath = this._appPathProvider.DatabaseFilePath;
+		// WAL を先に置くと、その直後に終了したときに、復元したデータベースに別のデータベースの変更が混ざる
+		SafeFileUtility.MoveWithRetry(kept.FilePath, databaseFilePath, overwrite: true);
+		if (kept.WriteAheadLogPath is not null) {
+			SafeFileUtility.MoveWithRetry(kept.WriteAheadLogPath, GetWriteAheadLogPath(databaseFilePath), overwrite: true);
+		}
+	}
+
+	/// <summary>
+	/// データベースの、本体に取り込まれていない変更を持つファイル（WAL）のパスを取得します。
+	/// </summary>
+	/// <param name="databaseFilePath">データベースのパス。</param>
+	/// <returns>WAL のパス。</returns>
+	private static string GetWriteAheadLogPath(string databaseFilePath) {
+		return $"{databaseFilePath}-wal";
 	}
 
 	/// <summary>
@@ -307,6 +362,13 @@ public class DatabaseRestoreService : ServiceBase {
 	/// 入れ替えの内容。
 	/// </summary>
 	/// <param name="Backup">復元したバックアップ。</param>
-	/// <param name="PreviousFilePath">復元前のデータベースを残したバックアップのフルパス。データベースが無かった場合は <c>null</c>。</param>
-	private sealed record Replacement(DatabaseBackupFile Backup, string? PreviousFilePath);
+	/// <param name="Previous">残した復元前のデータベース。データベースが無かった場合は <c>null</c>。</param>
+	private sealed record Replacement(DatabaseBackupFile Backup, KeptDatabase? Previous);
+
+	/// <summary>
+	/// 名前を変えて残したデータベース。
+	/// </summary>
+	/// <param name="FilePath">残したデータベースのフルパス。</param>
+	/// <param name="WriteAheadLogPath">一緒に残した WAL のフルパス。本体に取り込んだ場合や、無かった場合は <c>null</c>。</param>
+	private sealed record KeptDatabase(string FilePath, string? WriteAheadLogPath);
 }

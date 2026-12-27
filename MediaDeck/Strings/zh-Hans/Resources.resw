@@ -1620,6 +1620,19 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>数据库已由更高版本的 MediaDeck 更新，此版本无法打开（数据库版本：{0}，支持的版本：{1}）。请将 MediaDeck 更新到最新版本。</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>数据库已损坏，因此 MediaDeck 无法启动。要恢复到备份，请打开以下文件夹并按步骤操作。
+{0}
+
+1. 将“{1}”“{1}-wal”“{1}-shm”中存在的文件全部移动到其他文件夹。
+2. 复制“{2}”，并将副本重命名为“{1}”。
+3. 启动 MediaDeck。</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>数据库已损坏，因此 MediaDeck 无法启动。未找到可恢复的备份。
+将以下文件夹中的“{1}”“{1}-wal”“{1}-shm”（存在的文件）全部移动到其他文件夹后，即可使用空数据库启动。已添加的文件、标签和评分不会保留。
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>无法读取以下文件，MediaDeck 将关闭。该文件可能正被其他应用使用。请稍候片刻，然后重新启动 MediaDeck。
 {0}</value>

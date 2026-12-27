@@ -1656,6 +1656,19 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>La base de données a été mise à jour par une version plus récente de MediaDeck et ne peut pas être ouverte par cette version (version de la base de données : {0}, version prise en charge : {1}). Mettez à jour MediaDeck vers la dernière version.</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>MediaDeck n’a pas pu démarrer, car la base de données est endommagée. Pour revenir à une sauvegarde, ouvrez le dossier suivant et procédez comme suit.
+{0}
+
+1. Déplacez « {1} », « {1}-wal » et « {1}-shm » vers un autre dossier. Ignorez ceux qui n’existent pas.
+2. Faites une copie de « {2} » et renommez la copie en « {1} ».
+3. Démarrez MediaDeck.</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>MediaDeck n’a pas pu démarrer, car la base de données est endommagée. Aucune sauvegarde pouvant être restaurée n’a été trouvée.
+Pour démarrer avec une base de données vide, déplacez « {1} », « {1}-wal » et « {1}-shm » (ceux qui existent) du dossier suivant vers un autre dossier. Les fichiers ajoutés, les étiquettes et les classements ne seront pas conservés.
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>MediaDeck va se fermer, car le fichier suivant ne peut pas être lu. Il est peut-être utilisé par une autre application. Patientez un instant, puis redémarrez MediaDeck.
 {0}</value>

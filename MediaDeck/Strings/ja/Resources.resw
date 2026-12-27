@@ -1620,6 +1620,19 @@ Restart the app for the change to take effect.</value>
   <data name="App_StartupError_DatabaseTooNew" xml:space="preserve">
     <value>データベースはより新しいバージョンの MediaDeck で更新されているため、このバージョンでは開けません（データベースのバージョン: {0}、対応バージョン: {1}）。MediaDeck を最新版に更新してください。</value>
   </data>
+  <data name="App_StartupError_DatabaseCorrupted" xml:space="preserve">
+    <value>データベースが壊れているため、MediaDeck を起動できませんでした。バックアップから戻すには、次のフォルダを開いて操作してください。
+{0}
+
+1. 「{1}」「{1}-wal」「{1}-shm」のうち、あるものをすべて別のフォルダへ移します。
+2. 「{2}」をコピーし、コピーの名前を「{1}」に変えます。
+3. MediaDeck を起動します。</value>
+  </data>
+  <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
+    <value>データベースが壊れているため、MediaDeck を起動できませんでした。復元できるバックアップは見つかりませんでした。
+次のフォルダにある「{1}」「{1}-wal」「{1}-shm」のうち、あるものをすべて別のフォルダへ移すと、空のデータベースで起動できます。登録したファイルやタグ、評価は引き継がれません。
+{0}</value>
+  </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
     <value>次のファイルを読み込めないため、MediaDeck を終了します。他のアプリが使用中の可能性があります。しばらく待ってから、もう一度起動してください。
 {0}</value>
