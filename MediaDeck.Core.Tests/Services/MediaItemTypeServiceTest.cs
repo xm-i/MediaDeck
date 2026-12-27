@@ -335,17 +335,26 @@ public class MediaItemTypeServiceTest {
 
 	private sealed class TestFileModel : ModelBase, IMediaItemModel {
 		private readonly Subject<Unit> _changed = new();
+		private readonly Subject<Unit> _thumbnailChanged = new();
 
 		public TestFileModel(MediaType mediaType, string filePath, string createdBy) {
 			this.MediaType = mediaType;
 			this.FilePath = filePath;
 			this.DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty;
 			this.CreatedBy = createdBy;
+			this._changed.AddTo(this.CompositeDisposable);
+			this._thumbnailChanged.AddTo(this.CompositeDisposable);
 		}
 
 		public Observable<Unit> Changed {
 			get {
 				return this._changed.AsObservable();
+			}
+		}
+
+		public Observable<Unit> ThumbnailChanged {
+			get {
+				return this._thumbnailChanged.AsObservable();
 			}
 		}
 
@@ -559,6 +568,10 @@ public class MediaItemTypeServiceTest {
 
 		public void NotifyChanged() {
 			this._changed.OnNext(Unit.Default);
+		}
+
+		public void NotifyThumbnailChanged() {
+			this._thumbnailChanged.OnNext(Unit.Default);
 		}
 
 	}

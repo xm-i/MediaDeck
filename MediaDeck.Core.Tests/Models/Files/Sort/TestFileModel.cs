@@ -22,6 +22,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 
 	public Observable<Unit> Changed { get; } = Observable.Empty<Unit>();
 
+	/// <summary>サムネイルのみの変更通知。</summary>
+	public Observable<Unit> ThumbnailChanged { get; } = Observable.Empty<Unit>();
+
 	public long Id {
 		get {
 			return this.MediaItemId;
@@ -174,6 +177,10 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 
 	/// <summary>テスト用スタブのため何もしない。</summary>
 	public void NotifyChanged() {
+	}
+
+	/// <summary>テスト用スタブのため何もしない。</summary>
+	public void NotifyThumbnailChanged() {
 	}
 
 	/// <summary>テスト用スタブのため何もしない。</summary>

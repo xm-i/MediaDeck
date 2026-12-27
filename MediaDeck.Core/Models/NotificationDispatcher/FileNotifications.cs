@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 
@@ -25,6 +26,20 @@ public static class FileNotifications {
 	/// ファイルの再解析がデータベースへ反映された際の通知ストリーム
 	/// </summary>
 	public static Subject<MediaItem> FileReanalyzed {
+		get;
+	} = new();
+
+	/// <summary>
+	/// 一括再解析のまとまりが終わった際の通知ストリーム
+	/// </summary>
+	public static Subject<Unit> ReanalysisBatchCompleted {
+		get;
+	} = new();
+
+	/// <summary>
+	/// 複数ファイルの評価変更がモデルへ反映された際の通知ストリーム
+	/// </summary>
+	public static Subject<IReadOnlyCollection<IMediaItemModel>> RatesUpdated {
 		get;
 	} = new();
 

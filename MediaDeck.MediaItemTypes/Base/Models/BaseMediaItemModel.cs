@@ -26,10 +26,18 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	private readonly Subject<Unit> _changed = new();
+	private readonly Subject<Unit> _thumbnailChanged = new();
 
 	public Observable<Unit> Changed {
 		get {
 			return this._changed.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
+	public Observable<Unit> ThumbnailChanged {
+		get {
+			return this._thumbnailChanged.AsObservable();
 		}
 	}
 
@@ -43,6 +51,7 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 		this.FileOperator = fileOperator;
 		this.MediaType = mediaType;
 		this._changed.AddTo(this.CompositeDisposable);
+		this._thumbnailChanged.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -404,5 +413,13 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 			return;
 		}
 		this._changed.OnNext(Unit.Default);
+	}
+
+	/// <inheritdoc />
+	public void NotifyThumbnailChanged() {
+		if (this.DisposeState != DisposeState.NotDisposed || this._thumbnailChanged.IsDisposed) {
+			return;
+		}
+		this._thumbnailChanged.OnNext(Unit.Default);
 	}
 }

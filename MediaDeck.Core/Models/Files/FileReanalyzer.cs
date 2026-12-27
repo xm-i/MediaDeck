@@ -47,31 +47,40 @@ public class FileReanalyzer(
 
 		var succeededCount = 0;
 		var failedCount = 0;
-		foreach (var target in targets) {
-			ct.ThrowIfCancellationRequested();
-			MediaItem? updated;
-			try {
-				updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, target.MediaType, ct).ConfigureAwait(false);
-			} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
-				throw;
-			} catch (OperationCanceledException) {
-				// 登録レーンが中止された（ステータスバーの中止ボタンなど）。続けると中止したことにならないため、
-				// 残りは再解析せず、中止した分は失敗に数えずに、ここまでの結果だけを通知する
-				break;
-			} catch (Exception) {
-				// 例外の内容は登録レーン（BackgroundWorker）がログへ記録済みのため、ここでは失敗として数えて残りの再解析を続ける。
-				// 途中で止めると結果が通知されず、利用者には何も起きなかったように見えてしまう
-				failedCount++;
-				continue;
+		var hasUpdated = false;
+		try {
+			foreach (var target in targets) {
+				ct.ThrowIfCancellationRequested();
+				MediaItem? updated;
+				try {
+					updated = await this._fileRegistrar.ReanalyzeAndWaitAsync(target.Id, target.FilePath, target.MediaType, ct).ConfigureAwait(false);
+				} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+					throw;
+				} catch (OperationCanceledException) {
+					// 登録レーンが中止された（ステータスバーの中止ボタンなど）。続けると中止したことにならないため、
+					// 残りは再解析せず、中止した分は失敗に数えずに、ここまでの結果だけを通知する
+					break;
+				} catch (Exception) {
+					// 例外の内容は登録レーン（BackgroundWorker）がログへ記録済みのため、ここでは失敗として数えて残りの再解析を続ける。
+					// 途中で止めると結果が通知されず、利用者には何も起きなかったように見えてしまう
+					failedCount++;
+					continue;
+				}
+				if (updated == null) {
+					continue;
+				}
+				hasUpdated = true;
+				// ファイルが無い場合は、状態を変えずに IsExists だけが false になる
+				if (updated is { IsExists: true, HealthStatus: FileHealthStatus.Normal }) {
+					succeededCount++;
+				} else {
+					failedCount++;
+				}
 			}
-			if (updated == null) {
-				continue;
-			}
-			// ファイルが無い場合は、状態を変えずに IsExists だけが false になる
-			if (updated is { IsExists: true, HealthStatus: FileHealthStatus.Normal }) {
-				succeededCount++;
-			} else {
-				failedCount++;
+		} finally {
+			// 途中でキャンセルされた場合でも、更新済みの分を複数選択の詳細ペインへ 1 回で反映する
+			if (hasUpdated) {
+				FileNotifications.ReanalysisBatchCompleted.OnNext(Unit.Default);
 			}
 		}
 

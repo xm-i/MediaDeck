@@ -3,6 +3,7 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Primitives;
 using Microsoft.Extensions.Logging;
 
@@ -19,6 +20,7 @@ public class PropertiesDetailModel : ModelBase {
 	private readonly MediaItemRateEditor _rateEditor;
 	private readonly FilePropertyListBuilder _propertyListBuilder;
 	private readonly ILogger<PropertiesDetailModel> _logger;
+	private IMediaItemModel[] _currentFiles = [];
 
 	/// <summary>
 	/// 表示用のプロパティ一覧（複数選択時は要約）
@@ -103,13 +105,33 @@ public class PropertiesDetailModel : ModelBase {
 		this._metadataTarget
 			.SubscribeAwait(this.LoadMetadataAsync, AwaitOperation.Switch)
 			.AddTo(this.CompositeDisposable);
+
+		// 複数選択時は個別ファイルの Changed を購読しないため、評価変更はまとまり単位の通知で受ける
+		FileNotifications.RatesUpdated
+			.Subscribe(this.OnRatesUpdated)
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
 	/// 対象ファイル群から各種状態を算出してプロパティを更新します。
+	/// 複数選択時は個別ファイルの変更通知を購読せず、評価変更・再解析完了などのまとまり単位の通知で更新します。
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
+		this._currentFiles = files;
+		this._propertyChangedSubscription.Disposable = files is [var single] && single.Changed is { } changed
+			? changed
+				.CoalesceOnCurrentContext()
+				.Subscribe(_ => this.RefreshCore())
+			: null;
+		this.RefreshCore();
+	}
+
+	/// <summary>
+	/// 現在保持している対象ファイル群から各種状態を再計算します（購読は張り直しません）。
+	/// </summary>
+	private void RefreshCore() {
+		var files = this._currentFiles;
 		this.Properties.Value = this._propertyListBuilder.Build(files);
 		this.RateSummary.Value = MediaItemRateSummary.Create(files);
 
@@ -129,16 +151,20 @@ public class PropertiesDetailModel : ModelBase {
 			this.ErrorMessage.Value = string.Empty;
 		}
 		this._metadataTarget.OnNext(files.Length == 1 ? files[0].Id : null);
+	}
 
-		this._propertyChangedSubscription.Disposable =
-			files
-				.Where(m => m.Changed != null)
-				.Select(m => m.Changed)
-				.Merge()
-				.CoalesceOnCurrentContext()
-				.Subscribe(_ => {
-					this.Refresh(files);
-				});
+	/// <summary>
+	/// 複数選択中に評価変更のまとまり通知を受けた際、対象が重なっていれば評価の要約だけを更新します。
+	/// </summary>
+	/// <param name="updatedFiles">評価が変更されたファイル群</param>
+	private void OnRatesUpdated(IReadOnlyCollection<IMediaItemModel> updatedFiles) {
+		if (this._currentFiles.Length <= 1 || updatedFiles.Count == 0) {
+			return;
+		}
+		var updatedSet = new HashSet<IMediaItemModel>(updatedFiles, ReferenceEqualityComparer.Instance);
+		if (this._currentFiles.Any(updatedSet.Contains)) {
+			this.RateSummary.Value = MediaItemRateSummary.Create(this._currentFiles);
+		}
 	}
 
 	/// <summary>

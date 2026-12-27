@@ -201,6 +201,14 @@ public class TabContentViewModel : ViewModelBase {
 			.Subscribe(x => {
 				this.DetailSelectorViewModel.TargetFiles.Value = x.Select(v => v.FileModel).ToArray();
 			}).AddTo(this.CompositeDisposable);
+
+		// 複数選択時は個別ファイルの Changed を購読しないため、まとまり単位の更新完了後に 1 回だけ再計算する
+		this.ViewerSelectorViewModel.MediaContentLibraryViewModel.BatchUpdated
+			.Subscribe(_ => {
+				if (this.DetailSelectorViewModel.TargetFiles.Value is { Length: > 1 }) {
+					this.DetailSelectorViewModel.Refresh();
+				}
+			}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>

@@ -89,7 +89,7 @@ public class TagsDetailModel : ModelBase {
 					}
 				}
 				if (updated) {
-					this.Refresh(this._currentFiles);
+					this.RefreshCore();
 				}
 			})
 			.AddTo(this.CompositeDisposable);
@@ -98,7 +98,7 @@ public class TagsDetailModel : ModelBase {
 			tagChanged
 				.Subscribe(changedTag => {
 					if (this._currentFiles.Any(file => file.Tags.Any(t => t.TagId == changedTag.TagId))) {
-						this.Refresh(this._currentFiles);
+						this.RefreshCore();
 					}
 				})
 				.AddTo(this.CompositeDisposable);
@@ -108,7 +108,7 @@ public class TagsDetailModel : ModelBase {
 			tagCategoryChanged
 				.Subscribe(changedCategory => {
 					if (this._currentFiles.Any(file => file.Tags.Any(t => t.TagCategory == changedCategory))) {
-						this.Refresh(this._currentFiles);
+						this.RefreshCore();
 					}
 				})
 				.AddTo(this.CompositeDisposable);
@@ -117,10 +117,24 @@ public class TagsDetailModel : ModelBase {
 
 	/// <summary>
 	/// タグリストを再計算して更新します。
+	/// 複数選択時は個別ファイルの変更通知を購読せず、タグ操作や一括更新完了時の再計算で更新します。
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
 		this._currentFiles = files;
+		this._propertyChangedSubscription.Disposable = files is [var single] && single.Changed is { } changed
+			? changed
+				.CoalesceOnCurrentContext()
+				.Subscribe(_ => this.RefreshCore())
+			: null;
+		this.RefreshCore();
+	}
+
+	/// <summary>
+	/// 現在保持している対象ファイル群からタグ一覧を再計算します（購読は張り直しません）。
+	/// </summary>
+	private void RefreshCore() {
+		var files = this._currentFiles;
 		this.TargetFileCount = files.Length;
 		// 選択していない間に削除されたタグは、読み込み済みのファイルに残っているため、ここで取り除く
 		foreach (var file in files) {
@@ -140,16 +154,6 @@ public class TagsDetailModel : ModelBase {
 				.ThenBy(x => x.Value.TagId));
 		}
 
-		this._propertyChangedSubscription.Disposable =
-			files
-				.Where(m => m.Changed != null)
-				.Select(m => m.Changed)
-				.Merge()
-				.CoalesceOnCurrentContext()
-				.Subscribe(_ => {
-					this.Refresh(files);
-				});
-
 		this._refreshed.OnNext(Unit.Default);
 	}
 
@@ -161,7 +165,7 @@ public class TagsDetailModel : ModelBase {
 	public async Task AddTagAsync(IMediaItemModel[] files, ITagModel tag) {
 		await this._tagsManager.AddTagAsync(files, tag);
 		// 待機中に選択が変わっていても、表示は操作対象ではなく現在の選択に合わせる
-		this.Refresh(this._currentFiles);
+		this.RefreshCore();
 	}
 
 	/// <summary>
@@ -172,7 +176,7 @@ public class TagsDetailModel : ModelBase {
 	public async Task RemoveTagAsync(IMediaItemModel[] files, int tagId) {
 		await this._tagsManager.RemoveTagAsync(files, tagId);
 		// 待機中に選択が変わっていても、表示は操作対象ではなく現在の選択に合わせる
-		this.Refresh(this._currentFiles);
+		this.RefreshCore();
 	}
 
 	/// <summary>

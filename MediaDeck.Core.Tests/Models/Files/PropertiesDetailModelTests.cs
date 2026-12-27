@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,6 +18,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="PropertiesDetailModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class PropertiesDetailModelTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PropertiesDetailModel _sut;
@@ -426,5 +428,98 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		this._sut.HasReadError.Value.ShouldBeFalse();
 		this._sut.ReadErrorCount.Value.ShouldBe(0);
 		this._sut.ErrorMessage.Value.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 複数選択時は個別ファイルの変更通知を購読せず、再集計されないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_MultipleFiles_IgnoresIndividualChangedNotifications() {
+		var (first, firstChanged) = CreateRatedFile(2);
+		var (second, secondChanged) = CreateRatedFile(4);
+		this._sut.Refresh([first, second]);
+		var propertiesUpdates = 0;
+		var rateUpdates = 0;
+		using var propSub = this._sut.Properties.Skip(1).Subscribe(_ => propertiesUpdates++);
+		using var rateSub = this._sut.RateSummary.Skip(1).Subscribe(_ => rateUpdates++);
+
+		first.Rate = 5;
+		firstChanged.OnNext(Unit.Default);
+		second.Rate = 5;
+		secondChanged.OnNext(Unit.Default);
+
+		propertiesUpdates.ShouldBe(0);
+		rateUpdates.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
+	}
+
+	/// <summary>
+	/// 複数選択時に評価変更のまとまり通知が選択中ファイルと重なる場合のみ評価の要約を更新し、
+	/// プロパティ一覧の配列は再構築しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void RatesUpdated_MultipleFiles_UpdatesOnlyRateSummaryWhenOverlapping() {
+		var (first, _) = CreateRatedFile(2);
+		var (second, _) = CreateRatedFile(4);
+		var (other, _) = CreateRatedFile(1);
+		this._sut.Refresh([first, second]);
+		var initialProperties = this._sut.Properties.Value;
+		var propertiesUpdates = 0;
+		var rateUpdates = 0;
+		using var propSub = this._sut.Properties.Skip(1).Subscribe(_ => propertiesUpdates++);
+		using var rateSub = this._sut.RateSummary.Skip(1).Subscribe(_ => rateUpdates++);
+
+		other.Rate = 5;
+		FileNotifications.RatesUpdated.OnNext([other]);
+		rateUpdates.ShouldBe(0);
+		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
+
+		first.Rate = 4;
+		FileNotifications.RatesUpdated.OnNext([first]);
+		rateUpdates.ShouldBe(1);
+		propertiesUpdates.ShouldBe(0);
+		this._sut.Properties.Value.ShouldBeSameAs(initialProperties);
+		this._sut.RateSummary.Value.Average.ShouldBe(4.0);
+	}
+
+	/// <summary>
+	/// 単一選択時にサムネイル変更通知だけでは再集計せず、変更通知が複数回届いても再購読しないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_SingleFile_IgnoresThumbnailChangedAndDoesNotResubscribeOnChanged() {
+		using var context = new ManualSynchronizationContext();
+		var subscribeCount = 0;
+		var changedSubject = new Subject<Unit>();
+		var thumbnailChanged = new Subject<Unit>();
+		var countingChanged = Observable.Create<Unit>(observer => {
+			subscribeCount++;
+			return changedSubject.Subscribe(observer.OnNext, observer.OnErrorResume, observer.OnCompleted);
+		});
+		var file = new Mock<IMediaItemModel>();
+		file.SetupProperty(x => x.Rate, 2);
+		file.SetupGet(x => x.FilePath).Returns(Path.Combine("photos", "single.jpg"));
+		file.SetupGet(x => x.Description).Returns(string.Empty);
+		file.SetupGet(x => x.Properties).Returns([]);
+		file.SetupGet(x => x.Changed).Returns(countingChanged);
+		file.SetupGet(x => x.ThumbnailChanged).Returns(thumbnailChanged);
+
+		this._sut.Refresh([file.Object]);
+		subscribeCount.ShouldBe(1);
+		var propertiesUpdates = 0;
+		using var propSub = this._sut.Properties.Skip(1).Subscribe(_ => propertiesUpdates++);
+
+		thumbnailChanged.OnNext(Unit.Default);
+		context.RunAll();
+		propertiesUpdates.ShouldBe(0);
+
+		file.Object.Rate = 5;
+		changedSubject.OnNext(Unit.Default);
+		context.RunAll();
+		changedSubject.OnNext(Unit.Default);
+		context.RunAll();
+
+		this._sut.RateSummary.Value.Average.ShouldBe(5.0);
+		propertiesUpdates.ShouldBe(2);
+		subscribeCount.ShouldBe(1);
 	}
 }

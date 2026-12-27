@@ -35,6 +35,15 @@ public class MediaContentLibrary : ModelBase {
 	/// <summary>現在の検索結果に読み込み済みのメディアアイテム ID（追加読み込みで、続きのファイルだけを読むために使う）</summary>
 	private readonly HashSet<long> _loadedIds = [];
 
+	/// <summary>UI スレッド上の <see cref="Files"/> と同期した、ID からモデルを引く辞書</summary>
+	private readonly Dictionary<long, IMediaItemModel> _loadedFilesById = [];
+
+	/// <summary>まとまり単位の更新（一括再解析完了・閲覧履歴消去）が完了した際の通知</summary>
+	private readonly Subject<Unit> _batchUpdated = new();
+
+	/// <summary>直列処理中の一括再解析で、このタブの読み込み済みモデルを 1 件以上更新したかどうか</summary>
+	private bool _hasReanalyzedInBatch;
+
 	/// <summary>現在の検索の開始時点で登録されていたメディアアイテム ID の最大値（読み込み対象の上限）</summary>
 	private long? _snapshotMaxMediaItemId;
 
@@ -54,6 +63,7 @@ public class MediaContentLibrary : ModelBase {
 		this._groupSelector = groupSelector;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._searchDisposables.AddTo(this.CompositeDisposable);
+		this._batchUpdated.AddTo(this.CompositeDisposable);
 		this.SearchElapsedMilliseconds.AddTo(this.CompositeDisposable);
 		this.CanLoadMore.AddTo(this.CompositeDisposable);
 		this.TotalCount.AddTo(this.CompositeDisposable);
@@ -69,9 +79,19 @@ public class MediaContentLibrary : ModelBase {
 			.AddTo(this.CompositeDisposable);
 
 		// 再解析完了時は検索全体を再実行せず、読み込み済みモデルをインプレース更新する。
-		FileNotifications.FileReanalyzed
-			.SubscribeAwait(async (record, _) => {
-				await this.ApplyReanalyzedRecordAsync(record).ConfigureAwait(false);
+		// 最後の 1 件が反映された直後に BatchUpdated を 1 回発行できるよう、同じ直列ストリームで処理する。
+		Observable.Merge<object>(
+				FileNotifications.FileReanalyzed.Select(static x => (object)x),
+				FileNotifications.ReanalysisBatchCompleted.Select(static x => (object)x))
+			.SubscribeAwait(async (message, _) => {
+				switch (message) {
+					case MediaItem record:
+						await this.ApplyReanalyzedRecordAsync(record).ConfigureAwait(false);
+						break;
+					case Unit:
+						await this.NotifyReanalysisBatchCompletedAsync().ConfigureAwait(false);
+						break;
+				}
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 
@@ -92,6 +112,13 @@ public class MediaContentLibrary : ModelBase {
 
 	/// <summary>検索結果ファイルリスト</summary>
 	public ObservableList<IMediaItemModel> Files { get; } = [];
+
+	/// <summary>一括再解析のまとまり完了または閲覧履歴消去の反映後に UI スレッドで発行される通知</summary>
+	public Observable<Unit> BatchUpdated {
+		get {
+			return this._batchUpdated.AsObservable();
+		}
+	}
 
 	/// <summary>現在の検索ワード（トークン）条件リスト</summary>
 	public ObservableList<ISearchCondition> SearchConditions {
@@ -193,7 +220,12 @@ public class MediaContentLibrary : ModelBase {
 
 				async Task FlushAsync() {
 					if (batch.Count > 0) {
-						await this._uiDispatcher.RunAsync(() => this.Files.AddRange(batch)).ConfigureAwait(false);
+						await this._uiDispatcher.RunAsync(() => {
+							foreach (var file in batch) {
+								this._loadedFilesById[file.Id] = file;
+							}
+							this.Files.AddRange(batch);
+						}).ConfigureAwait(false);
 						batch.Clear();
 					}
 				}
@@ -250,9 +282,24 @@ public class MediaContentLibrary : ModelBase {
 			if (this.DisposeState != DisposeState.NotDisposed) {
 				return;
 			}
-			var target = this.Files.FirstOrDefault(x => x.Id == record.MediaItemId);
-			if (target is not null) {
+			if (this._loadedFilesById.TryGetValue(record.MediaItemId, out var target)) {
 				this._mediaItemTypeService.UpdateMediaItemModelFromRecord(target, record);
+				this._hasReanalyzedInBatch = true;
+			}
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 一括再解析のまとまりの中で読み込み済みモデルを更新していた場合に、<see cref="BatchUpdated"/> を 1 回発行します。
+	/// </summary>
+	private async Task NotifyReanalysisBatchCompletedAsync() {
+		if (!this._hasReanalyzedInBatch || this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		this._hasReanalyzedInBatch = false;
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState == DisposeState.NotDisposed) {
+				this._batchUpdated.OnNext(Unit.Default);
 			}
 		}).ConfigureAwait(false);
 	}
@@ -266,12 +313,14 @@ public class MediaContentLibrary : ModelBase {
 		// 検索の読み込み中は、作り直す前の内容で読み込んだファイルがまだ一覧に加わっていないことがある。
 		// サイズが変わると古いサムネイルのファイルは消えるため、取りこぼさないよう読み込みが終わるのを待ってから反映する
 		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		if (!this._loadedIds.Contains(thumbnail.MediaItemId)) {
+			return;
+		}
 		await this._uiDispatcher.RunAsync(() => {
 			if (this.DisposeState != DisposeState.NotDisposed) {
 				return;
 			}
-			var target = this.Files.FirstOrDefault(x => x.Id == thumbnail.MediaItemId);
-			if (target is not null) {
+			if (this._loadedFilesById.TryGetValue(thumbnail.MediaItemId, out var target)) {
 				thumbnail.ApplyTo(target);
 			}
 		}).ConfigureAwait(false);
@@ -288,10 +337,15 @@ public class MediaContentLibrary : ModelBase {
 			if (this.DisposeState != DisposeState.NotDisposed) {
 				return;
 			}
-			foreach (var file in this.Files.Where(x => x.LastViewedTime is not null).ToArray()) {
+			var targets = this.Files.Where(x => x.LastViewedTime is not null).ToArray();
+			if (targets.Length == 0) {
+				return;
+			}
+			foreach (var file in targets) {
 				file.LastViewedTime = null;
 				file.NotifyChanged();
 			}
+			this._batchUpdated.OnNext(Unit.Default);
 		}).ConfigureAwait(false);
 	}
 
@@ -301,6 +355,7 @@ public class MediaContentLibrary : ModelBase {
 		this._loadedIds.Clear();
 		this._snapshotMaxMediaItemId = null;
 		await this._uiDispatcher.RunAsync(() => {
+			this._loadedFilesById.Clear();
 			this.Files.Clear();
 			this.LoadedGroupState.Value = nextGroupState;
 		}).ConfigureAwait(false);

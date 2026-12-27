@@ -15,6 +15,13 @@ public interface IMediaItemModel : IDisposable {
 		get;
 	}
 
+	/// <summary>
+	/// サムネイルのみの変更通知
+	/// </summary>
+	public Observable<Unit> ThumbnailChanged {
+		get;
+	}
+
 	public MediaType MediaType {
 		get;
 	}
@@ -314,4 +321,9 @@ public interface IMediaItemModel : IDisposable {
 	/// モデルのプロパティ変更を購読者へ通知します。
 	/// </summary>
 	public void NotifyChanged();
+
+	/// <summary>
+	/// モデルのサムネイルのみの変更を購読者へ通知します。
+	/// </summary>
+	public void NotifyThumbnailChanged();
 }

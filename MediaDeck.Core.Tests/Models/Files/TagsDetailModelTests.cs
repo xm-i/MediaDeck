@@ -287,4 +287,60 @@ public sealed class TagsDetailModelTests : IDisposable {
 		this._sut.TargetFileCount.ShouldBe(1);
 		this._sut.Tags.ShouldHaveSingleItem().Value.TagId.ShouldBe(2);
 	}
+
+	/// <summary>
+	/// 複数選択時は個別ファイルの変更通知を購読せず、再集計されないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_MultipleFiles_IgnoresIndividualChangedNotifications() {
+		var changed1 = new Subject<Unit>();
+		var changed2 = new Subject<Unit>();
+		var tag = CreateTagMock(1, "風景", CreateCategoryMock(1, "カテゴリ").Object, usageCount: 10);
+		var file1 = new Mock<IMediaItemModel>();
+		file1.SetupGet(x => x.Tags).Returns([tag.Object]);
+		file1.SetupGet(x => x.Changed).Returns(changed1);
+		var file2 = new Mock<IMediaItemModel>();
+		file2.SetupGet(x => x.Tags).Returns([]);
+		file2.SetupGet(x => x.Changed).Returns(changed2);
+
+		this._sut.Refresh([file1.Object, file2.Object]);
+		var refreshedCount = 0;
+		using var sub = this._sut.Refreshed.Subscribe(_ => refreshedCount++);
+
+		changed1.OnNext(Unit.Default);
+		changed2.OnNext(Unit.Default);
+
+		refreshedCount.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 単一選択時は変更通知が複数回届いても再集計が行われ、購読を張り直さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void Refresh_SingleFile_RefreshesWithoutResubscribingOnChanged() {
+		using var context = new ManualSynchronizationContext();
+		var subscribeCount = 0;
+		var changedSubject = new Subject<Unit>();
+		var countingChanged = Observable.Create<Unit>(observer => {
+			subscribeCount++;
+			return changedSubject.Subscribe(observer.OnNext, observer.OnErrorResume, observer.OnCompleted);
+		});
+		var tag = CreateTagMock(1, "風景", CreateCategoryMock(1, "カテゴリ").Object, usageCount: 10);
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Tags).Returns([tag.Object]);
+		file.SetupGet(x => x.Changed).Returns(countingChanged);
+
+		this._sut.Refresh([file.Object]);
+		subscribeCount.ShouldBe(1);
+		var refreshedCount = 0;
+		using var sub = this._sut.Refreshed.Subscribe(_ => refreshedCount++);
+
+		changedSubject.OnNext(Unit.Default);
+		context.RunAll();
+		changedSubject.OnNext(Unit.Default);
+		context.RunAll();
+
+		refreshedCount.ShouldBe(2);
+		subscribeCount.ShouldBe(1);
+	}
 }

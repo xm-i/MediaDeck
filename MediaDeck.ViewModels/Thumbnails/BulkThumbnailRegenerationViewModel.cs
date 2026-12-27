@@ -1,5 +1,8 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Collections;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -36,6 +39,11 @@ public enum BulkRegenerationRunState {
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class BulkThumbnailRegenerationViewModel : ViewModelBase {
+	/// <summary>
+	/// 1 回の UI ターンで反映する進捗通知の上限件数。大量のスキップが連続しても入力処理を妨げないための制限。
+	/// </summary>
+	private const int MaxProgressUpdatesPerTurn = 256;
+
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IStringProvider _stringProvider;
 	private readonly IThumbnailRegenerationService _thumbnailRegenerationService;
@@ -67,7 +75,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this._stringProvider = stringProvider;
 		this._progressSubscription.AddTo(this.CompositeDisposable);
 
-		this.Items = this._items.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
+		this.Items = this._items.ToNotifyCollectionChangedResetOnRange().AddTo(this.CompositeDisposable);
 		this.ConfigViewModels = this._configViewModels.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		this.ConfigSections = this._configSections.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		this.TargetMediaTypesSummary = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
@@ -132,7 +140,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// <summary>
 	/// 処理対象アイテム一覧 (左側ペイン用)。
 	/// </summary>
-	public INotifyCollectionChangedSynchronizedViewList<BulkThumbnailItemViewModel> Items {
+	public ResetOnRangeNotifyCollectionChangedList<BulkThumbnailItemViewModel> Items {
 		get;
 	}
 
@@ -338,11 +346,17 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		var itemMap = batch.Items.Zip(this._items).ToDictionary(x => x.First, x => x.Second);
 		this.AttachBatch(batch, itemMap, BulkRegenerationRunState.Running);
 		// 購読する前の分を反映する。購読と重なって同じ状態が 2 回届いても、結果の出たアイテムは数え直さない
+		var succeededDelta = 0;
+		var failedDelta = 0;
+		var skippedDelta = 0;
+		var completedDelta = 0;
+		BulkThumbnailItemViewModel? latestProcessingItem = null;
 		foreach (var (source, item) in itemMap) {
 			if (source.LatestProgress is { } progress) {
-				this.ApplyProgress(item, progress);
+				this.ApplyItemProgress(item, progress, ref succeededDelta, ref failedDelta, ref skippedDelta, ref completedDelta, ref latestProcessingItem);
 			}
 		}
+		this.FlushCountersAndCurrentItem(succeededDelta, failedDelta, skippedDelta, completedDelta, latestProcessingItem);
 	}
 
 	/// <summary>
@@ -370,8 +384,9 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="items">対象のアイテム。</param>
 	private void SetItems(IEnumerable<BulkThumbnailItemViewModel> items) {
-		foreach (var item in items) {
-			this._items.Add(item);
+		var itemList = items as IReadOnlyCollection<BulkThumbnailItemViewModel> ?? items.ToList();
+		if (itemList.Count > 0) {
+			this._items.AddRange(itemList);
 		}
 		this.TotalCount.Value = this._items.Count;
 		this.HasReadErrorItems.Value = this._items.Any(x => x.HasReadError);
@@ -410,7 +425,9 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	private void ClearItemsAndConfigs() {
 		var items = this._items.ToList();
 		var configs = this._configViewModels.ToList();
-		this._items.Clear();
+		if (this._items.Count > 0) {
+			this._items.Clear();
+		}
 		this._configSections.Clear();
 		this._configViewModels.Clear();
 		this._configViewModelMap.Clear();
@@ -452,6 +469,7 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 
 	/// <summary>
 	/// まとまりの進み具合の表示を始めます。
+	/// 進捗通知は UI ターン単位でまとめて反映し、大量件数や高速スキップでも入力処理を妨げないようにします。
 	/// </summary>
 	/// <param name="batch">表示するまとまり。</param>
 	/// <param name="itemMap">まとまりの対象と画面のアイテムの対応。</param>
@@ -460,11 +478,84 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 		this._batch = batch;
 		this.RunState.Value = runState;
 		this.IsRunning.Value = true;
-		this._progressSubscription.Disposable = batch.Progress
-			.ObserveOnCurrentSynchronizationContext()
+
+		var syncContext = SynchronizationContext.Current;
+		var pending = new ConcurrentQueue<ThumbnailRegenerationProgress>();
+		var flushScheduled = 0;
+		var isFlushing = 0;
+		var isCompleted = 0;
+		var isFinished = 0;
+		var isDetached = 0;
+
+		void ScheduleFlush() {
+			if (Volatile.Read(ref isDetached) != 0 || Volatile.Read(ref isFinished) != 0) {
+				return;
+			}
+			if (Interlocked.Exchange(ref flushScheduled, 1) != 0) {
+				return;
+			}
+			if (syncContext is not null) {
+				syncContext.Post(_ => Flush(), null);
+			} else {
+				Flush();
+			}
+		}
+
+		void Flush() {
+			if (Interlocked.Exchange(ref isFlushing, 1) != 0) {
+				// 実行中の Flush が終了直前に再確認するため、ここではスケジュールフラグだけ戻して戻る
+				Interlocked.Exchange(ref flushScheduled, 0);
+				return;
+			}
+
+			var needsReschedule = false;
+			try {
+				Interlocked.Exchange(ref flushScheduled, 0);
+				if (Volatile.Read(ref isDetached) != 0 || Volatile.Read(ref isFinished) != 0) {
+					return;
+				}
+
+				var succeededDelta = 0;
+				var failedDelta = 0;
+				var skippedDelta = 0;
+				var completedDelta = 0;
+				BulkThumbnailItemViewModel? latestProcessingItem = null;
+				var processed = 0;
+				while (processed < MaxProgressUpdatesPerTurn && pending.TryDequeue(out var progress)) {
+					this.ApplyItemProgress(itemMap[progress.Item], progress, ref succeededDelta, ref failedDelta, ref skippedDelta, ref completedDelta, ref latestProcessingItem);
+					processed++;
+				}
+				this.FlushCountersAndCurrentItem(succeededDelta, failedDelta, skippedDelta, completedDelta, latestProcessingItem);
+
+				if (!pending.IsEmpty) {
+					needsReschedule = true;
+				} else if (Volatile.Read(ref isCompleted) != 0 && Interlocked.Exchange(ref isFinished, 1) == 0) {
+					this.FinishRun(batch);
+				}
+			} finally {
+				Interlocked.Exchange(ref isFlushing, 0);
+			}
+
+			// 終了直前に届いた通知や未処理分を取りこぼさないよう再確認する
+			if (Volatile.Read(ref isDetached) == 0 && Volatile.Read(ref isFinished) == 0 && (needsReschedule || !pending.IsEmpty || Volatile.Read(ref isCompleted) != 0)) {
+				ScheduleFlush();
+			}
+		}
+
+		var cd = new CompositeDisposable();
+		Disposable.Create(() => Volatile.Write(ref isDetached, 1)).AddTo(cd);
+		batch.Progress
 			.Subscribe(
-				progress => this.ApplyProgress(itemMap[progress.Item], progress),
-				_ => this.FinishRun(batch));
+				progress => {
+					pending.Enqueue(progress);
+					ScheduleFlush();
+				},
+				_ => {
+					Volatile.Write(ref isCompleted, 1);
+					ScheduleFlush();
+				})
+			.AddTo(cd);
+		this._progressSubscription.Disposable = cd;
 	}
 
 	/// <summary>
@@ -476,36 +567,74 @@ public class BulkThumbnailRegenerationViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 1 件の状態の変化を画面に反映します。すでに結果を反映したアイテムには何もしません。
+	/// 1 件の状態の変化をアイテムに反映し、件数差分と最新の処理中アイテムを集計します。すでに結果を反映したアイテムには何もしません。
 	/// </summary>
 	/// <param name="item">画面のアイテム。</param>
 	/// <param name="progress">状態の変化。</param>
-	private void ApplyProgress(BulkThumbnailItemViewModel item, ThumbnailRegenerationProgress progress) {
+	/// <param name="succeededDelta">成功件数の増分。</param>
+	/// <param name="failedDelta">失敗件数の増分。</param>
+	/// <param name="skippedDelta">スキップ件数の増分。</param>
+	/// <param name="completedDelta">完了件数の増分。</param>
+	/// <param name="latestProcessingItem">処理中になった最新アイテム。</param>
+	private void ApplyItemProgress(
+		BulkThumbnailItemViewModel item,
+		ThumbnailRegenerationProgress progress,
+		ref int succeededDelta,
+		ref int failedDelta,
+		ref int skippedDelta,
+		ref int completedDelta,
+		ref BulkThumbnailItemViewModel? latestProcessingItem) {
 		if (item.Status.Value is not (BulkRegenerationStatus.Pending or BulkRegenerationStatus.Processing)) {
 			return;
 		}
 		switch (progress.Status) {
 			case ThumbnailRegenerationStatus.Processing:
-				this.RunState.Value = BulkRegenerationRunState.Running;
-				this.CurrentProcessingItem.Value = item;
 				item.Status.Value = BulkRegenerationStatus.Processing;
+				latestProcessingItem = item;
 				return;
 			case ThumbnailRegenerationStatus.Succeeded:
 				item.RefreshPreviewThumbnail(progress.ThumbnailFilePath);
 				item.Status.Value = BulkRegenerationStatus.Completed;
-				this.SucceededCount.Value++;
+				succeededDelta++;
 				break;
 			case ThumbnailRegenerationStatus.Skipped:
 				item.Status.Value = BulkRegenerationStatus.Skipped;
-				this.SkippedCount.Value++;
+				skippedDelta++;
 				break;
 			case ThumbnailRegenerationStatus.Failed:
 				item.Status.Value = BulkRegenerationStatus.Failed;
 				item.ErrorMessage.Value = progress.Exception is { } exception ? this._stringProvider.GetErrorMessage(exception) : string.Empty;
-				this.FailedCount.Value++;
+				failedDelta++;
 				break;
 		}
-		this.CompletedCount.Value++;
+		completedDelta++;
+	}
+
+	/// <summary>
+	/// まとめて集計した件数差分と最新の処理中アイテムをプロパティへ 1 回ずつ反映します。
+	/// </summary>
+	/// <param name="succeededDelta">成功件数の増分。</param>
+	/// <param name="failedDelta">失敗件数の増分。</param>
+	/// <param name="skippedDelta">スキップ件数の増分。</param>
+	/// <param name="completedDelta">完了件数の増分。</param>
+	/// <param name="latestProcessingItem">処理中になった最新アイテム。</param>
+	private void FlushCountersAndCurrentItem(int succeededDelta, int failedDelta, int skippedDelta, int completedDelta, BulkThumbnailItemViewModel? latestProcessingItem) {
+		if (succeededDelta > 0) {
+			this.SucceededCount.Value += succeededDelta;
+		}
+		if (failedDelta > 0) {
+			this.FailedCount.Value += failedDelta;
+		}
+		if (skippedDelta > 0) {
+			this.SkippedCount.Value += skippedDelta;
+		}
+		if (completedDelta > 0) {
+			this.CompletedCount.Value += completedDelta;
+		}
+		if (latestProcessingItem is { Status.Value: BulkRegenerationStatus.Processing }) {
+			this.RunState.Value = BulkRegenerationRunState.Running;
+			this.CurrentProcessingItem.Value = latestProcessingItem;
+		}
 	}
 
 	/// <summary>

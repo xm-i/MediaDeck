@@ -623,4 +623,147 @@ public sealed class MediaContentLibraryTests : IDisposable {
 			yield return other;
 		}
 	}
+
+	/// <summary>
+	/// 一括再解析の完了通知は、読み込み済みモデルを 1 件以上更新した場合だけ <see cref="MediaContentLibrary.BatchUpdated"/> を 1 回発行し、
+	/// 無関係な ID の再解析だけでは発行しないことを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ReanalysisBatchCompleted_RaisesBatchUpdatedOnlyWhenLoadedModelUpdated() {
+		var existing = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_200_001, FilePath = "1.jpg" };
+		var unrelatedRecord = new MediaDeck.Composition.Tables.MediaItem {
+			MediaItemId = 9_999_999,
+			MediaType = MediaDeck.Composition.Enum.MediaType.Image,
+			DirectoryPath = string.Empty,
+			FilePath = "other.jpg",
+			Description = string.Empty,
+			IsUnderFolderGroup = false
+		};
+		var matchingRecord = new MediaDeck.Composition.Tables.MediaItem {
+			MediaItemId = existing.Id,
+			MediaType = MediaDeck.Composition.Enum.MediaType.Image,
+			DirectoryPath = string.Empty,
+			FilePath = "1.jpg",
+			Description = string.Empty,
+			IsUnderFolderGroup = false
+		};
+
+		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<IReadOnlySet<long>?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(new MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel[] { existing }.ToAsyncEnumerable());
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+		var typeService = new Mock<MediaDeck.Composition.Interfaces.MediaItemTypes.IMediaItemTypeService>();
+
+		using var sut = new MediaContentLibrary(
+			filesLoaderMock.Object,
+			new SearchConfigModel(),
+			this._searchConditionManager,
+			dispatcherMock.Object,
+			uiDispatcher.Object,
+			mediaItemTypeService: typeService.Object);
+		var batchUpdatedCount = 0;
+		using var batchSub = sut.BatchUpdated.Subscribe(_ => batchUpdatedCount++);
+
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 1);
+
+		FileNotifications.FileReanalyzed.OnNext(unrelatedRecord);
+		FileNotifications.ReanalysisBatchCompleted.OnNext(Unit.Default);
+		await Task.Delay(50);
+		batchUpdatedCount.ShouldBe(0);
+
+		FileNotifications.FileReanalyzed.OnNext(matchingRecord);
+		FileNotifications.ReanalysisBatchCompleted.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => batchUpdatedCount == 1);
+		batchUpdatedCount.ShouldBe(1);
+		typeService.Verify(x => x.UpdateMediaItemModelFromRecord(existing, matchingRecord), Times.Once);
+	}
+
+	/// <summary>
+	/// 閲覧履歴の消去で 1 件以上クリアされた場合のみ <see cref="MediaContentLibrary.BatchUpdated"/> を発行することを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ViewHistoryCleared_RaisesBatchUpdatedOnlyWhenAnyModelCleared() {
+		var viewed = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_200_002, FilePath = "1.jpg", LastViewedTime = new DateTime(2026, 12, 26) };
+		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<IReadOnlySet<long>?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(new MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel[] { viewed }.ToAsyncEnumerable());
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+		var batchUpdatedCount = 0;
+		using var batchSub = sut.BatchUpdated.Subscribe(_ => batchUpdatedCount++);
+
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 1);
+
+		FileNotifications.ViewHistoryCleared.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => batchUpdatedCount == 1);
+		viewed.LastViewedTime.ShouldBeNull();
+
+		// すでにすべて null の場合は再発行しない
+		FileNotifications.ViewHistoryCleared.OnNext(Unit.Default);
+		await Task.Delay(50);
+		batchUpdatedCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// サムネイル再生成の通知が読み込み対象外の ID だった場合は、UI スレッドへディスパッチしないことを確認する。
+	/// </summary>
+	[Fact]
+	public async Task ThumbnailRegenerated_WhenIdIsNotLoaded_DoesNotDispatchToUi() {
+		var loaded = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_200_003, FilePath = "1.jpg" };
+		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<IReadOnlySet<long>?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(new MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel[] { loaded }.ToAsyncEnumerable());
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var runCount = 0;
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
+			Interlocked.Increment(ref runCount);
+			a();
+			return Task.CompletedTask;
+		});
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 1);
+		var runCountAfterLoad = runCount;
+
+		FileNotifications.ThumbnailRegenerated.OnNext(new MediaDeck.Composition.Objects.MediaItemThumbnail(9_999_998) {
+			FilePath = "other.jpg",
+			Size = 300
+		});
+		await Task.Delay(50);
+
+		runCount.ShouldBe(runCountAfterLoad);
+	}
 }
