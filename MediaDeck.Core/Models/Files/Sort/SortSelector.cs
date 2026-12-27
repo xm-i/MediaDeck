@@ -44,6 +44,12 @@ public class SortSelector : ModelBase {
 			});
 		}).AddTo(this.CompositeDisposable);
 
+		// 選択中の条件が削除されたら、未選択に戻す
+		this.SortConditions.ObserveRemove()
+			.Where(x => ReferenceEquals(x.Value, this.CurrentSortCondition.Value))
+			.Subscribe(_ => this.CurrentSortCondition.Value = null)
+			.AddTo(this.CompositeDisposable);
+
 		// 手動リロード時にもシード値を更新
 		dispatcher.ReloadRequested?.Subscribe(_ => this.RegenerateRandomSeed())
 				.AddTo(this.CompositeDisposable);
@@ -116,12 +122,12 @@ public class SortSelector : ModelBase {
 	/// IQueryable用ソート条件適用
 	/// </summary>
 	/// <param name="query">ソート対象のクエリ</param>
-	/// <returns>ソート適用後クエリ。適用するソート条件がない場合は null</returns>
-	public IOrderedQueryable<MediaItem>? SetSortConditions(IQueryable<MediaItem> query) {
-		if (this.ResolveActiveSortCondition() is not { } cond) {
-			return null;
-		}
+	/// <returns>ソート適用後クエリ。適用するソート条件がない場合は、登録した順に並べる</returns>
+	public IOrderedQueryable<MediaItem> SetSortConditions(IQueryable<MediaItem> query) {
 		var reverse = this.Direction.Value == ListSortDirection.Descending;
+		if (this.ResolveActiveSortCondition() is not { } cond) {
+			return reverse ? query.OrderByDescending(x => x.MediaItemId) : query.OrderBy(x => x.MediaItemId);
+		}
 		IOrderedQueryable<MediaItem>? sortedQuery = null;
 		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
 			if (sortedQuery == null) {
@@ -131,7 +137,7 @@ public class SortSelector : ModelBase {
 
 			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);
 		}
-		return sortedQuery;
+		return sortedQuery ?? query.OrderBy(x => x.MediaItemId);
 	}
 
 	/// <summary>
@@ -140,10 +146,10 @@ public class SortSelector : ModelBase {
 	/// <param name="orderedQuery">第 1 ソート適用済みのクエリ。</param>
 	/// <returns>ソート条件連結後クエリ。</returns>
 	public IOrderedQueryable<MediaItem> AppendSortConditions(IOrderedQueryable<MediaItem> orderedQuery) {
-		if (this.ResolveActiveSortCondition() is not { } cond) {
-			return orderedQuery;
-		}
 		var reverse = this.Direction.Value == ListSortDirection.Descending;
+		if (this.ResolveActiveSortCondition() is not { } cond) {
+			return reverse ? orderedQuery.ThenByDescending(x => x.MediaItemId) : orderedQuery.ThenBy(x => x.MediaItemId);
+		}
 		var sortedQuery = orderedQuery;
 		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
 			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);

@@ -156,6 +156,10 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 	/// コントロールアンロード時の破棄処理。読み込みのキャンセル、セッションおよびタイマーの解放を行います。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._isLoaded = false;
 		this.DetachXamlRoot();
 		this.ResetPages(null, startDocumentOpenImmediately: false);

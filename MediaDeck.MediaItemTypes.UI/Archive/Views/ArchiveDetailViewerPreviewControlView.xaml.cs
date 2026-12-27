@@ -164,6 +164,10 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	/// コントロールアンロード時の破棄処理。読み込みキャンセル・セッションおよびタイマーの解放を行います。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._isLoaded = false;
 		this.DetachXamlRoot();
 		this.ResetPages(null, startArchiveOpenImmediately: false);

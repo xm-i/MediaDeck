@@ -114,8 +114,8 @@ flowchart LR
   4. スナップショット上限 `x.MediaItemId <= _snapshotMaxMediaItemId`（検索のあとに登録されたファイルを、追加読み込みに含めない）
 - **並び替え順（`FilesLoader.BuildQuery`）**:
   1. グルーピング有効時: `GroupSelector.ApplyGroupOrder` が第 1 ソート、`SortSelector.AppendSortConditions` が `ThenBy`
-  2. グルーピング無効時: `SortSelector.SetSortConditions`（全体方向と項目方向の XOR で昇降決定）。`RandomSortItem` はシード値に基づく SQL 変換可能な二乗剰余ハッシュ式で、追加読み込みの間も順序が変わりません。
-  3. 末尾タイブレーカー: 同値行の順序不定による重複・取りこぼしを防ぐため、必ず `.ThenBy(x => x.MediaItemId)`（未ソート時は `.OrderBy(x => x.MediaItemId)`）を付与します。
+  2. グルーピング無効時: `SortSelector.SetSortConditions`（全体方向と項目方向の XOR で昇降決定）。条件を選んでいないときは、登録した順（`MediaItemId`）に全体方向で並べ、画面には「登録日時」と表示します。選択中の条件を削除したときも、この状態に戻します。`RandomSortItem` はシード値に基づく SQL 変換可能な二乗剰余ハッシュ式で、追加読み込みの間も順序が変わりません。
+  3. 末尾タイブレーカー: 同値行の順序不定による重複・取りこぼしを防ぐため、必ず `.ThenBy(x => x.MediaItemId)` を付与します。
 - **軽量投影と遅延読み込み（`MediaItemListQuery`）**: 一覧では重い `Metadata` JSON・`AdditionalInfo`・ハッシュ列を読まず、`Pdf`/`Archive` の `PageCount` のみ相関サブクエリで取得します。タグは `TagBatchSize = 500` 件単位の別クエリ（`ReadTagsAsync`）で紐付けます。全メタデータは詳細表示時に `MediaItemMetadataReader.ReadAsync` で 1 件ずつ読み込みます。
 - **段階的読み込み（`SearchConfigModel`）**:
   - `InitialLoadCount`（既定 `500`）: 初回の UI フラッシュ件数

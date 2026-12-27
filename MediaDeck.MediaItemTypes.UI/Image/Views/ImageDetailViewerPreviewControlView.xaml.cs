@@ -153,6 +153,10 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 	/// コントロールアンロード時の破棄処理。タイマー停止・イベント購読解除・画像ソース解放を行います。
 	/// </summary>
 	private void OnUnloaded(object sender, RoutedEventArgs e) {
+		// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに更新されなくなるため）
+		if (this.IsLoaded) {
+			return;
+		}
 		this._isLoaded = false;
 		this.StopReloadTimer();
 		this.DetachXamlRoot();

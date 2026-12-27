@@ -328,6 +328,10 @@ public static class ScrollEdgeShadow {
 		/// <param name="sender">イベントの発生元。</param>
 		/// <param name="e">イベントデータ。</param>
 		private void Host_Unloaded(object sender, RoutedEventArgs e) {
+			// Unloaded は遅れて届くため、すでに表示へ戻っている場合は解除しない（表示中なのに影が出なくなるため）
+			if (this._host.IsLoaded) {
+				return;
+			}
 			this.StopWaitingLayout();
 			this.Detach();
 		}

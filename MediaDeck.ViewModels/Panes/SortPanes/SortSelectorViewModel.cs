@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Files.Sort;
 using MediaDeck.Core.Stores.State;
@@ -39,6 +40,16 @@ public class SortSelectorViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(SortDisplayHelper.GetDirectionDisplayName(this.Direction.Value, stringProvider))
 			.AddTo(this.CompositeDisposable);
 
+		// 条件を選んでいない間は登録した順に並ぶため、そのことが分かる名前を出す
+		var unselectedName = SortDisplayHelper.GetKeyDisplayName(SortItemKey.RegisteredTime, stringProvider);
+		this.CurrentConditionName = this.CurrentCondition
+			.Select(cond => cond is null
+				? Observable.Return(unselectedName)
+				: cond.DisplayName.Select(name => string.IsNullOrEmpty(name) ? stringProvider.GetString("SortManager_Untitled") : name))
+			.Switch()
+			.ToBindableReactiveProperty(unselectedName)
+			.AddTo(this.CompositeDisposable);
+
 		this.CurrentConditionSummary = new BindableReactiveProperty<string?>(null)
 			.AddTo(this.CompositeDisposable);
 
@@ -59,6 +70,13 @@ public class SortSelectorViewModel : ViewModelBase {
 	/// カレント条件を取得します。
 	/// </summary>
 	public BindableReactiveProperty<SortConditionViewModel?> CurrentCondition {
+		get;
+	}
+
+	/// <summary>
+	/// 現在の並び順の名前を取得します。条件を選んでいない場合は「登録日時」になります。
+	/// </summary>
+	public BindableReactiveProperty<string> CurrentConditionName {
 		get;
 	}
 

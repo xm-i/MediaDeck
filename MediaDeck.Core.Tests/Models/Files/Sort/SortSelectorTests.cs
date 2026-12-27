@@ -7,6 +7,7 @@ using MediaDeck.Core.Models.Files.Sort;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using Microsoft.Extensions.DependencyInjection;
 using R3;
+using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.Sort;
 
@@ -34,19 +35,39 @@ public class SortSelectorTests {
 	}
 
 	/// <summary>
-	/// カレントソート条件が null の場合、並び替えを行わず null を返すことを確認します。
+	/// ソート条件を選んでいない場合、登録した順に、選んだ向きで並ぶことを確認します。
 	/// </summary>
-	[Fact]
-	public void SetSortConditions_ReturnsNull_WhenCurrentSortConditionIsNull() {
+	[Theory]
+	[InlineData(ListSortDirection.Ascending, new long[] { 1, 2, 3 })]
+	[InlineData(ListSortDirection.Descending, new long[] { 3, 2, 1 })]
+	public void SetSortConditions_SortsByRegistrationOrder_WhenCurrentSortConditionIsNull(ListSortDirection direction, long[] expected) {
 		// Arrange
 		var selector = new SortSelector(this._tabState, this._searchDefinitions, new SearchConditionNotificationDispatcher());
-		var files = new[] { new TestFileModel { Id = 1 }, new TestFileModel { Id = 2 } };
+		selector.Direction.Value = direction;
+		var files = new[] { 2, 1, 3 }.Select(x => TestMediaItems.Create(x)).ToArray().AsQueryable();
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable());
+		var result = selector.SetSortConditions(files);
+		var groupedResult = selector.AppendSortConditions(files.OrderBy(x => x.Rate));
 
 		// Assert
-		Assert.Null(result);
+		result.Select(x => x.MediaItemId).ShouldBe(expected);
+		groupedResult.Select(x => x.MediaItemId).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 選択中のソート条件を削除すると、未選択に戻ることを確認します。
+	/// </summary>
+	[Fact]
+	public void RemoveSortCondition_ClearsCurrentSortCondition() {
+		var sortObject = this._searchDefinitions.AddSortCondition();
+		this._tabState.SearchState.CurrentSortCondition.Value = sortObject.Id;
+		using var selector = new SortSelector(this._tabState, this._searchDefinitions, new SearchConditionNotificationDispatcher());
+
+		this._searchDefinitions.SortConditions.Remove(sortObject);
+
+		selector.CurrentSortCondition.Value.ShouldBeNull();
+		this._tabState.SearchState.CurrentSortCondition.Value.ShouldBeNull();
 	}
 
 	/// <summary>
@@ -66,7 +87,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
 
 		// Assert: デフォルトソート（FilePath昇順）が適用されること
 		Assert.Equal("A", result[0].FilePath);
@@ -96,7 +117,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
 
 		// Assert
 		Assert.Equal("A", result[0].FilePath);
@@ -127,7 +148,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
 
 		// Assert
 		Assert.Equal("C", result[0].FilePath);
@@ -163,7 +184,7 @@ public class SortSelectorTests {
 		};
 
 		// Act
-		var result = selector.SetSortConditions(files.AsQueryable())!.Cast<TestFileModel>().ToList();
+		var result = selector.SetSortConditions(files.AsQueryable()).Cast<TestFileModel>().ToList();
 
 		// Assert
 		// Rate=5 が最優先。その中で FilePath が A -> B の順

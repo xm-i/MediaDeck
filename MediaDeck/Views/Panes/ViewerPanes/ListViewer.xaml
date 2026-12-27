@@ -29,7 +29,8 @@
 			</Grid.RowDefinitions>
 		<Border Grid.Row="0" Background="{ThemeResource SubtleFillColorSecondaryBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" >
 			<ScrollViewer x:Name="HeaderScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" >
-				<Grid Height="32" RightTapped="HeaderGrid_RightTapped" >
+				<!-- 文字のないところ（すべての列を隠したときを含む）でも、右クリックで列を選べるように、透明の背景を付けておく -->
+				<Grid Height="32" Background="Transparent" RightTapped="HeaderGrid_RightTapped" >
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="{x:Bind ViewModel.RowHeight.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.RowHeight.Value, Mode=OneWay}" />
 						<ColumnDefinition Width="{x:Bind ViewModel.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinWidth="{x:Bind ViewModel.FileNameColumn.EffectiveMinWidth.Value, Mode=OneWay}" />

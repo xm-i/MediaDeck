@@ -67,6 +67,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var selector = new SortSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
 		using var vm = new SortSelectorViewModel(selector, new Mock<IStateStore>().Object, env.StringProvider);
 
+		vm.CurrentConditionName.Value.ShouldBe("Custom 1");
 		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Ascending");
 		vm.CurrentConditionSummary.Value.ShouldBe("SortItemKey_Rate (Sort_Direction_Descending)");
 
@@ -86,6 +87,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		// 未選択へ切替
 		vm.CurrentCondition.Value = null;
 		vm.CurrentConditionSummary.Value.ShouldBeNull();
+		vm.CurrentConditionName.Value.ShouldBe("SortItemKey_RegisteredTime");
 	}
 
 	/// <summary>
