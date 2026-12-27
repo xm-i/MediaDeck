@@ -34,10 +34,11 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `Debug` | `true` | MSIX | `true` | （`DEBUG`） | あり（設計時/restore 維持） | `False` | `Package.Dev.appxmanifest` |
 | `Release` | `true` | MSIX / Store | `true` | — | **除外** | `False` | `Package.appxmanifest` |
-| `Debug-Unpackaged` | `false` | `None` | `false` | `DEBUG;UNPACKAGED` | あり | `False` | — |
-| `Release-Unpackaged` | `false` | `None` | `false` | `UNPACKAGED` | あり | `True` | — |
+| `Debug-Unpackaged` | `false` | `None` | `true` | `DEBUG;UNPACKAGED` | あり | `False` | — |
+| `Release-Unpackaged` | `false` | `None` | `true` | `UNPACKAGED` | あり | `True` | — |
 
 - `Properties/PublishProfiles/{win-x64,win-arm64}.pubxml`: `SelfContained=true`, `PublishSingleFile=false`。
+- Windows App Runtime は、どの構成でも同梱します（`WindowsAppSDKSelfContained=true`）。PC に入っているものを使うと、`Microsoft.WindowsAppSDK` を上げた版への自動更新のあと、必要な版のランタイムがない PC で起動できなくなるためです。その分、配布物は zip で約 30 MB、展開後で約 80 MB 大きくなります。
 - `app.manifest`: Windows 10 互換、`dpiAwareness=PerMonitorV2`。
 
 ### 1.3 パッケージマニフェスト
@@ -128,7 +129,7 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 | `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、番号の付いたコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあれば失敗させる（NuGet の `NU` とリソースの `PRI263` は対象外）。出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
 | `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
 | `.github/workflows/winget.yml` | リリースの公開、手動 | `windows-latest` | `tools/build-winget-manifests.py` で登録ファイルを作り、winget の公式リポジトリへ PR を提出（[winget.md](winget.md)） |
-| `.github/workflows/installer.yml` | インストーラーの作り方やデータの保存先に関わる変更 PR、手動 | `windows-latest` | `win-x64` のインストーラーを作り、`tools/installer/verify.ps1` でインストール・起動中の上書き・アンインストールとライブラリが残ることを確認。登録ファイルの生成も確認 |
+| `.github/workflows/installer.yml` | インストーラーの作り方やデータの保存先に関わる変更 PR、手動 | `windows-latest` | `win-x64` のインストーラーを作り、`tools/installer/verify.ps1` でインストール・起動中の上書き・アンインストールとライブラリが残ること、Windows App Runtime が入っていない PC でも起動することを確認。登録ファイルの生成も確認 |
 | `.github/workflows/release-store.yml` | タグ `v*` | `windows-latest` | `ilammy/msvc-dev-cmd`（シンボル用 `mspdbcmf.exe`）後に `Release` で `*.msixupload` を生成して Artifact 化 |
 | `.github/workflows/screenshots.yml` | 手動 | `windows-latest` | `release.yml` と同じ FFmpeg を取得して `Release-Unpackaged` ビルドし、`tools/screenshots/take.ps1` でライト/ダーク撮影。Artifact 添付と Base64 ログ出力 |
 | `Jenkinsfile` | GitHub Webhook / 手動 | Windows エージェント | `dotnet-sonarscanner` による SonarQube 解析・テスト・カバレッジ・Quality Gate 待機（[sonarqube.md](sonarqube.md)） |

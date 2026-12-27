@@ -71,17 +71,14 @@ jobs:
           "VERSION=$version" >> $env:GITHUB_ENV
           ./tools/installer/pack.ps1 -Version $version -Runtime win-x64 -PackDir publish -Output Releases
 
-      # winget では依存関係として入るもの。ここでは NuGet パッケージに入っているものを入れる
-      - name: Install Windows App SDK runtime
-        shell: powershell
-        run: |
-          $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
-          $runtime = Get-ChildItem "$packages\microsoft.windowsappsdk.runtime" -Directory | Select-Object -Last 1
-          Get-ChildItem "$($runtime.FullName)\tools\MSIX\win10-x64" -Filter *.msix | ForEach-Object { Write-Host $_.Name; Add-AppxPackage -Path $_.FullName }
-
+      # Windows App Runtime は同梱しているため、入っていない PC でも起動できることもここで確かめる。実行環境に入っていると確かめられないので、その場合は止める
       - name: Verify installer
         shell: pwsh
-        run: ./tools/installer/verify.ps1 -Setup (Resolve-Path Releases/MediaDeck-win-x64-Setup.exe) -Version $env:VERSION
+        run: |
+          $version = [regex]::Match((Get-Content Directory.Build.targets -Raw), 'Update="Microsoft\.WindowsAppSDK" Version="(\d+)').Groups[1].Value
+          $installed = @(powershell -NoProfile -Command "(Get-AppxPackage 'Microsoft.WindowsAppRuntime.$version*').PackageFullName")
+          if ($installed) { throw "Windows App Runtime is already installed on this machine: $installed" }
+          ./tools/installer/verify.ps1 -Setup (Resolve-Path Releases/MediaDeck-win-x64-Setup.exe) -Version $env:VERSION
 
       # 登録ファイルを作れなくなっていることに、リリースを公開する前に気付けるようにする。arm64 は作っていないため、x64 のハッシュで代用する
       - name: Build winget manifests

@@ -19,6 +19,7 @@
     <Packaged>true</Packaged>
     <Packaged Condition="'$(Configuration)' == 'Debug-Unpackaged' Or '$(Configuration)' == 'Release-Unpackaged'">false</Packaged>
     <DefineConstants Condition="'$(Configuration)' == 'Debug-Unpackaged'">$(DefineConstants);DEBUG</DefineConstants>
+    <!-- Windows App Runtime を同梱する。PC に入っているものを使うと、版を上げたあとの自動更新で、必要な版がない PC では起動できなくなる -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
@@ -27,7 +28,6 @@
   
   <PropertyGroup Condition="'$(Packaged)' != 'true'">
     <WindowsPackageType>None</WindowsPackageType>
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <DefineConstants>$(DefineConstants);UNPACKAGED</DefineConstants>
   </PropertyGroup>
 
