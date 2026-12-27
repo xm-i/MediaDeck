@@ -40,8 +40,9 @@ public class SearchConditionManager : ModelBase {
 			this._rewritten.OnNext(Unit.Default);
 		}).AddTo(this.CompositeDisposable);
 
-		// タブ状態の初期値を SearchConditions に復元する
-		this.SearchConditions.AddRange(tabState.SearchState.SearchCondition.ToArray());
+		// タブ状態の初期値を SearchConditions に復元する。タブを開いていない間に削除されたタグの条件は含めない
+		this.SearchConditions.AddRange(tabState.SearchState.SearchCondition.Where(x => x is not TagSearchCondition { TagName: null }).ToArray());
+		SearchConditionRows.Normalize(this.SearchConditions);
 
 		// SearchConditions の変更をタブ状態に同期する
 		this.SearchConditions.ObserveChanged()
@@ -56,6 +57,12 @@ public class SearchConditionManager : ModelBase {
 			.Subscribe(_ => {
 				this.UpdateCandidates();
 			})
+			.AddTo(this.CompositeDisposable);
+
+		// 削除されたタグの条件を取り除いて、検索し直す
+		this._tagsManager.Tags.ObserveRemove()
+			.Where(x => this.SearchConditions.OfType<TagSearchCondition>().Any(c => c.TagId == x.Value.TagId))
+			.Subscribe(x => dispatcher.RewriteRequest.OnNext(list => TagSearchCondition.RemoveDeletedTag(list, x.Value.TagId)))
 			.AddTo(this.CompositeDisposable);
 
 		this._folderRepository.RootFolder

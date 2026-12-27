@@ -4,7 +4,9 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 
 namespace MediaDeck.Core.Models.Tags;
 
@@ -16,6 +18,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly ITagModelFactory _tagModelFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly SearchDefinitionsConfigModel? _searchDefinitions;
 	private readonly Subject<ITagModel> _tagChanged;
 	private readonly Subject<ITagCategoryModel> _tagCategoryChanged;
 	private readonly Subject<Unit> _tagHierarchyChanged;
@@ -37,10 +40,12 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <param name="dbFactory">DBコンテキストファクトリ</param>
 	/// <param name="tagModelFactory">タグモデルファクトリ</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
-	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory, IDatabaseWriteCoordinator databaseWriteCoordinator) {
+	/// <param name="searchDefinitions">保存されているフィルター条件。タグの名前を変えたときに、条件の中の名前も合わせて変える</param>
+	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, SearchDefinitionsConfigModel? searchDefinitions = null) {
 		this._dbFactory = dbFactory;
 		this._tagModelFactory = tagModelFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
+		this._searchDefinitions = searchDefinitions;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
 		this._tagCategoryChanged = new Subject<ITagCategoryModel>().AddTo(this.CompositeDisposable);
 		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
@@ -374,6 +379,7 @@ public class TagsManager : ModelBase, ITagsManager {
 			await transaction.CommitAsync(ct);
 		});
 
+		var oldName = tagModel.TagName;
 		tagModel.TagName = resolvedName;
 		tagModel.Ruby = normalizedRuby;
 		tagModel.Detail = detail;
@@ -388,6 +394,9 @@ public class TagsManager : ModelBase, ITagsManager {
 
 		tagModel.NotifyChanged();
 		this._tagChanged.OnNext(tagModel);
+		if (this._searchDefinitions is { } searchDefinitions && !string.Equals(oldName, resolvedName, StringComparison.Ordinal)) {
+			TagFilterItemObject.ApplyTagRename(searchDefinitions.FilteringConditions, oldName, resolvedName);
+		}
 		return nameValidation;
 	}
 

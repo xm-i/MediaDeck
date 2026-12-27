@@ -18,6 +18,9 @@ public static class MediaItemPropertyCatalog {
 	/// </summary>
 	private const string NoCaseCollation = "NOCASE";
 
+	/// <summary>縦横比の等号で同じとみなす差。小数 2 桁で入力した値の、丸めの幅にあたる。</summary>
+	private const double AspectRatioTolerance = 0.005;
+
 	private static readonly IReadOnlyList<SearchTypeComparison> AllComparisons = [
 		SearchTypeComparison.GreaterThan,
 		SearchTypeComparison.GreaterThanOrEqual,
@@ -52,15 +55,15 @@ public static class MediaItemPropertyCatalog {
 			Comparable("TagCount", m => m.MediaItemTags.Count),
 			Comparable("AlbumCount", m => m.MediaItemAlbums.Count),
 			// 幅 ÷ 高さ（1 より大きいと横長、小さいと縦長）。高さが不明なものは 0
-			Comparable("AspectRatio", m => m.Height == 0 ? 0d : (double)m.Width / m.Height),
+			AspectRatioComparable("AspectRatio", m => m.Height == 0 ? 0d : (double)m.Width / m.Height),
 			FileSizeComparable("FileSize", m => m.FileSize),
 			DurationComparable("Duration"),
-			Comparable("CreationTime", m => m.CreationTime),
-			Comparable("ModifiedTime", m => m.ModifiedTime),
-			Comparable("LastAccessTime", m => m.LastAccessTime),
-			Comparable("RegisteredTime", m => m.RegisteredTime),
-			NullableComparable("LastViewedTime", m => m.LastViewedTime),
-			NullableComparable("TakenTime", m => m.TakenTime),
+			DateComparable("CreationTime", m => m.CreationTime),
+			DateComparable("ModifiedTime", m => m.ModifiedTime),
+			DateComparable("LastAccessTime", m => m.LastAccessTime),
+			DateComparable("RegisteredTime", m => m.RegisteredTime),
+			DateComparable("LastViewedTime", m => m.LastViewedTime),
+			DateComparable("TakenTime", m => m.TakenTime),
 			EnumEqual("MediaType", m => m.MediaType),
 			EnumEqual("HealthStatus", m => m.HealthStatus),
 			BoolEqual("IsExists", m => m.IsExists),
@@ -88,19 +91,59 @@ public static class MediaItemPropertyCatalog {
 	}
 
 	/// <summary>
-	/// 値が無いことのある比較可能なプロパティの記述子を生成します。値の無いアイテムはどの比較にも一致しません。
+	/// 日時プロパティ用の記述子を生成する。未設定の日時（最終閲覧日時・撮影日時）は、どの演算子でも一致しない
+	/// （SQL では <c>NULL</c> との比較が真にならない）。
 	/// </summary>
-	/// <param name="name">プロパティ名。</param>
-	/// <param name="selector">値を取り出す式。</param>
-	/// <returns>記述子。</returns>
-	private static MediaItemPropertyDescriptor NullableComparable<T>(string name, Expression<Func<MediaItem, T?>> selector)
-		where T : struct, IComparable<T>, IParsable<T> {
-		return new MediaItemPropertyDescriptor(name, typeof(T), AllComparisons, (op, raw) => {
-			if (!T.TryParse(raw, CultureInfo.InvariantCulture, out var v)) {
+	/// <remarks>
+	/// 時刻のない日付（条件の入力画面で選べるもの）は、その日の始まりから終わりまでとして比べる。
+	/// </remarks>
+	/// <typeparam name="T"><see cref="DateTime"/> または <see cref="Nullable{DateTime}"/></typeparam>
+	/// <param name="name">プロパティ名</param>
+	/// <param name="selector">MediaItem から値を取り出す式</param>
+	/// <returns>記述子</returns>
+	private static MediaItemPropertyDescriptor DateComparable<T>(string name, Expression<Func<MediaItem, T>> selector) {
+		return new MediaItemPropertyDescriptor(name, typeof(DateTime), AllComparisons, (op, raw) => {
+			if (!DateTime.TryParse(raw, CultureInfo.InvariantCulture, out var v)) {
 				return null;
 			}
-			return SearchTypeConverters.BuildComparisonExpression<MediaItem, T?>(op, selector, v);
+			var left = selector.Body;
+			var body = SearchDateRange.TryGetDay(raw, v, out var start, out var end)
+				? SearchTypeConverters.BuildRangeComparisonBody(op, left, Expression.Constant(start, typeof(T)), Expression.Constant(end, typeof(T)))
+				: SearchTypeConverters.BuildComparisonBody(op, left, Expression.Constant(v, typeof(T)));
+			return Expression.Lambda<Func<MediaItem, bool>>(body, selector.Parameters);
 		});
+	}
+
+	/// <summary>
+	/// 縦横比用の記述子を生成する。割り切れない比（16:9 は 1.777…）を小数 2 桁で入力しても一致するよう、等号には幅を持たせる。
+	/// </summary>
+	/// <param name="name">プロパティ名</param>
+	/// <param name="selector">MediaItem から縦横比を取り出す式</param>
+	/// <returns>記述子</returns>
+	private static MediaItemPropertyDescriptor AspectRatioComparable(string name, Expression<Func<MediaItem, double>> selector) {
+		return new MediaItemPropertyDescriptor(name, typeof(double), AllComparisons, (op, raw) => {
+			if (!double.TryParse(raw, CultureInfo.InvariantCulture, out var ratio)) {
+				return null;
+			}
+			return op == SearchTypeComparison.Equal
+				? BuildBetweenExpression(selector, ratio - AspectRatioTolerance, ratio + AspectRatioTolerance)
+				: SearchTypeConverters.BuildComparisonExpression(op, selector, ratio);
+		});
+	}
+
+	/// <summary>
+	/// 値が範囲（両端を含む）に入っているかどうかを調べる式を生成する。
+	/// </summary>
+	/// <typeparam name="T">比較する値の型</typeparam>
+	/// <param name="selector">MediaItem から値を取り出す式</param>
+	/// <param name="min">範囲の下限</param>
+	/// <param name="max">範囲の上限</param>
+	/// <returns>条件式</returns>
+	private static Expression<Func<MediaItem, bool>> BuildBetweenExpression<T>(Expression<Func<MediaItem, T>> selector, T min, T max) {
+		var body = Expression.AndAlso(
+			Expression.GreaterThanOrEqual(selector.Body, Expression.Constant(min, typeof(T))),
+			Expression.LessThanOrEqual(selector.Body, Expression.Constant(max, typeof(T))));
+		return Expression.Lambda<Func<MediaItem, bool>>(body, selector.Parameters);
 	}
 
 	private static MediaItemPropertyDescriptor EnumEqual<TEnum>(string name, Expression<Func<MediaItem, TEnum>> selector)
@@ -137,6 +180,10 @@ public static class MediaItemPropertyCatalog {
 		return new MediaItemPropertyDescriptor(name, typeof(long), AllComparisons, (op, raw) => {
 			if (!FileSizeText.TryParse(raw, out var bytes)) {
 				return null;
+			}
+			// 「1.50 MB」と表示されているファイルのサイズは、ちょうど 1.5 MB とは限らない
+			if (op == SearchTypeComparison.Equal && FileSizeText.TryParseDisplayedRange(raw, out var minBytes, out var maxBytes)) {
+				return BuildBetweenExpression(selector, minBytes, maxBytes);
 			}
 			return SearchTypeConverters.BuildComparisonExpression(op, selector, bytes);
 		}, inputKind: MediaItemPropertyInputKind.FileSize);

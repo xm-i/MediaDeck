@@ -28,6 +28,8 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 	private readonly FolderRepository _folderRepository;
 	private readonly SearchConditionManager _manager;
 	private readonly SearchNavigationHistory _sut;
+	private readonly ObservableList<ITagModel> _tags = [];
+	private readonly ITagsManager _tagsManager;
 
 	/// <summary>
 	/// <see cref="SearchNavigationHistoryTests"/> クラスの新しいインスタンスを初期化します。
@@ -39,7 +41,9 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		var tabState = this._serviceProvider.GetRequiredService<TabStateModel>();
 
 		var tagsManager = new Mock<ITagsManager>();
-		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
+		tagsManager.Setup(x => x.Tags).Returns(this._tags);
+		tagsManager.Setup(x => x.FindTagById(It.IsAny<int>())).Returns<int>(id => this._tags.FirstOrDefault(x => x.TagId == id));
+		this._tagsManager = tagsManager.Object;
 
 		var folderDispatcher = new Mock<ISearchConditionNotificationDispatcher>();
 		folderDispatcher.Setup(x => x.UpdateRequest).Returns(new Subject<Action<ObservableList<ISearchCondition>>>());
@@ -52,7 +56,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		this._folderRepository.RootFolder.Value = new FolderObject(null, "", []);
 
 		this._manager = new SearchConditionManager(this._dispatcher, tagsManager.Object, this._folderRepository, tabState);
-		this._sut = new SearchNavigationHistory(this._manager, this._dispatcher);
+		this._sut = new SearchNavigationHistory(this._manager, this._dispatcher, tagsManager.Object);
 	}
 
 	/// <summary>
@@ -222,6 +226,49 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		this._sut.GoBack();
 		this._sut.GoForward();
 		this.CurrentConditionTexts().ShouldBe(["Word=rewritten"]);
+	}
+
+	/// <summary>
+	/// タグを削除すると、現在の条件からも、戻ったときに復元される条件からも、そのタグの条件がなくなることを確認します。
+	/// </summary>
+	[Fact]
+	public void TagDeleted_RemovesConditionsFromCurrentAndHistory() {
+		var tag = Mock.Of<ITagModel>(x => x.TagId == 1 && x.TagName == "deleted");
+		this._tags.AddRange([tag, Mock.Of<ITagModel>(x => x.TagId == 2 && x.TagName == "kept")]);
+		this._dispatcher.AddRequest.OnNext(new TagSearchCondition(this._tagsManager) { TagId = 1 });
+		this._dispatcher.AddRequest.OnNext(new TagSearchCondition(this._tagsManager) { TagId = 2 });
+		this._dispatcher.AddRequest.OnNext(new WordSearchCondition { Word = "cat" });
+		this._sut.Count.ShouldBe(4);
+
+		this._tags.Remove(tag);
+
+		this.CurrentConditionTexts().ShouldBe(["TagName=kept", "Word=cat"]);
+		// 「削除したタグだけ」の履歴は条件のない履歴と同じになるため、1 件にまとまる
+		this._sut.Count.ShouldBe(3);
+		this._sut.GoBack();
+		this.CurrentConditionTexts().ShouldBe(["TagName=kept"]);
+		this._sut.GoBack();
+		this._manager.SearchConditions.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// タブを開いていない間に削除されたタグの条件が、タブを開いたときに取り除かれることを確認します。
+	/// </summary>
+	[Fact]
+	public void DeletedTagInSavedState_IsRemovedOnLoad() {
+		this._tags.Add(Mock.Of<ITagModel>(x => x.TagId == 2 && x.TagName == "kept"));
+		using var scope = this._serviceProvider.CreateScope();
+		var tabState = scope.ServiceProvider.GetRequiredService<TabStateModel>();
+		tabState.SearchState.SearchCondition.Clear();
+		tabState.SearchState.SearchCondition.AddRange([
+			new TagSearchCondition(this._tagsManager) { TagId = 1 },
+			new OrSeparatorSearchCondition(),
+			new TagSearchCondition(this._tagsManager) { TagId = 2 },
+		]);
+
+		using var manager = new SearchConditionManager(this._dispatcher, this._tagsManager, this._folderRepository, tabState);
+
+		manager.SearchConditions.Select(x => x.DisplayText).ShouldBe(["TagName=kept"]);
 	}
 
 	/// <summary>

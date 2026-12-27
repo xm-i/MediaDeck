@@ -107,6 +107,30 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 時刻のない日付の条件が、その日の始まりから終わりまでとして比べられることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(SearchTypeComparison.Equal, "2024-05-01", new long[] { 2, 3 })]
+	[InlineData(SearchTypeComparison.GreaterThan, "2024-05-01", new long[] { 4 })]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, "2024-05-01", new long[] { 2, 3, 4 })]
+	[InlineData(SearchTypeComparison.LessThan, "2024-05-01", new long[] { 1 })]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "2024-05-01", new long[] { 1, 2, 3 })]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "9999-12-31", new long[] { 1, 2, 3, 4 })]
+	// 時刻がある場合は、その日時ちょうどと比べる
+	[InlineData(SearchTypeComparison.GreaterThan, "2024-05-01 00:00:00", new long[] { 3, 4 })]
+	[InlineData(SearchTypeComparison.Equal, "2024-05-01 13:00:00", new long[] { 3 })]
+	public async Task Property_Date_ComparesWholeDay(SearchTypeComparison comparison, string value, long[] expected) {
+		DateTime[] times = [new(2024, 4, 30, 23, 59, 59), new(2024, 5, 1), new(2024, 5, 1, 13, 0, 0), new(2024, 5, 2)];
+		await TestMediaItems.SeedAsync(this._dbFactory, [.. times.Select((time, i) => TestMediaItems.Create(i + 1, configure: x => {
+			x.CreationTime = time;
+			x.TakenTime = time;
+		}))]);
+
+		(await this.SearchAsync(Property("CreationTime", comparison, value))).ShouldBe(expected);
+		(await this.SearchAsync(Property("TakenTime", comparison, value))).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 最終閲覧日時の条件は開いた記録がないファイルに一致せず、除外にすると残ることを検証します。
 	/// </summary>
 	[Fact]
@@ -138,6 +162,38 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 1 秒未満を切り捨てて「1:30」と表示される動画が、「1:30」の条件で同じ長さとして扱われることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(SearchTypeComparison.Equal, "1:30", new long[] { 2, 3 })]
+	[InlineData(SearchTypeComparison.GreaterThan, "1:30", new long[] { 4 })]
+	[InlineData(SearchTypeComparison.GreaterThanOrEqual, "1:30", new long[] { 2, 3, 4 })]
+	[InlineData(SearchTypeComparison.LessThan, "1:30", new long[] { 1 })]
+	[InlineData(SearchTypeComparison.LessThanOrEqual, "1:30", new long[] { 1, 2, 3 })]
+	[InlineData(SearchTypeComparison.GreaterThan, "90.2", new long[] { 3, 4 })]
+	public async Task Property_Duration_ComparesAsDisplayed(SearchTypeComparison comparison, string value, long[] expected) {
+		double[] durations = [89.9, 90, 90.52, 91];
+		await TestMediaItems.SeedAsync(this._dbFactory, [.. durations.Select((duration, i) =>
+			TestMediaItems.Create(i + 1, mediaType: MediaType.Video, configure: x => x.VideoFile = new VideoFile { Duration = duration }))]);
+
+		(await this.SearchAsync(Property("Duration", comparison, value))).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 単位付きのサイズの等号が、画面に同じ値で表示されるファイルに一致することを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(SearchTypeComparison.Equal, "1.5 MB", new long[] { 1, 2 })]
+	[InlineData(SearchTypeComparison.Equal, "1572864", new long[] { 1 })]
+	[InlineData(SearchTypeComparison.GreaterThan, "1.5 MB", new long[] { 2, 3 })]
+	public async Task Property_FileSize_EqualsDisplayedSize(SearchTypeComparison comparison, string value, long[] expected) {
+		long[] sizes = [1572864, 1572900, 1583350];
+		await TestMediaItems.SeedAsync(this._dbFactory, [.. sizes.Select((size, i) => TestMediaItems.Create(i + 1, configure: x => x.FileSize = size))]);
+
+		(await this.SearchAsync(Property("FileSize", comparison, value))).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// 縦横比が小数で計算され、高さが不明なファイルでも 0 除算にならないことを検証します。
 	/// </summary>
 	[Fact]
@@ -150,6 +206,9 @@ public sealed class SearchConditionQueryTests : IDisposable {
 
 		(await this.SearchAsync(Property("AspectRatio", SearchTypeComparison.GreaterThan, "1.5"))).ShouldBe([1]);
 		(await this.SearchAsync(Property("AspectRatio", SearchTypeComparison.LessThan, "1"))).ShouldBe([3, 4]);
+		// 16:9 は 1.777… のため、小数 2 桁で入力しても一致させる
+		(await this.SearchAsync(Property("AspectRatio", SearchTypeComparison.Equal, "1.78"))).ShouldBe([1]);
+		(await this.SearchAsync(Property("AspectRatio", SearchTypeComparison.Equal, "1.8"))).ShouldBeEmpty();
 	}
 
 	/// <summary>

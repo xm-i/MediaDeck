@@ -174,9 +174,9 @@ public class MetadataSearchCondition : IExcludableSearchCondition {
 		}
 		var date = parsed.Value;
 
-		if (date.TimeOfDay == TimeSpan.Zero && !this.Value.Contains(':', StringComparison.Ordinal)) {
-			var dayStart = date.Date.Ticks;
-			var nextDayStart = date.Date.AddDays(1).Ticks;
+		if (SearchDateRange.TryGetDay(this.Value, date, out var start, out var end)) {
+			var dayStart = start.Ticks;
+			var nextDayStart = end.Ticks;
 			return this.Operator switch {
 				SearchTypeComparison.Equal => m => m.Metadata != null
 					&& m.Metadata.Entries.Any(e => EF.Functions.Like(e.Key, keyPattern, LikeEscapeCharacter)

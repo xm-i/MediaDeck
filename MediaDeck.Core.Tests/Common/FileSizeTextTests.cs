@@ -124,6 +124,22 @@ public sealed class FileSizeTextTests {
 	[InlineData("400XB")]
 	public void TryParse_InvalidText_ReturnsFalse(string text) {
 		FileSizeText.TryParse(text, out _).ShouldBeFalse();
+		FileSizeText.TryParseDisplayedRange(text, out _, out _).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 同じ値に表示されるバイト数の範囲が、付いている単位に応じた幅になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData("2048", 2048, 2048)]
+	[InlineData("0 MB", 0, 5242)]
+	[InlineData("2 KB", 2043, 2053)]
+	[InlineData("1.5 MB", 1572864 - 5242, 1572864 + 5242)]
+	[InlineData("8388607.999999999 TB", 9223372036854774784 - 5497558138, long.MaxValue)]
+	public void TryParseDisplayedRange_ReturnsRoundingWidth(string text, long expectedMin, long expectedMax) {
+		FileSizeText.TryParseDisplayedRange(text, out var min, out var max).ShouldBeTrue();
+		min.ShouldBe(expectedMin);
+		max.ShouldBe(expectedMax);
 	}
 
 	/// <summary>

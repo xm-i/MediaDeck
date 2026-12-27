@@ -32,14 +32,11 @@ public class MediaContentLibrary : ModelBase {
 	/// <summary>現在実行中の検索処理数</summary>
 	private int _activeSearchCount;
 
-	/// <summary>現在の検索結果に読み込み済みのメディアアイテム ID（追加読み込みでの重複防止用）</summary>
+	/// <summary>現在の検索結果に読み込み済みのメディアアイテム ID（追加読み込みで、続きのファイルだけを読むために使う）</summary>
 	private readonly HashSet<long> _loadedIds = [];
 
 	/// <summary>現在の検索の開始時点で登録されていたメディアアイテム ID の最大値（読み込み対象の上限）</summary>
 	private long? _snapshotMaxMediaItemId;
-
-	/// <summary>次の追加読み込みで指定する OFFSET（重複として捨てた行も含めて、これまでに読み進めた行数）</summary>
-	private int _nextOffset;
 
 	/// <summary>コンストラクタ</summary>
 	public MediaContentLibrary(
@@ -185,14 +182,13 @@ public class MediaContentLibrary : ModelBase {
 				var maxLoadCount = this._searchConfig.MaxLoadCount.Value;
 
 				if (isInitial) {
-					// 検索開始後に登録されたファイルで OFFSET がずれないよう、読み込み対象を検索開始時点の ID までに固定する
+					// 検索のあとに登録されたファイルが並び順の途中から加わらないよう、読み込み対象を検索開始時点の ID までに固定する
 					this._snapshotMaxMediaItemId = await this._filesLoader.GetMaxMediaItemIdAsync(token).ConfigureAwait(false);
 				}
 
-				var stream = this._filesLoader.GetFilesStreamAsync(this.SearchConditions, this._nextOffset, maxLoadCount, this._snapshotMaxMediaItemId, token);
+				var stream = this._filesLoader.GetFilesStreamAsync(this.SearchConditions, this._loadedIds, maxLoadCount, this._snapshotMaxMediaItemId, token);
 
 				var totalLoaded = 0;
-				var pendingRows = 0;
 				var batchLimit = isInitial ? initialLoadCount : incrementalLoadCount;
 
 				async Task FlushAsync() {
@@ -200,18 +196,11 @@ public class MediaContentLibrary : ModelBase {
 						await this._uiDispatcher.RunAsync(() => this.Files.AddRange(batch)).ConfigureAwait(false);
 						batch.Clear();
 					}
-					this._nextOffset += pendingRows;
-					pendingRows = 0;
 				}
 
 				await foreach (var fileModel in stream.WithCancellation(token)) {
 					totalLoaded++;
-					pendingRows++;
-					if (!this._loadedIds.Add(fileModel.Id)) {
-						// 読み込みの間に並び順が変わった（評価の変更など）ファイルは、すでに表示済みなら追加しない
-						fileModel.Dispose();
-						continue;
-					}
+					this._loadedIds.Add(fileModel.Id);
 					batch.Add(fileModel.AddTo(session));
 
 					if (batch.Count >= batchLimit) {
@@ -226,13 +215,13 @@ public class MediaContentLibrary : ModelBase {
 					if (totalLoaded == maxLoadCount) {
 						this.TotalCount.Value = await this._filesLoader.GetTotalCountAsync(this.SearchConditions, this._snapshotMaxMediaItemId, token).ConfigureAwait(false);
 					} else {
-						this.TotalCount.Value = this._nextOffset;
+						this.TotalCount.Value = totalLoaded;
 					}
 				}
 
-				// 全体件数が読み進めた行数より多く、今回の読み込みで 1 件以上取得できていれば、まだ続きがある
-				// （検索後にファイルが削除されると全体件数に届かないため、空振りしたら打ち切る）
-				this.CanLoadMore.Value = this.TotalCount.Value > this._nextOffset && (isInitial || totalLoaded > 0);
+				// 今回の読み込みが上限の件数に達し、読み込み済みの件数が全体件数より少なければ、まだ続きがある
+				// （検索後にファイルが削除されると全体件数に届かないため、上限に達しなかったら打ち切る）
+				this.CanLoadMore.Value = totalLoaded == maxLoadCount && this.TotalCount.Value > this._loadedIds.Count && (isInitial || totalLoaded > 0);
 
 				stopwatch.Stop();
 				this.SearchElapsedMilliseconds.Value = stopwatch.ElapsedMilliseconds;
@@ -311,7 +300,6 @@ public class MediaContentLibrary : ModelBase {
 		this._searchDisposables.Disposable = new CompositeDisposable();
 		this._loadedIds.Clear();
 		this._snapshotMaxMediaItemId = null;
-		this._nextOffset = 0;
 		await this._uiDispatcher.RunAsync(() => {
 			this.Files.Clear();
 			this.LoadedGroupState.Value = nextGroupState;

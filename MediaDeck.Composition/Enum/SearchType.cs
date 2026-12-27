@@ -73,6 +73,28 @@ public static class SearchTypeConverters {
 	}
 
 	/// <summary>
+	/// 「2024-05-01」（その日の始まりから終わりまで）のように幅のある値との比較Expressionボディを生成する。
+	/// </summary>
+	/// <remarks>
+	/// 「より後」は範囲の終わり以降、「以前」は範囲の終わりより前になる（「2024-05-01 より後」に 5 月 1 日の昼を含めず、「2024-05-01 以前」に含める）。
+	/// </remarks>
+	/// <param name="searchType">検索タイプ</param>
+	/// <param name="left">比べる値</param>
+	/// <param name="start">範囲の始まり（この値を含む）</param>
+	/// <param name="end">範囲の終わり（この値を含まない）</param>
+	/// <returns>Expressionボディ</returns>
+	public static Expression BuildRangeComparisonBody(SearchTypeComparison searchType, Expression left, Expression start, Expression end) {
+		return searchType switch {
+			SearchTypeComparison.GreaterThan => Expression.GreaterThanOrEqual(left, end),
+			SearchTypeComparison.GreaterThanOrEqual => Expression.GreaterThanOrEqual(left, start),
+			SearchTypeComparison.Equal => Expression.AndAlso(Expression.GreaterThanOrEqual(left, start), Expression.LessThan(left, end)),
+			SearchTypeComparison.LessThanOrEqual => Expression.LessThan(left, end),
+			SearchTypeComparison.LessThan => Expression.LessThan(left, start),
+			_ => throw new ArgumentOutOfRangeException(nameof(searchType))
+		};
+	}
+
+	/// <summary>
 	/// 検索タイプに対応する比較Expression（MediaItemのプロパティと定数値の比較）を生成する。
 	/// </summary>
 	/// <remarks>

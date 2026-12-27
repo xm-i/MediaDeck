@@ -137,16 +137,18 @@ public sealed class FilesLoaderTests : IDisposable {
 		items.Count.ShouldBe(2);
 	}
 
+	/// <summary>
+	/// 読み込み済みの ID を渡すと、残りのファイルだけを並び順に返すことを検証します。
+	/// </summary>
 	[Fact]
-	public async Task GetFilesStreamAsync_WithSkip_SkipsItems() {
+	public async Task GetFilesStreamAsync_WithLoadedIds_ReturnsRemainingItemsInOrder() {
 		var (loader, dbFactory) = this.CreateSut();
 		await SeedItems(dbFactory, 5);
 
-		var items = new List<IMediaItemModel>();
-		await foreach (var item in loader.GetFilesStreamAsync([], skip: 3)) {
-			items.Add(item);
-		}
-		items.Count.ShouldBe(2);
+		// 6 はもう登録されていないファイル
+		var ids = await loader.GetFilesStreamAsync([], new HashSet<long> { 1, 3, 6 }).Select(x => x.Id).ToListAsync();
+
+		ids.ShouldBe([2L, 4L, 5L]);
 	}
 
 	[Fact]
@@ -164,14 +166,14 @@ public sealed class FilesLoaderTests : IDisposable {
 
 	/// <summary>
 	/// 検索開始時点の ID 上限を指定すると、その後に登録されたファイルは件数にも結果にも含まれず、
-	/// 追加読み込みの OFFSET がずれないことを検証します。
+	/// 追加読み込みで続きのファイルだけを読めることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task GetFilesStreamAsync_WithMaxMediaItemId_IgnoresItemsRegisteredAfterSnapshot() {
 		var (loader, dbFactory) = this.CreateSut();
 		await SeedItems(dbFactory, 4);
 		var snapshot = await loader.GetMaxMediaItemIdAsync();
-		var firstPage = await loader.GetFilesStreamAsync([], skip: 0, take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
+		var firstPage = await loader.GetFilesStreamAsync([], take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
 
 		// 1 ページ目を読み込んだ後に、並び順で先頭に来るファイルが登録される
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
@@ -188,7 +190,7 @@ public sealed class FilesLoaderTests : IDisposable {
 			await db.SaveChangesAsync();
 		}
 
-		var secondPage = await loader.GetFilesStreamAsync([], skip: 2, take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
+		var secondPage = await loader.GetFilesStreamAsync([], firstPage.ToHashSet(), take: 2, maxMediaItemId: snapshot).Select(x => x.Id).ToListAsync();
 
 		firstPage.Concat(secondPage).Order().ToArray().ShouldBe(new long[] { 1, 2, 3, 4 });
 		(await loader.GetTotalCountAsync([], snapshot)).ShouldBe(4);
@@ -253,12 +255,12 @@ public sealed class FilesLoaderTests : IDisposable {
 		await SeedItems(dbFactory, 10);
 
 		var page1 = new List<IMediaItemModel>();
-		await foreach (var item in loader.GetFilesStreamAsync([], skip: 0, take: 5)) {
+		await foreach (var item in loader.GetFilesStreamAsync([], take: 5)) {
 			page1.Add(item);
 		}
 
 		var page2 = new List<IMediaItemModel>();
-		await foreach (var item in loader.GetFilesStreamAsync([], skip: 5, take: 5)) {
+		await foreach (var item in loader.GetFilesStreamAsync([], page1.Select(x => x.Id).ToHashSet(), take: 5)) {
 			page2.Add(item);
 		}
 
@@ -276,7 +278,7 @@ public sealed class FilesLoaderTests : IDisposable {
 		await SeedItems(dbFactory, 7);
 
 		// 一度ストリームを読んでシャッフルキャッシュを生成
-		var firstItem = (await loader.GetFilesStreamAsync([], skip: 0, take: 2).ToListAsync()).Count;
+		var firstItem = (await loader.GetFilesStreamAsync([], take: 2).ToListAsync()).Count;
 		firstItem.ShouldBe(2);
 
 		var count = await loader.GetTotalCountAsync([]);
@@ -528,8 +530,8 @@ public sealed class FilesLoaderTests : IDisposable {
 		}
 
 		var all = await loader.GetFilesStreamAsync([]).ToListAsync();
-		var page1 = await loader.GetFilesStreamAsync([], skip: 0, take: 2).ToListAsync();
-		var page2 = await loader.GetFilesStreamAsync([], skip: 2, take: 2).ToListAsync();
+		var page1 = await loader.GetFilesStreamAsync([], take: 2).ToListAsync();
+		var page2 = await loader.GetFilesStreamAsync([], page1.Select(x => x.Id).ToHashSet(), take: 2).ToListAsync();
 
 		all.Count.ShouldBe(3);
 		page1.Concat(page2).Select(x => x.Id).ShouldBe(all.Select(x => x.Id));

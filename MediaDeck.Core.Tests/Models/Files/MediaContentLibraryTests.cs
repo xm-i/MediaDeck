@@ -134,11 +134,11 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		var callCount = 0;
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? _, int? _, long? _, CancellationToken _) => {
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? _, int? _, long? _, CancellationToken _) => {
 				callCount++;
 				return callCount == 1
 					? new[] { mockFile1.Object }.ToAsyncEnumerable()
@@ -187,12 +187,12 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? skip, int? _, long? _, CancellationToken _) => {
-				return (skip ?? 0) == 0
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? loadedIds, int? _, long? _, CancellationToken _) => {
+				return loadedIds is null or { Count: 0 }
 					? new[] { mockFile1.Object, mockFile2.Object }.ToAsyncEnumerable()
 					: new[] { mockFile3.Object }.ToAsyncEnumerable();
 			});
@@ -243,33 +243,32 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		sut.CanLoadMore.Value.ShouldBeFalse();
 	}
 	/// <summary>
-	/// 追加読み込みでは検索開始時点の ID 上限と、読み進めた行数を OFFSET として使い、
-	/// 並び順の変化で再び返ってきた読み込み済みのファイルは追加しないことを検証します。
+	/// 追加読み込みでは、検索開始時点の ID 上限と読み込み済みのファイルの ID を渡して、続きのファイルだけを読むことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task LoadMoreAsync_UsesSnapshotAndSkipsAlreadyLoadedFiles() {
+	public async Task LoadMoreAsync_PassesSnapshotAndLoadedIds() {
 		var mockFile1 = CreateFileMock(1);
 		var mockFile2 = CreateFileMock(2);
-		var mockFile2Again = CreateFileMock(2);
 		var mockFile3 = CreateFileMock(3);
+		var mockFile4 = CreateFileMock(4);
 
 		var filesLoaderMock = new Mock<FilesLoader>(
 			MockBehavior.Loose,
 			null!, null!, null!, null!);
 		filesLoaderMock.Setup(x => x.GetMaxMediaItemIdAsync(It.IsAny<CancellationToken>())).ReturnsAsync(10L);
 
-		var requests = new List<(int? Skip, long? MaxId)>();
+		var requests = new List<(string LoadedIds, long? MaxId)>();
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? skip, int? _, long? maxId, CancellationToken _) => {
-				requests.Add((skip, maxId));
-				return (skip ?? 0) == 0
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? loadedIds, int? _, long? maxId, CancellationToken _) => {
+				requests.Add((string.Join(",", (loadedIds ?? new HashSet<long>()).Order()), maxId));
+				return loadedIds is null or { Count: 0 }
 					? new[] { mockFile1.Object, mockFile2.Object }.ToAsyncEnumerable()
-					: new[] { mockFile2Again.Object, mockFile3.Object }.ToAsyncEnumerable();
+					: new[] { mockFile3.Object, mockFile4.Object }.ToAsyncEnumerable();
 			});
 		filesLoaderMock.Setup(x => x.GetTotalCountAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
@@ -297,10 +296,9 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		await sut.LoadMoreAsync(CancellationToken.None);
 
-		requests.ToArray().ShouldBe(new (int?, long?)[] { (0, 10L), (2, 10L) });
-		sut.Files.ToArray().ShouldBe(new[] { mockFile1.Object, mockFile2.Object, mockFile3.Object });
-		mockFile2Again.Verify(x => x.Dispose(), Times.Once);
-		// 4 行を読み進め全体件数に達したため、続きはない
+		requests.ToArray().ShouldBe(new (string, long?)[] { ("", 10L), ("1,2", 10L) });
+		sut.Files.ToArray().ShouldBe(new[] { mockFile1.Object, mockFile2.Object, mockFile3.Object, mockFile4.Object });
+		// 全体件数に達したため、続きはない
 		sut.CanLoadMore.Value.ShouldBeFalse();
 	}
 
@@ -319,12 +317,12 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? skip, int? _, long? _, CancellationToken _) => {
-				return (skip ?? 0) == 0
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? loadedIds, int? _, long? _, CancellationToken _) => {
+				return loadedIds is null or { Count: 0 }
 					? new[] { mockFile1.Object }.ToAsyncEnumerable()
 					: new[] { mockFile2.Object }.ToAsyncEnumerable();
 			});
@@ -368,7 +366,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		var loadMoreGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
@@ -410,11 +408,11 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? _, int? _, long? _, CancellationToken ct) => {
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? _, int? _, long? _, CancellationToken ct) => {
 				callCount++;
 				return callCount == 1
 					? WaitUntilCanceledAsync(firstSearchEntered, ct)
@@ -487,7 +485,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		filesLoaderMock.Setup(x => x.GetMaxMediaItemIdAsync(It.IsAny<CancellationToken>())).ReturnsAsync(42);
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
@@ -541,7 +539,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
@@ -576,11 +574,11 @@ public sealed class MediaContentLibraryTests : IDisposable {
 			null!, null!, null!, null!);
 		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
 				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
-				It.IsAny<int?>(),
+				It.IsAny<IReadOnlySet<long>?>(),
 				It.IsAny<int?>(),
 				It.IsAny<long?>(),
 				It.IsAny<CancellationToken>()))
-			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, int? _, int? _, long? _, CancellationToken ct) => YieldAfterGateAsync(ct));
+			.Returns((IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition> _, IReadOnlySet<long>? _, int? _, long? _, CancellationToken ct) => YieldAfterGateAsync(ct));
 
 		var searchRequested = new Subject<Unit>();
 		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
