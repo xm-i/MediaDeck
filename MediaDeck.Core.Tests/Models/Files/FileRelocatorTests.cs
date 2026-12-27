@@ -73,7 +73,7 @@ public sealed class FileRelocatorTests : IDisposable {
 		this._fileRegistrar.Dispose();
 		this._dbFactory.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 

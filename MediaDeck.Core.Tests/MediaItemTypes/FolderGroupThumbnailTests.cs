@@ -118,7 +118,7 @@ public sealed class FolderGroupThumbnailTests : IDisposable {
 		this._serviceProvider.Dispose();
 		this._connection.Dispose();
 		if (Directory.Exists(this._tempDir)) {
-			Directory.Delete(this._tempDir, recursive: true);
+			TestFiles.DeleteDirectory(this._tempDir);
 		}
 	}
 

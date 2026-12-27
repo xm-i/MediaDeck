@@ -269,7 +269,7 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 		if (fails) {
 			await File.WriteAllTextAsync(path, string.Empty);
 		} else {
-			File.Delete(path);
+			TestFiles.Delete(path);
 		}
 	}
 

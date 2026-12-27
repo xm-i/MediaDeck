@@ -61,6 +61,7 @@ MediaDeck プロジェクトで [MediaDeck.Core.Tests](file:///MediaDeck.Core.Te
   - **注意（`AwaitOperation.Drop` との競合）**: `finally` で `IsBusy.Value = false`（または `IsRunning.Value = false`）にリセットした後、`SubscribeAwait(..., AwaitOperation.Drop)` の内部フラグ解放前に次の `Command.Execute` が呼ばれると正当な再実行が Drop されタイムアウトすることがある。`IsBusy` / `IsNotRunning` を `CanExecute` に組み込んで再入防止しているコマンドでは、テスト・実装側の `SubscribeAwait` に `AwaitOperation.Sequential` を用いること。
 - **一時ファイル・一時ディレクトリの後始末**
   - 一時領域は `Path.Combine(Path.GetTempPath(), $"MediaDeck_..._{Guid.NewGuid():N}")` のようにテストごとに分離し、`Dispose()` で確実に削除する。
+  - 準備と後片付けでの削除や移動には、[TestFiles.cs](file:///MediaDeck.Core.Tests/TestFiles.cs) を使う。Windows では、ウイルス対策ソフトなどが作ったばかりのファイルを一瞬開いていて、`Directory.Delete` などが失敗することがある。
 
 ## 4. コーディング規約と設計観点
 

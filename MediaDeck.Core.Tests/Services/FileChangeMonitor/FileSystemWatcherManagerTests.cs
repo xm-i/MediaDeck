@@ -33,7 +33,7 @@ public sealed class FileSystemWatcherManagerTests : IDisposable {
 	public void Dispose() {
 		this._sut.Dispose();
 		if (Directory.Exists(this._rootDir)) {
-			Directory.Delete(this._rootDir, recursive: true);
+			TestFiles.DeleteDirectory(this._rootDir);
 		}
 	}
 

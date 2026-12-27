@@ -22,7 +22,7 @@ public sealed class SafeFileUtilityTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		if (Directory.Exists(this._tempDirectory)) {
-			Directory.Delete(this._tempDirectory, true);
+			TestFiles.DeleteDirectory(this._tempDirectory);
 		}
 	}
 

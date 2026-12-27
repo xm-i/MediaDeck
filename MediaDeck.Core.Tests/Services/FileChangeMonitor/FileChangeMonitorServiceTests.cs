@@ -486,11 +486,11 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		});
 
 		// 実OS上でフォルダ移動と新規作成→即リネームを実行
-		Directory.Move(folderA, folderB);
+		TestFiles.MoveDirectory(folderA, folderB);
 		var createdTmp = Path.Combine(this._tempRoot, "temp_created.jpg");
 		var renamedNew = Path.Combine(this._tempRoot, "final_created.jpg");
 		File.WriteAllText(createdTmp, "brand-new-image-data");
-		File.Move(createdTmp, renamedNew);
+		TestFiles.Move(createdTmp, renamedNew);
 
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
 		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
@@ -744,7 +744,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映中に実体が B -> C へ変更され、Reconcile が UnprocessedChanges を A -> C へ更新
-		File.Move(pathB, pathC);
+		TestFiles.Move(pathB, pathC);
 		this._tracker.OnRenamed(pathB, pathC);
 		await this._tracker.ProcessPendingChangesAsync();
 		this._tracker.UnprocessedChanges.Single().NewPath.ShouldBe(pathC);
@@ -861,7 +861,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		await pausedBeforeDbCommit.Task.WaitAsync(TestTimeouts.Wait);
 
 		// 反映完了前に実体が B -> A へ戻り、Reconcile で UnprocessedChanges が空へ相殺される
-		File.Move(pathB, pathA);
+		TestFiles.Move(pathB, pathA);
 		this._tracker.OnRenamed(pathB, pathA);
 		await this._tracker.ProcessPendingChangesAsync();
 		this._tracker.UnprocessedChanges.ShouldBeEmpty();

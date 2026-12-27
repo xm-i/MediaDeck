@@ -31,7 +31,7 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 	/// <inheritdoc />
 	public void Dispose() {
 		this._dbFactory.Dispose();
-		Directory.Delete(this._root, true);
+		TestFiles.DeleteDirectory(this._root);
 	}
 
 	/// <summary>

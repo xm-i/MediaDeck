@@ -31,7 +31,7 @@ public sealed class FileHashUpdaterServiceTests : IDisposable {
 		this._sut.Dispose();
 		this._writeCoordinator.Dispose();
 		this._dbFactory.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>

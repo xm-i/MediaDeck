@@ -328,7 +328,7 @@ public class FileRegistrarTests {
 			folder.TotalCount.Value.ShouldBe(0);
 			folder.RemainingCount.Value.ShouldBe(0);
 		} finally {
-			Directory.Delete(tempDir, true);
+			TestFiles.DeleteDirectory(tempDir);
 		}
 	}
 
@@ -361,7 +361,7 @@ public class FileRegistrarTests {
 			folder.RemainingCount.Value.ShouldBe(0);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(tempDir, true);
+			TestFiles.DeleteDirectory(tempDir);
 		}
 	}
 
@@ -395,7 +395,7 @@ public class FileRegistrarTests {
 			processed.ShouldBe([photo, child]);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 
@@ -440,7 +440,7 @@ public class FileRegistrarTests {
 			child.RemainingCount.Value.ShouldBe(0);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(parentDir, true);
+			TestFiles.DeleteDirectory(parentDir);
 		}
 	}
 
@@ -612,7 +612,7 @@ public class FileRegistrarTests {
 			return ([.. processed.Select(x => Path.GetFileName(x)!)], folder);
 		} finally {
 			sut.Dispose();
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 }

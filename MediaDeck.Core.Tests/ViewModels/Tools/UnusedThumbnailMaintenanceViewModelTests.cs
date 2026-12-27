@@ -44,7 +44,7 @@ public sealed class UnusedThumbnailMaintenanceViewModelTests : IDisposable {
 		this._viewModel.Dispose();
 		this._service.Dispose();
 		this._dbFactory.Dispose();
-		Directory.Delete(this._root, true);
+		TestFiles.DeleteDirectory(this._root);
 	}
 
 	/// <summary>

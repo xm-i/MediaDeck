@@ -37,7 +37,7 @@ public sealed class VelopackInstallLocationTests {
 
 			Directory.GetFiles(root).ShouldBeEmpty();
 		} finally {
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 
@@ -130,7 +130,7 @@ public sealed class VelopackInstallLocationTests {
 	[Fact]
 	public void KeepOutOfAppDirectory_WithoutUpdater_ReturnsSamePath() {
 		WithVelopackRoot(isPortable: false, (root, current) => {
-			File.Delete(Path.Combine(root, "Update.exe"));
+			TestFiles.Delete(Path.Combine(root, "Update.exe"));
 			var dataDirectory = Path.Combine(current, "data");
 
 			VelopackInstallLocation.KeepOutOfAppDirectory(current, dataDirectory, DefaultDataDirectory).ShouldBe(dataDirectory);
@@ -153,7 +153,7 @@ public sealed class VelopackInstallLocationTests {
 
 			verify(root, current);
 		} finally {
-			Directory.Delete(root, true);
+			TestFiles.DeleteDirectory(root);
 		}
 	}
 }

@@ -188,7 +188,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 
 			ex.ProgramName.ShouldBe("viewer");
 		} finally {
-			File.Delete(filePath);
+			TestFiles.Delete(filePath);
 		}
 	}
 
@@ -219,7 +219,7 @@ public class BaseMediaItemTypeProviderExecuteTests {
 
 			ex.ProgramName.ShouldBe("folder-viewer");
 		} finally {
-			Directory.Delete(dirPath, recursive: true);
+			TestFiles.DeleteDirectory(dirPath);
 		}
 	}
 }

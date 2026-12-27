@@ -129,7 +129,7 @@ public class FolderManagerModelTests {
 			error.Severity.ShouldBe(NotificationSeverity.Error);
 			error.Message.ShouldContain(missing);
 		} finally {
-			Directory.Delete(existing, true);
+			TestFiles.DeleteDirectory(existing);
 		}
 	}
 
@@ -203,8 +203,8 @@ public class FolderManagerModelTests {
 			disabledFolder.TotalCount.Value.ShouldBe(-1);
 			configStoreMock.Verify(x => x.Save(), Times.Once);
 		} finally {
-			Directory.Delete(enabledPath, true);
-			Directory.Delete(disabledPath, true);
+			TestFiles.DeleteDirectory(enabledPath);
+			TestFiles.DeleteDirectory(disabledPath);
 		}
 	}
 
@@ -231,7 +231,7 @@ public class FolderManagerModelTests {
 			configStoreMock.Verify(x => x.Save(), Times.Never);
 			notifications.ShouldBeEmpty();
 		} finally {
-			Directory.Delete(existing, true);
+			TestFiles.DeleteDirectory(existing);
 		}
 	}
 
@@ -278,7 +278,7 @@ public class FolderManagerModelTests {
 			error.Message.ShouldContain(missingEnabled);
 			error.Message.ShouldNotContain(missingDisabled);
 		} finally {
-			Directory.Delete(existingEnabled, true);
+			TestFiles.DeleteDirectory(existingEnabled);
 		}
 	}
 

@@ -116,10 +116,10 @@ public sealed class HlsTranscoderTests : IAsyncLifetime {
 		}
 		var hiddenPath = $"{this._record.FilePath}.hidden";
 		using var transcoder = this.CreateTranscoder(HlsTranscoderOptions.Default);
-		File.Move(this._record.FilePath, hiddenPath);
+		TestFiles.Move(this._record.FilePath, hiddenPath);
 		(await transcoder.GetMediaInfoAsync(this._record, CancellationToken.None)).ShouldBeNull();
 
-		File.Move(hiddenPath, this._record.FilePath);
+		TestFiles.Move(hiddenPath, this._record.FilePath);
 
 		(await transcoder.GetMediaInfoAsync(this._record, CancellationToken.None)).ShouldNotBeNull();
 	}

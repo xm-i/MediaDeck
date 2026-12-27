@@ -14,7 +14,7 @@ public sealed class FileHashUtilityFullHashTests : IDisposable {
 	/// 一時ファイルを削除します。
 	/// </summary>
 	public void Dispose() {
-		File.Delete(this._path);
+		TestFiles.Delete(this._path);
 	}
 
 	/// <summary>

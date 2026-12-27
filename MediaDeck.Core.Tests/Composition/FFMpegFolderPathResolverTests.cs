@@ -79,9 +79,9 @@ public sealed class FFMpegFolderPathResolverTests {
 
 		FFMpegFolderPathResolver.GetMissingFiles(target.Path, bundled.Path).ShouldBeEmpty();
 
-		File.Delete(System.IO.Path.Combine(target.Path, "ffprobe.exe"));
-		File.Move(System.IO.Path.Combine(target.Path, "avcodec-63.dll"), System.IO.Path.Combine(target.Path, "avcodec-61.dll"));
-		File.Delete(System.IO.Path.Combine(target.Path, "swscale-10.dll"));
+		TestFiles.Delete(System.IO.Path.Combine(target.Path, "ffprobe.exe"));
+		TestFiles.Move(System.IO.Path.Combine(target.Path, "avcodec-63.dll"), System.IO.Path.Combine(target.Path, "avcodec-61.dll"));
+		TestFiles.Delete(System.IO.Path.Combine(target.Path, "swscale-10.dll"));
 
 		FFMpegFolderPathResolver.GetMissingFiles(target.Path, bundled.Path).ShouldBe(["ffprobe.exe", "avcodec-63.dll", "swscale-10.dll"]);
 	}
@@ -141,7 +141,7 @@ public sealed class FFMpegFolderPathResolverTests {
 
 		/// <inheritdoc />
 		public void Dispose() {
-			Directory.Delete(this.Path, true);
+			TestFiles.DeleteDirectory(this.Path);
 		}
 	}
 }

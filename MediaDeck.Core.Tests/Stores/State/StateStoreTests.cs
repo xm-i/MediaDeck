@@ -76,7 +76,7 @@ public sealed class StateStoreTests : IDisposable {
 
 	public void Dispose() {
 		if (Directory.Exists(this._tempDirectory)) {
-			Directory.Delete(this._tempDirectory, true);
+			TestFiles.DeleteDirectory(this._tempDirectory);
 		}
 	}
 
@@ -96,7 +96,7 @@ public sealed class StateStoreTests : IDisposable {
 		var store = new TestableStateStore(this._serviceProviderMock.Object, this._serviceProviderMock.Object.GetRequiredService<IAppPathProvider>());
 
 		// To cause an exception, we will lock the file exclusively
-		using var stream = new FileStream(this._testStateFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+		using var stream = TestFiles.OpenExclusive(this._testStateFilePath, FileMode.OpenOrCreate);
 
 		// Save tries to write, hitting the lock
 		var act = () => store.Save();
@@ -106,7 +106,7 @@ public sealed class StateStoreTests : IDisposable {
 	[Fact]
 	public void Load_WhenFileNotExists_UsesFallbackAppStateModel() {
 		if (File.Exists(this._testStateFilePath)) {
-			File.Delete(this._testStateFilePath);
+			TestFiles.Delete(this._testStateFilePath);
 		}
 
 		var store = new TestableStateStore(this._serviceProviderMock.Object, this._serviceProviderMock.Object.GetRequiredService<IAppPathProvider>());

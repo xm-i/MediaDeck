@@ -60,7 +60,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 	public void Dispose() {
 		this._subscription.Dispose();
 		this._serviceProvider.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>
@@ -184,7 +184,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		this.SaveConfigWithFilter("my-filter");
 		var original = File.ReadAllText(this._configPath);
 
-		using (Lock(this._configPath)) {
+		using (TestFiles.OpenExclusive(this._configPath)) {
 			Should.Throw<StoreFileUnreadableException>(this.CreateConfigStore).FilePath.ShouldBe(this._configPath);
 		}
 
@@ -201,7 +201,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 		this.SaveStateWithTab("my-tab");
 		var original = File.ReadAllText(this._statePath);
 
-		using (Lock(this._statePath)) {
+		using (TestFiles.OpenExclusive(this._statePath)) {
 			Should.Throw<StoreFileUnreadableException>(this.CreateStateStore).FilePath.ShouldBe(this._statePath);
 		}
 
@@ -276,8 +276,8 @@ public sealed class StoreRecoveryTests : IDisposable {
 		using var config = this.CreateConfigStore();
 		using var state = this.CreateStateStore();
 		// 書き込まれればファイルが作り直されるため、消しておいて有無で判定する
-		File.Delete(this._configPath);
-		File.Delete(this._statePath);
+		TestFiles.Delete(this._configPath);
+		TestFiles.Delete(this._statePath);
 
 		await config.AutoSaveAsync();
 		await state.AutoSaveAsync();
@@ -324,10 +324,6 @@ public sealed class StoreRecoveryTests : IDisposable {
 		await writer.AutoSaveAsync();
 
 		(await File.ReadAllTextAsync(path)).ShouldBe("newer");
-	}
-
-	private static FileStream Lock(string path) {
-		return new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 	}
 
 	private void SaveConfigWithFilter(string name) {
@@ -399,7 +395,7 @@ public sealed class StoreRecoveryTests : IDisposable {
 	/// <param name="load">呼び出したスレッドで読み込む処理</param>
 	/// <returns>読み込んだストア</returns>
 	private static T LoadWhileLocked<T>(string path, Func<T> load) {
-		using var fileLock = Lock(path);
+		using var fileLock = TestFiles.OpenExclusive(path);
 		var threadId = Environment.CurrentManagedThreadId;
 		var isReleased = false;
 		void ReleaseOnFailure(object? sender, FirstChanceExceptionEventArgs e) {

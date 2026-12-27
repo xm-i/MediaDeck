@@ -43,7 +43,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 
 		this._recycleBin.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns<IReadOnlyList<string>>(paths => {
 			foreach (var path in paths) {
-				File.Delete(path);
+				TestFiles.Delete(path);
 			}
 			return paths;
 		});
@@ -69,7 +69,7 @@ public sealed class DuplicateDetectorViewModelTests : IDisposable {
 		this._detector.Dispose();
 		this._tracker.Dispose();
 		this._dbFactory.Dispose();
-		Directory.Delete(this._tempDir, true);
+		TestFiles.DeleteDirectory(this._tempDir);
 	}
 
 	/// <summary>

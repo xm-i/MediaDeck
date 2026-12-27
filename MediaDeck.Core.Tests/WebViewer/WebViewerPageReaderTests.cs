@@ -34,7 +34,7 @@ public sealed class WebViewerPageReaderTests : IDisposable {
 	/// <inheritdoc />
 	public void Dispose() {
 		this._imageConverter.Dispose();
-		Directory.Delete(this._directory, true);
+		TestFiles.DeleteDirectory(this._directory);
 	}
 
 	/// <summary>

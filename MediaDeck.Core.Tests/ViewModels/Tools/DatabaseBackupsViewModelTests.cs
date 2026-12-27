@@ -29,7 +29,7 @@ public sealed class DatabaseBackupsViewModelTests : IDisposable {
 	public DatabaseBackupsViewModelTests() {
 		this._recycleBin.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>())).Returns<IReadOnlyList<string>>(paths => {
 			foreach (var path in paths) {
-				File.Delete(path);
+				TestFiles.Delete(path);
 			}
 			return paths;
 		});

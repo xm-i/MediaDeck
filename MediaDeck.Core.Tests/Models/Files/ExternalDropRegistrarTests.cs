@@ -30,7 +30,7 @@ public sealed class ExternalDropRegistrarTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		if (Directory.Exists(this._root)) {
-			Directory.Delete(this._root, true);
+			TestFiles.DeleteDirectory(this._root);
 		}
 	}
 

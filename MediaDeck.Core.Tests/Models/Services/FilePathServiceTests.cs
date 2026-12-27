@@ -150,7 +150,7 @@ public class FilePathServiceTests {
 			File.Exists(otherSize).ShouldBeTrue();
 		} finally {
 			if (Directory.Exists(root)) {
-				Directory.Delete(root, true);
+				TestFiles.DeleteDirectory(root);
 			}
 		}
 	}

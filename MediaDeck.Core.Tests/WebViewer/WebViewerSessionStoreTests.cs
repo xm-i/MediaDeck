@@ -23,7 +23,7 @@ public sealed class WebViewerSessionStoreTests : IDisposable {
 	/// <inheritdoc />
 	public void Dispose() {
 		if (Directory.Exists(this._directory)) {
-			Directory.Delete(this._directory, true);
+			TestFiles.DeleteDirectory(this._directory);
 		}
 	}
 
