@@ -12,6 +12,13 @@ public class NewTagDialogViewModel : ViewModelBase, ITagAliasOwner {
 	private readonly ObservableList<TagAliasViewModel> _tagAliases = [];
 
 	/// <summary>
+	/// タグまたはタグカテゴリーの作成が終わるのを待っている間かどうか。
+	/// 待っている間もボタンと Enter キーは効くため、同じ名前のカテゴリーが 2 つできることと、
+	/// 作成中のカテゴリーが選ばれる前にタグが作られることを防ぐ。
+	/// </summary>
+	private bool _isCreating;
+
+	/// <summary>
 	/// <see cref="NewTagDialogViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tagsManager">タグマネージャー</param>
@@ -182,39 +189,53 @@ public class NewTagDialogViewModel : ViewModelBase, ITagAliasOwner {
 	/// 入力内容でタグを作成し、作成完了まで待機します。
 	/// 呼び出し元（ダイアログ）は、このタスクの完了を待ってから <see cref="CreatedTag"/> を参照する必要があります。
 	/// </summary>
-	/// <returns>作成されたタグ。作成できなかった場合は <c>null</c>。</returns>
+	/// <returns>作成されたタグ。作成できなかった場合と、前の作成がまだ終わっていない場合は <c>null</c>。</returns>
 	public async Task<ITagModel?> CreateTagAsync() {
-		// 別名欄を追加しただけで空のままの行は保存しない
-		var aliases = this._tagAliases
-			.Select(x => x.Model)
-			.Where(x => !string.IsNullOrWhiteSpace(x.Alias))
-			.ToArray();
-		var createdTag = await this._tagsManager.CreateTagImmediatelyAsync(
-			this.SelectedCategory.Value?.TagCategoryId,
-			this.TagName.Value,
-			this.Ruby.Value,
-			this.Detail.Value,
-			aliases);
-		this.CreatedTag.Value = createdTag;
-		this.Result.Value = DialogResult.Confirmed;
-		return createdTag;
+		if (this._isCreating) {
+			return null;
+		}
+
+		this._isCreating = true;
+		try {
+			// 別名欄を追加しただけで空のままの行は保存しない
+			var aliases = this._tagAliases
+				.Select(x => x.Model)
+				.Where(x => !string.IsNullOrWhiteSpace(x.Alias))
+				.ToArray();
+			var createdTag = await this._tagsManager.CreateTagImmediatelyAsync(
+				this.SelectedCategory.Value?.TagCategoryId,
+				this.TagName.Value,
+				this.Ruby.Value,
+				this.Detail.Value,
+				aliases);
+			this.CreatedTag.Value = createdTag;
+			this.Result.Value = DialogResult.Confirmed;
+			return createdTag;
+		} finally {
+			this._isCreating = false;
+		}
 	}
 
 	/// <summary>
 	/// 入力内容で新しいタグカテゴリーを作成して選択し、入力欄を空に戻します。
 	/// </summary>
-	/// <returns>作成されたタグカテゴリー。名前が空の場合は <c>null</c>。</returns>
+	/// <returns>作成されたタグカテゴリー。名前が空の場合と、前の作成がまだ終わっていない場合は <c>null</c>。</returns>
 	public async Task<ITagCategoryModel?> CreateTagCategoryAsync() {
 		var name = this.NewCategoryName.Value.Trim();
-		if (name.Length == 0) {
+		if (name.Length == 0 || this._isCreating) {
 			return null;
 		}
 
-		var category = await this._tagsManager.CreateTagCategoryAsync(name, this.NewCategoryDetail.Value.Trim());
-		this.SelectedCategory.Value = category;
-		this.NewCategoryName.Value = string.Empty;
-		this.NewCategoryDetail.Value = string.Empty;
-		return category;
+		this._isCreating = true;
+		try {
+			var category = await this._tagsManager.CreateTagCategoryAsync(name, this.NewCategoryDetail.Value.Trim());
+			this.SelectedCategory.Value = category;
+			this.NewCategoryName.Value = string.Empty;
+			this.NewCategoryDetail.Value = string.Empty;
+			return category;
+		} finally {
+			this._isCreating = false;
+		}
 	}
 
 	/// <inheritdoc/>
