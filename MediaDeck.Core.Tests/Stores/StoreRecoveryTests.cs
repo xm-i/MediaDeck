@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -216,22 +217,9 @@ public sealed class StoreRecoveryTests : IDisposable {
 	public void Load_WhenLockIsReleasedSoon_RestoresSavedContent() {
 		this.SaveConfigWithFilter("my-filter");
 		this.SaveStateWithTab("my-tab");
-		using var configLock = Lock(this._configPath);
-		using var stateLock = Lock(this._statePath);
-		var isReleased = false;
-		// 並列に動くほかのテストでスレッドプールが混んでも、読み直しをあきらめる前に閉じられるように、専用のスレッドで待つ
-		var release = new Thread(() => {
-			Thread.Sleep(300);
-			Volatile.Write(ref isReleased, true);
-			configLock.Dispose();
-			stateLock.Dispose();
-		});
-		release.Start();
 
-		using var config = this.CreateConfigStore();
-		Volatile.Read(ref isReleased).ShouldBeTrue();
-		using var state = this.CreateStateStore();
-		release.Join();
+		using var config = LoadWhileLocked(this._configPath, this.CreateConfigStore);
+		using var state = LoadWhileLocked(this._statePath, this.CreateStateStore);
 
 		config.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "my-filter");
 		state.RootState.Tabs.ShouldHaveSingleItem().DisplayName.Value.ShouldBe("my-tab");
@@ -400,6 +388,34 @@ public sealed class StoreRecoveryTests : IDisposable {
 		paths.ThumbnailFolderPath.Value.ShouldBe(Path.Combine(previous, "thumbs"));
 		paths.TemporaryFolderPath.Value.ShouldBe(Path.Combine(previous, "temp"));
 		paths.KeepsPreviousThumbnails.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// ファイルをほかのソフトが開いている状態で読み込みを始め、1 回目に読めなかったところで閉じます。
+	/// 決めた時間のあとに別のスレッドで閉じると、CPU が忙しいときに、読み直しをあきらめるほうが先になることがあるためです。
+	/// </summary>
+	/// <typeparam name="T">読み込むストアの型</typeparam>
+	/// <param name="path">開いておくファイルのパス</param>
+	/// <param name="load">呼び出したスレッドで読み込む処理</param>
+	/// <returns>読み込んだストア</returns>
+	private static T LoadWhileLocked<T>(string path, Func<T> load) {
+		using var fileLock = Lock(path);
+		var threadId = Environment.CurrentManagedThreadId;
+		var isReleased = false;
+		void ReleaseOnFailure(object? sender, FirstChanceExceptionEventArgs e) {
+			if (e.Exception is IOException && Environment.CurrentManagedThreadId == threadId) {
+				isReleased = true;
+				fileLock.Dispose();
+			}
+		}
+		AppDomain.CurrentDomain.FirstChanceException += ReleaseOnFailure;
+		try {
+			var store = load();
+			isReleased.ShouldBeTrue();
+			return store;
+		} finally {
+			AppDomain.CurrentDomain.FirstChanceException -= ReleaseOnFailure;
+		}
 	}
 
 	private ConfigStore CreateConfigStore() {

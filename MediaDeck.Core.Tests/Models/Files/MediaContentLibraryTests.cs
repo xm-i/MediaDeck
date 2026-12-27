@@ -165,7 +165,8 @@ public sealed class MediaContentLibraryTests : IDisposable {
 
 		// 2回目の検索
 		searchRequested.OnNext(Unit.Default);
-		await WaitForConditionAsync(() => sut.Files.Count == 1 && sut.Files[0] == mockFile2.Object);
+		// 別のスレッドで入れ替わるため、件数を確かめてから取り出すのではなく、1 回の呼び出しで確かめる
+		await WaitForConditionAsync(() => sut.Files.Contains(mockFile2.Object));
 
 		// 1回目のファイルモデルがセッション更新により破棄されていることを検証
 		mockFile1.Verify(x => x.Dispose(), Times.Once);

@@ -494,11 +494,11 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 
 		var expectedMovedImg = Path.Combine(folderB, "Sub", "img1.jpg");
 		// OS の通知が届くまでの時間は決まっておらず、途中の状態が見えることもあるため、件数もそろうまで長めに待ち、そろった時点の内容を確かめる
-		var changes = this._tracker.UnprocessedChanges.ToList();
+		var changes = GetChanges();
 		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
 		while (!IsDetected() && DateTime.UtcNow < deadline) {
 			await Task.Delay(50);
-			changes = this._tracker.UnprocessedChanges.ToList();
+			changes = GetChanges();
 		}
 
 		changes.Count.ShouldBe(2);
@@ -511,6 +511,13 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 			x.MediaItemId == null
 			&& x.ChangeType == FileChangeType.Added
 			&& x.NewPath == renamedNew);
+
+		// 別のスレッドが追加している途中で写さないよう、ロックを取得する
+		List<FileChangeItem> GetChanges() {
+			lock (this._tracker.UnprocessedChanges.SyncRoot) {
+				return this._tracker.UnprocessedChanges.ToList();
+			}
+		}
 
 		bool IsDetected() {
 			return changes.Count == 2

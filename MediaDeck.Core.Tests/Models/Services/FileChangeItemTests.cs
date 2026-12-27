@@ -12,14 +12,15 @@ public class FileChangeItemTests {
 	[Fact]
 	public void DefaultConstructor_SetsExpectedDefaultValues() {
 		// Arrange & Act
+		var before = DateTime.UtcNow;
 		var item = new FileChangeItem();
+		var after = DateTime.UtcNow;
 
 		// Assert
 		Assert.Null(item.MediaItemId);
 
-		// CreatedAt は現在時刻に近い値であることを確認
-		var timeDifference = DateTime.UtcNow - item.CreatedAt;
-		Assert.True(timeDifference.TotalSeconds < 1, "CreatedAt が現在時刻に近い値ではありません");
+		// CreatedAt は作成したときの時刻であることを確認
+		Assert.InRange(item.CreatedAt, before, after);
 
 		Assert.False(item.IsPending);
 		Assert.Equal(string.Empty, item.OldPath);

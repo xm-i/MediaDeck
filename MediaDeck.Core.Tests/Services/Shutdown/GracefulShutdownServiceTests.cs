@@ -71,12 +71,13 @@ public sealed class GracefulShutdownServiceTests {
 			await Task.WhenAll(started.Task, metadataStarted.Task).WaitAsync(WaitLimit);
 
 			var stopped = await sut.Service.StopAsync(TimeSpan.FromMilliseconds(200), WaitLimit).WaitAsync(WaitLimit);
-			release.Set();
 
 			stopped.ShouldBeFalse();
 			sut.Service.KillExternalProcessesCallCount.ShouldBe(1);
-			sut.Registrar.Worker.IsIdle.ShouldBeTrue();
-			sut.Metadata.Worker.IsIdle.ShouldBeTrue();
+			// 停止の依頼は別のスレッドで届くため、待機を打ち切ったときには、まだ届いていないことがある。
+			// 処理を止めたままにしている間に未処理がなくなるのは、処理待ちの項目が破棄されたときだけ
+			SpinWait.SpinUntil(() => sut.Registrar.Worker.IsIdle && sut.Metadata.Worker.IsIdle, WaitLimit).ShouldBeTrue();
+			release.Set();
 		}
 	}
 

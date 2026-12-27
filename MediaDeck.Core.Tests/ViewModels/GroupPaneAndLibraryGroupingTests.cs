@@ -42,6 +42,7 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// <see cref="GroupSelectorViewModel"/>、<see cref="MediaContentLibraryViewModel"/> のグルーピング表示、
 /// および <see cref="ResetOnRangeNotifyCollectionChangedList{T}"/> の単体・結合テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
@@ -105,12 +106,12 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	[Fact]
-	public async Task MediaContentLibraryViewModel_Grouping_BatchAppendRaisesSingleResetOnGroupItems() {
+	public void MediaContentLibraryViewModel_Grouping_BatchAppendRaisesSingleResetOnGroupItems() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.InitialLoadCount.Value = 2;
 		env.SearchConfig.IncrementalLoadCount.Value = 3;
 
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\SameFolder\a1.jpg", @"C:\SameFolder"),
 			(2, @"C:\SameFolder\a2.jpg", @"C:\SameFolder"),
 			(3, @"C:\SameFolder\a3.jpg", @"C:\SameFolder"),
@@ -131,7 +132,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 		env.LibraryVm.Reload();
 
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 5
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -184,9 +185,9 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	[Fact]
-	public async Task MediaContentLibraryViewModel_Grouping_BuildsIncrementalGroupsAndDisposesOldGroupsOnResearch() {
+	public void MediaContentLibraryViewModel_Grouping_BuildsIncrementalGroupsAndDisposesOldGroupsOnResearch() {
 		using var env = new TestEnvironment();
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
 			(2, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
 			(3, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
@@ -197,7 +198,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 1. グルーピング OFF 時
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 5
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 
@@ -208,7 +209,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 5
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -228,7 +229,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 3. 再検索（降順へ切り替え）：旧グループが破棄され、FolderC -> FolderB -> FolderA に組み直される
 		env.GroupSelector.Direction.Value = ListSortDirection.Descending;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 5
 			&& env.LibraryVm.GroupedFiles.Count == 3
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -243,7 +244,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		var activeGroups = env.LibraryVm.GroupedFiles.ToArray();
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			!env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 5
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -255,13 +256,13 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	[Fact]
-	public async Task MediaContentLibraryViewModel_LoadMore_UpdatesLoadedCountAndGroupsInBatches() {
+	public void MediaContentLibraryViewModel_LoadMore_UpdatesLoadedCountAndGroupsInBatches() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.MaxLoadCount.Value = 3;
 		env.SearchConfig.InitialLoadCount.Value = 2;
 		env.SearchConfig.IncrementalLoadCount.Value = 2;
 
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
 			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
 			(3, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
@@ -276,7 +277,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 初回ロード（MaxLoadCount = 3）
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 3
 			&& env.LibraryVm.TotalCount.Value == 7
 			&& env.LibraryVm.CanLoadMore.Value
@@ -302,7 +303,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		try {
 			// 1回目の LoadMore（skip=3, maxLoadCount=3 -> 2件バッチ + 1件バッチで計6件へ）
 			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-			await WaitForConditionAsync(() =>
+			env.WaitUntil(() =>
 				env.LibraryVm.Files.Count == 6
 				&& env.LibraryVm.LoadedCount.Value == 6
 				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -318,7 +319,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			// 2回目の LoadMore（skip=6, maxLoadCount=3 -> 残り1件で計7件へ、CanLoadMore が false になる）
 			loadedCountValues.Clear();
 			env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-			await WaitForConditionAsync(() =>
+			env.WaitUntil(() =>
 				env.LibraryVm.Files.Count == 7
 				&& !env.LibraryVm.CanLoadMore.Value
 				&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -334,7 +335,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			loadedCountValues.Clear();
 			env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 			env.LibraryVm.Reload();
-			await WaitForConditionAsync(() =>
+			env.WaitUntil(() =>
 				!env.LibraryVm.IsGrouped.Value
 				&& env.LibraryVm.Files.Count == 3
 				&& env.LibraryVm.CanLoadMore.Value
@@ -354,9 +355,9 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 一覧から消えないことを検証します。検索をやり直すと新しい値のグループに入ります。
 	/// </summary>
 	[Fact]
-	public async Task MediaContentLibraryViewModel_Grouping_KeepsItemInGroupUntilNextSearch() {
+	public void MediaContentLibraryViewModel_Grouping_KeepsItemInGroupUntilNextSearch() {
 		using var env = new TestEnvironment();
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
 			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
 		]);
@@ -364,7 +365,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Rate;
 		env.GroupSelector.Direction.Value = ListSortDirection.Descending;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 2
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -372,7 +373,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		var group = env.LibraryVm.GroupedFiles[0];
 		var item = group.Items[0];
-		await env.GetService<MediaItemRateEditor>().SetRateAsync([item.FileModel], 3);
+		env.WaitFor(env.GetService<MediaItemRateEditor>().SetRateAsync([item.FileModel], 3));
 
 		// 評価は変わるが、アイテムは元のグループ（評価なし）に残り、一覧からも消えない
 		item.FileModel.Rate.ShouldBe(3);
@@ -386,7 +387,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 検索をやり直すと、新しい評価のグループに入る（降順のため評価 3 のグループが先）
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 2
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
 			&& env.LibraryVm.GroupedFiles.Count == 2);
@@ -396,13 +397,13 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	[Fact]
-	public async Task MediaContentLibraryViewModel_ActiveGroup_ResolvesItemsInO1AndTracksLoadMoreAndClear() {
+	public void MediaContentLibraryViewModel_ActiveGroup_ResolvesItemsInO1AndTracksLoadMoreAndClear() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.MaxLoadCount.Value = 4;
 		env.SearchConfig.InitialLoadCount.Value = 2;
 		env.SearchConfig.IncrementalLoadCount.Value = 2;
 
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\FolderA\a1.jpg", @"C:\FolderA"),
 			(2, @"C:\FolderA\a2.jpg", @"C:\FolderA"),
 			(3, @"C:\FolderB\b1.jpg", @"C:\FolderB"),
@@ -415,7 +416,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		env.GroupSelector.Direction.Value = ListSortDirection.Ascending;
 
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 4
 			&& env.LibraryVm.TotalCount.Value == 6
@@ -449,7 +450,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 追加読み込みで新グループが増えても追跡できること
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 6
 			&& env.LibraryVm.GroupedFiles.Count == 3
 			&& !env.LibraryVm.CanLoadMore.Value
@@ -463,7 +464,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// グルーピング OFF 時は ActiveGroup と FindGroupForItem が null になり、破棄済みグループを参照しないこと
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.None;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			!env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.Files.Count == 4
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -506,7 +507,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 初期状態・初回ロード後・設定変更時・追加読み込み後に正しく遷移することを検証します。
 	/// </summary>
 	[Fact]
-	public async Task MediaContentLibraryViewModel_LoadMoreStateProperties_TrackProgressAndRemainingCount() {
+	public void MediaContentLibraryViewModel_LoadMoreStateProperties_TrackProgressAndRemainingCount() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.MaxLoadCount.Value = 3;
 		env.SearchConfig.InitialLoadCount.Value = 2;
@@ -526,7 +527,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		var folderB = Path.Combine("media", "FolderB");
 		var folderC = Path.Combine("media", "FolderC");
 		var folderD = Path.Combine("media", "FolderD");
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, Path.Combine(folderA, "a1.jpg"), folderA),
 			(2, Path.Combine(folderA, "a2.jpg"), folderA),
 			(3, Path.Combine(folderB, "b1.jpg"), folderB),
@@ -538,7 +539,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 初回ロード後（3/7件、MaxLoadCount = 3）
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 3
 			&& env.LibraryVm.TotalCount.Value == 7
 			&& env.LibraryVm.CanLoadMore.Value
@@ -557,15 +558,15 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// SearchConfig.MaxLoadCount の変更に追従することを確認し、元に戻す
 		env.SearchConfig.MaxLoadCount.Value = 2;
-		env.LibraryVm.NextLoadCount.Value.ShouldBe(2);
+		env.WaitUntil(() => env.LibraryVm.NextLoadCount.Value == 2);
 		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+2");
 		env.SearchConfig.MaxLoadCount.Value = 3;
-		env.LibraryVm.NextLoadCount.Value.ShouldBe(3);
+		env.WaitUntil(() => env.LibraryVm.NextLoadCount.Value == 3);
 		env.LibraryVm.NextLoadCountText.Value.ShouldBe("+3");
 
 		// 1回目の LoadMore 後（6/7件、MaxLoadCount = 3）
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 6
 			&& env.LibraryVm.LoadedCount.Value == 6
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -585,7 +586,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 揃った時点ではまだ読み込み中のことがある。ShowLoadMore は CanLoadMore と IsLoadingMore から導出されるので、
 		// これが false になるまで待てば両方の入力が確定している。
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 7
 			&& !env.LibraryVm.CanLoadMore.Value
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
@@ -604,7 +605,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 検索完了時に 0 件なら <see langword="true"/>、1 件以上なら <see langword="false"/> になることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ViewerSelectorViewModel_IsEmptyResult_TrueOnlyWhenSearchCompletedWithNoResults() {
+	public void ViewerSelectorViewModel_IsEmptyResult_TrueOnlyWhenSearchCompletedWithNoResults() {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
 
@@ -613,16 +614,16 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 0 件で検索完了
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.TotalCount.Value == 0
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		viewerSelector.IsEmptyResult.Value.ShouldBeTrue();
 
 		// 1 件以上で検索完了
 		var folderA = Path.Combine("media", "FolderA");
-		await env.SeedMediaItemsAsync([(1, Path.Combine(folderA, "a1.jpg"), folderA)]);
+		env.SeedMediaItems([(1, Path.Combine(folderA, "a1.jpg"), folderA)]);
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.TotalCount.Value == 1
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		viewerSelector.IsEmptyResult.Value.ShouldBeFalse();
@@ -633,18 +634,18 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// あわせて、検索し直したときと、表示するビューアを切り替えたときに、比較が終わることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ImageComparison_DrivesDetailPaneAndEndsWhenListChanges() {
+	public void ImageComparison_DrivesDetailPaneAndEndsWhenListChanges() {
 		using var env = new TestEnvironment();
 		var tab = env.GetService<TabContentViewModel>();
 		var comparison = tab.ViewerSelectorViewModel.Comparison;
 		var folder = Path.Combine("media", "FolderA");
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, Path.Combine(folder, "a1.jpg"), folder),
 			(2, Path.Combine(folder, "a2.jpg"), folder),
 			(3, Path.Combine(folder, "a3.jpg"), folder),
 		]);
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 3
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		env.LibraryVm.SelectedFiles.Value = GetFiles();
@@ -668,7 +669,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 比較は検索のスレッドで終わり、IsComparing が false になった時点では、まだ画像が並んでいることがある。
 		// SearchElapsedMilliseconds は、比較が終わる前に null へ戻り、検索が終わると値が入る。
 		// IsComparing の次に確かめれば、比較を終える処理が最後まで済んでいる。
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			!comparison.IsComparing.Value
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		comparison.Items.ShouldBeEmpty();
@@ -687,11 +688,11 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// ジャンプ要求がそのビューアーにだけ届くことを検証します。あわせてフォルダーのグループの短い名前と親パスを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ViewerPaneViewModel_ShowGroupJumpButton_FollowsGroupingAndPaneState() {
+	public void ViewerPaneViewModel_ShowGroupJumpButton_FollowsGroupingAndPaneState() {
 		using var env = new TestEnvironment();
 		using var wrapVm = env.GetService<WrapViewerViewModel>();
 		using var listVm = env.GetService<ListViewerViewModel>();
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, @"C:\Photos\FolderA\a1.jpg", @"C:\Photos\FolderA"),
 			(2, @"C:\Photos\FolderB\b1.jpg", @"C:\Photos\FolderB"),
 		]);
@@ -703,7 +704,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		env.GroupSelector.CurrentGroupKey.Value = GroupKey.Folder;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.IsGrouped.Value
 			&& env.LibraryVm.GroupedFiles.Count == 2
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -763,10 +764,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	[Theory]
 	[InlineData(GroupKey.None)]
 	[InlineData(GroupKey.Folder)]
-	public async Task OpenDetailViewer_WithoutSelection_SelectsFirstFile(GroupKey groupKey) {
+	public void OpenDetailViewer_WithoutSelection_SelectsFirstFile(GroupKey groupKey) {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
-		await LoadThreeFilesAsync(env, groupKey);
+		LoadThreeFiles(env, groupKey);
 		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
 
 		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
@@ -781,10 +782,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// すでに選択しているファイルがあれば、詳細ビューアへ切り替えても選択が変わらないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task OpenDetailViewer_WithSelection_KeepsSelection() {
+	public void OpenDetailViewer_WithSelection_KeepsSelection() {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
-		await LoadThreeFilesAsync(env);
+		LoadThreeFiles(env);
 		var second = env.LibraryVm.Files[1];
 		var third = env.LibraryVm.Files[2];
 		env.LibraryVm.SelectedFiles.Value = [second, third];
@@ -801,10 +802,10 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 一覧の先頭ではなく、選択しているファイルが詳細ビューアに表示されることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task OpenDetailViewer_WithOnlySelectedFiles_SelectsFromThem() {
+	public void OpenDetailViewer_WithOnlySelectedFiles_SelectsFromThem() {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
-		await LoadThreeFilesAsync(env);
+		LoadThreeFiles(env);
 		var third = env.LibraryVm.Files[2];
 		env.LibraryVm.SelectedFiles.Value = [third];
 
@@ -819,20 +820,20 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 選択するのは開いたときだけで、開いたまま検索し直したときは未選択のままになります。
 	/// </summary>
 	[Fact]
-	public async Task OpenDetailViewer_BeforeFilesAreLoaded_SelectsFirstFileOnce() {
+	public void OpenDetailViewer_BeforeFilesAreLoaded_SelectsFirstFileOnce() {
 		using var env = new TestEnvironment();
 		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
 		viewerSelector.SelectedViewerPane.Value.ShouldBeSameAs(viewerSelector.DetailViewerViewModel);
 
-		await LoadThreeFilesAsync(env);
+		LoadThreeFiles(env);
 
 		env.LibraryVm.SelectedFile.Value.ShouldBeSameAs(env.LibraryVm.Files[0]);
 		env.LibraryVm.SelectedFiles.Value.ShouldBe([env.LibraryVm.Files[0]]);
 
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() => env.LibraryVm.SelectedFile.Value is null);
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() => env.LibraryVm.SelectedFile.Value is null);
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 3
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
@@ -842,13 +843,13 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// ファイルが読み込まれる前に詳細ビューアから離れたら、先頭のファイルを選択しないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task LeaveDetailViewer_BeforeFilesAreLoaded_DoesNotSelectFirstFile() {
+	public void LeaveDetailViewer_BeforeFilesAreLoaded_DoesNotSelectFirstFile() {
 		using var env = new TestEnvironment();
 		env.TabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
 		viewerSelector.SelectedViewerPane.Value = viewerSelector.WrapViewerViewModel;
 
-		await LoadThreeFilesAsync(env);
+		LoadThreeFiles(env);
 
 		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
 		env.LibraryVm.SelectedFiles.Value.ShouldBeEmpty();
@@ -862,23 +863,23 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task OpenDetailViewer_WhileRestoringSelection_PrefersRestoredFile(bool isTargetRemoved) {
+	public void OpenDetailViewer_WhileRestoringSelection_PrefersRestoredFile(bool isTargetRemoved) {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
-		await LoadThreeFilesAsync(env);
+		LoadThreeFiles(env);
 		var firstId = env.LibraryVm.Files[0].FileModel.Id;
 		var targetId = env.LibraryVm.Files[1].FileModel.Id;
 		env.LibraryVm.SelectedFile.Value = env.LibraryVm.Files[1];
 
 		// 別の検索に移って選択を外し、必要なら復元するファイルを削除してから戻る
 		env.GetService<SearchConditionManagerViewModel>().AddWordCondition("file1");
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 1
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 		env.LibraryVm.SelectedFile.Value.ShouldBeNull();
 		if (isTargetRemoved) {
-			await using var db = await env.GetService<IDbContextFactory<MediaDeckDbContext>>().CreateDbContextAsync();
-			await db.MediaItems.Where(x => x.MediaItemId == targetId).ExecuteDeleteAsync();
+			using var db = env.GetService<IDbContextFactory<MediaDeckDbContext>>().CreateDbContext();
+			db.MediaItems.Where(x => x.MediaItemId == targetId).ExecuteDelete();
 		}
 		var selectedIds = new List<long>();
 		using var subscription = env.LibraryVm.SelectedFile.Subscribe(x => {
@@ -889,7 +890,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		env.GetService<SearchNavigationHistory>().GoBack();
 		viewerSelector.SelectedViewerPane.Value = viewerSelector.DetailViewerViewModel;
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == (isTargetRemoved ? 2 : 3)
 			&& env.LibraryVm.SelectedFile.Value is not null
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
@@ -902,16 +903,15 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// </summary>
 	/// <param name="env">テスト環境。</param>
 	/// <param name="groupKey">グルーピングの条件。</param>
-	/// <returns>非同期タスク。</returns>
-	private static async Task LoadThreeFilesAsync(TestEnvironment env, GroupKey groupKey = GroupKey.None) {
-		await env.SeedMediaItemsAsync([
+	private static void LoadThreeFiles(TestEnvironment env, GroupKey groupKey = GroupKey.None) {
+		env.SeedMediaItems([
 			(1, @"C:\FolderA\file1.jpg", @"C:\FolderA"),
 			(2, @"C:\FolderA\file2.jpg", @"C:\FolderA"),
 			(3, @"C:\FolderB\file3.jpg", @"C:\FolderB"),
 		]);
 		env.GroupSelector.CurrentGroupKey.Value = groupKey;
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.Files.Count == 3
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null);
 	}
@@ -921,17 +921,17 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// <see langword="true"/> になり、<see cref="SearchConditionManagerViewModel.ClearConditionsCommand"/> で外せることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SearchConditionManagerViewModel_ClearConditionsCommand_RemovesWordConditions() {
+	public void SearchConditionManagerViewModel_ClearConditionsCommand_RemovesWordConditions() {
 		using var env = new TestEnvironment();
 		var manager = env.GetService<SearchConditionManagerViewModel>();
 
 		manager.HasRemovableConditions.Value.ShouldBeFalse();
 
 		manager.AddWordCondition("cat");
-		await WaitForConditionAsync(() => manager.HasRemovableConditions.Value);
+		env.WaitUntil(() => manager.HasRemovableConditions.Value);
 
 		manager.ClearConditionsCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() => !manager.HasRemovableConditions.Value);
+		env.WaitUntil(() => !manager.HasRemovableConditions.Value);
 	}
 
 	/// <summary>
@@ -939,26 +939,26 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 「、」で区切った入力はそれぞれの単語の条件になることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SearchConditionManagerViewModel_AcceptsFullWidthExclusionAndDelimiters() {
+	public void SearchConditionManagerViewModel_AcceptsFullWidthExclusionAndDelimiters() {
 		using var env = new TestEnvironment();
 		var manager = env.GetService<SearchConditionManagerViewModel>();
 		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
 
 		manager.AddWordCondition("－猫");
-		await WaitForConditionAsync(() => conditions.Count == 1);
+		env.WaitUntil(() => conditions.Count == 1);
 		var fullWidth = conditions[0].ShouldBeOfType<WordSearchCondition>();
 		fullWidth.Word.ShouldBe("猫");
 		fullWidth.IsExcluded.ShouldBeTrue();
 
 		manager.AddWordCondition("\u2212dog");
-		await WaitForConditionAsync(() => conditions.Count == 2);
+		env.WaitUntil(() => conditions.Count == 2);
 		var minusSign = conditions[1].ShouldBeOfType<WordSearchCondition>();
 		minusSign.Word.ShouldBe("dog");
 		minusSign.IsExcluded.ShouldBeTrue();
 
 		manager.TryAddDelimitedWordConditions("犬、鳥、う", null, out var remainder).ShouldBeTrue();
 		remainder.ShouldBe("う");
-		await WaitForConditionAsync(() => conditions.Count == 4);
+		env.WaitUntil(() => conditions.Count == 4);
 		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("犬");
 		conditions[3].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("鳥");
 
@@ -971,14 +971,14 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 先頭が「-」の単語が除外の条件になることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SearchConditionManagerViewModel_OrRows_AddAndRemove() {
+	public void SearchConditionManagerViewModel_OrRows_AddAndRemove() {
 		using var env = new TestEnvironment();
 		var manager = env.GetService<SearchConditionManagerViewModel>();
 		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
 
 		manager.Rows.Count.ShouldBe(1);
 		manager.AddWordCondition("-cat");
-		await WaitForConditionAsync(() => conditions.Count == 1);
+		env.WaitUntil(() => conditions.Count == 1);
 		var excluded = conditions[0].ShouldBeOfType<WordSearchCondition>();
 		excluded.Word.ShouldBe("cat");
 		excluded.IsExcluded.ShouldBeTrue();
@@ -989,16 +989,16 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		manager.AddOrRow().ShouldBeSameAs(row);
 
 		manager.AddWordCondition("dog", row);
-		await WaitForConditionAsync(() => conditions.Count == 3 && manager.Rows.Count == 2 && manager.Rows[1].Items.Count == 1);
+		env.WaitUntil(() => conditions.Count == 3 && manager.Rows.Count == 2 && manager.Rows[1].Items.Count == 1);
 		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
 		conditions[2].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("dog");
 		row.IsPending.ShouldBeFalse();
 
 		manager.ToggleExcluded(manager.Rows[0].Items[0]);
-		await WaitForConditionAsync(() => conditions[0] is WordSearchCondition { IsExcluded: false });
+		env.WaitUntil(() => conditions[0] is WordSearchCondition { IsExcluded: false });
 
 		manager.RemoveRow(manager.Rows[1]);
-		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		env.WaitUntil(() => conditions.Count == 1 && manager.Rows.Count == 1);
 		conditions[0].ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("cat");
 	}
 
@@ -1006,7 +1006,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 行削除で 2 行目のフォルダ条件も消えること、一括クリアでフォルダと OR 区切りが壊れないことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SearchConditionManagerViewModel_RemoveRowAndClearConditions_PreserveOrStructure() {
+	public void SearchConditionManagerViewModel_RemoveRowAndClearConditions_PreserveOrStructure() {
 		using var env = new TestEnvironment();
 		var manager = env.GetService<SearchConditionManagerViewModel>();
 		var dispatcher = env.GetService<ISearchConditionNotificationDispatcher>();
@@ -1021,18 +1021,18 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			list.Add(folderB);
 			list.Add(new WordSearchCondition { Word = "dog" });
 		});
-		await WaitForConditionAsync(() => manager.Rows.Count == 2 && manager.HasRemovableConditions.Value);
+		env.WaitUntil(() => manager.Rows.Count == 2 && manager.HasRemovableConditions.Value);
 
 		// 一括クリア: 単語だけ外れ、両行のフォルダと OR 区切りは残る
 		manager.ClearConditionsCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() => conditions.Count == 3 && !manager.HasRemovableConditions.Value);
+		env.WaitUntil(() => conditions.Count == 3 && !manager.HasRemovableConditions.Value);
 		conditions[0].ShouldBe(folderA);
 		conditions[1].ShouldBeOfType<OrSeparatorSearchCondition>();
 		conditions[2].ShouldBe(folderB);
 
 		// 行削除: 2 行目のフォルダごと消える
 		manager.RemoveRow(manager.Rows[1]);
-		await WaitForConditionAsync(() => conditions.Count == 1 && manager.Rows.Count == 1);
+		env.WaitUntil(() => conditions.Count == 1 && manager.Rows.Count == 1);
 		conditions[0].ShouldBe(folderA);
 	}
 
@@ -1041,14 +1041,14 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 3 行目が増殖せず 2 行目が確定行になり、選択肢一覧が正しく構築されることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SearchConditionManagerViewModel_PendingRowPromotionAndRowTargetOptions_WorkAsExpected() {
+	public void SearchConditionManagerViewModel_PendingRowPromotionAndRowTargetOptions_WorkAsExpected() {
 		using var env = new TestEnvironment();
 		var manager = env.GetService<SearchConditionManagerViewModel>();
 		var folderVm = env.GetService<FolderRepositoryViewModel>();
 		var conditions = env.GetService<MediaContentLibrary>().SearchConditions;
 
 		manager.AddWordCondition("-cat");
-		await WaitForConditionAsync(() => conditions.Count == 1);
+		env.WaitUntil(() => conditions.Count == 1);
 
 		var pending = manager.AddOrRow();
 		manager.Rows.Count.ShouldBe(2);
@@ -1066,7 +1066,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		// 左ペインから未確定の 2 行目にフォルダを追加
 		var folder = new MediaDeck.Core.Models.Repositories.Objects.FolderObject(null, Path.Combine("media", "Photos"), []);
 		folderVm.ApplyFolderCondition(folder, SearchConditionRowTarget.ForRow(1));
-		await WaitForConditionAsync(() => conditions.Count == 3 && !pending.IsPending);
+		env.WaitUntil(() => conditions.Count == 3 && !pending.IsPending);
 
 		manager.Rows.Count.ShouldBe(2);
 		manager.Rows[1].Items.ShouldHaveSingleItem().SearchCondition.ShouldBeOfType<FolderSearchCondition>();
@@ -1083,7 +1083,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// 検索時間がツールチップに出ることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task StatusBarViewModel_ItemCountText_ShowsPartialCountOnlyWhileLoading() {
+	public void StatusBarViewModel_ItemCountText_ShowsPartialCountOnlyWhileLoading() {
 		using var env = new TestEnvironment();
 		env.SearchConfig.MaxLoadCount.Value = 1;
 		env.SearchConfig.InitialLoadCount.Value = 1;
@@ -1093,14 +1093,14 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		statusBar.ItemCountToolTip.Value.ShouldBeNull();
 
 		var folderA = Path.Combine("media", "FolderA");
-		await env.SeedMediaItemsAsync([
+		env.SeedMediaItems([
 			(1, Path.Combine(folderA, "a1.jpg"), folderA),
 			(2, Path.Combine(folderA, "a2.jpg"), folderA),
 		]);
 
 		// 1/2 件読み込み済み。ツールチップは検索時間より後に更新されるため、ツールチップの更新まで待つ
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.LoadedCount.Value == 1
 			&& env.LibraryVm.TotalCount.Value == 2
 			&& statusBar.ItemCountToolTip.Value is not null
@@ -1110,7 +1110,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 2/2 件読み込み済み
 		env.LibraryVm.LoadMoreCommand.Execute(Unit.Default);
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.LoadedCount.Value == 2
 			&& !env.LibraryVm.CanLoadMore.Value
 			&& !env.LibraryVm.IsLoadingMore.Value);
@@ -1123,7 +1123,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	/// <see cref="StatusBarViewModel.ItemCountText"/> が正しく保たれることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task ViewerSelectorAndStatusBar_SearchIndicator_FalseWhenNotSearching() {
+	public void ViewerSelectorAndStatusBar_SearchIndicator_FalseWhenNotSearching() {
 		using var env = new TestEnvironment();
 		var viewerSelector = env.GetService<ViewerSelectorViewModel>();
 		var statusBar = env.GetService<StatusBarViewModel>();
@@ -1135,28 +1135,23 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 
 		// 0 件で検索完了後（遅延タイマー 250ms 経過後も）検索中表示はオフのままで 0 件表示になる
 		env.LibraryVm.Reload();
-		await WaitForConditionAsync(() =>
+		env.WaitUntil(() =>
 			env.LibraryVm.TotalCount.Value == 0
 			&& env.LibraryVm.SearchElapsedMilliseconds.Value is not null
 			&& !env.LibraryVm.IsSearching.Value);
-		await Task.Delay(300);
+		env.RunFor(TimeSpan.FromMilliseconds(300));
 		viewerSelector.IsSearchIndicatorVisible.Value.ShouldBeFalse();
 		viewerSelector.IsSearchingWithoutResults.Value.ShouldBeFalse();
 		viewerSelector.IsEmptyResult.Value.ShouldBeTrue();
 		statusBar.ItemCountText.Value.ShouldBe("StatusBar_ItemCountFormat");
 	}
 
-	private static async Task WaitForConditionAsync(Func<bool> condition, int timeoutMs = TestTimeouts.WaitMilliseconds) {
-		var sw = System.Diagnostics.Stopwatch.StartNew();
-		while (!condition()) {
-			if (sw.ElapsedMilliseconds > timeoutMs) {
-				throw new TimeoutException("Condition was not met within timeout.");
-			}
-			await Task.Delay(10);
-		}
-	}
-
+	/// <summary>
+	/// アプリと同じ登録内容の DI コンテナと、UI スレッドの代わりのキューを持つテスト環境。
+	/// アプリと同じ順番で動くよう、UI スレッドへ送られた処理は、<see cref="WaitUntil"/> などを呼んだときに、テストのスレッドで順に実行します。
+	/// </summary>
 	private sealed class TestEnvironment : IDisposable {
+		private readonly ManualSynchronizationContext _uiThread = new();
 		private readonly SqliteTestDbFactory _dbFactory = new();
 		private readonly StubAppPathProvider _pathProvider = new();
 		private readonly ServiceProvider _rootProvider;
@@ -1176,13 +1171,7 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			services.AddSingleton<IAppPathProvider>(this._pathProvider);
 			services.AddSingleton<IStringProvider, StubStringProvider>();
 
-			var uiDispatcherMock = new Mock<IUiDispatcher>();
-			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
-				a();
-				return Task.CompletedTask;
-			});
-			uiDispatcherMock.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
-			services.AddSingleton(uiDispatcherMock.Object);
+			services.AddSingleton<IUiDispatcher>(new QueueUiDispatcher(this._uiThread));
 
 			var locationFactoryMock = new Mock<ILocationFactory>();
 			services.AddSingleton(locationFactoryMock.Object);
@@ -1233,8 +1222,39 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 			return this._scope.ServiceProvider.GetRequiredService<T>();
 		}
 
-		public async Task SeedMediaItemsAsync(IEnumerable<(long id, string filePath, string dirPath)> items) {
-			await using var db = await this._dbFactory.CreateDbContextAsync();
+		/// <summary>
+		/// UI スレッドのキューを処理しながら、条件を満たすまで待ちます。
+		/// </summary>
+		/// <param name="condition">待つ条件。</param>
+		public void WaitUntil(Func<bool> condition) {
+			SpinWait.SpinUntil(() => {
+				this._uiThread.RunAll();
+				return condition();
+			}, TestTimeouts.Wait).ShouldBeTrue();
+		}
+
+		/// <summary>
+		/// UI スレッドのキューを処理しながら、処理が終わるまで待ちます。
+		/// </summary>
+		/// <param name="task">待つ処理。</param>
+		public void WaitFor(Task task) {
+			this.WaitUntil(() => task.IsCompleted);
+			task.GetAwaiter().GetResult();
+		}
+
+		/// <summary>
+		/// UI スレッドのキューを、指定した時間だけ処理し続けます。
+		/// </summary>
+		/// <param name="duration">処理する時間。</param>
+		public void RunFor(TimeSpan duration) {
+			SpinWait.SpinUntil(() => {
+				this._uiThread.RunAll();
+				return false;
+			}, duration);
+		}
+
+		public void SeedMediaItems(IEnumerable<(long id, string filePath, string dirPath)> items) {
+			using var db = this._dbFactory.CreateDbContext();
 			foreach (var (id, filePath, dirPath) in items) {
 				db.MediaItems.Add(new MediaItem {
 					MediaItemId = id,
@@ -1245,12 +1265,13 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 					IsUnderFolderGroup = false,
 				});
 			}
-			await db.SaveChangesAsync();
+			db.SaveChanges();
 		}
 
 		public void Dispose() {
 			this._scope.Dispose();
 			this._rootProvider.Dispose();
+			this._uiThread.Dispose();
 			this._dbFactory.Dispose();
 			this._pathProvider.Cleanup();
 		}

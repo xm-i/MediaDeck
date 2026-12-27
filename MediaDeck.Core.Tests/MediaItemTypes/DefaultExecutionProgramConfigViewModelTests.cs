@@ -124,16 +124,17 @@ public class DefaultExecutionProgramConfigViewModelTests {
 		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
 		viewModel.Initialize(model);
 
-		var pathUpdated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-		using var subscription = viewModel.Path.Subscribe(value => {
+		// 名前はパスのあとに入るため、名前が入るまで待つ
+		var nameUpdated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = viewModel.Name.Subscribe(value => {
 			if (!string.IsNullOrEmpty(value)) {
-				pathUpdated.TrySetResult(value);
+				nameUpdated.TrySetResult();
 			}
 		});
 
 		viewModel.BrowseFileCommand.Execute(Unit.Default);
 		tcs.SetResult(selectedPath);
-		await pathUpdated.Task.WaitAsync(TestTimeouts.Wait);
+		await nameUpdated.Task.WaitAsync(TestTimeouts.Wait);
 
 		viewModel.Path.Value.ShouldBe(selectedPath);
 		viewModel.Name.Value.ShouldBe("vlc");

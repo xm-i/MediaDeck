@@ -83,10 +83,12 @@ public sealed class MediaItemInstanceLifetimeTests : IDisposable {
 		using var scope = this._rootProvider.CreateScope();
 		var references = CreateAndDispose(scope);
 
-		for (var i = 0; i < 3; i++) {
+		// ほかのスレッドのスタックなどに参照が一時的に残っていることがあるため、回収されるまで待つ
+		SpinWait.SpinUntil(() => {
 			GC.Collect();
 			GC.WaitForPendingFinalizers();
-		}
+			return references.All(x => !x.IsAlive);
+		}, TestTimeouts.Wait);
 
 		references.ShouldAllBe(x => !x.IsAlive);
 		GC.KeepAlive(scope);
