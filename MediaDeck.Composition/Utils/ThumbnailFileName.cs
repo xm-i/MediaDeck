@@ -5,7 +5,7 @@ namespace MediaDeck.Composition.Utils;
 /// </summary>
 /// <remarks>
 /// 透明な画像の下には市松模様を敷く。一覧を表示するたびに画像の中身を調べずに済むように、透明かどうかを保存するときにファイル名へ記録する。
-/// 以前のバージョンで作った JPEG のサムネイルもそのまま使うため、拡張子は画像の中身に合わせる。
+/// 以前のバージョンや、WebP を表示できない PC で作った JPEG のサムネイルもあるため、拡張子は画像の中身に合わせる。
 /// </remarks>
 public static class ThumbnailFileName {
 	/// <summary>
@@ -19,7 +19,7 @@ public static class ThumbnailFileName {
 	public const string TransparentSuffix = "-alpha.webp";
 
 	/// <summary>
-	/// 以前のバージョンで作った JPEG のサムネイルの末尾
+	/// JPEG のサムネイルの末尾。以前のバージョンと、WebP を表示できない PC で作ったものが当てはまる
 	/// </summary>
 	public const string JpegSuffix = ".jpg";
 
