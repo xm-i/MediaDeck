@@ -972,4 +972,97 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 				.ShouldBe([Resolve("a.jpg"), Resolve("registered.jpg"), Resolve("c.jpg"), Resolve("e.jpg")]);
 		}
 	}
+
+	/// <summary>
+	/// 検出した移動・名前変更・削除を反映すると、開いている一覧で検索し直すボタンの付いた通知が、自動では閉じない形で 1 件出ることを検証します（#589）。
+	/// </summary>
+	/// <param name="changeType">変更の種類</param>
+	[Theory]
+	[InlineData(FileChangeType.Moved)]
+	[InlineData(FileChangeType.Renamed)]
+	[InlineData(FileChangeType.Deleted)]
+	public async Task ApplyDetectedChangesAsync_WhenLibraryChanged_NotifiesWithSearchAgain(FileChangeType changeType) {
+		var item = await this.AddRegisteredChangeAsync(changeType);
+		var notifications = new List<AppNotification>();
+		using var subscription = this._appNotifDispatcher.Notify.Subscribe(notifications.Add);
+
+		await this._sut.ApplyDetectedChangesAsync([item]);
+
+		this._tracker.UnprocessedChanges.ShouldBeEmpty();
+		var notification = notifications.ShouldHaveSingleItem();
+		notification.Action.ShouldBe(NotificationAction.SearchAgain);
+		notification.Message.ShouldBe("FileChangeMonitor_AppliedSearchAgain_Message");
+		notification.Severity.ShouldBe(NotificationSeverity.Informational);
+		notification.AutoCloseMilliseconds.ShouldBe(0);
+	}
+
+	/// <summary>
+	/// 追加されたファイルだけを反映したときと、DB に残っていないアイテムの削除を反映したときは、登録済みのアイテムが変わらないため、検索し直す通知を出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyDetectedChangesAsync_WhenLibraryNotChanged_DoesNotNotify() {
+		var added = new FileChangeItem { ChangeType = FileChangeType.Added, NewPath = "new.jpg" };
+		var alreadyRemoved = new FileChangeItem { MediaItemId = 999, ChangeType = FileChangeType.Deleted, OldPath = "removed.jpg" };
+		this._tracker.UnprocessedChanges.Add(added);
+		this._tracker.UnprocessedChanges.Add(alreadyRemoved);
+		var notifications = new List<AppNotification>();
+		using var subscription = this._appNotifDispatcher.Notify.Subscribe(notifications.Add);
+
+		await this._sut.ApplyDetectedChangesAsync([added, alreadyRemoved]);
+		await this.WaitForRegisteredCountAsync(1);
+
+		this._tracker.UnprocessedChanges.ShouldBeEmpty();
+		notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 移動先がほかのアイテムとして登録されていて 1 件も反映できなかったときは、エラーだけを通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyDetectedChangesAsync_WhenNothingCouldBeApplied_NotifiesOnlyError() {
+		var item = await this.AddRegisteredChangeAsync(FileChangeType.Moved);
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.Add(TestMediaItems.Create(101, item.NewPath));
+			await db.SaveChangesAsync();
+		}
+		var notifications = new List<AppNotification>();
+		using var subscription = this._appNotifDispatcher.Notify.Subscribe(notifications.Add);
+
+		await this._sut.ApplyDetectedChangesAsync([item]);
+
+		this._tracker.UnprocessedChanges.ShouldBe([item]);
+		var notification = notifications.ShouldHaveSingleItem();
+		notification.Severity.ShouldBe(NotificationSeverity.Error);
+		notification.Action.ShouldBe(NotificationAction.None);
+	}
+
+	/// <summary>
+	/// アプリの中での移動・名前変更（<see cref="FileChangeMonitorService.ApplyChangesAsync"/>）では、自動で検索し直すため、検索し直す通知を出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ApplyChangesAsync_DoesNotNotifySearchAgain() {
+		var item = await this.AddRegisteredChangeAsync(FileChangeType.Moved);
+		var notifications = new List<AppNotification>();
+		using var subscription = this._appNotifDispatcher.Notify.Subscribe(notifications.Add);
+
+		(await this._sut.ApplyChangesAsync([item], false, isAtomic: true)).ShouldBeTrue();
+
+		notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 登録済みのアイテムを 1 件加え、そのアイテムの変更を未処理の変更に加えます。
+	/// </summary>
+	/// <param name="changeType">変更の種類</param>
+	/// <returns>加えた変更</returns>
+	private async Task<FileChangeItem> AddRegisteredChangeAsync(FileChangeType changeType) {
+		var oldPath = Path.Combine(this._tempRoot, "before.jpg");
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.Add(TestMediaItems.Create(100, oldPath));
+			await db.SaveChangesAsync();
+		}
+		var item = new FileChangeItem { MediaItemId = 100, ChangeType = changeType, OldPath = oldPath, NewPath = Path.Combine(this._tempRoot, "after.jpg") };
+		this._tracker.UnprocessedChanges.Add(item);
+		return item;
+	}
 }

@@ -37,6 +37,14 @@ public record AppNotification {
 	} = 3000;
 
 	/// <summary>
+	/// 通知に付けるボタンの操作
+	/// </summary>
+	public NotificationAction Action {
+		get;
+		init;
+	} = NotificationAction.None;
+
+	/// <summary>
 	/// 通知の対象となるWindowId。nullの場合は全Windowへブロードキャストされる。
 	/// </summary>
 	public Guid? TargetWindowId {

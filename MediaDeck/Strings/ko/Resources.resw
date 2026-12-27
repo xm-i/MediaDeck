@@ -2798,6 +2798,9 @@ Switch display language.</value>
   <data name="FileChangeMonitor_ApplyError_Title" xml:space="preserve">
     <value>동기화 적용 오류</value>
   </data>
+  <data name="FileChangeMonitor_AppliedSearchAgain_Message" xml:space="preserve">
+    <value>파일 변경을 라이브러리에 적용했습니다. 열려 있는 목록은 다시 검색하면 새로 고쳐집니다.</value>
+  </data>
 
   <!-- ConfigStore Notifications -->
   <data name="ConfigStore_LoadError_Corrupted" xml:space="preserve">
@@ -4254,8 +4257,14 @@ Switch display language.</value>
   <data name="StatusBar_LogErrorsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>로그 콘솔 열기</value>
   </data>
-  <data name="GlobalInfoBar_ShowLogButton.Content" xml:space="preserve">
+  <data name="GlobalInfoBar_ShowLog" xml:space="preserve">
     <value>로그 표시</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain" xml:space="preserve">
+    <value>다시 검색</value>
+  </data>
+  <data name="GlobalInfoBar_SearchAgain_ToolTip" xml:space="preserve">
+    <value>이 창의 모든 탭에서 다시 검색합니다. 선택이 해제되고 목록의 맨 위로 돌아갑니다.</value>
   </data>
   <data name="WebViewerWeb_LanguageTag" xml:space="preserve">
     <value>ko</value>

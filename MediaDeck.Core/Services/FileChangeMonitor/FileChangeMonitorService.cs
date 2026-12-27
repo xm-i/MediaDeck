@@ -119,6 +119,24 @@ public class FileChangeMonitorService : ModelBase {
 	}
 
 	/// <summary>
+	/// アプリの外で行われた変更を、利用者の指示でデータベースに反映します。
+	/// 開いている一覧は検索し直すまで古いままのため、ライブラリの内容を変えた場合は、検索し直すボタンを付けた通知を出します。
+	/// </summary>
+	/// <param name="items">反映対象のアイテム一覧</param>
+	/// <returns>非同期タスク</returns>
+	public async Task ApplyDetectedChangesAsync(IEnumerable<FileChangeItem> items) {
+		var result = await this.ApplyChangesCoreAsync(items, false, false).ConfigureAwait(false);
+		if (!result.IsLibraryChanged) {
+			return;
+		}
+		// 反映の画面は別のウィンドウにあり、閉じるまで一覧の側の通知に気付けないことがあるため、自動では閉じない
+		this._appNotificationDispatcher.Notify.OnNext(
+			AppNotification.Info(this._stringProvider.GetString("FileChangeMonitor_AppliedSearchAgain_Message"), autoCloseMs: 0) with {
+				Action = NotificationAction.SearchAgain
+			});
+	}
+
+	/// <summary>
 	/// 変更内容をデータベースに反映します。
 	/// </summary>
 	/// <param name="items">反映対象のアイテム一覧</param>
@@ -126,12 +144,25 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="isAtomic">一部だけの反映を許さない場合は <c>true</c>。<c>false</c> の場合は、移動先がほかのアイテムとして登録されている変更だけを残して、ほかを反映する</param>
 	/// <returns>DB へ反映できた場合は <c>true</c>。できなかった場合は、利用者へ通知したうえで <c>false</c>。</returns>
 	public async Task<bool> ApplyChangesAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb, bool isAtomic = false) {
+		var result = await this.ApplyChangesCoreAsync(items, deleteFromDb, isAtomic).ConfigureAwait(false);
+		return result.IsDatabaseUpdated;
+	}
+
+	/// <summary>
+	/// 変更内容をデータベースに反映し、反映の結果を返します。
+	/// </summary>
+	/// <param name="items">反映対象のアイテム一覧</param>
+	/// <param name="deleteFromDb">強制的に削除するかどうか</param>
+	/// <param name="isAtomic">一部だけの反映を許さないかどうか</param>
+	/// <returns>反映の結果</returns>
+	private async Task<ApplyResult> ApplyChangesCoreAsync(IEnumerable<FileChangeItem> items, bool deleteFromDb, bool isAtomic) {
 		var targetItems = items.ToArray();
 		if (targetItems.Length == 0) {
-			return true;
+			return new ApplyResult(true, false);
 		}
 
 		var isDatabaseUpdated = false;
+		var isLibraryChanged = false;
 		try {
 			var dbUpdateItems = targetItems
 				.Where(static x => x.ChangeType != FileChangeType.Added)
@@ -148,6 +179,7 @@ public class FileChangeMonitorService : ModelBase {
 			}
 			// ここから先で失敗しても、DB への反映は済んでいる
 			isDatabaseUpdated = true;
+			isLibraryChanged = updatedPathsById.Count > 0 || deletedIds.Count > 0;
 			if (conflictedIds.Count > 0) {
 				this._logger.LogWarning("移動先のパスがほかのアイテムとして登録されているため、反映しなかった変更があります。Count={Count}", conflictedIds.Count);
 				targetItems = targetItems.Where(x => x.MediaItemId is not { } id || !conflictedIds.Contains(id)).ToArray();
@@ -171,7 +203,7 @@ public class FileChangeMonitorService : ModelBase {
 			this._logger.LogError(ex, "Error applying file changes to DB");
 			this.NotifyApplyError();
 		}
-		return isDatabaseUpdated;
+		return new ApplyResult(isDatabaseUpdated, isLibraryChanged);
 	}
 
 	/// <summary>
@@ -681,4 +713,11 @@ public class FileChangeMonitorService : ModelBase {
 	/// <param name="ChangeItem">変更内容を表すアイテム</param>
 	/// <param name="OriginalFilePath">変更前の元のファイルパス</param>
 	private sealed record MoveEntry(MediaItem Entity, FileChangeItem ChangeItem, string OriginalFilePath);
+
+	/// <summary>
+	/// 変更を DB へ反映した結果です。
+	/// </summary>
+	/// <param name="IsDatabaseUpdated">DB へ反映できたかどうか（反映するものがなかった場合も含む）</param>
+	/// <param name="IsLibraryChanged">登録済みのアイテムの場所を変えたか、アイテムを削除したかどうか</param>
+	private readonly record struct ApplyResult(bool IsDatabaseUpdated, bool IsLibraryChanged);
 }
