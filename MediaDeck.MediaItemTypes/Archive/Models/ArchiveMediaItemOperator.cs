@@ -121,10 +121,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 				await using var stream = archiveFile.OpenEntry(first);
 				using var ms = new MemoryStream();
 				await stream.CopyToAsync(ms, cancellationToken);
-				ms.Seek(0, SeekOrigin.Begin);
-				using var meta = ImageMetadataFactory.Create(ms);
-				width = meta.Width;
-				height = meta.Height;
+				(width, height) = ReadImageSize(ms, first);
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {
@@ -179,6 +176,24 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
+	/// 画像を表示したときの大きさを読み取ります。
+	/// </summary>
+	/// <param name="stream">展開した画像。シークできる必要があります。</param>
+	/// <param name="fileName">画像のエントリ名。</param>
+	/// <returns>幅と高さ。</returns>
+	private static (int Width, int Height) ReadImageSize(MemoryStream stream, string fileName) {
+		stream.Position = 0;
+		try {
+			using var meta = ImageMetadataFactory.Create(stream);
+			return (meta.Width, meta.Height);
+		} catch (NotImplementedException) {
+			// TGA のように、中身から形式を判定できないもの
+			stream.Position = 0;
+			return ImageFileReader.ReadSize(stream, fileName);
+		}
+	}
+
+	/// <summary>
 	/// 小さいサムネイルおよび（指定時）大きいサムネイルを 1 回の展開で作成します。
 	/// </summary>
 	/// <param name="archiveFile">アーカイブ。</param>
@@ -188,6 +203,6 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 	/// <returns>生成結果。</returns>
 	public ThumbnailGenerationResult CreateThumbnails(ArchiveFileReader archiveFile, uint smallSize, uint? largeMaxSize, string fileName) {
 		using var stream = archiveFile.OpenEntry(fileName);
-		return ThumbnailImageUtility.CreateThumbnailsFromStream(stream, smallSize, largeMaxSize);
+		return ThumbnailImageUtility.CreateThumbnailsFromStream(stream, fileName, smallSize, largeMaxSize);
 	}
 }

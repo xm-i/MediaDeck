@@ -13,11 +13,16 @@
 		SizeChanged="Root_SizeChanged" >
 		<!-- ページを読み込むまでは段階的サムネイルを表示する -->
 		<controls:ProgressiveThumbnailPreviewControl x:Name="FallbackThumbnailPreview" />
-		<Image x:Name="PageImage"
-			Stretch="Uniform"
+		<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの -->
+		<Border x:Name="PageBackdrop"
 			HorizontalAlignment="Center"
-			VerticalAlignment="Center"
-			Visibility="Collapsed" />
+			VerticalAlignment="Center" >
+			<Image x:Name="PageImage"
+				Stretch="Uniform"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Visibility="Collapsed" />
+		</Border>
 		<!-- 壊れているなどの理由で、今のページを表示できないときに出す -->
 		<TextBlock x:Name="PageErrorText"
 			x:Uid="PagedPreview_PageError"
