@@ -19,6 +19,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.RepositoryPanes;
 /// <summary>
 /// <see cref="FolderRepositoryViewModel"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FolderRepositoryViewModelTests : IDisposable {
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
