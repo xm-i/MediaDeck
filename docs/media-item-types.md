@@ -116,7 +116,9 @@
 - サムネイルのフレームは、`VideoMetadataFormatter.GetCaptureTimes` の順（求めた位置 → 映像の終わりの 0.5 秒前 → 先頭）に、取り出せるまで試します。1 コマだけの動画、曲のジャケット画像（`.m4a`）、映像が音声より短い動画では、求めた位置より後ろにフレームがないためです。`ThumbnailTime` には実際に取り出せた位置を保存します。
 - 記録した画素を横に伸ばして表示する動画（1440x1080 を 16:9 で表示する録画番組など）のサムネイルは、伸ばした縦横比で作ります（`GetCaptureSize`）。`MediaItems` の幅と高さは、記録された画素数のままです。
 - 撮影日時は、iPhone などが記録する `com.apple.quicktime.creationdate`（撮影した場所の時刻）を優先し、なければ `creation_time`（UTC）をローカル時刻に直して使います。
-- 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。
+- 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。プレイヤーは動画を切り替えても使い回すため、`VideoPlayerControl` が動画を開くたびに再生速度・ループ・拡大率・表示位置を既定に戻します。
+- 映像をクリックすると Flyleaf の部品がフォーカスを受け取り、割り当てのあるキーをアプリより先に処理します。アプリの操作とぶつからないように、キー割り当ては `VideoPlayerControl.AllowedKeyBindingActions`（再生 / 一時停止・ミュート・音量・先頭と最後への移動・再生速度）だけを残します。
+- 動画を開けなかったときは `VideoPlayerControl.OpenFailed` で知らせ、詳細ビューアがアプリ内の通知を出します。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
 - 一括再生成は「秒指定」または「% 指定」（既定 20%）。
@@ -126,7 +128,7 @@
 - 外部 PDF ライブラリは使わず、WinRT **`Windows.Data.Pdf`** を使用します。
 - 解析とサムネイルの作成（`PdfDocumentOperator`）は、削除・名前の変更を妨げない共有モードで開いた `FileStream` を渡し、終わったらすぐに閉じます。`PdfDocument.LoadFromFileAsync` はメモリーが回収されるまでファイルを開いたままにするため使いません。
 - 既定サムネイルは 1 ページ目（`PdfFiles.ThumbnailPage`、1 始まり）。`Metadata` に `PageCount` を保存します。
-- 詳細ビューア（`PdfDetailViewerPreviewControlView`）は `PdfPageSession` で最大 3 ページキャッシュ、長辺上限 4096、15 秒アイドルで文書ハンドルを解放します。ホイール・`PageUp`/`PageDown`・`ShowPage`・進行方向優先先読みに対応します。
+- 詳細ビューア（`PdfDetailViewerPreviewControlView`）は `PdfPageSession` で最大 3 ページキャッシュ、長辺上限 4096、15 秒アイドルで文書ハンドルを解放します。ホイール・`PageUp`/`PageDown`・`ShowPage`・進行方向優先先読みに対応します。描画できないページでは、前のページの絵を消して「このページを表示できません」と表示します。
 
 ### 4.4 `Archive`
 
@@ -134,7 +136,7 @@
 - 文字コードの印がない ZIP のエントリ名は、`ZipEntryNameEncoding` で UTF-8 として正しければ UTF-8、それ以外は Windows の言語の文字コード（日本語なら Shift_JIS）で読みます。macOS が入れる付加情報（`__MACOSX/` と `._` で始まるファイル）は、すべての形式で除きます。
 - エントリ順は `ArchiveEntryNameComparer` による自然順ソート。画像エントリは `IMediaItemTypeService.IsTargetPath(fileName, MediaType.Image)` で判定します。
 - `ArchiveFiles.ThumbnailEntry` は番号ではなく**エントリ名**で保存します。外部実行時に `StartPosition` がエントリ名で渡された場合は、自然順の 1 始まりページ番号へ変換して `{page}` に渡します。
-- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。
+- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。Windows が標準で読めない形式のページ（HEIC・PSD・TGA など）は、読めなかったときにだけ `DisplayableJpegConverter` で JPEG に変換して表示し、キャッシュも変換後の内容に置き換えます。読めないページでは、PDF と同じく「このページを表示できません」と表示し、1 ページ目が壊れていてもほかのページへめくれます。
 
 ### 4.5 `FolderGroup`
 

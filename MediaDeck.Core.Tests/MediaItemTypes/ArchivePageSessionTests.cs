@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using ImageMagick;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using Shouldly;
 
@@ -187,6 +188,58 @@ public sealed class ArchivePageSessionTests : IDisposable {
 
 		result.Pages.ShouldBeEmpty();
 		result.FirstPageBytes.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 1 ページ目だけが読めない場合も、ページ一覧を返し、ほかのページを読めることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenAndReadFirstPageAsync_WhenFirstPageIsBroken_ReturnsPagesWithoutFirstPageBytes() {
+		var zipPath = this.CreateZipWithPages("broken_first.zip", "p1.png", "p2.png");
+		BreakFirstEntry(zipPath, "p1.png");
+		using var session = new ArchivePageSession(zipPath, IsPng);
+
+		var result = await session.OpenAndReadFirstPageAsync();
+
+		result.Pages.ShouldBe(["p1.png", "p2.png"]);
+		result.FirstPageBytes.ShouldBeNull();
+		await Should.ThrowAsync<InvalidDataException>(() => session.ReadPageAsync(0));
+		(await session.ReadPageAsync(1)).ShouldBe("data:p2.png"u8.ToArray());
+	}
+
+	/// <summary>
+	/// そのままでは表示できない形式のページを JPEG に変換し、次に読むときは変換済みの内容を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ConvertPageToJpegAsync_ReplacesCachedPage() {
+		var zipPath = Path.Combine(this._tempDir, "tga.zip");
+		using (var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+		using (var stream = archive.CreateEntry("p1.tga").Open())
+		using (var image = new MagickImage(MagickColors.Red, 40, 30)) {
+			stream.Write(image.ToByteArray(MagickFormat.Tga));
+		}
+		using var session = new ArchivePageSession(zipPath, _ => true);
+		var original = (await session.OpenAndReadFirstPageAsync()).FirstPageBytes.ShouldNotBeNull();
+
+		var converted = await session.ConvertPageToJpegAsync(0, original);
+
+		var info = new MagickImageInfo(converted);
+		info.Format.ShouldBe(MagickFormat.Jpeg);
+		info.Width.ShouldBe(40u);
+		info.Height.ShouldBe(30u);
+		(await session.ReadPageAsync(0)).ShouldBeSameAs(converted);
+	}
+
+	/// <summary>
+	/// ZIP の指定したエントリの圧縮データを壊します。
+	/// </summary>
+	/// <param name="zipPath">ZIP ファイルのパス。</param>
+	/// <param name="entryName">壊すエントリの名前。最初に書き込んだエントリを指定します。</param>
+	private static void BreakFirstEntry(string zipPath, string entryName) {
+		// ローカルヘッダーは 30 バイトとファイル名の長さで、その直後に圧縮データが続く
+		var bytes = File.ReadAllBytes(zipPath);
+		bytes.AsSpan(30 + entryName.Length, 4).Fill(0xFF);
+		File.WriteAllBytes(zipPath, bytes);
 	}
 
 	/// <summary>

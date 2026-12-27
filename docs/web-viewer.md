@@ -169,7 +169,7 @@ flowchart TD
 
 ### 5.1 画像変換（`BrowserImageConverter`）
 
-- Magick.NET（ディスクファイルは `ImageFileReader.Open(sourcePath, MaxLongEdge)`、アーカイブ内バイト列は `new MagickImage(content)`）で `AutoOrient()` → 長辺上限 `MaxLongEdge = 4096`（拡大なし）→ 透明な部分を白で塗り CMYK を sRGB へ変換（`ThumbnailImageUtility.NormalizeColorsForJpeg`）→ JPEG 品質 `90` に変換します。
+- Magick.NET（ディスクファイルは `ImageFileReader.Open(sourcePath, MaxLongEdge)`、アーカイブ内バイト列は `ImageFileReader.Read(stream, fileName)`）で読み、`DisplayableJpegConverter`（詳細ビューアのアーカイブ表示と共通）で `AutoOrient()` → 長辺上限 `MaxLongEdge = 4096`（拡大なし）→ 透明な部分を白で塗り CMYK を sRGB へ変換（`ThumbnailImageUtility.NormalizeColorsForJpeg`）→ JPEG 品質 `90` に変換します。
 - 同時変換上限は `MaxConcurrentConversions = 2`、同一ファイルの重複要求は 1 回に集約します。待っている要求がすべて取り消された変換は、順番待ちのうちなら取りやめます（続けてめくって通り過ぎた画像で、表示中の画像を待たせないため）。始まった変換は最後まで続けます。
 - キャッシュ先: `<TemporaryFolderPath>/web-viewer/{id}-{modifiedTicks:x}-{fileSize:x}.jpg`（`.tmp` 経由の原子的配置、サーバー開始・停止時に全削除）。
 
@@ -204,7 +204,7 @@ flowchart TD
 
 - 更新日時とサイズを含むキーで `IWebViewerPageSource` をキャッシュ保持します（上限 `MaxOpenSources = 4`、`IdleTimeout = 30秒`、15 秒間隔回収、参照カウント `UserCount` により読出中の破棄を遅延）。
 - `PdfPageSource`: `IPdfPageRenderer.RenderJpegAsync(index, MaxLongEdge = 2400)` で JPEG 描画。
-- `ArchivePageSource`: `ArchivePageSession` の `GetPagesAsync`（中身を読まないため、壊れたページがあっても数えられる）でページの一覧を、`ReadPageAsync` でページ画像を読み、ブラウザ対応形式はそのまま、非対応形式は `BrowserImageConverter.ConvertAsync(byte[])`（キャッシュなし）で JPEG 化します。
+- `ArchivePageSource`: `ArchivePageSession` の `GetPagesAsync`（中身を読まないため、壊れたページがあっても数えられる）でページの一覧を、`ReadPageAsync` でページ画像を読み、ブラウザ対応形式はそのまま、非対応形式は `BrowserImageConverter.ConvertAsync(byte[], fileName)`（キャッシュなし）で JPEG 化します。
 
 ---
 

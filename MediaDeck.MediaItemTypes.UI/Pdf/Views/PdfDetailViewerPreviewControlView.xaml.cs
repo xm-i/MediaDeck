@@ -226,6 +226,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 
 		this.PageImage.Source = null;
 		this.PageImage.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Collapsed;
 		this.FallbackThumbnailPreview.Visibility = Visibility.Visible;
 		this.FallbackThumbnailPreview.SetItem(item, startStage2Immediately: false);
 		this.PageIndicator.Visibility = Visibility.Collapsed;
@@ -309,7 +310,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 	}
 
 	/// <summary>
-	/// 指定されたページを描画して表示し、前後のページの先読みとアイドル解放タイマーを更新します。
+	/// 指定されたページを描画して表示し、前後のページの先読みとアイドル解放タイマーを更新します。表示できないページでは、その旨を表示します。
 	/// </summary>
 	private async Task ShowPageAsync(PdfPageSession session, int index, CancellationToken token) {
 		if (this._pageCount == 0) {
@@ -319,25 +320,50 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 		try {
 			var (viewportWidth, viewportHeight) = this.GetViewportPixelSize();
 			var page = await session.RenderPageAsync(index, viewportWidth, viewportHeight, token);
-			if (token.IsCancellationRequested || !ReferenceEquals(this._session, session) || this._pageIndex != index) {
+			if (!this.IsCurrentPage(session, index, token)) {
 				return;
 			}
-
 			await this.DisplayPageAsync(session, page, token);
-
-			if (!token.IsCancellationRequested && ReferenceEquals(this._session, session) && this._pageIndex == index) {
-				this.StartPrefetch(session, index);
-				this.ScheduleIdleRelease();
-			}
 		} catch (OperationCanceledException) {
 			// 別のページやファイルに切り替わった
+			return;
 		} catch (Exception ex) {
-			if (ReferenceEquals(this._session, session) && this._displayedPage is null) {
-				// まだ 1 ページも描画できていない場合は代表サムネイルを表示する
-				this.FallbackThumbnailPreview.Promote();
-			}
 			this._logger?.LogWarning(ex, "Failed to render PDF page {Index} of {FilePath}", index, session.FilePath);
+			if (this.IsCurrentPage(session, index, token)) {
+				this.ShowPageError(index);
+			}
 		}
+
+		if (this.IsCurrentPage(session, index, token)) {
+			this.StartPrefetch(session, index);
+			this.ScheduleIdleRelease();
+		}
+	}
+
+	/// <summary>
+	/// 描画を始めたときのページを、今も表示しようとしているかどうかを判定します。
+	/// </summary>
+	/// <param name="session">描画に使っているセッション。</param>
+	/// <param name="index">描画しているページの位置（0 始まり）。</param>
+	/// <param name="token">描画のキャンセルトークン。</param>
+	/// <returns>別のページやファイルに切り替わっていない場合は <c>true</c>。</returns>
+	private bool IsCurrentPage(PdfPageSession session, int index, CancellationToken token) {
+		return !token.IsCancellationRequested && ReferenceEquals(this._session, session) && this._pageIndex == index;
+	}
+
+	/// <summary>
+	/// 前のページの絵を消して、このページを表示できないことを示します。表示中のページを描き直せなかっただけの場合は、今の絵を残します。
+	/// </summary>
+	/// <param name="index">表示できなかったページの位置（0 始まり）。</param>
+	private void ShowPageError(int index) {
+		if (this._displayedPage?.Index == index) {
+			return;
+		}
+		this._displayedPage = null;
+		this.PageImage.Source = null;
+		this.PageImage.Visibility = Visibility.Collapsed;
+		this.FallbackThumbnailPreview.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Visible;
 	}
 
 	/// <summary>
@@ -350,13 +376,14 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 
 		var bitmap = new BitmapImage();
 		await bitmap.SetSourceAsync(stream);
-		if (token.IsCancellationRequested || !ReferenceEquals(this._session, session) || this._pageIndex != page.Index) {
+		if (!this.IsCurrentPage(session, page.Index, token)) {
 			return;
 		}
 
 		this.PageImage.Source = bitmap;
 		this.PageImage.Visibility = Visibility.Visible;
 		this.FallbackThumbnailPreview.Visibility = Visibility.Collapsed;
+		this.PageErrorText.Visibility = Visibility.Collapsed;
 		this._displayedPage = page;
 	}
 

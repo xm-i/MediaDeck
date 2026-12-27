@@ -33,7 +33,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 		return this._config.ScanConfig.TargetExtensions
 			.Any(x =>
 				x.MediaType.Value == this.MediaType &&
-				x.Extension.Value.Equals(extension, StringComparison.CurrentCultureIgnoreCase));
+				string.Equals(x.Extension.Value, extension, StringComparison.OrdinalIgnoreCase));
 	}
 
 	public virtual MediaItemPathStatus GetPathStatus(string path) {
@@ -61,7 +61,8 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
-		if (program is not Models.DefaultExecutionProgramObjectModel defaultProgram) {
+		// 追加しただけでパスを入れていないプログラムは、設定していないものとして関連付けで開く
+		if (program is not Models.DefaultExecutionProgramObjectModel { HasPath: true } defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {
 			var arguments = defaultProgram.BuildArguments(filePath, startPosition);
@@ -78,9 +79,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="program">実行プログラム設定</param>
 	/// <returns>開始位置を渡せる場合は <c>true</c>。</returns>
 	public virtual bool CanPassStartPosition(IExecutionProgramObjectModel program) {
-		return program is Models.DefaultExecutionProgramObjectModel defaultProgram
-			&& !string.IsNullOrWhiteSpace(defaultProgram.Path.Value)
-			&& defaultProgram.HasPositionArgs;
+		return program is Models.DefaultExecutionProgramObjectModel { HasPath: true, HasPositionArgs: true };
 	}
 
 	/// <inheritdoc />

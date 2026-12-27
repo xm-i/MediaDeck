@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.MediaItemTypes.Base.Models;
 
 namespace MediaDeck.MediaItemTypes.Archive.Models;
 
@@ -10,7 +11,7 @@ namespace MediaDeck.MediaItemTypes.Archive.Models;
 /// アーカイブの初回オープン結果（ページ一覧と 1 ページ目のバイト列）を表します。
 /// </summary>
 /// <param name="Pages">自然順で並んだ画像エントリ名の一覧。</param>
-/// <param name="FirstPageBytes">1 ページ目のバイト列（画像が 0 件の場合は null）。</param>
+/// <param name="FirstPageBytes">1 ページ目のバイト列（画像が 0 件の場合と、1 ページ目を読めなかった場合は null）。</param>
 public sealed record ArchiveOpenResult(IReadOnlyList<string> Pages, byte[]? FirstPageBytes);
 
 /// <summary>
@@ -23,6 +24,7 @@ public sealed class ArchivePageSession : IDisposable {
 	private readonly Func<string, ArchiveFileReader> _readerFactory;
 	private readonly ArchivePageCache _cache;
 	private readonly SemaphoreSlim _gate = new(1, 1);
+	private readonly SemaphoreSlim _conversionGate = new(1, 1);
 	private ArchiveFileReader? _reader;
 	private List<string>? _pages;
 	private int _disposed;
@@ -94,6 +96,7 @@ public sealed class ArchivePageSession : IDisposable {
 
 	/// <summary>
 	/// 1 回のアーカイブオープンで画像ページ一覧と 1 ページ目のバイト列をまとめて取得します。
+	/// 1 ページ目だけが壊れているときも、ほかのページを読めるように一覧は返します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセルトークン。</param>
 	/// <returns>ページ一覧と 1 ページ目のバイト列。</returns>
@@ -121,7 +124,7 @@ public sealed class ArchivePageSession : IDisposable {
 					return new ArchiveOpenResult(pages, firstBytes);
 				} catch (Exception ex) when (ex is not OperationCanceledException) {
 					this.CloseReaderCore();
-					throw;
+					return new ArchiveOpenResult(pages, null);
 				}
 			} finally {
 				this.CleanupIfDisposedCore();
@@ -171,6 +174,28 @@ public sealed class ArchivePageSession : IDisposable {
 				this._gate.Release();
 			}
 		}, cancellationToken);
+	}
+
+	/// <summary>
+	/// 画面にそのまま表示できなかったページを JPEG に変換します。結果はキャッシュの元の内容と置き換え、次に読んだときに変換し直さないようにします。
+	/// </summary>
+	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
+	/// <param name="bytes"><see cref="ReadPageAsync"/> で読んだページの内容。</param>
+	/// <param name="cancellationToken">キャンセルトークン。順番を待っている間のみ有効で、始まった変換は続けます。</param>
+	/// <returns>JPEG に変換したページの内容。</returns>
+	public async Task<byte[]> ConvertPageToJpegAsync(int pageIndex, byte[] bytes, CancellationToken cancellationToken = default) {
+		var entryName = (await this.GetPagesAsync(cancellationToken).ConfigureAwait(false))[pageIndex];
+		// 続けてめくったときに変換が重ならないように 1 ページずつ変換し、通り過ぎたページは変換しない
+		await this._conversionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try {
+			var jpeg = await Task.Run(() => DisplayableJpegConverter.Convert(bytes, entryName), cancellationToken).ConfigureAwait(false);
+			if (Volatile.Read(ref this._disposed) == 0) {
+				this._cache.Set(pageIndex, jpeg);
+			}
+			return jpeg;
+		} finally {
+			this._conversionGate.Release();
+		}
 	}
 
 	/// <summary>
@@ -235,17 +260,19 @@ public sealed class ArchivePageSession : IDisposable {
 	/// ページ一覧とキャッシュは保持したまま、開いているアーカイブリーダーのファイルハンドルだけを解放します。
 	/// 排他ゲートを取得できない（処理中）場合は安全のため何もしません。
 	/// </summary>
-	public void ReleaseReader() {
+	/// <returns>解放した場合は <c>true</c>。処理中のため解放できなかった場合は <c>false</c>。</returns>
+	public bool ReleaseReader() {
 		if (Volatile.Read(ref this._disposed) != 0) {
-			return;
+			return true;
 		}
-
-		if (this._gate.Wait(0)) {
-			try {
-				this.CloseReaderCore();
-			} finally {
-				this._gate.Release();
-			}
+		if (!this._gate.Wait(0)) {
+			return false;
+		}
+		try {
+			this.CloseReaderCore();
+			return true;
+		} finally {
+			this._gate.Release();
 		}
 	}
 

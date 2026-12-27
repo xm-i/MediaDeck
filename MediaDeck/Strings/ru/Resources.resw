@@ -3912,6 +3912,9 @@ Switch display language.</value>
   <data name="VideoPlayer_NoTracks" xml:space="preserve">
     <value>Нет</value>
   </data>
+  <data name="VideoPlayer_OpenFailed" xml:space="preserve">
+    <value>Не удалось воспроизвести видео: {0}</value>
+  </data>
   <data name="VideoPlayer_SnapshotSaved" xml:space="preserve">
     <value>Стоп-кадр сохранен: {0}</value>
   </data>

@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Carpeta</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>No se puede mostrar esta página</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>Reproducir / Pausar</value>
   </data>

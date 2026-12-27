@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>폴더</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>이 페이지를 표시할 수 없습니다</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>재생 / 일시 중지</value>
   </data>

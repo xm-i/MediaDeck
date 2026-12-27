@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>Папка</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>Не удается отобразить эту страницу</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>Воспроизведение / пауза</value>
   </data>

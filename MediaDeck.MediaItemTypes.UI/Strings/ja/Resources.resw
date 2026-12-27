@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>フォルダ</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>このページを表示できません</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>再生 / 一時停止</value>
   </data>

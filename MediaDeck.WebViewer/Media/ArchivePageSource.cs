@@ -31,7 +31,7 @@ internal sealed class ArchivePageSource : IWebViewerPageSource {
 		if (MediaContentTypes.IsBrowserDisplayableImage(entryName)) {
 			return new WebViewerPageImage(content, MediaContentTypes.GetContentType(entryName));
 		}
-		return new WebViewerPageImage(await this._imageConverter.ConvertAsync(content, cancellationToken).ConfigureAwait(false), "image/jpeg");
+		return new WebViewerPageImage(await this._imageConverter.ConvertAsync(content, entryName, cancellationToken).ConfigureAwait(false), "image/jpeg");
 	}
 
 	/// <inheritdoc />

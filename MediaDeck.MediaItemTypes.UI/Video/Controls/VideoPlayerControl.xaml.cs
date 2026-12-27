@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +23,22 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// スキップボタンで進める・戻す時間。
 	/// </summary>
 	public static readonly TimeSpan SkipButtonStep = TimeSpan.FromSeconds(10);
+
+	/// <summary>
+	/// 映像にフォーカスがあるときに、プレイヤーのキー割り当てのうち使えるようにする操作。
+	/// </summary>
+	private static readonly HashSet<KeyBindingAction> AllowedKeyBindingActions = [
+		KeyBindingAction.TogglePlayPause,
+		KeyBindingAction.ToggleMute,
+		KeyBindingAction.VolumeUp,
+		KeyBindingAction.VolumeDown,
+		KeyBindingAction.SeekToStart,
+		KeyBindingAction.SeekToEnd,
+		KeyBindingAction.SpeedAdd,
+		KeyBindingAction.SpeedAdd2,
+		KeyBindingAction.SpeedRemove,
+		KeyBindingAction.SpeedRemove2,
+	];
 
 	private const string VolumeIconGlyph = "\uE767";
 	private const string MuteIconGlyph = "\uE74F";
@@ -58,8 +75,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private bool _hasThumbnailContent;
 	private double _pendingSpeed = 1.0;
 	private bool _pendingLoopPlayback;
-	private bool _hasPendingSpeed;
-	private bool _hasPendingLoopPlayback;
 	private bool _isUnloaded;
 	private bool _isDisposed;
 	private bool _hasPlayedCurrentMedia;
@@ -80,6 +95,11 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// 別のファイルへの切り替えなどで動画を閉じる直前に発生します。
 	/// </summary>
 	public event EventHandler<VideoPlaybackPositionReport>? PlaybackPositionReported;
+
+	/// <summary>
+	/// 動画を開けなかったことを、UI スレッドで知らせます。別の動画への切り替えなどで取り消した場合は発生しません。
+	/// </summary>
+	public event EventHandler<VideoOpenFailure>? OpenFailed;
 
 	/// <summary>
 	/// プレイヤープロパティの依存関係プロパティ。
@@ -363,7 +383,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				this.Player!.Speed = value;
 			} else {
 				this._pendingSpeed = value;
-				this._hasPendingSpeed = true;
 			}
 			this.RaisePropertyChanged(nameof(this.Speed));
 			this.RaisePropertyChanged(nameof(this.SpeedLabel));
@@ -392,7 +411,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				this.Player!.LoopPlayback = value;
 			} else {
 				this._pendingLoopPlayback = value;
-				this._hasPendingLoopPlayback = true;
 			}
 			this.RaisePropertyChanged(nameof(this.LoopPlayback));
 		}
@@ -861,8 +879,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		if (player == null || player.IsDisposed) {
 			var engineService = FlyleafEngineService.Current;
 			if (engineService == null) {
-				this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
-				this.NotifyPlaybackPropertiesChanged();
+				this.FailOpen(request.Version, request.FilePath, "Media engine is not available.");
 				return;
 			}
 
@@ -873,11 +890,8 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				initialized = await engineService.EnsureInitializedAsync(token);
 			} catch (OperationCanceledException) {
 				return;
-			} catch (Exception) {
-				if (this._openCoordinator.CurrentVersion == request.Version) {
-					this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
-					this.NotifyPlaybackPropertiesChanged();
-				}
+			} catch (Exception ex) {
+				this.FailOpen(request.Version, request.FilePath, ex.Message);
 				return;
 			} finally {
 				if (ReferenceEquals(this._loadCts, cts)) {
@@ -891,8 +905,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			}
 
 			if (!initialized) {
-				this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
-				this.NotifyPlaybackPropertiesChanged();
+				this.FailOpen(request.Version, request.FilePath, "Media engine is not available.");
 				return;
 			}
 
@@ -903,6 +916,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				config.Audio.VolumeMax = VideoPlayerAudioStateModel.MaxVolume;
 				config.Playback.AutoPlay = request.AutoPlay;
 				this._ownedPlayer = new Player(config);
+				RemoveUnsupportedKeyBindings(this._ownedPlayer);
 				if (this.IsPreviewOnly) {
 					this._ownedPlayer.Audio.Enabled = false;
 					this._ownedPlayer.Subtitles.Enabled = false;
@@ -922,16 +936,43 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		if (player.Status != Status.Stopped) {
 			player.Stop();
 		}
+		if (!this.IsPreviewOnly) {
+			// プレイヤーは使い回すため、前の動画で変えた拡大率と表示位置を戻す
+			player.Renderer?.ResetViewport();
+		}
 
 		player.Config.Playback.AutoPlay = request.AutoPlay;
 		this._inflightPlayerOpenVersion = request.Version;
 
 		try {
 			player.OpenAsync(request.FilePath);
-		} catch (Exception) {
-			this._openCoordinator.TryCompleteOpen(request.Version, request.FilePath, success: false, out _);
-			this.NotifyPlaybackPropertiesChanged();
+		} catch (Exception ex) {
+			this.FailOpen(request.Version, request.FilePath, ex.Message);
 		}
+	}
+
+	/// <summary>
+	/// プレイヤーの既定のキー割り当てから、アプリの操作とぶつかるもの（録画・ファイルを開く・停止など）を外します。
+	/// 映像をクリックするとプレイヤーの部品がフォーカスを受け取り、割り当てのあるキーをアプリより先に処理するためです。
+	/// </summary>
+	/// <param name="player">対象のプレイヤー。</param>
+	private static void RemoveUnsupportedKeyBindings(Player player) {
+		player.Config.Playback.KeyBindings.Keys.RemoveAll(x => !AllowedKeyBindingActions.Contains(x.Action));
+	}
+
+	/// <summary>
+	/// 動画を開けなかったときに、再生前の状態へ戻して知らせます。別の動画に切り替わっている場合は何もしません。
+	/// </summary>
+	/// <param name="version">失敗したオープン要求の世代番号。</param>
+	/// <param name="filePath">開けなかった動画のパス。</param>
+	/// <param name="reason">開けなかった理由。</param>
+	private void FailOpen(long version, string filePath, string? reason) {
+		if (this._openCoordinator.CurrentVersion != version) {
+			return;
+		}
+		this._openCoordinator.TryCompleteOpen(version, filePath, success: false, out _);
+		this.NotifyPlaybackPropertiesChanged();
+		this.OpenFailed?.Invoke(this, new VideoOpenFailure(filePath, reason));
 	}
 
 	/// <summary>
@@ -990,10 +1031,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// <returns>操作を受け付けた場合は <c>true</c>。対象の動画がない場合は <c>false</c>。</returns>
 	public bool PlayFrom(TimeSpan time) {
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
-			if (player.Status == Status.Ended) {
-				// 最後まで再生した直後は Play() が無視されるため、シークが終わったところでプレイヤーに再生を始めさせる
-				player.Config.Playback.AutoPlay = true;
-			}
+			// 最後まで再生した直後は Play() が無視されるが、シークが終わったところでプレイヤーが再生を始める
 			player.CurTime = VideoPlaybackHelper.ClampTime(time.Ticks, player.Duration);
 			if (player.Status != Status.Playing) {
 				player.Play();
@@ -1133,6 +1171,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			return;
 		}
 
+		if (!e.Success && this._openCoordinator is { State: VideoPlayerLoadState.Opening, FilePath: { } filePath } && !player.WasOpenCancelled(e)) {
+			this.FailOpen(completedVersion, filePath, e.Error);
+			return;
+		}
 		if (!this._openCoordinator.TryCompleteOpen(completedVersion, e.Url, e.Success, out var postCommand)) {
 			if (completedVersion != this._openCoordinator.CurrentVersion && e.Success && !player.IsDisposed && player.Status != Status.Stopped) {
 				player.Stop();
@@ -1141,14 +1183,11 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			return;
 		}
 
-		if (this._hasPendingSpeed) {
-			player.Speed = this._pendingSpeed;
-			this._hasPendingSpeed = false;
-		}
-		if (this._hasPendingLoopPlayback) {
-			player.LoopPlayback = this._pendingLoopPlayback;
-			this._hasPendingLoopPlayback = false;
-		}
+		// プレイヤーは使い回すため、設定を変えていない場合も渡して、前の動画の設定が残らないようにする
+		player.Speed = this._pendingSpeed;
+		player.LoopPlayback = this._pendingLoopPlayback;
+		// 最後まで再生したあとのシークで再生を続ける（ループを含む）ための設定。先頭から再生が始まらないように自動再生なしで開いた場合も、開いたあとはそろえる
+		player.Config.Playback.AutoPlay = true;
 		if (postCommand.Kind is VideoPostOpenActionKind.Play or VideoPostOpenActionKind.SeekAndPlay) {
 			this._hasPlayedCurrentMedia = true;
 		}
@@ -1178,8 +1217,6 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 				if (postCommand.TargetTicks is { } playFrom) {
 					player.CurTime = VideoPlaybackHelper.ClampTime(playFrom, player.Duration);
 				}
-				// 先頭から再生が始まらないよう自動再生なしで開いたため、最後まで再生したあとのシークで再生が再開する設定を、先頭から再生したときとそろえる
-				player.Config.Playback.AutoPlay = true;
 				if (player.Status != Status.Playing) {
 					player.Play();
 				}
@@ -1460,9 +1497,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </summary>
 	private void ResetPendingPlaybackOptions() {
 		this._pendingSpeed = 1.0;
-		this._hasPendingSpeed = false;
 		this._pendingLoopPlayback = false;
-		this._hasPendingLoopPlayback = false;
 	}
 
 	/// <summary>

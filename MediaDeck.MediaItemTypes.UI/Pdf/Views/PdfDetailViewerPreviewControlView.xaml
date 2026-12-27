@@ -18,6 +18,16 @@
 			HorizontalAlignment="Center"
 			VerticalAlignment="Center"
 			Visibility="Collapsed" />
+		<!-- 壊れているなどの理由で、今のページを表示できないときに出す -->
+		<TextBlock x:Name="PageErrorText"
+			x:Uid="PagedPreview_PageError"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			Margin="12"
+			TextAlignment="Center"
+			TextWrapping="Wrap"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+			Visibility="Collapsed" />
 		<Border x:Name="PageIndicator"
 			Visibility="Collapsed"
 			HorizontalAlignment="Right"

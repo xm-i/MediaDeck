@@ -237,6 +237,9 @@
   <data name="FolderGroup_Badge.Text" xml:space="preserve">
     <value>資料夾</value>
   </data>
+  <data name="PagedPreview_PageError.Text" xml:space="preserve">
+    <value>無法顯示此頁</value>
+  </data>
   <data name="VideoPlayer_PlayPause.ToolTipService.ToolTip" xml:space="preserve">
     <value>播放 / 暫停</value>
   </data>
