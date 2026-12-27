@@ -40,7 +40,7 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <param name="dbFactory">DBコンテキストファクトリ</param>
 	/// <param name="tagModelFactory">タグモデルファクトリ</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
-	/// <param name="searchDefinitions">保存されているフィルター条件。タグの名前を変えたときに、条件の中の名前も合わせて変える</param>
+	/// <param name="searchDefinitions">保存されているフィルター条件。条件の中のタグの名前を、今のタグに合わせるために使う</param>
 	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, SearchDefinitionsConfigModel? searchDefinitions = null) {
 		this._dbFactory = dbFactory;
 		this._tagModelFactory = tagModelFactory;
@@ -340,6 +340,7 @@ public class TagsManager : ModelBase, ITagsManager {
 		categoryModel.AddTag(newTagModel);
 		this._tagsById[newTagModel.TagId] = newTagModel;
 		this._tags.Add(newTagModel);
+		this.SyncSavedFilters();
 		return newTagModel;
 	}
 
@@ -379,7 +380,6 @@ public class TagsManager : ModelBase, ITagsManager {
 			await transaction.CommitAsync(ct);
 		});
 
-		var oldName = tagModel.TagName;
 		tagModel.TagName = resolvedName;
 		tagModel.Ruby = normalizedRuby;
 		tagModel.Detail = detail;
@@ -394,9 +394,7 @@ public class TagsManager : ModelBase, ITagsManager {
 
 		tagModel.NotifyChanged();
 		this._tagChanged.OnNext(tagModel);
-		if (this._searchDefinitions is { } searchDefinitions && !string.Equals(oldName, resolvedName, StringComparison.Ordinal)) {
-			TagFilterItemObject.ApplyTagRename(searchDefinitions.FilteringConditions, oldName, resolvedName);
-		}
+		this.SyncSavedFilters();
 		return nameValidation;
 	}
 
@@ -567,6 +565,16 @@ public class TagsManager : ModelBase, ITagsManager {
 			this._tagsById[tag.TagId] = tag;
 		}
 		this._tags.AddRange(tags);
+		this.SyncSavedFilters();
+	}
+
+	/// <summary>
+	/// 保存されているフィルター条件の中のタグの名前を、今のタグに合わせます。
+	/// </summary>
+	private void SyncSavedFilters() {
+		if (this._searchDefinitions is { } searchDefinitions) {
+			TagFilterItemObject.SyncWithTags(searchDefinitions.FilteringConditions, this._tags);
+		}
 	}
 
 	/// <summary>

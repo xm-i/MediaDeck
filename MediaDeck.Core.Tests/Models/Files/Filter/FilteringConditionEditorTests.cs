@@ -1,5 +1,6 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
@@ -62,16 +63,17 @@ public class FilteringConditionEditorTests {
 	public void AddTagFilter_ShouldAddTagFilterItemObject() {
 		// Arrange
 		using var editor = new FilteringConditionEditor(new FilterObject());
-		var tagName = "test-tag";
+		var tag = Mock.Of<ITagModel>(x => x.TagId == 3 && x.TagName == "test-tag");
 		var searchType = SearchTypeInclude.Include;
 
 		// Act
-		editor.AddTagFilter(tagName, searchType);
+		editor.AddTagFilter(tag, searchType);
 
 		// Assert
 		editor.FilterItemObjects.Count.ShouldBe(1);
 		var addedFilter = editor.FilterItemObjects[0].ShouldBeOfType<TagFilterItemObject>();
-		addedFilter.TagName.ShouldBe(tagName);
+		addedFilter.TagId.ShouldBe(3);
+		addedFilter.TagName.ShouldBe("test-tag");
 		addedFilter.SearchType.ShouldBe(searchType);
 	}
 

@@ -95,6 +95,59 @@ public class FilterItemFactoryTests {
 	}
 
 	/// <summary>
+	/// ID を持つタグフィルターは、名前が今のタグと違っていても、ID の一致するタグと子孫のタグで絞り込むことを検証します。
+	/// </summary>
+	/// <param name="searchType">含めるか除くか</param>
+	/// <param name="expectedIds">残るファイルの ID</param>
+	[Theory]
+	[InlineData(SearchTypeInclude.Include, new long[] { 1, 2 })]
+	[InlineData(SearchTypeInclude.Exclude, new long[] { 3, 4 })]
+	public async Task Create_WithTagId_FiltersByIdIncludingDescendants(SearchTypeInclude searchType, long[] expectedIds) {
+		using var dbFactory = new SqliteTestDbFactory();
+		await SeedTaggedItemsAsync(dbFactory);
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.GetSelfAndDescendantTagIds(1)).Returns([1, 2]);
+
+		var filterItem = FilterItemFactory.Create(new TagFilterItemObject { TagId = 1, TagName = "Car", SearchType = searchType }, tagsManager.Object);
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.Where(filterItem.Condition).Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(expectedIds);
+	}
+
+	/// <summary>
+	/// タグマネージャーが無い場合、ID を持つタグフィルターは、ID の一致するタグだけで絞り込むことを検証します。
+	/// </summary>
+	/// <param name="searchType">含めるか除くか</param>
+	/// <param name="expectedIds">残るファイルの ID</param>
+	[Theory]
+	[InlineData(SearchTypeInclude.Include, new long[] { 1 })]
+	[InlineData(SearchTypeInclude.Exclude, new long[] { 2, 3, 4 })]
+	public async Task Create_WithTagIdWithoutTagsManager_FiltersById(SearchTypeInclude searchType, long[] expectedIds) {
+		using var dbFactory = new SqliteTestDbFactory();
+		await SeedTaggedItemsAsync(dbFactory);
+
+		var filterItem = FilterItemFactory.Create(new TagFilterItemObject { TagId = 1, TagName = "Car", SearchType = searchType });
+
+		await using var db = await dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.Where(filterItem.Condition).Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(expectedIds);
+	}
+
+	/// <summary>
+	/// Animal（1）・Cat（2）・Car（3）のタグが 1 つずつ付いたファイルと、タグの無いファイル（4）を登録します。
+	/// </summary>
+	private static async Task SeedTaggedItemsAsync(SqliteTestDbFactory dbFactory) {
+		Tag[] tags = [
+			new() { TagId = 1, TagName = "Animal", Detail = string.Empty },
+			new() { TagId = 2, TagName = "Cat", Detail = string.Empty },
+			new() { TagId = 3, TagName = "Car", Detail = string.Empty },
+		];
+		await TestMediaItems.SeedAsync(dbFactory, [
+			.. tags.Select(tag => TestMediaItems.Create(tag.TagId, configure: x => x.MediaItemTags = [new MediaItemTag { Tag = tag }])),
+			TestMediaItems.Create(4),
+		]);
+	}
+
+	/// <summary>
 	/// フィルターとタグの名前で大文字と小文字だけが違っても、子孫のタグが付いたファイルを含めることを検証します。
 	/// </summary>
 	[Fact]

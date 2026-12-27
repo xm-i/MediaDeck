@@ -218,7 +218,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		creator.TagSuggestions.Value[0].AliasText.ShouldBe("風景");
 
 		// 除外指定で追加し、入力欄とサジェストが初期状態へ戻ること
-		creator.TagName.Value = "Landscape";
+		creator.TagName.Value = " landscape ";
 		creator.SearchType.Value = creator.SearchTypeList.First(x => x.Value == SearchTypeInclude.Exclude);
 		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
 		((ICommand)creator.AddFilterCommand).Execute(null);
@@ -226,12 +226,31 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		creator.TagName.Value.ShouldBe(string.Empty);
 		creator.TagSuggestions.Value.Select(x => x.TagName).ShouldBe(["Portrait", "Sunset", "Landscape"]);
 		var added = vm.CurrentCondition.Value!.Model.FilterItemObjects.ShouldHaveSingleItem().ShouldBeOfType<TagFilterItemObject>();
+		added.TagId.ShouldBe(env.Tags[0].TagId);
 		added.TagName.ShouldBe("Landscape");
 		added.SearchType.ShouldBe(SearchTypeInclude.Exclude);
 
 		// タグ一覧の動的変更へサジェストが追従すること
 		env.Tags.Add(CreateTagMock("Night", 50));
 		creator.TagSuggestions.Value[0].TagName.ShouldBe("Night");
+	}
+
+	/// <summary>
+	/// 無い名前のタグはフィルターに追加できず、その名前のタグが作られると追加できるようになることを検証します。
+	/// </summary>
+	[Fact]
+	public void TagFilterCreator_UnknownTag_CannotBeAddedUntilCreated() {
+		using var env = new TestEnvironment();
+		env.Tags.Add(CreateTagMock("Landscape", 10));
+		using var vm = env.CreateViewModel();
+		vm.Add();
+		var creator = vm.TagFilterCreator;
+
+		creator.TagName.Value = "Night";
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeFalse();
+
+		env.Tags.Add(CreateTagMock("Night", 0));
+		((ICommand)creator.AddFilterCommand).CanExecute(null).ShouldBeTrue();
 	}
 
 	/// <summary>
@@ -569,6 +588,7 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 
 	private static ITagModel CreateTagMock(string tagName, int usageCount, params string[] aliases) {
 		var tagMock = new Mock<ITagModel>();
+		tagMock.SetupGet(x => x.TagId).Returns(tagName.Length);
 		tagMock.SetupGet(x => x.TagName).Returns(tagName);
 		tagMock.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(usageCount));
 		var aliasMocks = aliases.Select(a => {

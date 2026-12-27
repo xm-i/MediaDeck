@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
@@ -54,10 +55,10 @@ public class FilteringConditionEditor : ModelBase {
 	/// <summary>
 	/// タグフィルター追加
 	/// </summary>
-	/// <param name="tagName">タグ名</param>
+	/// <param name="tag">タグ</param>
 	/// <param name="searchType">検索タイプ</param>
-	public void AddTagFilter(string tagName, SearchTypeInclude searchType) {
-		this.FilterItemObjects.Add(new TagFilterItemObject { TagName = tagName, SearchType = searchType });
+	public void AddTagFilter(ITagModel tag, SearchTypeInclude searchType) {
+		this.FilterItemObjects.Add(new TagFilterItemObject { TagId = tag.TagId, TagName = tag.TagName, SearchType = searchType });
 	}
 
 	/// <summary>

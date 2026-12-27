@@ -2,6 +2,7 @@ using GenJsonConfig.Attributes;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 
 namespace MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
@@ -23,7 +24,15 @@ public class TagFilterItemObject : IFilterItemObject {
 	}
 
 	/// <summary>
-	/// タグ名
+	/// タグの ID。v2.0.0 以前に保存された設定で、まだ <see cref="SyncWithTags"/> で移行していないか、その名前のタグが無い場合は <c>null</c>。
+	/// </summary>
+	public int? TagId {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// タグ名。画面の表示に使います。絞り込みは <see cref="TagId"/> で行います。
 	/// </summary>
 	public string TagName {
 		get {
@@ -46,19 +55,26 @@ public class TagFilterItemObject : IFilterItemObject {
 	}
 
 	/// <summary>
-	/// タグの名前の変更を、保存されているフィルター条件に反映します。
-	/// フィルターはタグを名前で持つため、変更前の名前が残ると、どのファイルにも一致しなくなるため。
+	/// 保存されているフィルター条件の中のタグの名前を、今のタグに合わせます。
+	/// 名前だけで保存された以前の設定には、名前からタグを探して ID を付けます。
 	/// </summary>
 	/// <param name="filterObjects">フィルター条件</param>
-	/// <param name="oldName">変更前のタグ名</param>
-	/// <param name="newName">変更後のタグ名</param>
-	public static void ApplyTagRename(IEnumerable<FilterObject> filterObjects, string oldName, string newName) {
+	/// <param name="tags">今あるすべてのタグ</param>
+	public static void SyncWithTags(IEnumerable<FilterObject> filterObjects, IReadOnlyCollection<ITagModel> tags) {
 		foreach (var items in filterObjects.Select(x => x.FilterItemObjects)) {
 			for (var i = 0; i < items.Count; i++) {
-				if (items[i] is TagFilterItemObject item && SqliteNoCaseComparer.Instance.Equals(item.TagName, oldName)) {
-					// 表示中のフィルターと一覧にも伝わるよう、値を書き換えずに要素ごと置き換える
-					items[i] = new TagFilterItemObject { TagName = newName, SearchType = item.SearchType };
+				if (items[i] is not TagFilterItemObject item) {
+					continue;
 				}
+				// 名前で探すのは移行期間だけの処理で、いずれ削除する（#608）
+				var tag = item.TagId is { } tagId
+					? tags.FirstOrDefault(x => x.TagId == tagId)
+					: tags.FirstOrDefault(x => SqliteNoCaseComparer.Instance.Equals(x.TagName, item.TagName));
+				if (tag == null || (item.TagId == tag.TagId && string.Equals(item.TagName, tag.TagName, StringComparison.Ordinal))) {
+					continue;
+				}
+				// 表示中のフィルターと一覧にも伝わるよう、値を書き換えずに要素ごと置き換える
+				items[i] = new TagFilterItemObject { TagId = tag.TagId, TagName = tag.TagName, SearchType = item.SearchType };
 			}
 		}
 	}

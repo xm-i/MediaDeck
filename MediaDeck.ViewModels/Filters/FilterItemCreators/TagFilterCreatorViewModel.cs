@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -47,16 +48,21 @@ public class TagFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel 
 			.AddTo(this.CompositeDisposable);
 
 		this.AddFilterCommand = this.TagName
-			.CombineLatest(this.SearchType, (name, st) => !string.IsNullOrWhiteSpace(name) && st is not null)
+			.CombineLatest(
+				this.SearchType,
+				this._tagsManager.Tags.ObserveChanged().Select(_ => Unit.Default).Prepend(Unit.Default),
+				(name, st, _) => st is not null && this.FindTag(name) is not null)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 
 		this.AddFilterCommand.Subscribe(_ => {
-			if (this.SearchType.Value is not { } searchType || string.IsNullOrWhiteSpace(this.TagName.Value)) {
+			var tag = this.FindTag(this.TagName.Value);
+			if (this.SearchType.Value is not { } searchType || tag is null) {
 				return;
 			}
 			var filter = new TagFilterItemObject {
-				TagName = this.TagName.Value.Trim(),
+				TagId = tag.TagId,
+				TagName = tag.TagName,
 				SearchType = searchType.Value
 			};
 			target.Value?.AddFilter(filter);
@@ -138,6 +144,16 @@ public class TagFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel 
 	/// <inheritdoc />
 	public ReactiveCommand AddFilterCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 入力された名前のタグを探します。大文字と小文字は、タグの名前の重複の判定と同じ規則で区別しません。
+	/// </summary>
+	/// <param name="name">入力された名前。</param>
+	/// <returns>タグ。無い場合は <c>null</c>。</returns>
+	private ITagModel? FindTag(string name) {
+		var tagName = name.Trim();
+		return this._tagsManager.Tags.FirstOrDefault(x => SqliteNoCaseComparer.Instance.Equals(x.TagName, tagName));
 	}
 
 	/// <summary>

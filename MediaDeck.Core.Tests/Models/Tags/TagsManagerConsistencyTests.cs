@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
@@ -186,25 +187,70 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 	}
 
 	/// <summary>
-	/// タグの名前を変えると、保存されているフィルター条件の中の名前も変わり、同じファイルに一致し続けることを検証します。
+	/// 名前だけで保存された以前のフィルターに、起動時に ID が付くことを検証します。
+	/// 名前の一致するタグが無いものと、すでに移行したものは変えません。
+	/// </summary>
+	[Fact]
+	public async Task Initialize_MigratesSavedFiltersFromNameToId() {
+		int travelId;
+		using (var previous = await this.CreateSutAsync()) {
+			travelId = (await CreateTagAsync(previous, "travel")).TagId;
+		}
+		var missing = new TagFilterItemObject { TagName = "work" };
+		var migrated = new TagFilterItemObject { TagId = travelId, TagName = "travel" };
+		await using var provider = CreateSearchDefinitionsProvider();
+		var (searchDefinitions, filter) = CreateSavedFilter(provider,
+			new TagFilterItemObject { TagName = "TRAVEL", SearchType = SearchTypeInclude.Exclude },
+			missing,
+			migrated,
+			new RateFilterItemObject { Rate = 3 });
+
+		using var sut = new TagsManager(this._dbFactory, new TagModelFactory(), this._writeCoordinator, searchDefinitions);
+		await sut.InitializeAsync();
+
+		var item = filter.FilterItemObjects[0].ShouldBeOfType<TagFilterItemObject>();
+		(item.TagId, item.TagName, item.SearchType).ShouldBe((travelId, "travel", SearchTypeInclude.Exclude));
+		filter.FilterItemObjects[1].ShouldBeSameAs(missing);
+		missing.TagId.ShouldBeNull();
+		filter.FilterItemObjects[2].ShouldBeSameAs(migrated);
+	}
+
+	/// <summary>
+	/// タグの名前を変えたあと、設定を保存できないまま終了しても、次の起動でフィルターの中の名前が今のタグに揃うことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Initialize_WithOldNameInSavedFilter_KeepsTagAndUpdatesName() {
+		int tripId;
+		using (var previous = await this.CreateSutAsync()) {
+			tripId = (await CreateTagAsync(previous, "trip")).TagId;
+			// 同じ名前のタグがあとから作られていても、ID の指すタグのまま変わらない
+			await CreateTagAsync(previous, "travel");
+		}
+		await using var provider = CreateSearchDefinitionsProvider();
+		var (searchDefinitions, filter) = CreateSavedFilter(provider, new TagFilterItemObject { TagId = tripId, TagName = "travel" });
+
+		using var sut = new TagsManager(this._dbFactory, new TagModelFactory(), this._writeCoordinator, searchDefinitions);
+		await sut.InitializeAsync();
+
+		var item = filter.FilterItemObjects.ShouldHaveSingleItem().ShouldBeOfType<TagFilterItemObject>();
+		(item.TagId, item.TagName).ShouldBe((tripId, "trip"));
+	}
+
+	/// <summary>
+	/// タグの名前を変えると、保存されているフィルター条件の中の名前も変わり、同じタグを指し続けることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task UpdateTag_Rename_UpdatesSavedFilters() {
-		var services = new ServiceCollection();
-		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
-		services.AddSingleton<IStringProvider, StubStringProvider>();
-		await using var provider = services.BuildServiceProvider();
-		var searchDefinitions = provider.GetRequiredService<SearchDefinitionsConfigModel>();
-		var filter = new FilterObject();
-		filter.FilterItemObjects.AddRange([
+		await using var provider = CreateSearchDefinitionsProvider();
+		var (searchDefinitions, filter) = CreateSavedFilter(provider,
 			new TagFilterItemObject { TagName = "TRAVEL", SearchType = SearchTypeInclude.Exclude },
 			new TagFilterItemObject { TagName = "work" },
-			new RateFilterItemObject { Rate = 3 },
-		]);
-		searchDefinitions.FilteringConditions.Add(filter);
+			new RateFilterItemObject { Rate = 3 });
 		using var sut = new TagsManager(this._dbFactory, new TagModelFactory(), this._writeCoordinator, searchDefinitions);
 		await sut.InitializeAsync();
+		// 名前だけのフィルターと同じ名前のタグを作ると、そのタグの ID が付く
 		var tag = await CreateTagAsync(sut, "travel");
+		filter.FilterItemObjects[0].ShouldBeOfType<TagFilterItemObject>().TagId.ShouldBe(tag.TagId);
 		var changeCount = 0;
 		using var subscription = filter.FilterItemObjects.ObserveChanged().Subscribe(_ => changeCount++);
 
@@ -216,7 +262,22 @@ public sealed class TagsManagerConsistencyTests : IDisposable {
 
 		changeCount.ShouldBe(1);
 		var items = filter.FilterItemObjects.OfType<TagFilterItemObject>().ToArray();
-		items.Select(x => (x.TagName, x.SearchType)).ShouldBe([("trip", SearchTypeInclude.Exclude), ("work", SearchTypeInclude.Include)]);
+		items.Select(x => (x.TagId, x.TagName, x.SearchType)).ShouldBe([(tag.TagId, "trip", SearchTypeInclude.Exclude), (null, "work", SearchTypeInclude.Include)]);
+	}
+
+	private static ServiceProvider CreateSearchDefinitionsProvider() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		return services.BuildServiceProvider();
+	}
+
+	private static (SearchDefinitionsConfigModel SearchDefinitions, FilterObject Filter) CreateSavedFilter(ServiceProvider provider, params IFilterItemObject[] items) {
+		var searchDefinitions = provider.GetRequiredService<SearchDefinitionsConfigModel>();
+		var filter = new FilterObject();
+		filter.FilterItemObjects.AddRange(items);
+		searchDefinitions.FilteringConditions.Add(filter);
+		return (searchDefinitions, filter);
 	}
 
 	/// <summary>

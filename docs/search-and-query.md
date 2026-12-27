@@ -159,7 +159,8 @@ flowchart LR
 
 アプリ全体のプリセット・表示順定義は `SearchDefinitionsConfigModel`（`MediaDeck.Composition/Stores/Config/Model/SearchDefinitionsConfigModel.cs`）に統合され、読み込み件数設定は `SearchConfigModel` に置かれます。
 
-- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` は実行時に子孫タグ名を再展開します。タグは名前で持つため、タグの名前を変えると `TagsManager.UpdateTagAsync` がフィルターの中の名前も変えます。
+- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。
+  - **名前だけの設定からの移行（移行期間中）**: v2.0.0 以前はタグを名前だけで保存していたため、`TagId` の無いフィルターには、`TagsManager` が名前からタグを探して ID を付けます。同じ名前のタグが無いものは `TagId` が無いまま残り、`FilterItemFactory` が名前で絞り込みます。名前で読む処理は、移行期間のあとに削除します（[#608](https://github.com/xm-i/MediaDeck/issues/608)）。
 - **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。全 14 種の `SortItemKey`（`FilePath`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `FileSize`, `Location`, `Rate`, `Resolution`, `UsageCount`, `Duration`, `Random`, `TakenTime`, `LastViewedTime`）。
 - **グルーピング（`GroupKeyOrder`: `ObservableList<GroupKey>`）**: 全 12 種（`None`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `Folder`, `MediaType`, `Rate`, `FileSize`, `Resolution`, `Extension`, `Duration`, `TakenTime`）。`GroupKeyHelper` が SQL の `ApplyGroupOrder` とメモリ上グループ見出し構築のバケット規則を共有します（日付は `CurrentCulture.DateTimeFormat.FirstDayOfWeek` 準拠で今週/先週を分類、ファイルサイズは 100KB～50GB+ の 14 段階、解像度は ～8K+ の 7 段階、再生時間は 1m～24h+ の 13 段階）。
 

@@ -88,7 +88,7 @@ public sealed class FilterQueryTests : IDisposable {
 			TestMediaItems.Create(2, configure: x => x.MediaItemTags = [new MediaItemTag { Tag = work }]),
 			TestMediaItems.Create(3, configure: x => x.MediaItemTags = [new MediaItemTag { Tag = work }, new MediaItemTag { Tag = travel }]));
 
-		var ids = await this.FilterAsync(new TagFilterItemObject { TagName = "travel", SearchType = SearchTypeInclude.Exclude });
+		var ids = await this.FilterAsync(new TagFilterItemObject { TagId = travel.TagId, TagName = "travel", SearchType = SearchTypeInclude.Exclude });
 
 		ids.ShouldBe([1, 2]);
 	}
