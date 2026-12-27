@@ -23,7 +23,8 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	private readonly Lock _errorLinesLock = new();
 	private int _nextSegment;
 	private volatile bool _stopped;
-	private readonly long _startTimestamp = Stopwatch.GetTimestamp();
+	private readonly TimeProvider _timeProvider;
+	private readonly long _startTimestamp;
 
 	/// <summary>
 	/// <see cref="HlsTranscodeJob"/> クラスの新しいインスタンスを初期化します。
@@ -32,14 +33,18 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
 	/// <param name="startSegment">変換を始めるセグメントの番号</param>
 	/// <param name="encoder">使うエンコーダー</param>
+	/// <param name="timeProvider">時刻の提供元</param>
 	/// <param name="logger">ロガー</param>
-	private HlsTranscodeJob(Process process, string outputDirectory, int startSegment, HlsVideoEncoder encoder, ILogger logger) {
+	private HlsTranscodeJob(Process process, string outputDirectory, int startSegment, HlsVideoEncoder encoder, TimeProvider timeProvider, ILogger logger) {
 		this._process = process;
+		this._timeProvider = timeProvider;
+		this._startTimestamp = timeProvider.GetTimestamp();
 		this._logger = logger;
 		this.OutputDirectory = outputDirectory;
 		this.StartSegment = startSegment;
 		this.Encoder = encoder;
 		this._nextSegment = startSegment;
+		this.Positions = new HlsRequestedPositions(timeProvider);
 	}
 
 	/// <summary>
@@ -61,7 +66,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// </summary>
 	public HlsRequestedPositions Positions {
 		get;
-	} = new();
+	}
 
 	/// <summary>
 	/// 変換が続いているかどうか
@@ -116,7 +121,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// </summary>
 	/// <returns>経過時間</returns>
 	public TimeSpan GetElapsedTime() {
-		return Stopwatch.GetElapsedTime(this._startTimestamp);
+		return this._timeProvider.GetElapsedTime(this._startTimestamp);
 	}
 
 	/// <summary>
@@ -127,13 +132,14 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	/// <param name="outputDirectory">セグメントの出力先のフォルダー</param>
 	/// <param name="startSegment">変換を始めるセグメントの番号</param>
 	/// <param name="encoder">引数で指定しているエンコーダー</param>
+	/// <param name="timeProvider">時刻の提供元</param>
 	/// <param name="logger">ロガー</param>
 	/// <returns>開始した変換</returns>
 	/// <exception cref="Win32Exception">ffmpeg を起動できなかった場合</exception>
-	public static HlsTranscodeJob Start(string ffmpegPath, IReadOnlyList<string> arguments, string outputDirectory, int startSegment, HlsVideoEncoder encoder, ILogger logger) {
+	public static HlsTranscodeJob Start(string ffmpegPath, IReadOnlyList<string> arguments, string outputDirectory, int startSegment, HlsVideoEncoder encoder, TimeProvider timeProvider, ILogger logger) {
 		Directory.CreateDirectory(outputDirectory);
 		var process = CreateProcess(ffmpegPath, arguments);
-		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, encoder, logger);
+		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, encoder, timeProvider, logger);
 		process.ErrorDataReceived += job.OnErrorDataReceived;
 		try {
 			process.Start();

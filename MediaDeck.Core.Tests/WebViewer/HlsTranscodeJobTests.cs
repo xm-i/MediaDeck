@@ -57,7 +57,7 @@ public sealed class HlsTranscodeJobTests : IDisposable {
 		var scriptPath = Path.Combine(this._tempDirectory, "fake-ffmpeg.sh");
 		await File.WriteAllTextAsync(scriptPath, FailingFFmpegScript.ReplaceLineEndings("\n"));
 		var logger = new CaptureLogger();
-		using var job = HlsTranscodeJob.Start("/bin/sh", [scriptPath, this._tempDirectory], this._tempDirectory, 0, HlsVideoEncoder.Software, logger);
+		using var job = HlsTranscodeJob.Start("/bin/sh", [scriptPath, this._tempDirectory], this._tempDirectory, 0, HlsVideoEncoder.Software, TimeProvider.System, logger);
 
 		SpinWait.SpinUntil(() => !job.IsRunning);
 

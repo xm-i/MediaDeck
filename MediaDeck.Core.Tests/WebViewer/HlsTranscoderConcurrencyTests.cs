@@ -58,6 +58,7 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 
 	private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), $"MediaDeckHlsTest_{Guid.NewGuid():N}");
 	private readonly PathConfigModel _pathConfig = new();
+	private readonly ManualTimeProvider _timeProvider = new();
 	private string _ffmpegPath = null!;
 	private WebViewerMediaRecord _record = null!;
 	private WebViewerMediaRecord _otherRecord = null!;
@@ -109,12 +110,12 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 			return;
 		}
 		using var transcoder = this.CreateTranscoder(ManualMaintenance);
-		var first = await GetSegmentAsync(transcoder, this._record, 0);
-		var second = await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		var first = await this.GetSegmentAsync(transcoder, this._record, 0);
+		var second = await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 
 		for (var i = 1; i < 10; i++) {
-			var firstNext = await GetSegmentAsync(transcoder, this._record, i);
-			var secondNext = await GetSegmentAsync(transcoder, this._record, DistantSegment + i);
+			var firstNext = await this.GetSegmentAsync(transcoder, this._record, i);
+			var secondNext = await this.GetSegmentAsync(transcoder, this._record, DistantSegment + i);
 			transcoder.RunMaintenance();
 
 			Path.GetDirectoryName(firstNext).ShouldBe(Path.GetDirectoryName(first));
@@ -133,10 +134,10 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 			return;
 		}
 		using var transcoder = this.CreateTranscoder(ManualMaintenance);
-		var other = await GetSegmentAsync(transcoder, this._otherRecord, 0);
-		var beforeSeek = await GetSegmentAsync(transcoder, this._record, 0);
+		var other = await this.GetSegmentAsync(transcoder, this._otherRecord, 0);
+		var beforeSeek = await this.GetSegmentAsync(transcoder, this._record, 0);
 
-		var afterSeek = await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		var afterSeek = await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 
 		await WaitUntilStoppedAsync(beforeSeek);
 		IsTranscoding(other).ShouldBeTrue();
@@ -151,20 +152,14 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 		if (!IsAvailable) {
 			return;
 		}
-		var options = ManualMaintenance with {
-			SupersededIdleTimeout = TimeSpan.FromSeconds(1)
-		};
-		using var transcoder = this.CreateTranscoder(options);
-		var unused = await GetSegmentAsync(transcoder, this._otherRecord, 0);
-		var unusedSince = Stopwatch.GetTimestamp();
-		var first = await GetSegmentAsync(transcoder, this._record, 0);
-		while (Stopwatch.GetElapsedTime(unusedSince) <= options.SupersededIdleTimeout) {
-			// 1 台目の再生は続ける
-			await GetSegmentAsync(transcoder, this._record, 0);
-			await Task.Delay(options.PollInterval);
-		}
+		using var transcoder = this.CreateTranscoder(ManualMaintenance);
+		var unused = await this.GetSegmentAsync(transcoder, this._otherRecord, 0);
+		var first = await this.GetSegmentAsync(transcoder, this._record, 0);
+		this._timeProvider.Now += ManualMaintenance.SupersededIdleTimeout;
+		// 1 台目の再生は続ける
+		await this.GetSegmentAsync(transcoder, this._record, 0);
 
-		var second = await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		var second = await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 
 		await WaitUntilStoppedAsync(unused);
 		IsTranscoding(first).ShouldBeTrue();
@@ -179,12 +174,11 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 		if (!IsAvailable) {
 			return;
 		}
-		using var transcoder = this.CreateTranscoder(ManualMaintenance with {
-			SupersededIdleTimeout = TimeSpan.Zero
-		});
-		var beforeSeek = await GetSegmentAsync(transcoder, this._record, 0);
-		var afterSeek = await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		using var transcoder = this.CreateTranscoder(ManualMaintenance);
+		var beforeSeek = await this.GetSegmentAsync(transcoder, this._record, 0);
+		var afterSeek = await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 		IsTranscoding(beforeSeek).ShouldBeTrue();
+		this._timeProvider.Now += ManualMaintenance.SupersededIdleTimeout;
 
 		transcoder.RunMaintenance();
 
@@ -204,22 +198,22 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 		using var transcoder = this.CreateTranscoder(ManualMaintenance with {
 			KeepSegmentsBehind = 1
 		});
-		var first = await GetSegmentAsync(transcoder, this._record, 0);
-		var second = await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		var first = await this.GetSegmentAsync(transcoder, this._record, 0);
+		var second = await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 		transcoder.RunMaintenance();
 		File.Exists(first).ShouldBeTrue();
 		File.Exists(second).ShouldBeTrue();
 
 		var latest = first;
 		for (var i = 1; i <= 5; i++) {
-			latest = await GetSegmentAsync(transcoder, this._record, i);
+			latest = await this.GetSegmentAsync(transcoder, this._record, i);
 		}
 		transcoder.RunMaintenance();
 		File.Exists(first).ShouldBeFalse();
 		File.Exists(latest).ShouldBeTrue();
 		File.Exists(second).ShouldBeTrue();
 
-		var returned = await GetSegmentAsync(transcoder, this._record, 0);
+		var returned = await this.GetSegmentAsync(transcoder, this._record, 0);
 		Path.GetDirectoryName(returned).ShouldNotBe(Path.GetDirectoryName(first));
 	}
 
@@ -236,8 +230,8 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 
 		(await transcoder.GetEncoderAsync(CancellationToken.None)).ShouldNotBeNull().Name.ShouldBe("h264_nvenc");
 		// 同じ変換の失敗に当たった要求は、どちらもソフトウェアの変換を待てる
-		await Task.WhenAll(GetSegmentAsync(transcoder, this._record, 1), GetSegmentAsync(transcoder, this._record, 0));
-		await GetSegmentAsync(transcoder, this._record, DistantSegment);
+		await Task.WhenAll(this.GetSegmentAsync(transcoder, this._record, 1), this.GetSegmentAsync(transcoder, this._record, 0));
+		await this.GetSegmentAsync(transcoder, this._record, DistantSegment);
 
 		var encoders = await File.ReadAllLinesAsync(Path.Combine(this._tempDirectory, "encoders"));
 		encoders[^1].ShouldBe("libx264");
@@ -252,16 +246,14 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 		if (!IsAvailable) {
 			return;
 		}
-		var retryInterval = TimeSpan.FromMilliseconds(500);
 		await this.SetEncoderFailureAsync("h264_nvenc", true);
 		await this.SetEncoderFailureAsync("libx264", true);
-		using var transcoder = this.CreateTranscoder(ManualMaintenance with {
-			FailureRetryInterval = retryInterval
-		});
+		using var transcoder = this.CreateTranscoder(ManualMaintenance);
 		(await transcoder.GetSegmentPathAsync(this._record, 0, CancellationToken.None)).ShouldBeNull();
 		await this.SetEncoderFailureAsync("libx264", false);
+		(await transcoder.GetSegmentPathAsync(this._record, 0, CancellationToken.None)).ShouldBeNull();
 
-		await Task.Delay(retryInterval);
+		this._timeProvider.Now += ManualMaintenance.FailureRetryInterval;
 
 		(await transcoder.GetSegmentPathAsync(this._record, 0, CancellationToken.None)).ShouldNotBeNull();
 	}
@@ -282,13 +274,14 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// セグメントを要求し、変換されたファイルのパスを取得します。
+	/// セグメントを要求し、変換されたファイルのパスを取得します。どの要求が新しいかを区別できるよう、時刻を少しだけ進めてから要求します。
 	/// </summary>
 	/// <param name="transcoder">変換クラス</param>
 	/// <param name="record">動画</param>
 	/// <param name="segmentIndex">セグメントの番号</param>
 	/// <returns>パス</returns>
-	private static async Task<string> GetSegmentAsync(HlsTranscoder transcoder, WebViewerMediaRecord record, int segmentIndex) {
+	private async Task<string> GetSegmentAsync(HlsTranscoder transcoder, WebViewerMediaRecord record, int segmentIndex) {
+		this._timeProvider.Now += TimeSpan.FromMilliseconds(1);
 		return (await transcoder.GetSegmentPathAsync(record, segmentIndex, CancellationToken.None)).ShouldNotBeNull();
 	}
 
@@ -320,12 +313,14 @@ public sealed class HlsTranscoderConcurrencyTests : IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// 偽の ffmpeg を使う変換クラスを生成します。
+	/// 偽の ffmpeg を使う変換クラスを生成します。要求がない時間などは、テストから進める時計で測ります。
 	/// </summary>
 	/// <param name="options">上限と待ち時間の設定</param>
 	/// <returns>変換クラス</returns>
 	private HlsTranscoder CreateTranscoder(HlsTranscoderOptions options) {
-		return new HlsTranscoder(this._pathConfig, NullLogger<HlsTranscoder>.Instance, options, this._ffmpegPath);
+		return new HlsTranscoder(this._pathConfig, NullLogger<HlsTranscoder>.Instance, options with {
+			TimeProvider = this._timeProvider
+		}, this._ffmpegPath);
 	}
 
 	/// <summary>

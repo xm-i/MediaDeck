@@ -12,6 +12,14 @@ internal sealed record HlsTranscoderOptions {
 	} = new();
 
 	/// <summary>
+	/// 要求がない時間と、失敗した変換をやり直すまでの時間を測る時計
+	/// </summary>
+	public TimeProvider TimeProvider {
+		get;
+		init;
+	} = TimeProvider.System;
+
+	/// <summary>
 	/// 同時に動かす変換の数の上限（すべての動画の合計。同じ動画の離れた位置の変換も、それぞれ 1 つと数える）。
 	/// 超える場合は、使われていない変換を先に止める
 	/// </summary>

@@ -7,7 +7,15 @@ namespace MediaDeck.Core.Tests.WebViewer;
 /// <see cref="HlsRequestedPositions"/> の単体テスト。
 /// </summary>
 public sealed class HlsRequestedPositionsTests {
-	private readonly HlsRequestedPositions _positions = new();
+	private readonly ManualTimeProvider _timeProvider = new();
+	private readonly HlsRequestedPositions _positions;
+
+	/// <summary>
+	/// 時刻をテストから進められる再生位置を準備します。
+	/// </summary>
+	public HlsRequestedPositionsTests() {
+		this._positions = new HlsRequestedPositions(this._timeProvider);
+	}
 
 	/// <summary>
 	/// 続けて再生している間は、前後して届いた要求も含めて 1 つの再生位置として進めることを検証します。
@@ -44,12 +52,20 @@ public sealed class HlsRequestedPositionsTests {
 		this._positions.Earliest.ShouldBeNull();
 		this._positions.Latest.ShouldBeNull();
 		this._positions.Mark(10);
+		this._timeProvider.Now += TimeSpan.FromSeconds(40);
+		this._positions.Mark(50);
+		this._timeProvider.Now += TimeSpan.FromSeconds(20);
 
 		this._positions.RemoveExpired(TimeSpan.FromMinutes(1));
 		this._positions.Earliest.ShouldBe(10);
 
-		SpinWait.SpinUntil(() => this._positions.GetIdleTime() > TimeSpan.Zero, TestTimeouts.Wait).ShouldBeTrue();
-		this._positions.RemoveExpired(TimeSpan.Zero);
+		this._timeProvider.Now += TimeSpan.FromSeconds(1);
+		this._positions.GetIdleTime().ShouldBe(TimeSpan.FromSeconds(21));
+		this._positions.RemoveExpired(TimeSpan.FromMinutes(1));
+		this._positions.Earliest.ShouldBe(50);
+
+		this._timeProvider.Now += TimeSpan.FromMinutes(1);
+		this._positions.RemoveExpired(TimeSpan.FromMinutes(1));
 		this._positions.Earliest.ShouldBeNull();
 		this._positions.Latest.ShouldBeNull();
 	}
