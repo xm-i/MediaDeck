@@ -11,8 +11,6 @@
 - インストーラーのハッシュと公開日: リリースの情報（release.json）
 - 説明文: 各言語の Resources.resw の AppDescription
 - 対応する Windows の版: MediaDeck.csproj の TargetPlatformMinVersion
-- 一緒に入れる Windows App Runtime の版: Directory.Build.targets の Microsoft.WindowsAppSDK
-  （インストーラーには入っていないため、winget に入れてもらう）
 """
 
 import json
@@ -78,15 +76,6 @@ def read_description(folder: str) -> str:
     return value.strip()
 
 
-def build_runtime_dependency() -> dict:
-    """アプリの実行に必要な Windows App Runtime の、winget での ID と版を作る。ID にはメジャー番号が入る。"""
-    version = find_text("Directory.Build.targets", r'Update="Microsoft\.WindowsAppSDK" Version="([^"]+)"')
-    if not re.fullmatch(r"[2-9]\d*\.\d+\.\d+", version):
-        # 1.x の ID は番号の付け方が違い、プレビュー版は winget の ID が別になる
-        raise SystemExit(f"Unsupported Microsoft.WindowsAppSDK version for winget: {version}")
-    return {"PackageIdentifier": f"Microsoft.WindowsAppRuntime.{version.split('.')[0]}", "MinimumVersion": version}
-
-
 def build_installers(tag: str, release: dict) -> list[dict]:
     """リリースの資産から、CPU ごとのインストーラーの URL とハッシュを作る。"""
     digests = {asset["name"]: asset.get("digest") or "" for asset in release["assets"]}
@@ -123,7 +112,6 @@ def build_installer_manifest(tag: str, release: dict) -> dict:
         "UpgradeBehavior": "install",
         "ProductCode": PRODUCT_CODE,
         "ReleaseDate": release["publishedAt"][:10],
-        "Dependencies": {"PackageDependencies": [build_runtime_dependency()]},
         "Installers": build_installers(tag, release),
     }
 

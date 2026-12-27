@@ -61,14 +61,6 @@ jobs:
       - name: Build
         run: dotnet build MediaDeck/MediaDeck.csproj -c Release-Unpackaged -p:Platform=x64 --no-restore -o app
 
-      # 配布版はランタイムを同梱しないため、NuGet パッケージに入っているものを入れる
-      - name: Install Windows App SDK runtime
-        shell: powershell
-        run: |
-          $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$env:USERPROFILE\.nuget\packages" }
-          $runtime = Get-ChildItem "$packages\microsoft.windowsappsdk.runtime" -Directory | Select-Object -Last 1
-          Get-ChildItem "$($runtime.FullName)\tools\MSIX\win10-x64" -Filter *.msix | ForEach-Object { Write-Host $_.Name; Add-AppxPackage -Path $_.FullName }
-
       # 並べ替え条件の初期名などは、最初の起動のときに OS の言語で作られる
       - name: Set Windows display language
         shell: powershell

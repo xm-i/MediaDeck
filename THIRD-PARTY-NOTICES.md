@@ -48,9 +48,9 @@ MediaDeck は [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）で公
 | [XAML Map Control](https://github.com/ClemensFischer/XAML-Map-Control) | MIT | Yes | |
 | [XmpCore](https://github.com/drewnoakes/xmp-core-dotnet) | BSD-3-Clause | Yes | Dependency of MetadataExtractor |
 
-**Note on Windows App SDK:** The Windows App SDK is Microsoft's platform runtime that WinUI 3 apps run on. It is distributed under Microsoft's own license terms and is not covered by MediaDeck's license. The same goes for Windows ML, which is part of it, and for the Windows SDK for .NET.
+**Note on Windows App SDK:** The Windows App SDK is Microsoft's platform runtime that WinUI 3 apps run on. Its files are distributed with the app under Microsoft's own license terms and are not covered by MediaDeck's license. The same goes for Windows ML, which is part of it, and for the Windows SDK for .NET.
 
-**Windows App SDK について:** Windows App SDK は WinUI 3 アプリが動く土台となる Microsoft のランタイムです。Microsoft 独自のライセンスで配布されており、MediaDeck のライセンスの対象ではありません。その一部である Windows ML と、Windows SDK for .NET も同じです。
+**Windows App SDK について:** Windows App SDK は WinUI 3 アプリが動く土台となる Microsoft のランタイムです。アプリに同梱していますが、Microsoft 独自のライセンスで配布されており、MediaDeck のライセンスの対象ではありません。その一部である Windows ML と、Windows SDK for .NET も同じです。
 
 ## Build and test only / ビルド・テストのみで使うもの
 
