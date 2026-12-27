@@ -102,7 +102,11 @@ internal static class FFmpegTestMedia {
 		try {
 			await process.WaitForExitAsync(timeout.Token);
 		} catch (OperationCanceledException) {
-			process.Kill(true);
+			try {
+				process.Kill(true);
+			} catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException) {
+				// ちょうど終わった場合などは、止められなくても時間切れを知らせる
+			}
 			throw new TimeoutException($"{fileName} が時間内に終わりませんでした: {string.Join(' ', arguments)}");
 		}
 		if (process.ExitCode != 0) {
