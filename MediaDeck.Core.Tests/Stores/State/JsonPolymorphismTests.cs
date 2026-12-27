@@ -122,6 +122,34 @@ public class JsonPolymorphismTests {
 		this.VerifyRoundTrip<IFilterItemObject, TagFilterItemObject>(filter, "tagFilter");
 	}
 
+	/// <summary>
+	/// タグフィルターが ID と名前の両方を保存し、復元できることを検証します。名前は、以前の版に戻しても使えるように保存します。
+	/// </summary>
+	[Fact]
+	public void TagFilterItemObject_RoundTrip_KeepsIdAndName() {
+		var filter = new TagFilterItemObject { TagId = 5, TagName = "travel", SearchType = SearchTypeInclude.Exclude };
+
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<TagFilterItemObject>();
+
+		json.ShouldContain("\"TagName\":\"travel\"");
+		(restored.TagId, restored.TagName, restored.SearchType).ShouldBe((5, "travel", SearchTypeInclude.Exclude));
+	}
+
+	/// <summary>
+	/// v2.0.0 以前の設定（タグの名前だけ）を読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void TagFilterItemObject_Deserialize_LegacyNameOnly() {
+		const string json = "{\"___Type\":\"tagFilter\",\"TagName\":\"travel\",\"SearchType\":1}";
+
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<TagFilterItemObject>();
+
+		(restored.TagId, restored.TagName, restored.SearchType).ShouldBe((null, "travel", SearchTypeInclude.Exclude));
+	}
+
 	[Fact]
 	public void RateFilterItemObject_RoundTrip_Works() {
 		// Arrange

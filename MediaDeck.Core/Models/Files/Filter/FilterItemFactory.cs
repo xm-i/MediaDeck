@@ -49,15 +49,7 @@ public static class FilterItemFactory {
 			case DurationFilterItemObject df:
 				return new FilterItem(VideoDurationExpressions.BuildRange(df.MinSeconds, df.MaxSeconds));
 			case TagFilterItemObject tf:
-				if (tagsManager == null) {
-					return new FilterItem(x => x.MediaItemTags.Select(mft => mft.Tag.TagName).Contains(tf.TagName) == (tf.SearchType == SearchTypeInclude.Include));
-				}
-				// 親子関係は後から変わるため、クエリのたびに子孫タグの名前を求め直す
-				return new FilterItem(() => {
-					var tagNames = GetSelfAndDescendantTagNames(tagsManager, tf.TagName);
-					var include = tf.SearchType == SearchTypeInclude.Include;
-					return x => x.MediaItemTags.Any(mft => tagNames.Contains(mft.Tag.TagName)) == include;
-				});
+				return CreateTagFilter(tf, tagsManager);
 			case FolderGroupFilterItemObject fgf:
 				return new FilterItem(x => x.IsUnderFolderGroup == (fgf.SearchType == SearchTypeInclude.Include));
 			default:
@@ -104,6 +96,45 @@ public static class FilterItemFactory {
 				(x.Longitude >= west || x.Longitude <= east));
 		}
 		return new FilterItem(x => false);
+	}
+
+	/// <summary>
+	/// タグのフィルター条件を作ります。
+	/// </summary>
+	/// <param name="tf">タグフィルターアイテムオブジェクト</param>
+	/// <param name="tagsManager">子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateTagFilter(TagFilterItemObject tf, ITagsManager? tagsManager) {
+		if (tf.TagId is not { } tagId) {
+			return CreateLegacyTagNameFilter(tf, tagsManager);
+		}
+		var include = tf.SearchType == SearchTypeInclude.Include;
+		if (tagsManager == null) {
+			return new FilterItem(x => x.MediaItemTags.Any(mft => mft.TagId == tagId) == include);
+		}
+		// 親子関係は後から変わるため、クエリのたびに子孫タグを求め直す
+		return new FilterItem(() => {
+			var tagIds = tagsManager.GetSelfAndDescendantTagIds(tagId).ToArray();
+			return x => x.MediaItemTags.Any(mft => tagIds.Contains(mft.TagId)) == include;
+		});
+	}
+
+	/// <summary>
+	/// ID を持たないタグのフィルター条件を、タグの名前で作ります。
+	/// v2.0.0 以前の設定にあって、まだ移行していないか、その名前のタグが無いフィルターのための処理で、いずれ削除します（#608）。
+	/// </summary>
+	/// <param name="tf">タグフィルターアイテムオブジェクト</param>
+	/// <param name="tagsManager">子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateLegacyTagNameFilter(TagFilterItemObject tf, ITagsManager? tagsManager) {
+		var include = tf.SearchType == SearchTypeInclude.Include;
+		if (tagsManager == null) {
+			return new FilterItem(x => x.MediaItemTags.Select(mft => mft.Tag.TagName).Contains(tf.TagName) == include);
+		}
+		return new FilterItem(() => {
+			var tagNames = GetSelfAndDescendantTagNames(tagsManager, tf.TagName);
+			return x => x.MediaItemTags.Any(mft => tagNames.Contains(mft.Tag.TagName)) == include;
+		});
 	}
 
 	/// <summary>
