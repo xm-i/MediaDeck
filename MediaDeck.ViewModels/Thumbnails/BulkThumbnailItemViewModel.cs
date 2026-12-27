@@ -53,7 +53,7 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 		this.ThumbnailFilePath = new BindableReactiveProperty<string>(target.ThumbnailUri).AddTo(this.CompositeDisposable);
 		this.Status = new BindableReactiveProperty<BulkRegenerationStatus>(BulkRegenerationStatus.Pending).AddTo(this.CompositeDisposable);
 		this.StatusText = new BindableReactiveProperty<string>(this.GetStatusDisplayText(BulkRegenerationStatus.Pending)).AddTo(this.CompositeDisposable);
-		this.ErrorMessage = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
+		this.ErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.Status
 			.Select(this.GetStatusDisplayText)
 			.Subscribe(x => this.StatusText.Value = x)
@@ -149,9 +149,9 @@ public class BulkThumbnailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// エラー発生時のメッセージ。
+	/// エラー発生時のメッセージ。エラーがない場合は空文字（<see langword="null"/> にすると、画面のエラー行が隠れない）。
 	/// </summary>
-	public BindableReactiveProperty<string?> ErrorMessage {
+	public BindableReactiveProperty<string> ErrorMessage {
 		get;
 	}
 

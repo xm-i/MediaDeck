@@ -74,7 +74,7 @@ public sealed partial class VideoBulkThumbnailConfigView : VideoBulkThumbnailCon
 	}
 
 	/// <summary>
-	/// 数値入力がクリアされて <see cref="double.NaN"/> になった場合に 0 へ補正します。
+	/// 数値入力がクリアされて <see cref="double.NaN"/> になった場合に、入力欄の表示を 0 へ補正します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の <see cref="NumberBox"/>。</param>
 	/// <param name="args">値変更イベント引数。</param>

@@ -119,6 +119,10 @@ public static class BulkThumbnailUiHelper {
 	/// <summary>
 	/// 文字列が <see langword="null"/> および空文字でない場合に <see cref="Visibility.Visible"/> を返します。
 	/// </summary>
+	/// <remarks>
+	/// <c>x:Bind</c> の関数は、引数の値が <see langword="null"/> だと呼ばれず、表示が前のまま（初めは表示）になる。
+	/// 渡す値は、無いことを <see langword="null"/> ではなく空文字で表すこと。
+	/// </remarks>
 	/// <param name="value">文字列。</param>
 	/// <returns>表示状態。</returns>
 	public static Visibility StringNotEmptyToVisibility(string? value) {

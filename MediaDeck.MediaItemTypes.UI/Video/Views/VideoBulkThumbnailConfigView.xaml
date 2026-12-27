@@ -53,7 +53,7 @@
 					SmallChange="1"
 					LargeChange="10"
 					SpinButtonPlacementMode="Compact"
-					Value="{x:Bind ViewModel.Seconds.Value, Mode=TwoWay}"
+					Value="{x:Bind ViewModel.Seconds.Value, Mode=TwoWay, Converter={StaticResource NumberBoxDoubleConverter}}"
 					ValueChanged="NumericBox_ValueChanged" />
 				<TextBlock
 					x:Uid="VideoBulkThumbnailConfig_SecondsUnit"
@@ -90,7 +90,7 @@
 					SmallChange="5"
 					LargeChange="10"
 					SpinButtonPlacementMode="Compact"
-					Value="{x:Bind ViewModel.Percentage.Value, Mode=TwoWay}"
+					Value="{x:Bind ViewModel.Percentage.Value, Mode=TwoWay, Converter={StaticResource NumberBoxDoubleConverter}}"
 					ValueChanged="NumericBox_ValueChanged" />
 				<TextBlock
 					Text="%"
