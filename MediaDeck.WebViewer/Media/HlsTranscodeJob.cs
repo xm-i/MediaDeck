@@ -135,7 +135,6 @@ internal sealed class HlsTranscodeJob : IDisposable {
 		var process = CreateProcess(ffmpegPath, arguments);
 		var job = new HlsTranscodeJob(process, outputDirectory, startSegment, encoder, logger);
 		process.ErrorDataReceived += job.OnErrorDataReceived;
-		process.Exited += job.OnExited;
 		try {
 			process.Start();
 			process.BeginErrorReadLine();
@@ -143,6 +142,7 @@ internal sealed class HlsTranscodeJob : IDisposable {
 			process.Dispose();
 			throw;
 		}
+		_ = job.LogFailureAsync();
 		return job;
 	}
 
@@ -252,23 +252,24 @@ internal sealed class HlsTranscodeJob : IDisposable {
 	}
 
 	/// <summary>
-	/// ffmpeg が失敗して終了した場合に、エラー出力をログへ残します。
+	/// ffmpeg が終わるのを待ち、失敗していた場合はエラー出力をログへ残します。
 	/// </summary>
-	/// <param name="sender">送信元</param>
-	/// <param name="e">イベント引数</param>
-	private void OnExited(object? sender, EventArgs e) {
-		if (this._stopped) {
-			return;
-		}
+	/// <remarks>
+	/// <see cref="Process.Exited"/> の処理の中で待つと、<see cref="Process.HasExited"/> を参照したスレッドが、
+	/// <see cref="HlsTranscoder"/> のロックを取得したまま待つことがあり、すべての動画の要求が止まります。そのため、変換を始めたときから非同期で待ちます。
+	/// </remarks>
+	/// <returns>処理を表すタスク</returns>
+	private async Task LogFailureAsync() {
 		int exitCode;
 		try {
 			// エラー出力を最後まで受け取ってから参照する
-			this._process.WaitForExit();
+			await this._process.WaitForExitAsync().ConfigureAwait(false);
 			exitCode = this._process.ExitCode;
 		} catch (InvalidOperationException) {
+			// 待っている間に破棄された
 			return;
 		}
-		if (exitCode == 0) {
+		if (this._stopped || exitCode == 0) {
 			return;
 		}
 		string errors;
