@@ -46,6 +46,7 @@ VIDEOS = {
     "動画/縦の動画.mp4": ("mandelbrot=s=360x640:r=30:start_scale=2:end_scale=0.5:end_pts=240,trim=duration=8", 0, ["動きのあるもの", "図形"]),
 }
 DUPLICATES = {"図形/三角形のコピー.png": "図形/三角形.png"}
+TRANSPARENT_IMAGE = "図形/ロゴ（背景が透明）.png"
 # 一覧の先頭に並び、スクロールしなくても選べるフォルダー名にする
 PDF = "PDF・書庫/説明書.pdf"
 ARCHIVE = "PDF・書庫/画像セット.zip"
@@ -129,8 +130,9 @@ def create_media(work: pathlib.Path, ffmpeg: str) -> None:
     (media / PDF).parent.mkdir(exist_ok=True)
     write_pdf(media / PDF)
     with zipfile.ZipFile(media / ARCHIVE, "w") as archive:
-        for name in list(IMAGES)[:3]:
-            archive.write(media / name, pathlib.PurePath(name).name)
+        # 名前の順がページの順になる。先頭のページは、サムネイルに使われる
+        for page, name in enumerate([*list(IMAGES)[:3], TRANSPARENT_IMAGE], 1):
+            archive.write(media / name, f"{page}{pathlib.PurePath(name).suffix}")
 
     write_config(work, scan=True)
 

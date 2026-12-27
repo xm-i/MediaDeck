@@ -138,7 +138,7 @@
 - 文字コードの印がない ZIP のエントリ名は、`ZipEntryNameEncoding` で UTF-8 として正しければ UTF-8、それ以外は Windows の言語の文字コード（日本語なら Shift_JIS）で読みます。macOS が入れる付加情報（`__MACOSX/` と `._` で始まるファイル）は、すべての形式で除きます。
 - エントリ順は `ArchiveEntryNameComparer` による自然順ソート。画像エントリは `IMediaItemTypeService.IsTargetPath(fileName, MediaType.Image)` で判定します。
 - `ArchiveFiles.ThumbnailEntry` は番号ではなく**エントリ名**で保存します。外部実行時に `StartPosition` がエントリ名で渡された場合は、自然順の 1 始まりページ番号へ変換して `{page}` に渡します。
-- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。Windows が標準で読めない形式のページ（HEIC・PSD・TGA など）は、読めなかったときにだけ `DisplayableJpegConverter` で JPEG に変換して表示し、キャッシュも変換後の内容に置き換えます。読めないページでは、PDF と同じく「このページを表示できません」と表示し、1 ページ目が壊れていてもほかのページへめくれます。
+- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。Windows が標準で読めない形式のページ（HEIC・PSD・TGA など）は、読めなかったときにだけ `DisplayableJpegConverter` で JPEG に変換して表示し、キャッシュも変換後の内容に置き換えます。透明度の情報を持つページには市松模様を敷きます。ページごとのサムネイルはないため、`ImageFileReader.HasAlphaChannel` でページの内容から判定します。JPEG に変換したページは、透明な部分が白くなります。読めないページでは、PDF と同じく「このページを表示できません」と表示し、1 ページ目が壊れていてもほかのページへめくれます。
 
 ### 4.5 `FolderGroup`
 

@@ -178,7 +178,7 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 
 - **FFmpeg の取得元**: 二重管理を避けるため、`screenshots.yml` は `release.yml` から `win64` の `ffmpeg_url` と `ffmpeg_sha256` を正規表現で読み取ります。
 - **WebP の拡張機能**: サムネイル（WebP）の表示には、Windows 10 / 11 に入っている「WebP 画像拡張機能」を使います。CI の Windows Server には入っていないため、撮影の前に `winget` で Microsoft Store から入れます。拡張機能がない PC（LTSC や Windows Server など）では、サムネイルを JPEG で作ります。その画面を撮るには、実行するときの `webp` をオフにします（`gh api` では `-f "inputs[webp]=false"`）。
-- **見本ライブラリの準備（`tools/screenshots/prepare.py`）**: 著作物を含めず、FFmpeg（`lavfi`）・純粋 ASCII の PDF・ZIP で画像 10（うち 1 つは背景が透明）・動画 2・重複コピー 1・PDF 1・ZIP 1 を生成します。サブコマンドは `media`（素材生成＋初回スキャン用設定）→ `wait`（`pix.db` のサムネイル生成完了を最大 120 秒待機）→ `seed`（登録日時固定・評価/タグ/別名/アルバム投入）→ `state <light|dark>`（テーマと 7 タブの `MediaDeck.states` 生成）。最後に使う `history` は「履歴」に多数のファイルを足し、`moved <light|dark>` はデータの保存先が変わった状態の設定を作ります。
+- **見本ライブラリの準備（`tools/screenshots/prepare.py`）**: 著作物を含めず、FFmpeg（`lavfi`）・純粋 ASCII の PDF・ZIP で画像 10（うち 1 つは背景が透明）・動画 2・重複コピー 1・PDF 1・ZIP 1（最後のページは背景が透明）を生成します。サブコマンドは `media`（素材生成＋初回スキャン用設定）→ `wait`（`pix.db` のサムネイル生成完了を最大 120 秒待機）→ `seed`（登録日時固定・評価/タグ/別名/アルバム投入）→ `state <light|dark>`（テーマと 7 タブの `MediaDeck.states` 生成）。最後に使う `history` は「履歴」に多数のファイルを足し、`moved <light|dark>` はデータの保存先が変わった状態の設定を作ります。
 - **撮影スクリプト（`tools/screenshots/take.ps1`）**: 画面解像度を `1920x1080` に変更しアニメーション・キャレット点滅を止めたうえで、UI Automation（`Strings/ja/Resources.resw` の文言と `AutomationId`）で各タブ・オーバーレイ・サブウィンドウ・設定全ページ・狭幅（`900x700`）をライト/ダーク両方で撮影します。連続 2 フレームの画素差が 800 未満になるまで最大 6 秒待機します。
   - **注意**: 解像度や OS 設定を変更するため、**普段の開発用 PC では実行せず CI（`screenshots.yml`）上で実行**してください。
 - **画像の取得（`tools/screenshots/fetch.py`）**: `python tools/screenshots/fetch.py <PR番号 | ブランチ名> [保存先]` で、ジョブログの `SCREENSHOT ...` 行を結合・検証・Base64 デコードして PNG を取り出せます（要 Python 3.12+、ログイン済み `gh`）。

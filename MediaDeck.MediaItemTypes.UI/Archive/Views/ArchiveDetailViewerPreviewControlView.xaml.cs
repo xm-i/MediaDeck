@@ -8,6 +8,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.Archive;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.MediaItemTypes.Base.Models;
+using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -453,6 +454,8 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			return;
 		}
 
+		// ページごとのサムネイルはなく、名前では分からないため、ページの内容から調べる
+		TransparencyBackground.SetIsTransparent(this.PageBackdrop, ImageFileReader.HasAlphaChannel(bytes, entryName));
 		this.PageImage.Source = bitmap;
 		this.PageImage.Visibility = Visibility.Visible;
 		this.FallbackThumbnailPreview.Visibility = Visibility.Collapsed;

@@ -54,6 +54,25 @@ public static class ImageFileReader {
 	}
 
 	/// <summary>
+	/// 画像が透明度の情報を持つかどうかを、画像の先頭の情報だけを読んで調べます。
+	/// </summary>
+	/// <param name="content">画像の内容。</param>
+	/// <param name="fileName">画像ファイルの名前。中身から形式を判定できない場合に、拡張子で判断するために使います。</param>
+	/// <returns>透明度の情報を持つ場合は true（実際には透明な部分がない場合も含む）。読み取れない場合は false。</returns>
+	public static bool HasAlphaChannel(byte[] content, string fileName) {
+		var settings = FormatsWithoutSignature.TryGetValue(Path.GetExtension(fileName), out var format)
+			? new MagickReadSettings { Format = format }
+			: null;
+		try {
+			using var image = new MagickImage();
+			image.Ping(content, settings);
+			return image.HasAlpha;
+		} catch (MagickException) {
+			return false;
+		}
+	}
+
+	/// <summary>
 	/// RAW 以外の画像の大きさをストリームから読み取ります。
 	/// </summary>
 	/// <param name="stream">画像のストリーム。シークできる必要があります。</param>
