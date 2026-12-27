@@ -148,17 +148,20 @@ public class EnvironmentConfigPageViewModel : ViewModelBase, IConfigPageViewMode
 		this.CheckForUpdatesOnStartup = new BindableReactiveProperty<bool>(environmentConfig.CheckForUpdatesOnStartup.Value)
 			.AddTo(this.CompositeDisposable);
 
-		// ViewModel の選択変更を Model に反映
+		// ViewModel の選択変更を Model に反映（画面側の選択が外れて null が届いても、設定は変えない）
 		this.SelectedTheme
-			.Subscribe(opt => environmentConfig.Theme.Value = opt?.Theme ?? AppTheme.Default)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => environmentConfig.Theme.Value = opt.Theme)
 			.AddTo(this.CompositeDisposable);
 
 		this.SelectedSystemBackdrop
-			.Subscribe(opt => environmentConfig.SystemBackdrop.Value = opt?.Backdrop ?? AppSystemBackdrop.None)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => environmentConfig.SystemBackdrop.Value = opt.Backdrop)
 			.AddTo(this.CompositeDisposable);
 
 		this.SelectedAccentColor
-			.Subscribe(opt => environmentConfig.AccentColor.Value = opt?.AccentColor ?? AppAccentColor.System)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => environmentConfig.AccentColor.Value = opt.AccentColor)
 			.AddTo(this.CompositeDisposable);
 
 		this.CheckForUpdatesOnStartup

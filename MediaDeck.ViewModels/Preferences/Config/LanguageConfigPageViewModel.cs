@@ -142,15 +142,18 @@ public class LanguageConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		var initialDateFormat = this.SelectedDateFormat.Value.DateFormat;
 		var initialFirstDayOfWeek = this.SelectedFirstDayOfWeek.Value.DayOfWeek;
 
-		// ViewModel の選択変更を Model に反映する
+		// ViewModel の選択変更を Model に反映する（画面側の選択が外れて null が届いても、設定は変えない）
 		this.SelectedLanguage
-			.Subscribe(opt => languageConfig.Language.Value = opt?.Tag ?? string.Empty)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => languageConfig.Language.Value = opt.Tag)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedDateFormat
-			.Subscribe(opt => languageConfig.DateFormat.Value = opt?.DateFormat ?? AppDateFormat.Default)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => languageConfig.DateFormat.Value = opt.DateFormat)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedFirstDayOfWeek
-			.Subscribe(opt => languageConfig.FirstDayOfWeek.Value = opt?.DayOfWeek)
+			.Where(opt => opt is not null)
+			.Subscribe(opt => languageConfig.FirstDayOfWeek.Value = opt.DayOfWeek)
 			.AddTo(this.CompositeDisposable);
 
 		// どれかが初期値から変わっていれば再起動案内を表示する

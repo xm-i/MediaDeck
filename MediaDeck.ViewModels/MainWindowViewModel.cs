@@ -205,10 +205,11 @@ public class MainWindowViewModel : ViewModelBase {
 	/// 移動されたタブは <see cref="RootStateModel.Tabs"/> に維持されたまま、ターゲットウィンドウのタブリストに追加されます。
 	/// </summary>
 	/// <param name="targetWindowId">移動先のウィンドウID</param>
-	public void MoveAllTabsToWindow(Guid targetWindowId) {
+	/// <returns>移動した場合は <see langword="true"/>。移動先が見つからず、タブがこのウィンドウに残っている場合は <see langword="false"/></returns>
+	public bool MoveAllTabsToWindow(Guid targetWindowId) {
 		var targetWindow = this._rootState.Windows.FirstOrDefault(w => w.WindowId == targetWindowId);
 		if (targetWindow == null) {
-			return;
+			return false;
 		}
 
 		var tabIdsToMove = this._windowState.TabIds.ToList();
@@ -219,6 +220,7 @@ public class MainWindowViewModel : ViewModelBase {
 				targetWindow.TabIds.Add(tabId);
 			}
 		}
+		return true;
 	}
 
 	protected override void Dispose(bool disposing) {

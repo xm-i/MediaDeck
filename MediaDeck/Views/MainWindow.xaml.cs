@@ -86,19 +86,11 @@ public sealed partial class MainWindow : Window {
 		this.ExtendsContentIntoTitleBar = true;
 		this.SetTitleBar(this.AppTitleBar);
 
-		// ウィンドウ活性状態に応じたボーダー色の切り替え
+		// ウィンドウ活性状態に応じた枠線の切り替え
 		this.Activated += (s, e) => {
-			if (e.WindowActivationState == WindowActivationState.Deactivated) {
-				if (Application.Current.Resources.TryGetValue("WindowBorderDeactivatedBrush", out var deactivatedBrush) && deactivatedBrush is Brush brush) {
-					this.RootBorder.BorderBrush = brush;
-				} else if (Application.Current.Resources.TryGetValue("CardStrokeColorDefaultBrush", out var fallbackBrush) && fallbackBrush is Brush fallback) {
-					this.RootBorder.BorderBrush = fallback;
-				}
-			} else {
-				if (Application.Current.Resources.TryGetValue("AccentFillColorDefaultBrush", out var activeBrush) && activeBrush is Brush brush) {
-					this.RootBorder.BorderBrush = brush;
-				}
-			}
+			var isDeactivated = e.WindowActivationState == WindowActivationState.Deactivated;
+			this.DeactivatedBorder.Visibility = isDeactivated ? Visibility.Visible : Visibility.Collapsed;
+			this.ActivatedBorder.Visibility = isDeactivated ? Visibility.Collapsed : Visibility.Visible;
 		};
 
 		this._viewModel.SelectedTab.Subscribe(tab => {
@@ -159,9 +151,12 @@ public sealed partial class MainWindow : Window {
 			var result = await ContentDialogGuard.ShowAsync(dialog);
 
 			if (result == ContentDialogResult.Primary) {
-				// 別のウィンドウに移動（マージ）
+				// 別のウィンドウに移動（マージ）。確認している間に移動先が閉じられていたら、残っている別のウィンドウへ移す。
+				// どのウィンドウも残っていなければ、このウィンドウがタブを持ったままアプリの終了処理に入る
 				var targetWindowId = dialog.SelectedTargetWindowId ?? otherWindows[0].WindowId;
-				this._viewModel.MoveAllTabsToWindow(targetWindowId);
+				if (!this._viewModel.MoveAllTabsToWindow(targetWindowId) && windowManager.GetOtherWindows(this._viewModel.WindowId) is [var remaining, ..]) {
+					this._viewModel.MoveAllTabsToWindow(remaining.WindowId);
+				}
 				this._isClosingConfirmed = true;
 				this.Close();
 			} else if (result == ContentDialogResult.Secondary) {
@@ -449,23 +444,22 @@ public sealed partial class MainWindow : Window {
 		}
 	}
 
-	private Brush? _originalBorderBrush;
+	/// <summary>
+	/// タブの移動先であることを示す黄色の枠線の表示を切り替えます。
+	/// </summary>
+	/// <param name="highlight">表示する場合は <c>true</c></param>
+	public void HighlightBorder(bool highlight) {
+		this.MoveTargetBorder.Visibility = highlight ? Visibility.Visible : Visibility.Collapsed;
+	}
 
 	/// <summary>
-	/// ウィンドウのボーダーをハイライト色に変更する、または元の色に戻す。
-	/// ホバー時の視認性向上のために使用される。
+	/// タブのメニューが閉じたとき、移動先を示す枠線を消します。
+	/// 項目を選んだときや Esc で閉じたときは、項目からポインターが外れたことが通知されないため。
 	/// </summary>
-	/// <param name="highlight">true時はハイライト色（黄色）に、false時は元の色に戻す</param>
-	public void HighlightBorder(bool highlight) {
-		if (highlight) {
-			this._originalBorderBrush = this.RootBorder.BorderBrush;
-			// ハイライト色: 黄色（でも背景の邪魔にならないように薄めの黄色）
-			this.RootBorder.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 200, 0));
-		} else {
-			if (this._originalBorderBrush != null) {
-				this.RootBorder.BorderBrush = this._originalBorderBrush;
-			}
-		}
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TabContextFlyout_Closed(object? sender, object e) {
+		Ioc.Default.GetRequiredService<WindowManager>().UnhighlightAllWindows();
 	}
 
 	private void TabContextFlyout_Opening(object sender, object e) {
@@ -559,11 +553,8 @@ public sealed partial class MainWindow : Window {
 		if (sender is MenuFlyoutItem menuItem && menuItem.Tag is Guid targetWindowId) {
 			var tabViewModel = this.GetTabContextFromFlyout(menuItem);
 			if (tabViewModel != null) {
-				var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
-				var currentWindowId = this._viewModel.WindowId;
-				var tabId = tabViewModel.TabState.TabId;
-				this._viewModel.DetachTab(tabViewModel);
-				windowManager.MoveTabToWindow(tabId, currentWindowId, targetWindowId);
+				// 移動先のタブの末尾へ移す
+				this._viewModel.MoveTabToWindow(tabViewModel.TabState.TabId, targetWindowId, int.MaxValue);
 			}
 		}
 	}

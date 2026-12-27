@@ -47,6 +47,16 @@ public static class ThemeHelper {
 				UpdateTitleBarColors(window, targetTheme);
 			})
 			.AddTo(disposable);
+
+		// 「システムに合わせる」のときは、Windows のライト・ダークの切り替えでも画面の色が変わるため、ボタンの色を合わせ直す
+		if (window.Content is FrameworkElement root) {
+			void OnActualThemeChanged(FrameworkElement sender, object args) {
+				UpdateTitleBarColors(window, sender.ActualTheme);
+			}
+
+			root.ActualThemeChanged += OnActualThemeChanged;
+			Disposable.Create(() => root.ActualThemeChanged -= OnActualThemeChanged).AddTo(disposable);
+		}
 	}
 
 	/// <summary>
@@ -69,6 +79,11 @@ public static class ThemeHelper {
 		};
 	}
 
+	/// <summary>
+	/// 最小化・最大化・閉じるボタンの色を、テーマに合わせて設定します。
+	/// </summary>
+	/// <param name="window">対象のウィンドウ</param>
+	/// <param name="theme">ウィンドウのテーマ。<see cref="ElementTheme.Default"/> の場合は、ウィンドウの実際のテーマに合わせる</param>
 	private static void UpdateTitleBarColors(Window window, ElementTheme theme) {
 		var titleBar = window.AppWindow.TitleBar;
 		if (new AccessibilitySettings().HighContrast) {
@@ -84,8 +99,8 @@ public static class ThemeHelper {
 			return;
 		}
 		var actualTheme = theme;
-		if (actualTheme == ElementTheme.Default) {
-			actualTheme = Application.Current.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
+		if (actualTheme == ElementTheme.Default && window.Content is FrameworkElement root) {
+			actualTheme = root.ActualTheme;
 		}
 
 		if (actualTheme == ElementTheme.Dark) {
