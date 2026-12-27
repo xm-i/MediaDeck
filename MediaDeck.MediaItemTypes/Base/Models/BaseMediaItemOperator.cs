@@ -348,6 +348,28 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	}
 
 	/// <summary>
+	/// 解析で作成したサムネイルを、新しい名前のファイルに保存します。大きいサムネイルは、作成している場合だけ保存します。
+	/// </summary>
+	/// <param name="filePathService">サムネイルファイルのパスを解決するサービス</param>
+	/// <param name="thumbnails">作成したサムネイル</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>保存したサムネイルの相対パス</returns>
+	protected static async Task<string> SaveThumbnailsAsync(IFilePathService filePathService, ThumbnailGenerationResult thumbnails, CancellationToken cancellationToken) {
+		ArgumentNullException.ThrowIfNull(filePathService);
+		var relativePath = filePathService.GetThumbnailRelativeFilePath(thumbnails.Small);
+		await SaveAsync(filePathService.GetThumbnailAbsoluteFilePath(relativePath), thumbnails.Small);
+		if (thumbnails.Large != null) {
+			await SaveAsync(filePathService.GetLargeThumbnailAbsoluteFilePath(relativePath), thumbnails.Large);
+		}
+		return relativePath;
+
+		async Task SaveAsync(string path, byte[] content) {
+			new FileInfo(path).Directory?.Create();
+			await SafeFileUtility.WriteAllBytesAtomicAsync(path, content, cancellationToken);
+		}
+	}
+
+	/// <summary>
 	/// 登録のために作成したサムネイルファイルを削除します。
 	/// </summary>
 	/// <param name="mediaItem">登録しようとしたメディアアイテム</param>

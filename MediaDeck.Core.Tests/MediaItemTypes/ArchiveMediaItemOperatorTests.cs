@@ -70,7 +70,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
@@ -293,7 +293,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 	public async Task ReanalyzeMediaItemAsync_WithExistingThumbnail_UpdatesMetadataAndPreservesThumbnailAndEntry() {
 		var filePathService = new Mock<IFilePathService>();
 		filePathService
-			.Setup(x => x.GetThumbnailRelativeFilePath())
+			.Setup(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()))
 			.Returns(() => $"{Guid.NewGuid():N}.jpg");
 		filePathService
 			.Setup(x => x.GetThumbnailAbsoluteFilePath(It.IsAny<string>()))
@@ -376,7 +376,7 @@ public sealed class ArchiveMediaItemOperatorTests : IDisposable {
 		reanalyzed.ArchiveFile.ThumbnailEntry.ShouldBe("page2.jpg");
 		File.Exists(originalThumbPath).ShouldBeTrue();
 		(await File.ReadAllBytesAsync(originalThumbPath)).ShouldBe(originalThumbBytes);
-		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(), Times.Never);
+		filePathService.Verify(x => x.GetThumbnailRelativeFilePath(It.IsAny<byte[]>()), Times.Never);
 		filePathService.Verify(x => x.DeleteThumbnailFiles(It.IsAny<string?>(), It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 

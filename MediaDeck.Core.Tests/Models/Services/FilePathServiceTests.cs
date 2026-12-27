@@ -1,3 +1,4 @@
+using ImageMagick;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
@@ -40,18 +41,28 @@ public class FilePathServiceTests {
 		this._sut = new FilePathService(this._config, NullLogger<FilePathService>.Instance);
 	}
 
-	[Fact]
-	public void GetThumbnailRelativeFilePath_ShouldReturnGuidBasedPath() {
+	/// <summary>
+	/// 相対パスが GUID から作られ、末尾がサムネイルの中身に合ったものになることを検証します。
+	/// </summary>
+	/// <param name="format">サムネイルの形式</param>
+	/// <param name="isTransparent">透明な部分があるかどうか</param>
+	/// <param name="expectedSuffix">期待する末尾</param>
+	[Theory]
+	[InlineData(MagickFormat.WebP, false, ".webp")]
+	[InlineData(MagickFormat.WebP, true, "-alpha.webp")]
+	[InlineData(MagickFormat.Jpeg, false, ".jpg")]
+	public void GetThumbnailRelativeFilePath_ShouldReturnGuidBasedPath(MagickFormat format, bool isTransparent, string expectedSuffix) {
+		using var image = new MagickImage(isTransparent ? MagickColors.Transparent : MagickColors.Teal, 8, 8) { Format = format };
+
 		// Act
-		var result = this._sut.GetThumbnailRelativeFilePath();
+		var result = this._sut.GetThumbnailRelativeFilePath(image.ToByteArray());
 
 		// Assert
-		result.ShouldNotBeNullOrWhiteSpace();
-		result.ShouldEndWith(".jpg");
+		result.ShouldEndWith(expectedSuffix);
 
-		// Format should be: [2 chars]\[30 chars].jpg
-		// Guid without hyphens ("N") is 32 chars. Total length = 2 + 1 + 30 + 4 = 37
-		result.Length.ShouldBe(37);
+		// Format should be: [2 chars]\[30 chars][suffix]
+		// Guid without hyphens ("N") is 32 chars. Total length = 2 + 1 + 30 + suffix
+		result.Length.ShouldBe(33 + expectedSuffix.Length);
 		result.Substring(2, 1).ShouldBe(@"\");
 	}
 
@@ -123,7 +134,7 @@ public class FilePathServiceTests {
 		var root = Path.Combine(Path.GetTempPath(), "FilePathServiceTests_" + Guid.NewGuid().ToString("N"));
 		try {
 			this._config.PathConfig.ThumbnailFolderPath.Value = root;
-			var relativePath = this._sut.GetThumbnailRelativeFilePath();
+			var relativePath = this._sut.GetThumbnailRelativeFilePath([1]);
 			var small = this._sut.GetThumbnailAbsoluteFilePath(relativePath, 300);
 			var large = this._sut.GetLargeThumbnailAbsoluteFilePath(relativePath, 1920);
 			var otherSize = this._sut.GetThumbnailAbsoluteFilePath(relativePath, 200);
@@ -152,6 +163,6 @@ public class FilePathServiceTests {
 		this._config.PathConfig.ThumbnailFolderPath.Value = Path.Combine(Path.GetTempPath(), "FilePathServiceTests_" + Guid.NewGuid().ToString("N"));
 
 		Should.NotThrow(() => this._sut.DeleteThumbnailFiles(null, 300, 1920));
-		Should.NotThrow(() => this._sut.DeleteThumbnailFiles(this._sut.GetThumbnailRelativeFilePath(), 300, 1920));
+		Should.NotThrow(() => this._sut.DeleteThumbnailFiles(this._sut.GetThumbnailRelativeFilePath([1]), 300, 1920));
 	}
 }

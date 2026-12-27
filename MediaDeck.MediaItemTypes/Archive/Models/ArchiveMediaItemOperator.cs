@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -99,22 +98,13 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 		string? thumbRelativePath = null;
 		int? largeThumbSize = null;
 		if (createThumbnail && first != null) {
-			var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
-			var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 			uint? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 				? (uint)this._config.ThumbnailConfig.LargeThumbnailSize.Value
 				: null;
 			try {
 				var thumbnails = this.CreateThumbnails(archiveFile, (uint)this._config.ThumbnailConfig.ThumbnailSize.Value, largeMaxSize, first);
-				new FileInfo(thumbPath).Directory?.Create();
-				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, thumbnails.Small, cancellationToken);
-				if (thumbnails.Large != null && largeMaxSize is { } ls) {
-					var largeThumbPath = this._filePathService.GetLargeThumbnailAbsoluteFilePath(candidateRelativePath);
-					new FileInfo(largeThumbPath).Directory?.Create();
-					await SafeFileUtility.WriteAllBytesAtomicAsync(largeThumbPath, thumbnails.Large, cancellationToken);
-					largeThumbSize = (int)ls;
-				}
-				thumbRelativePath = candidateRelativePath;
+				thumbRelativePath = await SaveThumbnailsAsync(this._filePathService, thumbnails, cancellationToken);
+				largeThumbSize = thumbnails.Large != null ? (int?)largeMaxSize : null;
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {

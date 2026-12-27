@@ -3,7 +3,6 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ImageMagick;
-using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -86,14 +85,10 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 		Exception? thumbError = null;
 		if (createThumbnail) {
 			try {
-				var candidateRelativePath = this._filePathService.GetThumbnailRelativeFilePath();
-				var thumbPath = this._filePathService.GetThumbnailAbsoluteFilePath(candidateRelativePath);
 				var size = (uint)this._config.ThumbnailConfig.ThumbnailSize.Value;
 				using var source = rawImage?.CreateImage(size) ?? ImageFileReader.Read(fileStream, filePath);
 				var image = ThumbnailImageUtility.CreateThumbnail(source, size, size);
-				new FileInfo(thumbPath).Directory?.Create();
-				await SafeFileUtility.WriteAllBytesAtomicAsync(thumbPath, image, cancellationToken);
-				thumbRelativePath = candidateRelativePath;
+				thumbRelativePath = await SaveThumbnailsAsync(this._filePathService, new(image, null), cancellationToken);
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {
@@ -210,7 +205,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="fileModel">対象のメディアアイテム</param>
 	/// <param name="width">サムネイルの幅の上限</param>
 	/// <param name="height">サムネイルの高さの上限</param>
-	/// <returns>JPEG 形式のサムネイル</returns>
+	/// <returns>WebP 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(IMediaItemModel fileModel, uint width, uint height) {
 		using var source = ImageFileReader.Open(fileModel.FilePath, Math.Max(width, height));
 		return ThumbnailImageUtility.CreateThumbnail(source, width, height);
@@ -222,7 +217,7 @@ public class ImageMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="fileStream">画像のストリーム</param>
 	/// <param name="width">サムネイルの幅の上限</param>
 	/// <param name="height">サムネイルの高さの上限</param>
-	/// <returns>JPEG 形式のサムネイル</returns>
+	/// <returns>WebP 形式のサムネイル</returns>
 	public byte[] CreateThumbnail(Stream fileStream, uint width, uint height) {
 		using var source = new MagickImage(fileStream);
 		return ThumbnailImageUtility.CreateThumbnail(source, width, height);

@@ -2,10 +2,11 @@ namespace MediaDeck.Composition.Interfaces.Services;
 
 public interface IFilePathService {
 	/// <summary>
-	/// サムネイル相対ファイルパス取得
+	/// 新しいサムネイルの相対ファイルパスを決めます。拡張子などの末尾は中身に合わせます。
 	/// </summary>
+	/// <param name="thumbnail">保存するサムネイルの中身</param>
 	/// <returns>サムネイル相対ファイルパス</returns>
-	public string GetThumbnailRelativeFilePath();
+	public string GetThumbnailRelativeFilePath(byte[] thumbnail);
 
 	/// <summary>
 	/// サムネイル絶対ファイルパス取得

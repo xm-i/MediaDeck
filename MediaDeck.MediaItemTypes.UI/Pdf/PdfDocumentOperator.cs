@@ -13,26 +13,11 @@ namespace MediaDeck.MediaItemTypes.UI.Pdf;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient, typeof(IPdfDocumentOperator))]
 public class PdfDocumentOperator : IPdfDocumentOperator {
-	/// <summary>
-	/// サムネイル作成
-	/// </summary>
-	/// <param name="filePath">ファイルパス</param>
-	/// <param name="width">サムネイル幅</param>
-	/// <param name="height">サムネイル高さ</param>
-	/// <param name="pageNumber">サムネイルにするページ番号</param>
-	/// <returns>作成されたサムネイルのバイト配列</returns>
-	public async Task<byte[]> CreateThumbnailAsync(string filePath, int width, int height, int pageNumber = 1) {
-		return await ReadDocumentAsync(filePath, async document => {
-			using var page = GetPage(document, pageNumber);
-			return await RenderPageToBytesAsync(page, CreateFitOptions(page, width, height));
-		});
-	}
-
 	/// <inheritdoc />
 	public async Task<ThumbnailGenerationResult> CreateThumbnailsAsync(string filePath, int smallSize, int? largeSize, int pageNumber = 1) {
 		return await ReadDocumentAsync<ThumbnailGenerationResult>(filePath, async document => {
 			using var page = GetPage(document, pageNumber);
-			var smallBytes = await RenderPageToBytesAsync(page, CreateFitOptions(page, smallSize, smallSize));
+			var smallBytes = await RenderThumbnailAsync(page, CreateFitOptions(page, smallSize, smallSize), (uint)smallSize);
 
 			if (largeSize is not { } ls) {
 				return new(smallBytes, null);
@@ -41,9 +26,7 @@ public class PdfDocumentOperator : IPdfDocumentOperator {
 			var largeOptions = page.Size.Width >= page.Size.Height
 				? new PdfPageRenderOptions { DestinationWidth = (uint)ls }
 				: new PdfPageRenderOptions { DestinationHeight = (uint)ls };
-			var largeRawBytes = await RenderPageToBytesAsync(page, largeOptions);
-			var largeBytes = ThumbnailImageUtility.CreateLargeThumbnailFromBytes(largeRawBytes, (uint)ls);
-			return new(smallBytes, largeBytes);
+			return new(smallBytes, await RenderThumbnailAsync(page, largeOptions, (uint)ls));
 		});
 	}
 
@@ -98,6 +81,19 @@ public class PdfDocumentOperator : IPdfDocumentOperator {
 		}
 
 		return document.GetPage((uint)pageNumber - 1);
+	}
+
+	/// <summary>
+	/// ページを描画して、サムネイルの形式に変換します。
+	/// </summary>
+	/// <param name="page">描画するページ</param>
+	/// <param name="options">描画オプション</param>
+	/// <param name="maxSize">サムネイルの長辺の上限</param>
+	/// <returns>サムネイル</returns>
+	private static async Task<byte[]> RenderThumbnailAsync(PdfPage page, PdfPageRenderOptions options, uint maxSize) {
+		var rendered = await RenderPageToBytesAsync(page, options);
+		// サムネイルを選ぶ画面では UI スレッドから呼ばれるため、時間のかかる変換は別のスレッドで行う
+		return await Task.Run(() => ThumbnailImageUtility.CreateThumbnailFromBytes(rendered, maxSize));
 	}
 
 	private static async Task<byte[]> RenderPageToBytesAsync(PdfPage page, PdfPageRenderOptions options) {
