@@ -418,6 +418,7 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		FileNotifications.FilesChanged.OnNext(Unit.Default);
 
 		await reflected;
+		sut.RootAlbum.Value.ChildAlbums.Single().FileCount.ShouldBe(1);
 	}
 
 	/// <summary>
@@ -722,10 +723,10 @@ public sealed class AlbumRepositoryTests : IDisposable {
 		await sut.Load();
 		sut.RootAlbum.Value.ChildAlbums.Single(x => x.AlbumPath == "Old").IsExpanded = true;
 		var reload = Task.CompletedTask;
-		afterSave = () => {
+		afterSave = async () => {
 			reload = sut.Load();
 			// リネームの途中の状態を反映する場合に、反映し終わるだけの時間を与える（反映しない場合は、リネームが終わるまで完了しない）
-			return Task.WhenAny(reload, Task.Delay(TimeSpan.FromMilliseconds(200)));
+			await reload.WaitAsync(TimeSpan.FromMilliseconds(200)).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
 		};
 
 		await sut.RenameAlbumAsync("Old", "New");

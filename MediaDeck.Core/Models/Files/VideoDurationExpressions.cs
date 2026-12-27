@@ -95,7 +95,7 @@ internal static class VideoDurationExpressions {
 	/// <param name="seconds">秒数。</param>
 	/// <returns>1 秒未満を含まない場合は <see langword="true"/>。</returns>
 	private static bool IsWholeSeconds(double seconds) {
-		return Math.Truncate(seconds) == seconds;
+		return double.IsInteger(seconds);
 	}
 
 	private static (ParameterExpression Param, Expression HasDuration, Expression DurationValue) CreateAccess() {

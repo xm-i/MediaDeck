@@ -44,7 +44,8 @@ public class SortSelectorTests {
 		// Arrange
 		var selector = new SortSelector(this._tabState, this._searchDefinitions, new SearchConditionNotificationDispatcher());
 		selector.Direction.Value = direction;
-		var files = new[] { 2, 1, 3 }.Select(x => TestMediaItems.Create(x)).ToArray().AsQueryable();
+		long[] ids = [2, 1, 3];
+		var files = ids.Select(x => TestMediaItems.Create(x)).ToArray().AsQueryable();
 
 		// Act
 		var result = selector.SetSortConditions(files);

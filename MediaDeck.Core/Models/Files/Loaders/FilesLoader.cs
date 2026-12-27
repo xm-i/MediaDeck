@@ -142,10 +142,8 @@ public class FilesLoader : DisposableBase {
 	public virtual async Task<IMediaItemModel?> GetFileAsync(long mediaItemId, CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 		var query = db.MediaItems.AsNoTracking().Where(x => x.MediaItemId == mediaItemId);
-		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
-			return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
-		}
-		return null;
+		var item = await MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+		return item is null ? null : this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
 	}
 
 	/// <summary>

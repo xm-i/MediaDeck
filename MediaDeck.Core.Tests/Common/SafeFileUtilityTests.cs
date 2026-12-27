@@ -139,10 +139,10 @@ public sealed class SafeFileUtilityTests : IDisposable {
 	/// Linux では、開いているファイルも置き換えられるため、Windows でだけ確かめます。
 	/// </summary>
 	/// <param name="name">保存する処理の名前。</param>
-	/// <param name="save">保存する処理。</param>
 	[Theory]
-	[MemberData(nameof(AtomicSaves))]
-	public async Task AtomicSave_WhenDestinationIsBrieflyOpen_ReplacesAfterItIsClosed(string name, Func<string, Task> save) {
+	[InlineData("text")]
+	[InlineData("bytes")]
+	public async Task AtomicSave_WhenDestinationIsBrieflyOpen_ReplacesAfterItIsClosed(string name) {
 		if (!OperatingSystem.IsWindows()) {
 			return;
 		}
@@ -160,7 +160,7 @@ public sealed class SafeFileUtilityTests : IDisposable {
 		}
 		AppDomain.CurrentDomain.FirstChanceException += ReleaseOnFailure;
 		try {
-			await save(path);
+			await SaveNewContentAsync(name, path);
 		} finally {
 			AppDomain.CurrentDomain.FirstChanceException -= ReleaseOnFailure;
 		}
@@ -171,19 +171,15 @@ public sealed class SafeFileUtilityTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 「new」という内容で保存する、アトミックな保存の一覧。
+	/// 「new」という内容を、名前で指定したアトミックな保存の処理で保存します。
 	/// </summary>
-	public static TheoryData<string, Func<string, Task>> AtomicSaves {
-		get {
-			return new() {
-				{
-					"text", path => {
-						SafeFileUtility.WriteAllTextAtomic(path, "new");
-						return Task.CompletedTask;
-					}
-				},
-				{ "bytes", path => SafeFileUtility.WriteAllBytesAtomicAsync(path, "new"u8.ToArray()) },
-			};
+	/// <param name="name">保存する処理の名前（text: 文字列、bytes: バイナリ）。</param>
+	/// <param name="path">保存先のパス。</param>
+	private static async Task SaveNewContentAsync(string name, string path) {
+		if (name == "text") {
+			SafeFileUtility.WriteAllTextAtomic(path, "new");
+		} else {
+			await SafeFileUtility.WriteAllBytesAtomicAsync(path, "new"u8.ToArray());
 		}
 	}
 
