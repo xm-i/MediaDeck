@@ -14,6 +14,31 @@
   <a href="CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.1.0
+
+### Neue Funktionen
+- Ansicht „Kalender“ hinzugefügt, die Ihre Dateien nach Datum anzeigt (die Monatsansicht zeigt für jeden Tag eine repräsentative Miniaturansicht und die Anzahl der Dateien, die Jahresansicht stellt die Anzahl durch die Farbintensität dar; zur Wahl stehen Aufnahme-, Erstell-, Änderungs- und Hinzufügedatum)
+- Auf GitHub Releases gibt es jetzt auch eine Version mit Installationsprogramm, die Sie durch Ausführen von `Setup.exe` installieren (die ZIP-Datei der Portable-Version ist weiterhin verfügbar)
+- Im Web-Viewer können Sie Archive und PDFs jetzt Seite für Seite lesen (sie werden auf der zuletzt gelesenen Seite geöffnet, und die Blätterrichtung ist wählbar)
+- Im Web-Viewer können Sie jetzt über Ordner, Tags und Alben suchen sowie nach Bewertung oder mit den in der App gespeicherten Filtern eingrenzen
+- Im Web-Viewer können Sie jetzt Fotos als Diashow abspielen und Angaben wie Aufnahmedatum, Tags und Bewertung ansehen
+- Im Web-Viewer lassen sich Videos jetzt an der Position fortsetzen, an der Sie in der App aufgehört haben; auch Wiedergabegeschwindigkeit und Sprünge um 10 Sekunden sind verfügbar
+- Geräte, die den Web-Viewer zuletzt verwendet haben, werden jetzt aufgelistet und lassen sich einzeln trennen (das Trennen ist möglich, wenn „PIN erforderlich“ eingeschaltet ist)
+
+### Verbesserungen
+- Fotos im Web-Viewer folgen beim Wischen jetzt dem Finger und lassen sich durch Aufziehen oder Doppeltippen vergrößern; auch der Wechsel zum vorherigen oder nächsten Foto ist schneller
+- Der Web-Viewer behält Suche und Filter jetzt nach dem Neuladen bei und springt nach dem Schließen einer Datei in der Liste zur zuletzt angesehenen Stelle
+- Im Web-Viewer bleiben Sie jetzt auch nach einem Neustart der App angemeldet (nach 30 Tagen ohne Nutzung ist eine erneute Anmeldung nötig)
+- Während der Anzeige im Web-Viewer wechselt der PC jetzt nicht mehr automatisch in den Energiesparmodus (abschaltbar mit „PC während der Anzeige wach halten“)
+- Änderungen an Tabs, Suchbedingungen und Einstellungen werden jetzt laufend automatisch gespeichert, sodass sie bei einem unerwarteten Beenden der App seltener verloren gehen
+- Bei Neuinstallationen gehören jetzt auch WebP, PSD und die RAW-Formate gängiger Kameras zu den zu scannenden Dateierweiterungen (wenn Sie von einer älteren Version aktualisieren, fügen Sie sie in den Einstellungen hinzu)
+- Beim Öffnen der Ordnerverwaltung werden jetzt sofort die Einstellungen des ersten Ordners angezeigt
+
+### Fehlerbehebungen
+- Probleme mit TIFF- und Kamera-RAW-Dateien behoben, bei denen Angaben wie Aufnahmedatum und Kamera nicht gelesen wurden und Abmessungen oder Miniaturansicht falsch waren oder ein Lesefehler auftrat (bereits hinzugefügte Dateien lassen sich mit „Erneut analysieren“ korrigieren; erstellen Sie die Miniaturansichten separat neu)
+- Problem im Web-Viewer behoben, bei dem Sie von der letzten Datei aus nicht weiterblättern konnten, während der Rest der Liste geladen wurde
+- Problem im Web-Viewer behoben, bei dem das Laden ohne Pause wiederholt wurde, wenn die Liste nicht geladen werden konnte
+
 ## v2.0.0
 
 ### Neue Funktionen

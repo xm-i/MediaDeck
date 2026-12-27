@@ -14,6 +14,31 @@
   <a href="CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.1.0
+
+### Novos recursos
+- Adicionada a exibição “Calendário”, que mostra os arquivos por data (a exibição de mês mostra para cada dia uma miniatura representativa e o número de arquivos, e a de ano indica o número de arquivos pela intensidade da cor; é possível escolher entre a data da foto, de criação, de modificação ou de adição)
+- Adicionada ao GitHub Releases uma versão com instalador, que é instalada ao executar o `Setup.exe` (o zip da versão Portable continua disponível)
+- No Visualizador web, agora é possível ler arquivos compactados e PDFs página por página (eles abrem na última página lida, e o sentido de leitura pode ser escolhido)
+- No Visualizador web, agora é possível navegar por pastas, marcas e álbuns e filtrar por classificação ou com os filtros salvos no aplicativo
+- No Visualizador web, agora é possível ver as fotos em uma apresentação de slides e consultar informações como data da foto, marcas e classificação
+- No Visualizador web, agora é possível continuar os vídeos de onde você parou no aplicativo, alterar a velocidade de reprodução e saltar 10 segundos
+- Agora é possível ver os dispositivos que usaram o Visualizador web recentemente e desconectá-los um a um (disponível quando “Exigir um PIN” está ativado)
+
+### Melhorias
+- No Visualizador web, as fotos agora acompanham o dedo ao deslizar e podem ser ampliadas com o gesto de pinça ou com um toque duplo; passar para a foto anterior ou seguinte também ficou mais rápido
+- O Visualizador web agora mantém a pesquisa e os filtros ao recarregar a página e, ao fechar um arquivo, a lista vai até o último que foi visto
+- O Visualizador web agora continua conectado mesmo após reiniciar o aplicativo (depois de 30 dias sem uso, é preciso entrar novamente)
+- O PC não é mais suspenso automaticamente durante o uso do Visualizador web (pode ser desativado em “Manter o PC ativo durante a visualização”)
+- As alterações em guias, condições de pesquisa e configurações agora são salvas automaticamente durante o uso, o que reduz as perdas se o aplicativo for encerrado de forma inesperada
+- Em novas instalações, as extensões incluídas agora contêm WebP, PSD e os formatos RAW das principais câmeras (se você estiver atualizando de uma versão anterior, adicione-os às extensões incluídas nas configurações)
+- Ao abrir o Gerenciador de pastas, as configurações da primeira pasta agora são exibidas imediatamente
+
+### Correções de erros
+- Corrigidos problemas com arquivos TIFF e RAW de câmera em que informações como data da foto e câmera não podiam ser lidas e em que as dimensões ou a miniatura ficavam incorretas ou ocorria um erro de leitura (use “Analisar novamente” para corrigir os arquivos já adicionados e regenere as miniaturas separadamente)
+- Corrigido um problema do Visualizador web em que não era possível avançar a partir do último arquivo enquanto o restante da lista era carregado
+- Corrigido um problema do Visualizador web em que o carregamento era repetido sem pausa quando a lista não podia ser carregada
+
 ## v2.0.0
 
 ### Novos recursos

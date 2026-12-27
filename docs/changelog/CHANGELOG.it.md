@@ -14,6 +14,31 @@
   <b>Italiano</b>
 </p>
 
+## v2.1.0
+
+### Nuove funzionalità
+- Aggiunta la visualizzazione “Calendario”, che mostra i file per data (la vista mensile mostra per ogni giorno una miniatura rappresentativa e il numero di file, quella annuale indica il numero di file con l'intensità del colore; è possibile scegliere tra data di acquisizione, di creazione, di modifica o di aggiunta)
+- Aggiunta a GitHub Releases una versione con programma di installazione, che si installa eseguendo `Setup.exe` (lo zip della versione Portable resta disponibile)
+- Nel Visualizzatore web ora è possibile leggere archivi compressi e PDF una pagina alla volta (si aprono all'ultima pagina letta e si può scegliere il verso di lettura)
+- Nel Visualizzatore web ora è possibile sfogliare cartelle, tag e album e filtrare per classificazione o con i filtri salvati nell'app
+- Nel Visualizzatore web ora è possibile avviare una presentazione delle foto e consultare informazioni come data di acquisizione, tag e classificazione
+- Nel Visualizzatore web ora è possibile riprendere i video dal punto in cui erano stati interrotti nell'app, cambiare la velocità di riproduzione e saltare di 10 secondi
+- Ora è possibile vedere i dispositivi che hanno usato di recente il Visualizzatore web e disconnetterli uno alla volta (disponibile quando “Richiedi un PIN” è attivo)
+
+### Miglioramenti
+- Nel Visualizzatore web le foto ora seguono il dito durante lo scorrimento e si ingrandiscono allargando le dita o con un doppio tocco; anche il passaggio alla foto precedente o successiva è più rapido
+- Il Visualizzatore web ora mantiene la ricerca e i filtri dopo il ricaricamento della pagina e, alla chiusura di un file, porta l'elenco all'ultimo visualizzato
+- Il Visualizzatore web ora mantiene l'accesso anche dopo il riavvio dell'app (dopo 30 giorni di inutilizzo è necessario accedere di nuovo)
+- Il PC non va più in sospensione automaticamente mentre si usa il Visualizzatore web (si può disattivare con “Mantieni attivo il PC durante la visualizzazione”)
+- Le modifiche a schede, condizioni di ricerca e impostazioni vengono ora salvate automaticamente durante l'uso, così è più difficile perderle se l'app si chiude in modo imprevisto
+- Nelle nuove installazioni, le estensioni da analizzare comprendono ora WebP, PSD e i formati RAW delle principali fotocamere (se si aggiorna da una versione precedente, aggiungerli alle estensioni da analizzare nelle impostazioni)
+- All'apertura di Gestione cartelle vengono ora mostrate subito le impostazioni della prima cartella
+
+### Correzioni di bug
+- Corretti i problemi dei file TIFF e RAW delle fotocamere per cui non era possibile leggere informazioni come data di acquisizione e fotocamera, e per cui le dimensioni o la miniatura erano errate o si verificava un errore di lettura (i file già aggiunti si correggono con “Rielabora”; rigenerare le miniature separatamente)
+- Corretto un problema del Visualizzatore web per cui non era possibile proseguire dall'ultimo file durante il caricamento del resto dell'elenco
+- Corretto un problema del Visualizzatore web per cui, se l'elenco non poteva essere caricato, il caricamento veniva ripetuto senza pause
+
 ## v2.0.0
 
 ### Nuove funzionalità

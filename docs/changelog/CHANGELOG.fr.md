@@ -14,6 +14,31 @@
   <a href="CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.1.0
+
+### Nouvelles fonctionnalités
+- Ajout de l’affichage « Calendrier », qui présente vos fichiers par date (la vue par mois affiche pour chaque jour une miniature représentative et le nombre de fichiers, et la vue par année indique ce nombre par l’intensité de la couleur ; vous pouvez choisir la date de prise de vue, de création, de modification ou d’ajout)
+- Ajout sur GitHub Releases d’une version avec programme d’installation, à installer en exécutant `Setup.exe` (le zip de la version Portable reste disponible)
+- La Visionneuse web permet désormais de lire les archives et les PDF page par page (ils s’ouvrent à la dernière page lue, et le sens de lecture est au choix)
+- La Visionneuse web permet désormais de parcourir les dossiers, les étiquettes et les albums, et de filtrer par classement ou avec les filtres enregistrés dans l’application
+- La Visionneuse web permet désormais de lancer un diaporama de photos et de consulter des informations comme la date de prise de vue, les étiquettes et le classement
+- La Visionneuse web permet désormais de reprendre les vidéos là où vous les avez arrêtées dans l’application, de changer la vitesse de lecture et d’effectuer des sauts de 10 secondes
+- Il est désormais possible de voir les appareils ayant récemment utilisé la Visionneuse web et de les déconnecter un par un (la déconnexion est disponible lorsque « Exiger un code PIN » est activé)
+
+### Améliorations
+- Dans la Visionneuse web, les photos suivent désormais le doigt lors du balayage et peuvent être agrandies en écartant les doigts ou en touchant deux fois l’écran ; le passage à la photo précédente ou suivante est aussi plus rapide
+- La Visionneuse web conserve désormais la recherche et les filtres après une actualisation, et la liste se place sur le dernier fichier consulté lorsque vous le fermez
+- La Visionneuse web reste désormais connectée après un redémarrage de l’application (après 30 jours sans utilisation, il faut se reconnecter)
+- Le PC ne se met plus automatiquement en veille pendant la consultation avec la Visionneuse web (désactivable avec « Garder le PC actif pendant la consultation »)
+- Les modifications des onglets, des conditions de recherche et des paramètres sont désormais enregistrées automatiquement pendant l’utilisation, ce qui limite les pertes si l’application se ferme de façon inattendue
+- Pour les nouvelles installations, les extensions cibles comprennent désormais WebP, PSD et les formats RAW des principaux appareils photo (si vous effectuez la mise à jour depuis une version antérieure, ajoutez-les aux extensions cibles dans les paramètres)
+- L’ouverture de la Gestion des dossiers affiche désormais immédiatement les paramètres du premier dossier
+
+### Corrections de bogues
+- Correction de problèmes avec les fichiers TIFF et RAW d’appareil photo, dont certaines informations comme la date de prise de vue ou l’appareil photo ne pouvaient pas être lues, et dont les dimensions ou la miniature étaient incorrectes ou qui provoquaient une erreur de lecture (« Réanalyser » permet de corriger les fichiers déjà ajoutés ; régénérez les miniatures séparément)
+- Correction d’un problème de la Visionneuse web où il était impossible d’avancer à partir du dernier fichier pendant le chargement de la suite de la liste
+- Correction d’un problème de la Visionneuse web où le chargement était relancé sans pause lorsque la liste ne pouvait pas être chargée
+
 ## v2.0.0
 
 ### Nouvelles fonctionnalités

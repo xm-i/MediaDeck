@@ -14,6 +14,31 @@
   <a href="CHANGELOG.it.md">Italiano</a>
 </p>
 
+## v2.1.0
+
+### Nuevas funciones
+- Se ha añadido la vista «Calendario», que muestra los archivos por fecha (la vista de mes muestra para cada día una miniatura representativa y el número de archivos, y la vista de año indica el número de archivos con la intensidad del color; se puede elegir entre la fecha de captura, de creación, de modificación o de registro)
+- Se ha añadido a GitHub Releases una versión con instalador, que se instala ejecutando `Setup.exe` (el zip de la versión Portable sigue disponible)
+- En el Visor web ahora se pueden leer los archivos comprimidos y los PDF página a página (se abren por la última página leída y se puede elegir el sentido de lectura)
+- En el Visor web ahora se puede explorar por carpetas, etiquetas y álbumes, y filtrar por clasificación o con los filtros guardados en la aplicación
+- En el Visor web ahora se pueden ver las fotos como presentación y consultar datos como la fecha de captura, las etiquetas y la clasificación
+- En el Visor web ahora se pueden reanudar los vídeos donde se dejaron en la aplicación, cambiar la velocidad de reproducción y saltar 10 segundos
+- Ahora se pueden consultar los dispositivos que han usado recientemente el Visor web y desconectarlos uno a uno (solo se pueden desconectar si «Requerir un PIN» está activado)
+
+### Mejoras
+- En el Visor web, las fotos ahora siguen el movimiento del dedo al deslizar y se amplían con un pellizco o un doble toque; también es más rápido pasar a la foto anterior o siguiente
+- El Visor web ahora conserva la búsqueda y los filtros al volver a cargar la página, y al cerrar un archivo la lista se desplaza hasta el último que se ha visto
+- El Visor web ahora mantiene la sesión iniciada aunque se reinicie la aplicación (tras 30 días sin usarlo hay que iniciar sesión de nuevo)
+- El PC ya no se suspende automáticamente mientras se usa el Visor web (se puede desactivar con «Mantener el PC activo durante la visualización»)
+- Los cambios en las pestañas, las condiciones de búsqueda y la configuración ahora se guardan automáticamente mientras la aplicación está abierta, por lo que es más difícil perderlos si se cierra de forma inesperada
+- En las instalaciones nuevas, las extensiones incluidas ahora contienen WebP, PSD y los formatos RAW de las principales cámaras (si actualiza desde una versión anterior, añádalos a las extensiones incluidas en la configuración)
+- Al abrir el Administrador de carpetas, ahora se muestra enseguida la configuración de la primera carpeta
+
+### Correcciones de errores
+- Se han corregido problemas con los archivos TIFF y RAW de cámara por los que no se podían leer datos como la fecha de captura o la cámara, y por los que las dimensiones o la miniatura eran incorrectas o se producía un error de lectura (los archivos ya registrados se corrigen con «Volver a analizar»; regenere las miniaturas por separado)
+- Se ha corregido un problema del Visor web por el que no se podía avanzar desde el último archivo mientras se cargaba el resto de la lista
+- Se ha corregido un problema del Visor web por el que, si no se podía cargar la lista, se volvía a intentar una y otra vez sin pausa
+
 ## v2.0.0
 
 ### Nuevas funciones
