@@ -1539,6 +1539,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>準備完成</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>確認縮圖的位置</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>使用目前的位置</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>繼續使用先前的位置</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>資料儲存位置已變更。請選擇要使用哪個位置的縮圖。</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>目前的位置</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>先前的位置</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>有縮圖</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>沒有縮圖</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>如果選擇目前的位置，該處沒有的縮圖在重新產生之前不會顯示。無論選擇哪一個，都不會移動或刪除縮圖檔案。</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>資料儲存位置已變更，因此已將縮圖的位置改為目前的儲存位置: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>資料儲存位置已變更，但在先前的位置和目前的位置都找不到縮圖。若有未顯示的縮圖，可以在檔案的右鍵選單中選擇 [重新產生縮圖] 來重新產生。</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>無法啟動 MediaDeck</value>
   </data>

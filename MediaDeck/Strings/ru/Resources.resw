@@ -1638,6 +1638,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>Готово</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Выбор расположения эскизов</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Использовать текущее</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Оставить прежнее</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>Папка данных изменилась. Выберите, из какого расположения использовать эскизы.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Текущее расположение</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Прежнее расположение</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Эскизы есть</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>Эскизов нет</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>Если выбрать текущее расположение, отсутствующие в нем эскизы не будут отображаться, пока вы их не пересоздадите. В любом случае файлы эскизов не перемещаются и не удаляются.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>Папка данных изменилась, поэтому расположение эскизов было обновлено: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>Папка данных изменилась, но эскизы не найдены ни в прежнем, ни в текущем расположении. Чтобы восстановить отсутствующие эскизы, выберите «Пересоздать эскиз» в контекстном меню файлов.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Не удалось запустить MediaDeck</value>
   </data>

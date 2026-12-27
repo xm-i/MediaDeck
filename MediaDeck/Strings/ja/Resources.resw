@@ -1539,6 +1539,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>準備完了</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>サムネイルの場所の確認</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>今の場所を使う</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>前の場所を使い続ける</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>データの保存先が変わっています。どちらの場所のサムネイルを使うかを選んでください。</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>今の場所</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>前の場所</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>サムネイルがあります</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>サムネイルはありません</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>今の場所を選ぶと、そこにないサムネイルは、作り直すまで表示されません。どちらを選んでも、サムネイルのファイルは移動も削除もしません。</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>データの保存先が変わったため、サムネイルの場所を今の保存先に合わせました: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>データの保存先が変わりましたが、前の場所にも今の場所にもサムネイルが見つかりませんでした。表示されないサムネイルは、ファイルの右クリックメニューの「サムネイルを再生成」で作り直せます。</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck を起動できませんでした</value>
   </data>

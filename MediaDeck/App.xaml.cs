@@ -24,6 +24,7 @@ using MediaDeck.Core.Services.AutoSave;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Services.Shutdown;
+using MediaDeck.Core.Services.ThumbnailFolder;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Core.Stores.State;
@@ -232,6 +233,9 @@ public partial class App {
 
 		// async void のため、ここで例外を捕捉しないとプロセスがクラッシュしてユーザーには原因が分からない
 		try {
+			// サムネイルを読み書きする処理が動き出す前に、使う場所を決める
+			await Ioc.Default.GetRequiredService<ThumbnailFolderRelocationService>().ResolveAsync(splashScreen.ConfirmThumbnailFolderAsync);
+
 			await this.InitializeAsync(splashScreen.ViewModel);
 
 			var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
@@ -256,6 +260,7 @@ public partial class App {
 
 		this.ReportPreviousUpdateResult();
 		this.ReportRestoreResult();
+		this.ReportThumbnailFolderRelocation();
 
 		this.StartStartupFolderScan();
 
@@ -379,6 +384,22 @@ public partial class App {
 				stringProvider.GetString("Maintenance_RestoreSucceededFormat", outcome.BackupCreatedAt?.ToString("g", System.Globalization.CultureInfo.CurrentCulture)),
 				autoCloseMs: 0)
 			: AppNotification.Error(stringProvider.GetString("Maintenance_RestoreFailed")));
+	}
+
+	/// <summary>
+	/// 今回の起動で、データの保存先の変更に合わせてサムネイルの場所を変えた場合に、そのことを利用者に通知します。
+	/// </summary>
+	private void ReportThumbnailFolderRelocation() {
+		if (Ioc.Default.GetRequiredService<ThumbnailFolderRelocationService>().AutomaticRelocation is not { } relocation) {
+			return;
+		}
+		UiActionHelper.Notify(stringProvider => relocation.HasCurrentThumbnails
+			? AppNotification.Info(
+				stringProvider.GetString("ThumbnailFolder_FollowedFormat", relocation.CurrentFolder),
+				autoCloseMs: 0)
+			: AppNotification.Warning(
+				stringProvider.GetString("ThumbnailFolder_ThumbnailsNotFound"),
+				autoCloseMs: 0));
 	}
 
 	/// <summary>

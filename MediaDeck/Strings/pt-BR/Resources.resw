@@ -1572,6 +1572,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>Pronto</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Escolher o local das miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Usar o local atual</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Continuar usando o anterior</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>A pasta de dados mudou. Escolha de qual local as miniaturas serão usadas.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Local atual</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Local anterior</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Há miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>Não há miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>Se você escolher o local atual, as miniaturas que não estiverem nele só aparecerão depois de regeneradas. Em qualquer uma das opções, nenhum arquivo de miniatura é movido ou excluído.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>A pasta de dados mudou, por isso o local das miniaturas foi atualizado: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>A pasta de dados mudou, mas nenhuma miniatura foi encontrada no local anterior nem no atual. Para recuperar as miniaturas que faltam, escolha “Regenerar miniatura” no menu de contexto dos arquivos.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Não foi possível iniciar o MediaDeck</value>
   </data>

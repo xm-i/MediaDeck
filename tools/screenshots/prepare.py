@@ -9,6 +9,7 @@
   python prepare.py seed  <作業フォルダー>            取り込んだファイルに評価・タグ・アルバムを付ける
   python prepare.py state <作業フォルダー> <light|dark>  撮影する画面の状態（テーマとタブ）を作る
   python prepare.py history <作業フォルダー>          「履歴」に、一度に読み込む数より多いファイルを足す
+  python prepare.py moved <作業フォルダー> <light|dark>  データの保存先が変わり、設定が前の保存先（前の保存先フォルダー）を指したままの状態を作る
 必要なもの: Python 3.12 以降（標準ライブラリのみ）
 """
 import json
@@ -22,6 +23,7 @@ import uuid
 import zipfile
 
 LANGUAGE = "ja-JP"
+THEMES = {"light": 1, "dark": 2}
 WINDOW = {"X": 200, "Y": 60, "Width": 1440, "Height": 900, "Scale": 1.0, "IsMaximized": False}
 
 # ファイルの場所 →（FFmpeg の描画方法, 評価, タグ）。
@@ -135,11 +137,12 @@ def media_files(work: pathlib.Path) -> list[pathlib.Path]:
     return [path for path in (work / "見本").rglob("*") if path.is_file()]
 
 
-def write_config(work: pathlib.Path, scan: bool, theme: int = 1) -> None:
+def write_config(work: pathlib.Path, scan: bool, theme: int = 1, **sections: dict) -> None:
     config = {
         "LanguageConfig": {"Language": LANGUAGE},
         "EnvironmentConfig": {"Theme": theme, "CheckForUpdatesOnStartup": False},
         "FolderManagerConfig": {"Folders": [{"FolderPath": str(work / "見本"), "IsGroupingRoot": False, "ScanOnStartup": scan}]},
+        **sections,
     }
     data = work / "data"
     data.mkdir(parents=True, exist_ok=True)
@@ -200,8 +203,14 @@ def add_view_history(work: pathlib.Path) -> None:
             db.execute("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, '2026-01-15 09:00:00', 1)", (media_id,))
 
 
+def write_moved_config(work: pathlib.Path, theme: str) -> None:
+    previous = work / "前の保存先"
+    (previous / "thumbs" / "300").mkdir(parents=True, exist_ok=True)
+    write_config(work, scan=False, theme=THEMES[theme], PathConfig={"ThumbnailFolderPath": str(previous / "thumbs"), "TemporaryFolderPath": str(previous / "temp")})
+
+
 def write_state(work: pathlib.Path, theme: str) -> None:
-    write_config(work, scan=False, theme={"light": 1, "dark": 2}[theme])
+    write_config(work, scan=False, theme=THEMES[theme])
     tabs = []
     for name, tab in TABS.items():
         tabs.append({
@@ -224,7 +233,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     command, work, *rest = sys.argv[1:]
     work = pathlib.Path(work).resolve()
-    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state}[command](work, *rest)
+    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state, "moved": write_moved_config}[command](work, *rest)
 
 
 if __name__ == "__main__":
