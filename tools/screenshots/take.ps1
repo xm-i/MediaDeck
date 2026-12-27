@@ -104,9 +104,11 @@ function Wait-For([string]$What, [scriptblock]$Condition, [double]$Seconds = 15)
   throw "見つかりません: $What"
 }
 
-function Start-App {
+# 起動中の画面で操作が必要な場合は、メインウィンドウを待つ前に行う操作を渡す
+function Start-App([scriptblock]$OnStarting) {
   $script:app = Start-Process -FilePath $Exe -ArgumentList '--base', $data -PassThru
   $null = $script:app.Handle
+  if ($OnStarting) { & $OnStarting }
   $script:main = Wait-For 'メインウィンドウ' {
     if ($script:app.HasExited) { throw "アプリが終了しました（終了コード 0x$('{0:X8}' -f $script:app.ExitCode)）。" }
     # 起動中の表示が閉じて、メインウィンドウだけになるのを待つ
@@ -483,6 +485,40 @@ Step 'main-history-more' {
   Save-Picture 'main-history-more' $main
 }
 Stop-App
+
+# データの保存先が変わったときの起動。前の保存先にサムネイルが残っていると、起動中の画面で、どちらを使うかを選ぶまで進まない
+# アプリの設定に残るパスと比べられるように、区切り文字を揃える
+$current = [IO.Path]::GetFullPath($data)
+$previous = [IO.Path]::GetFullPath((Join-Path $Work '前の保存先'))
+$choices = @{ light = 'PrimaryButtonText', $current; dark = 'SecondaryButtonText', $previous }
+foreach ($theme in $Themes) {
+  try {
+    Invoke-Prepare moved $Work $theme
+    $button, $chosen = $choices[$theme]
+    Start-App {
+      $element = Wait-For 'サムネイルの場所を選ぶボタン' { Find-Element $texts["ThumbnailFolderDialog.$button"] -Type $types::Button } 60
+      Save-Picture 'thumbnail-folder-dialog' ([Native]::Windows($script:app.Id)[0])
+      Invoke-Element $element
+    }
+    Stop-App
+    $folder = (Get-Content (Join-Path $data 'MediaDeck.config') -Raw -Encoding UTF8 | ConvertFrom-Json).PathConfig.ThumbnailFolderPath
+    if ($folder -ne (Join-Path $chosen 'thumbs')) { throw "選んだ場所になっていません: $folder" }
+
+    # 前の保存先にサムネイルが残っていなければ、確認せずに今の保存先に合わせて、通知だけを出す
+    Invoke-Prepare moved $Work $theme
+    Remove-Item $previous -Recurse
+    Start-App
+    Step 'main-thumbnail-folder-followed' {
+      $null = Wait-For '場所を変えたことの通知' { $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "*$(Join-Path $current 'thumbs')*" } | Select-Object -First 1 }
+      Save-Picture 'main-thumbnail-folder-followed' $main
+    }
+    Stop-App
+  } catch {
+    $failures.Add("$theme-thumbnail-folder: $_")
+    Write-Host "::error::$theme-thumbnail-folder: $_"
+    if (-not $script:app.HasExited) { $script:app.Kill() }
+  }
+}
 
 Get-ChildItem $data -Recurse -Filter '*.log' | ForEach-Object { Select-String -Path $_.FullName -Pattern 'EROR|FATL' } | Select-Object -First 30 | ForEach-Object { Write-Host "アプリのログ: $($_.Line)" }
 if ($failures.Count) {

@@ -1572,6 +1572,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>Bereit</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Speicherort der Miniaturansichten wählen</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Aktuellen Ort verwenden</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Vorherigen Ort weiterverwenden</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>Der Datenordner hat sich geändert. Wählen Sie, von welchem Ort die Miniaturansichten verwendet werden sollen.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Aktueller Ort</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Vorheriger Ort</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Miniaturansichten vorhanden</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>Keine Miniaturansichten</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>Wenn Sie den aktuellen Ort wählen, werden dort fehlende Miniaturansichten erst wieder angezeigt, nachdem Sie sie neu erstellt haben. In beiden Fällen werden keine Miniaturansichtsdateien verschoben oder gelöscht.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>Der Datenordner hat sich geändert. Der Speicherort der Miniaturansichten wurde entsprechend angepasst: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>Der Datenordner hat sich geändert, aber weder am vorherigen noch am aktuellen Ort wurden Miniaturansichten gefunden. Fehlende Miniaturansichten können Sie im Kontextmenü der Dateien mit „Miniaturansicht neu erstellen“ wiederherstellen.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck konnte nicht gestartet werden</value>
   </data>

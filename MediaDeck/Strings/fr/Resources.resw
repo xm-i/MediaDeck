@@ -1572,6 +1572,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>Prêt</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Choisir l’emplacement des miniatures</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Utiliser l’emplacement actuel</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Conserver l’emplacement précédent</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>Le dossier de données a changé. Choisissez l’emplacement des miniatures à utiliser.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Emplacement actuel</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Emplacement précédent</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Miniatures présentes</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>Aucune miniature</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>Si vous choisissez l’emplacement actuel, les miniatures qui n’y figurent pas ne s’afficheront qu’après avoir été régénérées. Quel que soit votre choix, aucun fichier de miniature n’est déplacé ni supprimé.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>Le dossier de données a changé. L’emplacement des miniatures a été mis à jour en conséquence : {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>Le dossier de données a changé, mais aucune miniature n’a été trouvée à l’emplacement précédent ni à l’emplacement actuel. Pour rétablir les miniatures manquantes, choisissez « Régénérer la miniature » dans le menu contextuel des fichiers.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Impossible de démarrer MediaDeck</value>
   </data>

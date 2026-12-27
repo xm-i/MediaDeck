@@ -1572,6 +1572,39 @@ Restart the app for the change to take effect.</value>
   <data name="Splash_Ready" xml:space="preserve">
     <value>Listo</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Elegir la ubicación de las miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Usar la ubicación actual</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Seguir usando la anterior</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>La carpeta de datos ha cambiado. Elija qué ubicación de miniaturas desea usar.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Ubicación actual</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Ubicación anterior</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Hay miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>No hay miniaturas</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>Si elige la ubicación actual, las miniaturas que falten en ella no se mostrarán hasta que las regenere. Elija la que elija, no se moverá ni eliminará ningún archivo de miniatura.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>La carpeta de datos ha cambiado, por lo que se ha actualizado la ubicación de las miniaturas: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>La carpeta de datos ha cambiado, pero no se han encontrado miniaturas ni en la ubicación anterior ni en la actual. Para recuperar las miniaturas que falten, elija «Regenerar miniatura» en el menú contextual de los archivos.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>No se pudo iniciar MediaDeck</value>
   </data>

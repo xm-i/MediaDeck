@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+	x:Class="MediaDeck.Views.Dialogs.ThumbnailFolderDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d"
+	x:Uid="ThumbnailFolderDialog"
+	Style="{StaticResource DefaultContentDialogStyle}"
+	Closing="ContentDialog_Closing"
+	DefaultButton="Primary">
+
+	<ContentDialog.Resources>
+		<!-- 2 つのボタンの文言（フランス語・ロシア語などは長い）とフォルダのパスが収まりやすいよう、ダイアログの最大幅を既定（548）より広げる -->
+		<x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
+	</ContentDialog.Resources>
+
+	<StackPanel Spacing="12">
+		<TextBlock x:Uid="ThumbnailFolderDialog_Message"
+				   TextWrapping="WrapWholeWords" />
+
+		<Border Padding="12"
+				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+				BorderThickness="1"
+				CornerRadius="{StaticResource OverlayCornerRadius}">
+			<StackPanel Spacing="4">
+				<TextBlock x:Uid="ThumbnailFolderDialog_CurrentHeader"
+						   FontWeight="SemiBold" />
+				<TextBlock Text="{x:Bind Relocation.CurrentFolder}"
+						   TextWrapping="Wrap" />
+				<TextBlock Text="{x:Bind CurrentStatus}"
+						   FontSize="{StaticResource CaptionFontSize}"
+						   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
+		</Border>
+
+		<Border Padding="12"
+				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+				BorderThickness="1"
+				CornerRadius="{StaticResource OverlayCornerRadius}">
+			<StackPanel Spacing="4">
+				<TextBlock x:Uid="ThumbnailFolderDialog_PreviousHeader"
+						   FontWeight="SemiBold" />
+				<TextBlock Text="{x:Bind Relocation.PreviousFolder}"
+						   TextWrapping="Wrap" />
+				<TextBlock Text="{x:Bind PreviousStatus}"
+						   FontSize="{StaticResource CaptionFontSize}"
+						   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
+		</Border>
+
+		<TextBlock x:Uid="ThumbnailFolderDialog_Note"
+				   FontSize="{StaticResource CaptionFontSize}"
+				   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				   TextWrapping="WrapWholeWords" />
+	</StackPanel>
+</ContentDialog>

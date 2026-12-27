@@ -1571,6 +1571,39 @@
   <data name="Splash_Ready" xml:space="preserve">
     <value>Ready</value>
   </data>
+  <data name="ThumbnailFolderDialog.Title" xml:space="preserve">
+    <value>Choose the thumbnail location</value>
+  </data>
+  <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Use current location</value>
+  </data>
+  <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Keep using previous location</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
+    <value>Your data folder has changed. Choose which location's thumbnails to use.</value>
+  </data>
+  <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
+    <value>Current location</value>
+  </data>
+  <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
+    <value>Previous location</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
+    <value>Thumbnails found</value>
+  </data>
+  <data name="ThumbnailFolderDialog_NotFound" xml:space="preserve">
+    <value>No thumbnails</value>
+  </data>
+  <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
+    <value>If you choose the current location, thumbnails missing from it won't appear until you regenerate them. Whichever you choose, no thumbnail files are moved or deleted.</value>
+  </data>
+  <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
+    <value>Your data folder has changed, so the thumbnail location was updated to match: {0}</value>
+  </data>
+  <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
+    <value>Your data folder has changed, but no thumbnails were found in the previous or current location. To restore missing thumbnails, select "Regenerate thumbnail" in the context menu of the files.</value>
+  </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck could not start</value>
   </data>

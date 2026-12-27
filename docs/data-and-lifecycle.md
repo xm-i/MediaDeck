@@ -11,7 +11,15 @@
 - **基底ディレクトリ（`FilePathConstants.BaseDirectory`）**: 既定は `%APPDATA%\MediaDeck`。
 - **コマンドライン上書き（`RuntimeArgumentsParser.Parse`）**: `--base <path>`, `--base=<path>`, `/base:<path>`（大文字小文字不問、`Path.GetFullPath` で正規化）。
 - **Velopack 更新時の消失防止（`VelopackInstallLocation.KeepOutOfAppDirectory`）**: Unpackaged 版で `{ルート}\Update.exe` が存在し、`--base` が実行フォルダ `{ルート}\current` 配下を指している場合、更新で `current` が丸ごと置換されてデータが消えるのを防ぐため、同じ相対パスのまま基準のフォルダーを自動変換します。基準は、ポータブル版（`{ルート}\.portable` がある）では `{ルート}`、インストーラー版では既定の保存先（`FilePathConstants.DefaultBaseDirectory`）です。インストーラー版は上書きインストールとアンインストールで `{ルート}` の中身もすべて消えるため、`{ルート}` 配下を指している場合も同じように変換します。
-- **保存先を移動したとき（`PathConfigModel.FollowBaseDirectory`）**: サムネイルと一時フォルダの既定値は絶対パスで設定に保存されます。保存先の移動やドライブ文字の変化で元の場所を指したままにならないよう、両方が同じフォルダの `thumbs` と `temp` を指している場合は、設定の読み込み時に今の保存先へ直します。
+- **保存先を移動したとき（`ThumbnailFolderRelocationService`）**: サムネイルと一時フォルダの既定値は絶対パスで設定に保存されるため、保存先の移動やドライブ文字の変化で、元の場所を指したままになります。両方が同じフォルダの `thumbs` と `temp` を指している場合（利用者が指定したフォルダではない場合）は、起動処理の最初に、サムネイルが残っている場所を調べて使う場所を決めます。一時フォルダは、常に今の保存先に合わせます。
+
+  | 前の保存先のサムネイル | 今の保存先のサムネイル | 動作 |
+  | --- | --- | --- |
+  | ない | ある | 今の保存先に合わせて、通知する |
+  | ない | ない | 今の保存先に合わせて、作り直しが必要なことを通知する |
+  | ある | どちらでも | `ThumbnailFolderDialog` をスプラッシュ画面に表示して、どちらを使うかを選んでもらう |
+
+  前の保存先のものを使い続けることを選ぶと、`PathConfigModel.KeepsPreviousThumbnails` に残し、そのサムネイルが見つかる間は、保存先がまた変わっても確認しません。
 - **保存先を使えないとき**: フォルダーを作れない場合は、`BaseDirectoryUnavailableException` の内容をメッセージで表示して終了します。
 - **再起動時の引数引き継ぎ**: `Program.StartupArguments` は `FilterRestartArguments` で `--veloapp-*` / `--squirrel-*` 引数を除外し、`--base` 指定時は `ReplaceBaseDirectory` で先頭に絶対パス `--base <absPath>` を付け直します。
 
@@ -120,7 +128,7 @@ sequenceDiagram
    5. `StateStore` 読み込み（エラーを適用済み言語で出せるよう言語適用後）。
    6. `InitializeComponent()`, `DispatcherShutdownMode = OnExplicitShutdown`, `AppDomain.ProcessExit` へ最終クリーンアップ登録。
 3. **`App.OnLaunched`**:
-   1. `SplashScreenWindow` を表示し、`InitializeAsync` を `Task.Run` で実行:
+   1. `SplashScreenWindow` を表示し、`ThumbnailFolderRelocationService.ResolveAsync` でサムネイルの場所を決めたあと（必要な場合だけ利用者に確認）、`InitializeAsync` を `Task.Run` で実行:
       - OpenStreetMap 用 `User-Agent` 設定、Shift_JIS エンコーディング登録
       - `DatabaseRestoreService.InitializeDatabaseAsync()`（復元→マイグレーション→WAL）
       - 一時フォルダ作成、`ConfigureFFMpeg()`
@@ -128,7 +136,7 @@ sequenceDiagram
       - `ITagsManager.InitializeAsync()`、`BackgroundTasksModel.Start()`
    2. `WindowManager.RestoreWindows()`（最低 1 ウィンドウ 1 タブ保証・`SessionEndingHook.Attach`）。登録フォルダ 0 件なら `FolderManagerWindow` を自動表示。
    3. 起動失敗時は `StartupErrorReporter.Show` で例外種別ごとのメッセージとログフォルダを表示して終了。
-   4. スプラッシュを閉じた後、`StoreAutoSaveService.Start()` → 前回更新結果通知 → 復元結果通知 → `StartStartupFolderScan()` → `AppUpdateCheckScheduler.Start()` → `IWebViewerService.Initialize()`。
+   4. スプラッシュを閉じた後、`StoreAutoSaveService.Start()` → 前回更新結果通知 → 復元結果通知 → サムネイルの場所の変更の通知 → `StartStartupFolderScan()` → `AppUpdateCheckScheduler.Start()` → `IWebViewerService.Initialize()`。
 
 - **2 回目起動のリダイレクト**: 通常稼働中は新ウィンドウを開きます。終了処理中（`IsShuttingDown`）に受けた場合は `_isRelaunchRequested = true` として終了完了後に `AppInstance.Restart` します。
 
