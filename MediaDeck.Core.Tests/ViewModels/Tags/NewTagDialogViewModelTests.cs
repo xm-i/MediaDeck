@@ -134,6 +134,77 @@ public sealed class NewTagDialogViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 作成が終わる前に作成ボタンや Enter キーがもう一度押されても、タグカテゴリーが 1 つしか作成されないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateTagCategoryAsync_WhileCreating_CreatesOnlyOnce() {
+		var newCategory = new Mock<ITagCategoryModel>().Object;
+		var creation = new TaskCompletionSource<ITagCategoryModel>();
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
+		tagsManager.Setup(x => x.CreateTagCategoryAsync("People", string.Empty)).Returns(creation.Task);
+
+		using var viewModel = new NewTagDialogViewModel(tagsManager.Object, new Mock<ITagModelFactory>().Object);
+		viewModel.NewCategoryName.Value = "People";
+
+		var first = viewModel.CreateTagCategoryAsync();
+		var second = viewModel.CreateTagCategoryAsync();
+		creation.SetResult(newCategory);
+
+		(await first).ShouldBeSameAs(newCategory);
+		(await second).ShouldBeNull();
+		tagsManager.Verify(x => x.CreateTagCategoryAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+	}
+
+	/// <summary>
+	/// 作成に失敗したあとは、同じ入力のままもう一度作成できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateTagCategoryAsync_AfterFailure_CanRetry() {
+		var newCategory = new Mock<ITagCategoryModel>().Object;
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
+		tagsManager
+			.SetupSequence(x => x.CreateTagCategoryAsync("People", string.Empty))
+			.ThrowsAsync(new InvalidOperationException())
+			.ReturnsAsync(newCategory);
+
+		using var viewModel = new NewTagDialogViewModel(tagsManager.Object, new Mock<ITagModelFactory>().Object);
+		viewModel.NewCategoryName.Value = "People";
+
+		await Should.ThrowAsync<InvalidOperationException>(viewModel.CreateTagCategoryAsync);
+
+		(await viewModel.CreateTagCategoryAsync()).ShouldBeSameAs(newCategory);
+	}
+
+	/// <summary>
+	/// 作成が終わる前に作成ボタンがもう一度押されても、タグの作成が 1 回しか行われないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateTagAsync_WhileCreating_CreatesOnlyOnce() {
+		var createdTag = new Mock<ITagModel>().Object;
+		var creation = new TaskCompletionSource<ITagModel?>();
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
+		tagsManager
+			.Setup(x => x.CreateTagImmediatelyAsync(It.IsAny<int?>(), "NewTag", It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<IEnumerable<ITagAliasModel>>()))
+			.Returns(creation.Task);
+
+		using var viewModel = new NewTagDialogViewModel(tagsManager.Object, new Mock<ITagModelFactory>().Object);
+		viewModel.TagName.Value = "NewTag";
+
+		var first = viewModel.CreateTagAsync();
+		var second = viewModel.CreateTagAsync();
+		creation.SetResult(createdTag);
+
+		(await first).ShouldBeSameAs(createdTag);
+		(await second).ShouldBeNull();
+		tagsManager.Verify(
+			x => x.CreateTagImmediatelyAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<IEnumerable<ITagAliasModel>>()),
+			Times.Once);
+	}
+
+	/// <summary>
 	/// タグカテゴリー名が空白だけの場合は作成しないことを検証します。
 	/// </summary>
 	[Fact]

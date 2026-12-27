@@ -14,6 +14,12 @@ public class TagCategoryEditDialogViewModel : ViewModelBase {
 	private ITagCategoryModel? _targetCategory;
 
 	/// <summary>
+	/// 保存が終わるのを待っている間かどうか。
+	/// 待っている間に追加ボタンをもう一度押せるため、同じ名前のカテゴリが 2 つできないようにする（DB に一意制約はない）。
+	/// </summary>
+	private bool _isSaving;
+
+	/// <summary>
 	/// <see cref="TagCategoryEditDialogViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tagsManager">タグマネージャー</param>
@@ -113,20 +119,25 @@ public class TagCategoryEditDialogViewModel : ViewModelBase {
 	/// <summary>
 	/// 入力内容を保存してタグカテゴリを作成または更新します。
 	/// </summary>
-	/// <returns>保存に成功した場合は true、入力値が不正な場合は false</returns>
+	/// <returns>保存に成功した場合は true、入力値が不正な場合と、前の保存がまだ終わっていない場合は false</returns>
 	public async Task<bool> SaveAsync() {
 		var name = this.TagCategoryName.Value.Trim();
-		if (string.IsNullOrWhiteSpace(name)) {
+		if (string.IsNullOrWhiteSpace(name) || this._isSaving) {
 			return false;
 		}
 
-		var detail = this.Detail.Value.Trim();
-		if (this._targetCategory == null) {
-			this.ResultCategory = await this._tagsManager.CreateTagCategoryAsync(name, detail);
-		} else {
-			await this._tagsManager.UpdateTagCategoryAsync(this._targetCategory, name, detail);
-			this.ResultCategory = this._targetCategory;
+		this._isSaving = true;
+		try {
+			var detail = this.Detail.Value.Trim();
+			if (this._targetCategory == null) {
+				this.ResultCategory = await this._tagsManager.CreateTagCategoryAsync(name, detail);
+			} else {
+				await this._tagsManager.UpdateTagCategoryAsync(this._targetCategory, name, detail);
+				this.ResultCategory = this._targetCategory;
+			}
+			return true;
+		} finally {
+			this._isSaving = false;
 		}
-		return true;
 	}
 }
