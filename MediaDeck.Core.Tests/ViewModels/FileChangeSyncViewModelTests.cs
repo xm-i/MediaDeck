@@ -18,7 +18,6 @@ namespace MediaDeck.Core.Tests.ViewModels;
 public sealed class FileChangeSyncViewModelTests : IDisposable {
 	private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(10);
 
-	private readonly ManualSynchronizationContext _context = new();
 	private readonly Mock<IDatabaseWriteCoordinator> _coordinator = new();
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly FileRegistrar _fileRegistrar;
@@ -49,7 +48,6 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 		this._service.Dispose();
 		this._fileRegistrar.Dispose();
 		this._dbFactory.Dispose();
-		this._context.Dispose();
 	}
 
 	/// <summary>
@@ -61,18 +59,19 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	[InlineData(FileChangeFilter.Renamed, FileChangeType.Renamed)]
 	[InlineData(FileChangeFilter.Added, FileChangeType.Added)]
 	public void FilterType_NarrowsItemsAndCount(FileChangeFilter filter, FileChangeType expected) {
+		using var context = new ManualSynchronizationContext();
 		this.AddOneOfEachType();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		sut.FilteredCount.Value.ShouldBe(4);
 
 		sut.FilterType.Value = filter;
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FileChangeItems.Value.Select(x => x.ChangeType).ShouldBe([expected]);
 		sut.FilteredCount.Value.ShouldBe(1);
 
 		sut.FilterType.Value = FileChangeFilter.All;
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FileChangeItems.Value.Length.ShouldBe(4);
 		sut.FilteredCount.Value.ShouldBe(4);
@@ -83,11 +82,12 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void NewChanges_RespectCurrentFilter() {
+		using var context = new ManualSynchronizationContext();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		sut.FilterType.Value = FileChangeFilter.Deleted;
 
 		this.AddOneOfEachType();
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FileChangeItems.Value.Select(x => x.ChangeType).ShouldBe([FileChangeType.Deleted]);
 		sut.FilteredCount.Value.ShouldBe(1);
@@ -98,12 +98,13 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void DiscardAll_RemovesOnlyFilteredItems() {
+		using var context = new ManualSynchronizationContext();
 		this.AddOneOfEachType();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		sut.FilterType.Value = FileChangeFilter.Deleted;
 
 		sut.DiscardAllCommand.Execute(Unit.Default);
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FilteredCount.Value.ShouldBe(0);
 		this._service.Tracker.UnprocessedChanges.Select(x => x.ChangeType)
@@ -115,12 +116,13 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void DiscardSingle_RemovesOnlyThatItem() {
+		using var context = new ManualSynchronizationContext();
 		this.AddOneOfEachType();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		var target = sut.FileChangeItems.Value.Single(x => x.ChangeType == FileChangeType.Renamed);
 
 		sut.DiscardSingleCommand.Execute(target);
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FilteredCount.Value.ShouldBe(3);
 		this._service.Tracker.UnprocessedChanges.ShouldNotContain(target);
@@ -131,6 +133,7 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void ApplyAll_PressedWhileApplying_DoesNotApplyChangesFoundMeanwhile() {
+		using var context = new ManualSynchronizationContext();
 		var gate = this.BlockDatabaseWrites();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		var first = this.AddDeleted(1);
@@ -139,11 +142,11 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 
 		sut.ApplyAllCommand.Execute(Unit.Default);
 		gate.SetResult();
-		this.PumpUntil(() => !this.IsUnprocessed(first));
+		PumpUntil(context, () => !this.IsUnprocessed(first));
 
 		// あとから実行される反映がないことは待って確かめるしかないため、少しの間だけ様子を見る
 		SpinWait.SpinUntil(() => {
-			this._context.RunAll();
+			context.RunAll();
 			return !this.IsUnprocessed(foundMeanwhile);
 		}, TimeSpan.FromMilliseconds(200)).ShouldBeFalse();
 	}
@@ -153,14 +156,15 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void ApplyAll_PressedAfterApplying_AppliesRemainingChanges() {
+		using var context = new ManualSynchronizationContext();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		var first = this.AddDeleted(1);
 		sut.ApplyAllCommand.Execute(Unit.Default);
-		this.PumpUntil(() => !this.IsUnprocessed(first));
+		PumpUntil(context, () => !this.IsUnprocessed(first));
 		var second = this.AddDeleted(2);
 
 		// 一覧から消えてから次を受け付けるまでにわずかな間があるため、受け付けられるまで押す
-		this.PumpUntil(() => {
+		PumpUntil(context, () => {
 			sut.ApplyAllCommand.Execute(Unit.Default);
 			return !this.IsUnprocessed(second);
 		});
@@ -171,6 +175,7 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void ApplySingle_PressedWhileApplying_AppliesEveryPressedItem() {
+		using var context = new ManualSynchronizationContext();
 		var gate = this.BlockDatabaseWrites();
 		using var sut = new FileChangeSyncViewModel(this._service);
 		var first = this.AddDeleted(1);
@@ -181,7 +186,7 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 		sut.ApplySingleCommand.Execute(second);
 		gate.SetResult();
 
-		this.PumpUntil(() => !this.IsUnprocessed(first) && !this.IsUnprocessed(second));
+		PumpUntil(context, () => !this.IsUnprocessed(first) && !this.IsUnprocessed(second));
 		this.IsUnprocessed(notPressed).ShouldBeTrue();
 	}
 
@@ -190,11 +195,12 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public void AfterDispose_DoesNotFollowNewChanges() {
+		using var context = new ManualSynchronizationContext();
 		var sut = new FileChangeSyncViewModel(this._service);
 		sut.Dispose();
 
 		this.AddOneOfEachType();
-		this._context.RunAll();
+		context.RunAll();
 
 		sut.FileChangeItems.Value.ShouldBeEmpty();
 	}
@@ -213,9 +219,11 @@ public sealed class FileChangeSyncViewModelTests : IDisposable {
 	/// <summary>
 	/// 同期コンテキストにたまった処理を実行しながら、条件が満たされるまで待ちます。
 	/// </summary>
-	private void PumpUntil(Func<bool> condition) {
+	/// <param name="context">テストの同期コンテキスト。</param>
+	/// <param name="condition">待つ条件。</param>
+	private static void PumpUntil(ManualSynchronizationContext context, Func<bool> condition) {
 		SpinWait.SpinUntil(() => {
-			this._context.RunAll();
+			context.RunAll();
 			return condition();
 		}, ApplyTimeout).ShouldBeTrue();
 	}

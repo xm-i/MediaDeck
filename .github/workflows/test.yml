@@ -12,6 +12,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    # ふだんは 3 分ほどで終わる。テストが止まったときに、GitHub の上限の 6 時間まで動き続けないようにする
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
