@@ -21,6 +21,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="FileRelocator"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FileRelocatorTests : IDisposable {
 	private readonly string _tempDir;
 	private readonly string _libraryDir;

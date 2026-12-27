@@ -25,6 +25,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.ViewerPanes;
 /// <summary>
 /// <see cref="SearchConditionManagerViewModel"/> のスマートアルバム保存機能の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class SearchConditionManagerViewModelSmartAlbumTests : IDisposable {
 	private readonly SynchronizationContext? _originalSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;

@@ -23,6 +23,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// 一覧を見ている間に検索結果が変わっても、追加読み込みでファイルが抜けないことを、実際のデータベースで検証するテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly SearchConditionNotificationDispatcher _conditionDispatcher = new();

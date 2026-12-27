@@ -26,6 +26,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// フィルター・ソート・グループ・検索条件の選択状態について、
 /// 検索の再実行の通知が過不足なく出ることと、破棄したあとに外側の状態が変わっても反応しないことを検証するテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class SearchStateSubscriptionTests : IDisposable {
 	private readonly ServiceProvider _serviceProvider;
 	private readonly SearchDefinitionsConfigModel _definitions;

@@ -20,6 +20,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="MediaContentLibrary"/> の読み込みが、途中のキャンセルや失敗のあとも正しい一覧になることを検証するテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class MediaContentLibraryCancellationTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly SearchConditionNotificationDispatcher _conditionDispatcher = new();

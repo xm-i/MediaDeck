@@ -28,6 +28,7 @@ namespace MediaDeck.Core.Tests.Models.Tags;
 /// <summary>
 /// <see cref="TagsManager"/> について、データベースとメモリ上の状態が食い違わないことを検証するテスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class TagsManagerConsistencyTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly DatabaseWriteCoordinator _writeCoordinator = new();

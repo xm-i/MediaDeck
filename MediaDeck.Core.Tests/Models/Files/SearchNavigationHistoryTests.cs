@@ -21,6 +21,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="SearchNavigationHistory"/>（戻る・進むの履歴）の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class SearchNavigationHistoryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly ServiceProvider _serviceProvider;

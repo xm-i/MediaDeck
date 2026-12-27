@@ -18,6 +18,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 /// <summary>
 /// <see cref="SearchConditionManager"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class SearchConditionManagerTests : IDisposable {
 	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 

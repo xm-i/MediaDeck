@@ -20,6 +20,7 @@ namespace MediaDeck.Core.Tests.Models.Repositories;
 /// <summary>
 /// <see cref="FolderRepository"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class FolderRepositoryTests : IDisposable {
 	private readonly List<SqliteTestDbFactory> _dbFactories = [];
 
