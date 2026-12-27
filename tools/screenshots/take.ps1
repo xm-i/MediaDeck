@@ -303,8 +303,11 @@ $overlays = [ordered]@{
 # ウィンドウを開いて撮るもの。Prepare には、開いたあとに撮る前の操作を書く
 $windows = [ordered]@{
   'tag-manager' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = {
-      Invoke-Click (Get-Element 'その他' -Root $window)
-      Invoke-Click (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
+      # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
+      $category = Get-Element 'その他' -Root $window
+      while ($category.Current.ControlType -ne $types::ListItem) { $category = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($category) }
+      Invoke-Element $category
+      Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
     } }
   'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
   'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
