@@ -38,6 +38,7 @@ public static class Native {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DevMode settings, int flags);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);
   [DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+  [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
@@ -66,6 +67,8 @@ public static class Native {
   // 影を除いた、見えているウィンドウの範囲
   public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
   public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
+  // 人が押すくらいの間、キーを押してから離す
+  public static void Press(byte key) { keybd_event(key, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(100); keybd_event(key, 0, 2, UIntPtr.Zero); }
   // 1 で上、-1 で下へ 1 ノッチ回す
   public static void Wheel(int x, int y, int notches) { SetCursorPos(x, y); mouse_event(0x800u, 0, 0, unchecked((uint)(notches * 120)), UIntPtr.Zero); }
   public static int SetResolution(int width, int height) {
@@ -262,6 +265,52 @@ function Enter-SearchText([string]$Text) {
 function Clear-SearchText([int]$Length) {
   [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE $Length}")
   $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
+}
+
+# 検索欄に入力して出た最初の候補を選び、比較する値を入力するダイアログを開く
+function Open-PropertyDialog([string]$Text, [switch]$ByMouse) {
+  [System.Windows.Forms.SendKeys]::SendWait('^f')
+  foreach ($letter in $Text.ToCharArray()) {
+    [System.Windows.Forms.SendKeys]::SendWait($letter)
+    Start-Sleep -Milliseconds 100
+  }
+  Start-Sleep -Seconds 1
+  $list = Get-Element 'SuggestionsList'
+  if ($ByMouse) {
+    Invoke-Click $list.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))
+  } else {
+    [Native]::Press(0x28)
+    Start-Sleep -Milliseconds 300
+    [Native]::Press(0x0D)
+  }
+  Start-Sleep -Seconds 1
+}
+
+# ダイアログの状態をログに書く
+function Write-PropertyDialog([string]$Label) {
+  Start-Sleep -Milliseconds 800
+  $root = $automation::FromHandle($main)
+  $title = Find-Element $texts['PropertyComparisonDialog.Title'] -Root $main
+  $line = [System.Collections.Generic.List[string]]::new()
+  $line.Add("ダイアログ=$([bool]$title)")
+  foreach ($name in '値', '演算子') {
+    $box = Find-Element $name -Root $main -Type $types::ComboBox
+    if ($box) {
+      $selected = $box.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object { $_.Current.Name }
+      $line.Add("$name=$selected/$($box.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState)")
+    }
+  }
+  $buttons = $root.FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
+    [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button),
+    [System.Windows.Automation.OrCondition]::new(
+      [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, 'PrimaryButton'),
+      [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, 'CloseButton'))))
+  $line.Add("ボタン=$(($buttons | ForEach-Object { "$($_.Current.AutomationId):$($_.Current.Name)" }) -join ',')")
+  $focused = $automation::FocusedElement.Current
+  $line.Add("フォーカス=$($focused.ControlType.ProgrammaticName):$($focused.Name):$($focused.AutomationId)")
+  $search = $root.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ClassNameProperty, 'TokenizingTextBox'))
+  if ($search) { $line.Add("検索欄=$(($search.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text)) | ForEach-Object { $_.Current.Name }) -join '|')") }
+  Write-Host "ダイアログの状態 [$Label] $($line -join ' ')"
 }
 
 function Close-Window([IntPtr]$Window) {
@@ -467,6 +516,38 @@ foreach ($theme in $Themes) {
       $window = Open-Window $windows[$scene].Open
       if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
       Save-Picture $scene $window
+    }
+  }
+
+  # 検索するプロパティの値を、ダイアログで選んで確定する
+  $probes = [ordered]@{
+    'enum-enter' = 'prop.mediatype', @('Enter', 'Down', 'Enter', 'Enter', 'Escape', 'Escape')
+    'enum-down' = 'prop.mediatype', @('Down', 'Enter', 'Escape', 'Tab', 'Enter')
+    'enum-space' = 'prop.mediatype', @('Space', 'Down', 'Enter', 'Tab', 'Enter')
+    'date' = 'prop.takentime', @('Enter', 'Escape', 'Tab', 'Enter')
+    'text' = 'prop.description', @('A', 'Enter')
+    'number' = 'prop.width', @('1', 'Enter')
+    'operator' = 'prop.width', @('Shift', 'Enter', 'Down', 'Enter', 'Enter')
+  }
+  $codes = @{ Enter = 0x0D; Down = 0x28; Escape = 0x1B; Space = 0x20; Tab = 0x09; A = 0x41; '1' = 0x31 }
+  if ($theme -eq 'light') {
+    foreach ($probe in $probes.Keys) {
+      foreach ($mouse in $false, $true) {
+        Step "property-$probe-$mouse" {
+          Open-PropertyDialog $probes[$probe][0] -ByMouse:$mouse
+          Write-PropertyDialog "$probe マウス=$mouse 開いた直後"
+          if (-not $mouse) { Save-Picture "property-$probe" $main }
+          foreach ($key in $probes[$probe][1]) {
+            if ($key -eq 'Shift') { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}') } else { [Native]::Press($codes[$key]) }
+            Write-PropertyDialog "$probe マウス=$mouse $key"
+          }
+        }
+        # 次の操作のために、ダイアログを閉じて、検索欄を空に戻す
+        Step "property-$probe-$mouse-clear" {
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}{ESC}^f{BACKSPACE 4}')
+          Write-PropertyDialog "$probe マウス=$mouse 後片付け"
+        }
+      }
     }
   }
 
