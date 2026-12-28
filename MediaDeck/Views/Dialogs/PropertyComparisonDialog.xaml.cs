@@ -7,7 +7,9 @@ using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Dialogs;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace MediaDeck.Views.Dialogs;
 
@@ -96,6 +98,25 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 	private void ShowError(string message) {
 		this.ErrorText.Text = message;
 		this.ErrorText.Visibility = Visibility.Visible;
+	}
+
+	/// <summary>
+	/// 閉じているドロップダウンで Enter キーが押されたときに、ほかの入力欄と同じく、OK を押したことにします。
+	/// </summary>
+	/// <remarks>
+	/// ComboBox は閉じていても Enter を自分で処理して一覧を開くため、既定のボタン（OK）が押されない。
+	/// 一覧は Space・F4・Alt+↓ で開ける。開いている一覧での Enter は、ComboBox に項目を選ばせる。
+	/// </remarks>
+	/// <param name="sender">イベント発生元のドロップダウン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void ComboBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (sender is not ComboBox { IsDropDownOpen: false }
+			|| !KeyboardInputHelper.IsPlainEnter(e)
+			|| this.GetTemplateChild("PrimaryButton") is not Button primaryButton) {
+			return;
+		}
+		e.Handled = true;
+		new ButtonAutomationPeer(primaryButton).Invoke();
 	}
 
 	private void ValueControl_Loaded(object sender, RoutedEventArgs e) {

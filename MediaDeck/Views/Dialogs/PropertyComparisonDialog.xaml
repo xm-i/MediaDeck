@@ -49,6 +49,7 @@
 					  DisplayMemberPath="DisplayString"
 					  x:Uid="PropertyComparisonDialog_Value"
 					  HorizontalAlignment="Stretch"
+					  PreviewKeyDown="ComboBox_PreviewKeyDown"
 					  Loaded="ValueControl_Loaded" />
 		</DataTemplate>
 
@@ -69,7 +70,8 @@
 				  HorizontalAlignment="Stretch"
 				  ItemsSource="{x:Bind ViewModel.OperatorItems}"
 				  SelectedItem="{x:Bind ViewModel.SelectedOperator.Value, Mode=TwoWay}"
-				  DisplayMemberPath="DisplayString" />
+				  DisplayMemberPath="DisplayString"
+				  PreviewKeyDown="ComboBox_PreviewKeyDown" />
 		
 		<ContentControl IsTabStop="False"
 						Content="{x:Bind ViewModel}"
