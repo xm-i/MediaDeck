@@ -234,9 +234,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>La génération automatique de miniatures n’est pas prise en charge pour ce type de fichier. Utilisez « Choisir une image... » pour sélectionner une image personnalisée.</value>
   </data>
-  <data name="FolderGroup_Badge.Text" xml:space="preserve">
-    <value>Dossier</value>
-  </data>
   <data name="PagedPreview_PageError.Text" xml:space="preserve">
     <value>Impossible d’afficher cette page</value>
   </data>

@@ -1,5 +1,6 @@
 using System.Globalization;
-using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Constants;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
@@ -44,17 +45,65 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 1 件の場合は、値のある項目をそのまま並べ、末尾に使用回数を加えることを検証します。
+	/// 1 件の場合は、値のある項目だけを決まった順にそのまま並べることを検証します。
 	/// </summary>
 	[Fact]
-	public void Build_SingleFile_KeepsValuesAndAppendsUsageCount() {
-		var file = CreateFile(usageCount: 12);
-		file.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Size", "1 MB"), new TitleValuePair<string>("Resolution", "")]);
+	public void Build_SingleFile_KeepsRecordedValues() {
+		var file = CreateFile(fileSize: 1024, usageCount: 12, takenTime: BaseTime, lens: "Lens A", resolution: new ComparableSize(200, 100));
+		file.SetupGet(x => x.CameraModel).Returns("Camera A");
 
 		var result = this._sut.Build([file.Object]);
 
-		result.Select(x => (x.Title, x.Text)).ShouldBe([("Size", "1 MB"), ("Details_Property_UsageCount", "12")]);
-		result.Select(x => x.Description).ShouldBe([null, "Details_Property_UsageCount_ToolTip"]);
+		result.Select(x => (x.Id, x.Title, x.Text)).ShouldBe([
+			(DisplayItemIds.TakenTime, "Details_Property_TakenTime", "11/02/2026 09:12:30"),
+			(DisplayItemIds.Camera, "Details_Property_Camera", "Camera A"),
+			(DisplayItemIds.Lens, "Details_Property_Lens", "Lens A"),
+			(DisplayItemIds.CreationTime, "Details_Property_CreationTime", "11/02/2026 09:12:30"),
+			(DisplayItemIds.ModifiedTime, "Details_Property_ModifiedTime", "01/01/0001 00:00:00"),
+			(DisplayItemIds.LastAccessTime, "Details_Property_LastAccessTime", "01/01/0001 00:00:00"),
+			(DisplayItemIds.RegisteredTime, "Details_Property_RegisteredTime", "01/01/0001 00:00:00"),
+			(DisplayItemIds.FileSize, "Details_Property_FileSize", "1.00 KB"),
+			(DisplayItemIds.Resolution, "Details_Property_Resolution", "200×100"),
+			(DisplayItemIds.UsageCount, "Details_Property_UsageCount", "12"),
+		]);
+		result.Where(x => x.Description is not null).Select(x => x.Description).ShouldBe(["Details_Property_UsageCount_ToolTip"]);
+	}
+
+	/// <summary>
+	/// 動画は再生時間、PDF はページ数、アーカイブはファイル数を、秒より細かい値を省いて表示することを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(MediaType.Video, 83.9, null, DisplayItemIds.Duration, "SearchProperty_Duration", "1:23")]
+	[InlineData(MediaType.Pdf, null, 1234, DisplayItemIds.FileCount, "Metadata_Key_PageCount", "1,234")]
+	[InlineData(MediaType.Archive, null, 5, DisplayItemIds.FileCount, "Details_Property_ArchiveFileCount", "5")]
+	public void Build_SingleFile_AddsDurationOrFileCount(MediaType mediaType, double? duration, int? fileCount, string id, string title, string text) {
+		var result = this.Build(CreateFile(mediaType: mediaType, duration: duration, fileCount: fileCount));
+
+		result.Where(x => x.Id is DisplayItemIds.Duration or DisplayItemIds.FileCount)
+			.Select(x => (x.Id, x.Title, x.Text))
+			.ShouldBe([(id, title, text)]);
+	}
+
+	/// <summary>
+	/// 複数選択時は、再生時間とページ数・ファイル数を、値のあるファイルだけで合計と範囲にまとめることを検証します。
+	/// </summary>
+	[Fact]
+	public void Build_MultipleFiles_SummarizesDurationAndFileCount() {
+		var result = this.Build(
+			CreateFile(mediaType: MediaType.Image),
+			CreateFile(mediaType: MediaType.Video, duration: 60),
+			CreateFile(mediaType: MediaType.Video, duration: 90),
+			CreateFile(mediaType: MediaType.Pdf, fileCount: 10),
+			CreateFile(mediaType: MediaType.Pdf, fileCount: 30),
+			CreateFile(mediaType: MediaType.Archive, fileCount: 7));
+
+		var duration = result.Single(x => x.Id == DisplayItemIds.Duration);
+		duration.Text.ShouldBe("Details_Summary_TotalFormat(2:30)");
+		duration.SubText.ShouldBe("Details_Summary_RangeFormat(1:00|1:30)");
+		result.Where(x => x.Id == DisplayItemIds.FileCount).Select(x => (x.Title, x.Text, x.SubText)).ShouldBe([
+			("Metadata_Key_PageCount", "Details_Summary_TotalFormat(40)", "Details_Summary_RangeFormat(10|30)"),
+			("Details_Property_ArchiveFileCount", "Details_Summary_TotalFormat(7)", null),
+		]);
 	}
 
 	/// <summary>
@@ -121,6 +170,8 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 		titles.ShouldNotContain("Details_Property_Lens");
 		titles.ShouldNotContain("Details_Property_Camera");
 		titles.ShouldNotContain("Details_Property_Resolution");
+		titles.ShouldNotContain("SearchProperty_Duration");
+		titles.ShouldNotContain("Details_Property_ArchiveFileCount");
 	}
 
 	/// <summary>
@@ -188,7 +239,10 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 		DateTime? creationTime = null,
 		DateTime? takenTime = null,
 		string? lens = null,
-		ComparableSize? resolution = null) {
+		ComparableSize? resolution = null,
+		MediaType mediaType = MediaType.Image,
+		double? duration = null,
+		int? fileCount = null) {
 		var file = new Mock<IMediaItemModel>();
 		file.SetupGet(x => x.FileSize).Returns(fileSize);
 		file.SetupGet(x => x.UsageCount).Returns(usageCount);
@@ -196,6 +250,9 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 		file.SetupGet(x => x.TakenTime).Returns(takenTime);
 		file.SetupGet(x => x.LensModel).Returns(lens);
 		file.SetupGet(x => x.Resolution).Returns(resolution);
+		file.SetupGet(x => x.MediaType).Returns(mediaType);
+		file.SetupGet(x => x.Duration).Returns(duration);
+		file.SetupGet(x => x.FileCount).Returns(fileCount);
 		return file;
 	}
 

@@ -14,8 +14,6 @@
 	xmlns:unknownViews="using:MediaDeck.MediaItemTypes.UI.Unknown.Views"
 	xmlns:videoViews="using:MediaDeck.MediaItemTypes.UI.Video.Views" >
 	<converters:FilePathToFileNameConverter x:Key="FilePathToFileNameConverter" />
-	<uiConverters:FilePathToExtensionConverter x:Key="FilePathToExtensionConverter" />
-	<uiConverters:DurationToStringConverter x:Key="DurationToStringConverter" />
 	<uiConverters:PluralCountConverter x:Key="PluralCountConverter" />
 	<uiConverters:ParenthesizedCountConverter x:Key="ParenthesizedCountConverter" />
 	<uiConverters:ParenthesizedCountConverter x:Key="CountSuffixConverter" IsSuffix="True" />
@@ -125,34 +123,6 @@
 		Archive="{StaticResource ArchiveThumbnailPickerTpl}"
 		FolderGroup="{StaticResource FolderGroupThumbnailPickerTpl}"
 		Unknown="{StaticResource UnknownThumbnailPickerTpl}" />
-
-	<DataTemplate x:Key="ImageThumbnailControlTpl" >
-		<imageViews:ImageThumbnailControlView />
-	</DataTemplate>
-	<DataTemplate x:Key="VideoThumbnailControlTpl" >
-		<videoViews:VideoThumbnailControlView />
-	</DataTemplate>
-	<DataTemplate x:Key="PdfThumbnailControlTpl" >
-		<pdfViews:PdfThumbnailControlView />
-	</DataTemplate>
-	<DataTemplate x:Key="ArchiveThumbnailControlTpl" >
-		<archiveViews:ArchiveThumbnailControlView />
-	</DataTemplate>
-	<DataTemplate x:Key="FolderGroupThumbnailControlTpl" >
-		<folderGroupViews:FolderGroupThumbnailControlView />
-	</DataTemplate>
-	<DataTemplate x:Key="UnknownThumbnailControlTpl" >
-		<unknownViews:UnknownThumbnailControlView />
-	</DataTemplate>
-
-	<selectors:MediaItemThumbnailControlTemplateSelector
-		x:Key="MediaItemThumbnailControlTplSel"
-		Image="{StaticResource ImageThumbnailControlTpl}"
-		Video="{StaticResource VideoThumbnailControlTpl}"
-		Pdf="{StaticResource PdfThumbnailControlTpl}"
-		Archive="{StaticResource ArchiveThumbnailControlTpl}"
-		FolderGroup="{StaticResource FolderGroupThumbnailControlTpl}"
-		Unknown="{StaticResource UnknownThumbnailControlTpl}" />
 
 	<selectors:MediaItemExecutionConfigTemplateSelector
 		x:Key="MediaItemExecutionConfigTplSel"

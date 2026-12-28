@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using MediaDeck.Common.Objects;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -225,7 +224,6 @@ public sealed partial class MediaItemListQueryTests : IDisposable {
 		return value switch {
 			null => "(null)",
 			ILocation location => $"{location.Latitude},{location.Longitude},{location.Altitude}",
-			Attributes<string> attributes => string.Join(";", attributes.Select(x => $"{x.Title}:{x.Value}")),
 			IEnumerable<ITagModel> tags => string.Join(";", tags.Select(x => x.TagId)),
 			_ => value.ToString() ?? string.Empty
 		};

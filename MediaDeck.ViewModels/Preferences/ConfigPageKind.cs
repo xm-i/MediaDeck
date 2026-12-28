@@ -15,6 +15,11 @@ public enum ConfigPageKind {
 	Ui,
 
 	/// <summary>
+	/// 表示する項目
+	/// </summary>
+	DisplayItems,
+
+	/// <summary>
 	/// 言語
 	/// </summary>
 	Language,

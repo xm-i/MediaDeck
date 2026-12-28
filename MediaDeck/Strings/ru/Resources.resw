@@ -4317,13 +4317,13 @@ Switch display language.</value>
     <value>Наложение</value>
   </data>
   <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показывать расширение, продолжительность, число страниц и т. п. поверх эскиза.</value>
+    <value>Показывает выбранные элементы поверх каждого эскиза.</value>
   </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>Подробные сведения</value>
   </data>
   <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показывать имя файла, дату и разрешение под эскизом.</value>
+    <value>Показывает выбранные элементы под каждым эскизом.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Сетка</value>
@@ -5317,5 +5317,128 @@ Switch display language.</value>
   </data>
   <data name="Comparison_TakenTime.Text" xml:space="preserve">
     <value>Дата съемки</value>
+  </data>
+  <data name="FolderGroup_Badge" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
+    <value>Количество файлов</value>
+  </data>
+  <data name="DisplayItem_FileName" xml:space="preserve">
+    <value>Имя файла</value>
+  </data>
+  <data name="DisplayItem_FilePath" xml:space="preserve">
+    <value>Путь к файлу</value>
+  </data>
+  <data name="DisplayItem_MediaType" xml:space="preserve">
+    <value>Тип и расширение</value>
+  </data>
+  <data name="DisplayItem_DisplayTime" xml:space="preserve">
+    <value>Дата (съемки или создания)</value>
+  </data>
+  <data name="DisplayItem_FileCount" xml:space="preserve">
+    <value>Количество страниц или файлов</value>
+  </data>
+  <data name="Config_DisplayItems_Name" xml:space="preserve">
+    <value>Отображаемые элементы</value>
+  </data>
+  <data name="Config_DisplayItems_Description" xml:space="preserve">
+    <value>Выберите только нужные элементы и расположите их сверху вниз в любом порядке. Изменения применяются сразу.</value>
+  </data>
+  <data name="DisplayItems_AddFormat" xml:space="preserve">
+    <value>Добавить «{0}»</value>
+  </data>
+  <data name="DisplayItems_RemoveFormat" xml:space="preserve">
+    <value>Убрать «{0}»</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Name" xml:space="preserve">
+    <value>Область сведений</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Hint" xml:space="preserve">
+    <value>Перетаскивайте или используйте стрелки, чтобы изменить порядок, и «×», чтобы убрать</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
+    <value>Кнопка избранного находится рядом с оценкой. Количество выбранных файлов и ошибки чтения показываются всегда.</value>
+  </data>
+  <data name="DisplayItems_Overlay_Name" xml:space="preserve">
+    <value>На эскизе (Наложение)</value>
+  </data>
+  <data name="DisplayItems_Overlay_Hint" xml:space="preserve">
+    <value>Можно выбрать и угол. Элементы в одном углу располагаются сверху вниз</value>
+  </data>
+  <data name="DisplayItems_Overlay_Note" xml:space="preserve">
+    <value>«Не найден» и «Ошибка чтения» показываются всегда. Пока «Наложение» выключено в меню «Вид» внизу окна, выбранные здесь элементы не показываются.</value>
+  </data>
+  <data name="DisplayItems_Info_Name" xml:space="preserve">
+    <value>Под эскизом (Подробные сведения)</value>
+  </data>
+  <data name="DisplayItems_Info_Hint" xml:space="preserve">
+    <value>Кнопка «В той же строке» ставит элемент рядом с предыдущим</value>
+  </data>
+  <data name="DisplayItems_Info_Note" xml:space="preserve">
+    <value>Высота всех карточек одинакова и зависит от числа строк. Если у файла нет значения, это место остается пустым. Пока «Подробные сведения» выключены в меню «Вид» внизу окна, выбранные здесь элементы не показываются.</value>
+  </data>
+  <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
+    <value>Слева вверху</value>
+  </data>
+  <data name="DisplayItems_Corner_TopRight" xml:space="preserve">
+    <value>Справа вверху</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomLeft" xml:space="preserve">
+    <value>Слева внизу</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomRight" xml:space="preserve">
+    <value>Справа внизу</value>
+  </data>
+  <data name="DisplayItems_AvailableHeader.Text" xml:space="preserve">
+    <value>Доступные элементы</value>
+  </data>
+  <data name="DisplayItems_AvailableHint.Text" xml:space="preserve">
+    <value>«+» добавляет элемент в конец списка справа</value>
+  </data>
+  <data name="DisplayItems_SelectedHeader.Text" xml:space="preserve">
+    <value>Отображаемые элементы</value>
+  </data>
+  <data name="DisplayItems_ResetButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Возвращает элементы этой вкладки и их порядок к значениям по умолчанию.</value>
+  </data>
+  <data name="DisplayItems_ResetButtonLabel.Text" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="DisplayItems_Empty.Text" xml:space="preserve">
+    <value>Нет отображаемых элементов. Чтобы добавить, нажмите «+».</value>
+  </data>
+  <data name="DisplayItems_PinnedLabel.Text" xml:space="preserve">
+    <value>Всегда внизу</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Выберите, в каком углу эскиза показывать элемент.</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Угол</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.Content" xml:space="preserve">
+    <value>В той же строке</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ставит элемент в одну строку с предыдущим. Нажмите еще раз, чтобы перенести его на отдельную строку.</value>
+  </data>
+  <data name="DisplayItems_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Переместить вверх</value>
+  </data>
+  <data name="DisplayItems_MoveUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Переместить вверх</value>
+  </data>
+  <data name="DisplayItems_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Переместить вниз</value>
+  </data>
+  <data name="DisplayItems_MoveDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Переместить вниз</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.Text" xml:space="preserve">
+    <value>Выбрать отображаемые элементы...</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Открывает параметры, где можно выбрать элементы на эскизах, под ними и в области сведений, а также их порядок.</value>
   </data>
 </root>

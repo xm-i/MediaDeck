@@ -51,6 +51,11 @@ public class ConfigWindowViewModel : ViewModelBase {
 				stringProvider.GetString("Config_Ui_Description"),
 				"\uE737"),
 			new ConfigPageDescriptor(
+				ConfigPageKind.DisplayItems,
+				stringProvider.GetString("Config_DisplayItems_Name"),
+				stringProvider.GetString("Config_DisplayItems_Description"),
+				"\uE8FD"),
+			new ConfigPageDescriptor(
 				ConfigPageKind.Language,
 				stringProvider.GetString("Config_Language_Name"),
 				stringProvider.GetString("Config_Language_Description"),
@@ -129,6 +134,7 @@ public class ConfigWindowViewModel : ViewModelBase {
 		IConfigPageViewModel viewModel = kind switch {
 			ConfigPageKind.Environment => this._serviceProvider.GetRequiredService<EnvironmentConfigPageViewModel>(),
 			ConfigPageKind.Ui => this._serviceProvider.GetRequiredService<UiConfigPageViewModel>(),
+			ConfigPageKind.DisplayItems => this._serviceProvider.GetRequiredService<DisplayItemsConfigPageViewModel>(),
 			ConfigPageKind.Language => this._serviceProvider.GetRequiredService<LanguageConfigPageViewModel>(),
 			ConfigPageKind.Scan => this._serviceProvider.GetRequiredService<ScanConfigPageViewModel>(),
 			ConfigPageKind.Thumbnail => this._serviceProvider.GetRequiredService<ThumbnailConfigPageViewModel>(),

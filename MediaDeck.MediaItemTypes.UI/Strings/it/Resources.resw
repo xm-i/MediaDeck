@@ -234,9 +234,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Questo formato di file non supporta la generazione automatica. Per impostare la miniatura, è possibile scegliere qualsiasi immagine con “Sfoglia un'altra immagine...”.</value>
   </data>
-  <data name="FolderGroup_Badge.Text" xml:space="preserve">
-    <value>Cartella</value>
-  </data>
   <data name="PagedPreview_PageError.Text" xml:space="preserve">
     <value>Impossibile visualizzare questa pagina</value>
   </data>

@@ -11,10 +11,55 @@
 	xmlns:primitives="using:MediaDeck.Core.Primitives"
 	mc:Ignorable="d" >
 
+	<local:PropertiesDetailUserControl.Resources>
+		<!-- プロパティ 1 項目: 項目名を値の上に置く -->
+		<DataTemplate x:Key="PropertyTemplate" x:DataType="primitives:FileProperty" >
+			<StackPanel>
+				<TextBlock Text="{x:Bind Title}"
+					ToolTipService.ToolTip="{x:Bind Description}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsTextSelectionEnabled="True" />
+				<TextBlock Text="{x:Bind Text}"
+					Visibility="{x:Bind Text, Converter={StaticResource NullToCollapseConverter}}"
+					IsTextSelectionEnabled="True"
+					TextWrapping="Wrap" />
+				<TextBlock Text="{x:Bind SubText}"
+					Visibility="{x:Bind SubText, Converter={StaticResource NullToCollapseConverter}}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsTextSelectionEnabled="True"
+					TextWrapping="Wrap" />
+				<!-- 複数選択時に値が分かれている項目は、値ごとの件数を並べる -->
+				<ItemsControl ItemsSource="{x:Bind Breakdown}"
+					IsTabStop="False" >
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem">
+							<Grid ColumnSpacing="8" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
+								<TextBlock Grid.Column="0"
+									Text="{x:Bind Label}"
+									IsTextSelectionEnabled="True"
+									TextWrapping="Wrap" />
+								<TextBlock Grid.Column="1"
+									Text="{x:Bind CountText}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							</Grid>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</StackPanel>
+		</DataTemplate>
+	</local:PropertiesDetailUserControl.Resources>
+
+	<!-- 表示する項目と並び順は設定で変わる。部品はここで 1 つずつ作り、コードビハインドで設定の順に並べ直す -->
 	<StackPanel Spacing="12" >
-		<!-- 見出し: ファイル名・評価・お気に入り・パス（ファイル名は省略せず、長い場合は折り返して全体を表示する。
-		     ファイル名とパスは 1 件だけ選択しているときに表示し、複数選択時は件数と種別の内訳を表示する） -->
-		<StackPanel Spacing="4" >
+		<!-- いちばん上の見出し。複数選択時は、件数と種別の内訳を必ず表示する -->
+		<StackPanel Spacing="4"
+			Visibility="{x:Bind ViewModel.ShowsLeadingHeading.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<StackPanel Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<TextBlock Text="{x:Bind ViewModel.SelectedCountText.Value, Mode=OneWay}"
 					Style="{ThemeResource BodyStrongTextBlockStyle}"
@@ -24,61 +69,7 @@
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 					TextWrapping="Wrap" />
 			</StackPanel>
-			<TextBlock Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-				Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
-				Style="{ThemeResource BodyStrongTextBlockStyle}"
-				TextWrapping="Wrap"
-				IsTextSelectionEnabled="True"
-				ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}" />
-			<Grid ColumnSpacing="4" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<RatingControl x:Uid="Details_RatingControl"
-					Grid.Column="0"
-					HorizontalAlignment="Left"
-					Value="{x:Bind ViewModel.Rate.Value, Mode=OneWay}"
-					IsClearEnabled="True"
-					Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
-					ValueChanged="RatingControl_ValueChanged"/>
-				<controls:FavoriteButton Grid.Column="1"
-					Width="32"
-					Height="32"
-					FontSize="{StaticResource IconSizeMedium}"
-					VerticalAlignment="Center"
-					IsFavorite="{x:Bind ViewModel.IsFavorite.Value, Mode=OneWay}"
-					IsMixed="{x:Bind ViewModel.IsFavoriteMixed.Value, Mode=OneWay}"
-					ToolTipService.ToolTip="{x:Bind ViewModel.FavoriteToolTip.Value, Mode=OneWay}"
-					AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(ViewModel.IsFavorite.Value), Mode=OneWay}"
-					Command="{x:Bind ViewModel.ToggleFavoriteCommand, Mode=OneWay}" />
-			</Grid>
-			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
-			<Grid ColumnSpacing="4"
-				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
-					ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					IsTextSelectionEnabled="True"
-					TextWrapping="NoWrap"
-					TextTrimming="CharacterEllipsis"
-					MaxLines="1"
-					VerticalAlignment="Center" />
-				<Button Grid.Column="1"
-					x:Uid="Details_CopyFilePath"
-					Style="{StaticResource SubtleButtonStyle}"
-					Padding="4"
-					VerticalAlignment="Center"
-					Command="{x:Bind ViewModel.CopyFilePathCommand}" >
-					<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
-				</Button>
-			</Grid>
+			<StackPanel x:Name="LeadingHeadingPanel" Spacing="4" />
 		</StackPanel>
 
 		<!-- 読み込みエラー セクション -->
@@ -114,107 +105,121 @@
 		</Border>
 
 		<Border Height="1"
-			Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+			Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Visibility="{x:Bind ViewModel.ShowsLeadingHeading.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-		<!-- プロパティ: 項目名を値の上に置き、ペインの幅に応じて 1〜2 列に並べる -->
-		<ItemsRepeater ItemsSource="{x:Bind ViewModel.Properties.Value, Mode=OneWay}" >
-			<ItemsRepeater.Layout>
-				<controls:AdaptiveTileLayout MinColumnWidth="148"
-					MaxColumns="2"
-					ColumnSpacing="12"
-					RowSpacing="8" />
-			</ItemsRepeater.Layout>
-			<ItemsRepeater.ItemTemplate>
-				<DataTemplate x:DataType="primitives:FileProperty">
-					<StackPanel>
-						<TextBlock Text="{x:Bind Title}"
-							ToolTipService.ToolTip="{x:Bind Description}"
-							Style="{ThemeResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-							IsTextSelectionEnabled="True" />
-						<TextBlock Text="{x:Bind Text}"
-							Visibility="{x:Bind Text, Converter={StaticResource NullToCollapseConverter}}"
-							IsTextSelectionEnabled="True"
-							TextWrapping="Wrap" />
-						<TextBlock Text="{x:Bind SubText}"
-							Visibility="{x:Bind SubText, Converter={StaticResource NullToCollapseConverter}}"
-							Style="{ThemeResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-							IsTextSelectionEnabled="True"
-							TextWrapping="Wrap" />
-						<!-- 複数選択時に値が分かれている項目は、値ごとの件数を並べる -->
-						<ItemsControl ItemsSource="{x:Bind Breakdown}"
-							IsTabStop="False" >
-							<ItemsControl.ItemTemplate>
-								<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem">
-									<Grid ColumnSpacing="8" >
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="Auto" />
-										</Grid.ColumnDefinitions>
-										<TextBlock Grid.Column="0"
-											Text="{x:Bind Label}"
-											IsTextSelectionEnabled="True"
-											TextWrapping="Wrap" />
-										<TextBlock Grid.Column="1"
-											Text="{x:Bind CountText}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-									</Grid>
-								</DataTemplate>
-							</ItemsControl.ItemTemplate>
-						</ItemsControl>
-					</StackPanel>
-				</DataTemplate>
-			</ItemsRepeater.ItemTemplate>
-		</ItemsRepeater>
-
-		<!-- Metadata Section -->
-		<Expander x:Uid="Details_Metadata" 
-				  HorizontalAlignment="Stretch" 
-				  HorizontalContentAlignment="Stretch"
-				  Visibility="{x:Bind ViewModel.Metadata.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}">
-			<ItemsRepeater ItemsSource="{x:Bind ViewModel.Metadata.Value.Entries, Mode=OneWay}">
-				<ItemsRepeater.Layout>
-					<StackLayout Spacing="8" />
-				</ItemsRepeater.Layout>
-				<ItemsRepeater.ItemTemplate>
-					<DataTemplate x:DataType="metadata:MediaMetadataEntry">
-						<StackPanel>
-							<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
-							<TextBlock Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
-								ToolTipService.ToolTip="{x:Bind Key}"
-								Style="{ThemeResource CaptionTextBlockStyle}"
-								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								IsTextSelectionEnabled="True" />
-							<TextBlock Text="{x:Bind Value}"
-								IsTextSelectionEnabled="True"
-								TextWrapping="Wrap" />
-						</StackPanel>
-					</DataTemplate>
-				</ItemsRepeater.ItemTemplate>
-			</ItemsRepeater>
-		</Expander>
-
-		<!-- Description Section -->
-		<StackPanel Spacing="8" >
-			<TextBlock x:Uid="Details_Description"
-				Style="{ThemeResource CaptionTextBlockStyle}"
-				FontWeight="SemiBold"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<TextBox x:Uid="Details_DescriptionInput"
-				Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-				Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-				AcceptsReturn="True"
-				MinHeight="80"
+		<StackPanel x:Name="SectionsPanel" Spacing="12" >
+			<!-- 見出し: ファイル名は省略せず、長い場合は折り返して全体を表示する。ファイル名とパスは 1 件だけ選択しているときに表示する -->
+			<TextBlock x:Name="FileNameBlock"
+				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+				Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay, Converter={StaticResource FilePathToDisplayNameConverter}}"
+				Style="{ThemeResource BodyStrongTextBlockStyle}"
 				TextWrapping="Wrap"
-				LostFocus="DescriptionTextBox_LostFocus"
-				Unloaded="DescriptionTextBox_LostFocus" />
-			<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
-			<TextBlock x:Uid="Details_DescriptionMultipleSelection"
-				Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-				Style="{ThemeResource CaptionTextBlockStyle}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-				TextWrapping="Wrap" />
+				IsTextSelectionEnabled="True"
+				ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}" />
+			<!-- お気に入りは、いつも評価と同じ行の右端に表示する -->
+			<Grid x:Name="RateBlock"
+				ColumnSpacing="4" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<RatingControl x:Uid="Details_RatingControl"
+					Grid.Column="0"
+					HorizontalAlignment="Left"
+					Value="{x:Bind ViewModel.Rate.Value, Mode=OneWay}"
+					IsClearEnabled="True"
+					Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
+					ValueChanged="RatingControl_ValueChanged"/>
+				<controls:FavoriteButton Grid.Column="1"
+					Width="32"
+					Height="32"
+					FontSize="{StaticResource IconSizeMedium}"
+					VerticalAlignment="Center"
+					IsFavorite="{x:Bind ViewModel.IsFavorite.Value, Mode=OneWay}"
+					IsMixed="{x:Bind ViewModel.IsFavoriteMixed.Value, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.FavoriteToolTip.Value, Mode=OneWay}"
+					AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(ViewModel.IsFavorite.Value), Mode=OneWay}"
+					Command="{x:Bind ViewModel.ToggleFavoriteCommand, Mode=OneWay}" />
+			</Grid>
+			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
+			<Grid x:Name="FilePathBlock"
+				ColumnSpacing="4"
+				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+					Text="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					IsTextSelectionEnabled="True"
+					TextWrapping="NoWrap"
+					TextTrimming="CharacterEllipsis"
+					MaxLines="1"
+					VerticalAlignment="Center" />
+				<Button Grid.Column="1"
+					x:Uid="Details_CopyFilePath"
+					Style="{StaticResource SubtleButtonStyle}"
+					Padding="4"
+					VerticalAlignment="Center"
+					Command="{x:Bind ViewModel.CopyFilePathCommand}" >
+					<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
+				</Button>
+			</Grid>
+
+			<!-- Metadata Section -->
+			<Expander x:Name="MetadataBlock"
+				x:Uid="Details_Metadata"
+				HorizontalAlignment="Stretch"
+				HorizontalContentAlignment="Stretch"
+				Visibility="{x:Bind ViewModel.Metadata.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
+				<ItemsRepeater ItemsSource="{x:Bind ViewModel.Metadata.Value.Entries, Mode=OneWay}">
+					<ItemsRepeater.Layout>
+						<StackLayout Spacing="8" />
+					</ItemsRepeater.Layout>
+					<ItemsRepeater.ItemTemplate>
+						<DataTemplate x:DataType="metadata:MediaMetadataEntry">
+							<StackPanel>
+								<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
+								<TextBlock Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
+									ToolTipService.ToolTip="{x:Bind Key}"
+									Style="{ThemeResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									IsTextSelectionEnabled="True" />
+								<TextBlock Text="{x:Bind Value}"
+									IsTextSelectionEnabled="True"
+									TextWrapping="Wrap" />
+							</StackPanel>
+						</DataTemplate>
+					</ItemsRepeater.ItemTemplate>
+				</ItemsRepeater>
+			</Expander>
+
+			<!-- Description Section -->
+			<StackPanel x:Name="DescriptionBlock"
+				Spacing="8" >
+				<TextBlock x:Uid="Details_Description"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					FontWeight="SemiBold"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<TextBox x:Uid="Details_DescriptionInput"
+					Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+					Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					AcceptsReturn="True"
+					MinHeight="80"
+					TextWrapping="Wrap"
+					LostFocus="DescriptionTextBox_LostFocus"
+					Unloaded="DescriptionTextBox_LostFocus" />
+				<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
+				<TextBlock x:Uid="Details_DescriptionMultipleSelection"
+					Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap" />
+			</StackPanel>
 		</StackPanel>
 	</StackPanel>
 </local:PropertiesDetailUserControl>

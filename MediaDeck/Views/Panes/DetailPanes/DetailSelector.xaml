@@ -38,7 +38,7 @@
 					SizeChanged="DetailContentGrid_SizeChanged"
 					Visibility="{x:Bind ViewModel.HasSelectedFiles.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 					<Grid.RowDefinitions>
-						<!-- 各段の MinHeight はコードビハインドで設定する -->
+						<!-- 各段の MinHeight と、下段の MaxHeight はコードビハインドで設定する -->
 						<RowDefinition x:Name="PropertiesPaneRow" Height="*" />
 						<RowDefinition Height="Auto" />
 						<RowDefinition x:Name="TagsPaneRow" Height="{x:Bind ViewModel.TagsPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" />
@@ -54,8 +54,10 @@
 						ResizeDirection="Rows"
 						ResizeBehavior="BasedOnAlignment"
 						HorizontalAlignment="Stretch"
-						SizeChanged="DetailContentGrid_SizeChanged" />
+						SizeChanged="DetailContentGrid_SizeChanged"
+						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 					<Border Grid.Row="2"
+						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 						BorderThickness="0,1,0,0" >
 						<local:TagsDetail ViewModel="{x:Bind ViewModel.TagsViewModel, Mode=OneWay}" />

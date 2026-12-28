@@ -1,7 +1,8 @@
 namespace MediaDeck.Common.Utilities;
 
 /// <summary>
-/// 前後に並べた 2 つの要素のうち、後ろの要素の幅を優先して確保する配置の計算です。幅が足りない分は前の要素が縮みます。
+/// 前後に並べた要素のうち、後ろの要素の幅を優先して確保する配置の計算です。幅が足りない分は前の要素が縮みます。
+/// 3 つ以上の要素は、後ろから順に繰り返して計算します。
 /// </summary>
 public static class TrailingPriorityLayout {
 	/// <summary>

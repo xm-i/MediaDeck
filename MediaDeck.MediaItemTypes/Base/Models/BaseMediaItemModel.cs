@@ -2,10 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -18,7 +16,6 @@ namespace MediaDeck.MediaItemTypes.Base.Models;
 public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	private readonly IMediaItemTypeProvider _mediaItemTypeProvider;
 	private readonly IServiceProvider _scopedServiceProvider;
-	private readonly IStringProvider _stringProvider;
 
 	protected IMediaItemOperator FileOperator {
 		get;
@@ -47,7 +44,6 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	protected BaseMediaItemModel(IMediaItemOperator fileOperator, MediaType mediaType, IMediaItemTypeProvider mediaItemTypeProvider, IServiceProvider scopedServiceProvider) : base() {
 		this._mediaItemTypeProvider = mediaItemTypeProvider;
 		this._scopedServiceProvider = scopedServiceProvider;
-		this._stringProvider = scopedServiceProvider.GetRequiredService<IStringProvider>();
 		this.FileOperator = fileOperator;
 		this.MediaType = mediaType;
 		this._changed.AddTo(this.CompositeDisposable);
@@ -158,6 +154,12 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	/// 解像度
 	/// </summary>
 	public ComparableSize? Resolution {
+		get;
+		set;
+	}
+
+	/// <inheritdoc />
+	public int? FileCount {
 		get;
 		set;
 	}
@@ -340,35 +342,6 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	public long FileSize {
 		get;
 		set;
-	}
-
-	/// <summary>
-	/// プロパティ
-	/// </summary>
-	public virtual Attributes<string> Properties {
-		get {
-			var properties = new Dictionary<string, string>();
-			if (this.TakenTime is { } takenTime) {
-				properties.Add(this._stringProvider.GetString("Details_Property_TakenTime"), $"{takenTime}");
-			}
-			var camera = CameraNameUtility.ToDisplayText(this.CameraMake, this.CameraModel);
-			if (camera.Length > 0) {
-				properties.Add(this._stringProvider.GetString("Details_Property_Camera"), camera);
-			}
-			if (!string.IsNullOrEmpty(this.LensModel)) {
-				properties.Add(this._stringProvider.GetString("Details_Property_Lens"), this.LensModel);
-			}
-			properties.Add(this._stringProvider.GetString("Details_Property_CreationTime"), $"{this.CreationTime}");
-			properties.Add(this._stringProvider.GetString("Details_Property_ModifiedTime"), $"{this.ModifiedTime}");
-			properties.Add(this._stringProvider.GetString("Details_Property_LastAccessTime"), $"{this.LastAccessTime}");
-			if (this.LastViewedTime is { } lastViewedTime) {
-				properties.Add(this._stringProvider.GetString("Details_Property_LastViewedTime"), $"{lastViewedTime}");
-			}
-			properties.Add(this._stringProvider.GetString("Details_Property_RegisteredTime"), $"{this.RegisteredTime}");
-			properties.Add(this._stringProvider.GetString("Details_Property_FileSize"), $"{StringUtility.LongToFileSize(this.FileSize)}");
-			properties.Add(this._stringProvider.GetString("Details_Property_Resolution"), $"{this.Resolution?.ToString()}");
-			return properties.ToAttributes();
-		}
 	}
 
 	public async Task IncrementUsageCountAsync() {

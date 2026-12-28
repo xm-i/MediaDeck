@@ -11,13 +11,11 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.MediaItemTypes.Archive;
 using MediaDeck.MediaItemTypes.Archive.Models;
-using MediaDeck.MediaItemTypes.Archive.ViewModels;
 using MediaDeck.MediaItemTypes.Image;
 using MediaDeck.MediaItemTypes.Image.Models;
 using MediaDeck.MediaItemTypes.Image.ViewModels;
 using MediaDeck.MediaItemTypes.Pdf;
 using MediaDeck.MediaItemTypes.Pdf.Models;
-using MediaDeck.MediaItemTypes.Pdf.ViewModels;
 using MediaDeck.MediaItemTypes.Video;
 using MediaDeck.MediaItemTypes.Video.Models;
 using MediaDeck.MediaItemTypes.Video.ViewModels;
@@ -49,6 +47,7 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<WebViewerConfigModel>();
+		services.AddSingleton<DisplayItemsConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddSingleton<SearchDefinitionsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
@@ -315,46 +314,5 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 		modelThumbChangedCount.ShouldBe(1);
 		thumbChangedCount.ShouldBe(1);
 		vm.ThumbnailFilePath.Value.ShouldNotBeNull().ShouldContain("thumb.jpg?refresh=");
-	}
-
-	/// <summary>
-	/// <see cref="VideoMediaItemViewModel"/>・<see cref="ArchiveMediaItemViewModel"/>・<see cref="PdfMediaItemViewModel"/> が
-	/// 種別固有のリアクティブプロパティを更新することを確認する。
-	/// </summary>
-	[Fact]
-	public void TypeSpecificViewModels_UpdateReactivePropertiesOnModelChange() {
-		var stringProvider = this._serviceProvider.GetRequiredService<IStringProvider>();
-
-		var videoModel = this._serviceProvider.GetRequiredService<VideoMediaItemModel>();
-		videoModel.Initialize(1, Path.Combine(Path.GetTempPath(), "movie.mp4"));
-		videoModel.Duration = null;
-		using var videoVm = new VideoMediaItemViewModel();
-		videoVm.Initialize(videoModel);
-		videoVm.Duration.Value.ShouldBeNull();
-		videoModel.Duration = 123.4;
-		videoModel.NotifyChanged();
-		videoVm.Duration.Value.ShouldBe(123.4);
-
-		var archiveModel = this._serviceProvider.GetRequiredService<ArchiveMediaItemModel>();
-		archiveModel.Initialize(2, Path.Combine(Path.GetTempPath(), "arc.zip"));
-		archiveModel.FileCount = null;
-		using var archiveVm = new ArchiveMediaItemViewModel(stringProvider);
-		archiveVm.Initialize(archiveModel);
-		archiveVm.FileCountText.Value.ShouldBe(string.Empty);
-		archiveModel.FileCount = 12;
-		archiveModel.NotifyChanged();
-		archiveVm.FileCount.ShouldBe(12);
-		archiveVm.FileCountText.Value.ShouldBe("Archive_FilesCountFormat");
-
-		var pdfModel = this._serviceProvider.GetRequiredService<PdfMediaItemModel>();
-		pdfModel.Initialize(3, Path.Combine(Path.GetTempPath(), "doc.pdf"));
-		pdfModel.FileCount = null;
-		using var pdfVm = new PdfMediaItemViewModel(stringProvider);
-		pdfVm.Initialize(pdfModel);
-		pdfVm.FileCountText.Value.ShouldBe(string.Empty);
-		pdfModel.FileCount = 34;
-		pdfModel.NotifyChanged();
-		pdfVm.FileCount.ShouldBe(34);
-		pdfVm.FileCountText.Value.ShouldBe("Pdf_PagesCountFormat");
 	}
 }

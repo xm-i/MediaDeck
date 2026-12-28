@@ -30,7 +30,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._resolution = new(fileModel.Resolution);
 		this._fileSize = new(fileModel.FileSize);
 		this._creationTime = new(fileModel.CreationTime);
-		this._displayTime = new(ResolveDisplayTime(fileModel));
 		this._rate = new(fileModel.Rate);
 		this._isFavorite = new(fileModel.IsFavorite);
 		this._thumbnailSnapshot = CreateThumbnailSnapshot(fileModel);
@@ -42,7 +41,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._resolution.AddTo(this.CompositeDisposable);
 		this._fileSize.AddTo(this.CompositeDisposable);
 		this._creationTime.AddTo(this.CompositeDisposable);
-		this._displayTime.AddTo(this.CompositeDisposable);
 		this._rate.AddTo(this.CompositeDisposable);
 		this._isFavorite.AddTo(this.CompositeDisposable);
 
@@ -180,14 +178,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 	}
 
-	private BindableReactiveProperty<DateTime>? _displayTime;
-	/// <inheritdoc />
-	public BindableReactiveProperty<DateTime> DisplayTime {
-		get {
-			return this._displayTime ?? throw this.CreateNotInitializedException();
-		}
-	}
-
 	private BindableReactiveProperty<int>? _rate;
 	/// <inheritdoc />
 	public BindableReactiveProperty<int> Rate {
@@ -252,9 +242,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		if (!this.CreationTime.IsCompletedOrDisposed) {
 			this.CreationTime.Value = model.CreationTime;
 		}
-		if (!this.DisplayTime.IsCompletedOrDisposed) {
-			this.DisplayTime.Value = ResolveDisplayTime(model);
-		}
 		if (!this.Rate.IsCompletedOrDisposed) {
 			this.Rate.Value = model.Rate;
 		}
@@ -312,19 +299,6 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 				this.BestThumbnailFilePath.Value = largeUri ?? smallUri;
 			}
 		}
-	}
-
-	/// <summary>
-	/// 情報表示用の日時を解決します。撮影日時が設定されている場合は撮影日時を優先し、
-	/// 無い場合はファイルの作成日時を返します。
-	/// </summary>
-	/// <param name="fileModel">メディアアイテムモデル。</param>
-	/// <returns>表示用の日時。</returns>
-	private static DateTime ResolveDisplayTime(IMediaItemModel fileModel) {
-		if (fileModel.TakenTime is { } takenTime && takenTime != default) {
-			return takenTime;
-		}
-		return fileModel.CreationTime;
 	}
 
 	/// <summary>

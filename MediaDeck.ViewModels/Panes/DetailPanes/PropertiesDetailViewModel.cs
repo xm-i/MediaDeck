@@ -6,9 +6,10 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
-using MediaDeck.Core.Primitives;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
@@ -74,9 +75,16 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// プロパティ一覧（値のない項目を除いたもの。複数選択時は合計・範囲・内訳などの要約）
+	/// 表示する項目のまとまり（上から表示する順）。表示する項目の設定が変わったときだけ入れ替わります
 	/// </summary>
-	public BindableReactiveProperty<FileProperty[]> Properties {
+	public BindableReactiveProperty<DetailPaneSectionViewModel[]> Sections {
+		get;
+	}
+
+	/// <summary>
+	/// いちばん上の見出しを表示するかどうか（複数選択時は、項目を選んでいなくても件数を表示する）
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsLeadingHeading {
 		get;
 	}
 
@@ -200,12 +208,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// <param name="fileReanalyzer">ファイル再解析サービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="favoriteToggle">お気に入りを切り替える操作の ViewModel</param>
+	/// <param name="displayItemsConfig">表示する項目の設定モデル</param>
 	public PropertiesDetailViewModel(
 		PropertiesDetailModel model,
 		IClipboardService clipboardService,
 		FileReanalyzer fileReanalyzer,
 		IStringProvider stringProvider,
-		FavoriteToggleViewModel favoriteToggle) {
+		FavoriteToggleViewModel favoriteToggle,
+		DisplayItemsConfigModel displayItemsConfig) {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
 		this._stringProvider = stringProvider;
@@ -215,7 +225,19 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
-		this.Properties = model.Properties.ToBindableReactiveProperty([]).AddTo(this.CompositeDisposable);
+		var sectionDisposable = new SerialDisposable().AddTo(this.CompositeDisposable);
+		this.Sections = displayItemsConfig.DetailPaneItems
+			.Select(x => {
+				var disposables = new CompositeDisposable();
+				// 項目を一度も変えていないときは、複数選択時の要約を見やすい順（合計が先、日時があと）のまま並べる
+				var sections = DetailPaneSection.Create(DisplayItemCatalog.ResolveDetailPaneItems(x))
+					.Select(section => new DetailPaneSectionViewModel(section, model.Properties, keepsPropertyOrder: x is null).AddTo(disposables))
+					.ToArray();
+				sectionDisposable.Disposable = disposables;
+				return sections;
+			})
+			.ToBindableReactiveProperty([])
+			.AddTo(this.CompositeDisposable);
 		this.Rate = model.RateSummary.Select(x => x.Average).ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.RateCaption = model.RateSummary
 			.Select(this.CreateRateCaption)
@@ -229,6 +251,10 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.IsMultipleSelection = this.TargetFiles
 			.Select(x => x is { Length: > 1 })
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.ShowsLeadingHeading = this.IsMultipleSelection
+			.CombineLatest(this.Sections, (isMultipleSelection, sections) => isMultipleSelection || sections is [{ Kind: DetailPaneSectionKind.Heading }, ..])
 			.ToBindableReactiveProperty(false)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedCountText = this.TargetFiles

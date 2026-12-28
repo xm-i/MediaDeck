@@ -1,4 +1,3 @@
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -109,6 +108,14 @@ public interface IMediaItemModel : IDisposable {
 	/// 解像度
 	/// </summary>
 	public ComparableSize? Resolution {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// PDF のページ数、またはアーカイブ内のファイル数。それ以外の種類、または不明な場合は <c>null</c>。
+	/// </summary>
+	public int? FileCount {
 		get;
 		set;
 	}
@@ -292,13 +299,6 @@ public interface IMediaItemModel : IDisposable {
 	public long FileSize {
 		get;
 		set;
-	}
-
-	/// <summary>
-	/// プロパティ
-	/// </summary>
-	public Attributes<string> Properties {
-		get;
 	}
 
 	public Task IncrementUsageCountAsync();
