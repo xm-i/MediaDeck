@@ -2,6 +2,7 @@ using CommunityToolkit.WinUI;
 using MediaDeck.Common.Utilities;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
@@ -15,6 +16,7 @@ namespace MediaDeck.Views.Helpers;
 /// <see cref="ScrollViewer"/> 自身、または内部に <see cref="ScrollViewer"/> を持つコントロール
 /// (<see cref="ListView"/> / <see cref="GridView"/> / <see cref="TreeView"/> など) に
 /// <c>helpers:ScrollEdgeShadow.IsEnabled="True"</c> を付けると、まだ先にスクロールできる方向の端に影と三角を表示する。
+/// <see cref="AutoSuggestBox"/> に付けると、入力したときに開く候補の一覧に表示する。
 /// 影と三角はスクロール領域の中 (スクロールバーの下) に重ねて置き、クリックなどの操作は通す。
 /// 影の濃さは端からの距離に応じて変わるため、端に近づくにつれて自然に消える。
 /// 三角は、まだ先にスクロールできる間はどの一覧でも同じ濃さで出し、端の直前でだけ消す。
@@ -137,6 +139,14 @@ public static class ScrollEdgeShadow {
 	/// <param name="d">対象の要素。</param>
 	/// <param name="e">変更内容。</param>
 	private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is AutoSuggestBox suggestBox) {
+			suggestBox.GotFocus -= SuggestBox_GotFocus;
+			if (e.NewValue is true) {
+				suggestBox.GotFocus += SuggestBox_GotFocus;
+			}
+			ApplyToSuggestionList(suggestBox);
+			return;
+		}
 		if (d is not FrameworkElement host) {
 			return;
 		}
@@ -146,6 +156,33 @@ public static class ScrollEdgeShadow {
 		}
 		if (e.NewValue is true) {
 			host.SetValue(AttachmentProperty, new Attachment(host));
+		}
+	}
+
+	/// <summary>
+	/// 候補の出る入力欄にフォーカスが移ったときに、候補の一覧へ設定を反映します。
+	/// </summary>
+	/// <param name="sender">候補の出る入力欄。</param>
+	/// <param name="e">イベントデータ。</param>
+	private static void SuggestBox_GotFocus(object sender, RoutedEventArgs e) {
+		if (sender is AutoSuggestBox suggestBox) {
+			ApplyToSuggestionList(suggestBox);
+		}
+	}
+
+	/// <summary>
+	/// 候補の出る入力欄の <see cref="IsEnabledProperty"/> を、候補の一覧に反映します。
+	/// </summary>
+	/// <remarks>
+	/// 候補の一覧は、入力欄のテンプレートにあるポップアップの中にあり、XAML から指定できない。入力欄からたどっても
+	/// ポップアップの中身は見つからないため、ポップアップを探してからその中を探す。まだ表示されていない入力欄には
+	/// テンプレートがなく見つからないため、候補が開く前に必ず起きる、フォーカスの移動でも呼ぶ
+	/// （反映済みの一覧に呼んでも何も起きない）。
+	/// </remarks>
+	/// <param name="suggestBox">候補の出る入力欄。</param>
+	private static void ApplyToSuggestionList(AutoSuggestBox suggestBox) {
+		if (suggestBox.FindDescendant<Popup>()?.Child?.FindDescendantOrSelf<ListView>() is { } list) {
+			SetIsEnabled(list, GetIsEnabled(suggestBox));
 		}
 	}
 

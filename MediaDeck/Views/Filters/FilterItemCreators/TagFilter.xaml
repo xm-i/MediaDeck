@@ -3,6 +3,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="using:MediaDeck.Views.Filters.FilterItemCreators"
 	xmlns:creators="using:MediaDeck.ViewModels.Filters.FilterItemCreators"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -14,10 +15,12 @@
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
 
-		<AutoSuggestBox Grid.Column="0"
+		<AutoSuggestBox x:Name="TagSuggestBox"
+			Grid.Column="0"
 			MinWidth="200"
 			HorizontalAlignment="Stretch"
 			x:Uid="FilterCreator_Tag_Placeholder"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
 			ItemsSource="{x:Bind ViewModel.TagSuggestions.Value, Mode=OneWay}"
 			Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 			TextMemberPath="TagName"

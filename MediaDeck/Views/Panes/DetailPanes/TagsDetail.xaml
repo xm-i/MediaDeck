@@ -47,8 +47,10 @@
 				<ColumnDefinition Width="*" />
 				<ColumnDefinition Width="Auto" />
 			</Grid.ColumnDefinitions>
-			<AutoSuggestBox Grid.Column="0"
+			<AutoSuggestBox x:Name="TagSuggestBox"
+				Grid.Column="0"
 				x:Uid="Details_AddTags"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
 				ItemsSource="{x:Bind ViewModel.FilteredTagCandidates, Mode=OneWay}"
 				Text="{x:Bind ViewModel.Text.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 				TextMemberPath="TagName"
