@@ -1570,6 +1570,12 @@ Restart the app for the change to take effect.</value>
   <data name="PropertyComparisonDialog.Title" xml:space="preserve">
     <value>Условие сравнения свойства</value>
   </data>
+  <data name="PropertyComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="PropertyComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
   <data name="PropertyComparisonDialog_Value.Header" xml:space="preserve">
     <value>Значение</value>
   </data>

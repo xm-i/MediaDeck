@@ -470,6 +470,28 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # 値をドロップダウンから選ぶプロパティの条件を、キーボードだけで足して検索する
+  Step 'main-property-dialog' {
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    foreach ($letter in 'prop.mediatype'.ToCharArray()) {
+      [System.Windows.Forms.SendKeys]::SendWait($letter)
+      Start-Sleep -Milliseconds 100
+    }
+    $null = Get-Element 'SuggestionsList'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    Save-Picture 'main-property-dialog' $main
+    # 一覧を開いて次の値（動画）を選び、もう一度 Enter を押して確定する
+    foreach ($key in ' ', '{DOWN}', '{ENTER}', '{ENTER}') {
+      [System.Windows.Forms.SendKeys]::SendWait($key)
+      Start-Sleep -Milliseconds 500
+    }
+    $null = Wait-For '動画だけの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-property-searched' $main
+    foreach ($key in '^f', '^a', '{BACKSPACE}') { [System.Windows.Forms.SendKeys]::SendWait($key) }
+    $null = Get-Element $image -Root $main -Type $types::ListItem
+  }
+
   # 設定は、左の一覧にあるページをすべて撮る
   Step 'config' {
     $window = Open-Window { Invoke-Menu 'NavMenu_Config' }

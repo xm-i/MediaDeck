@@ -1462,6 +1462,12 @@ Restart the app for the change to take effect.</value>
   <data name="PropertyComparisonDialog.Title" xml:space="preserve">
     <value>속성 비교 조건</value>
   </data>
+  <data name="PropertyComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="PropertyComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
   <data name="PropertyComparisonDialog_Value.Header" xml:space="preserve">
     <value>값</value>
   </data>

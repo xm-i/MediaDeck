@@ -1497,6 +1497,12 @@
   <data name="PropertyComparisonDialog.Title" xml:space="preserve">
     <value>Property search condition</value>
   </data>
+  <data name="PropertyComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="PropertyComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="PropertyComparisonDialog_Value.Header" xml:space="preserve">
     <value>Value</value>
   </data>

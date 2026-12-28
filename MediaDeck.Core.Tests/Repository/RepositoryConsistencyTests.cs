@@ -171,6 +171,30 @@ public partial class RepositoryConsistencyTests {
 	}
 
 	/// <summary>
+	/// XAML のダイアログの既定のボタン（<c>DefaultButton</c>）に、XAML かリソースで文言が付いていることを検証します。
+	/// </summary>
+	/// <remarks>
+	/// 文言のないボタンは、エラーにならずに表示されないだけになる。Enter を自分で処理する入力欄（ドロップダウンなど）しかないと、確定できなくなる。
+	/// </remarks>
+	[Fact]
+	public void Resw_ContentDialogs_HaveDefaultButtonTexts() {
+		var root = FindRepositoryRoot();
+		var values = LoadReswValues(Path.Combine(root, "MediaDeck", "Strings", "ja", "Resources.resw"));
+		var dialogs = LoadAppSources("*.xaml")
+			.Select(x => (File: x.Key, Element: XDocument.Parse(x.Value).Root!))
+			.Where(x => x.Element.Name.LocalName == "ContentDialog" && x.Element.Attribute("DefaultButton") != null)
+			.ToList();
+		dialogs.ShouldNotBeEmpty("ダイアログが 1 つも見つかりません。検査の対象を確認してください。");
+
+		foreach (var (file, element) in dialogs) {
+			var property = $"{element.Attribute("DefaultButton")!.Value}ButtonText";
+			var uid = element.Attributes().FirstOrDefault(x => x.Name.LocalName == "Uid")?.Value;
+			var text = element.Attribute(property)?.Value ?? values.GetValueOrDefault($"{uid}.{property}");
+			text.ShouldNotBeNullOrEmpty($"{file} の既定のボタンに文言がないため、ボタンが表示されません（{uid}.{property}）。");
+		}
+	}
+
+	/// <summary>
 	/// 実行方法（<see cref="ExecutionType"/>）のすべての値に、設定画面の選択肢に出す表示名があることを検証します。
 	/// 表示名がないと、選択肢にリソースキーがそのまま表示されます。
 	/// </summary>
