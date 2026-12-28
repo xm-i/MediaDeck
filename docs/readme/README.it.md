@@ -161,7 +161,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 
 ## Impostazioni e opzioni della riga di comando
 
-Le impostazioni vengono create al primo avvio e si possono modificare nell'app: cartelle e tipi di file analizzati, numero di elementi per caricamento, programmi esterni per tipo di file multimediale (ad esempio VLC), dimensioni e qualità delle miniature, colore principale e lingua di visualizzazione.
+Le impostazioni vengono create al primo avvio e si possono modificare nell'app: cartelle e tipi di file analizzati, numero di elementi per caricamento, programmi esterni per tipo di file multimediale (ad esempio VLC), visualizzazione e dimensioni delle miniature, colore principale e lingua di visualizzazione.
 
 Per tenere la raccolta in una cartella specifica (che conterrà impostazioni, file di stato, miniature e database), avviare MediaDeck con `--base`:
 

@@ -2037,7 +2037,7 @@ Switch display language.</value>
     <value>Сканирование</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Настройка расширений файлов и способа сканирования.</value>
+    <value>Настройка расширений файлов для сканирования.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Поиск</value>
@@ -2052,10 +2052,10 @@ Switch display language.</value>
     <value>Настройка размера создаваемых эскизов и других параметров.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>Параметры эскизов</value>
+    <value>Создание эскизов</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>Настройка качества и размера автоматически создаваемых эскизов.</value>
+    <value>Настройка размера новых эскизов.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>Размер маленьких эскизов (px)</value>
@@ -2589,7 +2589,7 @@ Switch display language.</value>
     <value>Пересоздать тем же способом, что и текущие миниатюры</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Используются та же позиция видео, страница PDF, изображение из архива или элемент группы папок, что и у текущей миниатюры. Миниатюры, заданные из другого файла изображения, пропускаются. Обратите внимание: миниатюры, созданные в версии 1.2.0 или более ранней, пересоздаются так же, как при добавлении файлов, даже если они были заданы из другого файла изображения или из выбранного вами кадра, страницы или элемента.</value>
+    <value>Пересоздает каждый эскиз с той же позиции видео, страницы PDF, изображения из архива или элемента группы папок, что и текущий эскиз. Эскизы, заданные из другого файла изображения, пропускаются. Однако эскизы, созданные в v1.2.0 или более ранних версиях, даже если они были выбраны вручную или заданы из другого файла изображения, автоматически создаются тем же способом по умолчанию, что и при первом добавлении файла в библиотеку.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Во время выполнения параметры изменить нельзя</value>
@@ -2625,7 +2625,7 @@ Switch display language.</value>
     <value>Пересоздание прервано</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>Пересоздание продолжится, даже если закрыть это окно. Снова открыть его можно из раздела «Фоновые задачи» в строке состояния. При выходе из приложения пересоздание прервется.</value>
+    <value>Пересоздание продолжится, даже если закрыть это окно. Чтобы проверить ход работы, откройте его снова из раздела «Фоновые задачи» в строке состояния. При выходе из приложения процесс прервется.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Пересоздание эскизов завершено</value>
@@ -2699,7 +2699,7 @@ Switch display language.</value>
     <value>Необработанные изменения файлов</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Обнаружено, что файлы были перемещены или удалены вне MediaDeck.</value>
+    <value>Обнаружено добавление, перемещение, переименование или удаление файлов вне MediaDeck.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
     <value>Показан {0} элемент</value>
@@ -2899,7 +2899,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Убрать папку из списка? Это действие нельзя отменить.</value>
+    <value>Убрать эту папку из списка?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>Папка больше не сканируется, и изменения в ней не отслеживаются. Файлы на диске не удаляются, а уже добавленные в библиотеку остаются в ней.</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>Убрать</value>
@@ -3860,7 +3863,7 @@ Switch display language.</value>
     <value>Файл не найден или не удалось его прочитать; также буфер обмена может использоваться другим приложением. Повторите попытку.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>Сами файлы не удаляются. Сведения, добавленные в MediaDeck, например теги и описания, будут потеряны.</value>
+    <value>Сами файлы не удаляются. Сведения, добавленные в MediaDeck, например теги, оценки и описания, будут потеряны.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Переместить этот файл в корзину?</value>
@@ -3878,7 +3881,7 @@ Switch display language.</value>
     <value>Переместить {0} файлов в корзину?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>Файлы можно восстановить из корзины, но сведения, добавленные в MediaDeck, например теги и описания, будут потеряны.</value>
+    <value>Файлы можно восстановить из корзины, но сведения, добавленные в MediaDeck, например теги, оценки и описания, будут потеряны.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
     <value>Перемещен в корзину {0} файл</value>
@@ -4364,7 +4367,7 @@ Switch display language.</value>
     <value>Продолжать с места остановки</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, позиция не запоминается.</value>
+    <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, видео всегда воспроизводятся с начала, а позиция не запоминается.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Предпросмотр видео при наведении</value>
@@ -4493,7 +4496,7 @@ Switch display language.</value>
     <value>Дубликаты не найдены</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>Файлы, для которых еще не вычислен хеш, не учитываются.</value>
+    <value>Файлы, для которых вычисление хеша еще не завершено, не учитываются.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Группы дубликатов</value>
@@ -4727,7 +4730,7 @@ Switch display language.</value>
     <value>Неверный PIN-код.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Слишком много неудачных попыток. Подождите около минуты и повторите попытку.</value>
+    <value>Доступ временно ограничен из-за слишком большого числа неудачных попыток. Подождите около минуты и повторите попытку.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Закрыть</value>
@@ -5063,7 +5066,7 @@ Switch display language.</value>
     <value>Перевыпустить QR-код и PIN-код</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Все устройства выйдут из системы. QR-код и PIN-код также меняются при каждом перезапуске приложения, но на устройствах, где вход уже выполнен, он сохраняется 30 дней после последнего использования.</value>
+    <value>Все устройства выйдут из системы. QR-код и PIN-код также меняются при каждом перезапуске приложения, но на устройствах, где вход уже выполнен, он сохраняется 30 дней после последнего обращения.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Перевыпустить</value>
@@ -5078,10 +5081,10 @@ Switch display language.</value>
     <value>Недавние устройства</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Устройства, на которых выполнен вход, и устройства, с которых просматривали файлы этого компьютера после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Для продолжения просмотра на отключенном устройстве нужно снова войти.</value>
+    <value>Список устройств, на которых выполнен вход, и устройств, подключившихся после запуска MediaDeck. Если требуется PIN-код, каждое устройство можно отключить. Чтобы снова просматривать файлы на отключенном устройстве, потребуется войти повторно.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>Пока ни с одного устройства не просматривали файлы.</value>
+    <value>Ни одно устройство еще не подключалось.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>Отключить</value>

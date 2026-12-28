@@ -52,7 +52,7 @@
 - Nel rilevamento dei file duplicati ora è possibile confrontare fianco a fianco miniature e informazioni per scegliere quali file conservare
 - Le condizioni nella casella di ricerca sono ora più facili da distinguere, e le dimensioni dei file si possono inserire con l'unità di misura, ad esempio “400MB”
 - I file nei gruppi di cartelle non compaiono più uno per uno nei risultati della ricerca (si può cambiare con “Mostra il contenuto dei gruppi di cartelle”)
-- La rigenerazione in blocco delle miniature ora continua anche dopo la chiusura della finestra e può usare la stessa scena o pagina della miniatura attuale (le miniature create con la v1.2.0 o versioni precedenti vengono ricreate come al momento dell'aggiunta del file, anche se la scena o l'immagine era stata scelta manualmente)
+- La rigenerazione in blocco delle miniature ora continua anche dopo la chiusura della finestra e può usare la stessa scena o pagina della miniatura attuale (le miniature create nella v1.2.0 o precedenti, anche se scelte manualmente o impostate da un altro file immagine, vengono generate automaticamente con lo stesso metodo predefinito usato quando il file è stato aggiunto per la prima volta alla raccolta)
 - I file che non è possibile leggere vengono ora aggiunti e contrassegnati con un errore di lettura
 - Ora è possibile impostare per ogni cartella se analizzarla automaticamente all'avvio
 - Velocizzati il caricamento degli elenchi, l'aggiunta dei file, la modifica in blocco della classificazione e la visualizzazione nel visualizzatore dettagli, e ridotto l'uso della memoria

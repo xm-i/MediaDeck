@@ -1911,7 +1911,7 @@ Switch display language.</value>
     <value>掃描</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>設定目標副檔名與掃描方式。</value>
+    <value>設定要掃描的檔案副檔名。</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>搜尋</value>
@@ -1926,10 +1926,10 @@ Switch display language.</value>
     <value>設定縮圖的建立大小等。</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>縮圖設定</value>
+    <value>縮圖建立</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>設定自動產生之縮圖的品質與大小。</value>
+    <value>設定新建立之縮圖的大小。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>小型縮圖大小（px）</value>
@@ -2454,7 +2454,7 @@ Switch display language.</value>
     <value>以與目前縮圖相同的方式重新產生</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>影片播放位置、PDF 頁面、壓縮檔中的圖片和資料夾群組中的項目會使用與目前縮圖相同的內容。從其他圖片檔案指定的縮圖會略過，不重新產生。但是，在 v1.2.0 及更早版本中產生的縮圖，即使是從其他圖片檔案或手動選擇的畫面、頁面、項目產生的，也會以與加入檔案時相同的方式重新產生。</value>
+    <value>影片會使用與目前縮圖相同的播放位置、PDF 使用相同的頁面、封存檔使用相同的圖片、資料夾群組使用相同的項目重新產生。從其他圖片檔案指定的縮圖會略過。不過，在 v1.2.0 及更早版本中建立的縮圖，即使是手動選擇的或從其他圖片檔案指定的，也會依照檔案首次登錄到媒體櫃時的預設方式自動產生。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>執行期間無法變更設定</value>
@@ -2481,7 +2481,7 @@ Switch display language.</value>
     <value>已中止處理</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>關閉此視窗後，重新產生仍會繼續。可以從狀態列的「背景工作」重新開啟此視窗。結束應用程式時會中止。</value>
+    <value>關閉此視窗後，重新產生仍會繼續。可以從狀態列的「背景工作」重新開啟此視窗以查看進度。結束應用程式時會中斷處理。</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>縮圖重新產生已完成</value>
@@ -2555,7 +2555,7 @@ Switch display language.</value>
     <value>尚未處理的檔案變更</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>偵測到在外部移動或刪除的檔案。</value>
+    <value>偵測到在 MediaDeck 外部新增、移動、重新命名或刪除的檔案。</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
     <value>顯示中: {0} 個項目</value>
@@ -2737,7 +2737,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>確定要移除此資料夾嗎？此動作無法復原。</value>
+    <value>確定要移除此資料夾嗎？</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>不再掃描此資料夾，也不再偵測其中的變更。磁碟上的檔案不會被刪除，已登錄到媒體櫃的檔案也會保留。</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>移除</value>
@@ -3680,7 +3683,7 @@ Switch display language.</value>
     <value>找不到或無法讀取檔案，也可能是其他應用程式正在使用剪貼簿。請再試一次。</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>檔案本身不會被刪除。在 MediaDeck 中登錄的標籤、描述等資訊將會遺失。</value>
+    <value>檔案本身不會被刪除。在 MediaDeck 中登錄的標籤、評等、描述等資訊將會遺失。</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>要將此檔案移至資源回收筒嗎？</value>
@@ -3689,7 +3692,7 @@ Switch display language.</value>
     <value>要將 {0} 個檔案移至資源回收筒嗎？</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>檔案可從資源回收筒還原，但在 MediaDeck 中登錄的標籤、描述等資訊將會遺失。</value>
+    <value>檔案可從資源回收筒還原，但在 MediaDeck 中登錄的標籤、評等、描述等資訊將會遺失。</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>已將 {0} 個檔案移至資源回收筒</value>
@@ -4040,7 +4043,7 @@ Switch display language.</value>
     <value>從上次停止的位置繼續播放</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>記住停止播放的位置，下次開啟時從該位置繼續播放。不足 5 分鐘的影片和幾乎看完的影片會從頭播放。關閉此選項後不會記住位置。</value>
+    <value>記錄停止播放的位置，下次開啟時從該位置繼續播放。不足 5 分鐘的影片和幾乎看完的影片會從頭播放。關閉後一律從頭播放，也不會記錄位置。</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>停留時預覽影片</value>
@@ -4151,7 +4154,7 @@ Switch display language.</value>
     <value>找不到重複項目</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>尚未計算雜湊的檔案不會列入比較。</value>
+    <value>尚未完成雜湊計算的檔案不會列入比對。</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>重複群組</value>
@@ -4331,7 +4334,7 @@ Switch display language.</value>
     <value>PIN 不正確。</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>輸入錯誤次數過多，暫時無法登入。請等待約 1 分鐘後再試一次。</value>
+    <value>由於連續輸入錯誤，已暫時限制連線。請等待約 1 分鐘後再試一次。</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>關閉</value>
@@ -4667,7 +4670,7 @@ Switch display language.</value>
     <value>重新產生 QR 碼和 PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>重新產生後，所有裝置都會登出。每次重新啟動應用程式時，QR 碼和 PIN 也會變更，但已登入的裝置在最後一次使用後的 30 天內仍可繼續檢視。</value>
+    <value>重新產生後，所有裝置都會登出。每次重新啟動應用程式時，QR 碼和 PIN 也會變更，但已登入的裝置在最後一次存取後的 30 天內仍可繼續檢視。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新產生</value>
@@ -4679,13 +4682,13 @@ Switch display language.</value>
     <value>使用手機等裝置檢視期間，防止電腦自動進入睡眠。停止檢視後，電腦會依本身的設定進入睡眠。</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
-    <value>最近檢視的裝置</value>
+    <value>最近連線的裝置</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>已登入的裝置，以及自 MediaDeck 啟動以來檢視過此電腦檔案的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
+    <value>顯示已登入的裝置，以及自 MediaDeck 啟動以來連線過的裝置。需要 PIN 時，可以個別中斷裝置的連線。中斷連線的裝置必須重新登入才能繼續檢視。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>尚無裝置檢視過檔案。</value>
+    <value>尚無已連線的裝置。</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>中斷連線</value>

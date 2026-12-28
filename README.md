@@ -161,7 +161,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 
 ## Settings and command-line options
 
-Settings are created on first launch and can be changed in the app: scanned folders and file types, loading batch sizes, external programs per media type (for example VLC), thumbnail size and quality, accent color, and display language.
+Settings are created on first launch and can be changed in the app: scanned folders and file types, loading batch sizes, external programs per media type (for example VLC), thumbnail display and size, accent color, and display language.
 
 To keep the library in a specific folder (the settings, state files, thumbnails and database are stored under it), start MediaDeck with `--base`:
 

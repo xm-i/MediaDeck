@@ -1953,7 +1953,7 @@ Switch display language.</value>
     <value>Analyse</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configurer les extensions cibles et le mode d’analyse.</value>
+    <value>Configurez les extensions de fichiers à analyser.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Recherche</value>
@@ -1968,10 +1968,10 @@ Switch display language.</value>
     <value>Configurer la taille de création des miniatures et d’autres paramètres.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>Paramètres des miniatures</value>
+    <value>Création des miniatures</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>Configurez la qualité et la taille des miniatures générées automatiquement.</value>
+    <value>Configurez la taille des nouvelles miniatures.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>Taille des petites miniatures (px)</value>
@@ -2499,7 +2499,7 @@ Switch display language.</value>
     <value>Recréer de la même manière que les miniatures actuelles</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Utilise la même position de la vidéo, la même page du PDF, la même image de l’archive ou le même élément du groupe de dossiers que chaque miniature actuelle. Les miniatures définies à partir d’un autre fichier image sont ignorées. Notez que les miniatures créées dans la v1.2.0 ou une version antérieure sont recréées comme lors de l’ajout des fichiers, même si elles ont été définies à partir d’un autre fichier image ou d’une image, d’une page ou d’un élément que vous avez choisi.</value>
+    <value>Recrée chaque miniature à partir de la même position vidéo, de la même page PDF, de la même image d’archive ou du même élément du groupe de dossiers que la miniature actuelle. Les miniatures définies à partir d’un autre fichier image sont ignorées. Toutefois, les miniatures créées dans la v1.2.0 ou une version antérieure, même choisies manuellement ou définies à partir d’un autre fichier image, sont générées automatiquement selon la même méthode par défaut que lors du premier ajout du fichier à la bibliothèque.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Les paramètres ne peuvent pas être modifiés pendant l’exécution</value>
@@ -2529,7 +2529,7 @@ Switch display language.</value>
     <value>Régénération interrompue</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>La régénération se poursuit même si vous fermez cette fenêtre. Vous pouvez la rouvrir depuis « Tâches en arrière-plan » dans la barre d’état. La régénération s’interrompt si vous quittez l’application.</value>
+    <value>La régénération se poursuit même si vous fermez cette fenêtre. Vous pouvez la rouvrir depuis « Tâches en arrière-plan » dans la barre d’état pour suivre sa progression. Le traitement s’interrompt si vous quittez l’application.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Régénération des miniatures terminée</value>
@@ -2603,7 +2603,7 @@ Switch display language.</value>
     <value>Modifications de fichiers non traitées</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Des déplacements ou suppressions de fichiers effectués en dehors de l’application ont été détectés.</value>
+    <value>Des ajouts, déplacements, renommages ou suppressions de fichiers effectués en dehors de MediaDeck ont été détectés.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
     <value>Affichage : {0} élément</value>
@@ -2791,7 +2791,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Voulez-vous vraiment retirer ce dossier de la bibliothèque ? Cette action est irréversible.</value>
+    <value>Retirer ce dossier ?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>Ce dossier n’est plus analysé et ses modifications ne sont plus détectées. Les fichiers sur le disque ne sont pas supprimés, et ceux déjà présents dans la bibliothèque sont conservés.</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>Retirer</value>
@@ -3740,7 +3743,7 @@ Switch display language.</value>
     <value>Le fichier est introuvable ou illisible, ou une autre application utilise peut-être le Presse-papiers. Réessayez.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>Les fichiers eux-mêmes ne sont pas supprimés. Les étiquettes, descriptions et autres informations enregistrées dans MediaDeck seront perdues.</value>
+    <value>Les fichiers eux-mêmes ne sont pas supprimés. Les étiquettes, classements, descriptions et autres informations enregistrées dans MediaDeck seront perdus.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Déplacer ce fichier vers la Corbeille ?</value>
@@ -3752,7 +3755,7 @@ Switch display language.</value>
     <value>Déplacer {0} fichiers vers la Corbeille ?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>Vous pouvez restaurer les fichiers depuis la Corbeille, mais les étiquettes, descriptions et autres informations enregistrées dans MediaDeck seront perdues.</value>
+    <value>Vous pouvez restaurer les fichiers depuis la Corbeille, mais les étiquettes, classements, descriptions et autres informations enregistrées dans MediaDeck seront perdus.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
     <value>{0} fichier déplacé vers la Corbeille</value>
@@ -4148,7 +4151,7 @@ Switch display language.</value>
     <value>Reprendre la lecture à la dernière position</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la position n’est pas mémorisée.</value>
+    <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la lecture commence toujours depuis le début et la position n’est pas mémorisée.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Aperçu des vidéos au survol</value>
@@ -4265,7 +4268,7 @@ Switch display language.</value>
     <value>Aucun doublon trouvé</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>Les fichiers dont le hachage n’a pas encore été calculé ne sont pas inclus.</value>
+    <value>Les fichiers dont le calcul d’empreinte n’est pas encore terminé ne sont pas inclus.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Groupes de doublons</value>
@@ -4463,7 +4466,7 @@ Switch display language.</value>
     <value>Le code PIN est incorrect.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Trop de tentatives incorrectes. Patientez environ une minute, puis réessayez.</value>
+    <value>L’accès est temporairement limité après trop de tentatives incorrectes. Patientez environ une minute, puis réessayez.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Fermer</value>
@@ -4799,7 +4802,7 @@ Switch display language.</value>
     <value>Régénérer le code QR et le code PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tous les appareils sont déconnectés. Le code QR et le code PIN changent aussi à chaque redémarrage de l’application, mais les appareils déjà connectés le restent pendant 30 jours après leur dernière utilisation.</value>
+    <value>Tous les appareils sont déconnectés. Le code QR et le code PIN changent aussi à chaque redémarrage de l’application, mais les appareils déjà connectés le restent pendant 30 jours après leur dernier accès.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Régénérer</value>
@@ -4814,10 +4817,10 @@ Switch display language.</value>
     <value>Appareils récents</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Appareils connectés et appareils ayant consulté des fichiers de ce PC depuis le démarrage de MediaDeck. Si un code PIN est exigé, vous pouvez déconnecter chaque appareil. Un appareil déconnecté doit se reconnecter pour poursuivre la consultation.</value>
+    <value>Liste des appareils connectés et de ceux qui se sont connectés depuis le démarrage de MediaDeck. Si un code PIN est exigé, vous pouvez déconnecter chaque appareil. Un appareil déconnecté doit se reconnecter pour poursuivre la consultation.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>Aucun appareil pour le moment.</value>
+    <value>Aucun appareil ne s’est encore connecté.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>Déconnecter</value>

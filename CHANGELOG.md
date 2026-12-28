@@ -52,7 +52,7 @@
 - Improved the Duplicate File Finder so that you can compare thumbnails and details side by side and choose which files to keep
 - Improved the search box to make conditions easier to tell apart and to accept file sizes with units, such as "400MB"
 - Improved search results so that files inside folder groups are no longer listed one by one (you can switch this with "Show folder group contents")
-- Improved bulk thumbnail regeneration to continue after you close the window and to recreate thumbnails from the same scene or page as the current ones (thumbnails created in v1.2.0 or earlier are recreated the same way as when the file was registered, even if you had chosen the scene or image yourself)
+- Improved bulk thumbnail regeneration to continue after you close the window and to recreate thumbnails from the same scene or page as the current ones (thumbnails created in v1.2.0 or earlier—even if manually chosen or set from another image file—are automatically generated using the same default method as when the file is first added to the library)
 - Improved registration so that files that cannot be read are also added and marked with a read error
 - Improved folder settings so that you can choose for each folder whether to scan it automatically on startup
 - Improved the speed of loading lists, registering files, changing ratings in bulk, and showing files in the detail viewer, and reduced memory use

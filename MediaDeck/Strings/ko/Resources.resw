@@ -1911,7 +1911,7 @@ Switch display language.</value>
     <value>스캔</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>대상 확장자 및 스캔 방법을 설정합니다.</value>
+    <value>스캔 대상 파일 확장자를 설정합니다.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>검색</value>
@@ -1926,10 +1926,10 @@ Switch display language.</value>
     <value>썸네일 생성 크기 등을 설정합니다.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>썸네일 설정</value>
+    <value>썸네일 생성</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>자동 생성되는 썸네일의 품질과 크기를 설정합니다.</value>
+    <value>새로 만드는 썸네일의 크기를 설정합니다.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>작은 썸네일 크기(px)</value>
@@ -2454,7 +2454,7 @@ Switch display language.</value>
     <value>현재 썸네일과 같은 방법으로 다시 만들기</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>동영상 재생 위치, PDF 페이지, 압축 파일의 이미지, 폴더 그룹의 항목은 현재 썸네일과 같은 것을 사용합니다. 다른 이미지 파일로 지정한 썸네일은 다시 만들지 않고 건너뜁니다. 단, v1.2.0 이전에 만든 썸네일은 다른 이미지 파일이나 직접 선택한 프레임·페이지·항목으로 만든 것이라도 등록 시와 같은 방법으로 다시 만들어집니다.</value>
+    <value>동영상은 현재 썸네일과 같은 재생 위치, PDF는 같은 페이지, 압축 파일은 같은 이미지, 폴더 그룹은 같은 항목으로 다시 만듭니다. 다른 이미지 파일로 지정한 썸네일은 건너뜁니다. 단, v1.2.0 이전에 만든 썸네일은 수동으로 선택했거나 다른 이미지 파일로 지정한 것이더라도 파일을 라이브러리에 처음 등록했을 때와 같은 기본 방법으로 자동 생성됩니다.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>실행 중에는 설정을 변경할 수 없습니다</value>
@@ -2481,7 +2481,7 @@ Switch display language.</value>
     <value>처리를 중단했습니다</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>이 창을 닫아도 다시 생성은 계속됩니다. 상태 표시줄의 '백그라운드 작업'에서 이 창을 다시 열 수 있습니다. 앱을 종료하면 중단됩니다.</value>
+    <value>이 창을 닫아도 다시 생성은 계속됩니다. 진행 상황은 상태 표시줄의 '백그라운드 작업'에서 이 창을 다시 열어 확인할 수 있습니다. 앱을 종료하면 처리가 중단됩니다.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>썸네일 다시 생성이 완료되었습니다</value>
@@ -2555,7 +2555,7 @@ Switch display language.</value>
     <value>처리되지 않은 파일 변경</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>외부에서 파일 이동 또는 삭제가 감지되었습니다.</value>
+    <value>MediaDeck 외부에서 파일 추가, 이동, 이름 변경 또는 삭제가 감지되었습니다.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
     <value>표시 중: {0}개</value>
@@ -2737,7 +2737,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>이 폴더를 목록에서 제거하시겠습니까? 이 작업은 실행 취소할 수 없습니다.</value>
+    <value>이 폴더의 등록을 해제하시겠습니까?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>이 폴더를 스캔 및 변경 감지 대상에서 제외합니다. 디스크의 파일은 삭제되지 않으며, 이미 라이브러리에 등록된 파일도 남습니다.</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>제거</value>
@@ -3680,7 +3683,7 @@ Switch display language.</value>
     <value>파일을 찾을 수 없거나 읽을 수 없습니다. 다른 앱에서 클립보드를 사용하고 있을 수도 있습니다. 다시 시도하세요.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>파일 자체는 삭제되지 않습니다. MediaDeck에 등록한 태그, 설명 등의 정보는 손실됩니다.</value>
+    <value>파일 자체는 삭제되지 않습니다. MediaDeck에 등록한 태그, 등급, 설명 등의 정보는 손실됩니다.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>이 파일을 휴지통으로 이동하시겠습니까?</value>
@@ -3689,7 +3692,7 @@ Switch display language.</value>
     <value>파일 {0}개를 휴지통으로 이동하시겠습니까?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>파일은 휴지통에서 복원할 수 있지만 MediaDeck에 등록한 태그, 설명 등의 정보는 손실됩니다.</value>
+    <value>파일은 휴지통에서 복원할 수 있지만 MediaDeck에 등록한 태그, 등급, 설명 등의 정보는 손실됩니다.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>파일 {0}개를 휴지통으로 이동했습니다</value>
@@ -4040,7 +4043,7 @@ Switch display language.</value>
     <value>마지막 위치부터 이어서 재생</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>재생을 멈춘 위치를 기억해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 위치를 기억하지 않습니다.</value>
+    <value>재생을 멈춘 위치를 기록해 두었다가 다음에 열 때 이어서 재생합니다. 5분 미만의 동영상이나 거의 끝까지 본 동영상은 처음부터 재생합니다. 끄면 항상 처음부터 재생하며 위치도 기록하지 않습니다.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>마우스를 올리면 동영상 미리 보기</value>
@@ -4151,7 +4154,7 @@ Switch display language.</value>
     <value>중복 파일을 찾지 못했습니다</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>아직 해시를 계산하지 않은 파일은 대상에 포함되지 않습니다.</value>
+    <value>해시 계산이 아직 끝나지 않은 파일은 대상에 포함되지 않습니다.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>중복 그룹</value>
@@ -4331,7 +4334,7 @@ Switch display language.</value>
     <value>PIN이 올바르지 않습니다.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>잘못된 PIN을 여러 번 입력하여 잠시 입력할 수 없습니다. 1분 정도 기다린 후 다시 시도하세요.</value>
+    <value>잘못된 입력이 계속되어 일시적으로 연결이 제한되었습니다. 1분 정도 기다린 후 다시 시도하세요.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>닫기</value>
@@ -4667,7 +4670,7 @@ Switch display language.</value>
     <value>QR 코드와 PIN 재발급</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>재발급하면 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 QR 코드와 PIN이 바뀌지만, 이미 로그인한 기기는 마지막으로 사용한 후 30일 동안 그대로 볼 수 있습니다.</value>
+    <value>재발급하면 모든 기기가 로그아웃됩니다. 앱을 다시 시작할 때도 QR 코드와 PIN이 바뀌지만, 이미 로그인한 기기는 마지막으로 액세스한 후 30일 동안 그대로 사용할 수 있습니다.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>재발급</value>
@@ -4679,13 +4682,13 @@ Switch display language.</value>
     <value>휴대폰 등으로 보는 동안 PC가 자동으로 절전 모드로 전환되지 않게 합니다. 보기를 마치면 PC 설정에 따라 절전 모드로 전환됩니다.</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
-    <value>최근에 본 기기</value>
+    <value>최근 연결한 기기</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>로그인한 기기와 MediaDeck를 시작한 후 이 PC의 파일을 본 기기입니다. PIN이 필요하도록 설정하면 기기별로 연결을 끊을 수 있습니다. 연결을 끊은 기기에서 다시 보려면 로그인해야 합니다.</value>
+    <value>로그인한 기기와 MediaDeck를 시작한 후 연결한 기기의 목록입니다. PIN이 필요하도록 설정하면 기기별로 연결을 끊을 수 있습니다. 연결을 끊은 기기에서 다시 보려면 다시 로그인해야 합니다.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>아직 본 기기가 없습니다.</value>
+    <value>아직 연결한 기기가 없습니다.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>연결 끊기</value>

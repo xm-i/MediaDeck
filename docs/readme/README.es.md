@@ -161,7 +161,7 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 
 ## Configuración y opciones de línea de comandos
 
-La configuración se crea en el primer inicio y se puede cambiar en la aplicación: carpetas y tipos de archivo que se escanean, cantidad de elementos por carga, programas externos por tipo de medio (por ejemplo, VLC), tamaño y calidad de las miniaturas, color de énfasis e idioma de la interfaz.
+La configuración se crea en el primer inicio y se puede cambiar en la aplicación: carpetas y tipos de archivo que se escanean, cantidad de elementos por carga, programas externos por tipo de medio (por ejemplo, VLC), visualización y tamaño de las miniaturas, color de énfasis e idioma de la interfaz.
 
 Para guardar la biblioteca en una carpeta concreta (en ella se almacenan la configuración, los archivos de estado, las miniaturas y la base de datos), inicie MediaDeck con `--base`:
 

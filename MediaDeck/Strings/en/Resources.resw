@@ -1951,7 +1951,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Scan</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configure target extensions and scan methods.</value>
+    <value>Configure which file extensions are scanned.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Search</value>
@@ -1966,10 +1966,10 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Configure thumbnail creation size and other settings.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>Thumbnail settings</value>
+    <value>Thumbnail creation</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>Configure the quality and size of automatically generated thumbnails.</value>
+    <value>Configure the size of newly created thumbnails.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>Small thumbnail size (px)</value>
@@ -2494,7 +2494,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Recreate the same way as the current thumbnails</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Uses the same video position, PDF page, archive image, or folder group item as each current thumbnail. Thumbnails set from another image file are skipped. Note that thumbnails created in v1.2.0 or earlier are recreated the same way as when the files were added, even if they were set from another image file or from a frame, page, or item you chose.</value>
+    <value>Recreates each thumbnail from the same video position, PDF page, archive image, or folder group item as the current thumbnail. Thumbnails set from another image file are skipped. However, thumbnails created in v1.2.0 or earlier—even if manually chosen or set from another image file—are automatically generated using the same default method as when the file is first added to the library.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Settings by media type</value>
@@ -2527,7 +2527,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Regeneration canceled</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>Regeneration continues even if you close this window. You can reopen it from "Background tasks" in the status bar. Exiting the app stops the regeneration.</value>
+    <value>Regeneration continues even if you close this window. You can reopen this window from "Background tasks" in the status bar to check progress. Exiting the app stops the regeneration.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Thumbnail regeneration completed</value>
@@ -2601,7 +2601,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Pending file changes</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Files were moved or deleted outside MediaDeck.</value>
+    <value>Files were added, moved, renamed, or deleted outside MediaDeck.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
     <value>Showing: {0} item</value>
@@ -2789,7 +2789,10 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Are you sure you want to remove this folder? This action cannot be undone.</value>
+    <value>Remove this folder?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>Stops scanning this folder and detecting changes in it. The files on your disk are not deleted, and files already in the library remain.</value>
   </data>
 
   <!-- TagManager Dialogs -->
@@ -3735,7 +3738,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>The file could not be found or read, or another app may be using the clipboard. Try again.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>The files themselves are not deleted. Tags, descriptions, and other information added in MediaDeck will be lost.</value>
+    <value>The files themselves are not deleted. Tags, ratings, descriptions, and other information added in MediaDeck will be lost.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Move this file to the Recycle Bin?</value>
@@ -3747,7 +3750,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Move {0} files to the Recycle Bin?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>You can restore the files from the Recycle Bin, but tags, descriptions, and other information added in MediaDeck will be lost.</value>
+    <value>You can restore the files from the Recycle Bin, but tags, ratings, descriptions, and other information added in MediaDeck will be lost.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
     <value>{0} file moved to the Recycle Bin</value>
@@ -4146,7 +4149,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Resume where you left off</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, positions are not remembered.</value>
+    <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, videos always play from the beginning and positions are not remembered.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Preview videos on hover</value>
@@ -4263,7 +4266,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>No duplicates found</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>Files whose hash has not been calculated yet are not included.</value>
+    <value>Files whose hash calculation has not finished yet are not included.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Duplicate groups</value>
@@ -4461,7 +4464,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>The PIN is incorrect.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Too many incorrect attempts. Wait about a minute and try again.</value>
+    <value>Access is temporarily restricted due to too many incorrect attempts. Wait about a minute and try again.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Close</value>
@@ -4797,7 +4800,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Reissue the QR code and PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Reissuing signs out all devices. The QR code and PIN also change each time the app restarts, but devices that are already signed in can keep viewing for 30 days after their last use.</value>
+    <value>Reissuing signs out all devices. The QR code and PIN also change each time the app restarts, but devices that are already signed in can keep viewing for 30 days after their last access.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Reissue</value>
@@ -4812,10 +4815,10 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Recent devices</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Devices that are signed in, and devices that have viewed files on this PC since MediaDeck started. When a PIN is required, you can disconnect each device. A disconnected device must sign in again to continue viewing.</value>
+    <value>Devices that are signed in, and devices that have connected since MediaDeck started. When a PIN is required, you can disconnect each device. A disconnected device must sign in again to continue viewing.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>No device has viewed files yet.</value>
+    <value>No devices have connected yet.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>Disconnect</value>

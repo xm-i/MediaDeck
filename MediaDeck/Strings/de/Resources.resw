@@ -1645,7 +1645,7 @@ Restart the app for the change to take effect.</value>
     <value>Der Datenordner hat sich geändert. Der Speicherort der Miniaturansichten wurde entsprechend angepasst: {0}</value>
   </data>
   <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
-    <value>Der Datenordner hat sich geändert, aber weder am vorherigen noch am aktuellen Ort wurden Miniaturansichten gefunden. Fehlende Miniaturansichten können Sie im Kontextmenü der Dateien mit „Miniaturansicht neu erstellen“ wiederherstellen.</value>
+    <value>Der Datenordner hat sich geändert, aber weder am vorherigen noch am aktuellen Ort wurden Miniaturansichten gefunden. Fehlende Miniaturansichten können Sie im Kontextmenü der Dateien mit „Miniaturansicht neu erstellen...“ wiederherstellen.</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck konnte nicht gestartet werden</value>
@@ -1953,7 +1953,7 @@ Switch display language.</value>
     <value>Scannen</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Zu scannende Dateierweiterungen und Scanmethoden konfigurieren.</value>
+    <value>Zu scannende Dateierweiterungen konfigurieren.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Suche</value>
@@ -1968,10 +1968,10 @@ Switch display language.</value>
     <value>Erstellungsgröße und weitere Einstellungen für Miniaturansichten konfigurieren.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>Einstellungen für Miniaturansichten</value>
+    <value>Erstellung von Miniaturansichten</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>Qualität und Größe automatisch erstellter Miniaturansichten konfigurieren.</value>
+    <value>Größe neu erstellter Miniaturansichten konfigurieren.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>Größe kleiner Miniaturansichten (px)</value>
@@ -2499,7 +2499,7 @@ Switch display language.</value>
     <value>Auf die gleiche Weise wie die aktuellen Miniaturansichten neu erstellen</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Verwendet dieselbe Videoposition, PDF-Seite, dasselbe Archivbild bzw. dasselbe Element der Ordnergruppe wie die aktuelle Miniaturansicht. Miniaturansichten aus einer anderen Bilddatei werden übersprungen. Hinweis: Miniaturansichten, die in v1.2.0 oder früher erstellt wurden, werden wie beim Hinzufügen der Dateien neu erstellt, auch wenn sie aus einer anderen Bilddatei oder einem selbst gewählten Frame, einer Seite oder einem Element stammen.</value>
+    <value>Erstellt jede Miniaturansicht aus derselben Videoposition, derselben PDF-Seite, demselben Archivbild oder demselben Element der Ordnergruppe wie die aktuelle Miniaturansicht neu. Miniaturansichten aus einer anderen Bilddatei werden übersprungen. Miniaturansichten, die in v1.2.0 oder früher erstellt wurden, werden jedoch selbst dann, wenn sie manuell gewählt oder aus einer anderen Bilddatei festgelegt wurden, automatisch mit derselben Standardmethode neu erstellt wie beim ersten Hinzufügen der Datei zur Bibliothek.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Einstellungen können während der Ausführung nicht geändert werden</value>
@@ -2529,7 +2529,7 @@ Switch display language.</value>
     <value>Neuerstellung abgebrochen</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>Die Neuerstellung läuft weiter, auch wenn Sie dieses Fenster schließen. Über „Hintergrundaufgaben“ in der Statusleiste können Sie es wieder öffnen. Beim Beenden der App wird die Neuerstellung abgebrochen.</value>
+    <value>Die Neuerstellung läuft weiter, auch wenn Sie dieses Fenster schließen. Über „Hintergrundaufgaben“ in der Statusleiste können Sie dieses Fenster wieder öffnen und den Fortschritt prüfen. Beim Beenden der App wird die Verarbeitung abgebrochen.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Neuerstellung der Miniaturansichten abgeschlossen</value>
@@ -2603,7 +2603,7 @@ Switch display language.</value>
     <value>Unverarbeitete Dateiänderungen</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Es wurden Dateien erkannt, die außerhalb von MediaDeck verschoben oder gelöscht wurden.</value>
+    <value>Es wurde erkannt, dass Dateien außerhalb von MediaDeck hinzugefügt, verschoben, umbenannt oder gelöscht wurden.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
     <value>Angezeigt: {0} Element</value>
@@ -2791,7 +2791,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Möchten Sie diesen Ordner wirklich entfernen? Dieser Vorgang kann nicht rückgängig gemacht werden.</value>
+    <value>Diesen Ordner entfernen?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>Dieser Ordner wird nicht mehr gescannt und nicht mehr auf Änderungen überwacht. Die Dateien auf dem Datenträger werden nicht gelöscht, und bereits aufgenommene Dateien bleiben in der Bibliothek.</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>Entfernen</value>
@@ -3740,7 +3743,7 @@ Switch display language.</value>
     <value>Die Datei wurde nicht gefunden oder konnte nicht gelesen werden, oder die Zwischenablage wird von einer anderen App verwendet. Versuchen Sie es erneut.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>Die Dateien selbst werden nicht gelöscht. Tags, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
+    <value>Die Dateien selbst werden nicht gelöscht. Tags, Bewertungen, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Diese Datei in den Papierkorb verschieben?</value>
@@ -3752,7 +3755,7 @@ Switch display language.</value>
     <value>{0} Dateien in den Papierkorb verschieben?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>Sie können die Dateien aus dem Papierkorb wiederherstellen, aber Tags, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
+    <value>Sie können die Dateien aus dem Papierkorb wiederherstellen, aber Tags, Bewertungen, Beschreibungen und andere in MediaDeck gespeicherte Informationen gehen verloren.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
     <value>{0} Datei in den Papierkorb verschoben</value>
@@ -4148,7 +4151,7 @@ Switch display language.</value>
     <value>An der letzten Position fortsetzen</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>Merkt sich, wo Sie die Wiedergabe beendet haben, und setzt sie beim nächsten Öffnen dort fort. Videos unter 5 Minuten und fast zu Ende gesehene Videos werden von Anfang an abgespielt. Wenn deaktiviert, werden keine Positionen gespeichert.</value>
+    <value>Merkt sich, wo Sie die Wiedergabe beendet haben, und setzt sie beim nächsten Öffnen dort fort. Videos unter 5 Minuten und fast zu Ende gesehene Videos werden von Anfang an abgespielt. Wenn deaktiviert, starten Videos immer von Anfang an und Positionen werden nicht gespeichert.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Videovorschau beim Zeigen mit der Maus</value>
@@ -4265,7 +4268,7 @@ Switch display language.</value>
     <value>Keine Duplikate gefunden</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>Dateien, deren Hash noch nicht berechnet wurde, werden nicht berücksichtigt.</value>
+    <value>Dateien, deren Hash-Berechnung noch nicht abgeschlossen ist, werden nicht berücksichtigt.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Duplikatgruppen</value>
@@ -4463,7 +4466,7 @@ Switch display language.</value>
     <value>Die PIN ist falsch.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Zu viele Fehlversuche. Warten Sie etwa eine Minute, und versuchen Sie es erneut.</value>
+    <value>Aufgrund zu vieler Fehlversuche ist der Zugriff vorübergehend eingeschränkt. Warten Sie etwa eine Minute, und versuchen Sie es erneut.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Schließen</value>
@@ -4799,7 +4802,7 @@ Switch display language.</value>
     <value>QR-Code und PIN neu generieren</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Dabei werden alle Geräte abgemeldet. QR-Code und PIN ändern sich auch bei jedem Neustart der App, bereits angemeldete Geräte bleiben jedoch bis 30 Tage nach der letzten Verwendung angemeldet.</value>
+    <value>Dabei werden alle Geräte abgemeldet. QR-Code und PIN ändern sich auch bei jedem Neustart der App, bereits angemeldete Geräte bleiben jedoch bis 30 Tage nach dem letzten Zugriff angemeldet.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Neu generieren</value>
@@ -4814,10 +4817,10 @@ Switch display language.</value>
     <value>Zuletzt verwendete Geräte</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Angemeldete Geräte und Geräte, die seit dem Start von MediaDeck auf Dateien dieses PCs zugegriffen haben. Wenn eine PIN erforderlich ist, können Sie jedes Gerät einzeln trennen. Ein getrenntes Gerät muss sich erneut anmelden.</value>
+    <value>Liste der angemeldeten Geräte und der Geräte, die seit dem Start von MediaDeck eine Verbindung hergestellt haben. Wenn eine PIN erforderlich ist, können Sie jedes Gerät einzeln trennen. Ein getrenntes Gerät muss sich erneut anmelden, um weiter zuzugreifen.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>Bisher hat kein Gerät zugegriffen.</value>
+    <value>Es hat sich noch kein Gerät verbunden.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>Trennen</value>

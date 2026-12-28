@@ -1609,7 +1609,7 @@ Restart the app for the change to take effect.</value>
     <value>数据保存位置已更改，因此已将缩略图的位置改为当前保存位置：{0}</value>
   </data>
   <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
-    <value>数据保存位置已更改，但在之前的位置和当前位置都没有找到缩略图。对于未显示的缩略图，可以在文件的右键菜单中选择“重新生成缩略图”来重新生成。</value>
+    <value>数据保存位置已更改，但在之前的位置和当前位置都没有找到缩略图。对于未显示的缩略图，可以在文件的右键菜单中选择“重新生成缩略图...”来重新生成。</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>无法启动 MediaDeck</value>
@@ -1911,7 +1911,7 @@ Switch display language.</value>
     <value>扫描</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>设置目标扩展名和扫描方式。</value>
+    <value>设置要扫描的文件扩展名。</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>搜索</value>
@@ -1926,10 +1926,10 @@ Switch display language.</value>
     <value>设置缩略图的生成尺寸等。</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>缩略图设置</value>
+    <value>缩略图创建</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>设置自动生成的缩略图的质量和尺寸。</value>
+    <value>设置新创建的缩略图的尺寸。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>小缩略图尺寸（px）</value>
@@ -2454,7 +2454,7 @@ Switch display language.</value>
     <value>以与当前缩略图相同的方式重新生成</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>视频播放位置、PDF 页面、压缩包中的图片和文件夹组中的项目将使用与当前缩略图相同的内容。从其他图片文件指定的缩略图将跳过，不重新生成。但是，在 v1.2.0 及更早版本中生成的缩略图，即使是从其他图片文件或手动选择的帧、页面、项目生成的，也会以与添加文件时相同的方式重新生成。</value>
+    <value>视频将使用与当前缩略图相同的播放位置、PDF 使用相同的页面、压缩文件使用相同的图片、文件夹组使用相同的项目重新生成。从其他图片文件指定的缩略图将跳过。不过，在 v1.2.0 及更早版本中创建的缩略图，即使是手动选择的或从其他图片文件指定的，也会按照文件首次添加到媒体库时的默认方式自动生成。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>运行期间无法更改设置</value>
@@ -2481,7 +2481,7 @@ Switch display language.</value>
     <value>已中止处理</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>关闭此窗口后，重新生成仍会继续。可以从状态栏的“后台任务”重新打开此窗口。退出应用时会中止。</value>
+    <value>关闭此窗口后，重新生成仍会继续。可以从状态栏的“后台任务”重新打开此窗口以查看进度。退出应用时会中断处理。</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>缩略图重新生成已完成</value>
@@ -2555,7 +2555,7 @@ Switch display language.</value>
     <value>未处理的文件更改</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>检测到文件在外部被移动或删除。</value>
+    <value>检测到在 MediaDeck 外部添加、移动、重命名或删除了文件。</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
     <value>正在显示：{0} 项</value>
@@ -2737,7 +2737,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>是否移除此文件夹？此操作无法撤消。</value>
+    <value>是否移除此文件夹？</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>不再扫描此文件夹，也不再检测其中的更改。磁盘上的文件不会被删除，已加入媒体库的文件也会保留。</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>移除</value>
@@ -3680,7 +3683,7 @@ Switch display language.</value>
     <value>找不到或无法读取文件，也可能是其他应用正在使用剪贴板。请重试。</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>文件本身不会被删除。在 MediaDeck 中添加的标签、说明等信息将会丢失。</value>
+    <value>文件本身不会被删除。在 MediaDeck 中添加的标签、评分、说明等信息将会丢失。</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>是否将此文件移到回收站？</value>
@@ -3689,7 +3692,7 @@ Switch display language.</value>
     <value>是否将 {0} 个文件移到回收站？</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>文件可以从回收站还原，但在 MediaDeck 中添加的标签、说明等信息将会丢失。</value>
+    <value>文件可以从回收站还原，但在 MediaDeck 中添加的标签、评分、说明等信息将会丢失。</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>已将 {0} 个文件移到回收站</value>
@@ -4040,7 +4043,7 @@ Switch display language.</value>
     <value>从上次停止的位置继续播放</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>记住停止播放的位置，下次打开时从该位置继续播放。不足 5 分钟的视频和几乎看完的视频从头播放。关闭后不再记住位置。</value>
+    <value>记录停止播放的位置，下次打开时从该位置继续播放。不足 5 分钟的视频和几乎看完的视频从头播放。关闭后始终从头播放，且不记录位置。</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>悬停时预览视频</value>
@@ -4151,7 +4154,7 @@ Switch display language.</value>
     <value>未找到重复项</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>尚未计算哈希的文件不在检测范围内。</value>
+    <value>尚未完成哈希计算的文件不在检测范围内。</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>重复组</value>
@@ -4331,7 +4334,7 @@ Switch display language.</value>
     <value>PIN 不正确。</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>输入错误次数过多，暂时无法登录。请等待约 1 分钟后重试。</value>
+    <value>由于连续输入错误，已暂时限制连接。请等待约 1 分钟后重试。</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>关闭</value>
@@ -4667,7 +4670,7 @@ Switch display language.</value>
     <value>重新生成二维码和 PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>重新生成后，所有设备都会退出登录。每次重新启动应用时，二维码和 PIN 也会更改，但已登录的设备在最后一次使用后的 30 天内仍可继续查看。</value>
+    <value>重新生成后，所有设备都会退出登录。每次重新启动应用时，二维码和 PIN 也会更改，但已登录的设备在最后一次访问后的 30 天内仍可继续查看。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>重新生成</value>
@@ -4679,13 +4682,13 @@ Switch display language.</value>
     <value>使用手机等设备查看期间，防止电脑自动进入睡眠状态。停止查看后，电脑会按自身的设置进入睡眠状态。</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
-    <value>最近查看的设备</value>
+    <value>最近连接的设备</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>已登录的设备，以及自 MediaDeck 启动以来查看过此电脑文件的设备。要求输入 PIN 时，可以逐个断开设备。断开的设备需要重新登录才能继续查看。</value>
+    <value>显示已登录的设备，以及自 MediaDeck 启动以来连接过的设备。要求输入 PIN 时，可以逐个断开设备。断开的设备需要重新登录才能继续查看。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>还没有设备查看过文件。</value>
+    <value>尚未有设备连接。</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>断开</value>

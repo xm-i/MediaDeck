@@ -52,7 +52,7 @@
 - La recherche de doublons permet désormais de comparer côte à côte les miniatures et les informations pour choisir les fichiers à conserver
 - Les conditions de la zone de recherche sont désormais plus faciles à distinguer, et la taille des fichiers peut être saisie avec une unité, par exemple « 400MB »
 - Les fichiers des groupes de dossiers n’apparaissent plus un à un dans les résultats de recherche (réglable avec « Afficher le contenu des groupes de dossiers »)
-- La régénération des miniatures se poursuit désormais après la fermeture de la fenêtre et peut utiliser la même scène ou la même page que la miniature actuelle (les miniatures créées avec la v1.2.0 ou une version antérieure sont recréées comme lors de l’ajout du fichier, même si vous aviez choisi vous-même la scène ou l’image)
+- La régénération des miniatures se poursuit désormais après la fermeture de la fenêtre et peut utiliser la même scène ou la même page que la miniature actuelle (les miniatures créées dans la v1.2.0 ou une version antérieure, même choisies manuellement ou définies à partir d’un autre fichier image, sont générées automatiquement selon la même méthode par défaut que lors du premier ajout du fichier à la bibliothèque)
 - Les fichiers illisibles sont désormais ajoutés eux aussi et signalés comme tels
 - Il est désormais possible de choisir, pour chaque dossier, s’il doit être analysé automatiquement au démarrage
 - Accélération du chargement des listes, de l’ajout de fichiers, de la modification groupée du classement et de l’affichage dans la visionneuse de détails, et réduction de l’utilisation de la mémoire

@@ -52,7 +52,7 @@
 - En la búsqueda de archivos duplicados ahora se pueden comparar en paralelo las miniaturas y los datos para elegir qué archivos conservar
 - Las condiciones del cuadro de búsqueda ahora se distinguen mejor y los tamaños de archivo se pueden escribir con unidades, por ejemplo «400MB»
 - Los archivos de los grupos de carpetas ya no aparecen uno a uno en los resultados de búsqueda (se puede cambiar con «Mostrar el contenido de los grupos de carpetas»)
-- La regeneración masiva de miniaturas ahora continúa aunque se cierre la ventana y puede usar la misma escena o página que la miniatura actual (las miniaturas creadas con v1.2.0 o anterior se vuelven a crear de la misma forma que al registrar el archivo, aunque usted hubiera elegido la escena o la imagen)
+- La regeneración masiva de miniaturas ahora continúa aunque se cierre la ventana y puede usar la misma escena o página que la miniatura actual (las miniaturas creadas en la v1.2.0 o versiones anteriores, aunque se hayan elegido manualmente o desde otro archivo de imagen, se generan automáticamente con el mismo método predeterminado que cuando se añadió el archivo por primera vez a la biblioteca)
 - Los archivos que no se pueden leer ahora también se registran y se marcan con un error de lectura
 - Ahora se puede configurar en cada carpeta si se escanea automáticamente al iniciar
 - Se han acelerado la carga de las listas, el registro de archivos, el cambio de clasificación de varios archivos y la visualización en el visor de detalles, y se ha reducido el uso de memoria
