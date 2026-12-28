@@ -270,8 +270,11 @@ function Clear-SearchText([int]$Length) {
 # 検索欄に入力して出た最初の候補を選び、比較する値を入力するダイアログを開く
 function Open-PropertyDialog([string]$Text, [switch]$ByMouse) {
   # 前の操作で残った文字と条件を消す
-  [System.Windows.Forms.SendKeys]::SendWait('^f^a{BACKSPACE}')
-  Start-Sleep -Seconds 1
+  foreach ($key in '^f', '^a', '{BACKSPACE}') {
+    [System.Windows.Forms.SendKeys]::SendWait($key)
+    Start-Sleep -Milliseconds 400
+  }
+  Write-PropertyDialog '開く前'
   foreach ($letter in $Text.ToCharArray()) {
     [System.Windows.Forms.SendKeys]::SendWait($letter)
     Start-Sleep -Milliseconds 100
@@ -415,6 +418,65 @@ foreach ($theme in $Themes) {
   Invoke-Prepare state $Work $theme
   Start-App
 
+  # 検索するプロパティの値を、ダイアログで選んで確定する
+  $probes = [ordered]@{
+    'enum-first' = 'prop.mediatype', @('Enter')
+    'enum-down' = 'prop.mediatype', @('Down', 'Enter')
+    'enum-list' = 'prop.mediatype', @('Space', 'Down', 'Enter', 'Enter')
+    'enum-escape' = 'prop.mediatype', @('Space', 'Down', 'Escape', 'Escape')
+    'enum-tab' = 'prop.mediatype', @('Down', 'Tab', 'Enter')
+    'enum-click' = 'prop.mediatype', @('PickByMouse', 'PrimaryButton')
+    'enum-click-enter' = 'prop.mediatype', @('PickByMouse', 'Enter')
+    'health' = 'prop.healthstatus', @('Down', 'Enter')
+    'date' = 'prop.takentime', @('Enter', 'Enter', 'Tab', 'Enter')
+    'date-cancel' = 'prop.takentime', @('CloseButton')
+    'text' = 'prop.description', @('A', 'Enter')
+    'number' = 'prop.width', @('1', 'Enter')
+    'operator' = 'prop.width', @('1', 'BackTab', 'Down', 'Enter')
+    'operator-list' = 'prop.width', @('1', 'BackTab', 'Space', 'Down', 'Enter', 'Enter')
+    'metadata-operator' = 'meta.', @('Tab', 'Enter', 'Down', 'Enter', 'Enter', 'Escape', 'Escape')
+  }
+  $codes = @{ Enter = 0x0D; Down = 0x28; Escape = 0x1B; Space = 0x20; Tab = 0x09; A = 0x41; '1' = 0x31 }
+  if ($theme -eq 'light') {
+    foreach ($probe in $probes.Keys) {
+      Step "property-$probe" {
+        Open-PropertyDialog $probes[$probe][0] -ByMouse:($probe -like '*click*')
+        Write-PropertyDialog "$probe 開いた直後"
+        if ($probe -in 'enum-first', 'date', 'text', 'number') { Save-Picture "property-$probe" $main }
+        foreach ($key in $probes[$probe][1]) {
+          switch ($key) {
+            'BackTab' { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}') }
+            'PickByMouse' {
+              $box = Get-Element '値' -Root $main -Type $types::ComboBox
+              Invoke-Click $box
+              Start-Sleep -Milliseconds 800
+              if ($probe -eq 'enum-click') { Save-Picture 'property-enum-open' $main }
+              Invoke-Click $box.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))[1]
+            }
+            { $_ -like '*Button' } {
+              $name = if ($_ -eq 'PrimaryButton') { 'OK' } else { 'キャンセル' }
+              Invoke-Click (Get-Element $name -Root $main -Type $types::Button)
+            }
+            default { [Native]::Press($codes[$key]) }
+          }
+          Write-PropertyDialog "$probe $key"
+        }
+        if ($probe -eq 'enum-list') { Save-Picture 'property-enum-searched' $main }
+      }
+    }
+    Step 'property-clear' {
+      foreach ($key in '^f', '{BACKSPACE}', '{BACKSPACE}') {
+        [System.Windows.Forms.SendKeys]::SendWait($key)
+        Write-PropertyDialog "後片付け $key"
+      }
+    }
+  }
+
+  # この版では、ほかの画面は撮らない
+  $failures | ForEach-Object { Write-Host "- $_" }
+  Stop-App
+  exit $failures.Count
+
   foreach ($scene in $tabs.Keys) {
     Step $scene {
       Select-Tab $tabs[$scene][0]
@@ -518,58 +580,6 @@ foreach ($theme in $Themes) {
       $window = Open-Window $windows[$scene].Open
       if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
       Save-Picture $scene $window
-    }
-  }
-
-  # 検索するプロパティの値を、ダイアログで選んで確定する
-  $probes = [ordered]@{
-    'enum-first' = 'prop.mediatype', @('Enter')
-    'enum-down' = 'prop.mediatype', @('Down', 'Enter')
-    'enum-list' = 'prop.mediatype', @('Space', 'Down', 'Enter', 'Enter')
-    'enum-escape' = 'prop.mediatype', @('Space', 'Down', 'Escape', 'Escape')
-    'enum-tab' = 'prop.mediatype', @('Down', 'Tab', 'Enter')
-    'enum-click' = 'prop.mediatype', @('PickByMouse', 'PrimaryButton')
-    'enum-click-enter' = 'prop.mediatype', @('PickByMouse', 'Enter')
-    'health' = 'prop.healthstatus', @('Down', 'Enter')
-    'date' = 'prop.takentime', @('Enter', 'Enter', 'Tab', 'Enter')
-    'date-cancel' = 'prop.takentime', @('CloseButton')
-    'text' = 'prop.description', @('A', 'Enter')
-    'number' = 'prop.width', @('1', 'Enter')
-    'operator' = 'prop.width', @('1', 'BackTab', 'Down', 'Enter')
-    'operator-list' = 'prop.width', @('1', 'BackTab', 'Space', 'Down', 'Enter', 'Enter')
-    'metadata-operator' = 'meta.', @('Tab', 'Enter', 'Down', 'Enter', 'Enter', 'Escape', 'Escape')
-  }
-  $codes = @{ Enter = 0x0D; Down = 0x28; Escape = 0x1B; Space = 0x20; Tab = 0x09; A = 0x41; '1' = 0x31 }
-  if ($theme -eq 'light') {
-    foreach ($probe in $probes.Keys) {
-      Step "property-$probe" {
-        Open-PropertyDialog $probes[$probe][0] -ByMouse:($probe -like '*click*')
-        Write-PropertyDialog "$probe 開いた直後"
-        if ($probe -in 'enum-first', 'date', 'text', 'number') { Save-Picture "property-$probe" $main }
-        foreach ($key in $probes[$probe][1]) {
-          switch ($key) {
-            'BackTab' { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}') }
-            'PickByMouse' {
-              $box = Get-Element '値' -Root $main -Type $types::ComboBox
-              Invoke-Click $box
-              Start-Sleep -Milliseconds 800
-              if ($probe -eq 'enum-click') { Save-Picture 'property-enum-open' $main }
-              Invoke-Click $box.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))[1]
-            }
-            { $_ -like '*Button' } {
-              $name = if ($_ -eq 'PrimaryButton') { 'OK' } else { 'キャンセル' }
-              Invoke-Click (Get-Element $name -Root $main -Type $types::Button)
-            }
-            default { [Native]::Press($codes[$key]) }
-          }
-          Write-PropertyDialog "$probe $key"
-        }
-        if ($probe -eq 'enum-list') { Save-Picture 'property-enum-searched' $main }
-      }
-    }
-    Step 'property-clear' {
-      [System.Windows.Forms.SendKeys]::SendWait('^f^a{BACKSPACE}')
-      Write-PropertyDialog '後片付け'
     }
   }
 
