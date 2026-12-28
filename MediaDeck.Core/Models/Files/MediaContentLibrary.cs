@@ -3,6 +3,7 @@ using System.Diagnostics;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -13,6 +14,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.Loaders;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
 namespace MediaDeck.Core.Models.Files;
@@ -132,6 +134,33 @@ public class MediaContentLibrary : ModelBase {
 		get {
 			return this._searchConditionManager.SearchConditionCandidates;
 		}
+	}
+
+	/// <summary>
+	/// 検索欄の入力に一致する候補を、出す順に並べて件数を絞って取得します。
+	/// </summary>
+	/// <param name="word">検索欄の入力。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>出す候補。入力が空の場合は空。</returns>
+	public IReadOnlyList<SearchConditionSuggestion> GetSearchSuggestions(string word, IStringProvider stringProvider) {
+		return this._searchConditionManager.GetSuggestions(word, stringProvider);
+	}
+
+	/// <summary>
+	/// 何も入力していないときに出す、最近使った条件の候補を新しい順に取得します。
+	/// </summary>
+	/// <param name="appliedConditions">入力先の行に既にある条件。同じ内容のものは候補に出さない。</param>
+	/// <returns>出す候補。</returns>
+	public IReadOnlyList<SearchConditionSuggestion> GetRecentSearchSuggestions(IEnumerable<ISearchCondition> appliedConditions) {
+		return this._searchConditionManager.GetRecentSuggestions(appliedConditions);
+	}
+
+	/// <summary>
+	/// 検索欄で使った条件を、最近使った条件として記録します。
+	/// </summary>
+	/// <param name="condition">使った条件。</param>
+	public void RecordRecentSearchCondition(ISearchCondition condition) {
+		this._searchConditionManager.RecordRecentCondition(condition);
 	}
 
 	/// <summary>最後の検索にかかった時間（ミリ秒）</summary>

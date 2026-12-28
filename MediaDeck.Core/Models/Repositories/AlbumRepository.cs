@@ -256,6 +256,18 @@ public class AlbumRepository : RepositoryBase {
 	}
 
 	/// <summary>
+	/// ルートを除くすべてのアルバムを、親から順に取得します。
+	/// </summary>
+	/// <returns>アルバムの列挙子。未ロードの場合は空の列挙子を返します。</returns>
+	public IEnumerable<AlbumObject> GetAllAlbums() {
+		return this.RootAlbum.Value is { } root ? GetDescendants(root) : [];
+
+		static IEnumerable<AlbumObject> GetDescendants(AlbumObject album) {
+			return album.ChildAlbums.SelectMany(x => GetDescendants(x).Prepend(x));
+		}
+	}
+
+	/// <summary>
 	/// 選択されたアルバムを検索条件として設定します。
 	/// </summary>
 	/// <param name="albumObject">対象アルバム。</param>

@@ -1,5 +1,6 @@
 using GenJsonConfig.Attributes;
 using MediaDeck.Composition.Constants;
+using MediaDeck.Composition.Interfaces.Files;
 
 namespace MediaDeck.Composition.Stores.State.Model;
 
@@ -44,6 +45,13 @@ public class AppStateModel(DefaultTabStateModel defaultTabState) {
 	/// サブウィンドウの種類ごとの大きさの保存状態リスト
 	/// </summary>
 	public ObservableList<WindowPlacementStateModel> SubWindowPlacements {
+		get;
+	} = [];
+
+	/// <summary>
+	/// 検索欄で最近使った検索条件（新しい順）。すべてのタブで共有する
+	/// </summary>
+	public ObservableList<ISearchCondition> RecentSearchConditions {
 		get;
 	} = [];
 

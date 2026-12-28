@@ -104,10 +104,12 @@ public sealed partial class SearchConditionManagerView {
 		if (!this._hookedBoxes.TryGetValue(box, out _)) {
 			this._hookedBoxes.Add(box, new object());
 			box.Items.VectorChanged += (_, args) => FixPlaceholderLayout(box, args);
+			// 入力欄がクリックを処理済みにするため、処理済みのものも受け取る
+			box.AddHandler(TappedEvent, new TappedEventHandler(this.TokenizingTextBox_Tapped), true);
 		}
 		if (ReferenceEquals(box.DataContext, this._rowToFocus)) {
 			this._rowToFocus = null;
-			FocusInput(box);
+			this.FocusInput(box);
 		}
 	}
 
@@ -149,14 +151,48 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// 検索欄の入力用テキストボックスにフォーカスします。
+	/// 検索欄の入力用テキストボックスにフォーカスします。何も入力していなければ、最近使った条件を候補に出します。
 	/// </summary>
 	/// <param name="box">行の検索欄。</param>
 	/// <returns>フォーカスできた場合は true。</returns>
-	private static bool FocusInput(TokenizingTextBox box) {
+	private bool FocusInput(TokenizingTextBox box) {
 		// TokenizingTextBox は末尾の項目が新しい条件を入力するテキストボックスになっている
 		var inputBox = box.FindDescendants().OfType<TextBox>().LastOrDefault();
-		return inputBox?.Focus(FocusState.Keyboard) == true;
+		if (inputBox?.Focus(FocusState.Keyboard) != true) {
+			return false;
+		}
+		this.ShowRecentConditions(box, inputBox);
+		return true;
+	}
+
+	/// <summary>
+	/// 検索欄のクリック: 何も入力していなければ、最近使った条件を候補に出します。
+	/// </summary>
+	/// <param name="sender">行の検索欄。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TokenizingTextBox_Tapped(object sender, TappedRoutedEventArgs e) {
+		if (sender is TokenizingTextBox box
+			&& e.OriginalSource is DependencyObject source
+			&& (source as TextBox ?? source.FindAscendant<TextBox>()) is { } inputBox) {
+			this.ShowRecentConditions(box, inputBox);
+		}
+	}
+
+	/// <summary>
+	/// 何も入力していなければ、最近使った条件を候補に出します。
+	/// </summary>
+	/// <param name="box">行の検索欄。</param>
+	/// <param name="inputBox">検索欄の中の、入力用テキストボックス。</param>
+	private void ShowRecentConditions(TokenizingTextBox box, TextBox inputBox) {
+		if (this.ViewModel is not { } viewModel
+			|| !string.IsNullOrEmpty(inputBox.Text)
+			|| inputBox.FindAscendant<AutoSuggestBox>() is not { } suggestBox) {
+			return;
+		}
+		viewModel.RefreshSearchTokenCandidates(string.Empty, GetRow(box));
+		if (viewModel.FilteredSearchConditionCandidates.Count > 0) {
+			suggestBox.IsSuggestionListOpen = true;
+		}
 	}
 
 	/// <summary>
@@ -311,6 +347,7 @@ public sealed partial class SearchConditionManagerView {
 		if (!string.IsNullOrWhiteSpace(args.TokenText)) {
 			this.ViewModel?.AddWordCondition(args.TokenText, GetRow(sender));
 		}
+		this.ViewModel?.ClearSearchTokenCandidates();
 	}
 
 	/// <summary>
@@ -346,11 +383,17 @@ public sealed partial class SearchConditionManagerView {
 		var row = GetRow(sender.FindAscendant<TokenizingTextBox>());
 		if (viewModel.TryAddDelimitedWordConditions(sender.Text, row, out var remainder)) {
 			sender.Text = remainder;
+			if (string.IsNullOrEmpty(remainder)) {
+				// 続けて入力している途中なので、最近使った条件は出さない
+				viewModel.ClearSearchTokenCandidates();
+				return;
+			}
 		}
-		viewModel.RefreshSearchTokenCandidates(sender.Text);
+		viewModel.RefreshSearchTokenCandidates(sender.Text, row);
 	}
 
 	private void TokenizingTextBox_TokenItemAdded(TokenizingTextBox sender, object args) {
+		this.ViewModel?.ClearSearchTokenCandidates();
 		// サジェストから prop. スタブが選択された場合は、未確定のスタブを除去してから
 		// 比較ダイアログを表示し、確定された PropertySearchCondition を追加する。
 		if (this.ViewModel?.TryGetUnconfiguredPropertyDescriptor(args, out var stub, out var descriptor) == true) {

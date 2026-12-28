@@ -38,6 +38,17 @@ public static class TagExtensions {
 	}
 
 	/// <summary>
+	/// 検索テキストと比べる名前（タグ名・読み・ローマ字と、別名のそれぞれ）を列挙します。
+	/// </summary>
+	/// <param name="tag">対象のタグ</param>
+	/// <returns>比べる名前</returns>
+	public static IEnumerable<string?> GetSearchNames(this ITagModel tag) {
+		return tag.TagAliases
+			.SelectMany(x => new[] { x.Alias, x.Ruby, x.Romaji })
+			.Concat([tag.TagName, tag.Ruby, tag.Romaji]);
+	}
+
+	/// <summary>
 	/// 表記の揺れをそろえた検索テキストを、対象の文字列が含むかどうかを判定します。
 	/// </summary>
 	/// <param name="source">対象の文字列。</param>

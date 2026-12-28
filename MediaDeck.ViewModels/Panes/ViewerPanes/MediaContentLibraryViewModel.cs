@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -323,7 +324,7 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		}
 	}
 
-	public INotifyCollectionChangedSynchronizedViewList<SearchConditionViewModel> FilteredSearchConditionCandidates {
+	public ObservableCollection<SearchConditionViewModel> FilteredSearchConditionCandidates {
 		get {
 			return this.SearchConditionManagerViewModel.FilteredSearchConditionCandidates;
 		}

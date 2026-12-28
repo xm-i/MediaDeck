@@ -14,4 +14,45 @@ public static class SearchConditionExtensions {
 		var predicate = SearchConditionRows.BuildPredicate(conditions);
 		return predicate == null ? query : query.Where(predicate);
 	}
+
+	/// <summary>
+	/// 検索条件の内容を表す文字列を取得します。
+	/// </summary>
+	/// <remarks>
+	/// タグ条件の表示文字列には、サジェストで一致した別名やタグの現在の名前が入って変わることがあるため、タグ ID で比べる。
+	/// </remarks>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>条件の種類と内容を表す文字列。</returns>
+	public static string GetIdentity(this ISearchCondition condition) {
+		return condition switch {
+			TagSearchCondition tag => $"tag:{tag.TagId}{(tag.IsExcluded ? ":not" : string.Empty)}",
+			_ => $"{condition.GetType().FullName}:{condition.DisplayText}"
+		};
+	}
+
+	/// <summary>
+	/// 比較条件を設定する前の、サジェスト用のプロパティ条件またはメタデータ条件かどうかを判定します。
+	/// </summary>
+	/// <param name="condition">判定する検索条件。</param>
+	/// <returns>設定する前の場合は <see langword="true"/>。</returns>
+	public static bool IsUnconfiguredStub(this ISearchCondition condition) {
+		return condition is PropertySearchCondition { IsConfigured: false } or MetadataSearchCondition { IsConfigured: false };
+	}
+
+	/// <summary>
+	/// 同じ内容の、別のインスタンスの検索条件を作ります。検索欄から追加できる種類だけを複製し、ほかの種類は元のインスタンスを返します。
+	/// </summary>
+	/// <remarks>
+	/// 適用中の条件は参照で区別しているため、同じインスタンスを 2 つの行に入れることはできない。
+	/// </remarks>
+	/// <param name="condition">検索条件。</param>
+	/// <returns>複製した検索条件。</returns>
+	public static ISearchCondition Copy(this ISearchCondition condition) {
+		return condition switch {
+			IExcludableSearchCondition excludable => excludable.WithExcluded(excludable.IsExcluded),
+			FolderSearchCondition folder => new FolderSearchCondition { FolderPath = folder.FolderPath, IncludeSubDirectories = folder.IncludeSubDirectories },
+			AlbumSearchCondition album => new AlbumSearchCondition { AlbumPath = album.AlbumPath, IncludeSubAlbums = album.IncludeSubAlbums },
+			_ => condition,
+		};
+	}
 }

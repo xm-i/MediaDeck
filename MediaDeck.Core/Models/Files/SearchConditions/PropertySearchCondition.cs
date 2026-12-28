@@ -16,6 +16,11 @@ namespace MediaDeck.Core.Models.Files.SearchConditions;
 [JsonConfigDerivedType("property")]
 [Inject(InjectServiceLifetime.Transient)]
 public class PropertySearchCondition : IExcludableSearchCondition {
+	/// <summary>
+	/// 検索欄のサジェスト用プレフィックス。
+	/// </summary>
+	public const string Prefix = "prop.";
+
 	public PropertySearchCondition() {
 	}
 
@@ -60,9 +65,9 @@ public class PropertySearchCondition : IExcludableSearchCondition {
 	public string DisplayText {
 		get {
 			if (!this.IsConfigured) {
-				return $"prop.{this.PropertyName}";
+				return $"{Prefix}{this.PropertyName}";
 			}
-			return $"{(this.IsExcluded ? "NOT " : string.Empty)}prop.{this.PropertyName} {OperatorToSymbol(this.Operator)} {this.Value}";
+			return $"{(this.IsExcluded ? "NOT " : string.Empty)}{Prefix}{this.PropertyName} {OperatorToSymbol(this.Operator)} {this.Value}";
 		}
 	}
 
@@ -77,7 +82,7 @@ public class PropertySearchCondition : IExcludableSearchCondition {
 	}
 
 	public bool IsMatchForSuggest(string searchWord) {
-		return SearchTextNormalizer.Contains($"prop.{this.PropertyName}", searchWord);
+		return SearchTextNormalizer.Contains($"{Prefix}{this.PropertyName}", searchWord);
 	}
 
 	private static string OperatorToSymbol(SearchTypeComparison op) {

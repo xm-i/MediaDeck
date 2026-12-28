@@ -49,6 +49,8 @@
 
 - **`SearchConditionNotificationDispatcher`**（Scoped）: 条件変更・並べ替え・グループ化・フィルター・手動リロードを `SearchRequested` へ統合し、`ThrottleLast(200ms)` でデバウンスします。
 - **`SearchConditionManager`**（Scoped）: `SearchConditions`（`TabStateModel.SearchState.SearchCondition` と同期）と候補一覧を管理。利用者操作は `Committed`、リネーム追従・履歴復元は `Rewritten` を発行します。
+- **`SearchConditionSuggestionRanker`**: 検索欄の候補を、完全一致 → 前方一致 → 途中で一致 → その他（親フォルダのパスや内部名だけの一致）の順に、種類をまたいで並べます。同じ強さの中はタグ → プロパティ → メタデータ → アルバム → フォルダの順、さらに件数の多い順です。出す数はタグ 8 件、アルバム・フォルダ・プロパティは 5 件ずつまで（`prop.` から入力したときはプロパティをすべて出す）。スマートアルバムは、アルバムの条件ではファイルが見つからないため候補にしません。
+- **`RecentSearchConditionHistory`**（Singleton）: 検索欄で使った条件（入力したワードと、候補から選んだ条件）を新しい順に 20 件まで `AppStateModel.RecentSearchConditions` に保存し、すべてのタブで共有します。検索欄に何も入力していないときに、入力先の行にまだない条件を 8 件まで候補に出します。左ペインや詳細ペインから適用した条件は記録しません。
 - **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更とタグの削除には追従します。
 
 ---
