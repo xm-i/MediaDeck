@@ -159,6 +159,12 @@ function Invoke-Element([System.Windows.Automation.AutomationElement]$Element) {
   }
 }
 
+# 部品そのものか、それを囲む部品のうち、指定した種類のものを返す
+function Get-Owner([System.Windows.Automation.AutomationElement]$Element, [System.Windows.Automation.ControlType]$Type) {
+  while ($Element.Current.ControlType -ne $Type) { $Element = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($Element) }
+  $Element
+}
+
 function Invoke-Click([System.Windows.Automation.AutomationElement]$Element, [switch]$Right) {
   $box = $Element.Current.BoundingRectangle
   [Native]::Click($box.X + $box.Width / 2, $box.Y + $box.Height / 2, $Right)
@@ -249,8 +255,8 @@ function Invoke-Menu([string[]]$Keys) {
   foreach ($key in $Keys) { Invoke-Element (Get-Element $texts["$key.Text"] -Type $types::MenuItem) }
 }
 
-# フォーカスのある検索欄に、人が打つくらいの間隔で入力し、出た候補の一覧を返す。候補は 1 文字ごとに選び直される
-function Enter-SearchText([string]$Text) {
+# フォーカスのある入力欄に、人が打つくらいの間隔で入力し、出た候補の一覧を返す。候補は 1 文字ごとに選び直される
+function Enter-SuggestText([string]$Text) {
   foreach ($letter in $Text.ToCharArray()) {
     [System.Windows.Forms.SendKeys]::SendWait($letter)
     Start-Sleep -Milliseconds 300
@@ -258,10 +264,15 @@ function Enter-SearchText([string]$Text) {
   Get-Element 'SuggestionsList'
 }
 
-# 検索欄の文字を消し、候補が閉じるのを待つ。閉じる前に Esc を押すと、消す前の文字に戻ってしまう
-function Clear-SearchText([int]$Length) {
+# 入力欄の文字を消し、候補が閉じるのを待つ。閉じる前に Esc を押すと、消す前の文字に戻ってしまう
+function Clear-SuggestText([int]$Length) {
   [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE $Length}")
   $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
+}
+
+# 候補の出る入力欄に、フォーカスを移す
+function Set-SuggestFocus([string]$Name, [IntPtr]$Root) {
+  (Get-Element $Name -Root $Root).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Edit)).SetFocus()
 }
 
 function Close-Window([IntPtr]$Window) {
@@ -315,14 +326,30 @@ $overlays = [ordered]@{
   }
 }
 
+# 中央の一覧のファイルにフォーカスを移す。候補の出る入力欄に残したまま Esc を押すと、消した文字が戻り、あとの画面に写ってしまう
+function Set-FileFocus {
+  (Get-Element $image -Root $main -Type $types::ListItem).SetFocus()
+}
+
+# タグ管理で、カテゴリーとその先頭のタグを選ぶ
+$selectTag = {
+  # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
+  Invoke-Element (Get-Owner (Get-Element 'その他' -Root $window) $types::ListItem)
+  Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
+}
+
+$openFilterManager = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) }
+
 # ウィンドウを開いて撮るもの。Prepare には、開いたあとに撮る前の操作を書く
 $windows = [ordered]@{
-  'tag-manager' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = {
-      # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
-      $category = Get-Element 'その他' -Root $window
-      while ($category.Current.ControlType -ne $types::ListItem) { $category = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($category) }
-      Invoke-Element $category
-      Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
+  'tag-manager' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = $selectTag }
+  'tag-manager-parent-suggestions' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = {
+      & $selectTag
+      # 候補の一覧はウィンドウの下にはみ出すため、全体が写るように広げる
+      $null = [Native]::MoveWindow($window, 200, 60, 1000, 900, $true)
+      # 親タグの候補は、入力しなくても、フォーカスを移すと開く
+      Set-SuggestFocus 'ParentTagSuggestBox' $window
+      $null = Get-Element 'SuggestionsList'
     } }
   'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
   'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
@@ -353,7 +380,15 @@ $windows = [ordered]@{
     } }
   'sort-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'group-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Group_OpenSettingsMenu'] -Type $types::MenuItem) } }
-  'filter-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) } }
+  'filter-manager' = @{ Open = $openFilterManager }
+  'filter-manager-tag-suggestions' = @{ Open = $openFilterManager; Prepare = {
+      # 最初の条件を作ると、「タグ」の欄が選ばれた状態になる
+      Invoke-Element (Get-Owner (Get-Element $texts['FilterManager_CreateFirstCondition.Text'] -Root $window) $types::Button)
+      # 候補の一覧はウィンドウの下にはみ出すため、全体が写るように広げる
+      $null = [Native]::MoveWindow($window, 200, 60, 1040, 900, $true)
+      Set-SuggestFocus 'TagSuggestBox' $window
+      $null = Enter-SuggestText '0'
+    } }
   'about' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_About' } }
   'license' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_License' } }
   'feedback' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_Feedback' } }
@@ -437,16 +472,16 @@ foreach ($theme in $Themes) {
   Step 'main-search-suggestions' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
     # 閉じて開き直しても出ることを確かめるため、一度消してから入力し直す
-    $null = Enter-SearchText 'prop.'
-    Clear-SearchText 5
-    $list = Enter-SearchText 'prop.'
+    $null = Enter-SuggestText 'prop.'
+    Clear-SuggestText 5
+    $list = Enter-SuggestText 'prop.'
     Save-Picture 'main-search-suggestions' $main
     Invoke-Wheel $list -1
     Save-Picture 'main-search-suggestions-scrolled' $main
     # 開いたまま候補を減らすと、影と三角は消える
-    $null = Enter-SearchText 'r'
+    $null = Enter-SuggestText 'r'
     Save-Picture 'main-search-suggestions-short' $main
-    Clear-SearchText 6
+    Clear-SuggestText 6
   }
 
   # 「＋ OR」で足した行の検索欄
@@ -456,10 +491,37 @@ foreach ($theme in $Themes) {
     $remove = Get-Element $texts["Search_RemoveOrRow.$name"] -Root $main -Type $types::Button
     # 足した行には、表示されたあとにフォーカスが移る
     Start-Sleep -Seconds 1
-    $null = Enter-SearchText 'prop.'
+    $null = Enter-SuggestText 'prop.'
     Save-Picture 'main-search-suggestions-or' $main
-    Clear-SearchText 5
+    Clear-SuggestText 5
     Invoke-Element $remove
+  }
+
+  # 右ペインの、タグの追加欄の候補
+  Step 'main-tag-suggestions' {
+    Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+    Set-SuggestFocus 'TagSuggestBox' $main
+    $null = Enter-SuggestText '0'
+    Save-Picture 'main-tag-suggestions' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}{BACKSPACE}')
+    Set-FileFocus
+  }
+
+  # メタデータの条件を選ぶと開くダイアログの、キーの候補
+  Step 'main-metadata-key-suggestions' {
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    $null = Enter-SuggestText 'meta.'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $null = Get-Element 'KeySuggestBox' -Root $main
+    # キーの一覧は、開いたあとに読み込まれる
+    Start-Sleep -Seconds 1
+    $null = Enter-SuggestText 'e'
+    Save-Picture 'main-metadata-key-suggestions' $main
+    # 候補を閉じる。入力欄にフォーカスがある間は、Esc ではダイアログは閉じない
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    Invoke-Element (Get-Element $texts['MetadataComparisonDialog.CloseButtonText'] -Root $main -Type $types::Button)
+    $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element 'KeySuggestBox' -Root $main) }
+    Set-FileFocus
   }
 
   foreach ($scene in $windows.Keys) {

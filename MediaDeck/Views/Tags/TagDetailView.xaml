@@ -97,6 +97,7 @@
 								Grid.Column="0"
 								HorizontalAlignment="Stretch"
 								x:Uid="TagManager_ParentTagInput"
+								helpers:ScrollEdgeShadow.IsEnabled="True"
 								Text="{x:Bind ViewModel.ParentTagName.Value, Mode=OneWay}"
 								GotFocus="ParentTagSuggestBox_GotFocus"
 								LostFocus="ParentTagSuggestBox_LostFocus"

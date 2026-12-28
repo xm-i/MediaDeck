@@ -13,6 +13,7 @@
 	<StackPanel x:Name="ContentRoot" Margin="0,8" Spacing="8" MinWidth="320">
 		<AutoSuggestBox x:Name="KeySuggestBox"
 						x:Uid="MetadataComparisonDialog_Key"
+						helpers:ScrollEdgeShadow.IsEnabled="True"
 						Text="{x:Bind ViewModel.KeyText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 						ItemsSource="{x:Bind ViewModel.KeySuggestions.Value, Mode=OneWay}"
 						TextChanged="KeySuggestBox_TextChanged"
@@ -42,6 +43,7 @@
 					Visibility="{x:Bind ViewModel.IsTextInput.Value, Mode=OneWay}">
 			<AutoSuggestBox x:Name="ValueSuggestBox"
 							x:Uid="MetadataComparisonDialog_Value"
+							helpers:ScrollEdgeShadow.IsEnabled="True"
 							Text="{x:Bind ViewModel.ValueText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 							ItemsSource="{x:Bind ViewModel.ValueSuggestions.Value, Mode=OneWay}"
 							TextChanged="ValueSuggestBox_TextChanged" />
