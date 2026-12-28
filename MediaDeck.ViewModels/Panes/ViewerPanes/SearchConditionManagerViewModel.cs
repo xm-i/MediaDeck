@@ -3,7 +3,6 @@ using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
-using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
@@ -38,6 +37,15 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <summary>適用中の検索条件のモデル一覧（検索欄から選んだ候補を直接追加する）</summary>
 	private readonly ObservableList<ISearchCondition> _conditionModels;
 
+	/// <summary>メディアコンテンツライブラリ（検索欄の候補の取得に使う）</summary>
+	private readonly MediaContentLibrary _mediaContentLibrary;
+
+	/// <summary>候補を絞り込んだ最後の入力</summary>
+	private string _suggestionWord = string.Empty;
+
+	/// <summary>候補の更新を予約済みかどうか</summary>
+	private bool _isSuggestionRefreshScheduled;
+
 	/// <summary>UI スレッドの同期コンテキスト（行の同期を、検索欄のコレクション変更通知の外で行うために使う）</summary>
 	private readonly SynchronizationContext? _synchronizationContext;
 
@@ -68,6 +76,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		this._stringProvider = stringProvider;
 		this._albumRepository = albumRepository;
 		this._appNotificationService = appNotificationService;
+		this._mediaContentLibrary = mediaContentLibrary;
 		this._conditionModels = mediaContentLibrary.SearchConditions;
 		this._synchronizationContext = SynchronizationContext.Current;
 		this.SearchConditions =
@@ -105,12 +114,16 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		}).AddTo(this.CompositeDisposable);
 		this.SyncRows();
 
-		this.SearchConditionCandidates = mediaContentLibrary.SearchConditionCandidates
-			.CreateViewWithDisposal(x => new SearchConditionViewModel(x, this._stringProvider))
+		// タグやフォルダが変わったら、出している候補を選び直す
+		mediaContentLibrary.SearchConditionCandidates.ObserveChanged()
+			.Subscribe(_ => this.ScheduleSuggestionRefresh())
 			.AddTo(this.CompositeDisposable);
-		this.FilteredSearchConditionCandidates = this.SearchConditionCandidates
-			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
-			.AddTo(this.CompositeDisposable);
+		Disposable.Create(() => {
+			foreach (var vm in this.FilteredSearchConditionCandidates) {
+				vm.Dispose();
+			}
+			this.FilteredSearchConditionCandidates.Clear();
+		}).AddTo(this.CompositeDisposable);
 		this.SearchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 
 		this.GoBackCommand = navigationHistory.CanGoBack.ToReactiveCommand(navigationHistory.CanGoBack.CurrentValue).AddTo(this.CompositeDisposable);
@@ -138,7 +151,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(tag => {
 				RefreshTagDisplayTexts(this.SearchConditions, tag.TagId);
-				RefreshTagDisplayTexts(this.SearchConditionCandidates.Unfiltered.Select(x => x.View), tag.TagId);
+				RefreshTagDisplayTexts(this.FilteredSearchConditionCandidates, tag.TagId);
 			})
 			.AddTo(this.CompositeDisposable);
 
@@ -160,15 +173,10 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		get;
 	} = [];
 
-	/// <summary>検索条件の候補ビューを取得します。</summary>
-	public ISynchronizedView<ISearchCondition, SearchConditionViewModel> SearchConditionCandidates {
+	/// <summary>検索欄に出す候補の一覧（出す順）を取得します。</summary>
+	public ObservableCollection<SearchConditionViewModel> FilteredSearchConditionCandidates {
 		get;
-	}
-
-	/// <summary>フィルタリングされた検索条件の候補一覧を取得します。</summary>
-	public INotifyCollectionChangedSynchronizedViewList<SearchConditionViewModel> FilteredSearchConditionCandidates {
-		get;
-	}
+	} = [];
 
 	/// <summary>検索条件通知ディスパッチャを取得します。</summary>
 	public ISearchConditionNotificationDispatcher SearchConditionNotificationDispatcher {
@@ -202,23 +210,97 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 入力文字列に基づいてサジェスト候補を絞り込みます。
+	/// 入力文字列に基づいてサジェスト候補を選び直します。何も入力していない場合は、最近使った条件を候補にします。
 	/// </summary>
-	/// <param name="word">フィルタリング単語。</param>
-	public void RefreshSearchTokenCandidates(string word) {
-		var metadataKindName = this._stringProvider.GetString("SearchToken_Kind_Metadata");
-		this.SearchConditionCandidates.AttachFilter((model, vm) => {
-			// プロパティは内部名（prop.Rate など）に加えて、表示名（評価など）でも探せるようにする
-			var matched = model.IsMatchForSuggest(word)
-				|| (model is PropertySearchCondition property
-					&& SearchTextNormalizer.Contains(SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, this._stringProvider), word))
-				|| (model is MetadataSearchCondition { IsConfigured: false }
-					&& SearchTextNormalizer.Contains(metadataKindName, word));
-			if (matched) {
-				vm.RefreshDisplayText();
+	/// <param name="word">検索欄の入力。</param>
+	/// <param name="row">入力先の行（省略時は先頭の行）。</param>
+	public void RefreshSearchTokenCandidates(string word, SearchConditionRowViewModel? row = null) {
+		this._suggestionWord = word.Trim();
+		if (this._suggestionWord.Length > 0) {
+			this.UpdateSuggestions(this._mediaContentLibrary.GetSearchSuggestions(this._suggestionWord, this._stringProvider));
+			return;
+		}
+		this.UpdateSuggestions(this._mediaContentLibrary.GetRecentSearchSuggestions((row ?? this.Rows[0]).Items.Select(x => x.SearchCondition)));
+	}
+
+	/// <summary>
+	/// 出しているサジェスト候補をすべて消します。条件を追加し終えたあとに、使い終わった候補が出直さないようにするために使います。
+	/// </summary>
+	public void ClearSearchTokenCandidates() {
+		this._suggestionWord = string.Empty;
+		this.UpdateSuggestions([]);
+	}
+
+	/// <summary>
+	/// 検索欄に出す候補の一覧を、期待する並びに最小限の変更で合わせます。
+	/// </summary>
+	/// <param name="suggestions">出す候補。</param>
+	private void UpdateSuggestions(IReadOnlyList<SearchConditionSuggestion> suggestions) {
+		var items = this.FilteredSearchConditionCandidates;
+		// 途中で一覧が空になると候補の表示が一瞬閉じるため、差し替えずに先頭から順に合わせ、余りを最後に取り除く
+		for (var i = 0; i < suggestions.Count; i++) {
+			var (condition, count, isRecent) = suggestions[i];
+			var current = IndexOfCondition(items, condition, i);
+			if (current < 0) {
+				items.Insert(i, new SearchConditionViewModel(condition, this._stringProvider, isRecent));
+			} else {
+				if (current != i) {
+					items.Move(current, i);
+				}
+				items[i].RefreshDisplayText();
 			}
-			return matched;
-		});
+			items[i].UpdateCount(count);
+		}
+		while (items.Count > suggestions.Count) {
+			var removed = items[^1];
+			items.RemoveAt(items.Count - 1);
+			removed.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// 候補の一覧から、指定した検索条件の位置を探します。
+	/// </summary>
+	/// <param name="items">候補の一覧。</param>
+	/// <param name="condition">探す検索条件。</param>
+	/// <param name="startIndex">探し始める位置。</param>
+	/// <returns>位置。見つからない場合は -1。</returns>
+	private static int IndexOfCondition(ObservableCollection<SearchConditionViewModel> items, ISearchCondition condition, int startIndex) {
+		for (var i = startIndex; i < items.Count; i++) {
+			if (ReferenceEquals(items[i].SearchCondition, condition)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/// <summary>
+	/// 候補の更新を予約します。候補の元の一覧は 1 回の変化で何度も通知するため、まとめて 1 回だけ更新します。
+	/// </summary>
+	private void ScheduleSuggestionRefresh() {
+		if (this._isSuggestionRefreshScheduled || !this.CanRefreshSuggestions()) {
+			return;
+		}
+		if (this._synchronizationContext == null) {
+			this.RefreshSearchTokenCandidates(this._suggestionWord);
+			return;
+		}
+		this._isSuggestionRefreshScheduled = true;
+		this._synchronizationContext.Post(_ => {
+			this._isSuggestionRefreshScheduled = false;
+			if (this.DisposeState == DisposeState.NotDisposed && this.CanRefreshSuggestions()) {
+				this.RefreshSearchTokenCandidates(this._suggestionWord);
+			}
+		}, null);
+	}
+
+	/// <summary>
+	/// 入力に一致した候補を出していて、元の一覧の変化に合わせて選び直してよいかどうかを判定します。
+	/// </summary>
+	/// <remarks>候補を出していないときに一覧を変えると、入力欄にフォーカスがあるだけで候補が開いてしまう。</remarks>
+	/// <returns>選び直してよい場合は <see langword="true"/>。</returns>
+	private bool CanRefreshSuggestions() {
+		return this._suggestionWord.Length > 0 && this.FilteredSearchConditionCandidates.Count > 0;
 	}
 
 	/// <summary>
@@ -270,6 +352,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			}
 			// 候補のインスタンスをそのまま入れる（未確定のプロパティ条件は、このインスタンスを目印に確定後の条件へ置き換える）
 			SearchConditionRows.AddToRow(this._conditionModels, rowIndex, vm.SearchCondition);
+			this._mediaContentLibrary.RecordRecentSearchCondition(vm.SearchCondition);
 		}
 		SearchConditionRows.Normalize(this._conditionModels);
 		// 検索欄のコレクション変更通知の中では行を書き換えられないため、同期は後で行う
@@ -420,6 +503,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		var condition = new WordSearchCondition { Word = isExcluded ? trimmed[1..].TrimStart() : trimmed, IsExcluded = isExcluded };
 		var rowIndex = this.ResolveRowIndex(row);
 		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => SearchConditionRows.AddToRow(list, rowIndex, condition));
+		this._mediaContentLibrary.RecordRecentSearchCondition(condition);
 	}
 
 	/// <summary>
@@ -547,6 +631,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 				list.Insert(index, condition);
 			}
 		});
+		this._mediaContentLibrary.RecordRecentSearchCondition(condition);
 	}
 
 	/// <summary>
@@ -594,6 +679,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 				list.Insert(index, condition);
 			}
 		});
+		this._mediaContentLibrary.RecordRecentSearchCondition(condition);
 	}
 
 	/// <summary>

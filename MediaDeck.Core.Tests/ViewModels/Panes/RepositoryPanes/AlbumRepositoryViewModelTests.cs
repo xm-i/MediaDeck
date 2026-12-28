@@ -267,7 +267,10 @@ public sealed class AlbumRepositoryViewModelTests : IDisposable {
 		var folderRepository = new FolderRepository(dbFactory, dispatcher, tabState, uiDispatcher.Object);
 		this._disposables.Add(folderRepository);
 
-		var searchConditionManager = new SearchConditionManager(dispatcher, tagsManager.Object, folderRepository, tabState);
+		var recentConditions = new RecentSearchConditionHistory(provider.GetRequiredService<AppStateModel>(), tagsManager.Object);
+		this._disposables.Add(recentConditions);
+
+		var searchConditionManager = new SearchConditionManager(dispatcher, tagsManager.Object, folderRepository, albumRepository, recentConditions, tabState);
 		this._disposables.Add(searchConditionManager);
 
 		var filesLoader = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);

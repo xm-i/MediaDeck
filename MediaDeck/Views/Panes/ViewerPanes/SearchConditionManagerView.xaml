@@ -84,7 +84,8 @@
 									</StackPanel>
 								</DataTemplate>
 							</controls:TokenizingTextBox.TokenItemTemplate>
-							<!-- サジェスト: 1 行目に種類名＋値、2 行目に親フォルダやタグの一致理由などの補足 -->
+							<!-- サジェスト: 1 行目に種類名＋値、2 行目に親フォルダやタグの一致理由などの補足、
+								右端にファイル数（何も入力していないときに出す最近使った条件では、履歴の印） -->
 							<controls:TokenizingTextBox.SuggestedItemTemplate>
 								<DataTemplate x:DataType="vm:SearchConditionViewModel">
 									<Grid Padding="8,4"
@@ -93,11 +94,21 @@
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" MinWidth="64" />
 											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
 										</Grid.ColumnDefinitions>
-										<TextBlock Grid.Column="0"
-											Text="{x:Bind KindName}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-											VerticalAlignment="Center" />
+										<StackPanel Grid.Column="0"
+											Orientation="Horizontal"
+											Spacing="4"
+											VerticalAlignment="Center" >
+											<FontIcon Glyph="&#xE738;"
+												FontSize="{StaticResource IconSizeXSmall}"
+												Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+												VerticalAlignment="Center"
+												Visibility="{x:Bind IsExcluded}" />
+											<TextBlock Text="{x:Bind KindName}"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												VerticalAlignment="Center" />
+										</StackPanel>
 										<StackPanel Grid.Column="1"
 											VerticalAlignment="Center" >
 											<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
@@ -108,6 +119,16 @@
 												TextTrimming="CharacterEllipsis"
 												Visibility="{x:Bind HasDetail.Value, Mode=OneWay}" />
 										</StackPanel>
+										<TextBlock Grid.Column="2"
+											Text="{x:Bind CountText.Value, Mode=OneWay}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center" />
+										<FontIcon Grid.Column="2"
+											Glyph="&#xE81C;"
+											FontSize="{StaticResource IconSizeXSmall}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											VerticalAlignment="Center"
+											Visibility="{x:Bind IsRecent}" />
 									</Grid>
 								</DataTemplate>
 							</controls:TokenizingTextBox.SuggestedItemTemplate>

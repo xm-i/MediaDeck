@@ -9,6 +9,9 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Repositories;
+using MediaDeck.Core.Models.Repositories.Objects;
+using MediaDeck.Core.Primitives;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes.Calendar;
@@ -152,6 +155,22 @@ internal sealed class ViewerTestEnvironment : IDisposable {
 			x.Position = new Position { Latitude = item.Latitude, Longitude = item.Longitude };
 		})));
 		db.SaveChanges();
+	}
+
+	/// <summary>
+	/// フォルダの一覧を差し替えます。
+	/// </summary>
+	/// <param name="folders">フォルダのパスとファイル数。</param>
+	public void SetFolders(params (string Path, int Count)[] folders) {
+		this._scope.ServiceProvider.GetRequiredService<FolderRepository>().RootFolder.Value =
+			new FolderObject(null, string.Empty, [.. folders.Select(x => new ValueCountPair<string>(x.Path, x.Count))]);
+	}
+
+	/// <summary>
+	/// UI スレッドのキューに溜まっている処理をすべて行います。
+	/// </summary>
+	public void RunPending() {
+		this._uiThread.RunAll();
 	}
 
 	/// <summary>

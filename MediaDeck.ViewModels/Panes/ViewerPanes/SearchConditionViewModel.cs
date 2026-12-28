@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
@@ -16,8 +18,11 @@ public class SearchConditionViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="searchCondition">検索条件モデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public SearchConditionViewModel(ISearchCondition searchCondition, IStringProvider stringProvider) {
+	/// <param name="isRecent">最近使った条件として検索候補に出すかどうか。</param>
+	public SearchConditionViewModel(ISearchCondition searchCondition, IStringProvider stringProvider, bool isRecent = false) {
 		this.SearchCondition = searchCondition;
+		this.IsRecent = isRecent;
+		this.CountText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this._stringProvider = stringProvider;
 		var display = SearchConditionDisplayHelper.Format(searchCondition, stringProvider);
 		this.KindName = display.KindName;
@@ -67,6 +72,20 @@ public class SearchConditionViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// サジェストの右端に表示するファイル数を取得します。無ければ空文字列。
+	/// </summary>
+	public BindableReactiveProperty<string> CountText {
+		get;
+	}
+
+	/// <summary>
+	/// 最近使った条件として出している検索候補かどうかを取得します。
+	/// </summary>
+	public bool IsRecent {
+		get;
+	}
+
+	/// <summary>
 	/// サブフォルダ・サブアルバムなど配下も対象に含む条件かどうかを取得します。
 	/// </summary>
 	public bool IncludesChildren {
@@ -110,6 +129,14 @@ public class SearchConditionViewModel : ViewModelBase {
 		SetIfChanged(this.ToolTip, this.DecorateToolTip(display.ToolTip));
 		SetIfChanged(this.Detail, display.Detail);
 		SetIfChanged(this.HasDetail, !string.IsNullOrEmpty(display.Detail));
+	}
+
+	/// <summary>
+	/// サジェストの右端に表示するファイル数を更新します。
+	/// </summary>
+	/// <param name="count">ファイル数。数のない種類では <see langword="null"/>。</param>
+	public void UpdateCount(long? count) {
+		SetIfChanged(this.CountText, count?.ToString("N0", CultureInfo.CurrentCulture) ?? string.Empty);
 	}
 
 	/// <summary>

@@ -256,7 +256,8 @@ public sealed class SearchStateSubscriptionTests : IDisposable {
 	[Fact]
 	public void SearchCondition_DistinguishesCommittedAndRewritten() {
 		using var folderRepository = this.CreateFolderRepository();
-		using var sut = this.CreateSearchConditionManager(folderRepository);
+		using var sources = this.CreateSuggestionSources();
+		using var sut = this.CreateSearchConditionManager(folderRepository, sources);
 		var committed = 0;
 		var rewritten = 0;
 		using var d1 = sut.Committed.Subscribe(_ => committed++);
@@ -279,7 +280,8 @@ public sealed class SearchStateSubscriptionTests : IDisposable {
 		var dog = Word("dog");
 		this._tabState.SearchState.SearchCondition.AddRange([cat, new OrSeparatorSearchCondition(), dog]);
 		using var folderRepository = this.CreateFolderRepository();
-		using var sut = this.CreateSearchConditionManager(folderRepository);
+		using var sources = this.CreateSuggestionSources();
+		using var sut = this.CreateSearchConditionManager(folderRepository, sources);
 		sut.SearchConditions.Count.ShouldBe(3);
 
 		this._dispatcher.RemoveRequest.OnNext(dog);
@@ -296,7 +298,8 @@ public sealed class SearchStateSubscriptionTests : IDisposable {
 		var cat = Word("cat");
 		this._tabState.SearchState.SearchCondition.Add(cat);
 		using var folderRepository = this.CreateFolderRepository();
-		var sut = this.CreateSearchConditionManager(folderRepository);
+		using var sources = this.CreateSuggestionSources();
+		var sut = this.CreateSearchConditionManager(folderRepository, sources);
 		sut.Dispose();
 
 		this._dispatcher.AddRequest.OnNext(Word("dog"));
@@ -311,10 +314,22 @@ public sealed class SearchStateSubscriptionTests : IDisposable {
 		return new FilterSelector(this._tabState, this._definitions, this._dispatcher);
 	}
 
-	private SearchConditionManager CreateSearchConditionManager(FolderRepository folderRepository) {
+	private static ITagsManager CreateTagsManager() {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
-		return new SearchConditionManager(this._dispatcher, tagsManager.Object, folderRepository, this._tabState);
+		return tagsManager.Object;
+	}
+
+	/// <summary>
+	/// 候補の取得元を作ります。購読が残ると xUnit がテストの終了を待ち続けるため、テストメソッドの中で破棄してください。
+	/// </summary>
+	/// <returns>候補の取得元</returns>
+	private SearchSuggestionTestSources CreateSuggestionSources() {
+		return new SearchSuggestionTestSources(this._dbFactory, CreateTagsManager(), this._tabState);
+	}
+
+	private SearchConditionManager CreateSearchConditionManager(FolderRepository folderRepository, SearchSuggestionTestSources sources) {
+		return new SearchConditionManager(this._dispatcher, CreateTagsManager(), folderRepository, sources.AlbumRepository, sources.RecentConditions, this._tabState);
 	}
 
 	/// <summary>

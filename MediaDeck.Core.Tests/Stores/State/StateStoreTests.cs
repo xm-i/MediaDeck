@@ -4,6 +4,7 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.Store.State;
@@ -450,6 +451,40 @@ public sealed class StateStoreTests : IDisposable {
 			placement.HasSize.ShouldBeTrue();
 			placement.Width.ShouldBe(1120);
 			placement.HasScale.ShouldBeFalse();
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
+	/// 最近使った検索条件が、保存して読み込み直しても種類と順番を保つことと、その項目がない以前の状態ファイルでは空になることを確認します。
+	/// </summary>
+	[Fact]
+	public void StateStore_SaveAndLoad_RestoresRecentSearchConditions() {
+		var pathProvider = new StubAppPathProvider();
+		ServiceProvider BuildProvider() {
+			var services = CreateStateStoreServiceCollection(pathProvider);
+			services.AddTransient<WordSearchCondition>();
+			services.AddTransient<AlbumSearchCondition>();
+			return services.BuildServiceProvider();
+		}
+		try {
+			using (var saveSp = BuildProvider()) {
+				var stateStore = saveSp.GetRequiredService<IStateStore>();
+				var recent = saveSp.GetRequiredService<AppStateModel>().RecentSearchConditions;
+				recent.ShouldBeEmpty();
+				recent.Add(new WordSearchCondition { Word = "cat", IsExcluded = true });
+				recent.Add(new AlbumSearchCondition { AlbumPath = "Travel/2026", IncludeSubAlbums = true });
+				stateStore.Save();
+			}
+
+			using var loadSp = BuildProvider();
+			loadSp.GetRequiredService<IStateStore>().RootState.AppState.RecentSearchConditions
+				.Select(x => x.DisplayText).ShouldBe(["NOT Word=cat", "Album=Travel/2026&IncludeSubAlbums"]);
+
+			File.WriteAllText(pathProvider.StateFilePath, """{ "Version": 1, "AppState": {}, "Tabs": [], "Windows": [] }""");
+			using var legacySp = BuildProvider();
+			legacySp.GetRequiredService<IStateStore>().RootState.AppState.RecentSearchConditions.ShouldBeEmpty();
 		} finally {
 			pathProvider.Cleanup();
 		}

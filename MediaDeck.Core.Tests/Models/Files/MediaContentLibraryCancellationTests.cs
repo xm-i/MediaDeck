@@ -179,23 +179,26 @@ public sealed class MediaContentLibraryCancellationTests : IDisposable {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<ITagModel>());
 		var folderRepository = new FolderRepository(this._dbFactory, this._conditionDispatcher, tabState, this._uiDispatcher.Object);
-		var conditionManager = new SearchConditionManager(this._conditionDispatcher, tagsManager.Object, folderRepository, tabState);
+		var sources = new SearchSuggestionTestSources(this._dbFactory, tagsManager.Object, tabState);
+		var conditionManager = new SearchConditionManager(this._conditionDispatcher, tagsManager.Object, folderRepository, sources.AlbumRepository, sources.RecentConditions, tabState);
 		var dispatcher = new Mock<ISearchConditionNotificationDispatcher>();
 		dispatcher.Setup(x => x.SearchRequested).Returns(this._searchRequested);
 		return new Host(
 			new MediaContentLibrary(this._filesLoader.Object, this._searchConfig, conditionManager, dispatcher.Object, this._uiDispatcher.Object),
 			conditionManager,
-			folderRepository);
+			folderRepository,
+			sources);
 	}
 
 	/// <summary>
 	/// テスト対象と、一緒に破棄する依存オブジェクト。
 	/// </summary>
-	private sealed record Host(MediaContentLibrary Library, SearchConditionManager ConditionManager, FolderRepository FolderRepository) : IDisposable {
+	private sealed record Host(MediaContentLibrary Library, SearchConditionManager ConditionManager, FolderRepository FolderRepository, SearchSuggestionTestSources Sources) : IDisposable {
 		/// <inheritdoc />
 		public void Dispose() {
 			this.Library.Dispose();
 			this.ConditionManager.Dispose();
+			this.Sources.Dispose();
 			this.FolderRepository.Dispose();
 		}
 	}

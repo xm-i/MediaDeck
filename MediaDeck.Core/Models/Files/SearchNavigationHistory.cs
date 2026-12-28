@@ -155,7 +155,7 @@ public class SearchNavigationHistory : ModelBase {
 	/// </summary>
 	private void Record() {
 		var conditions = this._searchConditionManager.SearchConditions.ToArray();
-		if (conditions.Any(IsIncompleteCondition) || AreSame(conditions, this._entries[this._currentIndex].Conditions)) {
+		if (conditions.Any(x => x.IsUnconfiguredStub()) || AreSame(conditions, this._entries[this._currentIndex].Conditions)) {
 			return;
 		}
 		// 戻ったあとに別の操作をしたら、その先の履歴は捨てる（ブラウザと同じ）
@@ -216,37 +216,13 @@ public class SearchNavigationHistory : ModelBase {
 	}
 
 	/// <summary>
-	/// 入力途中（比較条件を設定する前）のプロパティ条件またはメタデータ条件かどうかを判定します。
-	/// </summary>
-	/// <param name="condition">判定する検索条件。</param>
-	/// <returns>入力途中の場合は <c>true</c>。</returns>
-	private static bool IsIncompleteCondition(ISearchCondition condition) {
-		return condition is PropertySearchCondition { IsConfigured: false } or MetadataSearchCondition { IsConfigured: false };
-	}
-
-	/// <summary>
 	/// 2 つの検索条件の並びが同じ内容かどうかを判定します。
 	/// </summary>
 	/// <param name="left">比較する条件の並び。</param>
 	/// <param name="right">比較する条件の並び。</param>
 	/// <returns>同じ内容の場合は <c>true</c>。</returns>
 	private static bool AreSame(ISearchCondition[] left, ISearchCondition[] right) {
-		return left.Length == right.Length && left.Select(GetIdentity).SequenceEqual(right.Select(GetIdentity));
-	}
-
-	/// <summary>
-	/// 検索条件の内容を表す文字列を取得します。
-	/// </summary>
-	/// <remarks>
-	/// タグ条件の表示文字列には、サジェストで一致した別名やタグの現在の名前が入って変わることがあるため、タグ ID で比べる。
-	/// </remarks>
-	/// <param name="condition">検索条件。</param>
-	/// <returns>条件の種類と内容を表す文字列。</returns>
-	private static string GetIdentity(ISearchCondition condition) {
-		return condition switch {
-			TagSearchCondition tag => $"tag:{tag.TagId}{(tag.IsExcluded ? ":not" : string.Empty)}",
-			_ => $"{condition.GetType().FullName}:{condition.DisplayText}"
-		};
+		return left.Length == right.Length && left.Select(x => x.GetIdentity()).SequenceEqual(right.Select(x => x.GetIdentity()));
 	}
 
 	/// <summary>

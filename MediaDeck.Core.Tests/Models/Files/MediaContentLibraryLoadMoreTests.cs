@@ -30,6 +30,7 @@ public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	private readonly Subject<Unit> _searchRequested = new();
 	private readonly ServiceProvider _serviceProvider;
 	private readonly FolderRepository _folderRepository;
+	private readonly SearchSuggestionTestSources _suggestionSources;
 	private readonly SearchConditionManager _conditionManager;
 	private readonly MediaContentLibrary _library;
 
@@ -50,7 +51,8 @@ public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<ITagModel>());
 		this._folderRepository = new FolderRepository(this._dbFactory, this._conditionDispatcher, tabState, uiDispatcher.Object);
-		this._conditionManager = new SearchConditionManager(this._conditionDispatcher, tagsManager.Object, this._folderRepository, tabState);
+		this._suggestionSources = new SearchSuggestionTestSources(this._dbFactory, tagsManager.Object, tabState);
+		this._conditionManager = new SearchConditionManager(this._conditionDispatcher, tagsManager.Object, this._folderRepository, this._suggestionSources.AlbumRepository, this._suggestionSources.RecentConditions, tabState);
 		var dispatcher = new Mock<ISearchConditionNotificationDispatcher>();
 		dispatcher.Setup(x => x.SearchRequested).Returns(this._searchRequested);
 		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
@@ -72,6 +74,7 @@ public sealed class MediaContentLibraryLoadMoreTests : IDisposable {
 	public void Dispose() {
 		this._library.Dispose();
 		this._conditionManager.Dispose();
+		this._suggestionSources.Dispose();
 		this._folderRepository.Dispose();
 		this._serviceProvider.Dispose();
 		this._searchRequested.Dispose();

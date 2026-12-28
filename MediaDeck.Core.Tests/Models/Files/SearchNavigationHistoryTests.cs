@@ -27,6 +27,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 	private readonly ServiceProvider _serviceProvider;
 	private readonly SearchConditionNotificationDispatcher _dispatcher = new();
 	private readonly FolderRepository _folderRepository;
+	private readonly SearchSuggestionTestSources _suggestionSources;
 	private readonly SearchConditionManager _manager;
 	private readonly SearchNavigationHistory _sut;
 	private readonly ObservableList<ITagModel> _tags = [];
@@ -56,7 +57,8 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		this._folderRepository = new FolderRepository(this._dbFactory, folderDispatcher.Object, tabState, uiDispatcher.Object);
 		this._folderRepository.RootFolder.Value = new FolderObject(null, "", []);
 
-		this._manager = new SearchConditionManager(this._dispatcher, tagsManager.Object, this._folderRepository, tabState);
+		this._suggestionSources = new SearchSuggestionTestSources(this._dbFactory, tagsManager.Object, tabState);
+		this._manager = new SearchConditionManager(this._dispatcher, tagsManager.Object, this._folderRepository, this._suggestionSources.AlbumRepository, this._suggestionSources.RecentConditions, tabState);
 		this._sut = new SearchNavigationHistory(this._manager, this._dispatcher, tagsManager.Object);
 	}
 
@@ -66,6 +68,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 	public void Dispose() {
 		this._sut.Dispose();
 		this._manager.Dispose();
+		this._suggestionSources.Dispose();
 		this._folderRepository.Dispose();
 		this._dispatcher.Dispose();
 		this._serviceProvider.Dispose();
@@ -267,7 +270,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 			new TagSearchCondition(this._tagsManager) { TagId = 2 },
 		]);
 
-		using var manager = new SearchConditionManager(this._dispatcher, this._tagsManager, this._folderRepository, tabState);
+		using var manager = new SearchConditionManager(this._dispatcher, this._tagsManager, this._folderRepository, this._suggestionSources.AlbumRepository, this._suggestionSources.RecentConditions, tabState);
 
 		manager.SearchConditions.Select(x => x.DisplayText).ShouldBe(["TagName=kept"]);
 	}

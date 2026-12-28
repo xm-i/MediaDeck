@@ -79,8 +79,9 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		var folderRepo = new FolderRepository(dbFactory, folderDispatcherMock.Object, tabState, uiDispatcherMock.Object);
 		folderRepo.RootFolder.Value = new FolderObject(null, "", []);
 
-		var manager = new SearchConditionManager(dispatcherMock.Object, tagsManagerMock.Object, folderRepo, tabState);
-		return new SearchConditionManagerTestContext(manager, folderRepo, tags, addSubject, removeSubject, updateSubject, folderUpdateSubject);
+		var sources = new SearchSuggestionTestSources(dbFactory, tagsManagerMock.Object, tabState, uiDispatcherMock.Object);
+		var manager = new SearchConditionManager(dispatcherMock.Object, tagsManagerMock.Object, folderRepo, sources.AlbumRepository, sources.RecentConditions, tabState);
+		return new SearchConditionManagerTestContext(manager, folderRepo, sources, tags, addSubject, removeSubject, updateSubject, folderUpdateSubject);
 	}
 
 	/// <summary>
@@ -200,9 +201,87 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		context.Manager.SearchConditionCandidates.OfType<TagSearchCondition>().ShouldNotContain(x => x.TagId == 42);
 	}
 
+	/// <summary>
+	///     フォルダとアルバムの候補に、配下を含むファイル数が付くことと、スマートアルバムは候補に出ないことを確認します。
+	/// </summary>
+	[Fact]
+	public void GetSuggestions_ReturnsFoldersAndAlbumsWithCounts() {
+		using var context = this.CreateSut();
+		var folderPath = Path.Combine("photos", "travel");
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new(folderPath, 1234)]);
+		var rootAlbum = new AlbumObject(null, "", [new("Travel", 2), new("Travel/2026", 3), new("Travel smart", 0)]);
+		rootAlbum.MarkSmartAlbums(new HashSet<string> { "Travel smart" });
+		context.Sources.AlbumRepository.RootAlbum.Value = rootAlbum;
+
+		var suggestions = context.Manager.GetSuggestions("travel", new StubStringProvider());
+
+		suggestions.Select(x => x.Condition.DisplayText).ShouldBe([
+			"Album=Travel&IncludeSubAlbums",
+			$"Folder={folderPath}&IncludeSubFolders",
+			"Album=Travel/2026&IncludeSubAlbums",
+		]);
+		suggestions.Select(x => x.Count).ShouldBe([5, 1234, 3]);
+	}
+
+	/// <summary>
+	///     ファイル数だけが変わったときは候補の一覧を変えず、件数は最新になることを確認します。
+	/// </summary>
+	[Fact]
+	public void Candidates_AreKeptWhenOnlyCountsChanged() {
+		using var context = this.CreateSut();
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("photos", 1)]);
+		var changed = 0;
+		using var subscription = context.Manager.SearchConditionCandidates.ObserveChanged().Subscribe(_ => changed++);
+
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("photos", 2)]);
+
+		changed.ShouldBe(0);
+		context.Manager.GetSuggestions("photos", new StubStringProvider()).ShouldHaveSingleItem().Count.ShouldBe(2);
+	}
+
+	/// <summary>
+	///     使っている候補をもう一度出すときは、ほかの行にも追加できるよう別のインスタンスになることを確認します。
+	/// </summary>
+	[Fact]
+	public void GetSuggestions_CopiesConditionAlreadyInUse() {
+		using var context = this.CreateSut();
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("photos", 1)]);
+		var stringProvider = new StubStringProvider();
+		var first = context.Manager.GetSuggestions("photos", stringProvider).ShouldHaveSingleItem().Condition;
+		context.Manager.GetSuggestions("photos", stringProvider).ShouldHaveSingleItem().Condition.ShouldBeSameAs(first);
+
+		context.Manager.SearchConditions.Add(first);
+
+		var second = context.Manager.GetSuggestions("photos", stringProvider).ShouldHaveSingleItem().Condition;
+		second.ShouldNotBeSameAs(first);
+		second.GetIdentity().ShouldBe(first.GetIdentity());
+	}
+
+	/// <summary>
+	///     最近使った条件を新しい順に上限まで返し、行に既にある条件と、なくなったフォルダは除くことを確認します。
+	/// </summary>
+	[Fact]
+	public void GetRecentSuggestions_ReturnsAvailableConditionsNewestFirst() {
+		using var context = this.CreateSut();
+		context.FolderRepository.RootFolder.Value = new FolderObject(null, "", [new("photos", 1)]);
+		for (var i = 0; i <= SearchConditionManager.MaxRecentSuggestions; i++) {
+			context.Manager.RecordRecentCondition(new WordSearchCondition { Word = $"word{i}" });
+		}
+		context.Manager.RecordRecentCondition(new FolderSearchCondition { FolderPath = "removed", IncludeSubDirectories = true });
+		context.Manager.RecordRecentCondition(new FolderSearchCondition { FolderPath = "photos", IncludeSubDirectories = true });
+		context.Manager.RecordRecentCondition(new WordSearchCondition { Word = "applied" });
+
+		var suggestions = context.Manager.GetRecentSuggestions([new WordSearchCondition { Word = "applied" }]);
+
+		suggestions.Count.ShouldBe(SearchConditionManager.MaxRecentSuggestions);
+		suggestions.ShouldAllBe(x => x.IsRecent && x.Count == null);
+		suggestions.Take(3).Select(x => x.Condition.DisplayText).ShouldBe(["Folder=photos&IncludeSubFolders", "Word=word8", "Word=word7"]);
+	}
+
 	private sealed class SearchConditionManagerTestContext(
 		SearchConditionManager manager,
 		FolderRepository folderRepository,
+		SearchSuggestionTestSources sources,
 		ObservableList<ITagModel> tags,
 		Subject<ISearchCondition> addSubject,
 		Subject<ISearchCondition> removeSubject,
@@ -232,12 +311,17 @@ public sealed class SearchConditionManagerTests : IDisposable {
 			get;
 		} = folderRepository;
 
+		public SearchSuggestionTestSources Sources {
+			get;
+		} = sources;
+
 		private Subject<Action<ObservableList<ISearchCondition>>> FolderUpdateSubject {
 			get;
 		} = folderUpdateSubject;
 
 		public void Dispose() {
 			this.Manager.Dispose();
+			this.Sources.Dispose();
 			this.FolderRepository.Dispose();
 			this.AddSubject.Dispose();
 			this.RemoveSubject.Dispose();

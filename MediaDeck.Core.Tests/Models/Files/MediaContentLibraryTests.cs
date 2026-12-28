@@ -20,6 +20,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 [Collection(FileNotificationsCollection.Name)]
 public sealed class MediaContentLibraryTests : IDisposable {
 	private readonly MediaContentLibrary _sut;
+	private readonly SearchSuggestionTestSources _suggestionSources;
 	private readonly SearchConditionManager _searchConditionManager;
 	private readonly FolderRepository _folderRepository;
 	private readonly SearchConditionNotificationDispatcher _dispatcher;
@@ -62,7 +63,8 @@ public sealed class MediaContentLibraryTests : IDisposable {
 		this._dbFactory = new SqliteTestDbFactory();
 		this._folderRepository = new FolderRepository(this._dbFactory, this._dispatcher, tabState, uiDispatcher.Object);
 
-		this._searchConditionManager = new SearchConditionManager(this._dispatcher, tagsManager.Object, this._folderRepository, tabState);
+		this._suggestionSources = new SearchSuggestionTestSources(this._dbFactory, tagsManager.Object, tabState);
+		this._searchConditionManager = new SearchConditionManager(this._dispatcher, tagsManager.Object, this._folderRepository, this._suggestionSources.AlbumRepository, this._suggestionSources.RecentConditions, tabState);
 
 		this._sut = new MediaContentLibrary(filesLoader, searchConfig, this._searchConditionManager, this._dispatcher, uiDispatcher.Object);
 	}
@@ -73,6 +75,7 @@ public sealed class MediaContentLibraryTests : IDisposable {
 	public void Dispose() {
 		this._sut.Dispose();
 		this._searchConditionManager.Dispose();
+		this._suggestionSources.Dispose();
 		this._folderRepository.Dispose();
 		this._dbFactory.Dispose();
 		this._dispatcher.Dispose();

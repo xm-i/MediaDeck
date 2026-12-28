@@ -102,6 +102,15 @@ public class TagSearchCondition : IExcludableSearchCondition {
 	}
 
 	/// <summary>
+	/// サジェストで入力と比べる名前（タグ名・読み・ローマ字と、別名のそれぞれ）を取得します。
+	/// </summary>
+	/// <returns>比べる名前。</returns>
+	/// <exception cref="InvalidOperationException">タグが見つからない場合。</exception>
+	internal IEnumerable<string?> GetSuggestNames() {
+		return this.TargetTag.GetSearchNames();
+	}
+
+	/// <summary>
 	/// 削除されたタグを指す条件を、検索条件リストから取り除きます。残すと、名前のない条件のまま、どのファイルにも一致しなくなるため。
 	/// </summary>
 	/// <param name="conditions">更新する検索条件リスト</param>
