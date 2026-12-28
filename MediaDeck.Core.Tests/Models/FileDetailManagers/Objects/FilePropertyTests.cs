@@ -11,9 +11,10 @@ public class FilePropertyTests {
 	/// 省略できる項目を指定しない場合に、値だけを持つ項目になることを検証します。
 	/// </summary>
 	[Fact]
-	public void Constructor_SetsTitleAndTextOnly() {
-		var property = new FileProperty("Title", "Value");
+	public void Constructor_SetsIdAndTitleAndTextOnly() {
+		var property = new FileProperty("Id", "Title", "Value");
 
+		property.Id.ShouldBe("Id");
 		property.Title.ShouldBe("Title");
 		property.Text.ShouldBe("Value");
 		property.SubText.ShouldBeNull();

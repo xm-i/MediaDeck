@@ -39,6 +39,7 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 		vm.Pages.Select(x => x.Kind).ShouldBe([
 			ConfigPageKind.Environment,
 			ConfigPageKind.Ui,
+			ConfigPageKind.DisplayItems,
 			ConfigPageKind.Language,
 			ConfigPageKind.Scan,
 			ConfigPageKind.Thumbnail,
@@ -86,6 +87,20 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 		((LanguageConfigPageViewModel)langVm).DisposeState.ShouldNotBe(MediaDeck.Common.Base.DisposeState.NotDisposed);
 	}
 
+	/// <summary>
+	/// 「表示する項目」のページを直接開けることを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectPage_DisplayItems_CreatesPageViewModel() {
+		using var sp = CreateServiceProvider([]);
+		using var vm = new ConfigWindowViewModel(new Mock<IConfigStore>().Object, sp, new StubStringProvider());
+
+		vm.SelectPage(ConfigPageKind.DisplayItems);
+
+		vm.SelectedPage.Value.Kind.ShouldBe(ConfigPageKind.DisplayItems);
+		vm.SelectedPageViewModel.Value.ShouldBeOfType<DisplayItemsConfigPageViewModel>();
+	}
+
 	private static ServiceProvider CreateServiceProvider(Dictionary<ConfigPageKind, int> creationCounts) {
 		var services = new ServiceCollection();
 		var stringProvider = new StubStringProvider();
@@ -96,6 +111,7 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 		services.AddSingleton(appPathProvider.Object);
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
+		services.AddSingleton<DisplayItemsConfigModel>();
 		services.AddSingleton<LanguageConfigModel>();
 		services.AddSingleton<ScanConfigModel>();
 		services.AddSingleton<ThumbnailConfigModel>();
@@ -114,6 +130,12 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 			Increment(creationCounts, ConfigPageKind.Ui);
 			return new UiConfigPageViewModel(
 				sp.GetRequiredService<UiConfigModel>(),
+				sp.GetRequiredService<IStringProvider>());
+		});
+		services.AddTransient(sp => {
+			Increment(creationCounts, ConfigPageKind.DisplayItems);
+			return new DisplayItemsConfigPageViewModel(
+				sp.GetRequiredService<DisplayItemsConfigModel>(),
 				sp.GetRequiredService<IStringProvider>());
 		});
 		services.AddTransient(sp => {

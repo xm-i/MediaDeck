@@ -1,4 +1,3 @@
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
@@ -73,6 +72,9 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 		get; set;
 	}
 	public double? Duration {
+		get; set;
+	}
+	public int? FileCount {
 		get; set;
 	}
 	public double? ThumbnailTime {
@@ -153,7 +155,6 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 			base.FileSize = value;
 		}
 	}
-	public Attributes<string> Properties { get; } = new();
 
 	public Task IncrementUsageCountAsync() {
 		return Task.CompletedTask;

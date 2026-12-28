@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Store.Config;
@@ -490,5 +492,76 @@ public sealed class ConfigStoreTests : IDisposable {
 		var reloaded = reloadedStore.Config.FolderManagerConfig.Folders.ShouldHaveSingleItem();
 		reloaded.IncludeSubfolders.ShouldBeFalse();
 		reloaded.ExcludedFolders.ShouldBe(["/photos/skip"]);
+	}
+
+	/// <summary>
+	/// 表示する項目の設定がない以前の設定ファイルでは初期状態になり、変更した設定は保存・再読み込みで保たれ、
+	/// すべて外した状態と初期状態に戻した状態も区別して保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenDisplayItemsAreMissing_UsesDefaultsAndPersistsChanges() {
+		File.WriteAllText(this._testConfigFilePath, """{ "Version": 1 }""");
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using (var store = new TestableConfigStore(serviceProvider, pathProvider)) {
+			var config = store.Config.DisplayItemsConfig;
+			config.DetailPaneItems.Value.ShouldBeNull();
+			config.OverlayItems.Value.ShouldBeNull();
+			config.InfoRows.Value.ShouldBeNull();
+
+			config.DetailPaneItems.Value = [new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName)];
+			config.OverlayItems.Value = [new(DisplayItemIds.Rate, OverlayCorner.BottomLeft)];
+			config.InfoRows.Value = [[new(DisplayItemIds.FileName), new(DisplayItemIds.FileSize)], [new(DisplayItemIds.Tags)]];
+			store.Save();
+		}
+
+		using (var store = new TestableConfigStore(serviceProvider, pathProvider)) {
+			var config = store.Config.DisplayItemsConfig;
+			config.DetailPaneItems.Value.ShouldBe([new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName)]);
+			config.OverlayItems.Value.ShouldBe([new(DisplayItemIds.Rate, OverlayCorner.BottomLeft)]);
+			var rows = config.InfoRows.Value.ShouldNotBeNull();
+			rows.Length.ShouldBe(2);
+			rows[0].ShouldBe([new(DisplayItemIds.FileName), new(DisplayItemIds.FileSize)]);
+			rows[1].ShouldBe([new(DisplayItemIds.Tags)]);
+
+			config.DetailPaneItems.Value = null;
+			config.OverlayItems.Value = [];
+			store.Save();
+		}
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		reloadedStore.Config.DisplayItemsConfig.DetailPaneItems.Value.ShouldBeNull();
+		reloadedStore.Config.DisplayItemsConfig.OverlayItems.Value.ShouldNotBeNull().ShouldBeEmpty();
+		reloadedStore.Config.DisplayItemsConfig.InfoRows.Value.ShouldNotBeNull().Length.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 別のバージョンが保存した知らない項目や、null の要素が入っていても、読み込めることを検証します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenDisplayItemsContainUnknownValues_DoesNotFail() {
+		File.WriteAllText(
+			this._testConfigFilePath,
+			"""
+			{
+			  "Version": 1,
+			  "DisplayItemsConfig": {
+			    "DetailPaneItems": [{ "Item": "FileName" }, { "Item": "FutureItem", "Size": 1 }, null, {}],
+			    "OverlayItems": [{ "Item": "FutureItem", "Corner": 9 }, null, { "Item": "Rate", "Corner": 2 }],
+			    "InfoRows": [null, [{ "Item": "FutureItem" }], [{ "Item": "Rate" }, null]]
+			  }
+			}
+			""");
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+
+		using var store = new TestableConfigStore(serviceProvider, serviceProvider.GetRequiredService<IAppPathProvider>());
+
+		var config = store.Config.DisplayItemsConfig;
+		DisplayItemCatalog.ResolveDetailPaneItems(config.DetailPaneItems.Value).ShouldBe([DisplayItemIds.FileName]);
+		DisplayItemCatalog.ResolveOverlayItems(config.OverlayItems.Value).ShouldBe([new(DisplayItemIds.Rate, OverlayCorner.BottomLeft)]);
+		DisplayItemCatalog.ResolveInfoRows(config.InfoRows.Value).ShouldHaveSingleItem().ShouldBe([DisplayItemIds.Rate]);
 	}
 }

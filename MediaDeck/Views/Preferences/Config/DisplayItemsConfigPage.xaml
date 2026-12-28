@@ -1,0 +1,45 @@
+<local:DisplayItemsConfigPageBase x:Class="MediaDeck.Views.Preferences.Config.DisplayItemsConfigPage"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Preferences.Config"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+	xmlns:viewModels="using:MediaDeck.ViewModels.Preferences.Config"
+	xmlns:displayItemsVm="using:MediaDeck.ViewModels.Preferences.Config.DisplayItems"
+	x:DataType="viewModels:DisplayItemsConfigPageViewModel"
+	NavigationCacheMode="Enabled"
+	mc:Ignorable="d"
+	Background="Transparent" >
+
+	<!-- 項目の多い 2 つの一覧を見比べて操作するため、ページ全体ではなく、一覧ごとにスクロールする -->
+	<Grid Padding="36,8,36,20" RowSpacing="16" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" MaxWidth="840" />
+			<ColumnDefinition Width="Auto" />
+		</Grid.ColumnDefinitions>
+
+		<!-- 項目を表示する場所を切り替えるタブ -->
+		<toolkit:Segmented Grid.Row="0"
+			AutomationProperties.Name="{x:Bind ViewModel.PageName, Mode=OneWay}"
+			HorizontalAlignment="Stretch"
+			SelectionMode="Single"
+			ItemsSource="{x:Bind ViewModel.Places, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.SelectedPlace.Value, Mode=TwoWay}" >
+			<toolkit:Segmented.ItemTemplate>
+				<DataTemplate x:DataType="displayItemsVm:DisplayItemPlaceViewModel" >
+					<TextBlock Text="{x:Bind Name}"
+						TextTrimming="CharacterEllipsis"
+						ToolTipService.ToolTip="{x:Bind Name}" />
+				</DataTemplate>
+			</toolkit:Segmented.ItemTemplate>
+		</toolkit:Segmented>
+
+		<local:DisplayItemPlaceView Grid.Row="1"
+			ViewModel="{x:Bind ViewModel.CurrentPlace.Value, Mode=OneWay}" />
+	</Grid>
+</local:DisplayItemsConfigPageBase>

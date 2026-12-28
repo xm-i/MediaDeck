@@ -675,6 +675,57 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-narrow-calendar-today' $main
   }
 
+  # 表示メニューから「表示する項目」の設定を開き、3 つの場所を変えて、画面にすぐ反映されることを確かめる。設定は、次に起動する前に書き直される
+  Step 'main-display-items' {
+    $name = '[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'
+    $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
+    Select-Tab 'グリッド'
+    Invoke-Click (Get-Element $texts["StatusBar_DisplayOptions.$name"] -Root $main -Type $types::Button)
+    $menuItem = Get-Element $texts['StatusBar_DisplayItemsMenuItem.Text'] -Type $types::MenuItem
+    Save-Picture 'main-display-options-menu' $main
+    $window = Open-Window { Invoke-Element $menuItem }
+    $addItem = { param([string]$Key) Invoke-Element (Get-Element ($texts['DisplayItems_AddFormat'] -f $texts[$Key]) -Root $window -Type $types::Button) }
+    $removeItem = { param([string]$Key) Invoke-Element (Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts[$Key]) -Root $window -Type $types::Button) }
+    # 項目の行にある部品。足した直後の行はまだ画面にないことがあるため、その行の「外す」ボタンが出るのを待ってから探す
+    $getPart = {
+      param([string]$Key, [string]$Name)
+      $row = Get-Owner (Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts[$Key]) -Root $window -Type $types::Button) $types::ListItem
+      $row.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $Name))
+    }
+
+    Invoke-Element (Get-Element $texts['DisplayItems_Overlay_Name'] -Root $window -Type $types::ListItem)
+    & $addItem 'SearchProperty_Rate'
+    & $addItem 'SearchProperty_IsFavorite'
+    $corner = & $getPart 'SearchProperty_Rate' $texts["DisplayItems_CornerComboBox.$name"]
+    Invoke-Element $corner
+    Save-Picture 'config-display-items-overlay' $window
+    Invoke-Element ($corner.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['DisplayItems_Corner_BottomLeft'])) | Select-Object -Last 1)
+
+    Invoke-Element (Get-Element $texts['DisplayItems_Info_Name'] -Root $window -Type $types::ListItem)
+    & $addItem 'Details_Property_FileSize'
+    & $addItem 'SearchProperty_Duration'
+    (& $getPart 'SearchProperty_Duration' $texts['DisplayItems_JoinPreviousButton.Content']).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    & $addItem 'SearchToken_Kind_Tag'
+    Save-Picture 'config-display-items-info' $window
+
+    Invoke-Element (Get-Element $texts['DisplayItems_DetailPane_Name'] -Root $window -Type $types::ListItem)
+    & $addItem 'SearchProperty_Duration'
+    # 評価を動かしても、お気に入りのボタンは評価の横に付いていく
+    Invoke-Element (& $getPart 'SearchProperty_Rate' $texts["DisplayItems_MoveUp.$name"])
+    & $removeItem 'DisplayItem_FilePath'
+    & $removeItem 'Details_Property_CreationTime'
+    # いちばん下に固定したタグを外すと、右の詳細ペインの下の欄がなくなる
+    $list = Get-Owner (Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts['DisplayItem_FileName']) -Root $window -Type $types::Button) $types::List
+    $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+    $null = Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts['SearchToken_Kind_Tag']) -Root $window -Type $types::Button
+    Save-Picture 'config-display-items-detail' $window
+    & $removeItem 'SearchToken_Kind_Tag'
+    Close-Window $window
+
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    Save-Picture 'main-display-items' $main
+  }
+
   Stop-App
 }
 

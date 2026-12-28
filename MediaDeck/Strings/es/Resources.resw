@@ -4101,13 +4101,13 @@ Switch display language.</value>
     <value>Superposición</value>
   </data>
   <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Muestra la extensión, la duración, el número de páginas, etc. sobre la miniatura.</value>
+    <value>Muestra los elementos elegidos sobre cada miniatura.</value>
   </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>Información detallada</value>
   </data>
   <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Muestra el nombre, la fecha y la resolución del archivo debajo de la miniatura.</value>
+    <value>Muestra los elementos elegidos debajo de cada miniatura.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Cuadrícula</value>
@@ -5047,5 +5047,128 @@ Switch display language.</value>
   </data>
   <data name="Comparison_TakenTime.Text" xml:space="preserve">
     <value>Fecha de captura</value>
+  </data>
+  <data name="FolderGroup_Badge" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
+    <value>Número de archivos</value>
+  </data>
+  <data name="DisplayItem_FileName" xml:space="preserve">
+    <value>Nombre de archivo</value>
+  </data>
+  <data name="DisplayItem_FilePath" xml:space="preserve">
+    <value>Ruta de archivo</value>
+  </data>
+  <data name="DisplayItem_MediaType" xml:space="preserve">
+    <value>Tipo y extensión</value>
+  </data>
+  <data name="DisplayItem_DisplayTime" xml:space="preserve">
+    <value>Fecha (captura o creación)</value>
+  </data>
+  <data name="DisplayItem_FileCount" xml:space="preserve">
+    <value>Número de páginas o archivos</value>
+  </data>
+  <data name="Config_DisplayItems_Name" xml:space="preserve">
+    <value>Elementos mostrados</value>
+  </data>
+  <data name="Config_DisplayItems_Description" xml:space="preserve">
+    <value>Elija solo los elementos que quiera ver y apílelos en el orden que prefiera. Los cambios se aplican al instante.</value>
+  </data>
+  <data name="DisplayItems_AddFormat" xml:space="preserve">
+    <value>Agregar «{0}»</value>
+  </data>
+  <data name="DisplayItems_RemoveFormat" xml:space="preserve">
+    <value>Quitar «{0}»</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Name" xml:space="preserve">
+    <value>Panel de detalles</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Hint" xml:space="preserve">
+    <value>Arrastre o use las flechas para ordenar y «×» para quitar</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
+    <value>El botón de favorito aparece junto a la clasificación. El número de archivos seleccionados y los errores de lectura se muestran siempre.</value>
+  </data>
+  <data name="DisplayItems_Overlay_Name" xml:space="preserve">
+    <value>Sobre la miniatura</value>
+  </data>
+  <data name="DisplayItems_Overlay_Hint" xml:space="preserve">
+    <value>También puede elegir la esquina. Los elementos de una misma esquina se apilan de arriba abajo</value>
+  </data>
+  <data name="DisplayItems_Overlay_Note" xml:space="preserve">
+    <value>«No encontrado» y «Error de lectura» se muestran siempre. Mientras «Superposición» esté desactivada en «Ver», en la parte inferior de la ventana, los elementos elegidos aquí no se muestran.</value>
+  </data>
+  <data name="DisplayItems_Info_Name" xml:space="preserve">
+    <value>Debajo de la miniatura</value>
+  </data>
+  <data name="DisplayItems_Info_Hint" xml:space="preserve">
+    <value>Con «Misma línea», el elemento se coloca junto al de arriba</value>
+  </data>
+  <data name="DisplayItems_Info_Note" xml:space="preserve">
+    <value>Todas las tarjetas tienen la misma altura, según el número de líneas. En los archivos sin valor, ese lugar queda vacío. Mientras «Información detallada» esté desactivada en «Ver», en la parte inferior de la ventana, los elementos elegidos aquí no se muestran.</value>
+  </data>
+  <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
+    <value>Arriba izq.</value>
+  </data>
+  <data name="DisplayItems_Corner_TopRight" xml:space="preserve">
+    <value>Arriba der.</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomLeft" xml:space="preserve">
+    <value>Abajo izq.</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomRight" xml:space="preserve">
+    <value>Abajo der.</value>
+  </data>
+  <data name="DisplayItems_AvailableHeader.Text" xml:space="preserve">
+    <value>Elementos disponibles</value>
+  </data>
+  <data name="DisplayItems_AvailableHint.Text" xml:space="preserve">
+    <value>Con «+» se agrega al final de la lista de la derecha</value>
+  </data>
+  <data name="DisplayItems_SelectedHeader.Text" xml:space="preserve">
+    <value>Elementos mostrados</value>
+  </data>
+  <data name="DisplayItems_ResetButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Restablece los elementos de esta pestaña y su orden predeterminado.</value>
+  </data>
+  <data name="DisplayItems_ResetButtonLabel.Text" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="DisplayItems_Empty.Text" xml:space="preserve">
+    <value>No se muestra ningún elemento. Use «+» para agregar uno.</value>
+  </data>
+  <data name="DisplayItems_PinnedLabel.Text" xml:space="preserve">
+    <value>Fijo al final</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Elija en qué esquina de la miniatura se muestra.</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Esquina</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.Content" xml:space="preserve">
+    <value>Misma línea</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Coloca el elemento en la misma línea que el de arriba. Selecciónelo de nuevo para ponerlo en su propia línea.</value>
+  </data>
+  <data name="DisplayItems_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="DisplayItems_MoveUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="DisplayItems_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="DisplayItems_MoveDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.Text" xml:space="preserve">
+    <value>Elegir elementos mostrados...</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Abre la configuración para elegir los elementos que se muestran sobre y debajo de las miniaturas y en el panel de detalles, y su orden.</value>
   </data>
 </root>

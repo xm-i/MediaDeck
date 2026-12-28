@@ -45,6 +45,7 @@ public class SortManagerTests {
 		services.AddSingleton<EnvironmentConfigModel>();
 		services.AddSingleton<UiConfigModel>();
 		services.AddSingleton<WebViewerConfigModel>();
+		services.AddSingleton<DisplayItemsConfigModel>();
 		services.AddSingleton<SearchConfigModel>();
 		services.AddSingleton<FolderManagerConfigModel>();
 		services.AddLogging();

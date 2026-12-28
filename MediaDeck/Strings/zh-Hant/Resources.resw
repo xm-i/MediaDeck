@@ -3993,13 +3993,13 @@ Switch display language.</value>
     <value>覆疊</value>
   </data>
   <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在縮圖上覆疊顯示副檔名、播放時間、頁數等資訊。</value>
+    <value>在每個縮圖上覆疊顯示所選的項目。</value>
   </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>詳細資訊</value>
   </data>
   <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在縮圖下方顯示檔案名稱、日期和解析度。</value>
+    <value>在每個縮圖下方顯示所選的項目。</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>網格</value>
@@ -4912,5 +4912,128 @@ Switch display language.</value>
   </data>
   <data name="Comparison_TakenTime.Text" xml:space="preserve">
     <value>拍攝日期</value>
+  </data>
+  <data name="FolderGroup_Badge" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
+    <value>檔案數</value>
+  </data>
+  <data name="DisplayItem_FileName" xml:space="preserve">
+    <value>檔案名稱</value>
+  </data>
+  <data name="DisplayItem_FilePath" xml:space="preserve">
+    <value>檔案路徑</value>
+  </data>
+  <data name="DisplayItem_MediaType" xml:space="preserve">
+    <value>類型與副檔名</value>
+  </data>
+  <data name="DisplayItem_DisplayTime" xml:space="preserve">
+    <value>日期（拍攝或建立）</value>
+  </data>
+  <data name="DisplayItem_FileCount" xml:space="preserve">
+    <value>頁數或檔案數</value>
+  </data>
+  <data name="Config_DisplayItems_Name" xml:space="preserve">
+    <value>顯示的項目</value>
+  </data>
+  <data name="Config_DisplayItems_Description" xml:space="preserve">
+    <value>只選擇想顯示的項目，並依喜歡的順序由上往下排列。變更會立即生效。</value>
+  </data>
+  <data name="DisplayItems_AddFormat" xml:space="preserve">
+    <value>新增「{0}」</value>
+  </data>
+  <data name="DisplayItems_RemoveFormat" xml:space="preserve">
+    <value>移除「{0}」</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Name" xml:space="preserve">
+    <value>詳細資料窗格</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Hint" xml:space="preserve">
+    <value>拖曳或用箭頭調整順序，按一下 [×] 移除</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
+    <value>「我的最愛」按鈕會顯示在評等旁邊。選取多個檔案時的數量和讀取錯誤一律會顯示。</value>
+  </data>
+  <data name="DisplayItems_Overlay_Name" xml:space="preserve">
+    <value>縮圖上（覆疊）</value>
+  </data>
+  <data name="DisplayItems_Overlay_Hint" xml:space="preserve">
+    <value>也可以選擇顯示在哪個角落。同一角落的項目由上往下排列</value>
+  </data>
+  <data name="DisplayItems_Overlay_Note" xml:space="preserve">
+    <value>「找不到」和「讀取錯誤」一律會顯示。視窗底部 [檢視] 中的「覆疊」關閉時，此處選擇的項目不會顯示。</value>
+  </data>
+  <data name="DisplayItems_Info_Name" xml:space="preserve">
+    <value>縮圖下方（詳細資訊）</value>
+  </data>
+  <data name="DisplayItems_Info_Hint" xml:space="preserve">
+    <value>按一下 [與上方同列] 即可橫向排列</value>
+  </data>
+  <data name="DisplayItems_Info_Note" xml:space="preserve">
+    <value>所有卡片的高度相同，由列數決定。沒有對應值的檔案會留空。視窗底部 [檢視] 中的「詳細資訊」關閉時，此處選擇的項目不會顯示。</value>
+  </data>
+  <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
+    <value>左上</value>
+  </data>
+  <data name="DisplayItems_Corner_TopRight" xml:space="preserve">
+    <value>右上</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomLeft" xml:space="preserve">
+    <value>左下</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomRight" xml:space="preserve">
+    <value>右下</value>
+  </data>
+  <data name="DisplayItems_AvailableHeader.Text" xml:space="preserve">
+    <value>可新增的項目</value>
+  </data>
+  <data name="DisplayItems_AvailableHint.Text" xml:space="preserve">
+    <value>按一下 [＋] 新增到右側清單的最後</value>
+  </data>
+  <data name="DisplayItems_SelectedHeader.Text" xml:space="preserve">
+    <value>顯示的項目</value>
+  </data>
+  <data name="DisplayItems_ResetButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將此索引標籤的項目與順序還原為預設值。</value>
+  </data>
+  <data name="DisplayItems_ResetButtonLabel.Text" xml:space="preserve">
+    <value>還原預設值</value>
+  </data>
+  <data name="DisplayItems_Empty.Text" xml:space="preserve">
+    <value>沒有要顯示的項目。按一下 [＋] 即可新增。</value>
+  </data>
+  <data name="DisplayItems_PinnedLabel.Text" xml:space="preserve">
+    <value>固定在最下方</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>選擇要顯示在縮圖的哪個角落。</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>顯示的角落</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.Content" xml:space="preserve">
+    <value>與上方同列</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>與緊鄰的上方項目排在同一列。再按一次可另起一列。</value>
+  </data>
+  <data name="DisplayItems_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="DisplayItems_MoveUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="DisplayItems_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="DisplayItems_MoveDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.Text" xml:space="preserve">
+    <value>選擇顯示的項目...</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>開啟設定，選擇在縮圖上、縮圖下方和詳細資料窗格中顯示的項目及其順序。</value>
   </data>
 </root>

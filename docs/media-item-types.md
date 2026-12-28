@@ -51,15 +51,16 @@
 - `IPdfDocumentOperator` → `PdfDocumentOperator`（`Transient`、WinRT `Windows.Data.Pdf` を使用）
 - `IMediaEngineService` → `FlyleafEngineService`（`Singleton`、FlyleafLib の遅延ロードと終了時解放）
 
-### 2.4 UI 解決機構（5 つの `DataTemplateSelector`）
+### 2.4 UI 解決機構（4 つの `DataTemplateSelector`）
 
-専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 5 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
+専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 4 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
 
 1. `MediaItemDetailTemplateSelector`: 詳細ビューア（`*DetailViewerPreviewControlView`）
-2. `MediaItemThumbnailControlTemplateSelector`: 一覧サムネイルカード（`*ThumbnailControlView`）
-3. `MediaItemThumbnailPickerTemplateSelector`: サムネイル選択（`*ThumbnailPickerView`）
-4. `MediaItemExecutionConfigTemplateSelector`: 実行設定（`DefaultExecutionConfigView` / `FolderGroupExecutionConfigView`）
-5. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
+2. `MediaItemThumbnailPickerTemplateSelector`: サムネイル選択（`*ThumbnailPickerView`）
+3. `MediaItemExecutionConfigTemplateSelector`: 実行設定（`DefaultExecutionConfigView` / `FolderGroupExecutionConfigView`）
+4. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
+
+グリッドのカードは種類ごとの View を持たず、`MediaDeck/Views/Controls/` の `MediaCardThumbnail`（サムネイルの四隅）と `MediaCardInfo`（サムネイルの下）が、設定で選ばれた項目（5.3 節）を並べます。種類ごとの違いは `MediaCardItemFormatter` が文字とグリフで表します。
 
 プレビュー側の任意機能契約は `MediaDeck.MediaItemTypes.UI/Base/Views/` の `IDeferredDetailPreview`（遅延ロード昇格）、`ILinkableImagePreview`（並べて比較の拡大・移動連動）、`IPagedPreview`（ページ操作）、`ISeekablePreview`（シーク操作）です。
 
@@ -71,7 +72,7 @@
 
 - **`BaseMediaItemTypeProvider`**: `ScanConfig.TargetExtensions` による拡張子照合、`FileInfo` ベースの状態取得、`DefaultExecutionProgramObjectModel.BuildArguments` による起動。
 - **`BaseMediaItemFactory<...>`**: DB レコードからモデルへの共通反映（`LargeThumbnailFilePath` 解決含む）。固有列は `ApplyMediaTypeSpecificProperties` をオーバーライドします。
-- **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、共通 `Properties` 構築、`ExecuteFileAsync`（起動後に使用回数加算）。
+- **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、`ExecuteFileAsync`（起動後に使用回数加算）。
 - **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時は登録済みのサムネイル・手動 GPS・`ThumbnailTime` 等を保持し、サムネイルが無い場合だけ作成）。
 - **`BaseThumbnailPickerModel`**: `SafeFileUtility.WriteAllBytesAtomicAsync` で小/大サムネイルを原子的書き込み → モデル更新 → `IDatabaseWriteCoordinator` 経由で DB 更新 → 差し替えられた旧サムネイル削除。
 - **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
@@ -181,14 +182,23 @@
 
 1. **`MediaDeck.Composition`**: `Enum/MediaType.cs`、`ScanConfigModel.cs`（拡張子ベースの場合）。詳細テーブルが必要なら事前承認を得た上で [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) に従いエンティティ・`MediaDeckDbContext`・マイグレーションを追加。必要なら `IMediaItemModel`・`MediaCaptureInfoReader`・`ThumbnailRegenerationSettings` を更新。
 2. **`MediaDeck.MediaItemTypes`**: `<NewType>` 配下に `TypeProvider`・`Factory`（Model/VM は `UntrackedInstance<T>.Create`）・`MediaItemModel`（`[Inject]` なし）・`MediaItemOperator`・`ThumbnailRegenerator`・`MediaItemViewModel`（`[Inject]` なし）・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel` を追加し、`Base/` の反映箇所（`BaseMediaItemFactory`, `BaseMediaItemOperator`, `BaseThumbnailPickerModel`, `BaseThumbnailPickerViewModel`, `DefaultExecutionProgramConfigViewModel`）を更新。
-3. **`MediaDeck.MediaItemTypes.UI`**: `*ThumbnailControlView`・`*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`（＋固有実行設定なら `*ExecutionConfigView`）。WinRT/UI 依存はここに実装・登録。
+3. **`MediaDeck.MediaItemTypes.UI`**: `*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`（＋固有実行設定なら `*ExecutionConfigView`）。WinRT/UI 依存はここに実装・登録。
 4. **`MediaDeck.Store`**: 固有 `IExecutionProgramObjectModel` 派生型を追加した場合は `ConfigJsonSerializerContext.cs` に `[JsonSerializable]` を追記。
-5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
+5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、`MediaCardItemFormatter.cs`（種類のグリフ）、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
 6. **`MediaDeck.ViewModels`**: `MediaTypeFilterCreatorViewModel.cs`、`ScanConfigPageViewModel.cs`、`PropertiesDetailViewModel.cs`、`BulkThumbnailConfigSectionViewModel.cs`、`ThumbnailPickerSelectorViewModel.cs`、`ViewerPaneViewModelBase.cs`。
-7. **`MediaDeck`**: 5 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailViewer.xaml.cs`（`SupportsDeferredPreview`）。
+7. **`MediaDeck`**: 4 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailViewer.xaml.cs`（`SupportsDeferredPreview`）。
 8. **`MediaDeck.WebViewer`**: `MediaContentTypes.cs`、`WebViewerEndpoints.cs`、`WebViewerService.cs`、`wwwroot/index.html`、`wwwroot/app.js`。
 9. **11 言語 `.resw`**: `MediaDeck/Strings/*`（`Group_MediaType_*`, `FilterCreator_MediaType_*`, `FilterItem_MediaType_*`, `WebViewerWeb_Type*` 等）および `MediaDeck.MediaItemTypes.UI/Strings/*`。
 10. **テスト**: `MediaDeck.Core.Tests/MediaItemTypes/MediaItemInstanceLifetimeTests.cs` への追加と、Operator / Regenerator / Picker / BulkConfig の単体テスト追加。
+
+### 5.3 表示できる項目を追加する場合
+
+詳細ペインとグリッドのカードに表示する項目は、設定の「表示する項目」ページで利用者が選びます（`DisplayItemsConfigModel`）。利用者が変えるまで設定は `null` のままで、初期状態は `DisplayItemCatalog` が決めます。変えた場所には項目が自動では増えず、新しい項目は「追加できる項目」に出ます。項目ごとの設定をあとから足せるように、項目は ID だけの文字列ではなく、ID を持つクラス（`DisplayItemEntry`、位置も持つ `OverlayItemPlacement`）の配列で保存します。詳細ペインのお気に入りは、いつも評価の横に出すため、単独の項目にはしていません。
+
+1. `DisplayItemIds.cs` に ID を追加します。ID は設定ファイルに保存されるため、あとから変えません。
+2. `DisplayItemCatalog.cs` に、表示できる場所・初期状態・名前・アイコンを追加します。
+3. 詳細ペインに出す場合は `FilePropertyListBuilder.cs`（1 件の値と、複数選択時の要約）、カードに出す場合は `MediaCardItemFormatter.cs` で値を文字にします。カードの値は一覧の読み込み（`MediaItemListQuery`）で取得済みのものだけを使い、カードごとにデータベースを読みません。
+4. カードの高さは一覧全体で同じため、`MediaCardInfo` は値のないファイルでも行の高さを保ちます。どのファイルにも必ず値がある項目は、`MediaCardItemFormatter.AlwaysHasText` に加えます。
 
 ---
 

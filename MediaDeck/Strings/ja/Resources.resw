@@ -3993,13 +3993,13 @@ Switch display language.</value>
     <value>オーバーレイ</value>
   </data>
   <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>拡張子や再生時間、ページ数などを、サムネイルの上に重ねて表示します。</value>
+    <value>選んだ項目を、サムネイルの上に重ねて表示します。</value>
   </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>詳細情報</value>
   </data>
   <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>ファイル名・日時・解像度を、サムネイルの下に表示します。</value>
+    <value>選んだ項目を、サムネイルの下に表示します。</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>グリッド</value>
@@ -4912,5 +4912,128 @@ Switch display language.</value>
   </data>
   <data name="Comparison_TakenTime.Text" xml:space="preserve">
     <value>撮影日時</value>
+  </data>
+  <data name="FolderGroup_Badge" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
+    <value>ファイル数</value>
+  </data>
+  <data name="DisplayItem_FileName" xml:space="preserve">
+    <value>ファイル名</value>
+  </data>
+  <data name="DisplayItem_FilePath" xml:space="preserve">
+    <value>パス</value>
+  </data>
+  <data name="DisplayItem_MediaType" xml:space="preserve">
+    <value>種類と拡張子</value>
+  </data>
+  <data name="DisplayItem_DisplayTime" xml:space="preserve">
+    <value>日時（撮影または作成）</value>
+  </data>
+  <data name="DisplayItem_FileCount" xml:space="preserve">
+    <value>ページ数・ファイル数</value>
+  </data>
+  <data name="Config_DisplayItems_Name" xml:space="preserve">
+    <value>表示する項目</value>
+  </data>
+  <data name="Config_DisplayItems_Description" xml:space="preserve">
+    <value>出したい項目だけを選んで、上から好きな順に積み上げます。変更はすぐに反映されます。</value>
+  </data>
+  <data name="DisplayItems_AddFormat" xml:space="preserve">
+    <value>「{0}」を追加</value>
+  </data>
+  <data name="DisplayItems_RemoveFormat" xml:space="preserve">
+    <value>「{0}」を外す</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Name" xml:space="preserve">
+    <value>右の詳細ペイン</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Hint" xml:space="preserve">
+    <value>ドラッグか矢印で並べ替え、「×」で外します</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
+    <value>お気に入りは、評価の横に出ます。複数選んだときの件数と、読み込みエラーは、選ばなくても出ます。</value>
+  </data>
+  <data name="DisplayItems_Overlay_Name" xml:space="preserve">
+    <value>サムネイルの上（オーバーレイ）</value>
+  </data>
+  <data name="DisplayItems_Overlay_Hint" xml:space="preserve">
+    <value>出す角も選べます。同じ角の項目は、上から順に積みます</value>
+  </data>
+  <data name="DisplayItems_Overlay_Note" xml:space="preserve">
+    <value>「見つかりません」と「読み込みエラー」は、選ばなくても出ます。画面の下の「表示」で「オーバーレイ」がオフの間は、ここで選んだ項目は出ません。</value>
+  </data>
+  <data name="DisplayItems_Info_Name" xml:space="preserve">
+    <value>サムネイルの下（詳細情報）</value>
+  </data>
+  <data name="DisplayItems_Info_Hint" xml:space="preserve">
+    <value>「上と同じ行」を押すと、横に並びます</value>
+  </data>
+  <data name="DisplayItems_Info_Note" xml:space="preserve">
+    <value>カードの高さは、選んだ行の数でそろいます。値がないファイルでは、その場所が空きます。画面の下の「表示」で「詳細情報」がオフの間は、ここで選んだ項目は出ません。</value>
+  </data>
+  <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
+    <value>左上</value>
+  </data>
+  <data name="DisplayItems_Corner_TopRight" xml:space="preserve">
+    <value>右上</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomLeft" xml:space="preserve">
+    <value>左下</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomRight" xml:space="preserve">
+    <value>右下</value>
+  </data>
+  <data name="DisplayItems_AvailableHeader.Text" xml:space="preserve">
+    <value>追加できる項目</value>
+  </data>
+  <data name="DisplayItems_AvailableHint.Text" xml:space="preserve">
+    <value>「＋」で、右のいちばん下に足します</value>
+  </data>
+  <data name="DisplayItems_SelectedHeader.Text" xml:space="preserve">
+    <value>表示する項目</value>
+  </data>
+  <data name="DisplayItems_ResetButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このタブの項目と並び順を、初期状態に戻します。</value>
+  </data>
+  <data name="DisplayItems_ResetButtonLabel.Text" xml:space="preserve">
+    <value>初期状態に戻す</value>
+  </data>
+  <data name="DisplayItems_Empty.Text" xml:space="preserve">
+    <value>表示する項目がありません。「＋」を押すと追加できます。</value>
+  </data>
+  <data name="DisplayItems_PinnedLabel.Text" xml:space="preserve">
+    <value>いちばん下に固定</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルのどの角に重ねるかを選びます。</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>重ねる角</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.Content" xml:space="preserve">
+    <value>上と同じ行</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>すぐ上の項目と同じ行に並べます。もう一度押すと、別の行に分かれます。</value>
+  </data>
+  <data name="DisplayItems_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>1 つ上へ移動</value>
+  </data>
+  <data name="DisplayItems_MoveUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>1 つ上へ移動</value>
+  </data>
+  <data name="DisplayItems_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>1 つ下へ移動</value>
+  </data>
+  <data name="DisplayItems_MoveDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>1 つ下へ移動</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.Text" xml:space="preserve">
+    <value>表示する項目を選ぶ...</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>サムネイルの上や下、詳細ペインに出す項目と並び順を、設定で選びます。</value>
   </data>
 </root>

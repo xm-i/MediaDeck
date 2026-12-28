@@ -124,6 +124,7 @@ public sealed partial class ConfigWindow : Window {
 		return viewModel switch {
 			EnvironmentConfigPageViewModel => typeof(EnvironmentConfigPage),
 			UiConfigPageViewModel => typeof(UiConfigPage),
+			DisplayItemsConfigPageViewModel => typeof(DisplayItemsConfigPage),
 			LanguageConfigPageViewModel => typeof(LanguageConfigPage),
 			ScanConfigPageViewModel => typeof(ScanConfigPage),
 			ThumbnailConfigPageViewModel => typeof(ThumbnailConfigPage),

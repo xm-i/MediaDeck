@@ -3993,13 +3993,13 @@ Switch display language.</value>
     <value>오버레이</value>
   </data>
   <data name="StatusBar_OverlayMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>확장자, 재생 시간, 페이지 수 등을 썸네일 위에 겹쳐 표시합니다.</value>
+    <value>고른 항목을 썸네일 위에 겹쳐 표시합니다.</value>
   </data>
   <data name="StatusBar_InfoMenuItem.Text" xml:space="preserve">
     <value>세부 정보</value>
   </data>
   <data name="StatusBar_InfoMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>파일 이름, 날짜, 해상도를 썸네일 아래에 표시합니다.</value>
+    <value>고른 항목을 썸네일 아래에 표시합니다.</value>
   </data>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>그리드</value>
@@ -4912,5 +4912,128 @@ Switch display language.</value>
   </data>
   <data name="Comparison_TakenTime.Text" xml:space="preserve">
     <value>찍은 날짜</value>
+  </data>
+  <data name="FolderGroup_Badge" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
+    <value>파일 수</value>
+  </data>
+  <data name="DisplayItem_FileName" xml:space="preserve">
+    <value>파일 이름</value>
+  </data>
+  <data name="DisplayItem_FilePath" xml:space="preserve">
+    <value>파일 경로</value>
+  </data>
+  <data name="DisplayItem_MediaType" xml:space="preserve">
+    <value>유형 및 확장자</value>
+  </data>
+  <data name="DisplayItem_DisplayTime" xml:space="preserve">
+    <value>날짜(촬영 또는 생성)</value>
+  </data>
+  <data name="DisplayItem_FileCount" xml:space="preserve">
+    <value>페이지 수 또는 파일 수</value>
+  </data>
+  <data name="Config_DisplayItems_Name" xml:space="preserve">
+    <value>표시할 항목</value>
+  </data>
+  <data name="Config_DisplayItems_Description" xml:space="preserve">
+    <value>표시할 항목만 골라 원하는 순서대로 위에서부터 쌓습니다. 변경 내용은 바로 적용됩니다.</value>
+  </data>
+  <data name="DisplayItems_AddFormat" xml:space="preserve">
+    <value>'{0}' 추가</value>
+  </data>
+  <data name="DisplayItems_RemoveFormat" xml:space="preserve">
+    <value>'{0}' 제거</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Name" xml:space="preserve">
+    <value>세부 정보 창</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Hint" xml:space="preserve">
+    <value>드래그하거나 화살표로 순서를 바꾸고, [×]로 제거합니다</value>
+  </data>
+  <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
+    <value>즐겨찾기 버튼은 등급 옆에 표시됩니다. 여러 파일을 선택했을 때의 개수와 읽기 오류는 항상 표시됩니다.</value>
+  </data>
+  <data name="DisplayItems_Overlay_Name" xml:space="preserve">
+    <value>썸네일 위(오버레이)</value>
+  </data>
+  <data name="DisplayItems_Overlay_Hint" xml:space="preserve">
+    <value>표시할 모서리도 고를 수 있습니다. 같은 모서리의 항목은 위에서부터 쌓입니다</value>
+  </data>
+  <data name="DisplayItems_Overlay_Note" xml:space="preserve">
+    <value>'찾을 수 없음'과 '읽기 오류'는 항상 표시됩니다. 창 아래쪽 [보기]에서 '오버레이'가 꺼져 있으면 여기에서 고른 항목은 표시되지 않습니다.</value>
+  </data>
+  <data name="DisplayItems_Info_Name" xml:space="preserve">
+    <value>썸네일 아래(세부 정보)</value>
+  </data>
+  <data name="DisplayItems_Info_Hint" xml:space="preserve">
+    <value>[위와 같은 줄]을 누르면 옆으로 나란히 놓입니다</value>
+  </data>
+  <data name="DisplayItems_Info_Note" xml:space="preserve">
+    <value>카드 높이는 고른 줄 수에 따라 모두 같습니다. 값이 없는 파일은 그 자리가 비어 있습니다. 창 아래쪽 [보기]에서 '세부 정보'가 꺼져 있으면 여기에서 고른 항목은 표시되지 않습니다.</value>
+  </data>
+  <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
+    <value>왼쪽 위</value>
+  </data>
+  <data name="DisplayItems_Corner_TopRight" xml:space="preserve">
+    <value>오른쪽 위</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomLeft" xml:space="preserve">
+    <value>왼쪽 아래</value>
+  </data>
+  <data name="DisplayItems_Corner_BottomRight" xml:space="preserve">
+    <value>오른쪽 아래</value>
+  </data>
+  <data name="DisplayItems_AvailableHeader.Text" xml:space="preserve">
+    <value>추가할 수 있는 항목</value>
+  </data>
+  <data name="DisplayItems_AvailableHint.Text" xml:space="preserve">
+    <value>[+]를 누르면 오른쪽 목록 맨 아래에 추가됩니다</value>
+  </data>
+  <data name="DisplayItems_SelectedHeader.Text" xml:space="preserve">
+    <value>표시할 항목</value>
+  </data>
+  <data name="DisplayItems_ResetButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 탭의 항목과 순서를 기본값으로 되돌립니다.</value>
+  </data>
+  <data name="DisplayItems_ResetButtonLabel.Text" xml:space="preserve">
+    <value>기본값으로 되돌리기</value>
+  </data>
+  <data name="DisplayItems_Empty.Text" xml:space="preserve">
+    <value>표시할 항목이 없습니다. [+]를 누르면 추가할 수 있습니다.</value>
+  </data>
+  <data name="DisplayItems_PinnedLabel.Text" xml:space="preserve">
+    <value>맨 아래에 고정</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.ToolTipService.ToolTip" xml:space="preserve">
+    <value>썸네일의 어느 모서리에 표시할지 고릅니다.</value>
+  </data>
+  <data name="DisplayItems_CornerComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>표시할 모서리</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.Content" xml:space="preserve">
+    <value>위와 같은 줄</value>
+  </data>
+  <data name="DisplayItems_JoinPreviousButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>바로 위 항목과 같은 줄에 놓습니다. 다시 누르면 다른 줄로 나뉩니다.</value>
+  </data>
+  <data name="DisplayItems_MoveUp.ToolTipService.ToolTip" xml:space="preserve">
+    <value>위로 이동</value>
+  </data>
+  <data name="DisplayItems_MoveUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>위로 이동</value>
+  </data>
+  <data name="DisplayItems_MoveDown.ToolTipService.ToolTip" xml:space="preserve">
+    <value>아래로 이동</value>
+  </data>
+  <data name="DisplayItems_MoveDown.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>아래로 이동</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.Text" xml:space="preserve">
+    <value>표시할 항목 선택...</value>
+  </data>
+  <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
+    <value>설정을 열어 썸네일 위와 아래, 세부 정보 창에 표시할 항목과 순서를 고릅니다.</value>
   </data>
 </root>

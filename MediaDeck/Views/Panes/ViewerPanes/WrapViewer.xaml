@@ -7,7 +7,6 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
-	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:viewerpanesVm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
@@ -85,11 +84,6 @@
 					</GroupStyle.HeaderTemplate>
 				</GroupStyle>
 			</GridView.GroupStyle>
-			<GridView.Resources>
-				<DataTemplate x:Key="NoOverlayThumbnailTpl" x:DataType="vmIf:IMediaItemViewModel" >
-					<uiControls:ThumbnailImage MediaItem="{x:Bind}" />
-				</DataTemplate>
-			</GridView.Resources>
 			<GridView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
 					<!-- カードの背景・枠・角丸・ホバーはコンテナ（MediaCardStyle）が描くので、ここでは重ねない -->
@@ -100,26 +94,15 @@
 						<Grid.RowDefinitions>
 							<RowDefinition Height="*" />
 							<RowDefinition Height="Auto" />
-							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
 
-						<!-- サムネイルエリア(常時表示)。入れ物の ContentControl は操作できないため、Tab キーで止まらないようにする -->
+						<!-- サムネイルエリア(常時表示) -->
 						<Grid x:Name="ThumbnailArea" Grid.Row="0" CornerRadius="8,8,0,0" >
-							<!-- オーバーレイあり(拡張子/再生時間など) -->
-							<ContentControl IsTabStop="False"
-								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
-								Content="{x:Bind}"
-								ContentTemplateSelector="{StaticResource MediaItemThumbnailControlTplSel}"
-								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-								HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-
-							<!-- オーバーレイなし -->
-							<ContentControl IsTabStop="False"
-								Visibility="{Binding DataContext.ShowOverlay.Value, ElementName=List, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-								Content="{x:Bind}"
-								ContentTemplate="{StaticResource NoOverlayThumbnailTpl}"
-								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-								HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+							<!-- サムネイルと、四隅に重ねる項目 -->
+							<controls:MediaCardThumbnail MediaItem="{x:Bind}"
+								Layout="{Binding DataContext.CardLayout.Value, Mode=OneWay, ElementName=List}"
+								ShowOverlay="{Binding DataContext.ShowOverlay.Value, Mode=OneWay, ElementName=List}"
+								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" />
 
 							<!-- 存在しないファイルのオーバーレイ -->
 							<controls:MissingFileOverlay Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -128,59 +111,13 @@
 							<controls:ReadErrorOverlay Visibility="{x:Bind IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 						</Grid>
 
-						<!-- サムネイルと情報エリアの区切り線 -->
-						<Border Grid.Row="1"
-							Height="1"
+						<!-- サムネイルの下に並べる項目。上の枠線は、サムネイルとの区切り線 -->
+						<controls:MediaCardInfo Grid.Row="1"
+							MediaItem="{x:Bind}"
+							Layout="{Binding DataContext.CardLayout.Value, Mode=OneWay, ElementName=List}"
 							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
-							Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-						<!-- 情報表示エリア -->
-						<Grid Grid.Row="2" Padding="8,4,4,8"
-							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-							<Grid.RowDefinitions>
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="Auto" />
-							</Grid.RowDefinitions>
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" />
-							</Grid.ColumnDefinitions>
-
-							<!-- タイトル -->
-							<TextBlock Grid.Row="0" Grid.Column="0"
-								VerticalAlignment="Center"
-								Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}"
-								FontWeight="SemiBold" FontSize="{StaticResource CaptionFontSize}"
-								TextTrimming="CharacterEllipsis" MaxLines="1"
-								ToolTipService.ToolTip="{x:Bind FilePath}" />
-
-							<!-- お気に入り。サムネイルに重ねると動画のプレビューに隠れるため、ファイル名の横に置く。
-								カードごとに Tab キーで止まらないようにする（キーボードでは、メニューか詳細ペインから操作できる） -->
-							<controls:FavoriteButton Grid.Row="0" Grid.Column="1"
-								Width="24"
-								Height="24"
-								IsTabStop="False"
-								IsFavorite="{x:Bind IsFavorite.Value, Mode=OneWay}"
-								ToolTipService.ToolTip="{x:Bind helpers:FavoriteTextHelper.ActionText(IsFavorite.Value), Mode=OneWay}"
-								AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(IsFavorite.Value), Mode=OneWay}"
-								Click="FavoriteButton_Click" />
-
-							<!-- メタデータ行 -->
-							<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す。
-								カードの幅に収まらないときは日時のほうを省略して解像度を残し、全体はツールチップで確かめられるようにする。
-								文字の無いところでもツールチップが出るように、透明の背景を付けておく -->
-							<controls:TrailingPriorityPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,4,0"
-								Spacing="8"
-								Background="Transparent"
-								ToolTipService.ToolTip="{x:Bind helpers:MediaCardTextHelper.TimeAndResolution(DisplayTime.Value, Resolution.Value), Mode=OneWay}" >
-								<TextBlock Text="{x:Bind DisplayTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}"
-									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextTrimming="CharacterEllipsis" MaxLines="1" />
-								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}"
-									FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-									TextTrimming="CharacterEllipsis" MaxLines="1" />
-							</controls:TrailingPriorityPanel>
-						</Grid>
+							BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+							FavoriteClick="FavoriteButton_Click" />
 					</Grid>
 				</DataTemplate>
 			</GridView.ItemTemplate>

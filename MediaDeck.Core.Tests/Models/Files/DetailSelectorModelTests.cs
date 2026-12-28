@@ -47,7 +47,6 @@ public sealed class DetailSelectorModelTests : IDisposable {
 		tagMock.SetupGet(x => x.TagId).Returns(1);
 
 		var fileMock = new Mock<IMediaItemModel>();
-		fileMock.Setup(x => x.Properties).Returns([]);
 		fileMock.Setup(x => x.Rate).Returns(4);
 		fileMock.Setup(x => x.UsageCount).Returns(10);
 		fileMock.Setup(x => x.FilePath).Returns("/test.jpg");

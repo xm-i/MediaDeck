@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Objects;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
@@ -545,9 +544,10 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
-		public Attributes<string> Properties {
+		public int? FileCount {
 			get;
-		} = new();
+			set;
+		}
 
 		public Task IncrementUsageCountAsync() {
 			this.UsageCount++;
@@ -593,10 +593,6 @@ public class MediaItemTypeServiceTest {
 			this.Resolution = new BindableReactiveProperty<MediaDeck.Composition.Objects.ComparableSize?>(fileModel.Resolution).AddTo(this.CompositeDisposable);
 			this.FileSize = new BindableReactiveProperty<long>(fileModel.FileSize).AddTo(this.CompositeDisposable);
 			this.CreationTime = new BindableReactiveProperty<DateTime>(fileModel.CreationTime).AddTo(this.CompositeDisposable);
-			var displayTime = fileModel.TakenTime is { } takenTime && takenTime != default
-				? takenTime
-				: fileModel.CreationTime;
-			this.DisplayTime = new BindableReactiveProperty<DateTime>(displayTime).AddTo(this.CompositeDisposable);
 			this.Rate = new BindableReactiveProperty<int>(fileModel.Rate).AddTo(this.CompositeDisposable);
 			this.IsFavorite = new BindableReactiveProperty<bool>(fileModel.IsFavorite).AddTo(this.CompositeDisposable);
 			this.Exists = fileModel.Exists;
@@ -668,10 +664,6 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<DateTime> CreationTime {
-			get;
-		}
-
-		public BindableReactiveProperty<DateTime> DisplayTime {
 			get;
 		}
 

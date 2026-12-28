@@ -1,8 +1,12 @@
+using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Panes.DetailPanes;
@@ -241,7 +245,101 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.IsFavoriteMixed.Value.ShouldBeFalse();
 	}
 
-	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null) {
+	/// <summary>
+	/// 初期状態では、見出し・プロパティ・メタデータ・説明の順に並べ、値のあるプロパティだけを表示することを検証します。
+	/// </summary>
+	[Fact]
+	public void Sections_Default_ShowsAllKindsInOrder() {
+		using var sut = this.CreateViewModel();
+		sut.TargetFiles.Value = [CreateFile(-1)];
+
+		sut.Sections.Value.Select(x => x.Kind).ShouldBe([
+			DetailPaneSectionKind.Heading,
+			DetailPaneSectionKind.Properties,
+			DetailPaneSectionKind.Metadata,
+			DetailPaneSectionKind.Description,
+		]);
+		sut.Sections.Value[1].Properties.Value.Select(x => x.Id).ShouldBe([
+			DisplayItemIds.CreationTime,
+			DisplayItemIds.ModifiedTime,
+			DisplayItemIds.LastAccessTime,
+			DisplayItemIds.RegisteredTime,
+			DisplayItemIds.FileSize,
+			DisplayItemIds.UsageCount,
+		]);
+	}
+
+	/// <summary>
+	/// 初期状態のまま複数選択したときは、要約を見やすい順（サイズと使用回数の合計が先、日時があと）のまま並べ、
+	/// 自分で並べたときは、その順に並べることを検証します。
+	/// </summary>
+	[Fact]
+	public void Sections_MultipleSelection_KeepsSummaryOrderUntilCustomized() {
+		var config = new DisplayItemsConfigModel();
+		using var sut = this.CreateViewModel(displayItemsConfig: config);
+		sut.TargetFiles.Value = [CreateFile(-1), CreateFile(-1)];
+
+		sut.Sections.Value[1].Properties.Value.Select(x => x.Id).Take(3).ShouldBe([
+			DisplayItemIds.FileSize,
+			DisplayItemIds.UsageCount,
+			DisplayItemIds.CreationTime,
+		]);
+
+		config.DetailPaneItems.Value = [new(DisplayItemIds.CreationTime), new(DisplayItemIds.UsageCount), new(DisplayItemIds.FileSize)];
+
+		sut.Sections.Value.ShouldHaveSingleItem().Properties.Value.Select(x => x.Id).ShouldBe([
+			DisplayItemIds.CreationTime,
+			DisplayItemIds.UsageCount,
+			DisplayItemIds.FileSize,
+		]);
+	}
+
+	/// <summary>
+	/// 設定を変えるとすぐに並び直し、選択を変えると、並びはそのままで値だけが入れ替わることを検証します。
+	/// </summary>
+	[Fact]
+	public void Sections_FollowConfigAndSelection() {
+		var config = new DisplayItemsConfigModel();
+		using var sut = this.CreateViewModel(displayItemsConfig: config);
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		var previous = sut.Sections.Value;
+
+		config.DetailPaneItems.Value = [new(DisplayItemIds.Description), new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName), new(DisplayItemIds.UsageCount)];
+
+		var sections = sut.Sections.Value;
+		sections.Select(x => x.Kind).ShouldBe([
+			DetailPaneSectionKind.Description,
+			DetailPaneSectionKind.Properties,
+			DetailPaneSectionKind.Heading,
+			DetailPaneSectionKind.Properties,
+		]);
+		previous.ShouldAllBe(x => x.DisposeState != DisposeState.NotDisposed);
+
+		sut.TargetFiles.Value = [];
+		sut.Sections.Value.ShouldBeSameAs(sections);
+		sections[1].Properties.Value.ShouldBeEmpty();
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		sections[1].Properties.Value.ShouldHaveSingleItem().Id.ShouldBe(DisplayItemIds.FileSize);
+	}
+
+	/// <summary>
+	/// いちばん上の見出しは、先頭が見出しの項目のときだけ表示し、複数選択時は件数を示すため必ず表示することを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowsLeadingHeading_DependsOnFirstItemAndSelection() {
+		var config = new DisplayItemsConfigModel();
+		using var sut = this.CreateViewModel(displayItemsConfig: config);
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		sut.ShowsLeadingHeading.Value.ShouldBeTrue();
+
+		config.DetailPaneItems.Value = [new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName)];
+		sut.ShowsLeadingHeading.Value.ShouldBeFalse();
+
+		sut.TargetFiles.Value = [CreateFile(-1), CreateFile(-1)];
+		sut.ShowsLeadingHeading.Value.ShouldBeTrue();
+	}
+
+	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null, DisplayItemsConfigModel? displayItemsConfig = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
@@ -258,7 +356,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			Mock.Of<IAppNotificationService>(),
 			stringProvider.Object,
 			NullLogger<FavoriteToggleViewModel>.Instance);
-		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle);
+		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle, displayItemsConfig ?? new DisplayItemsConfigModel());
 		// アプリではタブの DI スコープが破棄する。破棄しないと、保存待ちの処理が残ってテストが終わらない
 		viewModel.OnDisposed.Subscribe(_ => favoriteToggle.Dispose());
 		return viewModel;
@@ -273,7 +371,6 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		file.SetupGet(x => x.Description).Returns(description);
 		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
-		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		return file.Object;
 	}

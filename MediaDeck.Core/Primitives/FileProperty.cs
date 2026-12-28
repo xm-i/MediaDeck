@@ -3,9 +3,17 @@ namespace MediaDeck.Core.Primitives;
 /// <summary>
 /// 詳細ペインに表示するプロパティ 1 項目。
 /// </summary>
+/// <param name="id">項目の ID（<see cref="MediaDeck.Composition.Constants.DisplayItemIds"/>）</param>
 /// <param name="title">タイトル</param>
 /// <param name="text">値（内訳で表示する項目は <see langword="null"/>）</param>
-public class FileProperty(string title, string? text) {
+public class FileProperty(string id, string title, string? text) {
+	/// <summary>
+	/// 項目の ID（<see cref="MediaDeck.Composition.Constants.DisplayItemIds"/>）
+	/// </summary>
+	public string Id {
+		get;
+	} = id;
+
 	/// <summary>
 	/// タイトル
 	/// </summary>

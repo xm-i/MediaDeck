@@ -131,6 +131,13 @@
 								<FontIcon Glyph="&#xE946;" />
 							</ToggleMenuFlyoutItem.Icon>
 						</ToggleMenuFlyoutItem>
+						<MenuFlyoutSeparator />
+						<MenuFlyoutItem x:Uid="StatusBar_DisplayItemsMenuItem"
+							Click="DisplayItemsMenuItem_Click" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE713;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 					</MenuFlyout>
 				</DropDownButton.Flyout>
 			</DropDownButton>

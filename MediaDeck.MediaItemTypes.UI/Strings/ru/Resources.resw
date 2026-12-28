@@ -234,9 +234,6 @@
   <data name="ThumbnailPicker_UnknownNotice.Text" xml:space="preserve">
     <value>Для этого типа файлов автоматическое создание эскизов не поддерживается. Нажмите «Выбрать другое изображение...», чтобы задать эскиз из любого изображения.</value>
   </data>
-  <data name="FolderGroup_Badge.Text" xml:space="preserve">
-    <value>Папка</value>
-  </data>
   <data name="PagedPreview_PageError.Text" xml:space="preserve">
     <value>Не удается отобразить эту страницу</value>
   </data>

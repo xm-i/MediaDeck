@@ -1,7 +1,9 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.ImageComparison;
 
@@ -30,6 +32,9 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="comparison">画像を並べて比較する画面の ViewModel</param>
 	/// <param name="uiConfig">UI 設定モデル</param>
 	/// <param name="thumbnailConfig">サムネイル設定モデル</param>
+	/// <param name="displayItemsConfig">カードに表示する項目の設定モデル</param>
+	/// <param name="cardItemFormatter">カードに表示する項目の文字列を作るクラス</param>
+	/// <param name="tagsManager">タグマネージャー</param>
 	public WrapViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -42,13 +47,19 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 		RateShortcutViewModel rateShortcut,
 		ImageComparisonViewModel comparison,
 		UiConfigModel uiConfig,
-		ThumbnailConfigModel thumbnailConfig)
+		ThumbnailConfigModel thumbnailConfig,
+		DisplayItemsConfigModel displayItemsConfig,
+		MediaCardItemFormatter cardItemFormatter,
+		ITagsManager tagsManager)
 		: base(ViewerType.Wrap, "Wrap", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 		this._uiConfig = uiConfig;
 		this._thumbnailConfig = thumbnailConfig;
 		this.CardContentWidth = this.ItemSize
 			.CombineLatest(thumbnailConfig.FitMode, CalculateCardContentWidth)
 			.ToBindableReactiveProperty(CalculateCardContentWidth(this.ItemSize.Value, thumbnailConfig.FitMode.Value))
+			.AddTo(this.CompositeDisposable);
+		this.CardLayout = CreateCardLayoutSource(displayItemsConfig, cardItemFormatter, tagsManager)
+			.ToBindableReactiveProperty(CreateCardLayout(displayItemsConfig, cardItemFormatter))
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -84,6 +95,53 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<double> CardContentWidth {
 		get;
+	}
+
+	/// <summary>
+	/// カードに表示する項目と並び順を取得します。
+	/// </summary>
+	public BindableReactiveProperty<MediaCardLayout> CardLayout {
+		get;
+	}
+
+	/// <summary>
+	/// カードに表示する項目と並び順を、設定が変わるたびに流します。
+	/// </summary>
+	/// <remarks>
+	/// タグは、名前の変更や付け外しをしてもファイルの変更としては通知されない。カードにタグを表示しているときは、
+	/// 並び順が同じでも新しいインスタンスを流し、表示中のカードを更新する。
+	/// </remarks>
+	/// <param name="displayItemsConfig">カードに表示する項目の設定モデル</param>
+	/// <param name="formatter">項目の文字列を作るクラス</param>
+	/// <param name="tagsManager">タグマネージャー</param>
+	/// <returns>カードに表示する項目と並び順</returns>
+	internal static Observable<MediaCardLayout> CreateCardLayoutSource(DisplayItemsConfigModel displayItemsConfig, MediaCardItemFormatter formatter, ITagsManager tagsManager) {
+		var settingsChanged = Observable
+			.Merge(
+				displayItemsConfig.OverlayItems.AsUnitObservable(),
+				displayItemsConfig.InfoRows.AsUnitObservable())
+			.Select(_ => CreateCardLayout(displayItemsConfig, formatter));
+		var tagsChanged = Observable
+			.Merge(
+				tagsManager.UsageCountChanged,
+				tagsManager.TagChanged.AsUnitObservable(),
+				tagsManager.Tags.ObserveRemove().AsUnitObservable())
+			.Select(_ => CreateCardLayout(displayItemsConfig, formatter))
+			.Where(x => x.ShowsTags);
+		return settingsChanged.Merge(tagsChanged);
+	}
+
+	/// <summary>
+	/// 今の設定から、カードに表示する項目と並び順を作ります。
+	/// </summary>
+	/// <param name="displayItemsConfig">カードに表示する項目の設定モデル</param>
+	/// <param name="formatter">項目の文字列を作るクラス</param>
+	/// <returns>カードに表示する項目と並び順</returns>
+	private static MediaCardLayout CreateCardLayout(DisplayItemsConfigModel displayItemsConfig, MediaCardItemFormatter formatter) {
+		return new MediaCardLayout(
+			DisplayItemCatalog.ResolveOverlayItems(displayItemsConfig.OverlayItems.Value),
+			DisplayItemCatalog.ResolveInfoRows(displayItemsConfig.InfoRows.Value),
+			formatter);
 	}
 
 	/// <summary>

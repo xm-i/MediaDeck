@@ -1,4 +1,4 @@
-using MediaDeck.Common.Objects;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -64,7 +64,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.UsageCount).Returns(10);
 		fileMock.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		fileMock.SetupGet(x => x.Description).Returns("Test Description");
-		fileMock.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Title1", "Value1")]);
 		fileMock.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 
 		this._sut.Refresh([fileMock.Object]);
@@ -72,10 +71,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		this._sut.RateSummary.Value.Average.ShouldBe(3.0);
 		this._sut.RepresentativeFilePath.Value.ShouldBe("C:\\test\\file.jpg");
 		this._sut.Description.Value.ShouldBe("Test Description");
-		this._sut.Properties.Value.Length.ShouldBe(2);
-		this._sut.Properties.Value[0].Title.ShouldBe("Title1");
-		this._sut.Properties.Value[0].Text.ShouldBe("Value1");
-		this._sut.Properties.Value[1].Text.ShouldBe("10");
+		this._sut.Properties.Value.Single(x => x.Id == DisplayItemIds.UsageCount).Text.ShouldBe("10");
 	}
 
 	[Fact]
@@ -85,7 +81,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock1.SetupGet(x => x.UsageCount).Returns(5);
 		fileMock1.SetupGet(x => x.FilePath).Returns("C:\\test\\file1.jpg");
 		fileMock1.SetupGet(x => x.Description).Returns("Desc1");
-		fileMock1.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Res", "1920x1080")]);
 		fileMock1.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 
 		var fileMock2 = new Mock<IMediaItemModel>();
@@ -93,7 +88,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock2.SetupGet(x => x.UsageCount).Returns(15);
 		fileMock2.SetupGet(x => x.FilePath).Returns("C:\\test\\file2.jpg");
 		fileMock2.SetupGet(x => x.Description).Returns("Desc2");
-		fileMock2.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Res", "1920x1080"), new TitleValuePair<string>("Author", "Alice")]);
 		fileMock2.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 
 		this._sut.Refresh([fileMock1.Object, fileMock2.Object]);
@@ -132,7 +126,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		fileMock.SetupGet(x => x.UsageCount).Returns(1);
 		fileMock.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		fileMock.SetupGet(x => x.Description).Returns("Desc");
-		fileMock.SetupGet(x => x.Properties).Returns([new TitleValuePair<string>("Title1", "Value1")]);
 		fileMock.SetupGet(x => x.Changed).Returns(changedSubject);
 
 		this._sut.Refresh([fileMock.Object]);
@@ -314,7 +307,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		file.SetupGet(x => x.Id).Returns(id);
 		file.SetupGet(x => x.FilePath).Returns($"/photos/{id}.jpg");
 		file.SetupGet(x => x.Description).Returns(string.Empty);
-		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(changed);
 		return (file.Object, changed);
 	}
@@ -382,7 +374,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		file.SetupProperty(x => x.IsFavorite);
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		file.SetupGet(x => x.Description).Returns(string.Empty);
-		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(changed);
 		return (file.Object, changed);
 	}
@@ -395,7 +386,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		var errorFile1 = new Mock<IMediaItemModel>();
 		errorFile1.SetupGet(x => x.FilePath).Returns("a.jpg");
 		errorFile1.SetupGet(x => x.Description).Returns("");
-		errorFile1.SetupGet(x => x.Properties).Returns([]);
 		errorFile1.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		errorFile1.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
 		errorFile1.SetupGet(x => x.ErrorMessage).Returns("Invalid header");
@@ -403,7 +393,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		var errorFile2 = new Mock<IMediaItemModel>();
 		errorFile2.SetupGet(x => x.FilePath).Returns("b.jpg");
 		errorFile2.SetupGet(x => x.Description).Returns("");
-		errorFile2.SetupGet(x => x.Properties).Returns([]);
 		errorFile2.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		errorFile2.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.ReadError);
 		errorFile2.SetupGet(x => x.ErrorMessage).Returns("Corrupted");
@@ -411,7 +400,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		var normalFile = new Mock<IMediaItemModel>();
 		normalFile.SetupGet(x => x.FilePath).Returns("c.jpg");
 		normalFile.SetupGet(x => x.Description).Returns("");
-		normalFile.SetupGet(x => x.Properties).Returns([]);
 		normalFile.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		normalFile.SetupGet(x => x.HealthStatus).Returns(FileHealthStatus.Normal);
 
@@ -524,7 +512,6 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		file.SetupProperty(x => x.Rate, 2);
 		file.SetupGet(x => x.FilePath).Returns(Path.Combine("photos", "single.jpg"));
 		file.SetupGet(x => x.Description).Returns(string.Empty);
-		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(countingChanged);
 		file.SetupGet(x => x.ThumbnailChanged).Returns(thumbnailChanged);
 

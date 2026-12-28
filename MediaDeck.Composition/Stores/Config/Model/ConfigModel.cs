@@ -4,7 +4,7 @@ namespace MediaDeck.Composition.Stores.Config.Model;
 
 [Inject(InjectServiceLifetime.Singleton)]
 [GenerateJsonConfigDto]
-public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanConfigModel, ThumbnailConfigModel thumbnailConfigModel, ExecutionConfigModel executionConfigModel, SearchConfigModel searchConfigModel, FolderManagerConfigModel folderManagerConfigModel, SearchDefinitionsConfigModel searchDefinitionsConfigModel, LanguageConfigModel languageConfigModel, EnvironmentConfigModel environmentConfigModel, UiConfigModel uiConfigModel, WebViewerConfigModel webViewerConfigModel) {
+public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanConfigModel, ThumbnailConfigModel thumbnailConfigModel, ExecutionConfigModel executionConfigModel, SearchConfigModel searchConfigModel, FolderManagerConfigModel folderManagerConfigModel, SearchDefinitionsConfigModel searchDefinitionsConfigModel, LanguageConfigModel languageConfigModel, EnvironmentConfigModel environmentConfigModel, UiConfigModel uiConfigModel, WebViewerConfigModel webViewerConfigModel, DisplayItemsConfigModel displayItemsConfigModel) {
 	/// <summary>
 	/// 設定バージョン
 	/// </summary>
@@ -100,4 +100,12 @@ public class ConfigModel(PathConfigModel pathConfigModel, ScanConfigModel scanCo
 		get;
 		set;
 	} = webViewerConfigModel;
+
+	/// <summary>
+	/// 詳細ペインとグリッドのカードに表示する項目の設定
+	/// </summary>
+	public DisplayItemsConfigModel DisplayItemsConfig {
+		get;
+		set;
+	} = displayItemsConfigModel;
 }

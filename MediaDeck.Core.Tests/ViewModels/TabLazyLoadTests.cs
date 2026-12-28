@@ -11,6 +11,7 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
@@ -876,6 +877,31 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 表示する項目の設定を変えると、開いているタブの詳細ペインとグリッドのカードにすぐ反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void DisplayItemsChanged_UpdatesOpenTab() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Open Tab");
+		using var vm = env.CreateMainWindowViewModel(env.CreateWindowState([tabState], tabState.TabId));
+		var content = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull();
+		var detail = content.DetailSelectorViewModel;
+		var grid = content.ViewerSelectorViewModel.WrapViewerViewModel;
+		detail.ShowsTagsPane.Value.ShouldBeTrue();
+		grid.CardLayout.Value.InfoRows.ShouldBe(DisplayItemCatalog.DefaultInfoRows);
+
+		env.DisplayItemsConfig.DetailPaneItems.Value = [new(DisplayItemIds.FileName)];
+		env.DisplayItemsConfig.InfoRows.Value = [[new(DisplayItemIds.FileSize)]];
+
+		detail.ShowsTagsPane.Value.ShouldBeFalse();
+		detail.PropertiesViewModel.Sections.Value.ShouldHaveSingleItem().Items.ShouldBe([DisplayItemIds.FileName]);
+		grid.CardLayout.Value.InfoRows.ShouldHaveSingleItem().ShouldBe([DisplayItemIds.FileSize]);
+
+		env.DisplayItemsConfig.DetailPaneItems.Value = null;
+		detail.ShowsTagsPane.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 詳細ペインに説明文を入力したまま、アプリの終了処理が始まった場合やタブを閉じた場合に、入力した内容を保存することを検証します。
 	/// </summary>
 	/// <param name="closesTab">タブを閉じる場合は <c>true</c>、アプリを終了する場合は <c>false</c>。</param>
@@ -893,7 +919,6 @@ public sealed class TabLazyLoadTests : IDisposable {
 		file.SetupGet(x => x.Id).Returns(1);
 		file.SetupGet(x => x.FilePath).Returns("file.jpg");
 		file.SetupGet(x => x.Description).Returns("AAA");
-		file.SetupGet(x => x.Properties).Returns([]);
 		file.SetupGet(x => x.Tags).Returns([]);
 		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
@@ -998,6 +1023,15 @@ public sealed class TabLazyLoadTests : IDisposable {
 		public UiConfigModel UiConfig {
 			get {
 				return this._rootProvider.GetRequiredService<UiConfigModel>();
+			}
+		}
+
+		/// <summary>
+		/// 表示する項目の設定を取得します。
+		/// </summary>
+		public DisplayItemsConfigModel DisplayItemsConfig {
+			get {
+				return this._rootProvider.GetRequiredService<DisplayItemsConfigModel>();
 			}
 		}
 
