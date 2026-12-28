@@ -535,11 +535,7 @@ foreach ($theme in $Themes) {
   # 値をドロップダウンから選ぶプロパティの条件を、キーボードだけで足して検索する
   Step 'main-property-dialog' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
-    foreach ($letter in 'prop.mediatype'.ToCharArray()) {
-      [System.Windows.Forms.SendKeys]::SendWait($letter)
-      Start-Sleep -Milliseconds 100
-    }
-    $null = Get-Element 'SuggestionsList'
+    $null = Enter-SuggestText 'prop.mediatype'
     [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
     $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
     Save-Picture 'main-property-dialog' $main
@@ -550,8 +546,14 @@ foreach ($theme in $Themes) {
     }
     $null = Wait-For '動画だけの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
     Save-Picture 'main-property-searched' $main
-    foreach ($key in '^f', '^a', '{BACKSPACE}') { [System.Windows.Forms.SendKeys]::SendWait($key) }
-    $null = Get-Element $image -Root $main -Type $types::ListItem
+    # 条件を消して、元の一覧に戻す。空の検索欄で Backspace を押すと、1 回目で条件が選ばれ、次で消える
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    $null = Wait-For '元の一覧' {
+      [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+      Start-Sleep -Milliseconds 500
+      Find-Element $image -Root $main -Type $types::ListItem
+    }
+    Set-FileFocus
   }
 
   # 設定は、左の一覧にあるページをすべて撮る
