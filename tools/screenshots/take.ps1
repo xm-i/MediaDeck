@@ -38,7 +38,6 @@ public static class Native {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DevMode settings, int flags);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);
   [DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
-  [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
@@ -67,8 +66,6 @@ public static class Native {
   // 影を除いた、見えているウィンドウの範囲
   public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
   public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
-  // 人が押すくらいの間、キーを押してから離す
-  public static void Press(byte key) { keybd_event(key, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(100); keybd_event(key, 0, 2, UIntPtr.Zero); }
   // 1 で上、-1 で下へ 1 ノッチ回す
   public static void Wheel(int x, int y, int notches) { SetCursorPos(x, y); mouse_event(0x800u, 0, 0, unchecked((uint)(notches * 120)), UIntPtr.Zero); }
   public static int SetResolution(int width, int height) {
@@ -267,57 +264,6 @@ function Clear-SearchText([int]$Length) {
   $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
 }
 
-# 検索欄に入力して出た最初の候補を選び、比較する値を入力するダイアログを開く
-function Open-PropertyDialog([string]$Text, [switch]$ByMouse) {
-  # 前の操作で残った文字と条件を消す
-  foreach ($key in '^f', '^a', '{BACKSPACE}') {
-    [System.Windows.Forms.SendKeys]::SendWait($key)
-    Start-Sleep -Milliseconds 400
-  }
-  Write-PropertyDialog '開く前'
-  foreach ($letter in $Text.ToCharArray()) {
-    [System.Windows.Forms.SendKeys]::SendWait($letter)
-    Start-Sleep -Milliseconds 100
-  }
-  Start-Sleep -Seconds 1
-  $list = Get-Element 'SuggestionsList'
-  if ($ByMouse) {
-    Invoke-Click $list.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))
-  } else {
-    [Native]::Press(0x28)
-    Start-Sleep -Milliseconds 300
-    [Native]::Press(0x0D)
-  }
-  Start-Sleep -Seconds 1
-}
-
-# ダイアログの状態をログに書く
-function Write-PropertyDialog([string]$Label) {
-  Start-Sleep -Milliseconds 800
-  $root = $automation::FromHandle($main)
-  $title = Find-Element $texts['PropertyComparisonDialog.Title'] -Root $main
-  $line = [System.Collections.Generic.List[string]]::new()
-  $line.Add("ダイアログ=$([bool]$title)")
-  foreach ($name in '値', '演算子') {
-    $box = Find-Element $name -Root $main -Type $types::ComboBox
-    if ($box) {
-      $selected = $box.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object { $_.Current.Name }
-      $line.Add("$name=$selected/$($box.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState)")
-    }
-  }
-  $buttons = $root.FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
-    [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button),
-    [System.Windows.Automation.OrCondition]::new(
-      [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, 'PrimaryButton'),
-      [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, 'CloseButton'))))
-  $line.Add("ボタン=$(($buttons | Where-Object { $_.Current.Name -ne 'タブを閉じる' } | ForEach-Object { "$($_.Current.AutomationId):$($_.Current.Name)" }) -join ',')")
-  $focused = $automation::FocusedElement.Current
-  $line.Add("フォーカス=$($focused.ControlType.ProgrammaticName):$($focused.Name):$($focused.AutomationId)")
-  $search = $root.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ClassNameProperty, 'TokenizingTextBox'))
-  if ($search) { $line.Add("検索欄=$(($search.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text)) | ForEach-Object { $_.Current.Name }) -join '|')") }
-  Write-Host "ダイアログの状態 [$Label] $($line -join ' ')"
-}
-
 function Close-Window([IntPtr]$Window) {
   $null = [Native]::PostMessageW($Window, 0x10, 0, 0)
   $null = Wait-For 'ウィンドウが閉じること' { $Window -notin [Native]::Windows($script:app.Id) }
@@ -417,65 +363,6 @@ $windows = [ordered]@{
 foreach ($theme in $Themes) {
   Invoke-Prepare state $Work $theme
   Start-App
-
-  # 検索するプロパティの値を、ダイアログで選んで確定する
-  $probes = [ordered]@{
-    'enum-first' = 'prop.mediatype', @('Enter')
-    'enum-down' = 'prop.mediatype', @('Down', 'Enter')
-    'enum-list' = 'prop.mediatype', @('Space', 'Down', 'Enter', 'Enter')
-    'enum-escape' = 'prop.mediatype', @('Space', 'Down', 'Escape', 'Escape')
-    'enum-tab' = 'prop.mediatype', @('Down', 'Tab', 'Enter')
-    'enum-click' = 'prop.mediatype', @('PickByMouse', 'PrimaryButton')
-    'enum-click-enter' = 'prop.mediatype', @('PickByMouse', 'Enter')
-    'health' = 'prop.healthstatus', @('Down', 'Enter')
-    'date' = 'prop.takentime', @('Enter', 'Enter', 'Tab', 'Enter')
-    'date-cancel' = 'prop.takentime', @('CloseButton')
-    'text' = 'prop.description', @('A', 'Enter')
-    'number' = 'prop.width', @('1', 'Enter')
-    'operator' = 'prop.width', @('1', 'BackTab', 'Down', 'Enter')
-    'operator-list' = 'prop.width', @('1', 'BackTab', 'Space', 'Down', 'Enter', 'Enter')
-    'metadata-operator' = 'meta.', @('Tab', 'Enter', 'Down', 'Enter', 'Enter', 'Escape', 'Escape')
-  }
-  $codes = @{ Enter = 0x0D; Down = 0x28; Escape = 0x1B; Space = 0x20; Tab = 0x09; A = 0x41; '1' = 0x31 }
-  if ($theme -eq 'light') {
-    foreach ($probe in $probes.Keys) {
-      Step "property-$probe" {
-        Open-PropertyDialog $probes[$probe][0] -ByMouse:($probe -like '*click*')
-        Write-PropertyDialog "$probe 開いた直後"
-        if ($probe -in 'enum-first', 'date', 'text', 'number') { Save-Picture "property-$probe" $main }
-        foreach ($key in $probes[$probe][1]) {
-          switch ($key) {
-            'BackTab' { [System.Windows.Forms.SendKeys]::SendWait('+{TAB}') }
-            'PickByMouse' {
-              $box = Get-Element '値' -Root $main -Type $types::ComboBox
-              Invoke-Click $box
-              Start-Sleep -Milliseconds 800
-              if ($probe -eq 'enum-click') { Save-Picture 'property-enum-open' $main }
-              Invoke-Click $box.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))[1]
-            }
-            { $_ -like '*Button' } {
-              $name = if ($_ -eq 'PrimaryButton') { 'OK' } else { 'キャンセル' }
-              Invoke-Click (Get-Element $name -Root $main -Type $types::Button)
-            }
-            default { [Native]::Press($codes[$key]) }
-          }
-          Write-PropertyDialog "$probe $key"
-        }
-        if ($probe -eq 'enum-list') { Save-Picture 'property-enum-searched' $main }
-      }
-    }
-    Step 'property-clear' {
-      foreach ($key in '^f', '{BACKSPACE}', '{BACKSPACE}') {
-        [System.Windows.Forms.SendKeys]::SendWait($key)
-        Write-PropertyDialog "後片付け $key"
-      }
-    }
-  }
-
-  # この版では、ほかの画面は撮らない
-  $failures | ForEach-Object { Write-Host "- $_" }
-  Stop-App
-  exit $failures.Count
 
   foreach ($scene in $tabs.Keys) {
     Step $scene {
@@ -581,6 +468,28 @@ foreach ($theme in $Themes) {
       if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
       Save-Picture $scene $window
     }
+  }
+
+  # 値をドロップダウンから選ぶプロパティの条件を、キーボードだけで足して検索する
+  Step 'main-property-dialog' {
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    foreach ($letter in 'prop.mediatype'.ToCharArray()) {
+      [System.Windows.Forms.SendKeys]::SendWait($letter)
+      Start-Sleep -Milliseconds 100
+    }
+    $null = Get-Element 'SuggestionsList'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    Save-Picture 'main-property-dialog' $main
+    # 一覧を開いて次の値（動画）を選び、もう一度 Enter を押して確定する
+    foreach ($key in ' ', '{DOWN}', '{ENTER}', '{ENTER}') {
+      [System.Windows.Forms.SendKeys]::SendWait($key)
+      Start-Sleep -Milliseconds 500
+    }
+    $null = Wait-For '動画だけの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-property-searched' $main
+    foreach ($key in '^f', '^a', '{BACKSPACE}') { [System.Windows.Forms.SendKeys]::SendWait($key) }
+    $null = Get-Element $image -Root $main -Type $types::ListItem
   }
 
   # 設定は、左の一覧にあるページをすべて撮る
