@@ -935,6 +935,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>添加 OR 条件行</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>仅显示收藏的文件。再次单击可恢复。</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>仅显示收藏</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>删除此行</value>
   </data>
@@ -1160,6 +1166,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>文件存在</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>收藏</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>无效文件</value>
@@ -4093,6 +4102,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>无法保存评分。有关详细信息，请查看日志。</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>添加到收藏</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>从收藏中移除</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>添加到收藏。单击搜索框旁边的心形图标，可以仅显示收藏的文件。</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>所选 {1} 项中有 {0} 项已收藏。单击可将其余项也添加到收藏。</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>无法保存收藏。有关详细信息，请查看日志。</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>评分</value>

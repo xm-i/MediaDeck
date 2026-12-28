@@ -44,6 +44,13 @@ public static class FileNotifications {
 	} = new();
 
 	/// <summary>
+	/// 複数ファイルのお気に入りの変更がモデルへ反映された際の通知ストリーム
+	/// </summary>
+	public static Subject<IReadOnlyCollection<IMediaItemModel>> FavoritesUpdated {
+		get;
+	} = new();
+
+	/// <summary>
 	/// バックグラウンドで作り直したサムネイルがデータベースへ反映された際の通知ストリーム
 	/// </summary>
 	public static Subject<MediaItemThumbnail> ThumbnailRegenerated {

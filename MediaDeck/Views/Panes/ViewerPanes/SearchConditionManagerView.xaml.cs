@@ -485,6 +485,15 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
+	/// お気に入りだけを表示する切り替えのハートを返します。表示しているあいだは塗りつぶします。
+	/// </summary>
+	/// <param name="isFavoritesOnly">お気に入りだけを表示しているかどうか。</param>
+	/// <returns>アイコンのグリフ。</returns>
+	public static string GetFavoriteGlyph(bool isFavoritesOnly) {
+		return isFavoritesOnly ? "\uEB52" : "\uEB51";
+	}
+
+	/// <summary>
 	/// 現在の検索条件をスマートアルバムとして保存するボタンのクリックを処理します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>

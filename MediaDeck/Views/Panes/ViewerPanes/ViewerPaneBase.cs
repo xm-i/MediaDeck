@@ -42,6 +42,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string CopyImageIconGlyph = "\uE8B9";
 	private const string CopyFileIconGlyph = "\uE8A5";
 	private const string CompareIconGlyph = "\uE89A";
+	private const string AddFavoriteIconGlyph = "\uEB51";
+	private const string RemoveFavoriteIconGlyph = "\uEB52";
 	private const string AlbumIconGlyph = "\uE8FD";
 	private const string CreateAlbumIconGlyph = "\uE710";
 	private const string ReanalyzeIconGlyph = "\uE8FE";
@@ -533,6 +535,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddCollectionSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
+		this.AddFavoriteItem(menuFlyout, targetFile);
+
 		var addRoot = new MenuFlyoutSubItem {
 			Text = this._stringProvider.GetString("Viewer_ContextAddToAlbum"),
 			Icon = CreateFontIcon(AlbumIconGlyph),
@@ -544,6 +548,34 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 		var version = ++this._contextMenuOpeningVersion;
 		_ = this.PopulateRecentAlbumsAsync(addRoot, targetFile, version);
+	}
+
+	/// <summary>
+	/// 対象のファイルをお気に入りに追加するメニュー項目を追加します。すべてお気に入りのときは、外す項目にします。
+	/// </summary>
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	private void AddFavoriteItem(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
+		var viewModel = this.ViewModel!;
+		IMediaItemModel[] files = [.. viewModel.ResolveContextMenuTargetFiles(targetFile).Select(x => x.FileModel)];
+		var isFavorite = files.All(x => x.IsFavorite);
+		menuFlyout.Items.Add(CreateMenuItem(
+			this._stringProvider.GetString(isFavorite ? "Favorite_Remove" : "Favorite_Add"),
+			isFavorite ? RemoveFavoriteIconGlyph : AddFavoriteIconGlyph,
+			(_, _) => viewModel.MediaContentLibraryViewModel.FavoriteToggle.Set(files, !isFavorite),
+			isFavorite ? null : this._stringProvider.GetString("Favorite_Add_ToolTip")));
+	}
+
+	/// <summary>
+	/// 一覧のハートが押されたときのハンドラ。選択にかかわらず、押したファイルだけのお気に入りを切り替えます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	protected void FavoriteButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { DataContext: IMediaItemViewModel item }) {
+			IMediaItemModel[] files = [item.FileModel];
+			this.ViewModel?.MediaContentLibraryViewModel.FavoriteToggle.Toggle(files);
+		}
 	}
 
 	/// <summary>

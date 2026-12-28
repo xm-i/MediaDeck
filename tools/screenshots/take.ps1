@@ -468,6 +468,38 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # カードのハートでお気に入りに加え、検索欄の横のハートで絞り込む。次のテーマでも同じ画面になるように、最後に元へ戻す
+  Step 'main-favorites' {
+    $getHeart = {
+      param([string]$Key)
+      Wait-For "$($texts[$Key])のハート" {
+        (Get-Element '三角形.png' -Root $main -Type $types::ListItem).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+          [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts[$Key]),
+          [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button)))
+      }
+    }
+    # 続けて 2 回押しても、ファイルは開かず、お気に入りも元に戻る
+    $heart = & $getHeart 'Favorite_Add'
+    Invoke-Click $heart
+    Invoke-Click $heart
+    Start-Sleep -Seconds 1
+    Invoke-Click (& $getHeart 'Favorite_Add')
+    $null = & $getHeart 'Favorite_Remove'
+    # お気に入りのファイルとそうでないファイルを一緒に選ぶと、詳細のハートは色の付いた線になる
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    Save-Picture 'main-favorites-mixed' $main
+    $toggle = (Get-Element $texts['Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $main -Type $types::Button).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $toggle.Toggle()
+    $null = Wait-For 'お気に入りだけの一覧' { (Find-Element '三角形.png' -Root $main -Type $types::ListItem) -and -not (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-favorites-only' $main
+    $toggle.Toggle()
+    $null = Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem
+    Invoke-Click (& $getHeart 'Favorite_Remove')
+    $null = & $getHeart 'Favorite_Add'
+    Set-FileFocus
+  }
+
   # 検索欄の候補。収まらないときだけ、続きのある方向に影と三角が出る
   Step 'main-search-suggestions' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')

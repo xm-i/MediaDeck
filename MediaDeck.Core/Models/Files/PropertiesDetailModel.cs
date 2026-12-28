@@ -37,6 +37,13 @@ public class PropertiesDetailModel : ModelBase {
 	} = new();
 
 	/// <summary>
+	/// お気に入りの集計結果
+	/// </summary>
+	public ReactiveProperty<MediaItemFavoriteSummary> FavoriteSummary {
+		get;
+	} = new();
+
+	/// <summary>
 	/// 代表ファイルのパス（複数選択時は空文字）
 	/// </summary>
 	public ReactiveProperty<string> RepresentativeFilePath {
@@ -93,6 +100,7 @@ public class PropertiesDetailModel : ModelBase {
 		this._propertyChangedSubscription.AddTo(this.CompositeDisposable);
 		this.Properties.AddTo(this.CompositeDisposable);
 		this.RateSummary.AddTo(this.CompositeDisposable);
+		this.FavoriteSummary.AddTo(this.CompositeDisposable);
 		this.RepresentativeFilePath.AddTo(this.CompositeDisposable);
 		this.Description.AddTo(this.CompositeDisposable);
 		this.Metadata.AddTo(this.CompositeDisposable);
@@ -106,15 +114,20 @@ public class PropertiesDetailModel : ModelBase {
 			.SubscribeAwait(this.LoadMetadataAsync, AwaitOperation.Switch)
 			.AddTo(this.CompositeDisposable);
 
-		// 複数選択時は個別ファイルの Changed を購読しないため、評価変更はまとまり単位の通知で受ける
+		// 複数選択時は個別ファイルの Changed を購読しないため、評価とお気に入りの変更はまとまり単位の通知で受ける
 		FileNotifications.RatesUpdated
-			.Subscribe(this.OnRatesUpdated)
+			.Where(this.IsPartOfMultipleSelection)
+			.Subscribe(_ => this.RateSummary.Value = MediaItemRateSummary.Create(this._currentFiles))
+			.AddTo(this.CompositeDisposable);
+		FileNotifications.FavoritesUpdated
+			.Where(this.IsPartOfMultipleSelection)
+			.Subscribe(_ => this.FavoriteSummary.Value = MediaItemFavoriteSummary.Create(this._currentFiles))
 			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
 	/// 対象ファイル群から各種状態を算出してプロパティを更新します。
-	/// 複数選択時は個別ファイルの変更通知を購読せず、評価変更・再解析完了などのまとまり単位の通知で更新します。
+	/// 複数選択時は個別ファイルの変更通知を購読せず、評価・お気に入りの変更や再解析完了などのまとまり単位の通知で更新します。
 	/// </summary>
 	/// <param name="files">対象ファイル群</param>
 	public void Refresh(IMediaItemModel[] files) {
@@ -134,6 +147,7 @@ public class PropertiesDetailModel : ModelBase {
 		var files = this._currentFiles;
 		this.Properties.Value = this._propertyListBuilder.Build(files);
 		this.RateSummary.Value = MediaItemRateSummary.Create(files);
+		this.FavoriteSummary.Value = MediaItemFavoriteSummary.Create(files);
 
 		var errorCount = files.Count(x => x.HealthStatus == FileHealthStatus.ReadError);
 		this.ReadErrorCount.Value = errorCount;
@@ -154,17 +168,16 @@ public class PropertiesDetailModel : ModelBase {
 	}
 
 	/// <summary>
-	/// 複数選択中に評価変更のまとまり通知を受けた際、対象が重なっていれば評価の要約だけを更新します。
+	/// 複数選択中に受けたまとまり単位の変更通知に、選択中のファイルが含まれているかどうかを判定します。
 	/// </summary>
-	/// <param name="updatedFiles">評価が変更されたファイル群</param>
-	private void OnRatesUpdated(IReadOnlyCollection<IMediaItemModel> updatedFiles) {
+	/// <param name="updatedFiles">変更されたファイル群</param>
+	/// <returns>複数選択中で、選択中のファイルが含まれている場合は <c>true</c></returns>
+	private bool IsPartOfMultipleSelection(IReadOnlyCollection<IMediaItemModel> updatedFiles) {
 		if (this._currentFiles.Length <= 1 || updatedFiles.Count == 0) {
-			return;
+			return false;
 		}
 		var updatedSet = new HashSet<IMediaItemModel>(updatedFiles, ReferenceEqualityComparer.Instance);
-		if (this._currentFiles.Any(updatedSet.Contains)) {
-			this.RateSummary.Value = MediaItemRateSummary.Create(this._currentFiles);
-		}
+		return this._currentFiles.Any(updatedSet.Contains);
 	}
 
 	/// <summary>

@@ -958,6 +958,12 @@
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Add an OR row</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Show only favorites. Click again to turn this off.</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show only favorites</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Remove this row</value>
   </data>
@@ -1183,6 +1189,9 @@
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>File exists</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>Favorite</value>
   </data>
   <data name="SearchProperty_HealthStatus" xml:space="preserve">
     <value>File read status</value>
@@ -4199,6 +4208,21 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>The rating could not be saved. See the log for details.</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>Add to favorites. Click the heart next to the search box to show only your favorites.</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>Favorites in the selection: {0} of {1}. Click to add the rest to favorites.</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>The change to favorites could not be saved. See the log for details.</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>Rating</value>

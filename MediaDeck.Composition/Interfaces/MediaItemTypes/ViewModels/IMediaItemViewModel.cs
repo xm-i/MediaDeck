@@ -114,6 +114,13 @@ public interface IMediaItemViewModel {
 		get;
 	}
 
+	/// <summary>
+	/// お気に入りかどうかのリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<bool> IsFavorite {
+		get;
+	}
+
 	public MediaType MediaType {
 		get;
 	}

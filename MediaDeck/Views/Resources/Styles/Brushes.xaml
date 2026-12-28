@@ -70,6 +70,9 @@
 
 			<!-- Sticky group header background -->
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2202020" />
+
+			<!-- お気に入りのハート -->
+			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFFB7185" />
 		</ResourceDictionary>
 
 		<!-- ===== Light Theme Brush Overrides ===== -->
@@ -139,6 +142,9 @@
 
 			<!-- Sticky group header background -->
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2F3F3F3" />
+
+			<!-- お気に入りのハート -->
+			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFE11D48" />
 		</ResourceDictionary>
 
 		<!-- ===== High Contrast Brush Overrides ===== -->
@@ -186,6 +192,7 @@
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="FavoriteBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 

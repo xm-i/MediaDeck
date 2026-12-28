@@ -935,6 +935,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>新增 OR 條件列</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>只顯示我的最愛。再按一下即可恢復。</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>只顯示我的最愛</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此列</value>
   </data>
@@ -1160,6 +1166,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>檔案存在</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>我的最愛</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>無效的檔案</value>
@@ -4093,6 +4102,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>無法儲存評等。詳細資訊請查看記錄。</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>新增至我的最愛</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>從我的最愛移除</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>新增至我的最愛。按一下搜尋方塊旁的愛心，即可只顯示我的最愛。</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>所選的 {1} 個項目中，有 {0} 個在我的最愛。按一下即可將其餘項目也新增至我的最愛。</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>無法儲存我的最愛。詳細資訊請查看記錄。</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>評等</value>

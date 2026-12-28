@@ -379,6 +379,7 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		var changed = new Subject<Unit>();
 		var file = new Mock<IMediaItemModel>();
 		file.SetupProperty(x => x.Rate, rate);
+		file.SetupProperty(x => x.IsFavorite);
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		file.SetupGet(x => x.Description).Returns(string.Empty);
 		file.SetupGet(x => x.Properties).Returns([]);
@@ -480,6 +481,30 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 		propertiesUpdates.ShouldBe(0);
 		this._sut.Properties.Value.ShouldBeSameAs(initialProperties);
 		this._sut.RateSummary.Value.Average.ShouldBe(4.0);
+	}
+
+	/// <summary>
+	/// 複数選択時に、お気に入りのまとまり通知が選択中のファイルと重なる場合だけ、お気に入りの集計だけを更新することを検証します。
+	/// </summary>
+	[Fact]
+	public void FavoritesUpdated_MultipleFiles_UpdatesOnlyFavoriteSummaryWhenOverlapping() {
+		var (first, _) = CreateRatedFile(2);
+		var (second, _) = CreateRatedFile(4);
+		var (other, _) = CreateRatedFile(1);
+		this._sut.Refresh([first, second]);
+		this._sut.FavoriteSummary.Value.ShouldBe(new MediaItemFavoriteSummary(0, 2));
+		var otherUpdates = 0;
+		using var propSub = this._sut.Properties.Skip(1).Subscribe(_ => otherUpdates++);
+		using var rateSub = this._sut.RateSummary.Skip(1).Subscribe(_ => otherUpdates++);
+
+		other.IsFavorite = true;
+		FileNotifications.FavoritesUpdated.OnNext([other]);
+		this._sut.FavoriteSummary.Value.ShouldBe(new MediaItemFavoriteSummary(0, 2));
+
+		first.IsFavorite = true;
+		FileNotifications.FavoritesUpdated.OnNext([first, other]);
+		this._sut.FavoriteSummary.Value.ShouldBe(new MediaItemFavoriteSummary(1, 2));
+		otherUpdates.ShouldBe(0);
 	}
 
 	/// <summary>

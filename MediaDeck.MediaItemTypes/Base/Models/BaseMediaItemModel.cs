@@ -239,6 +239,14 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <summary>
+	/// お気に入りかどうか
+	/// </summary>
+	public bool IsFavorite {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 使用回数
 	/// </summary>
 	public int UsageCount {

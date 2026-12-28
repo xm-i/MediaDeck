@@ -239,11 +239,14 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 		var thumbChangedCount = 0;
 		using var thumbSub = vm.ThumbnailFilePath.Skip(1).Subscribe(_ => thumbChangedCount++);
 
-		// 評価のみ変更してもサムネイルは再更新されない
+		// 評価とお気に入りだけを変更してもサムネイルは再更新されない
+		vm.IsFavorite.Value.ShouldBeFalse();
 		model.Rate = 5;
+		model.IsFavorite = true;
 		model.NotifyChanged();
 
 		vm.Rate.Value.ShouldBe(5);
+		vm.IsFavorite.Value.ShouldBeTrue();
 		thumbChangedCount.ShouldBe(0);
 
 		// 正常復帰時はオーバーレイが消え、解像度とサムネイルが更新される

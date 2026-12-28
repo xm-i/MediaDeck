@@ -101,6 +101,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// お気に入りか否か
+	/// </summary>
+	public bool IsFavorite {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 使用回数
 	/// </summary>
 	public int UsageCount {

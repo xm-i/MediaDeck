@@ -959,6 +959,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Ajouter une ligne OR</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Afficher uniquement les favoris. Cliquez de nouveau pour revenir à l’affichage précédent.</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Afficher uniquement les favoris</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Supprimer cette ligne</value>
   </data>
@@ -1184,6 +1190,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>Fichier existant</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>Favori</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>Fichier non valide</value>
@@ -4201,6 +4210,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>Impossible d’enregistrer le classement. Pour plus de détails, consultez le journal.</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>Retirer des favoris</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>Ajouter aux favoris. Le cœur à côté de la zone de recherche permet d’afficher uniquement les favoris.</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>Favoris dans la sélection : {0} sur {1}. Cliquez pour ajouter aussi les autres.</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>Impossible d’enregistrer la modification des favoris. Pour plus de détails, consultez le journal.</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>Classement</value>

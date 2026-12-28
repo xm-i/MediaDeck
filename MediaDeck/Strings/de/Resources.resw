@@ -959,6 +959,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>OR-Zeile hinzufügen</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nur Favoriten anzeigen. Klicken Sie erneut, um wieder alles anzuzeigen.</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Nur Favoriten anzeigen</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Diese Zeile entfernen</value>
   </data>
@@ -1184,6 +1190,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>Datei vorhanden</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>Favorit</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>Ungültige Datei</value>
@@ -4201,6 +4210,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>Die Bewertung konnte nicht gespeichert werden. Details finden Sie im Protokoll.</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>Zu Favoriten hinzufügen</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>Aus Favoriten entfernen</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>Zu Favoriten hinzufügen. Mit dem Herz neben dem Suchfeld werden nur Favoriten angezeigt.</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>Favoriten in der Auswahl: {0} von {1}. Klicken Sie, um auch die übrigen hinzuzufügen.</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>Die Änderung an den Favoriten konnte nicht gespeichert werden. Details finden Sie im Protokoll.</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>Bewertung</value>
